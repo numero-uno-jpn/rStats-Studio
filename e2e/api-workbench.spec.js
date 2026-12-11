@@ -11,8 +11,8 @@ test('API workbench runs a direct formula against the current worksheet', async 
   await page.getByRole('tab', { name: 'Formula / API call' }).click();
   await page.locator('.api-formula-editor textarea').fill('mean(Score)');
   await page.getByRole('button', { name: 'Run function' }).click();
-  await expect(page.locator('.api-output')).toBeVisible();
-  await expect(page.locator('.api-output')).not.toBeEmpty();
+  await expect(page.locator('.api-output').first()).toBeVisible();
+  await expect(page.locator('.api-output').first()).not.toBeEmpty();
 });
 
 test('GUI and Formula modes preserve the selected function and arguments', async ({ page }) => {
@@ -34,5 +34,5 @@ test('Formula mode supports safe callbacks for numerical integration', async ({ 
   await page.locator('.api-formula-editor textarea').fill('integrate(x => Math.exp(-x*x), 0, 1)');
   await page.getByRole('button', { name: 'Run function' }).click();
   await expect(page.locator('.api-output')).toBeVisible();
-  await expect(page.locator('.api-output')).toContainText('0.746');
+  await expect(page.locator('.api-output').first()).toContainText('0.746');
 });
