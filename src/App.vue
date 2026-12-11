@@ -9,6 +9,7 @@ import { validateDataset } from './data/validation.js';
 import { toAnalysisData } from './services/analysisData.js';
 import { buildFrequencyTable } from './services/frequencies.js';
 import { loadRStats, summarize } from './services/rstats.js';
+import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 
 const dataset = ref(createSampleDataset());
 const locale = ref(readLocale());
@@ -25,6 +26,8 @@ const analysisHistory = ref([]);
 const analysisError = ref('');
 const analysisStatus = ref('idle');
 const mobileNavOpen = ref(false);
+const analysisSearch = ref('');
+const expandedAnalysisGroups = ref(['describe', 'compare']);
 const worksheetRef = ref(null);
 const pendingDataset = ref(null);
 const pendingImportFile = ref(null);
@@ -38,8 +41,21 @@ const stale = computed(() => analysisResult.value && analysisResult.value.revisi
 const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','frequencies'];
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'}] },
-  { label:'analyses', items:analysisIds.map((id) => ({id,icon:({descriptives:'∑',ttests:'t',anova:'F',nonparametric:'↕',correlation:'↗',regression:'ƒ',frequencies:'▥'})[id]})) },
 ]);
+const visibleAnalysisGroups = computed(() => searchAnalysisCatalogue(
+  analysisCatalogue,
+  analysisSearch.value,
+  (id) => t(id),
+).map((group) => ({ ...group, label: t(group.labelKey) })));
+function analysisGroupExpanded(id) {
+  return Boolean(analysisSearch.value.trim()) || expandedAnalysisGroups.value.includes(id);
+}
+function toggleAnalysisGroup(id) {
+  if (analysisSearch.value.trim()) return;
+  expandedAnalysisGroups.value = expandedAnalysisGroups.value.includes(id)
+    ? expandedAnalysisGroups.value.filter((item) => item !== id)
+    : [...expandedAnalysisGroups.value, id];
+}
 const isDataView = computed(() => ['data','variables'].includes(section.value));
 
 function readLocale() {
@@ -337,6 +353,21 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();});
         <button v-for="item in group.items" :key="item.id" class="nav-item" :class="{active:section===item.id}" @click="navigate(item.id)">
           <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span><span>{{ t(item.id) }}</span>
         </button>
+      </section>
+      <section class="nav-group analysis-catalogue">
+        <h2>{{ t('analyses') }}</h2>
+        <label class="analysis-search"><span class="sr-only">{{ t('searchAnalyses') }}</span><input v-model="analysisSearch" type="search" :placeholder="t('searchAnalyses')" /></label>
+        <div v-for="group in visibleAnalysisGroups" :key="group.id" class="analysis-category">
+          <button class="analysis-category-toggle" :aria-expanded="analysisGroupExpanded(group.id)" @click="toggleAnalysisGroup(group.id)">
+            <span class="analysis-category-icon" aria-hidden="true">{{ group.icon }}</span><span>{{ group.label }}</span><span class="analysis-category-count">{{ group.methods.length }}</span><span class="analysis-category-chevron" aria-hidden="true">{{ analysisGroupExpanded(group.id) ? '−' : '+' }}</span>
+          </button>
+          <div v-if="analysisGroupExpanded(group.id)" class="analysis-category-items">
+            <button v-for="item in group.methods" :key="item.id" class="nav-item analysis-method" :class="{active:section===item.id}" @click="navigate(item.id)">
+              <span>{{ t(item.id) }}</span>
+            </button>
+          </div>
+        </div>
+        <p v-if="!visibleAnalysisGroups.length" class="analysis-search-empty">{{ t('noAnalysisMatches') }}</p>
       </section>
     <section class="nav-group history-group">
       <h2>{{ t('history') }}</h2>
