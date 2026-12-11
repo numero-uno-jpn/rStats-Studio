@@ -140,3 +140,18 @@ Next autonomous work: verify the parser fix in CI, then expand guided argument/o
 - [ ] Run the generator, Node tests, production build, and Playwright suite on the latest head. The last available CI run was for an earlier head and failed only the previous-result callback test; that test has since been corrected. No workflow result is currently attached to the latest branch head.
 - [ ] Inspect generated metadata counts and representative signatures/options for all 17 entry points; refine declaration parsing where needed.
 - [ ] Continue method-specific result renderers and statistical validation.
+
+
+## Declaration metadata, GUI status, and browser stability — 2026-12-12
+
+- [x] Fixed the declaration option-field parser regex; the generator now reports **17 areas, 927 exported names, 1,040 overload signatures, and 2,823 option fields** from pinned rStats.js 1.44.0 declarations.
+- [x] Updated API capability badges to recognize declaration-generated argument and option schemas, not only curated hand-written presets.
+- [x] Added a regression test requiring at least one non-curated method to expose generated GUI guidance.
+- [x] Corrected Playwright selectors for the API Workbench's primary formatted output and updated the regression workflow test to use the searchable analysis catalogue.
+- [x] Fixed worksheet state synchronization after programmatic Jspreadsheet row insertion.
+- [x] Verified latest branch head `808f03f37ed1732092d6c6ff2cb29bafa87af1b4`: Node tests, Vite production build, all 13 Playwright browser tests, Pages artifact upload, and preview deployment succeeded. Push run `48899523641`; PR run `48899529212`.
+- [ ] Continue expanding method-specific field renderers (vector/matrix/data-frame/formula/file) and result renderers for specialist model families.
+- [ ] Add GUI-versus-Formula parity coverage and representative option tests across all 17 API areas.
+- [ ] Expand import/export and project persistence coverage, including metadata and missing-value semantics.
+
+Next autonomous step: audit generated argument/option field types against the API declaration inventory, then improve data-type-aware controls without removing the generic typed editor or raw JSON escape hatch.
