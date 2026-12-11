@@ -67,8 +67,9 @@ function removeArgument(index) {
 function dataFrame() {
   const { data } = toAnalysisData(props.dataset);
   props.dataset.variables.forEach((variable, index) => {
-    data[variable.name] = props.dataset.rows.map((row) => row[variable.name] ?? null);
-    data['v' + (index + 1)] = data[variable.name];
+    const values = props.dataset.rows.map((row) => row[variable.name] ?? null);
+    Object.defineProperty(data, variable.name, { value: values, enumerable: true, writable: true, configurable: true });
+    data['v' + (index + 1)] = values;
   });
   return data;
 }
