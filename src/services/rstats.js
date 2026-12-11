@@ -38,9 +38,12 @@ export function loadRStats() {
         const resolve = (value) => {
           if (Array.isArray(value)) return value.map(resolve);
           if (value && typeof value === 'object') {
-            if (['label', 'term', 'msg', 'join', 'explain'].some((key) => Object.hasOwn(value, key))) {
-              return formatApi.resolveText(value, locale);
-            }
+            const keys = Object.keys(value);
+            const isText = (keys.length === 1 && ['label', 'term'].includes(keys[0]))
+              || (keys.includes('msg') && keys.every((key) => ['msg', 'params'].includes(key)))
+              || (keys.includes('join') && keys.every((key) => ['join', 'sep'].includes(key)))
+              || (keys.includes('explain') && keys.every((key) => ['explain', 'family'].includes(key)));
+            if (isText) return formatApi.resolveText(value, locale);
             return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, resolve(item)]));
           }
           return value;
