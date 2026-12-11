@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { apiAreas, apiFunctionIndex, apiFunctionCandidates, resolveApiFunction } from '../src/data/rstats-api-catalogue.js';
-import { executeApiFormula, parseApiCall } from '../src/services/formula.js';
+import { executeApiExpression, executeApiFormula, parseApiCall } from '../src/services/formula.js';
 
 test('the generated catalogue has every expected rStats.js entry point', () => {
   assert.deepEqual(apiAreas.map((area) => area.id), [
