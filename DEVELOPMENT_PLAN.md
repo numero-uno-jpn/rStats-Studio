@@ -801,3 +801,6 @@ The first API Workbench implementation establishes these shared mechanisms:
 - Documentation: docs/RSTATS_API_INVENTORY.md and docs/FORMULA_LANGUAGE.md define the API surface and expression contract.
 
 This is a foundation for full coverage, not completion. Every method still needs signature/option metadata, purpose-built controls where warranted, representative workflows, output presentation, and statistical validation. The generic typed option editor is the lossless fallback for options that do not yet have curated controls. Completion remains governed by the 100% public function/argument/option criteria in Section 11.
+### Declaration-driven UI metadata
+
+The API Workbench now derives signatures and option fields from the pinned rStats.js TypeScript declarations rather than relying only on hand-written metadata. The generator follows all 17 entry-point re-exports and extracts overloads, parameter names/types/optionality, JSDoc descriptions, and option-interface fields. It runs before development, test, and production-build commands. Curated controls remain overrides for common workflows; generated controls cover the rest, and the typed key/value plus raw JSON editors remain universal fallbacks. The API Workbench is lazy-loaded so this metadata does not inflate the initial dashboard bundle.
