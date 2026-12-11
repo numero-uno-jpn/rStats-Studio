@@ -88,7 +88,7 @@ async function importDataFile(event) {
   }
 }
 function applyDatasetDefaults(imported) {
-  const numeric = imported.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role !== 'id');
+  const numeric = imported.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous');
   const categorical = imported.variables.find((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type)));
   selectedVariableId.value = imported.variables[0]?.id ?? null;
   analysisVariable.value = numeric[0]?.id ?? '';
@@ -347,7 +347,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();});
     <div class="page-heading">
       <div><div class="eyebrow">{{ isDataView?t('workspace'):t('analyses') }}</div><h1>{{ isDataView?t('dataTitle'):t(section) }}</h1><p>{{ isDataView?t('dataSubtitle'):t('analysisTitle') }}</p></div>
       <div class="heading-actions">
-        <label v-if="section==='data'" class="button button-secondary file-button">{{ t('importCsv') }}<input type="file" accept=".csv,.csv2,.tsv,.tab,.txt,.xlsx,.sas7bdat,.xpt,.sav,.zsav,.por,.dta" @change="importDataFile"></label>
+        <label v-if="section==='data'" class="button button-secondary file-button">{{ t('importData') }}<input type="file" accept=".csv,.csv2,.tsv,.tab,.txt,.xlsx,.sas7bdat,.xpt,.sav,.zsav,.por,.dta" @change="importDataFile"></label>
         <button v-if="section==='data'" class="button button-secondary" @click="exportCsv">{{ t('exportCsv') }}</button>
         <button v-if="section==='data'" class="button button-secondary" @click="saveLocal">{{ t('saveLocal') }}</button>
         <button v-if="section==='data'" class="button button-primary" @click="addRow">＋ {{ t('addRow') }}</button>
@@ -429,7 +429,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();});
   </aside>
   <div v-if="pendingDataset" class="modal-scrim" role="presentation" @click.self="cancelImport">
     <section class="import-dialog" role="dialog" aria-modal="true" aria-labelledby="import-preview-title">
-      <div class="results-heading"><div><span class="eyebrow">{{ t('importCsv') }}</span><h2 id="import-preview-title">{{ t('importPreview') }}</h2></div><button class="icon-close" :aria-label="t('cancel')" @click="cancelImport">×</button></div>
+      <div class="results-heading"><div><span class="eyebrow">{{ t('importData') }}</span><h2 id="import-preview-title">{{ t('importPreview') }}</h2></div><button class="icon-close" :aria-label="t('cancel')" @click="cancelImport">×</button></div>
       <p class="preview-summary">{{ pendingDataset.name }} · {{ pendingDataset.rows.length }} {{ t('rows') }} · {{ pendingDataset.variables.length }} {{ t('variables') }}</p>
       <p v-if="pendingDataset.importMetadata" class="preview-summary">{{ pendingDataset.importMetadata.sourceFormat }}<span v-if="pendingDataset.importMetadata.encoding"> · {{ pendingDataset.importMetadata.encoding }}</span><span v-if="pendingDataset.importMetadata.sheet"> · {{ pendingDataset.importMetadata.sheet }}</span></p>
       <ul v-if="pendingDataset.importMetadata?.warnings?.length" class="import-warnings"><li v-for="(warning,index) in pendingDataset.importMetadata.warnings" :key="index">{{ warning }}</li></ul>
