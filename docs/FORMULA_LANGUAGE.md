@@ -57,4 +57,4 @@ Available mathematical functions include `abs`, `acos`, `asin`, `atan`, `atan2`,
 - File readers are invoked through the GUI file-input workflow; binary file handles are not represented as text literals.
 - Some functions require special objects, callbacks, or fitted-model inputs. Their input rows and capability status are documented in the API inventory and method-specific UI.
 
-These restrictions keep Formula mode predictable while still supporting the full range of rStats.js function calls and safe numerical callbacks.
+These restrictions keep Formula mode predictable while supporting the public functions whose inputs can be represented by dataset bindings, literals, file workflows, and safe callbacks. Special input contracts are supplied through dedicated GUI workflows.
