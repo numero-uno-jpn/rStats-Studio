@@ -45,7 +45,12 @@ const filteredAreas = computed(() => apiAreas.map((area) => ({
   names: area.names.filter((name) => !search.value.trim() || name.toLowerCase().includes(search.value.trim().toLowerCase()) || area.label.toLowerCase().includes(search.value.trim().toLowerCase())),
 })).filter((area) => area.names.length));
 const currentArea = computed(() => apiAreas.find((area) => area.id === selectedArea.value) || apiAreas[0]);
-const selectedSchema = computed(() => getOptionSchema(selectedMethod.value));
+const selectedSchema = computed(() => {
+  const schema = getOptionSchema(selectedMethod.value);
+  if (!schema || !['lm','glm'].includes(selectedMethod.value)) return schema;
+  const formulaData = argumentRows.value.some((argument) => argument.kind === 'formula') && argumentRows.value.some((argument) => argument.kind === 'data');
+  return { ...schema, fields:schema.fields.filter((field) => formulaData ? field.key !== 'intercept' : !['contrasts','levels'].includes(field.key)) };
+});
 const methods = computed(() => filteredAreas.value.find((area) => area.id === selectedArea.value)?.names || currentArea.value.names);
 const firstColumn = computed(() => props.dataset.variables[0]?.name || '');
 const numericColumns = computed(() => props.dataset.variables.filter((variable) => ['number','integer'].includes(variable.type)));
