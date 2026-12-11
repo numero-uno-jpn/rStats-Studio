@@ -277,8 +277,7 @@ After the initial set is reliable, add methods in coherent groups, prioritizing 
 
 - Paired and one-sample comparisons.
 - Multiple-comparison procedures and effect sizes.
-- Confidence intervals and distribution diagnostics.
-- Categorical-data tests.
+- Confidence intervals and distribution diagnostics.- Categorical-data tests.
 - Multiple linear regression and model diagnostics.
 - Generalized linear models.
 - Survival analysis.
@@ -551,3 +550,76 @@ Update this document when a major architecture or product decision changes. Keep
 - Vite: https://vite.dev/
 - Vite static deployment guide: https://vite.dev/guide/static-deploy.html
 - GitHub Pages: https://docs.github.com/en/pages
+
+---
+
+# Product direction update — 2026-12-12
+
+This section supersedes earlier interface assumptions wherever they conflict with the product requirements below.
+
+## Product objective
+
+Build a capable statistical workbench, not a spreadsheet with a handful of test buttons. Users should be able to discover an appropriate method from the question they want to answer, prepare and inspect data efficiently, and produce concise, readable, reproducible results. rStats.js is the authoritative engine for data import/export and statistical computation wherever its supported APIs provide the capability.
+
+## Confirmed product requirements
+
+1. **Use the complete rStats.js data I/O capability.** Audit the exact pinned release's public API, documentation, supported formats, options, metadata handling, and browser compatibility. Replace the CSV-only application-owned import path with adapters to rStats.js for every supported format. Preserve import preview, type/metadata review, error reporting, and loss-awareness. Do not claim support for formats or metadata that the engine cannot round-trip.
+2. **Hierarchical analysis catalogue.** Organize methods by user intent and statistical family, not as a flat list. Initial top-level paths should include: Describe data; Compare groups; Relationships; Prediction and modelling; Categorical data; Nonparametric methods; Time-to-event; Multivariate methods; and Data diagnostics. Expand/collapse groups, show method names with plain-language descriptions, and keep advanced methods discoverable without overwhelming new users.
+3. **Task-oriented discovery.** Provide search across method names, synonyms, research questions, variable requirements, and short descriptions. Include a guided “What are you trying to find out?” entry point and contextual recommendations based on selected variable types/measurement levels. Recommendations must explain why a method fits and must not silently choose or run an analysis.
+4. **Concise output first.** Use rStats.js simple/concise output formats proactively wherever supported. Present a clear primary result, key estimate, uncertainty, sample size, and concise interpretation first; provide expandable detailed/statistical output, diagnostics, and reproducibility information. Never hide warnings, assumptions, or important caveats to make output look simple.
+5. **Worksheet descriptive-statistics inspection.** Add an at-a-glance summary for selected columns and selected ranges: n, missing, mean, SD, median, quartiles, min/max, and frequency summaries where appropriate. Prefer a Jspreadsheet-integrated status/summary panel or contextual selection inspector so users can inspect data without leaving the worksheet. Recalculate efficiently after edits and distinguish selected-cell/range statistics from whole-column statistics.
+6. **Statistics-oriented Jspreadsheet experience.** Treat Jspreadsheet CE as an editing surface, not the product design. Add statistical affordances around it: variable labels/type/measurement badges, missingness and value previews, selection summaries, quick filters, variable roles, category counts, data-quality warnings, and clear actions. Keep canonical data outside the grid; preserve CE licensing/API boundaries and test every exposed grid operation.
+7. **Observable Plot charts.** Integrate Observable Plot for analytical graphics. Build a chart workflow with sensible chart suggestions, variable mapping, grouping/faceting, labels, scales, themes, and export. Start with histogram/density, box/violin, dot/strip, bar/count, scatter with smooth/regression, line, and residual/diagnostic plots. Charts must be generated from the canonical dataset or normalized analysis results, be responsive/accessibility-conscious, and show units/missing-data decisions. Do not reimplement statistical calculations in chart code.
+8. **Continuity and progress records.** Update DEVELOPMENT_PLAN.md when product decisions or priorities change. Update PROGRESS.md after each meaningful work unit with completed items, current branch/commit, verification, blockers, and next autonomous action. Maintain a concise HANDOFF.md with exact branch/HEAD, project state, decisions, files touched, tests/deploy state, and the next concrete task so a new conversation can resume without relying on chat history.
+
+## Architecture implications
+
+- Add a data-I/O adapter around rStats.js public import/export APIs; retain application-owned canonical dataset validation and preview workflow.
+- Create a metadata-backed analysis catalogue (stable method ID, category, intent tags, synonyms, description, input schema, supported output modes, implementation/validation status).
+- Separate catalogue search/recommendation, analysis configuration, execution adapters, result normalization, and result presentation.
+- Introduce a concise result view plus expandable detailed output; use engine-provided simple output rather than hand-formatting statistical objects where available.
+- Add a worksheet selection-summary service and Jspreadsheet integration layer; avoid putting statistical logic inside the grid component.
+- Add Observable Plot as a pinned dependency and isolate plot specifications/render lifecycle in chart components.
+- Keep all computation local in the browser. Do not send datasets to remote services. Review all new dependencies and formats for license, size, privacy, and static-host compatibility.
+
+## Delivery sequence and acceptance gates
+
+### Phase A — API and product inventory
+- Inspect rStats.js 1.44.0 public documentation/exports for all import/export formats and simple output modes.
+- Inventory all exported statistical functions and group them into a searchable catalogue; classify implemented, adapter-ready, unsupported, and requiring validation.
+- Inspect Observable Plot compatibility/licensing and define a minimal pinned integration.
+- Acceptance: evidence-backed capability matrix; no guessed APIs or unsupported feature claims.
+
+### Phase B — discoverability foundation
+- Implement hierarchical catalogue, search/synonyms, task-oriented question flow, and variable-aware method hints.
+- Keep existing analyses working during migration.
+- Acceptance: a user can find an analysis by method name or research question in a few interactions; keyboard and mobile navigation work.
+
+### Phase C — worksheet as a statistical workspace
+- Add selection and column descriptive summaries, missingness, category distributions, and data-quality indicators.
+- Integrate summaries into the worksheet experience without obscuring editing.
+- Acceptance: summary values update after cell edits, row operations, variable changes, and selection changes; independent fixtures verify calculations.
+
+### Phase D — import/export completeness
+- Implement all rStats.js-supported data formats and options through its public APIs; add format detection, preview, metadata mapping, and round-trip tests.
+- Keep CSV fallback only where needed and clearly identify engine vs app-specific behavior.
+- Acceptance: every advertised format has import/export fixtures, documented fidelity limits, and no silent loss.
+
+### Phase E — concise results and charting
+- Make concise/simple output the default with expandable details and diagnostics.
+- Add Observable Plot chart gallery, mappings, and chart-specific configuration.
+- Acceptance: representative analyses have concise and detailed views; chart fixtures cover numeric/categorical combinations and missing values.
+
+### Phase F — broaden methods and validation
+- Populate the full catalogue from the pinned engine's actual exports, then implement methods in coherent families.
+- Add independent numerical fixtures, missing-data tests, edge cases, and reproducibility metadata before marking a method complete.
+- Acceptance: catalogue status is honest; no method is labelled implemented merely because an export exists.
+
+### Phase G — hardening and release
+- Complete accessibility, localization, responsive, privacy, performance, dependency, and browser tests.
+- Preserve GitHub Pages preview deployment from the work branch; do not merge into main without explicit authorization.
+- Acceptance: all tests pass; documentation, progress, and handoff are current.
+
+## Priority order
+
+Start with Phase A, then build the discovery foundation (Phase B) and worksheet statistics (Phase C) early because they reshape the core experience. In parallel, establish the Observable Plot integration boundary. Complete data-I/O API inventory before replacing the current CSV importer. Do not expand statistical method count until navigation, output, and validation architecture can support it.
