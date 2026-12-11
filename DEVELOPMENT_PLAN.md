@@ -642,7 +642,7 @@ The rStats.js README documents its `/plot` entry as plot-ready data for Observab
 - Phase B: first implementation slice complete — hierarchical category navigation, intent/synonym search, expandable groups, and eight-language labels. The catalogue currently contains the seven existing executable analyses; expanding it to the full verified rStats.js method inventory remains future work.
 - Phase D: first import adapter slice implemented — rStats.js readers are wired for delimited text, XLSX, SAS, SPSS, and Stata families. Excel sheet enumeration/selection is wired. Source column names are retained separately from normalized unique Studio variable names.
 - Verification: GitHub Actions run 48878243706 passed Node tests, production build, all six Playwright tests, Pages artifact upload; deployment was still running at this checkpoint. Pull-request validation run 48878257136 passed build and all six Playwright tests (deployment correctly skipped for PR event).
-- Not yet complete: dedicated fixtures for each import format and metadata round-trips; worksheet selection summaries; full analysis catalogue; `toBlocks` UI renderer; Observable Plot chart workflow.
+- Not yet complete: dedicated fixtures for each import format and metadata round-trips; browser verification of worksheet selection summaries; full analysis catalogue; broader rStats.js `/plot` showcases; and complete statistical validation.
 
 Next priority: add real format fixtures and robust metadata mapping tests, then worksheet descriptive summaries and full task-based method discovery. Add Observable Plot as a direct pinned runtime dependency when the first chart feature is implemented.
 
