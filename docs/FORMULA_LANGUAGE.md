@@ -58,3 +58,8 @@ Available mathematical functions include `abs`, `acos`, `asin`, `atan`, `atan2`,
 - Some functions require special objects, callbacks, or fitted-model inputs. Their input rows and capability status are documented in the API inventory and method-specific UI.
 
 These restrictions keep Formula mode predictable while supporting the public functions whose inputs can be represented by dataset bindings, literals, file workflows, and safe callbacks. Special input contracts are supplied through dedicated GUI workflows.
+
+
+## Omitted optional positional arguments
+
+The safe Formula language accepts the literal `undefined` as an explicit placeholder for an omitted optional positional argument. This preserves JavaScript default-parameter behavior when later positional arguments are supplied. The GUI leaves optional arguments unchecked by default and serializes unchecked positions as `undefined`; this is not the same as passing `null`.
