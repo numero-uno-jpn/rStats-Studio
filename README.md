@@ -28,7 +28,7 @@ The worksheet uses **Jspreadsheet CE 5.0.4**, the MIT-licensed Community Edition
 
 The UI locale catalogue aligns with rStats.js: English, Japanese, Simplified Chinese, Korean, Spanish, German, French, and Brazilian Portuguese. Jspreadsheet/jSuites menu strings are also translated for these locales; its icon font is bundled locally rather than fetched from a third-party font server.
 
-The rStats.js `/locales` module localizes statistical `format`/`print` output; it does not automatically translate the Studio interface. UI translations therefore remain in the application catalogue.
+The rStats.js `/locales` module localizes statistical `format`/`print` output; it does not automatically translate the Studio interface. UI translations therefore remain in the application catalogue. Statistical results are displayed using rStats.js `format()` output directly for the selected locale. The Studio intentionally preserves the library's native wording, structure, and statistical terminology rather than replacing it with an application-owned result renderer.
 
 ## Development
 
