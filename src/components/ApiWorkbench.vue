@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { apiAreas, apiFunctionIndex } from '../data/rstats-api-catalogue.js';
+import { getOptionSchema } from '../data/rstats-option-schemas.js';
 import { executeApiFormula, formulaHelpExamples } from '../services/formula.js';
 import { loadRStats, loadRStatsArea } from '../services/rstats.js';
 import { toAnalysisData } from '../services/analysisData.js';
@@ -42,6 +43,7 @@ const filteredAreas = computed(() => apiAreas.map((area) => ({
   names: area.names.filter((name) => !search.value.trim() || name.toLowerCase().includes(search.value.trim().toLowerCase()) || area.label.toLowerCase().includes(search.value.trim().toLowerCase())),
 })).filter((area) => area.names.length));
 const currentArea = computed(() => apiAreas.find((area) => area.id === selectedArea.value) || apiAreas[0]);
+const selectedSchema = computed(() => getOptionSchema(selectedMethod.value));
 const methods = computed(() => filteredAreas.value.find((area) => area.id === selectedArea.value)?.names || currentArea.value.names);
 const firstColumn = computed(() => props.dataset.variables[0]?.name || '');
 
@@ -98,6 +100,50 @@ async function resolveArgument(argument) {
     catch (parseError) { throw new Error('Invalid JSON argument: ' + parseError.message); }
   }
   throw new Error('Unsupported argument type: ' + argument.kind);
+}
+function currentOptions() {
+  try {
+    const value = JSON.parse(optionsText.value || '{}');
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  } catch {
+    return {};
+  }
+}
+function optionValue(key) {
+  const options = currentOptions();
+  return Object.prototype.hasOwnProperty.call(options, key) ? options[key] : undefined;
+}
+function optionToken(option) {
+  const value = option && typeof option === 'object' ? option.value : option;
+  return String(value);
+}
+function optionLabel(option) {
+  return option && typeof option === 'object' ? option.label : String(option);
+}
+function setOptionValue(field, raw) {
+  const options = currentOptions();
+  if (raw === '') {
+    delete options[field.key];
+  } else if (field.type === 'number') {
+    const value = Number(raw);
+    if (!Number.isFinite(value)) return;
+    options[field.key] = value;
+  } else if (field.type === 'json') {
+    try { options[field.key] = JSON.parse(raw); }
+    catch { error.value = 'Invalid JSON for option ' + field.key; return; }
+  } else if (field.type === 'boolean') {
+    options[field.key] = raw === 'true';
+  } else {
+    const selected = field.options?.find((option) => optionToken(option) === raw);
+    let value = selected && typeof selected === 'object' ? selected.value : selected;
+    if (value === undefined) value = raw;
+    if (value === 'true') value = true;
+    else if (value === 'false') value = false;
+    else if (typeof value === 'string' && /^-?\\d+(?:\\.\\d+)?$/.test(value) && field.options?.some((option) => typeof (option && typeof option === 'object' ? option.value : option) === 'number')) value = Number(value);
+    options[field.key] = value;
+  }
+  optionsText.value = JSON.stringify(options, null, 2);
+  error.value = '';
 }
 function parseOptions() {
   let options;
@@ -211,7 +257,24 @@ watch(() => props.locale, async () => {
             <button type="button" class="api-remove" :aria-label="text.remove" @click="removeArgument(index)">×</button>
           </div>
           <div v-if="!argumentRows.length" class="api-no-arguments">{{ text.noResult }}</div>
-          <label class="api-options"><span>{{ text.options }}</span><textarea v-model="optionsText" rows="5" spellcheck="false">{}</textarea></label>
+          <div v-if="selectedSchema?.fields?.length" class="api-option-schema">
+            <h4>{{ selectedSchema.title }}</h4>
+            <div v-for="field in selectedSchema.fields" :key="field.key" class="api-option-field">
+              <label><span>{{ field.key }} <small v-if="field.default!==undefined">· default: {{ field.default===null?'automatic':field.default }}</small></span>
+                <select v-if="field.type==='select'" :value="optionValue(field.key)===undefined?'':String(optionValue(field.key))" @change="setOptionValue(field,$event.target.value)">
+                  <option value="">Use library default</option>
+                  <option v-for="option in field.options" :key="optionToken(option)" :value="optionToken(option)">{{ optionLabel(option) }}</option>
+                </select>
+                <select v-else-if="field.type==='boolean'" :value="optionValue(field.key)===undefined?'':String(optionValue(field.key))" @change="setOptionValue(field,$event.target.value)">
+                  <option value="">Use library default</option><option value="true">true</option><option value="false">false</option>
+                </select>
+                <input v-else-if="field.type==='number'" type="number" :min="field.min" :max="field.max" :step="field.step||'any'" :value="optionValue(field.key)??''" @change="setOptionValue(field,$event.target.value)" />
+                <textarea v-else-if="field.type==='json'" rows="2" :value="optionValue(field.key)===undefined?'':JSON.stringify(optionValue(field.key))" @change="setOptionValue(field,$event.target.value)" placeholder="[1, 2, 3]"></textarea>
+              </label>
+              <p>{{ field.description }}</p>
+            </div>
+          </div>
+          <label class="api-options"><span>{{ text.options }}</span><textarea v-model="optionsText" rows="5" spellcheck="false"></textarea></label>
           <p class="api-mode-hint">{{ text.modeHint }}</p>
           <button type="button" class="api-run" :disabled="running" @click="runGui">{{ running ? text.running : text.run }}</button>
         </div>
@@ -235,6 +298,6 @@ watch(() => props.locale, async () => {
 </template>
 
 <style scoped>
-.api-workbench{display:flex;flex-direction:column;gap:13px;min-width:0}.api-workbench-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;padding:4px 0 12px}.api-workbench-heading h2{margin:4px 0 6px;color:#172b4d;font-size:20px}.api-workbench-heading p{margin:0;color:#526171;font-size:12px;line-height:1.6}.api-workbench-heading a{white-space:nowrap;font-size:11px;font-weight:650}.api-eyebrow{color:#52677e;font-size:10px;font-weight:750;letter-spacing:.09em}.api-workbench-grid{display:grid;grid-template-columns:minmax(190px,250px) minmax(0,1fr);gap:13px;align-items:start}.api-catalogue,.api-editor{min-width:0;border:1px solid #d6dce3;border-radius:9px;background:#fff}.api-catalogue{padding:12px}.api-search,.api-area-select{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;color:#33465a;font-size:11px;font-weight:700}.api-search input,.api-area-select select{width:100%;min-height:36px;padding:7px 9px;border:1px solid #b6c1cd;border-radius:6px;background:#fff;color:#25364a;font-size:12px}.api-method-list{max-height:590px;overflow:auto;border-top:1px solid #e3e8ed;padding-top:7px}.api-method{display:block;width:100%;padding:7px 9px;border:1px solid transparent;border-radius:5px;background:transparent;color:#33465a;text-align:left;font:12px ui-monospace,SFMono-Regular,Consolas,monospace}.api-method:hover{background:#f0f5f9}.api-method.active{border-color:#b7d0e5;background:#eaf3fa;color:#124f7d;font-weight:700}.api-editor{padding:15px}.api-method-heading,.api-result-heading,.api-field-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.api-method-heading h3{margin:4px 0 0;color:#172b4d;font:600 18px ui-monospace,SFMono-Regular,Consolas,monospace}.api-state{padding:4px 8px;border-radius:20px;background:#eef3f7;color:#42566b;font-size:10px}.api-mode-tabs{display:flex;gap:5px;margin:15px 0 13px;padding-bottom:8px;border-bottom:1px solid #d6dce3}.api-mode-tabs button{padding:8px 11px;border:1px solid transparent;border-radius:6px;background:transparent;color:#42566b;font-size:11px;font-weight:650}.api-mode-tabs button.active{border-color:#b9cee0;background:#edf5fb;color:#124f7d}.api-field-heading{margin-bottom:9px;color:#273c53;font-size:12px}.api-add,.api-remove{border:1px solid #b6c1cd;border-radius:5px;background:#fff;color:#075da8;font-size:11px}.api-add{padding:6px 9px}.api-argument-row{display:grid;grid-template-columns:minmax(120px,.75fr) minmax(130px,1fr) 28px;gap:8px;align-items:end;padding:9px;margin-bottom:7px;border:1px solid #e1e6eb;border-radius:7px;background:#fbfcfd}.api-argument-row label,.api-options,.api-formula-editor label{display:flex;flex-direction:column;gap:5px;min-width:0;color:#526171;font-size:10px;font-weight:700}.api-argument-row select,.api-argument-row textarea,.api-options textarea,.api-formula-editor textarea{width:100%;min-height:34px;padding:7px 8px;border:1px solid #b6c1cd;border-radius:5px;background:#fff;color:#25364a;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}.api-argument-row textarea,.api-options textarea,.api-formula-editor textarea{resize:vertical}.api-argument-row input[type=file]{max-width:100%;font-size:10px}.api-remove{width:28px;height:31px;font-size:17px}.api-argument-binding{align-self:center;color:#075da8;font:12px ui-monospace,SFMono-Regular,Consolas,monospace}.api-no-arguments,.api-empty,.api-mode-hint,.api-scope-note{color:#526171;font-size:11px;line-height:1.6}.api-no-arguments{padding:12px;border:1px dashed #c8d1da;border-radius:6px}.api-options{margin-top:14px}.api-options textarea{font-size:11px}.api-mode-hint{margin:9px 0}.api-run{min-height:38px;padding:8px 14px;border:1px solid #1769aa;border-radius:6px;background:#1769aa;color:white;font-size:12px;font-weight:700}.api-run:disabled{opacity:.55;cursor:wait}.api-formula-editor>label{color:#33465a;font-size:11px}.api-formula-editor textarea{min-height:150px;background:#fbfcfd;font-size:13px}.api-examples{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.api-examples span{color:#526171;font-size:10px}.api-examples button{padding:5px 7px;border:1px solid #d6dce3;border-radius:5px;background:#f7f9fb;color:#075da8;font:10px ui-monospace,SFMono-Regular,Consolas,monospace}.api-result{margin-top:18px;padding-top:14px;border-top:1px solid #d6dce3}.api-result-heading{margin-bottom:9px;color:#172b4d;font-size:12px}.api-result-heading div{display:flex;gap:6px}.api-result-heading button{padding:5px 8px;border:1px solid #b6c1cd;border-radius:5px;background:#fff;color:#075da8;font-size:10px}.api-output{max-height:520px;overflow:auto;margin:0;padding:13px;border:1px solid #d6dce3;border-radius:6px;background:#f7f9fb;color:#25364a;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}.api-result details{margin-top:9px;color:#42566b;font-size:11px}.api-result summary{cursor:pointer;padding:6px 0}.api-error{padding:11px;border:1px solid #e5b8b8;border-radius:6px;background:#fff3f2;color:#8b1b20;font-size:11px}.api-error p{white-space:pre-wrap;overflow-wrap:anywhere}.api-scope-note{margin:0;padding:10px 12px;border-left:3px solid #1769aa;background:#edf5fb}
+.api-workbench{display:flex;flex-direction:column;gap:13px;min-width:0}.api-workbench-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;padding:4px 0 12px}.api-workbench-heading h2{margin:4px 0 6px;color:#172b4d;font-size:20px}.api-workbench-heading p{margin:0;color:#526171;font-size:12px;line-height:1.6}.api-workbench-heading a{white-space:nowrap;font-size:11px;font-weight:650}.api-eyebrow{color:#52677e;font-size:10px;font-weight:750;letter-spacing:.09em}.api-workbench-grid{display:grid;grid-template-columns:minmax(190px,250px) minmax(0,1fr);gap:13px;align-items:start}.api-catalogue,.api-editor{min-width:0;border:1px solid #d6dce3;border-radius:9px;background:#fff}.api-catalogue{padding:12px}.api-search,.api-area-select{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;color:#33465a;font-size:11px;font-weight:700}.api-search input,.api-area-select select{width:100%;min-height:36px;padding:7px 9px;border:1px solid #b6c1cd;border-radius:6px;background:#fff;color:#25364a;font-size:12px}.api-method-list{max-height:590px;overflow:auto;border-top:1px solid #e3e8ed;padding-top:7px}.api-method{display:block;width:100%;padding:7px 9px;border:1px solid transparent;border-radius:5px;background:transparent;color:#33465a;text-align:left;font:12px ui-monospace,SFMono-Regular,Consolas,monospace}.api-method:hover{background:#f0f5f9}.api-method.active{border-color:#b7d0e5;background:#eaf3fa;color:#124f7d;font-weight:700}.api-editor{padding:15px}.api-method-heading,.api-result-heading,.api-field-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.api-method-heading h3{margin:4px 0 0;color:#172b4d;font:600 18px ui-monospace,SFMono-Regular,Consolas,monospace}.api-state{padding:4px 8px;border-radius:20px;background:#eef3f7;color:#42566b;font-size:10px}.api-mode-tabs{display:flex;gap:5px;margin:15px 0 13px;padding-bottom:8px;border-bottom:1px solid #d6dce3}.api-mode-tabs button{padding:8px 11px;border:1px solid transparent;border-radius:6px;background:transparent;color:#42566b;font-size:11px;font-weight:650}.api-mode-tabs button.active{border-color:#b9cee0;background:#edf5fb;color:#124f7d}.api-field-heading{margin-bottom:9px;color:#273c53;font-size:12px}.api-add,.api-remove{border:1px solid #b6c1cd;border-radius:5px;background:#fff;color:#075da8;font-size:11px}.api-add{padding:6px 9px}.api-argument-row{display:grid;grid-template-columns:minmax(120px,.75fr) minmax(130px,1fr) 28px;gap:8px;align-items:end;padding:9px;margin-bottom:7px;border:1px solid #e1e6eb;border-radius:7px;background:#fbfcfd}.api-argument-row label,.api-options,.api-formula-editor label{display:flex;flex-direction:column;gap:5px;min-width:0;color:#526171;font-size:10px;font-weight:700}.api-argument-row select,.api-argument-row textarea,.api-options textarea,.api-formula-editor textarea{width:100%;min-height:34px;padding:7px 8px;border:1px solid #b6c1cd;border-radius:5px;background:#fff;color:#25364a;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}.api-argument-row textarea,.api-options textarea,.api-formula-editor textarea{resize:vertical}.api-argument-row input[type=file]{max-width:100%;font-size:10px}.api-remove{width:28px;height:31px;font-size:17px}.api-argument-binding{align-self:center;color:#075da8;font:12px ui-monospace,SFMono-Regular,Consolas,monospace}.api-no-arguments,.api-empty,.api-mode-hint,.api-scope-note{color:#526171;font-size:11px;line-height:1.6}.api-no-arguments{padding:12px;border:1px dashed #c8d1da;border-radius:6px}.api-option-schema{margin-top:14px;padding:12px;border:1px solid #dce3e9;border-radius:7px;background:#fbfcfd}.api-option-schema h4{margin:0 0 9px;color:#273c53;font-size:11px}.api-option-field{padding:8px 0;border-top:1px solid #e7ebef}.api-option-field label{display:flex;flex-direction:column;gap:5px;color:#33465a;font-size:11px;font-weight:700}.api-option-field label small{color:#657487;font-weight:400}.api-option-field select,.api-option-field input,.api-option-field textarea{width:100%;min-height:33px;padding:6px 8px;border:1px solid #b6c1cd;border-radius:5px;background:white;color:#25364a;font:11px ui-monospace,SFMono-Regular,Consolas,monospace}.api-option-field p{margin:4px 0 0;color:#657487;font-size:10px;line-height:1.5}.api-options{margin-top:14px}.api-options textarea{font-size:11px}.api-mode-hint{margin:9px 0}.api-run{min-height:38px;padding:8px 14px;border:1px solid #1769aa;border-radius:6px;background:#1769aa;color:white;font-size:12px;font-weight:700}.api-run:disabled{opacity:.55;cursor:wait}.api-formula-editor>label{color:#33465a;font-size:11px}.api-formula-editor textarea{min-height:150px;background:#fbfcfd;font-size:13px}.api-examples{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.api-examples span{color:#526171;font-size:10px}.api-examples button{padding:5px 7px;border:1px solid #d6dce3;border-radius:5px;background:#f7f9fb;color:#075da8;font:10px ui-monospace,SFMono-Regular,Consolas,monospace}.api-result{margin-top:18px;padding-top:14px;border-top:1px solid #d6dce3}.api-result-heading{margin-bottom:9px;color:#172b4d;font-size:12px}.api-result-heading div{display:flex;gap:6px}.api-result-heading button{padding:5px 8px;border:1px solid #b6c1cd;border-radius:5px;background:#fff;color:#075da8;font-size:10px}.api-output{max-height:520px;overflow:auto;margin:0;padding:13px;border:1px solid #d6dce3;border-radius:6px;background:#f7f9fb;color:#25364a;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}.api-result details{margin-top:9px;color:#42566b;font-size:11px}.api-result summary{cursor:pointer;padding:6px 0}.api-error{padding:11px;border:1px solid #e5b8b8;border-radius:6px;background:#fff3f2;color:#8b1b20;font-size:11px}.api-error p{white-space:pre-wrap;overflow-wrap:anywhere}.api-scope-note{margin:0;padding:10px 12px;border-left:3px solid #1769aa;background:#edf5fb}
 @media(max-width:900px){.api-workbench-grid{grid-template-columns:minmax(160px,210px) minmax(0,1fr)}}@media(max-width:700px){.api-workbench-heading{flex-direction:column}.api-workbench-grid{grid-template-columns:1fr}.api-method-list{max-height:190px}.api-argument-row{grid-template-columns:1fr 28px}.api-argument-row label:nth-child(2){grid-column:1}.api-remove{grid-column:2;grid-row:1}}
 </style>
