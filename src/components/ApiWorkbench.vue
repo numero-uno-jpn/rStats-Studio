@@ -430,7 +430,7 @@ watch(() => props.locale, async () => {
         <label class="api-search"><span>{{ text.search }}</span><input v-model="search" type="search" :placeholder="text.search" /></label>
         <label class="api-area-select"><span>{{ text.area }}</span><select :value="selectedArea" @change="chooseArea($event.target.value)"><option v-for="area in filteredAreas" :key="area.id" :value="area.id">{{ area.label }} ({{ area.names.length }})</option></select></label>
         <div class="api-method-list" role="listbox" :aria-label="text.method">
-          <button v-for="name in methods" :key="name" type="button" class="api-method" :class="{active:selectedMethod===name}" @click="chooseMethod(name)"><span>{{ name }}</span><small class="api-method-status" :class="'status-'+getApiMethodStatus(name)">{{ text[getApiMethodStatus(name)] }}</small></button>
+          <button v-for="name in methods" :key="name" type="button" class="api-method" :class="{active:selectedMethod===name}" @click="chooseMethod(name)"><span>{{ name }}</span><small class="api-method-status" :class="'status-'+getApiMethodStatus(name, selectedArea)">{{ text[getApiMethodStatus(name, selectedArea)] }}</small></button>
           <p v-if="!methods.length" class="api-empty">{{ text.noResult }}</p>
         </div>
       </aside>
