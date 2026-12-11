@@ -24,11 +24,12 @@ const yVariable = computed(() => props.dataset.variables.find((v) => v.id === yV
 const groupVariable = computed(() => props.dataset.variables.find((v) => v.id === groupVariableId.value));
 
 function initializeVariables() {
-  const allowedX = chartType.value === 'bar' ? props.dataset.variables.filter((v) => v.role !== 'id') : numericVariables.value;
+  const barVariables = categoricalVariables.value.length ? categoricalVariables.value : props.dataset.variables.filter((v) => v.role !== 'id');
+  const allowedX = chartType.value === 'bar' ? barVariables : numericVariables.value;
   const currentX = props.dataset.variables.find((v) => v.id === xVariableId.value);
   const currentXAllowed = chartType.value === 'bar' ? currentX && currentX.role !== 'id' : currentX && ['number', 'integer'].includes(currentX.type) && currentX.role === 'continuous';
   if (!currentXAllowed) {
-    xVariableId.value = (chartType.value === 'bar' ? categoricalVariables.value[0] : numericVariables.value[0])?.id || allowedX[0]?.id || '';
+    xVariableId.value = (chartType.value === 'bar' ? barVariables[0] : numericVariables.value[0])?.id || allowedX[0]?.id || '';
   }
   if (!yVariableId.value || !numericVariables.value.some((v) => v.id === yVariableId.value)) {
     yVariableId.value = numericVariables.value[1]?.id || numericVariables.value[0]?.id || '';
@@ -60,7 +61,7 @@ async function renderChart() {
     if (version !== renderVersion || !host.value) return;
     const Plot = plotModule;
     const data = validRows();
-    const width = Math.max(320, Math.floor(host.value.clientWidth || 640));
+    const width = Math.max(240, Math.floor(host.value.clientWidth || 640));
     let marks = [];
     let xLabel = xVariable.value?.label || xVariable.value?.name || '';
     let yLabel = yVariable.value?.label || yVariable.value?.name || '';
@@ -130,8 +131,9 @@ function downloadChart() {
 }
 
 watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, props.locale], renderChart);
-onMounted(renderChart);
-onBeforeUnmount(() => { renderVersion += 1; host.value?.replaceChildren(); });
+function handleResize() { renderChart(); }
+onMounted(() => { renderChart(); window.addEventListener('resize', handleResize); });
+onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); renderVersion += 1; host.value?.replaceChildren(); });
 </script>
 
 <template>
@@ -142,7 +144,7 @@ onBeforeUnmount(() => { renderVersion += 1; host.value?.replaceChildren(); });
     </div>
     <div class="chart-controls">
       <label><span>{{ t('chartType') }}</span><select v-model="chartType"><option value="histogram">{{ t('histogram') }}</option><option value="bar">{{ t('barChart') }}</option><option value="box">{{ t('boxplot') }}</option><option value="scatter">{{ t('scatterplot') }}</option><option value="line">{{ t('lineChart') }}</option></select></label>
-      <label v-if="chartType !== 'box'"><span>{{ t('xAxis') }}</span><select v-model="xVariableId"><option v-for="v in (chartType === 'bar' ? props.dataset.variables.filter((x) => x.role !== 'id') : numericVariables)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+      <label v-if="chartType !== 'box'"><span>{{ t('xAxis') }}</span><select v-model="xVariableId"><option v-for="v in (chartType === 'bar' ? (categoricalVariables.length ? categoricalVariables : props.dataset.variables.filter((x) => x.role !== 'id')) : numericVariables)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
       <label v-if="['scatter','line','box'].includes(chartType)"><span>{{ t('yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
       <label v-if="['scatter','box'].includes(chartType)"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
     </div>
