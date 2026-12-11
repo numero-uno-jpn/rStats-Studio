@@ -25,13 +25,14 @@ Target: `main` (not merged)
 - [x] Added 3 Playwright browser smoke tests covering the three-pane layout, Jspreadsheet initialization, CSV preview/confirmation, locale switching, and mobile navigation.
 - [x] Expanded Playwright coverage to include row insertion, variable creation/renaming, and local save/restore. The first run exposed a case-sensitive assertion mismatch in the test (not an application failure); the assertion was corrected. A fresh CI run for the corrected commit is still pending.
 - [x] GitHub Actions passed dependency installation, all 25 Node tests, Vite production build, and the original 3 Playwright smoke tests.
-- [x] Confirmed the latest completed npm audit reported zero vulnerabilities. CI now uses `npm ci` for lockfile-deterministic dependency installation.
+- [x] Confirmed the latest completed npm audit reported zero vulnerabilities.
+- [x] Reviewed the attempted `npm ci` switch: the repository has no package-lock.json, so CI correctly rejected it. Restored `npm install`; adding a committed lockfile remains a separate dependency-management task.
 - [x] Optimized production output with lazy-loaded Jspreadsheet and a single WOFF2 icon font. Latest measured output: main JS 136 KB (49 KB gzip), Jspreadsheet chunk 475 KB (126 KB gzip), icon font 128 KB.
 - [x] Added `DEVELOPMENT_PLAN.md`, `THIRD_PARTY_NOTICES.md`, and updated README/roadmap documentation.
 
 ## Remaining review items
 
-- [ ] Obtain a fresh CI result for the expanded 5-test Playwright suite after the assertion correction and `npm ci` workflow change.
+- [ ] Obtain a fresh CI result for the expanded 5-test Playwright suite after the assertion correction and the workflow configuration change.
 - [ ] Extend Playwright coverage to clipboard behavior, cell editing, row/column reordering, sort/filter, formula entry, and deeper responsive interactions.
 - [ ] Review Jspreadsheet toolbar wording with native-language readers in all eight locales.
 - [ ] Complete translation review for every remaining dialog, validation message, and analysis option.
