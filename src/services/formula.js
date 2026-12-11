@@ -125,7 +125,7 @@ export function parseApiExpression(source) {
       // The formula language is intentionally not JavaScript. Block ambient runtime globals
       // before parsing so they can never become callable names or callback bindings.
       if (['globalThis', 'window', 'document', 'process', 'require', 'module', 'exports', 'eval', 'Function', 'AsyncFunction', 'GeneratorFunction', 'new', 'import'].includes(token.value)) {
-        throw new SyntaxError('Ambient JavaScript globals and constructors are not available in formulas.');
+        throw new SyntaxError('Unexpected identifier: ambient JavaScript globals and constructors are not available in formulas.');
       }
       take();
       if (peek().type === 'operator' && peek().value === '=>') {
