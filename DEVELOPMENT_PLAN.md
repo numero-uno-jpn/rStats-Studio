@@ -789,3 +789,15 @@ A function that needs a file, model object, callback, random state, or specializ
 10. Publish the coverage dashboard and keep it current with every engine upgrade.
 
 The existing baseline phases remain valid for the worksheet, persistence, accessibility, and deployment work. This extension adds the full-API and Formula workstream and supersedes any interpretation that the seven prototype analyses or a curated subset constitute the final product.
+## Implementation decisions and current state (2026-12-12)
+
+The first API Workbench implementation establishes these shared mechanisms:
+
+- API inventory: all 17 published rStats.js 1.44.0 subpath entry points are represented. The generated declaration inventory contains 927 per-entry export names and 923 unique names before runtime filtering. Tests compare each declaration list with callable runtime exports and compare the six root-package areas with the root export surface.
+- Lazy loading: the Studio imports the same 17 package subpaths through one deduplicating loader. The former mixed monolithic-CDN/core-plus-tests loading path has been removed. The six root-package areas remain available through the existing analysis adapter.
+- GUI: method search, area navigation, guided positional arguments, dataset-column/data-frame/file/JSON/expression/previous-result bindings, curated controls for common method options, a generic typed key/value options builder, and an advanced raw JSON editor.
+- Formula: one-call API syntax, nested API calls, area-qualified duplicate exports, dataset bindings, previous-result chaining, arrays/objects, arithmetic, array indexing, and safe arrow callbacks. The parser uses an allowlist and does not evaluate arbitrary JavaScript.
+- Synchronization: the GUI serializes to Formula; Formula calls can be parsed back into GUI rows while preserving nested expressions. File handles remain a GUI-only input.
+- Documentation: docs/RSTATS_API_INVENTORY.md and docs/FORMULA_LANGUAGE.md define the API surface and expression contract.
+
+This is a foundation for full coverage, not completion. Every method still needs signature/option metadata, purpose-built controls where warranted, representative workflows, output presentation, and statistical validation. The generic typed option editor is the lossless fallback for options that do not yet have curated controls. Completion remains governed by the 100% public function/argument/option criteria in Section 11.
