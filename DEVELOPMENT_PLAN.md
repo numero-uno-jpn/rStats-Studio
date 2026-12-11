@@ -645,3 +645,10 @@ The rStats.js README documents its `/plot` entry as plot-ready data for Observab
 - Not yet complete: dedicated fixtures for each import format and metadata round-trips; worksheet selection summaries; full analysis catalogue; `toBlocks` UI renderer; Observable Plot chart workflow.
 
 Next priority: add real format fixtures and robust metadata mapping tests, then worksheet descriptive summaries and full task-based method discovery. Add Observable Plot as a direct pinned runtime dependency when the first chart feature is implemented.
+
+
+## Phase C first implementation slice — 2026-12-12
+
+The worksheet now has a compact column-summary panel directly beneath Jspreadsheet. For continuous numeric variables it calls the pinned rStats.js descriptive functions (n, mean, SD, median, minimum, maximum); for categorical/text variables it shows n, missing count, unique count, and the three most frequent values. The summary refreshes when the selected variable or canonical dataset revision changes.
+
+This is an initial column-level summary, not yet a selected-cell/range summary. Range-aware summaries and richer distribution charts remain planned. The panel must remain subordinate to the spreadsheet and must not obstruct cell editing. Browser verification is pending for this change.
