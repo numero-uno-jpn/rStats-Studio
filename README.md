@@ -1,19 +1,38 @@
 # rStats Studio
 
-A browser-based statistical workbench powered by [rStats.js](https://github.com/numero-uno-jpn/rStats.js).
+A modern, browser-based statistical workbench powered by [rStats.js](https://github.com/numero-uno-jpn/rStats.js).
 
-## Status
+**Live app:** https://numero-uno-jpn.github.io/rStats-Studio/
 
-Early development. The application is a static, client-side web app; data stays in the browser.
+## Current prototype
+
+- Editable data grid with a built-in clinical study example
+- CSV import
+- Descriptive statistics
+- Independent-samples Welch and Student t-tests
+- One-way ANOVA and rank-based tests
+- Pearson correlation
+- Simple linear regression
+- Frequency tables
+- English, Japanese, Simplified Chinese, Korean, Spanish, German, French and Portuguese UI locales
+- Browser-only analysis; imported data is not uploaded to an application server
+
+## Technology
+
+The prototype is a static HTML application with native browser JavaScript modules. It imports the pinned @numero-uno-jpn/rstats@1.43.0 browser bundle from jsDelivr. There is no build step or application backend.
 
 ## Development
 
-Open `index.html` through a local static HTTP server. The app loads the pinned rStats.js release from jsDelivr.
+Serve the repository root over HTTP (for example, with python -m http.server) and open the local address. Opening index.html directly as a file may block ES module imports.
 
 ## Deployment
 
-GitHub Pages is deployed automatically from the `main` branch by GitHub Actions.
+Pushes to main deploy the repository root to GitHub Pages using the workflow in .github/workflows/pages.yml.
+
+## Scope and limitations
+
+This is an early prototype, not yet a validated clinical or research analysis environment. Check each analysis against the rStats.js API and independent reference values before relying on it. Current CSV import is intentionally lightweight; Excel, SPSS, Stata and SAS import, missing-data controls, project persistence, and richer plots are future work.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See LICENSE.
