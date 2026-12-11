@@ -1,11 +1,12 @@
 <script setup>
-defineProps({
+const props = defineProps({
   blocks: { type: Array, default: () => [] },
+  locale: { type: String, default: 'en' },
 });
 function display(value) {
   if (value === null || value === undefined || value === '') return '—';
   if (typeof value === 'number') {
-    return new Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format(value);
+    return new Intl.NumberFormat(props.locale, { maximumFractionDigits: 6 }).format(value);
   }
   return String(value);
 }
