@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import Worksheet from './components/Worksheet.vue';
 import { createSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
@@ -31,6 +31,9 @@ const expandedAnalysisGroups = ref(['describe', 'compare']);
 const worksheetRef = ref(null);
 const pendingDataset = ref(null);
 const pendingImportFile = ref(null);
+const selectedSummary = ref(null);
+const summaryStatus = ref('idle');
+let summaryRequest = 0;
 const tx = computed(() => createTranslator(locale.value));
 const t = (key) => tx.value(key);
 const selectedVariable = computed(() => dataset.value.variables.find((v) => v.id === selectedVariableId.value));
@@ -77,6 +80,33 @@ function onWorksheetChange(rows) {
   dataset.value = { ...dataset.value, rows, revision: dataset.value.revision + 1 };
 }
 function onVariableSelect(id) { selectedVariableId.value = id; }
+async function refreshSelectedSummary() {
+  const request = ++summaryRequest;
+  const variable = selectedVariable.value;
+  if (!variable || !['number', 'integer'].includes(variable.type) || variable.role !== 'continuous') {
+    selectedSummary.value = null;
+    summaryStatus.value = 'idle';
+    return;
+  }
+  summaryStatus.value = 'loading';
+  try {
+    const api = await loadRStats();
+    if (request !== summaryRequest) return;
+    selectedSummary.value = summarize(getNumericValues(dataset.value, variable.name), api.core);
+    summaryStatus.value = 'ready';
+  } catch (error) {
+    if (request !== summaryRequest) return;
+    selectedSummary.value = null;
+    summaryStatus.value = 'error';
+  }
+}
+watch(() => [dataset.value.revision, selectedVariableId.value], refreshSelectedSummary);
+const selectedFrequencySummary = computed(() => {
+  const variable = selectedVariable.value;
+  if (!variable || ['number', 'integer'].includes(variable.type)) return null;
+  const values = dataset.value.rows.map((row) => row[variable.name]);
+  return buildFrequencyTable(values);
+});
 function addRow() {
   worksheetRef.value?.insertRow();
 }
@@ -339,7 +369,7 @@ function downloadResults() {
   URL.revokeObjectURL(url);
 }
 function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(JSON.stringify(analysisResult.value,null,2));}
-onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();});
+onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSelectedSummary();});
 </script>
 
 <template>
@@ -400,6 +430,20 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();});
       <div class="workspace-card">
         <div class="card-toolbar"><div><strong>{{ dataset.name }}</strong><span>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</span></div><button class="text-button" @click="addVariable">＋ {{ t('addColumn') }}</button></div>
         <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @reorder-variables="onVariableReorder"/>
+        <div v-if="selectedVariable" class="worksheet-stat-summary">
+          <div class="worksheet-stat-heading"><strong>{{ selectedVariable.label || selectedVariable.name }}</strong><span>{{ t('columnSummary') }}</span></div>
+          <div v-if="summaryStatus==='loading'" class="worksheet-stat-loading">{{ t('calculating') }}</div>
+          <div v-else-if="selectedSummary" class="worksheet-stat-grid">
+            <div v-for="key in ['n','mean','sd','median','min','max']" :key="key"><span>{{ t(key) }}</span><strong>{{ key==='n' ? selectedSummary[key] : formatNumber(selectedSummary[key]) }}</strong></div>
+          </div>
+          <div v-else-if="selectedFrequencySummary" class="worksheet-stat-grid">
+            <div><span>{{ t('n') }}</span><strong>{{ selectedFrequencySummary.n }}</strong></div>
+            <div><span>{{ t('missing') }}</span><strong>{{ selectedFrequencySummary.missing }}</strong></div>
+            <div><span>{{ t('unique') }}</span><strong>{{ selectedFrequencySummary.rows.length }}</strong></div>
+            <div v-for="row in selectedFrequencySummary.rows.slice(0,3)" :key="row.level"><span>{{ row.level }}</span><strong>{{ row.count }}</strong></div>
+          </div>
+          <div v-else class="worksheet-stat-loading">{{ t('selectNumericSummary') }}</div>
+        </div>
         <div class="card-footer"><span>{{ t('sampleNotice') }}</span><span>rStats.js 1.44.0</span></div>
       </div>
     </section>
