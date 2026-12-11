@@ -102,3 +102,15 @@ Add representative byte fixtures for each rStats.js reader family and verify met
 - [ ] Expand method-specific guided workflows and reference fixtures; catalogue presence alone is not an integration claim.
 
 Latest implementation commit at this update: be572da571d67a546591e6d690de3c60b0425236. CI push run 48890765085 and PR run 48890772833 were in progress when this note was written.
+
+
+## Autonomous continuation — 2026-12-12 08:xx JST
+
+- [x] Resumed from the existing handoff on `work/vue3-dashboard-foundation`; confirmed PR #1 remains draft and unmerged, and main is not the work target.
+- [x] Audited the latest API Workbench implementation and its declaration inventory: 17 entry points and 923 unique declared export names before runtime filtering.
+- [x] Investigated failing CI runs `48890765085` (push) and `48890772833` (PR). Both failed at `npm test`; 29/30 tests passed. The failing test showed that ambient JavaScript globals such as `globalThis` were not explicitly rejected by the formula parser.
+- [x] Hardened `src/services/formula.js` to reject ambient runtime globals and constructors at token parsing time. Commit: `894b5f7315f7bd7f75ecf1de51345ed25603a31b`.
+- [ ] Await and inspect CI for the parser hardening commit; do not claim build/browser validation until the new run passes.
+- [ ] Continue method-specific argument and option schemas. Current schemas are curated for a small high-value set; all other methods still fall back to generic argument rows and the lossless JSON options editor.
+
+Next autonomous work: verify the parser fix in CI, then expand guided argument/option metadata for common methods in coherent families while retaining direct Formula mode and the unrestricted lossless options JSON editor.
