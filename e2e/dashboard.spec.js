@@ -1,0 +1,55 @@
+import { test, expect } from '@playwright/test';
+
+test('dashboard renders three panes and initializes the worksheet', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  await page.goto('/rStats-Studio/');
+  await expect(page.locator('.sidebar')).toBeVisible();
+  await expect(page.locator('.main-column')).toBeVisible();
+  await expect(page.locator('.inspector')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Data worksheet');
+  await page.waitForFunction(() => {
+    const host = document.querySelector('.worksheet-host');
+    return !!host && host.children.length > 0;
+  });
+  expect(pageErrors).toEqual([]);
+});
+
+test('CSV import opens a preview and replaces the worksheet only after confirmation', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const csv = [
+    'patient_code,score,group',
+    'A001,1,Control',
+    'A002,2,Control',
+    'A003,3,Control',
+    'B001,4,Treatment',
+    'B002,5,Treatment',
+    'B003,6,Treatment',
+  ].join('\n');
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'clinical-fixture.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(csv),
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('6 rows');
+  await expect(dialog).toContainText('patient_code');
+  await page.getByRole('button', { name: 'Import data' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.workspace-card')).toContainText('6 rows');
+  await page.waitForFunction(() => {
+    const host = document.querySelector('.worksheet-host');
+    return !!host && host.textContent.includes('score');
+  });
+});
+
+test('locale selector changes the interface language and mobile navigation opens', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('データワークシート');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.mobile-menu')).toBeVisible();
+  await page.locator('.mobile-menu').click();
+  await expect(page.locator('.sidebar')).toHaveClass(/sidebar-open/);
+});
