@@ -37,13 +37,13 @@ jobs:
       - name: Run browser smoke tests
         run: npm run test:e2e
       - uses: actions/configure-pages@v5
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/vue3-dashboard-foundation'
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
           path: dist
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/vue3-dashboard-foundation') && github.event_name != 'pull_request'
     needs: build
     environment:
       name: github-pages
