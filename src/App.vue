@@ -27,6 +27,7 @@ const analysisStatus = ref('idle');
 const mobileNavOpen = ref(false);
 const worksheetRef = ref(null);
 const pendingDataset = ref(null);
+const pendingImportFile = ref(null);
 const tx = computed(() => createTranslator(locale.value));
 const t = (key) => tx.value(key);
 const selectedVariable = computed(() => dataset.value.variables.find((v) => v.id === selectedVariableId.value));
@@ -80,6 +81,7 @@ async function importDataFile(event) {
   const file = event.target.files?.[0];
   if (!file) return;
   try {
+    pendingImportFile.value = file;
     pendingDataset.value = await readDataFile(file);
   } catch (error) {
     window.alert(t('importError') + ' ' + error.message);
@@ -97,16 +99,26 @@ function applyDatasetDefaults(imported) {
   groupVariable.value = categorical?.id ?? '';
   frequencyVariable.value = categorical?.id ?? imported.variables[0]?.id ?? '';
 }
+async function changeImportSheet(sheet) {
+  if (!pendingImportFile.value) return;
+  try {
+    pendingDataset.value = await readDataFile(pendingImportFile.value, { xlsx: { sheet } });
+  } catch (error) {
+    window.alert(t('importError') + ' ' + error.message);
+  }
+}
 function confirmImport() {
   if (!pendingDataset.value) return;
   const imported = pendingDataset.value;
   dataset.value = { ...imported, revision: dataset.value.revision + 1 };
   applyDatasetDefaults(imported);
   pendingDataset.value = null;
+  pendingImportFile.value = null;
   section.value = 'data';
 }
 function cancelImport() {
   pendingDataset.value = null;
+  pendingImportFile.value = null;
 }
 function onVariableReorder(ids) {
   const ordered = ids.map((id) => dataset.value.variables.find((variable) => variable.id === id)).filter(Boolean);
@@ -431,6 +443,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();});
     <section class="import-dialog" role="dialog" aria-modal="true" aria-labelledby="import-preview-title">
       <div class="results-heading"><div><span class="eyebrow">{{ t('importData') }}</span><h2 id="import-preview-title">{{ t('importPreview') }}</h2></div><button class="icon-close" :aria-label="t('cancel')" @click="cancelImport">×</button></div>
       <p class="preview-summary">{{ pendingDataset.name }} · {{ pendingDataset.rows.length }} {{ t('rows') }} · {{ pendingDataset.variables.length }} {{ t('variables') }}</p>
+      <label v-if="pendingDataset.importMetadata?.availableSheets?.length > 1" class="import-sheet-select">{{ t('excelSheet') }} <select :value="pendingDataset.importMetadata.sheet" @change="changeImportSheet($event.target.value)"><option v-for="sheet in pendingDataset.importMetadata.availableSheets" :key="sheet" :value="sheet">{{ sheet }}</option></select></label>
       <p v-if="pendingDataset.importMetadata" class="preview-summary">{{ pendingDataset.importMetadata.sourceFormat }}<span v-if="pendingDataset.importMetadata.encoding"> · {{ pendingDataset.importMetadata.encoding }}</span><span v-if="pendingDataset.importMetadata.sheet"> · {{ pendingDataset.importMetadata.sheet }}</span></p>
       <ul v-if="pendingDataset.importMetadata?.warnings?.length" class="import-warnings"><li v-for="(warning,index) in pendingDataset.importMetadata.warnings" :key="index">{{ warning }}</li></ul>
       <div class="preview-table-wrap"><table class="preview-table"><thead><tr><th v-for="v in pendingDataset.variables.slice(0,8)" :key="v.id">{{ v.name }}</th></tr></thead><tbody><tr v-for="(row,index) in pendingDataset.rows.slice(0,6)" :key="row.__rowId || index"><td v-for="v in pendingDataset.variables.slice(0,8)" :key="v.id">{{ row[v.name] === null ? '—' : row[v.name] }}</td></tr></tbody></table></div>
