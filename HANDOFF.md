@@ -142,3 +142,23 @@ PR #1 remains draft; do not merge without explicit authorization. Do not modify 
 6. Update `PROGRESS.md` and this handoff after each meaningful work unit; rerun CI after each coherent change.
 
 Do not treat catalogue presence or generated metadata counts as proof that every method is fully integrated or statistically validated.
+
+
+## Optional-argument implementation checkpoint — 2026-12-12
+
+Latest validated implementation head: `f2832b62a701776a743df427c48181da56fe6069`.
+
+- Generated argument schemas merge parameters by position across every overload, using optionality from any overload. Curated presets overlay the generated positional list rather than hiding later arguments.
+- Optional GUI arguments have per-argument enable checkboxes in all eight locales. Disabled optional slots resolve to JavaScript `undefined`, preserving default-parameter behavior and positional alignment; they are not passed as `null`.
+- Formula mode supports the safe `undefined` literal and round-trips omitted optional slots.
+- The overloaded `quantile` API is covered by a browser test that switches GUI → Formula → GUI while preserving omitted optional `probs`.
+- Generated metadata test asserts optional positional parameters exist; 14/14 Playwright tests passed, as did Node tests, production build, Pages artifact upload, and preview deployment. Push run `48900956383`; PR run `48900959831`.
+- Zero-valued generated argument defaults now remain visible instead of being collapsed to empty strings.
+
+### Next tasks
+1. Add first-class rest-parameter handling, including safe Formula spread serialization and round-trip behavior. Until then, users can manually add positional rows with the universal Add argument control.
+2. Improve generated parameter-kind inference and dedicated vector/matrix/data-frame/callback/file renderers; keep JSON available as a lossless fallback.
+3. Add parity tests for optional arguments, rest arguments, and multiple overloads.
+4. Continue specialist result renderers and statistical validation, then import/export and persistence coverage.
+
+Do not claim every rStats.js argument or function is fully covered yet; the rest-parameter and specialized input workflows remain open.
