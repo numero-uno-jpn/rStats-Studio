@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci
+      - run: npm install
       - name: Summarize dependency audit
         run: |
           npm audit --json > /tmp/npm-audit.json || true
