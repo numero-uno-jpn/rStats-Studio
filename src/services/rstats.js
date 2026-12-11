@@ -1,4 +1,5 @@
 import { loadRStatsArea, loadRStatsAreas } from './rstats-areas.js';
+export { loadRStatsArea, loadRStatsAreas } from './rstats-areas.js';
 
 let apiPromise;
 
