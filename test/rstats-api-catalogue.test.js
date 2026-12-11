@@ -85,3 +85,15 @@ test('executes area-qualified function calls without ambiguity', async () => {
   };
   assert.equal(await executeApiFormula('descriptive.mean(score)', dataset), 2);
 });
+
+test('supports safe callbacks, arithmetic, vector indexing, and numerical methods', async () => {
+  const dataset = { variables:[], rows:[] };
+  const square = await executeApiExpression('x => x*x', dataset);
+  assert.equal(square(3), 9);
+  const integral = await executeApiFormula('integrate(x => Math.exp(-x*x), 0, 1)', dataset);
+  assert.ok(Math.abs(integral.value - 0.7468241328124271) < 1e-6);
+  const optimum = await executeApiFormula('optimize(x => (x - 1/3)^2, 0, 1)', dataset);
+  assert.ok(Math.abs(optimum.optimum - 1/3) < 1e-5);
+  const objective = await executeApiExpression('(x) => x[0]^2 + x[1]^2', dataset);
+  assert.equal(objective([3,4]), 25);
+});
