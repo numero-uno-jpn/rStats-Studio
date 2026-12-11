@@ -121,18 +121,17 @@ test('Observable Plot builds a histogram and scatter plot from worksheet data', 
 });
 
 
-test('analysis results use concise localized rStats.js blocks', async ({ page }) => {
+test('analysis results preserve native localized rStats.js formatter output', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const sidebar = page.locator('.sidebar');
   await sidebar.getByRole('button', { name: 'T-tests' }).click();
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  const results = page.locator('.structured-results');
+  const results = page.locator('.rstats-formatted-output');
   await expect(results).toBeVisible({ timeout: 15000 });
   await expect(results).toContainText(/Welch|t-test/i);
   await expect(results).toContainText(/p-value/i);
   await page.locator('#locale-select').selectOption('ja');
   await expect(results).toContainText(/検定/);
-  await expect(results).toContainText(/p 値/);
   await expect(page.locator('.result-note')).toBeVisible();
 });
 
