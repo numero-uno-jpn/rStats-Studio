@@ -21,6 +21,9 @@ const safeMathFunctions = {
   hypot:Math.hypot, 'Math.hypot':Math.hypot,
   length:(value) => value == null ? 0 : value.length ?? Object.keys(value).length,
 };
+function getSafeMathFunction(name) {
+  return Object.prototype.hasOwnProperty.call(safeMathFunctions, name) ? safeMathFunctions[name] : undefined;
+}
 
 function tokenize(source) {
   const tokens = [];
@@ -251,7 +254,7 @@ function createBindings(dataset, previousResult) {
 function collectApiCalls(node, names = new Set()) {
   if (!node || typeof node !== 'object') return names;
   if (node.type === 'call') {
-    if (!['column','col'].includes(node.name) && !safeMathFunctions[node.name]) {
+    if (!['column','col'].includes(node.name) && !getSafeMathFunction(node.name)) {
       if (!resolveApiFunction(node.name)) throw new ReferenceError('Unknown rStats.js function "' + node.name + '".');
       names.add(node.name);
     }
@@ -325,7 +328,7 @@ function evaluateCallbackNode(node, bindings, functions) {
   if (node.type === 'call') {
     const fn = node.name === 'column' || node.name === 'col'
       ? (name) => { if (!(name in bindings)) throw new ReferenceError('Unknown dataset column: ' + name); return bindings[name]; }
-      : safeMathFunctions[node.name] || functions.get(node.name);
+      : getSafeMathFunction(node.name) || functions.get(node.name);
     if (typeof fn !== 'function') throw new ReferenceError('Unknown callback function "' + node.name + '".');
     return fn(...node.args.map((arg) => evaluateCallbackNode(arg, bindings, functions)));
   }
@@ -383,7 +386,7 @@ export async function executeApiFormula(source, dataset, previousResult = null) 
 
 export function formulaHelpExamples(variableNames = []) {
   const [firstName = 'x', secondName = 'y'] = variableNames;
-  const column = (name) => /^[A-Za-z_$][A-Za-z0-9_$.-]*$/.test(name) ? name : 'column(' + JSON.stringify(name) + ')';
+  const column = (name) => /^[A-Za-z_$][A-Za-z0-9_$.]*$/.test(name) ? name : 'column(' + JSON.stringify(name) + ')';
   const term = (name) => /^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ? name : String.fromCharCode(96) + name + String.fromCharCode(96);
   const first = column(firstName);
   const second = column(secondName);
@@ -391,6 +394,7 @@ export function formulaHelpExamples(variableNames = []) {
     'mean(' + first + ')',
     'tTest(' + first + ', ' + second + ', { varEqual: false })',
     'lm(' + JSON.stringify(term(firstName) + ' ~ ' + term(secondName)) + ', data)',
-    'pnorm(1.96, { lowerTail: true })',
+    'integrate(x => Math.exp(-x*x), 0, 1)',
+    'uniroot(x => x*x - 2, 0, 2)',
   ];
 }
