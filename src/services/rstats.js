@@ -1,43 +1,41 @@
-const VERSION = '1.44.0';
-const CDN = 'https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@' + VERSION;
+import { loadRStatsArea, loadRStatsAreas } from './rstats-areas.js';
+
 let apiPromise;
-let plotPromise;
 
 export function loadRStatsPlot() {
-  if (!plotPromise) {
-    plotPromise = import(/* @vite-ignore */ CDN + '/dist/entries/plot.js').catch((error) => {
-      plotPromise = undefined;
-      throw new Error('rStats.js plot data functions could not be loaded: ' + error.message);
-    });
-  }
-  return plotPromise;
+  return loadRStatsArea('plot');
 }
 
 export function loadRStats() {
   if (!apiPromise) {
     apiPromise = Promise.all([
-      import(/* @vite-ignore */ CDN + '/dist/rstats.js'),
-      import(/* @vite-ignore */ CDN + '/dist/entries/format.js'),
-      import(/* @vite-ignore */ CDN + '/dist/entries/locales.js'),
-      import(/* @vite-ignore */ CDN + '/dist/entries/tests.js'),
-     ]).then(([core, formatApi, extraLocales, tests]) => ({
-      core,
-      tests,
-      formatResult(result, localeCode) {
-        const localeFactories = {
-          en: formatApi.localeEn,
-          ja: formatApi.localeJa,
-          zh: extraLocales.localeZh,
-          ko: extraLocales.localeKo,
-          es: extraLocales.localeEs,
-          de: extraLocales.localeDe,
-          fr: extraLocales.localeFr,
-          'pt-BR': extraLocales.localePt,
-        };
-        const factory = localeFactories[localeCode] || formatApi.localeEn;
-        return formatApi.format(result, { locale: factory() });
-      },
-    })).catch((error) => {
+      loadRStatsAreas(['distributions', 'tests', 'linalg', 'descriptive', 'numerics', 'special']),
+      loadRStatsArea('format'),
+      loadRStatsArea('locales'),
+    ]).then(([coreAreas, formatApi, extraLocales]) => {
+      const core = Object.assign({}, ...Object.values(coreAreas));
+      const tests = coreAreas.tests;
+      const localeFactories = {
+        en: formatApi.localeEn,
+        ja: formatApi.localeJa,
+        zh: extraLocales.localeZh,
+        ko: extraLocales.localeKo,
+        es: extraLocales.localeEs,
+        de: extraLocales.localeDe,
+        fr: extraLocales.localeFr,
+        'pt-BR': extraLocales.localePt,
+      };
+      return {
+        core,
+        tests,
+        formatApi,
+        localeFactories,
+        formatResult(result, localeCode, options = {}) {
+          const factory = localeFactories[localeCode] || localeFactories.en;
+          return formatApi.format(result, { locale: factory(), ...options });
+        },
+      };
+    }).catch((error) => {
       apiPromise = undefined;
       throw new Error('rStats.js could not be loaded: ' + error.message);
     });
