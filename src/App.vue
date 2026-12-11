@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import Worksheet from './components/Worksheet.vue';
 import ChartBuilder from './components/ChartBuilder.vue';
+import ResultBlocks from './components/ResultBlocks.vue';
 import { createSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
@@ -335,6 +336,7 @@ async function runAnalysis() {
     } else {
       throw new Error(t('comingSoon'));
     }
+    result.blocks = api.toBlocks(result.values, locale.value);
     const record = {
       id: crypto.randomUUID(), section: section.value, label: t(section.value),
       revision: dataset.value.revision, createdAt: new Date().toISOString(),
@@ -477,23 +479,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button></div></div>
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div>
         <template v-if="analysisResult&&!stale">
-          <div v-if="analysisResult.result.kind==='descriptives'" class="metric-grid">
-            <article v-for="key in ['n','mean','sd','median','min','max']" :key="key" class="metric-card"><span>{{ t(key) }}</span><strong>{{ key==='n'?analysisResult.result.values[key]:formatNumber(analysisResult.result.values[key]) }}</strong></article>
-          </div>
-          <template v-else-if="analysisResult.result.kind==='test'">
-            <div class="metric-grid"><article class="metric-card"><span>{{ t('statistic') }}</span><strong>{{ formatNumber(analysisResult.result.values.statistic) }}</strong></article><article class="metric-card"><span>{{ t('df') }}</span><strong>{{ formatNumber(analysisResult.result.values.parameter) }}</strong></article><article class="metric-card"><span>{{ t('p') }}</span><strong>{{ formatNumber(analysisResult.result.values.pValue) }}</strong></article></div>
-            <p class="result-detail">{{ analysisResult.result.groups.join(' vs ') }}</p>
-            <pre class="formatted-result">{{ analysisResult.result.formatted }}</pre>
-          </template>
-          <template v-else-if="analysisResult.result.kind==='frequencies'">
-            <div class="metric-grid"><article class="metric-card"><span>{{ t('count') }}</span><strong>{{ formatNumber(analysisResult.result.values.n) }}</strong></article><article class="metric-card"><span>{{ t('missing') }}</span><strong>{{ formatNumber(analysisResult.result.values.missing) }}</strong></article></div>
-            <p class="result-detail">{{ analysisResult.result.variable }}</p>
-            <div class="result-table-wrap"><table class="result-table"><thead><tr><th>{{ t('category') }}</th><th>{{ t('count') }}</th><th>{{ t('percent') }}</th></tr></thead><tbody><tr v-for="row in analysisResult.result.values.rows" :key="row.level"><td>{{ row.level }}</td><td>{{ row.count }}</td><td>{{ row.percent === null ? '—' : formatNumber(row.percent) + '%' }}</td></tr></tbody></table></div>
-          </template>
-          <template v-else-if="analysisResult.result.kind==='formatted'">
-            <p v-if="analysisResult.result.detail" class="result-detail">{{ analysisResult.result.detail }}</p>
-            <pre class="formatted-result">{{ analysisResult.result.formatted }}</pre>
-          </template>
+          <ResultBlocks :blocks="analysisResult.result.blocks" />
           <div class="result-note">{{ t('resultWarning') }}</div>
         </template>
         <div v-else-if="!analysisError" class="empty-state"><div class="empty-icon">∑</div><strong>{{ t('ready') }}</strong><p>{{ t('noResult') }}</p></div>
