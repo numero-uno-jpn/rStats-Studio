@@ -64,6 +64,14 @@ test('supports nested API calls and the documented model-formula form', async ()
   const fit = await executeApiFormula('lm("score ~ age", data)', dataset);
   assert.equal(fit.formula, 'score ~ age');
   assert.equal(fit.coefficients.length, 2);
-  const summary = await executeApiFormula('lmSummary(result)', dataset, fit);
-  assert.ok(summary);
+  const interval = await executeApiFormula('confint(result)', dataset, fit);
+  assert.ok(interval);
+});
+
+test('binds dataset columns with spaces through column()', async () => {
+  const dataset = {
+    variables: [{ id:'weight', name:'weight kg', type:'number', role:'continuous' }],
+    rows: [{ 'weight kg':1 }, { 'weight kg':2 }, { 'weight kg':3 }],
+  };
+  assert.equal(await executeApiFormula('mean(column("weight kg"))', dataset), 2);
 });
