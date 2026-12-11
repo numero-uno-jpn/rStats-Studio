@@ -3,7 +3,7 @@
 Updated: 2026-12-12  
 Working branch: work/vue3-dashboard-foundation  
 Latest documentation commit: 8a9d1ae53a49f1911508ecd028c7b4a07b62ca35  
-Latest feature/test commit: 499716a8502d18751100066f0350abdea8160fcc  
+Latest feature/test commit: e9efd87f5c08264a2d79c1d2263434defb3c025c  
 Pull request: https://github.com/numero-uno-jpn/rStats-Studio/pull/1 (draft; not merged)  
 Preview: https://numero-uno-jpn.github.io/rStats-Studio/
 
@@ -26,6 +26,7 @@ Preview: https://numero-uno-jpn.github.io/rStats-Studio/
 - [x] Updated import preview with source format and warnings; localized import and sheet-selection labels.
 - [x] Added a hierarchical expandable analysis catalogue with search by analysis name, synonyms, and research intent. Current catalogue includes the seven existing executable analyses; it is not yet the full rStats.js method catalogue.
 - [x] Added a Playwright test for hierarchical navigation and intent search.
+- [x] Added a worksheet-integrated column summary: rStats.js descriptive statistics for continuous numeric variables and count/missing/unique/top levels for categorical variables. It refreshes on data revision or selected-variable changes; CI verification is pending.
 - [x] Updated README, plan, progress, and handoff.
 
 ## Verification
@@ -51,11 +52,11 @@ Important limitation: The browser import test currently covers CSV only. The bin
 
 ## Current work unit
 
-The first product-direction implementation slice is complete and CI-verified: multi-format rStats.js reader wiring, Excel sheet selection, hierarchical analysis navigation, intent/synonym search, and six passing Playwright tests. The preview deployment from run 48878243706 succeeded. The preview currently serves the latest deployed branch commit from that run; subsequent documentation-only commits do not change application behavior.
+The first product-direction slice (multi-format reader wiring, Excel sheet selection, hierarchical navigation, and intent search) is CI-verified and deployed by run 48878243706. A second slice adds worksheet column summaries powered by rStats.js; runs 48878909869 and 48878915702 are currently validating this latest change. The binary file formats still require dedicated fixtures.
 
 ## Next autonomous action
 
-Add representative byte fixtures for each rStats.js reader family and verify the complete import pipeline, metadata fidelity, and warnings. Then implement worksheet selection summaries and expand the catalogue from the verified rStats.js method inventory. After that, add Observable Plot charting and the toBlocks concise-result renderer.
+First verify the worksheet summary change in the active CI runs. Then add representative byte fixtures for each rStats.js reader family and verify metadata fidelity and warnings. Expand the catalogue from the verified method inventory, then add Observable Plot charting and the toBlocks concise-result renderer.
 
 ## Operating rules
 
