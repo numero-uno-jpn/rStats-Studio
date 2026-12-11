@@ -126,3 +126,6 @@ Next autonomous work: verify the parser fix in CI, then expand guided argument/o
 - [ ] Verify the current head c8ad8f396d85ae2ffefa893921d98a4944e3401f with a fresh GitHub Actions run. The preceding run 48895114783 failed one test because the test passed an array to a scalar callback; the test has been corrected to call the callback per scalar observation. All other API-workbench Node tests in that run passed; build and browser steps were skipped after the test failure.
 - [ ] Verify the new Playwright browser tests and fix any navigation, rendering, or formula-mode issues they reveal.
 - [ ] Continue expanding method-specific argument and option schemas and validating the remaining API workflows.
+
+
+- CI follow-up: the run for parser commit `894b5f7` was cancelled when the subsequent progress/handoff documentation commits superseded it. The latest documentation checkpoint is now committed; inspect the new branch-head workflow run before further writes so it is not cancelled again.
