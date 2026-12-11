@@ -28,6 +28,20 @@ test('GUI and Formula modes preserve the selected function and arguments', async
   await expect(page.locator('.api-formula-editor textarea')).toHaveValue('mean(Score)');
 });
 
+test('GUI preserves omitted optional positional arguments when switching to Formula mode', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('.api-area-select select').selectOption('distributions');
+  await page.locator('.api-search input').fill('pnorm');
+  await page.locator('.api-method').filter({ hasText: /^pnorm/ }).click();
+  const optional = page.locator('.api-argument-row input[type="checkbox"]');
+  await expect(optional.first()).toBeVisible();
+  await expect(optional.first()).not.toBeChecked();
+  await page.getByRole('tab', { name: 'Formula / API call' }).click();
+  await expect(page.locator('.api-formula-editor textarea')).toContainText('undefined');
+  await page.getByRole('tab', { name: 'Guided GUI' }).click();
+  await expect(optional.first()).not.toBeChecked();
+});
+
 test('Formula mode supports safe callbacks for numerical integration', async ({ page }) => {
   await openApiWorkbench(page);
   await page.getByRole('tab', { name: 'Formula / API call' }).click();
