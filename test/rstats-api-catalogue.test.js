@@ -138,6 +138,11 @@ test('generated declaration metadata provides signatures and option fields', () 
   assert.ok(tTestOptions?.fields?.some((field) => field.key === 'varEqual'));
   const generatedTTestOptions = getGeneratedOptionSchema('tests','tTest');
   assert.ok(generatedTTestOptions === null || Array.isArray(generatedTTestOptions.fields));
+  const declarationGuided = apiAreas.flatMap((area) => area.names.map((name) => ({ area, name })))
+    .find(({ area, name }) => !['mean','sum','tTest','aov','kruskalTest','wilcoxTest','corTest','lm','confint','pnorm','integrate','optimize'].includes(name)
+      && (getGeneratedArgumentSchema(area.id, name)?.length || getGeneratedOptionSchema(area.id, name)?.fields?.length));
+  assert.ok(declarationGuided, 'at least one non-curated method must expose declaration-generated GUI guidance');
+  assert.equal(getApiMethodStatus(declarationGuided.name, declarationGuided.area.id), 'guided');
   const integrateArguments = getGeneratedArgumentSchema('numerics','integrate');
   assert.equal(integrateArguments?.[0]?.kind, 'expression');
   assert.ok(integrateArguments.some((argument) => argument.label === 'lower'));
