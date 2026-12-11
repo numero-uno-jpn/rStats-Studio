@@ -20,12 +20,13 @@ export function getGeneratedArgumentSchema(area, name) {
     };
   }).filter(Boolean);
   return parameters
-    .filter((parameter) => !parameter.rest && !/(?:Options|Control)\b/.test(parameter.type))
+    .filter((parameter) => !/(?:Options|Control)\b/.test(parameter.type))
     .map((parameter) => ({
       label:parameter.name,
       optional:Boolean(parameter.optional),
-      kind:parameter.kind || 'json',
-      value:parameter.defaultValue ?? '',
+      kind:parameter.rest ? 'json' : (parameter.kind || 'json'),
+      rest:Boolean(parameter.rest),
+      value:parameter.rest ? '[]' : (parameter.defaultValue ?? ''),
       role:/group|factor|treatment|arm|strata/i.test(parameter.name) ? 'categorical' : 'continuous',
       description:parameter.description || parameter.type,
     }));
