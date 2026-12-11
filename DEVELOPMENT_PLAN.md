@@ -631,7 +631,7 @@ The verified API inventory is maintained in [docs/RSTATS_CAPABILITY_MATRIX.md](d
 
 **Critical boundary:** rStats.js 1.44.0 exposes import readers but no file writers in its `/io` entry. Therefore the application will use rStats.js for every supported import format, while export remains an independent application/library capability. XLSX export and other writer formats must not be represented as rStats.js features.
 
-For readable output, the verified `/format` entry provides `format`, `toBlocks`, `resolveText`, and `print`. The concise default is `full: false`; `toBlocks` is the appropriate foundation for the Studio's own localized, accessible result UI. Numerical values must always be read from result properties, never parsed from formatted text.
+For readable output, the verified `/format` entry provides `format`, `toBlocks`, `resolveText`, and `print`. Studio's primary result view deliberately uses rStats.js `format` output directly, with the locale objects supplied by rStats.js. The library's formatting, terminology, and output conventions are part of the product showcase and must not be recreated by an application-owned renderer. `toBlocks` remains available as an optional future integration only if a concrete use case requires structured interaction that the native formatter cannot provide. Numerical values for computation must always be read from result properties, never parsed from formatted text.
 
 The rStats.js README documents its `/plot` entry as plot-ready data for Observable Plot and Plotly. Observable Plot 0.6.19 is present only as an upstream development dependency, so Studio must add its own pinned runtime dependency. See the capability matrix for detailed API evidence and integration constraints.
 
@@ -663,9 +663,9 @@ GitHub Actions PR validation run 48881268435 passed all eight Playwright tests, 
 **Boundary:** These are exploratory charts rendered directly from the canonical dataset. Statistical/model-specific plot data from rStats.js `/plot` (e.g. regression diagnostics, QQ, density, survival, forest, and time-series plots) remains a subsequent integration task. Do not duplicate statistical calculations inside the chart layer.
 
 
-## Implementation checkpoint — structured results and model diagnostics (2026-12-12)
+## Implementation checkpoint — native rStats.js output and model diagnostics (2026-12-12)
 
-The first output migration now uses rStats.js `toBlocks()` as the source of the default result presentation. Studio resolves the language-neutral text tokens with rStats.js `resolveText()` and renders title, line, fields, table, list, and note blocks as accessible application-owned UI. Concise blocks are retained for all eight supported locales so changing the UI language also changes an already displayed result. Developer-only notes are omitted. The raw numerical result remains separately available for calculations, downloads, and future exports.
+The result display uses rStats.js `format()` output directly. The application asks rStats.js to format the same numerical result for each of the eight supported locale objects and switches the displayed text when the UI language changes. The output is preserved in a whitespace-preserving text region; Studio does not parse, translate, reorder, or recreate the library's statistical presentation. The application retains the original result object separately for calculations, JSON export, and future interactions. An application-owned `toBlocks()` renderer was prototyped and then removed after product review: the library's native output is the more important showcase.
 
 The linear regression workflow now lazy-loads the pinned rStats.js `/plot` entry and calls `lmDiagnosticsData(fit)`. The four standard diagnostic panels (residuals vs fitted, normal Q–Q, scale-location, residuals vs leverage) are drawn with Observable Plot using only the plot-ready layers supplied by rStats.js. This keeps statistical derivation in rStats.js and visual rendering in Observable Plot.
 
