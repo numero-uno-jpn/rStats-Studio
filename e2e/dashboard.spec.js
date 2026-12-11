@@ -60,7 +60,7 @@ test('worksheet controls add a variable, rename it, and preserve the project loc
   await expect(workspace).toContainText(/5 Variables/);
 
   await page.getByRole('button', { name: /Add variable/ }).click();
-  await expect(workspace).toContainText(/6 Variables/;
+  await expect(workspace).toContainText(/6 Variables/);
 
   const variableName = page.locator('.inspector-input');
   await expect(variableName).toHaveValue('Variable 6');
@@ -71,7 +71,7 @@ test('worksheet controls add a variable, rename it, and preserve the project loc
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: /Save locally/ }).click();
   await page.reload();
-  await expect(workspace).toContainText('6 variables');
+  await expect(workspace).toContainText(/6 Variables/);
   await expect(page.locator('.worksheet-host')).toContainText('Notes');
 });
 
