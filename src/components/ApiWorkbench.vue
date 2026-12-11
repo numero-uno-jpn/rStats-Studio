@@ -82,7 +82,7 @@ function createArgumentRow(item) {
     id: crypto.randomUUID(),
     kind: item.kind,
     label: item.label,
-    value: item.kind === 'column' ? defaultColumn(item.role, item.offset || 0) : item.kind === 'formula' ? buildFormulaPreset(item.formula) : item.value || '',
+    value: item.kind === 'column' ? defaultColumn(item.role, item.offset || 0) : item.kind === 'formula' ? buildFormulaPreset(item.formula) : item.value ?? '',
     optional: Boolean(item.optional),
     enabled: !item.optional,
     file: null,
