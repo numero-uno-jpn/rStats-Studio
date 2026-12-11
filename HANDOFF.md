@@ -1,38 +1,50 @@
 # HANDOFF — rStats Studio
 
 Updated 2026-12-12
-Branch: `work/vue3-dashboard-foundation` only. Never modify `main` or merge PR #1 without explicit permission.
-PR: https://github.com/numero-uno-jpn/rStats-Studio/pull/1 (draft)
+Repository: https://github.com/numero-uno-jpn/rStats-Studio
+Working branch: `work/vue3-dashboard-foundation` only.
+PR #1: https://github.com/numero-uno-jpn/rStats-Studio/pull/1 (draft, do not merge without explicit authorization)
 Preview: https://numero-uno-jpn.github.io/rStats-Studio/
 
-## Current implementation
-- Vue 3.5.47 + Vite 8.4.2; Jspreadsheet CE 5.0.4 + jSuites 5.12.0; rStats.js 1.44.0; Observable Plot 0.6.19 (ISC); eight locales.
-- rStats.js `/io` reader adapter: CSV, CSV2, TSV, TXT, XLSX, SAS7BDAT, XPT, SAV, ZSAV, POR, DTA. Excel sheet selection. Metadata fidelity and binary fixtures remain incomplete. rStats.js `/io` provides readers, not writers.
-- Hierarchical catalogue and intent/synonym search; only seven existing analyses are executable. Expand from verified rStats.js inventory with honest status.
-- Worksheet summaries: numeric n/mean/SD/median/min/max; categorical n/missing/unique/top values. Jspreadsheet `onselection` now captures selected row range and summaries use that interval; add browser test and verify indexes under sort/filter.
-- Observable Plot builder: histogram, bar/count, box, scatter, line.
-- Results use rStats.js `format()` output directly. Native formatted text is retained for all eight locales and switched with the UI locale; do not replace this with an application-owned structured renderer. The original result object remains available for JSON export.
-- Regression attaches rStats.js `/plot` `lmDiagnosticsData` and displays four Observable Plot diagnostic panels.
+## Product direction
+The goal is a multilingual browser-based statistical workbench and, importantly, a showcase for the full rStats.js capabilities. Prefer direct use of rStats.js public APIs, locale objects, formatted output, and plot-data functions. Avoid rebuilding library functionality in Studio unless there is a clear UX reason. Statistical correctness and transparent implementation status take precedence over the number of visible methods.
 
-## Latest commits
-App source/test: `8649b828dd8b988fa2815f5f55fa17740f6bc8c9`
-Plan: `959e1d36c8782568a722321fbf75109e1e7ff213`
-Progress: `4efa6276b01f83eba414c612f8f27e07c1c98f3f`
+## Current stack
+Vue 3.5.47, Vite 8.4.2, Jspreadsheet CE 5.0.4, jSuites 5.12.0, rStats.js 1.44.0, Observable Plot 0.6.19 (ISC). Eight locales: en, ja, zh, ko, es, de, pt-BR, fr. Static Pages deployment; data remains browser-local. Jspreadsheet Pro APIs are out of scope.
+
+## Current implementation
+- rStats.js /io readers wired for CSV/CSV2, TSV/TSV2, TXT, XLSX, SAS7BDAT, XPT, SAV, ZSAV, POR, DTA. Excel sheet selection; metadata preservation needs real format fixtures.
+- Hierarchical method catalogue and intent/synonym search; currently seven executable analyses only. Expand from verified rStats.js API inventory.
+- Worksheet summaries for numeric and categorical variables. Jspreadsheet selection range is captured and row-range summaries are implemented, but need browser interaction tests and sort/filter index verification.
+- Observable Plot exploratory chart builder: histogram, bar/count, box, scatter, line.
+- Regression uses rStats.js /plot lmDiagnosticsData and displays four diagnostic panels via Observable Plot.
+- Primary result display uses rStats.js format() output directly. The wrapper builds output for all eight rStats.js locale objects; UI language selects the corresponding native formatter text. Preserve wording, headings, terminology, tables and spacing. Do not parse or re-render formatted output.
+- The original result object remains available for JSON export and calculations. Do not derive values from the formatted text.
+- An application-owned toBlocks renderer was prototyped and removed following product review. Do not restore it as the default output.
+
+## Latest work
+- Native formatter integration: `2db961fb2b58251d7e8d57d77355f45951ec3ecc`
+- Formatter browser test: `1daa64ab05ad9324613f7b5ef3b6419e370f3dac`
+- Removed ResultBlocks: `9acf61a84936c2122303e48f206717401b2701c0`
+- Capability matrix update: `3a0c7b80bb49203d62664d2342486072a666de1f`
+- Plan: `09c00a39309152f7d2e80ae09b61137d2b8c5806`
+- Progress: `f62909c8f5f04c0be7a01dc9afa8ddbd3950feeb`
 
 ## Validation
-PR Actions run `48883741185` was still running when this handoff was written. Recheck its result and logs; do not call new result/diagnostic/range work verified until all tests pass. Previous chart baseline passed run `48881268435` (8 Playwright tests).
+Latest Pages workflow on the work branch: run `48884993166` (pending at handoff update). Earlier native-output run `48884753388` passed npm tests and Vite build but was cancelled during Playwright browser installation when a newer push superseded it. Another PR run was similarly cancelled. Recheck latest Actions before claiming the browser test passed.
 
-## Next work
-1. Verify run 48883741185, fix failures, verify Pages deployment.
-2. Add browser range-selection test; verify row indices after sort/filter.
-3. Add real byte fixtures for XLSX, SAS7BDAT, XPT, SAV/ZSAV/POR, DTA and delimited edge cases; verify labels, formats, value labels, tagged/user missing values, row names, dates, encoding, selected sheet and warnings.
-4. Expand the catalogue from pinned rStats.js exports/ROADMAP: task families, plain-language descriptions, synonyms, variable requirements, implemented/planned status.
-5. Add rStats.js `/plot` adapters for distribution, survival, time series, and more model families.
-6. Complete detailed results, result export, reference-based statistical tests, missing-data behavior, accessibility, localization, performance.
-7. Update DEVELOPMENT_PLAN.md, PROGRESS.md, HANDOFF.md after each work unit.
+## Next autonomous work
+1. Confirm latest Actions run, including Playwright tests and Pages deployment.
+2. Expand the method catalogue from the pinned rStats.js README/API and ROADMAP: distributions, descriptive/statistical summaries, hypothesis tests, contingency tables, multiple comparisons, ANOVA, effect sizes/power, GLM, mixed models, survival, meta-analysis, multivariate, time series, causal inference, control charts, plot data. Label each accurately as integrated or available in engine but not yet wired into a Studio workflow.
+3. Integrate more rStats.js functions directly: descriptive distributions, robust/paired/multiple-comparison tests, GLM, repeated/mixed models, survival, meta-analysis, multivariate, time series, power/sample size. Use the native formatter and native locale objects for results.
+4. Showcase rStats.js /plot data functions beyond lm diagnostics: distribution/QQ, survival, forest, time series, Bland–Altman, control charts, as supported by pinned release.
+5. Add real import fixtures for XLSX, SAS, SPSS, Stata and delimited edge cases; verify labels, formats, value labels, tagged/user missing values, row names, dates, encoding, sheet selection, warnings.
+6. Add browser tests for worksheet editing, range selection, sorting/filtering, import formats, and locale switching.
+7. Update DEVELOPMENT_PLAN.md, PROGRESS.md, HANDOFF.md after each meaningful unit.
 
-Keep all data in-browser; no telemetry/server upload. Preserve Jspreadsheet CE license boundary. Pin dependencies. Correctness before feature count.
-
-## Product decision: result presentation
-
-The primary result display MUST preserve rStats.js `format()` output directly. Generate the native formatter output for each of the eight locale objects and display the active locale's output as preformatted text. Do not parse the formatted text, convert it into application-owned cards/tables, or translate/rewrite its terminology. The temporary `toBlocks()` UI experiment was reverted. Use `toBlocks()` only if a future concrete interaction requires it and keep native formatted text as the default showcase.
+## Constraints
+- Work only on `work/vue3-dashboard-foundation`; never modify or push to `main`.
+- Do not merge PR #1 without explicit authorization.
+- Keep data in-browser; no telemetry or application-server uploads.
+- Keep dependencies exact-pinned and preserve CE licensing.
+- Showcase rStats.js itself; do not duplicate its formatting, statistical methods, or plot-data calculations in application code.
