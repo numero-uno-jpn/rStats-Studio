@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { apiAreas, apiFunctionIndex, apiFunctionCandidates, resolveApiFunction } from '../src/data/rstats-api-catalogue.js';
 import { getApiMethodStatus } from '../src/data/rstats-api-status.js';
+import { getApiSignature, getGeneratedArgumentSchema, getGeneratedOptionSchema } from '../src/data/rstats-api-signatures.js';
+import { apiSignatures } from '../src/data/rstats-api-signatures.generated.js';
 import { executeApiExpression, executeApiFormula, parseApiCall } from '../src/services/formula.js';
 
 test('the generated catalogue has every expected rStats.js entry point', () => {
@@ -124,4 +126,16 @@ test('every catalogued method has an explicit capability status', () => {
   assert.equal(getApiMethodStatus('mean'), 'smokeTested');
   assert.equal(getApiMethodStatus('glm'), 'guided');
   assert.equal(getApiMethodStatus('rma'), 'generic');
+});
+
+test('generated declaration metadata provides signatures and option fields', () => {
+  assert.equal(Object.keys(apiSignatures).length, 17);
+  const mean = getApiSignature('descriptive','mean');
+  assert.ok(mean?.signatures?.length);
+  assert.ok(mean.signatures[0].params.some((parameter) => parameter.name === 'x'));
+  const tTestOptions = getGeneratedOptionSchema('tests','tTest');
+  assert.ok(tTestOptions?.fields?.some((field) => field.key === 'varEqual'));
+  const integrateArguments = getGeneratedArgumentSchema('numerics','integrate');
+  assert.equal(integrateArguments?.[0]?.kind, 'expression');
+  assert.ok(integrateArguments.some((argument) => argument.label === 'lower'));
 });
