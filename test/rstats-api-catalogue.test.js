@@ -36,6 +36,7 @@ test('parses nested calls, arrays, strings, and option objects', () => {
   assert.equal(ast.type, 'call');
   assert.equal(ast.name, 'tTest');
   assert.equal(ast.args.length, 3);
+  assert.equal(parseApiCall('pnorm(1, undefined, 2)').args[1].value, undefined);
   assert.equal(ast.args[0].name, 'score');
   assert.equal(ast.args[1].type, 'array');
   assert.equal(ast.args[2].type, 'object');
@@ -143,6 +144,9 @@ test('generated declaration metadata provides signatures and option fields', () 
       && (getGeneratedArgumentSchema(area.id, name)?.length || getGeneratedOptionSchema(area.id, name)?.fields?.length));
   assert.ok(declarationGuided, 'at least one non-curated method must expose declaration-generated GUI guidance');
   assert.equal(getApiMethodStatus(declarationGuided.name, declarationGuided.area.id), 'guided');
+  const optionalArguments = apiAreas.flatMap((area) => area.names.map((name) => ({ area, name, schema:getGeneratedArgumentSchema(area.id, name) })))
+    .find((item) => item.schema?.some((parameter) => parameter.optional));
+  assert.ok(optionalArguments, 'optional positional parameters must be exposed in generated GUI schemas');
   const integrateArguments = getGeneratedArgumentSchema('numerics','integrate');
   assert.equal(integrateArguments?.[0]?.kind, 'expression');
   assert.ok(integrateArguments.some((argument) => argument.label === 'lower'));
