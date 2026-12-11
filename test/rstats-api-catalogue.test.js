@@ -101,7 +101,7 @@ test('supports safe callbacks, arithmetic, vector indexing, and numerical method
 test('preserves and invokes a previous callback result in chained formulas', async () => {
   const dataset = { variables:[], rows:[] };
   const increment = await executeApiExpression('x => x + 1', dataset);
-  assert.equal(await executeApiFormula('mean(result([1, 2, 3]))', dataset, increment), 3);
+  assert.equal(await executeApiFormula('mean([result(1), result(2), result(3)])', dataset, increment), 3);
 });
 
 test('the package root export surface is exactly covered by the six core areas', async () => {
