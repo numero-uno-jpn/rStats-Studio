@@ -44,7 +44,7 @@ Important limitation: The browser import test currently covers CSV only. The bin
 - [x] Add selected-row-range descriptive summaries in the Jspreadsheet workspace (selected numeric variable; categorical frequency summary limited to selected rows). Multi-column per-variable summaries and richer data-quality indicators remain open.
 - [ ] Add format-specific import fixtures for XLSX, SAS, SPSS, Stata, and delimited edge cases; verify labels, value labels, user/tagged missing values, row names, dates, encoding, and warnings.
 - [ ] Integrate asFactor for explicit handling of labelled categorical variables while preserving original codes and reversibility.
-- [x] Migrate the primary result renderer to rStats.js toBlocks/resolveText with concise default blocks (title, line, fields, table, list, note), developer notes filtered, and all eight locales retained.
+- [x] Use rStats.js `format()` output directly as the primary result renderer; generate native formatted output for all eight rStats.js locales and switch the displayed output with the UI locale. The application does not reinterpret or recreate the library's output.
 - [x] Phase E first slice: five Observable Plot chart types are implemented and verified. rStats.js /plot adapters for analysis/model diagnostics remain open.
 - [x] Add Observable Plot as an exact-pinned application runtime dependency; the initial chart builder is implemented.
 - [x] Connect rStats.js /plot lmDiagnosticsData to regression results and render four standard diagnostic panels with Observable Plot.
@@ -59,7 +59,7 @@ The first product-direction slice (multi-format reader wiring, Excel sheet selec
 
 ## Next autonomous action
 
-Add representative byte fixtures for each rStats.js reader family and verify metadata fidelity and warnings. Expand the catalogue from the verified method inventory, then add Observable Plot charting and the toBlocks concise-result renderer.
+Add representative byte fixtures for each rStats.js reader family and verify metadata fidelity and warnings. Expand the catalogue from the verified method inventory and add more rStats.js-native output/plot demonstrations.
 
 ## Operating rules
 
@@ -73,9 +73,17 @@ Add representative byte fixtures for each rStats.js reader family and verify met
 
 ## Structured result / plot / range milestone — 2026-12-12
 
-- [x] Added a locale-aware rStats.js `toBlocks` adapter using `resolveText`; the primary result view renders structured blocks instead of formatted text.
-- [x] Retained concise result blocks for all eight locales so existing results switch language with the UI.
+- [x] Reverted the application-owned `toBlocks` renderer after product review; native rStats.js formatted text is the primary output and showcase.
 - [x] Added regression diagnostic data from the pinned rStats.js `/plot` entry via `lmDiagnosticsData`.
 - [x] Added four Observable Plot diagnostic panels: residuals vs fitted, normal Q–Q, scale-location, and residuals vs leverage.
 - [x] Captured Jspreadsheet CE selection rectangles and limited selected-variable summaries to the selected row interval.
 - [ ] Add browser interaction coverage for range selection and confirm the latest CI run before marking these additions verified.
+
+
+## Output direction refinement — 2026-12-12
+
+- [x] Reverted the application-owned structured result renderer and removed its component/styles.
+- [x] Primary output now comes directly from rStats.js `format()`; locale variants are generated using rStats.js locale definitions and the active locale selects the corresponding native output.
+- [x] Kept raw result objects independently for JSON download/copy and further analysis.
+- [x] Kept rStats.js `/plot` model diagnostics as a showcase of the library's plot-data API; Observable Plot remains the rendering layer.
+- [ ] Verify the new native-output path in CI and confirm the Japanese and English formatter output for representative analyses.
