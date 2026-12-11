@@ -41,12 +41,13 @@ Important limitation: The browser import test currently covers CSV only. The bin
 ## Remaining work by phase
 
 - [ ] Expand the analysis catalogue using verified rStats.js exports, with implemented/planned status, plain-language explanations, input requirements, and better question-based discovery.
-- [ ] Add selected-column/range descriptive summaries, missingness, category counts, and data-quality indicators inside the Jspreadsheet workspace.
+- [x] Add selected-row-range descriptive summaries in the Jspreadsheet workspace (selected numeric variable; categorical frequency summary limited to selected rows). Multi-column per-variable summaries and richer data-quality indicators remain open.
 - [ ] Add format-specific import fixtures for XLSX, SAS, SPSS, Stata, and delimited edge cases; verify labels, value labels, user/tagged missing values, row names, dates, encoding, and warnings.
 - [ ] Integrate asFactor for explicit handling of labelled categorical variables while preserving original codes and reversibility.
-- [ ] Migrate concise result display toward rStats.js toBlocks; keep a detailed view and never parse formatted text for numerical values.
+- [x] Migrate the primary result renderer to rStats.js toBlocks/resolveText with concise default blocks (title, line, fields, table, list, note), developer notes filtered, and all eight locales retained.
 - [x] Phase E first slice: five Observable Plot chart types are implemented and verified. rStats.js /plot adapters for analysis/model diagnostics remain open.
-- [ ] Add Observable Plot as an exact-pinned application runtime dependency and implement chart creation backed by rStats.js /plot functions.
+- [x] Add Observable Plot as an exact-pinned application runtime dependency; the initial chart builder is implemented.
+- [x] Connect rStats.js /plot lmDiagnosticsData to regression results and render four standard diagnostic panels with Observable Plot.
 - [ ] Extend Playwright coverage for cell editing, clipboard, sorting/filtering, row/column operations, Excel sheet choice, and import formats.
 - [ ] Complete statistical edge-case/missing-data tests, assumptions, effect sizes, confidence intervals, and independent reference validation.
 - [ ] Complete eight-language review, accessibility, responsive behavior, dependency review, and performance work.
@@ -68,3 +69,13 @@ Add representative byte fixtures for each rStats.js reader family and verify met
 - Keep statistical computation in rStats.js; any worksheet-only summaries must have independent fixtures.
 - Keep datasets and results local; do not introduce telemetry or server uploads.
 - Use exact pinned dependency versions and preserve Jspreadsheet CE licensing/API boundaries.
+
+
+## Structured result / plot / range milestone — 2026-12-12
+
+- [x] Added a locale-aware rStats.js `toBlocks` adapter using `resolveText`; the primary result view renders structured blocks instead of formatted text.
+- [x] Retained concise result blocks for all eight locales so existing results switch language with the UI.
+- [x] Added regression diagnostic data from the pinned rStats.js `/plot` entry via `lmDiagnosticsData`.
+- [x] Added four Observable Plot diagnostic panels: residuals vs fitted, normal Q–Q, scale-location, and residuals vs leverage.
+- [x] Captured Jspreadsheet CE selection rectangles and limited selected-variable summaries to the selected row interval.
+- [ ] Add browser interaction coverage for range selection and confirm the latest CI run before marking these additions verified.
