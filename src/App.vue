@@ -10,7 +10,7 @@ import { readDataFile } from './services/rstats-io.js';
 import { validateDataset } from './data/validation.js';
 import { toAnalysisData } from './services/analysisData.js';
 import { buildFrequencyTable } from './services/frequencies.js';
-import { loadRStats, summarize } from './services/rstats.js';
+import { loadRStats, loadRStatsPlot, summarize } from './services/rstats.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 
 const dataset = ref(createSampleDataset());
@@ -331,7 +331,8 @@ async function runAnalysis() {
         result = { kind: 'formatted', values, detail: t('correlation'), formatted: api.formatResult(values, locale.value) };
       } else {
         const values = rs.lm(y + ' ~ ' + x, data);
-        result = { kind: 'formatted', values, detail: t('regression'), formatted: api.formatResult(values, locale.value) };
+        const plotApi = await loadRStatsPlot();
+        result = { kind: 'formatted', values, plotData: plotApi.lmDiagnosticsData(values), detail: t('regression'), formatted: api.formatResult(values, locale.value) };
       }
     } else {
       throw new Error(t('comingSoon'));
