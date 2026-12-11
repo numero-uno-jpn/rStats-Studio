@@ -159,6 +159,7 @@ async function resolveArgument(argument) {
     return value;
   }
   if (argument.kind === 'number') {
+    if (String(argument.value ?? '').trim() === '') throw new Error('Enter a finite number for ' + argument.label + '.');
     const value = Number(argument.value);
     if (!Number.isFinite(value)) throw new Error('Enter a finite number for ' + argument.label + '.');
     return value;
@@ -398,7 +399,12 @@ function argumentToFormula(argument) {
     if (!Array.isArray(values)) throw new Error('A rest parameter must be an array of positional arguments.');
     return values.map((value) => value === undefined ? 'undefined' : JSON.stringify(value));
   }
-  if (argument.kind === 'number') return String(Number(argument.value));
+  if (argument.kind === 'number') {
+    if (String(argument.value ?? '').trim() === '') throw new Error('Enter a number for ' + argument.label + '.');
+    const value = Number(argument.value);
+    if (!Number.isFinite(value)) throw new Error('Enter a finite number for ' + argument.label + '.');
+    return String(value);
+  }
   if (argument.kind === 'boolean') return argument.value === true || argument.value === 'true' ? 'true' : 'false';
   if (argument.kind === 'string') return JSON.stringify(String(argument.value ?? ''));
   if (argument.kind === 'enum') {
@@ -481,6 +487,14 @@ function syncFormulaToGui() {
       if (node) {
         const row = nodeToGuiArgument(node, index, resolved.functionName);
         const optional = Boolean(item.optional);
+        if (node.type === 'literal' && ['number','boolean','string','enum'].includes(item.kind)) {
+          row.kind = item.kind;
+          row.value = String(node.value);
+        } else if (node.type === 'array' && ['vector','matrix'].includes(item.kind)) {
+          row.kind = isPlainValueNode(node) ? item.kind : 'expression';
+          row.value = isPlainValueNode(node) ? JSON.stringify(astToPlainValue(node), null, 2) : astToSource(node);
+        }
+        row.values = item.values || [];
         rows.push({ ...row, optional, enabled: !optional || !(node.type === 'literal' && node.value === undefined) });
       } else if (item.optional) {
         rows.push(createArgumentRow(item));
