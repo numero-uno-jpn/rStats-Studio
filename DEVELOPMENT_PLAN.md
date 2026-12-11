@@ -634,3 +634,14 @@ The verified API inventory is maintained in [docs/RSTATS_CAPABILITY_MATRIX.md](d
 For readable output, the verified `/format` entry provides `format`, `toBlocks`, `resolveText`, and `print`. The concise default is `full: false`; `toBlocks` is the appropriate foundation for the Studio's own localized, accessible result UI. Numerical values must always be read from result properties, never parsed from formatted text.
 
 The rStats.js README documents its `/plot` entry as plot-ready data for Observable Plot and Plotly. Observable Plot 0.6.19 is present only as an upstream development dependency, so Studio must add its own pinned runtime dependency. See the capability matrix for detailed API evidence and integration constraints.
+
+
+## Implementation checkpoint — 2026-12-12
+
+- Phase A API audit: complete at the documentation level; see `docs/RSTATS_CAPABILITY_MATRIX.md`.
+- Phase B: first implementation slice complete — hierarchical category navigation, intent/synonym search, expandable groups, and eight-language labels. The catalogue currently contains the seven existing executable analyses; expanding it to the full verified rStats.js method inventory remains future work.
+- Phase D: first import adapter slice implemented — rStats.js readers are wired for delimited text, XLSX, SAS, SPSS, and Stata families. Excel sheet enumeration/selection is wired. Source column names are retained separately from normalized unique Studio variable names.
+- Verification: GitHub Actions run 48878243706 passed Node tests, production build, all six Playwright tests, Pages artifact upload; deployment was still running at this checkpoint. Pull-request validation run 48878257136 passed build and all six Playwright tests (deployment correctly skipped for PR event).
+- Not yet complete: dedicated fixtures for each import format and metadata round-trips; worksheet selection summaries; full analysis catalogue; `toBlocks` UI renderer; Observable Plot chart workflow.
+
+Next priority: add real format fixtures and robust metadata mapping tests, then worksheet descriptive summaries and full task-based method discovery. Add Observable Plot as a direct pinned runtime dependency when the first chart feature is implemented.
