@@ -23,33 +23,6 @@ export function loadRStats() {
      ]).then(([core, formatApi, extraLocales, tests]) => ({
       core,
       tests,
-      toBlocks(result, localeCode) {
-        const localeFactories = {
-          en: formatApi.localeEn,
-          ja: formatApi.localeJa,
-          zh: extraLocales.localeZh,
-          ko: extraLocales.localeKo,
-          es: extraLocales.localeEs,
-          de: extraLocales.localeDe,
-          fr: extraLocales.localeFr,
-          'pt-BR': extraLocales.localePt,
-        };
-        const locale = (localeFactories[localeCode] || formatApi.localeEn)();
-        const resolve = (value) => {
-          if (Array.isArray(value)) return value.map(resolve);
-          if (value && typeof value === 'object') {
-            const keys = Object.keys(value);
-            const isText = (keys.length === 1 && ['label', 'term'].includes(keys[0]))
-              || (keys.includes('msg') && keys.every((key) => ['msg', 'params'].includes(key)))
-              || (keys.includes('join') && keys.every((key) => ['join', 'sep'].includes(key)))
-              || (keys.includes('explain') && keys.every((key) => ['explain', 'family'].includes(key)));
-            if (isText) return formatApi.resolveText(value, locale);
-            return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, resolve(item)]));
-          }
-          return value;
-        };
-        return formatApi.toBlocks(result).filter((block) => !block.developer).map(resolve);
-      },
       formatResult(result, localeCode) {
         const localeFactories = {
           en: formatApi.localeEn,
