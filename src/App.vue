@@ -382,7 +382,7 @@ function downloadResults() {
   anchor.click();
   URL.revokeObjectURL(url);
 }
-function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(JSON.stringify(analysisResult.value,null,2));}
+function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[locale.value] ?? analysisResult.value.result.formatted ?? '');}
 onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSelectedSummary();});
 </script>
 
