@@ -44,7 +44,7 @@ The package exposes `@numero-uno-jpn/rstats/format` separately:
 - `resolveText`: resolves localized labels/terms/messages for a block renderer.
 - `print`: console output only; not appropriate for the browser UI.
 
-The default `full: false` intentionally omits long vectors and nested internal objects; `full: true` expands them. This is the verified concise-by-default behavior. For Studio, use `toBlocks` + localized rendering for the primary concise result UI, with an explicit detailed view; use `format` as a fallback/exportable text representation. Do not parse formatted text to recover numerical values. Numerical values must come from result properties.
+The default `full: false` intentionally omits long vectors and nested internal objects; `full: true` expands them. This is the verified concise-by-default behavior. For Studio, use `format` directly for the primary result UI. Generate output with each rStats.js locale object and preserve the returned text, including its headings, terminology, tables, and spacing. The native formatter is a central showcase feature, not merely a fallback. `toBlocks` remains available for a future optional interactive view, but must not replace native output as the default. Do not parse formatted text to recover numerical values; calculations and exports must use result properties.
 
 ## Charting evidence
 
@@ -54,4 +54,4 @@ The rStats.js package manifest has `@observablehq/plot@0.6.19` as a development 
 
 ## Decision
 
-Phase A establishes that rStats.js supports a much broader import surface than the current CSV-only app. The next implementation unit is a lazy-loaded `rstats/io` adapter covering all readers above, with source metadata preserved and format-specific preview warnings. Export remains a distinct workstream. The output layer should be migrated to `toBlocks` rather than treating the text formatter as a machine-readable format.
+Phase A establishes that rStats.js supports a much broader import surface than the current CSV-only app. The next implementation unit is a lazy-loaded `rstats/io` adapter covering all readers above, with source metadata preserved and format-specific preview warnings. Export remains a distinct workstream. The output layer should display `format` output natively and keep result objects separate for data operations. Never treat formatted text as machine-readable.
