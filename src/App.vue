@@ -1,7 +1,7 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue';
 import Worksheet from './components/Worksheet.vue';
-import ApiWorkbench from './components/ApiWorkbench.vue';
+const ApiWorkbench = defineAsyncComponent(() => import('./components/ApiWorkbench.vue'));
 import ChartBuilder from './components/ChartBuilder.vue';
 import AnalysisDiagnostics from './components/AnalysisDiagnostics.vue';
 import { createSampleDataset, getNumericValues } from './data/sample.js';
