@@ -135,3 +135,19 @@ test('analysis results use concise localized rStats.js blocks', async ({ page })
   await expect(results).toContainText(/p 値/);
   await expect(page.locator('.result-note')).toBeVisible();
 });
+
+
+test('linear regression renders rStats.js diagnostic plot-data panels', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('.sidebar').getByRole('button', { name: 'Regression' }).click();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const diagnostics = page.locator('.analysis-diagnostics');
+  await expect(diagnostics).toBeVisible({ timeout: 15000 });
+  await expect(diagnostics.locator('.diagnostic-panel')).toHaveCount(4);
+  await expect(diagnostics.locator('[data-panel="residualsFitted"] svg')).toBeVisible();
+  await expect(diagnostics.locator('[data-panel="qq"] svg')).toBeVisible();
+  await expect(diagnostics.locator('[data-panel="scaleLocation"] svg')).toBeVisible();
+  await expect(diagnostics.locator('[data-panel="leverage"] svg')).toBeVisible();
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(diagnostics).toContainText('回帰モデルの診断');
+});
