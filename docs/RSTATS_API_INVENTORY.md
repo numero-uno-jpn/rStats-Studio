@@ -1,0 +1,107 @@
+# rStats.js 1.44.0 public API inventory
+
+Generated from the published declaration entry points of the pinned package release. Type-only exports are excluded; runtime exports are checked by the Studio test suite. This inventory is the method-discovery baseline, not a claim that every method already has a guided workflow.
+
+- Package: `@numero-uno-jpn/rstats@1.44.0`
+- Declaration source: `dist/entries/*.d.ts` at tag `v1.44.0`
+- Entry points inventoried: 17
+- Declared runtime export names before duplicate resolution: 927
+- Unique function/export names across entry points: 923
+
+| Entry point | Declared runtime exports | Current integration policy |
+|---|---:|---|
+| `/distributions` | 127 | Lazy-load on demand; catalogue all exports; expose documented inputs/options through the API workbench |
+| `/tests` | 289 | Lazy-load on demand; catalogue all exports; expose documented inputs/options through the API workbench |
+| `/linalg` | 42 | Lazy-load on demand; catalogue all exports; expose documented inputs/options through the API workbench |
+| `/descriptive` | 72 | Lazy-load on demand; catalogue all exports; expose documented inputs/options through the API workbench |
+| `/numerics` | 19 | Lazy-load on demand; catalogue all exports; expose documented inputs/options through the API workbench |
+| `/special` | 25 | Lazy-load on demand; catalogue all exports; expose documented inputs/options through the API workbench |
+| `/mixed` | 24 | Lazy-load on demand; catalogue all exports; expose documented inputs/options through the API workbench |
+| `/regression` | 91 | Lazy-load on demand; catalogue all exports; expose documented inputs/options through the API workbench |
+| `/multivariate` | 30 | Lazy-load on demand; catalogue all exports; expose documented inputs/options through the API workbench |
+| `/timeseries` | 102 | Lazy-load on demand; catalogue all exports; expose documented inputs/options through the API workbench |
+| `/smoothing` | 27 | Lazy-load on demand; catalogue all exports; expose documented inputs/options through the API workbench |
+| `/causal` | 13 | Lazy-load on demand; catalogue all exports; expose documented inputs/options through the API workbench |
+| `/plot` | 29 | Lazy-load on demand; catalogue all exports; expose documented inputs/options through the API workbench |
+| `/emmeans` | 12 | Lazy-load on demand; catalogue all exports; expose documented inputs/options through the API workbench |
+| `/io` | 13 | Lazy-load on demand; catalogue all exports; expose documented inputs/options through the API workbench |
+| `/format` | 6 | Lazy-load on demand; catalogue all exports; expose documented inputs/options through the API workbench |
+| `/locales` | 6 | Lazy-load on demand; catalogue all exports; expose documented inputs/options through the API workbench |
+
+## Export names by entry point
+### Probability distributions (`/distributions`)
+
+`dnorm`, `pnorm`, `qnorm`, `dgamma`, `pgamma`, `qgamma`, `dchisq`, `pchisq`, `qchisq`, `dpois`, `ppois`, `qpois`, `dbeta`, `pbeta`, `qbeta`, `dbinom`, `pbinom`, `qbinom`, `dmultinom`, `dt`, `pt`, `qt`, `df`, `pf`, `qf`, `dunif`, `punif`, `qunif`, `dexp`, `pexp`, `qexp`, `dlnorm`, `plnorm`, `qlnorm`, `dlogis`, `plogis`, `qlogis`, `dcauchy`, `pcauchy`, `qcauchy`, `dweibull`, `pweibull`, `qweibull`, `dgeom`, `pgeom`, `qgeom`, `dnbinom`, `pnbinom`, `qnbinom`, `dhyper`, `phyper`, `qhyper`, `dsignrank`, `psignrank`, `qsignrank`, `dwilcox`, `pwilcox`, `qwilcox`, `ptukey`, `qtukey`, `pmvt`, `pmvnorm`, `qmvt`, `qmvnorm`, `pbvnorm`, `dinvgamma`, `pinvgamma`, `qinvgamma`, `dkumar`, `pkumar`, `qkumar`, `dpareto`, `ppareto`, `qpareto`, `dtriang`, `ptriang`, `qtriang`, `dlaplace`, `plaplace`, `qlaplace`, `darcsine`, `parcsine`, `qarcsine`, `distSummary`, `setSeed`, `getRandomSeed`, `setRandomSeed`, `RNGkind`, `nextRNGStream`, `nextRNGSubStream`, `runif`, `rnorm`, `rexp`, `rlnorm`, `rlogis`, `rcauchy`, `rweibull`, `rgamma`, `rchisq`, `rt`, `rf`, `rbeta`, `rpois`, `rgeom`, `rnbinom`, `rbinom`, `rmultinom`, `rsignrank`, `rwilcox`, `sample`, `sampleInt`, `rhyper`, `r2dtable`, `mvrnorm`, `rWishart`, `psmirnov`, `qsmirnov`, `rsmirnov`, `pbirthday`, `qbirthday`, `rinvgamma`, `rkumar`, `rpareto`, `rtriang`, `rlaplace`, `rarcsine`, `setWarningHandler`
+
+### Hypothesis tests and models (`/tests`)
+
+`tTest`, `chisqTest`, `fisherTest`, `wilcoxTest`, `corTest`, `pAdjust`, `binomTest`, `poissonTest`, `propTest`, `binomCI`, `binomDiffCI`, `binomRatioCI`, `oddsRatio`, `tost`, `binomDiffEquivalenceTest`, `tTOST`, `tsumTOST`, `bootTTOST`, `logTOST`, `wilcoxTOST`, `boschlooTest`, `gTest`, `stuartMaxwellTest`, `goodmanKruskalGamma`, `lblTest`, `mcnemarTest`, `varTest`, `bartlettTest`, `kruskalTest`, `friedmanTest`, `cochranQTest`, `quadeTest`, `flignerTest`, `moodTest`, `pageTest`, `onewayTest`, `shapiroTest`, `mantelhaenTest`, `ansariTest`, `brunnerMunzelTest`, `ksTest`, `pairwiseTTest`, `pairwiseWilcoxTest`, `pairwisePropTest`, `aov`, `TukeyHSD`, `zTest`, `lm`, `confint`, `predict`, `lmHatvalues`, `lmRstandard`, `lmRstudent`, `lmCooksDistance`, `naResid`, `lmInfluence`, `lmDfbeta`, `lmDfbetas`, `lmDffits`, `lmCovratio`, `lmInfluenceMeasures`, `glmInfluence`, `glmDfbeta`, `glmDfbetas`, `glmDffits`, `glmCovratio`, `glmRstudent`, `glmInfluenceMeasures`, `glm`, `glmSummary`, `glmResiduals`, `glmHatvalues`, `glmRstandard`, `glmCooksDistance`, `glmPredict`, `glmConfint`, `step`, `stepAIC`, `drop1`, `add1`, `extractAIC`, `svyglm`, `survfitCoxph`, `vcovHC`, `vcovCL`, `coeftest`, `coefci`, `glmAnova`, `modelMatrix`, `anova`, `aovSummary`, `Anova`, `mauchlyTest`, `powerTTest`, `powerPropTest`, `powerAnovaTest`, `pwrTTest`, `pwrT2nTest`, `pwr2pTest`, `pwr2p2nTest`, `pwrPTest`, `pwrNormTest`, `pwrRTest`, `pwrChisqTest`, `pwrAnovaTest`, `pwrF2Test`, `esH`, `esW1`, `esW2`, `cohenES`, `cohensD`, `hedgesG`, `etaSquared`, `omegaSquared`, `epsilonSquared`, `aovEz`, `dscfAllPairsTest`, `kwAllPairsDunnTest`, `kwManyOneDunnTest`, `dunnettTest`, `gamesHowellTest`, `tukeyTest`, `manyOneUTest`, `dunnTest`, `glhtDunnett`, `kwAllPairsConoverTest`, `kwManyOneConoverTest`, `kwAllPairsNemenyiTest`, `frdAllPairsConoverTest`, `frdAllPairsNemenyiTest`, `frdManyOneNemenyiTest`, `williamsTest`, `shirleyWilliamsTest`, `scheffeTest`, `scheffePostHoc`, `kendallW`, `survdiff`, `survfit`, `rmst2`, `coxph`, `coxphResiduals`, `survSplit`, `tmerge`, `tmergeCounts`, `clogit`, `coxZph`, `leveneTest`, `propTrendTest`, `jonckheereTest`, `adTest`, `cvmTest`, `lillieTest`, `sfTest`, `pearsonTest`, `kappa2`, `kappamFleiss`, `icc`, `cronbachAlpha`, `partialR`, `roc`, `auc`, `coords`, `multiclassRoc`, `smoothRoc`, `ciCoords`, `ciAuc`, `rocTest`, `varRoc`, `covRoc`, `powerRocTest`, `timeROC`, `timeROCConfint`, `timeROCCompare`, `timeROCAucCurve`, `timeROCAucDiff`, `seSpPPVNPV`, `survivalROC`, `diagnosticTests`, `blandAltman`, `blandAltmanRegression`, `blandAltmanRepeated`, `mcreg`, `ICC`, `factanal`, `omega`, `polychor`, `polyserial`, `setWarningHandler`, `cuminc`, `timepoints`, `crr`, `predictCrr`, `survreg`, `survregPredict`, `survregResiduals`, `epiSsequb`, `epiSsequc`, `epiSsninfb`, `epiSsninfc`, `epiSssupb`, `epiSssupc`, `powerPaired2x2`, `ssizeCT`, `powerCT`, `ssizeEpi`, `powerEpi`, `numDEpi`, `ph2simon`, `ph2single`, `powerEpiInt`, `ssizeEpiInt`, `powerStratify`, `ssizeStratify`, `ssizePaired2x2`, `epiSssimpleestb`, `epiSssimpleestc`, `twoSampleProportionEquality`, `twoSampleProportionEquivalence`, `twoSampleProportionNis`, `twoSampleMeanEquality`, `twoSampleMeanEquivalence`, `twoSampleMeanNis`, `twoSampleSurvivalEquality`, `twoSampleSurvivalEquivalence`, `twoSampleSurvivalNis`, `coxEquality`, `coxEquivalence`, `coxNis`, `mcnemarSampleSize`, `wpRmanova`, `wpCorrelation`, `selectionDesign`, `gsdesignBinomial`, `gsdesignNormal`, `gsdesignSurvival`, `escalc`, `rma`, `confintRma`, `predictRma`, `regtest`, `tamhaneT2Test`, `grubbsTest`, `pgrubbs`, `qgrubbs`, `metagen`, `heterogeneityIntervals`, `pWeightedChisq`, `genqInterval`, `metabin`, `metacont`, `metainc`, `metacor`, `metamean`, `metarate`, `metaprop`, `metapropGlmm`, `metaSubgroup`, `metabias`, `metareg`, `metainf`, `metacum`, `baujat`, `trimfill`, `netmeta`, `netrank`, `netsplit`, `decompDesign`, `netmeasures`, `pairwise`, `discomb`, `netcomb`, `netleague`, `netposet`, `netconnection`, `rmaMh`, `rmaPeto`, `rmaGlmm`, `rmaMv`, `robustRma`, `predictRmaMv`, `profileRmaMv`, `confintRmaMv`, `vcalc`, `ranktest`, `free1way`, `free1waySummary`, `free1wayConfint`, `rfree1way`, `powerFree1wayTest`
+
+### Linear algebra (`/linalg`)
+
+`crossprod`, `tcrossprod`, `backsolve`, `forwardsolve`, `norm`, `chol`, `chol2inv`, `qr`, `qrQ`, `qrR`, `qrX`, `qrCoef`, `qrQy`, `qrQty`, `qrResid`, `qrFitted`, `qrSolve`, `solve`, `det`, `determinant`, `rcond`, `svd`, `kappa`, `ginv`, `eigen`, `schur`, `expm`, `matMul`, `add`, `subtract`, `multiply`, `divide`, `outer`, `t`, `diag`, `cbind`, `rbind`, `matrix`, `kronecker`, `seq`, `lu`, `prcomp`
+
+### Descriptive statistics and data manipulation (`/descriptive`)
+
+`sum`, `prod`, `mean`, `weightedMean`, `variance`, `sd`, `median`, `range`, `cumsum`, `cumprod`, `cummax`, `cummin`, `diff`, `quantile`, `IQR`, `fivenum`, `mad`, `rank`, `cov`, `cor`, `tabulate`, `table`, `unique`, `cut`, `findInterval`, `xtabs`, `ftable`, `addmargins`, `propTable`, `marginTable`, `completeCases`, `naOmit`, `hist`, `pretty`, `ecdf`, `density`, `bwNrd0`, `bwNrd`, `ppoints`, `qqnorm`, `qqline`, `boxplotStats`, `lowess`, `skewness`, `kurtosis`, `geometricMean`, `modes`, `meanAD`, `cv`, `scale`, `tapply`, `split`, `aggregate`, `merge`, `subset`, `fromRows`, `toRows`, `pivotLonger`, `pivotWider`, `qcc`, `shewhartRules`, `cusum`, `ewma`, `ewmaSmooth`, `ocCurves`, `processCapability`, `mqcc`, `qccOverdispersionTest`, `paretoChart`, `qccGroups`, `medianChart`, `medpolish`
+
+### Numerical methods and optimization (`/numerics`)
+
+`integrate`, `optimize`, `uniroot`, `approx`, `barylag`, `hermiteInterp`, `spline`, `splinefun`, `splinefunH`, `ode`, `grad`, `hessian`, `jacobian`, `optim`, `optimHess`, `polyroot`, `nlm`, `nlminb`, `constrOptim`
+
+### Special functions (`/special`)
+
+`gamma`, `lgamma`, `beta`, `lbeta`, `choose`, `lchoose`, `factorial`, `lfactorial`, `digamma`, `trigamma`, `psigamma`, `besselI`, `besselK`, `besselJ`, `besselY`, `erf`, `erfc`, `gammainc`, `erfinv`, `erfcinv`, `perm`, `log1pmx`, `lgamma1p`, `log1mexp`, `log1pexp`
+
+### Mixed and ordinal models (`/mixed`)
+
+`lmer`, `lmerContest`, `lmerSummary`, `lmerAnova`, `glmer`, `glmerSummary`, `glmerAnova`, `glmerPredict`, `lmerPredict`, `setWarningHandler`, `simulateLmer`, `simulateGlmer`, `confintLmer`, `confintGlmer`, `bootMerLmer`, `bootMerGlmer`, `clmm`, `clmmSummary`, `clmmVcov`, `clmmPredict`, `clmmAnova`, `coxme`, `coxmePredict`, `coxmeAnova`
+
+### Regression models (`/regression`)
+
+`rlm`, `rlmSummary`, `rlmVcov`, `psiHuber`, `psiHampel`, `psiBisquare`, `multinom`, `multinomSummary`, `multinomConfint`, `multinomPredict`, `multinomAnova`, `multinomVcov`, `polr`, `polrPredict`, `polrConfint`, `polrAnova`, `polrSummary`, `polrVcov`, `clm`, `clmSummary`, `clmVcov`, `clmPredict`, `clmAnova`, `clmConfint`, `clmNominalTest`, `clmScaleTest`, `nls`, `nlsSummary`, `nlsVcov`, `nlsPredict`, `nlsConfint`, `nlsAnova`, `rq`, `rqPredict`, `rqSummary`, `rqPredictInterval`, `rqAnova`, `geeglm`, `geeSummary`, `geeVcov`, `geePredict`, `geeAnova`, `geeQIC`, `glmnet`, `glmnetCoef`, `glmnetPredict`, `cvGlmnet`, `tobit`, `tobitSummary`, `betareg`, `betaregSummary`, `betaregConfint`, `betaregPredict`, `betaregResiduals`, `loglin`, `loglm`, `loglmResiduals`, `loglmAnova`, `btm`, `btAbilities`, `countsToBinomial`, `qvcalc`, `worstErrors`, `SSlogis`, `SSfpl`, `SSmicmen`, `SSasymp`, `SSasympOff`, `SSasympOrig`, `SSbiexp`, `SSfol`, `SSgompertz`, `SSweibull`, `getInitial`, `mle`, `mleSummary`, `mleProfile`, `mleConfint`, `line`, `proj`, `modelTables`, `seContrast`, `replications`, `alias`, `dummyCoef`, `negativeBinomial`, `thetaMl`, `thetaMd`, `thetaMm`, `glmNb`, `glmNbAnova`
+
+### Multivariate analysis and clustering (`/multivariate`)
+
+`manova`, `manovaSummary`, `cancor`, `lda`, `ldaPredict`, `dist`, `asDist`, `hclust`, `cutree`, `kmeans`, `silhouette`, `ckmeans`, `classIntervals`, `naiveBayes`, `naiveBayesPredict`, `mahalanobis`, `covWt`, `cov2cor`, `princomp`, `princompPredict`, `princompSummary`, `varimax`, `promax`, `cmdscale`, `ca`, `caSummary`, `caCoord`, `mjca`, `sammon`, `isoMDS`
+
+### Time series and forecasting (`/timeseries`)
+
+`acf`, `pacf`, `ccf`, `arima`, `predictArima`, `minRootModulus`, `boxCox`, `invBoxCox`, `boxCoxLambda`, `forecastArima`, `forecastFromArima`, `ndiffs`, `kpssStatistic`, `kpssPValue`, `stl`, `supsmu`, `mstl`, `seasadj`, `nsdiffs`, `ocsbTest`, `ocsbCritical`, `autoArima`, `ets`, `forecastEts`, `tsFilter`, `boxTest`, `diffinv`, `decompose`, `ar`, `predictAr`, `arima0`, `holtWinters`, `predictHoltWinters`, `meanf`, `rwf`, `naive`, `snaive`, `ses`, `holt`, `hw`, `thetaf`, `croston`, `stlf`, `tslm`, `accuracy`, `ma`, `fourier`, `seasonaldummy`, `monthdays`, `easter`, `easterSunday`, `bizdays`, `dmTest`, `cvLm`, `checkresiduals`, `tsCV`, `arimaorder`, `specAr`, `findfrequency`, `naInterp`, `tsoutliers`, `tsclean`, `seasonalComponent`, `trendcycle`, `remainder`, `stlm`, `forecastStlm`, `forecast`, `adfTest`, `kpssTest`, `ppTest`, `poTest`, `jarqueBeraTest`, `runsTest`, `terasvirtaTest`, `whiteTest`, `fft`, `mvfft`, `nextn`, `convolve`, `kernel`, `kernelValue`, `kernelCoefficients`, `dfKernel`, `bandwidthKernel`, `kernapply`, `specTaper`, `specPgram`, `spectrum`, `cpgram`, `armaAcf`, `armaToMa`, `acf2Ar`, `arimaSim`, `makeArima`, `kalmanLike`, `kalmanRun`, `kalmanSmooth`, `kalmanForecast`, `structTS`, `tsSmooth`, `tsdiag`
+
+### Smoothing and splines (`/smoothing`)
+
+`runmed`, `smoothEnds`, `tukeySmooth`, `ksmooth`, `isoreg`, `smoothSpline`, `predictSmoothSpline`, `nknotsSmspl`, `loess`, `predictLoess`, `anovaLoess`, `loessSmooth`, `lowess`, `supsmu`, `bs`, `ns`, `predictBasis`, `splineDesign`, `interpSpline`, `periodicSpline`, `polySpline`, `predictSpline`, `backSpline`, `splineKnots`, `splineOrder`, `ppr`, `pprPredict`
+
+### Causal inference and mediation (`/causal`)
+
+`match`, `matchWeights`, `balTab`, `tableOneSmd`, `weightit`, `trimWeights`, `weightSummary`, `mediate`, `simSlopes`, `johnsonNeyman`, `sobelTest`, `mediationMonteCarlo`, `moderatedMediation`
+
+### Statistical plot data (`/plot`)
+
+`survPlotData`, `cumincPlotData`, `rocPlotData`, `survTableData`, `coxphForestData`, `forestPlotData`, `funnelPlotData`, `netgraphData`, `labbePlotData`, `baujatPlotData`, `qqPlotData`, `densityPlotData`, `boxplotData`, `ecdfPlotData`, `histPlotData`, `lmDiagnosticsData`, `coefPlotData`, `predictionBandData`, `acfPlotData`, `forecastPlotData`, `dendrogramData`, `biplotData`, `emmipData`, `emmPlotData`, `ordinalProbData`, `blandAltmanPlotData`, `qccPlotData`, `cusumPlotData`, `ewmaPlotData`
+
+### Estimated marginal means (`/emmeans`)
+
+`refGrid`, `emmeans`, `contrast`, `pairs`, `emtrends`, `jointTests`, `regrid`, `emmSummary`, `emmConfint`, `emmTest`, `kenwardRoger`, `emmprep`
+
+### Data import (`/io`)
+
+`readSas`, `readXpt`, `readSav`, `readPor`, `readDta`, `asFactor`, `readXlsx`, `excelSheets`, `readTable`, `readCsv`, `readCsv2`, `readDelim`, `readDelim2`
+
+### Result formatting (`/format`)
+
+`format`, `print`, `resolveText`, `toBlocks`, `localeJa`, `localeEn`
+
+### Output locales (`/locales`)
+
+`localeZh`, `localeKo`, `localeEs`, `localeDe`, `localeFr`, `localePt`
+
+
+## Important notes
+
+- A declaration export may be a runtime function, factory, or utility. The browser registry filters actual runtime values by `typeof value === "function"`.
+- The same function name may be re-exported from more than one entry point. The inventory retains per-entry-point provenance; the runtime resolver uses the first explicit area match and reports ambiguity during verification.
+- TypeScript-only exports are intentionally excluded because they do not exist at runtime.
+- This list is regenerated whenever the pinned rStats.js version changes. CI must fail on missing or unexpected runtime exports rather than silently accepting drift.
+- The API reference is at https://numero-uno-jpn.github.io/rStats.js/api/ and the release tag is https://github.com/numero-uno-jpn/rStats.js/tree/v1.44.0.
