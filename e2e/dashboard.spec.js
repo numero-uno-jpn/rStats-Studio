@@ -111,6 +111,7 @@ test('Observable Plot builds a histogram and scatter plot from worksheet data', 
   await expect(chart).toContainText('Create a chart');
   await expect(chart.locator('.chart-plot > svg')).toBeVisible({ timeout: 15000 });
   await chart.locator('.chart-controls select').first().selectOption('scatter');
-  await expect(chart.locator('.chart-plot svg')).toBeVisible();
+  await expect(chart.locator('.chart-plot > svg')).toBeVisible();
+  await expect(chart.locator('.chart-plot > svg')).toHaveAttribute('aria-label', /Scatter plot/);
   await expect(chart.getByRole('button', { name: 'Download SVG' })).toBeEnabled();
 });
