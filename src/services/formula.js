@@ -130,7 +130,8 @@ export function parseApiCall(source) {
 }
 
 function createBindings(dataset, previousResult) {
-  const { data } = toAnalysisData(dataset);
+  const sourceData = toAnalysisData(dataset).data;
+  const data = Object.assign(Object.create(null), sourceData);
   const bindings = Object.create(null);
   dataset.variables.forEach((variable, index) => {
     const values = dataset.rows.map((row) => row[variable.name] ?? null);
