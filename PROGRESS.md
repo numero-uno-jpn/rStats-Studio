@@ -32,7 +32,7 @@ Target: `main` (not merged)
 
 ## Remaining review items
 
-- [ ] Obtain a fresh CI result for the expanded 5-test Playwright suite after the assertion correction and the workflow configuration change.
+- [x] Obtain a fresh CI result for the expanded 5-test Playwright suite after the assertion correction; all five tests pass.
 - [ ] Extend Playwright coverage to clipboard behavior, cell editing, row/column reordering, sort/filter, formula entry, and deeper responsive interactions.
 - [ ] Review Jspreadsheet toolbar wording with native-language readers in all eight locales.
 - [ ] Complete translation review for every remaining dialog, validation message, and analysis option.
@@ -44,7 +44,7 @@ Target: `main` (not merged)
 
 ## Current status
 
-The migration foundation builds successfully and passes 25 automated Node tests plus the original 3 browser smoke tests in GitHub Actions. Two further browser tests have been added; their first run passed 4 of 5 tests, with the sole failure caused by a case-sensitive expected-label mismatch. The test was corrected, but the corrected revision has not yet received a new CI run. The pull request remains a draft and has not been merged or deployed to the public GitHub Pages site. This is not yet a production statistical release; browser interaction coverage and broader statistical validation remain necessary.
+The migration foundation builds successfully and passes 25 automated Node tests plus the original 3 browser smoke tests in GitHub Actions. Two further browser tests have been added; their first run passed 4 of 5 tests, with the sole failure caused by a case-sensitive expected-label mismatch. The corrected 5-test Playwright suite now passes in GitHub Actions. The working branch is published as a GitHub Pages preview at https://numero-uno-jpn.github.io/rStats-Studio/ (deployment run 48874560698, commit d4bb0dced74315ef20497072fec4491c9fc6410e). The preview is deployed from `work/vue3-dashboard-foundation`; `main` remains unchanged and the draft PR is not merged. This is not yet a production statistical release; browser interaction coverage and broader statistical validation remain necessary.
 
 ## Next actions
 
@@ -53,3 +53,10 @@ The migration foundation builds successfully and passes 25 automated Node tests 
 3. Complete eight-language native-language review.
 4. Improve statistical diagnostics, missing-data reporting, effect sizes, confidence intervals, and post-hoc workflows.
 5. Add IndexedDB persistence and evaluate XLSX/statistical data formats.
+
+## Preview deployment
+
+- [x] Published the working branch to GitHub Pages for hands-on review: https://numero-uno-jpn.github.io/rStats-Studio/.
+- [x] Deployment uses the dedicated `github-pages-preview` environment so the draft branch can deploy without changing the existing `github-pages` environment rules for `main`.
+- [x] Verified GitHub Actions run 48874560698 succeeded, including all 25 Node tests, production build, all 5 Playwright tests, Pages artifact upload, and deployment.
+- `main` was not modified or merged; PR #1 remains a draft.
