@@ -22,9 +22,9 @@ export const argumentSchemas = {
   coxph: [{ label:'formula', kind:'formula', formula:'survival' }, { label:'data', kind:'data' }],
   survfit: [{ label:'time', kind:'column', role:'continuous' }, { label:'status', kind:'column', role:'continuous', offset:1 }],
   survdiff: [{ label:'time', kind:'column', role:'continuous' }, { label:'status', kind:'column', role:'continuous', offset:1 }, { label:'group', kind:'column', role:'categorical' }],
-  integrate: [{ label:'f', kind:'expression', value:'x => Math.exp(-x*x)' }, { label:'lower', kind:'json', value:'0' }, { label:'upper', kind:'json', value:'1' }],
+  integrate: [{ label:'f', kind:'expression', value:'x => Math.exp(-x*x)' }, { label:'lower', kind:'number', value:'0' }, { label:'upper', kind:'number', value:'1' }],
   optimize: [{ label:'f', kind:'expression', value:'x => (x - 1/3)^2' }, { label:'lower', kind:'json', value:'0' }, { label:'upper', kind:'json', value:'1' }],
-  uniroot: [{ label:'f', kind:'expression', value:'x => x*x - 2' }, { label:'lower', kind:'json', value:'0' }, { label:'upper', kind:'json', value:'2' }],
+  uniroot: [{ label:'f', kind:'expression', value:'x => x*x - 2' }, { label:'lower', kind:'json', value:'0' }, { label:'upper', kind:'number', value:'2' }],
 };
 
 export function getArgumentSchema(functionName) {
