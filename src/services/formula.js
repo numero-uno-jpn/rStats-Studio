@@ -125,6 +125,7 @@ export function parseApiCall(source) {
   };
   const ast = parseValue();
   if (ast.type !== 'call') throw new SyntaxError('The expression must be an rStats.js function call.');
+  if (!apiFunctionIndex.has(ast.name)) throw new ReferenceError('Unknown rStats.js function "' + ast.name + '".');
   if (peek().type !== 'eof') throw new SyntaxError('Unexpected trailing input at ' + peek().start + '.');
   return ast;
 }
