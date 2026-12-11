@@ -53,3 +53,32 @@ test('locale selector changes the interface language and mobile navigation opens
   await page.locator('.mobile-menu').click();
   await expect(page.locator('.sidebar')).toHaveClass(/sidebar-open/);
 });
+
+test('worksheet controls add a variable, rename it, and preserve the project locally', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const workspace = page.locator('.workspace-card');
+  await expect(workspace).toContainText('5 variables');
+
+  await page.getByRole('button', { name: /Add variable/ }).click();
+  await expect(workspace).toContainText('6 variables');
+
+  const variableName = page.locator('.inspector-input');
+  await expect(variableName).toHaveValue('Variable 6');
+  await variableName.fill('Notes');
+  await variableName.press('Tab');
+  await expect(variableName).toHaveValue('Notes');
+
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: /Save locally/ }).click();
+  await page.reload();
+  await expect(workspace).toContainText('6 variables');
+  await expect(page.locator('.inspector-input')).toHaveValue('Notes');
+});
+
+test('add-row action updates the canonical dataset row count', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const workspace = page.locator('.workspace-card');
+  await expect(workspace).toContainText('24 rows');
+  await page.getByRole('button', { name: /Add row/ }).click();
+  await expect(workspace).toContainText('25 rows');
+});
