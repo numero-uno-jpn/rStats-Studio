@@ -105,3 +105,12 @@ Generated from the published declaration entry points of the pinned package rele
 - TypeScript-only exports are intentionally excluded because they do not exist at runtime.
 - This list is regenerated whenever the pinned rStats.js version changes. CI must fail on missing or unexpected runtime exports rather than silently accepting drift.
 - The API reference is at https://numero-uno-jpn.github.io/rStats.js/api/ and the release tag is https://github.com/numero-uno-jpn/rStats.js/tree/v1.44.0.
+## Studio capability labels
+
+The API Workbench displays one of three honest status labels for each method:
+
+- **Smoke-tested**: at least one automated runtime or reference-fixture test exists. This does not certify all options, edge cases, or statistical semantics.
+- **Guided**: a method-specific argument preset or curated option schema exists. Unlisted options remain available in the generic typed editor and advanced JSON.
+- **Generic**: the method is discoverable and can be configured through universal positional inputs and the typed options editor; method-specific guidance is pending.
+
+A catalogue entry is not equivalent to a fully validated workflow. The Studio's overall completion status is determined by the full API, argument, option, and statistical-validation criteria in DEVELOPMENT_PLAN.md.
