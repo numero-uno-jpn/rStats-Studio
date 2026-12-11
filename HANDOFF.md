@@ -97,3 +97,23 @@ Next:
 3. Continue expanding method-specific option/argument schemas and data-type-aware controls.
 4. Add dedicated result views for fitted models, diagnostics, survival curves, multivariate and time-series results.
 5. Build import/export, project persistence, and statistical validation coverage until the plan's full completion criteria are met.
+## Declaration-driven API GUI — latest follow-up
+
+Latest branch head: 71125209270c6c23c19d54373398336be93b7134
+
+New work after the earlier API Workbench checkpoint:
+- `scripts/generate-rstats-api-metadata.mjs` reads the installed pinned rStats.js 1.44.0 declaration files and writes `src/data/rstats-api-signatures.generated.js`.
+- `predev`, `pretest`, and `prebuild` run the generator.
+- `src/data/rstats-api-signatures.js` exposes signatures, generic required-argument presets, and option-interface fields.
+- The API Workbench displays signatures/overloads and merges generated option fields with curated controls.
+- API Workbench is lazy-loaded to keep declaration metadata out of the initial app bundle.
+- Added tests for generated signatures and option metadata.
+
+Important next verification:
+1. Run `npm test` (the `pretest` generator must complete and emit the 17-area metadata file).
+2. Inspect generator counts and confirm mean, tTest, integrate signatures plus tTest option fields are extracted.
+3. Run `npm run build`.
+4. Run `npm run test:e2e` and fix any failures.
+5. Review generated signatures for functions with const-callable declarations, inherited option interfaces, overloads, and inline option types.
+
+No fresh CI result is currently attached to head 71125209270c6c23c19d54373398336be93b7134. Do not claim the generated metadata pipeline or latest browser tests have passed until they are run.
