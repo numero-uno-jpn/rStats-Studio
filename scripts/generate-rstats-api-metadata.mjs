@@ -22,7 +22,7 @@ function splitTopLevel(source, separator = ',') {
       if (commentEnd >= 0) { i = commentEnd + 1; continue; }
     }
     if (!quote && source.startsWith('//', i)) {
-      const lineEnd = source.indexOf('\\n', i + 2);
+      const lineEnd = source.indexOf('\n', i + 2);
       if (lineEnd >= 0) { i = lineEnd; continue; }
       break;
     }
@@ -185,7 +185,7 @@ function parseDefault(description) {
 function parseField(segment, source, bodyStart) {
   const trimmed = segment.trim();
   if (!trimmed || trimmed.startsWith('[')) return null;
-  const cleaned = trimmed.replace(/^(?:\\/\\*\\*[\\s\\S]*?\\*\\/\\s*)+/, '');
+  const cleaned = trimmed.replace(/^(?:\/\*\*[\s\S]*?\*\/\s*)+/, '');
   const match = cleaned.match(/^(?:readonly\\s+)?([A-Za-z_$][A-Za-z0-9_$]*)(\\?)?\\s*:\\s*([\\s\\S]+)$/);
   if (!match) return null;
   const name = match[1];
