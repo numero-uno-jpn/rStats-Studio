@@ -2,7 +2,6 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import Worksheet from './components/Worksheet.vue';
 import ChartBuilder from './components/ChartBuilder.vue';
-import ResultBlocks from './components/ResultBlocks.vue';
 import AnalysisDiagnostics from './components/AnalysisDiagnostics.vue';
 import { createSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
@@ -348,7 +347,7 @@ async function runAnalysis() {
     } else {
       throw new Error(t('comingSoon'));
     }
-    result.blocksByLocale = Object.fromEntries(supportedLocales.map(({ code }) => [code, api.toBlocks(result.values, code)]));
+    result.formattedByLocale = Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(result.values, code)]));
     const record = {
       id: crypto.randomUUID(), section: section.value, label: t(section.value),
       revision: dataset.value.revision, createdAt: new Date().toISOString(),
@@ -492,7 +491,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button></div></div>
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div>
         <template v-if="analysisResult&&!stale">
-          <ResultBlocks :blocks="analysisResult.result.blocksByLocale?.[locale] || analysisResult.result.blocks || []" :locale="locale" />
+          <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
           <AnalysisDiagnostics v-if="analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" />
           <div class="result-note">{{ t('resultWarning') }}</div>
         </template>
