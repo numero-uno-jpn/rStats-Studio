@@ -126,7 +126,14 @@ function parseParam(param, doc) {
   const match = left.match(/^(\.\.\.)?([A-Za-z_$][A-Za-z0-9_$]*)(\?)?$/);
   if (!match) return null;
   const name = match[2];
-  return { name, optional:Boolean(match[3]), rest:Boolean(match[1]), type, description:paramDescription(doc, name) };
+  const values = type.split('|').map((part) => part.trim()).flatMap((part) => {
+    const stringValue = part.match(/^["']([^"']+)["']$/);
+    if (stringValue) return [stringValue[1]];
+    if (/^-?(?:\d+\.?\d*|\.\d+)$/.test(part)) return [Number(part)];
+    if (part === 'true' || part === 'false') return [part === 'true'];
+    return [];
+  });
+  return { name, optional:Boolean(match[3]), rest:Boolean(match[1]), type, values, description:paramDescription(doc, name) };
 }
 function extractFunctionDeclarations(source, name) {
   const found = [];
@@ -257,12 +264,24 @@ function inferArgumentKind(param) {
   if (/ArrayBuffer|Uint8Array|File/.test(type) || /file|input|bytes/i.test(param.name) && /string|ArrayBuffer|Uint8Array/.test(type)) return 'file';
   if (/=>/.test(type) || /^\(.*\)\s*=>/.test(type)) return 'expression';
   if (/formula/i.test(param.name)) return 'formula';
+  if (/\bMatrix\b|number\[\]\[\]|readonly\s+number\[\]\[\]/.test(type)) return 'matrix';
   if (/\bSample\b|number\[\]|readonly\s+number/.test(type)) return 'column';
+  if (param.values?.length) return 'enum';
+  if (/\bboolean\b/.test(type)) return 'boolean';
+  if (/\bnumber\b/.test(type)) return 'number';
+  if (/\bstring\b/.test(type)) return 'string';
+  if (/Array|\[\]/.test(type)) return 'vector';
   return 'json';
 }
 function defaultArgumentValue(param, kind) {
   if (kind === 'expression') return 'x => x';
   if (kind === 'formula') return 'y ~ x';
+  if (kind === 'number') return '0';
+  if (kind === 'boolean') return 'false';
+  if (kind === 'string') return '';
+  if (kind === 'enum') return JSON.stringify(param.values?.[0] ?? '');
+  if (kind === 'vector') return '[]';
+  if (kind === 'matrix') return '[[]]';
   if (kind === 'json') {
     if (/\bboolean\b/.test(param.type)) return 'false';
     if (/\bnumber\b/.test(param.type)) return '0';
