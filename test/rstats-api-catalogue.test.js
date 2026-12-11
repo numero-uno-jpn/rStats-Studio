@@ -97,3 +97,9 @@ test('supports safe callbacks, arithmetic, vector indexing, and numerical method
   const objective = await executeApiExpression('(x) => x[0]^2 + x[1]^2', dataset);
   assert.equal(objective([3,4]), 25);
 });
+
+test('preserves and invokes a previous callback result in chained formulas', async () => {
+  const dataset = { variables:[], rows:[] };
+  const increment = await executeApiExpression('x => x + 1', dataset);
+  assert.equal(await executeApiFormula('mean(result([1, 2, 3]))', dataset, increment), 3);
+});
