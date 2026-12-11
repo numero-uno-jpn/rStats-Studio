@@ -53,7 +53,7 @@ const selectedSchema = computed(() => {
 });
 const methods = computed(() => filteredAreas.value.find((area) => area.id === selectedArea.value)?.names || currentArea.value.names);
 const firstColumn = computed(() => props.dataset.variables[0]?.name || '');
-const numericColumns = computed(() => props.dataset.variables.filter((variable) => ['number','integer'].includes(variable.type)));
+const numericColumns = computed(() => props.dataset.variables.filter((variable) => ['number','integer'].includes(variable.type) && variable.role !== 'id'));
 const categoricalColumns = computed(() => props.dataset.variables.filter((variable) => !['number','integer'].includes(variable.type) && variable.role !== 'id'));
 
 function defaultColumn(role, offset = 0) {
