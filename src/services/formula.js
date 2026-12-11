@@ -51,8 +51,8 @@ function tokenize(source) {
   return tokens;
 }
 
-export function parseApiCall(source) {
-  if (typeof source !== 'string' || !source.trim()) throw new SyntaxError('Enter an rStats.js function call.');
+export function parseApiExpression(source) {
+  if (typeof source !== 'string' || !source.trim()) throw new SyntaxError('Enter an rStats.js expression.');
   const tokens = tokenize(source);
   let index = 0;
   const peek = () => tokens[index];
@@ -124,9 +124,14 @@ export function parseApiCall(source) {
     throw new SyntaxError('Expected a value at ' + token.start + '.');
   };
   const ast = parseValue();
+  if (peek().type !== 'eof') throw new SyntaxError('Unexpected trailing input at ' + peek().start + '.');
+  return ast;
+}
+
+export function parseApiCall(source) {
+  const ast = parseApiExpression(source);
   if (ast.type !== 'call') throw new SyntaxError('The expression must be an rStats.js function call.');
   if (!apiFunctionIndex.has(ast.name)) throw new ReferenceError('Unknown rStats.js function "' + ast.name + '".');
-  if (peek().type !== 'eof') throw new SyntaxError('Unexpected trailing input at ' + peek().start + '.');
   return ast;
 }
 
@@ -138,7 +143,7 @@ function createBindings(dataset, previousResult) {
     const safeName = 'v' + (index + 1);
     data[safeName] = values;
     Object.defineProperty(data, variable.name, { value: values, enumerable: true, writable: true, configurable: true });
-    if (/^[A-Za-z_$][A-Za-z0-9_$.-]*$/.test(variable.name)) bindings[variable.name] = values;
+    bindings[variable.name] = values;
     bindings[safeName] = values;
   });
   bindings.data = data;
@@ -161,6 +166,11 @@ async function evaluateNode(node, bindings) {
     return result;
   }
   if (node.type === 'call') {
+    if (node.name === 'column' || node.name === 'col') {
+      const columnName = await evaluateNode(node.args[0], bindings);
+      if (typeof columnName !== 'string' || !Object.prototype.hasOwnProperty.call(bindings, columnName)) throw new ReferenceError('Unknown dataset column in column(): ' + columnName);
+      return bindings[columnName];
+    }
     const area = apiFunctionIndex.get(node.name);
     if (!area) throw new ReferenceError('Unknown rStats.js function "' + node.name + '".');
     const module = await loadRStatsArea(area);
@@ -171,6 +181,11 @@ async function evaluateNode(node, bindings) {
     return fn(...args);
   }
   throw new TypeError('Unsupported formula expression.');
+}
+
+export async function executeApiExpression(source, dataset, previousResult = null) {
+  const ast = parseApiExpression(source);
+  return evaluateNode(ast, createBindings(dataset, previousResult));
 }
 
 export async function executeApiFormula(source, dataset, previousResult = null) {
