@@ -12,6 +12,30 @@ export function loadRStats() {
      ]).then(([core, formatApi, extraLocales, tests]) => ({
       core,
       tests,
+      toBlocks(result, localeCode) {
+        const localeFactories = {
+          en: formatApi.localeEn,
+          ja: formatApi.localeJa,
+          zh: extraLocales.localeZh,
+          ko: extraLocales.localeKo,
+          es: extraLocales.localeEs,
+          de: extraLocales.localeDe,
+          fr: extraLocales.localeFr,
+          'pt-BR': extraLocales.localePt,
+        };
+        const locale = (localeFactories[localeCode] || formatApi.localeEn)();
+        const resolve = (value) => {
+          if (Array.isArray(value)) return value.map(resolve);
+          if (value && typeof value === 'object') {
+            if (['label', 'term', 'msg', 'join', 'explain'].some((key) => Object.hasOwn(value, key))) {
+              return formatApi.resolveText(value, locale);
+            }
+            return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, resolve(item)]));
+          }
+          return value;
+        };
+        return formatApi.toBlocks(result).filter((block) => !block.developer).map(resolve);
+      },
       formatResult(result, localeCode) {
         const localeFactories = {
           en: formatApi.localeEn,
