@@ -147,6 +147,8 @@ test('generated declaration metadata provides signatures and option fields', () 
   const optionalArguments = apiAreas.flatMap((area) => area.names.map((name) => ({ area, name, schema:getGeneratedArgumentSchema(area.id, name) })))
     .find((item) => item.schema?.some((parameter) => parameter.optional));
   assert.ok(optionalArguments, 'optional positional parameters must be exposed in generated GUI schemas');
+  const quantileArguments = getGeneratedArgumentSchema('descriptive','quantile');
+  assert.ok(['number','json'].includes(quantileArguments?.[1]?.kind), 'generated overload arguments retain a usable scalar/vector input kind');
   const integrateArguments = getGeneratedArgumentSchema('numerics','integrate');
   assert.equal(integrateArguments?.[0]?.kind, 'expression');
   assert.ok(integrateArguments.some((argument) => argument.label === 'lower'));
