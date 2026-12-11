@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 async function openApiWorkbench(page) {
   await page.goto('/rStats-Studio/');
-  await page.locator('.nav-item').filter({ hasText: 'API Workbench' }).click();
+  await page.locator('.nav-item').filter({ hasText: 'API Lab' }).click();
   await expect(page.getByRole('heading', { name: 'rStats.js API workbench' })).toBeVisible();
 }
 
