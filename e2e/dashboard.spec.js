@@ -82,3 +82,17 @@ test('add-row action updates the canonical dataset row count', async ({ page }) 
   await page.getByRole('button', { name: /Add row/ }).click();
   await expect(workspace).toContainText('25 rows');
 });
+
+test('analysis catalogue is hierarchical and searchable by research intent', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const sidebar = page.locator('.sidebar');
+  await expect(sidebar).toContainText('Describe data');
+  await expect(sidebar).toContainText('Compare groups');
+  const search = page.getByRole('searchbox');
+  await search.fill('mean difference');
+  await expect(sidebar.getByRole('button', { name: 'T-tests' })).toBeVisible();
+  await expect(sidebar.getByRole('button', { name: 'Frequencies' })).toHaveCount(0);
+  await search.fill('');
+  await sidebar.getByRole('button', { name: /Relationships/ }).click();
+  await expect(sidebar.getByRole('button', { name: 'Correlation' })).toBeVisible();
+});
