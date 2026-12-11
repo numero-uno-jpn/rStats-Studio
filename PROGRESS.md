@@ -2,7 +2,7 @@
 
 Updated: 2026-12-12  
 Working branch: work/vue3-dashboard-foundation  
-Latest documentation commit: 8a9d1ae53a49f1911508ecd028c7b4a07b62ca35  
+Latest documentation commit: 71061ba167432e872b31ccea96abbc2c01325cfa  
 Latest feature/test commit: e9efd87f5c08264a2d79c1d2263434defb3c025c  
 Pull request: https://github.com/numero-uno-jpn/rStats-Studio/pull/1 (draft; not merged)  
 Preview: https://numero-uno-jpn.github.io/rStats-Studio/
@@ -26,7 +26,7 @@ Preview: https://numero-uno-jpn.github.io/rStats-Studio/
 - [x] Updated import preview with source format and warnings; localized import and sheet-selection labels.
 - [x] Added a hierarchical expandable analysis catalogue with search by analysis name, synonyms, and research intent. Current catalogue includes the seven existing executable analyses; it is not yet the full rStats.js method catalogue.
 - [x] Added a Playwright test for hierarchical navigation and intent search.
-- [x] Added a worksheet-integrated column summary: rStats.js descriptive statistics for continuous numeric variables and count/missing/unique/top levels for categorical variables. It refreshes on data revision or selected-variable changes; CI verification is pending.
+- [x] Added a worksheet-integrated column summary: rStats.js descriptive statistics for continuous numeric variables and count/missing/unique/top levels for categorical variables. It refreshes on data revision or selected-variable changes; CI verification passed: both push and PR runs passed all seven Playwright tests.
 - [x] Updated README, plan, progress, and handoff.
 
 ## Verification
@@ -52,11 +52,11 @@ Important limitation: The browser import test currently covers CSV only. The bin
 
 ## Current work unit
 
-The first product-direction slice (multi-format reader wiring, Excel sheet selection, hierarchical navigation, and intent search) is CI-verified and deployed by run 48878243706. A second slice adds worksheet column summaries powered by rStats.js; runs 48878909869 and 48878915702 are currently validating this latest change. The binary file formats still require dedicated fixtures.
+The first product-direction slice (multi-format reader wiring, Excel sheet selection, hierarchical navigation, and intent search) is CI-verified and deployed by run 48878243706. The worksheet column summary is also verified by run 48879037771 and PR validation 48879042072: all seven Playwright tests pass. The binary file formats still require dedicated fixtures.
 
 ## Next autonomous action
 
-First verify the worksheet summary change in the active CI runs. Then add representative byte fixtures for each rStats.js reader family and verify metadata fidelity and warnings. Expand the catalogue from the verified method inventory, then add Observable Plot charting and the toBlocks concise-result renderer.
+Add representative byte fixtures for each rStats.js reader family and verify metadata fidelity and warnings. Expand the catalogue from the verified method inventory, then add Observable Plot charting and the toBlocks concise-result renderer.
 
 ## Operating rules
 
