@@ -155,3 +155,18 @@ Next autonomous work: verify the parser fix in CI, then expand guided argument/o
 - [ ] Expand import/export and project persistence coverage, including metadata and missing-value semantics.
 
 Next autonomous step: audit generated argument/option field types against the API declaration inventory, then improve data-type-aware controls without removing the generic typed editor or raw JSON escape hatch.
+
+
+## Optional positional arguments and overload parity — 2026-12-12
+
+- [x] Generated argument metadata now merges positional parameters across all TypeScript overloads, preserving an optional argument when any overload permits omission.
+- [x] Merged curated argument presets over the generated full positional signature instead of replacing it; common methods retain helpful variable/formula defaults while exposing additional optional parameters.
+- [x] Added optional-argument toggles in all eight Studio locales. Unchecked arguments are omitted semantically by passing `undefined`, not `null`.
+- [x] Added safe `undefined` literal support to Formula parsing and serialization so optional positional slots remain aligned when later arguments are supplied.
+- [x] Added unit coverage for generated optional-argument metadata and Formula parsing, plus a browser test using the overloaded `quantile` signature to verify GUI/Formula round-tripping.
+- [x] Fixed zero-valued generated argument defaults so `0` is not replaced by an empty field.
+- [x] Latest implementation head `f2832b62a701776a743df427c48181da56fe6069`: Node tests, production build, **14/14 Playwright tests**, Pages artifact upload, and preview deployment all passed. Push run `48900956383`; PR run `48900959831`.
+- [ ] Rest parameters are not yet generated as a dedicated repeated-argument control; the universal Add argument editor remains the current fallback.
+- [ ] Continue auditing complex parameter kinds (vector, matrix, data-frame, callback, file) and preserve lossless Formula/GUI parity.
+
+Next autonomous step: add a first-class rest-parameter editor and spread semantics, then add typed vector/matrix controls while retaining JSON as the universal fallback.
