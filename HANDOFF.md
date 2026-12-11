@@ -1,7 +1,8 @@
 # HANDOFF — rStats Studio
 
 Updated: 2026-12-12
-Current feature/test commit: `e9efd87f5c08264a2d79c1d2263434defb3c025c`
+Current feature/test commit: `14c985e371c9808c5b237d07164f1d31e2455657`
+Latest docs commit: `6a90dda1c6a19741fa1637f5f73ce9baea189ef5`
 Latest docs commit: `d59e203bd5ae8ab4fc4c8fc35fdd60e0586bf528`
 Latest docs commit: `2e4b10694aba3c8fe0ffacbd7ecf2ef721c2da46`  
 Repository: https://github.com/numero-uno-jpn/rStats-Studio  
