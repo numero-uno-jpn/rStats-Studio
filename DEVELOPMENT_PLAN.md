@@ -1,0 +1,530 @@
+# rStats Studio — Development Plan
+
+- Status: Baseline development plan
+- Updated: 2026-12-12
+- Repository: https://github.com/numero-uno-jpn/rStats-Studio
+- Public URL: https://numero-uno-jpn.github.io/rStats-Studio/
+- Application license: MIT
+- Statistical engine: rStats.js, initially pinned to 1.43.0
+- Audience: Researchers and clinicians who need a practical browser-based statistical workbench.
+
+## 1. Product vision
+
+rStats Studio will become a polished, multilingual, browser-based statistical workbench. It will combine familiar spreadsheet-based data preparation with a structured statistical analysis workflow. Users should not need to install desktop software or upload research data to an application server.
+
+The product is not intended to clone Excel or replace every specialist statistical package. Its purpose is to make common and advanced statistical workflows accessible, reproducible, and understandable while keeping statistical computation in rStats.js.
+
+### Product principles
+
+1. Statistical correctness before feature count. Every analysis needs a documented input contract, correct missing-data behavior, and reference-based tests before it is called complete.
+2. Familiar data handling. Data entry and editing should feel close to a conventional spreadsheet.
+3. Separation of concerns. The spreadsheet is a data editor, not the statistical engine or canonical data model.
+4. Local-first privacy. Processing takes place in the browser. No telemetry or data upload is introduced by default.
+5. Progressive disclosure. Keep the default workflow clear while exposing advanced options when appropriate.
+6. Accessible, multilingual UI. Prioritize contrast, keyboard operation, clear labels, and consistent translations.
+7. Static hosting. The production application must work on GitHub Pages under the repository subpath.
+
+## 2. Confirmed technical decisions
+
+| Area | Decision |
+|---|---|
+| UI framework | Vue 3 |
+| Build tool | Vite |
+| Hosting | GitHub Pages; static files only |
+| Main layout | Dashboard with three panes |
+| Worksheet | Jspreadsheet CE, MIT-licensed Community Edition |
+| Statistical engine | rStats.js, initially 1.43.0 |
+| Styling | Application-owned CSS using Grid and Flexbox |
+| Languages | English, Japanese, Simplified Chinese, Korean |
+| Data handling | Browser-side; no application backend |
+| App license | MIT |
+
+### 2.1 Jspreadsheet CE: license and edition boundary
+
+The selected worksheet library is Jspreadsheet CE, not Jspreadsheet Pro. The upstream jspreadsheet/ce repository and package manifest identify the Community Edition as MIT-licensed. The upstream project also contains a Vue integration package.
+
+- Repository: https://github.com/jspreadsheet/ce
+- License: https://github.com/jspreadsheet/ce/blob/master/LICENSE
+- Package manifest: https://github.com/jspreadsheet/ce/blob/master/package.json
+- Vue integration source: https://github.com/jspreadsheet/ce/tree/master/packages/vue
+
+The upstream package manifest currently identifies the CE package as version 5.0.4 and declares MIT. Re-check the package and wrapper versions at implementation time and pin exact versions in the lockfile. Do not use a Pro package, Pro key, Pro-only API, or Pro-only feature in the MIT build.
+
+Do not assume XLSX import/export, the complete Excel formula catalogue, collaboration, or every feature shown in Pro marketing material is available in CE. The first release will use only CE features verified against the exact pinned package and its documentation. CSV import/export will be implemented and tested independently if necessary. XLSX support is a separate later decision and must not silently introduce a non-MIT dependency or paid feature.
+
+### 2.2 rStats.js integration boundary
+
+- Pin a known rStats.js release; do not depend on a floating latest CDN URL.
+- Keep all statistical computation in rStats.js. Do not reimplement statistical procedures in Vue components.
+- Create a thin adapter layer that converts the canonical dataset into the exact argument format expected by each rStats.js function.
+- Confirm every function name, argument order, return shape, and option against the actual pinned release.
+- A function returning without throwing does not prove that a result is correct.
+- Upgrade rStats.js deliberately, with regression tests for all dependent analyses.
+
+## 3. Current repository baseline
+
+The inspected main branch contains an early prototype:
+
+- A single index.html contains markup, styles, translations, a custom data table, and analysis logic.
+- It imports rStats.js 1.43.0 from jsDelivr as a browser ES module.
+- The current data table is a custom HTML table, not Jspreadsheet.
+- CSV import is lightweight and browser-local.
+- The sample dataset has 24 observations and five variables.
+- Navigation includes Data, Descriptives, T-Tests, ANOVA, Nonparametric, Correlation, Regression, and Frequencies.
+- UI locale options are English, Japanese, Simplified Chinese, and Korean.
+- A GitHub Actions Pages workflow currently publishes the repository root.
+- There is no package.json, Vite configuration, or existing DEVELOPMENT_PLAN.md on main at the time of inspection.
+
+The prototype is a useful functional starting point, but its calculations and UI must be treated as unvalidated prototype behavior. Statistical calls, data coercion, missing-value handling, result interpretation, and CSV parsing require independent review before production use.
+
+## 4. Target user experience
+
+### 4.1 Three-pane dashboard
+
+Use a full-height application shell with a compact top bar and three panes on desktop.
+
+1. Left pane — Navigation and project:
+   - Project/dataset overview.
+   - Data and variable management.
+   - Analysis categories and analysis history.
+   - Clear active-state indication; collapsible navigation.
+
+2. Center pane — Main workspace:
+   - Data worksheet when Data is active.
+   - Analysis results, tables, plots, and interpretation when an analysis is active.
+   - Tabs or a workspace switcher for multiple outputs when useful.
+   - Receives the largest share of available width.
+
+3. Right pane — Inspector and options:
+   - Selected-variable properties in the data view.
+   - Analysis-specific variable selectors and options in analysis views.
+   - Contextual help, assumptions, and warnings.
+   - Must not become a second navigation menu.
+
+The top bar contains product identity, current project/dataset, language selector, and a small number of global actions. Avoid overcrowding it.
+
+### 4.2 Responsive behavior
+
+- Wide desktop: show all three panes.
+- Medium width: allow the left pane to collapse and keep the center workspace dominant.
+- Small screens: convert left and right panes into drawers or stacked panels; do not squeeze three narrow columns onto a phone.
+- Preserve keyboard access and visible focus indicators.
+- Tables scroll within their own region rather than forcing page-wide horizontal overflow.
+
+### 4.3 Visual design and accessibility
+
+Use a calm research-software aesthetic: neutral surfaces, readable dark text, navy/blue accents, restrained status colors, and consistent spacing. Avoid low-contrast gray text and excessive decoration.
+
+Use the Digital Agency of Japan design system and accessibility guidance as references, while applying practical judgment to dense statistical tables. Font-size guidance must not make essential statistical information unreadable. Support keyboard navigation, semantic headings, labels, error announcements, reduced motion, and adequate contrast. Color must not be the only way to communicate status or significance.
+
+## 5. Worksheet requirements
+
+### 5.1 Library integration
+
+Integrate Jspreadsheet CE through the Vue 3-compatible integration supported by the exact pinned CE release. Verify the official wrapper package name, peer dependencies, lifecycle behavior, and license before choosing its import path. If the wrapper is unsuitable or incompatible, use the official CE JavaScript API from a Vue component rather than substituting a Pro wrapper.
+
+Create and destroy the spreadsheet instance with the Vue component lifecycle. Avoid duplicate instances after section changes, and remove event listeners on unmount.
+
+### 5.2 First-release worksheet scope
+
+Required baseline capabilities:
+
+- Excel-like cell selection and editing.
+- Keyboard navigation and common clipboard shortcuts.
+- Rectangular range copy/paste where supported by CE.
+- Add, delete, and rename columns and rows.
+- Column resizing and appropriate row sizing.
+- Multiple sheets/datasets if supported by the pinned CE build; otherwise provide an application-level workbook abstraction.
+- Sort and filter, if supported by CE without Pro dependencies.
+- Type-aware display/editing for numeric, text, date, and categorical values.
+- Clear representation of missing values.
+- Undo/redo where supported by CE and verified for the operations exposed.
+- CSV import and export.
+- Large-data usability tests and documented limits.
+
+Do not expose a toolbar command until it is implemented and tested. Do not promise complete Excel compatibility.
+
+### 5.3 Data integrity rules
+
+- Preserve original column names and values unless the user explicitly changes them.
+- Distinguish empty cells, missing values, zero, and text values.
+- Do not silently convert identifiers, leading-zero codes, dates, or categorical labels into numbers.
+- Make type inference visible and reversible.
+- Spreadsheet display formatting must not change the underlying statistical value.
+- Ensure edits are committed to the canonical dataset before an analysis runs.
+- Warn when an edit invalidates a previously computed result.
+- Provide an explicit reset/undo path for destructive operations.
+
+## 6. Application architecture
+
+Use a feature-oriented Vue 3 project structure. Filenames may evolve, but responsibilities must remain separated.
+
+    src/
+      app/
+        App.vue
+        router.js
+        layout/
+          AppShell.vue
+          TopBar.vue
+          LeftNavigation.vue
+          MainWorkspace.vue
+          RightInspector.vue
+      components/
+        common/
+        data/
+        analysis/
+        results/
+      features/
+        dataset/
+          datasetStore.js
+          datasetSchema.js
+          importCsv.js
+          exportCsv.js
+          validation.js
+        worksheet/
+          WorksheetView.vue
+          jspreadsheetAdapter.js
+        analyses/
+          descriptives/
+          ttests/
+          anova/
+          nonparametric/
+          correlation/
+          regression/
+          frequencies/
+      services/
+        rstats/
+          rstatsClient.js
+          adapters/
+          resultNormalization.js
+        persistence/
+          projectRepository.js
+      i18n/
+        index.js
+        locales/
+          en.js
+          ja.js
+          zh.js
+          ko.js
+      styles/
+        tokens.css
+        global.css
+        layout.css
+      tests/
+        unit/
+        integration/
+        fixtures/
+    index.html
+    vite.config.js
+    package.json
+
+### 6.1 Canonical dataset model
+
+Create an application-owned dataset model independent of Jspreadsheet's internal representation. At minimum it represents:
+
+- Dataset ID and display name.
+- Ordered variables with stable IDs, names, declared types, labels, and optional measurement metadata.
+- Rows with stable row IDs and typed cell values.
+- Missing-value state and supported missing-value codes.
+- Dataset revision/version for invalidating stale analyses.
+- Import metadata and source filename where applicable.
+
+The spreadsheet adapter translates between this model and Jspreadsheet. The statistical adapter translates the same model into rStats.js inputs. Neither adapter depends on the other.
+
+### 6.2 State and lifecycle
+
+- Use Vue 3 Composition API and one clear source of truth for project/dataset state.
+- Add a small state-management library only if cross-component state requires it.
+- Keep transient UI state (selected cell, open panel, dialog) separate from dataset content.
+- Each analysis result records the dataset revision and options used to produce it.
+- Never mutate the canonical dataset from a computed result renderer.
+
+### 6.3 GitHub Pages and Vite
+
+Configure Vite with the production base path /rStats-Studio/. Use safe asset references and test refresh/deep-link behavior. GitHub Actions should build the app and publish only the generated dist directory. Preserve the current public URL.
+
+The development server must work locally with documented commands. Production must not depend on a server-side API.
+
+## 7. Statistical analysis roadmap
+
+All analyses follow one consistent workflow:
+
+1. Select the analysis.
+2. Select variables and options.
+3. Validate types, sample size, group structure, and assumptions.
+4. Show an actionable warning/error for invalid inputs.
+5. Run the rStats.js adapter.
+6. Normalize the result into a stable application result model.
+7. Display estimates, uncertainty, test statistics, degrees of freedom, p-values, sample sizes, and relevant diagnostics.
+8. Provide a concise method description and reproducibility details.
+9. Store the analysis specification and dataset revision with the result.
+
+### 7.1 Initial analysis set
+
+Retain and validate the prototype's initial categories:
+
+- Descriptive statistics and distribution summaries.
+- Independent-samples t-test (Welch default; equal-variance Student option).
+- One-way ANOVA; add post-hoc workflows only after their implementation is verified.
+- Nonparametric two-group and multi-group tests.
+- Pearson correlation.
+- Simple linear regression.
+- Frequency tables.
+
+### 7.2 Subsequent expansion
+
+After the initial set is reliable, add methods in coherent groups, prioritizing user value and actual rStats.js support. Candidate groups:
+
+- Paired and one-sample comparisons.
+- Multiple-comparison procedures and effect sizes.
+- Confidence intervals and distribution diagnostics.
+- Categorical-data tests.
+- Multiple linear regression and model diagnostics.
+- Generalized linear models.
+- Survival analysis.
+- Multivariate analysis.
+
+This is a candidate roadmap, not a promise that every method will be included. Each method needs an implementation and validation assessment.
+
+### 7.3 Statistical result standards
+
+- Report exact p-values to sensible precision; never display p = 0.
+- Display effect estimates and confidence intervals where appropriate, not only significance.
+- Clearly identify test variant and assumptions.
+- State analysis sample size and missing-data policy.
+- Do not equate statistical significance with clinical importance.
+- Avoid unsupported automated conclusions.
+- Include enough detail for a knowledgeable user to reproduce the calculation.
+
+## 8. Import, export, and persistence
+
+### 8.1 First-release formats
+
+- CSV import with quoted fields, escaped quotes, line endings, delimiters, UTF-8, and Japanese text support.
+- CSV export with correct escaping and stable column order.
+- Import preview and type-inference review before replacing the active dataset.
+- No silent loss of rows or columns.
+
+### 8.2 Later formats
+
+Excel (XLSX), SPSS, Stata, SAS, and other formats are separate workstreams. Evaluate parser license, browser compatibility, memory behavior, metadata fidelity, and test fixtures before adoption. Do not advertise support until fidelity tests pass.
+
+### 8.3 Local persistence
+
+Add optional browser-local project persistence only after the canonical model is stable. IndexedDB is a candidate for larger datasets; localStorage is for small preferences only. Provide explicit save/open/delete controls and explain that browser storage is not a backup. Do not add cloud sync or server upload by default.
+
+## 9. Privacy and security
+
+- No application backend is required for the core product.
+- Do not transmit datasets, cell values, or analysis results to analytics or telemetry services.
+- Pin dependencies and review their licenses; consider vendoring or a controlled dependency strategy for production reliability.
+- Treat imported files and cell contents as untrusted; render as text, not executable HTML.
+- Avoid unsafe HTML injection in tables, labels, variable names, and results.
+- Document external requests (for example, loading rStats.js from a CDN).
+- Do not claim that local browser processing alone guarantees compliance with every institutional policy.
+- State clearly that the app is a research aid, not a validated medical device or substitute for expert statistical review.
+
+## 10. Internationalization
+
+Maintain English, Japanese, Simplified Chinese, and Korean from the start.
+
+- Use stable translation keys; do not scatter user-facing strings through components.
+- Keep statistical notation, units, and numeric formatting consistent.
+- Do not translate established symbols or method names in ways that create ambiguity.
+- Check layout expansion for all four languages.
+- Fall back to English during development, but make missing translations visible in tests.
+- Translate accessible names and error messages.
+
+## 11. Testing and quality gates
+
+No analysis is complete until its relevant gates pass.
+
+### Unit tests
+
+- Dataset type inference, missing values, and coercion.
+- CSV parsing/export escaping and round trips.
+- Dataset revision and stale-result invalidation.
+- Each rStats.js adapter's input and output normalization.
+- Translation-key completeness.
+
+### Statistical verification
+
+For every analysis, create deterministic fixtures and compare results against independent, trusted reference calculations or published examples. Include normal, edge, and invalid cases:
+
+- Small samples, unequal group sizes, unequal variances, and unbalanced designs.
+- Missing observations and all-missing variables.
+- Constant variables and zero variance.
+- Ties and exact/asymptotic test boundaries.
+- Non-finite values and invalid factor levels.
+- Rank-deficient or singular models where applicable.
+
+Record tolerances and explain expected differences. A test that merely checks for no exception is insufficient.
+
+### Integration and end-to-end tests
+
+- Spreadsheet edits update the canonical dataset.
+- Analysis consumes edited data, not stale spreadsheet state.
+- Dataset changes mark old outputs as stale.
+- CSV import/export preserves expected data.
+- Three panes work at desktop, tablet, and mobile widths.
+- Keyboard navigation, focus order, and accessible labels work.
+- Production loads correctly from the GitHub Pages subpath.
+- No production code attempts to contact an application backend.
+
+### Release gate
+
+A release candidate requires a successful production build, passing unit/integration tests, verified statistical fixtures for every enabled method, clean browser console, GitHub Pages smoke test, dependency/license review, and updated documentation/changelog.
+
+## 12. Phased implementation plan
+
+Phases are ordered by dependency. Complete and review one phase before starting dependent work. Estimates are intentionally not fixed; actual scope depends on audit findings.
+
+### Phase 0 — Baseline audit and decisions
+
+- Inventory prototype, analysis calls, translations, and Pages workflow.
+- Verify rStats.js 1.43.0 API usage and create a known-good fixture set.
+- Verify Jspreadsheet CE and Vue wrapper package, versions, dependencies, license, and CE feature boundaries.
+- Record the CE-only feature matrix; exclude Pro-only features.
+- Define canonical dataset and analysis-result schemas.
+
+Exit criteria: technical decision record exists; exact dependency versions and license evidence are recorded; no unresolved blocker remains for a minimal Vue + Vite + CE worksheet proof of concept.
+
+### Phase 1 — Project foundation
+
+- Add package.json, lockfile, Vite, Vue 3, and production build.
+- Configure /rStats-Studio/ as production base path.
+- Move current app into a Vue shell without changing statistical behavior unnecessarily.
+- Update Pages workflow to build and publish dist/.
+- Preserve the public deployment URL.
+
+Exit criteria: local development and production build work; GitHub Pages loads CSS, JS, and assets under the repository subpath.
+
+### Phase 2 — Dashboard shell and design system
+
+- Implement top bar, left navigation, center workspace, and right inspector.
+- Add responsive collapse/drawer behavior.
+- Establish design tokens, typography, spacing, borders, focus states, and accessible controls.
+- Add the four-language translation framework.
+
+Exit criteria: all primary sections render in the three-pane shell on desktop and remain usable on tablet/mobile; no analysis business logic is embedded in the shell.
+
+### Phase 3 — Canonical data model and worksheet
+
+- Implement dataset and variable schemas.
+- Integrate Jspreadsheet CE through the verified Vue integration.
+- Implement spreadsheet/model synchronization and lifecycle cleanup.
+- Add cell editing, row/column operations, clipboard behavior, and supported CE controls.
+- Add CSV import preview and CSV export.
+- Verify missing values, type inference, and identifier preservation.
+
+Exit criteria: users can import CSV, inspect/edit the worksheet, export it, and recover the expected canonical values in tests. No Pro dependency is present.
+
+### Phase 4 — Statistical adapter and validation framework
+
+- Centralize rStats.js imports and version pinning.
+- Implement typed adapters and result normalization.
+- Add variable-role validation and missing-data policy.
+- Add dataset revision tracking and stale-result detection.
+- Build independent reference fixtures.
+
+Exit criteria: every enabled analysis has an explicit input contract, adapter tests, reference fixtures, and documented limitations.
+
+### Phase 5 — Initial analysis workflows
+
+- Rebuild descriptive statistics.
+- Rebuild Welch and Student independent-samples t-tests.
+- Rebuild one-way ANOVA.
+- Rebuild supported Wilcoxon/Kruskal-Wallis workflows.
+- Rebuild Pearson correlation and simple linear regression.
+- Rebuild frequency tables.
+- Add result tables, estimates, confidence intervals, warnings, and method details as appropriate.
+
+Exit criteria: all enabled analyses pass statistical reference tests and run against data edited in the worksheet.
+
+### Phase 6 — Results workspace and reproducibility
+
+- Improve tables, plots, and result navigation.
+- Store analysis settings, dataset revision, engine version, and timestamp with each result.
+- Add copy/export of analysis output in documented formats.
+- Add method notes and transparent warnings.
+- Distinguish stale outputs from current outputs.
+
+Exit criteria: users can identify which dataset revision and options produced each result.
+
+### Phase 7 — Persistence and expanded data formats
+
+- Add optional IndexedDB-backed local projects.
+- Add explicit save/open/delete and recovery behavior.
+- Evaluate XLSX and statistical-package formats independently.
+- Add only formats whose licenses, parsers, metadata behavior, and fidelity are tested.
+
+Exit criteria: local projects survive reloads as documented; supported formats pass fixtures; unsupported formats are not advertised.
+
+### Phase 8 — Advanced statistical modules
+
+- Prioritize additional analyses by user value and rStats.js readiness.
+- Add effect sizes, confidence intervals, diagnostics, and post-hoc workflows where justified.
+- Keep each method in its own feature module and adapter.
+- Publish method-specific validation notes.
+
+Exit criteria: every new method meets the same statistical and UX gates as the initial analyses.
+
+### Phase 9 — Hardening and release
+
+- Complete accessibility, responsive, browser, and performance checks.
+- Review dependencies and licenses.
+- Review privacy behavior and external network requests.
+- Improve onboarding, help, documentation, and changelog.
+- Run release gate and deploy.
+
+Exit criteria: reproducible build, passing tests, validated enabled analyses, clean Pages deployment, and transparent product limitations.
+
+## 13. Prioritization
+
+When trade-offs arise, prioritize:
+
+1. Correct data model and statistical correctness.
+2. Reliable worksheet editing and CSV workflow.
+3. Three-pane usability and accessibility.
+4. Clear, reproducible analysis outputs.
+5. Local persistence and broader import formats.
+6. Advanced statistical coverage and convenience features.
+
+Do not polish charts or add a new test before the underlying calculation and input validation are trustworthy.
+
+## 14. Initial-release exclusions
+
+- User accounts, authentication, collaboration, and cloud synchronization.
+- Server-side dataset storage or statistical computation.
+- Full Excel formula compatibility.
+- Guaranteed XLSX import/export through the MIT CE build.
+- Automatic clinical recommendations.
+- Claims of regulatory certification or institutional compliance.
+- Features available only in commercial Jspreadsheet Pro.
+
+Reconsider these only through an explicit product and license review.
+
+## 15. Immediate next actions
+
+1. Verify the exact Jspreadsheet CE v5 package and Vue wrapper pairing, MIT license metadata, and CE-only API surface.
+2. Create a minimal Vue 3 + Vite + Jspreadsheet CE proof of concept with a small fixture dataset.
+3. Test cell edits, row/column operations, clipboard behavior, lifecycle cleanup, and CSV round trip.
+4. Define and test the canonical dataset model before migrating all analysis modules.
+5. Migrate the prototype into the new shell while preserving the current public URL.
+6. Add statistical reference fixtures before enabling migrated analyses in the new UI.
+
+## 16. Plan maintenance
+
+Update this document when a major architecture or product decision changes. Keep implementation status in a separate progress log or roadmap so this remains the stable target plan. Record material deviations with their reason, impact, and any new license or validation implications.
+
+## References
+
+- rStats Studio: https://github.com/numero-uno-jpn/rStats-Studio
+- rStats.js: https://github.com/numero-uno-jpn/rStats.js
+- Jspreadsheet CE: https://github.com/jspreadsheet/ce
+- Jspreadsheet CE package manifest: https://github.com/jspreadsheet/ce/blob/master/package.json
+- Jspreadsheet CE Vue integration: https://github.com/jspreadsheet/ce/tree/master/packages/vue
+- Vue: https://vuejs.org/
+- Vite: https://vite.dev/
+- Vite static deployment guide: https://vite.dev/guide/static-deploy.html
+- GitHub Pages: https://docs.github.com/en/pages
