@@ -114,3 +114,13 @@ The API Workbench displays one of three honest status labels for each method:
 - **Generic**: the method is discoverable and can be configured through universal positional inputs and the typed options editor; method-specific guidance is pending.
 
 A catalogue entry is not equivalent to a fully validated workflow. The Studio's overall completion status is determined by the full API, argument, option, and statistical-validation criteria in DEVELOPMENT_PLAN.md.
+## Generated signatures and option metadata
+
+`scripts/generate-rstats-api-metadata.mjs` reads the pinned package's 17 declaration entry points and follows their re-exports into the corresponding `.d.ts` files. It generates `src/data/rstats-api-signatures.generated.js` with:
+
+- Every extracted overload signature and parameter name/type/optionality.
+- Original JSDoc descriptions and parameter descriptions where present.
+- Option-interface fields, literal choices, primitive types, and documented defaults where extractable.
+- Entry-point identity, preserving duplicate export names.
+
+The generator is run automatically before `npm run dev`, `npm test`, and `npm run build`. The API Workbench uses this metadata to show signatures, create generic required-argument rows, and render controls for option-interface fields. Curated schemas override or supplement generated metadata where a richer workflow is appropriate. Any option not represented by a generated field remains available in the generic typed key/value editor and raw JSON editor.
