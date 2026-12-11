@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { apiAreas, apiFunctionIndex } from '../data/rstats-api-catalogue.js';
+import { apiAreas, apiFunctionIndex, apiFunctionCandidates, resolveApiFunction } from '../data/rstats-api-catalogue.js';
 import { getOptionSchema } from '../data/rstats-option-schemas.js';
 import { getArgumentSchema } from '../data/rstats-argument-schemas.js';
 import { executeApiExpression, executeApiFormula, formulaHelpExamples, parseApiCall } from '../services/formula.js';
@@ -274,7 +274,9 @@ function buildFormulaFromGui() {
   const args = argumentRows.value.map(argumentToFormula);
   const options = parseOptions();
   if (Object.keys(options).length) args.push(JSON.stringify(options));
-  return selectedMethod.value + '(' + args.join(', ') + ')';
+  const candidates = apiFunctionCandidates.get(selectedMethod.value) || [];
+  const functionName = candidates.length > 1 ? selectedArea.value + '.' + selectedMethod.value : selectedMethod.value;
+  return functionName + '(' + args.join(', ') + ')';
 }
 function nodeToGuiArgument(node, index, methodName) {
   if (node.type === 'identifier') {
@@ -300,16 +302,16 @@ function nodeToGuiArgument(node, index, methodName) {
 }
 function syncFormulaToGui() {
   const ast = parseApiCall(formulaText.value);
-  const area = apiFunctionIndex.get(ast.name);
-  if (!area) throw new Error('Unknown rStats.js function: ' + ast.name);
-  selectedArea.value = area;
-  selectedMethod.value = ast.name;
+  const resolved = resolveApiFunction(ast.name);
+  if (!resolved) throw new Error('Unknown rStats.js function: ' + ast.name);
+  selectedArea.value = resolved.area;
+  selectedMethod.value = resolved.functionName;
   const nodes = ast.args.slice();
   optionsText.value = '{}';
   if (nodes.length && nodes[nodes.length - 1].type === 'object' && isPlainValueNode(nodes[nodes.length - 1])) {
     optionsText.value = JSON.stringify(astToPlainValue(nodes.pop()), null, 2);
   }
-  argumentRows.value = nodes.map((node, index) => nodeToGuiArgument(node, index, ast.name));
+  argumentRows.value = nodes.map((node, index) => nodeToGuiArgument(node, index, resolved.functionName));
 }
 function setMode(nextMode) {
   error.value = '';
