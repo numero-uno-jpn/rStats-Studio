@@ -129,3 +129,14 @@ Next autonomous work: verify the parser fix in CI, then expand guided argument/o
 
 
 - CI follow-up: the run for parser commit `894b5f7` was cancelled when the subsequent progress/handoff documentation commits superseded it. The latest documentation checkpoint is now committed; inspect the new branch-head workflow run before further writes so it is not cancelled again.
+## Declaration-driven API GUI — 2026-12-12
+
+- [x] Added a declaration metadata generator for all 17 pinned rStats.js entry points.
+- [x] Added extraction of overload signatures, parameter names/types/optionality, JSDoc descriptions, and option-interface fields.
+- [x] Wired generation into npm predev, pretest, and prebuild so the UI always reflects the pinned package declarations.
+- [x] Added generated generic argument rows and option controls, merged with curated schemas for common methods.
+- [x] Added signature/overload display and original-library-description labeling in the API Workbench.
+- [x] Lazy-loaded the API Workbench to keep generated metadata out of the initial dashboard chunk.
+- [ ] Run the generator, Node tests, production build, and Playwright suite on the latest head. The last available CI run was for an earlier head and failed only the previous-result callback test; that test has since been corrected. No workflow result is currently attached to the latest branch head.
+- [ ] Inspect generated metadata counts and representative signatures/options for all 17 entry points; refine declaration parsing where needed.
+- [ ] Continue method-specific result renderers and statistical validation.
