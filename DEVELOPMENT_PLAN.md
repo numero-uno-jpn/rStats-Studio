@@ -35,7 +35,7 @@ The product is not intended to clone Excel or replace every specialist statistic
 | Worksheet | Jspreadsheet CE, MIT-licensed Community Edition |
 | Statistical engine | rStats.js, initially 1.43.0 |
 | Styling | Application-owned CSS using Grid and Flexbox |
-| Languages | English, Japanese, Simplified Chinese, Korean |
+| Languages | Match rStats.js output locales: English, Japanese, Simplified Chinese, Korean, Spanish, German, French, Brazilian Portuguese |
 | Data handling | Browser-side; no application backend |
 | App license | MIT |
 
@@ -326,14 +326,38 @@ Add optional browser-local project persistence only after the canonical model is
 
 ## 10. Internationalization
 
-Maintain English, Japanese, Simplified Chinese, and Korean from the start.
+The application must align its language coverage with the locales already supported by rStats.js. Do not limit the product to the four languages present in the initial prototype.
 
+### Required application languages
+
+Provide the following eight locales:
+
+| Locale | Language |
+|---|---|
+| en | English |
+| ja | Japanese |
+| zh | Chinese (Simplified) |
+| ko | Korean |
+| es | Spanish |
+| de | German |
+| fr | French |
+| pt-BR | Portuguese (Brazil) |
+
+The rStats.js `/locales` area provides `localeEn`, `localeJa`, `localeZh`, `localeKo`, `localeEs`, `localeDe`, `localeFr`, and `localePt`. The latter six cover Simplified Chinese, Korean, Spanish, German, French, and Brazilian Portuguese. Its documented locale support concerns human-readable output from `format` and `print`; it does not automatically translate the rStats Studio application interface.
+
+### Implementation requirements
+
+- Use the rStats.js locale implementation for statistical result wording wherever applicable; do not maintain a competing translation of the same statistical output.
+- Build a separate application UI translation catalogue for navigation, dialogs, worksheet controls, validation messages, analysis options, help, and accessibility labels.
+- Keep locale identifiers and user-facing language names consistent with the rStats.js locale API. Confirm the exact import paths and locale bundle availability for the pinned rStats.js version during implementation.
 - Use stable translation keys; do not scatter user-facing strings through components.
-- Keep statistical notation, units, and numeric formatting consistent.
+- Keep statistical notation, units, and numeric formatting consistent. Use locale-aware number/date formatting without changing underlying numeric values.
 - Do not translate established symbols or method names in ways that create ambiguity.
-- Check layout expansion for all four languages.
-- Fall back to English during development, but make missing translations visible in tests.
-- Translate accessible names and error messages.
+- Check layout expansion, text wrapping, and worksheet toolbar fit for all eight languages.
+- English may be the development fallback, but missing translations must be visible in tests and must not silently ship.
+- Translate accessible names, validation errors, import/export messages, and keyboard shortcut help.
+- The initial prototype's four available UI languages are a baseline observation, not a constraint on the target product.
+
 
 ## 11. Testing and quality gates
 
@@ -404,7 +428,7 @@ Exit criteria: local development and production build work; GitHub Pages loads C
 - Implement top bar, left navigation, center workspace, and right inspector.
 - Add responsive collapse/drawer behavior.
 - Establish design tokens, typography, spacing, borders, focus states, and accessible controls.
-- Add the four-language translation framework.
+- Add the eight-language translation framework.
 
 Exit criteria: all primary sections render in the three-pane shell on desktop and remain usable on tablet/mobile; no analysis business logic is embedded in the shell.
 
