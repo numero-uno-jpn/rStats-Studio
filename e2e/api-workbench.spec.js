@@ -33,6 +33,6 @@ test('Formula mode supports safe callbacks for numerical integration', async ({ 
   await page.getByRole('tab', { name: 'Formula / API call' }).click();
   await page.locator('.api-formula-editor textarea').fill('integrate(x => Math.exp(-x*x), 0, 1)');
   await page.getByRole('button', { name: 'Run function' }).click();
-  await expect(page.locator('.api-output')).toBeVisible();
+  await expect(page.locator('.api-output').first()).toBeVisible();
   await expect(page.locator('.api-output').first()).toContainText('0.746');
 });
