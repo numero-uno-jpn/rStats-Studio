@@ -130,7 +130,15 @@ onBeforeUnmount(() => {
   }
 });
 
-defineExpose({ insertRow: () => worksheetInstance?.insertRow() });
+function insertRow() {
+  if (!worksheetInstance) return;
+  worksheetInstance.insertRow();
+  // Jspreadsheet CE may dispatch oninsertrow before getData() reflects the
+  // inserted row. Synchronize once more after the public method returns.
+  syncFromInstance(worksheetInstance);
+}
+
+defineExpose({ insertRow });
 </script>
 
 <template>
