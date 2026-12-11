@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import Worksheet from './components/Worksheet.vue';
 import ChartBuilder from './components/ChartBuilder.vue';
 import ResultBlocks from './components/ResultBlocks.vue';
+import AnalysisDiagnostics from './components/AnalysisDiagnostics.vue';
 import { createSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
@@ -481,6 +482,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div>
         <template v-if="analysisResult&&!stale">
           <ResultBlocks :blocks="analysisResult.result.blocksByLocale?.[locale] || analysisResult.result.blocks || []" :locale="locale" />
+          <AnalysisDiagnostics v-if="analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" />
           <div class="result-note">{{ t('resultWarning') }}</div>
         </template>
         <div v-else-if="!analysisError" class="empty-state"><div class="empty-icon">∑</div><strong>{{ t('ready') }}</strong><p>{{ t('noResult') }}</p></div>
