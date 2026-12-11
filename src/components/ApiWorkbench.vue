@@ -65,9 +65,9 @@ function buildFormulaPreset(kind) {
   const categorical = categoricalColumns.value.map((variable) => variable.name);
   const y = numeric[0] || 'y';
   const x = numeric[1] || numeric[0] || 'x';
-  if (kind === 'survival') return 'Surv(' + y + ', ' + x + ') ~ ' + (categorical[0] || 'group');
   const tick = String.fromCharCode(96);
   const term = (name) => /^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ? name : tick + name + tick;
+  if (kind === 'survival') return 'Surv(' + term(y) + ', ' + term(x) + ') ~ ' + term(categorical[0] || 'group');
   return term(y) + ' ~ ' + term(x);
 }
 function createArgumentRows(methodName) {
