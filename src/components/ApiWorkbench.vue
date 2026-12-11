@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { apiAreas, apiFunctionIndex } from '../data/rstats-api-catalogue.js';
 import { getOptionSchema } from '../data/rstats-option-schemas.js';
+import { getArgumentSchema } from '../data/rstats-argument-schemas.js';
 import { executeApiFormula, formulaHelpExamples } from '../services/formula.js';
 import { loadRStats, loadRStatsArea } from '../services/rstats.js';
 import { toAnalysisData } from '../services/analysisData.js';
@@ -46,6 +47,32 @@ const currentArea = computed(() => apiAreas.find((area) => area.id === selectedA
 const selectedSchema = computed(() => getOptionSchema(selectedMethod.value));
 const methods = computed(() => filteredAreas.value.find((area) => area.id === selectedArea.value)?.names || currentArea.value.names);
 const firstColumn = computed(() => props.dataset.variables[0]?.name || '');
+const numericColumns = computed(() => props.dataset.variables.filter((variable) => ['number','integer'].includes(variable.type)));
+const categoricalColumns = computed(() => props.dataset.variables.filter((variable) => !['number','integer'].includes(variable.type) && variable.role !== 'id'));
+
+function defaultColumn(role, offset = 0) {
+  const candidates = role === 'continuous' ? numericColumns.value : role === 'categorical' ? categoricalColumns.value : props.dataset.variables;
+  return candidates[offset]?.name || candidates[0]?.name || firstColumn.value;
+}
+function buildFormulaPreset(kind) {
+  const numeric = numericColumns.value.map((variable) => variable.name);
+  const categorical = categoricalColumns.value.map((variable) => variable.name);
+  const y = numeric[0] || 'y';
+  const x = numeric[1] || numeric[0] || 'x';
+  if (kind === 'survival') return 'Surv(' + y + ', ' + x + ') ~ ' + (categorical[0] || 'group');
+  return y + ' ~ ' + x;
+}
+function createArgumentRows(methodName) {
+  const schema = getArgumentSchema(methodName);
+  if (!schema) return [];
+  return schema.map((item) => ({
+    id: crypto.randomUUID(),
+    kind: item.kind,
+    label: item.label,
+    value: item.kind === 'column' ? defaultColumn(item.role, item.offset || 0) : item.kind === 'formula' ? buildFormulaPreset(item.formula) : item.value || '',
+    file: null,
+  }));
+}
 
 function chooseArea(id) {
   selectedArea.value = id;
@@ -54,14 +81,14 @@ function chooseArea(id) {
 }
 function chooseMethod(name) {
   selectedMethod.value = name;
-  argumentRows.value = [];
+  argumentRows.value = createArgumentRows(name);
   optionsText.value = '{}';
   formulaText.value = name + '()';
   error.value = '';
   mode.value = 'gui';
 }
 function addArgument(kind = 'column') {
-  argumentRows.value.push({ id: crypto.randomUUID(), kind, value: kind === 'column' ? firstColumn.value : '' , file: null });
+  argumentRows.value.push({ id: crypto.randomUUID(), kind, label: 'arg' + (argumentRows.value.length + 1), value: kind === 'column' ? firstColumn.value : '' , file: null });
 }
 function removeArgument(index) {
   argumentRows.value.splice(index, 1);
@@ -219,6 +246,8 @@ function downloadResult() {
   anchor.click();
   URL.revokeObjectURL(url);
 }
+argumentRows.value = createArgumentRows(selectedMethod.value);
+
 watch(() => props.locale, async () => {
   if (resultValue.value === null) return;
   try { renderResult(resultValue.value, await loadRStats()); } catch { /* Keep the existing output if locale formatting fails. */ }
@@ -249,7 +278,7 @@ watch(() => props.locale, async () => {
         <div v-if="mode==='gui'" class="api-gui-editor">
           <div class="api-field-heading"><strong>{{ text.arguments }}</strong><button type="button" class="api-add" @click="addArgument()">{{ text.addArgument }} ＋</button></div>
           <div v-for="(argument,index) in argumentRows" :key="argument.id" class="api-argument-row">
-            <label><span>{{ text.argumentType }} {{ index + 1 }}</span><select v-model="argument.kind"><option value="column">{{ text.column }}</option><option value="data">{{ text.data }}</option><option value="formula">{{ text.formulaString }}</option><option value="string">{{ text.formulaString }}</option><option value="json">{{ text.json }}</option><option value="file">{{ text.file }}</option><option value="previous">{{ text.previous }}</option></select></label>
+            <label><span>{{ argument.label || (text.argumentType + ' ' + (index + 1)) }}</span><select v-model="argument.kind"><option value="column">{{ text.column }}</option><option value="data">{{ text.data }}</option><option value="formula">{{ text.formulaString }}</option><option value="string">{{ text.formulaString }}</option><option value="json">{{ text.json }}</option><option value="file">{{ text.file }}</option><option value="previous">{{ text.previous }}</option></select></label>
             <label v-if="argument.kind==='column'"><span>{{ text.value }}</span><select v-model="argument.value"><option v-for="variable in dataset.variables" :key="variable.id" :value="variable.name">{{ variable.label || variable.name }}</option></select></label>
             <label v-else-if="argument.kind==='file'" class="api-file"><span>{{ text.value }}</span><input type="file" @change="argument.file=$event.target.files?.[0] || null" /></label>
             <label v-else-if="['formula','string','json'].includes(argument.kind)"><span>{{ text.value }}</span><textarea v-model="argument.value" rows="2" :placeholder="argument.kind==='json' ? '[1, 2, 3]' : 'y ~ x'"></textarea></label>
