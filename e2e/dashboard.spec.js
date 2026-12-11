@@ -138,6 +138,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
 
 test('linear regression renders rStats.js diagnostic plot-data panels', async ({ page }) => {
   await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('linear model');
   await page.locator('.sidebar').getByRole('button', { name: 'Regression' }).click();
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const diagnostics = page.locator('.analysis-diagnostics');
