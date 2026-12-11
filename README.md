@@ -8,7 +8,7 @@ A browser-based statistical workbench powered by [rStats.js](https://github.com/
 
 The application is being migrated from a single-file prototype to Vue 3 + Vite. The target interface is a three-pane research dashboard:
 
-- Left: project navigation and analysis catalogue.
+- Left: project navigation and a hierarchical, searchable analysis catalogue grouped by research task.
 - Center: spreadsheet workspace or analysis results.
 - Right: variable inspector and contextual options.
 
