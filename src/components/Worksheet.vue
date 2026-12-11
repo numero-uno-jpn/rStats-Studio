@@ -5,7 +5,7 @@ import 'jsuites/dist/jsuites.css';
 import 'jspreadsheet-ce/dist/jspreadsheet.css';
 
 const props = defineProps({ dataset: { type: Object, required: true }, locale: { type: String, default: 'en' } });
-const emit = defineEmits(['change', 'select-variable', 'reorder-variables']);
+const emit = defineEmits(['change', 'select-variable', 'select-range', 'reorder-variables']);
 const host = ref(null);
 let jspreadsheet = null;
 let jspreadsheetPromise = null;
@@ -89,9 +89,11 @@ async function mountGrid() {
       worksheetInstance = spreadsheet.worksheets?.[0] || null;
       if (worksheetInstance?.hideColumn) worksheetInstance.hideColumn(0);
     },
-    onselection(instance, x) {
-      const variable = props.dataset.variables[x - 1];
+    onselection(instance, x1, y1, x2, y2) {
+      const leftDataColumn = Math.max(1, Math.min(x1, x2));
+      const variable = props.dataset.variables[leftDataColumn - 1];
       if (variable) emit('select-variable', variable.id);
+      emit('select-range', { startRow: Math.min(y1, y2), endRow: Math.max(y1, y2), startColumn: Math.min(x1, x2), endColumn: Math.max(x1, x2) });
     },
     worksheets: [{
       data: config.data,
