@@ -1,0 +1,306 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const root = process.cwd();
+const packageRoot = path.join(root, 'node_modules', '@numero-uno-jpn', 'rstats');
+const areas = ['distributions','tests','linalg','descriptive','numerics','special','mixed','regression','multivariate','timeseries','smoothing','causal','plot','emmeans','io','format','locales'];
+const textCache = new Map();
+
+async function readText(file) {
+  if (!textCache.has(file)) textCache.set(file, await fs.readFile(file, 'utf8'));
+  return textCache.get(file);
+}
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+}
+function splitTopLevel(source, separator = ',') {
+  const parts = [];
+  let start = 0, round = 0, square = 0, curly = 0, angle = 0, quote = '', escaped = false;
+  for (let i = 0; i < source.length; i += 1) {
+    const ch = source[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
+    if (ch === '(') round += 1;
+    else if (ch === ')') round -= 1;
+    else if (ch === '[') square += 1;
+    else if (ch === ']') square -= 1;
+    else if (ch === '{') curly += 1;
+    else if (ch === '}') curly -= 1;
+    else if (ch === '<') angle += 1;
+    else if (ch === '>' && source[i - 1] !== '=') angle -= 1;
+    if (ch === separator && round === 0 && square === 0 && curly === 0 && angle === 0) {
+      parts.push(source.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  const tail = source.slice(start).trim();
+  if (tail) parts.push(tail);
+  return parts;
+}
+function findMatching(source, openIndex, openChar, closeChar) {
+  let depth = 0, quote = '', escaped = false;
+  for (let i = openIndex; i < source.length; i += 1) {
+    const ch = source[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
+    if (ch === openChar) depth += 1;
+    else if (ch === closeChar) {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+function findStatementEnd(source, start) {
+  let round = 0, square = 0, curly = 0, angle = 0, quote = '', escaped = false;
+  for (let i = start; i < source.length; i += 1) {
+    const ch = source[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
+    if (ch === '(') round += 1;
+    else if (ch === ')') round -= 1;
+    else if (ch === '[') square += 1;
+    else if (ch === ']') square -= 1;
+    else if (ch === '{') curly += 1;
+    else if (ch === '}') curly -= 1;
+    else if (ch === '<') angle += 1;
+    else if (ch === '>' && source[i - 1] !== '=') angle -= 1;
+    else if (ch === ';' && round === 0 && square === 0 && curly === 0 && angle === 0) return i;
+  }
+  return source.length;
+}
+function cleanDoc(block) {
+  return block.replace(/^\s*\/\*\*/, '').replace(/\*\/\s*$/, '').split('\n').map((line) => line.replace(/^\s*\* ?/, '').trimEnd()).join('\n').trim();
+}
+function precedingDoc(source, start) {
+  const open = source.lastIndexOf('/**', start);
+  const close = source.lastIndexOf('*/', start);
+  if (open <= close || source.slice(close + 2, start).trim()) return '';
+  const end = source.indexOf('*/', open);
+  return end >= 0 ? cleanDoc(source.slice(open, end + 2)) : '';
+}
+function docDescription(doc) {
+  return doc.split(/\n\s*\n|\n@/)[0].replace(/\n/g, ' ').trim().slice(0, 500);
+}
+function paramDescription(doc, name) {
+  const lines = doc.split('\n');
+  const index = lines.findIndex((line) => new RegExp('^@param\\s+' + escapeRegExp(name) + '(?:\\s|$)').test(line.trim()));
+  if (index < 0) return '';
+  const first = lines[index].trim().replace(new RegExp('^@param\\s+' + escapeRegExp(name) + '\\s*'), '');
+  const parts = [first];
+  for (let i = index + 1; i < lines.length && !/^@\w+/.test(lines[i].trim()); i += 1) parts.push(lines[i].trim());
+  return parts.join(' ').trim();
+}
+function parseParam(param, doc) {
+  const colon = splitTopLevel(param, ':');
+  if (colon.length < 2) return null;
+  const left = colon.shift().trim();
+  const type = colon.join(':').trim();
+  const match = left.match(/^(\.\.\.)?([A-Za-z_$][A-Za-z0-9_$]*)(\?)?$/);
+  if (!match) return null;
+  const name = match[2];
+  return { name, optional:Boolean(match[3]), rest:Boolean(match[1]), type, description:paramDescription(doc, name) };
+}
+function extractFunctionDeclarations(source, name) {
+  const found = [];
+  const escaped = escapeRegExp(name);
+  const patterns = [
+    new RegExp('export\\s+declare\\s+function\\s+' + escaped + '\\b', 'g'),
+    new RegExp('export\\s+declare\\s+const\\s+' + escaped + '\\b\\s*:', 'g'),
+  ];
+  for (const pattern of patterns) {
+    for (const match of source.matchAll(pattern)) {
+      const start = match.index;
+      let cursor = start + match[0].length;
+      const genericStart = source.indexOf('<', cursor);
+      const firstParen = source.indexOf('(', cursor);
+      if (genericStart >= 0 && (firstParen < 0 || genericStart < firstParen)) {
+        const genericEnd = findMatching(source, genericStart, '<', '>');
+        if (genericEnd >= 0) cursor = genericEnd + 1;
+      }
+      const open = source.indexOf('(', cursor);
+      if (open < 0) continue;
+      const close = findMatching(source, open, '(', ')');
+      if (close < 0) continue;
+      const end = findStatementEnd(source, close + 1);
+      const doc = precedingDoc(source, start);
+      const paramsText = source.slice(open + 1, close);
+      const params = splitTopLevel(paramsText).map((param) => parseParam(param, doc)).filter(Boolean);
+      const tail = source.slice(close + 1, end).trim();
+      const returnType = tail.replace(/^:\s*/, '').trim();
+      const signature = source.slice(start, end).replace(/\s+/g, ' ').trim().replace(/;$/, '');
+      found.push({ signature, params, returnType, description:docDescription(doc), doc, declarationKind:pattern.source.includes('function')?'function':'const' });
+    }
+  }
+  return found;
+}
+function parseImports(source, file) {
+  const imports = new Map();
+  const pattern = /import(?:\s+type)?\s*\{([\s\S]*?)\}\s*from\s*["']([^"']+)["']/g;
+  for (const match of source.matchAll(pattern)) {
+    const target = path.resolve(path.dirname(file), match[2].replace(/\.js$/, '.d.ts'));
+    for (const item of splitTopLevel(match[1])) {
+      const normalized = item.replace(/^type\s+/, '').trim();
+      const [imported, local] = normalized.split(/\s+as\s+/).map((part) => part.trim());
+      imports.set(local || imported, target);
+    }
+  }
+  return imports;
+}
+function parseDefault(description) {
+  const match = description.match(/\bDefault\s+`([^\`]+)`/i) || description.match(/\bdefault\s+`([^\`]+)`/i);
+  if (!match) return undefined;
+  const raw = match[1].trim();
+  if (raw === 'true') return true;
+  if (raw === 'false') return false;
+  if (raw === 'null') return null;
+  if (/^-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)) return Number(raw);
+  if ((raw.startsWith('"') && raw.endsWith('"')) || (raw.startsWith("'") && raw.endsWith("'"))) return raw.slice(1, -1);
+  return raw;
+}
+function parseField(segment, source, bodyStart) {
+  const trimmed = segment.trim();
+  if (!trimmed || trimmed.startsWith('[') || trimmed.startsWith('/*')) return null;
+  const match = trimmed.match(/^(?:readonly\s+)?([A-Za-z_$][A-Za-z0-9_$]*)(\?)?\s*:\s*([\s\S]+)$/);
+  if (!match) return null;
+  const name = match[1];
+  const relative = source.indexOf(trimmed, bodyStart);
+  const doc = relative >= 0 ? precedingDoc(source, relative) : '';
+  const type = match[3].trim();
+  const description = docDescription(doc);
+  const literals = [...type.matchAll(/["']([^"']+)["']/g)].map((item) => item[1]);
+  let kind = 'json';
+  if (literals.length) kind = 'select';
+  else if (/\bboolean\b/.test(type)) kind = 'boolean';
+  else if (/\bnumber\b/.test(type)) kind = 'number';
+  else if (/\bstring\b/.test(type)) kind = 'string';
+  return { key:name, optional:Boolean(match[2]), type, kind, values:[...new Set(literals)], default:parseDefault(description), description };
+}
+async function resolveOptionType(file, typeName, seen = new Set()) {
+  const key = file + '::' + typeName;
+  if (seen.has(key)) return [];
+  seen.add(key);
+  let source;
+  try { source = await readText(file); } catch { return []; }
+  const interfacePattern = new RegExp('(?:export\\s+)?interface\\s+' + escapeRegExp(typeName) + '\\b([^\\{]*)\\{', 'm');
+  const aliasPattern = new RegExp('(?:export\\s+)?type\\s+' + escapeRegExp(typeName) + '\\s*=\\s*\\{', 'm');
+  let match = interfacePattern.exec(source);
+  let bodyOpen = -1;
+  let parents = [];
+  if (match) {
+    bodyOpen = match.index + match[0].lastIndexOf('{');
+    const extendsText = match[1].replace(/^\s*extends\s+/, '').trim();
+    if (extendsText) parents = splitTopLevel(extendsText).map((value) => value.match(/^([A-Za-z_$][A-Za-z0-9_$]*)/)?.[1]).filter(Boolean);
+  } else {
+    match = aliasPattern.exec(source);
+    if (match) bodyOpen = match.index + match[0].lastIndexOf('{');
+  }
+  if (bodyOpen < 0) {
+    const imports = parseImports(source, file);
+    const target = imports.get(typeName);
+    return target ? resolveOptionType(target, typeName, seen) : [];
+  }
+  const bodyClose = findMatching(source, bodyOpen, '{', '}');
+  if (bodyClose < 0) return [];
+  const body = source.slice(bodyOpen + 1, bodyClose);
+  const fields = [];
+  let cursor = bodyOpen + 1;
+  for (const segment of splitTopLevel(body, ';')) {
+    const field = parseField(segment, source, cursor);
+    if (field) fields.push(field);
+    cursor += segment.length + 1;
+  }
+  const imports = parseImports(source, file);
+  for (const parent of parents) {
+    const parentFields = await resolveOptionType(file, parent, seen);
+    if (parentFields.length) fields.unshift(...parentFields);
+    else if (imports.has(parent)) fields.unshift(...await resolveOptionType(imports.get(parent), parent, seen));
+  }
+  const unique = new Map();
+  for (const field of fields) unique.set(field.key, field);
+  return [...unique.values()];
+}
+function optionTypeNames(type) {
+  return [...new Set(type.match(/\b[A-Z][A-Za-z0-9_]*(?:Options|Control)\b/g) || [])];
+}
+function inferArgumentKind(param) {
+  const type = param.type;
+  if (/DataFrame/.test(type) || param.name === 'data') return 'data';
+  if (/ArrayBuffer|Uint8Array|File/.test(type) || /file|input|bytes/i.test(param.name) && /string|ArrayBuffer|Uint8Array/.test(type)) return 'file';
+  if (/=>/.test(type) || /^\(.*\)\s*=>/.test(type)) return 'expression';
+  if (/formula/i.test(param.name)) return 'formula';
+  if (/\bSample\b|number\[\]|readonly\s+number/.test(type)) return 'column';
+  return 'json';
+}
+function defaultArgumentValue(param, kind) {
+  if (kind === 'expression') return 'x => x';
+  if (kind === 'formula') return 'y ~ x';
+  if (kind === 'json') {
+    if (/\bboolean\b/.test(param.type)) return 'false';
+    if (/\bnumber\b/.test(param.type)) return '0';
+    if (/\bstring\b/.test(param.type)) {
+      const literal = param.type.match(/["']([^"']+)["']/);
+      return JSON.stringify(literal?.[1] || '');
+    }
+    if (/\[\]|Array|Matrix/.test(param.type)) return '[]';
+    return '{}';
+  }
+  return '';
+}
+async function buildMetadata() {
+  const output = {};
+  let exportCount = 0, signatureCount = 0, optionFieldCount = 0;
+  for (const area of areas) {
+    const entry = path.join(packageRoot, 'dist', 'entries', area + '.d.ts');
+    const entrySource = await readText(entry);
+    const areaMetadata = {};
+    const exportPattern = /export\s*\{([\s\S]*?)\}\s*from\s*["']([^"']+)["']/g;
+    for (const match of entrySource.matchAll(exportPattern)) {
+      const modulePath = match[2];
+      const target = path.resolve(path.dirname(entry), modulePath.replace(/\.js$/, '.d.ts'));
+      let targetSource;
+      try { targetSource = await readText(target); } catch { continue; }
+      for (const raw of splitTopLevel(match[1])) {
+        const item = raw.trim();
+        if (!item || item.startsWith('type ')) continue;
+        const [localName, exportedName] = item.split(/\s+as\s+/).map((part) => part.trim());
+        const name = exportedName || localName;
+        exportCount += 1;
+        const signatures = extractFunctionDeclarations(targetSource, localName);
+        if (!signatures.length) continue;
+        for (const signature of signatures) {
+          signature.params = signature.params.map((param) => ({ ...param, kind:inferArgumentKind(param), defaultValue:defaultArgumentValue(param, inferArgumentKind(param)) }));
+          const optionTypes = [...new Set(signature.params.flatMap((param) => optionTypeNames(param.type)))];
+          const optionFields = [];
+          for (const optionType of optionTypes) optionFields.push(...await resolveOptionType(target, optionType));
+          signature.optionTypes = optionTypes;
+          signature.optionFields = [...new Map(optionFields.map((field) => [field.key, field])).values()];
+          optionFieldCount += signature.optionFields.length;
+          signatureCount += 1;
+        }
+        areaMetadata[name] = { name, area, source:modulePath, signatures };
+      }
+    }
+    output[area] = areaMetadata;
+  }
+  const file = path.join(root, 'src', 'data', 'rstats-api-signatures.generated.js');
+  await fs.writeFile(file, '// Generated by scripts/generate-rstats-api-metadata.mjs from @numero-uno-jpn/rstats 1.44.0 declarations. Do not edit manually.\nexport const apiSignatures = ' + JSON.stringify(output, null, 2) + ';\n', 'utf8');
+  console.log('Generated rStats.js API signatures: ' + Object.keys(output).length + ' areas, ' + exportCount + ' exported names, ' + signatureCount + ' overload signatures, ' + optionFieldCount + ' option fields.');
+}
+
+await buildMetadata();
