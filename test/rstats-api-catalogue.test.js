@@ -103,3 +103,15 @@ test('preserves and invokes a previous callback result in chained formulas', asy
   const increment = await executeApiExpression('x => x + 1', dataset);
   assert.equal(await executeApiFormula('mean(result([1, 2, 3]))', dataset, increment), 3);
 });
+
+test('the package root export surface is exactly covered by the six core areas', async () => {
+  const root = await import('@numero-uno-jpn/rstats');
+  const coreAreas = ['distributions','tests','linalg','descriptive','numerics','special'];
+  const covered = new Set();
+  for (const id of coreAreas) {
+    const module = await import('@numero-uno-jpn/rstats/' + id);
+    for (const name of Object.keys(module).filter((key) => typeof module[key] === 'function')) covered.add(name);
+  }
+  const actual = Object.keys(root).filter((key) => typeof root[key] === 'function').sort();
+  assert.deepEqual([...covered].sort(), actual);
+});
