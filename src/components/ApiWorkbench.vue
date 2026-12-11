@@ -289,6 +289,10 @@ function astToSource(node) {
   if (node.type === 'array') return '[' + node.items.map(astToSource).join(', ') + ']';
   if (node.type === 'object') return '{' + node.entries.map(([key, value]) => JSON.stringify(key) + ': ' + astToSource(value)).join(', ') + '}';
   if (node.type === 'call') return node.name + '(' + node.args.map(astToSource).join(', ') + ')';
+  if (node.type === 'lambda') return (node.parameters.length === 1 ? node.parameters[0] : '(' + node.parameters.join(', ') + ')') + ' => ' + astToSource(node.body);
+  if (node.type === 'binary') return '(' + astToSource(node.left) + ' ' + node.operator + ' ' + astToSource(node.right) + ')';
+  if (node.type === 'unary') return node.operator + astToSource(node.value);
+  if (node.type === 'index') return astToSource(node.object) + '[' + astToSource(node.property) + ']';
   throw new Error('Unsupported formula node.');
 }
 function astToPlainValue(node) {
