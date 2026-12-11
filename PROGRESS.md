@@ -87,3 +87,18 @@ Add representative byte fixtures for each rStats.js reader family and verify met
 - [x] Kept raw result objects independently for JSON download/copy and further analysis.
 - [x] Kept rStats.js `/plot` model diagnostics as a showcase of the library's plot-data API; Observable Plot remains the rendering layer.
 - [ ] Verify the new native-output path in CI and confirm the Japanese and English formatter output for representative analyses.
+## Full API workbench first slice — 2026-12-12
+
+- [x] Extended DEVELOPMENT_PLAN.md with the binding full-showcase target: all public rStats.js functions/options, GUI and Formula modes, safe execution, explicit capability states, and API drift gates.
+- [x] Generated a declaration-based inventory for rStats.js 1.44.0: 17 entry points, 927 per-entry export names, 923 unique names before runtime filtering.
+- [x] Added a lazy area loader for all 17 rStats.js package entry points.
+- [x] Replaced the previous monolithic CDN + separately loaded tests mix with package subpath imports, so shared modules are deduplicated by the bundler and the app uses a coherent module graph.
+- [x] Added an API Workbench navigation page with method search, entry-point filtering, GUI argument rows, column/data-frame/formula/JSON/file/prior-result inputs, a lossless nested options JSON editor, and direct Formula/API-call mode.
+- [x] Added a restricted parser for nested rStats.js function calls. It supports literals, arrays, objects, dataset-column bindings, data-frame bindings, and prior-result reuse; it does not evaluate arbitrary JavaScript.
+- [x] Added the declaration-vs-runtime export test and parser/execution tests.
+- [ ] Confirm the current push and PR GitHub Actions runs, including all Node tests, production build, Playwright tests, and Pages deployment.
+- [ ] Extend the API workbench with argument metadata and purpose-built controls for common options; current generic JSON options editor is the lossless first layer, not the final usability layer.
+- [ ] Add callbacks and fitted-model workflows to the formula binding model where a safe, reproducible representation is possible.
+- [ ] Expand method-specific guided workflows and reference fixtures; catalogue presence alone is not an integration claim.
+
+Latest implementation commit at this update: be572da571d67a546591e6d690de3c60b0425236. CI push run 48890765085 and PR run 48890772833 were in progress when this note was written.
