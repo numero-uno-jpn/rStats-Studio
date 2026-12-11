@@ -1,4 +1,4 @@
-import { apiFunctionIndex } from '../data/rstats-api-catalogue.js';
+import { resolveApiFunction } from '../data/rstats-api-catalogue.js';
 import { loadRStatsArea } from './rstats-areas.js';
 import { toAnalysisData } from './analysisData.js';
 
@@ -131,7 +131,7 @@ export function parseApiExpression(source) {
 export function parseApiCall(source) {
   const ast = parseApiExpression(source);
   if (ast.type !== 'call') throw new SyntaxError('The expression must be an rStats.js function call.');
-  if (!apiFunctionIndex.has(ast.name)) throw new ReferenceError('Unknown rStats.js function "' + ast.name + '".');
+  if (!resolveApiFunction(ast.name)) throw new ReferenceError('Unknown rStats.js function "' + ast.name + '".');
   return ast;
 }
 
@@ -171,11 +171,11 @@ async function evaluateNode(node, bindings) {
       if (typeof columnName !== 'string' || !Object.prototype.hasOwnProperty.call(bindings, columnName)) throw new ReferenceError('Unknown dataset column in column(): ' + columnName);
       return bindings[columnName];
     }
-    const area = apiFunctionIndex.get(node.name);
-    if (!area) throw new ReferenceError('Unknown rStats.js function "' + node.name + '".');
-    const module = await loadRStatsArea(area);
-    const fn = module[node.name];
-    if (typeof fn !== 'function') throw new TypeError(node.name + ' is not a callable runtime export in /' + area + '.');
+    const resolved = resolveApiFunction(node.name);
+    if (!resolved) throw new ReferenceError('Unknown rStats.js function "' + node.name + '".');
+    const module = await loadRStatsArea(resolved.area);
+    const fn = module[resolved.functionName];
+    if (typeof fn !== 'function') throw new TypeError(node.name + ' is not a callable runtime export in /' + resolved.area + '.');
     const args = [];
     for (const arg of node.args) args.push(await evaluateNode(arg, bindings));
     return fn(...args);
