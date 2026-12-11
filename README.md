@@ -52,7 +52,7 @@ CSV import supports a review preview, quoted fields, escaped quotes, multiline v
 
 ## Statistical validation status
 
-The current work branch includes descriptive statistics, independent Student/Welch t-tests, one-way ANOVA, Wilcoxon rank-sum and Kruskal–Wallis tests, Pearson correlation, simple linear regression, and frequency tables. Hand-checkable numerical fixtures cover the main statistical adapters. GitHub Actions currently passes 25 automated tests and a Vite production build. Browser-level workflow testing, broader edge-case review, and independent clinical/research validation are still required before production use. No statistical result should be used for clinical decision-making without appropriate independent validation.
+The current work branch includes descriptive statistics, independent Student/Welch t-tests, one-way ANOVA, Wilcoxon rank-sum and Kruskal–Wallis tests, Pearson correlation, simple linear regression, and frequency tables. Hand-checkable numerical fixtures cover the main statistical adapters. GitHub Actions currently passes 25 Node tests, 3 Playwright browser smoke tests, and a Vite production build. Deeper browser interaction coverage, broader edge-case review, and independent clinical/research validation are still required before production use. No statistical result should be used for clinical decision-making without appropriate independent validation.
 
 ## License
 
