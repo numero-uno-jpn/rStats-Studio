@@ -25,8 +25,10 @@ const groupVariable = computed(() => props.dataset.variables.find((v) => v.id ==
 
 function initializeVariables() {
   const allowedX = chartType.value === 'bar' ? props.dataset.variables.filter((v) => v.role !== 'id') : numericVariables.value;
-  if (!xVariableId.value || !allowedX.some((v) => v.id === xVariableId.value)) {
-    xVariableId.value = allowedX[0]?.id || numericVariables.value[0]?.id || '';
+  const currentX = props.dataset.variables.find((v) => v.id === xVariableId.value);
+  const currentXAllowed = chartType.value === 'bar' ? currentX && currentX.role !== 'id' : currentX && ['number', 'integer'].includes(currentX.type) && currentX.role === 'continuous';
+  if (!currentXAllowed) {
+    xVariableId.value = (chartType.value === 'bar' ? categoricalVariables.value[0] : numericVariables.value[0])?.id || allowedX[0]?.id || '';
   }
   if (!yVariableId.value || !numericVariables.value.some((v) => v.id === yVariableId.value)) {
     yVariableId.value = numericVariables.value[1]?.id || numericVariables.value[0]?.id || '';
@@ -71,7 +73,7 @@ async function renderChart() {
       yLabel = t.value('count');
     } else if (chartType.value === 'bar') {
       if (!xVariable.value) throw new Error(t.value('chartNeedsX'));
-      marks = [Plot.barY(data.filter((row) => row[xVariable.value.name] !== null), Plot.groupX({ y: 'count' }, { x: xVariable.value.name }), { sort: { x: '-y' } })];
+      marks = [Plot.barY(data.filter((row) => row[xVariable.value.name] !== null), Plot.groupX({ y: 'count' }, { x: xVariable.value.name, sort: { x: '-y' } }))];
       yLabel = t.value('count');
     } else if (chartType.value === 'box') {
       if (!yVariable.value || !groupVariable.value) throw new Error(t.value('chartNeedsGroupAndY'));
