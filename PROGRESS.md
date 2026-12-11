@@ -23,13 +23,16 @@ Target: `main` (not merged)
 - [x] Implemented descriptive statistics, Student/Welch two-group t-tests, one-way ANOVA, Wilcoxon rank-sum, Kruskal–Wallis, Pearson correlation, simple linear regression, and frequency tables.
 - [x] Added 25 Node tests covering CSV, dataset validation, formula-safe data mapping, descriptive summaries, t-tests, ANOVA, rank tests, correlation, regression, frequencies, and locale coverage.
 - [x] Added 3 Playwright browser smoke tests covering the three-pane layout, Jspreadsheet initialization, CSV preview/confirmation, locale switching, and mobile navigation.
-- [x] GitHub Actions passed dependency installation, all 25 Node tests, Vite production build, and all 3 Playwright smoke tests.
+- [x] Expanded Playwright coverage to include row insertion, variable creation/renaming, and local save/restore. The first run exposed a case-sensitive assertion mismatch in the test (not an application failure); the assertion was corrected. A fresh CI run for the corrected commit is still pending.
+- [x] GitHub Actions passed dependency installation, all 25 Node tests, Vite production build, and the original 3 Playwright smoke tests.
+- [x] Confirmed the latest completed npm audit reported zero vulnerabilities. CI now uses `npm ci` for lockfile-deterministic dependency installation.
 - [x] Optimized production output with lazy-loaded Jspreadsheet and a single WOFF2 icon font. Latest measured output: main JS 136 KB (49 KB gzip), Jspreadsheet chunk 475 KB (126 KB gzip), icon font 128 KB.
 - [x] Added `DEVELOPMENT_PLAN.md`, `THIRD_PARTY_NOTICES.md`, and updated README/roadmap documentation.
 
 ## Remaining review items
 
-- [ ] Extend Playwright coverage to clipboard behavior, row/column edits and reordering, sort/filter, formula entry, and deeper responsive interactions.
+- [ ] Obtain a fresh CI result for the expanded 5-test Playwright suite after the assertion correction and `npm ci` workflow change.
+- [ ] Extend Playwright coverage to clipboard behavior, cell editing, row/column reordering, sort/filter, formula entry, and deeper responsive interactions.
 - [ ] Review Jspreadsheet toolbar wording with native-language readers in all eight locales.
 - [ ] Complete translation review for every remaining dialog, validation message, and analysis option.
 - [ ] Expand edge-case and missing-data tests for each analysis; review assumptions, effect sizes, confidence intervals, and reporting details.
@@ -40,7 +43,7 @@ Target: `main` (not merged)
 
 ## Current status
 
-The migration foundation builds successfully and passes 25 automated Node tests plus 3 browser smoke tests in GitHub Actions. The pull request remains a draft and has not been merged or deployed to the public GitHub Pages site. This is not yet a production statistical release; browser interaction coverage and broader statistical validation remain necessary.
+The migration foundation builds successfully and passes 25 automated Node tests plus the original 3 browser smoke tests in GitHub Actions. Two further browser tests have been added; their first run passed 4 of 5 tests, with the sole failure caused by a case-sensitive expected-label mismatch. The test was corrected, but the corrected revision has not yet received a new CI run. The pull request remains a draft and has not been merged or deployed to the public GitHub Pages site. This is not yet a production statistical release; browser interaction coverage and broader statistical validation remain necessary.
 
 ## Next actions
 
