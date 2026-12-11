@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import Worksheet from './components/Worksheet.vue';
+import ChartBuilder from './components/ChartBuilder.vue';
 import { createSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
@@ -445,7 +446,8 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           </div>
           <div v-else class="worksheet-stat-loading">{{ t('selectNumericSummary') }}</div>
         </div>
-        <div class="card-footer"><span>{{ t('sampleNotice') }}</span><span>rStats.js 1.44.0</span></div>
+        <ChartBuilder :dataset="dataset" :locale="locale" />
+        <div class="card-footer"><span>{{ t('sampleNotice') }}</span><span>rStats.js 1.44.0 · Observable Plot</span></div>
       </div>
     </section>
     <section v-else class="analysis-layout">
