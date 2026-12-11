@@ -1,8 +1,9 @@
 # Development progress
 
 Updated: 2026-12-12  
-Working branch: `work/vue3-dashboard-foundation`  
-Current plan commit: `22e07516be364c1df9f244532179e7fbcf67b601`  
+Working branch: work/vue3-dashboard-foundation  
+Latest documentation commit: 8a9d1ae53a49f1911508ecd028c7b4a07b62ca35  
+Latest feature/test commit: 499716a8502d18751100066f0350abdea8160fcc  
 Pull request: https://github.com/numero-uno-jpn/rStats-Studio/pull/1 (draft; not merged)  
 Preview: https://numero-uno-jpn.github.io/rStats-Studio/
 
@@ -10,45 +11,57 @@ Preview: https://numero-uno-jpn.github.io/rStats-Studio/
 
 - [x] Vue 3 + Vite migration foundation; responsive three-pane dashboard.
 - [x] Jspreadsheet CE 5.0.4 integrated through its vanilla API; canonical dataset remains application-owned.
-- [x] CSV import preview/export, validation, local save/restore, variable metadata, and analysis history.
+- [x] CSV export, local save/restore, variable metadata, validation, and analysis history.
 - [x] rStats.js 1.44.0 adapter and initial descriptive, t-test, ANOVA, nonparametric, correlation, regression, and frequency workflows.
 - [x] Eight UI locales and localized Jspreadsheet/jSuites dictionaries.
-- [x] 25 Node tests and 5 Playwright browser tests pass on the preview deployment commit.
-- [x] GitHub Pages preview deployment succeeded (Actions run 48874560698). The deployed app source is from commit `d4bb0dced74315ef20497072fec4491c9fc6410e`; later documentation commits do not change app assets.
-- [x] Main branch remains untouched; PR #1 remains a draft.
+- [x] GitHub Pages preview deployed from the work branch; main unchanged and PR #1 not merged.
 
-## New product direction recorded
+## New product direction and implementation
 
-- [x] Updated `DEVELOPMENT_PLAN.md` with the product requirements and phased acceptance plan: complete rStats.js data I/O, hierarchical/searchable analysis discovery, concise output by default, worksheet descriptive summaries, statistics-oriented Jspreadsheet integration, and Observable Plot charting.
-- [x] Phase A: audited the public rStats.js 1.44.0 I/O and output APIs; findings are in `docs/RSTATS_CAPABILITY_MATRIX.md`.
-- [x] Phase A: verified rStats.js plot-data APIs and Observable Plot 0.6.19 integration guidance; Studio runtime dependency still to be added.
-- [ ] Phase B: implement hierarchical analysis catalogue, task-oriented search, synonyms, and variable-aware recommendations.
-- [ ] Phase C: integrate selected-column/range descriptive summaries into the worksheet.
-- [x] Phase D first slice: wired rStats.js readers for CSV/CSV2, TSV/TSV2, TXT, XLSX, SAS7BDAT, XPT, SAV/ZSAV, POR, and DTA; Excel sheet selection and import warnings/metadata are exposed. [ ] Format-specific fixtures and metadata round-trip tests remain.
-- [ ] Phase E: make concise output the default and add Observable Plot chart workflows.
-- [ ] Phase F/G: expand validated methods, accessibility, localization, performance, and release hardening.
+- [x] Updated DEVELOPMENT_PLAN.md with the product vision, architecture, phases, and acceptance criteria.
+- [x] Audited rStats.js 1.44.0 I/O, output formatting, and plot-data capabilities in docs/RSTATS_CAPABILITY_MATRIX.md.
+- [x] Added lazy-loaded src/services/rstats-io.js for CSV/CSV2, TSV/TSV2, TXT, XLSX, SAS7BDAT, XPT, SAV/ZSAV, POR, and DTA readers.
+- [x] Added Excel workbook sheet enumeration and sheet selection in the import preview.
+- [x] Retained source variable names/metadata, file labels, encoding, sheet names, row names, factor levels, and reader warnings in imported dataset metadata where exposed by rStats.js.
+- [x] Updated import preview with source format and warnings; localized import and sheet-selection labels.
+- [x] Added a hierarchical expandable analysis catalogue with search by analysis name, synonyms, and research intent. Current catalogue includes the seven existing executable analyses; it is not yet the full rStats.js method catalogue.
+- [x] Added a Playwright test for hierarchical navigation and intent search.
+- [x] Updated README, plan, progress, and handoff.
+
+## Verification
+
+- [x] GitHub Actions run 48878243706: npm install, Node tests, production build, all six Playwright tests, Pages artifact upload, and GitHub Pages deployment all succeeded.
+- [x] Pull-request validation run 48878257136: build and all six Playwright tests succeeded; deployment was skipped as expected for the pull-request event.
+- [x] The previous browser-test failure was a strict Playwright locator ambiguity caused by the import button sharing the file-input label. The test was corrected to scope the confirmation button to the dialog.
+
+Important limitation: The browser import test currently covers CSV only. The binary readers and Excel sheet selection are wired but still need dedicated format fixtures and metadata round-trip tests. Do not call all import formats production-validated yet.
+
+## Remaining work by phase
+
+- [ ] Expand the analysis catalogue using verified rStats.js exports, with implemented/planned status, plain-language explanations, input requirements, and better question-based discovery.
+- [ ] Add selected-column/range descriptive summaries, missingness, category counts, and data-quality indicators inside the Jspreadsheet workspace.
+- [ ] Add format-specific import fixtures for XLSX, SAS, SPSS, Stata, and delimited edge cases; verify labels, value labels, user/tagged missing values, row names, dates, encoding, and warnings.
+- [ ] Integrate asFactor for explicit handling of labelled categorical variables while preserving original codes and reversibility.
+- [ ] Migrate concise result display toward rStats.js toBlocks; keep a detailed view and never parse formatted text for numerical values.
+- [ ] Add Observable Plot as an exact-pinned application runtime dependency and implement chart creation backed by rStats.js /plot functions.
+- [ ] Extend Playwright coverage for cell editing, clipboard, sorting/filtering, row/column operations, Excel sheet choice, and import formats.
+- [ ] Complete statistical edge-case/missing-data tests, assumptions, effect sizes, confidence intervals, and independent reference validation.
+- [ ] Complete eight-language review, accessibility, responsive behavior, dependency review, and performance work.
+- [ ] Evaluate IndexedDB and non-CSV export formats separately; rStats.js /io currently exposes readers, not writers.
 
 ## Current work unit
 
-**Completed:** Product direction and delivery sequence added to `DEVELOPMENT_PLAN.md`; Phase A API audit recorded in `docs/RSTATS_CAPABILITY_MATRIX.md`. Latest plan audit commit: `432661525115c0579d56cf6568468f1c4a2862bb`.
+The first product-direction implementation slice is complete and CI-verified: multi-format rStats.js reader wiring, Excel sheet selection, hierarchical analysis navigation, intent/synonym search, and six passing Playwright tests. The preview deployment from run 48878243706 succeeded. The preview currently serves the latest deployed branch commit from that run; subsequent documentation-only commits do not change application behavior.
 
-**Implementation in progress:** The rStats.js multi-format reader adapter and the first hierarchical/searchable analysis menu are implemented. CI verifies the app build and six browser tests, including CSV import and method search. The other binary import formats are not yet covered by dedicated fixtures. Worksheet selection summaries, the full method catalogue, `toBlocks`-based results, and Observable Plot charts remain unimplemented. Do not describe the new requirements as implemented.
+## Next autonomous action
 
-**Next autonomous action:** Verify the multi-format reader adapter with fixtures/browser tests, including labelled SPSS/Stata/SAS metadata and date fields. Then implement the hierarchical analysis catalogue and task-based search. Keep the capability matrix as the authoritative import/API inventory.
-
-## Known remaining baseline work
-
-- Extend browser tests for clipboard, editing, sorting/filtering, row/column operations, formulas, and responsive behavior.
-- Review all eight locales with native-language readers; complete remaining dialog, validation, and analysis translations.
-- Expand statistical edge-case/missing-data tests and independently validate assumptions, effect sizes, confidence intervals, and reporting.
-- Resolve or document dependency audit findings before production release.
-- Evaluate IndexedDB and additional formats only with fidelity, license, and browser-memory tests.
+Add representative byte fixtures for each rStats.js reader family and verify the complete import pipeline, metadata fidelity, and warnings. Then implement worksheet selection summaries and expand the catalogue from the verified rStats.js method inventory. After that, add Observable Plot charting and the toBlocks concise-result renderer.
 
 ## Operating rules
 
-- Work only on `work/vue3-dashboard-foundation` unless a deliberate new feature branch is created from its current HEAD.
-- Do not push to or modify `main`; do not merge PR #1 without explicit authorization.
-- Update this file after each meaningful work unit. Keep `HANDOFF.md` current at the end of each session.
-- Keep statistical computation in rStats.js; do not substitute ad hoc Vue calculations for engine methods except clearly labelled descriptive worksheet summaries with independent tests.
+- Work only on work/vue3-dashboard-foundation unless a deliberate feature branch is created from its current HEAD.
+- Do not push to or modify main; do not merge PR #1 without explicit authorization.
+- Update this file after each meaningful work unit. Keep HANDOFF.md current at the end of each session.
+- Keep statistical computation in rStats.js; any worksheet-only summaries must have independent fixtures.
 - Keep datasets and results local; do not introduce telemetry or server uploads.
-- Use exact pinned dependency versions and verify CE licensing/API boundaries.
+- Use exact pinned dependency versions and preserve Jspreadsheet CE licensing/API boundaries.
