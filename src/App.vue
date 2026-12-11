@@ -35,6 +35,7 @@ const worksheetRef = ref(null);
 const pendingDataset = ref(null);
 const pendingImportFile = ref(null);
 const selectedSummary = ref(null);
+const selectedRowRange = ref(null);
 const summaryStatus = ref('idle');
 let summaryRequest = 0;
 const tx = computed(() => createTranslator(locale.value));
@@ -83,6 +84,7 @@ function onWorksheetChange(rows) {
   dataset.value = { ...dataset.value, rows, revision: dataset.value.revision + 1 };
 }
 function onVariableSelect(id) { selectedVariableId.value = id; }
+function onWorksheetRange(range) { selectedRowRange.value = range; }
 async function refreshSelectedSummary() {
   const request = ++summaryRequest;
   const variable = selectedVariable.value;
@@ -95,7 +97,12 @@ async function refreshSelectedSummary() {
   try {
     const api = await loadRStats();
     if (request !== summaryRequest) return;
-    selectedSummary.value = summarize(getNumericValues(dataset.value, variable.name), api.core);
+    const rows = selectedRowRange.value
+      ? dataset.value.rows.slice(selectedRowRange.value.startRow, selectedRowRange.value.endRow + 1)
+      : dataset.value.rows;
+    const values = rows.map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))).map(Number);
+    if (!values.length) throw new Error('No numeric observations are available in the selected range.');
+    selectedSummary.value = summarize(values, api.core);
     summaryStatus.value = 'ready';
   } catch (error) {
     if (request !== summaryRequest) return;
@@ -103,11 +110,14 @@ async function refreshSelectedSummary() {
     summaryStatus.value = 'error';
   }
 }
-watch(() => [dataset.value.revision, selectedVariableId.value], refreshSelectedSummary);
+watch(() => [dataset.value.revision, selectedVariableId.value, selectedRowRange.value?.startRow, selectedRowRange.value?.endRow], refreshSelectedSummary);
 const selectedFrequencySummary = computed(() => {
   const variable = selectedVariable.value;
   if (!variable || ['number', 'integer'].includes(variable.type)) return null;
-  const values = dataset.value.rows.map((row) => row[variable.name]);
+  const rows = selectedRowRange.value
+    ? dataset.value.rows.slice(selectedRowRange.value.startRow, selectedRowRange.value.endRow + 1)
+    : dataset.value.rows;
+  const values = rows.map((row) => row[variable.name]);
   return buildFrequencyTable(values);
 });
 function addRow() {
@@ -434,9 +444,10 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
     <section v-if="isDataView" class="content-grid">
       <div class="workspace-card">
         <div class="card-toolbar"><div><strong>{{ dataset.name }}</strong><span>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</span></div><button class="text-button" @click="addVariable">＋ {{ t('addColumn') }}</button></div>
-        <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @reorder-variables="onVariableReorder"/>
+        <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder"/>
         <div v-if="selectedVariable" class="worksheet-stat-summary">
           <div class="worksheet-stat-heading"><strong>{{ selectedVariable.label || selectedVariable.name }}</strong><span>{{ t('columnSummary') }}</span></div>
+          <p v-if="selectedRowRange" class="worksheet-selection-meta">{{ t('selectedRows') }} {{ selectedRowRange.endRow - selectedRowRange.startRow + 1 }}</p>
           <div v-if="summaryStatus==='loading'" class="worksheet-stat-loading">{{ t('calculating') }}</div>
           <div v-else-if="selectedSummary" class="worksheet-stat-grid">
             <div v-for="key in ['n','mean','sd','median','min','max']" :key="key"><span>{{ t(key) }}</span><strong>{{ key==='n' ? selectedSummary[key] : formatNumber(selectedSummary[key]) }}</strong></div>
