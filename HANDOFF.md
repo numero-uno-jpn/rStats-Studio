@@ -48,3 +48,19 @@ Latest Pages workflow on the work branch: run `48884993166` (pending at handoff 
 - Keep data in-browser; no telemetry or application-server uploads.
 - Keep dependencies exact-pinned and preserve CE licensing.
 - Showcase rStats.js itself; do not duplicate its formatting, statistical methods, or plot-data calculations in application code.
+## Full API workbench — 2026-12-12
+
+- Plan extension committed in DEVELOPMENT_PLAN.md: 31b22cb4c36a77b607bd1181b5a78581468525f6.
+- API inventory generated from rStats.js 1.44.0 declaration entry points: 17 areas, 927 declared runtime export names across areas, 923 unique names before filtering.
+- New files: src/data/rstats-api-catalogue.js, docs/RSTATS_API_INVENTORY.md, src/services/rstats-areas.js, src/services/formula.js, src/components/ApiWorkbench.vue, and test/rstats-api-catalogue.test.js.
+- src/services/rstats.js now uses lazy package subpath imports rather than mixing the monolithic CDN bundle with a separate tests bundle. Existing workflows retain api.core, api.tests, formatResult, and plot loading.
+- The new API Lab page provides method search, GUI argument rows, JSON options, file bytes, dataset/data-frame and previous-result bindings, plus a restricted nested-call Formula mode. It deliberately does not use eval/new Function.
+- The inventory/runtime parity test and formula parser tests were added. Push run 48890765085 and PR run 48890772833 were still in progress at the time of this handoff.
+- Known limitations: option controls are currently generic/lossless JSON rather than method-specific forms; callbacks and some opaque model objects need dedicated bindings; catalogue visibility is not a claim that every method has a validated workflow.
+
+Next:
+1. Read the GitHub Actions result for the latest commit and fix any build/test failures.
+2. Verify the API catalogue/runtime parity test against every subpath.
+3. Add per-function argument metadata and guided schemas, starting with high-value methods (distributions, tests, regression, survival, meta-analysis, time series, multivariate).
+4. Add formula parity tests and preserve fitted-model object identity for chained calls.
+5. Continue with representative binary import fixtures, plot-data showcases, and method-specific statistical validation.
