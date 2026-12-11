@@ -25,6 +25,10 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - name: Summarize dependency audit
+        run: |
+          npm audit --json > /tmp/npm-audit.json || true
+          node -e "const a=require('/tmp/npm-audit.json'); const v=Object.entries(a.vulnerabilities||{}).map(([name,item])=>({name,severity:item.severity,isDirect:item.isDirect,range:item.range,fixAvailable:item.fixAvailable,via:item.via.map(x=>typeof x==='string'?x:{title:x.title,url:x.url,range:x.range})})); console.log(JSON.stringify({summary:a.metadata?.vulnerabilities,vulnerabilities:v},null,2))"
       - run: npm test
       - run: npm run build
       - run: test -s dist/index.html
