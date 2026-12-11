@@ -436,6 +436,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <div v-else-if="selectedSummary" class="worksheet-stat-grid">
             <div v-for="key in ['n','mean','sd','median','min','max']" :key="key"><span>{{ t(key) }}</span><strong>{{ key==='n' ? selectedSummary[key] : formatNumber(selectedSummary[key]) }}</strong></div>
           </div>
+          <div v-else-if="summaryStatus==='error'" class="worksheet-stat-loading">{{ t('summaryError') }}</div>
           <div v-else-if="selectedFrequencySummary" class="worksheet-stat-grid">
             <div><span>{{ t('n') }}</span><strong>{{ selectedFrequencySummary.n }}</strong></div>
             <div><span>{{ t('missing') }}</span><strong>{{ selectedFrequencySummary.missing }}</strong></div>
