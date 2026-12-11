@@ -131,14 +131,13 @@ export function parseApiCall(source) {
 }
 
 function createBindings(dataset, previousResult) {
-  const sourceData = toAnalysisData(dataset).data;
-  const data = Object.assign(Object.create(null), sourceData);
+  const data = toAnalysisData(dataset).data;
   const bindings = Object.create(null);
   dataset.variables.forEach((variable, index) => {
     const values = dataset.rows.map((row) => row[variable.name] ?? null);
     const safeName = 'v' + (index + 1);
     data[safeName] = values;
-    data[variable.name] = values;
+    Object.defineProperty(data, variable.name, { value: values, enumerable: true, writable: true, configurable: true });
     if (/^[A-Za-z_$][A-Za-z0-9_$.-]*$/.test(variable.name)) bindings[variable.name] = values;
     bindings[safeName] = values;
   });
