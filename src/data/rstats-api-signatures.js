@@ -17,6 +17,8 @@ export function getGeneratedArgumentSchema(area, name) {
       optional:candidates.some((parameter) => parameter.optional),
       rest:candidates.some((parameter) => parameter.rest),
       type:[...new Set(candidates.map((parameter) => parameter.type))].join(' | '),
+      values:[...new Set(candidates.flatMap((parameter) => parameter.values || []))],
+      kind:[...new Set(candidates.map((parameter) => parameter.kind || 'json'))].length > 1 ? 'json' : primary.kind,
     };
   }).filter(Boolean);
   return parameters
@@ -26,6 +28,7 @@ export function getGeneratedArgumentSchema(area, name) {
       optional:Boolean(parameter.optional),
       kind:parameter.rest ? 'json' : (parameter.kind || 'json'),
       rest:Boolean(parameter.rest),
+      values:parameter.values || [],
       value:parameter.rest ? '[]' : (parameter.defaultValue ?? ''),
       role:/group|factor|treatment|arm|strata/i.test(parameter.name) ? 'categorical' : 'continuous',
       description:parameter.description || parameter.type,
