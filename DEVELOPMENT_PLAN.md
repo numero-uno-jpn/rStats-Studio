@@ -804,3 +804,6 @@ This is a foundation for full coverage, not completion. Every method still needs
 ### Declaration-driven UI metadata
 
 The API Workbench now derives signatures and option fields from the pinned rStats.js TypeScript declarations rather than relying only on hand-written metadata. The generator follows all 17 entry-point re-exports and extracts overloads, parameter names/types/optionality, JSDoc descriptions, and option-interface fields. It runs before development, test, and production-build commands. Curated controls remain overrides for common workflows; generated controls cover the rest, and the typed key/value plus raw JSON editors remain universal fallbacks. The API Workbench is lazy-loaded so this metadata does not inflate the initial dashboard bundle.
+
+
+Latest verification checkpoint (2026-12-12): the declaration parser produces 1,040 overload signatures and 2,823 option fields across the 17 entry points. API capability labels now account for generated metadata. The full browser suite (13/13), Node tests, production build, Pages artifact, and branch preview deployment passed at implementation head `808f03f37ed1732092d6c6ff2cb29bafa87af1b4`. This verifies the metadata pipeline and foundation only; per-method correctness, complete option semantics, and statistical coverage remain open.
