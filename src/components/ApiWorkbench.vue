@@ -1,0 +1,239 @@
+<script setup>
+import { computed, ref, watch } from 'vue';
+import { apiAreas, apiFunctionIndex } from '../data/rstats-api-catalogue.js';
+import { executeApiFormula, formulaHelpExamples } from '../services/formula.js';
+import { loadRStats, loadRStatsArea } from '../services/rstats.js';
+import { toAnalysisData } from '../services/analysisData.js';
+
+const props = defineProps({
+  dataset: { type: Object, required: true },
+  locale: { type: String, default: 'en' },
+});
+
+const words = {
+  en: { title:'rStats.js API workbench', intro:'Explore the pinned engine API. Every listed entry is loaded on demand.', search:'Search functions', area:'API area', method:'Function', gui:'Guided GUI', formula:'Formula / API call', arguments:'Positional arguments', addArgument:'Add argument', remove:'Remove', argumentType:'Input type', column:'Dataset column', data:'Data frame', formulaString:'Formula / string', json:'JSON value', file:'File bytes', previous:'Previous result', value:'Value', options:'Options object (JSON)', run:'Run function', running:'Running…', docs:'API reference', result:'Result', raw:'Raw result object', noResult:'Select a function, configure its arguments, and run it.', error:'Execution error', example:'Insert example', ready:'Ready', fileNeeded:'Choose a file.', badOptions:'Options must be a JSON object.', unknownFunction:'The selected export is not a runtime function.', modeHint:'The GUI editor preserves arbitrary nested options. Use the Formula mode for compact calls and nested functions.', scope:'This is an API workbench; a catalogue entry is not marked fully integrated until its workflow has passed verification.' },
+  ja: { title:'rStats.js API ワークベンチ', intro:'固定したエンジンの公開APIを探索します。各エントリーポイントは必要時に読み込みます。', search:'関数を検索', area:'API領域', method:'関数', gui:'GUI設定', formula:'Formula / API呼び出し', arguments:'位置引数', addArgument:'引数を追加', remove:'削除', argumentType:'入力形式', column:'データ列', data:'データフレーム', formulaString:'Formula / 文字列', json:'JSON値', file:'ファイルデータ', previous:'直前の結果', value:'値', options:'オプションオブジェクト（JSON）', run:'関数を実行', running:'実行中…', docs:'APIリファレンス', result:'結果', raw:'生の結果オブジェクト', noResult:'関数を選び、引数を設定して実行してください。', error:'実行エラー', example:'例を挿入', ready:'準備完了', fileNeeded:'ファイルを選択してください。', badOptions:'オプションはJSONオブジェクトで指定してください。', unknownFunction:'選択したエクスポートは実行可能な関数ではありません。', modeHint:'GUI設定では任意の入れ子オプションを保持できます。複雑な呼び出しにはFormulaモードを使用してください。', scope:'この一覧への掲載だけでは統合完了を意味しません。個別ワークフローの検証後に完了とします。' },
+  zh: { title:'rStats.js API 工作台', intro:'浏览固定版本的引擎 API。各入口按需加载。', search:'搜索函数', area:'API 领域', method:'函数', gui:'图形设置', formula:'Formula / API 调用', arguments:'位置参数', addArgument:'添加参数', remove:'删除', argumentType:'输入类型', column:'数据列', data:'数据框', formulaString:'公式 / 字符串', json:'JSON 值', file:'文件数据', previous:'上一个结果', value:'值', options:'选项对象（JSON）', run:'运行函数', running:'运行中…', docs:'API 参考', result:'结果', raw:'原始结果对象', noResult:'选择函数并配置参数后运行。', error:'执行错误', example:'插入示例', ready:'就绪', fileNeeded:'请选择文件。', badOptions:'选项必须是 JSON 对象。', unknownFunction:'所选导出不是运行时函数。', modeHint:'图形编辑器保留任意嵌套选项。复杂调用可使用 Formula 模式。', scope:'目录条目不代表工作流已完成验证。' },
+  ko: { title:'rStats.js API 작업대', intro:'고정된 엔진 API를 탐색합니다. 각 엔트리 포인트는 필요할 때 로드됩니다.', search:'함수 검색', area:'API 영역', method:'함수', gui:'GUI 설정', formula:'Formula / API 호출', arguments:'위치 인수', addArgument:'인수 추가', remove:'삭제', argumentType:'입력 유형', column:'데이터 열', data:'데이터 프레임', formulaString:'Formula / 문자열', json:'JSON 값', file:'파일 데이터', previous:'이전 결과', value:'값', options:'옵션 객체 (JSON)', run:'함수 실행', running:'실행 중…', docs:'API 참조', result:'결과', raw:'원시 결과 객체', noResult:'함수를 선택하고 인수를 설정한 다음 실행하세요.', error:'실행 오류', example:'예제 삽입', ready:'준비됨', fileNeeded:'파일을 선택하세요.', badOptions:'옵션은 JSON 객체여야 합니다.', unknownFunction:'선택한 내보내기는 런타임 함수가 아닙니다.', modeHint:'GUI 편집기는 임의의 중첩 옵션을 보존합니다. 복잡한 호출은 Formula 모드를 사용하세요.', scope:'목록에 표시된 것만으로 워크플로 검증이 완료된 것은 아닙니다.' },
+  es: { title:'Banco de trabajo de API rStats.js', intro:'Explore la API fijada del motor. Cada módulo se carga bajo demanda.', search:'Buscar funciones', area:'Área de API', method:'Función', gui:'Configuración GUI', formula:'Formula / llamada API', arguments:'Argumentos posicionales', addArgument:'Añadir argumento', remove:'Eliminar', argumentType:'Tipo de entrada', column:'Columna de datos', data:'Marco de datos', formulaString:'Fórmula / texto', json:'Valor JSON', file:'Datos del archivo', previous:'Resultado anterior', value:'Valor', options:'Objeto de opciones (JSON)', run:'Ejecutar función', running:'Ejecutando…', docs:'Referencia API', result:'Resultado', raw:'Objeto de resultado', noResult:'Seleccione una función, configure sus argumentos y ejecútela.', error:'Error de ejecución', example:'Insertar ejemplo', ready:'Listo', fileNeeded:'Seleccione un archivo.', badOptions:'Las opciones deben ser un objeto JSON.', unknownFunction:'La exportación seleccionada no es una función en tiempo de ejecución.', modeHint:'El editor GUI conserva opciones anidadas arbitrarias. Use Formula para llamadas compactas.', scope:'Una entrada del catálogo no se considera integrada hasta validar su flujo.' },
+  de: { title:'rStats.js API-Arbeitsbereich', intro:'Erkunden Sie die festgelegte Engine-API. Jeder Einstiegspunkt wird bei Bedarf geladen.', search:'Funktionen suchen', area:'API-Bereich', method:'Funktion', gui:'GUI-Einstellungen', formula:'Formula / API-Aufruf', arguments:'Positionsargumente', addArgument:'Argument hinzufügen', remove:'Entfernen', argumentType:'Eingabetyp', column:'Datenspalte', data:'Data Frame', formulaString:'Formel / Zeichenfolge', json:'JSON-Wert', file:'Dateidaten', previous:'Vorheriges Ergebnis', value:'Wert', options:'Optionsobjekt (JSON)', run:'Funktion ausführen', running:'Wird ausgeführt…', docs:'API-Referenz', result:'Ergebnis', raw:'Rohes Ergebnisobjekt', noResult:'Funktion auswählen, Argumente festlegen und ausführen.', error:'Ausführungsfehler', example:'Beispiel einfügen', ready:'Bereit', fileNeeded:'Datei auswählen.', badOptions:'Optionen müssen ein JSON-Objekt sein.', unknownFunction:'Der ausgewählte Export ist keine Laufzeitfunktion.', modeHint:'Der GUI-Editor bewahrt beliebige verschachtelte Optionen. Für kompakte Aufrufe Formula verwenden.', scope:'Ein Katalogeintrag gilt erst nach erfolgreicher Workflow-Prüfung als integriert.' },
+  fr: { title:'Espace de travail API rStats.js', intro:'Explorez l’API de la version épinglée. Chaque module est chargé à la demande.', search:'Rechercher des fonctions', area:'Domaine API', method:'Fonction', gui:'Configuration GUI', formula:'Formula / appel API', arguments:'Arguments positionnels', addArgument:'Ajouter un argument', remove:'Supprimer', argumentType:'Type d’entrée', column:'Colonne de données', data:'Data frame', formulaString:'Formule / texte', json:'Valeur JSON', file:'Données du fichier', previous:'Résultat précédent', value:'Valeur', options:'Objet options (JSON)', run:'Exécuter la fonction', running:'Exécution…', docs:'Référence API', result:'Résultat', raw:'Objet résultat brut', noResult:'Sélectionnez une fonction, configurez ses arguments et exécutez-la.', error:'Erreur d’exécution', example:'Insérer un exemple', ready:'Prêt', fileNeeded:'Choisissez un fichier.', badOptions:'Les options doivent être un objet JSON.', unknownFunction:'L’export sélectionné n’est pas une fonction à l’exécution.', modeHint:'L’éditeur GUI conserve les options imbriquées. Utilisez Formula pour les appels compacts.', scope:'Une entrée du catalogue n’est considérée intégrée qu’après validation du flux.' },
+  'pt-BR': { title:'Área de trabalho da API rStats.js', intro:'Explore a API fixada do mecanismo. Cada módulo é carregado sob demanda.', search:'Buscar funções', area:'Área da API', method:'Função', gui:'Configuração GUI', formula:'Formula / chamada API', arguments:'Argumentos posicionais', addArgument:'Adicionar argumento', remove:'Remover', argumentType:'Tipo de entrada', column:'Coluna de dados', data:'Data frame', formulaString:'Fórmula / texto', json:'Valor JSON', file:'Dados do arquivo', previous:'Resultado anterior', value:'Valor', options:'Objeto de opções (JSON)', run:'Executar função', running:'Executando…', docs:'Referência da API', result:'Resultado', raw:'Objeto de resultado bruto', noResult:'Selecione uma função, configure os argumentos e execute.', error:'Erro de execução', example:'Inserir exemplo', ready:'Pronto', fileNeeded:'Selecione um arquivo.', badOptions:'As opções devem ser um objeto JSON.', unknownFunction:'A exportação selecionada não é uma função em tempo de execução.', modeHint:'O editor GUI preserva opções aninhadas. Use Formula para chamadas compactas.', scope:'Uma entrada do catálogo só é considerada integrada após a validação do fluxo.' },
+};
+
+const text = computed(() => words[props.locale] || words.en);
+const search = ref('');
+const selectedArea = ref('descriptive');
+const selectedMethod = ref('mean');
+const mode = ref('gui');
+const argumentRows = ref([]);
+const optionsText = ref('{}');
+const formulaText = ref('mean(score)');
+const running = ref(false);
+const error = ref('');
+const resultValue = ref(null);
+const resultText = ref('');
+const rawText = ref('');
+const showRaw = ref(false);
+const fileInputs = ref({});
+
+const filteredAreas = computed(() => apiAreas.map((area) => ({
+  ...area,
+  names: area.names.filter((name) => !search.value.trim() || name.toLowerCase().includes(search.value.trim().toLowerCase()) || area.label.toLowerCase().includes(search.value.trim().toLowerCase())),
+})).filter((area) => area.names.length));
+const currentArea = computed(() => apiAreas.find((area) => area.id === selectedArea.value) || apiAreas[0]);
+const methods = computed(() => filteredAreas.value.find((area) => area.id === selectedArea.value)?.names || currentArea.value.names);
+const firstColumn = computed(() => props.dataset.variables[0]?.name || '');
+
+function chooseArea(id) {
+  selectedArea.value = id;
+  const area = apiAreas.find((item) => item.id === id);
+  if (area?.names.length && !area.names.includes(selectedMethod.value)) chooseMethod(area.names[0]);
+}
+function chooseMethod(name) {
+  selectedMethod.value = name;
+  argumentRows.value = [];
+  optionsText.value = '{}';
+  formulaText.value = name + '()';
+  error.value = '';
+  mode.value = 'gui';
+}
+function addArgument(kind = 'column') {
+  argumentRows.value.push({ id: crypto.randomUUID(), kind, value: kind === 'column' ? firstColumn.value : '' , file: null });
+}
+function removeArgument(index) {
+  argumentRows.value.splice(index, 1);
+}
+function dataFrame() {
+  const { data } = toAnalysisData(props.dataset);
+  props.dataset.variables.forEach((variable, index) => {
+    data[variable.name] = props.dataset.rows.map((row) => row[variable.name] ?? null);
+    data['v' + (index + 1)] = data[variable.name];
+  });
+  return data;
+}
+async function resolveArgument(argument) {
+  if (argument.kind === 'column') {
+    const variable = props.dataset.variables.find((item) => item.name === argument.value);
+    if (!variable) throw new Error('Select a valid dataset column for each column argument.');
+    return props.dataset.rows.map((row) => {
+      const value = row[variable.name];
+      if (value === null || value === undefined || value === '') return ['number', 'integer'].includes(variable.type) ? NaN : null;
+      return value;
+    });
+  }
+  if (argument.kind === 'data') return dataFrame();
+  if (argument.kind === 'previous') {
+    if (resultValue.value === null) throw new Error('There is no previous result to use yet.');
+    return resultValue.value;
+  }
+  if (argument.kind === 'file') {
+    if (!argument.file) throw new Error(text.value.fileNeeded);
+    return new Uint8Array(await argument.file.arrayBuffer());
+  }
+  if (argument.kind === 'formula' || argument.kind === 'string') return argument.value;
+  if (argument.kind === 'json') {
+    try { return JSON.parse(argument.value || 'null'); }
+    catch (parseError) { throw new Error('Invalid JSON argument: ' + parseError.message); }
+  }
+  throw new Error('Unsupported argument type: ' + argument.kind);
+}
+function parseOptions() {
+  let options;
+  try { options = JSON.parse(optionsText.value || '{}'); }
+  catch (parseError) { throw new Error('Invalid options JSON: ' + parseError.message); }
+  if (!options || typeof options !== 'object' || Array.isArray(options)) throw new Error(text.value.badOptions);
+  return options;
+}
+function renderResult(value, engine) {
+  resultValue.value = value;
+  try {
+    resultText.value = typeof value === 'string' ? value : engine.formatResult(value, props.locale);
+  } catch {
+    resultText.value = '';
+  }
+  try {
+    rawText.value = JSON.stringify(value, (key, item) => {
+      if (typeof item === 'bigint') return String(item) + 'n';
+      if (ArrayBuffer.isView(item)) return Array.from(item);
+      return item;
+    }, 2) ?? String(value);
+  } catch {
+    rawText.value = '[The result contains a circular or non-serializable value. The live result remains available for subsequent calls.]';
+  }
+}
+async function runGui() {
+  error.value = '';
+  running.value = true;
+  try {
+    if (!apiFunctionIndex.has(selectedMethod.value)) throw new Error(text.value.unknownFunction);
+    const module = await loadRStatsArea(selectedArea.value);
+    const fn = module[selectedMethod.value];
+    if (typeof fn !== 'function') throw new Error(text.value.unknownFunction);
+    const args = [];
+    for (const argument of argumentRows.value) args.push(await resolveArgument(argument));
+    const options = parseOptions();
+    if (Object.keys(options).length) args.push(options);
+    const value = fn(...args);
+    const engine = await loadRStats();
+    renderResult(value, engine);
+  } catch (runError) {
+    error.value = runError?.message || String(runError);
+  } finally {
+    running.value = false;
+  }
+}
+async function runFormula() {
+  error.value = '';
+  running.value = true;
+  try {
+    const value = await executeApiFormula(formulaText.value, props.dataset, resultValue.value);
+    const engine = await loadRStats();
+    renderResult(value, engine);
+  } catch (runError) {
+    error.value = runError?.message || String(runError);
+  } finally {
+    running.value = false;
+  }
+}
+function insertExample(example) {
+  formulaText.value = example;
+  mode.value = 'formula';
+}
+function copyResult() {
+  if (resultText.value) navigator.clipboard?.writeText(resultText.value);
+}
+function downloadResult() {
+  const blob = new Blob([rawText.value || resultText.value], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = 'rstats-studio-api-result.json';
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+watch(() => props.locale, async () => {
+  if (resultValue.value === null) return;
+  try { renderResult(resultValue.value, await loadRStats()); } catch { /* Keep the existing output if locale formatting fails. */ }
+});
+</script>
+
+<template>
+  <section class="api-workbench">
+    <header class="api-workbench-heading">
+      <div><span class="api-eyebrow">rStats.js 1.44.0</span><h2>{{ text.title }}</h2><p>{{ text.intro }}</p></div>
+      <a href="https://numero-uno-jpn.github.io/rStats.js/api/" target="_blank" rel="noopener noreferrer">{{ text.docs }} ↗</a>
+    </header>
+    <div class="api-workbench-grid">
+      <aside class="api-catalogue">
+        <label class="api-search"><span>{{ text.search }}</span><input v-model="search" type="search" :placeholder="text.search" /></label>
+        <label class="api-area-select"><span>{{ text.area }}</span><select :value="selectedArea" @change="chooseArea($event.target.value)"><option v-for="area in filteredAreas" :key="area.id" :value="area.id">{{ area.label }} ({{ area.names.length }})</option></select></label>
+        <div class="api-method-list" role="listbox" :aria-label="text.method">
+          <button v-for="name in methods" :key="name" type="button" class="api-method" :class="{active:selectedMethod===name}" @click="chooseMethod(name)">{{ name }}</button>
+          <p v-if="!methods.length" class="api-empty">{{ text.noResult }}</p>
+        </div>
+      </aside>
+      <div class="api-editor">
+        <div class="api-method-heading"><div><span class="api-eyebrow">{{ currentArea.label }}</span><h3>{{ selectedMethod }}</h3></div><span class="api-state">{{ text.ready }}</span></div>
+        <div class="api-mode-tabs" role="tablist">
+          <button type="button" role="tab" :aria-selected="mode==='gui'" :class="{active:mode==='gui'}" @click="mode='gui'">{{ text.gui }}</button>
+          <button type="button" role="tab" :aria-selected="mode==='formula'" :class="{active:mode==='formula'}" @click="mode='formula'">{{ text.formula }}</button>
+        </div>
+        <div v-if="mode==='gui'" class="api-gui-editor">
+          <div class="api-field-heading"><strong>{{ text.arguments }}</strong><button type="button" class="api-add" @click="addArgument()">{{ text.addArgument }} ＋</button></div>
+          <div v-for="(argument,index) in argumentRows" :key="argument.id" class="api-argument-row">
+            <label><span>{{ text.argumentType }} {{ index + 1 }}</span><select v-model="argument.kind"><option value="column">{{ text.column }}</option><option value="data">{{ text.data }}</option><option value="formula">{{ text.formulaString }}</option><option value="string">{{ text.formulaString }}</option><option value="json">{{ text.json }}</option><option value="file">{{ text.file }}</option><option value="previous">{{ text.previous }}</option></select></label>
+            <label v-if="argument.kind==='column'"><span>{{ text.value }}</span><select v-model="argument.value"><option v-for="variable in dataset.variables" :key="variable.id" :value="variable.name">{{ variable.label || variable.name }}</option></select></label>
+            <label v-else-if="argument.kind==='file'" class="api-file"><span>{{ text.value }}</span><input type="file" @change="argument.file=$event.target.files?.[0] || null" /></label>
+            <label v-else-if="['formula','string','json'].includes(argument.kind)"><span>{{ text.value }}</span><textarea v-model="argument.value" rows="2" :placeholder="argument.kind==='json' ? '[1, 2, 3]' : 'y ~ x'"></textarea></label>
+            <div v-else class="api-argument-binding">{{ argument.kind==='data' ? 'data' : 'result' }}</div>
+            <button type="button" class="api-remove" :aria-label="text.remove" @click="removeArgument(index)">×</button>
+          </div>
+          <div v-if="!argumentRows.length" class="api-no-arguments">{{ text.noResult }}</div>
+          <label class="api-options"><span>{{ text.options }}</span><textarea v-model="optionsText" rows="5" spellcheck="false">{}</textarea></label>
+          <p class="api-mode-hint">{{ text.modeHint }}</p>
+          <button type="button" class="api-run" :disabled="running" @click="runGui">{{ running ? text.running : text.run }}</button>
+        </div>
+        <div v-else class="api-formula-editor">
+          <label><span>{{ text.formula }}</span><textarea v-model="formulaText" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+          <div class="api-examples"><span>{{ text.example }}:</span><button v-for="example in formulaHelpExamples(dataset.variables.map(v=>v.name))" :key="example" type="button" @click="insertExample(example)">{{ example }}</button></div>
+          <p class="api-mode-hint">{{ text.modeHint }}</p>
+          <button type="button" class="api-run" :disabled="running" @click="runFormula">{{ running ? text.running : text.run }}</button>
+        </div>
+        <section class="api-result">
+          <div class="api-result-heading"><strong>{{ text.result }}</strong><div v-if="resultValue!==null"><button type="button" @click="copyResult">{{ text.copy || 'Copy' }}</button><button type="button" @click="downloadResult">{{ text.download || 'Download' }}</button></div></div>
+          <div v-if="error" class="api-error" role="alert"><strong>{{ text.error }}</strong><p>{{ error }}</p></div>
+          <pre v-else-if="resultValue!==null" class="api-output">{{ resultText || rawText }}</pre>
+          <p v-else class="api-empty">{{ text.noResult }}</p>
+          <details v-if="resultValue!==null"><summary>{{ text.raw }}</summary><pre class="api-output">{{ rawText }}</pre></details>
+        </section>
+      </div>
+    </div>
+    <p class="api-scope-note">{{ text.scope }}</p>
+  </section>
+</template>
+
+<style scoped>
+.api-workbench{display:flex;flex-direction:column;gap:13px;min-width:0}.api-workbench-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;padding:4px 0 12px}.api-workbench-heading h2{margin:4px 0 6px;color:#172b4d;font-size:20px}.api-workbench-heading p{margin:0;color:#526171;font-size:12px;line-height:1.6}.api-workbench-heading a{white-space:nowrap;font-size:11px;font-weight:650}.api-eyebrow{color:#52677e;font-size:10px;font-weight:750;letter-spacing:.09em}.api-workbench-grid{display:grid;grid-template-columns:minmax(190px,250px) minmax(0,1fr);gap:13px;align-items:start}.api-catalogue,.api-editor{min-width:0;border:1px solid #d6dce3;border-radius:9px;background:#fff}.api-catalogue{padding:12px}.api-search,.api-area-select{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;color:#33465a;font-size:11px;font-weight:700}.api-search input,.api-area-select select{width:100%;min-height:36px;padding:7px 9px;border:1px solid #b6c1cd;border-radius:6px;background:#fff;color:#25364a;font-size:12px}.api-method-list{max-height:590px;overflow:auto;border-top:1px solid #e3e8ed;padding-top:7px}.api-method{display:block;width:100%;padding:7px 9px;border:1px solid transparent;border-radius:5px;background:transparent;color:#33465a;text-align:left;font:12px ui-monospace,SFMono-Regular,Consolas,monospace}.api-method:hover{background:#f0f5f9}.api-method.active{border-color:#b7d0e5;background:#eaf3fa;color:#124f7d;font-weight:700}.api-editor{padding:15px}.api-method-heading,.api-result-heading,.api-field-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.api-method-heading h3{margin:4px 0 0;color:#172b4d;font:600 18px ui-monospace,SFMono-Regular,Consolas,monospace}.api-state{padding:4px 8px;border-radius:20px;background:#eef3f7;color:#42566b;font-size:10px}.api-mode-tabs{display:flex;gap:5px;margin:15px 0 13px;padding-bottom:8px;border-bottom:1px solid #d6dce3}.api-mode-tabs button{padding:8px 11px;border:1px solid transparent;border-radius:6px;background:transparent;color:#42566b;font-size:11px;font-weight:650}.api-mode-tabs button.active{border-color:#b9cee0;background:#edf5fb;color:#124f7d}.api-field-heading{margin-bottom:9px;color:#273c53;font-size:12px}.api-add,.api-remove{border:1px solid #b6c1cd;border-radius:5px;background:#fff;color:#075da8;font-size:11px}.api-add{padding:6px 9px}.api-argument-row{display:grid;grid-template-columns:minmax(120px,.75fr) minmax(130px,1fr) 28px;gap:8px;align-items:end;padding:9px;margin-bottom:7px;border:1px solid #e1e6eb;border-radius:7px;background:#fbfcfd}.api-argument-row label,.api-options,.api-formula-editor label{display:flex;flex-direction:column;gap:5px;min-width:0;color:#526171;font-size:10px;font-weight:700}.api-argument-row select,.api-argument-row textarea,.api-options textarea,.api-formula-editor textarea{width:100%;min-height:34px;padding:7px 8px;border:1px solid #b6c1cd;border-radius:5px;background:#fff;color:#25364a;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}.api-argument-row textarea,.api-options textarea,.api-formula-editor textarea{resize:vertical}.api-argument-row input[type=file]{max-width:100%;font-size:10px}.api-remove{width:28px;height:31px;font-size:17px}.api-argument-binding{align-self:center;color:#075da8;font:12px ui-monospace,SFMono-Regular,Consolas,monospace}.api-no-arguments,.api-empty,.api-mode-hint,.api-scope-note{color:#526171;font-size:11px;line-height:1.6}.api-no-arguments{padding:12px;border:1px dashed #c8d1da;border-radius:6px}.api-options{margin-top:14px}.api-options textarea{font-size:11px}.api-mode-hint{margin:9px 0}.api-run{min-height:38px;padding:8px 14px;border:1px solid #1769aa;border-radius:6px;background:#1769aa;color:white;font-size:12px;font-weight:700}.api-run:disabled{opacity:.55;cursor:wait}.api-formula-editor>label{color:#33465a;font-size:11px}.api-formula-editor textarea{min-height:150px;background:#fbfcfd;font-size:13px}.api-examples{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.api-examples span{color:#526171;font-size:10px}.api-examples button{padding:5px 7px;border:1px solid #d6dce3;border-radius:5px;background:#f7f9fb;color:#075da8;font:10px ui-monospace,SFMono-Regular,Consolas,monospace}.api-result{margin-top:18px;padding-top:14px;border-top:1px solid #d6dce3}.api-result-heading{margin-bottom:9px;color:#172b4d;font-size:12px}.api-result-heading div{display:flex;gap:6px}.api-result-heading button{padding:5px 8px;border:1px solid #b6c1cd;border-radius:5px;background:#fff;color:#075da8;font-size:10px}.api-output{max-height:520px;overflow:auto;margin:0;padding:13px;border:1px solid #d6dce3;border-radius:6px;background:#f7f9fb;color:#25364a;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}.api-result details{margin-top:9px;color:#42566b;font-size:11px}.api-result summary{cursor:pointer;padding:6px 0}.api-error{padding:11px;border:1px solid #e5b8b8;border-radius:6px;background:#fff3f2;color:#8b1b20;font-size:11px}.api-error p{white-space:pre-wrap;overflow-wrap:anywhere}.api-scope-note{margin:0;padding:10px 12px;border-left:3px solid #1769aa;background:#edf5fb}
+@media(max-width:900px){.api-workbench-grid{grid-template-columns:minmax(160px,210px) minmax(0,1fr)}}@media(max-width:700px){.api-workbench-heading{flex-direction:column}.api-workbench-grid{grid-template-columns:1fr}.api-method-list{max-height:190px}.api-argument-row{grid-template-columns:1fr 28px}.api-argument-row label:nth-child(2){grid-column:1}.api-remove{grid-column:2;grid-row:1}}
+</style>
