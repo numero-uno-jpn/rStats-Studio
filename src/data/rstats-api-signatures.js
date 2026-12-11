@@ -5,9 +5,21 @@ export function getApiSignature(area, name) {
 }
 
 export function getGeneratedArgumentSchema(area, name) {
-  const signature = getApiSignature(area, name)?.signatures?.[0];
-  if (!signature) return null;
-  return signature.params
+  const signatures = getApiSignature(area, name)?.signatures || [];
+  if (!signatures.length) return null;
+  const count = Math.max(...signatures.map((signature) => signature.params.length));
+  const parameters = Array.from({ length:count }, (_, index) => {
+    const candidates = signatures.map((signature) => signature.params[index]).filter(Boolean);
+    const primary = candidates[0];
+    if (!primary) return null;
+    return {
+      ...primary,
+      optional:candidates.some((parameter) => parameter.optional),
+      rest:candidates.some((parameter) => parameter.rest),
+      type:[...new Set(candidates.map((parameter) => parameter.type))].join(' | '),
+    };
+  }).filter(Boolean);
+  return parameters
     .filter((parameter) => !parameter.rest && !/(?:Options|Control)\b/.test(parameter.type))
     .map((parameter) => ({
       label:parameter.name,
