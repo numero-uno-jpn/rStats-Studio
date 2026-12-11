@@ -1,7 +1,8 @@
 # HANDOFF — rStats Studio
 
 Updated: 2026-12-12
-Current feature/test commit: `499716a8502d18751100066f0350abdea8160fcc`  
+Current feature/test commit: `499716a8502d18751100066f0350abdea8160fcc`
+Latest docs commit: `2e4b10694aba3c8fe0ffacbd7ecf2ef721c2da46`  
 Repository: https://github.com/numero-uno-jpn/rStats-Studio  
 Working branch: `work/vue3-dashboard-foundation`  
 Base/target: `main` (do not merge)  
