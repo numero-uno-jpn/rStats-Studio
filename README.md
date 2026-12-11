@@ -14,7 +14,7 @@ A modern, browser-based statistical workbench powered by [rStats.js](https://git
 - Pearson correlation
 - Simple linear regression
 - Frequency tables
-- English, Japanese, Simplified Chinese, Korean, Spanish, German, French and Portuguese UI locales
+- English, Japanese, Simplified Chinese and Korean UI locales
 - Browser-only analysis; imported data is not uploaded to an application server
 
 ## Technology
@@ -27,7 +27,7 @@ Serve the repository root over HTTP (for example, with python -m http.server) an
 
 ## Deployment
 
-Pushes to main deploy the repository root to GitHub Pages using the workflow in .github/workflows/pages.yml.
+Pushes to main deploy the repository root to GitHub Pages using the workflow in .github/workflows/pages.yml. Enable GitHub Pages once in repository Settings → Pages and select GitHub Actions as the source; the workflow cannot enable Pages through the repository's restricted Actions token.
 
 ## Scope and limitations
 
