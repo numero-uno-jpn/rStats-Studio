@@ -88,10 +88,18 @@ function createArgumentRow(item) {
     file: null,
   };
 }
+function getArgumentRowsSchema(methodName, area = selectedArea.value) {
+  const generated = getGeneratedArgumentSchema(area, methodName) || [];
+  const curated = getArgumentSchema(methodName) || [];
+  if (!generated.length) return curated;
+  return generated.map((item, index) => ({
+    ...item,
+    ...(curated[index] || {}),
+    optional:Boolean(item.optional),
+  })).concat(curated.slice(generated.length));
+}
 function createArgumentRows(methodName) {
-  const schema = getArgumentSchema(methodName) || getGeneratedArgumentSchema(selectedArea.value, methodName);
-  if (!schema) return [];
-  return schema.map(createArgumentRow);
+  return getArgumentRowsSchema(methodName).map(createArgumentRow);
 }
 
 function chooseArea(id) {
@@ -383,7 +391,7 @@ function syncFormulaToGui() {
     optionsText.value = JSON.stringify(astToPlainValue(nodes.pop()), null, 2);
   }
   syncOptionRowsFromText();
-  const schema = getArgumentSchema(resolved.functionName) || getGeneratedArgumentSchema(resolved.area, resolved.functionName) || [];
+  const schema = getArgumentRowsSchema(resolved.functionName, resolved.area);
   argumentRows.value = nodes.map((node, index) => {
     const row = nodeToGuiArgument(node, index, resolved.functionName);
     const optional = Boolean(schema[index]?.optional);
