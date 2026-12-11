@@ -17,6 +17,15 @@ function splitTopLevel(source, separator = ',') {
   const parts = [];
   let start = 0, round = 0, square = 0, curly = 0, angle = 0, quote = '', escaped = false;
   for (let i = 0; i < source.length; i += 1) {
+    if (!quote && source.startsWith('/*', i)) {
+      const commentEnd = source.indexOf('*/', i + 2);
+      if (commentEnd >= 0) { i = commentEnd + 1; continue; }
+    }
+    if (!quote && source.startsWith('//', i)) {
+      const lineEnd = source.indexOf('\\n', i + 2);
+      if (lineEnd >= 0) { i = lineEnd; continue; }
+      break;
+    }
     const ch = source[i];
     if (quote) {
       if (escaped) escaped = false;
