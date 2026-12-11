@@ -37,7 +37,7 @@ test('GUI preserves omitted optional positional arguments when switching to Form
   await expect(optional.first()).toBeVisible();
   await expect(optional.first()).not.toBeChecked();
   await page.getByRole('tab', { name: 'Formula / API call' }).click();
-  await expect(page.locator('.api-formula-editor textarea')).toContainText('undefined');
+  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/undefined/);
   await page.getByRole('tab', { name: 'Guided GUI' }).click();
   await expect(optional.first()).not.toBeChecked();
 });
