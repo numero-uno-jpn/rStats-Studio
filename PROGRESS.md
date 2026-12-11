@@ -2,49 +2,50 @@
 
 Updated: 2026-12-12  
 Working branch: `work/vue3-dashboard-foundation`  
+Pull request: https://github.com/numero-uno-jpn/rStats-Studio/pull/1  
 Target: `main` (not merged)
 
-## Completed in this workstream
+## Completed
 
-- [x] Created a dedicated migration branch; no direct changes to `main`.
-- [x] Added Vue 3.5.47 and Vite 8.4.2 with exact direct dependency versions.
-- [x] Added Vite production base path `/rStats-Studio/`.
+- [x] Created a dedicated migration branch; the application work is isolated from `main`.
+- [x] Added Vue 3.5.47 and Vite 8.4.2 with exact direct dependency versions and GitHub Pages base path `/rStats-Studio/`.
 - [x] Replaced the old static entry point with a Vue application entry point on the work branch.
-- [x] Added the dashboard shell: left navigation, central workspace, right variable inspector, and responsive mobile navigation.
-- [x] Added Jspreadsheet CE 5.0.4 and jSuites 5.12.0. The app uses the CE JavaScript API directly from a Vue lifecycle component; it does not import the Vue wrapper package whose npm license metadata is not declared.
-- [x] Added worksheet synchronization for edits, row insert/delete/move, and sort events; row IDs are carried in a hidden grid column to keep canonical row identity stable.
-- [x] Added conservative CSV parsing/export helpers and a pre-import preview, with delimiter detection, quoted/multiline fields, UTF-8 BOM handling, identifier/leading-zero preservation, and reserved internal row-ID handling.
-- [x] Added canonical schema validation for variable metadata, row identities, numeric/integer cell values, and categorical/text values; validation runs before local save and analysis.
-- [x] Added Node's built-in test runner with CSV, dataset validation, formula-data adapter, descriptive, t-test, ANOVA, Wilcoxon, Kruskal-Wallis, Pearson, regression, and frequency-table reference tests.
-- [x] Added an eight-locale UI catalogue: English, Japanese, Simplified Chinese, Korean, Spanish, German, French, and Brazilian Portuguese.
-- [x] Added eight-locale Jspreadsheet/jSuites dictionary translations and locally bundled Material Icons (no third-party font request).
-- [x] Added variable type and measurement-level editing, variable renaming/deletion, dynamic category levels, and column reordering through the right inspector and worksheet.
-- [x] Pinned the browser statistical engine to the current repository release, rStats.js 1.44.0.
-- [x] Integrated rStats.js `/format` and `/locales` bundles so formatted statistical results use the selected locale.
-- [x] Implemented initial analysis workflows: descriptive statistics, Student/Welch t-tests, one-way ANOVA, Wilcoxon/Kruskal-Wallis, Pearson correlation, simple linear regression, and frequency tables.
-- [x] Added an in-session analysis history with dataset revision and option metadata, plus JSON result download/copy.
-- [x] Updated GitHub Pages workflow to build the Vite `dist/` output and run tests; pull requests to main are configured to run the build without deploying.
-- [x] Updated README and development plan with the verified integration and license boundaries.
+- [x] Built the responsive three-pane dashboard: left navigation/history, central worksheet/results workspace, and right variable inspector.
+- [x] Integrated Jspreadsheet CE 5.0.4 and jSuites 5.12.0 through the CE JavaScript API in a Vue lifecycle component. No Pro package, Pro key, Pro-only feature, or separately published Vue wrapper is used.
+- [x] Added Excel-like cell editing, clipboard support, row insert/delete/move, column resizing/reordering, sorting/filtering, and toolbar; custom variable add/rename/delete/type/measurement-level controls.
+- [x] Added stable hidden row IDs so worksheet edits and row operations stay synchronized with the canonical dataset.
+- [x] Added CSV import preview/export, delimiter detection, quoted and multiline fields, UTF-8 BOM handling, conservative type inference, identifier/leading-zero preservation, and reserved internal row-ID handling.
+- [x] Added canonical dataset validation for variable metadata, row identities, numeric/integer values, and categorical/text values; validation runs before analysis and local save.
+- [x] Added explicit local project save/restore and in-session analysis history with dataset revision/options metadata and JSON result copy/download.
+- [x] Aligned the UI with all eight rStats.js output locales: English, Japanese, Simplified Chinese, Korean, Spanish, German, French, and Brazilian Portuguese.
+- [x] Added Jspreadsheet/jSuites dictionaries for all eight locales and locally bundled one Material Icons WOFF2 font.
+- [x] Pinned browser rStats.js bundles to 1.44.0 and integrated `/format`, `/locales`, and the hypothesis-test entry point.
+- [x] Implemented descriptive statistics, Student/Welch two-group t-tests, one-way ANOVA, Wilcoxon rank-sum, Kruskal–Wallis, Pearson correlation, simple linear regression, and frequency tables.
+- [x] Added 25 Node tests covering CSV, dataset validation, formula-safe data mapping, descriptive summaries, t-tests, ANOVA, rank tests, correlation, regression, frequencies, and locale coverage.
+- [x] Added 3 Playwright browser smoke tests covering the three-pane layout, Jspreadsheet initialization, CSV preview/confirmation, locale switching, and mobile navigation.
+- [x] GitHub Actions passed dependency installation, all 25 Node tests, Vite production build, and all 3 Playwright smoke tests.
+- [x] Optimized production output with lazy-loaded Jspreadsheet and a single WOFF2 icon font. Latest measured output: main JS 136 KB (49 KB gzip), Jspreadsheet chunk 475 KB (126 KB gzip), icon font 128 KB.
+- [x] Added `DEVELOPMENT_PLAN.md`, `THIRD_PARTY_NOTICES.md`, and updated README/roadmap documentation.
 
-## Not yet verified
+## Remaining review items
 
-- [ ] The branch has not yet been built in a local runtime because this execution environment cannot resolve GitHub or npm hosts.
-- [ ] GitHub Actions CI must confirm package resolution, Jspreadsheet CE import paths, CSS imports, Vue compilation, tests, and the production build.
-- [ ] Browser-level interaction tests are still needed for clipboard, cell editing, row operations, sort/filter, resizing, and responsive layouts.
-- [ ] Review the completeness and wording of Jspreadsheet toolbar translations with native-language readers.
-- [ ] Full translations for every remaining dialog and analysis option need completion/review in all eight languages.
-- [ ] Expand edge-case and missing-data tests for each analysis; review all assumptions, effect sizes, confidence intervals, and reporting details before production enablement.
-- [ ] XLSX and other statistical formats, IndexedDB project storage, and the wider analysis catalogue remain future phases.
+- [ ] Extend Playwright coverage to clipboard behavior, row/column edits and reordering, sort/filter, formula entry, and deeper responsive interactions.
+- [ ] Review Jspreadsheet toolbar wording with native-language readers in all eight locales.
+- [ ] Complete translation review for every remaining dialog, validation message, and analysis option.
+- [ ] Expand edge-case and missing-data tests for each analysis; review assumptions, effect sizes, confidence intervals, and reporting details.
+- [ ] Review the Jspreadsheet CE direct-eval warning. The worksheet explicitly enables `secureFormulas: true`; the dependency-level warning is documented in `THIRD_PARTY_NOTICES.md`.
+- [ ] Investigate the two high-severity npm audit findings reported during dependency installation before production release.
+- [ ] Add IndexedDB project storage and evaluate XLSX and other statistical file formats as separate workstreams.
+- [ ] Add post-hoc procedures and additional statistical methods only with independent reference fixtures.
 
-## Current functional scope
+## Current status
 
-The branch currently exposes the worksheet, CSV import preview/export, explicit local save, variable management, analysis history, and the initial analysis set listed in the README. The application builds and its current automated tests pass, but it remains a development release pending browser and broader statistical validation.
+The migration foundation builds successfully and passes 25 automated Node tests plus 3 browser smoke tests in GitHub Actions. The pull request remains a draft and has not been merged or deployed to the public GitHub Pages site. This is not yet a production statistical release; browser interaction coverage and broader statistical validation remain necessary.
 
 ## Next actions
 
-1. Open/update a pull request and use GitHub Actions to catch build/runtime integration errors.
-2. Fix all CI failures before expanding features.
-3. Add a canonical dataset validation layer and import preview.
-4. Add analysis adapters and reference fixtures, starting with descriptive statistics and Welch/Student t-tests.
-5. Add the next verified methods in small, reviewable increments.
-6. Complete UI localization and Jspreadsheet toolbar localization for all eight languages.
+1. Investigate and resolve or explicitly document npm audit findings.
+2. Expand browser tests for spreadsheet editing, clipboard, row/column operations, and sorting/filtering.
+3. Complete eight-language native-language review.
+4. Improve statistical diagnostics, missing-data reporting, effect sizes, confidence intervals, and post-hoc workflows.
+5. Add IndexedDB persistence and evaluate XLSX/statistical data formats.
