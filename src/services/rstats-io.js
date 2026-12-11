@@ -34,14 +34,24 @@ function readByExtension(io, bytes, extension, options = {}) {
 }
 
 function makeVariables(parsed, kind) {
+  const used = new Set();
+  const uniqueName = (raw, index) => {
+    const base = String(raw || 'Variable ' + (index + 1)).trim() || 'Variable ' + (index + 1);
+    let name = base === '__rowId' ? 'source___rowId' : base;
+    let suffix = 2;
+    while (used.has(name)) name = base + '_' + suffix++;
+    used.add(name);
+    return name;
+  };
   if (kind === 'haven') {
-    return parsed.variables.map((meta) => {
+    return parsed.variables.map((meta, index) => {
       const values = parsed.data[meta.name] || [];
       const numeric = meta.type === 'numeric';
       const labelled = Boolean(meta.valueLabels?.length);
       return {
         id: crypto.randomUUID(),
-        name: meta.name,
+        name: uniqueName(meta.name, index),
+        sourceName: meta.name,
         label: meta.label || meta.name,
         type: numeric ? (values.some((v) => v !== null && !Number.isInteger(v)) ? 'number' : 'integer') : 'text',
         role: numeric && !labelled ? 'continuous' : 'nominal',
@@ -49,12 +59,13 @@ function makeVariables(parsed, kind) {
       };
     });
   }
-  return parsed.columns.map((meta) => {
+  return parsed.columns.map((meta, index) => {
     const values = parsed.data[meta.name] || [];
     const type = meta.type === 'numeric' || meta.type === 'integer' ? (values.some((v) => v !== null && !Number.isInteger(v)) ? 'number' : 'integer') : 'text';
     return {
       id: crypto.randomUUID(),
-      name: meta.name,
+      name: uniqueName(meta.name, index),
+      sourceName: meta.name,
       label: meta.name,
       type,
       role: type === 'text' ? 'nominal' : 'continuous',
@@ -75,14 +86,16 @@ export async function readDataFile(file, options = {}) {
   const extension = extensionOf(file.name);
   const io = await loadIo();
   const bytes = await file.arrayBuffer();
-  const { result, format, kind } = readByExtension(io, bytes, extension, options);
+  const availableSheets = extension === 'xlsx' ? io.excelSheets(bytes) : null;
+  const readOptions = extension === 'xlsx' && options.xlsx?.sheet === undefined && availableSheets?.length ? { ...options, xlsx: { ...options.xlsx, sheet: availableSheets[0] } } : options;
+  const { result, format, kind } = readByExtension(io, bytes, extension, readOptions);
   const variables = makeVariables(result, kind);
   if (!variables.length) throw new Error('The selected file contains no columns.');
   const rowCount = result.nrow ?? 0;
   const rows = Array.from({ length: rowCount }, (_, index) => {
     const row = { __rowId: crypto.randomUUID() };
     variables.forEach((variable) => {
-      const column = result.data[variable.name] || [];
+      const column = result.data[variable.sourceName ?? variable.name] || [];
       row[variable.name] = normalizeCell(column[index], variable);
     });
     return row;
@@ -93,6 +106,7 @@ export async function readDataFile(file, options = {}) {
     importedAt: new Date().toISOString(),
     encoding: result.encoding ?? null,
     sheet: result.sheet ?? null,
+    availableSheets,
     rowNames: result.rowNames ?? null,
     factorLevels: result.levels ?? null,
     fileLabel: result.label ?? null,
