@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import Worksheet from './components/Worksheet.vue';
+import ApiWorkbench from './components/ApiWorkbench.vue';
 import ChartBuilder from './components/ChartBuilder.vue';
 import AnalysisDiagnostics from './components/AnalysisDiagnostics.vue';
 import { createSampleDataset, getNumericValues } from './data/sample.js';
@@ -46,7 +47,7 @@ const selectedLevels = computed(() => selectedVariable.value && selectedVariable
 const stale = computed(() => analysisResult.value && analysisResult.value.revision !== dataset.value.revision);
 const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','frequencies'];
 const navGroups = computed(() => [
-  { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'}] },
+  { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'},{id:'api-lab',icon:'ƒ'}] },
 ]);
 const visibleAnalysisGroups = computed(() => searchAnalysisCatalogue(
   analysisCatalogue,
@@ -395,7 +396,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
       <section v-for="group in navGroups" :key="group.label" class="nav-group">
         <h2>{{ t(group.label) }}</h2>
         <button v-for="item in group.items" :key="item.id" class="nav-item" :class="{active:section===item.id}" @click="navigate(item.id)">
-          <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span><span>{{ t(item.id) }}</span>
+          <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span><span>{{ item.id==='api-lab' ? t('apiLab') : t(item.id) }}</span>
         </button>
       </section>
       <section class="nav-group analysis-catalogue">
@@ -432,7 +433,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
       </div>
     </header>
     <div class="page-heading">
-      <div><div class="eyebrow">{{ isDataView?t('workspace'):t('analyses') }}</div><h1>{{ isDataView?t('dataTitle'):t(section) }}</h1><p>{{ isDataView?t('dataSubtitle'):t('analysisTitle') }}</p></div>
+      <div><div class="eyebrow">{{ isDataView?t('workspace'):t('analyses') }}</div><h1>{{ isDataView?t('dataTitle'):(section==='api-lab'?t('apiLab'):t(section)) }}</h1><p>{{ isDataView?t('dataSubtitle'):(section==='api-lab'?t('apiLabSubtitle'):t('analysisTitle')) }}</p></div>
       <div class="heading-actions">
         <label v-if="section==='data'" class="button button-secondary file-button">{{ t('importData') }}<input type="file" accept=".csv,.csv2,.tsv,.tab,.txt,.xlsx,.sas7bdat,.xpt,.sav,.zsav,.por,.dta" @change="importDataFile"></label>
         <button v-if="section==='data'" class="button button-secondary" @click="exportCsv">{{ t('exportCsv') }}</button>
@@ -464,6 +465,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <div class="card-footer"><span>{{ t('sampleNotice') }}</span><span>rStats.js 1.44.0 · Observable Plot</span></div>
       </div>
     </section>
+    <ApiWorkbench v-else-if="section==='api-lab'" :dataset="dataset" :locale="locale" />
     <section v-else class="analysis-layout">
       <aside class="options-card">
         <div class="card-title"><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div>
