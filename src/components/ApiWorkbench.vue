@@ -436,6 +436,9 @@ watch(() => props.locale, async () => {
       </aside>
       <div class="api-editor">
         <div class="api-method-heading"><div><span class="api-eyebrow">{{ currentArea.label }}</span><h3>{{ selectedMethod }}</h3></div><span class="api-state">{{ text.ready }}</span></div>
+        <p v-if="selectedSignature?.signatures?.[0]?.signature" class="api-signature">{{ selectedSignature.signatures[0].signature }}</p>
+        <p v-if="selectedSignature?.signatures?.[0]?.description" class="api-description">{{ selectedSignature.signatures[0].description }}</p>
+        <details v-if="selectedSignature?.signatures?.length > 1" class="api-overloads"><summary>{{ selectedSignature.signatures.length }} overload signatures</summary><pre v-for="(signature,index) in selectedSignature.signatures" :key="index">{{ signature.signature }}</pre></details>
         <div class="api-mode-tabs" role="tablist">
           <button type="button" role="tab" :aria-selected="mode==='gui'" :class="{active:mode==='gui'}" @click="setMode('gui')">{{ text.gui }}</button>
           <button type="button" role="tab" :aria-selected="mode==='formula'" :class="{active:mode==='formula'}" @click="setMode('formula')">{{ text.formula }}</button>
