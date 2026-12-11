@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { apiAreas, apiFunctionIndex } from '../src/data/rstats-api-catalogue.js';
+import { executeApiFormula, parseApiCall } from '../src/services/formula.js';
+
+test('the generated catalogue has every expected rStats.js entry point', () => {
+  assert.deepEqual(apiAreas.map((area) => area.id), [
+    'distributions', 'tests', 'linalg', 'descriptive', 'numerics', 'special',
+    'mixed', 'regression', 'multivariate', 'timeseries', 'smoothing',
+    'causal', 'plot', 'emmeans', 'io', 'format', 'locales',
+  ]);
+  assert.ok(apiFunctionIndex.size > 900);
+  assert.ok(apiFunctionIndex.has('mean'));
+  assert.ok(apiFunctionIndex.has('coxph'));
+  assert.ok(apiFunctionIndex.has('rma'));
+  assert.ok(apiFunctionIndex.has('survPlotData'));
+});
+
+test('the declaration inventory matches callable runtime exports for every entry point', async () => {
+  for (const area of apiAreas) {
+    const module = await import(area.packagePath);
+    const actual = Object.keys(module).filter((name) => typeof module[name] === 'function').sort();
+    const declared = area.names.filter((name) => typeof module[name] === 'function').sort();
+    assert.deepEqual(declared, actual, 'runtime export mismatch in /' + area.id);
+  }
+});
+
+test('parses nested calls, arrays, strings, and option objects', () => {
+  const ast = parseApiCall('tTest(score, [1, 2, 3], { varEqual: false, note: "two groups" })');
+  assert.equal(ast.type, 'call');
+  assert.equal(ast.name, 'tTest');
+  assert.equal(ast.args.length, 3);
+  assert.equal(ast.args[0].name, 'score');
+  assert.equal(ast.args[1].type, 'array');
+  assert.equal(ast.args[2].type, 'object');
+});
+
+test('rejects arbitrary JavaScript and trailing statements', () => {
+  assert.throws(() => parseApiCall('globalThis.alert(1)'), /Unknown|function call|Unexpected/);
+  assert.throws(() => parseApiCall('mean([1, 2]); alert(1)'), /Unexpected character|trailing input/);
+  assert.throws(() => parseApiCall('new Function("return 1")()'), /Expected|Unexpected/);
+});
+
+test('executes a direct rStats.js function call against dataset-column bindings', async () => {
+  const dataset = {
+    variables: [{ id: 'score', name: 'score', type: 'number', role: 'continuous' }],
+    rows: [{ score: 1 }, { score: 2 }, { score: 3 }],
+  };
+  assert.equal(await executeApiFormula('mean(score)', dataset), 2);
+  assert.equal(await executeApiFormula('sum([1, 2, 3])', dataset), 6);
+});
