@@ -623,3 +623,14 @@ Build a capable statistical workbench, not a spreadsheet with a handful of test 
 ## Priority order
 
 Start with Phase A, then build the discovery foundation (Phase B) and worksheet statistics (Phase C) early because they reshape the core experience. In parallel, establish the Observable Plot integration boundary. Complete data-I/O API inventory before replacing the current CSV importer. Do not expand statistical method count until navigation, output, and validation architecture can support it.
+
+
+## Phase A audit findings — 2026-12-12
+
+The verified API inventory is maintained in [docs/RSTATS_CAPABILITY_MATRIX.md](docs/RSTATS_CAPABILITY_MATRIX.md). The pinned rStats.js release exposes a separate `/io` entry point with readers for delimited text (readTable/readCsv/readCsv2/readDelim/readDelim2), Excel .xlsx (readXlsx/excelSheets), SAS .sas7bdat, SAS transport .xpt, SPSS .sav/.zsav/.por, and Stata .dta. These readers return column-oriented data plus type/label/value-label/missingness/warning metadata. They are browser-compatible and consume file bytes.
+
+**Critical boundary:** rStats.js 1.44.0 exposes import readers but no file writers in its `/io` entry. Therefore the application will use rStats.js for every supported import format, while export remains an independent application/library capability. XLSX export and other writer formats must not be represented as rStats.js features.
+
+For readable output, the verified `/format` entry provides `format`, `toBlocks`, `resolveText`, and `print`. The concise default is `full: false`; `toBlocks` is the appropriate foundation for the Studio's own localized, accessible result UI. Numerical values must always be read from result properties, never parsed from formatted text.
+
+The rStats.js README documents its `/plot` entry as plot-ready data for Observable Plot and Plotly. Observable Plot 0.6.19 is present only as an upstream development dependency, so Studio must add its own pinned runtime dependency. See the capability matrix for detailed API evidence and integration constraints.
