@@ -1050,7 +1050,26 @@ export const apiAreas = [
   }
 ];
 
-export const apiFunctionIndex = new Map(apiAreas.flatMap((area) => area.names.map((name) => [name, area.id])));
+export const apiFunctionCandidates = new Map();
+for (const area of apiAreas) {
+  for (const name of area.names) {
+    if (!apiFunctionCandidates.has(name)) apiFunctionCandidates.set(name, []);
+    apiFunctionCandidates.get(name).push(area.id);
+  }
+}
+export const apiFunctionIndex = new Map([...apiFunctionCandidates].map(([name, areas]) => [name, areas[0]]));
+
+export function resolveApiFunction(name) {
+  if (typeof name !== 'string') return null;
+  const separator = name.indexOf('.');
+  if (separator > 0) {
+    const area = name.slice(0, separator);
+    const functionName = name.slice(separator + 1);
+    return apiFunctionCandidates.get(functionName)?.includes(area) ? { area, functionName } : null;
+  }
+  const area = apiFunctionIndex.get(name);
+  return area ? { area, functionName: name } : null;
+}
 
 export function searchApiFunctions(query = '') {
   const term = String(query).trim().toLocaleLowerCase();
