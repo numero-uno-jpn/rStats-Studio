@@ -109,10 +109,13 @@ test('Observable Plot builds a histogram and scatter plot from worksheet data', 
   await page.goto('/rStats-Studio/');
   const chart = page.locator('.chart-builder');
   await expect(chart).toContainText('Create a chart');
-  await expect(chart.locator('.chart-plot > svg')).toBeVisible({ timeout: 15000 });
-  await chart.locator('.chart-controls select').first().selectOption('scatter');
-  await expect.poll(() => chart.getAttribute('data-chart-status'), { timeout: 10000 }).toBe('ready');
-  await expect(chart.locator('.chart-plot > svg')).toBeVisible();
-  await expect(chart.locator('.chart-plot > svg')).toHaveAttribute('aria-label', /Scatter plot/);
+  const plot = chart.locator('.chart-plot > svg');
+  const typeSelect = chart.locator('.chart-controls select').first();
+  await expect(plot).toBeVisible({ timeout: 15000 });
+  await expect(plot).toHaveAttribute('aria-label', /Histogram/);
+  for (const [type, label] of [['scatter', /Scatter plot/], ['bar', /Bar chart/], ['box', /Box plot/], ['line', /Line chart/]]) {
+    await typeSelect.selectOption(type);
+    await expect(plot).toHaveAttribute('aria-label', label);
+  }
   await expect(chart.getByRole('button', { name: 'Download SVG' })).toBeEnabled();
 });
