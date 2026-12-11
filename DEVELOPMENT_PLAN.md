@@ -807,3 +807,7 @@ The API Workbench now derives signatures and option fields from the pinned rStat
 
 
 Latest verification checkpoint (2026-12-12): the declaration parser produces 1,040 overload signatures and 2,823 option fields across the 17 entry points. API capability labels now account for generated metadata. The full browser suite (13/13), Node tests, production build, Pages artifact, and branch preview deployment passed at implementation head `808f03f37ed1732092d6c6ff2cb29bafa87af1b4`. This verifies the metadata pipeline and foundation only; per-method correctness, complete option semantics, and statistical coverage remain open.
+
+### Optional positional argument semantics (2026-12-12)
+
+Generated positional metadata now merges all overloads and retains optionality across overload variants. The GUI exposes optional arguments as disabled-by-default slots; disabled slots resolve to `undefined` so later positional arguments keep their correct positions and the library's defaults remain authoritative. Formula mode accepts and serializes the same safe `undefined` literal. Curated presets are overlays on the generated signature, not replacements. The overload/optional round-trip is covered by a `quantile` browser test. Rest parameters and dedicated vector/matrix controls remain future work; the generic Add argument and JSON controls are still the fallback.
