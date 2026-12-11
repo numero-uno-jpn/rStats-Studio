@@ -3,7 +3,8 @@ import { computed, onMounted, ref } from 'vue';
 import Worksheet from './components/Worksheet.vue';
 import { createSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
-import { parseCsv, serializeCsv } from './data/csv.js';
+import { serializeCsv } from './data/csv.js';
+import { readDataFile } from './services/rstats-io.js';
 import { validateDataset } from './data/validation.js';
 import { toAnalysisData } from './services/analysisData.js';
 import { buildFrequencyTable } from './services/frequencies.js';
@@ -29,7 +30,7 @@ const pendingDataset = ref(null);
 const tx = computed(() => createTranslator(locale.value));
 const t = (key) => tx.value(key);
 const selectedVariable = computed(() => dataset.value.variables.find((v) => v.id === selectedVariableId.value));
-const numericVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role !== 'id'));
+const numericVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
 const stale = computed(() => analysisResult.value && analysisResult.value.revision !== dataset.value.revision);
@@ -75,11 +76,11 @@ function exportCsv() {
   const url = URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
   const anchor = document.createElement('a'); anchor.href=url; anchor.download='rstats-studio-data.csv'; anchor.click(); URL.revokeObjectURL(url);
 }
-async function importCsv(event) {
+async function importDataFile(event) {
   const file = event.target.files?.[0];
   if (!file) return;
   try {
-    pendingDataset.value = parseCsv(await file.text());
+    pendingDataset.value = await readDataFile(file);
   } catch (error) {
     window.alert(t('importError') + ' ' + error.message);
   } finally {
@@ -346,7 +347,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();});
     <div class="page-heading">
       <div><div class="eyebrow">{{ isDataView?t('workspace'):t('analyses') }}</div><h1>{{ isDataView?t('dataTitle'):t(section) }}</h1><p>{{ isDataView?t('dataSubtitle'):t('analysisTitle') }}</p></div>
       <div class="heading-actions">
-        <label v-if="section==='data'" class="button button-secondary file-button">{{ t('importCsv') }}<input type="file" accept=".csv,.txt,text/csv" @change="importCsv"></label>
+        <label v-if="section==='data'" class="button button-secondary file-button">{{ t('importCsv') }}<input type="file" accept=".csv,.csv2,.tsv,.tab,.txt,.xlsx,.sas7bdat,.xpt,.sav,.zsav,.por,.dta" @change="importDataFile"></label>
         <button v-if="section==='data'" class="button button-secondary" @click="exportCsv">{{ t('exportCsv') }}</button>
         <button v-if="section==='data'" class="button button-secondary" @click="saveLocal">{{ t('saveLocal') }}</button>
         <button v-if="section==='data'" class="button button-primary" @click="addRow">＋ {{ t('addRow') }}</button>
@@ -430,6 +431,8 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();});
     <section class="import-dialog" role="dialog" aria-modal="true" aria-labelledby="import-preview-title">
       <div class="results-heading"><div><span class="eyebrow">{{ t('importCsv') }}</span><h2 id="import-preview-title">{{ t('importPreview') }}</h2></div><button class="icon-close" :aria-label="t('cancel')" @click="cancelImport">×</button></div>
       <p class="preview-summary">{{ pendingDataset.name }} · {{ pendingDataset.rows.length }} {{ t('rows') }} · {{ pendingDataset.variables.length }} {{ t('variables') }}</p>
+      <p v-if="pendingDataset.importMetadata" class="preview-summary">{{ pendingDataset.importMetadata.sourceFormat }}<span v-if="pendingDataset.importMetadata.encoding"> · {{ pendingDataset.importMetadata.encoding }}</span><span v-if="pendingDataset.importMetadata.sheet"> · {{ pendingDataset.importMetadata.sheet }}</span></p>
+      <ul v-if="pendingDataset.importMetadata?.warnings?.length" class="import-warnings"><li v-for="(warning,index) in pendingDataset.importMetadata.warnings" :key="index">{{ warning }}</li></ul>
       <div class="preview-table-wrap"><table class="preview-table"><thead><tr><th v-for="v in pendingDataset.variables.slice(0,8)" :key="v.id">{{ v.name }}</th></tr></thead><tbody><tr v-for="(row,index) in pendingDataset.rows.slice(0,6)" :key="row.__rowId || index"><td v-for="v in pendingDataset.variables.slice(0,8)" :key="v.id">{{ row[v.name] === null ? '—' : row[v.name] }}</td></tr></tbody></table></div>
       <p class="preview-summary">{{ t('sampleNotice') }}</p>
       <div class="dialog-actions"><button class="button button-secondary" @click="cancelImport">{{ t('cancel') }}</button><button class="button button-primary" @click="confirmImport">{{ t('confirm') }}</button></div>
