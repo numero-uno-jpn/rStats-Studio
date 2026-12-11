@@ -117,3 +117,28 @@ Important next verification:
 5. Review generated signatures for functions with const-callable declarations, inherited option interfaces, overloads, and inline option types.
 
 No fresh CI result is currently attached to head 71125209270c6c23c19d54373398336be93b7134. Do not claim the generated metadata pipeline or latest browser tests have passed until they are run.
+
+
+## Autonomous continuation checkpoint — 2026-12-12
+
+Current branch: `work/vue3-dashboard-foundation`
+Latest implementation head before this documentation checkpoint: `808f03f37ed1732092d6c6ff2cb29bafa87af1b4`
+PR #1 remains draft; do not merge without explicit authorization. Do not modify or push `main`.
+
+### Verified implementation and CI
+- Declaration metadata generator for pinned rStats.js 1.44.0 now successfully extracts **17 areas, 927 exported names, 1,040 overload signatures, and 2,823 option fields**. The previous `parseField` regular-expression escaping bug was fixed.
+- API Workbench uses declaration-generated argument/option schemas and now labels those methods as Guided. Curated controls still take precedence; generic typed options and raw JSON remain lossless fallbacks.
+- Worksheet programmatic row insertion explicitly synchronizes the canonical dataset after Jspreadsheet's method returns.
+- Playwright selectors now target the primary formatted result and regression navigation searches the catalogue before selecting the analysis.
+- Latest validated implementation head `808f03f37ed1732092d6c6ff2cb29bafa87af1b4`: npm tests passed, production build passed, **13/13 browser tests passed**, Pages artifact upload and preview deployment passed. Runs: push `48899523641`, PR `48899529212`.
+- Earlier push run `48899088121` had a flaky row-count assertion; the programmatic insertion synchronization was added afterward and the latest head passed the full suite.
+
+### Next work — continue autonomously
+1. Audit generated parameter kinds and option fields across the 17 areas; verify that generated fields preserve optionality, literal unions, defaults, nested types, and inherited interfaces.
+2. Improve data-type-aware GUI renderers for vectors, matrices, data frames, formulas, callbacks, file inputs, and opaque fitted-model bindings. Never remove the generic typed options editor or raw JSON escape hatch.
+3. Add GUI/Formula parity tests for equivalent calls and preserve fitted-model object identity through chained analyses.
+4. Add specialist result views and statistical validation for survival, multivariate, time-series, meta-analysis, and regression workflows.
+5. Expand import/export, project persistence, metadata, and missing-value tests.
+6. Update `PROGRESS.md` and this handoff after each meaningful work unit; rerun CI after each coherent change.
+
+Do not treat catalogue presence or generated metadata counts as proof that every method is fully integrated or statistically validated.
