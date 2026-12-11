@@ -72,7 +72,7 @@ test('worksheet controls add a variable, rename it, and preserve the project loc
   await page.getByRole('button', { name: /Save locally/ }).click();
   await page.reload();
   await expect(workspace).toContainText('6 variables');
-  await expect(page.locator('.inspector-input')).toHaveValue('Notes');
+  await expect(page.locator('.worksheet-host')).toContainText('Notes');
 });
 
 test('add-row action updates the canonical dataset row count', async ({ page }) => {
