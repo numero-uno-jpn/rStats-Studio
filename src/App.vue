@@ -1,0 +1,439 @@
+<script setup>
+import { computed, onMounted, ref } from 'vue';
+import Worksheet from './components/Worksheet.vue';
+import { createSampleDataset, getNumericValues } from './data/sample.js';
+import { createTranslator, supportedLocales } from './i18n/messages.js';
+import { parseCsv, serializeCsv } from './data/csv.js';
+import { validateDataset } from './data/validation.js';
+import { toAnalysisData } from './services/analysisData.js';
+import { buildFrequencyTable } from './services/frequencies.js';
+import { loadRStats, summarize } from './services/rstats.js';
+
+const dataset = ref(createSampleDataset());
+const locale = ref(readLocale());
+const section = ref('data');
+const selectedVariableId = ref('score');
+const analysisVariable = ref('score');
+const outcomeVariable = ref('score');
+const groupVariable = ref('group');
+const predictorVariable = ref('age');
+const frequencyVariable = ref('group');
+const method = ref('welch');
+const analysisResult = ref(null);
+const analysisHistory = ref([]);
+const analysisError = ref('');
+const analysisStatus = ref('idle');
+const mobileNavOpen = ref(false);
+const worksheetRef = ref(null);
+const pendingDataset = ref(null);
+const tx = computed(() => createTranslator(locale.value));
+const t = (key) => tx.value(key);
+const selectedVariable = computed(() => dataset.value.variables.find((v) => v.id === selectedVariableId.value));
+const numericVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role !== 'id'));
+const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
+const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
+const stale = computed(() => analysisResult.value && analysisResult.value.revision !== dataset.value.revision);
+const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','frequencies'];
+const navGroups = computed(() => [
+  { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'}] },
+  { label:'analyses', items:analysisIds.map((id) => ({id,icon:({descriptives:'∑',ttests:'t',anova:'F',nonparametric:'↕',correlation:'↗',regression:'ƒ',frequencies:'▥'})[id]})) },
+]);
+const isDataView = computed(() => ['data','variables'].includes(section.value));
+
+function readLocale() {
+  try { return localStorage.getItem('rStatsStudioLocale') || 'en'; } catch { return 'en'; }
+}
+function setLocale(value) {
+  locale.value = value;
+  try { localStorage.setItem('rStatsStudioLocale', value); } catch { /* Preferences are optional. */ }
+  document.documentElement.lang = value;
+}
+function navigate(id) {
+  section.value = id;
+  mobileNavOpen.value = false;
+  analysisResult.value = null;
+  analysisError.value = '';
+  analysisStatus.value = 'idle';
+}
+function onWorksheetChange(rows) {
+  dataset.value = { ...dataset.value, rows, revision: dataset.value.revision + 1 };
+}
+function onVariableSelect(id) { selectedVariableId.value = id; }
+function addRow() {
+  worksheetRef.value?.insertRow();
+}
+function addVariable() {
+  let index = dataset.value.variables.length + 1;
+  while (dataset.value.variables.some((variable) => variable.name === 'Variable ' + index)) index += 1;
+  const name = 'Variable ' + index;
+  const variable = { id:crypto.randomUUID(), name, type:'text', role:'nominal', label:name };
+  dataset.value = { ...dataset.value, variables:[...dataset.value.variables,variable], rows:dataset.value.rows.map((r)=>({...r,[name]:null})), revision:dataset.value.revision + 1 };
+  selectedVariableId.value = variable.id;
+}
+function exportCsv() {
+  const lines = serializeCsv(dataset.value);
+  const url = URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  const anchor = document.createElement('a'); anchor.href=url; anchor.download='rstats-studio-data.csv'; anchor.click(); URL.revokeObjectURL(url);
+}
+async function importCsv(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  try {
+    pendingDataset.value = parseCsv(await file.text());
+  } catch (error) {
+    window.alert(t('importError') + ' ' + error.message);
+  } finally {
+    event.target.value = '';
+  }
+}
+function applyDatasetDefaults(imported) {
+  const numeric = imported.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role !== 'id');
+  const categorical = imported.variables.find((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type)));
+  selectedVariableId.value = imported.variables[0]?.id ?? null;
+  analysisVariable.value = numeric[0]?.id ?? '';
+  outcomeVariable.value = numeric[0]?.id ?? '';
+  predictorVariable.value = numeric[1]?.id ?? numeric[0]?.id ?? '';
+  groupVariable.value = categorical?.id ?? '';
+  frequencyVariable.value = categorical?.id ?? imported.variables[0]?.id ?? '';
+}
+function confirmImport() {
+  if (!pendingDataset.value) return;
+  const imported = pendingDataset.value;
+  dataset.value = { ...imported, revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(imported);
+  pendingDataset.value = null;
+  section.value = 'data';
+}
+function cancelImport() {
+  pendingDataset.value = null;
+}
+function onVariableReorder(ids) {
+  const ordered = ids.map((id) => dataset.value.variables.find((variable) => variable.id === id)).filter(Boolean);
+  if (ordered.length !== dataset.value.variables.length) return;
+  dataset.value = { ...dataset.value, variables: ordered, revision: dataset.value.revision + 1 };
+}
+function updateVariableName(nextName) {
+  const variable = selectedVariable.value;
+  const name = nextName.trim();
+  if (!variable || !name || name === '__rowId' || dataset.value.variables.some((item) => item.id !== variable.id && item.name === name)) {
+    window.alert(t(name === '__rowId' ? 'reservedName' : 'duplicateName'));
+    return;
+  }
+  if (name === variable.name) return;
+  const oldName = variable.name;
+  const rows = dataset.value.rows.map((row) => {
+    const updated = { ...row, [name]: row[oldName] };
+    delete updated[oldName];
+    return updated;
+  });
+  dataset.value = {
+    ...dataset.value,
+    variables: dataset.value.variables.map((item) => item.id === variable.id ? { ...item, name, label: item.label === oldName ? name : item.label } : item),
+    rows,
+    revision: dataset.value.revision + 1,
+  };
+}
+function handleVariableNameChange(event) {
+  updateVariableName(event.target.value);
+  event.target.value = selectedVariable.value?.name || '';
+}
+function deleteVariable() {
+  const variable = selectedVariable.value;
+  if (!variable || dataset.value.variables.length <= 1) return;
+  if (!window.confirm(t('deleteVariableConfirm') + ' ' + variable.name + '?')) return;
+  const variables = dataset.value.variables.filter((item) => item.id !== variable.id);
+  const rows = dataset.value.rows.map((row) => {
+    const updated = { ...row };
+    delete updated[variable.name];
+    return updated;
+  });
+  dataset.value = { ...dataset.value, variables, rows, revision: dataset.value.revision + 1 };
+  selectedVariableId.value = variables[0].id;
+}
+function updateVariableType(nextType) {
+  const variable = selectedVariable.value;
+  if (!variable || !['number', 'integer', 'factor', 'text'].includes(nextType)) return;
+  const values = dataset.value.rows.map((row) => row[variable.name]);
+  if (['number', 'integer'].includes(nextType)) {
+    const invalid = values.some((value) => value !== null && value !== '' &&
+      (!Number.isFinite(Number(value)) || (nextType === 'integer' && !Number.isInteger(Number(value)))));
+    if (invalid) {
+      window.alert(nextType === 'integer' ? t('invalidInteger') : t('invalidNumber'));
+      return;
+    }
+  }
+  const role = variable.role === 'id' ? 'id' : (['number', 'integer'].includes(nextType) ? 'continuous' : 'nominal');
+  const rows = dataset.value.rows.map((row) => {
+    const value = row[variable.name];
+    const converted = value === null || value === '' ? null :
+      ['number', 'integer'].includes(nextType) ? Number(value) : String(value);
+    return { ...row, [variable.name]: converted };
+  });
+  dataset.value = {
+    ...dataset.value,
+    variables: dataset.value.variables.map((item) => item.id === variable.id ? { ...item, type: nextType, role } : item),
+    rows,
+    revision: dataset.value.revision + 1,
+  };
+}
+function updateVariableRole(nextRole) {
+  const variable = selectedVariable.value;
+  if (!variable || !['id', 'nominal', 'ordinal', 'continuous'].includes(nextRole)) return;
+  if (nextRole === 'continuous' && !['number', 'integer'].includes(variable.type)) return;
+  dataset.value = {
+    ...dataset.value,
+    variables: dataset.value.variables.map((item) => item.id === variable.id ? { ...item, role: nextRole } : item),
+    revision: dataset.value.revision + 1,
+  };
+}
+function saveLocal() {
+  const errors = validateDataset(dataset.value);
+  if (errors.length) { window.alert(t('datasetInvalid')); return; }
+  try {
+    localStorage.setItem('rStatsStudioProject', JSON.stringify(dataset.value));
+    window.alert(t('saved'));
+  } catch {
+    window.alert('Local storage is full or unavailable.');
+  }
+}
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem('rStatsStudioProject');
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed.variables) && Array.isArray(parsed.rows)) {
+      dataset.value = { ...parsed, id: crypto.randomUUID(), rows: parsed.rows.map((row) => ({ ...row, __rowId: row.__rowId || crypto.randomUUID() })) };
+      applyDatasetDefaults(parsed);
+    }
+  } catch {
+    try { localStorage.removeItem('rStatsStudioProject'); } catch { /* Storage may be blocked. */ }
+  }
+}
+function formatNumber(value) {
+  return value===null||value===undefined||!Number.isFinite(value)?'—':new Intl.NumberFormat(locale.value,{maximumFractionDigits:4}).format(value);
+}
+async function runAnalysis() {
+  analysisStatus.value = 'running';
+  analysisError.value = '';
+  analysisResult.value = null;
+  try {
+    const validationErrors = validateDataset(dataset.value);
+    if (validationErrors.length) throw new Error(t('datasetInvalid'));
+    const api = await loadRStats();
+    const rs = api.core;
+    let result;
+    if (section.value === 'descriptives') {
+      const variable = dataset.value.variables.find((v) => v.id === analysisVariable.value);
+      if (!variable || !['number', 'integer'].includes(variable.type)) throw new Error(t('noNumeric'));
+      result = { kind: 'descriptives', values: summarize(getNumericValues(dataset.value, variable.name), rs) };
+    } else if (section.value === 'ttests') {
+      const outcome = dataset.value.variables.find((v) => v.id === outcomeVariable.value);
+      const grouping = dataset.value.variables.find((v) => v.id === groupVariable.value);
+      if (!outcome || !grouping || !['number', 'integer'].includes(outcome.type)) throw new Error(t('noNumeric'));
+      const levels = [...new Set(dataset.value.rows.map((r) => r[grouping.name]).filter((v) => v !== null && v !== ''))];
+      if (levels.length !== 2) throw new Error(t('needTwoGroups'));
+      const vectors = levels.map((level) => dataset.value.rows.filter((r) => r[grouping.name] === level).map((r) => r[outcome.name]).filter((v) => v !== null && Number.isFinite(Number(v))).map(Number));
+      const values = rs.tTest(vectors[0], vectors[1], { varEqual: method.value === 'student' });
+      result = { kind: 'test', groups: levels, values, formatted: api.formatResult(values, locale.value) };
+    } else if (['anova', 'nonparametric'].includes(section.value)) {
+      const outcome = dataset.value.variables.find((v) => v.id === outcomeVariable.value);
+      const grouping = dataset.value.variables.find((v) => v.id === groupVariable.value);
+      if (!outcome || !grouping || !['number', 'integer'].includes(outcome.type)) throw new Error(t('noNumeric'));
+      const levels = [...new Set(dataset.value.rows.map((r) => r[grouping.name]).filter((v) => v !== null && v !== ''))];
+      if (levels.length < 2) throw new Error(t('needTwoGroups'));
+      const { data, keyFor } = toAnalysisData(dataset.value);
+      const formula = keyFor(outcome.id) + ' ~ factor(' + keyFor(grouping.id) + ')';
+      if (section.value === 'anova') {
+        const values = rs.aovSummary(rs.aov(formula, data));
+        result = { kind: 'formatted', values, detail: t('oneWayAnova'), formatted: api.formatResult(values, locale.value) };
+      } else if (levels.length === 2) {
+        const values = api.tests.wilcoxTest(formula, data, { exact: false });
+        result = { kind: 'formatted', values, detail: t('wilcoxonRankSum'), formatted: api.formatResult(values, locale.value) };
+      } else {
+        const values = api.tests.kruskalTest(formula, data);
+        result = { kind: 'formatted', values, detail: t('kruskalWallis'), formatted: api.formatResult(values, locale.value) };
+      }
+    } else if (section.value === 'frequencies') {
+      const variable = dataset.value.variables.find((v) => v.id === frequencyVariable.value);
+      if (!variable) throw new Error(t('noNumeric'));
+      const values = dataset.value.rows.map((row) => row[variable.name]);
+      result = { kind: 'frequencies', variable: variable.name, values: buildFrequencyTable(values) };
+    } else if (['correlation', 'regression'].includes(section.value)) {
+      const outcome = dataset.value.variables.find((v) => v.id === outcomeVariable.value);
+      const predictor = dataset.value.variables.find((v) => v.id === predictorVariable.value);
+      if (!outcome || !predictor || outcome.id === predictor.id || !['number', 'integer'].includes(outcome.type) || !['number', 'integer'].includes(predictor.type)) throw new Error(t('noNumeric'));
+      const { data, keyFor } = toAnalysisData(dataset.value);
+      const y = keyFor(outcome.id);
+      const x = keyFor(predictor.id);
+      if (section.value === 'correlation') {
+        const values = api.tests.corTest('~ ' + x + ' + ' + y, data);
+        result = { kind: 'formatted', values, detail: t('correlation'), formatted: api.formatResult(values, locale.value) };
+      } else {
+        const values = rs.lm(y + ' ~ ' + x, data);
+        result = { kind: 'formatted', values, detail: t('regression'), formatted: api.formatResult(values, locale.value) };
+      }
+    } else {
+      throw new Error(t('comingSoon'));
+    }
+    const record = {
+      id: crypto.randomUUID(), section: section.value, label: t(section.value),
+      revision: dataset.value.revision, createdAt: new Date().toISOString(),
+      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value },
+      result,
+    };
+    analysisResult.value = record;
+    analysisHistory.value = [record, ...analysisHistory.value].slice(0, 20);
+    analysisStatus.value = 'done';
+  } catch (error) {
+    analysisError.value = error.message || String(error);
+    analysisStatus.value = 'error';
+  }
+}
+function openHistory(record) {
+  section.value = record.section;
+  analysisResult.value = record;
+  analysisError.value = '';
+  analysisStatus.value = 'done';
+  mobileNavOpen.value = false;
+}
+function formatDate(value) {
+  return new Intl.DateTimeFormat(locale.value, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value));
+}
+function downloadResults() {
+  if (!analysisResult.value) return;
+  const blob = new Blob([JSON.stringify(analysisResult.value, null, 2)], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = 'rstats-studio-result.json';
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(JSON.stringify(analysisResult.value,null,2));}
+onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();});
+</script>
+
+<template>
+<div class="app-frame">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <aside class="sidebar" :class="{'sidebar-open':mobileNavOpen}">
+    <div class="brand"><div class="brand-mark">r</div><div><strong>rStats Studio</strong><small>Statistical workbench</small></div></div>
+    <div class="sidebar-scroll">
+      <section v-for="group in navGroups" :key="group.label" class="nav-group">
+        <h2>{{ t(group.label) }}</h2>
+        <button v-for="item in group.items" :key="item.id" class="nav-item" :class="{active:section===item.id}" @click="navigate(item.id)">
+          <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span><span>{{ t(item.id) }}</span>
+        </button>
+      </section>
+    <section class="nav-group history-group">
+      <h2>{{ t('history') }}</h2>
+      <p v-if="!analysisHistory.length" class="history-empty">{{ t('noHistory') }}</p>
+      <button v-for="record in analysisHistory" :key="record.id" class="history-item" @click="openHistory(record)">
+        <span>{{ t(record.section) }}</span><small>{{ formatDate(record.createdAt) }}<b v-if="record.revision !== dataset.revision"> · {{ t('staleShort') }}</b></small>
+      </button>
+    </section>
+    </div>
+    <div class="sidebar-bottom"><div class="privacy-icon">◈</div><p>{{ t('privacy') }}</p><small>rStats.js · MIT</small></div>
+  </aside>
+  <div v-if="mobileNavOpen" class="mobile-scrim" @click="mobileNavOpen=false"></div>
+  <main id="main-content" class="main-column">
+    <header class="topbar">
+      <div class="topbar-left"><button class="mobile-menu" :aria-label="t('menu')" @click="mobileNavOpen=!mobileNavOpen">☰</button><span class="breadcrumb">rStats Studio <span>/</span>{{ t(section) }}</span></div>
+      <div class="topbar-right"><span class="privacy-state" :title="t('privacy')" :aria-label="t('privacy')"><i></i></span><label class="sr-only" for="locale-select">{{ t('language') }}</label>
+        <select id="locale-select" class="locale-select" :value="locale" @change="setLocale($event.target.value)"><option v-for="item in supportedLocales" :key="item.code" :value="item.code">{{ item.label }}</option></select>
+      </div>
+    </header>
+    <div class="page-heading">
+      <div><div class="eyebrow">{{ isDataView?t('workspace'):t('analyses') }}</div><h1>{{ isDataView?t('dataTitle'):t(section) }}</h1><p>{{ isDataView?t('dataSubtitle'):t('analysisTitle') }}</p></div>
+      <div class="heading-actions">
+        <label v-if="section==='data'" class="button button-secondary file-button">{{ t('importCsv') }}<input type="file" accept=".csv,.txt,text/csv" @change="importCsv"></label>
+        <button v-if="section==='data'" class="button button-secondary" @click="exportCsv">{{ t('exportCsv') }}</button>
+        <button v-if="section==='data'" class="button button-secondary" @click="saveLocal">{{ t('saveLocal') }}</button>
+        <button v-if="section==='data'" class="button button-primary" @click="addRow">＋ {{ t('addRow') }}</button>
+      </div>
+    </div>
+    <section v-if="isDataView" class="content-grid">
+      <div class="workspace-card">
+        <div class="card-toolbar"><div><strong>{{ dataset.name }}</strong><span>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</span></div><button class="text-button" @click="addVariable">＋ {{ t('addColumn') }}</button></div>
+        <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @reorder-variables="onVariableReorder"/>
+        <div class="card-footer"><span>{{ t('sampleNotice') }}</span><span>rStats.js 1.44.0</span></div>
+      </div>
+    </section>
+    <section v-else class="analysis-layout">
+      <aside class="options-card">
+        <div class="card-title"><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div>
+        <div v-if="section==='descriptives'" class="form-field"><label for="analysis-variable">{{ t('variable') }}</label><select id="analysis-variable" v-model="analysisVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+        <template v-else-if="section==='ttests'">
+          <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="group-variable">{{ t('group') }}</label><select id="group-variable" v-model="groupVariable"><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="method">{{ t('method') }}</label><select id="method" v-model="method"><option value="welch">{{ t('welch') }}</option><option value="student">{{ t('student') }}</option></select></div>
+        </template>
+        <template v-else-if="['anova','nonparametric'].includes(section)">
+          <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="group-variable">{{ t('group') }}</label><select id="group-variable" v-model="groupVariable"><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+        </template>
+        <template v-else-if="section==='frequencies'">
+          <div class="form-field"><label for="frequency-variable">{{ t('variable') }}</label><select id="frequency-variable" v-model="frequencyVariable"><option v-for="v in dataset.variables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+        </template>
+        <template v-else-if="['correlation','regression'].includes(section)">
+          <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+        </template>
+        <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','frequencies'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
+      </aside>
+      <div class="results-card">
+        <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button></div></div>
+        <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div>
+        <template v-if="analysisResult&&!stale">
+          <div v-if="analysisResult.result.kind==='descriptives'" class="metric-grid">
+            <article v-for="key in ['n','mean','sd','median','min','max']" :key="key" class="metric-card"><span>{{ t(key) }}</span><strong>{{ key==='n'?analysisResult.result.values[key]:formatNumber(analysisResult.result.values[key]) }}</strong></article>
+          </div>
+          <template v-else-if="analysisResult.result.kind==='test'">
+            <div class="metric-grid"><article class="metric-card"><span>{{ t('statistic') }}</span><strong>{{ formatNumber(analysisResult.result.values.statistic) }}</strong></article><article class="metric-card"><span>{{ t('df') }}</span><strong>{{ formatNumber(analysisResult.result.values.parameter) }}</strong></article><article class="metric-card"><span>{{ t('p') }}</span><strong>{{ formatNumber(analysisResult.result.values.pValue) }}</strong></article></div>
+            <p class="result-detail">{{ analysisResult.result.groups.join(' vs ') }}</p>
+            <pre class="formatted-result">{{ analysisResult.result.formatted }}</pre>
+          </template>
+          <template v-else-if="analysisResult.result.kind==='frequencies'">
+            <div class="metric-grid"><article class="metric-card"><span>{{ t('count') }}</span><strong>{{ formatNumber(analysisResult.result.values.n) }}</strong></article><article class="metric-card"><span>{{ t('missing') }}</span><strong>{{ formatNumber(analysisResult.result.values.missing) }}</strong></article></div>
+            <p class="result-detail">{{ analysisResult.result.variable }}</p>
+            <div class="result-table-wrap"><table class="result-table"><thead><tr><th>{{ t('category') }}</th><th>{{ t('count') }}</th><th>{{ t('percent') }}</th></tr></thead><tbody><tr v-for="row in analysisResult.result.values.rows" :key="row.level"><td>{{ row.level }}</td><td>{{ row.count }}</td><td>{{ row.percent === null ? '—' : formatNumber(row.percent) + '%' }}</td></tr></tbody></table></div>
+          </template>
+          <template v-else-if="analysisResult.result.kind==='formatted'">
+            <p v-if="analysisResult.result.detail" class="result-detail">{{ analysisResult.result.detail }}</p>
+            <pre class="formatted-result">{{ analysisResult.result.formatted }}</pre>
+          </template>
+          <div class="result-note">{{ t('resultWarning') }}</div>
+        </template>
+        <div v-else-if="!analysisError" class="empty-state"><div class="empty-icon">∑</div><strong>{{ t('ready') }}</strong><p>{{ t('noResult') }}</p></div>
+      </div>
+    </section>
+    <div v-if="isDataView" class="mobile-inspector"><strong>{{ t('inspector') }}</strong><span v-if="selectedVariable">{{ selectedVariable.name }} · {{ t(selectedVariable.type) }}</span></div>
+    <footer class="app-footer"><span>rStats Studio · 0.2.0</span><span>MIT License · <a href="https://github.com/numero-uno-jpn/rStats-Studio">Source</a></span></footer>
+  </main>
+  <aside v-if="isDataView" class="inspector">
+    <div class="inspector-heading"><span class="eyebrow">{{ t('inspector') }}</span><h2>{{ t('selectedVariable') }}</h2></div>
+    <template v-if="selectedVariable">
+      <div class="variable-symbol">ƒ</div>
+      <label class="inspector-control"><span>{{ t('variableName') }}</span><input class="inspector-input" :value="selectedVariable.name" @change="handleVariableNameChange"></label>
+      <p class="variable-label">{{ selectedVariable.label }}</p>
+      <label class="inspector-control"><span>{{ t('type') }}</span><select :value="selectedVariable.type" @change="updateVariableType($event.target.value)"><option value="number">{{ t('numeric') }}</option><option value="integer">{{ t('integer') }}</option><option value="factor">{{ t('factor') }}</option><option value="text">{{ t('text') }}</option></select></label>
+      <label class="inspector-control"><span>{{ t('role') }}</span><select :value="selectedVariable.role" @change="updateVariableRole($event.target.value)"><option value="id">{{ t('id') }}</option><option value="nominal">{{ t('nominal') }}</option><option value="ordinal">{{ t('ordinal') }}</option><option value="continuous" :disabled="!['number', 'integer'].includes(selectedVariable.type)">{{ t('continuous') }}</option></select></label>
+      <div class="inspector-field"><span>{{ t('missing') }}</span><strong>{{ dataset.rows.filter((row)=>row[selectedVariable.name]===null||row[selectedVariable.name]==='').length }}</strong></div>
+      <button class="button button-danger delete-variable" @click="deleteVariable" :disabled="dataset.variables.length <= 1">{{ t('deleteVariable') }}</button>
+      <div v-if="selectedLevels.length" class="level-list"><span>{{ t('frequencies') }}</span><div v-for="level in selectedLevels" :key="level">{{ level }}</div></div>
+    </template>
+    <div v-else class="inspector-empty">{{ t('noSelection') }}</div>
+    <div class="inspector-bottom"><div class="privacy-dot"></div><p>{{ t('privacy') }}</p></div>
+  </aside>
+  <div v-if="pendingDataset" class="modal-scrim" role="presentation" @click.self="cancelImport">
+    <section class="import-dialog" role="dialog" aria-modal="true" aria-labelledby="import-preview-title">
+      <div class="results-heading"><div><span class="eyebrow">{{ t('importCsv') }}</span><h2 id="import-preview-title">{{ t('importPreview') }}</h2></div><button class="icon-close" :aria-label="t('cancel')" @click="cancelImport">×</button></div>
+      <p class="preview-summary">{{ pendingDataset.name }} · {{ pendingDataset.rows.length }} {{ t('rows') }} · {{ pendingDataset.variables.length }} {{ t('variables') }}</p>
+      <div class="preview-table-wrap"><table class="preview-table"><thead><tr><th v-for="v in pendingDataset.variables.slice(0,8)" :key="v.id">{{ v.name }}</th></tr></thead><tbody><tr v-for="(row,index) in pendingDataset.rows.slice(0,6)" :key="row.__rowId || index"><td v-for="v in pendingDataset.variables.slice(0,8)" :key="v.id">{{ row[v.name] === null ? '—' : row[v.name] }}</td></tr></tbody></table></div>
+      <p class="preview-summary">{{ t('sampleNotice') }}</p>
+      <div class="dialog-actions"><button class="button button-secondary" @click="cancelImport">{{ t('cancel') }}</button><button class="button button-primary" @click="confirmImport">{{ t('confirm') }}</button></div>
+    </section>
+  </div>
+</div>
+</template>

@@ -5,7 +5,7 @@
 - Repository: https://github.com/numero-uno-jpn/rStats-Studio
 - Public URL: https://numero-uno-jpn.github.io/rStats-Studio/
 - Application license: MIT
-- Statistical engine: rStats.js, initially pinned to 1.43.0
+- Statistical engine: rStats.js, initially pinned to 1.44.0
 - Audience: Researchers and clinicians who need a practical browser-based statistical workbench.
 
 ## 1. Product vision
@@ -33,7 +33,7 @@ The product is not intended to clone Excel or replace every specialist statistic
 | Hosting | GitHub Pages; static files only |
 | Main layout | Dashboard with three panes |
 | Worksheet | Jspreadsheet CE, MIT-licensed Community Edition |
-| Statistical engine | rStats.js, initially 1.43.0 |
+| Statistical engine | rStats.js, initially 1.44.0 |
 | Styling | Application-owned CSS using Grid and Flexbox |
 | Languages | Match rStats.js output locales: English, Japanese, Simplified Chinese, Korean, Spanish, German, French, Brazilian Portuguese |
 | Data handling | Browser-side; no application backend |
@@ -41,14 +41,14 @@ The product is not intended to clone Excel or replace every specialist statistic
 
 ### 2.1 Jspreadsheet CE: license and edition boundary
 
-The selected worksheet library is Jspreadsheet CE, not Jspreadsheet Pro. The upstream jspreadsheet/ce repository and package manifest identify the Community Edition as MIT-licensed. The upstream project also contains a Vue integration package.
+The selected worksheet library is Jspreadsheet CE, not Jspreadsheet Pro. The upstream jspreadsheet/ce repository and package manifest identify the Community Edition as MIT-licensed. The upstream project also contains a Vue integration package, but the separately published @jspreadsheet-ce/vue package currently has no declared license in npm metadata. The app therefore uses the MIT-licensed CE core directly from a Vue lifecycle component.
 
 - Repository: https://github.com/jspreadsheet/ce
 - License: https://github.com/jspreadsheet/ce/blob/master/LICENSE
 - Package manifest: https://github.com/jspreadsheet/ce/blob/master/package.json
-- Vue integration source: https://github.com/jspreadsheet/ce/tree/master/packages/vue
+- Vue wrapper package: https://www.npmjs.com/package/@jspreadsheet-ce/vue (license metadata must be verified separately)
 
-The upstream package manifest currently identifies the CE package as version 5.0.4 and declares MIT. Re-check the package and wrapper versions at implementation time and pin exact versions in the lockfile. Do not use a Pro package, Pro key, Pro-only API, or Pro-only feature in the MIT build.
+The upstream package manifest identifies the CE package as version 5.0.4 and declares MIT. Pin the core and its required dependencies exactly. The separate Vue wrapper is not a runtime dependency unless its own license is later verified. Do not use a Pro package, Pro key, Pro-only API, or Pro-only feature in the MIT build.
 
 Do not assume XLSX import/export, the complete Excel formula catalogue, collaboration, or every feature shown in Pro marketing material is available in CE. The first release will use only CE features verified against the exact pinned package and its documentation. CSV import/export will be implemented and tested independently if necessary. XLSX support is a separate later decision and must not silently introduce a non-MIT dependency or paid feature.
 
@@ -66,7 +66,7 @@ Do not assume XLSX import/export, the complete Excel formula catalogue, collabor
 The inspected main branch contains an early prototype:
 
 - A single index.html contains markup, styles, translations, a custom data table, and analysis logic.
-- It imports rStats.js 1.43.0 from jsDelivr as a browser ES module.
+- It imports rStats.js 1.44.0 from jsDelivr as a browser ES module.
 - The current data table is a custom HTML table, not Jspreadsheet.
 - CSV import is lightweight and browser-local.
 - The sample dataset has 24 observations and five variables.
@@ -121,7 +121,7 @@ Use the Digital Agency of Japan design system and accessibility guidance as refe
 
 ### 5.1 Library integration
 
-Integrate Jspreadsheet CE through the Vue 3-compatible integration supported by the exact pinned CE release. Verify the official wrapper package name, peer dependencies, lifecycle behavior, and license before choosing its import path. If the wrapper is unsuitable or incompatible, use the official CE JavaScript API from a Vue component rather than substituting a Pro wrapper.
+Integrate Jspreadsheet CE 5.0.4 through its vanilla JavaScript API inside a Vue 3 component lifecycle. The separately published Vue wrapper is not required and must not be added unless its own license and compatibility are independently verified.
 
 Create and destroy the spreadsheet instance with the Vue component lifecycle. Avoid duplicate instances after section changes, and remove event listeners on unmount.
 
@@ -406,7 +406,7 @@ Phases are ordered by dependency. Complete and review one phase before starting 
 ### Phase 0 — Baseline audit and decisions
 
 - Inventory prototype, analysis calls, translations, and Pages workflow.
-- Verify rStats.js 1.43.0 API usage and create a known-good fixture set.
+- Verify rStats.js 1.44.0 API usage and create a known-good fixture set.
 - Verify Jspreadsheet CE and Vue wrapper package, versions, dependencies, license, and CE feature boundaries.
 - Record the CE-only feature matrix; exclude Pro-only features.
 - Define canonical dataset and analysis-result schemas.
@@ -435,7 +435,7 @@ Exit criteria: all primary sections render in the three-pane shell on desktop an
 ### Phase 3 — Canonical data model and worksheet
 
 - Implement dataset and variable schemas.
-- Integrate Jspreadsheet CE through the verified Vue integration.
+- Integrate Jspreadsheet CE 5.0.4 through its vanilla JavaScript API inside a Vue 3 component lifecycle. Do not depend on the separately published @jspreadsheet-ce/vue wrapper unless its own license is explicitly declared and verified; npm currently reports no license metadata for that wrapper.
 - Implement spreadsheet/model synchronization and lifecycle cleanup.
 - Add cell editing, row/column operations, clipboard behavior, and supported CE controls.
 - Add CSV import preview and CSV export.
@@ -530,13 +530,12 @@ Reconsider these only through an explicit product and license review.
 
 ## 15. Immediate next actions
 
-1. Verify the exact Jspreadsheet CE v5 package and Vue wrapper pairing, MIT license metadata, and CE-only API surface.
-2. Create a minimal Vue 3 + Vite + Jspreadsheet CE proof of concept with a small fixture dataset.
-3. Test cell edits, row/column operations, clipboard behavior, lifecycle cleanup, and CSV round trip.
-4. Define and test the canonical dataset model before migrating all analysis modules.
-5. Migrate the prototype into the new shell while preserving the current public URL.
-6. Add statistical reference fixtures before enabling migrated analyses in the new UI.
-
+1. Run browser-level checks for cell editing, clipboard, row and column operations, sorting/filtering, responsive behavior, and lifecycle cleanup.
+2. Add independent numerical reference fixtures for descriptive statistics and Welch/Student two-group t-tests.
+3. Complete native-language review of all eight UI and Jspreadsheet toolbar locales, including accessibility labels and validation feedback.
+4. Implement and validate one-way ANOVA and nonparametric tests using the documented rStats.js APIs.
+5. Add correlation and simple regression workflows with reference fixtures and reproducibility metadata.
+6. Evaluate IndexedDB project persistence, XLSX import/export, and additional statistical data formats as separate workstreams.
 ## 16. Plan maintenance
 
 Update this document when a major architecture or product decision changes. Keep implementation status in a separate progress log or roadmap so this remains the stable target plan. Record material deviations with their reason, impact, and any new license or validation implications.
@@ -547,7 +546,7 @@ Update this document when a major architecture or product decision changes. Keep
 - rStats.js: https://github.com/numero-uno-jpn/rStats.js
 - Jspreadsheet CE: https://github.com/jspreadsheet/ce
 - Jspreadsheet CE package manifest: https://github.com/jspreadsheet/ce/blob/master/package.json
-- Jspreadsheet CE Vue integration: https://github.com/jspreadsheet/ce/tree/master/packages/vue
+- Jspreadsheet CE direct Vue lifecycle integration: https://bossanova.uk/jspreadsheet/docs/vue
 - Vue: https://vuejs.org/
 - Vite: https://vite.dev/
 - Vite static deployment guide: https://vite.dev/guide/static-deploy.html

@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createTranslator, supportedLocales } from '../src/i18n/messages.js';
+import { jspreadsheetDictionaries } from '../src/i18n/jspreadsheet.js';
+
+const requiredUiKeys = [
+  'importPreview', 'variableName', 'deleteVariable', 'deleteVariableConfirm',
+  'datasetInvalid', 'history', 'noHistory', 'download', 'predictor',
+  'oneWayAnova', 'wilcoxonRankSum', 'kruskalWallis', 'category', 'count', 'percent',
+];
+
+test('all eight rStats.js locales have the required Studio UI translations', () => {
+  assert.deepEqual(supportedLocales.map((locale) => locale.code), ['en', 'ja', 'zh', 'ko', 'es', 'de', 'fr', 'pt-BR']);
+  for (const locale of supportedLocales) {
+    const t = createTranslator(locale.code);
+    for (const key of requiredUiKeys) assert.notEqual(t(key), key, locale.code + ' is missing ' + key);
+  }
+});
+
+test('Jspreadsheet and jSuites dictionaries exist for all eight locales', () => {
+  for (const locale of supportedLocales) {
+    const dictionary = jspreadsheetDictionaries[locale.code];
+    assert.ok(dictionary, 'Missing Jspreadsheet dictionary: ' + locale.code);
+    assert.ok(dictionary['Insert a new column before']);
+    assert.ok(dictionary['Delete selected rows']);
+    assert.ok(dictionary['Search']);
+  }
+});

@@ -1,0 +1,41 @@
+const VERSION = '1.44.0';
+const CDN = 'https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@' + VERSION;
+let apiPromise;
+
+export function loadRStats() {
+  if (!apiPromise) {
+    apiPromise = Promise.all([
+      import(/* @vite-ignore */ CDN + '/dist/rstats.js'),
+      import(/* @vite-ignore */ CDN + '/dist/entries/format.js'),
+      import(/* @vite-ignore */ CDN + '/dist/entries/locales.js'),
+      import(/* @vite-ignore */ CDN + '/dist/entries/tests.js'),
+     ]).then(([core, formatApi, extraLocales, tests]) => ({
+      core,
+      tests,
+      formatResult(result, localeCode) {
+        const localeFactories = {
+          en: formatApi.localeEn,
+          ja: formatApi.localeJa,
+          zh: extraLocales.localeZh,
+          ko: extraLocales.localeKo,
+          es: extraLocales.localeEs,
+          de: extraLocales.localeDe,
+          fr: extraLocales.localeFr,
+          'pt-BR': extraLocales.localePt,
+        };
+        const factory = localeFactories[localeCode] || formatApi.localeEn;
+        return formatApi.format(result, { locale: factory() });
+      },
+    })).catch((error) => {
+      apiPromise = undefined;
+      throw new Error('rStats.js could not be loaded: ' + error.message);
+    });
+  }
+  return apiPromise;
+}
+
+export function summarize(values, rs) {
+  const clean = values.filter((v) => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v))).map(Number);
+  if (!clean.length) throw new Error('No numeric observations are available.');
+  return { n: clean.length, mean: rs.mean(clean), sd: clean.length > 1 ? rs.sd(clean) : null, median: rs.median(clean), min: Math.min(...clean), max: Math.max(...clean) };
+}

@@ -1,0 +1,42 @@
+const validTypes = new Set(['number', 'integer', 'factor', 'text']);
+const validRoles = new Set(['id', 'nominal', 'ordinal', 'continuous']);
+
+export function validateDataset(dataset) {
+  const errors = [];
+  if (!dataset || !Array.isArray(dataset.variables) || !Array.isArray(dataset.rows)) {
+    return ['Dataset must contain variables and rows arrays.'];
+  }
+  if (!dataset.variables.length) errors.push('Dataset must contain at least one variable.');
+  const variableIds = new Set();
+  const variableNames = new Set();
+  for (const variable of dataset.variables) {
+    if (!variable.id || variableIds.has(variable.id)) errors.push('Variable IDs must be present and unique.');
+    if (!variable.name || !variable.name.trim() || variable.name === '__rowId') errors.push('Variable names must be non-empty and cannot use the reserved row ID name.');
+    if (variableNames.has(variable.name)) errors.push('Variable names must be unique: ' + variable.name);
+    if (!validTypes.has(variable.type)) errors.push('Unsupported data type for variable ' + variable.name + '.');
+    if (!validRoles.has(variable.role)) errors.push('Unsupported measurement level for variable ' + variable.name + '.');
+    if (variable.role === 'continuous' && !['number', 'integer'].includes(variable.type)) errors.push('Continuous variables must use a numeric data type: ' + variable.name + '.');
+    variableIds.add(variable.id);
+    variableNames.add(variable.name);
+  }
+  const rowIds = new Set();
+  dataset.rows.forEach((row, rowIndex) => {
+    if (!row || typeof row !== 'object') {
+      errors.push('Row ' + (rowIndex + 1) + ' is not a valid record.');
+      return;
+    }
+    if (!row.__rowId || rowIds.has(row.__rowId)) errors.push('Row IDs must be present and unique.');
+    rowIds.add(row.__rowId);
+    for (const variable of dataset.variables) {
+      const value = row[variable.name];
+      if (value === null || value === undefined || value === '') continue;
+      if (['number', 'integer'].includes(variable.type)) {
+        if (!Number.isFinite(Number(value))) errors.push('Non-numeric value in ' + variable.name + ', row ' + (rowIndex + 1) + '.');
+        else if (variable.type === 'integer' && !Number.isInteger(Number(value))) errors.push('Non-integer value in ' + variable.name + ', row ' + (rowIndex + 1) + '.');
+      } else if (typeof value !== 'string') {
+        errors.push('Text/category values must be strings in ' + variable.name + ', row ' + (rowIndex + 1) + '.');
+      }
+    }
+  });
+  return [...new Set(errors)];
+}
