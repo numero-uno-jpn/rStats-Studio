@@ -1,0 +1,49 @@
+export const analysisCatalogue = [
+  {
+    id: 'describe',
+    labelKey: 'categoryDescribe',
+    icon: '∑',
+    methods: [
+      { id: 'descriptives', terms: ['summary', 'mean', 'median', 'standard deviation', 'quartile', 'distribution', '記述統計', '要約', '平均', '中央値', '標準偏差', '分布'] },
+      { id: 'frequencies', terms: ['count', 'frequency table', 'categorical', 'proportion', 'missing', '度数', '頻度', 'カテゴリ', '割合', '欠損'] },
+    ],
+  },
+  {
+    id: 'compare',
+    labelKey: 'categoryCompare',
+    icon: '⇄',
+    methods: [
+      { id: 'ttests', terms: ['t test', 'two groups', 'mean difference', 'welch', 'student', '2群', '平均差', '群間比較', 't検定'] },
+      { id: 'anova', terms: ['analysis of variance', 'three or more groups', 'f test', '一元配置', '分散分析', '3群以上'] },
+      { id: 'nonparametric', terms: ['wilcoxon', 'mann-whitney', 'kruskal-wallis', 'rank sum', '順位和', 'ノンパラメトリック', 'ノンパラ'] },
+    ],
+  },
+  {
+    id: 'relationships',
+    labelKey: 'categoryRelationships',
+    icon: '↗',
+    methods: [
+      { id: 'correlation', terms: ['pearson', 'spearman', 'association', 'relationship', '相関', '関連', '関係'] },
+    ],
+  },
+  {
+    id: 'models',
+    labelKey: 'categoryModels',
+    icon: 'ƒ',
+    methods: [
+      { id: 'regression', terms: ['linear model', 'predict', 'slope', 'least squares', '回帰', '予測', '説明変数', '最小二乗'] },
+    ],
+  },
+];
+
+export function searchAnalysisCatalogue(groups, query, translate) {
+  const q = String(query || '').trim().toLocaleLowerCase();
+  return groups.map((group) => ({
+    ...group,
+    methods: group.methods.filter((method) => {
+      if (!q) return true;
+      const terms = [translate(method.id), ...method.terms];
+      return terms.some((term) => String(term).toLocaleLowerCase().includes(q));
+    }),
+  })).filter((group) => group.methods.length);
+}
