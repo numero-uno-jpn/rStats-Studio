@@ -114,3 +114,15 @@ Latest implementation commit at this update: be572da571d67a546591e6d690de3c60b04
 - [ ] Continue method-specific argument and option schemas. Current schemas are curated for a small high-value set; all other methods still fall back to generic argument rows and the lossless JSON options editor.
 
 Next autonomous work: verify the parser fix in CI, then expand guided argument/option metadata for common methods in coherent families while retaining direct Formula mode and the unrestricted lossless options JSON editor.
+## API Workbench expansion — 2026-12-12
+
+- [x] Added a typed key/value options builder alongside the advanced JSON editor; every options key can be added with string, number, boolean, null, or nested JSON values.
+- [x] Added curated option controls for common distribution, t-test, correlation, chi-squared, Wilcoxon, linear/generalized linear model, survival, integration, optimization, and root-finding functions.
+- [x] Added method-specific argument presets for descriptive statistics, tests, model formulas, survival functions, and numerical callback functions.
+- [x] Added GUI-to-Formula and Formula-to-GUI synchronization, including area-qualified duplicate API names and nested expressions.
+- [x] Expanded the safe Formula parser with arrow callbacks, arithmetic/comparison operators, array indexing, allowlisted Math functions, and previous-result function chaining.
+- [x] Added API Workbench browser tests for direct Formula execution, mode synchronization, and numerical integration callbacks.
+- [x] Added docs/FORMULA_LANGUAGE.md and linked the API inventory, plan, and progress from README.
+- [ ] Verify the current head c8ad8f396d85ae2ffefa893921d98a4944e3401f with a fresh GitHub Actions run. The preceding run 48895114783 failed one test because the test passed an array to a scalar callback; the test has been corrected to call the callback per scalar observation. All other API-workbench Node tests in that run passed; build and browser steps were skipped after the test failure.
+- [ ] Verify the new Playwright browser tests and fix any navigation, rendering, or formula-mode issues they reveal.
+- [ ] Continue expanding method-specific argument and option schemas and validating the remaining API workflows.
