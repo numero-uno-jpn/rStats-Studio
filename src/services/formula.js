@@ -132,7 +132,7 @@ export function parseApiExpression(source) {
         take('operator','=>');
         return { type:'lambda', parameters:[token.value], body:parseExpression(0), start:token.start };
       }
-      const constants = { true:true, false:false, null:null, NULL:null, NaN:NaN, NA:null, Infinity:Infinity, TRUE:true, FALSE:false };
+      const constants = { true:true, false:false, null:null, NULL:null, undefined:undefined, NaN:NaN, NA:null, Infinity:Infinity, TRUE:true, FALSE:false };
       if (Object.prototype.hasOwnProperty.call(constants, token.value)) return { type:'literal', value:constants[token.value] };
       if (peek().type !== '(') return { type:'identifier', name:token.value };
       take('(');
