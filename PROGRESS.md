@@ -20,8 +20,8 @@ Preview: https://numero-uno-jpn.github.io/rStats-Studio/
 ## New product direction recorded
 
 - [x] Updated `DEVELOPMENT_PLAN.md` with the product requirements and phased acceptance plan: complete rStats.js data I/O, hierarchical/searchable analysis discovery, concise output by default, worksheet descriptive summaries, statistics-oriented Jspreadsheet integration, and Observable Plot charting.
-- [ ] Phase A: inventory the actual public rStats.js 1.44.0 data import/export APIs, supported formats, simple output modes, and statistical exports.
-- [ ] Phase A: inventory Observable Plot integration and pin a compatible dependency.
+- [x] Phase A: audited the public rStats.js 1.44.0 I/O and output APIs; findings are in `docs/RSTATS_CAPABILITY_MATRIX.md`.
+- [x] Phase A: verified rStats.js plot-data APIs and Observable Plot 0.6.19 integration guidance; Studio runtime dependency still to be added.
 - [ ] Phase B: implement hierarchical analysis catalogue, task-oriented search, synonyms, and variable-aware recommendations.
 - [ ] Phase C: integrate selected-column/range descriptive summaries into the worksheet.
 - [ ] Phase D: implement all verified rStats.js-supported data formats with preview and round-trip tests.
@@ -30,11 +30,11 @@ Preview: https://numero-uno-jpn.github.io/rStats-Studio/
 
 ## Current work unit
 
-**Completed:** Product direction and delivery sequence have been added to `DEVELOPMENT_PLAN.md` in commit `d7f00cba0c408a00082267a16a03aa4a88f56e44`.
+**Completed:** Product direction and delivery sequence added to `DEVELOPMENT_PLAN.md`; Phase A API audit recorded in `docs/RSTATS_CAPABILITY_MATRIX.md`. Latest plan audit commit: `432661525115c0579d56cf6568468f1c4a2862bb`.
 
 **Not yet implemented:** The requested product capabilities. The current app remains the baseline with a flat seven-item analysis menu, CSV-specific importer, basic worksheet, hand-built descriptive summary, and no Observable Plot integration. Do not describe the new requirements as implemented.
 
-**Next autonomous action:** Audit the public API and documentation of the pinned rStats.js 1.44.0 release. Build a capability matrix for data import/export formats and concise/simple result output, then update the plan/progress and implement the verified data-I/O adapter. In parallel, inventory exported statistical functions to seed the hierarchical catalogue. Never invent API names or format support.
+**Next autonomous action:** Implement the lazy-loaded rStats.js `/io` adapter for every verified reader, preserving metadata and warnings in the import preview. Then inventory the exported analysis functions to seed the hierarchical catalogue. Never invent API names or format support.
 
 ## Known remaining baseline work
 
