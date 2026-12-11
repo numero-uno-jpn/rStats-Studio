@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { apiAreas, apiFunctionIndex } from '../src/data/rstats-api-catalogue.js';
+import { apiAreas, apiFunctionIndex, apiFunctionCandidates, resolveApiFunction } from '../src/data/rstats-api-catalogue.js';
 import { executeApiFormula, parseApiCall } from '../src/services/formula.js';
 
 test('the generated catalogue has every expected rStats.js entry point', () => {
@@ -14,6 +14,8 @@ test('the generated catalogue has every expected rStats.js entry point', () => {
   assert.ok(apiFunctionIndex.has('coxph'));
   assert.ok(apiFunctionIndex.has('rma'));
   assert.ok(apiFunctionIndex.has('survPlotData'));
+  assert.ok((apiFunctionCandidates.get('setWarningHandler') || []).length > 1);
+  assert.deepEqual(resolveApiFunction('mixed.setWarningHandler'), { area:'mixed', functionName:'setWarningHandler' });
 });
 
 test('the declaration inventory matches callable runtime exports for every entry point', async () => {
@@ -74,4 +76,12 @@ test('binds dataset columns with spaces through column()', async () => {
     rows: [{ 'weight kg':1 }, { 'weight kg':2 }, { 'weight kg':3 }],
   };
   assert.equal(await executeApiFormula('mean(column("weight kg"))', dataset), 2);
+});
+
+test('executes area-qualified function calls without ambiguity', async () => {
+  const dataset = {
+    variables: [{ id:'score', name:'score', type:'number', role:'continuous' }],
+    rows: [{ score:1 }, { score:2 }, { score:3 }],
+  };
+  assert.equal(await executeApiFormula('descriptive.mean(score)', dataset), 2);
 });
