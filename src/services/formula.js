@@ -363,7 +363,7 @@ async function evaluateNode(node, bindings, functions) {
       if (typeof columnName !== 'string' || !(columnName in bindings)) throw new ReferenceError('Unknown dataset column in column(): ' + columnName);
       return bindings[columnName];
     }
-    const fn = safeMathFunctions[node.name] || functions.get(node.name);
+    const fn = getSafeMathFunction(node.name) || functions.get(node.name);
     if (typeof fn !== 'function') throw new ReferenceError('Unknown rStats.js or safe math function "' + node.name + '".');
     const args = [];
     for (const arg of node.args) args.push(await evaluateNode(arg, bindings, functions));
