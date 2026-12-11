@@ -39,7 +39,7 @@ jobs:
       - uses: actions/configure-pages@v5
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/vue3-dashboard-foundation'
       - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/vue3-dashboard-foundation'
         with:
           path: dist
   deploy:
