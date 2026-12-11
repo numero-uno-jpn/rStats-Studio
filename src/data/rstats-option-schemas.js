@@ -47,7 +47,7 @@ export const optionSchemas = {
     { key:'mu', type:'number', default:0, description:'Null location or location shift.' },
     { key:'paired', type:'boolean', default:false, description:'Paired signed-rank test.' },
     { key:'exact', type:'select', default:null, options:[{value:'true',label:'Exact'},{value:'false',label:'Approximate'}], description:'Exact p-value; omitted lets rStats.js choose.' },
-    { key:'correct', type:'select', default:true, options:[{value:'true',label:'Continuity correction'},{value:'false',label:'No correction'},{value:'0',label:'Correction, no Edgeworth terms'},{value:'1',label:'Correction + 1 Edgeworth term'},{value:'2',label:'Correction + 2 Edgeworth terms'},{value:'3',label:'Correction + 3 Edgeworth terms'}], description:'Continuity correction and optional Edgeworth terms.' },
+    { key:'correct', type:'select', default:true, options:[{value:'true',label:'Continuity correction'},{value:'false',label:'No correction'},{value:0,label:'Correction, no Edgeworth terms'},{value:1,label:'Correction + 1 Edgeworth term'},{value:2,label:'Correction + 2 Edgeworth terms'},{value:3,label:'Correction + 3 Edgeworth terms'}], description:'Continuity correction and optional Edgeworth terms.' },
     { key:'confInt', type:'boolean', default:false, description:'Compute confidence interval and Hodges–Lehmann estimate.' },
     { key:'confLevel', type:'number', default:0.95, min:0, max:1, step:0.01, description:'Confidence level.' },
     { key:'tolRoot', type:'number', default:0.0001, min:0, description:'Root-search tolerance for interval and estimate.' },
