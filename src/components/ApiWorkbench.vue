@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { apiAreas, apiFunctionIndex } from '../data/rstats-api-catalogue.js';
 import { getOptionSchema } from '../data/rstats-option-schemas.js';
 import { getArgumentSchema } from '../data/rstats-argument-schemas.js';
-import { executeApiFormula, formulaHelpExamples } from '../services/formula.js';
+import { executeApiExpression, executeApiFormula, formulaHelpExamples, parseApiCall } from '../services/formula.js';
 import { loadRStats, loadRStatsArea } from '../services/rstats.js';
 import { toAnalysisData } from '../services/analysisData.js';
 
@@ -60,7 +60,9 @@ function buildFormulaPreset(kind) {
   const y = numeric[0] || 'y';
   const x = numeric[1] || numeric[0] || 'x';
   if (kind === 'survival') return 'Surv(' + y + ', ' + x + ') ~ ' + (categorical[0] || 'group');
-  return y + ' ~ ' + x;
+  const tick = String.fromCharCode(96);
+  const term = (name) => /^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ? name : tick + name + tick;
+  return term(y) + ' ~ ' + term(x);
 }
 function createArgumentRows(methodName) {
   const schema = getArgumentSchema(methodName);
@@ -122,6 +124,7 @@ async function resolveArgument(argument) {
     return new Uint8Array(await argument.file.arrayBuffer());
   }
   if (argument.kind === 'formula' || argument.kind === 'string') return argument.value;
+  if (argument.kind === 'expression') return executeApiExpression(argument.value, props.dataset, resultValue.value);
   if (argument.kind === 'json') {
     try { return JSON.parse(argument.value || 'null'); }
     catch (parseError) { throw new Error('Invalid JSON argument: ' + parseError.message); }
@@ -230,6 +233,96 @@ async function runFormula() {
     running.value = false;
   }
 }
+function astToSource(node) {
+  if (node.type === 'literal') {
+    if (Number.isNaN(node.value)) return 'NaN';
+    if (node.value === Infinity) return 'Infinity';
+    return JSON.stringify(node.value);
+  }
+  if (node.type === 'identifier') return node.name;
+  if (node.type === 'array') return '[' + node.items.map(astToSource).join(', ') + ']';
+  if (node.type === 'object') return '{' + node.entries.map(([key, value]) => JSON.stringify(key) + ': ' + astToSource(value)).join(', ') + '}';
+  if (node.type === 'call') return node.name + '(' + node.args.map(astToSource).join(', ') + ')';
+  throw new Error('Unsupported formula node.');
+}
+function astToPlainValue(node) {
+  if (node.type === 'literal') return node.value;
+  if (node.type === 'array') return node.items.map(astToPlainValue);
+  if (node.type === 'object') return Object.fromEntries(node.entries.map(([key, value]) => [key, astToPlainValue(value)]));
+  throw new Error('This expression is not a JSON-only value.');
+}
+function isPlainValueNode(node) {
+  if (node.type === 'literal') return node.value === null || ['string','number','boolean'].includes(typeof node.value) && Number.isFinite(node.value);
+  if (node.type === 'array') return node.items.every(isPlainValueNode);
+  if (node.type === 'object') return node.entries.every(([, value]) => isPlainValueNode(value));
+  return false;
+}
+function argumentToFormula(argument) {
+  if (argument.kind === 'column') {
+    const name = argument.value;
+    return /^[A-Za-z_$][A-Za-z0-9_$.-]*$/.test(name) ? name : 'column(' + JSON.stringify(name) + ')';
+  }
+  if (argument.kind === 'data') return 'data';
+  if (argument.kind === 'previous') return 'result';
+  if (argument.kind === 'formula' || argument.kind === 'string') return JSON.stringify(argument.value);
+  if (argument.kind === 'json') return argument.value || 'null';
+  if (argument.kind === 'expression') return argument.value;
+  if (argument.kind === 'file') throw new Error('File arguments are configured in the GUI import workflow, not in Formula mode.');
+  throw new Error('Unsupported argument type: ' + argument.kind);
+}
+function buildFormulaFromGui() {
+  const args = argumentRows.value.map(argumentToFormula);
+  const options = parseOptions();
+  if (Object.keys(options).length) args.push(JSON.stringify(options));
+  return selectedMethod.value + '(' + args.join(', ') + ')';
+}
+function nodeToGuiArgument(node, index, methodName) {
+  if (node.type === 'identifier') {
+    if (node.name === 'data' || node.name === 'df') return { id:crypto.randomUUID(), kind:'data', label:'data', value:'', file:null };
+    if (node.name === 'result' || node.name === 'previousResult') return { id:crypto.randomUUID(), kind:'previous', label:'result', value:'', file:null };
+    const variable = props.dataset.variables.find((item) => item.name === node.name);
+    if (variable) return { id:crypto.randomUUID(), kind:'column', label:'arg' + (index + 1), value:variable.name, file:null };
+    const alias = node.name.match(/^v(\\d+)$/);
+    if (alias && props.dataset.variables[Number(alias[1]) - 1]) return { id:crypto.randomUUID(), kind:'column', label:'arg' + (index + 1), value:props.dataset.variables[Number(alias[1]) - 1].name, file:null };
+    return { id:crypto.randomUUID(), kind:'expression', label:'arg' + (index + 1), value:node.name, file:null };
+  }
+  if (node.type === 'call' && (node.name === 'column' || node.name === 'col') && node.args[0]?.type === 'literal') {
+    return { id:crypto.randomUUID(), kind:'column', label:'arg' + (index + 1), value:String(node.args[0].value), file:null };
+  }
+  if (node.type === 'call') return { id:crypto.randomUUID(), kind:'expression', label:'arg' + (index + 1), value:astToSource(node), file:null };
+  if (node.type === 'literal' && typeof node.value === 'string') {
+    const formulaMethods = ['lm','glm','coxph','tTest','corTest','wilcoxTest','aov','lmer','glmer','clmm'];
+    const isFormula = formulaMethods.includes(methodName) && node.value.includes('~');
+    return { id:crypto.randomUUID(), kind:isFormula?'formula':'string', label:isFormula?'formula':'arg' + (index + 1), value:node.value, file:null };
+  }
+  if (isPlainValueNode(node)) return { id:crypto.randomUUID(), kind:'json', label:'arg' + (index + 1), value:JSON.stringify(astToPlainValue(node), null, 2), file:null };
+  return { id:crypto.randomUUID(), kind:'expression', label:'arg' + (index + 1), value:astToSource(node), file:null };
+}
+function syncFormulaToGui() {
+  const ast = parseApiCall(formulaText.value);
+  const area = apiFunctionIndex.get(ast.name);
+  if (!area) throw new Error('Unknown rStats.js function: ' + ast.name);
+  selectedArea.value = area;
+  selectedMethod.value = ast.name;
+  const nodes = ast.args.slice();
+  optionsText.value = '{}';
+  if (nodes.length && nodes[nodes.length - 1].type === 'object' && isPlainValueNode(nodes[nodes.length - 1])) {
+    optionsText.value = JSON.stringify(astToPlainValue(nodes.pop()), null, 2);
+  }
+  argumentRows.value = nodes.map((node, index) => nodeToGuiArgument(node, index, ast.name));
+}
+function setMode(nextMode) {
+  error.value = '';
+  if (nextMode === 'formula') {
+    try { formulaText.value = buildFormulaFromGui(); }
+    catch (modeError) { error.value = modeError?.message || String(modeError); return; }
+    mode.value = 'formula';
+    return;
+  }
+  try { syncFormulaToGui(); }
+  catch (modeError) { error.value = modeError?.message || String(modeError); return; }
+  mode.value = 'gui';
+}
 function insertExample(example) {
   formulaText.value = example;
   mode.value = 'formula';
@@ -247,6 +340,10 @@ function downloadResult() {
   URL.revokeObjectURL(url);
 }
 argumentRows.value = createArgumentRows(selectedMethod.value);
+watch(() => [argumentRows.value, optionsText.value, selectedMethod.value], () => {
+  if (mode.value !== 'gui') return;
+  try { formulaText.value = buildFormulaFromGui(); } catch { /* Keep intermediate edits while the user is typing. */ }
+}, { deep: true });
 
 watch(() => props.locale, async () => {
   if (resultValue.value === null) return;
@@ -272,16 +369,16 @@ watch(() => props.locale, async () => {
       <div class="api-editor">
         <div class="api-method-heading"><div><span class="api-eyebrow">{{ currentArea.label }}</span><h3>{{ selectedMethod }}</h3></div><span class="api-state">{{ text.ready }}</span></div>
         <div class="api-mode-tabs" role="tablist">
-          <button type="button" role="tab" :aria-selected="mode==='gui'" :class="{active:mode==='gui'}" @click="mode='gui'">{{ text.gui }}</button>
-          <button type="button" role="tab" :aria-selected="mode==='formula'" :class="{active:mode==='formula'}" @click="mode='formula'">{{ text.formula }}</button>
+          <button type="button" role="tab" :aria-selected="mode==='gui'" :class="{active:mode==='gui'}" @click="setMode('gui')">{{ text.gui }}</button>
+          <button type="button" role="tab" :aria-selected="mode==='formula'" :class="{active:mode==='formula'}" @click="setMode('formula')">{{ text.formula }}</button>
         </div>
         <div v-if="mode==='gui'" class="api-gui-editor">
           <div class="api-field-heading"><strong>{{ text.arguments }}</strong><button type="button" class="api-add" @click="addArgument()">{{ text.addArgument }} ＋</button></div>
           <div v-for="(argument,index) in argumentRows" :key="argument.id" class="api-argument-row">
-            <label><span>{{ argument.label || (text.argumentType + ' ' + (index + 1)) }}</span><select v-model="argument.kind"><option value="column">{{ text.column }}</option><option value="data">{{ text.data }}</option><option value="formula">{{ text.formulaString }}</option><option value="string">{{ text.formulaString }}</option><option value="json">{{ text.json }}</option><option value="file">{{ text.file }}</option><option value="previous">{{ text.previous }}</option></select></label>
+            <label><span>{{ argument.label || (text.argumentType + ' ' + (index + 1)) }}</span><select v-model="argument.kind"><option value="column">{{ text.column }}</option><option value="data">{{ text.data }}</option><option value="formula">{{ text.formulaString }}</option><option value="string">{{ text.formulaString }}</option><option value="json">{{ text.json }}</option><option value="expression">{{ text.formula }}</option><option value="file">{{ text.file }}</option><option value="previous">{{ text.previous }}</option></select></label>
             <label v-if="argument.kind==='column'"><span>{{ text.value }}</span><select v-model="argument.value"><option v-for="variable in dataset.variables" :key="variable.id" :value="variable.name">{{ variable.label || variable.name }}</option></select></label>
             <label v-else-if="argument.kind==='file'" class="api-file"><span>{{ text.value }}</span><input type="file" @change="argument.file=$event.target.files?.[0] || null" /></label>
-            <label v-else-if="['formula','string','json'].includes(argument.kind)"><span>{{ text.value }}</span><textarea v-model="argument.value" rows="2" :placeholder="argument.kind==='json' ? '[1, 2, 3]' : 'y ~ x'"></textarea></label>
+            <label v-else-if="['formula','string','json','expression'].includes(argument.kind)"><span>{{ text.value }}</span><textarea v-model="argument.value" rows="2" :placeholder="argument.kind==='json' ? '[1, 2, 3]' : argument.kind==='expression' ? 'pnorm(1.96)' : 'y ~ x'"></textarea></label>
             <div v-else class="api-argument-binding">{{ argument.kind==='data' ? 'data' : 'result' }}</div>
             <button type="button" class="api-remove" :aria-label="text.remove" @click="removeArgument(index)">×</button>
           </div>
