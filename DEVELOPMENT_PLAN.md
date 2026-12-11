@@ -652,3 +652,12 @@ Next priority: add real format fixtures and robust metadata mapping tests, then 
 The worksheet now has a compact column-summary panel directly beneath Jspreadsheet. For continuous numeric variables it calls the pinned rStats.js descriptive functions (n, mean, SD, median, minimum, maximum); for categorical/text variables it shows n, missing count, unique count, and the three most frequent values. The summary refreshes when the selected variable or canonical dataset revision changes.
 
 This is an initial column-level summary, not yet a selected-cell/range summary. Range-aware summaries and richer distribution charts remain planned. The panel must remain subordinate to the spreadsheet and must not obstruct cell editing. GitHub Actions run 48879037771 passed Node tests, production build, all seven Playwright tests, and Pages artifact upload; deployment was in progress at the time of this update. PR validation run 48879042072 also passed all seven browser tests.
+
+
+## Phase E first implementation slice — 2026-12-12
+
+Studio now declares Observable Plot 0.6.19 (ISC) as an exact-pinned runtime dependency and lazy-loads it in `src/components/ChartBuilder.vue`. The first chart builder supports histogram, categorical bar/count, box plot, scatter plot, and line chart; variable mapping, data-driven refresh, responsive re-rendering, accessible SVG labeling, and SVG download are included. The chart builder is integrated below the worksheet summary.
+
+GitHub Actions PR validation run 48881268435 passed all eight Playwright tests, including the chart workflow. The browser test verifies that all five chart types render and that the SVG download action is enabled.
+
+**Boundary:** These are exploratory charts rendered directly from the canonical dataset. Statistical/model-specific plot data from rStats.js `/plot` (e.g. regression diagnostics, QQ, density, survival, forest, and time-series plots) remains a subsequent integration task. Do not duplicate statistical calculations inside the chart layer.
