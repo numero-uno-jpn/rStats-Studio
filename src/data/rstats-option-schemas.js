@@ -73,6 +73,23 @@ export const optionSchemas = {
     { key:'levels', type:'json', description:'Explicit factor levels.' },
     { key:'naAction', type:'select', default:'omit', options:['omit','exclude','fail'], description:'Missing-value row handling.' },
   ]},
+  integrate: { title:'Numerical integration', fields: [
+    { key:'subdivisions', type:'number', default:100, min:1, step:1, description:'Maximum number of subintervals.' },
+    { key:'relTol', type:'number', min:0, description:'Relative accuracy requested; omitted uses the library default.' },
+    { key:'absTol', type:'number', min:0, description:'Absolute accuracy requested; omitted follows relTol.' },
+    { key:'stopOnError', type:'boolean', default:true, description:'Throw when the integration routine reports a problem.' },
+  ]},
+  optimize: { title:'One-dimensional optimization', fields: [
+    { key:'maximum', type:'boolean', default:false, description:'Maximize instead of minimize.' },
+    { key:'tol', type:'number', min:0, description:'Accuracy; omitted uses the library default.' },
+  ]},
+  uniroot: { title:'Root finding', fields: [
+    { key:'tol', type:'number', min:0, description:'Accuracy; omitted uses the library default.' },
+    { key:'maxiter', type:'number', default:1000, min:1, step:1, description:'Maximum number of iterations.' },
+    { key:'extendInt', type:'select', default:'no', options:['no','yes','downX','upX'], description:'Whether and how to extend the initial interval.' },
+    { key:'fLower', type:'number', description:'Known function value at lower endpoint.' },
+    { key:'fUpper', type:'number', description:'Known function value at upper endpoint.' },
+  ]},
   survdiff: { title:'Survival curve comparison', fields: [
     { key:'rho', type:'number', default:0, description:'Fleming–Harrington weight exponent; 0 is log-rank.' },
   ]},
