@@ -48,3 +48,6 @@
 .result-table th{background:#f1f5f8;color:var(--navy);font-weight:700}
 .result-table td{color:var(--ink)}
 .result-table td:nth-child(n+2),.result-table th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+
+
+.import-sheet-select{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--text-secondary);font-size:13px}.import-sheet-select select{max-width:260px;padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text)}.import-warnings{margin:12px 0;padding:10px 14px 10px 30px;border:1px solid var(--warning-border, #e8c77a);border-radius:8px;background:var(--warning-bg, #fff9e8);color:var(--text);font-size:13px}.import-warnings li+li{margin-top:5px}
