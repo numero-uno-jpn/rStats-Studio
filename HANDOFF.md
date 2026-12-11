@@ -64,3 +64,14 @@ Next:
 3. Add per-function argument metadata and guided schemas, starting with high-value methods (distributions, tests, regression, survival, meta-analysis, time series, multivariate).
 4. Add formula parity tests and preserve fitted-model object identity for chained calls.
 5. Continue with representative binary import fixtures, plot-data showcases, and method-specific statistical validation.
+
+
+## Continuation checkpoint — 2026-12-12
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains draft and must not be merged without explicit authorization. Do not modify/push main.
+- Latest known API Workbench base: `be572da571d67a546591e6d690de3c60b0425236`.
+- CI for that base failed in `test/rstats-api-catalogue.test.js`: 29/30 passed; ambient-global rejection assertion failed. Parser hardening was committed as `894b5f7315f7bd7f75ecf1de51345ed25603a31b`, rejecting ambient globals/constructors at identifier parsing. CI for this fix is pending and must be checked first.
+- Current argument presets and option schemas are sparse curated metadata; generic GUI argument rows, nested JSON options, and Formula mode remain the universal fallback. Continue expanding schema coverage from verified declarations/JSDoc and preserve omission-vs-explicit-default semantics.
+- The API inventory contains 17 package entry points and 923 unique declared names before runtime filtering. Catalogue presence is not a claim of guided or validated workflows.
+- Next: verify new CI; then add guided schemas for high-value distributions, descriptive functions, hypothesis tests, regression/GLM, survival, meta-analysis, time series and multivariate methods. Add schema completeness/validity tests; keep full JSON options and Formula mode as escape hatches.
+- Keep progress and handoff updated after each meaningful work unit. No merge, no main-branch writes.
