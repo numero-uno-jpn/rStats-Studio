@@ -131,6 +131,7 @@ test('analysis results use concise localized rStats.js blocks', async ({ page })
   await expect(results).toContainText(/Welch|t-test/i);
   await expect(results).toContainText(/p-value/i);
   await page.locator('#locale-select').selectOption('ja');
-  await expect(results).toContainText(/Welch|検定/);
+  await expect(results).toContainText(/検定/);
+  await expect(results).toContainText(/p 値/);
   await expect(page.locator('.result-note')).toBeVisible();
 });
