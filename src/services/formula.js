@@ -254,7 +254,7 @@ function createBindings(dataset, previousResult) {
 function collectApiCalls(node, names = new Set()) {
   if (!node || typeof node !== 'object') return names;
   if (node.type === 'call') {
-    if (!['column','col'].includes(node.name) && !getSafeMathFunction(node.name)) {
+    if (!['column','col','result','previousResult'].includes(node.name) && !getSafeMathFunction(node.name)) {
       if (!resolveApiFunction(node.name)) throw new ReferenceError('Unknown rStats.js function "' + node.name + '".');
       names.add(node.name);
     }
@@ -328,7 +328,9 @@ function evaluateCallbackNode(node, bindings, functions) {
   if (node.type === 'call') {
     const fn = node.name === 'column' || node.name === 'col'
       ? (name) => { if (!(name in bindings)) throw new ReferenceError('Unknown dataset column: ' + name); return bindings[name]; }
-      : getSafeMathFunction(node.name) || functions.get(node.name);
+      : node.name === 'result' || node.name === 'previousResult'
+        ? bindings[node.name]
+        : getSafeMathFunction(node.name) || functions.get(node.name);
     if (typeof fn !== 'function') throw new ReferenceError('Unknown callback function "' + node.name + '".');
     return fn(...node.args.map((arg) => evaluateCallbackNode(arg, bindings, functions)));
   }
@@ -363,7 +365,9 @@ async function evaluateNode(node, bindings, functions) {
       if (typeof columnName !== 'string' || !(columnName in bindings)) throw new ReferenceError('Unknown dataset column in column(): ' + columnName);
       return bindings[columnName];
     }
-    const fn = getSafeMathFunction(node.name) || functions.get(node.name);
+    const fn = node.name === 'result' || node.name === 'previousResult'
+      ? bindings[node.name]
+      : getSafeMathFunction(node.name) || functions.get(node.name);
     if (typeof fn !== 'function') throw new ReferenceError('Unknown rStats.js or safe math function "' + node.name + '".');
     const args = [];
     for (const arg of node.args) args.push(await evaluateNode(arg, bindings, functions));
