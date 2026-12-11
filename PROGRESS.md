@@ -26,6 +26,7 @@ Preview: https://numero-uno-jpn.github.io/rStats-Studio/
 - [x] Updated import preview with source format and warnings; localized import and sheet-selection labels.
 - [x] Added a hierarchical expandable analysis catalogue with search by analysis name, synonyms, and research intent. Current catalogue includes the seven existing executable analyses; it is not yet the full rStats.js method catalogue.
 - [x] Added a Playwright test for hierarchical navigation and intent search.
+- [x] Added Observable Plot 0.6.19 (ISC) as an exact-pinned runtime dependency and integrated a lazy-loaded chart builder with histogram, bar/count, box, scatter, and line charts, variable mapping, responsive redraw, accessible SVG, and SVG download.
 - [x] Added a worksheet-integrated column summary: rStats.js descriptive statistics for continuous numeric variables and count/missing/unique/top levels for categorical variables. It refreshes on data revision or selected-variable changes; CI verification passed: both push and PR runs passed all seven Playwright tests.
 - [x] Updated README, plan, progress, and handoff.
 
@@ -44,6 +45,7 @@ Important limitation: The browser import test currently covers CSV only. The bin
 - [ ] Add format-specific import fixtures for XLSX, SAS, SPSS, Stata, and delimited edge cases; verify labels, value labels, user/tagged missing values, row names, dates, encoding, and warnings.
 - [ ] Integrate asFactor for explicit handling of labelled categorical variables while preserving original codes and reversibility.
 - [ ] Migrate concise result display toward rStats.js toBlocks; keep a detailed view and never parse formatted text for numerical values.
+- [x] Phase E first slice: five Observable Plot chart types are implemented and verified. rStats.js /plot adapters for analysis/model diagnostics remain open.
 - [ ] Add Observable Plot as an exact-pinned application runtime dependency and implement chart creation backed by rStats.js /plot functions.
 - [ ] Extend Playwright coverage for cell editing, clipboard, sorting/filtering, row/column operations, Excel sheet choice, and import formats.
 - [ ] Complete statistical edge-case/missing-data tests, assumptions, effect sizes, confidence intervals, and independent reference validation.
@@ -52,7 +54,7 @@ Important limitation: The browser import test currently covers CSV only. The bin
 
 ## Current work unit
 
-The first product-direction slice (multi-format reader wiring, Excel sheet selection, hierarchical navigation, and intent search) is CI-verified and deployed by run 48878243706. The worksheet column summary is also verified by run 48879037771 and PR validation 48879042072: all seven Playwright tests pass. The binary file formats still require dedicated fixtures.
+The first product-direction slice (multi-format reader wiring, Excel sheet selection, hierarchical navigation, and intent search) is CI-verified and deployed by run 48878243706. The worksheet summary passed run 48879037771 and PR validation 48879042072 (seven tests). Observable Plot charting passed PR validation 48881268435 (eight tests, all five chart types). Binary file formats still require dedicated fixtures. The latest chart code has not yet been confirmed in a successful Pages deployment.
 
 ## Next autonomous action
 
