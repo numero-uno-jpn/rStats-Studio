@@ -161,8 +161,8 @@ async function evaluateNode(node, bindings) {
   }
   if (node.type === 'array') return Promise.all(node.items.map((item) => evaluateNode(item, bindings)));
   if (node.type === 'object') {
-    const result = Object.create(null);
-    for (const [key, value] of node.entries) result[key] = await evaluateNode(value, bindings);
+    const result = {};
+    for (const [key, value] of node.entries) Object.defineProperty(result, key, { value: await evaluateNode(value, bindings), enumerable: true, writable: true, configurable: true });
     return result;
   }
   if (node.type === 'call') {
@@ -194,11 +194,15 @@ export async function executeApiFormula(source, dataset, previousResult = null) 
 }
 
 export function formulaHelpExamples(variableNames = []) {
-  const [first = 'x', second = 'y'] = variableNames;
+  const [firstName = 'x', secondName = 'y'] = variableNames;
+  const column = (name) => /^[A-Za-z_$][A-Za-z0-9_$.-]*$/.test(name) ? name : 'column(' + JSON.stringify(name) + ')';
+  const term = (name) => /^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ? name : String.fromCharCode(96) + name + String.fromCharCode(96);
+  const first = column(firstName);
+  const second = column(secondName);
   return [
     'mean(' + first + ')',
     'tTest(' + first + ', ' + second + ', { varEqual: false })',
-    'lm("' + first + ' ~ ' + second + '", data)',
+    'lm(' + JSON.stringify(term(firstName) + ' ~ ' + term(secondName)) + ', data)',
     'pnorm(1.96, { lowerTail: true })',
   ];
 }
