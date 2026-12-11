@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { apiAreas, apiFunctionIndex, apiFunctionCandidates, resolveApiFunction } from '../src/data/rstats-api-catalogue.js';
+import { getApiMethodStatus } from '../src/data/rstats-api-status.js';
 import { executeApiExpression, executeApiFormula, parseApiCall } from '../src/services/formula.js';
 
 test('the generated catalogue has every expected rStats.js entry point', () => {
@@ -114,4 +115,13 @@ test('the package root export surface is exactly covered by the six core areas',
   }
   const actual = Object.keys(root).filter((key) => typeof root[key] === 'function').sort();
   assert.deepEqual([...covered].sort(), actual);
+});
+
+test('every catalogued method has an explicit capability status', () => {
+  for (const area of apiAreas) {
+    for (const name of area.names) assert.ok(['smokeTested','guided','generic'].includes(getApiMethodStatus(name)), area.id + '/' + name);
+  }
+  assert.equal(getApiMethodStatus('mean'), 'smokeTested');
+  assert.equal(getApiMethodStatus('glm'), 'guided');
+  assert.equal(getApiMethodStatus('rma'), 'generic');
 });
