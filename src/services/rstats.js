@@ -1,6 +1,17 @@
 const VERSION = '1.44.0';
 const CDN = 'https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@' + VERSION;
 let apiPromise;
+let plotPromise;
+
+export function loadRStatsPlot() {
+  if (!plotPromise) {
+    plotPromise = import(/* @vite-ignore */ CDN + '/dist/entries/plot.js').catch((error) => {
+      plotPromise = undefined;
+      throw new Error('rStats.js plot data functions could not be loaded: ' + error.message);
+    });
+  }
+  return plotPromise;
+}
 
 export function loadRStats() {
   if (!apiPromise) {
