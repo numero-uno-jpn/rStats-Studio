@@ -38,7 +38,7 @@ test('parses nested calls, arrays, strings, and option objects', () => {
 test('rejects arbitrary JavaScript and trailing statements', () => {
   assert.throws(() => parseApiCall('globalThis.alert(1)'), /Unknown|function call|Unexpected/);
   assert.throws(() => parseApiCall('mean([1, 2]); alert(1)'), /Unexpected character|trailing input/);
-  assert.throws(() => parseApiCall('new Function("return 1")()'), /Expected|Unexpected/);
+  assert.throws(() => parseApiCall('new Function("return 1")()'), /Expected|Unexpected|expression must/);
 });
 
 test('executes a direct rStats.js function call against dataset-column bindings', async () => {
@@ -48,4 +48,22 @@ test('executes a direct rStats.js function call against dataset-column bindings'
   };
   assert.equal(await executeApiFormula('mean(score)', dataset), 2);
   assert.equal(await executeApiFormula('sum([1, 2, 3])', dataset), 6);
+});
+
+
+test('supports nested API calls and the documented model-formula form', async () => {
+  const dataset = {
+    variables: [
+      { id: 'score', name: 'score', type: 'number', role: 'continuous' },
+      { id: 'age', name: 'age', type: 'number', role: 'continuous' },
+    ],
+    rows: [{ score: 2, age: 1 }, { score: 4, age: 2 }, { score: 6, age: 3 }, { score: 8, age: 4 }],
+  };
+  const nested = await executeApiFormula('mean(pnorm([0, 1]))', dataset);
+  assert.ok(Math.abs(nested - (0.5 + 0.8413447460685429) / 2) < 1e-12);
+  const fit = await executeApiFormula('lm("score ~ age", data)', dataset);
+  assert.equal(fit.formula, 'score ~ age');
+  assert.equal(fit.coefficients.length, 2);
+  const summary = await executeApiFormula('lmSummary(result)', dataset, fit);
+  assert.ok(summary);
 });
