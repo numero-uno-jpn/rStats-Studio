@@ -661,3 +661,14 @@ Studio now declares Observable Plot 0.6.19 (ISC) as an exact-pinned runtime depe
 GitHub Actions PR validation run 48881268435 passed all eight Playwright tests, including the chart workflow. The browser test verifies that all five chart types render and that the SVG download action is enabled.
 
 **Boundary:** These are exploratory charts rendered directly from the canonical dataset. Statistical/model-specific plot data from rStats.js `/plot` (e.g. regression diagnostics, QQ, density, survival, forest, and time-series plots) remains a subsequent integration task. Do not duplicate statistical calculations inside the chart layer.
+
+
+## Implementation checkpoint — structured results and model diagnostics (2026-12-12)
+
+The first output migration now uses rStats.js `toBlocks()` as the source of the default result presentation. Studio resolves the language-neutral text tokens with rStats.js `resolveText()` and renders title, line, fields, table, list, and note blocks as accessible application-owned UI. Concise blocks are retained for all eight supported locales so changing the UI language also changes an already displayed result. Developer-only notes are omitted. The raw numerical result remains separately available for calculations, downloads, and future exports.
+
+The linear regression workflow now lazy-loads the pinned rStats.js `/plot` entry and calls `lmDiagnosticsData(fit)`. The four standard diagnostic panels (residuals vs fitted, normal Q–Q, scale-location, residuals vs leverage) are drawn with Observable Plot using only the plot-ready layers supplied by rStats.js. This keeps statistical derivation in rStats.js and visual rendering in Observable Plot.
+
+The worksheet selection callback now captures the Jspreadsheet CE selection rectangle. The summary panel reports the number of selected rows and computes the selected numeric variable's descriptive statistics for that row interval; categorical summaries are likewise restricted to the selected rows. When no cell range is selected, the existing whole-column summary remains the default.
+
+**Validation boundary:** CI must pass the new structured-output and regression-diagnostics browser tests before this slice is marked verified. Range selection behavior is based on the documented Jspreadsheet CE `onselection(instance, x1, y1, x2, y2, origin)` event; a dedicated browser interaction test remains to be added.
