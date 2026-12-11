@@ -11,7 +11,7 @@ Preview: https://numero-uno-jpn.github.io/rStats-Studio/
 - Hierarchical catalogue and intent/synonym search; only seven existing analyses are executable. Expand from verified rStats.js inventory with honest status.
 - Worksheet summaries: numeric n/mean/SD/median/min/max; categorical n/missing/unique/top values. Jspreadsheet `onselection` now captures selected row range and summaries use that interval; add browser test and verify indexes under sort/filter.
 - Observable Plot builder: histogram, bar/count, box, scatter, line.
-- Results use rStats.js `toBlocks`/`resolveText`, rendered as localized concise structured blocks for all eight locales.
+- Results use rStats.js `format()` output directly. Native formatted text is retained for all eight locales and switched with the UI locale; do not replace this with an application-owned structured renderer. The original result object remains available for JSON export.
 - Regression attaches rStats.js `/plot` `lmDiagnosticsData` and displays four Observable Plot diagnostic panels.
 
 ## Latest commits
@@ -32,3 +32,7 @@ PR Actions run `48883741185` was still running when this handoff was written. Re
 7. Update DEVELOPMENT_PLAN.md, PROGRESS.md, HANDOFF.md after each work unit.
 
 Keep all data in-browser; no telemetry/server upload. Preserve Jspreadsheet CE license boundary. Pin dependencies. Correctness before feature count.
+
+## Product decision: result presentation
+
+The primary result display MUST preserve rStats.js `format()` output directly. Generate the native formatter output for each of the eight locale objects and display the active locale's output as preformatted text. Do not parse the formatted text, convert it into application-owned cards/tables, or translate/rewrite its terminology. The temporary `toBlocks()` UI experiment was reverted. Use `toBlocks()` only if a future concrete interaction requires it and keep native formatted text as the default showcase.
