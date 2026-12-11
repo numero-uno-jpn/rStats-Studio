@@ -25,3 +25,11 @@ The Jspreadsheet CE and jSuites license notices are available in their upstream 
 ## Build and formula-engine note
 
 The Jspreadsheet CE 5.0.4 distribution triggers a Vite direct-eval warning during production bundling. The worksheet explicitly sets `secureFormulas: true` while retaining formula parsing for spreadsheet usability. This is a dependency-level warning, not a claim that arbitrary formula execution is risk-free; review the upstream implementation and formula behavior before a production release.
+
+
+## Observable Plot
+
+- Package: `@observablehq/plot` 0.6.19
+- License: ISC
+- Repository: https://github.com/observablehq/plot
+- Purpose: browser-side statistical chart rendering in rStats Studio. The application loads Plot lazily from its own runtime dependency. Statistical plot data and model calculations remain the responsibility of rStats.js where applicable.
