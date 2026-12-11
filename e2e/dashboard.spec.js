@@ -96,3 +96,11 @@ test('analysis catalogue is hierarchical and searchable by research intent', asy
   await sidebar.getByRole('button', { name: /Relationships/ }).click();
   await expect(sidebar.getByRole('button', { name: 'Correlation' })).toBeVisible();
 });
+
+test('worksheet displays basic column statistics from rStats.js', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const summary = page.locator('.worksheet-stat-summary');
+  await expect(summary).toContainText('Column summary');
+  await expect(summary.locator('.worksheet-stat-grid')).toContainText('Mean');
+  await expect(summary.locator('.worksheet-stat-grid')).toContainText('24');
+});
