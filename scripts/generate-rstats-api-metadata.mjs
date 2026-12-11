@@ -279,7 +279,7 @@ function defaultArgumentValue(param, kind) {
   if (kind === 'number') return '0';
   if (kind === 'boolean') return 'false';
   if (kind === 'string') return '';
-  if (kind === 'enum') return JSON.stringify(param.values?.[0] ?? '');
+  if (kind === 'enum') return String(param.values?.[0] ?? '');
   if (kind === 'vector') return '[]';
   if (kind === 'matrix') return '[[]]';
   if (kind === 'json') {
