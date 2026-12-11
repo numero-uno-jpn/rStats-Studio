@@ -54,7 +54,7 @@ function findMatching(source, openIndex, openChar, closeChar) {
     }
     if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
     if (ch === openChar) depth += 1;
-    else if (ch === closeChar) {
+    else if (ch === closeChar && !(closeChar === '>' && source[i - 1] === '=')) {
       depth -= 1;
       if (depth === 0) return i;
     }
@@ -175,11 +175,12 @@ function parseDefault(description) {
 }
 function parseField(segment, source, bodyStart) {
   const trimmed = segment.trim();
-  if (!trimmed || trimmed.startsWith('[') || trimmed.startsWith('/*')) return null;
-  const match = trimmed.match(/^(?:readonly\s+)?([A-Za-z_$][A-Za-z0-9_$]*)(\?)?\s*:\s*([\s\S]+)$/);
+  if (!trimmed || trimmed.startsWith('[')) return null;
+  const cleaned = trimmed.replace(/^(?:\\/\\*\\*[\\s\\S]*?\\*\\/\\s*)+/, '');
+  const match = cleaned.match(/^(?:readonly\\s+)?([A-Za-z_$][A-Za-z0-9_$]*)(\\?)?\\s*:\\s*([\\s\\S]+)$/);
   if (!match) return null;
   const name = match[1];
-  const relative = source.indexOf(trimmed, bodyStart);
+  const relative = source.indexOf(match[0], bodyStart);
   const doc = relative >= 0 ? precedingDoc(source, relative) : '';
   const type = match[3].trim();
   const description = docDescription(doc);
