@@ -71,7 +71,7 @@ Add representative byte fixtures for each rStats.js reader family and verify met
 - Use exact pinned dependency versions and preserve Jspreadsheet CE licensing/API boundaries.
 
 
-## Structured result / plot / range milestone — 2026-12-12
+## Native result output / plot / range milestone — 2026-12-12
 
 - [x] Reverted the application-owned `toBlocks` renderer after product review; native rStats.js formatted text is the primary output and showcase.
 - [x] Added regression diagnostic data from the pinned rStats.js `/plot` entry via `lmDiagnosticsData`.
