@@ -32,9 +32,9 @@ Preview: https://numero-uno-jpn.github.io/rStats-Studio/
 
 **Completed:** Product direction and delivery sequence added to `DEVELOPMENT_PLAN.md`; Phase A API audit recorded in `docs/RSTATS_CAPABILITY_MATRIX.md`. Latest plan audit commit: `432661525115c0579d56cf6568468f1c4a2862bb`.
 
-**Not yet implemented:** The requested product capabilities. The current app remains the baseline with a flat seven-item analysis menu, CSV-specific importer, basic worksheet, hand-built descriptive summary, and no Observable Plot integration. Do not describe the new requirements as implemented.
+**Implementation in progress:** The rStats.js multi-format reader adapter now covers the verified import extensions at the application boundary. It has not yet been browser-tested. The analysis menu remains flat, worksheet summaries remain basic, and Observable Plot is not yet wired into a chart UI. Do not describe the new requirements as implemented.
 
-**Next autonomous action:** Implement the lazy-loaded rStats.js `/io` adapter for every verified reader, preserving metadata and warnings in the import preview. Then inventory the exported analysis functions to seed the hierarchical catalogue. Never invent API names or format support.
+**Next autonomous action:** Verify the multi-format reader adapter with fixtures/browser tests, including labelled SPSS/Stata/SAS metadata and date fields. Then implement the hierarchical analysis catalogue and task-based search. Keep the capability matrix as the authoritative import/API inventory.
 
 ## Known remaining baseline work
 
