@@ -104,3 +104,13 @@ test('worksheet displays basic column statistics from rStats.js', async ({ page 
   await expect(summary.locator('.worksheet-stat-grid')).toContainText('Mean');
   await expect(summary.locator('.worksheet-stat-grid')).toContainText('24');
 });
+
+test('Observable Plot builds a histogram and scatter plot from worksheet data', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const chart = page.locator('.chart-builder');
+  await expect(chart).toContainText('Create a chart');
+  await expect(chart.locator('.chart-plot svg')).toBeVisible({ timeout: 15000 });
+  await chart.locator('.chart-controls select').first().selectOption('scatter');
+  await expect(chart.locator('.chart-plot svg')).toBeVisible();
+  await expect(chart.getByRole('button', { name: 'Download SVG' })).toBeEnabled();
+});
