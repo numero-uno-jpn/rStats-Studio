@@ -1,0 +1,148 @@
+<script setup>
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { createTranslator } from '../i18n/messages.js';
+
+const props = defineProps({
+  dataset: { type: Object, required: true },
+  locale: { type: String, default: 'en' },
+});
+const host = ref(null);
+const chartType = ref('histogram');
+const xVariableId = ref('');
+const yVariableId = ref('');
+const groupVariableId = ref('');
+const chartError = ref('');
+const chartStatus = ref('idle');
+let renderVersion = 0;
+let plotModule = null;
+
+const t = computed(() => createTranslator(props.locale));
+const numericVariables = computed(() => props.dataset.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
+const categoricalVariables = computed(() => props.dataset.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
+const xVariable = computed(() => props.dataset.variables.find((v) => v.id === xVariableId.value));
+const yVariable = computed(() => props.dataset.variables.find((v) => v.id === yVariableId.value));
+const groupVariable = computed(() => props.dataset.variables.find((v) => v.id === groupVariableId.value));
+
+function initializeVariables() {
+  if (!xVariableId.value || !props.dataset.variables.some((v) => v.id === xVariableId.value)) {
+    xVariableId.value = numericVariables.value[0]?.id || categoricalVariables.value[0]?.id || '';
+  }
+  if (!yVariableId.value || !numericVariables.value.some((v) => v.id === yVariableId.value)) {
+    yVariableId.value = numericVariables.value[1]?.id || numericVariables.value[0]?.id || '';
+  }
+  if (!groupVariableId.value || !categoricalVariables.value.some((v) => v.id === groupVariableId.value)) {
+    groupVariableId.value = categoricalVariables.value[0]?.id || '';
+  }
+}
+
+function validRows() {
+  return props.dataset.rows.map((row) => {
+    const item = {};
+    for (const variable of props.dataset.variables) {
+      const value = row[variable.name];
+      item[variable.name] = value === '' ? null : value;
+    }
+    return item;
+  });
+}
+
+async function renderChart() {
+  const version = ++renderVersion;
+  if (!host.value) return;
+  initializeVariables();
+  chartError.value = '';
+  chartStatus.value = 'loading';
+  try {
+    if (!plotModule) plotModule = await import('@observablehq/plot');
+    if (version !== renderVersion || !host.value) return;
+    const Plot = plotModule;
+    const data = validRows();
+    const width = Math.max(320, Math.floor(host.value.clientWidth || 640));
+    let marks = [];
+    let xLabel = xVariable.value?.label || xVariable.value?.name || '';
+    let yLabel = yVariable.value?.label || yVariable.value?.name || '';
+    let needsNumericX = false;
+    if (chartType.value === 'histogram') {
+      if (!xVariable.value || !['number', 'integer'].includes(xVariable.value.type)) throw new Error(t.value('chartNeedsNumericX'));
+      needsNumericX = true;
+      const values = data.filter((row) => Number.isFinite(Number(row[xVariable.value.name])) && row[xVariable.value.name] !== null);
+      marks = [Plot.rectY(values, Plot.binX({ y: 'count' }, { x: xVariable.value.name, thresholds: 30 })), Plot.ruleY([0])];
+      yLabel = t.value('count');
+    } else if (chartType.value === 'bar') {
+      if (!xVariable.value) throw new Error(t.value('chartNeedsX'));
+      marks = [Plot.barY(data.filter((row) => row[xVariable.value.name] !== null), Plot.groupX({ y: 'count' }, { x: xVariable.value.name }), { sort: { x: '-y' } })];
+      yLabel = t.value('count');
+    } else if (chartType.value === 'box') {
+      if (!yVariable.value || !groupVariable.value) throw new Error(t.value('chartNeedsGroupAndY'));
+      marks = [Plot.boxY(data.filter((row) => Number.isFinite(Number(row[yVariable.value.name])) && row[yVariable.value.name] !== null), { x: groupVariable.value.name, y: yVariable.value.name })];
+      xLabel = groupVariable.value.label || groupVariable.value.name;
+    } else if (chartType.value === 'scatter') {
+      if (!xVariable.value || !yVariable.value || xVariable.value.id === yVariable.value.id) throw new Error(t.value('chartNeedsTwoNumeric'));
+      needsNumericX = true;
+      marks = [Plot.dot(data.filter((row) => Number.isFinite(Number(row[xVariable.value.name])) && Number.isFinite(Number(row[yVariable.value.name])), {
+        x: xVariable.value.name, y: yVariable.value.name,
+        ...(groupVariable.value ? { fill: groupVariable.value.name, tip: true } : { tip: true }),
+      })];
+    } else if (chartType.value === 'line') {
+      if (!xVariable.value || !yVariable.value || xVariable.value.id === yVariable.value.id) throw new Error(t.value('chartNeedsTwoNumeric'));
+      needsNumericX = true;
+      marks = [Plot.line(data.filter((row) => Number.isFinite(Number(row[xVariable.value.name])) && Number.isFinite(Number(row[yVariable.value.name])), { x: xVariable.value.name, y: yVariable.value.name }), Plot.dot(data, { x: xVariable.value.name, y: yVariable.value.name, r: 2 })];
+    }
+    if (version !== renderVersion || !host.value) return;
+    const svg = Plot.plot({
+      width,
+      height: 330,
+      marginLeft: 58,
+      marginBottom: 52,
+      grid: true,
+      x: { label: xLabel, ...(needsNumericX ? { nice: true } : {}) },
+      y: { label: yLabel, nice: true },
+      color: groupVariable.value && ['scatter'].includes(chartType.value) ? { legend: true } : undefined,
+      marks,
+    });
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', t.value('chartTitle') + ': ' + t.value(chartType.value === 'bar' ? 'barChart' : chartType.value === 'box' ? 'boxplot' : chartType.value === 'scatter' ? 'scatterplot' : chartType.value === 'line' ? 'lineChart' : 'histogram'));
+    host.value.replaceChildren(svg);
+    chartStatus.value = 'ready';
+  } catch (error) {
+    if (version !== renderVersion) return;
+    chartError.value = error.message || String(error);
+    chartStatus.value = 'error';
+    host.value?.replaceChildren();
+  }
+}
+
+function downloadChart() {
+  const svg = host.value?.querySelector('svg');
+  if (!svg) return;
+  const source = new XMLSerializer().serializeToString(svg);
+  const url = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }));
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = 'rstats-studio-chart.svg';
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
+watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, props.locale], renderChart);
+onMounted(renderChart);
+onBeforeUnmount(() => { renderVersion += 1; host.value?.replaceChildren(); });
+</script>
+
+<template>
+  <section class="chart-builder" aria-labelledby="chart-builder-title">
+    <div class="chart-builder-heading">
+      <div><span class="eyebrow">{{ t('workspace') }}</span><h2 id="chart-builder-title">{{ t('chartTitle') }}</h2></div>
+      <button class="button button-secondary" :disabled="chartStatus !== 'ready'" @click="downloadChart">{{ t('downloadChart') }}</button>
+    </div>
+    <div class="chart-controls">
+      <label><span>{{ t('chartType') }}</span><select v-model="chartType"><option value="histogram">{{ t('histogram') }}</option><option value="bar">{{ t('barChart') }}</option><option value="box">{{ t('boxplot') }}</option><option value="scatter">{{ t('scatterplot') }}</option><option value="line">{{ t('lineChart') }}</option></select></label>
+      <label><span>{{ t('xAxis') }}</span><select v-model="xVariableId"><option v-for="v in (chartType === 'bar' ? props.dataset.variables.filter((x) => x.role !== 'id') : numericVariables)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+      <label v-if="['scatter','line','box'].includes(chartType)"><span>{{ t('yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+      <label v-if="['scatter','box'].includes(chartType)"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+    </div>
+    <div ref="host" class="chart-plot" :aria-busy="chartStatus==='loading'"></div>
+    <p v-if="chartError" class="chart-error" role="alert">{{ chartError }}</p>
+    <p v-else class="chart-hint">{{ t('chartHint') }}</p>
+  </section>
+</template>
