@@ -8,9 +8,10 @@ export function getGeneratedArgumentSchema(area, name) {
   const signature = getApiSignature(area, name)?.signatures?.[0];
   if (!signature) return null;
   return signature.params
-    .filter((parameter) => !parameter.optional && !parameter.rest && !/(?:Options|Control)\b/.test(parameter.type))
+    .filter((parameter) => !parameter.rest && !/(?:Options|Control)\b/.test(parameter.type))
     .map((parameter) => ({
       label:parameter.name,
+      optional:Boolean(parameter.optional),
       kind:parameter.kind || 'json',
       value:parameter.defaultValue ?? '',
       role:/group|factor|treatment|arm|strata/i.test(parameter.name) ? 'categorical' : 'continuous',
