@@ -4,6 +4,17 @@ A browser-based statistical workbench powered by [rStats.js](https://github.com/
 
 **Live application:** https://numero-uno-jpn.github.io/rStats-Studio/
 
+## Full API showcase
+
+The target is a complete workspace for the public rStats.js API, not only a collection of common statistical dialogs. The current development branch adds an API Workbench with guided positional inputs, curated option controls, a typed key/value options editor, and a restricted Formula/API-call language with safe numerical callbacks. Catalogue inclusion does not imply that every method-specific workflow has passed statistical validation.
+
+- [Development plan](DEVELOPMENT_PLAN.md)
+- [rStats.js 1.44.0 public API inventory](docs/RSTATS_API_INVENTORY.md)
+- [Formula and API-call language](docs/FORMULA_LANGUAGE.md)
+- [Progress log](PROGRESS.md)
+
+
+
 ## Current development direction
 
 The application is being migrated from a single-file prototype to Vue 3 + Vite. The target interface is a three-pane research dashboard:
