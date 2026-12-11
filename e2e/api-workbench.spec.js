@@ -30,9 +30,9 @@ test('GUI and Formula modes preserve the selected function and arguments', async
 
 test('GUI preserves omitted optional positional arguments when switching to Formula mode', async ({ page }) => {
   await openApiWorkbench(page);
-  await page.locator('.api-area-select select').selectOption('distributions');
-  await page.locator('.api-search input').fill('pnorm');
-  await page.locator('.api-method').filter({ hasText: /^pnorm/ }).click();
+  await page.locator('.api-area-select select').selectOption('descriptive');
+  await page.locator('.api-search input').fill('quantile');
+  await page.locator('.api-method').filter({ hasText: /^quantile/ }).click();
   const optional = page.locator('.api-argument-row input[type="checkbox"]');
   await expect(optional.first()).toBeVisible();
   await expect(optional.first()).not.toBeChecked();
