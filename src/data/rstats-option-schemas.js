@@ -24,7 +24,7 @@ export const optionSchemas = {
     { key:'paired', type:'boolean', default:false, description:'Paired test; requires a second sample.' },
     { key:'varEqual', type:'boolean', default:false, description:'Use pooled variance (Student) instead of Welch.' },
     { key:'confLevel', type:'number', default:0.95, min:0, max:1, step:0.01, description:'Confidence level.' },
-    { key:'naAction', type:'select', default:'omit', options:['omit','fail'], description:'Handling of missing values in formula form.' },
+    { key:'naAction', type:'select', default:'omit', options:['omit','exclude','fail'], description:'Handling of missing values in formula form.' },
   ]},
   corTest: { title:'Correlation test', fields: [
     { key:'method', type:'select', default:'pearson', options:['pearson','kendall','spearman'], description:'Correlation coefficient.' },
