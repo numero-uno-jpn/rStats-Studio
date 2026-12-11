@@ -35,7 +35,7 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('6 rows');
   await expect(dialog).toContainText('patient_code');
-  await page.getByRole('button', { name: 'Import data' }).click();
+  await dialog.getByRole('button', { name: 'Import data' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.locator('.workspace-card')).toContainText('6 rows');
   await page.waitForFunction(() => {
