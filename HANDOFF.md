@@ -75,3 +75,25 @@ Next:
 - The API inventory contains 17 package entry points and 923 unique declared names before runtime filtering. Catalogue presence is not a claim of guided or validated workflows.
 - Next: verify new CI; then add guided schemas for high-value distributions, descriptive functions, hypothesis tests, regression/GLM, survival, meta-analysis, time series and multivariate methods. Add schema completeness/validity tests; keep full JSON options and Formula mode as escape hatches.
 - Keep progress and handoff updated after each meaningful work unit. No merge, no main-branch writes.
+## API Workbench follow-up — 2026-12-12
+
+Current branch: work/vue3-dashboard-foundation
+Current PR: #1 (draft; do not merge without explicit authorization)
+Current head: c8ad8f396d85ae2ffefa893921d98a4944e3401f
+
+The API Lab now includes:
+- 17 entry points and a declaration/runtime parity test for the pinned rStats.js 1.44.0 package.
+- Lazy subpath imports replacing the mixed CDN/core/tests bundle path.
+- Guided positional inputs, method presets, typed generic options, curated option controls, and advanced JSON.
+- Formula parser with nested API calls, qualified duplicate exports, data/data-frame and column bindings, previous result, file inputs in GUI, arithmetic, array indexing, and allowlisted callback expressions.
+- GUI/Formula synchronization and browser smoke tests.
+- docs/FORMULA_LANGUAGE.md and docs/RSTATS_API_INVENTORY.md.
+
+Latest CI observation: run 48895114783 failed one Node test. The test expected a scalar callback to map an array in one call; the test now calls it separately for each scalar observation. The other API-workbench tests passed. The production build and browser tests were skipped because npm test failed. The corrected head c8ad8f396d85ae2ffefa893921d98a4944e3401f still needs a fresh CI run.
+
+Next:
+1. Verify npm test, Vite build, and the three new Playwright tests on the current head.
+2. Fix any failures before adding more functionality.
+3. Continue expanding method-specific option/argument schemas and data-type-aware controls.
+4. Add dedicated result views for fitted models, diagnostics, survival curves, multivariate and time-series results.
+5. Build import/export, project persistence, and statistical validation coverage until the plan's full completion criteria are met.
