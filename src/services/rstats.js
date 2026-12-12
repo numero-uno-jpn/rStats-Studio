@@ -144,12 +144,17 @@ export function runNormalitySuite(values, tests) {
     { id: 'cvm', labelKey: 'cvmTest', fn: tests.cvmTest, min: 8, max: Infinity },
     { id: 'shapiroFrancia', labelKey: 'sfTest', fn: tests.sfTest, min: 5, max: 5000 },
   ];
+  const results = specs.map((spec) => {
+    if (constant) return { id: spec.id, labelKey: spec.labelKey, available: false, reason: 'constant' };
+    if (n < spec.min || n > spec.max) return { id: spec.id, labelKey: spec.labelKey, available: false, reason: 'sampleSize' };
+    return { id: spec.id, labelKey: spec.labelKey, available: true, result: spec.fn(clean) };
+  });
+  const primary = results[0];
   return {
     n,
-    tests: specs.map((spec) => {
-      if (constant) return { id: spec.id, labelKey: spec.labelKey, available: false, reason: 'constant' };
-      if (n < spec.min || n > spec.max) return { id: spec.id, labelKey: spec.labelKey, available: false, reason: 'sampleSize' };
-      return { id: spec.id, labelKey: spec.labelKey, available: true, result: spec.fn(clean) };
-    }),
+    available: primary.available,
+    ...(primary.reason ? { reason: primary.reason } : {}),
+    ...(primary.result ? { result: primary.result } : {}),
+    tests: results,
   };
 }
