@@ -85,7 +85,9 @@ test('nested option controls expose child settings and update the raw options ob
   await control.locator('[data-option-enabled="control"]').check();
   await expect(control.locator('.api-option-nested')).toBeVisible();
   await control.locator('.api-option-nested summary').click();
-  const maxiter = control.locator('.api-option-child[data-option-key="maxiter"] input[type="number"]');
+  const maxiterField = control.locator('.api-option-child[data-option-key="maxiter"]');
+  await maxiterField.locator('[data-option-enabled="maxiter"]').check();
+  const maxiter = maxiterField.locator('input[type="number"]');
   await expect(maxiter).toBeVisible();
   await maxiter.fill('200');
   await expect(page.locator('.api-options textarea')).toHaveValue(/"control"\s*:\s*\{\s*"maxiter"\s*:\s*200/);
@@ -103,8 +105,12 @@ test('clogit inline control exposes eps and iterMax', async ({ page }) => {
   const control = page.locator('.api-option-field[data-option-key="control"]');
   await control.locator('[data-option-enabled="control"]').check();
   await control.locator('.api-option-nested summary').click();
-  await expect(control.locator('.api-option-child[data-option-key="eps"] input[type="number"]')).toBeVisible();
-  await expect(control.locator('.api-option-child[data-option-key="iterMax"] input[type="number"]')).toBeVisible();
+  const eps = control.locator('.api-option-child[data-option-key="eps"]');
+  const iterMax = control.locator('.api-option-child[data-option-key="iterMax"]');
+  await eps.locator('[data-option-enabled="eps"]').check();
+  await iterMax.locator('[data-option-enabled="iterMax"]').check();
+  await expect(eps.locator('input[type="number"]')).toBeVisible();
+  await expect(iterMax.locator('input[type="number"]')).toBeVisible();
 });
 
 test('coxme inline control exposes only iterMax', async ({ page }) => {
@@ -115,7 +121,9 @@ test('coxme inline control exposes only iterMax', async ({ page }) => {
   const control = page.locator('.api-option-field[data-option-key="control"]');
   await control.locator('[data-option-enabled="control"]').check();
   await control.locator('.api-option-nested summary').click();
-  await expect(control.locator('.api-option-child[data-option-key="iterMax"] input[type="number"]')).toBeVisible();
+  const iterMax = control.locator('.api-option-child[data-option-key="iterMax"]');
+  await iterMax.locator('[data-option-enabled="iterMax"]').check();
+  await expect(iterMax.locator('input[type="number"]')).toBeVisible();
   await expect(control.locator('.api-option-child[data-option-key="eps"]')).toHaveCount(0);
 });
 
@@ -127,8 +135,11 @@ test('factanal inline control exposes numeric arrays as typed list controls', as
   const control = page.locator('.api-option-field[data-option-key="control"]');
   await control.locator('[data-option-enabled="control"]').check();
   await control.locator('.api-option-nested summary').click();
-  await expect(control.locator('.api-option-child[data-option-key="lower"] input[type="number"]')).toBeVisible();
+  const lower = control.locator('.api-option-child[data-option-key="lower"]');
+  await lower.locator('[data-option-enabled="lower"]').check();
+  await expect(lower.locator('input[type="number"]')).toBeVisible();
   const start = control.locator('.api-option-child[data-option-key="start"]');
+  await start.locator('[data-option-enabled="start"]').check();
   await expect(start.locator('.api-array-editor')).toBeVisible();
   await expect(start.locator('input[type="number"]')).toHaveCount(0);
   await expect(start.locator('.api-array-add')).toBeVisible();
@@ -171,6 +182,7 @@ test('primitive numeric arrays use editable typed list controls and preserve For
   await control.locator('[data-option-enabled="control"]').check();
   await control.locator('.api-option-nested summary').click();
   const start = control.locator('.api-option-child[data-option-key="start"]');
+  await start.locator('[data-option-enabled="start"]').check();
   await expect(start.locator('.api-array-editor')).toBeVisible();
   await start.locator('.api-array-add').click();
   await start.locator('input[type="number"]').last().fill('0.25');
