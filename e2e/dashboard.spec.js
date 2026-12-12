@@ -1077,4 +1077,7 @@ test('dataset row changes mark only dependent Notebook analyses stale', async ({
   await page.getByRole('searchbox').fill('descriptive');
   await page.locator('.analysis-method').filter({ hasText: 'Descriptive statistics' }).click();
   await expect(notebook.locator('.notebook-stale')).toHaveCount(1);
+  await notebook.locator('.notebook-block-open').first().click();
+  await expect(page.locator('.stale-banner')).toBeVisible();
+  await expect(page.locator('.rstats-formatted-output')).toBeVisible();
 });
