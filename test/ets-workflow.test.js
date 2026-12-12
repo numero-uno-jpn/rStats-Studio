@@ -169,3 +169,15 @@ test('ARIMA diagnostics use fitted ARMA degrees of freedom and preserve the engi
   assert.equal(residualAcf.acf.length, 13);
   assert.equal(residualPacf.acf.length, 12);
 });
+
+
+test('seasonal ARIMA residual diagnostics retain usable ACF and PACF values', () => {
+  const values = Array.from({ length:48 }, (_, i) => 72 + 0.55 * i + 7 * Math.sin((2 * Math.PI * i) / 12) + 1.8 * Math.cos((2 * Math.PI * i) / 6) + 0.7 * Math.sin(i * 1.71));
+  const fit = forecastArima(values, { frequency:12, order:[1,1,0], seasonal:[0,1,1], method:'CSS-ML', includeMean:true, includeDrift:false });
+  const lagMax = Math.min(24, fit.residuals.length - 1);
+  const residualAcf = acf(fit.residuals, { lagMax, naAction:'pass', ci:0.95 });
+  const residualPacf = pacf(fit.residuals, { lagMax, naAction:'pass' });
+  assert.ok(fit.residuals.some(Number.isFinite));
+  assert.ok(residualAcf.acf.slice(1).some(Number.isFinite));
+  assert.ok(residualPacf.acf.some(Number.isFinite));
+});

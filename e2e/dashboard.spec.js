@@ -593,7 +593,10 @@ test('ARIMA workflow fits a seasonal model and renders forecast intervals', asyn
   await expect(results.locator('.arima-forecast-table tbody tr')).toHaveCount(12);
   await expect(results.locator('.arima-chart')).toHaveAttribute('role', 'img');
   await expect(results.locator('.arima-diagnostics')).toBeVisible();
-  await expect(results.locator('.arima-diagnostic-charts svg')).toHaveCount(2);
+  const diagnosticCharts = results.locator('.arima-diagnostic-charts svg');
+  if (await diagnosticCharts.count() !== 2) {
+    throw new Error('ARIMA diagnostic charts unavailable: ' + (await results.locator('.arima-diagnostics').innerText()));
+  }
   await expect(results).toContainText('Ljung–Box statistic');
   await expect(results).toContainText('In-sample accuracy');
   await expect(results).toContainText('AICc');
