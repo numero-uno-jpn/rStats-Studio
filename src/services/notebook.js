@@ -72,3 +72,10 @@ export function replaceNotebookBlock(blocks, id, patch) {
   if (!Object.keys(changes).length) return blocks;
   return blocks.map((block) => block.id === id ? { ...block, ...changes } : block);
 }
+
+export function isNotebookExecutionCurrent(start, current) {
+  return Boolean(start && current)
+    && start.executionId === current.executionId
+    && start.datasetRevision === current.datasetRevision
+    && start.specRevision === current.specRevision;
+}
