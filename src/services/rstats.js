@@ -61,7 +61,25 @@ export function summarize(values, rs) {
     if (Number.isFinite(number)) clean.push(number);
     else invalid += 1;
   }
-  if (!clean.length) throw new Error('No numeric observations are available.');
+  if (!clean.length) {
+    return {
+      n: 0,
+      missing,
+      invalid,
+      mean: null,
+      sd: null,
+      median: null,
+      min: null,
+      q1: null,
+      q3: null,
+      max: null,
+      iqr: null,
+      mad: null,
+      skewness: null,
+      kurtosis: null,
+      outlierCount: 0,
+    };
+  }
 
   const quartiles = rs.quantile(clean, [0.25, 0.75]);
   const q1 = quartiles[0];
