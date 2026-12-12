@@ -35,6 +35,7 @@ import { fitCommonDistributions } from './services/distribution-fit.js';
 import { runTTestAnalysis } from './services/ttest-analysis.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 import { duplicateNotebookBlock as duplicateBlock, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
+import { createAnalysisDependencies, diffWorksheetRows, markAffectedNotebookBlocksStale } from './services/analysis-dependencies.js';
 
 const dataset = ref(createSampleDataset());
 const locale = ref(readLocale());
@@ -506,7 +507,25 @@ function navigate(id) {
   analysisStatus.value = 'idle';
 }
 function onWorksheetChange(rows) {
-  dataset.value = { ...dataset.value, rows, revision: dataset.value.revision + 1 };
+  const previous = dataset.value;
+  const nextRevision = previous.revision + 1;
+  const change = {
+    ...diffWorksheetRows(previous.rows, rows, previous.variables),
+    revision: nextRevision,
+  };
+  const invalidated = markAffectedNotebookBlocksStale(
+    analysisHistory.value,
+    change,
+    previous.id,
+  );
+  if (invalidated.affectedCount) {
+    analysisHistory.value = invalidated.blocks;
+    const selectedId = analysisResult.value?.id;
+    if (selectedId) {
+      analysisResult.value = analysisHistory.value.find((block) => block.id === selectedId) || analysisResult.value;
+    }
+  }
+  dataset.value = { ...previous, rows, revision: nextRevision };
 }
 function onVariableSelect(id) { selectedVariableId.value = id; }
 function onWorksheetRange(range) { selectedRowRange.value = range; }
@@ -2093,23 +2112,38 @@ async function runAnalysis({ targetRecordId = null } = {}) {
       return;
     }
     const timestamp = new Date().toISOString();
+    const savedOptions = snapshotAnalysisOptions(analysisOptionRefs, toRaw);
+    const recordSection = existing?.section || section.value;
+    const dependencies = createAnalysisDependencies({
+      section: recordSection,
+      options: savedOptions,
+      dataset: dataset.value,
+    });
     const record = existing
       ? {
           ...existing,
           revision: startingDatasetRevision,
           updatedAt: timestamp,
-          options: snapshotAnalysisOptions(analysisOptionRefs, toRaw),
+          options: savedOptions,
+          dependencies,
+          datasetId: dataset.value.id,
+          status: 'latest',
+          staleRevision: null,
           result,
         }
       : {
           id: crypto.randomUUID(), section: section.value, label: t(section.value), title: t(section.value), comment: '',
           revision: startingDatasetRevision, createdAt: timestamp,
-          options: snapshotAnalysisOptions(analysisOptionRefs, toRaw),
+          options: savedOptions,
+          dependencies,
+          datasetId: dataset.value.id,
+          status: 'latest',
           result,
         };
     if (existing) {
       analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
         revision: record.revision, updatedAt: record.updatedAt, options: record.options, result: record.result,
+        dependencies: record.dependencies, datasetId: record.datasetId, status: record.status, staleRevision: null,
       });
     } else {
       analysisHistory.value = [record, ...analysisHistory.value];
