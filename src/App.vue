@@ -172,12 +172,13 @@ function applyDatasetDefaults(imported) {
   predictorVariable.value = numeric[1]?.id ?? numeric[0]?.id ?? '';
   groupVariable.value = categorical?.id ?? '';
   frequencyVariable.value = categorical?.id ?? imported.variables[0]?.id ?? '';
-  survivalTimeVariable.value = numeric[0]?.id ?? '';
+  const timeVariable = numeric.find((v) => /time|follow.?up|duration/i.test(v.name)) ?? numeric[0];
+  survivalTimeVariable.value = timeVariable?.id ?? '';
   const status = imported.variables.find((v) => ['number', 'integer'].includes(v.type) && /event|status/i.test(v.name))
     ?? imported.variables.find((v) => ['number', 'integer'].includes(v.type) && !['continuous', 'id'].includes(v.role));
   survivalStatusVariable.value = status?.id ?? '';
   survivalGroupVariable.value = categorical?.id ?? '';
-  coxTimeVariable.value = numeric[0]?.id ?? '';
+  coxTimeVariable.value = timeVariable?.id ?? '';
   coxStatusVariable.value = status?.id ?? '';
   coxPredictorVariables.value = numeric.filter((v) => v.id !== coxTimeVariable.value && v.id !== coxStatusVariable.value).slice(0, 1).map((v) => v.id);
   coxStrataVariable.value = categorical?.id ?? '';
@@ -318,6 +319,14 @@ function buildCoxFormula() {
   if (strata) terms.push('strata(' + quoteFormulaName(strata.name) + ')');
   coxFormula.value = 'Surv(' + quoteFormulaName(time.name) + ', ' + quoteFormulaName(status.name) + ') ~ ' + (terms.length ? terms.join(' + ') : '1');
 }
+function formatCoxphSummary(fit, localeCode) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 3 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(value) : '—';
+  const header = [t('variable'), t('coefficient'), t('hazardRatio'), t('lowerCI'), t('upperCI'), t('p')].join('  |  ');
+  const rows = (fit.coefNames || []).map((name, i) => [name, fmt(fit.coefficients[i]), fmt(Math.exp(fit.coefficients[i])), fmt(fit.lower[i]), fmt(fit.upper[i]), fmt(fit.pValue[i])].join('  |  '));
+  return [t('coxSummary'), t('records') + ': ' + fit.n + '  |  ' + t('events') + ': ' + fit.nevent, header, ...rows, ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
+}
 function formatSurvivalSummary(fit, localeCode) {
   const t = createTranslator(localeCode);
   const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 2 });
@@ -423,13 +432,16 @@ async function runAnalysis() {
       });
       const plotApi = await loadRStatsPlot();
       const plotData = plotApi.coxphForestData(fit);
-      result = { kind: 'coxph', values: fit, plotData, formatted: api.formatResult(fit, locale.value), formula: coxFormula.value };
+      if (!plotData.layers.rows.length) throw new Error(t('coxNeedsPredictor'));
+      result = { kind: 'coxph', values: fit, plotData, formatted: formatCoxphSummary(fit, locale.value), formula: coxFormula.value };
     } else {
       throw new Error(t('comingSoon'));
     }
     result.formattedByLocale = result.kind === 'survival'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatSurvivalSummary(result.values, code)]))
-      : Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(result.values, code)]));
+      : result.kind === 'coxph'
+        ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatCoxphSummary(result.values, code)]))
+        : Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(result.values, code)]));
     const record = {
       id: crypto.randomUUID(), section: section.value, label: t(section.value),
       revision: dataset.value.revision, createdAt: new Date().toISOString(),
