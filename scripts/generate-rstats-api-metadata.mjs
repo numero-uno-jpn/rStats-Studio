@@ -390,6 +390,17 @@ async function resolveOptionField(file, field, seen, ownerTypeName, source) {
       }
     }
   }
+  if (field.kind === 'stringOrArray' && !field.suggestions?.length) {
+    const aliasArray = field.type.match(/^(?:readonly\s+)?([A-Z][A-Za-z0-9_$]*)\s*\|\s*readonly\s+\1\s*\[\]$/)
+      || field.type.match(/^readonly\s+([A-Z][A-Za-z0-9_$]*)\s*\[\]\s*\|\s*\1$/);
+    if (aliasArray) {
+      const values = await resolveStringLiteralAlias(file, aliasArray[1]);
+      if (values?.length) {
+        field.itemKind = 'string';
+        field.suggestions = values;
+      }
+    }
+  }
   if (field.kind === 'discriminatedUnion') {
     for (const variant of field.variants || []) {
       for (const child of variant.fields || []) await resolveOptionField(file, child, new Set(seen), ownerTypeName, source);
