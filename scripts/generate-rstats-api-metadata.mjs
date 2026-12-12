@@ -207,15 +207,15 @@ function parseField(segment, source, bodyStart) {
   const unionParts = splitTopLevel(type, '|');
   const literalUnion = unionParts.length > 0 && unionParts.every((part) => {
     const value = part.trim();
-    return /^["'][^"']*["']$/.test(value) || /^(?:true|false|null|undefined|-?(?:\\d+\\.?\\d*|\\.\\d+))$/.test(value);
+    return /^["'][^"']*["']$/.test(value) || /^(?:true|false|null|undefined|-?(?:\d+\.?\d*|\.\d+))$/.test(value);
   });
-  const arrayLike = /\\[[^\\]]*\\]|\\b(?:ReadonlyArray|Array|ArrayLike)\\s*</.test(type);
-  const objectLike = /\\b(?:Record|Map|Set|ReadonlyMap|ReadonlySet|Partial|Pick|Omit)\\s*</.test(type) || /\\{/.test(type);
+  const arrayLike = /\[[^\]]*\]|\b(?:ReadonlyArray|Array|ArrayLike)\s*</.test(type);
+  const objectLike = /\b(?:Record|Map|Set|ReadonlyMap|ReadonlySet|Partial|Pick|Omit)\s*</.test(type) || /\{/.test(type);
   let kind = 'json';
   if (literalUnion && literals.length) kind = 'select';
-  else if (unionParts.length === 1 && !arrayLike && !objectLike && /\\bboolean\\b/.test(type)) kind = 'boolean';
-  else if (unionParts.length === 1 && !arrayLike && !objectLike && /\\bnumber\\b/.test(type)) kind = 'number';
-  else if (unionParts.length === 1 && !arrayLike && !objectLike && /\\bstring\\b/.test(type)) kind = 'string';
+  else if (unionParts.length === 1 && !arrayLike && !objectLike && /\bboolean\b/.test(type)) kind = 'boolean';
+  else if (unionParts.length === 1 && !arrayLike && !objectLike && /\bnumber\b/.test(type)) kind = 'number';
+  else if (unionParts.length === 1 && !arrayLike && !objectLike && /\bstring\b/.test(type)) kind = 'string';
   return { key:name, optional:Boolean(match[2]), type, kind, values:[...new Set(literals)], default:parseDefault(description), description };
 }
 async function resolveOptionType(file, typeName, seen = new Set()) {
@@ -276,7 +276,7 @@ async function resolveOptionType(file, typeName, seen = new Set()) {
 }
 function optionTypeNames(type) {
   // Indexed-access, array, and map/record types describe a value shape, not the whole named interface.
-  if (/\\[[^\\]]*\\]|\\b(?:ReadonlyArray|Array|ArrayLike|Record|Map|Set)\\s*</.test(type)) return [];
+  if (/\[[^\]]*\]|\b(?:ReadonlyArray|Array|ArrayLike|Record|Map|Set)\s*</.test(type)) return [];
   return [...new Set(type.match(/\b[A-Z][A-Za-z0-9_]*(?:Options|Control)\b/g) || [])];
 }
 function inferArgumentKind(param) {
