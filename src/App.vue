@@ -34,6 +34,7 @@ import { formatPValue } from './services/statistical-format.js';
 import { fitCommonDistributions } from './services/distribution-fit.js';
 import { runTTestAnalysis } from './services/ttest-analysis.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
+import { duplicateNotebookBlock as duplicateBlock, moveNotebookBlock as moveBlock, removeNotebookBlock, updateNotebookBlock } from './services/notebook.js';
 
 const dataset = ref(createSampleDataset());
 const locale = ref(readLocale());
@@ -1845,28 +1846,19 @@ async function runAnalysis() {
 function updateNotebookField(field, value) {
   const id = analysisResult.value?.id;
   if (!id || !['title', 'comment'].includes(field)) return;
-  analysisHistory.value = analysisHistory.value.map((record) => record.id === id ? { ...record, [field]: value } : record);
+  analysisHistory.value = updateNotebookBlock(analysisHistory.value, id, field, value);
   analysisResult.value = analysisHistory.value.find((record) => record.id === id) || null;
 }
 function duplicateNotebookBlock(record = analysisResult.value) {
   if (!record) return;
-  const index = analysisHistory.value.findIndex((item) => item.id === record.id);
-  const copy = {
-    ...record,
-    id: crypto.randomUUID(),
-    title: (record.title || record.label) + ' — ' + notebookCopy.value.copySuffix,
-    comment: record.comment || '',
-    createdAt: new Date().toISOString(),
-    options: { ...record.options },
-  };
-  const next = [...analysisHistory.value];
-  next.splice(index < 0 ? 0 : index + 1, 0, copy);
-  analysisHistory.value = next;
-  openHistory(copy);
+  const duplicated = duplicateBlock(analysisHistory.value, record.id, { copySuffix: notebookCopy.value.copySuffix });
+  if (!duplicated.block) return;
+  analysisHistory.value = duplicated.blocks;
+  openHistory(duplicated.block);
 }
 function deleteNotebookBlock(record = analysisResult.value) {
   if (!record || !window.confirm(notebookCopy.value.confirm)) return;
-  analysisHistory.value = analysisHistory.value.filter((item) => item.id !== record.id);
+  analysisHistory.value = removeNotebookBlock(analysisHistory.value, record.id);
   if (analysisResult.value?.id === record.id) {
     const next = analysisHistory.value[0] || null;
     if (next) openHistory(next);
@@ -1874,12 +1866,8 @@ function deleteNotebookBlock(record = analysisResult.value) {
   }
 }
 function moveNotebookBlock(record, direction) {
-  const from = analysisHistory.value.findIndex((item) => item.id === record?.id);
-  const to = from + direction;
-  if (from < 0 || to < 0 || to >= analysisHistory.value.length) return;
-  const next = [...analysisHistory.value];
-  [next[from], next[to]] = [next[to], next[from]];
-  analysisHistory.value = next;
+  if (!record) return;
+  analysisHistory.value = moveBlock(analysisHistory.value, record.id, direction);
 }
 function openHistory(record) {
   section.value = record.section;
