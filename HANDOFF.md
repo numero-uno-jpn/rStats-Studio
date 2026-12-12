@@ -1090,3 +1090,14 @@ The requested audit is complete. Do not restart the baseline audit.
 - Existing E2E coverage includes GUI/Formula optional-argument round-trip and rest-array `cbind` round-trip/execution.
 - Immediate next action: poll the latest runs for the current branch head. If a browser suite fails, inspect the failed test/log and fix the underlying cause before proceeding.
 - Then continue Phase 1A/1B/1C in order: metadata generation reproducibility and declaration/runtime drift; GUI/Formula parity and nested model identity; type-specific input semantics. Preserve JSON/Formula fallback, safe allowlist parser, and pinned engine.
+
+
+## Continuation checkpoint — Phase 1A metadata reproducibility (2026-12-13)
+
+- Current work branch remains `work/vue3-dashboard-foundation`; PR #1 remains Draft. No main push or merge.
+- Implemented generator `--check` mode in commit `fe045facef199801a5868e75332e24ba2387b40d`; integrated `npm run check:api` after Node tests in `npm test` in commit `a531371a66c3fc62b57afade69d7e3ea5e5bbed3`.
+- The check regenerates expected API metadata in memory from the pinned 1.44.0 declarations and byte-compares it with the generated runtime file. Normal `npm test` first runs existing `pretest` generation, then Node tests, then the reproducibility check.
+- Existing tests already reconcile all 17 declaration entry points with runtime callable exports and require declaration signatures for every callable export, in addition to option/overload tests.
+- Latest source HEAD at this checkpoint: `a531371a66c3fc62b57afade69d7e3ea5e5bbed3`. Push CI `48995679285`; PR CI `48995683897`. Both queued when checked. Confirm complete Node/build/browser results and push Pages deployment before marking the gate green.
+- Progress details are appended to `PROGRESS.md`.
+- Next: poll latest HEAD workflows. If green, continue Phase 1A declaration parser edge cases and Phase 1B null/false/zero preservation plus nested model identity. If failed, inspect logs and fix before proceeding.
