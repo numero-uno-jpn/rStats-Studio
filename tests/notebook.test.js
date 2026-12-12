@@ -5,6 +5,7 @@ import {
   moveNotebookBlock,
   restoreAnalysisOptions,
   snapshotAnalysisOptions,
+  replaceNotebookBlock,
   removeNotebookBlock,
   updateNotebookBlock,
 } from '../src/services/notebook.js';
@@ -100,4 +101,27 @@ test('restoring options rejects malformed snapshots and does not accept inherite
   assert.equal(restoreAnalysisOptions(refs, ['welch']), 0);
   assert.equal(restoreAnalysisOptions(refs, Object.assign(Object.create({ method: 'welch' }), { confidence: 0.9 })), 0);
   assert.equal(refs.method.value, 'student');
+});
+
+test('in-place Notebook result replacement preserves title, notes, identity, and order', () => {
+  const blocks = [
+    { id: 'first', title: 'Primary outcome', comment: 'Pre-specified note', result: { value: 1 }, revision: 1 },
+    { id: 'second', title: 'Secondary outcome', comment: 'Keep this', result: { value: 2 }, revision: 1 },
+  ];
+  const updated = replaceNotebookBlock(blocks, 'first', {
+    result: { value: 10 },
+    options: { method: 'welch' },
+    revision: 3,
+    updatedAt: '2026-12-13T00:00:00.000Z',
+    title: 'Must not overwrite title',
+    comment: 'Must not overwrite comment',
+    id: 'must-not-overwrite-id',
+  });
+  assert.deepEqual(updated.map((block) => block.id), ['first', 'second']);
+  assert.equal(updated[0].title, 'Primary outcome');
+  assert.equal(updated[0].comment, 'Pre-specified note');
+  assert.deepEqual(updated[0].result, { value: 10 });
+  assert.deepEqual(updated[0].options, { method: 'welch' });
+  assert.equal(updated[0].revision, 3);
+  assert.equal(updated[1], blocks[1]);
 });
