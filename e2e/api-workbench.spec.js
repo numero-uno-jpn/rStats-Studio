@@ -110,6 +110,13 @@ test('inline object options render only their declared nested fields', async ({ 
   await coxmeControl.locator('.api-option-nested summary').click();
   await expect(coxmeControl.locator('.api-option-child[data-option-key="iterMax"] input[type="number"]')).toBeVisible();
   await expect(coxmeControl.locator('.api-option-child[data-option-key="eps"]')).toHaveCount(0);
+  await page.locator('.api-area-select select').selectOption('tests');
+  await page.locator('.api-search input').fill('factanal');
+  await page.locator('.api-method').filter({ hasText: /^factanal/ }).click();
+  const factanalControl = page.locator('.api-option-field[data-option-key="control"]');
+  await factanalControl.locator('.api-option-nested summary').click();
+  await expect(factanalControl.locator('.api-option-child[data-option-key="lower"] input[type="number"]')).toBeVisible();
+  await expect(factanalControl.locator('.api-option-child[data-option-key="start"] textarea')).toBeVisible();
 });
 
 test('Formula mode supports safe callbacks for numerical integration', async ({ page }) => {

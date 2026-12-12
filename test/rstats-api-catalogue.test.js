@@ -173,11 +173,22 @@ test('generated declaration metadata provides signatures and option fields', () 
   const coxmeControl = getGeneratedOptionSchema('mixed','coxme')?.fields.find((field) => field.key === 'control');
   assert.equal(coxmeControl?.type, 'object');
   assert.deepEqual(coxmeControl?.children?.map((field) => field.key), ['iterMax'], 'coxme inline control must expose its declared scalar field');
+  const factanalControl = getGeneratedOptionSchema('tests','factanal')?.fields.find((field) => field.key === 'control');
+  assert.deepEqual(factanalControl?.children?.map((field) => field.key), ['lower','start']);
+  assert.equal(factanalControl?.children?.find((field) => field.key === 'start')?.type, 'json', 'numeric arrays retain a JSON editor');
+  const rmaMvControl = getGeneratedOptionSchema('tests','rmaMv')?.fields.find((field) => field.key === 'control');
+  assert.deepEqual(rmaMvControl?.children?.map((field) => field.key), ['maxiter','sigma2Init','tau2Init','rhoInit','gamma2Init','phiInit']);
+  const glmerStart = getGeneratedOptionSchema('mixed','glmer')?.fields.find((field) => field.key === 'start');
+  assert.deepEqual(glmerStart?.children?.map((field) => field.key), ['theta','fixef']);
+  const simulateLmerParams = getGeneratedOptionSchema('mixed','simulateLmer')?.fields.find((field) => field.key === 'newparams');
+  assert.deepEqual(simulateLmerParams?.children?.map((field) => field.key), ['theta','beta','sigma']);
+  const simulateGlmerParams = getGeneratedOptionSchema('mixed','simulateGlmer')?.fields.find((field) => field.key === 'newparams');
+  assert.deepEqual(simulateGlmerParams?.children?.map((field) => field.key), ['theta','beta','sigma']);
   const optimControl = getGeneratedOptionSchema('numerics','constrOptim')?.fields.find((field) => field.key === 'control');
   for (const key of ['parscale','ndeps']) assert.equal(optimControl?.children?.find((field) => field.key === key)?.type, 'json', key + ' accepts either a scalar or a numeric vector');
   const uniqueOptionFieldCount = apiAreas.reduce((sum, area) => sum + area.names.reduce((count, name) => count + (getGeneratedOptionSchema(area.id, name)?.fields.length || 0), 0), 0);
   const nestedObjectFieldCount = apiAreas.reduce((sum, area) => sum + area.names.reduce((count, name) => count + (getGeneratedOptionSchema(area.id, name)?.fields.filter((field) => field.type === 'object' && field.children?.length).length || 0), 0), 0);
-  assert.equal(nestedObjectFieldCount, 13, 'all declaration-derived nested option fields must be exposed recursively');
+  assert.equal(nestedObjectFieldCount, 18, 'all declaration-derived nested option fields must be exposed recursively');
   assert.equal(uniqueOptionFieldCount, 2541, 'deduplicated method/key option-field count for pinned rStats.js 1.44.0');
   const conflicts = Object.entries(apiSignatures).flatMap(([area, records]) => Object.values(records).flatMap((record) => {
     const byKey = new Map();
