@@ -447,10 +447,18 @@ test('network meta-analysis fits connected treatment contrasts and renders the n
   const results = page.locator('.network-meta-results');
   await expect(results).toBeVisible();
   await expect(results.locator('.network-meta-table tbody tr')).toHaveCount(2);
+  await expect(results.locator('.network-meta-ranking tbody tr')).toHaveCount(3);
+  await expect(results.locator('.network-meta-split tbody tr')).toHaveCount(3);
+  await expect(results.locator('.network-meta-league tbody tr')).toHaveCount(3);
+  await expect(results).toContainText('Treatment ranking (P-scores)');
+  await expect(results).toContainText('Direct versus indirect evidence');
   const graph = results.locator('.network-meta-graph');
+
   await expect.poll(async () => (await graph.getAttribute('data-rendered')) || (await graph.getAttribute('data-render-error'))).toBe('true');
   await expect(graph.locator('svg')).toHaveAttribute('role', 'img');
   await page.locator('#locale-select').selectOption('ja');
   await expect(results).toContainText('治療ネットワーク図');
   await expect(results).toContainText('基準治療に対するネットワーク推定値');
+  await expect(results).toContainText('治療順位（P-score）');
+  await expect(results).toContainText('直接エビデンスと間接エビデンスの比較');
 });
