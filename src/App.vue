@@ -957,7 +957,9 @@ async function runAnalysis() {
       if (ttestMode.value === 'independent') {
         const grouping = dataset.value.variables.find((v) => v.id === groupVariable.value);
         if (!grouping) throw new Error(t('needTwoGroups'));
-        groups = [...new Set(dataset.value.rows.map((r) => r[grouping.name]).filter((v) => v !== null && v !== ''))];
+        const groupValues = dataset.value.rows.map((r) => r[grouping.name]);
+        const missingGroupRows = groupValues.filter((v) => v === null || v === undefined || v === '').length;
+        groups = [...new Set(groupValues.filter((v) => v !== null && v !== undefined && v !== ''))];
         if (groups.length !== 2) throw new Error(t('needTwoGroups'));
         const vectors = groups.map((level) => dataset.value.rows.filter((r) => r[grouping.name] === level).map((r) => r[outcome.name]));
         testInfo = runTTestAnalysis({
@@ -965,6 +967,7 @@ async function runAnalysis() {
           mu: ttestMu.value, alternative: ttestAlternative.value, confLevel: ttestConfidence.value,
           varEqual: method.value === 'student',
         }, rs.tTest);
+        testInfo.missingGroupRows = missingGroupRows;
       } else if (ttestMode.value === 'oneSample') {
         testInfo = runTTestAnalysis({
           mode: 'oneSample', firstValues,
@@ -2440,7 +2443,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <section v-if="analysisResult.result.kind==='test' && analysisResult.result.testInfo" class="ttest-info-panel">
             <strong>{{ t('ttestSampleInfo') }}</strong>
             <p v-if="analysisResult.result.testInfo.mode==='oneSample'">{{ t('n') }} = {{ analysisResult.result.testInfo.sampleSizes[0] }} · {{ t('missing') }} = {{ analysisResult.result.testInfo.missing }} · {{ t('invalid') }} = {{ analysisResult.result.testInfo.invalid }}</p>
-            <p v-else-if="analysisResult.result.testInfo.mode==='independent'">{{ t('ttestGroup1') }} ({{ analysisResult.result.groups[0] }}): n = {{ analysisResult.result.testInfo.sampleSizes[0] }} · {{ t('ttestGroup2') }} ({{ analysisResult.result.groups[1] }}): n = {{ analysisResult.result.testInfo.sampleSizes[1] }} · {{ t('missing') }} = {{ analysisResult.result.testInfo.missing }} · {{ t('invalid') }} = {{ analysisResult.result.testInfo.invalid }}</p>
+            <p v-else-if="analysisResult.result.testInfo.mode==='independent'">{{ t('ttestGroup1') }} ({{ analysisResult.result.groups[0] }}): n = {{ analysisResult.result.testInfo.sampleSizes[0] }} · {{ t('ttestGroup2') }} ({{ analysisResult.result.groups[1] }}): n = {{ analysisResult.result.testInfo.sampleSizes[1] }} · {{ t('missing') }} = {{ analysisResult.result.testInfo.missing }} · {{ t('invalid') }} = {{ analysisResult.result.testInfo.invalid }} · {{ t('ttestMissingGroupRows') }} = {{ analysisResult.result.testInfo.missingGroupRows }}</p>
             <p v-else>{{ t('ttestCompletePairs') }} = {{ analysisResult.result.testInfo.sampleSizes[0] }} · {{ t('ttestMissingPairs') }} = {{ analysisResult.result.testInfo.missingPairs }} · {{ t('ttestInvalidPairs') }} = {{ analysisResult.result.testInfo.invalidPairs }}</p>
           </section>
           <section v-if="analysisResult.result.kind==='descriptives' && analysisResult.result.values" class="missingness-panel">
