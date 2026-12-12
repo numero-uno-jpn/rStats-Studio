@@ -30,7 +30,7 @@ function forwardChange(change) {
 
 <template>
   <div class="api-option-fields">
-    <div v-for="field in fields" :key="field.key" class="api-option-field" :data-option-key="field.key">
+    <div v-for="field in fields" :key="field.key" class="api-option-field" :class="{ 'api-option-child': path.length > 0 }" :data-option-key="field.key">
       <div v-if="field.type==='object' && field.children?.length" class="api-option-nested">
         <details>
           <summary :title="field.sourceType || field.description">{{ field.key }} · {{ text.nestedOptions }} ({{ field.children.length }})</summary>
