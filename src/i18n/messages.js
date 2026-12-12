@@ -146,6 +146,19 @@ const networkMetaValidationTranslations = {
 };
 for (const [code, labels] of Object.entries(networkMetaValidationTranslations)) Object.assign(translations[code], labels);
 
+
+const networkStudyMissingTranslations = {
+  en: { networkStudyMissing:'A study label is missing. Supply a label for every retained contrast, especially when a study has multiple arms.' },
+  ja: { networkStudyMissing:'研究名が欠損しています。特に多群試験では、解析対象のすべての比較に研究名を入力してください。' },
+  zh: { networkStudyMissing:'研究标签缺失。请为所有纳入的对比提供标签，尤其是多臂研究。' },
+  ko: { networkStudyMissing:'연구 레이블이 누락되었습니다. 특히 다군 연구에서는 포함된 모든 비교에 연구 레이블을 입력하세요.' },
+  es: { networkStudyMissing:'Falta una etiqueta de estudio. Proporcione una etiqueta para cada comparación incluida, especialmente en estudios multi-brazo.' },
+  de: { networkStudyMissing:'Eine Studienbezeichnung fehlt. Geben Sie für jeden berücksichtigten Vergleich eine Bezeichnung an, insbesondere bei Mehrarmstudien.' },
+  fr: { networkStudyMissing:'Un libellé d’étude est manquant. Fournissez un libellé pour chaque comparaison retenue, en particulier pour les études multi-bras.' },
+  'pt-BR': { networkStudyMissing:'Falta a identificação de um estudo. Informe uma identificação para cada comparação incluída, especialmente em estudos multi-braço.' },
+};
+for (const [code, labels] of Object.entries(networkStudyMissingTranslations)) Object.assign(translations[code], labels);
+
 export function createTranslator(locale) {
   const dictionary = translations[locale] || en;
   return (key) => dictionary[key] ?? en[key] ?? key;
