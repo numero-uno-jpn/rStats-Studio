@@ -1034,3 +1034,11 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - 不正JSON入力→Run→修正後のerror recoveryをPlaywrightで検証。
 - 最新検証HEAD 696f694455018e471d3127ad7275a60c668d58f7: Push run 49001834442 はNode tests / build / Playwright / Pages deployすべてsuccess。PR run 49001841407 はNode tests / build / Playwright success（deploy skip）。
 - 次: Phase 1Cの残りとして、typed arrayの追加・削除・要素編集とFormula往復、nested JSON fallback、型不一致・空欄・非有限数値の扱いを監査する。
+
+
+## Phase 1C — typed array編集・復元の検証 (2026-12-13)
+
+- 数値配列の要素編集、Formula往復、GUI復帰後の再編集、要素削除をPlaywrightで検証。文字列配列もFormula往復を追加。
+- 数値配列要素を空欄にしてフォーカスを外すと、UI表示だけ空になり、実際のoptions値は以前の数値のまま残る不整合を発見。配列コントロール双方（union array / typed array）でblur時に有効な既存値を表示へ復元するよう修正。
+- 最新検証HEAD 94ac87e486259310d6c006d535a50063904afef8: Push run 49004132631 はNode tests / build / Playwright / Pages deployすべてsuccess。PR run 49004137740 はNode tests / build / Playwright success（deploy skip）。
+- 次: Phase 1Cの残りの型付き入力・fallback境界を確認し、代表的なnested object/array/JSONの往復と不正入力回復を閉じる。その後、Phase 2の専門分析ワークフローの統計的検証へ進む。
