@@ -899,12 +899,7 @@ test('fixed and automatic ARIMA join rolling-origin comparison with prediction i
   await expect(page.locator('#fc-arima-nmodels')).toHaveValue('20');
   await page.locator('.run-button').click();
   const results=page.locator('.forecast-comparison-results');
-  try {
-    await expect(results).toBeVisible({timeout:60000});
-  } catch (failure) {
-    console.log('ARIMA xreg comparison error banner:', (await page.locator('.error-banner').allTextContents()).join(' | '));
-    throw failure;
-  }
+  await expect(results).toBeVisible({timeout:60000});
   await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
   const arimaRows=results.locator('.forecast-future-table tbody tr').filter({hasText:/^arima\s/});
   const autoRows=results.locator('.forecast-future-table tbody tr').filter({hasText:/^auto-arima\s/});
@@ -935,7 +930,12 @@ test('fixed and automatic ARIMA use selected external regressors and future regr
   await futureXreg.fill(validFutureXreg);
   await page.locator('.run-button').click();
   const results=page.locator('.forecast-comparison-results');
-  await expect(results).toBeVisible({timeout:60000});
+  try {
+    await expect(results).toBeVisible({timeout:60000});
+  } catch (failure) {
+    console.log('ARIMA xreg comparison error banner:', (await page.locator('.error-banner').allTextContents()).join(' | '));
+    throw failure;
+  }
   await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
   await expect(results.locator('.forecast-future-table tbody tr')).toHaveCount(18);
   await page.locator('#locale-select').selectOption('ja');
