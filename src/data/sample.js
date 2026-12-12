@@ -60,3 +60,24 @@ export function createNetworkMetaSampleDataset() {
     })),
   };
 }
+
+
+export function createMetaRegressionSampleDataset() {
+  const studies = [
+    ['Study A', -0.18, 0.09, -2.0], ['Study B', -0.05, 0.10, -1.5],
+    ['Study C', 0.02, 0.08, -1.0], ['Study D', 0.10, 0.11, -0.5],
+    ['Study E', 0.19, 0.10, 0.5], ['Study F', 0.28, 0.12, 1.0],
+    ['Study G', 0.31, 0.09, 1.5], ['Study H', 0.43, 0.13, 2.0],
+    ['Study I', 0.16, 0.11, 0.0],
+  ];
+  return {
+    id: crypto.randomUUID(), name: 'Synthetic meta-regression example', revision: 0,
+    variables: [
+      { id: 'study', name: 'Study', type: 'text', role: 'nominal', label: 'Study label' },
+      { id: 'effect', name: 'Effect', type: 'number', role: 'continuous', label: 'Log effect estimate' },
+      { id: 'se', name: 'SE', type: 'number', role: 'continuous', label: 'Standard error' },
+      { id: 'moderator', name: 'Moderator', type: 'number', role: 'continuous', label: 'Study-level continuous moderator' },
+    ],
+    rows: studies.map(([label, effect, se, moderator], i) => ({ __rowId: String(i + 1), Study: label, Effect: effect, SE: se, Moderator: moderator })),
+  };
+}
