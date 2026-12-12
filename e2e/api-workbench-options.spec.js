@@ -28,7 +28,7 @@ test('API Workbench optional options can be enabled, executed, and omitted again
   await enabled.uncheck();
   await expect(options).toHaveValue('{}');
   await page.locator('.api-run').click();
-  await expect(page.locator('.api-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.api-output').first()).toBeVisible({ timeout: 15000 });
   await expect(page.locator('.api-error')).toHaveCount(0);
 });
 
