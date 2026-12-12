@@ -1211,3 +1211,16 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Intermediate CI run 49037358848 passed Node tests/build but failed the new restore assertion because the options object still contained proxied nested arrays. That failure is addressed by the latter commit; do not treat the intermediate run as validation.
 - Current code HEAD for validation: 1bd09aba84b2cd3f9ad66cccae42df28d4ff49cb. CI run 49037600927: Node tests, production build, and dist check passed; Playwright was still running at this checkpoint. Obtain its final result before claiming P1 option restoration verified.
 - Next: if Playwright is green, implement in-place rerun of a selected Notebook block while preserving title/comment/order, with execution-ID and dataset-revision guards. Then implement dependency-aware selective recomputation (P2). Keep PR #1 Draft/open/unmerged and do not write to main.
+
+
+## Revision-safe in-place Notebook reruns — 2026-12-13
+
+- Added pure service operation replaceNotebookBlock. It only accepts result/options/revision/updatedAt fields, preserving block ID, title, comment, creation time, and list order. Node tests verify these invariants and that adjacent blocks retain identity.
+- Added isNotebookExecutionCurrent, with Node tests for current, superseded execution IDs, changed dataset revisions, and changed analysis-spec revisions.
+- Added a localized rerun action to the active Notebook editor (all eight supported locales). Rerun restores the selected block's saved settings and updates that same block instead of adding a new one.
+- Every execution captures a monotonically increasing execution ID, dataset revision, and analysis-option revision. A deep synchronous watcher increments the option revision when any saved analysis control changes. Results/errors from superseded runs or runs whose dataset/options changed are discarded; a current stale run shows a localized retry message.
+- Deleting the active block during a rerun invalidates that execution. The result replacement whitelist prevents accidental overwriting of title/comment/ID/order.
+- Added E2E coverage: change t-test options after opening an old block, rerun, verify original options restored, one block remains, and title/comment remain unchanged. Existing duplicate/reorder/delete/reload assertions remain.
+- Commits in this slice: service replace 513ec546edb0df74b0b7796dff087036f07548e4; replacement test 77325508a9bdd3fa12564e3bffdd6c2adb40b470; execution guard service 630c1e054ff8d158d92f0f0840f09154c3f506ff; guard tests e2d3923b6fdd452d1518a83b89c53db7438b2293; App integration ded17988feeb53af012fc0c96b113106b2f482d9; E2E 5c31f2b1f66a6d1e8b31fc143d892181a25ae773; active-block deletion cancellation 710e03b6116033361e0765e08e70f9f815961d6c.
+- Previous CI run 49037600927 for option restoration was cancelled during Playwright; Node tests/build/dist check passed, but no browser-test conclusion. Cancellation occurred after follow-up commits superseded the workflow. No claim of full green CI.
+- Next: run and inspect complete CI for this exact branch head. If green, move to P2 dependency-aware selective recomputation. If red, fix the failing assertion/behavior without weakening statistical or E2E tests. Keep PR #1 Draft/open/unmerged and do not write to main.
