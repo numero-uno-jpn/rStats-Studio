@@ -550,3 +550,25 @@ test('meta-analysis influence diagnostics show leave-one-out estimates and Bauja
   await expect(results).toContainText('1研究ずつ除外する解析');
   await expect(results).toContainText('Baujat影響度プロット');
 });
+
+
+test('cumulative meta-analysis respects selected study order and displays cumulative confidence intervals', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('cumulative meta-analysis');
+  await page.locator('.sidebar').getByRole('button', { name: 'Cumulative meta-analysis', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic cumulative meta-analysis example' }).click();
+  await expect(page.locator('#meta-cumulative-effect-variable')).toHaveValue('effect');
+  await expect(page.locator('#meta-cumulative-se-variable')).toHaveValue('se');
+  await expect(page.locator('#meta-cumulative-study-variable')).toHaveValue('study');
+  await page.locator('#meta-cumulative-order-variable').selectOption('study');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Cumulative meta-analysis', { timeout: 15000 });
+  const results = page.locator('.meta-cumulative-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.meta-cumulative-table tbody tr')).toHaveCount(8);
+  await expect(results.locator('.meta-cumulative-chart')).toHaveAttribute('role', 'img');
+  await expect(results).toContainText('Study');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('累積統合推定値');
+  await expect(results).toContainText('研究の順序');
+});
