@@ -28,3 +28,19 @@ export function findDiscriminator(branches) {
   }
   return null;
 }
+
+
+export function classifySimpleUnionBranches(branches) {
+  const normalized = [...new Set((branches || []).map((part) => String(part).trim().replace(/^\((.*)\)$/, '$1').replace(/\s+/g, ' ')))].sort();
+  const key = normalized.join('|');
+  const supported = new Map([
+    ['null|number', 'nullableNumber'],
+    ['null|string', 'nullableString'],
+    ['boolean|null', 'nullableBoolean'],
+    ['number|readonly number[]', 'numberOrArray'],
+    ['number|string[]', 'json'],
+    ['readonly string[]|string', 'stringOrArray'],
+    ['boolean|number', 'json'],
+  ]);
+  return supported.get(key) || null;
+}
