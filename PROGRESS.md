@@ -1025,3 +1025,12 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - 最終検証HEAD efadb00c200b20b8b0f0c727d08f03d83b39ccd8: Push run 48999882328 は Node tests / build / Playwright / Pages deployすべてsuccess。PR run 48999886388 は Node tests / build / Playwright success（deployはskip）。
 - 監査中に追加した一時診断コードは最終HEADから除去済み。テストを弱めず、失敗原因を修正して再検証した。
 - 次: Phase 1Cを続け、typed unionのnull/false/0、array編集、JSON fallbackの不正入力・復旧動作を宣言契約と照合する。具体的な不具合が確認できたものだけ修正する。
+
+
+## Phase 1C — Union branchとJSON fallback復旧検証 (2026-12-13)
+
+- nullable unionのnull、nullable numberの0、boolean-or-array unionのfalseをGUI→Formula→GUIで保持するPlaywright回帰テストを追加。
+- raw options JSONが不正な場合に実行時エラーを表示し、正しいJSONへ修正した時点で古いJSON validation errorを消すよう修正。修正前はJSONを直してもエラー表示が残る。
+- 不正JSON入力→Run→修正後のerror recoveryをPlaywrightで検証。
+- 最新検証HEAD 696f694455018e471d3127ad7275a60c668d58f7: Push run 49001834442 はNode tests / build / Playwright / Pages deployすべてsuccess。PR run 49001841407 はNode tests / build / Playwright success（deploy skip）。
+- 次: Phase 1Cの残りとして、typed arrayの追加・削除・要素編集とFormula往復、nested JSON fallback、型不一致・空欄・非有限数値の扱いを監査する。
