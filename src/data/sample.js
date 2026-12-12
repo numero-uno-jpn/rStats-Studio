@@ -137,3 +137,23 @@ export function createEtsSampleDataset() {
     rows: observations.map((row, i) => ({ __rowId: String(i + 1), Month: row.period, Value: row.value })),
   };
 }
+
+
+export function createSpectrumSampleDataset() {
+  const observations = Array.from({ length:96 }, (_, i) => {
+    const year = 2018 + Math.floor(i / 12);
+    const month = String((i % 12) + 1).padStart(2, '0');
+    const signalA = 10 + 2.2 * Math.sin((2 * Math.PI * i) / 12) + 1.1 * Math.sin((2 * Math.PI * i) / 6) + 0.35 * Math.cos(i * 0.91);
+    const signalB = 8 + 1.7 * Math.sin((2 * Math.PI * i) / 12 + 0.55) + 0.8 * Math.sin((2 * Math.PI * i) / 8) + 0.4 * Math.cos(i * 1.13);
+    return { period:year + '-' + month, signalA:Number(signalA.toFixed(4)), signalB:Number(signalB.toFixed(4)) };
+  });
+  return {
+    id:crypto.randomUUID(), name:'Synthetic monthly spectral example', revision:0,
+    variables:[
+      {id:'period',name:'Month',type:'text',role:'nominal',label:'Monthly period'},
+      {id:'signalA',name:'Signal A',type:'number',role:'continuous',label:'Seasonal signal A'},
+      {id:'signalB',name:'Signal B',type:'number',role:'continuous',label:'Seasonal signal B'},
+    ],
+    rows:observations.map((row,i)=>({__rowId:String(i+1),Month:row.period,'Signal A':row.signalA,'Signal B':row.signalB})),
+  };
+}
