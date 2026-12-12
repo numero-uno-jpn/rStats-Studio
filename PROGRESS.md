@@ -1084,3 +1084,15 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - 途中の失敗と是正: 最初のTukey fixtureはIQRが広く外れ値を含まなかったため、9件の分布+極端値に変更。次のE2E失敗はブラウザ初期localeを英語と仮定していたため、テスト冒頭でenを明示。英語辞書に誤って混入したドイツ語ラベルも修正。
 - 最終HEAD 16657dfdd372b5f8fc61b8deaa1b7747470f84a0: Push run 49026239182 はNode tests / build / Playwright / Pages deployすべてsuccess。PR run 49026243680 はNode tests / build / Playwright success（deploy skip）。
 - このcheckpointは記述統計表示の完了を示す。分布適合、正規性検定、より高度な外れ値検定はPhase 2.1の残作業として継続する。Tukey fenceは探索的な外れ値候補ルールであり、正式な仮説検定ではない。
+
+ 
+## Phase 2.1 — 正規性・分布診断の拡張 (2026-12-13, CI pending)
+
+- Shapiro–Wilkをワークシート要約と専用Descriptives解析へ統合。n=3..5000、定数データをガードし、SciPy独立参照fixtureを含むテストを追加。
+- p値の表示を改善。0.001未満を「<0.001」（localeに応じた小数点）とし、極小p値が0.0000と誤表示されることを防止。無効値は em dash。
+- ChartBuilderの密度曲線に、標本平均・標本SDから得る正規参照曲線を任意表示する機能を追加。rStats.jsのdnormを利用し、破線でKDEと区別。これは正規分布への適合検定や最尤分布適合ではなく、比較用の参照曲線である。
+- density / ECDF / Q-Qは既存のrStats.js plot API（densityPlotData / ecdfPlotData / qqPlotData）を使う。これらの可視化E2Eを既存テストで検証し、正規参照曲線のON/OFFと日本語UIを追加検証。
+- 8言語すべてに正規参照曲線のラベル・説明を追加し、i18n完全性テストに含めた。
+- 追加: tests/statistical-format.test.js（小さいp値、境界、locale、invalid）、Shapiro-Wilk独立参照・境界テスト。
+- rStats.js 1.44.0の公開distribution APIを確認。distSummaryはあるが、一般的な標本からの分布パラメータ推定/fit APIは公開されていない。従って現時点で「分布適合」を実装済みとはしない。次は分布適合の代替候補・推定法を数学的に検討し、別途独立検証する。
+- 最新コードHEAD: f5998547eca9161ffa3bc9cce40b11df61e04817。CI run push 49028336885 / PR 49028341079 は記録時点で queued/pending。先行runは新コミットでcancelled。完了結果をこのHEADで再確認すること。
