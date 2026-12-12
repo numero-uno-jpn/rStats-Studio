@@ -658,3 +658,12 @@ Next: extend the same workflow with automatic model selection via rStats.js `aut
 - Automatic ARIMA is implemented and deployed. The existing manual ARIMA workflow remains available.
 
 Next: audit the remaining pinned rStats.js time-series APIs and identify the next analysis workflow whose input contract and native plot/result data can be represented without duplicating statistical calculations in Studio.
+
+
+### Time-series API audit after automatic ARIMA — 2026-12-12
+
+- Audited the pinned rStats.js time-series export inventory and the time-series API documentation for the next workflow.
+- Confirmed a coherent ETS candidate: `ets()` fits exponential-smoothing state-space models and can select among allowed model forms; `forecastEts()` produces point forecasts and prediction intervals; `forecastPlotData()` supplies plot-ready forecast layers.
+- Confirmed the ETS result contract includes selected model specification, smoothing parameters/states, fitted values, residuals, AIC/AICc/BIC, and warnings. The forecast contract includes mean, lower/upper intervals, levels, variance where analytic, model name, and warnings.
+- GUI design must distinguish automatic model-letter selection (A/M/N/Z) from a fully specified model, and must not expose fixed smoothing parameters as ordinary defaults when the library is expected to estimate them. Multiplicative models require positive observations; missing-value behavior and the exact pinned declaration signature must be checked before enabling them.
+- Next implementation unit: guided ETS fitting and forecasting, with explicit frequency, model selection, damping, information criterion, Box–Cox, forecast horizon/levels, and engine-native forecast plot data. Keep manual/automatic ARIMA intact and use the API Workbench for advanced ETS options not safely represented in the guided form.
