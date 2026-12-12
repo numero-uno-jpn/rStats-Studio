@@ -265,7 +265,14 @@ test('generated declaration metadata provides signatures and option fields', () 
   for (const expected of ['tests/coxph.weights','tests/survfit.weights','tests/survreg.weights']) {
     assert.ok(conflicts.some(({ area, name, key }) => area + '/' + name + '.' + key === expected), 'array/Sample overload conflict must be identified: ' + expected);
   }
-  for (const conflict of conflicts) assert.equal(getGeneratedOptionSchema(conflict.area, conflict.name).fields.find((field) => field.key === conflict.key)?.type, 'json', 'ambiguous overloads must retain the lossless JSON editor');
+  for (const conflict of conflicts) {
+    const mergedType = getGeneratedOptionSchema(conflict.area, conflict.name).fields.find((field) => field.key === conflict.key)?.type;
+    if (conflict.area + '/' + conflict.name + '.' + conflict.key === 'tests/lm.weights') {
+      assert.equal(mergedType, 'numberArrayOrString', 'Sample/vector-or-column overloads can be merged losslessly');
+    } else {
+      assert.equal(mergedType, 'json', 'nullable-item or otherwise ambiguous overloads must retain the lossless JSON editor');
+    }
+  }
   const declarationGuided = apiAreas.flatMap((area) => area.names.map((name) => ({ area, name })))
     .find(({ area, name }) => !['mean','sum','tTest','aov','kruskalTest','wilcoxTest','corTest','lm','confint','pnorm','integrate','optimize'].includes(name)
       && (getGeneratedArgumentSchema(area.id, name)?.length || getGeneratedOptionSchema(area.id, name)?.fields?.length));
