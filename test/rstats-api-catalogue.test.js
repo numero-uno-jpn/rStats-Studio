@@ -290,6 +290,14 @@ test('generated declaration metadata provides signatures and option fields', () 
   const glmAnovaTest = getGeneratedOptionSchema('tests','glmAnova')?.fields.find((field) => field.key === 'test');
   assert.equal(glmAnovaTest?.type, 'select');
   assert.ok(glmAnovaTest?.options.some((option) => option.value === false));
+  const rmaScale = getGeneratedOptionSchema('tests','rmaMv')?.fields.find((field) => field.key === 'Rscale');
+  assert.equal(rmaScale?.type, 'select');
+  assert.ok(rmaScale?.options.some((option) => option.value === false));
+  assert.ok(rmaScale?.options.some((option) => option.value === 0));
+  const wilcoxCorrection = getGeneratedOptionSchema('tests','wilcoxTest')?.fields.find((field) => field.key === 'correct');
+  assert.equal(wilcoxCorrection?.type, 'select');
+  assert.deepEqual(wilcoxCorrection?.options.map((option) => option.value), [true,false,0,1,2,3]);
+
   const distMethod = getGeneratedOptionSchema('multivariate','dist')?.fields.find((field) => field.key === 'method');
   assert.equal(distMethod?.type, 'string');
   assert.ok(distMethod?.suggestions?.includes('euclidean'));
