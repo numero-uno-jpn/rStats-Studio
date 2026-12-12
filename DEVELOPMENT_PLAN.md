@@ -826,3 +826,18 @@ The pinned 1.44.0 declaration inventory now extracts signatures for all 927 expo
 ### Overload-aware option metadata (2026-12-12)
 
 Option fields are now merged across overloads by method/key. The pinned 1.44.0 declaration set has 2,823 raw option-field occurrences and 2,373 unique method/key fields after deduplication. Literal values are unioned; optionality and source types are retained. Two kind conflicts (`tests.lm.weights`, `tests.survfit.id`) are conservatively exposed as JSON. The positional inventory separately counts 1,846 argument occurrences after excluding options/control objects. Remaining work is nested-object/discriminated-union editors and validation of generic JSON fields.
+
+
+## Chart workflow expansion — 2026-12-12
+
+The chart builder now uses rStats.js `/plot` output for distribution/statistical derivations wherever the pinned release provides it:
+
+- Density, ECDF, and normal Q–Q plots use `densityPlotData`, `ecdfPlotData`, and `qqPlotData`.
+- Histogram bins use `histPlotData`; boxplot hinges, whiskers, and outliers use `boxplotData` (including an overall ungrouped box plot).
+- Scatter regression lines and confidence bands use `/tests` `lm` and `/plot` `predictionBandData`, including separate fits for each selected group.
+- Scatter and line charts support categorical grouping; numeric axes support linear, log, sqrt, and symlog scales. Log scales validate positive values.
+- All controls and validation text are localized for the eight supported locales.
+
+CI run `48918487765` passed Node tests, production build, all 27 Playwright tests, Pages artifact upload, and deployment. Build job `150451499909`; deploy job `150451965447`.
+
+**Next implementation priority:** add ROC plotting from a binary outcome and numeric score, then ACF from an explicitly ordered numeric series. Survival and meta-analysis visualizations must be driven by their corresponding fitted model results and must not be improvised from arbitrary columns.
