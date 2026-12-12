@@ -176,7 +176,7 @@ test('affected blocks become stale without replacing their last successful resul
     section: 'descriptives', options: { analysisVariable: 'x-id' }, dataset,
   });
   const blocks = [
-    { id: 'a', dependencies: deps, result: { value: 1 }, status: 'latest' },
+    { id: 'a', dependencies: deps, result: { value: 1 }, status: 'error', errorMessage: 'old failure' },
     { id: 'b', dependencies: createAnalysisDependencies({ section: 'descriptives', options: { analysisVariable: 'z-id' }, dataset }), result: { value: 2 } },
     { id: 'legacy', result: { value: 3 } },
   ];
@@ -185,6 +185,7 @@ test('affected blocks become stale without replacing their last successful resul
   }, dataset.id);
   assert.equal(result.affectedCount, 2);
   assert.equal(result.blocks[0].status, 'stale');
+  assert.equal(result.blocks[0].errorMessage, null);
   assert.deepEqual(result.blocks[0].result, { value: 1 });
   assert.equal(result.blocks[1], blocks[1]);
   assert.equal(result.blocks[2].status, 'stale');
