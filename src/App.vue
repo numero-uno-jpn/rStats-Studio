@@ -32,6 +32,7 @@ import { buildFrequencyTable } from './services/frequencies.js';
 import { loadRStats, loadRStatsPlot, loadRStatsTimeSeries, runGrubbsOutlierTest, runNormalitySuite, summarize } from './services/rstats.js';
 import { formatPValue } from './services/statistical-format.js';
 import { fitCommonDistributions } from './services/distribution-fit.js';
+import { runTTestAnalysis } from './services/ttest-analysis.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 
 const dataset = ref(createSampleDataset());
@@ -185,6 +186,11 @@ watch(glmFamily, (family) => {
 });
 const frequencyVariable = ref('group');
 const method = ref('welch');
+const ttestMode = ref('independent');
+const pairedVariable = ref('');
+const ttestMu = ref(0);
+const ttestAlternative = ref('two.sided');
+const ttestConfidence = ref(0.95);
 const analysisResult = ref(null);
 const analysisHistory = ref([]);
 const analysisError = ref('');
@@ -944,13 +950,36 @@ async function runAnalysis() {
       result = { kind: 'descriptives', values: summarize(rawValues, rs), normality: runNormalitySuite(rawValues, api.tests), outlierTest: runGrubbsOutlierTest(rawValues, api.tests, rs), distributionFits: fitCommonDistributions(rawValues, rs) };
     } else if (section.value === 'ttests') {
       const outcome = dataset.value.variables.find((v) => v.id === outcomeVariable.value);
-      const grouping = dataset.value.variables.find((v) => v.id === groupVariable.value);
-      if (!outcome || !grouping || !['number', 'integer'].includes(outcome.type)) throw new Error(t('noNumeric'));
-      const levels = [...new Set(dataset.value.rows.map((r) => r[grouping.name]).filter((v) => v !== null && v !== ''))];
-      if (levels.length !== 2) throw new Error(t('needTwoGroups'));
-      const vectors = levels.map((level) => dataset.value.rows.filter((r) => r[grouping.name] === level).map((r) => r[outcome.name]).filter((v) => v !== null && Number.isFinite(Number(v))).map(Number));
-      const values = rs.tTest(vectors[0], vectors[1], { varEqual: method.value === 'student' });
-      result = { kind: 'test', groups: levels, values, formatted: api.formatResult(values, locale.value) };
+      if (!outcome || !['number', 'integer'].includes(outcome.type)) throw new Error(t('noNumeric'));
+      const firstValues = dataset.value.rows.map((row) => row[outcome.name]);
+      let testInfo;
+      let groups = [];
+      if (ttestMode.value === 'independent') {
+        const grouping = dataset.value.variables.find((v) => v.id === groupVariable.value);
+        if (!grouping) throw new Error(t('needTwoGroups'));
+        groups = [...new Set(dataset.value.rows.map((r) => r[grouping.name]).filter((v) => v !== null && v !== ''))];
+        if (groups.length !== 2) throw new Error(t('needTwoGroups'));
+        const vectors = groups.map((level) => dataset.value.rows.filter((r) => r[grouping.name] === level).map((r) => r[outcome.name]));
+        testInfo = runTTestAnalysis({
+          mode: 'independent', firstValues: vectors[0], secondValues: vectors[1],
+          mu: ttestMu.value, alternative: ttestAlternative.value, confLevel: ttestConfidence.value,
+          varEqual: method.value === 'student',
+        }, rs.tTest);
+      } else if (ttestMode.value === 'oneSample') {
+        testInfo = runTTestAnalysis({
+          mode: 'oneSample', firstValues,
+          mu: ttestMu.value, alternative: ttestAlternative.value, confLevel: ttestConfidence.value,
+        }, rs.tTest);
+      } else {
+        const paired = dataset.value.variables.find((v) => v.id === pairedVariable.value);
+        if (!paired || !['number', 'integer'].includes(paired.type) || paired.id === outcome.id) throw new Error(t('noNumeric'));
+        const secondValues = dataset.value.rows.map((row) => row[paired.name]);
+        testInfo = runTTestAnalysis({
+          mode: 'paired', firstValues, secondValues,
+          mu: ttestMu.value, alternative: ttestAlternative.value, confLevel: ttestConfidence.value,
+        }, rs.tTest);
+      }
+      result = { kind: 'test', groups, values: testInfo.values, testInfo };
     } else if (['anova', 'nonparametric'].includes(section.value)) {
       const outcome = dataset.value.variables.find((v) => v.id === outcomeVariable.value);
       const grouping = dataset.value.variables.find((v) => v.id === groupVariable.value);
@@ -1914,9 +1943,14 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <div class="card-title"><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div>
         <div v-if="section==='descriptives'" class="form-field"><label for="analysis-variable">{{ t('variable') }}</label><select id="analysis-variable" v-model="analysisVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         <template v-else-if="section==='ttests'">
+          <div class="form-field"><label for="ttest-mode">{{ t('ttestMode') }}</label><select id="ttest-mode" v-model="ttestMode"><option value="independent">{{ t('ttestIndependent') }}</option><option value="oneSample">{{ t('ttestOneSample') }}</option><option value="paired">{{ t('ttestPaired') }}</option></select></div>
           <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-          <div class="form-field"><label for="group-variable">{{ t('group') }}</label><select id="group-variable" v-model="groupVariable"><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-          <div class="form-field"><label for="method">{{ t('method') }}</label><select id="method" v-model="method"><option value="welch">{{ t('welch') }}</option><option value="student">{{ t('student') }}</option></select></div>
+          <div v-if="ttestMode==='independent'" class="form-field"><label for="group-variable">{{ t('group') }}</label><select id="group-variable" v-model="groupVariable"><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div v-if="ttestMode==='paired'" class="form-field"><label for="paired-variable">{{ t('pairedWith') }}</label><select id="paired-variable" v-model="pairedVariable"><option value="">{{ t('selectVariable') }}</option><option v-for="v in numericVariables.filter(item => item.id !== outcomeVariable)" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div v-if="ttestMode==='independent'" class="form-field"><label for="method">{{ t('method') }}</label><select id="method" v-model="method"><option value="welch">{{ t('welch') }}</option><option value="student">{{ t('student') }}</option></select></div>
+          <div class="form-field"><label for="ttest-mu">{{ t(ttestMode==='oneSample' ? 'ttestNullMean' : 'ttestNullDifference') }}</label><input id="ttest-mu" type="number" step="any" v-model.number="ttestMu"></div>
+          <div class="form-field"><label for="ttest-alternative">{{ t('ttestAlternative') }}</label><select id="ttest-alternative" v-model="ttestAlternative"><option value="two.sided">{{ t('ttestTwoSided') }}</option><option value="less">{{ t('ttestLess') }}</option><option value="greater">{{ t('ttestGreater') }}</option></select></div>
+          <div class="form-field"><label for="ttest-confidence">{{ t('confidenceLevel') }}</label><input id="ttest-confidence" type="number" min="0.5" max="0.9999" step="0.01" v-model.number="ttestConfidence"></div>
         </template>
         <template v-else-if="['anova','nonparametric'].includes(section)">
           <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
