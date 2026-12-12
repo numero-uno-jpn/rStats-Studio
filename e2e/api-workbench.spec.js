@@ -113,6 +113,7 @@ test('coxme inline control exposes only iterMax', async ({ page }) => {
   await page.locator('.api-search input').fill('coxme');
   await page.getByRole('button', { name: 'coxme Guided' }).click();
   const control = page.locator('.api-option-field[data-option-key="control"]');
+  await control.locator('[data-option-enabled="control"]').check();
   await control.locator('.api-option-nested summary').click();
   await expect(control.locator('.api-option-child[data-option-key="iterMax"] input[type="number"]')).toBeVisible();
   await expect(control.locator('.api-option-child[data-option-key="eps"]')).toHaveCount(0);
@@ -124,6 +125,7 @@ test('factanal inline control exposes numeric arrays as typed list controls', as
   await page.locator('.api-search input').fill('factanal');
   await page.locator('.api-method').filter({ hasText: /^factanal/ }).click();
   const control = page.locator('.api-option-field[data-option-key="control"]');
+  await control.locator('[data-option-enabled="control"]').check();
   await control.locator('.api-option-nested summary').click();
   await expect(control.locator('.api-option-child[data-option-key="lower"] input[type="number"]')).toBeVisible();
   const start = control.locator('.api-option-child[data-option-key="start"]');
@@ -166,6 +168,7 @@ test('primitive numeric arrays use editable typed list controls and preserve For
   await page.locator('.api-search input').fill('factanal');
   await page.locator('.api-method').filter({ hasText: /^factanal/ }).click();
   const control = page.locator('.api-option-field[data-option-key="control"]');
+  await control.locator('[data-option-enabled="control"]').check();
   await control.locator('.api-option-nested summary').click();
   const start = control.locator('.api-option-child[data-option-key="start"]');
   await expect(start.locator('.api-array-editor')).toBeVisible();
