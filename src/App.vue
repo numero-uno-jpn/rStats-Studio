@@ -481,9 +481,10 @@ function loadLocal() {
     if (!raw) return;
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed.variables) && Array.isArray(parsed.rows)) {
-      dataset.value = { ...parsed, id: crypto.randomUUID(), rows: parsed.rows.map((row) => ({ ...row, __rowId: row.__rowId || crypto.randomUUID() })) };
-      applyDatasetDefaults(parsed);
-      if (Array.isArray(parsed.notebook)) analysisHistory.value = parsed.notebook;
+      const { notebook: savedNotebook, ...savedDataset } = parsed;
+      dataset.value = { ...savedDataset, id: crypto.randomUUID(), rows: savedDataset.rows.map((row) => ({ ...row, __rowId: row.__rowId || crypto.randomUUID() })) };
+      applyDatasetDefaults(savedDataset);
+      if (Array.isArray(savedNotebook)) analysisHistory.value = savedNotebook;
     }
   } catch {
     try { localStorage.removeItem('rStatsStudioProject'); } catch { /* Storage may be blocked. */ }
