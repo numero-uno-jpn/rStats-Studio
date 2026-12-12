@@ -94,7 +94,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
     <h3 id="network-meta-title">{{ t('networkComparisons') }}</h3>
     <p class="network-meta-hint">{{ t('networkReference') }}: <strong>{{ fit.referenceGroup || fit.trts[0] }}</strong></p>
     <div class="network-meta-table-wrap">
-      <table class="network-meta-table">
+      <table class="network-meta-table network-meta-estimates">
         <thead><tr><th scope="col">{{ t('treatment') }}</th><th scope="col">{{ t('metaCommon') }}</th><th scope="col">{{ t('metaRandom') }}</th><th scope="col">{{ t('metaPrediction') }}</th></tr></thead>
         <tbody>
           <tr v-for="row in rows" :key="row.treatment">
