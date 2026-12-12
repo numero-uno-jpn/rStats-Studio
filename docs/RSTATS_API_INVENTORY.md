@@ -28,6 +28,71 @@ Generated from the published declaration entry points of the pinned package rele
 | `/format` | 6 | Lazy-load on demand; catalogue all exports; expose documented inputs/options through the API workbench |
 | `/locales` | 6 | Lazy-load on demand; catalogue all exports; expose documented inputs/options through the API workbench |
 
+## Declaration metadata coverage audit
+
+Pinned declaration snapshot: `@numero-uno-jpn/rstats@1.44.0`. Counts below are **occurrences across exported overload signatures**, not counts of unique conceptual parameters or option keys.
+
+- Export occurrences with callable declaration signatures: **927 / 927**
+- Unique exported function names across entry points: **923**
+- Overload signatures: **1,040**
+- Positional parameter occurrences: **2,507**
+- Option-field occurrences: **2,823**
+- Optional parameter occurrences (including options objects): **746**
+- Optional positional parameter occurrences: **144**
+- Rest parameter occurrences: **15** across 13 exported functions
+
+### Positional argument kinds
+
+| Kind | Occurrences |
+|---|---:|
+| Generic JSON | 1,124 |
+| Dataset column / sample | 544 |
+| Number | 502 |
+| Data frame | 85 |
+| Vector | 66 |
+| Formula | 49 |
+| String | 37 |
+| Boolean | 32 |
+| Enum | 20 |
+| Callback / expression | 20 |
+| File / bytes | 13 |
+| Rest parameter | 15 |
+
+### Option-field kinds
+
+| Kind | Occurrences |
+|---|---:|
+| Number | 1,397 |
+| Boolean | 524 |
+| String | 332 |
+| Select / literal union | 286 |
+| Generic JSON / nested object | 284 |
+
+### Exported rest-parameter functions
+
+- `tests.anova(fits: LmFormulaResult[])`
+- `linalg.cbind(args: Operand[])` and `linalg.cbind(frames: DataFrame[])`
+- `linalg.rbind(args: Operand[])` and `linalg.rbind(frames: DataFrame[])`
+- `descriptive.completeCases(args: (MissingVector | DataFrame)[])`
+- `mixed.clmmAnova(fits: OrdinalLikelihoodFit[])`
+- `mixed.coxmeAnova(fits: (CoxmeResult | CoxphFormulaResult)[])`
+- `regression.multinomAnova(fits: MultinomResult[])`
+- `regression.polrAnova(fits: PolrResult[])`
+- `regression.clmAnova(rest: (OrdinalLikelihoodFit | ClmAnovaOptions)[])`
+- `regression.nlsAnova(fits: NlsResult[])`
+- `regression.loglmAnova(fits: LoglmResult[])`
+- `regression.glmNbAnova(fits: (GlmNbResult | GlmNbFormulaResult)[])`
+- `smoothing.anovaLoess(fits: LoessResult[])`
+
+The API Workbench now renders rest parameters as JSON arrays and expands their elements into positional arguments. A browser test exercises the real `linalg.cbind` rest signature through GUI → Formula → GUI and execution.
+
+### Interpretation and remaining gaps
+
+- Every declared export occurrence has an extracted signature, but signature extraction is not proof that every inferred type is semantically perfect.
+- Generic JSON remains the largest argument kind (1,124 occurrences); nested/union types and matrix-specific inference need further work.
+- The matrix editor is available as a manual GUI kind, but no declaration parameter was classified as a matrix in this snapshot.
+- Option-field occurrences repeat across overloads; deduplicated per-method option coverage will be audited separately.
+
 ## Export names by entry point
 ### Probability distributions (`/distributions`)
 
