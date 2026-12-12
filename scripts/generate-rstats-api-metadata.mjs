@@ -217,6 +217,16 @@ function parseInlineObjectFields(type) {
   }
   return fields.length ? fields : null;
 }
+function parseLiteralValue(part) {
+  const value = String(part).trim();
+  const quoted = value.match(/^(['"])([\\s\\S]*)\\1$/);
+  if (quoted) return quoted[2];
+  if (value === 'true') return true;
+  if (value === 'false') return false;
+  if (value === 'null') return null;
+  if (/^-?(?:\\d+\\.?\\d*|\\.\\d+)$/.test(value)) return Number(value);
+  return undefined;
+}
 function parseField(segment, source, bodyStart) {
   const trimmed = segment.trim();
   if (!trimmed || trimmed.startsWith('[')) return null;
@@ -228,7 +238,7 @@ function parseField(segment, source, bodyStart) {
   const doc = relative >= 0 ? precedingDoc(source, relative) : '';
   const type = match[3].trim();
   const description = docDescription(doc);
-  const literals = [...type.matchAll(/["']([^"']+)["']/g)].map((item) => item[1]);
+  const literals = valueParts.map(parseLiteralValue).filter((value) => value !== undefined);
   const unionParts = splitTopLevel(type, '|');
   const valueParts = unionParts.filter((part) => part.trim() !== 'undefined');
   const allowsUndefined = valueParts.length !== unionParts.length;
@@ -342,6 +352,17 @@ async function resolveOptionField(file, field, seen, ownerTypeName) {
     if (values?.length) {
       field.kind = 'select';
       field.values = values;
+    } else if (/\\(\\s*string\\s*&\\s*\\{\\s*\\}\\s*\\)/.test(field.type)) {
+      const aliases = [...field.type.matchAll(/\\b[A-Z][A-Za-z0-9_$]*\\b/g)].map((match) => match[0]);
+      const suggestions = [...(field.values || [])];
+      for (const alias of aliases) {
+        const aliasValues = await resolveStringLiteralAlias(file, alias);
+        if (aliasValues?.length) suggestions.push(...aliasValues);
+      }
+      if (suggestions.length) {
+        field.kind = 'string';
+        field.suggestions = [...new Set(suggestions)];
+      }
     }
   }
   if (!field.children?.length) {
