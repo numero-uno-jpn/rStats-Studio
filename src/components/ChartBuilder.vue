@@ -116,12 +116,14 @@ async function renderChart() {
       const valid = data.filter((row) => Number.isFinite(Number(row[yVariable.value.name])) && row[yVariable.value.name] !== null);
       if (!valid.length) throw new Error(t.value('chartNeedsTwoObservations'));
       if (!rStatsPlotModule) rStatsPlotModule = await loadRStatsPlot();
-      const groups = groupVariable.value
+      const observedGroups = groupVariable.value
         ? [...new Set(valid.map((row) => String(row[groupVariable.value.name])).filter((value) => value !== 'null' && value !== 'undefined' && value !== ''))]
-        : [t.value('allObservations')];
+        : [];
+      const useGrouping = Boolean(groupVariable.value && observedGroups.length);
+      const groups = useGrouping ? observedGroups : [t.value('allObservations')];
       const groupedValues = Object.fromEntries(groups.map((group) => [
         group,
-        valid.filter((row) => groupVariable.value ? String(row[groupVariable.value.name]) === group : true).map((row) => Number(row[yVariable.value.name])),
+        valid.filter((row) => useGrouping ? String(row[groupVariable.value.name]) === group : true).map((row) => Number(row[yVariable.value.name])),
       ]));
       const boxData = rStatsPlotModule.boxplotData(groupedValues);
       const boxes = boxData.layers.boxes;
@@ -133,7 +135,7 @@ async function renderChart() {
         Plot.tickY(boxes, { x: 'group', y: 'median', stroke: 'currentColor', strokeWidth: 2 }),
         Plot.dot(outliers, { x: 'group', y: 'y', fill: 'currentColor' }),
       ];
-      xLabel = groupVariable.value ? (groupVariable.value.label || groupVariable.value.name) : t.value('allObservations');
+      xLabel = useGrouping ? (groupVariable.value.label || groupVariable.value.name) : t.value('allObservations');
     } else if (chartType.value === 'scatter') {
       if (!xVariable.value || !yVariable.value || xVariable.value.id === yVariable.value.id) throw new Error(t.value('chartNeedsTwoNumeric'));
       needsNumericX = true;
