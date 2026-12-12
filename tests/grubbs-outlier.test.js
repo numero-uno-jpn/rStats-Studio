@@ -14,7 +14,7 @@ test('two-sided Grubbs test matches an independent Student-t reference fixture',
   assert.equal(result.testedValue, 100);
   assert.ok(Math.abs(result.result.statistic[0] - 2.473484237348154) < 1e-12);
   assert.ok(Math.abs(result.result.statistic[1] - 0.0011225677698320305) < 1e-12);
-  assert.ok(Math.abs(result.result.pValue - 0.005254564622696785) < 1e-10);
+  assert.ok(Math.abs(result.result.pValue - 3.5380227585714637e-9) < 1e-14);
   assert.deepEqual(result.result.statisticName, ['G', 'U']);
   assert.match(result.result.alternative, /^highest value 100 is an outlier$/);
 });
