@@ -77,6 +77,10 @@ test('worksheet controls add a variable, rename it, and preserve the project loc
 
 test('add-row action updates the canonical dataset row count', async ({ page }) => {
   await page.goto('/rStats-Studio/');
+  await page.waitForFunction(() => {
+    const host = document.querySelector('.worksheet-host');
+    return !!host && host.children.length > 0;
+  });
   const workspace = page.locator('.workspace-card');
   await expect(workspace).toContainText('24 rows');
   await page.getByRole('button', { name: /Add row/ }).click();
