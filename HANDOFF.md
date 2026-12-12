@@ -986,3 +986,18 @@ Audit the remaining union-shaped option declarations from the pinned rStats.js 1
 ### Next autonomous task
 
 Inspect the generated 1.44.0 metadata report for actual discriminated-union occurrences and add a browser test against a real exported method if one exists. Verify branch switching, nested branch fields, optional omission, raw-JSON round-trip, and engine execution. Then classify the remaining 545 union-shaped JSON fields by actual declaration shape and improve only cases whose alternatives can be represented losslessly; keep the generic JSON fallback for all ambiguous unions. Update the inventory counts and capability documentation from generated evidence.
+
+
+## Declaration-driven union audit and primitive union controls — checkpoint (2026-12-12)
+
+- Audited the pinned rStats.js 1.44.0 declaration metadata. No real exported option field is a discriminated object union with a common unique string-literal discriminator; the discriminator-based editor is retained as a safe future-proof capability, but there is no real API to use for a branch-editor engine test yet.
+- Added lossless controls for nullable number/string/boolean fields, scalar-or-array number/string fields, Sample-or-column-name inputs, boolean-or-number and boolean-or-numeric-vector inputs, number-or-string inputs, and nullable string-or-array inputs. Numeric literal unions now use selects with numeric values preserved as numbers.
+- Open string intersections such as `Alternative | (string & {})` use free-text input with declaration-derived datalist suggestions. The input remains unrestricted, preserving the open string contract rather than turning suggestions into a closed select.
+- Real API examples are covered by metadata/E2E tests: `powerTTest.n`, `poissonTest.T`, `powerTTest.alternative`, `lblTest.alternative`, `survfit.ctype`, `aov.weights`, `prcomp.center`, `density.bw`, `qcc.stdDev`, and `contrast.by`. The `poissonTest` formula execution is also covered.
+- The first union audit checkpoint found 153 unique remaining JSON union fields across 70 declaration types after nullable/scalar-array/open-string/numeric-literal promotion. A further conservative pass now handles additional mixed branches; exact post-pass counts must be taken from the latest CI generator output.
+- `npm test` and production build passed on commit `edb56b7460570b7773943ad180fd8bdd6376c6d5`; its browser job was cancelled by the next push. The latest full successful Pages workflow is `48961753132` (all Node tests, build, browser tests, artifact upload, and deploy passed) but it predates the newest mixed-union extension. Latest workflow `48962834948` for branch head `3eef0334d5734b93d7020a63d712da18fad18c91` was pending when this checkpoint was written; recheck it before claiming current-head verification.
+- Continue only with declaration-proven lossless patterns. Keep nested arrays, nullable array elements, opaque named unions, and complex object/scalar unions on JSON until their exact runtime representation can be represented without coercion.
+
+### Next autonomous task
+
+Verify the latest-head workflow. Fix any metadata, UI, or browser failures. Once green, update the inventory with the final generated option-kind/union counts, then continue auditing the remaining union types for a small number of safe, high-value editor patterns. Keep HANDOFF.md and PROGRESS.md synchronized after each completed milestone.
