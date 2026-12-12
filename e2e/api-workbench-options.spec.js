@@ -111,3 +111,21 @@ test('API Workbench preserves number, literal-string, and numeric-vector union v
   await breaks.locator('.api-array-item input').last().fill('8');
   await expect(options).toHaveValue(/"breaks":\s*\[8\]/);
 });
+
+test('API Workbench mixed literal selects preserve numeric and boolean values', async ({ page }) => {
+  await openApiLab(page);
+  await page.locator('.api-area-select select').selectOption('mixed');
+  await page.locator('.api-method').filter({ hasText: /^lmerAnova/ }).click();
+
+  const type = page.locator('.api-option-field[data-option-key="type"]');
+  await type.locator('[data-option-enabled="type"]').check();
+  await type.locator('select').selectOption('2');
+  await expect(page.locator('.api-options textarea')).toHaveValue(/"type": 2/);
+
+  await page.locator('.api-area-select select').selectOption('tests');
+  await page.locator('.api-method').filter({ hasText: /^glmAnova/ }).click();
+  const testOption = page.locator('.api-option-field[data-option-key="test"]');
+  await testOption.locator('[data-option-enabled="test"]').check();
+  await testOption.locator('select').selectOption('false');
+  await expect(page.locator('.api-options textarea')).toHaveValue(/"test": false/);
+});
