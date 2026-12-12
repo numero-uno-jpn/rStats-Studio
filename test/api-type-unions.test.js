@@ -35,6 +35,7 @@ test('does not infer a discriminator when values overlap or are not string liter
 
 test('classifies only simple unions with lossless primitive editors', () => {
   assert.equal(classifySimpleUnionBranches(['number','null']), 'nullableNumber');
+  assert.equal(classifySimpleUnionBranches(['EffectSize','null']), 'nullableNumberOrString');
   assert.equal(classifySimpleUnionBranches(['string','null']), 'nullableString');
   assert.equal(classifySimpleUnionBranches(['boolean','null']), 'nullableBoolean');
   assert.equal(classifySimpleUnionBranches(['Float64Array','readonly number[]']), 'array');
