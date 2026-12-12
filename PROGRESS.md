@@ -681,3 +681,14 @@ Next: audit the remaining pinned rStats.js time-series APIs and identify the nex
 - ETS forecasting is implemented and deployed. Manual and automatic ARIMA remain available.
 
 Next: add a guided residual-diagnostics workflow using rStats.js `checkresiduals()`, ACF/PACF, and `accuracy()`; verify the exact output contracts and missing-data semantics before implementing. Preserve native calculations, localized `format()` output, and the API Workbench as the advanced fallback.
+
+
+### ETS residual diagnostics and accuracy — verified and deployed (2026-12-12)
+
+- Extended ETS results with rStats.js `checkresiduals()` (Ljung–Box test), `acf()`, `pacf()`, and `accuracy()`. Studio displays the returned statistic, degrees of freedom, p-value, selected lag, in-sample ME/RMSE/MAE/MAPE/MASE/ACF1, and residual ACF/PACF bar charts.
+- The diagnostic APIs are called directly; Studio does not recompute autocorrelations, Ljung–Box statistics, accuracy measures, or confidence bounds. Residual ACF/PACF use the library's pairwise missing-value policy; the Ljung–Box function applies its documented trimming/interpolation behavior.
+- Added Node coverage for the ETS fit/forecast, Ljung–Box, accuracy, ACF and PACF contracts, plus Playwright coverage for diagnostic rendering and Japanese localization.
+- Verified source head: `becdf22793adee3c60874fcdbfc5284eb99e5ea9`. GitHub Actions run `48941399965` passed Node tests, Vite production build, **44/44 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150526996173`; deploy job `150527420495`.
+- ETS fit, forecast, and residual diagnostics are complete and deployed.
+
+Next: add a guided rolling-origin forecast validation workflow using rStats.js `tsCV()` and `accuracy()`. First verify how the library handles early origins and failed fits; expose forecast model family, horizon, training window policy, and summary metrics without duplicating fitting or accuracy calculations.
