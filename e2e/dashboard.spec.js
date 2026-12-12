@@ -866,3 +866,24 @@ test('TSLM trend and seasonal regression joins rolling-origin comparison with pr
   await expect(results).toContainText('予測モデルの比較');
   await page.locator('#locale-select').selectOption('en');
 });
+
+
+test('ETS joins rolling-origin comparison and preserves engine prediction intervals', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
+  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
+  await page.getByRole('button', { name:'Load synthetic ETS model comparison example' }).click();
+  await expect(page.locator('#fc-ets-model')).toHaveValue('AAA');
+  await page.locator('.run-button').click();
+  const results=page.locator('.forecast-comparison-results');
+  await expect(results).toBeVisible({timeout:30000});
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
+  const etsRows=results.locator('.forecast-future-table tbody tr').filter({hasText:'ets'});
+  await expect(etsRows).toHaveCount(6);
+  await expect(etsRows.first().locator('td').nth(2)).not.toHaveText('—');
+  await expect(etsRows.first().locator('td').nth(3)).not.toHaveText('—');
+  await expect(results).toContainText('ETS(A,A,A)');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('予測モデルの比較');
+  await page.locator('#locale-select').selectOption('en');
+});

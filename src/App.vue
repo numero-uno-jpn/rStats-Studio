@@ -95,7 +95,7 @@ const spectrumNaAction = ref('fail'), spectrumLogY = ref(false), spectrumCpgramE
 const spectrumSmoothingMode = ref('spans'), spectrumSpans = ref('3,3'), spectrumKernelType = ref('modified.daniell'), spectrumKernelM = ref('1,1'), spectrumKernelR = ref(2), spectrumKernelCoefficients = ref('0.5,0.25');
 const spectrumArMethod = ref('yule-walker'), spectrumArOrder = ref(''), spectrumNFreq = ref(256);
 const forecastCompareDefaultMethods = ['meanf','rwf','naive','snaive','ses','holt','hw','thetaf','stlf','tslm'];
-const forecastCompareAvailableMethods = [...forecastCompareDefaultMethods,'croston','croston-sba','croston-sbj'];
+const forecastCompareAvailableMethods = [...forecastCompareDefaultMethods,'ets','croston','croston-sba','croston-sbj'];
 const forecastCompareModels = ref([...forecastCompareDefaultMethods]);
 const forecastCompareValueVariable = ref(''), forecastCompareOrderVariable = ref('');
 const forecastCompareFrequency = ref(12), forecastCompareHorizon = ref(3), forecastCompareInitialWindow = ref(30), forecastCompareLevel = ref(95);
@@ -727,6 +727,19 @@ function loadForecastComparisonExample() {
   forecastCompareTslmTrend.value = true; forecastCompareTslmSeason.value = true;
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
+function loadEtsComparisonExample() {
+  dataset.value = { ...createEtsSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  forecastCompareValueVariable.value = 'value'; forecastCompareOrderVariable.value = 'period';
+  forecastCompareFrequency.value = 12; forecastCompareHorizon.value = 6; forecastCompareInitialWindow.value = 30; forecastCompareLevel.value = 95;
+  forecastCompareModels.value = ['meanf','naive','ets']; forecastCompareReference.value = 'naive';
+  forecastCompareAlternative.value = 'two.sided'; forecastComparePower.value = 2;
+  etsModel.value = 'AAA'; etsDamped.value = 'no'; etsIc.value = 'aicc'; etsOptCrit.value = 'lik';
+  etsNmse.value = 3; etsLambda.value = ''; etsAlpha.value = ''; etsBeta.value = ''; etsGamma.value = ''; etsPhi.value = '';
+  etsAdditiveOnly.value = false; etsAllowMultiplicativeTrend.value = false; etsRestrict.value = true;
+  etsForecastBiasAdj.value = false; etsNpaths.value = ''; etsSeed.value = '';
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
 function loadTslmExample() {
   dataset.value = { ...createTslmSampleDataset(), revision: dataset.value.revision + 1 };
   applyDatasetDefaults(dataset.value);
@@ -1223,15 +1236,37 @@ async function runAnalysis() {
         ...(selectedMethods.includes('stlf')?[2*frequency+1]:[]),
         ...(selectedMethods.includes('tslm')&&forecastCompareTslmSeason.value?[frequency+2]:[]),
         ...(selectedMethods.includes('tslm')&&!forecastCompareTslmSeason.value&&forecastCompareTslmTrend.value?[3]:[]),
-        ...(selectedMethods.includes('tslm')&&!forecastCompareTslmSeason.value&&!forecastCompareTslmTrend.value?[2]:[]));
+        ...(selectedMethods.includes('tslm')&&!forecastCompareTslmSeason.value&&!forecastCompareTslmTrend.value?[2]:[]),
+        ...(selectedMethods.includes('ets')&&String(etsModel.value).toUpperCase()[2]!=='N'&&frequency>1?[2*frequency]:[]));
       if (initialWindow<minimumWindow || (selectedMethods.includes('stlf')&&frequency<=1) || (selectedMethods.includes('hw')&&frequency<=1) ||
         (selectedMethods.includes('tslm')&&forecastCompareTslmSeason.value&&frequency<=1)) throw new Error(t('forecastCompareInvalidOptions'));
+      const etsEnabled=selectedMethods.includes('ets');
+      const etsModelCode=String(etsModel.value).toUpperCase();
+      const etsLambda=etsLambda.value===''?undefined:Number(etsLambda.value);
+      const etsNmseValue=Number(etsNmse.value);
+      const etsFixed={alpha:etsAlpha.value===''?undefined:Number(etsAlpha.value),beta:etsBeta.value===''?undefined:Number(etsBeta.value),
+        gamma:etsGamma.value===''?undefined:Number(etsGamma.value),phi:etsPhi.value===''?undefined:Number(etsPhi.value)};
+      const etsNpathsValue=etsNpaths.value===''?undefined:Number(etsNpaths.value);
+      const etsSeedValue=etsSeed.value===''?undefined:Number(etsSeed.value);
+      if(etsEnabled&&(!/^[AMZ][ANMZ][ANMZ]$/.test(etsModelCode)||
+        (etsDamped.value==='yes'&&etsModelCode[1]==='N')||
+        (etsModelCode.includes('M')&&values.some(v=>Number.isFinite(v)&&v<=0))||
+        (etsLambda!==undefined&&(!Number.isFinite(etsLambda)||values.some(v=>Number.isFinite(v)&&v<=0)))||
+        !Number.isInteger(etsNmseValue)||etsNmseValue<1||etsNmseValue>30||
+        Object.values(etsFixed).some(v=>v!==undefined&&!Number.isFinite(v))||
+        (etsNpathsValue!==undefined&&(!Number.isInteger(etsNpathsValue)||etsNpathsValue<1))||
+        (etsSeedValue!==undefined&&!Number.isInteger(etsSeedValue)))) throw new Error(t('etsInvalidForecastOptions'));
       const sesAlphaText=String(forecastCompareSesAlpha.value).trim();
       const sesAlpha=sesAlphaText===''?undefined:Number(sesAlphaText);
       if (sesAlpha!==undefined&&(!Number.isFinite(sesAlpha)||sesAlpha<0||sesAlpha>1)) throw new Error(t('forecastCompareInvalidOptions'));
       const timeSeriesApi=await loadRStatsTimeSeries();
       const methodOptions=(id,h) => {
         if(id==='tslm') return {frequency,trend:forecastCompareTslmTrend.value,season:forecastCompareTslmSeason.value};
+        if(id==='ets') return {frequency,model:etsModelCode,ic:etsIc.value,nmse:etsNmseValue,optCrit:etsOptCrit.value,
+          additiveOnly:etsAdditiveOnly.value,allowMultiplicativeTrend:etsAllowMultiplicativeTrend.value,restrict:etsRestrict.value,biasadj:etsForecastBiasAdj.value,
+          ...(etsDamped.value==='auto'?{}:{damped:etsDamped.value==='yes'}),...(etsLambda===undefined?{}:{lambda:etsLambda}),
+          ...(etsFixed.alpha===undefined?{}:{alpha:etsFixed.alpha}),...(etsFixed.beta===undefined?{}:{beta:etsFixed.beta}),
+          ...(etsFixed.gamma===undefined?{}:{gamma:etsFixed.gamma}),...(etsFixed.phi===undefined?{}:{phi:etsFixed.phi})};
         if(id.startsWith('croston')) return {h,alpha:crostonAlpha,type:id==='croston'?'croston':id==='croston-sba'?'sba':'sbj'};
         const options={h,level:[level]};
         if (id==='rwf') options.drift=forecastCompareDrift.value;
@@ -1241,6 +1276,8 @@ async function runAnalysis() {
         if (id==='hw') { options.initial=forecastCompareHwInitial.value; options.seasonal=forecastCompareHwSeasonal.value; options.damped=forecastCompareHwDamped.value; }
         return options;
       };
+      const etsForecastOptions=(h)=>({h,level:[level],biasadj:etsForecastBiasAdj.value,
+        ...(etsNpathsValue===undefined?{}:{npaths:etsNpathsValue}),...(etsSeedValue===undefined?{}:{seed:etsSeedValue})});
       const longestSegment=(isValid) => {
         let best={start:-1,length:0},start=-1;
         for(let i=0;i<values.length;i++){
@@ -1252,19 +1289,24 @@ async function runAnalysis() {
       };
       const methodRuns=[];
       for(const id of selectedMethods){
-        const forecastFunction=id==='tslm'?null:(id.startsWith('croston')?timeSeriesApi.croston:timeSeriesApi[id]);
+        const forecastFunction=(id==='tslm'||id==='ets')?null:(id.startsWith('croston')?timeSeriesApi.croston:timeSeriesApi[id]);
         let initialFit=null;
         const errors=timeSeriesApi.tsCV(values,(training,h)=>{
           if(training.length<initialWindow)return Array.from({length:h},()=>NaN);
-          const fit=id==='tslm'?timeSeriesApi.tslm(training,methodOptions(id,h)):forecastFunction(training,methodOptions(id,h));
+          const fit=id==='tslm'?timeSeriesApi.tslm(training,methodOptions(id,h)):
+            id==='ets'?timeSeriesApi.ets(training,methodOptions(id,h)):forecastFunction(training,methodOptions(id,h));
           if(training.length===initialWindow)initialFit=fit;
-          return id==='tslm'?fit.forecast(h,[level]).mean:fit.mean;
+          return id==='tslm'?fit.forecast(h,[level]).mean:
+            id==='ets'?timeSeriesApi.forecastEts(fit,etsForecastOptions(h)).mean:fit.mean;
         },{h:horizon});
         let forecast=null,forecastError='';
         try{
           if(id==='tslm'){
             const fit=timeSeriesApi.tslm(values,methodOptions(id,horizon));
             forecast={...fit.forecast(horizon,[level]),method:'TSLM'};
+          }else if(id==='ets'){
+            const fit=timeSeriesApi.ets(values,methodOptions(id,horizon));
+            forecast=timeSeriesApi.forecastEts(fit,etsForecastOptions(horizon));
           }else forecast=forecastFunction(values,methodOptions(id,horizon));
         }catch(error){forecastError=error.message||String(error);}
         const accuracyByHorizon=Array.from({length:horizon},(_,k)=>{
@@ -1928,6 +1970,26 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
             <div class="form-field"><label for="fc-croston-alpha">{{ t('forecastCompareCrostonAlpha') }}</label><input id="fc-croston-alpha" v-model.number="forecastCompareCrostonAlpha" type="number" min="0" max="1" step="0.01"></div>
             <p class="form-hint">{{ t('forecastCompareCrostonHint') }}</p>
           </template>
+          <template v-if="forecastCompareModels.includes('ets')">
+            <div class="form-field"><label for="fc-ets-model">{{ t('etsModel') }}</label><select id="fc-ets-model" v-model="etsModel"><option value="ZZZ">ZZZ — {{ t('etsAutomatic') }}</option><option v-for="model in etsModelChoices.filter(value => value !== 'ZZZ')" :key="model" :value="model">{{ model }}</option></select></div>
+            <div class="form-field"><label for="fc-ets-damped">{{ t('etsDamped') }}</label><select id="fc-ets-damped" v-model="etsDamped"><option value="auto">{{ t('automatic') }}</option><option value="yes">{{ t('yes') }}</option><option value="no">{{ t('no') }}</option></select></div>
+            <div class="form-grid two-columns">
+              <div class="form-field"><label for="fc-ets-ic">{{ t('etsInformationCriterion') }}</label><select id="fc-ets-ic" v-model="etsIc"><option value="aicc">AICc</option><option value="aic">AIC</option><option value="bic">BIC</option></select></div>
+              <div class="form-field"><label for="fc-ets-optcrit">{{ t('etsEstimationCriterion') }}</label><select id="fc-ets-optcrit" v-model="etsOptCrit"><option value="lik">{{ t('etsLikelihood') }}</option><option value="mse">{{ t('etsOneStepMse') }}</option></select></div>
+              <div class="form-field"><label for="fc-ets-nmse">{{ t('etsNmse') }}</label><input id="fc-ets-nmse" v-model.number="etsNmse" type="number" min="1" max="30" step="1"></div>
+              <div class="form-field"><label for="fc-ets-lambda">{{ t('etsBoxCoxLambda') }}</label><input id="fc-ets-lambda" v-model="etsLambda" type="number" step="any" :placeholder="t('etsNoTransform')"></div>
+              <div class="form-field"><label for="fc-ets-alpha">alpha ({{ t('etsOptionalFixed') }})</label><input id="fc-ets-alpha" v-model="etsAlpha" type="number" min="0" max="1" step="any"></div>
+              <div class="form-field"><label for="fc-ets-beta">beta ({{ t('etsOptionalFixed') }})</label><input id="fc-ets-beta" v-model="etsBeta" type="number" min="0" max="1" step="any"></div>
+              <div class="form-field"><label for="fc-ets-gamma">gamma ({{ t('etsOptionalFixed') }})</label><input id="fc-ets-gamma" v-model="etsGamma" type="number" min="0" max="1" step="any"></div>
+              <div class="form-field"><label for="fc-ets-phi">phi ({{ t('etsOptionalFixed') }})</label><input id="fc-ets-phi" v-model="etsPhi" type="number" min="0" max="1" step="any"></div>
+              <div class="form-field"><label for="fc-ets-npaths">{{ t('etsSimulationPaths') }}</label><input id="fc-ets-npaths" v-model="etsNpaths" type="number" min="1" step="1"></div>
+              <div class="form-field"><label for="fc-ets-seed">{{ t('etsRandomSeed') }}</label><input id="fc-ets-seed" v-model="etsSeed" type="number" step="1"></div>
+            </div>
+            <label class="checkbox-field"><input v-model="etsAdditiveOnly" type="checkbox"> {{ t('etsAdditiveOnly') }}</label>
+            <label class="checkbox-field"><input v-model="etsAllowMultiplicativeTrend" type="checkbox"> {{ t('etsAllowMultiplicativeTrend') }}</label>
+            <label class="checkbox-field"><input v-model="etsRestrict" type="checkbox"> {{ t('etsRestrict') }}</label>
+            <label class="checkbox-field"><input v-model="etsForecastBiasAdj" type="checkbox"> {{ t('etsForecastBiasAdj') }}</label>
+          </template>
           <template v-if="forecastCompareModels.includes('tslm')">
             <label class="checkbox-field"><input v-model="forecastCompareTslmTrend" type="checkbox"> {{ t('forecastCompareTslmTrend') }}</label>
             <label class="checkbox-field"><input v-model="forecastCompareTslmSeason" type="checkbox"> {{ t('forecastCompareTslmSeason') }}</label>
@@ -1950,6 +2012,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           </template>
           <p class="form-hint">{{ t('forecastCompareHint') }}</p>
           <button type="button" class="secondary-button" @click="loadForecastComparisonExample">{{ t('forecastCompareLoadExample') }}</button>
+          <button type="button" class="secondary-button" @click="loadEtsComparisonExample">{{ t('forecastCompareEtsExample') }}</button>
           <button type="button" class="secondary-button" @click="loadTslmExample">{{ t('forecastCompareTslmExample') }}</button>
           <button type="button" class="secondary-button" @click="loadCrostonExample">{{ t('forecastCompareIntermittentExample') }}</button>
         </template>
