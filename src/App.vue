@@ -430,7 +430,7 @@ function formatPublicationBiasSummary(test, trimfill, localeCode, exponentiate) 
     t('metaCommon') + ': ' + fmt(trimfill.meta['TE.common']) + ' (' + fmt(trimfill.meta['lower.common']) + ', ' + fmt(trimfill.meta['upper.common']) + ')',
     t('metaRandom') + ': ' + fmt(trimfill.meta['TE.random']) + ' (' + fmt(trimfill.meta['lower.random']) + ', ' + fmt(trimfill.meta['upper.random']) + ')');
   if (test.warnings?.length || trimfill?.warnings?.length) lines.push('', ...new Set([...(test.warnings || []), ...(trimfill?.warnings || [])]));
-  return lines.join('\\n');
+  return lines.join('\n');
 }
 function formatMetaSubgroupSummary(fit, localeCode, exponentiate, subgroupName) {
   const t = createTranslator(localeCode);
@@ -1079,7 +1079,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
       </aside>
       <div class="results-card">
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button></div></div>
