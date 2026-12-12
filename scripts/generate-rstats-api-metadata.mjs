@@ -345,7 +345,7 @@ async function resolveStringLiteralAlias(file, typeName, seen = new Set()) {
   const target = parseImports(source, file).get(typeName);
   return target ? resolveStringLiteralAlias(target, typeName, seen) : null;
 }
-async function resolveOptionField(file, field, seen, ownerTypeName) {
+async function resolveOptionField(file, field, seen, ownerTypeName, source) {
   if (field.kind === 'json' && /^[A-Z][A-Za-z0-9_$]*$/.test(field.type || '')) {
     const aliasType = await resolveTypeAlias(file, field.type);
     if (aliasType) {
@@ -358,10 +358,13 @@ async function resolveOptionField(file, field, seen, ownerTypeName) {
   }
   if (field.kind === 'json') {
     const aliasArray = field.type.match(/^([A-Z][A-Za-z0-9_$]*)\\s*\\|\\s*readonly\\s+([A-Z][A-Za-z0-9_$]*)\\[\\]$/);
-    if (field.type.includes('AovEzEffectSize')) console.log('DEBUG AovEz alias array', file, field.type, aliasArray);
     if (aliasArray && aliasArray[1] === aliasArray[2]) {
-      const aliasType = await resolveTypeAlias(file, aliasArray[1]);
-      if (field.type.includes('AovEzEffectSize')) console.log('DEBUG AovEz alias type', aliasType);
+      const localAliasPattern = new RegExp('(?:export\\s+)?type\\s+' + escapeRegExp(aliasArray[1]) + '\\b\\s*=', 'm');
+      const localAliasMatch = localAliasPattern.exec(source || '');
+      const localAliasType = localAliasMatch
+        ? (source || '').slice(localAliasMatch.index + localAliasMatch[0].length, findStatementEnd(source, localAliasMatch.index + localAliasMatch[0].length)).trim()
+        : null;
+      const aliasType = localAliasType || await resolveTypeAlias(file, aliasArray[1]);
       const values = aliasType
         ? splitTopLevel(aliasType, '|').map(parseLiteralValue).filter((value) => typeof value === 'string')
         : [];
@@ -374,7 +377,7 @@ async function resolveOptionField(file, field, seen, ownerTypeName) {
   }
   if (field.kind === 'discriminatedUnion') {
     for (const variant of field.variants || []) {
-      for (const child of variant.fields || []) await resolveOptionField(file, child, new Set(seen), ownerTypeName);
+      for (const child of variant.fields || []) await resolveOptionField(file, child, new Set(seen), ownerTypeName, source);
     }
     return;
   }
@@ -475,7 +478,7 @@ async function resolveOptionType(file, typeName, seen = new Set()) {
   const unique = new Map();
   for (const field of fields) unique.set(field.key, field);
   const resolvedFields = [...unique.values()];
-  for (const field of resolvedFields) await resolveOptionField(file, field, seen, typeName);
+  for (const field of resolvedFields) await resolveOptionField(file, field, seen, typeName, source);
   return resolvedFields;
 }
 function optionTypeNames(type) {
