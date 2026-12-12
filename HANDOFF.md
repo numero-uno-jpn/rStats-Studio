@@ -1277,3 +1277,12 @@ The requested audit is complete. Do not restart the baseline audit.
 - Added Playwright scenario in `e2e/dashboard.spec.js` for edit, duplicate, reorder, delete, and reload persistence.
 - CI is NOT verified. The only observed run, `49035966659`, was cancelled before Node tests/build/Playwright; latest code/PR heads have no reported status checks. Do not claim green.
 - Resume: obtain a full CI run for current PR head. Then restore a block's full saved options into analysis controls and implement in-place rerun with execution ID + dataset/spec revision guards. P2 selective data-dependency recomputation follows only after P1 is validated. Details in `PROGRESS.md`.
+
+
+## Immediate handoff — Notebook duplication fix (2026-12-13)
+
+- Branch: `work/vue3-dashboard-foundation`; fix commit: `d5f81d69144ca799f3ceb827e4f755060966e7f8`. PR #1 remains Draft/open/unmerged; never merge, mark ready, or write to `main`.
+- CI run `49036270539`: Node tests and Vite build passed; Playwright had 72/73 passing. The failing test was Research Notebook duplication: list count stayed at 1 after clicking Duplicate.
+- Root cause: the UI passed Vue's reactive `analysisHistory.value` proxy into a service that uses `structuredClone`; structuredClone rejects proxies. Fixed by importing `toRaw` from Vue and passing `toRaw(analysisHistory.value)` to the pure duplication service. This preserves deep-cloned options and reactivity after assigning the returned array back to the ref.
+- The fix has not yet been verified by CI. Check the latest workflow run for commit `d5f81d69144ca799f3ceb827e4f755060966e7f8`; do not weaken E2E assertions.
+- Next task after green CI: restore all saved analysis options when selecting an older Notebook block. Build an explicit map of analysis-control refs; exclude dataset, selected worksheet state, locale, section, result/history, and transient UI refs. Extend options snapshots beyond the current partial list (currently about 92 saved fields) to cover every active analysis control, including time-series / spectrum / forecast-comparison / decomposition / stationarity settings. Add pure snapshot/restore tests and E2E checks for restoring representative values from multiple analysis families. Then add same-block rerun with execution/revision guards; only after P1 is validated proceed to P2 selective dependency recomputation.
