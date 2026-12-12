@@ -290,7 +290,7 @@ function parseField(segment, source, bodyStart) {
       if (children.length) kind = 'object';
     }
   }
-  const unionItemKind = ['numberOrArray','numberArrayOrString','booleanOrArray'].includes(kind) ? 'number' : ['stringOrArray','nullableStringOrArray','booleanOrStringArray'].includes(kind) ? 'string' : kind === 'booleanOrBooleanArray' ? 'boolean' : null;
+  const unionItemKind = ['numberOrArray','numberArrayOrString','booleanOrArray','numberStringOrArray'].includes(kind) ? 'number' : ['stringOrArray','nullableStringOrArray','booleanOrStringArray'].includes(kind) ? (/readonly\\s+number\\s*\\[\\]/.test(type) || /Sample/.test(type) ? 'number' : 'string') : kind === 'booleanOrBooleanArray' ? 'boolean' : null;
   return { key:name, optional:Boolean(match[2]) || allowsUndefined, type, kind, ...((itemKind || unionItemKind) ? { itemKind:itemKind || unionItemKind } : {}), ...(recordValueType ? { recordValueType } : {}), values:[...new Set(literals)], default:parseDefault(description), description, ...(children.length ? { children } : {}), ...(discriminator ? { discriminator, variants } : {}) };
 }
 async function resolveStringLiteralUnion(file, type, seen = new Set()) {
@@ -345,6 +345,31 @@ async function resolveStringLiteralAlias(file, typeName, seen = new Set()) {
   const target = parseImports(source, file).get(typeName);
   return target ? resolveStringLiteralAlias(target, typeName, seen) : null;
 }
+async function resolveLiteralUnionValues(file, type) {
+  const parts = splitTopLevel(type, '|').map((part) => part.trim()).filter((part) => part !== 'undefined');
+  if (parts.length < 2) return null;
+  const values = [];
+  for (const part of parts) {
+    if (part === 'boolean') {
+      values.push(true, false);
+      continue;
+    }
+    const literal = parseLiteralValue(part);
+    if (literal !== undefined) {
+      values.push(literal);
+      continue;
+    }
+    if (/^[A-Z][A-Za-z0-9_$]*$/.test(part)) {
+      const aliasValues = await resolveStringLiteralAlias(file, part);
+      if (!aliasValues?.length) return null;
+      values.push(...aliasValues);
+      continue;
+    }
+    return null;
+  }
+  return [...new Map(values.map((value) => [JSON.stringify(value), value])).values()];
+}
+
 async function resolveOptionField(file, field, seen, ownerTypeName, source) {
   if (field.kind === 'json' && /^[A-Z][A-Za-z0-9_$]*$/.test(field.type || '')) {
     const aliasType = await resolveTypeAlias(file, field.type);
@@ -398,6 +423,27 @@ async function resolveOptionField(file, field, seen, ownerTypeName, source) {
       if (values?.length) {
         field.itemKind = 'string';
         field.suggestions = values;
+      }
+    }
+  }
+  if (field.kind === 'json') {
+    const literalValues = await resolveLiteralUnionValues(file, field.type);
+    if (literalValues?.length) {
+      field.kind = 'select';
+      field.values = literalValues;
+    }
+  }
+  if (field.kind === 'json') {
+    // A closed string literal choice combined with Sample (readonly number[] | Float64Array)
+    // can be represented as a string-or-numeric-vector editor without changing element types.
+    const parts = splitTopLevel(field.type, '|').map((part) => part.trim());
+    if (parts.includes('Sample') && parts.some((part) => /^["']/.test(part)) &&
+        parts.filter((part) => part !== 'Sample').every((part) => /^["'][\s\S]*["']$/.test(part))) {
+      const sampleType = await resolveTypeAlias(file, 'Sample');
+      if (sampleType && /readonly\s+number\s*\[\]/.test(sampleType) && /Float64Array/.test(sampleType)) {
+        field.kind = 'stringOrArray';
+        field.itemKind = 'number';
+        field.suggestions = parts.filter((part) => /^["']/.test(part)).map((part) => parseLiteralValue(part));
       }
     }
   }
