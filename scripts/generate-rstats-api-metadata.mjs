@@ -290,7 +290,7 @@ function parseField(segment, source, bodyStart) {
       if (children.length) kind = 'object';
     }
   }
-  const unionItemKind = ['numberOrArray','numberArrayOrString','booleanOrArray','numberStringOrArray'].includes(kind) ? 'number' : ['stringOrArray','nullableStringOrArray','booleanOrStringArray'].includes(kind) ? (/readonly\s+number\s*\[\]/.test(type) || /Sample/.test(type) ? 'number' : 'string') : kind === 'booleanOrBooleanArray' ? 'boolean' : null;
+  const unionItemKind = (kind === 'array' && (/readonly\s+number\s*\[\]/.test(type) || /Float64Array/.test(type))) || ['numberOrArray','numberArrayOrString','booleanOrArray','numberStringOrArray'].includes(kind) ? 'number' : ['stringOrArray','nullableStringOrArray','booleanOrStringArray'].includes(kind) ? (/readonly\s+number\s*\[\]/.test(type) || /Sample/.test(type) ? 'number' : 'string') : kind === 'booleanOrBooleanArray' ? 'boolean' : null;
   return { key:name, optional:Boolean(match[2]) || allowsUndefined, type, kind, ...((itemKind || unionItemKind) ? { itemKind:itemKind || unionItemKind } : {}), ...(recordValueType ? { recordValueType } : {}), values:[...new Set(literals)], default:parseDefault(description), description, ...(children.length ? { children } : {}), ...(discriminator ? { discriminator, variants } : {}) };
 }
 async function resolveStringLiteralUnion(file, type, seen = new Set()) {
