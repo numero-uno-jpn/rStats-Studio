@@ -620,7 +620,7 @@ test('ETS workflow selects a model, fits the series, and renders forecast interv
   await expect(page.locator('#ets-value-variable')).toHaveValue('value');
   await expect(page.locator('#ets-order-variable')).toHaveValue('period');
   await expect(page.locator('#ets-frequency')).toHaveValue('12');
-  await expect(page.locator('#ets-model')).toHaveValue('ZZZ');
+  await expect(page.locator('#ets-model')).toHaveValue('ZZN');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('ETS forecasting', { timeout: 30000 });
   const results = page.locator('.ets-results');
