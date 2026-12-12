@@ -227,7 +227,9 @@ test('generated declaration metadata provides signatures and option fields', () 
   assert.deepEqual(rngKind?.options.map((option) => option.value), ['Mersenne-Twister',"L'Ecuyer-CMRG",'default']);
   const glmSchema = getGeneratedOptionSchema('tests','glm');
   assert.equal(glmSchema?.fields.find((field) => field.key === 'link')?.type, 'json', 'GlmLink object union must remain JSON');
-  assert.equal(getGeneratedOptionSchema('tests','corTest')?.fields.find((field) => field.key === 'method')?.type, 'json', 'open string intersections must remain JSON');
+  const correlationMethod = getGeneratedOptionSchema('tests','corTest')?.fields.find((field) => field.key === 'method');
+  assert.equal(correlationMethod?.type, 'string', 'open string intersections use a free-text control');
+  assert.deepEqual(correlationMethod?.suggestions, ['pearson','kendall','spearman']);
   const uniqueOptionFieldCount = apiAreas.reduce((sum, area) => sum + area.names.reduce((count, name) => count + (getGeneratedOptionSchema(area.id, name)?.fields.length || 0), 0), 0);
   const nestedObjectFieldCount = apiAreas.reduce((sum, area) => sum + area.names.reduce((count, name) => count + (getGeneratedOptionSchema(area.id, name)?.fields.filter((field) => field.type === 'object' && field.children?.length).length || 0), 0), 0);
   assert.equal(nestedObjectFieldCount, 18, 'all declaration-derived nested option fields must be exposed recursively');
