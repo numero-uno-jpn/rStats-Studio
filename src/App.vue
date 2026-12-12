@@ -995,6 +995,10 @@ async function runAnalysis() {
       const frequency = Number(tscvFrequency.value), horizon = Number(tscvHorizon.value), initialWindow = Number(tscvInitialWindow.value);
       if (!Number.isInteger(frequency) || frequency < 1 || !Number.isInteger(horizon) || horizon < 1 || !Number.isInteger(initialWindow) || initialWindow < 2 || initialWindow >= values.length) throw new Error(t('tscvInvalidOptions'));
       if (values.filter(Number.isFinite).length < initialWindow + horizon) throw new Error(t('tscvInsufficientData'));
+      if (tscvFamily.value==='arima' && values.some((v)=>!Number.isFinite(v))) throw new Error(t('tscvArimaMissingNotSupported'));
+      const arimaOrders=[tscvArimaP.value,tscvArimaD.value,tscvArimaQ.value,tscvArimaSeasonalP.value,tscvArimaSeasonalD.value,tscvArimaSeasonalQ.value].map(Number);
+      if(tscvFamily.value==='arima'&&arimaOrders.some((v)=>!Number.isInteger(v)||v<0)) throw new Error(t('arimaInvalidOrders'));
+      if(tscvFamily.value==='arima'&&frequency===1&&arimaOrders.slice(3).some((v)=>v>0)) throw new Error(t('arimaSeasonalityNeedsFrequency'));
       const timeSeriesApi = await loadRStatsTimeSeries();
       const lambdaText=String(tscvLambda.value).trim();
       const lambda=lambdaText===''?undefined:(lambdaText.toLowerCase()==='auto'?'auto':Number(lambdaText));
@@ -1016,10 +1020,7 @@ async function runAnalysis() {
           if (training.length === initialWindow) { initialFit=fit; modelName=fit.method; }
           return forecast.mean;
         }
-        const orders=[tscvArimaP.value,tscvArimaD.value,tscvArimaQ.value,tscvArimaSeasonalP.value,tscvArimaSeasonalD.value,tscvArimaSeasonalQ.value].map(Number);
-        if(orders.some((v)=>!Number.isInteger(v)||v<0)) throw new Error(t('arimaInvalidOrders'));
-        if(frequency===1&&orders.slice(3).some((v)=>v>0)) throw new Error(t('arimaSeasonalityNeedsFrequency'));
-        const fit=timeSeriesApi.forecastArima(training,{frequency,order:orders.slice(0,3),seasonal:orders.slice(3),method:tscvArimaMethod.value,
+        const fit=timeSeriesApi.forecastArima(training,{frequency,order:arimaOrders.slice(0,3),seasonal:arimaOrders.slice(3),method:tscvArimaMethod.value,
           includeMean:tscvIncludeMean.value,includeDrift:tscvIncludeDrift.value,...(lambda===undefined?{}:{lambda})});
         const forecast=timeSeriesApi.forecastFromArima(fit,{h});
         if(training.length===initialWindow){initialFit=fit;modelName=forecast.method;}
