@@ -59,6 +59,8 @@ export function getGeneratedOptionSchema(area, name) {
       const valueKinds = [...new Set(variants.map((field) => field.valueKind).filter(Boolean))];
       const valueOptions = [...new Set(variants.flatMap((field) => field.valueOptions || []))];
       const children = mergeFields(variants.flatMap((field) => field.children || []));
+      const discriminators = [...new Set(variants.map((field) => field.discriminator).filter(Boolean))];
+      const unionVariants = variants.flatMap((field) => field.variants || []);
       const mergedValue = (property) => {
         const propertyValues = variants.map((field) => field[property]);
         return new Set(propertyValues.map((value) => JSON.stringify(value))).size === 1 ? propertyValues[0] : undefined;
@@ -66,10 +68,22 @@ export function getGeneratedOptionSchema(area, name) {
       let type = kinds.length === 1 ? kinds[0] : 'json';
       if (type === 'array' && itemKinds.length !== 1) type = 'json';
       if (type === 'record' && valueKinds.length !== 1) type = 'json';
+      if (type === 'discriminatedUnion' && discriminators.length !== 1) type = 'json';
       if (children.length && kinds.every((kind) => kind === 'object' || kind === 'json')) type = 'object';
+      const mergedVariants = type === 'discriminatedUnion'
+        ? [...new Set(unionVariants.map((variant) => variant.value))].map((value) => {
+            const matches = unionVariants.filter((variant) => variant.value === value);
+            return {
+              value,
+              name:String(value),
+              fields:mergeFields(matches.flatMap((variant) => variant.fields || [])),
+            };
+          })
+        : [];
       return {
         key,
         type,
+        ...(type === 'discriminatedUnion' ? { discriminator:discriminators[0], variants:mergedVariants } : {}),
         ...(type === 'array' ? { itemKind:itemKinds[0] } : {}),
         ...(type === 'record' ? { valueKind:valueKinds[0], valueOptions } : {}),
         sourceType:sourceTypes.join(' | '),
