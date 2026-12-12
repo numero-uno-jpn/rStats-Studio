@@ -314,7 +314,7 @@ function buildCoxFormula() {
   const time = dataset.value.variables.find((v) => v.id === coxTimeVariable.value);
   const status = dataset.value.variables.find((v) => v.id === coxStatusVariable.value);
   if (!time || !status) return;
-  const terms = coxPredictorVariables.value.map((id) => dataset.value.variables.find((v) => v.id === id)).filter(Boolean).map((v) => quoteFormulaName(v.name));
+  const terms = coxPredictorVariables.value.map((id) => dataset.value.variables.find((v) => v.id === id)).filter((v) => v && v.id !== coxStrataVariable.value).map((v) => quoteFormulaName(v.name));
   const strata = dataset.value.variables.find((v) => v.id === coxStrataVariable.value);
   if (strata) terms.push('strata(' + quoteFormulaName(strata.name) + ')');
   coxFormula.value = 'Surv(' + quoteFormulaName(time.name) + ', ' + quoteFormulaName(status.name) + ') ~ ' + (terms.length ? terms.join(' + ') : '1');
@@ -578,7 +578,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <template v-else-if="section==='coxph'">
           <div class="form-field"><label for="cox-time-variable">{{ t('survivalTime') }}</label><select id="cox-time-variable" v-model="coxTimeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="cox-status-variable">{{ t('survivalStatus') }}</label><select id="cox-status-variable" v-model="coxStatusVariable"><option v-for="v in numericColumnVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-          <fieldset class="form-field"><legend>{{ t('coxPredictors') }}</legend><label v-for="v in dataset.variables.filter(v => v.id !== coxTimeVariable && v.id !== coxStatusVariable && v.role !== 'id')" :key="v.id" class="checkbox-field"><input v-model="coxPredictorVariables" type="checkbox" :value="v.id"> {{ v.name }}</label></fieldset>
+          <fieldset class="form-field"><legend>{{ t('coxPredictors') }}</legend><label v-for="v in dataset.variables.filter(v => v.id !== coxTimeVariable && v.id !== coxStatusVariable && v.id !== coxStrataVariable && v.role !== 'id')" :key="v.id" class="checkbox-field"><input v-model="coxPredictorVariables" type="checkbox" :value="v.id"> {{ v.name }}</label></fieldset>
           <div class="form-field"><label for="cox-strata-variable">{{ t('survivalGroup') }}</label><select id="cox-strata-variable" v-model="coxStrataVariable"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables.filter(v => v.id !== coxStatusVariable)" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <button type="button" class="secondary-button" @click="buildCoxFormula">{{ t('buildFormula') }}</button>
           <div class="form-field"><label for="cox-formula">{{ t('formula') }}</label><textarea id="cox-formula" v-model="coxFormula" rows="3" spellcheck="false"></textarea><small>{{ t('coxFormulaHint') }}</small></div>
