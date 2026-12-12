@@ -4,6 +4,7 @@ import Worksheet from './components/Worksheet.vue';
 const ApiWorkbench = defineAsyncComponent(() => import('./components/ApiWorkbench.vue'));
 import ChartBuilder from './components/ChartBuilder.vue';
 import AnalysisDiagnostics from './components/AnalysisDiagnostics.vue';
+import SurvivalPlot from './components/SurvivalPlot.vue';
 import { createSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
@@ -22,6 +23,10 @@ const analysisVariable = ref('score');
 const outcomeVariable = ref('score');
 const groupVariable = ref('group');
 const predictorVariable = ref('age');
+const survivalTimeVariable = ref('followup');
+const survivalStatusVariable = ref('event');
+const survivalGroupVariable = ref('group');
+const survivalFun = ref('surv');
 const frequencyVariable = ref('group');
 const method = ref('welch');
 const analysisResult = ref(null);
@@ -42,10 +47,11 @@ const tx = computed(() => createTranslator(locale.value));
 const t = (key) => tx.value(key);
 const selectedVariable = computed(() => dataset.value.variables.find((v) => v.id === selectedVariableId.value));
 const numericVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
+const numericColumnVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type)));
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
 const stale = computed(() => analysisResult.value && analysisResult.value.revision !== dataset.value.revision);
-const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','frequencies'];
+const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','frequencies','survival'];
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'},{id:'api-lab',icon:'ƒ'}] },
 ]);
@@ -157,6 +163,10 @@ function applyDatasetDefaults(imported) {
   predictorVariable.value = numeric[1]?.id ?? numeric[0]?.id ?? '';
   groupVariable.value = categorical?.id ?? '';
   frequencyVariable.value = categorical?.id ?? imported.variables[0]?.id ?? '';
+  survivalTimeVariable.value = numeric[0]?.id ?? '';
+  const status = imported.variables.find((v) => ['number', 'integer'].includes(v.type) && (v.role !== 'continuous' || /event|status/i.test(v.name)));
+  survivalStatusVariable.value = status?.id ?? '';
+  survivalGroupVariable.value = categorical?.id ?? '';
 }
 async function changeImportSheet(sheet) {
   if (!pendingImportFile.value) return;
@@ -281,6 +291,14 @@ function loadLocal() {
     try { localStorage.removeItem('rStatsStudioProject'); } catch { /* Storage may be blocked. */ }
   }
 }
+function formatSurvivalSummary(fit, localeCode) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 2 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(value) : '—';
+  const header = [t('stratum'), t('records'), t('events'), t('median'), t('medianLower'), t('medianUpper'), t('restrictedMean')].join('  |  ');
+  const rows = (fit.medianRows || []).map((name, i) => [name, fit.records?.[i] ?? '—', fit.events?.[i] ?? '—', fmt(fit.median?.[i]?.[0]), fmt(fit.median?.[i]?.[1]), fmt(fit.median?.[i]?.[2]), fmt(fit.rmean?.[i])].join('  |  '));
+  return [t('survivalSummary'), header, ...rows, ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
+}
 function formatNumber(value) {
   return value===null||value===undefined||!Number.isFinite(value)?'—':new Intl.NumberFormat(locale.value,{maximumFractionDigits:4}).format(value);
 }
@@ -345,14 +363,37 @@ async function runAnalysis() {
         const plotApi = await loadRStatsPlot();
         result = { kind: 'formatted', values, plotData: plotApi.lmDiagnosticsData(values), detail: t('regression'), formatted: api.formatResult(values, locale.value) };
       }
+    } else if (section.value === 'survival') {
+      const time = dataset.value.variables.find((v) => v.id === survivalTimeVariable.value);
+      const status = dataset.value.variables.find((v) => v.id === survivalStatusVariable.value);
+      const grouping = dataset.value.variables.find((v) => v.id === survivalGroupVariable.value);
+      if (!time || !status || !['number', 'integer'].includes(time.type) || !['number', 'integer'].includes(status.type)) throw new Error(t('survivalNeedsTimeStatus'));
+      const invalidStatus = dataset.value.rows.some((row) => row[status.name] !== null && row[status.name] !== '' && ![0, 1].includes(Number(row[status.name])));
+      if (invalidStatus) throw new Error(t('survivalStatusBinary'));
+      const valid = dataset.value.rows.filter((row) => {
+        const timeValue = row[time.name], statusValue = row[status.name];
+        return timeValue !== null && timeValue !== '' && Number.isFinite(Number(timeValue)) && Number(timeValue) >= 0
+          && statusValue !== null && statusValue !== '' && Number.isFinite(Number(statusValue))
+          && (!grouping || (row[grouping.name] !== null && row[grouping.name] !== ''));
+      });
+      if (valid.length < 2) throw new Error(t('chartNeedsTwoObservations'));
+      const times = valid.map((row) => Number(row[time.name]));
+      const events = valid.map((row) => Number(row[status.name]));
+      const options = grouping ? { group: valid.map((row) => String(row[grouping.name])) } : {};
+      const fit = api.tests.survfit(times, events, options);
+      const plotApi = await loadRStatsPlot();
+      const plotData = plotApi.survPlotData(fit, { fun: survivalFun.value });
+      result = { kind: 'survival', values: fit, plotData, fun: survivalFun.value, formatted: formatSurvivalSummary(fit, locale.value) };
     } else {
       throw new Error(t('comingSoon'));
     }
-    result.formattedByLocale = Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(result.values, code)]));
+    result.formattedByLocale = result.kind === 'survival'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatSurvivalSummary(result.values, code)]))
+      : Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(result.values, code)]));
     const record = {
       id: crypto.randomUUID(), section: section.value, label: t(section.value),
       revision: dataset.value.revision, createdAt: new Date().toISOString(),
-      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value },
+      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value, survivalTimeVariable: survivalTimeVariable.value, survivalStatusVariable: survivalStatusVariable.value, survivalGroupVariable: survivalGroupVariable.value, survivalFun: survivalFun.value },
       result,
     };
     analysisResult.value = record;
@@ -482,19 +523,26 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <template v-else-if="section==='frequencies'">
           <div class="form-field"><label for="frequency-variable">{{ t('variable') }}</label><select id="frequency-variable" v-model="frequencyVariable"><option v-for="v in dataset.variables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
+        <template v-else-if="section==='survival'">
+          <div class="form-field"><label for="survival-time-variable">{{ t('survivalTime') }}</label><select id="survival-time-variable" v-model="survivalTimeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="survival-status-variable">{{ t('survivalStatus') }}</label><select id="survival-status-variable" v-model="survivalStatusVariable"><option v-for="v in numericColumnVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="survival-group-variable">{{ t('survivalGroup') }}</label><select id="survival-group-variable" v-model="survivalGroupVariable"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="survival-function">{{ t('survivalFunction') }}</label><select id="survival-function" v-model="survivalFun"><option value="surv">{{ t('survivalProbability') }}</option><option value="event">{{ t('cumulativeIncidence') }}</option><option value="cumhaz">{{ t('cumulativeHazard') }}</option><option value="cloglog">{{ t('cloglog') }}</option></select></div>
+        </template>
         <template v-else-if="['correlation','regression'].includes(section)">
           <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','frequencies'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','frequencies','survival'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
       </aside>
       <div class="results-card">
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button></div></div>
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div>
         <template v-if="analysisResult&&!stale">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
-          <AnalysisDiagnostics v-if="analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" />
+          <SurvivalPlot v-if="analysisResult.result.kind==='survival' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" />
+          <AnalysisDiagnostics v-else-if="analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" />
           <div class="result-note">{{ t('resultWarning') }}</div>
         </template>
         <div v-else-if="!analysisError" class="empty-state"><div class="empty-icon">∑</div><strong>{{ t('ready') }}</strong><p>{{ t('noResult') }}</p></div>
