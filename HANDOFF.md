@@ -183,3 +183,25 @@ Latest validated implementation head: `15fc0f996b88c7a80cd6019bc0afc27068622dfa`
 5. Continue specialist result views, statistical validation, and complete import/export/persistence work.
 
 The generated kind is a UI hint, not a replacement for the rStats.js type contract. All calculations and authoritative validation remain in rStats.js.
+
+
+## Full API declaration coverage checkpoint — 2026-12-12
+
+Latest validated implementation head: `432785eeb20c8468203163b5ac10236f4a001d80`.
+
+- 927/927 export occurrences across 17 entry points have extracted callable signatures; 923 unique function names and 1,040 overload signatures.
+- Declaration audit counts 2,507 positional parameter occurrences and 2,823 option-field occurrences. Parameter-kind counts: JSON 1,124; column/sample 544; number 502; data frame 85; vector 66; formula 49; string 37; boolean 32; enum 20; expression 20; file 13; rest 15.
+- 746 optional parameter occurrences (144 positional) and 15 rest occurrences across 13 functions.
+- Rest-parameter arrays are exposed as repeated positional arguments. The `linalg.cbind` browser test proves GUI → Formula → GUI round-trip and executes the function. The filter was corrected so `regression.clmAnova` rest arrays are not lost merely because their element union contains an Options type.
+- Every callable runtime export is now required to have generated signature metadata by test.
+- Inventory audit is recorded in `docs/RSTATS_API_INVENTORY.md`.
+- Latest head passed Node tests, production build, 16/16 Playwright tests, Pages artifact upload and preview deployment. Push run `48903836845`; PR run `48903841018`.
+
+### Next work
+1. Deduplicate option-field schemas per method across overloads; compare the 2,823 raw field occurrences with unique method/key counts.
+2. Inspect the 284 generic/nested option fields and implement nested-object/discriminated-union editors without removing raw JSON.
+3. Audit the 1,124 generic JSON positional parameters; improve type inference for unions, matrices, and typed arrays.
+4. Add browser tests for enum/vector/matrix controls and additional rest APIs (`rbind`, `completeCases`, `anova`).
+5. Continue specialist result renderers, statistical validation, and project import/export.
+
+The inventory counts are overload occurrences, not unique semantic parameters. Do not equate signature extraction or a Guided badge with complete method correctness.
