@@ -1006,3 +1006,37 @@ test('fixed and automatic ARIMA use selected external regressors and future regr
   await expect(page.locator('#fc-arima-future-xreg')).toBeVisible();
   await page.locator('#locale-select').selectOption('en');
 });
+
+
+test('Research Notebook edits, duplicates, reorders, deletes, and restores blocks', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('.sidebar').getByRole('button', { name: 'T-tests' }).click();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const notebook = page.locator('.notebook-inspector');
+  await expect(notebook).toBeVisible();
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+
+  const title = notebook.locator('.notebook-editor input');
+  const comment = notebook.locator('.notebook-editor textarea');
+  await title.fill('Primary outcome — Welch test');
+  await comment.fill('Pre-specified primary comparison. Interpret with the confidence interval.');
+  await expect(notebook.locator('.notebook-block-open strong')).toContainText('Primary outcome');
+
+  await notebook.locator('.notebook-block-actions button[aria-label="Duplicate"]').first().click();
+  await expect(notebook.locator('.notebook-block')).toHaveCount(2);
+  await expect(title).toHaveValue(/copy/);
+
+  await notebook.locator('.notebook-block-actions button[aria-label="Move up"]').nth(1).click();
+  await expect(notebook.locator('.notebook-block').first()).toContainText('copy');
+
+  page.once('dialog', (dialog) => dialog.accept());
+  await notebook.locator('.notebook-editor-actions button').filter({ hasText: 'Delete' }).click();
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await expect(notebook.locator('.notebook-editor textarea')).toHaveValue(/Pre-specified primary comparison/);
+
+  await page.reload();
+  await expect(page.locator('.notebook-inspector')).toBeVisible();
+  await expect(page.locator('.notebook-block')).toHaveCount(1);
+  await expect(page.locator('.notebook-block-open strong')).toContainText('Primary outcome');
+  await expect(page.locator('.notebook-editor textarea')).toHaveValue(/Pre-specified primary comparison/);
+});
