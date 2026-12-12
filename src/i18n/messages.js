@@ -424,6 +424,7 @@ const etsTranslations = {
     etsCriteria:'Model criteria and fit statistics', etsParameters:'Smoothing parameters and initial states', etsForecast:'Forecast', etsPredictionIntervals:'Prediction interval levels',
     etsPlotTitle:'Observed series and ETS forecasts', etsLogLikelihood:'Log-likelihood', etsSigma2:'Error variance', etsMse:'One-step MSE', etsAmse:'Average multi-step MSE',
     yes:'Yes', no:'No',
+    etsDampedTrendRequired:'A damped trend requires a trend component in the selected model.',
   },
   ja: {
     ets:'ETS時系列予測', etsSeriesVariable:'数値時系列', etsModel:'ETSモデル', etsAutomatic:'自動モデル選択',
@@ -443,6 +444,7 @@ const etsTranslations = {
     etsCriteria:'モデル選択規準・適合度統計量', etsParameters:'平滑化パラメータと初期状態', etsForecast:'予測', etsPredictionIntervals:'予測区間の信頼水準',
     etsPlotTitle:'観測系列とETS予測', etsLogLikelihood:'対数尤度', etsSigma2:'誤差分散', etsMse:'1期先MSE', etsAmse:'多段階MSEの平均',
     yes:'はい', no:'いいえ',
+    etsDampedTrendRequired:'減衰トレンドを指定するには、モデルにトレンド成分が必要です。',
   },
   zh: {
     ets:'ETS 时间序列预测', etsSeriesVariable:'数值时间序列', etsModel:'ETS 模型', etsAutomatic:'自动选择模型', etsDamped:'阻尼趋势', etsFrequency:'季节频率', etsForecastHorizon:'预测期数',
@@ -456,6 +458,7 @@ const etsTranslations = {
     etsInvalidSmoothingParameter:'固定平滑参数必须为有限数值。', etsInvalidSimulationOptions:'模拟路径数必须为正整数，随机种子必须为整数。',
     etsFitSummary:'ETS 模型拟合', etsObservations:'观测值', etsParametersCount:'估计参数数', etsOrderVariable:'时间顺序', etsCriteria:'模型准则与拟合统计量',
     etsParameters:'平滑参数与初始状态', etsForecast:'预测', etsPredictionIntervals:'预测区间水平', etsPlotTitle:'观测序列与 ETS 预测', etsLogLikelihood:'对数似然', etsSigma2:'误差方差', etsMse:'一步 MSE', etsAmse:'多步 MSE 均值', yes:'是', no:'否',
+    etsDampedTrendRequired:'阻尼趋势要求所选模型包含趋势成分。',
   },
   ko: {
     ets:'ETS 시계열 예측', etsSeriesVariable:'숫자형 시계열', etsModel:'ETS 모형', etsAutomatic:'자동 모형 선택', etsDamped:'감쇠 추세', etsFrequency:'계절 주기', etsForecastHorizon:'예측 기간',
@@ -469,6 +472,7 @@ const etsTranslations = {
     etsInvalidSmoothingParameter:'고정 평활화 매개변수는 유한한 숫자여야 합니다.', etsInvalidSimulationOptions:'시뮬레이션 경로 수는 양의 정수, 시드는 정수여야 합니다.',
     etsFitSummary:'ETS 모형 적합 결과', etsObservations:'관측값', etsParametersCount:'추정 매개변수 수', etsOrderVariable:'시간 순서', etsCriteria:'모형 기준 및 적합 통계량',
     etsParameters:'평활화 매개변수와 초기 상태', etsForecast:'예측', etsPredictionIntervals:'예측 구간 수준', etsPlotTitle:'관측 시계열과 ETS 예측', etsLogLikelihood:'로그우도', etsSigma2:'오차 분산', etsMse:'1단계 MSE', etsAmse:'다단계 MSE 평균', yes:'예', no:'아니요',
+    etsDampedTrendRequired:'감쇠 추세를 사용하려면 선택한 모형에 추세 성분이 있어야 합니다.',
   },
   es: {
     ets:'Pronóstico ETS', etsSeriesVariable:'Serie temporal numérica', etsModel:'Modelo ETS', etsAutomatic:'Selección automática del modelo', etsDamped:'Tendencia amortiguada', etsFrequency:'Frecuencia estacional', etsForecastHorizon:'Horizonte de pronóstico',
@@ -482,6 +486,7 @@ const etsTranslations = {
     etsInvalidSmoothingParameter:'Los parámetros de suavizado fijos deben ser números finitos.', etsInvalidSimulationOptions:'Las trayectorias deben ser un entero positivo y la semilla un entero.',
     etsFitSummary:'Ajuste del modelo ETS', etsObservations:'Observaciones', etsParametersCount:'Parámetros estimados', etsOrderVariable:'Orden temporal', etsCriteria:'Criterios y estadísticas de ajuste',
     etsParameters:'Parámetros de suavizado y estados iniciales', etsForecast:'Pronóstico', etsPredictionIntervals:'Niveles de intervalo de predicción', etsPlotTitle:'Serie observada y pronósticos ETS', etsLogLikelihood:'Log-verosimilitud', etsSigma2:'Varianza del error', etsMse:'MSE a un paso', etsAmse:'MSE medio multietapa', yes:'Sí', no:'No',
+    etsDampedTrendRequired:'Una tendencia amortiguada requiere un componente de tendencia en el modelo.',
   },
   de: {
     ets:'ETS-Zeitreihenprognose', etsSeriesVariable:'Numerische Zeitreihe', etsModel:'ETS-Modell', etsAutomatic:'Automatische Modellauswahl', etsDamped:'Gedämpfter Trend', etsFrequency:'Saisonale Frequenz', etsForecastHorizon:'Prognosehorizont',
@@ -495,6 +500,7 @@ const etsTranslations = {
     etsInvalidSmoothingParameter:'Feste Glättungsparameter müssen endliche Zahlen sein.', etsInvalidSimulationOptions:'Die Pfadzahl muss positiv und ganzzahlig, der Seed ganzzahlig sein.',
     etsFitSummary:'ETS-Modellanpassung', etsObservations:'Beobachtungen', etsParametersCount:'Geschätzte Parameter', etsOrderVariable:'Zeitliche Reihenfolge', etsCriteria:'Modellkriterien und Anpassungsstatistiken',
     etsParameters:'Glättungsparameter und Anfangszustände', etsForecast:'Prognose', etsPredictionIntervals:'Prognoseintervallniveaus', etsPlotTitle:'Beobachtete Reihe und ETS-Prognosen', etsLogLikelihood:'Log-Likelihood', etsSigma2:'Fehlervarianz', etsMse:'MSE für einen Schritt', etsAmse:'Mittlerer mehrstufiger MSE', yes:'Ja', no:'Nein',
+    etsDampedTrendRequired:'Ein gedämpfter Trend erfordert eine Trendkomponente im Modell.',
   },
   fr: {
     ets:'Prévision ETS', etsSeriesVariable:'Série temporelle numérique', etsModel:'Modèle ETS', etsAutomatic:'Sélection automatique du modèle', etsDamped:'Tendance amortie', etsFrequency:'Fréquence saisonnière', etsForecastHorizon:'Horizon de prévision',
@@ -508,6 +514,7 @@ const etsTranslations = {
     etsInvalidSmoothingParameter:'Les paramètres de lissage fixes doivent être des nombres finis.', etsInvalidSimulationOptions:'Le nombre de trajectoires doit être un entier positif et la graine un entier.',
     etsFitSummary:'Ajustement du modèle ETS', etsObservations:'Observations', etsParametersCount:'Paramètres estimés', etsOrderVariable:'Ordre temporel', etsCriteria:'Critères et statistiques d’ajustement',
     etsParameters:'Paramètres de lissage et états initiaux', etsForecast:'Prévision', etsPredictionIntervals:'Niveaux des intervalles de prévision', etsPlotTitle:'Série observée et prévisions ETS', etsLogLikelihood:'Log-vraisemblance', etsSigma2:'Variance de l’erreur', etsMse:'MSE à un pas', etsAmse:'MSE moyen multi-pas', yes:'Oui', no:'Non',
+    etsDampedTrendRequired:'Une tendance amortie nécessite une composante de tendance dans le modèle.',
   },
   'pt-BR': {
     ets:'Previsão ETS', etsSeriesVariable:'Série temporal numérica', etsModel:'Modelo ETS', etsAutomatic:'Seleção automática do modelo', etsDamped:'Tendência amortecida', etsFrequency:'Frequência sazonal', etsForecastHorizon:'Horizonte de previsão',
@@ -521,6 +528,7 @@ const etsTranslations = {
     etsInvalidSmoothingParameter:'Parâmetros de suavização fixos devem ser números finitos.', etsInvalidSimulationOptions:'O número de caminhos deve ser inteiro positivo e a semente deve ser inteira.',
     etsFitSummary:'Ajuste do modelo ETS', etsObservations:'Observações', etsParametersCount:'Parâmetros estimados', etsOrderVariable:'Ordem temporal', etsCriteria:'Critérios e estatísticas de ajuste',
     etsParameters:'Parâmetros de suavização e estados iniciais', etsForecast:'Previsão', etsPredictionIntervals:'Níveis dos intervalos de previsão', etsPlotTitle:'Série observada e previsões ETS', etsLogLikelihood:'Log-verossimilhança', etsSigma2:'Variância do erro', etsMse:'MSE em um passo', etsAmse:'MSE médio em múltiplos passos', yes:'Sim', no:'Não',
+    etsDampedTrendRequired:'Uma tendência amortecida exige um componente de tendência no modelo.',
   },
 };
 for (const [code, labels] of Object.entries(etsTranslations)) Object.assign(translations[code], labels);
