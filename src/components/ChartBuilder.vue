@@ -281,7 +281,7 @@ async function renderChart() {
       marginBottom: 52,
       grid: true,
       x: { label: xLabel, ...(needsNumericX ? { nice: true, type: ['roc', 'acf', 'pacf', 'ccf'].includes(chartType.value) ? 'linear' : xScale.value } : {}) },
-      y: { label: yLabel, nice: true, type: ['roc', 'acf', 'pacf'].includes(chartType.value) ? 'linear' : yScale.value },
+      y: { label: yLabel, nice: true, type: ['roc', 'acf', 'pacf', 'ccf'].includes(chartType.value) ? 'linear' : yScale.value },
       marks,
     });
     svg.setAttribute('role', 'img');
