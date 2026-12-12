@@ -456,3 +456,13 @@ CI run #788 (48917381200) is fully green: build job 150447673161 and deploy job 
 - Labels/validation are localized across en, ja, zh, ko, es, de, fr, pt-BR. Browser coverage checks the workflow and Japanese labels.
 - CI run #829 (48919116223) fully green: Node tests, production build, browser tests, artifact upload, deployment. Build job 150453540235 and deploy job 150453868351.
 - Next: ACF/PACF from an explicitly chosen numeric series with a clear worksheet-order warning; then survival plots connected to fitted survival objects.
+
+
+### ACF/PACF chart workflows — PR validation passed
+
+- Commit: 58feaf137c98a76bc3ad02bb6a0c8952b2c531be.
+- ACF/PACF use rStats.js /timeseries acf()/pacf() and /plot acfPlotData(). UI includes maximum lag, ACF correlation/covariance type, and missing policy (fail/pairwise omission).
+- Shows observations used and warns that worksheet row order is treated as time order. ACF/PACF axes stay linear even if a previous chart had log scales selected.
+- Eight locales translated; browser tests cover ACF/PACF and Japanese UI.
+- PR validation run #844 (48919542892) passed Node tests, build, and browser tests (job 150455051013). Push run #843 (48919537735) is still pending, so do not claim Pages deployment for this commit yet.
+- Next: add CCF for two numeric series with the same explicit assumptions and input policy; then investigate survival plots tied to fitted survival objects.
