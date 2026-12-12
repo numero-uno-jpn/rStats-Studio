@@ -40,7 +40,7 @@ Pinned declaration snapshot: `@numero-uno-jpn/rstats@1.44.0`. Counts below are *
 - Raw option-field occurrences across overloads: **2,932**
 - Unique method/option-key fields after overload deduplication: **2,541**
 - Repeated option-field occurrences removed by deduplication: **391**
-- Option keys whose declared kinds differ across overloads: **1** (safely exposed as generic JSON)
+- Option keys whose declared kinds differ across overloads: **6** (the generator reports conflicts; only declaration-proven compatible primitive unions are merged)
 - Optional parameter occurrences (including options objects): **746**
 - Optional positional parameter occurrences: **144**
 - Rest parameter occurrences: **15** across 13 exported functions
@@ -85,13 +85,30 @@ Pinned declaration snapshot: `@numero-uno-jpn/rstats@1.44.0`. Counts below are *
 |---|---:|
 | Number | 851 |
 | Boolean | 582 |
-| String | 110 |
-| Select / literal union | 401 |
-| Homogeneous primitive array | 218 |
-| Generic JSON | 752 |
+| String | 257 |
+| Select / literal union | 435 |
+| Array | 241 |
+| Generic JSON | 255 |
+| Nullable boolean | 2 |
+| Number-or-array | 65 |
+| Number-array-or-string | 15 |
+| Record / map | 16 |
+| Nullable number | 90 |
+| Nullable number-or-string | 10 |
+| Boolean-or-string-array | 2 |
+| String-or-array | 43 |
+| Number-or-string | 19 |
 | Nested object | 18 |
+| Boolean-or-boolean-array | 1 |
+| Boolean-or-number | 9 |
+| Boolean-or-number-array | 7 |
+| Number-string-array | 2 |
+| Nullable string-or-false | 2 |
+| Nullable string | 4 |
+| Number-or-boolean | 2 |
+| Nullable string-or-array | 4 |
 
-Three option keys differ across overloads because some signatures use a primitive numeric array while others use the opaque `Sample` type: `tests.coxph.weights`, `tests.survfit.weights`, and `tests.survreg.weights`. All three remain generic JSON in the merged GUI so no accepted overload shape is lost.
+Six option-key kind conflicts are reported across overloads. Compatible primitive unions are merged only when their complete value sets are proven equivalent; ambiguous nullable-element vectors, opaque `Sample` combinations, and mixed structures remain generic JSON.
 
 ### Exported rest-parameter functions
 
@@ -115,10 +132,10 @@ The API Workbench renders rest parameters as JSON arrays and expands their eleme
 
 | Shape | Raw occurrences |
 |---|---:|
-| Array / tuple | 305 |
-| Union | 545 |
-| Named / opaque | 218 |
-| Record / map | 82 |
+| Array / tuple | 87 |
+| Union | 58 |
+| Named / opaque | 48 |
+| Record / map | 58 |
 | Indexed access | 4 |
 
 These are kept as JSON until their full type semantics can be represented without losing valid values. Fixed-shape inline object types are now parsed into nested editors.
@@ -128,7 +145,7 @@ These are kept as JSON until their full type semantics can be represented withou
 - Every declared export occurrence has an extracted signature, but signature extraction is not proof that every inferred type is semantically perfect.
 - Generic JSON remains a substantial positional argument kind (484 occurrences); nested/union types and matrix-specific inference need further work.
 - The matrix editor is available as a manual GUI kind, but no declaration parameter was classified as a matrix in this snapshot.
-- The 1,154 generic JSON option-field occurrences remain as lossless fallbacks: 305 array/tuple, 545 union, 218 named/opaque, 82 record/map, and 4 indexed-access occurrences. Eighteen declaration-derived nested-object fields are exposed recursively, including seven inline object types. `SmoothSplineControl` is limited to its five declared fields; `glm`'s indexed `contrasts` and `levels` records remain JSON; scalar-or-vector `OptimControl` fields remain JSON.
+- The current generated inventory has 255 generic JSON option fields: 87 array/tuple, 58 union, 48 named/opaque, 58 record/map, and 4 indexed-access occurrences. Eighteen declaration-derived nested-object fields are exposed recursively, including seven inline object types. `SmoothSplineControl` is limited to its five declared fields; `glm`'s indexed `contrasts` and `levels` records remain JSON; scalar-or-vector `OptimControl` fields remain JSON.
 - Raw field counts repeat across overloads; the generated UI deduplicates by method and option key.
 
 ## Export names by entry point
@@ -234,18 +251,19 @@ The declaration generator exposes repeated-item editors only for unambiguous hom
 
 It also exposes typed controls for declaration-proven, lossless primitive unions:
 
-- Nullable number, string, and boolean values.
-- Scalar-or-array number and string values.
+- Nullable number, string, boolean, and number-or-string values (including named `EffectSize` presets).
+- Scalar-or-array number and string values, including numeric scalar/string-literal/vector unions.
 - `Sample | string` (numeric vector or column-name string).
-- Boolean-or-number and boolean-or-numeric-array values.
+- Boolean-or-number, boolean-or-numeric-array, boolean-or-string-array, and boolean-or-boolean-array values.
 - Number-or-string values, including aliases whose declared string alternatives are offered as suggestions.
-- Nullable string-or-string-array values.
-- Numeric literal unions as selects that preserve numeric values.
-- Open string intersections such as `Alternative | (string & {})` as unrestricted text inputs with declaration-derived datalist suggestions. Suggestions never restrict valid custom strings.
+- Nullable string-or-string-array and nullable string-or-false values.
+- Numeric and mixed primitive literal unions as selects that preserve string, number, and boolean values.
+- Closed string-alias scalar/array unions and open string aliases as typed editors with declaration-derived suggestions. Open strings remain unrestricted; suggestions never restrict valid custom strings.
+- Numeric scalar/string-literal/vector unions, string-literal/numeric-vector unions, and tuple/vector unions that collapse exactly to the vector branch.
 
 A discriminated object union is promoted only when every inline object branch declares the same discriminator property, each branch has one string-literal value for it, and the values are unique. The editor exposes only the selected branch's declared fields and resets branch-specific values when switching branches.
 
-Tuples, nested/multidimensional arrays, arrays with nullable or mixed item types, arrays of objects, records/maps whose value shape is not homogeneous, opaque named unions, complex object/scalar unions, and ambiguous overloads remain in the JSON editor. The raw options JSON editor remains available for every method; typed controls are a convenience layer, not a narrower API contract.
+Fixed tuples and scalar/tuple unions, nested/multidimensional arrays, arrays with nullable or mixed item types, arrays of objects, records/maps whose value shape is not homogeneous, opaque named unions, callbacks, complex object/scalar unions, and ambiguous overloads remain in the JSON editor. The subset union `readonly [number, number] | readonly number[]` is safely represented as a numeric vector because the tuple branch is already included by the vector branch. The raw options JSON editor remains available for every method; typed controls are a convenience layer, not a narrower API contract.
 
 
 ## Generated snapshot — pinned rStats.js 1.44.0
@@ -260,11 +278,12 @@ Counts are generated from the pinned declarations during `npm test`; option-kind
 | Optional parameters (including option objects) | 746 |
 | Optional positional parameters | 144 |
 | Rest parameters | 15 |
-| Remaining JSON fields | 323 |
-| Remaining JSON union fields (per overload) | 112 |
-| Unique remaining JSON union fields | 104 |
-| Distinct remaining union declaration types | 58 |
+| Remaining JSON fields | 255 |
+| Remaining JSON union fields (per overload) | 58 |
+| Unique remaining JSON union fields | 54 |
+| Distinct remaining union declaration types | 27 |
+| Unique union fields promoted from the original audit | 50 |
 
-Option-kind occurrences: number 851; boolean 582; JSON 323; select 430; array 239; nullableBoolean 2; string 234; numberOrArray 64; numberArrayOrString 15; record 16; nullableNumber 90; stringOrArray 28; object 18; numberOrString 15; booleanOrNumber 9; booleanOrArray 6; nullableString 4; numberOrBoolean 2; nullableStringOrArray 4.
+Option-kind occurrences: number 851; boolean 582; JSON 255; select 435; array 241; nullableBoolean 2; string 257; numberOrArray 65; numberArrayOrString 15; record 16; nullableNumber 90; nullableNumberOrString 10; booleanOrStringArray 2; stringOrArray 43; numberOrString 19; object 18; booleanOrBooleanArray 1; booleanOrNumber 9; booleanOrArray 7; numberStringOrArray 2; nullableStringOrFalse 2; nullableString 4; numberOrBoolean 2; nullableStringOrArray 4.
 
-Remaining JSON shapes: union 112; array/tuple 87; record/map 66; named/opaque 54; indexed-access 4. No actual exported option field in the pinned declarations currently satisfies the strict discriminated-object-union rule. Six overload-kind conflicts are reported; `lm.weights` is safely merged to `numberArrayOrString`, while nullable-item vectors and other ambiguous combinations remain JSON.
+Remaining JSON shapes: union 58; array/tuple 87; record/map 58; named/opaque 48; indexed-access 4. The generated union audit now lists 54 unique method/option-key fields across 27 declaration types (58 raw union occurrences across overloads). No actual exported option field in the pinned declarations satisfies the strict discriminated-object-union rule. Six overload-kind conflicts are reported; declaration-proven primitive unions are merged, while nullable-item vectors and other ambiguous combinations remain JSON. See `docs/API_UNION_AUDIT.md` and `docs/API_UNION_AUDIT.generated.json` for the full audit.
