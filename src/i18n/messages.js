@@ -68,6 +68,19 @@ const glmTranslations = {
 };
 for (const [code, labels] of Object.entries(glmTranslations)) Object.assign(translations[code], labels);
 
+
+const glmFormulaRequiredTranslations = {
+  en: { glmFormulaRequired:'Enter a generalized linear model formula.' },
+  ja: { glmFormulaRequired:'一般化線形モデルの式を入力してください。' },
+  zh: { glmFormulaRequired:'请输入广义线性模型公式。' },
+  ko: { glmFormulaRequired:'일반화 선형 모형 수식을 입력하세요.' },
+  es: { glmFormulaRequired:'Introduzca una fórmula de modelo lineal generalizado.' },
+  de: { glmFormulaRequired:'Geben Sie eine Formel für das verallgemeinerte lineare Modell ein.' },
+  fr: { glmFormulaRequired:'Saisissez une formule de modèle linéaire généralisé.' },
+  'pt-BR': { glmFormulaRequired:'Insira uma fórmula de modelo linear generalizado.' },
+};
+for (const [code, labels] of Object.entries(glmFormulaRequiredTranslations)) Object.assign(translations[code], labels);
+
 export function createTranslator(locale) {
   const dictionary = translations[locale] || en;
   return (key) => dictionary[key] ?? en[key] ?? key;
