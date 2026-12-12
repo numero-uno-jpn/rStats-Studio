@@ -304,6 +304,35 @@ const metaInfluenceTranslations = {
 };
 for (const [code, labels] of Object.entries(metaInfluenceTranslations)) Object.assign(translations[code], labels);
 
+
+const metaCumulativeTranslations = {
+  en: {
+    'meta-cumulative':'Cumulative meta-analysis', metaCumulativeOverall:'Final overall pooled estimate', metaCumulativePooled:'Pooled model', metaCumulativeOrder:'Study order', metaCumulativeStep:'Cumulative step', metaCumulativeWorksheetOrder:'Current worksheet row order', metaCumulativeEstimates:'Cumulative pooled estimates', metaCumulativePlotTitle:'Cumulative effect over study order', metaCumulativeHint:'Cumulative estimates depend on study order. Use a meaningful chronological or prespecified order; the final estimate is unchanged by ordering, but intermediate steps are not.', metaCumulativeLoadExample:'Load synthetic cumulative meta-analysis example', metaCumulativeNeedsTwoStudies:'At least two complete studies with positive standard errors are required.'
+  },
+  ja: {
+    'meta-cumulative':'累積メタ解析', metaCumulativeOverall:'全研究の最終統合推定値', metaCumulativePooled:'統合モデル', metaCumulativeOrder:'研究の順序', metaCumulativeStep:'累積段階', metaCumulativeWorksheetOrder:'現在のワークシート行順', metaCumulativeEstimates:'累積統合推定値', metaCumulativePlotTitle:'研究順に沿った累積効果量', metaCumulativeHint:'累積推定値は研究の順序に依存します。時系列順または事前に定めた意味のある順序を使用してください。最終推定値は順序に依存しませんが、途中の推定値は変わります。', metaCumulativeLoadExample:'合成累積メタ解析データを読み込む', metaCumulativeNeedsTwoStudies:'標準誤差が正の完全な研究が2件以上必要です。'
+  },
+  zh: {
+    'meta-cumulative':'累积 Meta 分析', metaCumulativeOverall:'所有研究的最终合并估计', metaCumulativePooled:'合并模型', metaCumulativeOrder:'研究顺序', metaCumulativeStep:'累积步骤', metaCumulativeWorksheetOrder:'当前工作表行顺序', metaCumulativeEstimates:'累积合并估计', metaCumulativePlotTitle:'按研究顺序累积的效应', metaCumulativeHint:'累积估计取决于研究顺序。请使用有意义的时间顺序或预先指定的顺序；最终估计不受顺序影响，但中间步骤会改变。', metaCumulativeLoadExample:'载入合成累积 Meta 分析示例', metaCumulativeNeedsTwoStudies:'至少需要两项标准误为正的完整研究。'
+  },
+  ko: {
+    'meta-cumulative':'누적 메타분석', metaCumulativeOverall:'전체 연구의 최종 통합 추정치', metaCumulativePooled:'통합 모형', metaCumulativeOrder:'연구 순서', metaCumulativeStep:'누적 단계', metaCumulativeWorksheetOrder:'현재 워크시트 행 순서', metaCumulativeEstimates:'누적 통합 추정치', metaCumulativePlotTitle:'연구 순서에 따른 누적 효과', metaCumulativeHint:'누적 추정치는 연구 순서에 따라 달라집니다. 의미 있는 시간 순서 또는 사전에 지정한 순서를 사용하세요. 최종 추정치는 순서와 무관하지만 중간 단계는 달라집니다.', metaCumulativeLoadExample:'합성 누적 메타분석 예제 불러오기', metaCumulativeNeedsTwoStudies:'표준오차가 양수인 완전한 연구가 최소 두 개 필요합니다.'
+  },
+  es: {
+    'meta-cumulative':'Metaanálisis acumulativo', metaCumulativeOverall:'Estimación combinada final global', metaCumulativePooled:'Modelo combinado', metaCumulativeOrder:'Orden de los estudios', metaCumulativeStep:'Paso acumulativo', metaCumulativeWorksheetOrder:'Orden actual de filas de la hoja', metaCumulativeEstimates:'Estimaciones combinadas acumulativas', metaCumulativePlotTitle:'Efecto acumulativo según el orden de los estudios', metaCumulativeHint:'Las estimaciones acumulativas dependen del orden de los estudios. Use un orden cronológico significativo o uno preespecificado; la estimación final no cambia con el orden, pero los pasos intermedios sí.', metaCumulativeLoadExample:'Cargar ejemplo sintético de metaanálisis acumulativo', metaCumulativeNeedsTwoStudies:'Se requieren al menos dos estudios completos con errores estándar positivos.'
+  },
+  de: {
+    'meta-cumulative':'Kumulative Meta-Analyse', metaCumulativeOverall:'Gesamte endgültige gepoolte Schätzung', metaCumulativePooled:'Gepooltes Modell', metaCumulativeOrder:'Studienreihenfolge', metaCumulativeStep:'Kumulativer Schritt', metaCumulativeWorksheetOrder:'Aktuelle Zeilenreihenfolge des Arbeitsblatts', metaCumulativeEstimates:'Kumulative gepoolte Schätzungen', metaCumulativePlotTitle:'Kumulativer Effekt nach Studienreihenfolge', metaCumulativeHint:'Kumulative Schätzungen hängen von der Studienreihenfolge ab. Verwenden Sie eine sinnvolle chronologische oder vorab festgelegte Reihenfolge; die endgültige Schätzung bleibt gleich, Zwischenschritte ändern sich jedoch.', metaCumulativeLoadExample:'Synthetisches Beispiel einer kumulativen Meta-Analyse laden', metaCumulativeNeedsTwoStudies:'Mindestens zwei vollständige Studien mit positiven Standardfehlern sind erforderlich.'
+  },
+  fr: {
+    'meta-cumulative':'Méta-analyse cumulative', metaCumulativeOverall:'Estimation regroupée finale globale', metaCumulativePooled:'Modèle regroupé', metaCumulativeOrder:'Ordre des études', metaCumulativeStep:'Étape cumulative', metaCumulativeWorksheetOrder:'Ordre actuel des lignes de la feuille', metaCumulativeEstimates:'Estimations regroupées cumulatives', metaCumulativePlotTitle:'Effet cumulatif selon l’ordre des études', metaCumulativeHint:'Les estimations cumulatives dépendent de l’ordre des études. Utilisez un ordre chronologique pertinent ou prédéfini ; l’estimation finale reste inchangée, mais les étapes intermédiaires varient.', metaCumulativeLoadExample:'Charger un exemple synthétique de méta-analyse cumulative', metaCumulativeNeedsTwoStudies:'Au moins deux études complètes avec des erreurs standards positives sont nécessaires.'
+  },
+  'pt-BR': {
+    'meta-cumulative':'Meta-análise cumulativa', metaCumulativeOverall:'Estimativa agrupada final global', metaCumulativePooled:'Modelo agrupado', metaCumulativeOrder:'Ordem dos estudos', metaCumulativeStep:'Etapa cumulativa', metaCumulativeWorksheetOrder:'Ordem atual das linhas da planilha', metaCumulativeEstimates:'Estimativas agrupadas cumulativas', metaCumulativePlotTitle:'Efeito cumulativo conforme a ordem dos estudos', metaCumulativeHint:'As estimativas cumulativas dependem da ordem dos estudos. Use uma ordem cronológica significativa ou predefinida; a estimativa final não muda com a ordem, mas as etapas intermediárias mudam.', metaCumulativeLoadExample:'Carregar exemplo sintético de meta-análise cumulativa', metaCumulativeNeedsTwoStudies:'São necessários pelo menos dois estudos completos com erros padrão positivos.'
+  },
+};
+for (const [code, labels] of Object.entries(metaCumulativeTranslations)) Object.assign(translations[code], labels);
+
 export function createTranslator(locale) {
   const dictionary = translations[locale] || en;
   return (key) => dictionary[key] ?? en[key] ?? key;
