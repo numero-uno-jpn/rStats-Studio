@@ -185,3 +185,25 @@ test('scatter and line charts can be grouped by a categorical variable', async (
   await groupSelect.selectOption('group');
   await expect(plot).toBeVisible();
 });
+
+
+test('chart grouping can be disabled and numeric axes expose scale controls', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const typeSelect = controls.locator('select').first();
+  const groupSelect = controls.locator('label').filter({ hasText: 'Group by' }).locator('select');
+  await typeSelect.selectOption('scatter');
+  await groupSelect.selectOption('group');
+  await expect(groupSelect).toHaveValue('group');
+  await groupSelect.selectOption('');
+  await expect(groupSelect).toHaveValue('');
+  const xScale = controls.locator('label').filter({ hasText: 'X scale' }).locator('select');
+  const yScale = controls.locator('label').filter({ hasText: 'Y scale' }).locator('select');
+  await xScale.selectOption('log');
+  await yScale.selectOption('sqrt');
+  await expect(chart.locator('.chart-plot > svg')).toBeVisible();
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(controls.locator('label').filter({ hasText: 'X軸スケール' })).toBeVisible();
+  await expect(xScale.locator('option[value="symlog"]')).toHaveText('対称対数');
+});
