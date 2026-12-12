@@ -62,7 +62,7 @@ function findMatching(source, openIndex, openChar, closeChar) {
       if (commentEnd >= 0) { i = commentEnd + 1; continue; }
     }
     if (!quote && source.startsWith('//', i)) {
-      const lineEnd = source.indexOf('\\n', i + 2);
+      const lineEnd = source.indexOf('\n', i + 2);
       if (lineEnd >= 0) { i = lineEnd; continue; }
       break;
     }
