@@ -151,8 +151,8 @@ export function createSpectrumSampleDataset() {
     id:crypto.randomUUID(), name:'Synthetic monthly spectral example', revision:0,
     variables:[
       {id:'period',name:'Month',type:'text',role:'nominal',label:'Monthly period'},
-      {id:'signalA',name:'Signal A',type:'number',role:'continuous',label:'Seasonal signal A'},
-      {id:'signalB',name:'Signal B',type:'number',role:'continuous',label:'Seasonal signal B'},
+      {id:'signalA',name:'Signal A',type:'number',role:'continuous',label:'Signal A'},
+      {id:'signalB',name:'Signal B',type:'number',role:'continuous',label:'Signal B'},
     ],
     rows:observations.map((row,i)=>({__rowId:String(i+1),Month:row.period,'Signal A':row.signalA,'Signal B':row.signalB})),
   };
