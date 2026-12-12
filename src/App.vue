@@ -67,6 +67,9 @@ const networkTreatments = computed(() => {
   if (!a || !b) return [];
   return [...new Set(dataset.value.rows.flatMap((row) => [row[a.name], row[b.name]]).filter((value) => value !== null && value !== '').map(String))].sort();
 });
+watch(networkTreatments, (treatments) => {
+  if (!treatments.includes(networkReferenceGroup.value)) networkReferenceGroup.value = treatments[0] ?? '';
+});
 const glmLinkChoicesByFamily = {
   gaussian: ['identity', 'log', 'inverse'],
   binomial: ['logit', 'probit', 'cauchit', 'log', 'cloglog'],
