@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { findDiscriminator } from '../src/services/api-type-unions.js';
+import { classifySimpleUnionBranches, findDiscriminator } from '../src/services/api-type-unions.js';
 
 test('finds a shared unique string-literal discriminator across object variants', () => {
   const branches = [
@@ -31,4 +31,15 @@ test('does not infer a discriminator when values overlap or are not string liter
   assert.equal(findDiscriminator(overlapping), null);
   assert.equal(findDiscriminator(nonLiteral), null);
   assert.equal(findDiscriminator([{ fields:[] }]), null);
+});
+
+test('classifies only simple unions with lossless primitive editors', () => {
+  assert.equal(classifySimpleUnionBranches(['number','null']), 'nullableNumber');
+  assert.equal(classifySimpleUnionBranches(['string','null']), 'nullableString');
+  assert.equal(classifySimpleUnionBranches(['boolean','null']), 'nullableBoolean');
+  assert.equal(classifySimpleUnionBranches(['number','readonly number[]']), 'numberOrArray');
+  assert.equal(classifySimpleUnionBranches(['string','readonly string[]']), 'stringOrArray');
+  assert.equal(classifySimpleUnionBranches(['number','string']), null);
+  assert.equal(classifySimpleUnionBranches(['boolean','number']), null);
+  assert.equal(classifySimpleUnionBranches(['number','readonly (number | null)[]']), null);
 });
