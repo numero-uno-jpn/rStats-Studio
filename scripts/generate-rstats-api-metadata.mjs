@@ -297,7 +297,8 @@ function defaultArgumentValue(param, kind) {
 async function buildMetadata() {
   const output = {};
   let exportCount = 0, callableExportCount = 0, nonFunctionExportCount = 0;
-  let signatureCount = 0, optionFieldCount = 0, optionalParameterCount = 0, restParameterCount = 0;
+  let signatureCount = 0, optionFieldCount = 0, optionalParameterCount = 0, optionalPositionalParameterCount = 0, restParameterCount = 0;
+  const restParameterExamples = [];
   const argumentKindCounts = Object.create(null);
   const optionKindCounts = Object.create(null);
   for (const area of areas) {
@@ -326,8 +327,14 @@ async function buildMetadata() {
           signature.params = signature.params.map((param) => {
             const kind = inferArgumentKind(param);
             argumentKindCounts[kind] = (argumentKindCounts[kind] || 0) + 1;
-            if (param.optional) optionalParameterCount += 1;
-            if (param.rest) restParameterCount += 1;
+            if (param.optional) {
+              optionalParameterCount += 1;
+              if (!/(?:Options|Control)\b/.test(param.type)) optionalPositionalParameterCount += 1;
+            }
+            if (param.rest) {
+              restParameterCount += 1;
+              restParameterExamples.push(area + '/' + name + ': ' + param.name + ' (' + param.type + ')');
+            }
             return { ...param, kind, defaultValue:defaultArgumentValue(param, kind) };
           });
           const optionTypes = [...new Set(signature.params.flatMap((param) => optionTypeNames(param.type)))];
@@ -352,7 +359,8 @@ async function buildMetadata() {
   console.log('Generated rStats.js API signatures: ' + Object.keys(output).length + ' areas, ' + exportCount + ' exported names (' + callableExportCount + ' callable, ' + nonFunctionExportCount + ' non-function/unresolved), ' + signatureCount + ' overload signatures, ' + optionFieldCount + ' option fields.');
   console.log('Argument kinds per overload: ' + JSON.stringify(argumentKindCounts));
   console.log('Option field kinds per overload: ' + JSON.stringify(optionKindCounts));
-  console.log('Optional positional parameters: ' + optionalParameterCount + '; rest parameters: ' + restParameterCount + '.');
+  console.log('Optional parameters including options objects: ' + optionalParameterCount + '; optional positional parameters: ' + optionalPositionalParameterCount + '; rest parameters: ' + restParameterCount + '.');
+  if (restParameterExamples.length) console.log('Rest parameter examples: ' + restParameterExamples.join('; '));
 }
 
 await buildMetadata();
