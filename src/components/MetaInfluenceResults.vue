@@ -18,7 +18,7 @@ const effect = (value) => Number.isFinite(value) ? nf.value.format(props.exponen
 const fmtP = (value) => Number.isFinite(value) ? (value < 0.001 ? '<0.001' : nf.value.format(value)) : '—';
 const pooledKey = computed(() => props.pooled === 'random' ? 'random' : 'common');
 const rows = computed(() => props.studyLabels.map((label, index) => ({
-  label,
+  index, label,
   estimate: props.influence.TE[index],
   se: props.influence.seTE[index],
   lower: props.influence.lower[index],
@@ -27,7 +27,7 @@ const rows = computed(() => props.studyLabels.map((label, index) => ({
   tau2: props.influence.tau2[index],
   i2: props.influence.I2[index] * 100,
 })));
-const baujatRows = computed(() => props.studyLabels.map((label, index) => ({ label, x: props.baujat.x[index], y: props.baujat.y[index] })));
+const baujatRows = computed(() => props.studyLabels.map((label, index) => ({ index, label, x: props.baujat.x[index], y: props.baujat.y[index] })));
 const chartPoints = computed(() => {
   const xs = props.baujat.x, ys = props.baujat.y;
   const maxX = Math.max(1e-12, ...xs), maxY = Math.max(1e-12, ...ys);
@@ -42,7 +42,7 @@ const chartPoints = computed(() => {
     <div class="meta-influence-table-wrap">
       <table class="meta-influence-table">
         <thead><tr><th scope="col">{{ t('metaInfluenceOmittedStudy') }}</th><th scope="col">{{ t('estimate') }}</th><th scope="col">{{ t('standardError') }}</th><th scope="col">{{ t('lowerCI') }}</th><th scope="col">{{ t('upperCI') }}</th><th scope="col">{{ t('p') }}</th><th scope="col">{{ t('tauSquared') }}</th><th scope="col">{{ t('iSquared') }}</th></tr></thead>
-        <tbody><tr v-for="row in rows" :key="row.label"><th scope="row">{{ row.label }}</th><td>{{ effect(row.estimate) }}</td><td>{{ raw(row.se) }}</td><td>{{ effect(row.lower) }}</td><td>{{ effect(row.upper) }}</td><td>{{ fmtP(row.p) }}</td><td>{{ raw(row.tau2) }}</td><td>{{ raw(row.i2) }}%</td></tr></tbody>
+        <tbody><tr v-for="row in rows"  :key="row.index"><th scope="row">{{ row.label }}</th><td>{{ effect(row.estimate) }}</td><td>{{ raw(row.se) }}</td><td>{{ effect(row.lower) }}</td><td>{{ effect(row.upper) }}</td><td>{{ fmtP(row.p) }}</td><td>{{ raw(row.tau2) }}</td><td>{{ raw(row.i2) }}%</td></tr></tbody>
       </table>
     </div>
     <h3 class="meta-influence-baujat-title">{{ t('metaBaujatTitle') }}</h3>
@@ -53,7 +53,7 @@ const chartPoints = computed(() => {
         <line x1="44" y1="30" x2="44" y2="250" stroke="currentColor" stroke-width="1" />
         <text x="296" y="289" text-anchor="middle">{{ t('metaBaujatQContribution') }}</text>
         <text x="12" y="140" text-anchor="middle" transform="rotate(-90 12 140)">{{ t('metaBaujatEffectInfluence') }}</text>
-        <g v-for="point in chartPoints" :key="point.label">
+        <g v-for="point in chartPoints"  :key="point.index">
           <circle :cx="point.cx" :cy="point.cy" r="5" fill="currentColor" opacity=".78"><title>{{ point.label }}: {{ t('metaBaujatQContribution') }}={{ raw(point.x) }}, {{ t('metaBaujatEffectInfluence') }}={{ raw(point.y) }}</title></circle>
         </g>
       </svg>
