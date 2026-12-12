@@ -476,3 +476,16 @@ CI run #788 (48917381200) is fully green: build job 150447673161 and deploy job 
 - All eight locales translated. Browser tests cover ACF, PACF, CCF, and Japanese controls.
 - Push CI run #858 (48919962880) fully green: Node tests, production build, 30 Playwright tests, Pages artifact upload, and deployment. Build job 150456734717, deploy job 150457247782. PR run #859 (48919968972) also passed all 30 browser tests.
 - Next: integrate survival plots with fitted survival-analysis result objects, using rStats.js survPlotData(); do not create survival curves from unvalidated arbitrary columns.
+
+
+### Kaplan–Meier survival analysis — verified push CI #902
+
+- Latest tested commit: 56d8f5e37c3bfee895fd89d86c24424c37e62160 (survival chart renderer accessibility fix).
+- New analysis-catalogue method: survival. GUI selects numeric time, numeric event status (0/1), optional categorical stratification, and survival-curve transformation (surv/event/cumhaz/cloglog).
+- Demo dataset now includes an explicit Event indicator; import defaults search event/status-named numeric variables first and avoid ID columns.
+- Validates non-negative numeric time, binary event status, and usable rows; rows missing time/status/selected group are omitted together.
+- Uses rStats.js survfit(time,status,{group}) and survPlotData(fit,{fun}); the component renders grouped step curves, confidence bands, censoring marks, and a risk table. Result summary includes per-stratum records, events, median confidence limits, and restricted mean.
+- All eight locales translated.
+- CI run #902 (48922171268) fully green: Node tests, build, 31 Playwright tests, Pages artifact upload, and deployment. Build job 150463781537; deploy job 150464266524.
+- Earlier browser failures were test selectors/timing only; final run verified the plot and risk table.
+- Next: Cox proportional-hazards model workflow (coxph) with covariate/formula controls and diagnostics, distinct from Kaplan–Meier estimation.
