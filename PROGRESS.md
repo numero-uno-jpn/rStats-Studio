@@ -729,3 +729,16 @@ Next: add a guided stationarity/differencing analysis for ARIMA preparation usin
 - Stationarity/differencing guidance and its manual ARIMA handoff are implemented and deployed.
 
 Next: extend rolling-origin validation from ETS to ARIMA. Verify `forecastArima()` and `autoArima()` forecast contracts and computational limits within `tsCV()`; expose manual versus automatic ARIMA fitting, seasonal orders, and validation horizon while preserving the rStats.js callback and accuracy calculations.
+
+
+### Rolling-origin ARIMA validation — verified and deployed (2026-12-12)
+
+- Extended the rolling-origin validation workflow to support both ETS and manual ARIMA model families through rStats.js `tsCV()`.
+- Manual ARIMA cross-validation refits `forecastArima()` at each eligible origin and obtains forecasts through `forecastFromArima()`. It exposes p/d/q, P/D/Q, seasonal frequency, CSS-ML/ML/CSS estimation method, mean/drift inclusion, forecast horizon, and initial training window.
+- ARIMA CV explicitly requires a complete series; missing observations are supported in the ETS CV path but are rejected for ARIMA rather than silently removed or interpolated. Seasonal orders are rejected at frequency 1.
+- Both model families use the same rStats.js `accuracy()` scoring for each forecast horizon. The initial training fit supplies the MASE scale; the app does not calculate error metrics itself.
+- Added Node coverage for manual ARIMA refitting inside `tsCV()` and Playwright coverage for switching ETS/ARIMA families and rendering ARIMA horizon metrics.
+- Verified source head: `ec036c8277f8f43410bb0e10e58f95030a837e60`. GitHub Actions run `48944430048` passed **43 Node tests**, Vite build, **47/47 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150536812122`; deploy job `150537265650`.
+- Manual ARIMA rolling-origin validation is implemented and deployed.
+
+Next: add automatic ARIMA model selection to rolling-origin validation using rStats.js `autoArima()` and `forecastFromArima()`. Keep the per-origin search bounded and expose information criterion, stepwise search, model limits, differencing tests, and mean/drift permissions; verify runtime and fit-failure behavior before enabling broad searches.
