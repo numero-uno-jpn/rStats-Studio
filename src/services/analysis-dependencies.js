@@ -104,7 +104,10 @@ export function diffWorksheetRows(beforeRows, afterRows, variables = []) {
   const changedColumnIds = new Set();
   const variableById = new Map(variables.map((variable) => [variable.id, variable]));
   for (const id of beforeIds) {
-    if (!afterSet.has(id)) continue;
+    if (!afterSet.has(id)) {
+      changedRowIds.push(id);
+      continue;
+    }
     const before = beforeMap.get(id);
     const after = afterMap.get(id);
     for (const variable of variables) {
