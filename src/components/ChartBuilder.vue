@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
+import { loadRStatsPlot } from '../services/rstats.js';
 
 const props = defineProps({
   dataset: { type: Object, required: true },
@@ -15,6 +16,7 @@ const chartError = ref('');
 const chartStatus = ref('idle');
 let renderVersion = 0;
 let plotModule = null;
+let rStatsPlotModule = null;
 
 const t = computed(() => createTranslator(props.locale));
 const numericVariables = computed(() => props.dataset.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
@@ -70,6 +72,28 @@ async function renderChart() {
       const values = data.filter((row) => Number.isFinite(Number(row[xVariable.value.name])) && row[xVariable.value.name] !== null);
       marks = [Plot.rectY(values, Plot.binX({ y: 'count' }, { x: xVariable.value.name, thresholds: 30 })), Plot.ruleY([0])];
       yLabel = t.value('count');
+    } else if (chartType.value === 'density' || chartType.value === 'ecdf' || chartType.value === 'qq') {
+      if (!xVariable.value) throw new Error(t.value('chartNeedsNumericX'));
+      const values = data.map((row) => row[xVariable.value.name]).filter((value) => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))).map(Number);
+      if (values.length < 2) throw new Error(t.value('chartNeedsTwoObservations'));
+      if (!rStatsPlotModule) rStatsPlotModule = await loadRStatsPlot();
+      const plotData = chartType.value === 'density'
+        ? rStatsPlotModule.densityPlotData(values)
+        : chartType.value === 'ecdf'
+          ? rStatsPlotModule.ecdfPlotData(values)
+          : rStatsPlotModule.qqPlotData(values);
+      if (chartType.value === 'density') {
+        marks = [Plot.areaY(plotData.layers.curve, { x: 'x', y: 'y', fill: 'currentColor', fillOpacity: 0.12 }), Plot.line(plotData.layers.curve, { x: 'x', y: 'y' })];
+        yLabel = plotData.meta?.yLabel || t.value('density');
+      } else if (chartType.value === 'ecdf') {
+        marks = [Plot.line(plotData.layers.steps, { x: 'x', y: 'y', curve: 'step-after' })];
+        yLabel = plotData.meta?.yLabel || t.value('cumulativeProbability');
+      } else {
+        marks = [Plot.dot(plotData.layers.points, { x: 'x', y: 'y' }), Plot.line(plotData.layers.line, { x: 'x', y: 'y', stroke: 'currentColor' })];
+        xLabel = t.value('theoreticalQuantile');
+        yLabel = xVariable.value.label || xVariable.value.name;
+      }
+      needsNumericX = true;
     } else if (chartType.value === 'bar') {
       if (!xVariable.value) throw new Error(t.value('chartNeedsX'));
       marks = [Plot.barY(data.filter((row) => row[xVariable.value.name] !== null), Plot.groupX({ y: 'count' }, { x: xVariable.value.name, sort: { x: '-y' } }))];
@@ -101,7 +125,7 @@ async function renderChart() {
       marks,
     });
     svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', t.value('chartTitle') + ': ' + t.value(chartType.value === 'bar' ? 'barChart' : chartType.value === 'box' ? 'boxplot' : chartType.value === 'scatter' ? 'scatterplot' : chartType.value === 'line' ? 'lineChart' : 'histogram'));
+    svg.setAttribute('aria-label', t.value('chartTitle') + ': ' + t.value(chartType.value === 'bar' ? 'barChart' : chartType.value === 'box' ? 'boxplot' : chartType.value === 'scatter' ? 'scatterplot' : chartType.value === 'line' ? 'lineChart' : chartType.value === 'density' ? 'densityPlot' : chartType.value === 'ecdf' ? 'ecdfPlot' : chartType.value === 'qq' ? 'qqPlot' : 'histogram'));
     host.value.replaceChildren(svg);
     chartStatus.value = 'ready';
   } catch (error) {
@@ -137,7 +161,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
       <button class="button button-secondary" :disabled="chartStatus !== 'ready'" @click="downloadChart">{{ t('downloadChart') }}</button>
     </div>
     <div class="chart-controls">
-      <label><span>{{ t('chartType') }}</span><select v-model="chartType"><option value="histogram">{{ t('histogram') }}</option><option value="bar">{{ t('barChart') }}</option><option value="box">{{ t('boxplot') }}</option><option value="scatter">{{ t('scatterplot') }}</option><option value="line">{{ t('lineChart') }}</option></select></label>
+      <label><span>{{ t('chartType') }}</span><select v-model="chartType"><option value="histogram">{{ t('histogram') }}</option><option value="density">{{ t('densityPlot') }}</option><option value="ecdf">{{ t('ecdfPlot') }}</option><option value="qq">{{ t('qqPlot') }}</option><option value="bar">{{ t('barChart') }}</option><option value="box">{{ t('boxplot') }}</option><option value="scatter">{{ t('scatterplot') }}</option><option value="line">{{ t('lineChart') }}</option></select></label>
       <label v-if="chartType !== 'box'"><span>{{ t('xAxis') }}</span><select v-model="xVariableId"><option v-for="v in (chartType === 'bar' ? barVariables : numericVariables)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
       <label v-if="['scatter','line','box'].includes(chartType)"><span>{{ t('yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
       <label v-if="chartType === 'box'"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
