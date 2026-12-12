@@ -63,7 +63,7 @@ test('vector and matrix argument controls execute and preserve Formula values', 
   await page.locator('.api-search input').fill('det');
   await page.locator('.api-method:visible').getByText('det', { exact:true }).click();
   const matrixArgument = page.locator('.api-argument-row').first();
-  await expect(matrixArgument.locator('select').first()).toHaveValue('matrix');
+  await matrixArgument.locator('select').first().selectOption('matrix');
   await matrixArgument.locator('textarea').fill('[[1, 2], [3, 4]]');
   await page.getByRole('button', { name:'Run function' }).click();
   await expect(page.locator('.api-output').first()).toBeVisible();
@@ -71,6 +71,7 @@ test('vector and matrix argument controls execute and preserve Formula values', 
   await page.getByRole('tab', { name:'Formula / API call' }).click();
   await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/det\(\[\[1, 2\], \[3, 4\]\]\)/);
   await page.getByRole('tab', { name:'Guided GUI' }).click();
+  await expect(matrixArgument.locator('select').first()).toHaveValue('json');
   await expect.poll(async () => JSON.parse(await matrixArgument.locator('textarea').inputValue())).toEqual([[1, 2], [3, 4]]);
 });
 
