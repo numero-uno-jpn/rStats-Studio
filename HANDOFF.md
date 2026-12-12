@@ -1170,3 +1170,13 @@ The requested audit is complete. Do not restart the baseline audit.
 - Push run `49023343262` and PR run `49023347222`: Node tests and build passed; Playwright was in progress at the time of this note. Confirm both full workflows and push Pages deployment before marking this checkpoint green.
 - No valid binary fixture is added; format-specific fidelity belongs to Phase 4. After CI passes, close Phase 1C only for the API Workbench file-byte argument boundary, then begin Phase 2 priority 1 (descriptive/distribution workflows) with independent numeric reference tests.
 - Keep PR #1 Draft and unmerged; do not modify or push to `main`.
+
+## Phase 2.1 checkpoint — descriptive summary UI (2026-12-13)
+
+- Source/test HEAD 16657dfdd372b5f8fc61b8deaa1b7747470f84a0; PR #1 remains Draft/open/unmerged.
+- Worksheet summary now shows N, missing, invalid, mean, SD, median, min, Q1, Q3, max, IQR, MAD, skewness, excess kurtosis and Tukey 1.5×IQR outlier count. Dedicated Descriptives analysis also passes raw values into the summary so missingness is not filtered away before counting.
+- Added 150k-value regression test for min/max without spread-argument limits, missing/invalid distinction, Tukey outlier fixture, and E2E coverage of all metrics plus Japanese localization.
+- Added labels for all eight locales. English label corruption and locale-dependent E2E assumptions were fixed.
+- CI on exact HEAD: push run 49026239182 passed build, Node tests, Playwright and Pages deploy; PR run 49026243680 passed build, Node tests and Playwright (deploy skipped).
+- Do not treat Tukey fences as a formal outlier test. Remaining Phase 2 priority-1 work: normality testing, distribution fitting/diagnostics, and explicit warnings/interpretation.
+- Next: implement a guided Shapiro–Wilk normality result with sample-size/constant-data guards, independently verify its numeric result against SciPy reference values, localize all eight languages, and add browser coverage. Then evaluate distribution-fit APIs and plots.
