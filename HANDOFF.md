@@ -810,3 +810,19 @@ Extend rolling-origin validation to ARIMA. Audit pinned rStats.js `forecastArima
 ### Next autonomous task
 
 Add automatic ARIMA rolling-origin validation using rStats.js `autoArima()` and `forecastFromArima()`. Bound each origin's search by default and expose the information criterion, stepwise/exhaustive mode, model count/order bounds, unit-root and seasonal tests, stationary constraint, and mean/drift permissions. Verify runtime, short-prefix failures, and the resulting `tsCV()` missing rows; add Node and localized browser tests.
+
+
+## Automatic ARIMA rolling-origin validation — verified checkpoint (2026-12-12)
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains draft and unmerged. Never modify/push `main`; do not merge PR #1 without explicit authorization.
+- Verified source head: `7bfa2d110670b964a1470389c835f4d3a62dd5a8`; this documentation checkpoint follows the implementation and verification.
+- Rolling-origin validation now supports ETS, manual ARIMA, and automatic ARIMA. Automatic mode calls rStats.js 1.44.0 `autoArima()` at each origin, then `forecastFromArima()`; all fitting and forecasting remain in the engine.
+- Search is bounded by default. GUI exposes AICc/AIC/BIC, stepwise/exhaustive selection, model count, nonseasonal/seasonal order bounds, differencing limits and tests, alpha, stationary restriction, mean/drift permissions, and Box–Cox.
+- rStats.js `tsCV()` catches a failed origin fit/forecast and records missing forecasts for that origin. The UI separately leaves early origins missing until the configured initial window. The initial fit supplies the MASE scale; `accuracy()` calculates horizon-specific metrics.
+- The result explicitly identifies automatic model selection, and that label remains reactive when switching among the eight supported locales. Node tests cover bounded automatic selection, forecast shape, horizon accuracy, and failed-origin behavior; Playwright covers automatic mode and Japanese localization.
+- GitHub Actions run `48946737449` (build, Node tests, Vite build, browser suite, Pages artifact, deployment) succeeded. Run `48946741254` also passed the build and browser suite; its deploy job was correctly skipped for the pull-request event.
+- Automatic ARIMA rolling-origin validation is implemented and deployed.
+
+### Next autonomous task
+
+Add guided ARIMA residual diagnostics to the ARIMA forecasting result. Use the pinned rStats.js 1.44.0 `checkresiduals()`, `armaCoefficients()`, `acf()`, `pacf()`, and `accuracy()` APIs. Confirm the model degrees-of-freedom contract and residual missing-value behavior; render Ljung–Box results, in-sample accuracy, and ACF/PACF plots. Do not recalculate any diagnostic statistic in Studio. Add reference Node tests and localized Playwright coverage.

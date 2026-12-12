@@ -742,3 +742,16 @@ Next: extend rolling-origin validation from ETS to ARIMA. Verify `forecastArima(
 - Manual ARIMA rolling-origin validation is implemented and deployed.
 
 Next: add automatic ARIMA model selection to rolling-origin validation using rStats.js `autoArima()` and `forecastFromArima()`. Keep the per-origin search bounded and expose information criterion, stepwise search, model limits, differencing tests, and mean/drift permissions; verify runtime and fit-failure behavior before enabling broad searches.
+
+
+### Automatic ARIMA rolling-origin validation — verified and deployed (2026-12-12)
+
+- Added automatic ARIMA model selection to the existing rolling-origin validation workflow using the pinned rStats.js 1.44.0 `autoArima()` and `forecastFromArima()` APIs. Each eligible origin refits on its training prefix only.
+- Bounded search controls include AICc/AIC/BIC, stepwise search, model-count limit, p/q/P/Q and total-order bounds, d/D limits, KPSS/ADF/PP and seasonal-strength/OCSB tests, alpha, stationary constraint, mean/drift permissions, and Box–Cox.
+- Verified the pinned declaration and implementation contracts. rStats.js `tsCV()` catches callback fit/forecast errors and leaves the affected origin missing; early origins are also explicitly missing before the initial window. No imputation or application-side fit is performed.
+- Added a Node reference test for automatic selection, trace/result shape, forecasts, horizon-specific `accuracy()`, and failed-origin missing rows. The Playwright test verifies automatic mode, model identification, and Japanese translation after a live locale switch.
+- Made the automatic/manual model label locale-reactive by storing the model family/mode in the result and translating at render time.
+- GitHub Actions run `48946737449` passed Node tests, Vite build, the full browser suite, Pages artifact upload, and GitHub Pages deployment. Run `48946741254` also passed Node tests, Vite build, and browser tests.
+- Verified branch head: `7bfa2d110670b964a1470389c835f4d3a62dd5a8`. Automatic ARIMA rolling-origin validation is implemented and deployed.
+
+Next: add guided ARIMA residual diagnostics using rStats.js `checkresiduals()`, `armaCoefficients()`, `acf()`, `pacf()`, and `accuracy()`; verify residual degrees of freedom and missing-data behavior before rendering diagnostic output.
