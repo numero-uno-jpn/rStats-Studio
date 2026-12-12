@@ -879,3 +879,18 @@ Continue the API Workbench completeness work identified in `DEVELOPMENT_PLAN.md`
 ### Next autonomous task
 
 Audit the remaining union-shaped option declarations from the pinned rStats.js 1.44.0 generator report. Implement a typed branch selector only for unions whose branches can be proven from declarations (especially discriminated object unions with a common literal discriminator). Preserve the original JSON editor for ambiguous scalar/array/opaque unions. Add parser/schema tests, UI round-trip and malformed-input tests, and at least one real engine execution test. Never guess a union branch or silently coerce between types.
+
+
+## Declaration-proven discriminated unions — implementation checkpoint (2026-12-12)
+
+- Added a declaration parser for inline object unions. It promotes a union to a typed branch editor only when every branch has the same discriminator property, each branch declares exactly one string-literal value for it, and all values are unique.
+- Generated option metadata retains the discriminator, branch values, and recursively resolved branch fields. Overload merging combines fields by branch value and falls back to generic JSON if discriminator metadata conflicts.
+- API Workbench displays a branch selector, initializes the selected branch with its discriminator, and exposes only the declared fields for that branch. Changing branches resets branch-specific values rather than carrying stale properties across incompatible shapes.
+- Ambiguous scalar, array/tuple, named/opaque, and other unions remain on the lossless JSON editor. No type coercion or inferred branch is applied.
+- Added unit tests for valid unique discriminators and rejection of overlapping/non-literal candidates. Added Playwright coverage for optional-option execution/omission, nested option round-trip, and malformed JSON rejection.
+- Source commits: `32c1db189499510ce14f5b02f2d6233e5ead49ab`, `e5eb9cfb0eac14662b7b0b8262128051fe1ddca4`, `c77512b18cd30e3e4fd9d9af9986ee230ef38ba1`, `9d213824c8d6c5035beeadaa17c4f348a510f38e`, `df0131fcd8f9990ea43a09bb60934daaaa81b6c3`, `b6d1dace757dda495697782406478853a0b5b00d`.
+- GitHub Actions run `48960302546` passed Node tests and production build; browser tests and Pages deployment were still running at the checkpoint. PR run `48960306942` had also passed Node tests/build and was running browser tests. Do not mark the milestone fully verified until both browser suites and the push deployment pass.
+
+### Next autonomous task
+
+Inspect the generated 1.44.0 metadata report for actual discriminated-union occurrences and add a browser test against a real exported method if one exists. Verify branch switching, nested branch fields, optional omission, raw-JSON round-trip, and engine execution. Then classify the remaining 545 union-shaped JSON fields by actual declaration shape and improve only cases whose alternatives can be represented losslessly; keep the generic JSON fallback for all ambiguous unions. Update the inventory counts and capability documentation from generated evidence.
