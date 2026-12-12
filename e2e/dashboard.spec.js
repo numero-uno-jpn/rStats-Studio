@@ -796,18 +796,29 @@ test('rolling-origin forecast comparison evaluates baseline methods and DM tests
 
 
 test('spectral analysis renders periodogram, coherence, and cumulative spectrum', async ({ page }) => {
+  test.setTimeout(60000);
+  page.setDefaultTimeout(5000);
+  console.log('spectral step 1: open');
   await page.goto('/');
+  console.log('spectral step 2: expand group');
   await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
+  console.log('spectral step 3: select analysis');
   await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Spectral analysis' }).click();
+  console.log('spectral step 4: load example');
   await page.getByRole('button', { name:'Load synthetic multivariate spectrum example' }).click();
+  console.log('spectral step 5: run');
   await page.locator('.run-button').click();
   const results=page.locator('.spectrum-results');
-  await expect(results).toBeVisible({timeout:30000});
+  console.log('spectral step 6: results visible');
+  await expect(results).toBeVisible({timeout:10000});
   await expect(results.locator('.spectrum-chart')).toHaveAttribute('role','img');
+  console.log('spectral step 7: coherence');
   await expect(results.locator('.spectrum-pairs')).toBeVisible();
+  console.log('spectral step 8: cumulative');
   await expect(results.locator('.spectrum-cumulative')).toBeVisible();
   await expect(results).toContainText('Signal A');
   await expect(results).toContainText('Signal B');
+  console.log('spectral step 9: japanese');
   await page.locator('#locale-select').selectOption('ja');
   await expect(results).toContainText('スペクトル解析');
   await expect(results).toContainText('卓越周波数');
