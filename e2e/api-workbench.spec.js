@@ -150,3 +150,21 @@ test('Formula mode supports safe callbacks for numerical integration', async ({ 
   await expect(page.locator('.api-output').first()).toBeVisible();
   await expect(page.locator('.api-output').first()).toContainText('0.746');
 });
+
+test('primitive numeric arrays use editable typed list controls and preserve Formula parity', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('.api-area-select select').selectOption('tests');
+  await page.locator('.api-search input').fill('factanal');
+  await page.locator('.api-method').filter({ hasText: /^factanal/ }).click();
+  const control = page.locator('.api-option-field[data-option-key="control"]');
+  await control.locator('.api-option-nested summary').click();
+  const start = control.locator('.api-option-child[data-option-key="start"]');
+  await expect(start.locator('.api-array-editor')).toBeVisible();
+  await start.locator('.api-array-add').click();
+  await start.locator('input[type="number"]').last().fill('0.25');
+  await expect(page.locator('.api-options textarea')).toHaveValue(/"control"\\s*:\\s*\\{[^}]*"start"\\s*:\\s*\\[0\\.25\\]/);
+  await page.getByRole('tab', { name: 'Formula / API call' }).click();
+  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/"control":\\{"start":\\[0\\.25\\]/);
+  await page.getByRole('tab', { name: 'Guided GUI' }).click();
+  await expect(start.locator('input[type="number"]').last()).toHaveValue('0.25');
+});
