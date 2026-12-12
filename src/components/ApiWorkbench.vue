@@ -556,7 +556,10 @@ function syncFormulaToGui() {
   selectedArea.value = resolved.area;
   selectedMethod.value = resolved.functionName;
   const nodes = ast.args.slice();
-  console.log('API Workbench Formula AST', nodes.map((node) => ({ type:node.type, plain:isPlainValueNode(node), source:astToSource(node) })));
+  const tail = nodes[nodes.length - 1];
+  if (formulaText.value.includes('__proto__') && !(tail?.type === 'object' && isPlainValueNode(tail))) {
+    throw new Error('DEBUG Formula AST tail: ' + JSON.stringify(nodes.map((node) => ({ type:node.type, plain:isPlainValueNode(node), source:astToSource(node) }))));
+  }
   optionsText.value = '{}';
   if (nodes.length && nodes[nodes.length - 1].type === 'object' && isPlainValueNode(nodes[nodes.length - 1])) {
     optionsText.value = astToSource(nodes.pop());
