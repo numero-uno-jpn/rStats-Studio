@@ -1224,3 +1224,12 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Commits in this slice: service replace 513ec546edb0df74b0b7796dff087036f07548e4; replacement test 77325508a9bdd3fa12564e3bffdd6c2adb40b470; execution guard service 630c1e054ff8d158d92f0f0840f09154c3f506ff; guard tests e2d3923b6fdd452d1518a83b89c53db7438b2293; App integration ded17988feeb53af012fc0c96b113106b2f482d9; E2E 5c31f2b1f66a6d1e8b31fc143d892181a25ae773; active-block deletion cancellation 710e03b6116033361e0765e08e70f9f815961d6c.
 - Previous CI run 49037600927 for option restoration was cancelled during Playwright; Node tests/build/dist check passed, but no browser-test conclusion. Cancellation occurred after follow-up commits superseded the workflow. No claim of full green CI.
 - Next: run and inspect complete CI for this exact branch head. If green, move to P2 dependency-aware selective recomputation. If red, fix the failing assertion/behavior without weakening statistical or E2E tests. Keep PR #1 Draft/open/unmerged and do not write to main.
+
+
+## Notebook rerun CI and selection-race guard — 2026-12-13
+
+- Full CI run 49039804446 for code checkpoint 710e03b6116033361e0765e08e70f9f815961d6c completed successfully: npm test, production build, Playwright browser smoke tests, Pages artifact upload, and deploy all succeeded.
+- Follow-up hardening commit cc2fdab30d00f36922ed1c6882bea124383795fb invalidates an in-flight analysis whenever the user navigates to another section or selects another Notebook block. This closes the case where identical options could leave the spec revision unchanged while an old completion steals the current selection.
+- CI run 49040097264 for that follow-up: Node tests, production build, and dist check passed; Chromium install completed; Playwright was still running at the latest checkpoint. Verify its final result before treating the follow-up commit as fully validated.
+- The full P1 target is not yet complete: Undo/Redo and explicit per-block stale/running/error/latest status presentation remain. Do not mark P1 complete yet.
+- P2 design must follow UI_SPECIFICATION.ja.md sections 16.3–16.5: stable column IDs, row-set and metadata dependencies, schema dependency, conservative dataset-wide fallback for formula/dynamic analyses, revision-safe selective recalculation. Current Worksheet change event emits complete rows, so first compute a stable-ID diff rather than guessing dependencies from only the active editor.
