@@ -205,7 +205,8 @@ test('chart grouping can be disabled and numeric axes expose scale controls', as
   await expect(chart.locator('.chart-plot > svg')).toBeVisible();
   await page.locator('#locale-select').selectOption('ja');
   await expect(controls.locator('label').filter({ hasText: 'X軸スケール' })).toBeVisible();
-  await expect(xScale.locator('option[value="symlog"]')).toHaveText('対称対数');
+  const xScaleJa = controls.locator('label').filter({ hasText: 'X軸スケール' }).locator('select');
+  await expect(xScaleJa.locator('option[value="symlog"]')).toHaveText('対称対数');
 });
 
 
