@@ -6,6 +6,7 @@ import {
   diffWorksheetRows,
   isAnalysisAffected,
   markAffectedNotebookBlocksStale,
+  mergeRecalculationQueue,
 } from '../src/services/analysis-dependencies.js';
 
 const dataset = {
@@ -184,9 +185,18 @@ test('affected blocks become stale without replacing their last successful resul
     changedColumnIds: ['x-id'], revision: 5,
   }, dataset.id);
   assert.equal(result.affectedCount, 2);
+  assert.deepEqual(result.affectedIds, ['a', 'legacy']);
   assert.equal(result.blocks[0].status, 'stale');
   assert.equal(result.blocks[0].errorMessage, null);
   assert.deepEqual(result.blocks[0].result, { value: 1 });
   assert.equal(result.blocks[1], blocks[1]);
   assert.equal(result.blocks[2].status, 'stale');
+});
+
+
+test('recalculation queue coalesces repeated edits without changing first-seen order', () => {
+  assert.deepEqual(
+    mergeRecalculationQueue(['a', 'b'], ['b', 'c', 'a', 'd']),
+    ['a', 'b', 'c', 'd'],
+  );
 });
