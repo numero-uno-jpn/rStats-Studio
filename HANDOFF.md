@@ -660,3 +660,16 @@ Next: extend the meta-analysis family with publication-bias diagnostics (Egger/B
 - This publication-bias milestone is complete and deployed.
 
 Next: implement guided influence diagnostics for conventional meta-analysis using `metainf()` and `baujat()`, showing leave-one-out pooled estimates and each study's influence on heterogeneity and pooled effect. Keep advanced diagnostics and options available in the API Workbench.
+
+
+### Meta-analysis influence diagnostics — verified and deployed (2026-12-12)
+
+- Added guided leave-one-out and Baujat diagnostics for continuous-effect meta-analysis.
+- Uses rStats.js `metainf()` for each leave-one-study-out pooled estimate, confidence interval, p-value, τ², and I². Users choose common-effect or random-effects pooling and can select the heterogeneity estimator and classic/Hartung–Knapp inference.
+- Uses rStats.js `baujat()` for each study's contribution to Cochran's Q and influence on the common-effect estimate. Displays the Baujat scatter plot plus the exact coordinates in a table; the UI explicitly warns that influential points are review prompts, not automatic exclusion criteria.
+- Study labels are carried through to both diagnostics. Requires at least three complete studies with positive standard errors.
+- Added eight-language translations and Playwright coverage for eight leave-one-out rows, eight Baujat coordinates, plot accessibility, and Japanese localization.
+- Final verified head: `6c27ed9a7dc98e1b7c7a4a2c4d8c0e7b13a4f881`. CI run #1192 (`48934530344`) passed Node tests, production build, **41/41 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Influence diagnostics browser test passed in 1.0 s.
+- This influence-diagnostics milestone is complete and deployed.
+
+Next: add cumulative meta-analysis via `metacum()`, with explicit study ordering (worksheet order by default, optional ascending order variable), common/random pooled estimates, and cumulative confidence intervals. Make the ordering assumption visible because cumulative estimates depend on study order.
