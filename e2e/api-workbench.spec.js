@@ -222,6 +222,31 @@ test('literal-valued records use a key/value editor and preserve Formula parity'
 });
 
 
+test('record option keys such as __proto__ remain ordinary own data properties', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('.api-area-select select').selectOption('tests');
+  await page.locator('.api-search input').fill('modelMatrix');
+  await page.locator('.api-method:visible').getByText('modelMatrix', { exact:true }).click();
+  const contrasts = page.locator('.api-option-field[data-option-key="contrasts"]');
+  await contrasts.locator('[data-option-enabled="contrasts"]').check();
+  await contrasts.locator('.api-array-add').click();
+  const row = contrasts.locator('.api-record-item').last();
+  await row.locator('input[type="text"]').fill('__proto__');
+  await row.locator('input[type="text"]').dispatchEvent('change');
+  await expect(row.locator('select')).toHaveValue('contr.treatment');
+  const options = await page.locator('.api-options textarea').inputValue();
+  const parsed = JSON.parse(options);
+  expect(Object.hasOwn(parsed.contrasts, '__proto__')).toBe(true);
+  expect(Object.getPrototypeOf(parsed.contrasts)).toBe(Object.prototype);
+  expect(parsed.contrasts.__proto__).toBe('contr.treatment');
+  await page.getByRole('tab', { name:'Formula / API call' }).click();
+  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/"__proto__":"contr.treatment"/);
+  await page.getByRole('tab', { name:'Guided GUI' }).click();
+  const restored = JSON.parse(await page.locator('.api-options textarea').inputValue());
+  expect(Object.hasOwn(restored.contrasts, '__proto__')).toBe(true);
+  expect(restored.contrasts.__proto__).toBe('contr.treatment');
+});
+
 test('simple nullable and scalar-array option unions have lossless controls', async ({ page }) => {
   await openApiWorkbench(page);
   await page.locator('.api-area-select select').selectOption('tests');
