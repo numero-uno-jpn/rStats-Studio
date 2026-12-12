@@ -1176,8 +1176,19 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
   - Notebook records persist automatically in a separate localStorage key and are also included in the existing local Save project payload. Load strips notebook metadata from the canonical dataset object.
   - Added a pure `src/services/notebook.js` module and five Node tests for content updates, independent duplication, reordering, deletion, and rejecting edits to engine-owned fields.
   - Notebook labels are localized for en / ja / zh / ko / es / de / fr / pt-BR.
-- Commits in this slice: gap inventory `6c639c3b0e05d1abd1d83647250f644c9c55ddd7`; Notebook UI `573760a56f7496b48fa1cc72621d90a1c38169ef`; compact-screen access `c0d0d97f410b68d0a0a33ef123eb6032cf0a91e9`; service/tests `16a523d2085d364bf0c1cd1129fa025cad5ec960` / `d97339dc33123d3c43de0d2eee3b4e8d1c1d30c7`; App service integration `2a6a181aff0c4521c43bf4db4e341f977f4fc2d0`. CSS commits `c15414896f7496b48fa1cc72621d90a1c38169ef` (see actual GitHub commit metadata) and `28f6a75208a3c9c463354edc2aa3f2e1f4f9099e`.
+- Commits in this slice: gap inventory `6c639c3b0e05d1abd1d83647250f644c9c55ddd7`; Notebook UI `573760a56f7496b48fa1cc72621d90a1c38169ef`; compact-screen access `c0d0d97f410b68d0a0a33ef123eb6032cf0a91e9`; service/tests `16a523d2085d364bf0c1cd1129fa025cad5ec960` / `d97339dc33123d3c43de0d2eee3b4e8d1c1d30c7`; App service integration `2a6a181aff0c4521c43bf4db4e341f977f4fc2d0`. CSS commits `c15414896ccbdda0d553c89d78e84f30fcb488a9` (see actual GitHub commit metadata) and `28f6a75208a3c9c463354edc2aa3f2e1f4f9099e`.
 - Current branch HEAD at checkpoint: `2a6a181aff0c4521c43bf4db4e341f977f4fc2d0`. PR #1 remains Draft/open/unmerged; no main writes.
 - CI has not yet reported a completed run for this exact HEAD. A Pages Push run was seen for an earlier Notebook UI commit, but later commits superseded it. Do not claim the new Notebook slice is CI-verified until Node tests, build, and Playwright complete on current HEAD.
 - Known remaining P1 gaps: selecting a past block does not yet restore its saved options into the configuration controls; full in-place rerun/edit is not implemented; chart blocks, rich text, captions, Notebook outline/search, and undo are not implemented. Do not mark P1 complete.
 - Next: obtain a full CI run for current HEAD; add Playwright coverage for Notebook edit/duplicate/reorder/delete/reload; then implement option restoration for prior blocks and revision-safe in-place reruns. After P1, proceed to P2 selective dependency recomputation.
+
+
+## UI specification P1 continuation — Notebook E2E and reload restoration (2026-12-13)
+
+- Extracted immutable Notebook operations into `src/services/notebook.js`; the App now uses this tested service for title/comment updates, duplicate, reorder, and delete. Options are deep-cloned on duplication while the engine result remains shared/read-only.
+- Added `e2e/dashboard.spec.js` coverage for creating a t-test block, editing title/comment, duplicating, reordering, deleting, and restoring the remaining block after reload.
+- App startup now selects the most recent Notebook block after loading the saved Notebook cache, so the editor and saved result are immediately available after reopening.
+- Latest code/test commit: `a847b7701cd2e16cb4f70b31ce64f7109d49f63c`; E2E test commit `2c8e805cdba5dcc0d3ffbdfbe28fff6d308fdd3e`; Notebook service test commit `d97339dc33123d3c43de0d2eee3b4e8d1c1d30c7`.
+- PR #1 head now includes documentation checkpoint `43365231689a9e2497e9117dab1d0dd94f532015`; state remains Draft/open/unmerged.
+- Verification: no status checks are currently attached to the latest code or PR head. The earlier Pages run `49035966659` for the first UI commit was cancelled before `npm test`, build, or Playwright. Current changes are therefore unverified by CI; do not describe them as passing. Need a fresh full workflow.
+- Next: obtain a completed CI run; if green, move to restoring saved analysis options when selecting a prior block, then in-place rerun with execution/revision guards. If red, fix the specific failing step without weakening existing statistical tests.
