@@ -483,3 +483,24 @@ test('meta-regression estimates a continuous study-level moderator and displays 
   await expect(results).toContainText('回帰係数');
   await expect(results).toContainText('残差異質性');
 });
+
+
+test('subgroup meta-analysis pools categorical study groups and reports between-group tests', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('subgroup meta-analysis');
+  await page.locator('.sidebar').getByRole('button', { name: 'Subgroup meta-analysis', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic subgroup example' }).click();
+  await expect(page.locator('#meta-subgroup-effect-variable')).toHaveValue('effect');
+  await expect(page.locator('#meta-subgroup-se-variable')).toHaveValue('se');
+  await expect(page.locator('#meta-subgroup-variable')).toHaveValue('subgroup');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Subgroup meta-analysis', { timeout: 15000 });
+  const results = page.locator('.meta-subgroup-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.meta-subgroup-table tbody tr')).toHaveCount(3);
+  await expect(results).toContainText('Between-subgroup Q (common effect)');
+  await expect(results).toContainText('Within-subgroup Q');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('サブグループ別の統合推定値');
+  await expect(results).toContainText('サブグループ間Q（共通効果）');
+});
