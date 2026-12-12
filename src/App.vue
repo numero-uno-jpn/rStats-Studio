@@ -579,7 +579,6 @@ async function runAnalysis() {
     } else if (section.value === 'meta-regression') {
       const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
       const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
-      const study = dataset.value.variables.find((v) => v.id === metaStudyVariable.value);
       const moderator = dataset.value.variables.find((v) => v.id === metaModeratorVariable.value);
       if (!effect || !se || !moderator || effect.id === se.id || effect.id === moderator.id || se.id === moderator.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type) || !['number', 'integer'].includes(moderator.type)) throw new Error(t('metaRegressionNumericRequired'));
       const paired = dataset.value.rows.map((row) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]), moderator: Number(row[moderator.name]) }))
@@ -587,7 +586,6 @@ async function runAnalysis() {
       if (paired.length < 3) throw new Error(t('metaRegressionNeedsThreeStudies'));
       if (paired.some((item) => item.se <= 0)) throw new Error(t('metaRegressionPositiveSe'));
       if (new Set(paired.map((item) => item.moderator)).size < 2) throw new Error(t('metaRegressionModeratorVaries'));
-      const labels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== '' ? String(item.row[study.name]) : 'Study ' + (i + 1));
       const baseFit = api.tests.metagen(paired.map((item) => item.effect), paired.map((item) => item.se), {
         methodTau: metaTauMethod.value, methodTauCi: metaTauCiMethod.value, methodRandomCi: metaRandomCiMethod.value,
       });
@@ -882,8 +880,8 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <div class="form-field"><label for="meta-reg-effect-variable">{{ t('metaEffectVariable') }}</label><select id="meta-reg-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="meta-reg-se-variable">{{ t('metaSeVariable') }}</label><select id="meta-reg-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="meta-reg-moderator-variable">{{ t('metaModerator') }}</label><select id="meta-reg-moderator-variable" v-model="metaModeratorVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-          <div class="form-field"><label for="meta-reg-study-variable">{{ t('networkStudyLabel') }}</label><select id="meta-reg-study-variable" v-model="metaStudyVariable"><option value="">{{ t('automatic') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.id !== metaModeratorVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="meta-reg-tau-method">{{ t('tauMethod') }}</label><select id="meta-reg-tau-method" v-model="metaTauMethod"><option v-for="value in ['REML','DL','PM','ML','SJ','HE','EB','HS']" :key="value" :value="value">{{ value }}</option></select></div>
+          <div class="form-field"><label for="meta-reg-ci-method">{{ t('randomCiMethod') }}</label><select id="meta-reg-ci-method" v-model="metaRandomCiMethod"><option value="classic">{{ t('metaClassic') }}</option><option value="HK">{{ t('metaHartungKnapp') }}</option></select></div>
           <label class="checkbox-field"><input v-model="metaRegExponentiate" type="checkbox"> {{ t('metaRegExponentiate') }}</label>
           <p class="form-hint">{{ t('metaRegressionHint') }}</p>
           <button type="button" class="secondary-button" @click="loadMetaRegressionExample">{{ t('metaRegressionLoadExample') }}</button>
