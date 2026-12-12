@@ -112,11 +112,28 @@ async function renderChart() {
       marks = [Plot.barY(data.filter((row) => row[xVariable.value.name] !== null), Plot.groupX({ y: 'count' }, { x: xVariable.value.name, sort: { x: '-y' } }))];
       yLabel = t.value('count');
     } else if (chartType.value === 'box') {
-      if (!yVariable.value || !groupVariable.value) throw new Error(t.value('chartNeedsGroupAndY'));
+      if (!yVariable.value) throw new Error(t.value('noNumeric'));
       const valid = data.filter((row) => Number.isFinite(Number(row[yVariable.value.name])) && row[yVariable.value.name] !== null);
-      yScaleValues = valid.map((row) => Number(row[yVariable.value.name]));
-      marks = [Plot.boxY(valid, { x: groupVariable.value.name, y: yVariable.value.name })];
-      xLabel = groupVariable.value.label || groupVariable.value.name;
+      if (!valid.length) throw new Error(t.value('chartNeedsTwoObservations'));
+      if (!rStatsPlotModule) rStatsPlotModule = await loadRStatsPlot();
+      const groups = groupVariable.value
+        ? [...new Set(valid.map((row) => String(row[groupVariable.value.name])).filter((value) => value !== 'null' && value !== 'undefined' && value !== ''))]
+        : [t.value('allObservations')];
+      const groupedValues = Object.fromEntries(groups.map((group) => [
+        group,
+        valid.filter((row) => groupVariable.value ? String(row[groupVariable.value.name]) === group : true).map((row) => Number(row[yVariable.value.name])),
+      ]));
+      const boxData = rStatsPlotModule.boxplotData(groupedValues);
+      const boxes = boxData.layers.boxes;
+      const outliers = boxData.layers.outliers;
+      yScaleValues = boxes.flatMap((box) => [box.lower, box.q1, box.median, box.q3, box.upper]).concat(outliers.map((point) => point.y));
+      marks = [
+        Plot.ruleX(boxes, { x: 'group', y1: 'lower', y2: 'upper', stroke: 'currentColor' }),
+        Plot.rectY(boxes, { x: 'group', y1: 'q1', y2: 'q3', fill: 'currentColor', fillOpacity: 0.14, inset: 10 }),
+        Plot.tickY(boxes, { x: 'group', y: 'median', stroke: 'currentColor', strokeWidth: 2 }),
+        Plot.dot(outliers, { x: 'group', y: 'y', fill: 'currentColor' }),
+      ];
+      xLabel = groupVariable.value ? (groupVariable.value.label || groupVariable.value.name) : t.value('allObservations');
     } else if (chartType.value === 'scatter') {
       if (!xVariable.value || !yVariable.value || xVariable.value.id === yVariable.value.id) throw new Error(t.value('chartNeedsTwoNumeric'));
       needsNumericX = true;
