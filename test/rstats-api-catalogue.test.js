@@ -406,3 +406,26 @@ test('generated declaration metadata provides signatures and option fields', () 
   assert.equal(integrateArguments?.[0]?.kind, 'expression');
   assert.ok(integrateArguments.some((argument) => argument.label === 'lower'));
 });
+
+test('overloaded optional arguments preserve library defaults in Formula execution', async () => {
+  const dataset = { variables:[], rows:[] };
+  const signatures = getApiSignature('descriptive','quantile')?.signatures || [];
+  assert.ok(signatures.length > 1, 'quantile must retain its overload signatures');
+  const args = getGeneratedArgumentSchema('descriptive','quantile');
+  assert.equal(args?.[1]?.optional, true, 'the optional probs argument must remain optional across overloads');
+
+  const omitted = await executeApiFormula('quantile([1, 2, 3, 4])', dataset);
+  const explicitUndefined = await executeApiFormula('quantile([1, 2, 3, 4], undefined)', dataset);
+  assert.deepEqual(explicitUndefined, omitted, 'explicit undefined must preserve the engine default');
+  const selected = await executeApiFormula('quantile([1, 2, 3, 4], [0.25, 0.75])', dataset);
+  const { quantile } = await import('@numero-uno-jpn/rstats/descriptive');
+  assert.deepEqual(selected, quantile([1, 2, 3, 4], [0.25, 0.75]));
+});
+
+test('Formula expands a real rest-parameter API call without changing its result', async () => {
+  const dataset = { variables:[], rows:[] };
+  const { cbind } = await import('@numero-uno-jpn/rstats/linalg');
+  const direct = cbind([1, 2], [3, 4]);
+  const throughFormula = await executeApiFormula('linalg.cbind([1, 2], [3, 4])', dataset);
+  assert.deepEqual(throughFormula, direct);
+});
