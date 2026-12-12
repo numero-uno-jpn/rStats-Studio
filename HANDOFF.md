@@ -404,3 +404,11 @@ Resume from current branch HEAD; only work on `work/vue3-dashboard-foundation`. 
 The first CI run for the primitive-array feature, `48915749837`, failed one Node assertion because the new primitive-array type correctly exposed three raw declaration conflicts that were previously hidden as generic JSON: `tests.coxph.weights`, `tests.survfit.weights`, and `tests.survreg.weights` (array vs opaque `Sample`). The merged GUI already falls back to JSON for these keys. The test now asserts these exact three conflicts and verifies the merged JSON fallback. Updated counts are number 851, boolean 582, string 110, select 401, primitive array 218, JSON 752, nested object 18. Corrective commits: `88d1a5647a5ef65e7e237e1e1180dc08b01a1d0e`, `48b352a60077e2117ad679de566be4704f35f42b`, `8457c755b7df13f8b30170dcaf80b3f8b1a5b6db`.
 
 **Resume action:** inspect the newest push run for the current branch head. If the new conflict assertions pass, verify build and browser tests. Do not treat the typed-array milestone as complete until CI and deployment are green.
+
+### Typed-array browser validation completed — 2026-12-12
+
+The latest run `48916220030` (workflow run #757) is fully green: Node tests, production build, all 22 Playwright tests, Pages artifact upload, and deployment. Build job `150443771687` and deploy job `150444198328` both succeeded.
+
+The browser test now verifies `factanal.control.start` as a typed numeric list, compares the options textarea by parsing its JSON value, checks the Formula text directly, and verifies switching back to GUI retains the edited value. The only intervening failure was a test assertion API misuse (`expect.poll().resolves`); fixed by using the supported direct matcher. Fix commits: `46789eef97f73b54ecff7f4666eee0b70e2b0a4b`, `77f021d83cba43bf41919e4939f90401d8c8d21b`, `5e573bd4d3a164c6daf1f842ee89078de1b33757`.
+
+Resume with the remaining lossless option-editor opportunities; do not force ambiguous or structurally complex declarations into scalar controls. Then expand rStats.js `/plot` showcases using plot-ready data only.
