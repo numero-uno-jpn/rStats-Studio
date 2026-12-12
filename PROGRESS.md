@@ -1072,3 +1072,15 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Commits: helper `d2ba1d8a420efef4ab01753cbed8e5016d4e619c`; component integration `ed467a7b78848bb4d9014c9cb18534b9889383fc`; tests `e89fa730346d1994266c1512aa5bf3992a68d2ad`.
 - On test commit `e89fa730346d1994266c1512aa5bf3992a68d2ad`, Node tests and production build completed successfully in both workflows. Push run `49023343262` and PR run `49023347222` were still running Playwright browser smoke tests at checkpoint time; do not claim full CI success until both finish and push Pages deploy succeeds.
 - This is a focused byte-conversion contract test, not a valid SAS/SPSS/Stata/XPT fixture test. Phase 1C can close only the API Workbench file-byte argument boundary after current-head browser CI passes; binary format fidelity remains Phase 4 work.
+
+## Phase 2.1 — 記述統計・ワークシート表示の拡張 (2026-12-13)
+
+- ワークシートの連続変数要約を拡張: N、欠損数、非数値数、平均、SD、中央値、最小値、Q1、Q3、最大値、IQR、MAD、歪度、超過尖度、Tukey 1.5×IQR fenceによる外れ値候補数。
+- 要約関数に生データ列を渡し、missing/invalidのカウントが上流のfilterで失われないよう修正。専用のDescriptives解析でも同じ欠損情報を保持する。
+- min/maxをspread引数から逐次走査へ変更。150,000件のベクトルで引数上限に依存しないことをテスト。
+- 8言語すべてに新しい指標ラベルを追加し、locale completeness testを拡張。Playwrightで英語と日本語の表示を確認。
+- 追加テスト: 欠損・無効値の区別、Tukey fence外れ値、単一観測、全欠損、150,000件、大きな要約表示と日英切替。
+- 主なコミット: bc90ca1 (summary UI), 203d271 (large-vector-safe min/max), 6c2e46e (summary tests), be53e27 / a749422 (locale labels), dc554d7 (locale test), 1820e79 / 8acd1ad (E2E), 76917b9 (Tukey fixture correction), 8193145 (Descriptives raw missingness), 16657df (English labels correction).
+- 途中の失敗と是正: 最初のTukey fixtureはIQRが広く外れ値を含まなかったため、9件の分布+極端値に変更。次のE2E失敗はブラウザ初期localeを英語と仮定していたため、テスト冒頭でenを明示。英語辞書に誤って混入したドイツ語ラベルも修正。
+- 最終HEAD 16657dfdd372b5f8fc61b8deaa1b7747470f84a0: Push run 49026239182 はNode tests / build / Playwright / Pages deployすべてsuccess。PR run 49026243680 はNode tests / build / Playwright success（deploy skip）。
+- このcheckpointは記述統計表示の完了を示す。分布適合、正規性検定、より高度な外れ値検定はPhase 2.1の残作業として継続する。Tukey fenceは探索的な外れ値候補ルールであり、正式な仮説検定ではない。
