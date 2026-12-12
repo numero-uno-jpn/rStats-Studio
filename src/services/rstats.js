@@ -172,3 +172,38 @@ export function runNormalitySuite(values, tests) {
     tests: results,
   };
 }
+
+
+export function runGrubbsOutlierTest(values, tests, rs) {
+  if (typeof tests?.grubbsTest !== 'function') throw new TypeError('Grubbs outlier test is not available.');
+  const clean = [];
+  let missing = 0;
+  let invalid = 0;
+  for (const value of values) {
+    if (value === null || value === undefined || value === '') {
+      missing += 1;
+      continue;
+    }
+    const number = Number(value);
+    if (Number.isFinite(number)) clean.push(number);
+    else invalid += 1;
+  }
+  const n = clean.length;
+  const base = { n, missing, invalid };
+  if (n < 3) return { ...base, available: false, reason: 'sampleSize' };
+  let min = clean[0];
+  let max = clean[0];
+  for (let i = 1; i < n; i += 1) {
+    if (clean[i] < min) min = clean[i];
+    if (clean[i] > max) max = clean[i];
+  }
+  if (min === max) return { ...base, available: false, reason: 'constant' };
+  const mean = rs.mean(clean);
+  const testedValue = Math.abs(min - mean) > Math.abs(max - mean) ? min : max;
+  return {
+    ...base,
+    available: true,
+    testedValue,
+    result: tests.grubbsTest(clean, { twoSided: true }),
+  };
+}
