@@ -6,6 +6,7 @@ const props = defineProps({
   fit: { type: Object, required: true },
   forecast: { type: Object, required: true },
   plotData: { type: Object, required: true },
+  diagnostics: { type: Object, required: true },
   orderName: { type: String, default: '' },
   locale: { type: String, default: 'en' },
 });
@@ -25,6 +26,16 @@ const criteria = computed(() => [
   [t.value('etsLogLikelihood'), props.fit.loglik], [t.value('etsSigma2'), props.fit.sigma2],
   [t.value('etsMse'), props.fit.mse], [t.value('etsAmse'), props.fit.amse],
 ]);
+const acfBars = computed(() => {
+  const values = props.diagnostics.acf.acf.slice(1);
+  const count = Math.max(values.length, 1);
+  return values.map((value, index) => ({ lag:props.diagnostics.acf.lag[index + 1], x:24 + index * (480 / count), y:value >= 0 ? 82 - value * 65 : 82, height:Math.abs(value) * 65, width:Math.max(2, 420 / count), positive:value >= 0 }));
+});
+const pacfBars = computed(() => {
+  const values = props.diagnostics.pacf.acf;
+  const count = Math.max(values.length, 1);
+  return values.map((value, index) => ({ lag:props.diagnostics.pacf.lag[index], x:24 + index * (480 / count), y:value >= 0 ? 82 - value * 65 : 82, height:Math.abs(value) * 65, width:Math.max(2, 420 / count), positive:value >= 0 }));
+});
 const chart = computed(() => {
   const history = props.plotData.layers.history.filter((row) => Number.isFinite(row.x) && Number.isFinite(row.y));
   const means = props.plotData.layers.mean.filter((row) => Number.isFinite(row.x) && Number.isFinite(row.y));
@@ -87,6 +98,42 @@ const chart = computed(() => {
         <tbody><tr v-for="row in forecastRows" :key="row.step"><td>{{ row.step }}</td><td>{{ fmt(row.mean) }}</td><td>{{ fmt(row.lower) }}</td><td>{{ fmt(row.upper) }}</td></tr></tbody>
       </table>
     </div>
+    <section class="ets-diagnostics" aria-labelledby="ets-diagnostics-title">
+      <h3 id="ets-diagnostics-title" class="ets-section-title">{{ t('etsDiagnostics') }}</h3>
+      <p class="ets-hint">{{ t('etsDiagnosticsHint') }}</p>
+      <div class="ets-stats">
+        <div><dt>{{ t('etsLjungBox') }}</dt><dd>{{ fmt(diagnostics.ljungBox.statistic) }}</dd></div>
+        <div><dt>{{ t('etsLjungBoxDf') }}</dt><dd>{{ fmt(diagnostics.ljungBox.parameter) }}</dd></div>
+        <div><dt>{{ t('etsLjungBoxP') }}</dt><dd>{{ fmt(diagnostics.ljungBox.pValue) }}</dd></div>
+        <div><dt>{{ t('etsLjungBoxLag') }}</dt><dd>{{ diagnostics.ljungBox.lag }}</dd></div>
+      </div>
+      <h4>{{ t('etsAccuracy') }}</h4>
+      <dl class="ets-stats ets-criteria">
+        <div><dt>ME</dt><dd>{{ fmt(diagnostics.accuracy.training.ME) }}</dd></div>
+        <div><dt>RMSE</dt><dd>{{ fmt(diagnostics.accuracy.training.RMSE) }}</dd></div>
+        <div><dt>MAE</dt><dd>{{ fmt(diagnostics.accuracy.training.MAE) }}</dd></div>
+        <div><dt>MAPE</dt><dd>{{ fmt(diagnostics.accuracy.training.MAPE) }}%</dd></div>
+        <div><dt>MASE</dt><dd>{{ fmt(diagnostics.accuracy.training.MASE) }}</dd></div>
+        <div><dt>ACF1</dt><dd>{{ fmt(diagnostics.accuracy.training.ACF1) }}</dd></div>
+      </dl>
+      <div class="ets-diagnostic-charts">
+        <div><h4>{{ t('etsAcf') }}</h4><svg viewBox="0 0 520 170" role="img" :aria-label="t('etsAcf')">
+          <line x1="18" y1="82" x2="502" y2="82" stroke="currentColor" opacity=".55" />
+          <line x1="18" x2="502" :y1="82 - diagnostics.acf.clim * 65" :y2="82 - diagnostics.acf.clim * 65" stroke="currentColor" stroke-dasharray="4 3" opacity=".55" />
+          <line x1="18" x2="502" :y1="82 + diagnostics.acf.clim * 65" :y2="82 + diagnostics.acf.clim * 65" stroke="currentColor" stroke-dasharray="4 3" opacity=".55" />
+          <rect v-for="bar in acfBars" :key="bar.lag" :x="bar.x" :y="bar.y" :width="bar.width" :height="bar.height" fill="currentColor" opacity=".75" />
+        </svg></div>
+        <div><h4>{{ t('etsPacf') }}</h4><svg viewBox="0 0 520 170" role="img" :aria-label="t('etsPacf')">
+          <line x1="18" y1="82" x2="502" y2="82" stroke="currentColor" opacity=".55" />
+          <line x1="18" x2="502" :y1="82 - diagnostics.acf.clim * 65" :y2="82 - diagnostics.acf.clim * 65" stroke="currentColor" stroke-dasharray="4 3" opacity=".55" />
+          <line x1="18" x2="502" :y1="82 + diagnostics.acf.clim * 65" :y2="82 + diagnostics.acf.clim * 65" stroke="currentColor" stroke-dasharray="4 3" opacity=".55" />
+          <rect v-for="bar in pacfBars" :key="bar.lag" :x="bar.x" :y="bar.y" :width="bar.width" :height="bar.height" fill="currentColor" opacity=".75" />
+        </svg></div>
+      </div>
+      <ul v-if="diagnostics.ljungBox.warnings?.length || diagnostics.acf.warnings?.length || diagnostics.pacf.warnings?.length" class="ets-warnings">
+        <li v-for="(warning, index) in [...new Set([...(diagnostics.ljungBox.warnings || []), ...(diagnostics.acf.warnings || []), ...(diagnostics.pacf.warnings || [])])]" :key="index">{{ warning }}</li>
+      </ul>
+    </section>
     <ul v-if="fit.warnings?.length || forecast.warnings?.length" class="ets-warnings"><li v-for="(warning, index) in [...new Set([...(fit.warnings || []), ...(forecast.warnings || [])])]" :key="index">{{ warning }}</li></ul>
   </section>
 </template>
@@ -105,6 +152,9 @@ const chart = computed(() => {
 .ets-chart text { fill: currentColor; font-size: 11px; }
 .ets-table-wrap { overflow-x: auto; margin-top: .75rem; }
 .ets-table { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.ets-diagnostic-charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; margin-top:1rem; }
+.ets-diagnostic-charts h4 { margin:.5rem 0; font-size:.9rem; }
+.ets-diagnostic-charts svg { width:100%; height:auto; color:var(--text,#243044); }
 .ets-table th, .ets-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }
 .ets-table th:first-child { text-align: left; }
 </style>
