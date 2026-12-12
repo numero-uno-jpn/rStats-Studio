@@ -1242,7 +1242,7 @@ async function runAnalysis() {
         (selectedMethods.includes('tslm')&&forecastCompareTslmSeason.value&&frequency<=1)) throw new Error(t('forecastCompareInvalidOptions'));
       const etsEnabled=selectedMethods.includes('ets');
       const etsModelCode=String(etsModel.value).toUpperCase();
-      const etsLambda=etsLambda.value===''?undefined:Number(etsLambda.value);
+      const etsLambdaValue=etsLambda.value===''?undefined:Number(etsLambda.value);
       const etsNmseValue=Number(etsNmse.value);
       const etsFixed={alpha:etsAlpha.value===''?undefined:Number(etsAlpha.value),beta:etsBeta.value===''?undefined:Number(etsBeta.value),
         gamma:etsGamma.value===''?undefined:Number(etsGamma.value),phi:etsPhi.value===''?undefined:Number(etsPhi.value)};
@@ -1251,7 +1251,7 @@ async function runAnalysis() {
       if(etsEnabled&&(!/^[AMZ][ANMZ][ANMZ]$/.test(etsModelCode)||
         (etsDamped.value==='yes'&&etsModelCode[1]==='N')||
         (etsModelCode.includes('M')&&values.some(v=>Number.isFinite(v)&&v<=0))||
-        (etsLambda!==undefined&&(!Number.isFinite(etsLambda)||values.some(v=>Number.isFinite(v)&&v<=0)))||
+        (etsLambdaValue!==undefined&&(!Number.isFinite(etsLambdaValue)||values.some(v=>Number.isFinite(v)&&v<=0)))||
         !Number.isInteger(etsNmseValue)||etsNmseValue<1||etsNmseValue>30||
         Object.values(etsFixed).some(v=>v!==undefined&&!Number.isFinite(v))||
         (etsNpathsValue!==undefined&&(!Number.isInteger(etsNpathsValue)||etsNpathsValue<1))||
@@ -1264,7 +1264,7 @@ async function runAnalysis() {
         if(id==='tslm') return {frequency,trend:forecastCompareTslmTrend.value,season:forecastCompareTslmSeason.value};
         if(id==='ets') return {frequency,model:etsModelCode,ic:etsIc.value,nmse:etsNmseValue,optCrit:etsOptCrit.value,
           additiveOnly:etsAdditiveOnly.value,allowMultiplicativeTrend:etsAllowMultiplicativeTrend.value,restrict:etsRestrict.value,biasadj:etsForecastBiasAdj.value,
-          ...(etsDamped.value==='auto'?{}:{damped:etsDamped.value==='yes'}),...(etsLambda===undefined?{}:{lambda:etsLambda}),
+          ...(etsDamped.value==='auto'?{}:{damped:etsDamped.value==='yes'}),...(etsLambdaValue===undefined?{}:{lambda:etsLambdaValue}),
           ...(etsFixed.alpha===undefined?{}:{alpha:etsFixed.alpha}),...(etsFixed.beta===undefined?{}:{beta:etsFixed.beta}),
           ...(etsFixed.gamma===undefined?{}:{gamma:etsFixed.gamma}),...(etsFixed.phi===undefined?{}:{phi:etsFixed.phi})};
         if(id.startsWith('croston')) return {h,alpha:crostonAlpha,type:id==='croston'?'croston':id==='croston-sba'?'sba':'sbj'};
