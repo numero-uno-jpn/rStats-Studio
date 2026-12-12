@@ -162,3 +162,24 @@ Latest validated implementation head: `f2832b62a701776a743df427c48181da56fe6069`
 4. Continue specialist result renderers and statistical validation, then import/export and persistence coverage.
 
 Do not claim every rStats.js argument or function is fully covered yet; the rest-parameter and specialized input workflows remain open.
+
+
+## Rest parameters and typed GUI controls — 2026-12-12
+
+Latest validated implementation head: `15fc0f996b88c7a80cd6019bc0afc27068622dfa`.
+
+- Rest parameters are represented by a repeated-argument JSON array row. GUI execution spreads array elements into positional arguments. Formula serialization emits those elements as positional arguments; Formula-to-GUI gathers trailing nodes back into the rest row and preserves expression arrays.
+- Generated argument-kind inference now distinguishes numeric, boolean, string, literal-union enum, vector, matrix, data frame, dataset sample/column, formula, callback, file, and generic JSON types.
+- GUI controls now include number inputs, boolean selects, string inputs, enum selects, vector and matrix JSON editors, plus expression and generic JSON fallbacks. Formula-to-GUI restores the inferred typed controls.
+- Enum defaults are raw UI values, not quoted JSON text. Numeric values are validated as finite numbers and empty numeric fields are rejected.
+- Integration, optimize, and uniroot bounds use numeric GUI controls.
+- Latest CI on head `15fc0f996b88c7a80cd6019bc0afc27068622dfa`: Node tests, production build, 15/15 browser tests, Pages artifact and preview deployment passed. Push run `48902409295`; PR run `48902420671`.
+
+### Next tasks
+1. Audit generated metadata by parameter kind and option-field kind across all 17 entry points; report counts and representative signatures.
+2. Verify rest handling against a real exported rest-parameter method if one exists in the pinned declarations.
+3. Add browser coverage for enum/vector/matrix controls and Formula round-trips.
+4. Improve nested option editors and preserve defaults/optional semantics across overloads.
+5. Continue specialist result views, statistical validation, and complete import/export/persistence work.
+
+The generated kind is a UI hint, not a replacement for the rStats.js type contract. All calculations and authoritative validation remain in rStats.js.
