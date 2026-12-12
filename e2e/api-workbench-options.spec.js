@@ -1,0 +1,57 @@
+import { test, expect } from '@playwright/test';
+
+async function openApiLab(page) {
+  await page.goto('/rStats-Studio/');
+  await page.locator('.sidebar').getByRole('button', { name: /API Lab/ }).click();
+  await expect(page.locator('.api-workbench')).toBeVisible();
+}
+
+test('API Workbench optional options can be enabled, executed, and omitted again', async ({ page }) => {
+  await openApiLab(page);
+  await page.locator('.api-area-select select').selectOption('distributions');
+  await page.locator('.api-method').filter({ hasText: /^pnorm/ }).click();
+
+  const lowerTail = page.locator('.api-option-field[data-option-key="lowerTail"]');
+  const enabled = lowerTail.locator('[data-option-enabled="lowerTail"]');
+  await expect(enabled).toBeVisible();
+  await expect(enabled).not.toBeChecked();
+
+  await enabled.check();
+  await lowerTail.locator('select').selectOption('false');
+  const options = page.locator('.api-options textarea');
+  await expect(options).toHaveValue(/"lowerTail": false/);
+
+  await page.locator('.api-run').click();
+  await expect(page.locator('.api-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.api-error')).toHaveCount(0);
+
+  await enabled.uncheck();
+  await expect(options).toHaveValue('{}');
+  await page.locator('.api-run').click();
+  await expect(page.locator('.api-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.api-error')).toHaveCount(0);
+});
+
+test('API Workbench optional nested objects expose only declared child fields and round-trip', async ({ page }) => {
+  await openApiLab(page);
+  await page.locator('.api-area-select select').selectOption('smoothing');
+  await page.locator('.api-method').filter({ hasText: /^smoothSpline/ }).click();
+
+  const control = page.locator('.api-option-field[data-option-key="controlSpar"]');
+  await expect(control.locator('summary')).toContainText('Nested options');
+  const enabled = control.locator('[data-option-enabled="controlSpar"]');
+  await expect(enabled).toBeVisible();
+  await enabled.check();
+
+  const low = control.locator('.api-option-field[data-option-key="low"]');
+  await expect(low).toBeVisible();
+  const lowEnabled = low.locator('[data-option-enabled="low"]');
+  await expect(lowEnabled).toBeVisible();
+  await lowEnabled.check();
+  await low.locator('input[type="number"]').fill('0.01');
+
+  const options = page.locator('.api-options textarea');
+  await expect(options).toHaveValue(/"controlSpar":\s*\{\s*"low": 0.01\s*\}/);
+  await lowEnabled.uncheck();
+  await expect(options).toHaveValue('{}');
+});
