@@ -956,4 +956,4 @@ Add external-regressor (xreg) support to fixed and automatic ARIMA comparison. L
 
 ### Next autonomous task
 
-Audit the pinned rStats.js 1.44.0 `cox.zph()` contract and implement proportional-hazards assumption diagnostics for the existing Cox PH workflow. Use the fitted Cox object, engine-provided test results and residual/plot data; do not recompute the test in Studio. Cover global and per-covariate tests, transform options, missing/unsupported terms, diagnostic plots, reference Node tests, and localized Playwright coverage.
+Continue the API Workbench completeness work identified in `DEVELOPMENT_PLAN.md`: audit the declaration-driven metadata for nested option objects and discriminated unions, then implement type-aware nested editors where they preserve the exact rStats.js 1.44.0 input contract. Keep the generic typed key/value editor and raw JSON editor as lossless fallbacks. Add representative round-trip and execution tests for nested objects, union branches, optional fields, and malformed inputs; keep statistical calculations in rStats.js.
