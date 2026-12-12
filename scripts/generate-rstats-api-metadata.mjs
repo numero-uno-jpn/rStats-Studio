@@ -311,6 +311,22 @@ async function resolveStringLiteralUnion(file, type, seen = new Set()) {
   }
   return values.length ? [...new Set(values)] : null;
 }
+async function resolveTypeAlias(file, typeName, seen = new Set()) {
+  const key = file + '::type::' + typeName;
+  if (seen.has(key)) return null;
+  seen.add(key);
+  let source;
+  try { source = await readText(file); } catch { return null; }
+  const aliasPattern = new RegExp('(?:export\\s+)?type\\s+' + escapeRegExp(typeName) + '\\b\\s*=', 'm');
+  const match = aliasPattern.exec(source);
+  if (match) {
+    const valueStart = match.index + match[0].length;
+    const end = findStatementEnd(source, valueStart);
+    return source.slice(valueStart, end).trim();
+  }
+  const target = parseImports(source, file).get(typeName);
+  return target ? resolveTypeAlias(target, typeName, seen) : null;
+}
 async function resolveStringLiteralAlias(file, typeName, seen = new Set()) {
   const key = file + '::literal::' + typeName;
   if (seen.has(key)) return null;
@@ -330,6 +346,16 @@ async function resolveStringLiteralAlias(file, typeName, seen = new Set()) {
   return target ? resolveStringLiteralAlias(target, typeName, seen) : null;
 }
 async function resolveOptionField(file, field, seen, ownerTypeName) {
+  if (field.kind === 'json' && /^[A-Z][A-Za-z0-9_$]*$/.test(field.type || '')) {
+    const aliasType = await resolveTypeAlias(file, field.type);
+    if (aliasType) {
+      const aliasKind = classifySimpleUnionBranches(splitTopLevel(aliasType, '|'));
+      if (aliasKind) {
+        field.kind = aliasKind;
+        if (aliasKind === 'array') field.itemKind = 'number';
+      }
+    }
+  }
   if (field.kind === 'discriminatedUnion') {
     for (const variant of field.variants || []) {
       for (const child of variant.fields || []) await resolveOptionField(file, child, new Set(seen), ownerTypeName);
