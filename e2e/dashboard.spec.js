@@ -1028,6 +1028,17 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
   await comment.fill('Pre-specified primary comparison. Interpret with the confidence interval.');
   await expect(notebook.locator('.notebook-block-open strong')).toContainText('Primary outcome');
 
+  await page.locator('#method').selectOption('student');
+  await page.locator('#ttest-alternative').selectOption('greater');
+  const rerun = notebook.getByRole('button', { name: 'Rerun this block' });
+  await rerun.click();
+  await expect(rerun).toBeEnabled();
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await expect(title).toHaveValue('Primary outcome — Welch test');
+  await expect(comment).toHaveValue('Pre-specified primary comparison. Interpret with the confidence interval.');
+  await expect(page.locator('#method')).toHaveValue('welch');
+  await expect(page.locator('#ttest-alternative')).toHaveValue('two.sided');
+
   await notebook.locator('.notebook-block-actions button[aria-label="Duplicate"]').first().click();
   await expect(notebook.locator('.notebook-block')).toHaveCount(2);
   await expect(title).toHaveValue(/copy/);
