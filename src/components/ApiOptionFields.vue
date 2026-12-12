@@ -218,10 +218,12 @@ function forwardChange(change) {
           <option value="true">true</option>
           <option value="false">false</option>
         </select>
-        <input v-else-if="field.type==='string'" type="text" :list="field.suggestions?.length ? suggestionListId(field) : undefined" :value="valueAt(field.key)??''" @input="update(field,$event.target.value)" />
-        <datalist v-if="field.type==='string' && field.suggestions?.length" :id="suggestionListId(field)">
-          <option v-for="suggestion in field.suggestions" :key="suggestion" :value="suggestion"></option>
-        </datalist>
+        <template v-else-if="field.type==='string'">
+          <input type="text" :list="field.suggestions?.length ? suggestionListId(field) : undefined" :value="valueAt(field.key)??''" @input="update(field,$event.target.value)" />
+          <datalist v-if="field.suggestions?.length" :id="suggestionListId(field)">
+            <option v-for="suggestion in field.suggestions" :key="suggestion" :value="suggestion"></option>
+          </datalist>
+        </template>
         <input v-else-if="field.type==='number'" type="number" :min="field.min" :max="field.max" :step="field.step||'any'" :value="valueAt(field.key)??''" @input="update(field,$event.target.value)" />
         <textarea v-else-if="field.type==='json'" rows="2" :value="valueAt(field.key)===undefined?'':JSON.stringify(valueAt(field.key))" @change="update(field,$event.target.value)" placeholder="{}"></textarea>
         <div v-else-if="field.type==='array'" class="api-array-editor">
