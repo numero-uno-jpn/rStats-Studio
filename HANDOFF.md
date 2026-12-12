@@ -1149,3 +1149,14 @@ The requested audit is complete. Do not restart the baseline audit.
 - Numeric/string array add/edit/remove and Formula round-trips are covered. Blank numeric array values restore the last valid value on blur in both union and typed array editors.
 - Latest CI: push run 49004983177 passed Node tests, build, browser suite, Pages artifact/deploy; PR run 49004987771 passed Node tests, build, browser suite. A previous unrelated ARIMA xreg E2E timeout did not reproduce on this latest head.
 - Next: inspect remaining Phase 1C boundaries (DataFrame/formula/callback/file/model argument controls and unsupported JSON cases), then decide whether Phase 1 is complete. If complete, start Phase 2 expert workflow validation using the existing project priority list.
+
+
+## Current-head verification — 2026-12-13 (resume here)
+
+- Branch `work/vue3-dashboard-foundation`; current verified HEAD before this documentation commit: `e0a1e34a45c2ace590211a462aafd268d5325b26`.
+- PR #1 remains open and Draft, unmerged. Do not merge, ready the PR, or write to `main`.
+- Push run `49007717674` and PR run `49007723672` both passed on that exact HEAD; push included successful Pages deployment. `npm test` includes API metadata reproducibility check.
+- Phase 0 current-head gate complete. Phase 1A and 1B are supported by existing implementation/tests. Phase 1C has coverage for DataFrame/formula/previous-model, nested model calls, callbacks, vectors/matrices, JSON fallback, records, typed arrays, null/false/zero and invalid-input recovery.
+- **Open Phase 1C item:** file-byte argument UI is implemented but has no E2E fixture proving selected-file bytes reach a reader. `resolveArgument` converts `File.arrayBuffer()` to `Uint8Array`. Add a deterministic test/fixture and run full CI before closing Phase 1.
+- No source code was changed in the current checkpoint; only progress/handoff documentation is being synchronized. See `PROGRESS.md` for detailed evidence.
+- Resume steps: (1) inspect file-reader declaration and existing import reader path; (2) add a minimal deterministic test for file selection and byte conversion, without adding personal data or an invalid binary fixture; (3) run Node/build/Playwright and both push/PR workflows; (4) close Phase 1 only if the file path is verified; (5) start Phase 2 priority 1, distribution/descriptive analysis, with independent reference-value tests. Keep every milestone recorded here and in `PROGRESS.md`.
