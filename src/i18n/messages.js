@@ -1307,7 +1307,7 @@ const forecastComparisonTranslations = {
     forecastCompareInsufficientDm:'Not enough consecutive common forecast errors for the DM test.', forecastCompareInvalidOptions:'Check the frequency, horizon, initial window, selected methods, confidence level, and DM options.',
     forecastCompareNeedsTwoModels:'Select at least two methods and include the reference method.', forecastCompareInitial:'Initialization',
     forecastCompareAlpha:'SES alpha (blank = estimate)', forecastCompareExponential:'Exponential trend', forecastCompareSeasonal:'Seasonal component',
-    forecastCompareDmStatistic:'DM statistic', forecastComparePValue:'DM p-value', forecastCompareForecasts:'Future forecasts',
+    forecastCompareDmStatistic:'DM statistic', forecastComparePValue:'DM p-value', forecastCompareDmStatus:'DM status', forecastCompareForecasts:'Future forecasts',
     forecastCompareAccuracy:'Rolling-origin accuracy', forecastCompareUnavailable:'Unavailable', forecastCompareDmHint:'The Diebold–Mariano statistic is based on absolute forecast errors raised to the selected power. A negative statistic favors the method in the row over the reference.',
   },
   ja: {
@@ -1318,7 +1318,7 @@ const forecastComparisonTranslations = {
     forecastCompareInsufficientDm:'DM検定に必要な連続した共通予測誤差が不足しています。', forecastCompareInvalidOptions:'周期、予測期間、初期学習期間、選択モデル、信頼水準、DM検定の設定を確認してください。',
     forecastCompareNeedsTwoModels:'2つ以上のモデルを選択し、基準モデルも含めてください。', forecastCompareInitial:'初期化',
     forecastCompareAlpha:'SESのalpha（空欄＝推定）', forecastCompareExponential:'指数トレンド', forecastCompareSeasonal:'季節成分',
-    forecastCompareDmStatistic:'DM統計量', forecastComparePValue:'DM検定 p値', forecastCompareForecasts:'将来予測',
+    forecastCompareDmStatistic:'DM統計量', forecastComparePValue:'DM検定 p値', forecastCompareDmStatus:'DM検定の状態', forecastCompareForecasts:'将来予測',
     forecastCompareAccuracy:'ローリングオリジン予測精度', forecastCompareUnavailable:'利用不可', forecastCompareDmHint:'Diebold–Mariano統計量は、選択したべき乗で変換した絶対予測誤差を比較します。負の統計量は、その行のモデルが基準モデルより小さい誤差であることを示します。',
   },
   zh: {
@@ -1329,7 +1329,7 @@ const forecastComparisonTranslations = {
     forecastCompareInsufficientDm:'DM 检验缺少足够的连续共同预测误差。', forecastCompareInvalidOptions:'请检查频率、预测期数、初始窗口、所选模型、置信水平和 DM 选项。',
     forecastCompareNeedsTwoModels:'至少选择两种方法，并包含参照方法。', forecastCompareInitial:'初始化',
     forecastCompareAlpha:'SES alpha（留空表示估计）', forecastCompareExponential:'指数趋势', forecastCompareSeasonal:'季节成分',
-    forecastCompareDmStatistic:'DM 统计量', forecastComparePValue:'DM p 值', forecastCompareForecasts:'未来预测',
+    forecastCompareDmStatistic:'DM 统计量', forecastComparePValue:'DM p 值', forecastCompareDmStatus:'DM 检验状态', forecastCompareForecasts:'未来预测',
     forecastCompareAccuracy:'滚动起点预测精度', forecastCompareUnavailable:'不可用', forecastCompareDmHint:'Diebold–Mariano 统计量比较所选幂次下的绝对预测误差。负统计量表示该行方法优于参照模型。',
   },
   ko: {
@@ -1340,7 +1340,7 @@ const forecastComparisonTranslations = {
     forecastCompareInsufficientDm:'DM 검정에 필요한 연속 공통 예측 오차가 부족합니다.', forecastCompareInvalidOptions:'빈도, 예측 기간, 초기 창, 선택 모형, 신뢰수준 및 DM 옵션을 확인하세요.',
     forecastCompareNeedsTwoModels:'두 개 이상의 방법을 선택하고 기준 방법도 포함하세요.', forecastCompareInitial:'초기화',
     forecastCompareAlpha:'SES alpha(빈칸 = 추정)', forecastCompareExponential:'지수 추세', forecastCompareSeasonal:'계절 성분',
-    forecastCompareDmStatistic:'DM 통계량', forecastComparePValue:'DM p 값', forecastCompareForecasts:'미래 예측',
+    forecastCompareDmStatistic:'DM 통계량', forecastComparePValue:'DM p 값', forecastCompareDmStatus:'DM 검정 상태', forecastCompareForecasts:'미래 예측',
     forecastCompareAccuracy:'롤링 시작점 예측 정확도', forecastCompareUnavailable:'사용 불가', forecastCompareDmHint:'Diebold–Mariano 통계량은 선택한 거듭제곱의 절대 예측 오차를 비교합니다. 음수 통계량은 해당 방법이 기준 모형보다 오차가 작음을 뜻합니다.',
   },
   es: {
@@ -1351,7 +1351,7 @@ const forecastComparisonTranslations = {
     forecastCompareInsufficientDm:'No hay suficientes errores consecutivos comunes para la prueba DM.', forecastCompareInvalidOptions:'Compruebe frecuencia, horizonte, ventana inicial, métodos seleccionados, nivel e opciones DM.',
     forecastCompareNeedsTwoModels:'Seleccione al menos dos métodos e incluya el método de referencia.', forecastCompareInitial:'Inicialización',
     forecastCompareAlpha:'Alpha de SES (vacío = estimar)', forecastCompareExponential:'Tendencia exponencial', forecastCompareSeasonal:'Componente estacional',
-    forecastCompareDmStatistic:'Estadístico DM', forecastComparePValue:'Valor p de DM', forecastCompareForecasts:'Pronósticos futuros',
+    forecastCompareDmStatistic:'Estadístico DM', forecastComparePValue:'Valor p de DM', forecastCompareDmStatus:'Estado de la prueba DM', forecastCompareForecasts:'Pronósticos futuros',
     forecastCompareAccuracy:'Precisión con origen móvil', forecastCompareUnavailable:'No disponible', forecastCompareDmHint:'El estadístico Diebold–Mariano compara errores absolutos elevados a la potencia seleccionada. Un estadístico negativo favorece al método de la fila frente al de referencia.',
   },
   de: {
@@ -1362,7 +1362,7 @@ const forecastComparisonTranslations = {
     forecastCompareInsufficientDm:'Zu wenige zusammenhängende gemeinsame Prognosefehler für den DM-Test.', forecastCompareInvalidOptions:'Frequenz, Horizont, Anfangsfenster, ausgewählte Methoden, Intervallniveau und DM-Optionen prüfen.',
     forecastCompareNeedsTwoModels:'Mindestens zwei Methoden auswählen und die Referenzmethode einschließen.', forecastCompareInitial:'Initialisierung',
     forecastCompareAlpha:'SES-Alpha (leer = schätzen)', forecastCompareExponential:'Exponentieller Trend', forecastCompareSeasonal:'Saisonkomponente',
-    forecastCompareDmStatistic:'DM-Statistik', forecastComparePValue:'DM-p-Wert', forecastCompareForecasts:'Zukünftige Prognosen',
+    forecastCompareDmStatistic:'DM-Statistik', forecastComparePValue:'DM-p-Wert', forecastCompareDmStatus:'DM-Teststatus', forecastCompareForecasts:'Zukünftige Prognosen',
     forecastCompareAccuracy:'Genauigkeit mit rollierendem Ursprung', forecastCompareUnavailable:'Nicht verfügbar', forecastCompareDmHint:'Die Diebold-Mariano-Statistik vergleicht absolute Prognosefehler mit der gewählten Potenz. Ein negativer Wert spricht für die Methode der Zeile gegenüber der Referenz.',
   },
   fr: {
@@ -1373,7 +1373,7 @@ const forecastComparisonTranslations = {
     forecastCompareInsufficientDm:'Pas assez d’erreurs de prévision communes et consécutives pour le test DM.', forecastCompareInvalidOptions:'Vérifiez la fréquence, l’horizon, la fenêtre initiale, les méthodes, le niveau et les options DM.',
     forecastCompareNeedsTwoModels:'Sélectionnez au moins deux méthodes, dont la méthode de référence.', forecastCompareInitial:'Initialisation',
     forecastCompareAlpha:'Alpha SES (vide = estimation)', forecastCompareExponential:'Tendance exponentielle', forecastCompareSeasonal:'Composante saisonnière',
-    forecastCompareDmStatistic:'Statistique DM', forecastComparePValue:'Valeur p DM', forecastCompareForecasts:'Prévisions futures',
+    forecastCompareDmStatistic:'Statistique DM', forecastComparePValue:'Valeur p DM', forecastCompareDmStatus:'État du test DM', forecastCompareForecasts:'Prévisions futures',
     forecastCompareAccuracy:'Précision à origine glissante', forecastCompareUnavailable:'Indisponible', forecastCompareDmHint:'La statistique de Diebold–Mariano compare les erreurs absolues élevées à la puissance choisie. Une statistique négative favorise la méthode de la ligne par rapport à la référence.',
   },
   'pt-BR': {
@@ -1384,7 +1384,7 @@ const forecastComparisonTranslations = {
     forecastCompareInsufficientDm:'Não há erros consecutivos comuns suficientes para o teste DM.', forecastCompareInvalidOptions:'Verifique frequência, horizonte, janela inicial, métodos, nível e opções DM.',
     forecastCompareNeedsTwoModels:'Selecione pelo menos dois métodos e inclua o método de referência.', forecastCompareInitial:'Inicialização',
     forecastCompareAlpha:'Alpha do SES (vazio = estimar)', forecastCompareExponential:'Tendência exponencial', forecastCompareSeasonal:'Componente sazonal',
-    forecastCompareDmStatistic:'Estatística DM', forecastComparePValue:'Valor p DM', forecastCompareForecasts:'Previsões futuras',
+    forecastCompareDmStatistic:'Estatística DM', forecastComparePValue:'Valor p DM', forecastCompareDmStatus:'Status do teste DM', forecastCompareForecasts:'Previsões futuras',
     forecastCompareAccuracy:'Precisão com origem móvel', forecastCompareUnavailable:'Indisponível', forecastCompareDmHint:'A estatística Diebold–Mariano compara erros absolutos elevados à potência selecionada. Uma estatística negativa favorece o método da linha em relação à referência.',
   },
 };

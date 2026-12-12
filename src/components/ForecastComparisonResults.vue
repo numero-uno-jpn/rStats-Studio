@@ -27,24 +27,25 @@ const availableMethods = computed(() => props.result.methods.filter((method) => 
 </script>
 <template>
   <section class="forecast-comparison-results" aria-labelledby="forecast-comparison-title">
-    <h3 id="forecast-comparison-title">{{ t('forecastCompareAccuracy') }}</h3>
+    <h3 id="forecast-comparison-title">{{ t('forecast-comparison') }}</h3>
     <dl class="forecast-comparison-stats">
       <div><dt>{{ t('tscvInitialWindow') }}</dt><dd>{{ result.initialWindow }}</dd></div>
       <div><dt>{{ t('etsForecastHorizon') }}</dt><dd>{{ result.horizon }}</dd></div>
       <div><dt>{{ t('etsFrequency') }}</dt><dd>{{ result.frequency }}</dd></div>
       <div><dt>{{ t('forecastCompareReference') }}</dt><dd>{{ result.reference }}</dd></div>
       <div><dt>{{ t('forecastCompareStatus') }}</dt><dd>{{ availableMethods }} / {{ result.methods.length }}</dd></div>
+      <div><dt>{{ t('arimaForecastLevel') }}</dt><dd>{{ result.level }}%</dd></div>
     </dl>
     <p class="forecast-comparison-hint">{{ t('forecastCompareHint') }}</p>
     <h4>{{ t('forecastCompareAccuracy') }}</h4>
     <div class="forecast-comparison-table-wrap">
       <table class="forecast-comparison-table forecast-accuracy-table">
-        <thead><tr><th>{{ t('method') }}</th><th>{{ t('etsForecastHorizon') }}</th><th>N</th><th>RMSE</th><th>MAE</th><th>MASE</th><th>MAPE (%)</th><th>{{ t('forecastCompareDmStatistic') }}</th><th>{{ t('forecastComparePValue') }}</th><th>{{ t('forecastCompareBest') }}</th></tr></thead>
+        <thead><tr><th>{{ t('method') }}</th><th>{{ t('etsForecastHorizon') }}</th><th>N</th><th>RMSE</th><th>MAE</th><th>MASE</th><th>MAPE (%)</th><th>{{ t('forecastCompareDmStatistic') }}</th><th>{{ t('forecastComparePValue') }}</th><th>{{ t('forecastCompareDmStatus') }}</th><th>{{ t('forecastCompareBest') }}</th></tr></thead>
         <tbody>
           <tr v-for="row in accuracyRows" :key="row.method + '-' + row.horizon">
             <th scope="row">{{ row.method }}</th><td>{{ row.horizon }}</td><td>{{ row.n }}</td>
             <td>{{ fmt(row.RMSE) }}</td><td>{{ fmt(row.MAE) }}</td><td>{{ fmt(row.MASE) }}</td><td>{{ fmt(row.MAPE) }}</td>
-            <td>{{ fmt(row.dm?.statistic) }}</td><td>{{ fmt(row.dm?.pValue) }}</td>
+            <td>{{ fmt(row.dm?.statistic) }}</td><td>{{ fmt(row.dm?.pValue) }}</td><td>{{ row.dmError || (row.method === result.reference ? t('forecastCompareReference') : '—') }}</td>
             <td>{{ bestByHorizon[row.horizon]?.method === row.method ? t('yes') : '—' }}</td>
           </tr>
         </tbody>

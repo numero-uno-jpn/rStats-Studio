@@ -1177,7 +1177,7 @@ async function runAnalysis() {
       const formattedByLocale=Object.fromEntries(supportedLocales.map(({code})=>{
         const tr=createTranslator(code),nf=new Intl.NumberFormat(code,{maximumFractionDigits:4});
         const lines=[tr('forecast-comparison'),tr('tscvInitialWindow')+': '+initialWindow,tr('etsForecastHorizon')+': '+horizon,
-          tr('etsFrequency')+': '+frequency,tr('forecastCompareReference')+': '+forecastCompareReference.value];
+          tr('etsFrequency')+': '+frequency,tr('arimaForecastLevel')+': '+level+'%',tr('forecastCompareReference')+': '+forecastCompareReference.value];
         for(const method of methods){
           lines.push(method.id+' ('+method.name+'): '+(method.error||tr('yes')));
           for(const row of method.accuracyByHorizon)lines.push('h='+row.horizon+' n='+row.n+' RMSE='+nf.format(row.RMSE??NaN)+' MAE='+nf.format(row.MAE??NaN)+' MASE='+nf.format(row.MASE??NaN)+' DM p='+nf.format(row.dm?.pValue??NaN));
@@ -1185,7 +1185,7 @@ async function runAnalysis() {
         }
         return [code,lines.join('\n')];
       }));
-      result={kind:'forecast-comparison',values:methods,methods,frequency,horizon,initialWindow,reference:forecastCompareReference.value,
+      result={kind:'forecast-comparison',values:methods,methods,frequency,horizon,initialWindow,level,reference:forecastCompareReference.value,
         alternative,power,orderName,formattedByLocale};
     } else if (section.value === 'arima') {
       const valueVariable = dataset.value.variables.find((v) => v.id === arimaValueVariable.value);
