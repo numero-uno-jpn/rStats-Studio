@@ -256,3 +256,27 @@ test('ROC chart uses rStats.js and exposes positive class, direction, and AUC', 
   await expect(controls.locator('label').filter({ hasText: '二値アウトカム' })).toBeVisible();
   await expect(chart.locator('.chart-summary')).toContainText('AUC');
 });
+
+
+test('ACF and PACF charts use rStats.js with explicit lag and missing-data policy', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const typeSelect = controls.locator('select').first();
+  await typeSelect.selectOption('acf');
+  const series = controls.locator('label').filter({ hasText: 'Numeric series' }).locator('select');
+  const lag = controls.locator('label').filter({ hasText: 'Maximum lag' }).locator('input');
+  const missing = controls.locator('label').filter({ hasText: 'Missing values' }).locator('select');
+  const acfType = controls.locator('label').filter({ hasText: 'ACF statistic' }).locator('select');
+  await lag.fill('5');
+  await acfType.selectOption('covariance');
+  await missing.selectOption('pass');
+  const plot = chart.locator('.chart-plot > svg');
+  await expect(plot).toHaveAttribute('aria-label', /Autocorrelation \(ACF\)/);
+  await expect(chart.locator('.chart-summary')).toContainText('Observations used: 24');
+  await typeSelect.selectOption('pacf');
+  await expect(plot).toHaveAttribute('aria-label', /Partial autocorrelation \(PACF\)/);
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(controls.locator('label').filter({ hasText: '最大ラグ' })).toBeVisible();
+  await expect(chart.locator('.chart-hint')).toContainText('行順');
+});
