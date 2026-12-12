@@ -96,3 +96,24 @@ export function summarize(values, rs) {
     outlierCount: clean.filter((value) => value < lowerFence || value > upperFence).length,
   };
 }
+
+
+export function runShapiroWilk(values, tests) {
+  if (typeof tests?.shapiroTest !== 'function') throw new TypeError('Shapiro-Wilk test is not available.');
+  const clean = [];
+  for (const value of values) {
+    if (value === null || value === undefined || value === '') continue;
+    const number = Number(value);
+    if (Number.isFinite(number)) clean.push(number);
+  }
+  const n = clean.length;
+  if (n < 3 || n > 5000) return { available: false, reason: 'sampleSize', n };
+  let min = clean[0];
+  let max = clean[0];
+  for (let i = 1; i < n; i += 1) {
+    if (clean[i] < min) min = clean[i];
+    if (clean[i] > max) max = clean[i];
+  }
+  if (min === max) return { available: false, reason: 'constant', n };
+  return { available: true, n, result: tests.shapiroTest(clean) };
+}
