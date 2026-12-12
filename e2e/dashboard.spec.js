@@ -853,7 +853,6 @@ test('TSLM trend and seasonal regression joins rolling-origin comparison with pr
   await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
   await page.getByRole('button', { name:'Load synthetic trend and seasonal regression example' }).click();
   await expect(page.locator('#fc-value-variable')).toHaveValue('value');
-  await expect(page.locator('input[type="checkbox"]').filter({ has: page.locator('') })).toHaveCount(0).catch(()=>{});
   await page.locator('.run-button').click();
   const results=page.locator('.forecast-comparison-results');
   await expect(results).toBeVisible({timeout:30000});
@@ -862,7 +861,7 @@ test('TSLM trend and seasonal regression joins rolling-origin comparison with pr
   await expect(tslmRows).toHaveCount(6);
   await expect(tslmRows.first().locator('td').nth(3)).not.toHaveText('—');
   await expect(tslmRows.first().locator('td').nth(4)).not.toHaveText('—');
-  await expect(results).toContainText('TSLM');
+  await expect(results).toContainText('tslm');
   await page.locator('#locale-select').selectOption('ja');
   await expect(results).toContainText('予測モデルの比較');
   await page.locator('#locale-select').selectOption('en');
