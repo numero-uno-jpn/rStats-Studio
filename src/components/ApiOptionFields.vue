@@ -171,7 +171,7 @@ function forwardChange(change) {
       <div v-else-if="['nullableNumber','nullableString','nullableBoolean','numberOrArray','stringOrArray','numberArrayOrString','booleanOrNumber','booleanOrArray','numberOrString','numberOrBoolean','nullableStringOrArray'].includes(field.type)" class="api-option-union">
         <select :value="simpleUnionBranch(field)" @change="selectSimpleUnion(field,$event.target.value)">
           <option value="">Use library default</option>
-          <option v-if="field.type==='nullableNumber' || field.type==='nullableString' || field.type==='nullableBoolean'" value="null">null</option>
+          <option v-if="['nullableNumber','nullableString','nullableBoolean','nullableStringOrArray'].includes(field.type)" value="null">null</option>
           <option v-if="['nullableNumber','numberOrArray','numberOrString','numberOrBoolean'].includes(field.type)" value="number">Number</option>
           <option v-if="['nullableString','stringOrArray','numberArrayOrString','numberOrString','nullableStringOrArray'].includes(field.type)" value="string">String</option>
           <option v-if="['nullableBoolean','booleanOrNumber','booleanOrArray','numberOrBoolean'].includes(field.type)" value="boolean">Boolean</option>
