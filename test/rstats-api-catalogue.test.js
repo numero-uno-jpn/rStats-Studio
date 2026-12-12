@@ -215,8 +215,12 @@ test('generated declaration metadata provides signatures and option fields', () 
     }
     return [...byKey].filter(([, kinds]) => kinds.size > 1).map(([key]) => ({ area, name:record.name, key }));
   }));
-  assert.equal(conflicts.length, 0);
-  for (const conflict of conflicts) assert.equal(getGeneratedOptionSchema(conflict.area, conflict.name).fields.find((field) => field.key === conflict.key)?.type, 'json');
+  assert.deepEqual(conflicts.map(({ area, name, key }) => area + '/' + name + '.' + key).sort(), [
+    'tests/coxph.weights',
+    'tests/survfit.weights',
+    'tests/survreg.weights',
+  ], 'overload variants that differ between a primitive array and an opaque sample must be identified');
+  for (const conflict of conflicts) assert.equal(getGeneratedOptionSchema(conflict.area, conflict.name).fields.find((field) => field.key === conflict.key)?.type, 'json', 'ambiguous overloads must retain the lossless JSON editor');
   const declarationGuided = apiAreas.flatMap((area) => area.names.map((name) => ({ area, name })))
     .find(({ area, name }) => !['mean','sum','tTest','aov','kruskalTest','wilcoxTest','corTest','lm','confint','pnorm','integrate','optimize'].includes(name)
       && (getGeneratedArgumentSchema(area.id, name)?.length || getGeneratedOptionSchema(area.id, name)?.fields?.length));
