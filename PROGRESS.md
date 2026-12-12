@@ -1107,3 +1107,14 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - 8言語でモデル名・表見出し・注意書き・非計算理由を翻訳。DescriptivesのPlaywrightで表と日本語の注意書きを検証。
 - 現HEAD 96fb1884de4f2700e46bec80838052876f035ba8。この追加分のCI結果はこれから確認する。前HEAD d206e95e6f06ff0631454bf7f347c6fc1d73bac9 はPush run 49028397048（Node/build/Playwright/Pages deploy）success、PR run 49028401973（Node/build/Playwright）success。
 - 注意: この候補群はNormal / Exponential / Log-normalのみ。Goodness-of-fit検定やKSの推定パラメータ補正、Weibull/Gamma等は未実装。適合度p値を表示しない。
+
+
+## Phase 2.1 — 正規性検定スイートの拡張・入力監査 (2026-12-13)
+
+- 専用Descriptivesとワークシート要約に、Shapiro–Wilk / Lilliefors / Cramér–von Mises / Shapiro–Franciaの4検定を表示。各検定の標本数条件を個別に扱う（SW 3–5000、Lilliefors >=5、CvM >=8、SF 5–5000）。
+- すべての検定結果に検定統計量とp値を表示。rStats.jsが返す近似精度警告（CvMなど）を隠さずUIに表示し、8言語に翻訳。
+- n、欠損数、無効値数を表示。欠損と無効値を分けてカウントし、検定から除外する。定数データは検定せず、標本数不足と区別して表示。
+- 独立参照fixture（4検定）、標本数境界、定数、最大標本数、欠損/無効値、all-missing/all-invalidを追加。E2Eで4検定名と日英の注意書きを検証。
+- 修正したCI失敗: 初回のmissing/invalid対応でrunNormalitySuiteのカウンター宣言が漏れ、Node testが失敗。実装を修正後、Node tests/build/Playwright/Pages artifactまでPush workflow run 49030321849 はsuccess。
+- 同じHEAD 1b3df4b47370b00191c939266abff5e9c7333b0c のPR run 49030326410 は、既存E2E「fixed and automatic ARIMA use selected external regressors and future regressor values」が .forecast-comparison-results を60秒待ってtimeoutしfailure（他71件はpass）。エラーバナーは空。Push runは全てsuccess。新しいcommitで再実行し、再現性を確認する。機能テストを弱めて回避しない。
+- 現在の次の実装候補: rStats.js grubbsTestを利用した単一外れ値検定。two-sidedを明示し、正規母集団仮定・単一外れ値のみ・反復検定には多重性問題があることを明記する。Tukey fenceの探索的候補数とGrubbsの仮説検定を混同しない。
