@@ -919,8 +919,9 @@ test('fixed and automatic ARIMA use selected external regressors and future regr
   await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
   await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
   await page.getByRole('button', { name:'Load ARIMA external-regressor example' }).click();
-  await expect(page.locator('#fc-arima-future-xreg')).toContainText(''); 
-  await expect(page.locator('#fc-arima-future-xreg')).toHaveValue(/202/).catch(()=>{});
+  await expect(page.locator('input[type="checkbox"][value="marketing"]')).toBeChecked();
+  await expect(page.locator('input[type="checkbox"][value="price"]')).toBeChecked();
+  await expect(page.locator('#fc-arima-future-xreg')).toHaveValue(/\\d+\\.\\d+,\\s*\\d+\\.\\d+/);
   await page.locator('.run-button').click();
   const results=page.locator('.forecast-comparison-results');
   await expect(results).toBeVisible({timeout:60000});

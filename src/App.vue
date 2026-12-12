@@ -22,7 +22,7 @@ import ForecastComparisonResults from './components/ForecastComparisonResults.vu
 import SpectrumResults from './components/SpectrumResults.vue';
 import DecompositionResults from './components/DecompositionResults.vue';
 import StationarityResults from './components/StationarityResults.vue';
-import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createArimaXregSampleDataset, createEtsSampleDataset, createSpectrumSampleDataset, createCrostonSampleDataset, createTslmSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
+import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createArimaXregSampleDataset, createArimaXregFutureValues, createEtsSampleDataset, createSpectrumSampleDataset, createCrostonSampleDataset, createTslmSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
 import { readDataFile } from './services/rstats-io.js';
@@ -1386,7 +1386,7 @@ async function runAnalysis() {
           if(training.length<initialWindow)return Array.from({length:h},()=>NaN);
           const fit=id==='tslm'?timeSeriesApi.tslm(training,methodOptions(id,h,training.length)):
             id==='ets'?timeSeriesApi.ets(training,methodOptions(id,h)):
-            id==='arima'?timeSeriesApi.forecastArima(training,methodOptions(id,h)):
+            id==='arima'?timeSeriesApi.forecastArima(training,methodOptions(id,h,training.length)):
             id==='auto-arima'?timeSeriesApi.autoArima(training,methodOptions(id,h,training.length)):forecastFunction(training,methodOptions(id,h));
           if(training.length===initialWindow)initialFit=fit;
           return id==='tslm'?fit.forecast(h,[level]).mean:

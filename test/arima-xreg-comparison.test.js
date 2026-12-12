@@ -42,7 +42,8 @@ test('rolling-origin ARIMA CV slices historical regressors and next-horizon obse
 });
 
 test('ARIMA xreg validation rejects mismatched columns and missing values',()=>{
-  assert.throws(()=>forecastArima(values,{order:[1,0,0],xreg:[marketing]}));
+  assert.throws(()=>forecastArima(values,{order:[1,0,0],xreg:[marketing.slice(0,-1)]}));
+  assert.throws(()=>forecastArima(values,{order:[1,0,0],xreg,xregNames:['only-one']}));
   const bad=[...marketing];bad[4]=NaN;
   assert.throws(()=>forecastArima(values,{order:[1,0,0],xreg:[bad]}));
 });
