@@ -12,7 +12,7 @@ const accuracyRows = computed(() => props.result.methods.flatMap((method) =>
   method.accuracyByHorizon.map((row) => ({ ...row, method:method.id, methodName:method.name }))));
 const forecastRows = computed(() => props.result.methods.flatMap((method) => method.forecast
   ? method.forecast.mean.map((mean, index) => ({
-      method:method.id, horizon:index + 1, mean,
+      method:method.id, methodName:method.name, horizon:index + 1, mean,
       lower:method.forecast.lower?.[index]?.[0], upper:method.forecast.upper?.[index]?.[0],
     }))
   : []));
@@ -56,12 +56,12 @@ const availableMethods = computed(() => props.result.methods.filter((method) => 
     <div class="forecast-comparison-table-wrap">
       <table class="forecast-comparison-table forecast-future-table">
         <thead><tr><th>{{ t('method') }}</th><th>{{ t('arimaForecastStep') }}</th><th>{{ t('arimaForecastValue') }}</th><th>{{ t('lowerCI') }}</th><th>{{ t('upperCI') }}</th></tr></thead>
-        <tbody><tr v-for="row in forecastRows" :key="row.method + '-' + row.horizon"><th scope="row">{{ row.method }}</th><td>{{ row.horizon }}</td><td>{{ fmt(row.mean) }}</td><td>{{ fmt(row.lower) }}</td><td>{{ fmt(row.upper) }}</td></tr></tbody>
+        <tbody><tr v-for="row in forecastRows" :key="row.method + '-' + row.horizon"><th scope="row">{{ row.method }}<small v-if="row.methodName && row.methodName.toLowerCase() !== row.method"> — {{ row.methodName }}</small></th><td>{{ row.horizon }}</td><td>{{ fmt(row.mean) }}</td><td>{{ fmt(row.lower) }}</td><td>{{ fmt(row.upper) }}</td></tr></tbody>
       </table>
     </div>
     <h4>{{ t('forecastCompareStatus') }}</h4>
     <ul class="forecast-comparison-status">
-      <li v-for="method in result.methods" :key="method.id"><strong>{{ method.id }}</strong>
+      <li v-for="method in result.methods" :key="method.id"><strong>{{ method.id }}</strong><span v-if="method.name && method.name.toLowerCase() !== method.id"> — {{ method.name }}</span>
         <span>{{ method.status === 'ok' ? t('yes') : t('forecastCompareUnavailable') }}</span>
         <span v-if="method.error"> — {{ method.error }}</span>
         <span v-if="method.warnings?.length"> — {{ method.warnings.join('; ') }}</span>
@@ -83,5 +83,6 @@ const availableMethods = computed(() => props.result.methods.filter((method) => 
 .forecast-comparison-table { width:100%; border-collapse:collapse; font-size:.82rem; font-variant-numeric:tabular-nums; }
 .forecast-comparison-table th,.forecast-comparison-table td { padding:.55rem .6rem; border-bottom:1px solid var(--border,#d8dee8); text-align:right; white-space:nowrap; }
 .forecast-comparison-table th:first-child { text-align:left; }
+.forecast-comparison-table small { display:block; color:var(--muted,#586579); font-size:.72rem; font-weight:400; }
 .forecast-comparison-status { padding-left:1.2rem; font-size:.82rem; line-height:1.7; }
 </style>
