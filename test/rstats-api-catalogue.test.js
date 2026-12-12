@@ -224,6 +224,16 @@ test('generated declaration metadata provides signatures and option fields', () 
   assert.equal(booleanOrVector?.itemKind, 'number');
   const numericOrTextBandwidth = getGeneratedOptionSchema('descriptive','density')?.fields.find((field) => field.key === 'bw');
   assert.equal(numericOrTextBandwidth?.type, 'numberOrString');
+  const densityKernel = getGeneratedOptionSchema('descriptive','density')?.fields.find((field) => field.key === 'kernel');
+  assert.equal(densityKernel?.type, 'string');
+  assert.ok(densityKernel?.suggestions?.includes('gaussian'));
+  const contrastInteraction = getGeneratedOptionSchema('emmeans','contrast')?.fields.find((field) => field.key === 'interaction');
+  assert.equal(contrastInteraction?.type, 'stringOrArray');
+  assert.equal(contrastInteraction?.itemKind, 'string');
+  assert.ok(contrastInteraction?.suggestions?.includes('pairwise'));
+  const aovEffectSizes = getGeneratedOptionSchema('tests','aovEz')?.fields.find((field) => field.key === 'es');
+  assert.equal(aovEffectSizes?.type, 'stringOrArray');
+  assert.ok(aovEffectSizes?.suggestions?.includes('ges'));
   const qccStdDev = getGeneratedOptionSchema('descriptive','qcc')?.fields.find((field) => field.key === 'stdDev');
   assert.equal(qccStdDev?.type, 'numberOrString');
   assert.ok(qccStdDev?.suggestions?.includes('UWAVE-R'));
