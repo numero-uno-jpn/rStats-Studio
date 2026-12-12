@@ -141,12 +141,21 @@ test('worksheet displays the complete descriptive summary and localizes its meas
   await expect(fitTable.locator('tbody tr')).toHaveCount(3);
   await expect(fitTable).toContainText('正規分布');
   await expect(fitTable).toContainText('対数正規分布');
+  const missingness = page.locator('.missingness-panel');
+  await expect(missingness).toContainText('Observation completeness');
+  await expect(missingness).toContainText('Valid observations: 24');
+  await expect(missingness).toContainText('Missing: 0');
+  await expect(missingness).toContainText('Invalid: 0');
   await expect(page.locator('.distribution-fit-panel')).toContainText('AIC/BICが小さいほど相対的に良好');
   const grubbs = page.locator('.outlier-test-panel');
   await expect(grubbs).toBeVisible();
   await expect(grubbs).toContainText('Grubbsの単一外れ値検定');
   await expect(grubbs).toContainText('G =');
   await expect(grubbs).toContainText('正規性を仮定');
+  await expect(missingness).toContainText('観測値の内訳');
+  await expect(missingness).toContainText('有効な観測値: 24');
+  await expect(missingness).toContainText('欠損値: 0');
+  await expect(missingness).toContainText('無効値: 0');
 
 });
 
