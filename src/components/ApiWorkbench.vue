@@ -643,7 +643,7 @@ watch(() => props.locale, async () => {
                   <summary>{{ field.key }} · {{ text.nestedOptions }} ({{ field.children.length }})</summary>
                   <div v-for="child in field.children" :key="child.key" class="api-option-child" :data-option-key="child.key">
                     <label><span>{{ child.key }} <small v-if="child.default!==undefined">· default: {{ child.default }}</small></span>
-                      <select v-if="child.type==='select'" :value="optionValueAt([field.key,child.key])===undefined?'':String(optionValueAt([field.key,child.key]))" @change="setNestedOptionValue(field,child,$event.target.value)">
+                      <select v-if="child.type==='select'" :value="optionValueAt([field.key,child.key])===undefined?'':String(optionValueAt([field.key,child.key]))" @input="setNestedOptionValue(field,child,$event.target.value)">
                         <option value="">Use library default</option><option v-for="option in child.options" :key="optionToken(option)" :value="optionToken(option)">{{ optionLabel(option) }}</option>
                       </select>
                       <select v-else-if="child.type==='boolean'" :value="optionValueAt([field.key,child.key])===undefined?'':String(optionValueAt([field.key,child.key]))" @change="setNestedOptionValue(field,child,$event.target.value)">
