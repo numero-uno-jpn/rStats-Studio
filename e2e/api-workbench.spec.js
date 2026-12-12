@@ -348,6 +348,7 @@ test('null, false, and zero option values survive Formula round-trip', async ({ 
   await page.getByRole('tab', { name:'Guided GUI' }).click();
   await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ n:null, d:0 });
 
+  await page.locator('.api-search input').fill('');
   await page.locator('.api-area-select select').selectOption('linalg');
   await page.locator('.api-search input').fill('prcomp');
   await page.locator('.api-method').filter({ hasText: /^prcomp/ }).click();
