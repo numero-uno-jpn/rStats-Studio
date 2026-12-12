@@ -511,3 +511,13 @@ Next: inspect the first full CI run and fix failures. After green, continue to t
 - This milestone is complete and deployed.
 
 Next: add a dedicated meta-analysis workflow from study-level effect estimates and standard errors, with explicit model/method options and rStats.js-provided forest/funnel plot data. Preserve the API Workbench as the full advanced fallback; validate with deterministic reference examples before marking the method ready.
+
+
+### Meta-analysis workflow — implementation in progress (2026-12-12)
+
+- Added a dedicated Meta-analysis catalogue item and a synthetic eight-study example dataset (study label, log-effect estimate, standard error). Loading the example also refreshes defaults for the other analysis workflows.
+- Guided inputs select effect estimate, standard error, optional study labels, τ² estimator (REML, DL, PM, ML, SJ, HE, EB, HS), random-effects CI method (classic or Hartung–Knapp), confidence level, exponentiation for ratio measures, and prediction interval display.
+- The workflow uses rStats.js `metagen()`, `forestPlotData()`, and `funnelPlotData()`. Missing effect/SE pairs are omitted together; negative SEs are rejected; at least two studies with positive SEs are required. Ratio transformation is applied to the forest plot only; the funnel plot remains on the original effect scale and is labeled accordingly.
+- Results include common-effect and random-effects estimates, confidence intervals, p-values, prediction interval, τ², I², Cochran's Q, forest plot, study weights, and funnel plot. UI strings have been translated into all eight supported locales.
+- Added Playwright coverage for synthetic example loading, Hartung–Knapp selection, pooled/study tables, forest/funnel rendering, and Japanese localization.
+- Verification pending on the final head: Node tests, production build, full Playwright suite, Pages artifact, and deployment. Fix any failures before marking complete.
