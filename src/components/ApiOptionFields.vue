@@ -26,6 +26,9 @@ function optionToken(option) {
 function optionLabel(option) {
   return option && typeof option === 'object' ? option.label : String(option);
 }
+function suggestionListId(field) {
+  return 'api-option-suggestions-' + [...props.path, field.key].join('-').replace(/[^A-Za-z0-9_-]/g, '-');
+}
 function update(field, raw, valueField = field) {
   emit('change', { path:[...props.path, field.key], field:valueField, raw });
 }
@@ -215,7 +218,10 @@ function forwardChange(change) {
           <option value="true">true</option>
           <option value="false">false</option>
         </select>
-        <input v-else-if="field.type==='string'" type="text" :value="valueAt(field.key)??''" @input="update(field,$event.target.value)" />
+        <input v-else-if="field.type==='string'" type="text" :list="field.suggestions?.length ? suggestionListId(field) : undefined" :value="valueAt(field.key)??''" @input="update(field,$event.target.value)" />
+        <datalist v-if="field.type==='string' && field.suggestions?.length" :id="suggestionListId(field)">
+          <option v-for="suggestion in field.suggestions" :key="suggestion" :value="suggestion"></option>
+        </datalist>
         <input v-else-if="field.type==='number'" type="number" :min="field.min" :max="field.max" :step="field.step||'any'" :value="valueAt(field.key)??''" @input="update(field,$event.target.value)" />
         <textarea v-else-if="field.type==='json'" rows="2" :value="valueAt(field.key)===undefined?'':JSON.stringify(valueAt(field.key))" @change="update(field,$event.target.value)" placeholder="{}"></textarea>
         <div v-else-if="field.type==='array'" class="api-array-editor">
