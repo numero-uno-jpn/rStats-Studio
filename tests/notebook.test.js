@@ -116,7 +116,8 @@ test('in-place Notebook result replacement preserves title, notes, identity, and
     updatedAt: '2026-12-13T00:00:00.000Z',
     datasetId: 'dataset-1',
     dependencies: { datasetWide: false, columnIds: ['x-id'] },
-    status: 'latest',
+    status: 'error',
+    errorMessage: 'A diagnostic failure',
     title: 'Must not overwrite title',
     comment: 'Must not overwrite comment',
     id: 'must-not-overwrite-id',
@@ -127,6 +128,8 @@ test('in-place Notebook result replacement preserves title, notes, identity, and
   assert.deepEqual(updated[0].result, { value: 10 });
   assert.deepEqual(updated[0].options, { method: 'welch' });
   assert.equal(updated[0].revision, 3);
+  assert.equal(updated[0].status, 'error');
+  assert.equal(updated[0].errorMessage, 'A diagnostic failure');
   assert.equal(updated[1], blocks[1]);
 });
 
