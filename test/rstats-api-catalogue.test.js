@@ -175,7 +175,9 @@ test('generated declaration metadata provides signatures and option fields', () 
   assert.deepEqual(coxmeControl?.children?.map((field) => field.key), ['iterMax'], 'coxme inline control must expose its declared scalar field');
   const factanalControl = getGeneratedOptionSchema('tests','factanal')?.fields.find((field) => field.key === 'control');
   assert.deepEqual(factanalControl?.children?.map((field) => field.key), ['lower','start']);
-  assert.equal(factanalControl?.children?.find((field) => field.key === 'start')?.type, 'json', 'numeric arrays retain a JSON editor');
+  const factanalStart = factanalControl?.children?.find((field) => field.key === 'start');
+  assert.equal(factanalStart?.type, 'array', 'homogeneous primitive arrays receive a typed list editor');
+  assert.equal(factanalStart?.itemKind, 'number');
   const rmaMvControl = getGeneratedOptionSchema('tests','rmaMv')?.fields.find((field) => field.key === 'control');
   assert.deepEqual(rmaMvControl?.children?.map((field) => field.key), ['maxiter','sigma2Init','tau2Init','rhoInit','gamma2Init','phiInit']);
   const glmerStart = getGeneratedOptionSchema('mixed','glmer')?.fields.find((field) => field.key === 'start');
