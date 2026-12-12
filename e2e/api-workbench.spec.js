@@ -210,3 +210,42 @@ test('literal-valued records use a key/value editor and preserve Formula parity'
   await page.getByRole('tab', { name:'Formula / API call' }).click();
   await expect.poll(async () => page.locator('.api-formula-editor textarea').inputValue()).toContain('{"contrasts":{"group":"contr.treatment"}}');
 });
+
+
+test('simple nullable and scalar-array option unions have lossless controls', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('.api-area-select select').selectOption('tests');
+  await page.locator('.api-search input').fill('powerTTest');
+  await page.locator('.api-method').filter({ hasText: /^powerTTest/ }).click();
+
+  const sampleSize = page.locator('.api-option-field[data-option-key="n"]');
+  await sampleSize.locator('[data-option-enabled="n"]').check();
+  const sampleSizeKind = sampleSize.locator('select');
+  await expect(sampleSizeKind).toHaveValue('null');
+  await sampleSizeKind.selectOption('number');
+  await sampleSize.locator('input[type="number"]').fill('20');
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ n:20 });
+
+  await page.locator('.api-search input').fill('poissonTest');
+  await page.locator('.api-method').filter({ hasText: /^poissonTest/ }).click();
+  const total = page.locator('.api-option-field[data-option-key="T"]');
+  await total.locator('[data-option-enabled="T"]').check();
+  const totalKind = total.locator('select');
+  await expect(totalKind).toHaveValue('number');
+  await totalKind.selectOption('array');
+  await expect(total.locator('.api-array-editor')).toBeVisible();
+  await total.locator('.api-array-add').click();
+  await total.locator('input[type="number"]').last().fill('24');
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ T:[24] });
+  await page.getByRole('tab', { name:'Formula / API call' }).click();
+  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/"T":\[24\]/);
+});
+
+test('poissonTest accepts scalar and vector totals through the engine', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.getByRole('tab', { name:'Formula / API call' }).click();
+  await page.locator('.api-formula-editor textarea').fill('poissonTest([11, 23], { T: [800, 3011] })');
+  await page.getByRole('button', { name:'Run function' }).click();
+  await expect(page.locator('.api-output').first()).toBeVisible();
+  await expect(page.locator('.api-error')).toHaveCount(0);
+});
