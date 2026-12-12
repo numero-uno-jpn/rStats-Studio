@@ -85,7 +85,7 @@ test('API Workbench exposes alias-backed string arrays and boolean arrays withou
   await drop00.locator('.api-option-union select').selectOption('array');
   await drop00.locator('.api-array-add').click();
   await drop00.locator('.api-array-item select').last().selectOption('false');
-  await expect(page.locator('.api-options textarea')).toHaveValue(/"drop00":\s*\[false\]/);
+  await expect(page.locator('.api-options textarea')).toHaveValue(/"drop00":\s*\[\s*false\s*\]/);
 });
 
 test('API Workbench preserves number, literal-string, and numeric-vector union values', async ({ page }) => {
