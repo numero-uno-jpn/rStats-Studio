@@ -151,3 +151,20 @@ test('linear regression renders rStats.js diagnostic plot-data panels', async ({
   await page.locator('#locale-select').selectOption('ja');
   await expect(diagnostics).toContainText('回帰モデルの診断');
 });
+
+
+test('distribution chart workflows use rStats.js plot data for density, ECDF, and Q-Q', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const chart = page.locator('.chart-builder');
+  const plot = chart.locator('.chart-plot > svg');
+  const typeSelect = chart.locator('.chart-controls select').first();
+  await expect(plot).toBeVisible({ timeout: 15000 });
+  for (const [type, label] of [['density', /Density/], ['ecdf', /Empirical CDF/], ['qq', /Normal Q–Q/]]) {
+    await typeSelect.selectOption(type);
+    await expect(plot).toHaveAttribute('aria-label', label);
+    await expect(plot.locator('path, circle')).not.toHaveCount(0);
+  }
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(typeSelect.locator('option[value="density"]')).toHaveText('密度曲線');
+  await expect(typeSelect.locator('option[value="ecdf"]')).toHaveText('経験累積分布関数');
+});
