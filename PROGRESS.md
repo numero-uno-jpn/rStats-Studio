@@ -448,3 +448,16 @@ Next: extend survival analysis with Cox proportional-hazards regression, using c
 - [x] Intermediate formula-parser incompatibility with backticks was corrected by using safe, visible formula aliases (v1…vN); final browser test confirms a successful fit.
 
 Next: add proportional-hazards assumption diagnostics via cox.zph(), with a residual plot and per-term test table, using the same Cox fit object.
+
+
+### Cox proportional-hazards diagnostics implementation — 2026-12-12
+
+- Added the missing `CoxphZphDiagnostics.vue` component referenced by `App.vue`. It renders scaled Schoenfeld residuals against transformed event time using Observable Plot, and a term/global score-test table (chi-square, df, p-value).
+- Displays diagnostic warnings and an explicit unavailable/error state; does not silently suppress coxZph failures.
+- Added translated labels and cautious interpretation guidance for all eight locales (en, ja, zh, ko, es, de, fr, pt-BR).
+- Added Playwright coverage for the Cox PH diagnostics plot, per-term/global table, and Japanese locale.
+- The initial CI failure on commit `e7eb5e6` was due to the imported component being absent. Node tests passed; Vite build failed at unresolved import. Corrected by commits `ba725f7` (component), `be5b7d7` (translations), `ccd52dd` (browser test), and `be2e24d` (correct expected row count: one covariate term plus GLOBAL).
+- Current branch head: `be2e24d0dbd80c4473b41a3aff0e9acb12d67a97`.
+- Verification is pending for this exact head. Do not claim the browser suite or Pages deployment passes until the latest push CI is inspected.
+
+Next: verify CI and fix any build/browser failures. If green, proceed to the next specialist analysis workflow with complete input and result contracts; maintain all eight locales and reference-based statistical validation.
