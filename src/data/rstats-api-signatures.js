@@ -7,6 +7,7 @@ const primitiveUnionBranches = {
   nullableBoolean:['null','boolean'],
   nullableStringOrFalse:['false','null','string'],
   numberOrArray:['number','numberArray'],
+  numberStringOrArray:['number','string','numberArray'],
   stringOrArray:['string','stringArray'],
   numberArrayOrString:['numberArray','string'],
   booleanOrNumber:['boolean','number'],
@@ -26,6 +27,7 @@ function primitiveBranches(field) {
     return null;
   }
   if (['number','string','boolean'].includes(kind)) return [kind];
+  if (kind === 'numberStringOrArray') return ['number','string','numberArray'];
   return primitiveUnionBranches[kind] || null;
 }
 function mergePrimitiveUnionKind(variants) {
@@ -108,7 +110,7 @@ export function getGeneratedOptionSchema(area, name) {
         return new Set(propertyValues.map((value) => JSON.stringify(value))).size === 1 ? propertyValues[0] : undefined;
       };
       let type = kinds.length === 1 ? kinds[0] : (mergePrimitiveUnionKind(variants) || 'json');
-      if (['array','numberOrArray','stringOrArray','numberArrayOrString','booleanOrArray','booleanOrStringArray','booleanOrBooleanArray','nullableStringOrArray'].includes(type) && itemKinds.length !== 1) type = 'json';
+      if (['array','numberOrArray','stringOrArray','numberArrayOrString','booleanOrArray','booleanOrStringArray','booleanOrBooleanArray','numberStringOrArray','nullableStringOrArray'].includes(type) && itemKinds.length !== 1) type = 'json';
       if (type === 'record' && valueKinds.length !== 1) type = 'json';
       if (type === 'discriminatedUnion' && discriminators.length !== 1) type = 'json';
       if (children.length && kinds.every((kind) => kind === 'object' || kind === 'json')) type = 'object';
@@ -126,7 +128,7 @@ export function getGeneratedOptionSchema(area, name) {
         key,
         type,
         ...(type === 'discriminatedUnion' ? { discriminator:discriminators[0], variants:mergedVariants } : {}),
-        ...(['array','numberOrArray','stringOrArray','numberArrayOrString','booleanOrArray','booleanOrStringArray','booleanOrBooleanArray','nullableStringOrArray'].includes(type) ? { itemKind:itemKinds[0] } : {}),
+        ...(['array','numberOrArray','stringOrArray','numberArrayOrString','booleanOrArray','booleanOrStringArray','booleanOrBooleanArray','numberStringOrArray','nullableStringOrArray'].includes(type) ? { itemKind:itemKinds[0] } : {}),
         ...(type === 'record' ? { valueKind:valueKinds[0], valueOptions } : {}),
         sourceType:sourceTypes.join(' | '),
         optional:variants.some((field) => field.optional),
