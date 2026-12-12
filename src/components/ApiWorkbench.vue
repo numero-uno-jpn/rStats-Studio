@@ -268,10 +268,11 @@ function setOptionValueAt(path, field, raw) {
     if (!Number.isFinite(value)) return;
     Object.defineProperty(target, key, { value, enumerable:true, writable:true, configurable:true });
   } else if (field.type === 'json' || field.type === 'object') {
-    try { target[key] = JSON.parse(raw); }
-    catch { error.value = 'Invalid JSON for option ' + path.join('.'); return; }
+    try {
+      Object.defineProperty(target, key, { value:JSON.parse(raw), enumerable:true, writable:true, configurable:true });
+    } catch { error.value = 'Invalid JSON for option ' + path.join('.'); return; }
   } else if (field.type === 'boolean') {
-    target[key] = raw === 'true';
+    Object.defineProperty(target, key, { value:raw === 'true', enumerable:true, writable:true, configurable:true });
   } else {
     const selected = field.options?.find((option) => optionToken(option) === raw);
     let value = selected && typeof selected === 'object' ? selected.value : selected;
