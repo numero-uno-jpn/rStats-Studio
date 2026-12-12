@@ -354,6 +354,7 @@ function formulaAlias(variable) {
 }
 function loadMetaExample() {
   dataset.value = { ...createMetaSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
   metaEffectVariable.value = 'effect';
   metaSeVariable.value = 'se';
   metaStudyVariable.value = 'study';
