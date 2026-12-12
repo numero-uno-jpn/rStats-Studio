@@ -27,7 +27,9 @@ export function runTTestAnalysis({
   varEqual = false,
 }, tTest) {
   if (typeof tTest !== 'function') throw new TypeError('The t-test API is not available.');
-  if (!Number.isFinite(Number(mu))) throw new RangeError('The null mean or difference must be finite.');
+  if (mu === null || mu === undefined || mu === '' || !Number.isFinite(Number(mu))) {
+    throw new RangeError('The null mean or difference must be finite.');
+  }
   if (!(Number(confLevel) > 0 && Number(confLevel) < 1)) throw new RangeError('The confidence level must be between zero and one.');
 
   if (mode === 'oneSample') {
