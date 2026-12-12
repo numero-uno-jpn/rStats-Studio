@@ -124,6 +124,16 @@ test('independent and one-sample tests count missing and invalid values separate
   assert.equal(independent.invalid, 2);
 });
 
+test('t-test observations reject booleans and non-scalar values instead of coercing them', () => {
+  const result = runTTestAnalysis({
+    mode: 'oneSample',
+    firstValues: [1, true, { value: 2 }, Symbol('not numeric'), 3],
+  }, tTest);
+  assert.deepEqual(result.sampleSizes, [2]);
+  assert.equal(result.missing, 0);
+  assert.equal(result.invalid, 3);
+});
+
 test('t-test adapter rejects unsupported alternative hypotheses', () => {
   assert.throws(() => runTTestAnalysis({
     mode: 'oneSample',
