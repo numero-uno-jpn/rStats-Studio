@@ -879,3 +879,14 @@ The fit is computed with rStats.js `survfit()`; `survPlotData()` supplies step c
 CI run `48922171268` passed Node tests, production build, all 31 Playwright tests, Pages artifact upload, and deployment (build job `150463781537`, deploy job `150464266524`).
 
 **Next:** add Cox proportional-hazards regression using `coxph()` with formula/covariate controls and diagnostics, keeping it separate from nonparametric Kaplan–Meier estimation.
+
+
+## Cox proportional-hazards analysis — 2026-12-12
+
+Added a Cox PH analysis method separate from Kaplan–Meier estimation. GUI inputs include time/status, covariates, optional strata, Efron/Breslow tie handling, confidence level, and robust variance. A formula builder is paired with an editable formula field. Since the rStats.js formula parser does not support backtick-quoted names, the app maps worksheet columns to stable `v1`…`vN` aliases and displays the alias map; the formula data frame uses the same aliases.
+
+The fit uses rStats.js `coxph()` and forest data uses `coxphForestData()`. A dedicated renderer displays the hazard-ratio forest plot and a table of coefficients, HR, confidence limits, p-values, records, and events. All eight locales are covered.
+
+CI run `48923848603` passed Node tests, production build, all 32 Playwright tests, Pages artifact upload, and deployment (build job `150469384010`, deploy job `150469770203`).
+
+**Next:** add proportional-hazards assumption diagnostics with `cox.zph()` and residual plots from the same fitted model.
