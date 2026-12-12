@@ -521,3 +521,14 @@ Next: add a dedicated meta-analysis workflow from study-level effect estimates a
 - Results include common-effect and random-effects estimates, confidence intervals, p-values, prediction interval, τ², I², Cochran's Q, forest plot, study weights, and funnel plot. UI strings have been translated into all eight supported locales.
 - Added Playwright coverage for synthetic example loading, Hartung–Knapp selection, pooled/study tables, forest/funnel rendering, and Japanese localization.
 - Verification pending on the final head: Node tests, production build, full Playwright suite, Pages artifact, and deployment. Fix any failures before marking complete.
+
+
+### Meta-analysis workflow — verified CI and deployment (2026-12-12)
+
+- Final tested head: `9d74365b82bdfe517612e58111ff3fa579df4a99`.
+- CI push run #1048 (`48928233042`) passed Node tests, Vite production build, all Playwright browser tests (including the new meta-analysis path), Pages artifact upload, and GitHub Pages deployment. Build job `150483892352`; deploy job `150484380168`.
+- Verified synthetic study example, REML model, Q-profile/Jackson τ² interval selection, classic/Hartung–Knapp random-effects intervals, exponentiated forest plot, untransformed funnel plot, study weights, pooled estimates, prediction interval, heterogeneity statistics, and Japanese labels.
+- The workflow passes `methodTau`, `methodTauCi`, `methodRandomCi`, `level`, `levelMa`, `levelPredict`, and `levelHetstat` to rStats.js. Missing pairs are omitted together, negative SEs rejected, and at least two positive-SE studies required.
+- This milestone is complete and deployed.
+
+Next: expand the meta-analysis family with a guided network meta-analysis workflow using study-level treatment contrasts, reference treatment selection, rStats.js `netmeta()`, and `netgraphData()`. Verify the treatment graph and comparative estimates against deterministic synthetic data. Keep conventional meta-analysis and the full API Workbench intact.
