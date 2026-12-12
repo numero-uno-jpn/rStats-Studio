@@ -297,7 +297,8 @@ function defaultArgumentValue(param, kind) {
 async function buildMetadata() {
   const output = {};
   let exportCount = 0, callableExportCount = 0, nonFunctionExportCount = 0;
-  let signatureCount = 0, optionFieldCount = 0, optionalParameterCount = 0, optionalPositionalParameterCount = 0, restParameterCount = 0;
+  let signatureCount = 0, optionFieldCount = 0, uniqueOptionFieldCount = 0, optionKindConflictCount = 0;
+  let optionalParameterCount = 0, optionalPositionalParameterCount = 0, restParameterCount = 0;
   const restParameterExamples = [];
   const argumentKindCounts = Object.create(null);
   const optionKindCounts = Object.create(null);
@@ -349,6 +350,19 @@ async function buildMetadata() {
         areaMetadata[name] = { name, area, source:modulePath, signatures };
       }
     }
+    for (const record of Object.values(areaMetadata)) {
+      const methodFields = new Map();
+      for (const signature of record.signatures) {
+        for (const field of signature.optionFields || []) {
+          if (!methodFields.has(field.key)) methodFields.set(field.key, []);
+          methodFields.get(field.key).push(field);
+        }
+      }
+      uniqueOptionFieldCount += methodFields.size;
+      for (const variants of methodFields.values()) {
+        if (new Set(variants.map((field) => field.kind || 'json')).size > 1) optionKindConflictCount += 1;
+      }
+    }
     output[area] = areaMetadata;
   }
   if (!output.descriptive?.mean?.signatures?.length || !output.tests?.tTest?.signatures?.length || !output.numerics?.integrate?.signatures?.length) {
@@ -359,6 +373,7 @@ async function buildMetadata() {
   console.log('Generated rStats.js API signatures: ' + Object.keys(output).length + ' areas, ' + exportCount + ' exported names (' + callableExportCount + ' callable, ' + nonFunctionExportCount + ' non-function/unresolved), ' + signatureCount + ' overload signatures, ' + optionFieldCount + ' option fields.');
   console.log('Argument kinds per overload: ' + JSON.stringify(argumentKindCounts));
   console.log('Option field kinds per overload: ' + JSON.stringify(optionKindCounts));
+  console.log('Unique method/option-key fields: ' + uniqueOptionFieldCount + '; repeated overload occurrences: ' + (optionFieldCount - uniqueOptionFieldCount) + '; keys with conflicting kinds: ' + optionKindConflictCount + '.');
   console.log('Optional parameters including options objects: ' + optionalParameterCount + '; optional positional parameters: ' + optionalPositionalParameterCount + '; rest parameters: ' + restParameterCount + '.');
   if (restParameterExamples.length) console.log('Rest parameter examples: ' + restParameterExamples.join('; '));
 }
