@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
-import { loadRStatsPlot } from '../services/rstats.js';
+import { loadRStatsArea, loadRStatsPlot } from '../services/rstats.js';
 
 const props = defineProps({
   dataset: { type: Object, required: true },
@@ -14,11 +14,13 @@ const yVariableId = ref('');
 const groupVariableId = ref('');
 const xScale = ref('linear');
 const yScale = ref('linear');
+const showTrend = ref(false);
 const chartError = ref('');
 const chartStatus = ref('idle');
 let renderVersion = 0;
 let plotModule = null;
 let rStatsPlotModule = null;
+let rStatsTestModule = null;
 
 const t = computed(() => createTranslator(props.locale));
 const numericVariables = computed(() => props.dataset.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
@@ -121,7 +123,37 @@ async function renderChart() {
       const valid = data.filter((row) => Number.isFinite(Number(row[xVariable.value.name])) && Number.isFinite(Number(row[yVariable.value.name])) && row[xVariable.value.name] !== null && row[yVariable.value.name] !== null);
       xScaleValues = valid.map((row) => Number(row[xVariable.value.name]));
       yScaleValues = valid.map((row) => Number(row[yVariable.value.name]));
-      marks = [Plot.dot(valid, { x: xVariable.value.name, y: yVariable.value.name, ...(groupVariable.value ? { fill: groupVariable.value.name } : {}) })];
+      const points = Plot.dot(valid, { x: xVariable.value.name, y: yVariable.value.name, ...(groupVariable.value ? { fill: groupVariable.value.name } : {}) });
+      marks = [points];
+      if (showTrend.value && valid.length >= 3) {
+        if (!rStatsTestModule) rStatsTestModule = await loadRStatsArea('tests');
+        if (!rStatsPlotModule) rStatsPlotModule = await loadRStatsPlot();
+        const groups = groupVariable.value
+          ? [...new Set(valid.map((row) => row[groupVariable.value.name]).filter((value) => value !== null && value !== undefined && value !== ''))]
+          : [null];
+        const bands = [];
+        for (const group of groups) {
+          const subset = groupVariable.value
+            ? valid.filter((row) => row[groupVariable.value.name] === group)
+            : valid;
+          const xs = subset.map((row) => Number(row[xVariable.value.name]));
+          const ys = subset.map((row) => Number(row[yVariable.value.name]));
+          if (subset.length < 3 || new Set(xs).size < 2) continue;
+          const fit = rStatsTestModule.lm(xs, ys);
+          const min = Math.min(...xs);
+          const max = Math.max(...xs);
+          const grid = Array.from({ length: 80 }, (_, i) => min + (max - min) * i / 79);
+          const band = rStatsPlotModule.predictionBandData(fit, grid).layers.band;
+          bands.push(...band.map((point) => ({ ...point, ...(groupVariable.value ? { group } : {}) })));
+        }
+        if (bands.length) {
+          marks = [
+            Plot.areaY(bands, { x: 'x', y1: 'confLower', y2: 'confUpper', ...(groupVariable.value ? { z: 'group', fill: 'group' } : { fill: 'currentColor' }), fillOpacity: 0.14 }),
+            Plot.line(bands, { x: 'x', y: 'fit', ...(groupVariable.value ? { z: 'group', stroke: 'group' } : { stroke: 'currentColor' }) }),
+            points,
+          ];
+        }
+      }
     } else if (chartType.value === 'line') {
       if (!xVariable.value || !yVariable.value || xVariable.value.id === yVariable.value.id) throw new Error(t.value('chartNeedsTwoNumeric'));
       needsNumericX = true;
@@ -170,7 +202,7 @@ function downloadChart() {
   URL.revokeObjectURL(url);
 }
 
-watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, xScale.value, yScale.value, props.locale], renderChart);
+watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, xScale.value, yScale.value, showTrend.value, props.locale], renderChart);
 function handleResize() { renderChart(); }
 onMounted(() => { renderChart(); window.addEventListener('resize', handleResize); });
 onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); renderVersion += 1; host.value?.replaceChildren(); });
@@ -187,6 +219,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
       <label v-if="chartType !== 'box'"><span>{{ t('xAxis') }}</span><select v-model="xVariableId"><option v-for="v in (chartType === 'bar' ? barVariables : numericVariables)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
       <label v-if="['scatter','line','box'].includes(chartType)"><span>{{ t('yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
       <label v-if="['box', 'scatter', 'line'].includes(chartType)"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+      <label v-if="chartType === 'scatter'" class="chart-checkbox"><input v-model="showTrend" type="checkbox"> <span>{{ t('showLinearFit') }}</span></label>
       <label v-if="!['bar', 'box'].includes(chartType)"><span>{{ t('xScale') }}</span><select v-model="xScale"><option value="linear">{{ t('scaleLinear') }}</option><option value="log">{{ t('scaleLog') }}</option><option value="sqrt">{{ t('scaleSqrt') }}</option><option value="symlog">{{ t('scaleSymlog') }}</option></select></label>
       <label><span>{{ t('yScale') }}</span><select v-model="yScale"><option value="linear">{{ t('scaleLinear') }}</option><option value="log">{{ t('scaleLog') }}</option><option value="sqrt">{{ t('scaleSqrt') }}</option><option value="symlog">{{ t('scaleSymlog') }}</option></select></label>
     </div>
