@@ -125,7 +125,7 @@ test('worksheet displays the complete descriptive summary and localizes its meas
     await expect(grid).toContainText(label);
   }
   await page.getByRole('searchbox').fill('summary');
-  await page.locator('.sidebar').getByRole('button', { name: 'Descriptives' }).click();
+  await page.locator('.sidebar').getByRole('button', { name: '記述統計' }).click();
   await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
   const analysisNormality = page.locator('.results-card .worksheet-normality');
   await expect(analysisNormality).toContainText('Shapiro–Wilk正規性検定');
