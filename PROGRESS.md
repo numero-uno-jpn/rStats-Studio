@@ -468,3 +468,10 @@ Next: verify CI and fix any build/browser failures. If green, proceed to the nex
 - First verification on head `a7882f9`: Node tests and Vite build passed; Playwright found one test-only strict-mode issue because Observable Plot creates both a legend SVG and the chart SVG. The assertion now targets the final chart SVG (commit `c620670`).
 - No application runtime failure was reported by this run; all other browser assertions in the run completed without reported failure.
 - New exact-head CI is pending. Confirm browser suite, artifact upload, and Pages deployment before marking the milestone verified.
+
+
+### Cox diagnostics SVG accessibility correction — 2026-12-12
+
+- Second CI run on head `985259e`: Node tests and Vite build passed; the Cox diagnostics browser test reached the plot but found that the accessible role had been assigned to Observable Plot's wrapper rather than its nested chart SVG.
+- Corrected `CoxphZphDiagnostics.vue` to identify the actual final SVG (the plot may include a separate legend SVG) and apply `role=img` and the localized accessible label to that element. Commit: `6d25c40`.
+- Re-run full CI on the new branch head; browser suite and deployment remain unverified.
