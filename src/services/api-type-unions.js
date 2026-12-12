@@ -35,6 +35,7 @@ export function classifySimpleUnionBranches(branches) {
   const key = normalized.join('|');
   const supported = new Map([
     ['null|number', 'nullableNumber'],
+    ['EffectSize|null', 'nullableNumberOrString'],
     ['null|string', 'nullableString'],
     ['boolean|null', 'nullableBoolean'],
     ['Float64Array|readonly number[]', 'array'],
