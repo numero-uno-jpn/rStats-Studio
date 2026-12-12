@@ -26,8 +26,8 @@ const diagnosticWarnings = computed(() => Object.entries(props.diagnostics).flat
   ...(entry?.value?.warnings || []),
 ]));
 const diagnosticBars = (entry) => {
-  const values = entry?.value?.acf || [];
-  const bars = values.slice(entry?.value?.type === 'partial' ? 0 : 1);
+  const values = entry?.acf || [];
+  const bars = values.slice(entry?.type === 'partial' ? 0 : 1);
   return bars.flatMap((value, index) => Number.isFinite(value) ? [{
     lag:index + 1, value, x:24 + index * (450 / Math.max(1, bars.length)),
     y:value >= 0 ? 76 - value * 58 : 76,
