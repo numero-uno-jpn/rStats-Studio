@@ -75,10 +75,13 @@ async function renderChart() {
     if (chartType.value === 'histogram') {
       if (!xVariable.value || !['number', 'integer'].includes(xVariable.value.type)) throw new Error(t.value('chartNeedsNumericX'));
       needsNumericX = true;
-      const values = data.filter((row) => Number.isFinite(Number(row[xVariable.value.name])) && row[xVariable.value.name] !== null);
-      xScaleValues = values.map((row) => Number(row[xVariable.value.name]));
-      marks = [Plot.rectY(values, Plot.binX({ y: 'count' }, { x: xVariable.value.name, thresholds: 30 })), Plot.ruleY([0])];
-      yScaleValues = [1];
+      const values = data.map((row) => row[xVariable.value.name]).filter((value) => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))).map(Number);
+      if (!values.length) throw new Error(t.value('noNumeric'));
+      xScaleValues = values;
+      if (!rStatsPlotModule) rStatsPlotModule = await loadRStatsPlot();
+      const histogram = rStatsPlotModule.histPlotData(values);
+      marks = [Plot.rectY(histogram.layers.bars, { x1: 'x0', x2: 'x1', y: 'count' }), Plot.ruleY([0])];
+      yScaleValues = histogram.layers.bars.map((bar) => Number(bar.count));
       yLabel = t.value('count');
     } else if (chartType.value === 'density' || chartType.value === 'ecdf' || chartType.value === 'qq') {
       if (!xVariable.value) throw new Error(t.value('chartNeedsNumericX'));
