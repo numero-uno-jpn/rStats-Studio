@@ -672,6 +672,15 @@ test('rolling-origin ETS validation reports horizon-specific accuracy in English
   await page.locator('#locale-select').selectOption('ja');
   await expect(results).toContainText('ローリングオリジン交差検証');
   await expect(results).toContainText('予測期間別RMSE');
+  await page.locator('#locale-select').selectOption('en');
+  await page.locator('#tscv-family').selectOption('arima');
+  await expect(page.locator('#tscv-arima-p')).toBeVisible();
+  await page.locator('#tscv-arima-p').fill('0');
+  await page.locator('#tscv-arima-d').fill('1');
+  await page.locator('#tscv-arima-q').fill('0');
+  await run.click();
+  await expect(results).toContainText('ARIMA(0,1,0)', { timeout:30000 });
+  await expect(results.locator('tbody tr')).toHaveCount(4);
 });
 
 
