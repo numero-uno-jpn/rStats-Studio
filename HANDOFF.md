@@ -433,4 +433,16 @@ Scatter and line charts now expose an optional categorical Group by selector. Sc
 
 ### Verified chart workflows and next task
 
-CI run #788 (48917381200) is fully green: build job 150447673161 and deploy job 150448125117 succeeded. The tested snapshot includes density, ECDF, normal Q–Q, and grouped scatter/line workflows. Resume by fixing the group selector so the explicit None choice remains selected, then add axis-scale controls (linear/log/sqrt/symlog) with safe validation, translations across all eight locales, and Playwright coverage. Statistical computations must remain in rStats.js.
+CI run #788 (48917381200) is fully green: build job 150447673161 and deploy job 150448125117 succeeded. The tested snapshot includes density, ECDF, normal Q–Q, and grouped scatter/line workflows. That follow-up is complete and verified by CI #817. Next, add specialist workflows only with complete input contracts: ROC from binary outcome + score, then ACF from an ordered numeric series. Survival and meta-analysis plots should be connected to their model workflows, not fabricated from arbitrary columns.
+
+
+### Chart configuration and rStats.js plot-data parity — verified CI #817
+
+- Latest tested branch head: c932932229eaf95c450bfb8f5e822f013d463e2a.
+- Group by None remains selectable. Numeric X/Y scales: linear, log, sqrt, symlog; log axes reject non-positive plotted values.
+- Scatter supports optional linear regression overlays and confidence bands, using rStats.js /tests lm() and /plot predictionBandData(); grouped fits are separate by category.
+- Histogram binning now uses /plot histPlotData(). Boxplot quartiles, whiskers, and outliers now use /plot boxplotData() for both overall and grouped plots. Observable Plot only renders these rows.
+- Eight locale translations and browser coverage were added.
+- CI run #817 (48918487765) is fully green: Node tests, production build, all 27 Playwright tests, artifact upload, and Pages deployment. Build job 150451499909 and deploy job 150451965447 succeeded.
+- Intermediate run #805 failed two browser assertions; both were addressed before #817. No outstanding test failures remain in the latest run.
+- Next: implement specialist ROC and ACF workflows with explicit, validated input contracts; keep survival and meta-analysis charts tied to their corresponding model fit workflows.
