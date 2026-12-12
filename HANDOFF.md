@@ -1043,3 +1043,12 @@ Current branch remains `work/vue3-dashboard-foundation`; PR #1 remains draft. Ne
 - UI and metadata tests added, including Playwright branch switching and mixed-primitive value preservation. A direct rStats.js execution test uses `pwrTTest({ n: 20, d: "small" })`.
 - Conservative JSON fallbacks remain for mixed `GeeId`/`GroupLabel` vectors, matrix/data-frame/family-spec unions, callbacks, tuples, nullable-element arrays, and nested matrices.
 - Latest docs checkpoint commit: `03a3d174e7422d582c416ab050f84b48b7e12578`. Current-head Actions is pending; verify latest PR head, then fix failures before proceeding. Do not claim completion until the complete 104-field inventory has been reconciled against the regenerated audit and all current-head checks pass.
+
+
+## API Union audit — batch 3 checkpoint (2026-12-12)
+
+- Batch 3 collapses `readonly [number, number] | readonly number[]` to the equivalent numeric-array editor for `bs.boundaryKnots` and `ns.boundaryKnots`; a fixed tuple is a subset of the vector branch. Numeric item typing is explicit.
+- Added classifier and metadata assertions for both methods.
+- Latest source commit before this documentation checkpoint: `34cb2e3085e8c870ef81be90324e1b10f3668a9d`; latest docs checkpoint: `b99b9d83750dc5b1b7d808c87737757ea47d50ab`.
+- Recheck current-head push and PR workflows. Prior head `33f6a871b125f281239c8aa0daf190c6b23a83c5` passed push tests/build/browser/deploy; PR browser job was still in progress. Do not mark the current head verified until it completes.
+
