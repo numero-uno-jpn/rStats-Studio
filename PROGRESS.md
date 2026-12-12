@@ -1192,3 +1192,11 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - PR #1 head now includes documentation checkpoint `43365231689a9e2497e9117dab1d0dd94f532015`; state remains Draft/open/unmerged.
 - Verification: no status checks are currently attached to the latest code or PR head. The earlier Pages run `49035966659` for the first UI commit was cancelled before `npm test`, build, or Playwright. Current changes are therefore unverified by CI; do not describe them as passing. Need a fresh full workflow.
 - Next: obtain a completed CI run; if green, move to restoring saved analysis options when selecting a prior block, then in-place rerun with execution/revision guards. If red, fix the specific failing step without weakening existing statistical tests.
+
+
+## Research Notebook duplication fix — 2026-12-13
+
+- CI run `49036270539` completed with Node tests and production build passing, but Playwright had 1 failure / 73 tests: duplicating a Research Notebook block left the list at one item. The failure was in the new Notebook E2E test; the other 72 browser tests passed.
+- Root cause: `analysisHistory.value` is a Vue reactive proxy. The Notebook service deep-copies saved options with `structuredClone`, which throws `DataCloneError` when given Vue proxies. The UI now passes `toRaw(analysisHistory.value)` to the pure duplication service. This unwraps the reactive collection without weakening the deep-copy guarantee; the returned array is assigned back through the ref and becomes reactive again.
+- Fix commit: `d5f81d69144ca799f3ceb827e4f755060966e7f8`. CI for this commit has not yet been observed; do not claim the fix is verified until Node/build/Playwright complete.
+- Next: verify CI for the fix; then implement complete analysis-option snapshot/restore for historical Notebook blocks. Keep the pure service separate from Vue; restore only analysis controls, not UI/dataset refs. Preserve PR #1 Draft/open/unmerged and do not write to `main`.
