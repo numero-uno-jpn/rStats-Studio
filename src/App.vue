@@ -20,7 +20,6 @@ import EtsResults from './components/EtsResults.vue';
 import TsCvResults from './components/TsCvResults.vue';
 import DecompositionResults from './components/DecompositionResults.vue';
 import StationarityResults from './components/StationarityResults.vue';
-import StationarityResults from './components/StationarityResults.vue';
 import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createEtsSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
