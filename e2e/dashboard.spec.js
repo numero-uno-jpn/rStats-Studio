@@ -366,7 +366,7 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   await expect(diagnostics.locator('.cox-zph-table tbody tr')).toHaveCount(2);
   const plot = diagnostics.locator('.cox-zph-plot-host');
   await expect.poll(async () => (await plot.getAttribute('data-rendered')) || (await plot.getAttribute('data-render-error'))).toBe('true');
-  await expect(plot.locator('svg')).toHaveAttribute('role', 'img');
+  await expect(plot.locator('svg').last()).toHaveAttribute('role', 'img');
   await page.locator('#locale-select').selectOption('ja');
   await expect(diagnostics).toContainText('比例ハザード性の診断');
   await expect(diagnostics.locator('.cox-zph-table')).toContainText('全体');
