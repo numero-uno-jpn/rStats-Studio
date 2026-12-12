@@ -1129,3 +1129,14 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - 独立Student-t参照 fixtureでG=2.473484237348154、U=0.0011225677698320305、two-sided p=3.5380227585714637e-9を照合。欠損/invalid、n境界、定数、two-sided選択、API不足もテスト。
 - 初回fixtureのStudent-t変換式の分母を誤ったためNodeテストが失敗。Grubbsの標準変換式に修正し、最新HEAD 7520b81a6ed53fd9b9c8d5abae90bbac2a5ca82eでPush run 49031212058 success（Node/build/Playwright/Pages artifact）、PR run 49031217313 success（Node/build/Playwright）。
 - 次: Phase 2.1の分布診断を締めるため、欠損状況の可視化と分布診断結果の解釈・検証範囲を確認。次の基本検定ワークフローへ進む前に、記述統計・分布の完成条件を再評価する。
+
+
+## Phase 2.1 — 欠損状況の可視化と全欠損列対応 (2026-12-13)
+
+- Descriptivesに有効/欠損/無効の3区分を積み上げバーで可視化。件数は凡例にも表示し、色だけに依存しない。スクリーンリーダー向けaria-labelを付与。
+- 有効な数値観測が0件の列でもsummarizeがエラーにせず、n/missing/invalidとnull統計量を返す。意味のない統計量を0として捏造しない。
+- distribution fitもall-missing/all-invalidの入力でsampleSize unavailableを返すことをテスト。正規性・Grubbsも同じ入力でガードする。
+- 8言語のmissingnessTitle / validObservationsを追加し、翻訳完全性テストに含める。E2Eで日本語の観測内訳、n、欠損、無効数を確認。
+- E2E初回失敗はテストがlocaleを日本語に切り替えた後に英語ラベルを期待していたため。テストの期待値を実際の表示言語に合わせて修正。機能側の不具合ではない。
+- 最新HEAD 59c1a64e6051558f0bdd5014ba96172ecfd9833d: Push run 49032211902 success（Node/build/Playwright/Pages artifact）、PR run 49032217360 success（Node/build/Playwright）。
+- 次はPhase 2.2: t検定GUIを1標本・独立2群・対応ありに拡張。rStats.js tTestのmu/alternative/confLevel/paired/varEqualをGUIから指定できるようにし、欠損ペア処理・各モードのn・独立SciPy参照fixtureを追加する。
