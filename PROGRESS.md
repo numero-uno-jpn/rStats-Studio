@@ -809,3 +809,16 @@ Next: add Croston, SBA, and SBJ intermittent-demand forecasts to rolling-origin 
 - Verified implementation head: `42f1022eee4fb6e8ffdd0d21c0d7b058a9c296d8`. Croston comparison deployed.
 
 Next: integrate `tslm()` trend/season regression forecasting into the same rolling-origin comparison. Expose frequency, trend, and seasonal options; preserve the engine's prediction intervals and isolate fit failures.
+
+
+### TSLM trend/season regression forecasting — verified and deployed (2026-12-12)
+
+- Added `tslm` to rolling-origin comparison. Each fold fits `tslm()` and calls `fit.forecast(h, [level])`; engine point forecasts and prediction intervals are retained.
+- Exposed all documented TSLM options: frequency, trend on/off, seasonal effects on/off. Seasonal models require frequency > 1; fit failures remain isolated within rolling-origin CV.
+- Added a synthetic 60-month trend + seasonal dataset and preset comparing meanf, naive, and TSLM.
+- Added Node tests for coefficient/fit contracts, trend-only and seasonal-only specifications, interval output, invalid frequency, and rolling-origin accuracy / DM testing.
+- Added Playwright test for six forecast horizons and both prediction interval bounds; updated baseline comparison row count. Translated new controls into all eight supported locales.
+- GitHub Actions run `48952318738` passed PR tests/build/browser suite; push run `48952315386` passed tests/build/browser suite and Pages deployment.
+- Verified implementation head: `bb1559d82cae08a1b38afdbe5b765a8401e2e09d`. TSLM comparison deployed.
+
+Next: add ETS to the same comparison workflow by reusing the pinned rStats.js `ets()` + `forecastEts()` contracts and the standalone ETS option definitions.

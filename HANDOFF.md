@@ -892,3 +892,19 @@ Extend forecast model comparison with Croston-family intermittent-demand forecas
 ### Next autonomous task
 
 Add the rStats.js `tslm()` trend/season regression forecast to the rolling-origin comparison. Audit its exact options and returned forecast method, expose trend and seasonal-dummy toggles plus frequency, preserve prediction intervals from `fit.forecast()`, and handle missing observations / singular seasonal designs as method-specific failures. Add a deterministic trend-plus-season synthetic example and test the fitted/forecast contracts and horizon-specific comparison.
+
+
+## TSLM trend/season regression forecasting — verified checkpoint (2026-12-12)
+
+- Added `tslm` to the shared rolling-origin model comparison using the pinned rStats.js 1.44.0 `tslm()` API. Each fold fits a regression model and calls the returned `fit.forecast(h, [level])` method; forecasts and prediction intervals are preserved from the engine.
+- GUI exposes the documented TSLM options: frequency (shared comparison setting), linear trend on/off, and seasonal dummy effects on/off. Seasonal TSLM is rejected when frequency is 1 or below; method-specific rank/fit errors are isolated by `tsCV()` and the direct forecast failure is reported independently.
+- Added a deterministic 60-month trend-plus-season series and a dedicated example preset comparing `meanf`, `naive`, and `tslm`.
+- Added tests for full trend-plus-season coefficients, trend-only and season-only specifications, invalid seasonal frequency, prediction intervals, and rolling-origin horizon accuracy / DM comparison.
+- Added Playwright coverage for the TSLM preset, six future forecasts with lower/upper intervals, and localization. Updated the baseline comparison fixture for the additional default model.
+- All new TSLM guidance and controls are translated across the eight supported locales.
+- GitHub Actions run `48952318738` passed PR Node tests, Vite build, and browser suite. Push run `48952315386` passed the same checks and GitHub Pages deployment.
+- Verified implementation head before this documentation update: `bb1559d82cae08a1b38afdbe5b765a8401e2e09d`. TSLM comparison is deployed.
+
+### Next autonomous task
+
+Extend rolling-origin comparison to the existing ETS model family. Audit `ets()` and `forecastEts()` options and fit-result contracts in rStats.js 1.44.0; add an ETS selectable method with model/damping/information-criterion/estimation-criterion controls (only the documented options relevant to fitting), preserve engine prediction intervals, and isolate fit failures per origin. Add a deterministic seasonal/trend dataset comparison and tests. Do not duplicate Studio's standalone ETS UI; share the same underlying options and maintain the standalone workflow.
