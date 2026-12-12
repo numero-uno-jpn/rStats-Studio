@@ -311,6 +311,7 @@ test('numeric literal unions preserve numeric values in the typed select', async
 
 test('boolean-or-vector options preserve the selected primitive branch', async ({ page }) => {
   await openApiWorkbench(page);
+  await page.locator('.api-search input').fill('');
   await page.locator('.api-area-select select').selectOption('linalg');
   await page.locator('.api-search input').fill('prcomp');
   await page.locator('.api-method').filter({ hasText: /^prcomp/ }).click();
