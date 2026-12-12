@@ -299,3 +299,16 @@ Classify the 1,161 JSON option-field occurrences by declaration shape (records, 
 ### Next autonomous work
 
 Audit named/opaque and union JSON fields for imported aliases that are closed string-literal unions. Promote only closed string-only aliases (including safe literal additions) to selects; keep open strings, object unions, nullable values, scalar/vector unions, and ambiguous overloads as JSON. Then review array/tuple editors for high-value primitive vectors without changing matrix or multidimensional array semantics.
+
+## Primitive option-array controls — 2026-12-12
+
+- [x] Extended declaration parsing to identify only homogeneous primitive arrays: `number[]`, `readonly number[]`, `Array<T>`, and `ReadonlyArray<T>` for number/string/boolean element types.
+- [x] Merged array element kinds across overloads; conflicting or incomplete metadata falls back to JSON rather than a potentially lossy editor.
+- [x] Added typed repeated-item controls for numeric, string, and boolean arrays inside the recursive option editor. Add/remove/edit operations update the canonical nested options object.
+- [x] Added a schema assertion for `tests.factanal.control.start` and a browser test for editing the numeric list and preserving GUI ↔ Formula parity.
+- [x] Documented the safety boundary: tuples, multidimensional/nested arrays, object arrays, records/maps, unions, and ambiguous overloads remain JSON.
+- [ ] Verify Node tests, Vite production build, all Playwright tests, and Pages deployment on the latest branch head before treating this unit as complete.
+
+Implementation commits: `e6a4a5bfda7d150ea8a6ea7657138e947e14cb03`, `d6228e3abf2c04ee1d81a779429a32f7223d157d`, `6e1fc3e8617411c010c6dbad059ecffb13dd5282`, `e5d5a3a390b54f3b599b307fdc3cf1e3dc5f9650`, `c652858364ae8bba1c9fcf55c9c54745483b30c3`, `2390fd1c5b0167e4ac43b9599de21e19ccadacb7`, `ead0f5e8623a552b741f7c89859acde04952a3ad`, `d2311180c716ae68c85b0db73e04b4ddff7bb54d`.
+
+Next autonomous step: inspect the latest CI run. If the metadata assertion or browser test fails, fix the exact mismatch and rerun; if green, record run/job IDs and continue with the remaining JSON option shapes and specialist rStats.js result/plot workflows.
