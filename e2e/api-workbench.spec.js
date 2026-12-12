@@ -225,6 +225,13 @@ test('simple nullable and scalar-array option unions have lossless controls', as
   await sampleSizeKind.selectOption('number');
   await sampleSize.locator('input[type="number"]').fill('20');
   await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ n:20 });
+  const alternative = page.locator('.api-option-field[data-option-key="alternative"]');
+  await alternative.locator('[data-option-enabled="alternative"]').check();
+  const alternativeInput = alternative.locator('input[list]');
+  await expect(alternativeInput).toBeVisible();
+  await expect(alternative.locator('datalist option')).toHaveCount(2);
+  await alternativeInput.fill('custom-method');
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ n:20, alternative:'custom-method' });
 
   await page.locator('.api-search input').fill('poissonTest');
   await page.locator('.api-method').filter({ hasText: /^poissonTest/ }).click();
@@ -248,4 +255,18 @@ test('poissonTest accepts scalar and vector totals through the engine', async ({
   await page.getByRole('button', { name:'Run function' }).click();
   await expect(page.locator('.api-output').first()).toBeVisible();
   await expect(page.locator('.api-error')).toHaveCount(0);
+});
+
+
+test('numeric literal unions preserve numeric values in the typed select', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('.api-area-select select').selectOption('tests');
+  await page.locator('.api-search input').fill('survfit');
+  await page.locator('.api-method').filter({ hasText: /^survfit/ }).click();
+  const ctype = page.locator('.api-option-field[data-option-key="ctype"]');
+  await ctype.locator('[data-option-enabled="ctype"]').check();
+  const select = ctype.locator('select');
+  await expect(select.locator('option')).toHaveText(['Use library default','1','2']);
+  await select.selectOption('2');
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ ctype:2 });
 });
