@@ -950,3 +950,11 @@ Continue the 104-field union audit from actual declarations. Prioritize `EffectS
 - Added Node metadata tests and Playwright tests for number/string/vector switching and mixed primitive selects.
 - Exact unresolved contracts are documented in `docs/API_UNION_AUDIT.md`: heterogeneous `GeeId` and `GroupLabel` arrays, matrix/data-frame unions, family-name/spec unions, callbacks, tuples, nullable-element vectors, and nested matrices remain JSON.
 - Full CI for the current latest head is pending. Do not update the inventory's final counts or mark this batch verified until Node tests, production build, Playwright, and Pages deployment pass.
+
+
+## API option Union audit — batch 3 (2026-12-12)
+
+- Confirmed `readonly [number, number] | readonly number[]` is exactly equivalent at runtime to a numeric vector because the tuple branch is a subset of the vector branch.
+- Promoted `smoothing/bs.boundaryKnots` and `smoothing/ns.boundaryKnots` to numeric-array editors with numeric element controls.
+- Added unit and metadata tests. CI for this latest change is pending.
+- The preceding head `33f6a871b125f281239c8aa0daf190c6b23a83c5` passed Node tests, production build, browser suite, and Pages deployment in push run `48969669699`. The latest PR run was still completing its browser suite; recheck current-head CI before declaring final verification.
