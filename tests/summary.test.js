@@ -46,12 +46,12 @@ test('descriptive summary rejects data without numeric observations', () => {
 });
 
 test('descriptive summary retains missingness in full and selected-range inputs', () => {
-  const result = summarize([2, null, 4, '', undefined, 100], descriptiveApi);
-  assert.equal(result.n, 3);
+  const result = summarize([1, 2, 3, 4, 5, 6, 7, 8, 100, null, '', undefined], descriptiveApi);
+  assert.equal(result.n, 9);
   assert.equal(result.missing, 3);
   assert.equal(result.invalid, 0);
-  assert.equal(result.mean, 106 / 3);
-  assert.equal(result.min, 2);
+  assert.equal(result.mean, 136 / 9);
+  assert.equal(result.min, 1);
   assert.equal(result.max, 100);
   assert.equal(result.outlierCount, 1);
 });
