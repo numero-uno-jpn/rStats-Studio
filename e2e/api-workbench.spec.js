@@ -83,10 +83,10 @@ test('nested option controls expose child settings and update the raw options ob
   await page.locator('.api-method').first().click();
   const control = page.locator('.api-option-field[data-option-key="control"]');
   await expect(control.locator('.api-option-nested')).toBeVisible();
-  const eps = control.locator('.api-option-child[data-option-key="eps"] input[type="number"]');
-  await expect(eps).toBeVisible();
-  await eps.fill('0.0001');
-  await expect(page.locator('.api-options textarea')).toHaveValue(/"control"\s*:\s*\{\s*"eps"\s*:\s*0\.0001/);
+  const maxiter = control.locator('.api-option-child[data-option-key="maxiter"] input[type="number"]');
+  await expect(maxiter).toBeVisible();
+  await maxiter.fill('200');
+  await expect(page.locator('.api-options textarea')).toHaveValue(/"control"\s*:\s*\{\s*"maxiter"\s*:\s*200/);
 });
 
 test('Formula mode supports safe callbacks for numerical integration', async ({ page }) => {
