@@ -322,3 +322,15 @@ Next autonomous step: inspect the latest CI run. If the metadata assertion or br
 - [ ] Re-run Node tests, production build, Playwright, and Pages deployment on the corrected head.
 
 Correction commit: `88d1a5647a5ef65e7e237e1e1180dc08b01a1d0e`; inventory commit: `48b352a60077e2117ad679de566be4704f35f42b`.
+
+### Typed-array browser validation completed — 2026-12-12
+
+- [x] Updated the obsolete `factanal` browser expectation to require a typed numeric array editor.
+- [x] Replaced brittle formatted-JSON regex checks with structural JSON parsing and direct Formula editor value assertions.
+- [x] Corrected Playwright usage: `expect.poll()` is used with the matcher directly (no unsupported `.resolves` modifier).
+- [x] Latest CI run `48916220030` (run #757): Node tests, Vite production build, Playwright all 22 tests, Pages artifact upload, and GitHub Pages deployment all succeeded.
+- [x] Deployment job `150444198328` completed successfully; build job `150443771687` completed successfully.
+
+Correction commits: `46789eef97f73b54ecff7f4666eee0b70e2b0a4b`, `77f021d83cba43bf41919e4939f90401d8c8d21b`, `5e573bd4d3a164c6daf1f842ee89078de1b33757`.
+
+Next: continue the option-type audit with high-value shapes that can be represented losslessly; keep ambiguous unions and structured arrays in JSON. Then prioritize additional rStats.js `/plot` method showcases.
