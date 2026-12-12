@@ -48,8 +48,9 @@ async function render() {
       color: { legend: groups.value.length > 1 },
       marks,
     });
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', t.value('survivalCurve'));
+    const chartSvg = svg.matches?.('svg') ? svg : svg.querySelectorAll?.('svg')?.item((svg.querySelectorAll('svg').length || 1) - 1);
+    chartSvg?.setAttribute('role', 'img');
+    chartSvg?.setAttribute('aria-label', t.value('survivalCurve'));
     host.value.replaceChildren(svg);
     host.value.dataset.rendered = 'true';
     delete host.value.dataset.renderError;
