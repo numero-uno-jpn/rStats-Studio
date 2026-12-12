@@ -348,3 +348,13 @@ Rとの一致を無条件に正解としない。rStats.jsが数学的に正し�
 - 8言語の翻訳を追加し、完全性テスト対象に含めた。
 - 公開API確認の結果、rStats.js 1.44.0にはdistSummaryと各分布関数はあるが、一般的な標本分布fit推定関数はない。分布適合を完了扱いにせず、必要なら別途検証した推定法を実装する。
 - HEAD `f5998547eca9161ffa3bc9cce40b11df61e04817`。Push run `49028336885` queued、PR run `49028341079` pending（記録時点）。次はこのHEADの両CI結果を確定させる。
+
+ 
+## Phase 2.1 進捗 — 代表的な分布の最尤推定
+
+- Descriptivesに正規・指数・対数正規分布の最尤推定を追加。パラメータ、logLik、AIC、BICを表示する。
+- 正規分布は平均・母分散MLE、指数分布はrate=1/mean、対数正規分布はlog変換後の平均・母分散MLE。logLikはrStats.jsの密度関数で計算。
+- 指数はx>=0、対数正規はx>0の支持域を検証。標本数不足、尺度0、支持域外、非有限尤度は計算不可として表示する。
+- SciPy参照fixture、境界・欠損・invalidのテストを追加。8言語翻訳とDescriptives E2Eも追加。
+- AIC/BICは候補間の相対比較であり適合の証明ではない。正式な適合度検定、推定パラメータ補正済みKS、Weibull/Gamma等は未実装。
+- コードHEAD 96fb1884de4f2700e46bec80838052876f035ba8。CIは未確認。前HEAD d206e95e6f06ff0631454bf7f347c6fc1d73bac9のPush/PR両workflowは成功。
