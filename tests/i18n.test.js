@@ -9,6 +9,7 @@ const requiredUiKeys = [
   'oneWayAnova', 'wilcoxonRankSum', 'kruskalWallis', 'category', 'count', 'percent',
   'invalid', 'q1', 'q3', 'iqr', 'mad', 'skewness', 'kurtosis', 'outlierCount',
   'shapiroWilk', 'normalityHint', 'normalitySampleSize', 'normalityConstant',
+  'normalReferenceCurve', 'normalReferenceDescription', 'normalReferenceUnavailable',
 ];
 
 test('all eight rStats.js locales have the required Studio UI translations', () => {
