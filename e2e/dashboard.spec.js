@@ -529,3 +529,24 @@ test('publication-bias diagnostics run Egger and trim-and-fill and localize resu
   await expect(results).toContainText('Beggでは標準偏差');
   await expect(results).toContainText('Trim-and-fill感度分析');
 });
+
+
+test('meta-analysis influence diagnostics show leave-one-out estimates and Baujat coordinates', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('meta-analysis influence');
+  await page.locator('.sidebar').getByRole('button', { name: 'Meta-analysis influence diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic meta-analysis example' }).click();
+  await expect(page.locator('#meta-influence-effect-variable')).toHaveValue('effect');
+  await expect(page.locator('#meta-influence-se-variable')).toHaveValue('se');
+  await expect(page.locator('#meta-influence-study-variable')).toHaveValue('study');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Meta-analysis influence diagnostics', { timeout: 15000 });
+  const results = page.locator('.meta-influence-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.meta-influence-table tbody tr')).toHaveCount(8);
+  await expect(results.locator('.meta-influence-chart')).toHaveAttribute('role', 'img');
+  await expect(results.locator('.meta-influence-baujat-table tbody tr')).toHaveCount(8);
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('1研究ずつ除外する解析');
+  await expect(results).toContainText('Baujat影響度プロット');
+});
