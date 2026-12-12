@@ -225,7 +225,22 @@ function parseField(segment, source, bodyStart) {
   else if (unionParts.length === 1 && !arrayLike && !objectLike && /\bboolean\b/.test(type)) kind = 'boolean';
   else if (unionParts.length === 1 && !arrayLike && !objectLike && /\bnumber\b/.test(type)) kind = 'number';
   else if (unionParts.length === 1 && !arrayLike && !objectLike && /\bstring\b/.test(type)) kind = 'string';
-  return { key:name, optional:Boolean(match[2]), type, kind, values:[...new Set(literals)], default:parseDefault(description), description };
+  let children = [];
+  if (type.startsWith('{') && unionParts.length === 1) {
+    const open = type.indexOf('{');
+    const close = findMatching(type, open, '{', '}');
+    if (close > open) {
+      const body = type.slice(open + 1, close);
+      let cursor = open + 1;
+      for (const childSegment of splitTopLevel(body, ';')) {
+        const child = parseField(childSegment, type, cursor);
+        if (child) children.push(child);
+        cursor += childSegment.length + 1;
+      }
+      if (children.length) kind = 'object';
+    }
+  }
+  return { key:name, optional:Boolean(match[2]), type, kind, values:[...new Set(literals)], default:parseDefault(description), description, ...(children.length ? { children } : {}) };
 }
 async function resolveOptionType(file, typeName, seen = new Set()) {
   const key = file + '::' + typeName;

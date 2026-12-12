@@ -94,6 +94,24 @@ test('nested option controls expose child settings and update the raw options ob
   await expect(maxiter).toHaveValue('200');
 });
 
+test('inline object options render only their declared nested fields', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('.api-area-select select').selectOption('tests');
+  await page.locator('.api-search input').fill('clogit');
+  await page.locator('.api-method').filter({ hasText: /^clogit/ }).click();
+  const clogitControl = page.locator('.api-option-field[data-option-key="control"]');
+  await clogitControl.locator('.api-option-nested summary').click();
+  await expect(clogitControl.locator('.api-option-child[data-option-key="eps"] input[type="number"]')).toBeVisible();
+  await expect(clogitControl.locator('.api-option-child[data-option-key="iterMax"] input[type="number"]')).toBeVisible();
+  await page.locator('.api-area-select select').selectOption('mixed');
+  await page.locator('.api-search input').fill('coxme');
+  await page.locator('.api-method').filter({ hasText: /^coxme/ }).click();
+  const coxmeControl = page.locator('.api-option-field[data-option-key="control"]');
+  await coxmeControl.locator('.api-option-nested summary').click();
+  await expect(coxmeControl.locator('.api-option-child[data-option-key="iterMax"] input[type="number"]')).toBeVisible();
+  await expect(coxmeControl.locator('.api-option-child[data-option-key="eps"]')).toHaveCount(0);
+});
+
 test('Formula mode supports safe callbacks for numerical integration', async ({ page }) => {
   await openApiWorkbench(page);
   await page.getByRole('tab', { name: 'Formula / API call' }).click();
