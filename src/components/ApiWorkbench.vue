@@ -49,6 +49,7 @@ const filteredAreas = computed(() => apiAreas.map((area) => ({
 })).filter((area) => area.names.length));
 const currentArea = computed(() => apiAreas.find((area) => area.id === selectedArea.value) || apiAreas[0]);
 const selectedSignature = computed(() => getApiSignature(selectedArea.value, selectedMethod.value));
+const optionValue = (option) => option && typeof option === 'object' ? option.value : option;
 const selectedSchema = computed(() => {
   const curated = getOptionSchema(selectedMethod.value);
   const generated = getGeneratedOptionSchema(selectedArea.value, selectedMethod.value);
@@ -56,6 +57,11 @@ const selectedSchema = computed(() => {
   for (const field of curated?.fields || []) {
     const previous = fields.get(field.key);
     const merged = { ...previous, ...field };
+    if (previous?.options?.length || field.options?.length) {
+      const curatedOptions = field.options || [];
+      const curatedValues = new Set(curatedOptions.map((option) => String(optionValue(option))));
+      merged.options = [ ...curatedOptions, ...(previous?.options || []).filter((option) => !curatedValues.has(String(optionValue(option)))) ];
+    }
     if (previous?.children?.length || field.children?.length) {
       merged.children = field.children?.length ? field.children : previous.children;
       if (merged.type === 'json' || merged.type === 'object') merged.type = 'object';
