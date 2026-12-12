@@ -43,6 +43,7 @@ test('additional explicitly mapped analysis families capture all selected input 
     dataset,
   });
   assert.deepEqual(metaRegression.columnIds, ['group-id', 'x-id', 'z-id']);
+  assert.equal(metaRegression.datasetWide, false);
   const spectrum = createAnalysisDependencies({
     section: 'spectral-analysis', options: { spectrumSeriesVariables: ['x-id', 'z-id'] }, dataset,
   });
@@ -52,6 +53,11 @@ test('additional explicitly mapped analysis families capture all selected input 
   });
   assert.equal(timeSeries.rowOrderSensitive, true);
   assert.deepEqual(timeSeries.columnIds, ['x-id', 'z-id']);
+  const unorderedTimeSeries = createAnalysisDependencies({
+    section: 'arima', options: { arimaValueVariable: 'x-id', arimaOrderVariable: '' }, dataset,
+  });
+  assert.equal(unorderedTimeSeries.datasetWide, false);
+  assert.deepEqual(unorderedTimeSeries.columnIds, ['x-id']);
 });
 
 test('known analysis with a missing required input fails closed', () => {
