@@ -93,3 +93,29 @@ The generated declaration audit should be rerun after each promotion. Keep all u
 ## CI correction discovered during this audit
 
 The latest branch head before this audit was `21d1547491586eb8ba0422a22f7b1fbc97d24e7c`. Its push workflow `48966657136` failed Node test 41 in `test/rstats-api-catalogue.test.js`: `emmeans/contrast.interaction` was expected to be `stringOrArray` but was generated as `json`. This is a real regression and must be fixed before expanding the editor set.
+
+
+## Implementation checkpoint 1 — safe primitive/alias unions (2026-12-12)
+
+Source changes are committed on the work branch. This is not yet marked CI-verified.
+
+Promoted or repaired in the generator/UI:
+- Closed string-alias scalar-or-array options: `ContrastMethod | readonly ContrastMethod[]`, `AovEzEffectSize | readonly AovEzEffectSize[]`, `RmaCorrectionTo | readonly RmaCorrectionTo[]`, `RmaMvStruct | readonly RmaMvStruct[]`, and `XlsxColType | readonly XlsxColType[]`. The array editor preserves the string item type; declaration values become suggestions.
+- Open string alias: `DensityKernel | string` remains unrestricted text with the declared kernel values as suggestions.
+- `boolean | readonly string[]` and `boolean | readonly boolean[]` now have separate typed union editors; boolean-array items use boolean controls rather than text coercion.
+- `string | false | null` now has explicit string/false/null branches.
+- Numeric scalar plus string-literal unions (for example `number | "periodic"`, `number | "none" | "common" | "individual"`) use the number-or-string editor, retaining the literal suggestions.
+- `number | Sample` and `boolean | Sample` are promoted only after following the imported `Sample` alias and proving it is `readonly number[] | Float64Array`; the GUI emits ordinary numeric arrays, which are valid members of that vector contract.
+
+Validation added:
+- Unit classification assertions for each new union kind.
+- Generated metadata assertions for the alias-backed controls and imported aliases.
+- A real rStats.js execution test for `pwrTTest({ n: 20, d: "small" })`.
+- Playwright coverage for string-array and boolean-array option editing and JSON serialization.
+- The earlier latest-head CI regression (`emmeans/contrast.interaction` expected `stringOrArray`, actual `json`) was traced to the alias-array resolver path; the generator now resolves aliases through the import-following resolver and also fills suggestions after classification.
+
+Remaining audit:
+- Keep heterogeneous arrays, nullable array elements, tuples, matrix/data-frame alternatives, callbacks, and opaque object unions on JSON.
+- Continue auditing mixed number/string/boolean literal unions and remaining alias-backed unions individually. Do not broaden a control merely because one branch looks familiar.
+
+Current source checkpoint: `6c8b9613f86b6c11bc95d63c54ef4562135167e0` (generator alias-suggestion fix). Recheck Actions for the latest branch head before marking this checkpoint verified.
