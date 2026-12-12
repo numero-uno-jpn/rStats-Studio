@@ -1096,3 +1096,14 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - 追加: tests/statistical-format.test.js（小さいp値、境界、locale、invalid）、Shapiro-Wilk独立参照・境界テスト。
 - rStats.js 1.44.0の公開distribution APIを確認。distSummaryはあるが、一般的な標本からの分布パラメータ推定/fit APIは公開されていない。従って現時点で「分布適合」を実装済みとはしない。次は分布適合の代替候補・推定法を数学的に検討し、別途独立検証する。
 - 最新コードHEAD: f5998547eca9161ffa3bc9cce40b11df61e04817。CI run push 49028336885 / PR 49028341079 は記録時点で queued/pending。先行runは新コミットでcancelled。完了結果をこのHEADで再確認すること。
+
+ 
+## Phase 2.1 — 分布の最尤推定を追加 (2026-12-13, CI pending)
+
+- 専用Descriptives解析に正規・指数・対数正規分布の最尤推定を追加。標本平均/母分散MLE、指数rate、対数データの平均/母分散MLEからパラメータを推定し、rStats.jsのdnorm/dexp/dlnormでlogLikを計算。
+- AIC/BICを同一の観測値に対して算出し、推定パラメータ・対数尤度・AIC・BICを表示。候補間でAIC/BICが小さいことは相対的な指標であり、分布適合の証明ではない旨を明記。
+- 指数分布は全値>=0、対数正規は全値>0の場合のみ計算。n<2、尺度推定値0、支持域外、有限でない尤度は明示的に unavailable とする。欠損・不正値は数えたうえで尤度から除外。
+- SciPy参照値に対するパラメータ・logLik・AIC/BICのテストを追加。欠損/invalid、支持域、定数、標本数境界、engine API不足もテスト。
+- 8言語でモデル名・表見出し・注意書き・非計算理由を翻訳。DescriptivesのPlaywrightで表と日本語の注意書きを検証。
+- 現HEAD 96fb1884de4f2700e46bec80838052876f035ba8。この追加分のCI結果はこれから確認する。前HEAD d206e95e6f06ff0631454bf7f347c6fc1d73bac9 はPush run 49028397048（Node/build/Playwright/Pages deploy）success、PR run 49028401973（Node/build/Playwright）success。
+- 注意: この候補群はNormal / Exponential / Log-normalのみ。Goodness-of-fit検定やKSの推定パラメータ補正、Weibull/Gamma等は未実装。適合度p値を表示しない。
