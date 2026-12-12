@@ -558,7 +558,7 @@ function syncFormulaToGui() {
   const nodes = ast.args.slice();
   optionsText.value = '{}';
   if (nodes.length && nodes[nodes.length - 1].type === 'object' && isPlainValueNode(nodes[nodes.length - 1])) {
-    optionsText.value = JSON.stringify(astToPlainValue(nodes.pop()), null, 2);
+    optionsText.value = astToSource(nodes.pop());
   }
   syncOptionRowsFromText();
   const schema = getArgumentRowsSchema(resolved.functionName, resolved.area);
