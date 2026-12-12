@@ -392,3 +392,16 @@ test('generalized linear model builds a formula and renders coefficients and res
   await page.locator('#locale-select').selectOption('ja');
   await expect(results).toContainText('モデル係数');
 });
+
+
+test('GLM family controls update links and validate binomial response values', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('generalized linear model');
+  await page.locator('.sidebar').getByRole('button', { name: 'Generalized linear model' }).click();
+  await page.locator('#glm-family').selectOption('binomial');
+  await expect(page.locator('#glm-link')).toHaveValue('logit');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.getByRole('alert')).toContainText('Binomial responses', { timeout: 10000 });
+  await page.locator('#glm-family').selectOption('poisson');
+  await expect(page.locator('#glm-link')).toHaveValue('log');
+});
