@@ -434,9 +434,9 @@ function formatMetaCumulativeSummary(overall, cumulative, studyLabels, localeCod
   const rows = studyLabels.map((label, i) => [i + 1, label, fmt(cumulative.TE[i]), raw(cumulative.seTE[i]), fmt(cumulative.lower[i]), fmt(cumulative.upper[i]), raw(cumulative.pval[i]), raw(cumulative.tau2[i]), raw(cumulative.I2[i] * 100)].join('  |  '));
   return [t('meta-cumulative'), t('metaCumulativeOverall') + ': ' + fmt(overall['TE.' + key]) + ' (' + fmt(overall['lower.' + key]) + ', ' + fmt(overall['upper.' + key]) + ')',
     t('metaCumulativePooled') + ': ' + t(pooled === 'random' ? 'metaRandom' : 'metaCommon'),
-    t('metaCumulativeOrder') + ': ' + orderName,
+    t('metaCumulativeOrder') + ': ' + (orderName || t('metaCumulativeWorksheetOrder')),
     [t('metaCumulativeStep'), t('study'), t('estimate'), t('standardError'), t('lowerCI'), t('upperCI'), t('p'), t('tauSquared'), t('iSquared')].join('  | '), ...rows,
-    t('metaCumulativeHint')].join('\\n');
+    t('metaCumulativeHint')].join('\n');
 }
 function formatMetaInfluenceSummary(overall, influence, baujat, studyLabels, localeCode, pooled, exponentiate) {
   const t = createTranslator(localeCode);
@@ -730,7 +730,7 @@ async function runAnalysis() {
       const overall = api.tests.metagen(paired.map((item) => item.effect), paired.map((item) => item.se), metaOptions);
       const cumulative = api.tests.metacum(overall, { pooled: metaCumulativePooled.value });
       const studyLabels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== '' ? String(item.row[study.name]) : 'Study ' + (i + 1));
-      const orderName = order ? (order.label || order.name) : t('metaCumulativeWorksheetOrder');
+      const orderName = order ? (order.label || order.name) : '';
       result = { kind: 'meta-cumulative', values: overall, cumulative, studyLabels, pooled: metaCumulativePooled.value, exponentiate: metaCumulativeExponentiate.value, orderName,
         formatted: formatMetaCumulativeSummary(overall, cumulative, studyLabels, locale.value, metaCumulativePooled.value, metaCumulativeExponentiate.value, orderName) };
     } else if (section.value === 'meta-influence') {
@@ -1209,7 +1209,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
       </aside>
       <div class="results-card">
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button></div></div>
