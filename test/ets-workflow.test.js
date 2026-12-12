@@ -129,7 +129,7 @@ test('rolling-origin tsCV supports bounded automatic ARIMA selection and horizon
   }, { h:horizon });
   assert.ok(initialFit);
   assert.ok(initialFit.trace.length > 0);
-  assert.match(selectedMethod, /^ARIMA\\(/);
+  assert.match(selectedMethod, /^ARIMA\(/);
   assert.equal(errors.length, values.length);
   assert.ok(errors.slice(0, initialWindow - 1).every((row) => row.every(Number.isNaN)));
   for (let k = 0; k < horizon; k++) {
