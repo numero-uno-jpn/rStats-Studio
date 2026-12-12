@@ -816,3 +816,8 @@ Generated positional metadata now merges all overloads and retains optionality a
 ### Rest and type-aware argument controls (2026-12-12)
 
 The GUI now represents generated rest parameters as an array of repeated positional arguments and expands them for execution/Formula serialization. Declaration-driven kind inference supplies numeric, boolean, string, enum, vector, matrix, data-frame, sample/column, callback, formula, and file hints. Purpose-built controls are available for scalar and array types, with the generic JSON and expression editors retained as fallbacks. These are presentation hints only; rStats.js remains authoritative for validation and calculation. The current 15-test browser suite, Node tests, production build, and Pages deployment pass at implementation head `15fc0f996b88c7a80cd6019bc0afc27068622dfa`. Real API rest-parameter coverage and a complete kind-by-kind audit remain open.
+
+
+### Declaration coverage audit (2026-12-12)
+
+The pinned 1.44.0 declaration inventory now extracts signatures for all 927 exported name occurrences (923 unique names) across 17 areas, including 1,040 overload signatures. The audit found 2,507 positional parameter occurrences, 2,823 option-field occurrences, 144 optional positional parameters, and 15 rest parameter occurrences. Raw kind counts and representative rest signatures are recorded in `docs/RSTATS_API_INVENTORY.md`. The real `linalg.cbind` rest workflow passes browser round-trip and execution. Remaining coverage work is deduplicating overload option fields, improving generic/nested JSON inference, and validating enum/vector/matrix controls.
