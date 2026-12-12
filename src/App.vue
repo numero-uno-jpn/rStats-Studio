@@ -16,7 +16,8 @@ import PublicationBiasResults from './components/PublicationBiasResults.vue';
 import MetaInfluenceResults from './components/MetaInfluenceResults.vue';
 import MetaCumulativeResults from './components/MetaCumulativeResults.vue';
 import ArimaResults from './components/ArimaResults.vue';
-import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
+import EtsResults from './components/EtsResults.vue';
+import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createEtsSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
 import { readDataFile } from './services/rstats-io.js';
@@ -71,6 +72,16 @@ const metaInfluenceExponentiate = ref(false);
 const metaCumulativePooled = ref('random');
 const metaCumulativeOrderVariable = ref('');
 const metaCumulativeExponentiate = ref(false);
+const etsValueVariable = ref('');
+const etsOrderVariable = ref('');
+const etsModel = ref('ZZZ');
+const etsDamped = ref('auto');
+const etsFrequency = ref(12), etsHorizon = ref(12), etsLevel = ref(95);
+const etsIc = ref('aicc'), etsLambda = ref('');
+const etsAlpha = ref(''), etsBeta = ref(''), etsGamma = ref(''), etsPhi = ref('');
+const etsAdditiveOnly = ref(false), etsAllowMultiplicativeTrend = ref(false), etsRestrict = ref(true);
+const etsOptCrit = ref('lik'), etsNmse = ref(3);
+const etsNpaths = ref(''), etsSeed = ref(''), etsForecastBiasAdj = ref(false);
 const arimaValueVariable = ref('');
 const arimaOrderVariable = ref('');
 const arimaP = ref(1), arimaD = ref(1), arimaQ = ref(0);
@@ -142,7 +153,7 @@ const numericColumnVariables = computed(() => dataset.value.variables.filter((v)
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
 const stale = computed(() => analysisResult.value && analysisResult.value.revision !== dataset.value.revision);
-const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph'];
+const analysisIds = ['ets','descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph'];
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'},{id:'api-lab',icon:'ƒ'}] },
 ]);
@@ -453,6 +464,16 @@ function formatArimaSummary(fit, forecast, localeCode, orderName, mode) {
     t('arimaForecastHorizon') + ': ' + forecast.mean.length + '  |  ' + t('arimaForecastLevel') + ': ' + forecast.level.join(', ') + '%',
     ...(fit.warnings?.length || forecast.warnings?.length ? ['', ...new Set([...(fit.warnings || []), ...(forecast.warnings || [])])] : [])].join('\n');
 }
+function formatEtsSummary(fit, forecast, localeCode, orderName) {
+  const t = createTranslator(localeCode);
+  const fmt = (value) => Number.isFinite(value) ? new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 }).format(value) : '—';
+  return [t('ets'), t('etsModel') + ': ' + fit.method,
+    t('etsObservations') + ': ' + fit.x.filter(Number.isFinite).length + ' / ' + fit.x.length,
+    t('etsFrequency') + ': ' + fit.spec.m + '  |  ' + t('etsOrderVariable') + ': ' + (orderName || t('arimaWorksheetOrder')),
+    'AICc: ' + fmt(fit.aicc) + '  |  AIC: ' + fmt(fit.aic) + '  |  BIC: ' + fmt(fit.bic),
+    t('etsForecastHorizon') + ': ' + forecast.mean.length + '  |  ' + t('arimaForecastLevel') + ': ' + forecast.level.join(', ') + '%',
+    ...(fit.warnings?.length || forecast.warnings?.length ? ['', ...new Set([...(fit.warnings || []), ...(forecast.warnings || [])])] : [])].join('\\n');
+}
 function formatMetaCumulativeSummary(overall, cumulative, studyLabels, localeCode, pooled, exponentiate, orderName) {
   const t = createTranslator(localeCode);
   const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
@@ -579,6 +600,19 @@ function loadMetaInfluenceExample() {
   analysisResult.value = null;
   analysisError.value = '';
   analysisStatus.value = 'idle';
+}
+function loadEtsExample() {
+  dataset.value = { ...createEtsSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  etsValueVariable.value = 'value';
+  etsOrderVariable.value = 'period';
+  etsModel.value = 'ZZZ'; etsDamped.value = 'auto';
+  etsFrequency.value = 12; etsHorizon.value = 12; etsLevel.value = 95;
+  etsIc.value = 'aicc'; etsLambda.value = '';
+  etsAlpha.value = ''; etsBeta.value = ''; etsGamma.value = ''; etsPhi.value = '';
+  etsAdditiveOnly.value = false; etsAllowMultiplicativeTrend.value = false; etsRestrict.value = true;
+  etsOptCrit.value = 'lik'; etsNmse.value = 3; etsNpaths.value = ''; etsSeed.value = ''; etsForecastBiasAdj.value = false;
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
 function loadArimaExample() {
   dataset.value = { ...createArimaSampleDataset(), revision: dataset.value.revision + 1 };
@@ -756,6 +790,53 @@ async function runAnalysis() {
         const plotApi = await loadRStatsPlot();
         result = { kind: 'formatted', values, plotData: plotApi.lmDiagnosticsData(values), detail: t('regression'), formatted: api.formatResult(values, locale.value) };
       }
+    } else if (section.value === 'ets') {
+      const valueVariable = dataset.value.variables.find((v) => v.id === etsValueVariable.value);
+      const orderVariable = dataset.value.variables.find((v) => v.id === etsOrderVariable.value);
+      if (!valueVariable || !['number', 'integer'].includes(valueVariable.type) || (orderVariable && orderVariable.id === valueVariable.id)) throw new Error(t('etsNumericSeriesRequired'));
+      let orderedRows = dataset.value.rows.map((row, index) => ({ row, index, order: orderVariable ? row[orderVariable.name] : null }));
+      if (orderVariable) orderedRows.sort((a, b) => {
+        const av = a.order, bv = b.order;
+        if (av === null || av === undefined || av === '') return bv === null || bv === undefined || bv === '' ? a.index - b.index : 1;
+        if (bv === null || bv === undefined || bv === '') return -1;
+        if (typeof av === 'number' && typeof bv === 'number') return av - bv || a.index - b.index;
+        return String(av).localeCompare(String(bv), locale.value, { numeric: true }) || a.index - b.index;
+      });
+      const rawValues = orderedRows.map(({ row }) => row[valueVariable.name]);
+      if (rawValues.some((v) => v !== null && v !== undefined && v !== '' && !Number.isFinite(Number(v)))) throw new Error(t('etsNumericSeriesRequired'));
+      const values = rawValues.map((v) => v === null || v === undefined || v === '' ? NaN : Number(v));
+      if (values.filter(Number.isFinite).length < 2) throw new Error(t('etsNeedsTwoObservations'));
+      const frequency = Number(etsFrequency.value), horizon = Number(etsHorizon.value), level = Number(etsLevel.value);
+      if (!Number.isInteger(frequency) || frequency < 1 || !Number.isInteger(horizon) || horizon < 1 || !(level > 0 && level < 100)) throw new Error(t('etsInvalidForecastOptions'));
+      const model = String(etsModel.value).toUpperCase();
+      if (!/^[AMZ][ANMZ][ANMZ]$/.test(model)) throw new Error(t('etsInvalidModel'));
+      if (model.includes('M') && values.some((v) => Number.isFinite(v) && v <= 0)) throw new Error(t('etsMultiplicativeNeedsPositive'));
+      const lambda = etsLambda.value === '' ? undefined : Number(etsLambda.value);
+      if (lambda !== undefined && (!Number.isFinite(lambda) || values.some((v) => Number.isFinite(v) && v <= 0))) throw new Error(t('etsLambdaNeedsPositive'));
+      const nmse = Number(etsNmse.value);
+      if (!Number.isInteger(nmse) || nmse < 1 || nmse > 30) throw new Error(t('etsInvalidNmse'));
+      const optionalNumber = (value) => value === '' || value === null || value === undefined ? undefined : Number(value);
+      const fixed = { alpha:optionalNumber(etsAlpha.value), beta:optionalNumber(etsBeta.value), gamma:optionalNumber(etsGamma.value), phi:optionalNumber(etsPhi.value) };
+      if (Object.values(fixed).some((v) => v !== undefined && !Number.isFinite(v))) throw new Error(t('etsInvalidSmoothingParameter'));
+      const timeSeriesApi = await loadRStatsTimeSeries();
+      const options = { frequency, model, ic:etsIc.value, nmse, optCrit:etsOptCrit.value,
+        additiveOnly:etsAdditiveOnly.value, allowMultiplicativeTrend:etsAllowMultiplicativeTrend.value, restrict:etsRestrict.value,
+        ...(etsDamped.value === 'auto' ? {} : { damped:etsDamped.value === 'yes' }),
+        ...(lambda === undefined ? {} : { lambda }),
+        ...(fixed.alpha === undefined ? {} : { alpha:fixed.alpha }), ...(fixed.beta === undefined ? {} : { beta:fixed.beta }),
+        ...(fixed.gamma === undefined ? {} : { gamma:fixed.gamma }), ...(fixed.phi === undefined ? {} : { phi:fixed.phi }) };
+      const fit = timeSeriesApi.ets(values, options);
+      const npaths = etsNpaths.value === '' ? undefined : Number(etsNpaths.value);
+      const seed = etsSeed.value === '' ? undefined : Number(etsSeed.value);
+      if ((npaths !== undefined && (!Number.isInteger(npaths) || npaths < 1)) || (seed !== undefined && !Number.isInteger(seed))) throw new Error(t('etsInvalidSimulationOptions'));
+      const forecastOptions = { h:horizon, level:[level], biasadj:etsForecastBiasAdj.value,
+        ...(npaths === undefined ? {} : { npaths }), ...(seed === undefined ? {} : { seed }) };
+      const forecast = timeSeriesApi.forecastEts(fit, forecastOptions);
+      const plotApi = await loadRStatsPlot();
+      const plotData = plotApi.forecastPlotData(values, forecast, { start:1, frequency });
+      const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
+      result = { kind:'ets', values:fit, forecast, plotData, orderName,
+        formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, formatEtsSummary(fit, forecast, code, orderName)])) };
     } else if (section.value === 'arima') {
       const valueVariable = dataset.value.variables.find((v) => v.id === arimaValueVariable.value);
       const orderVariable = dataset.value.variables.find((v) => v.id === arimaOrderVariable.value);
@@ -1191,6 +1272,33 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <template v-else-if="section==='frequencies'">
           <div class="form-field"><label for="frequency-variable">{{ t('variable') }}</label><select id="frequency-variable" v-model="frequencyVariable"><option v-for="v in dataset.variables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
+        <template v-else-if="section==='ets'">
+          <div class="form-field"><label for="ets-value-variable">{{ t('etsSeriesVariable') }}</label><select id="ets-value-variable" v-model="etsValueVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="ets-order-variable">{{ t('arimaOrder') }}</label><select id="ets-order-variable" v-model="etsOrderVariable"><option value="">{{ t('arimaWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== etsValueVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="ets-frequency">{{ t('etsFrequency') }}</label><input id="ets-frequency" v-model.number="etsFrequency" type="number" min="1" step="1"></div>
+          <div class="form-field"><label for="ets-horizon">{{ t('etsForecastHorizon') }}</label><input id="ets-horizon" v-model.number="etsHorizon" type="number" min="1" step="1"></div>
+          <div class="form-field"><label for="ets-level">{{ t('arimaForecastLevel') }}</label><select id="ets-level" v-model.number="etsLevel"><option :value="80">80%</option><option :value="90">90%</option><option :value="95">95%</option><option :value="99">99%</option></select></div>
+          <div class="form-field"><label for="ets-model">{{ t('etsModel') }}</label><select id="ets-model" v-model="etsModel"><option value="ZZZ">ZZZ — {{ t('etsAutomatic') }}</option><option value="ANN">ANN</option><option value="AAN">AAN</option><option value="AAdN">AAdN</option><option value="ANA">ANA</option><option value="AAA">AAA</option><option value="MNN">MNN</option><option value="MAN">MAN</option><option value="MNM">MNM</option></select></div>
+          <div class="form-field"><label for="ets-damped">{{ t('etsDamped') }}</label><select id="ets-damped" v-model="etsDamped"><option value="auto">{{ t('automatic') }}</option><option value="yes">{{ t('yes') }}</option><option value="no">{{ t('no') }}</option></select></div>
+          <div class="form-field"><label for="ets-ic">{{ t('etsInformationCriterion') }}</label><select id="ets-ic" v-model="etsIc"><option value="aicc">AICc</option><option value="aic">AIC</option><option value="bic">BIC</option></select></div>
+          <div class="form-field"><label for="ets-opt-crit">{{ t('etsEstimationCriterion') }}</label><select id="ets-opt-crit" v-model="etsOptCrit"><option value="lik">{{ t('etsLikelihood') }}</option><option value="mse">{{ t('etsOneStepMse') }}</option></select></div>
+          <div class="form-field"><label for="ets-nmse">{{ t('etsNmse') }}</label><input id="ets-nmse" v-model.number="etsNmse" type="number" min="1" max="30" step="1"></div>
+          <div class="form-field"><label for="ets-lambda">{{ t('etsBoxCoxLambda') }}</label><input id="ets-lambda" v-model="etsLambda" type="number" step="any" :placeholder="t('etsNoTransform')"></div>
+          <div class="form-grid two-columns">
+            <div class="form-field"><label for="ets-alpha">alpha ({{ t('etsOptionalFixed') }})</label><input id="ets-alpha" v-model="etsAlpha" type="number" min="0" max="1" step="any"></div>
+            <div class="form-field"><label for="ets-beta">beta ({{ t('etsOptionalFixed') }})</label><input id="ets-beta" v-model="etsBeta" type="number" min="0" max="1" step="any"></div>
+            <div class="form-field"><label for="ets-gamma">gamma ({{ t('etsOptionalFixed') }})</label><input id="ets-gamma" v-model="etsGamma" type="number" min="0" max="1" step="any"></div>
+            <div class="form-field"><label for="ets-phi">phi ({{ t('etsOptionalFixed') }})</label><input id="ets-phi" v-model="etsPhi" type="number" min="0" max="1" step="any"></div>
+          </div>
+          <label class="checkbox-field"><input v-model="etsAdditiveOnly" type="checkbox"> {{ t('etsAdditiveOnly') }}</label>
+          <label class="checkbox-field"><input v-model="etsAllowMultiplicativeTrend" type="checkbox"> {{ t('etsAllowMultiplicativeTrend') }}</label>
+          <label class="checkbox-field"><input v-model="etsRestrict" type="checkbox"> {{ t('etsRestrictModels') }}</label>
+          <div class="form-field"><label for="ets-npaths">{{ t('etsSimulationPaths') }}</label><input id="ets-npaths" v-model="etsNpaths" type="number" min="1" step="1" :placeholder="t('etsEngineDefault')"></div>
+          <div class="form-field"><label for="ets-seed">{{ t('etsRandomSeed') }}</label><input id="ets-seed" v-model="etsSeed" type="number" step="1" :placeholder="t('etsOptional')"></div>
+          <label class="checkbox-field"><input v-model="etsForecastBiasAdj" type="checkbox"> {{ t('etsForecastBiasAdj') }}</label>
+          <p class="form-hint">{{ t('etsHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadEtsExample">{{ t('etsLoadExample') }}</button>
+        </template>
         <template v-else-if="section==='arima'">
           <div class="form-field"><label for="arima-mode">{{ t('arimaMode') }}</label><select id="arima-mode" v-model="arimaMode"><option value="manual">{{ t('arimaManual') }}</option><option value="auto">{{ t('arimaAutomatic') }}</option></select></div>
           <div class="form-field"><label for="arima-value-variable">{{ t('arimaSeriesVariable') }}</label><select id="arima-value-variable" v-model="arimaValueVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
@@ -1362,6 +1470,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div>
         <template v-if="analysisResult&&!stale">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
+          <EtsResults v-if="analysisResult.result.kind==='ets'" :fit="analysisResult.result.values" :forecast="analysisResult.result.forecast" :plot-data="analysisResult.result.plotData" :order-name="analysisResult.result.orderName" :locale="locale" />
           <ArimaResults v-if="analysisResult.result.kind==='arima'" :fit="analysisResult.result.values" :forecast="analysisResult.result.forecast" :plot-data="analysisResult.result.plotData" :order-name="analysisResult.result.orderName" :locale="locale" />
           <MetaCumulativeResults v-if="analysisResult.result.kind==='meta-cumulative'" :overall="analysisResult.result.values" :cumulative="analysisResult.result.cumulative" :study-labels="analysisResult.result.studyLabels" :pooled="analysisResult.result.pooled" :exponentiate="analysisResult.result.exponentiate" :order-name="analysisResult.result.orderName" :locale="locale" />
           <MetaInfluenceResults v-if="analysisResult.result.kind==='meta-influence'" :overall="analysisResult.result.values" :influence="analysisResult.result.influence" :baujat="analysisResult.result.baujat" :study-labels="analysisResult.result.studyLabels" :pooled="analysisResult.result.pooled" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
