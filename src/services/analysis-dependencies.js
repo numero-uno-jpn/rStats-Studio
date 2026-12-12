@@ -1,25 +1,28 @@
+function requiredColumns(options, required, optional = []) {
+  if (!required.every((key) => typeof options[key] === 'string' && options[key].length > 0)) return null;
+  return [...required.map((key) => options[key]), ...optional.map((key) => options[key])];
+}
+
 const knownSections = new Map([
-  ['descriptives', (options) => [options.analysisVariable]],
-  ['frequencies', (options) => [options.frequencyVariable]],
-  ['ttests', (options) => [
-    options.outcomeVariable,
-    options.ttestMode === 'independent' ? options.groupVariable : options.pairedVariable,
-  ]],
-  ['correlation', (options) => [options.outcomeVariable, options.predictorVariable]],
-  ['regression', (options) => [options.outcomeVariable, options.predictorVariable]],
-  ['meta', (options) => [options.metaEffectVariable, options.metaSeVariable, options.metaStudyVariable]],
-  ['meta-regression', (options) => [options.metaEffectVariable, options.metaSeVariable, options.metaStudyVariable, options.metaModeratorVariable]],
-  ['meta-subgroup', (options) => [options.metaEffectVariable, options.metaSeVariable, options.metaStudyVariable, options.metaSubgroupVariable]],
-  ['publication-bias', (options) => [options.metaEffectVariable, options.metaSeVariable]],
-  ['meta-influence', (options) => [options.metaEffectVariable, options.metaSeVariable, options.metaStudyVariable]],
-  ['meta-cumulative', (options) => [options.metaEffectVariable, options.metaSeVariable, options.metaStudyVariable, options.metaCumulativeOrderVariable]],
-  ['stationarity', (options) => [options.stationValueVariable, options.stationOrderVariable]],
-  ['decomposition', (options) => [options.decompValueVariable, options.decompOrderVariable]],
-  ['spectral-analysis', (options) => [options.spectrumSeriesVariables]],
-  ['arima', (options) => [options.arimaValueVariable, options.arimaOrderVariable]],
-  ['ets', (options) => [options.etsValueVariable, options.etsOrderVariable]],
-  ['tscv', (options) => [options.tscvValueVariable, options.tscvOrderVariable]],
-  ['survival', (options) => [options.survivalTimeVariable, options.survivalStatusVariable, options.survivalGroupVariable]],
+  ['descriptives', (options) => requiredColumns(options, ['analysisVariable'])],
+  ['frequencies', (options) => requiredColumns(options, ['frequencyVariable'])],
+  ['ttests', (options) => requiredColumns(options,
+    ['outcomeVariable', options.ttestMode === 'independent' ? 'groupVariable' : 'pairedVariable'])],
+  ['correlation', (options) => requiredColumns(options, ['outcomeVariable', 'predictorVariable'])],
+  ['regression', (options) => requiredColumns(options, ['outcomeVariable', 'predictorVariable'])],
+  ['meta', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'], ['metaStudyVariable'])],
+  ['meta-regression', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable', 'metaModeratorVariable'], ['metaStudyVariable'])],
+  ['meta-subgroup', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable', 'metaSubgroupVariable'], ['metaStudyVariable'])],
+  ['publication-bias', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'])],
+  ['meta-influence', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'], ['metaStudyVariable'])],
+  ['meta-cumulative', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'], ['metaStudyVariable', 'metaCumulativeOrderVariable'])],
+  ['stationarity', (options) => requiredColumns(options, ['stationValueVariable'], ['stationOrderVariable'])],
+  ['decomposition', (options) => requiredColumns(options, ['decompValueVariable'], ['decompOrderVariable'])],
+  ['spectral-analysis', (options) => Array.isArray(options.spectrumSeriesVariables) && options.spectrumSeriesVariables.length ? options.spectrumSeriesVariables : null],
+  ['arima', (options) => requiredColumns(options, ['arimaValueVariable'], ['arimaOrderVariable'])],
+  ['ets', (options) => requiredColumns(options, ['etsValueVariable'], ['etsOrderVariable'])],
+  ['tscv', (options) => requiredColumns(options, ['tscvValueVariable'], ['tscvOrderVariable'])],
+  ['survival', (options) => requiredColumns(options, ['survivalTimeVariable', 'survivalStatusVariable'], ['survivalGroupVariable'])],
 ]);
 
 const rowOrderSensitiveSections = new Set([
@@ -46,18 +49,19 @@ export function createAnalysisDependencies({
   columnIds,
   metadataColumnIds,
   rowSetSensitive = true,
-  rowOrderSensitive = false,
+  rowOrderSensitive,
   schemaSensitive = false,
   datasetWide,
 } = {}) {
   const resolver = knownSections.get(section);
   const inferred = resolver ? resolver(options) : null;
   const resolvedColumns = columnIds ?? inferred;
-  const canProve = Array.isArray(resolvedColumns)
-    && resolvedColumns.length > 0
-    && resolvedColumns.every((id) => dataset?.variables?.some((variable) => variable.id === id));
+  const flattenedColumns = Array.isArray(resolvedColumns) ? resolvedColumns.flat(Infinity) : null;
+  const canProve = Array.isArray(flattenedColumns)
+    && flattenedColumns.length > 0
+    && flattenedColumns.every((id) => typeof id === 'string' && dataset?.variables?.some((variable) => variable.id === id));
   const wide = datasetWide === true || !canProve;
-  const columns = wide ? [] : uniqueIds(resolvedColumns);
+  const columns = wide ? [] : uniqueIds(flattenedColumns);
   const orderSensitive = rowOrderSensitive ?? rowOrderSensitiveSections.has(section);
   return {
     datasetId: dataset?.id ?? null,
