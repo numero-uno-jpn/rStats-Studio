@@ -457,7 +457,13 @@ function astToSource(node) {
 function astToPlainValue(node) {
   if (node.type === 'literal') return node.value;
   if (node.type === 'array') return node.items.map(astToPlainValue);
-  if (node.type === 'object') return Object.fromEntries(node.entries.map(([key, value]) => [key, astToPlainValue(value)]));
+  if (node.type === 'object') {
+    const value = {};
+    for (const [key, entry] of node.entries) {
+      Object.defineProperty(value, key, { value:astToPlainValue(entry), enumerable:true, writable:true, configurable:true });
+    }
+    return value;
+  }
   throw new Error('This expression is not a JSON-only value.');
 }
 function isPlainValueNode(node) {
