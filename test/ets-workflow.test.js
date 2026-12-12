@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ets, forecastEts } from '@numero-uno-jpn/rstats/timeseries';
+
+test('guided ETS options fit a bounded automatic model and produce forecast intervals', () => {
+  const values = Array.from({ length: 36 }, (_, i) => {
+    const seasonal = 1 + 0.16 * Math.sin((2 * Math.PI * i) / 12) + 0.05 * Math.cos((2 * Math.PI * i) / 6);
+    return (82 + 0.42 * i + 3.5 * Math.sin(i * 0.73)) * seasonal;
+  });
+  const fit = ets(values, { frequency:12, model:'ZZN', damped:false, ic:'aicc', optCrit:'lik', nmse:3 });
+  const forecast = forecastEts(fit, { h:12, level:[95], biasadj:false });
+  assert.match(fit.method, /^ETS\(/);
+  assert.equal(fit.spec.m, 12);
+  assert.equal(forecast.mean.length, 12);
+  assert.equal(forecast.lower.length, 12);
+  assert.equal(forecast.upper.length, 12);
+  assert.ok(forecast.mean.every(Number.isFinite));
+});
