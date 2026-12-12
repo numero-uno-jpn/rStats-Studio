@@ -58,6 +58,24 @@ test('numeric API arguments use numeric controls and survive Formula round-trip'
   await expect(page.locator('.api-argument-row input[type="number"]').nth(1)).toHaveValue('1');
 });
 
+test('rest positional parameters round-trip and execute as repeated arguments', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('.api-area-select select').selectOption('linalg');
+  await page.locator('.api-search input').fill('cbind');
+  await page.locator('.api-method').filter({ hasText: /^cbind/ }).click();
+  const restRow = page.locator('.api-argument-row').filter({ hasText: 'Repeated positional arguments' });
+  const restEditor = restRow.locator('textarea');
+  await expect(restEditor).toBeVisible();
+  await restEditor.fill('[[1, 2], [3, 4]]');
+  await page.getByRole('tab', { name: 'Formula / API call' }).click();
+  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/cbind\(\[1, 2\], \[3, 4\]\)/);
+  await page.getByRole('tab', { name: 'Guided GUI' }).click();
+  const restored = page.locator('.api-argument-row').filter({ hasText: 'Repeated positional arguments' }).locator('textarea');
+  expect(JSON.parse(await restored.inputValue())).toEqual([[1, 2], [3, 4]]);
+  await page.getByRole('button', { name: 'Run function' }).click();
+  await expect(page.locator('.api-output').first()).toBeVisible();
+});
+
 test('Formula mode supports safe callbacks for numerical integration', async ({ page }) => {
   await openApiWorkbench(page);
   await page.getByRole('tab', { name: 'Formula / API call' }).click();
