@@ -1891,7 +1891,7 @@ function downloadResults() {
   URL.revokeObjectURL(url);
 }
 function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[locale.value] ?? analysisResult.value.result.formatted ?? '');}
-onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();try{const saved=localStorage.getItem('rStatsStudioNotebook');if(saved&&!analysisHistory.value.length){const parsed=JSON.parse(saved);if(Array.isArray(parsed))analysisHistory.value=parsed;}}catch{/* Ignore malformed optional notebook cache. */}refreshSelectedSummary();});
+onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();try{const saved=localStorage.getItem('rStatsStudioNotebook');if(saved&&!analysisHistory.value.length){const parsed=JSON.parse(saved);if(Array.isArray(parsed))analysisHistory.value=parsed;}}catch{/* Ignore malformed optional notebook cache. */}if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);refreshSelectedSummary();});
 </script>
 
 <template>
