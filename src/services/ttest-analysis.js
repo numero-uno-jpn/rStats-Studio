@@ -1,5 +1,5 @@
 function classify(value) {
-  if (value === null || value === undefined || value === '') return { kind: 'missing' };
+  if (value === null || value === undefined || (typeof value === 'string' && value.trim() === '')) return { kind: 'missing' };
   const number = Number(value);
   return Number.isFinite(number) ? { kind: 'valid', value: number } : { kind: 'invalid' };
 }
@@ -27,7 +27,7 @@ export function runTTestAnalysis({
   varEqual = false,
 }, tTest) {
   if (typeof tTest !== 'function') throw new TypeError('The t-test API is not available.');
-  if (mu === null || mu === undefined || mu === '' || !Number.isFinite(Number(mu))) {
+  if (mu === null || mu === undefined || (typeof mu === 'string' && mu.trim() === '') || !Number.isFinite(Number(mu))) {
     throw new RangeError('The null mean or difference must be finite.');
   }
   if (!(Number(confLevel) > 0 && Number(confLevel) < 1)) throw new RangeError('The confidence level must be between zero and one.');
@@ -92,8 +92,7 @@ export function runTTestAnalysis({
     if (first.clean.length < 1 || second.clean.length < 1) {
       throw new RangeError('An independent t-test requires valid observations in both groups.');
     }
-    if ((!varEqual && (first.clean.length < 2 || second.clean.length < 2))
-      || (varEqual && first.clean.length + second.clean.length < 3)) {
+    if (first.clean.length < 2 || second.clean.length < 2) {
       throw new RangeError('The selected independent t-test requires more observations in each group.');
     }
     const values = tTest(first.clean, second.clean, {
