@@ -99,7 +99,7 @@
 .notebook-block-actions button:disabled{opacity:.3;cursor:not-allowed}
 .notebook-editor{flex:none;display:flex;flex-direction:column;gap:11px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
 .notebook-editor label{display:flex;flex-direction:column;gap:5px;color:#34495e;font-size:10px;font-weight:700}
-.notebook-editor input,.notebook-editor textarea{width:100%;min-width:0;padding:8px;border:1px solid #b8c4d0;border-radius:6px;background:#fff;color:var(--ink);font:12px/1.5 inherit}
+.notebook-editor input,.notebook-editor textarea{width:100%;min-width:0;padding:8px;border:1px solid #b8c4d0;border-radius:6px;background:#fff;color:var(--ink);font:inherit;font-size:12px;line-height:1.5}
 .notebook-editor textarea{resize:vertical;min-height:100px}
 .notebook-editor-actions{display:flex;gap:6px}
 .notebook-editor-actions .button{flex:1;justify-content:center;padding:7px 6px;font-size:10px}
