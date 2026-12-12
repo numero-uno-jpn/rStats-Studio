@@ -60,6 +60,8 @@ export function classifySimpleUnionBranches(branches) {
     ['XlsxColType|readonly XlsxColType[]', 'stringOrArray'],
   ]);
   const quoted = (part) => (part.startsWith('"') && part.endsWith('"')) || (part.startsWith("'") && part.endsWith("'"));
+  const numericTuple = (part) => part === 'readonly [number, number]';
+  if (normalized.length === 2 && normalized.includes('readonly number[]') && normalized.some(numericTuple)) return 'array';
   const numericArray = (part) => part === 'readonly number[]' || part === 'number[]';
   if (normalized.some(numericArray) && normalized.filter((part) => !numericArray(part)).length && normalized.filter((part) => !numericArray(part)).every(quoted)) return 'stringOrArray';
   const numericStringChoices = normalized.filter((part) => part !== 'number' && !numericArray(part));
