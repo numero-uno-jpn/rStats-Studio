@@ -115,7 +115,7 @@ test('worksheet displays the complete descriptive summary and localizes its meas
   const normality = summary.locator('.worksheet-normality');
   await expect(normality).toContainText('Shapiro–Wilk normality test');
   await expect(normality).toContainText('W =');
-  await expect(normality).toContainText('p-value');
+  await expect(normality).toContainText('p =');
   await expect(normality).toContainText('does not establish normality');
   await page.locator('#locale-select').selectOption('ja');
   await expect(summary).toContainText('列の基礎統計量');
