@@ -144,7 +144,7 @@ test('worksheet displays the complete descriptive summary and localizes its meas
   const missingness = page.locator('.missingness-panel');
   await expect(missingness).toContainText('Observation completeness');
   await expect(missingness).toContainText('Valid observations: 24');
-  await expect(missingness).toContainText('Missing: 0');
+  await expect(missingness).toContainText('Missing values: 0');
   await expect(missingness).toContainText('Invalid: 0');
   await expect(page.locator('.distribution-fit-panel')).toContainText('AIC/BICが小さいほど相対的に良好');
   const grubbs = page.locator('.outlier-test-panel');
