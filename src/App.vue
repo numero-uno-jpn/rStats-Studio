@@ -23,7 +23,7 @@ import { readDataFile } from './services/rstats-io.js';
 import { validateDataset } from './data/validation.js';
 import { toAnalysisData } from './services/analysisData.js';
 import { buildFrequencyTable } from './services/frequencies.js';
-import { loadRStats, loadRStatsPlot, summarize } from './services/rstats.js';
+import { loadRStats, loadRStatsPlot, loadRStatsTimeSeries, summarize } from './services/rstats.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 
 const dataset = ref(createSampleDataset());
@@ -768,8 +768,9 @@ async function runAnalysis() {
       const options = { order: orders.slice(0, 3), seasonal: orders.slice(3), frequency, method: arimaMethod.value,
         includeMean: arimaIncludeMean.value, includeDrift: arimaIncludeDrift.value,
         ...(arimaLambda.value === 'auto' ? { lambda: 'auto' } : {}), biasadj: arimaBiasAdj.value };
-      const fit = api.timeseries.forecastArima(values, options);
-      const forecast = api.timeseries.forecastFromArima(fit, { h: Number(arimaHorizon.value), level: [Number(arimaLevel.value)] });
+      const timeSeriesApi = await loadRStatsTimeSeries();
+      const fit = timeSeriesApi.forecastArima(values, options);
+      const forecast = timeSeriesApi.forecastFromArima(fit, { h: Number(arimaHorizon.value), level: [Number(arimaLevel.value)] });
       const plotApi = await loadRStatsPlot();
       const plotData = plotApi.forecastPlotData(values, forecast, { start: 1, frequency });
       const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
