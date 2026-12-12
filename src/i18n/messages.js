@@ -94,6 +94,19 @@ const metaTranslations = {
 };
 for (const [code, labels] of Object.entries(metaTranslations)) Object.assign(translations[code], labels);
 
+
+const metaConfidenceInvalidTranslations = {
+  en: { metaConfidenceInvalid:'The confidence level must be greater than 0 and less than 1.' },
+  ja: { metaConfidenceInvalid:'信頼水準は0より大きく1未満で指定してください。' },
+  zh: { metaConfidenceInvalid:'置信水平必须大于 0 且小于 1。' },
+  ko: { metaConfidenceInvalid:'신뢰수준은 0보다 크고 1보다 작아야 합니다.' },
+  es: { metaConfidenceInvalid:'El nivel de confianza debe ser mayor que 0 y menor que 1.' },
+  de: { metaConfidenceInvalid:'Das Konfidenzniveau muss größer als 0 und kleiner als 1 sein.' },
+  fr: { metaConfidenceInvalid:'Le niveau de confiance doit être supérieur à 0 et inférieur à 1.' },
+  'pt-BR': { metaConfidenceInvalid:'O nível de confiança deve ser maior que 0 e menor que 1.' },
+};
+for (const [code, labels] of Object.entries(metaConfidenceInvalidTranslations)) Object.assign(translations[code], labels);
+
 export function createTranslator(locale) {
   const dictionary = translations[locale] || en;
   return (key) => dictionary[key] ?? en[key] ?? key;
