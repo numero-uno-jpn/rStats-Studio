@@ -37,6 +37,7 @@ export const analysisCatalogue = [
       { id: 'meta-regression', terms: ['meta-regression', 'meta regression', 'moderator analysis', 'study-level moderator', 'メタ回帰', 'メタ回帰分析', 'モデレーター'] },
       { id: 'meta-subgroup', terms: ['subgroup meta-analysis', 'subgroup analysis', 'meta subgroup', 'between subgroup', 'サブグループ解析', 'サブグループメタ解析', '層別メタ解析'] },
       { id: 'publication-bias', terms: ['publication bias', 'funnel plot asymmetry', 'egger test', 'begg test', 'trim and fill', 'trimfill', '出版バイアス', 'ファンネルプロット非対称性', 'Egger検定'] },
+      { id: 'meta-influence', terms: ['meta-analysis influence', 'leave-one-out', 'influence diagnostics', 'Baujat plot', 'metainf', 'baujat', '影響度解析', 'leave-one-out解析', 'Baujatプロット'] },
       { id: 'network-meta', terms: ['network meta-analysis', 'network meta analysis', 'treatment network', 'netmeta', 'network graph', 'ネットワークメタ解析', 'ネットワークメタアナリシス'] },
     ],
   },
