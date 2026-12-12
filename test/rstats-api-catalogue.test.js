@@ -226,6 +226,14 @@ test('generated declaration metadata provides signatures and option fields', () 
   assert.ok(qccStdDev?.suggestions?.includes('UWAVE-R'));
   const nullableStringArray = getGeneratedOptionSchema('emmeans','contrast')?.fields.find((field) => field.key === 'by');
   assert.equal(nullableStringArray?.type, 'nullableStringOrArray');
+  const lmWeights = getGeneratedOptionSchema('tests','lm')?.fields.find((field) => field.key === 'weights');
+  assert.equal(lmWeights?.type, 'numberArrayOrString', 'compatible overloads retain the widest declared vector-or-column union');
+  assert.equal(lmWeights?.itemKind, 'number');
+  for (const method of ['survfit','coxph','survreg']) {
+    const weights = getGeneratedOptionSchema('tests',method)?.fields.find((field) => field.key === 'weights');
+    assert.equal(weights?.type, 'array', method + ' Sample aliases resolve to numeric vectors');
+    assert.equal(weights?.itemKind, 'number');
+  }
   const tTestAlternative = getGeneratedOptionSchema('tests','tTest')?.fields.find((field) => field.key === 'alternative');
   assert.equal(tTestAlternative?.type, 'select');
   assert.deepEqual(tTestAlternative?.options.map((option) => option.value), ['two.sided','less','greater','two','l','g']);
