@@ -1051,3 +1051,15 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - 最新検証HEAD 616f2b1685b09a06ccc15e8a7f250bbc3bbddeab: Push run 49004983177 はNode tests / build / Playwright / Pages deployすべてsuccess。PR run 49004987771 はNode tests / build / Playwright success（deploy skip）。
 - 直前の別HEADでARIMA xreg E2Eの60秒待機が一度失敗したが、最新HEADのpush/PR両方で全ブラウザテストが成功。コード不具合ではなく当該テストの一時的な実行遅延と判断。
 - Phase 1Cの代表入力契約（nullable/null、false、0、primitive arrays、record、nested object、JSON fallback、不正入力と復旧、Formula往復）のテストを整備。次はAPI Workbenchの残る型境界を確認してPhase 1の完了判定を行う。
+
+
+## Phase 0 verification and Phase 1C boundary review — 2026-12-13
+
+- Re-read `docs/NEXT_WORK_PLAN.ja.md`, this progress log, `HANDOFF.md`, `DEVELOPMENT_PLAN.md`, and the API union audit. The 104-field union audit remains complete and was not repeated.
+- Verified the actual PR #1 head and branch target: `work/vue3-dashboard-foundation`, HEAD `e0a1e34a45c2ace590211a462aafd268d5325b26`; PR #1 is open, Draft, unmerged, based on `main`. No writes to `main`, no PR state changes.
+- Latest-head push workflow `49007717674` and pull_request workflow `49007723672` both completed successfully on exactly `e0a1e34a45c2ace590211a462aafd268d5325b26`. Push workflow includes Pages deployment. This verifies Node tests (including `check:api`), production build, Playwright, and deploy at this head.
+- Phase 1A: deterministic generated metadata check is integrated into `npm test`; the test script runs `pretest` generation, Node tests, then byte-for-byte `check:api`. The 17-entrypoint runtime/declaration reconciliation is already covered by existing tests and current-head CI.
+- Phase 1B: safe Formula allowlist parser, prototype-sensitive object keys, nested fitted-model calls, optional/overload/rest behavior are covered by prior tests and checkpoints.
+- Phase 1C boundary evidence at current HEAD: DataFrame/formula and previous-model GUI bindings are covered by `GUI formula and data bindings can feed a previous model into Formula mode`; nested `confint(lm(...))` has a dedicated E2E test; safe callback execution has a dedicated `integrate(x => Math.exp(-x*x), 0, 1)` E2E test; vector/matrix argument paths and matrix JSON fallback are covered; nested JSON, typed arrays, records, malformed JSON recovery, null/false/zero and prototype-sensitive keys have regression coverage.
+- Remaining Phase 1C gap: file-byte argument control is implemented in `resolveArgument` as `Uint8Array(await file.arrayBuffer())`, but no committed E2E fixture currently proves successful file selection and byte delivery. The repository tree contains no binary reader fixtures. Do not declare Phase 1 complete until a safe synthetic/valid fixture or a focused byte-conversion test covers this path.
+- Phase 0 is complete for current HEAD. Next action: close the file-byte argument test gap (prefer a small deterministic unit seam or a generated valid fixture, without committing user data); then reassess Phase 1 completion. After that begin Phase 2 priority 1 (descriptive/distribution workflows) with independent numeric reference tests, not by adding unvalidated catalogue entries.
