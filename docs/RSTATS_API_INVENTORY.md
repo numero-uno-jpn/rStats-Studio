@@ -226,3 +226,9 @@ A catalogue entry is not equivalent to a fully validated workflow. The Studio's 
 - Entry-point identity, preserving duplicate export names.
 
 The generator is run automatically before `npm run dev`, `npm test`, and `npm run build`. The API Workbench uses this metadata to show signatures, create generic required-argument rows, and render controls for option-interface fields. Curated schemas override or supplement generated metadata where a richer workflow is appropriate. Any option not represented by a generated field remains available in the generic typed key/value editor and raw JSON editor.
+
+## Lossless typed option controls
+
+The declaration generator exposes a repeated-item editor only for unambiguous homogeneous primitive arrays: `number[]`, `readonly number[]`, `Array<number>`, `ReadonlyArray<number>`, and the corresponding string/boolean forms. Overload variants must agree on the element kind. The GUI edits each element with a type-appropriate control and serializes the same JavaScript array into the options object and Formula representation.
+
+Tuples, nested/multidimensional arrays, arrays of objects, records/maps, nullable or mixed unions, scalar-or-vector unions, and ambiguous overloads remain in the JSON editor. The raw options JSON editor remains available for every method; the typed list editor is a convenience layer, not a narrower API contract.
