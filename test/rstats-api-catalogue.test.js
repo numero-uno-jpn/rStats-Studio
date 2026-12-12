@@ -146,6 +146,10 @@ test('generated declaration metadata provides signatures and option fields', () 
   const mergedFields = optionMethod.schema.fields;
   assert.equal(new Set(mergedFields.map((field) => field.key)).size, mergedFields.length, 'option fields must be deduplicated by key across overloads');
   assert.ok(mergedFields.every((field) => typeof field.optional === 'boolean' && typeof field.sourceType === 'string'));
+  const nestedOptionMethod = apiAreas.flatMap((area) => area.names.map((name) => ({ area, name, schema:getGeneratedOptionSchema(area.id, name) })))
+    .find((item) => item.schema?.fields?.some((field) => field.children?.length));
+  assert.ok(nestedOptionMethod, 'nested option interfaces should be resolved from declarations');
+  assert.ok(nestedOptionMethod.schema.fields.some((field) => field.type === 'object' && field.children.length));
   const uniqueOptionFieldCount = apiAreas.reduce((sum, area) => sum + area.names.reduce((count, name) => count + (getGeneratedOptionSchema(area.id, name)?.fields.length || 0), 0), 0);
   assert.equal(uniqueOptionFieldCount, 2373, 'deduplicated method/key option-field count for pinned rStats.js 1.44.0');
   const conflicts = Object.entries(apiSignatures).flatMap(([area, records]) => Object.values(records).flatMap((record) => {
