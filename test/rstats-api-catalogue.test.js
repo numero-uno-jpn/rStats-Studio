@@ -140,6 +140,12 @@ test('generated declaration metadata provides signatures and option fields', () 
   assert.ok(tTestOptions?.fields?.some((field) => field.key === 'varEqual'));
   const generatedTTestOptions = getGeneratedOptionSchema('tests','tTest');
   assert.ok(generatedTTestOptions === null || Array.isArray(generatedTTestOptions.fields));
+  const optionMethod = apiAreas.flatMap((area) => area.names.map((name) => ({ area, name, schema:getGeneratedOptionSchema(area.id, name) })))
+    .find((item) => item.schema?.fields?.length);
+  assert.ok(optionMethod, 'generated option schemas must exist');
+  const mergedFields = optionMethod.schema.fields;
+  assert.equal(new Set(mergedFields.map((field) => field.key)).size, mergedFields.length, 'option fields must be deduplicated by key across overloads');
+  assert.ok(mergedFields.every((field) => typeof field.optional === 'boolean' && typeof field.sourceType === 'string'));
   const declarationGuided = apiAreas.flatMap((area) => area.names.map((name) => ({ area, name })))
     .find(({ area, name }) => !['mean','sum','tTest','aov','kruskalTest','wilcoxTest','corTest','lm','confint','pnorm','integrate','optimize'].includes(name)
       && (getGeneratedArgumentSchema(area.id, name)?.length || getGeneratedOptionSchema(area.id, name)?.fields?.length));
