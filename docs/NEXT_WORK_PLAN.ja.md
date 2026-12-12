@@ -106,7 +106,8 @@ API WorkbenchはrStats.jsの広い機能を利用するための基盤である�
 - Record編集のprototype-sensitive key対策、およびFormula AST→GUIのJSON互換値判定を修正済み。
 - 文字列/真偽値/null/有限数値をplain JSON literalとして扱う。GUI→Formula→GUIでnested __proto__ keyを保持するPlaywright回帰テストを追加。
 - Push run 48999882328 と PR run 48999886388 はともに成功（push側はPages deployまで成功）。
-- 残り: null/false/0のunion branch、typed array編集、invalid JSONのエラー表示と復旧、複雑な型のfallbackを継続監査する。
+- 完了: nullable null・numeric zero・boolean falseのGUI→Formula→GUI往復、および不正JSON→修正JSONのエラー復旧をPlaywrightで検証。Push run 49001834442 / PR run 49001841407 とも成功。
+- 残り: typed arrayの追加/削除/要素編集とFormula往復、nested JSON fallback、空欄/不正数値/型不一致の扱いを監査する。
 
 - 型付きコントロールが実際の宣言契約を満たすことをテストする。
 - vector/matrix/DataFrame/formula/callback/file/model bindingを、利用価値の高い順に専用化する。
