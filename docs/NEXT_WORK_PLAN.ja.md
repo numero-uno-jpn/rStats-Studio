@@ -358,3 +358,14 @@ Rとの一致を無条件に正解としない。rStats.jsが数学的に正し�
 - SciPy参照fixture、境界・欠損・invalidのテストを追加。8言語翻訳とDescriptives E2Eも追加。
 - AIC/BICは候補間の相対比較であり適合の証明ではない。正式な適合度検定、推定パラメータ補正済みKS、Weibull/Gamma等は未実装。
 - コードHEAD 96fb1884de4f2700e46bec80838052876f035ba8。CIは未確認。前HEAD d206e95e6f06ff0631454bf7f347c6fc1d73bac9のPush/PR両workflowは成功。
+
+
+## Phase 2.1 追記 — 正規性検定スイートの完了と次の外れ値検定
+
+- Shapiro–Wilk、Lilliefors、Cramér–von Mises、Shapiro–FranciaをDescriptivesとワークシートに統合。標本数の適用範囲、定数データ、欠損・無効値を個別に処理する。
+- p値だけでなく統計量、解析n、欠損数、無効値数を表示する。エンジンが返す近似計算の警告を隠さない。
+- 正規性検定は帰無仮説を棄却できないことが正規性の証明ではない。複数検定のp値を合算しない。Q-Qプロットと研究背景を併せて判断する。
+- 次の優先タスクはGrubbsの単一外れ値検定。rStats.jsの公開tests.grubbsTestを利用し、StudioではtwoSided=trueを明示する。n>=3、非定数データ、有限値を前提チェックし、G/U統計量、p値、どの端の値を検定したかを表示する。
+- Grubbs検定は正規母集団を仮定し、一度に1つの外れ値だけを検定する。繰り返し適用は多重性を生じるため、反復除外の自動機能は追加しない。Tukey 1.5×IQRの外れ値候補数とは明確に区別する。
+- Grubbsの独立参照値、境界・定数・欠損・無効値テスト、8言語の注意書き、Playwrightを追加してから次の統計ワークフローへ進む。
+- CI checkpoint: code HEAD 1b3df4b47370b00191c939266abff5e9c7333b0c。Push run 49030321849 success。PR run 49030326410 はARIMA xreg E2E 1件が60秒timeout（他71件pass）でfailure。新しいcommitで再実行し、偶発性か再現性かを確認する。
