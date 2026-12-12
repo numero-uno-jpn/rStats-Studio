@@ -1257,3 +1257,13 @@ The requested audit is complete. Do not restart the baseline audit.
 - Previous t-test fixes remain: whitespace-only observations count as missing; whitespace null value rejected; pooled Student requires at least two valid observations in each group. SciPy pooled reference and one-sample/Welch/paired references are recorded in the test suite.
 - CI for final HEAD `138c33e85c9be28c99217bee486cb4a6981a150e` has not yet completed. An intermediate PR run was cancelled before tests when a later commit superseded it. Obtain a fresh complete run before claiming validation.
 - Resume by verifying CI without further commits, then proceed to ANOVA/post-hoc/effect-size validation. Detailed checkpoint is in `PROGRESS.md`.
+
+
+## UI specification continuation — Research Notebook P1 slice (2026-12-13)
+
+- Follow `docs/UI_SPECIFICATION.ja.md`; gap inventory: `docs/UI_IMPLEMENTATION_GAP.ja.md`.
+- Current branch: `work/vue3-dashboard-foundation`. Code checkpoint before progress/handoff docs: `2a6a181aff0c4521c43bf4db4e341f977f4fc2d0`. PR #1 remains Draft/open/unmerged. Never merge, mark ready, or write to `main`.
+- Implemented third-pane Notebook on analysis pages, responsive compact-screen toggle, editable block title/comment, stable block IDs, duplicate/delete/reorder, unlimited (previously 20) in-memory history, local Notebook cache, and inclusion in local project save/load. The Notebook service is pure/immutable and has five Node tests.
+- Eight locale labels included. Result objects remain separate from user title/comment fields.
+- Current CI status: no completed workflow for exact code HEAD yet. Earlier push workflow was superseded by follow-up commits. Run/inspect Node tests, build, and Playwright before claiming verification.
+- Important remaining work: restore a selected block's saved options into the analysis controls; rerun edits in place with execution/revision guards; add E2E tests including persistence after reload. Then implement data/analysis dependencies and selective recomputation (P2). See `PROGRESS.md` for full record.
