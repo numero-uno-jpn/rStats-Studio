@@ -1162,3 +1162,22 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Latest code/test HEAD: `138c33e85c9be28c99217bee486cb4a6981a150e` (service validation commit `741f768228ac81e1501761722b6decb30072843d`; one-sided fixture commit `408aaf89aaf8af922a196fb63af65331072a790f`; invalid-alternative test `138c33e85c9be28c99217bee486cb4a6981a150e`).
 - CI: a PR run for intermediate HEAD `408aaf89aaf8af922a196fb63af65331072a790f` started but was cancelled before npm install/tests when the next test commit superseded it. No completed CI result is yet available for final HEAD; do not mark this checkpoint CI-verified. Trigger/inspect a fresh run and allow it to finish without pushing further commits.
 - Next: first obtain a complete CI run for `138c33e85c9be28c99217bee486cb4a6981a150e`. Then continue Phase 2 with ANOVA/post-hoc/effect-size workflows, guided by the pinned rStats.js APIs and independent numerical fixtures.
+
+
+## UI specification P0/P1 checkpoint — Research Notebook foundation (2026-12-13)
+
+- Followed `docs/UI_SPECIFICATION.ja.md` (876 lines) and inspected the current implementation. Added `docs/UI_IMPLEMENTATION_GAP.ja.md` with a priority-ordered P0–P5 gap inventory and explicit non-goals for incremental migration.
+- Baseline: App.vue already uses a three-column desktop grid, but the third inspector was only rendered on Data/Variables. Analysis pages used a result card plus a left-side 20-record history launcher. Records could be reopened for viewing, but not edited as document blocks. Dataset revision was global; persistence stored only dataset JSON in localStorage.
+- P1 slice implemented:
+  - Analysis pages now use the third pane as a Research Notebook; compact screens get a toolbar toggle and slide-in panel.
+  - Analysis records have editable titles and research comments, separate from the engine result object.
+  - Removed the arbitrary 20-record cap.
+  - Added block duplication (new ID, independent deep-copied options), deletion, and move up/down.
+  - Notebook records persist automatically in a separate localStorage key and are also included in the existing local Save project payload. Load strips notebook metadata from the canonical dataset object.
+  - Added a pure `src/services/notebook.js` module and five Node tests for content updates, independent duplication, reordering, deletion, and rejecting edits to engine-owned fields.
+  - Notebook labels are localized for en / ja / zh / ko / es / de / fr / pt-BR.
+- Commits in this slice: gap inventory `6c639c3b0e05d1abd1d83647250f644c9c55ddd7`; Notebook UI `573760a56f7496b48fa1cc72621d90a1c38169ef`; compact-screen access `c0d0d97f410b68d0a0a33ef123eb6032cf0a91e9`; service/tests `16a523d2085d364bf0c1cd1129fa025cad5ec960` / `d97339dc33123d3c43de0d2eee3b4e8d1c1d30c7`; App service integration `2a6a181aff0c4521c43bf4db4e341f977f4fc2d0`. CSS commits `c15414896f7496b48fa1cc72621d90a1c38169ef` (see actual GitHub commit metadata) and `28f6a75208a3c9c463354edc2aa3f2e1f4f9099e`.
+- Current branch HEAD at checkpoint: `2a6a181aff0c4521c43bf4db4e341f977f4fc2d0`. PR #1 remains Draft/open/unmerged; no main writes.
+- CI has not yet reported a completed run for this exact HEAD. A Pages Push run was seen for an earlier Notebook UI commit, but later commits superseded it. Do not claim the new Notebook slice is CI-verified until Node tests, build, and Playwright complete on current HEAD.
+- Known remaining P1 gaps: selecting a past block does not yet restore its saved options into the configuration controls; full in-place rerun/edit is not implemented; chart blocks, rich text, captions, Notebook outline/search, and undo are not implemented. Do not mark P1 complete.
+- Next: obtain a full CI run for current HEAD; add Playwright coverage for Notebook edit/duplicate/reorder/delete/reload; then implement option restoration for prior blocks and revision-safe in-place reruns. After P1, proceed to P2 selective dependency recomputation.
