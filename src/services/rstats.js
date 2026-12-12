@@ -101,10 +101,16 @@ export function summarize(values, rs) {
 export function runShapiroWilk(values, tests) {
   if (typeof tests?.shapiroTest !== 'function') throw new TypeError('Shapiro-Wilk test is not available.');
   const clean = [];
+  let missing = 0;
+  let invalid = 0;
   for (const value of values) {
-    if (value === null || value === undefined || value === '') continue;
+    if (value === null || value === undefined || value === '') {
+      missing += 1;
+      continue;
+    }
     const number = Number(value);
     if (Number.isFinite(number)) clean.push(number);
+    else invalid += 1;
   }
   const n = clean.length;
   if (n < 3 || n > 5000) return { available: false, reason: 'sampleSize', n };
@@ -152,6 +158,8 @@ export function runNormalitySuite(values, tests) {
   const primary = results[0];
   return {
     n,
+    missing,
+    invalid,
     available: primary.available,
     ...(primary.reason ? { reason: primary.reason } : {}),
     ...(primary.result ? { result: primary.result } : {}),
