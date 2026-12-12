@@ -690,9 +690,15 @@ test('rolling-origin ETS validation reports horizon-specific accuracy in English
   await page.locator('#tscv-auto-max-order').fill('2');
   await page.locator('#tscv-auto-max-d').fill('1');
   await page.locator('#tscv-auto-max-sd').fill('0');
+  const previousModel = await results.locator('.tscv-stats dd').first().textContent();
   await run.click();
-  await expect(run).toBeDisabled();
-  await expect(run).toBeEnabled({ timeout:30000 });
+  await expect.poll(async () => {
+    if (await page.locator('.error-banner').count()) return 'error';
+    if (!(await results.count())) return 'running';
+    const currentModel = await results.locator('.tscv-stats dd').first().textContent();
+    return currentModel !== previousModel ? 'done' : 'waiting';
+  }, { timeout:30000 }).toBe('done');
+  await expect(results).toContainText('Automatic model selection');
   await expect(results).toContainText('ARIMA(');
   await expect(results.locator('tbody tr')).toHaveCount(4);
 });
