@@ -290,7 +290,7 @@ function parseField(segment, source, bodyStart) {
       if (children.length) kind = 'object';
     }
   }
-  const unionItemKind = ['numberOrArray','numberArrayOrString','booleanOrArray'].includes(kind) ? 'number' : ['stringOrArray','nullableStringOrArray'].includes(kind) ? 'string' : null;
+  const unionItemKind = ['numberOrArray','numberArrayOrString','booleanOrArray'].includes(kind) ? 'number' : ['stringOrArray','nullableStringOrArray','booleanOrStringArray'].includes(kind) ? 'string' : kind === 'booleanOrBooleanArray' ? 'boolean' : null;
   return { key:name, optional:Boolean(match[2]) || allowsUndefined, type, kind, ...((itemKind || unionItemKind) ? { itemKind:itemKind || unionItemKind } : {}), ...(recordValueType ? { recordValueType } : {}), values:[...new Set(literals)], default:parseDefault(description), description, ...(children.length ? { children } : {}), ...(discriminator ? { discriminator, variants } : {}) };
 }
 async function resolveStringLiteralUnion(file, type, seen = new Set()) {
@@ -360,8 +360,8 @@ async function resolveOptionField(file, field, seen, ownerTypeName, source) {
     // Resolve a closed string-literal alias used as either one value or a readonly array.
     // Use the same import-following resolver as string aliases; do not depend on the alias
     // being declared in the option interface's own source file.
-    const aliasArray = field.type.match(/^(?:readonly\\s+)?([A-Z][A-Za-z0-9_$]*)\\s*\\|\\s*readonly\\s+\\1\\s*\\[\\]$/)
-      || field.type.match(/^readonly\\s+([A-Z][A-Za-z0-9_$]*)\\s*\\[\\]\\s*\\|\\s*\\1$/);
+    const aliasArray = field.type.match(/^(?:readonly\s+)?([A-Z][A-Za-z0-9_$]*)\s*\|\s*readonly\s+\1\s*\[\]$/)
+      || field.type.match(/^readonly\s+([A-Z][A-Za-z0-9_$]*)\s*\[\]\s*\|\s*\1$/);
     if (aliasArray) {
       const values = await resolveStringLiteralAlias(file, aliasArray[1]);
       if (values?.length) {
@@ -377,7 +377,7 @@ async function resolveOptionField(file, field, seen, ownerTypeName, source) {
       const aliases = parts.filter((part) => /^[A-Z][A-Za-z0-9_$]*$/.test(part));
       if (parts.includes('number') && aliases.includes('Sample')) {
         const sampleType = await resolveTypeAlias(file, 'Sample');
-        if (sampleType && /readonly\\s+number\\s*\\[\\]/.test(sampleType) && /Float64Array/.test(sampleType)) {
+        if (sampleType && /readonly\s+number\s*\[\]/.test(sampleType) && /Float64Array/.test(sampleType)) {
           field.kind = 'numberOrArray';
           field.itemKind = 'number';
         }
