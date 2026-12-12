@@ -181,7 +181,7 @@ export function markAffectedNotebookBlocksStale(blocks, change, datasetId) {
     if (!isAnalysisAffected(block.dependencies, change, datasetId)) return block;
     if (block.status === 'stale' && block.staleRevision === change.revision) return block;
     affectedCount += 1;
-    return { ...block, status: 'stale', staleRevision: change.revision };
+    return { ...block, status: 'stale', statusBeforeRun: null, staleRevision: change.revision };
   });
   return { blocks: next, affectedCount };
 }
