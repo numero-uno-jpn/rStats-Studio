@@ -595,5 +595,5 @@ test('ARIMA workflow fits a seasonal model and renders forecast intervals', asyn
   await expect(results).toContainText('AICc');
   await page.locator('#locale-select').selectOption('ja');
   await expect(results).toContainText('ARIMAモデルの推定結果');
-  await expect(results).toContainText('観測系列とARIMA予測');
+  await expect(results.locator('.arima-chart')).toHaveAttribute('aria-label', '観測系列とARIMA予測');
 });
