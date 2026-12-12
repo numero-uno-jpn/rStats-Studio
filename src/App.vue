@@ -2103,7 +2103,7 @@ function moveNotebookBlock(record, direction) {
   analysisHistory.value = moveBlock(analysisHistory.value, record.id, direction);
 }
 function openHistory(record) {
-  restoreAnalysisOptions(analysisOptionRefs, record.options);
+  restoreAnalysisOptions(analysisOptionRefs, toRaw(record.options));
   section.value = record.section;
   analysisResult.value = record;
   analysisError.value = '';
