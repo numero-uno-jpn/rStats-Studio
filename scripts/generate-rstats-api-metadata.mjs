@@ -357,21 +357,36 @@ async function resolveOptionField(file, field, seen, ownerTypeName, source) {
     }
   }
   if (field.kind === 'json') {
-    const aliasArray = field.type.match(/^([A-Z][A-Za-z0-9_$]*)\\s*\\|\\s*readonly\\s+([A-Z][A-Za-z0-9_$]*)\\[\\]$/);
-    if (aliasArray && aliasArray[1] === aliasArray[2]) {
-      const localAliasPattern = new RegExp('(?:export\\s+)?type\\s+' + escapeRegExp(aliasArray[1]) + '\\b\\s*=', 'm');
-      const localAliasMatch = localAliasPattern.exec(source || '');
-      const localAliasType = localAliasMatch
-        ? (source || '').slice(localAliasMatch.index + localAliasMatch[0].length, findStatementEnd(source, localAliasMatch.index + localAliasMatch[0].length)).trim()
-        : null;
-      const aliasType = localAliasType || await resolveTypeAlias(file, aliasArray[1]);
-      const values = aliasType
-        ? splitTopLevel(aliasType, '|').map(parseLiteralValue).filter((value) => typeof value === 'string')
-        : [];
-      if (values.length) {
+    // Resolve a closed string-literal alias used as either one value or a readonly array.
+    // Use the same import-following resolver as string aliases; do not depend on the alias
+    // being declared in the option interface's own source file.
+    const aliasArray = field.type.match(/^(?:readonly\\s+)?([A-Z][A-Za-z0-9_$]*)\\s*\\|\\s*readonly\\s+\\1\\s*\\[\\]$/)
+      || field.type.match(/^readonly\\s+([A-Z][A-Za-z0-9_$]*)\\s*\\[\\]\\s*\\|\\s*\\1$/);
+    if (aliasArray) {
+      const values = await resolveStringLiteralAlias(file, aliasArray[1]);
+      if (values?.length) {
         field.kind = 'stringOrArray';
         field.itemKind = 'string';
         field.suggestions = values;
+      }
+    }
+    // Sample is explicitly a homogeneous numeric vector (readonly number[] | Float64Array).
+    // A normal numeric array is a valid representation of either vector branch in the GUI.
+    if (field.kind === 'json') {
+      const parts = splitTopLevel(field.type, '|').map((part) => part.trim());
+      const aliases = parts.filter((part) => /^[A-Z][A-Za-z0-9_$]*$/.test(part));
+      if (parts.includes('number') && aliases.includes('Sample')) {
+        const sampleType = await resolveTypeAlias(file, 'Sample');
+        if (sampleType && /readonly\\s+number\\s*\\[\\]/.test(sampleType) && /Float64Array/.test(sampleType)) {
+          field.kind = 'numberOrArray';
+          field.itemKind = 'number';
+        }
+      } else if (parts.includes('boolean') && aliases.includes('Sample')) {
+        const sampleType = await resolveTypeAlias(file, 'Sample');
+        if (sampleType && /readonly\\s+number\\s*\\[\\]/.test(sampleType) && /Float64Array/.test(sampleType)) {
+          field.kind = 'booleanOrArray';
+          field.itemKind = 'number';
+        }
       }
     }
   }
