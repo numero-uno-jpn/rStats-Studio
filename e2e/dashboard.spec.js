@@ -306,3 +306,23 @@ test('CCF chart compares two numeric series with explicit lag and missing-data s
   await expect(controls.locator('label').filter({ hasText: '第1数値系列' })).toBeVisible();
   await expect(controls.locator('label').filter({ hasText: '第2数値系列' })).toBeVisible();
 });
+
+
+test('survival analysis fits Kaplan–Meier curves and renders confidence bands and a risk table', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const sidebar = page.locator('.sidebar');
+  await page.getByRole('searchbox').fill('kaplan meier');
+  await sidebar.getByRole('button', { name: 'Survival analysis' }).click();
+  await expect(page.locator('#survival-time-variable')).toHaveValue('followup');
+  await expect(page.locator('#survival-status-variable')).toHaveValue('event');
+  await expect(page.locator('#survival-group-variable')).toHaveValue('group');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const results = page.locator('.rstats-formatted-output');
+  await expect(results).toContainText('Survival fit summary', { timeout: 15000 });
+  const plot = page.locator('.survival-plot');
+  await expect(plot).toBeVisible();
+  await expect(plot.locator('svg')).toHaveAttribute('aria-label', /Kaplan–Meier survival curve/);
+  await expect(plot.locator('.survival-risk-table tbody tr')).toHaveCount(2);
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(plot).toContainText('リスク集合');
+});
