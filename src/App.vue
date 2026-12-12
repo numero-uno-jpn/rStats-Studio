@@ -402,12 +402,12 @@ function formatMetaRegressionSummary(fit, localeCode, exponentiate, moderatorNam
   const upper = Array.isArray(fit['ci.ub']) ? fit['ci.ub'] : [fit['ci.ub']];
   const names = fit.beta.rowNames || [];
   const rows = fit.beta.rows.map((row, i) => [names[i] || (i === 0 ? t('intercept') : moderatorName), fmt(row[0]), fmt(se[i]), fmt(lower[i]), fmt(upper[i]), fmt(z[i]), fmtP(p[i])].join('  |  '));
-  return [t('meta-regression'), t('studies') + ': ' + fit.k + '  |  ' + t('moderator') + ': ' + moderatorName,
+  return [t('meta-regression'), t('studies') + ': ' + fit.k + '  |  ' + t('metaRegressionModerator') + ': ' + moderatorName,
     [t('term'), t('estimate'), t('standardError'), t('lowerCI'), t('upperCI'), t('zStatistic'), t('p')].join('  | '),
     ...rows,
     t('metaResidualHeterogeneity') + ': Q = ' + nf.format(fit.QE) + ', p = ' + fmtP(fit.QEp) + '  |  ' + t('metaModeratorTest') + ': QM = ' + nf.format(fit.QM) + ', p = ' + fmtP(fit.QMp),
     t('tauSquared') + ': ' + nf.format(fit.tau2) + '  |  ' + t('iSquared') + ': ' + nf.format(fit.I2) + '%  |  ' + t('metaR2') + ': ' + (Number.isFinite(fit.R2) ? nf.format(fit.R2) + '%' : '—'),
-    ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\\n');
+    ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
 }
 function formatNetworkMetaSummary(fit, localeCode, exponentiate) {
   const t = createTranslator(localeCode);
