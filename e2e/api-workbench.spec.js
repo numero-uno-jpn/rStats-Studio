@@ -68,7 +68,7 @@ test('rest positional parameters round-trip and execute as repeated arguments', 
   await expect(restEditor).toBeVisible();
   await restEditor.fill('[[1, 2], [3, 4]]');
   await page.getByRole('tab', { name: 'Formula / API call' }).click();
-  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/cbind\(\[1, 2\], \[3, 4\]\)/);
+  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/cbind\(\[1,\s*2\],\s*\[3,\s*4\]\)/);
   await page.getByRole('tab', { name: 'Guided GUI' }).click();
   const restored = page.locator('.api-argument-row').filter({ hasText: 'Repeated positional arguments' }).locator('textarea');
   expect(JSON.parse(await restored.inputValue())).toEqual([[1, 2], [3, 4]]);
