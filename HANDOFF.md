@@ -446,3 +446,13 @@ CI run #788 (48917381200) is fully green: build job 150447673161 and deploy job 
 - CI run #817 (48918487765) is fully green: Node tests, production build, all 27 Playwright tests, artifact upload, and Pages deployment. Build job 150451499909 and deploy job 150451965447 succeeded.
 - Intermediate run #805 failed two browser assertions; both were addressed before #817. No outstanding test failures remain in the latest run.
 - Next: implement specialist ROC and ACF workflows with explicit, validated input contracts; keep survival and meta-analysis charts tied to their corresponding model fit workflows.
+
+
+### ROC chart workflow — verified CI #829
+
+- Latest ROC implementation commit: 05f0c0218935be8a839b034ccf529109198e0132.
+- Chart type ROC accepts a categorical binary outcome and numeric predictor. It validates exactly two observed levels, allows the user to choose the positive/case level and direction (auto, cases higher, cases lower), and displays the AUC.
+- Statistical fit: rStats.js /tests roc(response, predictor, options); plotting data: /plot rocPlotData(fit). Draws the curve, chance diagonal, and Youden-optimal point.
+- Labels/validation are localized across en, ja, zh, ko, es, de, fr, pt-BR. Browser coverage checks the workflow and Japanese labels.
+- CI run #829 (48919116223) fully green: Node tests, production build, browser tests, artifact upload, deployment. Build job 150453540235 and deploy job 150453868351.
+- Next: ACF/PACF from an explicitly chosen numeric series with a clear worksheet-order warning; then survival plots connected to fitted survival objects.
