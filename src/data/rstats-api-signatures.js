@@ -5,11 +5,14 @@ const primitiveUnionBranches = {
   nullableNumberOrString:['null','number','string'],
   nullableString:['null','string'],
   nullableBoolean:['null','boolean'],
+  nullableStringOrFalse:['false','null','string'],
   numberOrArray:['number','numberArray'],
   stringOrArray:['string','stringArray'],
   numberArrayOrString:['numberArray','string'],
   booleanOrNumber:['boolean','number'],
   booleanOrArray:['boolean','numberArray'],
+  booleanOrStringArray:['boolean','stringArray'],
+  booleanOrBooleanArray:['boolean','booleanArray'],
   numberOrString:['number','string'],
   numberOrBoolean:['number','boolean'],
   nullableStringOrArray:['null','string','stringArray'],
@@ -19,6 +22,7 @@ function primitiveBranches(field) {
   if (kind === 'array') {
     if (field.itemKind === 'number') return ['numberArray'];
     if (field.itemKind === 'string') return ['stringArray'];
+    if (field.itemKind === 'boolean') return ['booleanArray'];
     return null;
   }
   if (['number','string','boolean'].includes(kind)) return [kind];
@@ -104,7 +108,7 @@ export function getGeneratedOptionSchema(area, name) {
         return new Set(propertyValues.map((value) => JSON.stringify(value))).size === 1 ? propertyValues[0] : undefined;
       };
       let type = kinds.length === 1 ? kinds[0] : (mergePrimitiveUnionKind(variants) || 'json');
-      if (['array','numberOrArray','stringOrArray','numberArrayOrString','booleanOrArray','nullableStringOrArray'].includes(type) && itemKinds.length !== 1) type = 'json';
+      if (['array','numberOrArray','stringOrArray','numberArrayOrString','booleanOrArray','booleanOrStringArray','booleanOrBooleanArray','nullableStringOrArray'].includes(type) && itemKinds.length !== 1) type = 'json';
       if (type === 'record' && valueKinds.length !== 1) type = 'json';
       if (type === 'discriminatedUnion' && discriminators.length !== 1) type = 'json';
       if (children.length && kinds.every((kind) => kind === 'object' || kind === 'json')) type = 'object';
@@ -122,7 +126,7 @@ export function getGeneratedOptionSchema(area, name) {
         key,
         type,
         ...(type === 'discriminatedUnion' ? { discriminator:discriminators[0], variants:mergedVariants } : {}),
-        ...(['array','numberOrArray','stringOrArray','numberArrayOrString','booleanOrArray','nullableStringOrArray'].includes(type) ? { itemKind:itemKinds[0] } : {}),
+        ...(['array','numberOrArray','stringOrArray','numberArrayOrString','booleanOrArray','booleanOrStringArray','booleanOrBooleanArray','nullableStringOrArray'].includes(type) ? { itemKind:itemKinds[0] } : {}),
         ...(type === 'record' ? { valueKind:valueKinds[0], valueOptions } : {}),
         sourceType:sourceTypes.join(' | '),
         optional:variants.some((field) => field.optional),
