@@ -35,6 +35,26 @@ function unionValue(field) {
     ? value[field.discriminator] ?? ''
     : '';
 }
+function simpleUnionBranch(field) {
+  const value = valueAt(field.key);
+  if (field.type === 'nullableNumber') return value === null ? 'null' : typeof value === 'number' ? 'number' : '';
+  if (field.type === 'nullableString') return value === null ? 'null' : typeof value === 'string' ? 'string' : '';
+  if (field.type === 'nullableBoolean') return value === null ? 'null' : typeof value === 'boolean' ? 'boolean' : '';
+  if (field.type === 'numberOrArray') return Array.isArray(value) ? 'array' : typeof value === 'number' ? 'number' : '';
+  if (field.type === 'stringOrArray') return Array.isArray(value) ? 'array' : typeof value === 'string' ? 'string' : '';
+  return '';
+}
+function selectSimpleUnion(field, branch) {
+  const value = branch === 'null' ? 'null'
+    : branch === 'number' ? '0'
+      : branch === 'boolean' ? 'false'
+        : branch === 'string' ? ''
+          : branch === 'array' ? '[]' : '';
+  const type = branch === 'number' ? 'number'
+    : branch === 'boolean' ? 'boolean'
+      : branch === 'string' ? 'string' : 'json';
+  update(field, value, { ...field, type });
+}
 function selectedUnionVariant(field) {
   const value = unionValue(field);
   return field.variants?.find((variant) => String(variant.value) === String(value));
@@ -138,6 +158,30 @@ function forwardChange(change) {
             @change="forwardChange"
           />
         </details>
+      </div>
+      <div v-else-if="['nullableNumber','nullableString','nullableBoolean','numberOrArray','stringOrArray'].includes(field.type)" class="api-option-union">
+        <select :value="simpleUnionBranch(field)" @change="selectSimpleUnion(field,$event.target.value)">
+          <option value="">Use library default</option>
+          <option v-if="field.type==='nullableNumber' || field.type==='nullableString' || field.type==='nullableBoolean'" value="null">null</option>
+          <option v-if="field.type==='nullableNumber' || field.type==='numberOrArray'" value="number">Number</option>
+          <option v-if="field.type==='nullableString' || field.type==='stringOrArray'" value="string">String</option>
+          <option v-if="field.type==='nullableBoolean'" value="boolean">Boolean</option>
+          <option v-if="field.type==='numberOrArray' || field.type==='stringOrArray'" value="array">Array</option>
+        </select>
+        <input v-if="field.type==='nullableNumber' && simpleUnionBranch(field)==='number' || field.type==='numberOrArray' && simpleUnionBranch(field)==='number'" type="number" step="any" :value="valueAt(field.key)" @input="update(field,$event.target.value,{ ...field, type:'number' })" />
+        <input v-else-if="(field.type==='nullableString' || field.type==='stringOrArray') && simpleUnionBranch(field)==='string'" type="text" :value="valueAt(field.key)" @input="update(field,$event.target.value,{ ...field, type:'string' })" />
+        <select v-else-if="field.type==='nullableBoolean' && simpleUnionBranch(field)==='boolean'" :value="String(valueAt(field.key))" @change="update(field,$event.target.value,{ ...field, type:'boolean' })">
+          <option value="true">true</option>
+          <option value="false">false</option>
+        </select>
+        <div v-else-if="(field.type==='numberOrArray' || field.type==='stringOrArray') && simpleUnionBranch(field)==='array'" class="api-array-editor">
+          <div v-for="(item,index) in arrayValue(field.key)" :key="index" class="api-array-item">
+            <input v-if="field.itemKind==='number'" type="number" step="any" :value="item" :aria-label="field.key + ' ' + (index + 1)" @input="updateArrayItem(field,index,$event.target.value)" />
+            <input v-else type="text" :value="item" :aria-label="field.key + ' ' + (index + 1)" @input="updateArrayItem(field,index,$event.target.value)" />
+            <button type="button" class="api-array-remove" :aria-label="text.remove" @click="removeArrayItem(field,index)">×</button>
+          </div>
+          <button type="button" class="api-array-add" @click="addArrayItem(field)">＋ {{ text.addOption }}</button>
+        </div>
       </div>
       <div v-else-if="field.type==='discriminatedUnion'" class="api-option-union">
         <label>
