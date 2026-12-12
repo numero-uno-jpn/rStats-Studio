@@ -721,12 +721,14 @@ test('stationarity analysis displays non-seasonal and seasonal differencing reco
   await expect(results).toBeVisible();
   await expect(results).toContainText('Suggested non-seasonal differencing');
   await expect(results).toContainText('Suggested seasonal differencing');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('差分次数の推奨');
+  await expect(results).toContainText('非季節差分の推奨次数');
+  await expect(results.getByRole('button', { name: 'd・Dを手動ARIMA設定に反映' })).toBeVisible();
+  await page.locator('#locale-select').selectOption('en');
   const recommendedD = (await results.locator('.station-stats dd').nth(0).textContent()).trim();
   const recommendedSeasonalD = (await results.locator('.station-stats dd').nth(1).textContent()).trim();
   await page.getByRole('button', { name: 'Apply d and D to manual ARIMA settings' }).click();
   await expect(page.locator('#arima-d')).toHaveValue(recommendedD);
   await expect(page.locator('#arima-seasonal-d')).toHaveValue(recommendedSeasonalD);
-  await page.locator('#locale-select').selectOption('ja');
-  await expect(results).toContainText('差分次数の推奨');
-  await expect(results).toContainText('非季節差分の推奨次数');
 });
