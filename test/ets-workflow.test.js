@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ets, forecastEts, checkresiduals, accuracy, acf, pacf } from '@numero-uno-jpn/rstats/timeseries';
+import { ets, forecastEts, checkresiduals, accuracy, acf, pacf, tsCV } from '@numero-uno-jpn/rstats/timeseries';
 
 test('guided ETS options fit a bounded automatic model and produce forecast intervals', () => {
   const values = Array.from({ length: 36 }, (_, i) => {
@@ -23,4 +23,32 @@ test('guided ETS options fit a bounded automatic model and produce forecast inte
   assert.equal(residualAcf.acf.length, 13);
   assert.equal(residualPacf.acf.length, 12);
   assert.ok(forecast.mean.every(Number.isFinite));
+});
+
+
+test('rolling-origin tsCV preserves early missing origins and scores each horizon with accuracy()', () => {
+  const values = Array.from({ length:24 }, (_, i) => 40 + i * 0.7 + 2 * Math.sin((2 * Math.PI * i) / 12));
+  const initialWindow = 12, horizon = 3, frequency = 12;
+  let initialFit = null;
+  const errors = tsCV(values, (training, h) => {
+    if (training.length < initialWindow) return Array.from({ length:h }, () => NaN);
+    const fit = ets(training, { frequency, model:'ZZN', damped:false, ic:'aicc' });
+    if (training.length === initialWindow) initialFit = fit;
+    return forecastEts(fit, { h }).mean;
+  }, { h:horizon });
+  assert.equal(errors.length, values.length);
+  assert.ok(errors.slice(0, initialWindow - 1).every((row) => row.every(Number.isNaN)));
+  assert.ok(initialFit);
+  for (let k = 0; k < horizon; k++) {
+    const observed = [], predicted = [];
+    errors.forEach((row, origin) => {
+      const error = row[k], actual = values[origin + k + 1];
+      if (Number.isFinite(error) && Number.isFinite(actual)) { observed.push(actual); predicted.push(actual - error); }
+    });
+    const score = accuracy({ y:values.slice(0, initialWindow), fitted:initialFit.fitted }, {
+      frequency, test:{ y:observed, forecast:predicted },
+    });
+    assert.ok(observed.length > 0);
+    assert.ok(Number.isFinite(score.test.RMSE));
+  }
 });
