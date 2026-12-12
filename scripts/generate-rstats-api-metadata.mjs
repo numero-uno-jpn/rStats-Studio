@@ -311,6 +311,7 @@ async function buildMetadata() {
   let exportCount = 0, callableExportCount = 0, nonFunctionExportCount = 0;
   let signatureCount = 0, optionFieldCount = 0, uniqueOptionFieldCount = 0, optionKindConflictCount = 0;
   const optionKindConflictExamples = [];
+  const nestedOptionFields = [];
   let optionalParameterCount = 0, optionalPositionalParameterCount = 0, restParameterCount = 0;
   const restParameterExamples = [];
   const argumentKindCounts = Object.create(null);
@@ -375,6 +376,8 @@ async function buildMetadata() {
       }
       uniqueOptionFieldCount += methodFields.size;
       for (const [key, variants] of methodFields) {
+        const nested = variants.find((field) => field.children?.length);
+        if (nested) nestedOptionFields.push({ method:area + '/' + record.name, key, sourceType:nested.type, children:nested.children.map((child) => ({ key:child.key, type:child.type, children:(child.children || []).map((item) => item.key) })) });
         const kinds = [...new Set(variants.map((field) => field.kind || 'json'))];
         if (kinds.length > 1) {
           optionKindConflictCount += 1;
@@ -393,6 +396,7 @@ async function buildMetadata() {
   console.log('Parameter kinds per overload (including options-object slots): ' + JSON.stringify(argumentKindCounts));
   console.log('Positional argument kinds per overload (excluding options/control objects): ' + JSON.stringify(positionalArgumentKindCounts));
   console.log('Option field kinds per overload: ' + JSON.stringify(optionKindCounts));
+  console.log('Unique nested-object option fields: ' + JSON.stringify(nestedOptionFields));
   console.log('Unique method/option-key fields: ' + uniqueOptionFieldCount + '; repeated overload occurrences: ' + (optionFieldCount - uniqueOptionFieldCount) + '; keys with conflicting kinds: ' + optionKindConflictCount + '.');
   if (optionKindConflictExamples.length) console.log('Option kind conflict examples: ' + optionKindConflictExamples.join('; '));
   console.log('Optional parameters including options objects: ' + optionalParameterCount + '; optional positional parameters: ' + optionalPositionalParameterCount + '; rest parameters: ' + restParameterCount + '.');

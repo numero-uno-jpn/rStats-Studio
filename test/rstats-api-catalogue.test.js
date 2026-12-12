@@ -150,6 +150,14 @@ test('generated declaration metadata provides signatures and option fields', () 
     .find((item) => item.schema?.fields?.some((field) => field.children?.length));
   assert.ok(nestedOptionMethod, 'nested option interfaces should be resolved from declarations');
   assert.ok(nestedOptionMethod.schema.fields.some((field) => field.type === 'object' && field.children.length));
+  const assertUniqueNestedKeys = (fields, location) => {
+    assert.equal(new Set(fields.map((field) => field.key)).size, fields.length, 'nested option keys must be unique at ' + location);
+    for (const field of fields) if (field.children?.length) assertUniqueNestedKeys(field.children, location + '.' + field.key);
+  };
+  for (const area of apiAreas) for (const name of area.names) {
+    const schema = getGeneratedOptionSchema(area.id, name);
+    for (const field of schema?.fields || []) if (field.children?.length) assertUniqueNestedKeys(field.children, area.id + '/' + name + '.' + field.key);
+  }
   assert.ok(getGeneratedOptionSchema('regression','nls')?.fields.find((field) => field.key === 'control')?.children?.some((field) => field.key === 'maxiter'), 'NlsControl child fields must be resolved');
   const uniqueOptionFieldCount = apiAreas.reduce((sum, area) => sum + area.names.reduce((count, name) => count + (getGeneratedOptionSchema(area.id, name)?.fields.length || 0), 0), 0);
   assert.equal(uniqueOptionFieldCount, 2373, 'deduplicated method/key option-field count for pinned rStats.js 1.44.0');
