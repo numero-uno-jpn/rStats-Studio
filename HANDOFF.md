@@ -826,3 +826,18 @@ Add automatic ARIMA rolling-origin validation using rStats.js `autoArima()` and 
 ### Next autonomous task
 
 Add guided ARIMA residual diagnostics to the ARIMA forecasting result. Use the pinned rStats.js 1.44.0 `checkresiduals()`, `armaCoefficients()`, `acf()`, `pacf()`, and `accuracy()` APIs. Confirm the model degrees-of-freedom contract and residual missing-value behavior; render Ljung–Box results, in-sample accuracy, and ACF/PACF plots. Do not recalculate any diagnostic statistic in Studio. Add reference Node tests and localized Playwright coverage.
+
+
+## ARIMA residual diagnostics — verified checkpoint (2026-12-12)
+
+- Verified implementation head: `1d86f5ab6e58e207c72732176be5bc5bea05e8f0`.
+- ARIMA results now include Ljung–Box diagnostics, in-sample forecast accuracy, residual ACF, and residual PACF. All numerical results are produced by the pinned rStats.js 1.44.0 engine.
+- The Ljung–Box test uses `checkresiduals()` with ARMA degrees of freedom calculated from the first four `fit.arma` entries (p + q + P + Q). The internal `armaCoefficients()` helper is not exported by the public timeseries entry point, so Studio deliberately does not import it.
+- Accuracy uses `accuracy({ y: fit.series, fitted: fit.fitted }, { frequency })`. ACF/PACF use the fitted residuals with `naAction: 'pass'`; the engine's missing-pair policy is preserved. Diagnostic failures are isolated so they do not discard an otherwise successful forecast.
+- Node coverage checks the Ljung–Box df, in-sample accuracy, ACF/PACF lengths, and a seasonal ARIMA fixture with finite residual correlation values. Playwright verifies both charts, diagnostic labels, and Japanese localization.
+- GitHub Actions run `48947497861` passed Node tests, Vite build, browser tests, Pages artifact upload, and deployment. Run `48947501227` also passed Node tests, build, and browser tests.
+- ARIMA residual diagnostics are implemented and deployed.
+
+### Next autonomous task
+
+Build a forecast benchmark/comparison workflow. Audit the pinned rStats.js 1.44.0 signatures for `meanf`, `rwf`, `naive`, `snaive`, `ses`, `holt`, `hw`, `thetaf`, `stlf`, `accuracy`, and `dmTest`. Provide a GUI to select baseline methods, training/holdout split, seasonal frequency, forecast horizon, and method-specific options. Keep all model fitting, forecasts, accuracy, and Diebold–Mariano tests in rStats.js; show horizon-aware comparisons and clearly handle methods that cannot fit the selected data.

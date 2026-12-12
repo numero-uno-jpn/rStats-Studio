@@ -755,3 +755,15 @@ Next: add automatic ARIMA model selection to rolling-origin validation using rSt
 - Verified branch head: `7bfa2d110670b964a1470389c835f4d3a62dd5a8`. Automatic ARIMA rolling-origin validation is implemented and deployed.
 
 Next: add guided ARIMA residual diagnostics using rStats.js `checkresiduals()`, `armaCoefficients()`, `acf()`, `pacf()`, and `accuracy()`; verify residual degrees of freedom and missing-data behavior before rendering diagnostic output.
+
+
+### ARIMA residual diagnostics — verified and deployed (2026-12-12)
+
+- Added Ljung–Box residual testing, in-sample accuracy metrics, residual ACF and PACF charts to ARIMA results.
+- Used rStats.js 1.44.0 `checkresiduals()`, `accuracy()`, `acf()`, and `pacf()`; ARMA degrees of freedom are the sum of p, q, P, and Q from `fit.arma` (the internal `armaCoefficients()` helper is not a public entry-point export).
+- Preserved engine missing-value behavior: Ljung–Box trims leading/trailing missing residuals and interpolates internal gaps; ACF/PACF use pairwise missing handling through `naAction: 'pass'`. Diagnostic exceptions are isolated from forecast success.
+- Added Node tests for degrees of freedom, finite accuracy, ACF/PACF outputs, and a seasonal ARIMA sample. Playwright verifies both diagnostic charts and Japanese translations.
+- GitHub Actions run `48947497861` passed Node tests, production build, browser suite, Pages artifact upload, and deployment. Run `48947501227` passed the pull-request build and browser suite.
+- Verified source head: `1d86f5ab6e58e207c72732176be5bc5bea05e8f0`. Diagnostics are implemented and deployed.
+
+Next: create a forecast benchmark/comparison workflow using rStats.js baseline forecasters (`meanf`, `rwf`, `naive`, `snaive`, `ses`, `holt`, `hw`, `thetaf`, `stlf`), `accuracy()`, and `dmTest()`. Audit exact API signatures and missing-data/holdout behavior before building the GUI.
