@@ -1052,3 +1052,22 @@ Current branch remains `work/vue3-dashboard-foundation`; PR #1 remains draft. Ne
 - Latest source commit before this documentation checkpoint: `34cb2e3085e8c870ef81be90324e1b10f3668a9d`; latest docs checkpoint: `b99b9d83750dc5b1b7d808c87737757ea47d50ab`.
 - Recheck current-head push and PR workflows. Prior head `33f6a871b125f281239c8aa0daf190c6b23a83c5` passed push tests/build/browser/deploy; PR browser job was still in progress. Do not mark the current head verified until it completes.
 
+
+
+## API option Union audit — COMPLETE (2026-12-12)
+
+The requested audit is complete. Do not restart the baseline audit.
+
+- Baseline: 104 unique option fields across 58 declaration types; 112 raw union occurrences.
+- Final: 54 unique JSON-fallback union fields across 27 declaration types; 58 raw union occurrences.
+- 50 unique fields were promoted to declaration-aware typed controls. The two spline boundary-knot tuple/vector unions were also safely collapsed to numeric arrays because the tuple branch is a subset of the vector branch.
+- Complete remaining-field inventory and per-type rationale: `docs/API_UNION_AUDIT.generated.json` and `docs/API_UNION_AUDIT.md`.
+- Updated overall API snapshot and kind counts: `docs/RSTATS_API_INVENTORY.md`.
+- All remaining JSON unions are intentionally retained for heterogeneous/nullable arrays, matrices and data frames, callbacks, tuples, and structured object alternatives. The JSON editor preserves the full API contract.
+- Source implementation head `a678741c937e7a28e7431ccd01df2c0e887ebfa3` passed push run `48970036378` (Node tests, Vite build, Playwright, Pages deployment) and PR run `48970039913` (Node tests, build, Playwright).
+- The branch is still `work/vue3-dashboard-foundation`; PR #1 is draft and unmerged. Never merge or push to `main` without explicit authorization.
+
+### If continuing later
+1. Check current PR head and latest Actions after the documentation-only commits.
+2. Do not convert the 54 remaining JSON unions unless a dedicated editor can preserve every branch exactly.
+3. If implementing such editors later, prioritize per-item nullable/mixed primitive arrays, fixed tuples, matrix inputs, and structured family/scope objects, with declaration, round-trip, malformed-input, and real-engine tests.
