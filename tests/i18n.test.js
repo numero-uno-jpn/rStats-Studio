@@ -10,6 +10,8 @@ const requiredUiKeys = [
   'invalid', 'q1', 'q3', 'iqr', 'mad', 'skewness', 'kurtosis', 'outlierCount',
   'shapiroWilk', 'normalityHint', 'normalitySampleSize', 'normalityConstant',
   'normalReferenceCurve', 'normalReferenceDescription', 'normalReferenceUnavailable',
+  'distribution', 'parameters', 'logLik', 'fitNormal', 'fitExponential', 'fitLognormal',
+  'distributionFitTitle', 'distributionFitHint', 'fitReasonSupport', 'fitReasonDegenerate', 'fitReasonLikelihood',
 ];
 
 test('all eight rStats.js locales have the required Studio UI translations', () => {
