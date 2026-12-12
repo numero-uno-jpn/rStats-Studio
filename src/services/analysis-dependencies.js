@@ -175,13 +175,19 @@ export function isAnalysisAffected(dependencies, change, datasetId = null) {
   return false;
 }
 
+export function mergeRecalculationQueue(pendingIds, affectedIds) {
+  return [...new Set([...(pendingIds || []), ...(affectedIds || [])])];
+}
+
 export function markAffectedNotebookBlocksStale(blocks, change, datasetId) {
   let affectedCount = 0;
+  const affectedIds = [];
   const next = blocks.map((block) => {
     if (!isAnalysisAffected(block.dependencies, change, datasetId)) return block;
     if (block.status === 'stale' && block.staleRevision === change.revision) return block;
     affectedCount += 1;
+    affectedIds.push(block.id);
     return { ...block, status: 'stale', statusBeforeRun: null, staleRevision: change.revision, errorMessage: null };
   });
-  return { blocks: next, affectedCount };
+  return { blocks: next, affectedCount, affectedIds };
 }
