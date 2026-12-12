@@ -326,6 +326,42 @@ test('boolean-or-vector options preserve the selected primitive branch', async (
 });
 
 
+test('null, false, and zero option values survive Formula round-trip', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('.api-area-select select').selectOption('tests');
+  await page.locator('.api-search input').fill('pwrTTest');
+  await page.locator('.api-method').filter({ hasText: /^pwrTTest/ }).first().click();
+
+  const sampleSize = page.locator('.api-option-field[data-option-key="n"]');
+  await sampleSize.locator('[data-option-enabled="n"]').check();
+  await expect(sampleSize.locator('select')).toHaveValue('null');
+  const effectSize = page.locator('.api-option-field[data-option-key="d"]');
+  await effectSize.locator('[data-option-enabled="d"]').check();
+  await effectSize.locator('select').first().selectOption('number');
+  await effectSize.locator('input[type="number"]').fill('0');
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ n:null, d:0 });
+
+  await page.getByRole('tab', { name:'Formula / API call' }).click();
+  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/"n":null/);
+  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/"d":0/);
+  await page.getByRole('tab', { name:'Guided GUI' }).click();
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ n:null, d:0 });
+
+  await page.locator('.api-area-select select').selectOption('linalg');
+  await page.locator('.api-search input').fill('prcomp');
+  await page.locator('.api-method').filter({ hasText: /^prcomp/ }).click();
+  const center = page.locator('.api-option-field[data-option-key="center"]');
+  await center.locator('[data-option-enabled="center"]').check();
+  await center.locator('select').first().selectOption('boolean');
+  await center.locator('select').last().selectOption('false');
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ center:false });
+  await page.getByRole('tab', { name:'Formula / API call' }).click();
+  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/"center":false/);
+  await page.getByRole('tab', { name:'Guided GUI' }).click();
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ center:false });
+});
+
+
 test('effect-size aliases preserve number, null, and named string alternatives', async ({ page }) => {
   await openApiWorkbench(page);
   await page.locator('.api-area-select select').selectOption('tests');
