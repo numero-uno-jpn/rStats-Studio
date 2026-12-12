@@ -127,6 +127,19 @@ test('factanal inline control keeps numeric arrays in a JSON editor', async ({ p
   await expect(control.locator('.api-option-child[data-option-key="start"] textarea')).toBeVisible();
 });
 
+test('closed string aliases become selects while object unions remain JSON', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('.api-area-select select').selectOption('tests');
+  await page.locator('.api-search input').fill('tTest');
+  await page.getByRole('button', { name: 'tTest Guided' }).click();
+  const alternative = page.locator('.api-option-field[data-option-key="alternative"] select');
+  await expect(alternative).toBeVisible();
+  await expect(alternative.locator('option')).toHaveText(['Use library default','two.sided','less','greater','two','l','g']);
+  await page.locator('.api-search input').fill('glm');
+  await page.getByRole('button', { name: 'glm Guided' }).click();
+  await expect(page.locator('.api-option-field[data-option-key="link"] textarea')).toBeVisible();
+});
+
 test('Formula mode supports safe callbacks for numerical integration', async ({ page }) => {
   await openApiWorkbench(page);
   await page.getByRole('tab', { name: 'Formula / API call' }).click();

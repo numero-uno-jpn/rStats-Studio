@@ -242,6 +242,61 @@ function parseField(segment, source, bodyStart) {
   }
   return { key:name, optional:Boolean(match[2]), type, kind, values:[...new Set(literals)], default:parseDefault(description), description, ...(children.length ? { children } : {}) };
 }
+async function resolveStringLiteralUnion(file, type, seen = new Set()) {
+  const parts = splitTopLevel(type, '|').map((part) => part.trim());
+  if (!parts.length) return null;
+  const values = [];
+  for (const part of parts) {
+    const literal = part.match(/^["']([^"']*)["']$/);
+    if (literal) { values.push(literal[1]); continue; }
+    if (part === 'undefined') continue;
+    if (/^[A-Z][A-Za-z0-9_$]*$/.test(part)) {
+      const aliasValues = await resolveStringLiteralAlias(file, part, new Set(seen));
+      if (!aliasValues?.length) return null;
+      values.push(...aliasValues);
+      continue;
+    }
+    return null;
+  }
+  return values.length ? [...new Set(values)] : null;
+}
+async function resolveStringLiteralAlias(file, typeName, seen = new Set()) {
+  const key = file + '::literal::' + typeName;
+  if (seen.has(key)) return null;
+  seen.add(key);
+  let source;
+  try { source = await readText(file); } catch { return null; }
+  const aliasPattern = new RegExp('(?:export\\s+)?type\\s+' + escapeRegExp(typeName) + '\\b\\s*=', 'm');
+  const match = aliasPattern.exec(source);
+  if (match) {
+    const valueStart = match.index + match[0].length;
+    const end = findStatementEnd(source, valueStart);
+    return resolveStringLiteralUnion(file, source.slice(valueStart, end).trim(), seen);
+  }
+  const target = parseImports(source, file).get(typeName);
+  return target ? resolveStringLiteralAlias(target, typeName, seen) : null;
+}
+async function resolveOptionField(file, field, seen, ownerTypeName) {
+  if (field.kind === 'json') {
+    const values = await resolveStringLiteralUnion(file, field.type);
+    if (values?.length) {
+      field.kind = 'select';
+      field.values = values;
+    }
+  }
+  if (!field.children?.length) {
+    const nestedTypes = optionTypeNames(field.type);
+    const children = [];
+    for (const nestedType of nestedTypes) {
+      if (nestedType !== ownerTypeName) children.push(...await resolveOptionType(file, nestedType, new Set(seen)));
+    }
+    if (children.length) {
+      field.kind = 'object';
+      field.children = [...new Map(children.map((child) => [child.key, child])).values()];
+    }
+  }
+  for (const child of field.children || []) await resolveOptionField(file, child, new Set(seen), ownerTypeName);
+}
 async function resolveOptionType(file, typeName, seen = new Set()) {
   const key = file + '::' + typeName;
   if (seen.has(key)) return [];
@@ -285,17 +340,7 @@ async function resolveOptionType(file, typeName, seen = new Set()) {
   const unique = new Map();
   for (const field of fields) unique.set(field.key, field);
   const resolvedFields = [...unique.values()];
-  for (const field of resolvedFields) {
-    const nestedTypes = optionTypeNames(field.type);
-    const children = [];
-    for (const nestedType of nestedTypes) {
-      if (nestedType !== typeName) children.push(...await resolveOptionType(file, nestedType, new Set(seen)));
-    }
-    if (children.length) {
-      field.kind = 'object';
-      field.children = [...new Map(children.map((child) => [child.key, child])).values()];
-    }
-  }
+  for (const field of resolvedFields) await resolveOptionField(file, field, seen, typeName);
   return resolvedFields;
 }
 function optionTypeNames(type) {
