@@ -201,7 +201,7 @@ CI for the final head containing this checkpoint is pending. Exact post-generato
 
 ### CI verification
 
-Current implementation head: `a678741c937e7a28e7431ccd01df2c0e887ebfa3`.
+Verified implementation source head: `a678741c937e7a28e7431ccd01df2c0e887ebfa3`. Subsequent commits only refreshed audit/inventory/progress documentation.
 
 - Push workflow `48970036378`: Node tests, production build, browser suite, Pages artifact, and deployment all passed.
 - Pull-request workflow `48970039913`: Node tests, production build, and browser suite passed.
