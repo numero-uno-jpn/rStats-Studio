@@ -924,7 +924,7 @@ test('fixed and automatic ARIMA use selected external regressors and future regr
   const futureXreg=page.locator('#fc-arima-future-xreg');
   await expect(futureXreg).toHaveValue(/\d+\.\d+,\s*\d+\.\d+/);
   const validFutureXreg=await futureXreg.inputValue();
-  await futureXreg.fill(validFutureXreg.replace(/\r?\n/, '\\n\\n'));
+  await futureXreg.fill(validFutureXreg.replace(/\r?\n/, '\n\n'));
   await page.locator('.run-button').click();
   await expect(page.locator('.error-banner')).toContainText('External regressors');
   await futureXreg.fill(validFutureXreg);
