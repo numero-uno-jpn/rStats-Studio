@@ -498,6 +498,7 @@ function setLocale(value) {
   document.documentElement.lang = value;
 }
 function navigate(id) {
+  analysisExecutionSequence += 1;
   section.value = id;
   mobileNavOpen.value = false;
   analysisResult.value = null;
@@ -2161,6 +2162,7 @@ function rerunNotebookBlock(record = analysisResult.value) {
   runAnalysis({ targetRecordId: record.id });
 }
 function openHistory(record) {
+  analysisExecutionSequence += 1;
   restoreAnalysisOptions(analysisOptionRefs, toRaw(record.options));
   section.value = record.section;
   analysisResult.value = record;
