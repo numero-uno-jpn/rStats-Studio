@@ -371,3 +371,24 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   await expect(diagnostics).toContainText('比例ハザード性の診断');
   await expect(diagnostics.locator('.cox-zph-table')).toContainText('全体');
 });
+
+
+test('generalized linear model builds a formula and renders coefficients and residual diagnostics', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const sidebar = page.locator('.sidebar');
+  await page.getByRole('searchbox').fill('generalized linear model');
+  await sidebar.getByRole('button', { name: 'Generalized linear model' }).click();
+  await expect(page.locator('#glm-formula')).toHaveValue('v4 ~ v3');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Generalized linear model', { timeout: 15000 });
+  const results = page.locator('.glm-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.glm-table tbody tr')).toHaveCount(2);
+  const plot = results.locator('.glm-plot-host');
+  await expect.poll(async () => (await plot.getAttribute('data-rendered')) || (await plot.getAttribute('data-render-error'))).toBe('true');
+  await expect(plot.locator('svg')).toHaveAttribute('role', 'img');
+  await page.locator('#glm-family').selectOption('binomial');
+  await expect(page.locator('#glm-link')).toHaveValue('logit');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('モデル係数');
+});
