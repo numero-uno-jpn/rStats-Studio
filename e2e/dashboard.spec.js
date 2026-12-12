@@ -901,8 +901,8 @@ test('fixed and automatic ARIMA join rolling-origin comparison with prediction i
   const results=page.locator('.forecast-comparison-results');
   await expect(results).toBeVisible({timeout:60000});
   await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
-  const arimaRows=results.locator('.forecast-future-table tbody tr').filter({hasText:/^arima\\s/});
-  const autoRows=results.locator('.forecast-future-table tbody tr').filter({hasText:/^auto-arima\\s/});
+  const arimaRows=results.locator('.forecast-future-table tbody tr').filter({hasText:/^arima\s/});
+  const autoRows=results.locator('.forecast-future-table tbody tr').filter({hasText:/^auto-arima\s/});
   await expect(arimaRows).toHaveCount(6);
   await expect(autoRows).toHaveCount(6);
   await expect(arimaRows.first().locator('td').nth(2)).not.toHaveText('—');
