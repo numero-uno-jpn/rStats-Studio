@@ -1881,10 +1881,15 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
             <div v-for="key in ['n','missing','invalid','mean','sd','median','min','q1','q3','max','iqr','mad','skewness','kurtosis','outlierCount']" :key="key"><span>{{ t(key) }}</span><strong>{{ ['n','missing','invalid','outlierCount'].includes(key) ? selectedSummary[key] : formatNumber(selectedSummary[key]) }}</strong></div>
           </div>
           <div v-if="selectedNormality" class="worksheet-normality">
-            <strong>{{ t('shapiroWilk') }}</strong>
-            <span v-if="selectedNormality.available">W = {{ formatNumber(selectedNormality.result.statistic) }} · {{ t('p') }} = {{ formatPValue(selectedNormality.result.pValue, locale) }}</span>
-            <span v-else>{{ t(selectedNormality.reason === 'constant' ? 'normalityConstant' : 'normalitySampleSize') }}</span>
-            <p>{{ t('normalityHint') }}</p>
+            <strong>{{ t('normalitySuiteTitle') }}</strong>
+            <div class="normality-test-grid">
+              <div v-for="item in selectedNormality.tests" :key="item.id">
+                <span>{{ t(item.labelKey) }}</span>
+                <span v-if="item.available">{{ item.result.statisticName }} = {{ formatNumber(item.result.statistic) }} · {{ t('p') }} = {{ formatPValue(item.result.pValue, locale) }}</span>
+                <span v-else>{{ t(item.reason === 'constant' ? 'normalityConstant' : 'normalityTestSampleSize') }}</span>
+              </div>
+            </div>
+            <p>{{ t('normalitySuiteHint') }}</p>
           </div>
           <div v-else-if="summaryStatus==='error'" class="worksheet-stat-loading">{{ t('summaryError') }}</div>
           <div v-else-if="selectedFrequencySummary" class="worksheet-stat-grid">
@@ -2395,10 +2400,15 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <template v-if="analysisResult&&!stale">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
           <div v-if="analysisResult.result.kind==='descriptives' && analysisResult.result.normality" class="worksheet-normality">
-            <strong>{{ t('shapiroWilk') }}</strong>
-            <span v-if="analysisResult.result.normality.available">W = {{ formatNumber(analysisResult.result.normality.result.statistic) }} · {{ t('p') }} = {{ formatPValue(analysisResult.result.normality.result.pValue, locale) }}</span>
-            <span v-else>{{ t(analysisResult.result.normality.reason === 'constant' ? 'normalityConstant' : 'normalitySampleSize') }}</span>
-            <p>{{ t('normalityHint') }}</p>
+            <strong>{{ t('normalitySuiteTitle') }}</strong>
+            <div class="normality-test-grid">
+              <div v-for="item in analysisResult.result.normality.tests" :key="item.id">
+                <span>{{ t(item.labelKey) }}</span>
+                <span v-if="item.available">{{ item.result.statisticName }} = {{ formatNumber(item.result.statistic) }} · {{ t('p') }} = {{ formatPValue(item.result.pValue, locale) }}</span>
+                <span v-else>{{ t(item.reason === 'constant' ? 'normalityConstant' : 'normalityTestSampleSize') }}</span>
+              </div>
+            </div>
+            <p>{{ t('normalitySuiteHint') }}</p>
           </div>
           <section v-if="analysisResult.result.kind==='descriptives' && analysisResult.result.distributionFits" class="distribution-fit-panel">
             <h3>{{ t('distributionFitTitle') }}</h3>
