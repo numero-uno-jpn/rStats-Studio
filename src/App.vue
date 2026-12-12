@@ -1886,7 +1886,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
             <div class="normality-test-grid">
               <div v-for="item in selectedNormality.tests" :key="item.id">
                 <span>{{ t(item.labelKey) }}</span>
-                <span v-if="item.available">{{ item.result.statisticName }} = {{ formatNumber(item.result.statistic) }} · {{ t('p') }} = {{ formatPValue(item.result.pValue, locale) }}</span>
+                <span v-if="item.available">{{ item.result.statisticName }} = {{ formatNumber(item.result.statistic) }} · {{ t('p') }} = {{ formatPValue(item.result.pValue, locale) }}<small v-if="item.result.warnings?.length">{{ t('normalityApproximationWarning') }}</small></span>
                 <span v-else>{{ t(item.reason === 'constant' ? 'normalityConstant' : 'normalityTestSampleSize') }}</span>
               </div>
             </div>
@@ -2406,7 +2406,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
             <div class="normality-test-grid">
               <div v-for="item in analysisResult.result.normality.tests" :key="item.id">
                 <span>{{ t(item.labelKey) }}</span>
-                <span v-if="item.available">{{ item.result.statisticName }} = {{ formatNumber(item.result.statistic) }} · {{ t('p') }} = {{ formatPValue(item.result.pValue, locale) }}</span>
+                <span v-if="item.available">{{ item.result.statisticName }} = {{ formatNumber(item.result.statistic) }} · {{ t('p') }} = {{ formatPValue(item.result.pValue, locale) }}<small v-if="item.result.warnings?.length">{{ t('normalityApproximationWarning') }}</small></span>
                 <span v-else>{{ t(item.reason === 'constant' ? 'normalityConstant' : 'normalityTestSampleSize') }}</span>
               </div>
             </div>
