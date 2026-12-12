@@ -459,7 +459,7 @@ async function runAnalysis() {
       if (['binomial', 'quasibinomial'].includes(glmFamily.value) && (observed.some((value) => value !== 0 && value !== 1) || new Set(observed).size !== 2)) throw new Error(t('glmBinaryRequired'));
       if (['poisson', 'quasipoisson'].includes(glmFamily.value) && observed.some((value) => value < 0 || !Number.isInteger(value))) throw new Error(t('glmCountRequired'));
       if (['Gamma', 'inverse.gaussian'].includes(glmFamily.value) && observed.some((value) => value <= 0)) throw new Error(t('glmPositiveRequired'));
-      if (!glmFormula.value.trim()) throw new Error(t('coxFormulaRequired'));
+      if (!glmFormula.value.trim()) throw new Error(t('glmFormulaRequired'));
       const { data } = toAnalysisData(dataset.value);
       const fit = api.tests.glm(glmFormula.value, data, { family: glmFamily.value, link: glmLink.value, naAction: 'omit' });
       const summary = api.tests.glmSummary(fit);
