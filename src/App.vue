@@ -424,7 +424,9 @@ async function runAnalysis() {
       if (!coxFormula.value.trim()) throw new Error(t('coxFormulaRequired'));
       const confLevel = Number(coxConfLevel.value);
       if (!(confLevel > 0 && confLevel < 1)) throw new Error(t('coxConfLevelInvalid'));
-      const fit = api.tests.coxph(coxFormula.value, toAnalysisData(dataset.value), {
+      const analysisFrame = toAnalysisData(dataset.value);
+      const formulaData = Object.fromEntries(dataset.value.variables.map((variable) => [variable.name, analysisFrame.data[analysisFrame.keyFor(variable.id)]]));
+      const fit = api.tests.coxph(coxFormula.value, formulaData, {
         ties: coxTies.value,
         confLevel,
         robust: coxRobust.value,
