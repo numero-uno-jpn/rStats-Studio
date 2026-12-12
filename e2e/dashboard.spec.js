@@ -596,4 +596,17 @@ test('ARIMA workflow fits a seasonal model and renders forecast intervals', asyn
   await page.locator('#locale-select').selectOption('ja');
   await expect(results).toContainText('ARIMAモデルの推定結果');
   await expect(results.locator('.arima-chart')).toHaveAttribute('aria-label', '観測系列とARIMA予測');
+  await page.locator('#locale-select').selectOption('en');
+  await page.locator('#arima-mode').selectOption('auto');
+  await page.locator('#arima-nmodels').fill('12');
+  await page.locator('#arima-max-p').fill('2');
+  await page.locator('#arima-max-q').fill('2');
+  await page.locator('#arima-max-seasonal-p').fill('1');
+  await page.locator('#arima-max-seasonal-q').fill('1');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('ARIMA forecasting', { timeout: 20000 });
+  await expect(results.locator('.arima-search-trace')).toBeVisible();
+  await expect.poll(async () => results.locator('.arima-trace-table tbody tr').count()).toBeGreaterThan(0);
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('自動ARIMA探索の履歴');
 });
