@@ -116,7 +116,7 @@ test('coxme inline control exposes only iterMax', async ({ page }) => {
   await expect(control.locator('.api-option-child[data-option-key="eps"]')).toHaveCount(0);
 });
 
-test('factanal inline control keeps numeric arrays in a JSON editor', async ({ page }) => {
+test('factanal inline control exposes numeric arrays as typed list controls', async ({ page }) => {
   await openApiWorkbench(page);
   await page.locator('.api-area-select select').selectOption('tests');
   await page.locator('.api-search input').fill('factanal');
@@ -124,7 +124,10 @@ test('factanal inline control keeps numeric arrays in a JSON editor', async ({ p
   const control = page.locator('.api-option-field[data-option-key="control"]');
   await control.locator('.api-option-nested summary').click();
   await expect(control.locator('.api-option-child[data-option-key="lower"] input[type="number"]')).toBeVisible();
-  await expect(control.locator('.api-option-child[data-option-key="start"] textarea')).toBeVisible();
+  const start = control.locator('.api-option-child[data-option-key="start"]');
+  await expect(start.locator('.api-array-editor')).toBeVisible();
+  await expect(start.locator('input[type="number"]')).toHaveCount(0);
+  await expect(start.locator('.api-array-add')).toBeVisible();
 });
 
 test('closed string aliases become selects while object unions remain JSON', async ({ page }) => {
@@ -162,9 +165,9 @@ test('primitive numeric arrays use editable typed list controls and preserve For
   await expect(start.locator('.api-array-editor')).toBeVisible();
   await start.locator('.api-array-add').click();
   await start.locator('input[type="number"]').last().fill('0.25');
-  await expect(page.locator('.api-options textarea')).toHaveValue(/"control"\s*:\s*\{[^}]*"start"\s*:\s*\[0\.25\]/);
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ control:{ start:[0.25] } });
   await page.getByRole('tab', { name: 'Formula / API call' }).click();
-  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/"control":\{"start":\[0\.25\]/);
+  await expect(page.locator('.api-formula-editor textarea')).toContainText('{"control":{"start":[0.25]}}');
   await page.getByRole('tab', { name: 'Guided GUI' }).click();
   await expect(start.locator('input[type="number"]').last()).toHaveValue('0.25');
 });
