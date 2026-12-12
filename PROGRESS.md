@@ -243,3 +243,16 @@ Next autonomous step: run CI for the new branch head, fix any template/runtime i
 Recovery details: the failed run was not a build/compiler problem. Its only failure was a DOM class contract mismatch in `e2e/api-workbench.spec.js:79-90`; preserve both `.api-option-field` and `.api-option-child` selectors when refactoring nested controls. The full logs are available from GitHub Actions run 48908165606, job 150416420785.
 
 Next action: inspect the push workflow for the latest branch HEAD. If pending, continue independent repository inspection; when complete, fetch job logs and address any failures before starting a new feature.
+
+
+## Recursive option editor: nested-value propagation verified — 2026-12-12
+
+- [x] Fixed the remaining browser failure in recursive nested option editing. The child field was rendered correctly, but scalar inputs only emitted on `change`; switching number/string controls to `input` makes the parent options serializer receive edits immediately.
+- [x] The earlier run `48908483333` confirmed the selector compatibility fix but failed at `e2e/api-workbench.spec.js:90`: after filling nested `control.maxiter`, the raw options JSON remained `{}`. Node tests and production build passed; 16/17 browser tests passed.
+- [x] Fix commit: `07eaf4b2c4c5944cc1d356a9d34c4b1adca36d61` (`src/components/ApiOptionFields.vue`).
+- [x] Full GitHub Actions run `48908677251` passed: dependency audit (0 vulnerabilities), Node tests, Vite production build, all **17/17 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150418109665`; deploy job `150418435899`.
+- [x] Recursive option controls now have browser-verified nested scalar propagation while the raw JSON editor and generic key/value builder remain available.
+
+### Next autonomous work
+
+Audit the generated option and argument metadata for the 17 rStats.js entry points, then improve high-value input schemas and add parity tests. Preserve ambiguous overload fields as JSON unless the declarations support a safe narrower control. After that, continue specialist result/plot workflows and binary import fixtures. Do not claim complete API coverage from schema extraction alone.
