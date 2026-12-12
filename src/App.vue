@@ -1103,14 +1103,14 @@ async function runAnalysis() {
       if(!selected.length)throw new Error(t('spectrumNoSeries'));
       if(spectrumMethod.value==='ar'&&selected.length!==1)throw new Error(t('spectrumOnlyOneAr'));
       const frequency=Number(spectrumFrequency.value),taper=Number(spectrumTaper.value),pad=Number(spectrumPad.value);
-      if(!Number.isInteger(frequency)||frequency<1||!Number.isFinite(taper)||taper<0||taper>0.5||!Number.isFinite(pad)||pad<0)throw new Error(t('spectrumInvalidOptions'));
+      if(!Number.isFinite(frequency)||frequency<=0||!Number.isFinite(taper)||taper<0||taper>0.5||!Number.isFinite(pad)||pad<0)throw new Error(t('spectrumInvalidOptions'));
       const columns=selected.map((variable)=>dataset.value.rows.map((row)=>row[variable.name]===null||row[variable.name]===undefined||row[variable.name]===''?NaN:Number(row[variable.name])));
       if(columns.some((values)=>values.some((v)=>!Number.isFinite(v)&&!Number.isNaN(v))))throw new Error(t('spectrumInvalidOptions'));
       const timeSeriesApi=await loadRStatsTimeSeries();
       let spectralResult,methodName;
       if(spectrumMethod.value==='ar'){
         const nFreq=Number(spectrumNFreq.value),orderText=String(spectrumArOrder.value).trim(),order=orderText===''?undefined:Number(orderText);
-        if(!Number.isInteger(nFreq)||nFreq<2||(order!==undefined&&(!Number.isInteger(order)||order<1)))throw new Error(t('spectrumInvalidOptions'));
+        if(!Number.isInteger(nFreq)||nFreq<1||(order!==undefined&&(!Number.isInteger(order)||order<0)))throw new Error(t('spectrumInvalidOptions'));
         spectralResult=timeSeriesApi.spectrum(columns[0],{method:'ar',frequency,nFreq,arMethod:spectrumArMethod.value,naAction:spectrumNaAction.value,...(order===undefined?{}:{order})});
         methodName='spectrum(method: "ar")';
       }else{
@@ -1856,8 +1856,8 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <template v-else>
             <div class="form-grid two-columns">
               <div class="form-field"><label for="spectrum-ar-method">{{ t('spectrumArMethod') }}</label><select id="spectrum-ar-method" v-model="spectrumArMethod"><option value="yule-walker">yule-walker</option><option value="burg">burg</option><option value="ols">ols</option><option value="mle">mle</option></select></div>
-              <div class="form-field"><label for="spectrum-ar-order">{{ t('spectrumArOrder') }}</label><input id="spectrum-ar-order" v-model="spectrumArOrder" type="number" min="1" step="1" placeholder="automatic"></div>
-              <div class="form-field"><label for="spectrum-nfreq">{{ t('spectrumNFreq') }}</label><input id="spectrum-nfreq" v-model.number="spectrumNFreq" type="number" min="2" step="1"></div>
+              <div class="form-field"><label for="spectrum-ar-order">{{ t('spectrumArOrder') }}</label><input id="spectrum-ar-order" v-model="spectrumArOrder" type="number" min="0" step="1" placeholder="automatic"></div>
+              <div class="form-field"><label for="spectrum-nfreq">{{ t('spectrumNFreq') }}</label><input id="spectrum-nfreq" v-model.number="spectrumNFreq" type="number" min="1" step="1"></div>
             </div>
           </template>
           <div class="form-field"><label for="spectrum-na-action">{{ t('spectrumNaAction') }}</label><select id="spectrum-na-action" v-model="spectrumNaAction"><option value="fail">fail</option><option value="omit">omit</option><option value="contiguous">contiguous</option><option value="pass">pass</option></select></div>
