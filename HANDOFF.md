@@ -304,3 +304,34 @@ Avoid losing work at token/session boundaries: each completed unit must be commi
 4. Continue specialist result/plot workflows and binary import fixtures. Update `PROGRESS.md` and `HANDOFF.md` after each meaningful unit.
 
 Resume by fetching the branch ref before writing; use only `work/vue3-dashboard-foundation`. No main-branch writes and no PR merge.
+
+
+## Latest verified metadata state — 2026-12-12
+
+### Exact repository state
+- Repository: `numero-uno-jpn/rStats-Studio`
+- Branch: `work/vue3-dashboard-foundation`
+- Latest implementation/test commit: `125007969bf9a27da416e11da16ff15c1f7a1fd8`.
+- Previous implementation/parser commits: `48618df3c1eed3010119795610222926adbffa90`, `bf22063ddf6122bb9225c1fcdf4977ae35eaa244`, `892543abd81790dd3c33a0e128e567a3eecce08a`, `6d754e362e3181f474ea316d972d87046edfc424`.
+- PR #1 remains unmerged. Do not modify `main`.
+
+### Corrected declaration metadata
+- Pinned package: `@numero-uno-jpn/rstats@1.44.0`; 17 areas; 927 callable exported names; 1,040 overload signatures.
+- Raw option-field occurrences: **2,932**; unique method/key fields: **2,541**; repeated overload occurrences: **391**.
+- Option kinds per overload: number 851; boolean 582; JSON 1,161; select 217; string 110; nested object 11.
+- Exactly 11 nested-object fields are exposed recursively: `tests.coxph.control`, `tests.survreg.control`, `tests.rma.control`, `numerics.optim.control`, `numerics.nlminb.control`, `numerics.constrOptim.control`, `regression.nls.control`, `regression.tobit.control`, `regression.mle.control`, `timeseries.structTS.optimControl`, and `smoothing.smoothSpline.controlSpar`.
+- The sole overload kind conflict is `tests.survfit.confType` (JSON vs select), and it remains JSON.
+- `glm.contrasts` and `glm.levels` are indexed Record values, not nested `ModelMatrixOptions` objects. `OptimControl.parscale` and `ndeps` accept scalar or vector values and remain JSON. `SmoothSplineControl` exposes exactly `low`, `high`, `tol`, `eps`, and `maxit`.
+- The old 2,823 / 2,373 / 450 inventory figures were superseded after the parser was corrected to ignore comments and preserve complex type shapes. The current inventory and tests contain the corrected counts.
+
+### Verification
+- Run `48910489385` succeeded: npm install/audit, Node tests, Vite build, **17/17 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150424277159`; deploy job `150424723842`.
+- Failed intermediate runs `48909957711`, `48910021321`, and `48910381010` were test-driven corrections: first the new type assertions exposed indexed-access handling; then the parser's corrected output required updating the unique-field and overload-conflict expectations. Final run above is green.
+
+### Immediate next action
+1. Audit the 1,161 generic JSON option-field occurrences by source type: records/maps, arrays/tuples, unions, indexed access, inline objects, and named/opaque types.
+2. Promote only semantically safe shapes to structured controls. Do not flatten a Record into a fixed schema, a scalar/vector union into a scalar, or overload-conflicting values into a lossy control.
+3. Keep the raw JSON editor and advanced key/value builder available; add round-trip tests for any new editor.
+4. Continue specialist result/plot workflows and binary import fixtures. Record each milestone in both progress and handoff files.
+
+Resume by checking branch HEAD and latest workflow. Work only on `work/vue3-dashboard-foundation`; no main-branch writes and no PR merge.

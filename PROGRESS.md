@@ -269,3 +269,18 @@ Audit the generated option and argument metadata for the 17 rStats.js entry poin
 ### Next autonomous work
 
 Continue the generated metadata audit beyond the current nine nested-object controls: identify inline object/array/union option types that are currently generic JSON, and only promote them to structured controls when the declaration contract is unambiguous. Add schema-focused tests and preserve the raw JSON escape hatch. Then proceed to high-value specialist workflows and import-format fixtures.
+
+
+## Declaration metadata accuracy audit — 2026-12-12
+
+- [x] Fixed declaration parsing so `findMatching` skips block and line comments; braces inside JSDoc no longer cause the parser to absorb following interfaces. This corrected the nested `SmoothSplineControl` shape from 27 unrelated fields to its exact five declared fields.
+- [x] Prevented indexed-access, array, and Record/Map/Set types from resolving to the whole named interface. `glm.contrasts` and `glm.levels` now remain JSON values instead of incorrectly exposing both `ModelMatrixOptions` properties.
+- [x] Corrected scalar inference: literal unions become selects; primitive scalar types become scalar controls; arrays, records, object types, and scalar/vector unions remain JSON. In particular `OptimControl.parscale` and `ndeps` are JSON because each accepts either a number or numeric vector.
+- [x] Added schema assertions for all 11 nested-object option fields, exact `SmoothSplineControl` child keys, indexed Record fallback, and scalar-or-vector fallback.
+- [x] Recomputed the pinned 1.44.0 inventory: 17 areas; 927 callable export names; 1,040 overload signatures; 2,932 raw option-field occurrences; 2,541 unique method/key fields; 391 repeated overload occurrences; 11 nested-object fields; 1,161 JSON fallback fields; one overload kind conflict (`tests.survfit.confType`, kept JSON).
+- [x] Corrected `docs/RSTATS_API_INVENTORY.md` and tests to these exact counts. Final code/test commit: `125007969bf9a27da416e11da16ff15c1f7a1fd8`.
+- [x] GitHub Actions run `48910489385` passed end-to-end: Node tests, production build, **17/17 Playwright tests**, Pages artifact upload, and deployment. Build job `150424277159`; deploy job `150424723842`.
+
+### Next autonomous work
+
+Classify the 1,161 JSON option-field occurrences by declaration shape (records, arrays/tuples, unions, indexed access, inline objects, and opaque named types). Identify safe candidates for richer controls without flattening maps, unions, or overload-dependent values. Add typed list/map controls only where they preserve the declaration contract; keep JSON as the lossless fallback. Then continue specialist result/plot workflows and real-file import fixtures.
