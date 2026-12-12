@@ -1014,3 +1014,22 @@ Verify the latest-head workflow. Fix any metadata, UI, or browser failures. Once
 ### Next autonomous task
 
 Continue the 104-field union audit from actual declarations. Prioritize `EffectSize | null`, `DensityKernel | string`, `ContrastMethod | readonly ContrastMethod[]`, `boolean | readonly string[]`, and `string | false | null`. Promote only cases whose aliases and element shapes can be proven lossless. Then update the generated inventory counts and this handoff again. Keep `number | readonly (number | null)[]`, nested arrays, mixed string/number arrays, and matrix/data-frame unions on JSON unless an editor can preserve their full semantics.
+
+
+## API option Union audit continuation — 2026-12-12
+
+Current branch remains `work/vue3-dashboard-foundation`; PR #1 remains draft. Never push to `main` or merge the PR without explicit authorization.
+
+- Baseline audit is saved in `docs/API_UNION_AUDIT.md`: 104 unique option fields across 58 remaining JSON union declaration types (generator baseline run `48965112048`).
+- Batch 1 implements declaration-proven controls for string-literal alias-or-array unions (`ContrastMethod`, `AovEzEffectSize`, `RmaCorrectionTo`, `RmaMvStruct`, `XlsxColType`), `DensityKernel | string`, boolean/string arrays, boolean arrays, `string | false | null`, number/string-literal unions, and imported `Sample` vector alternatives.
+- `Sample` was checked against the exact rStats.js v1.44.0 declaration: `readonly number[] | Float64Array`. The Studio's ordinary numeric-array editor is a valid representation of that vector type. Heterogeneous and nullable-element vectors remain JSON.
+- Tests added: union classifier tests, generated metadata tests for alias suggestions and kinds, direct rStats.js execution of `pwrTTest({ n: 20, d: "small" })`, and Playwright coverage for string and boolean arrays.
+- The previous latest-head CI failure `48966657136` was one assertion: `emmeans/contrast.interaction` was JSON instead of `stringOrArray`. The generator's alias-array resolver was updated to follow aliases and attach suggestions after the type has been classified.
+- Latest docs checkpoint commit: `fc7bd258e9bfd014b4d32e5a156e5c03615a77c6`. Full CI for the current branch head has not yet been confirmed.
+
+### Resume sequence
+1. Fetch PR #1 head SHA with `get_pr_info`; check push and pull-request Actions runs for that exact SHA.
+2. If CI fails, inspect the job log and fix the specific failing declaration/parser/UI contract. Do not infer success from earlier runs.
+3. Once green, read the generator's `Unique JSON union option fields by declaration type` output and update exact counts in the audit and inventory.
+4. Continue with safe remaining aliases and mixed literal/vector unions. Add schema, UI round-trip, malformed-input, and real-engine tests for each batch.
+5. Preserve JSON fallbacks for all shapes that cannot be edited without semantic loss. Keep the audit log and this handoff synchronized after each batch.
