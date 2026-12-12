@@ -39,6 +39,14 @@ test('classifies only simple unions with lossless primitive editors', () => {
   assert.equal(classifySimpleUnionBranches(['boolean','null']), 'nullableBoolean');
   assert.equal(classifySimpleUnionBranches(['number','readonly number[]']), 'numberOrArray');
   assert.equal(classifySimpleUnionBranches(['string','readonly string[]']), 'stringOrArray');
+  assert.equal(classifySimpleUnionBranches(['Sample','string']), 'numberArrayOrString');
+  assert.equal(classifySimpleUnionBranches(['boolean','number']), 'booleanOrNumber');
+  assert.equal(classifySimpleUnionBranches(['boolean','readonly number[]']), 'booleanOrArray');
+  assert.equal(classifySimpleUnionBranches(['number','string']), 'numberOrString');
+  assert.equal(classifySimpleUnionBranches(['number','QccStdDevMethod']), 'numberOrString');
+  assert.equal(classifySimpleUnionBranches(['number','"auto"']), 'numberOrString');
+  assert.equal(classifySimpleUnionBranches(['number','false']), 'numberOrBoolean');
+  assert.equal(classifySimpleUnionBranches(['string','readonly string[]','null']), 'nullableStringOrArray');
   assert.equal(classifySimpleUnionBranches(['number','string']), null);
   assert.equal(classifySimpleUnionBranches(['boolean','number']), null);
   assert.equal(classifySimpleUnionBranches(['number','readonly (number | null)[]']), null);
