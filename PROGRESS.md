@@ -939,3 +939,14 @@ Continue the 104-field union audit from actual declarations. Prioritize `EffectS
 2. Inspect the remaining union types in `docs/API_UNION_AUDIT.md`, especially alias unions and mixed scalar/literal/vector types.
 3. Add only declaration-proven, lossless editors; preserve JSON for heterogeneous arrays, tuples, callbacks, matrix/data-frame unions, and opaque types.
 4. Re-run the generated metadata audit and update `docs/RSTATS_API_INVENTORY.md`, `docs/API_UNION_AUDIT.md`, `PROGRESS.md`, and `HANDOFF.md` with exact post-change counts and CI IDs.
+
+
+## API option Union audit — batch 2 (2026-12-12)
+
+- Added `numberStringOrArray` for a numeric scalar, declared string-literal choices, or numeric vector. Used for histogram `breaks` and plot histogram `breaks`.
+- Added `stringOrArray` with numeric elements for closed string-literal/numeric-vector unions: `rmaMv.dfs`, `simSlopes.modxValues`, and `rlm.init` after verifying the imported `Sample` alias.
+- Added declaration-resolved mixed literal selects for `LmerAnovaType | 1 | 2 | 3`, `GlmAnovaTest | false`, and `boolean | 0 | 1 | 2 | 3`. Select serialization preserves number, string, and boolean values.
+- Confirmed `DistMethod | string` and `HclustMethod | string` are open-string contracts; GUI remains unrestricted and uses known values only as suggestions.
+- Added Node metadata tests and Playwright tests for number/string/vector switching and mixed primitive selects.
+- Exact unresolved contracts are documented in `docs/API_UNION_AUDIT.md`: heterogeneous `GeeId` and `GroupLabel` arrays, matrix/data-frame unions, family-name/spec unions, callbacks, tuples, nullable-element vectors, and nested matrices remain JSON.
+- Full CI for the current latest head is pending. Do not update the inventory's final counts or mark this batch verified until Node tests, production build, Playwright, and Pages deployment pass.
