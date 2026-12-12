@@ -63,6 +63,7 @@ test('classifies only simple unions with lossless primitive editors', () => {
   assert.equal(classifySimpleUnionBranches(['"residual"','"contain"','readonly number[]']), 'stringOrArray');
   assert.equal(classifySimpleUnionBranches(['"mean-plus-minus"','readonly number[]']), 'stringOrArray');
   assert.equal(classifySimpleUnionBranches(['number','readonly number[]','"Sturges"','"Scott"']), 'numberStringOrArray');
+  assert.equal(classifySimpleUnionBranches(['readonly [number, number]','readonly number[]']), 'array');
 
   assert.equal(classifySimpleUnionBranches(['number','readonly (number | null)[]']), null);
   assert.equal(classifySimpleUnionBranches(['number','readonly number[]','string']), null);
