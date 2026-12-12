@@ -1106,7 +1106,7 @@ async function runAnalysis() {
       };
       const residualLagMax = Math.min(24, fit.residuals.length - 1);
       const diagnostics = {
-        ljungBox:diagnosticResult(() => timeSeriesApi.checkresiduals(fit.residuals, { frequency, df:timeSeriesApi.armaCoefficients(fit) })),
+        ljungBox:diagnosticResult(() => timeSeriesApi.checkresiduals(fit.residuals, { frequency, df:fit.arma[0]+fit.arma[1]+fit.arma[2]+fit.arma[3] })),
         accuracy:diagnosticResult(() => timeSeriesApi.accuracy({ y:fit.series, fitted:fit.fitted }, { frequency })),
         acf:diagnosticResult(() => timeSeriesApi.acf(fit.residuals, { lagMax:residualLagMax, naAction:'pass', ci:0.95 })),
         pacf:diagnosticResult(() => timeSeriesApi.pacf(fit.residuals, { lagMax:residualLagMax, naAction:'pass' })),
