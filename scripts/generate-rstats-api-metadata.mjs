@@ -365,6 +365,15 @@ async function resolveOptionField(file, field, seen, ownerTypeName) {
       }
     }
   }
+  if (field.kind === 'numberOrString') {
+    const aliases = [...field.type.matchAll(/\b[A-Z][A-Za-z0-9_$]*\b/g)].map((match) => match[0]);
+    const suggestions = (field.values || []).filter((value) => typeof value === 'string');
+    for (const alias of aliases) {
+      const aliasValues = await resolveStringLiteralAlias(file, alias);
+      if (aliasValues?.length) suggestions.push(...aliasValues);
+    }
+    if (suggestions.length) field.suggestions = [...new Set(suggestions)];
+  }
   if (!field.children?.length) {
     const nestedTypes = optionTypeNames(field.type);
     const children = [];
