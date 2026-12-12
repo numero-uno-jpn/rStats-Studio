@@ -284,3 +284,18 @@ Continue the generated metadata audit beyond the current nine nested-object cont
 ### Next autonomous work
 
 Classify the 1,161 JSON option-field occurrences by declaration shape (records, arrays/tuples, unions, indexed access, inline objects, and opaque named types). Identify safe candidates for richer controls without flattening maps, unions, or overload-dependent values. Add typed list/map controls only where they preserve the declaration contract; keep JSON as the lossless fallback. Then continue specialist result/plot workflows and real-file import fixtures.
+
+
+## Inline object option schemas — 2026-12-12
+
+- [x] Extended declaration parsing to read inline object literals recursively, using the same comment-aware balanced-brace parser and preserving each child field's declared type/default/description.
+- [x] Added seven inline object option schemas to the recursive editor: `tests.clogit.control`, `tests.factanal.control`, `tests.rmaMv.control`, `mixed.glmer.start`, `mixed.simulateLmer.newparams`, `mixed.simulateGlmer.newparams`, and `mixed.coxme.control`.
+- [x] Kept array-valued child fields as JSON editors (e.g. `factanal.control.start`, `rmaMv.control.sigma2Init`, `glmer.start.theta`) while scalar children use number controls.
+- [x] Added schema assertions for all 18 nested-object option fields and E2E coverage for `clogit`, `coxme`, and `factanal`.
+- [x] Updated inventory: option kinds now number 851, boolean 582, JSON 1,154, select 217, string 110, nested object 18. JSON fallback shape counts: array/tuple 305, union 545, named/opaque 218, record/map 82, indexed-access 4.
+- [x] Feature/test commit: `97e7fc334c6a8606e60738d12384888b4461b1ff`.
+- [x] GitHub Actions run `48912057604` passed end-to-end: Node tests, Vite production build, **20/20 Playwright tests**, Pages artifact upload, and deployment. Build job `150429675125`; deploy job `150429979098`.
+
+### Next autonomous work
+
+Audit named/opaque and union JSON fields for imported aliases that are closed string-literal unions. Promote only closed string-only aliases (including safe literal additions) to selects; keep open strings, object unions, nullable values, scalar/vector unions, and ambiguous overloads as JSON. Then review array/tuple editors for high-value primitive vectors without changing matrix or multidimensional array semantics.

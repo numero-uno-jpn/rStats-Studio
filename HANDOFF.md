@@ -335,3 +335,37 @@ Resume by fetching the branch ref before writing; use only `work/vue3-dashboard-
 4. Continue specialist result/plot workflows and binary import fixtures. Record each milestone in both progress and handoff files.
 
 Resume by checking branch HEAD and latest workflow. Work only on `work/vue3-dashboard-foundation`; no main-branch writes and no PR merge.
+
+
+## Inline object option milestone — 2026-12-12
+
+### Exact state
+- Repository: `numero-uno-jpn/rStats-Studio`
+- Branch: `work/vue3-dashboard-foundation`
+- Latest feature/test commit: `97e7fc334c6a8606e60738d12384888b4461b1ff`.
+- Parser now handles named nested interfaces and inline object literals. It skips comments while balancing braces and does not flatten indexed access, records, arrays, or scalar/vector unions.
+- PR #1 remains unmerged; do not modify `main`.
+
+### Verified nested object fields
+There are **18** nested option fields: `tests.coxph.control`, `tests.clogit.control`, `tests.factanal.control`, `tests.survreg.control`, `tests.rma.control`, `tests.rmaMv.control`, `numerics.optim.control`, `numerics.nlminb.control`, `numerics.constrOptim.control`, `mixed.glmer.start`, `mixed.simulateLmer.newparams`, `mixed.simulateGlmer.newparams`, `mixed.coxme.control`, `regression.nls.control`, `regression.tobit.control`, `regression.mle.control`, `timeseries.structTS.optimControl`, and `smoothing.smoothSpline.controlSpar`.
+
+- Seven are inline object literals. Browser tests cover `clogit` scalar fields, `coxme`'s sole `iterMax` field, and `factanal`'s scalar plus JSON-array child.
+- Node schema tests also verify `rmaMv`, `glmer.start`, `simulateLmer.newparams`, and `simulateGlmer.newparams`.
+- Arrays remain JSON where a dedicated list editor could not preserve all shapes; scalar/vector unions `OptimControl.parscale` and `ndeps` remain JSON.
+
+### Current option metadata counts
+- Raw option-field occurrences: 2,932; unique method/key fields: 2,541; repeated overload occurrences: 391; kind conflicts: 1 (`tests.survfit.confType`, JSON fallback).
+- Kinds per overload: number 851; boolean 582; JSON 1,154; select 217; string 110; nested object 18.
+- JSON shapes: array/tuple 305; union 545; named/opaque 218; record/map 82; indexed access 4.
+
+### Verification
+- Run `48912057604` succeeded end-to-end. Node tests and Vite build passed; **20/20 Playwright tests** passed; Pages artifact uploaded and deployment succeeded. Build job `150429675125`; deploy job `150429979098`.
+- A prior combined E2E test timed out because the `coxme` search matched `coxmePredict` and `coxmeAnova` too; it was split into independent tests and changed to select the exact `coxme Guided` button. The final suite is green.
+
+### Immediate next action
+1. Resolve named/opaque aliases and union members only when the declaration is a closed string-literal union; expose them as selects when safe.
+2. Preserve JSON for open string intersections, object unions (e.g. `GlmLink`), nullable unions, scalar/vector unions, records, and indexed-access values.
+3. Then review primitive array/list editing, keeping multidimensional matrices and heterogeneous tuples lossless.
+4. Continue specialist result/plot workflows and real-file import fixtures. Keep `PROGRESS.md` and `HANDOFF.md` current after each milestone.
+
+Resume from current branch HEAD; only work on `work/vue3-dashboard-foundation`. No main writes, no PR merge.

@@ -87,8 +87,8 @@ Pinned declaration snapshot: `@numero-uno-jpn/rstats@1.44.0`. Counts below are *
 | Boolean | 582 |
 | String | 110 |
 | Select / literal union | 217 |
-| Generic JSON | 1,161 |
-| Nested object | 11 |
+| Generic JSON | 1,154 |
+| Nested object | 18 |
 
 One option key has different kinds across overloads: `tests.survfit.confType` (JSON vs select). The generated GUI conservatively exposes it as JSON so neither overload's accepted value is lost.
 
@@ -110,12 +110,24 @@ One option key has different kinds across overloads: `tests.survfit.confType` (J
 
 The API Workbench renders rest parameters as JSON arrays and expands their elements into positional arguments. A browser test exercises the real `linalg.cbind` rest signature through GUI → Formula → GUI and execution.
 
+### JSON fallback shape audit
+
+| Shape | Raw occurrences |
+|---|---:|
+| Array / tuple | 305 |
+| Union | 545 |
+| Named / opaque | 218 |
+| Record / map | 82 |
+| Indexed access | 4 |
+
+These are kept as JSON until their full type semantics can be represented without losing valid values. Fixed-shape inline object types are now parsed into nested editors.
+
 ### Interpretation and remaining gaps
 
 - Every declared export occurrence has an extracted signature, but signature extraction is not proof that every inferred type is semantically perfect.
 - Generic JSON remains a substantial positional argument kind (484 occurrences); nested/union types and matrix-specific inference need further work.
 - The matrix editor is available as a manual GUI kind, but no declaration parameter was classified as a matrix in this snapshot.
-- The 1,161 generic JSON option-field occurrences remain as lossless JSON fallbacks, including records, arrays, unions, and indexed-access types that should not be flattened into unrelated controls. Eleven declaration-derived nested-object fields are exposed recursively. `SmoothSplineControl` is limited to its five declared fields; `glm`'s indexed `contrasts` and `levels` records remain JSON; scalar-or-vector `OptimControl` fields remain JSON.
+- The 1,154 generic JSON option-field occurrences remain as lossless fallbacks: 305 array/tuple, 545 union, 218 named/opaque, 82 record/map, and 4 indexed-access occurrences. Eighteen declaration-derived nested-object fields are exposed recursively, including seven inline object types. `SmoothSplineControl` is limited to its five declared fields; `glm`'s indexed `contrasts` and `levels` records remain JSON; scalar-or-vector `OptimControl` fields remain JSON.
 - Raw field counts repeat across overloads; the generated UI deduplicates by method and option key.
 
 ## Export names by entry point
