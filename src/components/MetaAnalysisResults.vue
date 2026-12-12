@@ -104,7 +104,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
     <div class="meta-study-table-wrap">
       <table class="meta-table">
         <thead><tr><th scope="col">{{ t('study') }}</th><th scope="col">{{ t('estimate') }}</th><th scope="col">{{ t('lowerCI') }}</th><th scope="col">{{ t('upperCI') }}</th><th scope="col">{{ t('weight') }}</th></tr></thead>
-        <tbody><tr v-for="row in studies" :key="row.label"><th scope="row">{{ row.label }}</th><td>{{ fmt(displayed(row.estimate)) }}</td><td>{{ fmt(displayed(row.lower)) }}</td><td>{{ fmt(displayed(row.upper)) }}</td><td>{{ fmt(row.weight) }}%</td></tr></tbody>
+        <tbody><tr v-for="row in studies" :key="row.label + '-' + row.y"><th scope="row">{{ row.label }}</th><td>{{ fmt(displayed(row.estimate)) }}</td><td>{{ fmt(displayed(row.lower)) }}</td><td>{{ fmt(displayed(row.upper)) }}</td><td>{{ fmt(row.weight) }}%</td></tr></tbody>
       </table>
     </div>
     <h3 class="meta-plot-title">{{ t('metaFunnelPlot') }}</h3>
