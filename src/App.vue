@@ -555,14 +555,20 @@ async function runAnalysis() {
         ? String(item.row[study.name]) : 'Study ' + (i + 1));
       const confidence = Number(networkConfidence.value);
       if (!(confidence > 0 && confidence < 1)) throw new Error(t('metaConfidenceInvalid'));
-      const fit = api.tests.netmeta(
-        paired.map((item) => item.effect),
-        paired.map((item) => item.se),
-        paired.map((item) => String(item.t1)),
-        paired.map((item) => String(item.t2)),
-        labels,
-        { referenceGroup: networkReferenceGroup.value, level: confidence, levelMa: confidence, levelPredict: confidence },
-      );
+      let fit;
+      try {
+        fit = api.tests.netmeta(
+          paired.map((item) => item.effect),
+          paired.map((item) => item.se),
+          paired.map((item) => String(item.t1)),
+          paired.map((item) => String(item.t2)),
+          labels,
+          { referenceGroup: networkReferenceGroup.value, level: confidence, levelMa: confidence, levelPredict: confidence },
+        );
+      } catch (error) {
+        if (/network is not connected/i.test(error.message || '')) throw new Error(t('networkDisconnected'));
+        throw error;
+      }
       const plotApi = await loadRStatsPlot();
       const graphData = plotApi.netgraphData({ trts: fit.trts, studlab: fit.studlab, treat1: fit.treat1, treat2: fit.treat2 });
       result = { kind: 'network-meta', values: fit, graphData, exponentiate: networkExponentiate.value, formatted: formatNetworkMetaSummary(fit, locale.value, networkExponentiate.value) };
