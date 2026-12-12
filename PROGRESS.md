@@ -203,3 +203,17 @@ Next autonomous step: build a coverage audit from generated metadata that report
 - [ ] Expand browser tests for enum/vector/matrix inputs and representative rest APIs beyond cbind.
 
 Next autonomous step: audit option metadata by method and deduplicate fields across overloads, then add editors for nested objects and discriminated unions.
+
+
+## Overload-aware option-field deduplication — 2026-12-12
+
+- [x] Generated option schemas now merge fields across overloads by key, unioning literal choices and preserving optionality/source types.
+- [x] Conflicting field kinds fall back to generic JSON instead of selecting the last overload's type.
+- [x] Audited 2,823 raw option-field occurrences into **2,373 unique method/key fields**, removing 450 repeated overload occurrences; only 2 keys have kind conflicts (`tests.lm.weights`, `tests.survfit.id`).
+- [x] Added tests for unique keys, optional/source-type metadata, the pinned unique-field count, and JSON fallback for both conflicts.
+- [x] Corrected positional-kind counts to exclude options/control-object slots while retaining rest arrays. There are 1,846 positional argument occurrences, including 484 generic JSON and 15 rest parameters.
+- [x] Latest implementation head `14ee871ed438a4c4cefe5392310387ad030a099d`: Node tests, production build, 16/16 browser tests, Pages artifact and preview deployment passed. Push run `48904802187`; PR run `48904812485`.
+- [ ] Review the 284 generic/nested option fields and improve nested-object/discriminated-union editors.
+- [ ] Add browser tests for enum/vector/matrix controls and rest methods beyond cbind.
+
+Next autonomous step: inspect the two option-kind conflicts and sample nested JSON option fields, then add a nested option editor that keeps raw JSON as a lossless escape hatch.
