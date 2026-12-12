@@ -31,6 +31,7 @@ test('TSLM exposes trend-only and seasonal-only specifications and rejects impos
 test('TSLM rolling-origin forecasts retain horizon-specific errors and interval output',()=>{
   const initial=36,horizon=6;
   const errors=tsCV(values,(training,h)=>{
+    if(training.length<initial)return Array.from({length:h},()=>NaN);
     const fit=tslm(training,{frequency:12,trend:true,season:true});
     return fit.forecast(h,[95]).mean;
   },{h:horizon});
