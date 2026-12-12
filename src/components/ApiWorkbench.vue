@@ -309,7 +309,7 @@ function setOptionEnabledAt(path, field, enabled) {
     let value = field.default;
     if (value === undefined || value === null) {
       if (field.type === 'object' || field.type === 'record' || field.type === 'discriminatedUnion') value = {};
-      else if (['nullableNumber','nullableString','nullableBoolean','nullableStringOrArray'].includes(field.type)) value = null;
+      else if (['nullableNumber','nullableNumberOrString','nullableString','nullableBoolean','nullableStringOrArray'].includes(field.type)) value = null;
       else if (['numberOrArray','numberOrString','numberOrBoolean'].includes(field.type)) value = 0;
       else if (['stringOrArray','numberArrayOrString'].includes(field.type)) value = '';
       else if (['booleanOrNumber','booleanOrArray'].includes(field.type)) value = false;
