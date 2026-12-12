@@ -1259,7 +1259,7 @@ async function runAnalysis() {
         ...(selectedMethods.includes('tslm')&&!forecastCompareTslmSeason.value&&!forecastCompareTslmTrend.value?[2]:[]),
         ...(selectedMethods.includes('ets')&&String(etsModel.value).toUpperCase()[2]!=='N'&&frequency>1?[2*frequency]:[]),
         ...(selectedMethods.includes('arima')&&arimaSeasonalP.value+arimaSeasonalD.value+arimaSeasonalQ.value>0&&frequency>1?[2*frequency+1]:[]),
-        ...(selectedMethods.includes('auto-arima')&&arimaSeasonal.value&&arimaMaxSeasonalD.value>0&&frequency>1?[2*frequency+1]:[]));
+        ...(selectedMethods.includes('auto-arima')&&arimaSeasonal.value&&frequency>1&&(arimaMaxSeasonalP.value+arimaMaxSeasonalQ.value+arimaMaxSeasonalD.value>0)?[2*frequency+1]:[]));
       if (initialWindow<minimumWindow || (selectedMethods.includes('stlf')&&frequency<=1) || (selectedMethods.includes('hw')&&frequency<=1) ||
         (selectedMethods.includes('tslm')&&forecastCompareTslmSeason.value&&frequency<=1)) throw new Error(t('forecastCompareInvalidOptions'));
       const etsEnabled=selectedMethods.includes('ets');
@@ -1283,7 +1283,7 @@ async function runAnalysis() {
         !(Number(arimaAlpha.value)>=0.01&&Number(arimaAlpha.value)<=0.1)||
         (autoD!==undefined&&(!Number.isInteger(autoD)||autoD<0))||
         (autoSeasonalD!==undefined&&(!Number.isInteger(autoSeasonalD)||autoSeasonalD<0))||
-        (arimaSeasonal.value&&frequency===1&&arimaMaxSeasonalD.value>0))) throw new Error(t('tscvInvalidAutoOptions'));
+        (arimaSeasonal.value&&frequency===1))) throw new Error(t('tscvInvalidAutoOptions'));
       if(usesArima&&arimaLambda.value==='auto'&&values.some(v=>v<=0)) throw new Error(t('etsLambdaNeedsPositive'));
       if(usesArima&&arimaIncludeConstant.value!=='auto'&&!['yes','no'].includes(arimaIncludeConstant.value)) throw new Error(t('forecastCompareInvalidOptions'));
       if(etsEnabled&&(!/^[AMZ][ANMZ][ANMZ]$/.test(etsModelCode)||
