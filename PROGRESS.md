@@ -312,3 +312,13 @@ Audit named/opaque and union JSON fields for imported aliases that are closed st
 Implementation commits: `e6a4a5bfda7d150ea8a6ea7657138e947e14cb03`, `d6228e3abf2c04ee1d81a779429a32f7223d157d`, `6e1fc3e8617411c010c6dbad059ecffb13dd5282`, `e5d5a3a390b54f3b599b307fdc3cf1e3dc5f9650`, `c652858364ae8bba1c9fcf55c9c54745483b30c3`, `2390fd1c5b0167e4ac43b9599de21e19ccadacb7`, `ead0f5e8623a552b741f7c89859acde04952a3ad`, `d2311180c716ae68c85b0db73e04b4ddff7bb54d`.
 
 Next autonomous step: inspect the latest CI run. If the metadata assertion or browser test fails, fix the exact mismatch and rerun; if green, record run/job IDs and continue with the remaining JSON option shapes and specialist rStats.js result/plot workflows.
+
+### Typed-array CI correction — 2026-12-12
+
+- [x] First CI run `48915749837` exposed a declaration-audit expectation change, not a runtime or build error. Node tests: 37 passed, 1 failed; build and browser steps were correctly skipped.
+- [x] The new primitive-array classification exposed three real overload kind differences: `tests.coxph.weights`, `tests.survfit.weights`, and `tests.survreg.weights` are numeric arrays in some overloads and opaque `Sample` values in others.
+- [x] Confirmed the merged GUI correctly falls back to JSON for all three; updated the audit test to assert the exact conflicts and the JSON fallback rather than requiring zero raw declaration conflicts.
+- [x] Updated declaration inventory counts from generator output: number 851, boolean 582, string 110, select 401, primitive array 218, generic JSON 752, nested object 18.
+- [ ] Re-run Node tests, production build, Playwright, and Pages deployment on the corrected head.
+
+Correction commit: `88d1a5647a5ef65e7e237e1e1180dc08b01a1d0e`; inventory commit: `48b352a60077e2117ad679de566be4704f35f42b`.
