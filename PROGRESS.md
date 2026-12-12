@@ -1140,3 +1140,16 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - E2E初回失敗はテストがlocaleを日本語に切り替えた後に英語ラベルを期待していたため。テストの期待値を実際の表示言語に合わせて修正。機能側の不具合ではない。
 - 最新HEAD 59c1a64e6051558f0bdd5014ba96172ecfd9833d: Push run 49032211902 success（Node/build/Playwright/Pages artifact）、PR run 49032217360 success（Node/build/Playwright）。
 - 次はPhase 2.2: t検定GUIを1標本・独立2群・対応ありに拡張。rStats.js tTestのmu/alternative/confLevel/paired/varEqualをGUIから指定できるようにし、欠損ペア処理・各モードのn・独立SciPy参照fixtureを追加する。
+
+
+## Phase 2.2 checkpoint — t-test edge-case audit (2026-12-13)
+
+- Work remains on `work/vue3-dashboard-foundation`; PR #1 remains Draft/open/unmerged. No writes to `main`.
+- Existing implementation already wires one-sample, independent Welch/pooled Student, and paired t-tests into the GUI; result output uses the native rStats.js formatter for all eight locales. Browser tests cover mode switching, Japanese output, and sample counts. Independent SciPy fixtures cover one-sample, Welch, and paired modes.
+- Audited `src/services/ttest-analysis.js` and fixed two input-boundary issues:
+  1. Whitespace-only observation strings are now classified as missing, not coerced by JavaScript to numeric zero. Whitespace-only null-mean/null-difference values are rejected.
+  2. Pooled Student tests now require at least two valid observations in each group. A pooled variance calculation with a singleton group is undefined; checking only the combined sample size could previously pass an invalid input to the engine.
+- Added independent SciPy reference coverage for pooled Student t-test (t = -2.1908902300206643, p = 0.07098765432098762, df = 6), singleton-group rejection, whitespace missingness, and blank null-value rejection.
+- Commits: service fix `fe7b4b5efaf50df8798e9229607873df229486b9`; tests `568fdaaf27e2017e0fc87d5d44593b1710a4f54a`.
+- CI for exact HEAD `568fdaaf27e2017e0fc87d5d44593b1710a4f54a`: PR run `49034027525` queued at checkpoint. No push-event run was returned for this SHA; poll the PR run and inspect Node/build/Playwright results before marking verified.
+- Next: inspect t-test UI/engine contract for alternative-hypothesis validation, zero-variance/identical samples, and Welch/pooled degrees-of-freedom reporting. Add reference and browser tests only where a concrete gap is found. Then proceed to ANOVA/post-hoc and effect-size workflows with independent references.
