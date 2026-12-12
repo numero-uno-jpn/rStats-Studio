@@ -22,7 +22,7 @@ test('API Workbench optional options can be enabled, executed, and omitted again
   await expect(options).toHaveValue(/"lowerTail": false/);
 
   await page.locator('.api-run').click();
-  await expect(page.locator('.api-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.api-output').first()).toBeVisible({ timeout: 15000 });
   await expect(page.locator('.api-error')).toHaveCount(0);
 
   await enabled.uncheck();
@@ -38,10 +38,10 @@ test('API Workbench optional nested objects expose only declared child fields an
   await page.locator('.api-method').filter({ hasText: /^smoothSpline/ }).click();
 
   const control = page.locator('.api-option-field[data-option-key="controlSpar"]');
-  await expect(control.locator('summary')).toContainText('Nested options');
   const enabled = control.locator('[data-option-enabled="controlSpar"]');
   await expect(enabled).toBeVisible();
   await enabled.check();
+  await expect(control.locator('summary')).toContainText('Nested options');
   await control.locator('summary').click();
 
   const low = control.locator('.api-option-field[data-option-key="low"]');
