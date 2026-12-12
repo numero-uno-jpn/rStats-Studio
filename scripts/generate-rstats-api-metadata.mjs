@@ -290,7 +290,7 @@ function parseField(segment, source, bodyStart) {
       if (children.length) kind = 'object';
     }
   }
-  const unionItemKind = kind === 'numberOrArray' ? 'number' : kind === 'stringOrArray' ? 'string' : null;
+  const unionItemKind = ['numberOrArray','numberArrayOrString','booleanOrArray'].includes(kind) ? 'number' : ['stringOrArray','nullableStringOrArray'].includes(kind) ? 'string' : null;
   return { key:name, optional:Boolean(match[2]) || allowsUndefined, type, kind, ...((itemKind || unionItemKind) ? { itemKind:itemKind || unionItemKind } : {}), ...(recordValueType ? { recordValueType } : {}), values:[...new Set(literals)], default:parseDefault(description), description, ...(children.length ? { children } : {}), ...(discriminator ? { discriminator, variants } : {}) };
 }
 async function resolveStringLiteralUnion(file, type, seen = new Set()) {
