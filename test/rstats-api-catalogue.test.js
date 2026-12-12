@@ -193,7 +193,17 @@ test('generated declaration metadata provides signatures and option fields', () 
   const simulateGlmerParams = getGeneratedOptionSchema('mixed','simulateGlmer')?.fields.find((field) => field.key === 'newparams');
   assert.deepEqual(simulateGlmerParams?.children?.map((field) => field.key), ['theta','beta','sigma']);
   const optimControl = getGeneratedOptionSchema('numerics','constrOptim')?.fields.find((field) => field.key === 'control');
-  for (const key of ['parscale','ndeps']) assert.equal(optimControl?.children?.find((field) => field.key === key)?.type, 'json', key + ' accepts either a scalar or a numeric vector');
+  for (const key of ['parscale','ndeps']) {
+    const field = optimControl?.children?.find((item) => item.key === key);
+    assert.equal(field?.type, 'numberOrArray', key + ' accepts either a scalar or a numeric vector');
+    assert.equal(field?.itemKind, 'number');
+  }
+  const powerSampleSize = getGeneratedOptionSchema('tests','powerTTest')?.fields.find((field) => field.key === 'n');
+  assert.equal(powerSampleSize?.type, 'nullableNumber');
+  assert.equal(powerSampleSize?.optional, true);
+  const poissonTotal = getGeneratedOptionSchema('tests','poissonTest')?.fields.find((field) => field.key === 'T');
+  assert.equal(poissonTotal?.type, 'numberOrArray');
+  assert.equal(poissonTotal?.itemKind, 'number');
   const tTestAlternative = getGeneratedOptionSchema('tests','tTest')?.fields.find((field) => field.key === 'alternative');
   assert.equal(tTestAlternative?.type, 'select');
   assert.deepEqual(tTestAlternative?.options.map((option) => option.value), ['two.sided','less','greater','two','l','g']);
