@@ -909,3 +909,16 @@ Inspect the generated 1.44.0 metadata report for actual discriminated-union occu
 ### Next autonomous task
 
 Verify the latest-head workflow. Fix any metadata, UI, or browser failures. Once green, update the inventory with the final generated option-kind/union counts, then continue auditing the remaining union types for a small number of safe, high-value editor patterns. Keep HANDOFF.md and PROGRESS.md synchronized after each completed milestone.
+
+
+## Sample alias resolution and overload merging — checkpoint (2026-12-12)
+
+- Added declaration-following for simple named type aliases. `Sample` is resolved through its import to the declared numeric-vector representation; it is not guessed from the name.
+- Added lossless overload-kind merging where a narrower signature and a wider signature form an already-supported primitive union. `lm.weights` now merges `Sample` and `Sample | string` as `numberArrayOrString`. The nullable-item vector overloads in `survfit.weights`, `coxph.weights`, and `survreg.weights` remain JSON because representing their nullable elements as ordinary numeric arrays would be lossy.
+- Latest pinned 1.44.0 generator audit: 2,932 option-field occurrences; 2,541 unique method/option-key fields; 18 nested-object fields. Kinds per overload: number 851, boolean 582, JSON 323, select 430, array 239, nullableBoolean 2, string 234, numberOrArray 64, numberArrayOrString 15, record 16, nullableNumber 90, stringOrArray 28, object 18, numberOrString 15, booleanOrNumber 9, booleanOrArray 6, nullableString 4, numberOrBoolean 2, nullableStringOrArray 4.
+- Remaining JSON shape counts: union 112, array/tuple 87, record/map 66, named/opaque 54, indexed-access 4. The declaration audit reports 104 unique remaining JSON union fields across 58 declaration types. Six overload-kind conflicts remain; only `lm.weights` is promoted to a safe union editor, while conflicts involving nullable-item arrays and mixed/opaque forms remain JSON.
+- Latest full workflow `48965112048` passed: Node tests 74/74, production build, browser smoke tests, Pages artifact upload, and deploy. No merge or push to `main` was performed.
+
+### Next autonomous task
+
+Continue the 104-field union audit from actual declarations. Prioritize `EffectSize | null`, `DensityKernel | string`, `ContrastMethod | readonly ContrastMethod[]`, `boolean | readonly string[]`, and `string | false | null`. Promote only cases whose aliases and element shapes can be proven lossless. Then update the generated inventory counts and this handoff again. Keep `number | readonly (number | null)[]`, nested arrays, mixed string/number arrays, and matrix/data-frame unions on JSON unless an editor can preserve their full semantics.
