@@ -6,6 +6,8 @@ function requiredColumns(options, required, optional = []) {
 const knownSections = new Map([
   ['descriptives', (options) => requiredColumns(options, ['analysisVariable'])],
   ['frequencies', (options) => requiredColumns(options, ['frequencyVariable'])],
+  ['anova', (options) => requiredColumns(options, ['outcomeVariable', 'groupVariable'])],
+  ['nonparametric', (options) => requiredColumns(options, ['outcomeVariable', 'groupVariable'])],
   ['ttests', (options) => requiredColumns(options,
     ['outcomeVariable', options.ttestMode === 'independent' ? 'groupVariable' : 'pairedVariable'])],
   ['correlation', (options) => requiredColumns(options, ['outcomeVariable', 'predictorVariable'])],
@@ -22,11 +24,17 @@ const knownSections = new Map([
   ['arima', (options) => requiredColumns(options, ['arimaValueVariable'], ['arimaOrderVariable'])],
   ['ets', (options) => requiredColumns(options, ['etsValueVariable'], ['etsOrderVariable'])],
   ['tscv', (options) => requiredColumns(options, ['tscvValueVariable'], ['tscvOrderVariable'])],
+  ['forecast-comparison', (options) => {
+    const selected = requiredColumns(options, ['forecastCompareValueVariable'], ['forecastCompareOrderVariable']);
+    return selected ? [...selected, ...(Array.isArray(options.forecastCompareXregVariables) ? options.forecastCompareXregVariables : [])] : null;
+  }],
+  ['network-meta', (options) => requiredColumns(options,
+    ['metaEffectVariable', 'metaSeVariable', 'networkTreatment1Variable', 'networkTreatment2Variable'], ['metaStudyVariable'])],
   ['survival', (options) => requiredColumns(options, ['survivalTimeVariable', 'survivalStatusVariable'], ['survivalGroupVariable'])],
 ]);
 
 const rowOrderSensitiveSections = new Set([
-  'stationarity', 'decomposition', 'spectral-analysis', 'arima', 'ets', 'tscv', 'meta-cumulative',
+  'stationarity', 'decomposition', 'spectral-analysis', 'arima', 'ets', 'tscv', 'meta-cumulative', 'forecast-comparison',
 ]);
 
 function uniqueIds(values) {
