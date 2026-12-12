@@ -1042,3 +1042,12 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - 数値配列要素を空欄にしてフォーカスを外すと、UI表示だけ空になり、実際のoptions値は以前の数値のまま残る不整合を発見。配列コントロール双方（union array / typed array）でblur時に有効な既存値を表示へ復元するよう修正。
 - 最新検証HEAD 94ac87e486259310d6c006d535a50063904afef8: Push run 49004132631 はNode tests / build / Playwright / Pages deployすべてsuccess。PR run 49004137740 はNode tests / build / Playwright success（deploy skip）。
 - 次: Phase 1Cの残りの型付き入力・fallback境界を確認し、代表的なnested object/array/JSONの往復と不正入力回復を閉じる。その後、Phase 2の専門分析ワークフローの統計的検証へ進む。
+
+
+## Phase 1C — nested JSON fallback境界の検証 (2026-12-13)
+
+- GLMのlink（宣言型の競合によりJSON fallbackとなる項目）で、不正JSON入力→エラー表示→有効なJSON stringへの修正→エラー消去→Formula往復をPlaywrightで検証。
+- 型付き数値配列・文字列配列の追加/編集/削除/Formula往復を検証。空欄の数値配列要素はblur時に直前の有効値へ表示を戻し、UIと実データの不一致を防ぐ。union配列と通常typed arrayの両方に適用。
+- 最新検証HEAD 616f2b1685b09a06ccc15e8a7f250bbc3bbddeab: Push run 49004983177 はNode tests / build / Playwright / Pages deployすべてsuccess。PR run 49004987771 はNode tests / build / Playwright success（deploy skip）。
+- 直前の別HEADでARIMA xreg E2Eの60秒待機が一度失敗したが、最新HEADのpush/PR両方で全ブラウザテストが成功。コード不具合ではなく当該テストの一時的な実行遅延と判断。
+- Phase 1Cの代表入力契約（nullable/null、false、0、primitive arrays、record、nested object、JSON fallback、不正入力と復旧、Formula往復）のテストを整備。次はAPI Workbenchの残る型境界を確認してPhase 1の完了判定を行う。
