@@ -11,7 +11,8 @@ import GlmResults from './components/GlmResults.vue';
 import MetaAnalysisResults from './components/MetaAnalysisResults.vue';
 import NetworkMetaResults from './components/NetworkMetaResults.vue';
 import MetaRegressionResults from './components/MetaRegressionResults.vue';
-import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
+import MetaSubgroupResults from './components/MetaSubgroupResults.vue';
+import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
 import { readDataFile } from './services/rstats-io.js';
@@ -53,6 +54,9 @@ const metaSeVariable = ref('');
 const metaStudyVariable = ref('');
 const metaModeratorVariable = ref('');
 const metaRegExponentiate = ref(false);
+const metaSubgroupVariable = ref('');
+const metaSubgroupTauCommon = ref(false);
+const metaSubgroupExponentiate = ref(false);
 const metaTauMethod = ref('REML');
 const metaTauCiMethod = ref('QP');
 const metaRandomCiMethod = ref('classic');
@@ -112,7 +116,7 @@ const numericColumnVariables = computed(() => dataset.value.variables.filter((v)
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
 const stale = computed(() => analysisResult.value && analysisResult.value.revision !== dataset.value.revision);
-const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','network-meta','frequencies','survival','coxph'];
+const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','network-meta','frequencies','survival','coxph'];
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'},{id:'api-lab',icon:'ƒ'}] },
 ]);
@@ -408,6 +412,21 @@ function formatMetaRegressionSummary(fit, localeCode, exponentiate, moderatorNam
     t('tauSquared') + ': ' + nf.format(fit.tau2) + '  |  ' + t('iSquared') + ': ' + nf.format(fit.I2) + '%  |  ' + t('metaR2') + ': ' + (Number.isFinite(fit.R2) ? nf.format(fit.R2) + '%' : '—'),
     ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
 }
+function formatMetaSubgroupSummary(fit, localeCode, exponentiate, subgroupName) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(exponentiate ? Math.exp(value) : value) : '—';
+  const raw = (value) => Number.isFinite(value) ? nf.format(value) : '—';
+  const p = (value) => Number.isFinite(value) ? (value < 0.001 ? '<0.001' : nf.format(value)) : '—';
+  const rows = fit.levels.map((level, i) => [level, fit['k.w'][i], fmt(fit['TE.common.w'][i]), raw(fit['seTE.common.w'][i]), fmt(fit['TE.random.w'][i]), raw(fit['seTE.random.w'][i]), raw(fit['tau2.w'][i]), raw(fit['Q.w'][i])].join('  |  '));
+  return [t('meta-subgroup'), t('studies') + ': ' + fit.levels.reduce((sum, _, i) => sum + fit['k.w'][i], 0) + '  |  ' + t('metaSubgroupVariable') + ': ' + subgroupName,
+    [t('subgroup'), t('studies'), t('metaCommon'), t('standardError'), t('metaRandom'), t('standardError'), t('tauSquared'), t('cochranQ')].join('  | '),
+    ...rows,
+    t('metaBetweenSubgroupCommon') + ': Q = ' + raw(fit['Q.b.common']) + ', df = ' + fit['df.Q.b'] + ', p = ' + p(fit['pval.Q.b.common']),
+    t('metaBetweenSubgroupRandom') + ': Q = ' + raw(fit['Q.b.random']) + ', df = ' + fit['df.Q.b'] + ', p = ' + p(fit['pval.Q.b.random']),
+    t('metaWithinSubgroupQ') + ': ' + raw(fit['Q.w.common']) + '  |  ' + t('tauSquared') + ': ' + raw(fit.tau2),
+    ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\\n');
+}
 function formatNetworkMetaSummary(fit, localeCode, exponentiate) {
   const t = createTranslator(localeCode);
   const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
@@ -429,6 +448,21 @@ function loadMetaRegressionExample() {
   metaModeratorVariable.value = 'moderator';
   metaTauMethod.value = 'REML';
   metaRegExponentiate.value = false;
+  analysisResult.value = null;
+  analysisError.value = '';
+  analysisStatus.value = 'idle';
+}
+function loadMetaSubgroupExample() {
+  dataset.value = { ...createMetaSubgroupSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  metaEffectVariable.value = 'effect';
+  metaSeVariable.value = 'se';
+  metaStudyVariable.value = 'study';
+  metaSubgroupVariable.value = 'subgroup';
+  metaTauMethod.value = 'REML';
+  metaRandomCiMethod.value = 'classic';
+  metaSubgroupTauCommon.value = false;
+  metaSubgroupExponentiate.value = false;
   analysisResult.value = null;
   analysisError.value = '';
   analysisStatus.value = 'idle';
@@ -575,6 +609,26 @@ async function runAnalysis() {
         const plotApi = await loadRStatsPlot();
         result = { kind: 'formatted', values, plotData: plotApi.lmDiagnosticsData(values), detail: t('regression'), formatted: api.formatResult(values, locale.value) };
       }
+    } else if (section.value === 'meta-subgroup') {
+      const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
+      const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
+      const subgroup = dataset.value.variables.find((v) => v.id === metaSubgroupVariable.value);
+      if (!effect || !se || !subgroup || effect.id === se.id || effect.id === subgroup.id || se.id === subgroup.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type) || !['nominal', 'ordinal'].includes(subgroup.role)) throw new Error(t('metaSubgroupVariablesRequired'));
+      const paired = dataset.value.rows.map((row) => ({ effect: Number(row[effect.name]), se: Number(row[se.name]), group: row[subgroup.name] }))
+        .filter((item) => rowHasNumber(item.effect) && rowHasNumber(item.se) && item.group !== null && item.group !== undefined && item.group !== '');
+      if (paired.length < 2) throw new Error(t('metaNeedsTwoStudies'));
+      if (paired.some((item) => item.se <= 0)) throw new Error(t('metaRegressionPositiveSe'));
+      const groups = paired.map((item) => String(item.group));
+      if (new Set(groups).size < 2) throw new Error(t('metaSubgroupNeedsTwoGroups'));
+      const estimates = paired.map((item) => item.effect);
+      const standardErrors = paired.map((item) => item.se);
+      const metaOptions = { methodTau: metaTauMethod.value, methodTauCi: metaTauCiMethod.value, methodRandomCi: metaRandomCiMethod.value };
+      const overall = api.tests.metagen(estimates, standardErrors, metaOptions);
+      const fit = api.tests.metaSubgroup(overall, groups, (indices) => api.tests.metagen(indices.map((i) => estimates[i]), indices.map((i) => standardErrors[i]), metaOptions), {
+        ...metaOptions, tauCommon: metaSubgroupTauCommon.value,
+      });
+      result = { kind: 'meta-subgroup', values: fit, subgroupName: subgroup.label || subgroup.name, exponentiate: metaSubgroupExponentiate.value,
+        formatted: formatMetaSubgroupSummary(fit, locale.value, metaSubgroupExponentiate.value, subgroup.label || subgroup.name) };
     } else if (section.value === 'meta-regression') {
       const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
       const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
@@ -729,7 +783,9 @@ async function runAnalysis() {
     } else {
       throw new Error(t('comingSoon'));
     }
-    result.formattedByLocale = result.kind === 'meta-regression'
+    result.formattedByLocale = result.kind === 'meta-subgroup'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMetaSubgroupSummary(result.values, code, result.exponentiate, result.subgroupName)]))
+      : result.kind === 'meta-regression'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMetaRegressionSummary(result.values, code, result.exponentiate, result.moderatorName)]))
       : result.kind === 'network-meta'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatNetworkMetaSummary(result.values, code, result.exponentiate)]))
@@ -745,7 +801,7 @@ async function runAnalysis() {
     const record = {
       id: crypto.randomUUID(), section: section.value, label: t(section.value),
       revision: dataset.value.revision, createdAt: new Date().toISOString(),
-      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value, survivalTimeVariable: survivalTimeVariable.value, survivalStatusVariable: survivalStatusVariable.value, survivalGroupVariable: survivalGroupVariable.value, survivalFun: survivalFun.value, coxTimeVariable: coxTimeVariable.value, coxStatusVariable: coxStatusVariable.value, coxPredictorVariables: coxPredictorVariables.value, coxStrataVariable: coxStrataVariable.value, coxFormula: coxFormula.value, coxTies: coxTies.value, coxConfLevel: coxConfLevel.value, coxRobust: coxRobust.value, coxZphTransform: coxZphTransform.value, coxZphGlobal: coxZphGlobal.value, glmResponseVariable: glmResponseVariable.value, glmPredictorVariables: glmPredictorVariables.value, glmFamily: glmFamily.value, glmLink: glmLink.value, glmFormula: glmFormula.value, metaEffectVariable: metaEffectVariable.value, metaSeVariable: metaSeVariable.value, metaStudyVariable: metaStudyVariable.value, metaTauMethod: metaTauMethod.value, metaTauCiMethod: metaTauCiMethod.value, metaRandomCiMethod: metaRandomCiMethod.value, metaConfidence: metaConfidence.value, metaExponentiate: metaExponentiate.value, metaPrediction: metaPrediction.value, networkTreatment1Variable: networkTreatment1Variable.value, networkTreatment2Variable: networkTreatment2Variable.value, networkReferenceGroup: networkReferenceGroup.value, networkConfidence: networkConfidence.value, networkSmallValues: networkSmallValues.value, networkExponentiate: networkExponentiate.value, metaModeratorVariable: metaModeratorVariable.value, metaRegExponentiate: metaRegExponentiate.value },
+      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value, survivalTimeVariable: survivalTimeVariable.value, survivalStatusVariable: survivalStatusVariable.value, survivalGroupVariable: survivalGroupVariable.value, survivalFun: survivalFun.value, coxTimeVariable: coxTimeVariable.value, coxStatusVariable: coxStatusVariable.value, coxPredictorVariables: coxPredictorVariables.value, coxStrataVariable: coxStrataVariable.value, coxFormula: coxFormula.value, coxTies: coxTies.value, coxConfLevel: coxConfLevel.value, coxRobust: coxRobust.value, coxZphTransform: coxZphTransform.value, coxZphGlobal: coxZphGlobal.value, glmResponseVariable: glmResponseVariable.value, glmPredictorVariables: glmPredictorVariables.value, glmFamily: glmFamily.value, glmLink: glmLink.value, glmFormula: glmFormula.value, metaEffectVariable: metaEffectVariable.value, metaSeVariable: metaSeVariable.value, metaStudyVariable: metaStudyVariable.value, metaTauMethod: metaTauMethod.value, metaTauCiMethod: metaTauCiMethod.value, metaRandomCiMethod: metaRandomCiMethod.value, metaConfidence: metaConfidence.value, metaExponentiate: metaExponentiate.value, metaPrediction: metaPrediction.value, networkTreatment1Variable: networkTreatment1Variable.value, networkTreatment2Variable: networkTreatment2Variable.value, networkReferenceGroup: networkReferenceGroup.value, networkConfidence: networkConfidence.value, networkSmallValues: networkSmallValues.value, networkExponentiate: networkExponentiate.value, metaModeratorVariable: metaModeratorVariable.value, metaRegExponentiate: metaRegExponentiate.value, metaSubgroupVariable: metaSubgroupVariable.value, metaSubgroupTauCommon: metaSubgroupTauCommon.value, metaSubgroupExponentiate: metaSubgroupExponentiate.value },
       result,
     };
     analysisResult.value = record;
@@ -875,6 +931,17 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <template v-else-if="section==='frequencies'">
           <div class="form-field"><label for="frequency-variable">{{ t('variable') }}</label><select id="frequency-variable" v-model="frequencyVariable"><option v-for="v in dataset.variables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
+        <template v-else-if="section==='meta-subgroup'">
+          <div class="form-field"><label for="meta-subgroup-effect-variable">{{ t('metaEffectVariable') }}</label><select id="meta-subgroup-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-subgroup-se-variable">{{ t('metaSeVariable') }}</label><select id="meta-subgroup-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-subgroup-variable">{{ t('metaSubgroupVariable') }}</label><select id="meta-subgroup-variable" v-model="metaSubgroupVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.role !== 'id' && ['nominal','ordinal'].includes(v.role))" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-subgroup-tau-method">{{ t('tauMethod') }}</label><select id="meta-subgroup-tau-method" v-model="metaTauMethod"><option v-for="value in ['REML','DL','PM','ML','SJ','HE','EB','HS']" :key="value" :value="value">{{ value }}</option></select></div>
+          <div class="form-field"><label for="meta-subgroup-ci-method">{{ t('randomCiMethod') }}</label><select id="meta-subgroup-ci-method" v-model="metaRandomCiMethod"><option value="classic">{{ t('metaClassic') }}</option><option value="HK">{{ t('metaHartungKnapp') }}</option></select></div>
+          <label class="checkbox-field"><input v-model="metaSubgroupTauCommon" type="checkbox"> {{ t('metaSubgroupTauCommon') }}</label>
+          <label class="checkbox-field"><input v-model="metaSubgroupExponentiate" type="checkbox"> {{ t('metaRegExponentiate') }}</label>
+          <p class="form-hint">{{ t('metaSubgroupHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadMetaSubgroupExample">{{ t('metaSubgroupLoadExample') }}</button>
+        </template>
         <template v-else-if="section==='meta-regression'">
           <div class="form-field"><label for="meta-reg-effect-variable">{{ t('metaEffectVariable') }}</label><select id="meta-reg-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="meta-reg-se-variable">{{ t('metaSeVariable') }}</label><select id="meta-reg-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
@@ -950,6 +1017,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div>
         <template v-if="analysisResult&&!stale">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
+          <MetaSubgroupResults v-if="analysisResult.result.kind==='meta-subgroup'" :fit="analysisResult.result.values" :subgroup-name="analysisResult.result.subgroupName" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <MetaRegressionResults v-if="analysisResult.result.kind==='meta-regression'" :fit="analysisResult.result.values" :moderator-name="analysisResult.result.moderatorName" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <NetworkMetaResults v-if="analysisResult.result.kind==='network-meta'" :fit="analysisResult.result.values" :graph-data="analysisResult.result.graphData" :ranking="analysisResult.result.ranking" :split="analysisResult.result.split" :league="analysisResult.result.league" :small-values="analysisResult.result.smallValues" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <MetaAnalysisResults v-if="analysisResult.result.kind==='meta'" :fit="analysisResult.result.values" :forest-data="analysisResult.result.forestData" :funnel-data="analysisResult.result.funnelData" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
