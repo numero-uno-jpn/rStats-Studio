@@ -64,3 +64,12 @@ Implemented the first dependency-aware invalidation slice:
 Still not implemented: automatic selective background reruns, complete dependency capture for the other analysis families, visible running/error/latest lifecycle, data-edit Undo/Redo, and persisted edit audit history. These remain required; this checkpoint is not phase completion.
 
 Next: implement background recalculation through an execution path that does not borrow/mutate the visible option controls, captures immutable options + dataset snapshots, and reuses the existing execution/revision guard. Dataset-wide fallback must remain for all unproven analysis sections.
+
+
+## 2026-12-13 — dependency tracking and visible stale states
+
+- Dependency capture is implemented for explicit-input analysis families (descriptives, frequencies, t-tests, ANOVA/rank tests, correlation/regression, meta-analysis families, network meta-analysis, survival, and selected time-series/forecast workflows). Formula-driven or otherwise unproven analyses remain dataset-wide.
+- Stable row-ID and column-ID diffs detect cell edits, row additions/deletions/reordering, variable metadata changes, and schema changes. Missing identifiers fail closed.
+- Affected Notebook blocks are marked stale; unaffected blocks remain current. The last successful result remains visible with a stale warning. Per-block stale/running/error/latest labels are localized in all eight languages, and interrupted reruns do not leave blocks stuck in running state.
+- Affected block IDs and a coalescing queue helper are available, but automatic background recalculation is not yet connected. It must run against immutable dataset/options snapshots and never mutate visible controls.
+- Data-edit Undo/Redo and a complete audit trail remain unimplemented. This is a foundation, not P1/P2 completion.
