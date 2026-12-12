@@ -342,7 +342,7 @@ Next: continue the option-type audit with high-value shapes that can be represen
 - [x] The new workflows call the pinned rStats.js /plot APIs (densityPlotData, ecdfPlotData, qqPlotData) and pass their returned layers to Observable Plot; statistical plot-data generation remains in rStats.js.
 - [x] Added localized chart labels and minimum-observation validation for all eight supported UI locales.
 - [x] Added browser coverage for rendering all three plot types and Japanese labels.
-- [ ] Verify Node tests, production build, Playwright, and Pages deployment. Latest run #776 (48917206005) is queued/in progress at the time of this record.
+- [x] Verified Node tests, production build, Playwright browser tests, Pages artifact upload, and GitHub Pages deployment on run #788 (48917381200); build job 150447673161 and deploy job 150448125117 both succeeded.
 
 Implementation commits: e46caa16e175c9436e5a8825b833d1dd1ca8b01b (chart workflows), 672a98f7569418e3386839c5381891b7296c4b7a (eight-locale labels), 3ec31f137e1f2b6ebd74088a3219d3e3dcd2b075 (browser coverage).
 
@@ -354,4 +354,16 @@ Next: inspect run #776. If green, record exact job results and proceed with the 
 - [x] Added categorical grouping to scatter and line charts using Observable Plot's fill/stroke and series grouping channels; no statistical values are computed in the component.
 - [x] Exposed the group selector for scatter and line charts and generalized the numeric-variable validation text in all eight locales.
 - [x] Added browser coverage for grouped scatter and line chart rendering.
-- [ ] CI verification pending on run #785 (48917350709), latest tested head ee224b63f39765806efab0b6bfef693ea2a76874.
+- [x] CI verification completed successfully on run #788 (48917381200): Node tests, production build, Playwright, Pages artifact upload, and deployment all succeeded. The run used the latest branch head c6f77e5376c1cbf5d4052c851127fd4718e2281c.
+
+
+### Distribution plots and grouping verified — CI #788
+
+- [x] Node test suite passed.
+- [x] Vite production build and dist/index.html check passed.
+- [x] Playwright Chromium setup and browser smoke tests passed.
+- [x] GitHub Pages artifact upload and deploy-pages job passed.
+- [x] Both density/ECDF/Q–Q workflows and grouped scatter/line workflows are included in the tested branch snapshot.
+- CI run: 48917381200; build job: 150447673161; deploy job: 150448125117. Tested head: c6f77e5376c1cbf5d4052c851127fd4718e2281c.
+
+Next: improve chart controls without reimplementing statistics: fix the optional grouping selector's empty state and add explicit axis-scale controls (linear/log/sqrt/symlog), with validation, eight-locale labels, and browser tests.
