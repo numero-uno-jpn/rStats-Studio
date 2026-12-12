@@ -59,6 +59,6 @@ export function classifySimpleUnionBranches(branches) {
     ['RmaMvStruct|readonly RmaMvStruct[]', 'stringOrArray'],
     ['XlsxColType|readonly XlsxColType[]', 'stringOrArray'],
   ]);
-  if (normalized.includes('number') && normalized.every((part) => part === 'number' || /^([\"']).*\\1$/.test(part))) return 'numberOrString';
+  if (normalized.includes('number') && normalized.every((part) => part === 'number' || (part.startsWith('\"') && part.endsWith('\"')) || (part.startsWith("'") && part.endsWith("'")))) return 'numberOrString';
   return supported.get(key) || null;
 }
