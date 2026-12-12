@@ -572,3 +572,25 @@ test('cumulative meta-analysis respects selected study order and displays cumula
   await expect(results).toContainText('累積統合推定値');
   await expect(results).toContainText('研究の順序');
 });
+
+
+test('ARIMA workflow fits a seasonal model and renders forecast intervals', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('ARIMA');
+  await page.locator('.sidebar').getByRole('button', { name: 'ARIMA forecasting', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic monthly ARIMA example' }).click();
+  await expect(page.locator('#arima-value-variable')).toHaveValue('value');
+  await expect(page.locator('#arima-order-variable')).toHaveValue('period');
+  await expect(page.locator('#arima-frequency')).toHaveValue('12');
+  await expect(page.locator('#arima-seasonal-d')).toHaveValue('1');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('ARIMA forecasting', { timeout: 20000 });
+  const results = page.locator('.arima-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.arima-forecast-table tbody tr')).toHaveCount(12);
+  await expect(results.locator('.arima-chart')).toHaveAttribute('role', 'img');
+  await expect(results).toContainText('AICc');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('ARIMAモデルの推定結果');
+  await expect(results).toContainText('観測系列とARIMA予測');
+});
