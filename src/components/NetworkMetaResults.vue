@@ -5,6 +5,10 @@ import { createTranslator } from '../i18n/messages.js';
 const props = defineProps({
   fit: { type: Object, required: true },
   graphData: { type: Object, required: true },
+  ranking: { type: Object, required: true },
+  split: { type: Object, required: true },
+  league: { type: Array, required: true },
+  smallValues: { type: String, default: 'desirable' },
   exponentiate: { type: Boolean, default: false },
   locale: { type: String, default: 'en' },
 });
@@ -16,6 +20,17 @@ const nf = computed(() => new Intl.NumberFormat(props.locale, { maximumFractionD
 const fmt = (value) => Number.isFinite(value) ? nf.value.format(props.exponentiate ? Math.exp(value) : value) : '—';
 const fmtRaw = (value) => Number.isFinite(value) ? nf.value.format(value) : '—';
 const fmtP = (value) => Number.isFinite(value) ? (value < 0.001 ? '<0.001' : nf.value.format(value)) : '—';
+const rankingRows = computed(() => Object.entries(props.ranking).map(([treatment, score]) => ({ treatment, score })).sort((a, b) => b.score - a.score));
+const splitRows = computed(() => props.split['compare.random'].comparison.map((comparison, index) => ({
+  comparison,
+  direct: props.split['direct.random'].TE[index],
+  indirect: props.split['indirect.random'].TE[index],
+  difference: props.split['compare.random'].TE[index],
+  lower: props.split['compare.random'].lower[index],
+  upper: props.split['compare.random'].upper[index],
+  p: props.split['compare.random'].p[index],
+  proportion: props.split['prop.random'][index],
+})));
 const rows = computed(() => {
   const fit = props.fit;
   const ref = fit.referenceGroup || fit.trts[0];
@@ -91,6 +106,30 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
         </tbody>
       </table>
     </div>
+    <h3 class="network-meta-diagnostics-title">{{ t('networkRankingTitle') }}</h3>
+    <p class="network-meta-hint">{{ t('networkRankingHint') }} {{ t(props.smallValues === 'desirable' ? 'networkLowerDesirable' : 'networkHigherDesirable') }}</p>
+    <div class="network-meta-table-wrap">
+      <table class="network-meta-table network-meta-ranking">
+        <thead><tr><th scope="col">{{ t('treatment') }}</th><th scope="col">{{ t('networkPScore') }}</th><th scope="col">{{ t('rank') }}</th></tr></thead>
+        <tbody><tr v-for="(row, index) in rankingRows" :key="row.treatment"><th scope="row">{{ row.treatment }}</th><td>{{ fmtRaw(row.score) }}</td><td>{{ index + 1 }}</td></tr></tbody>
+      </table>
+    </div>
+    <h3 class="network-meta-diagnostics-title">{{ t('networkSplitTitle') }}</h3>
+    <p class="network-meta-hint">{{ t('networkSplitHint') }}</p>
+    <div class="network-meta-table-wrap">
+      <table class="network-meta-table network-meta-split">
+        <thead><tr><th scope="col">{{ t('comparison') }}</th><th scope="col">{{ t('networkDirect') }}</th><th scope="col">{{ t('networkIndirect') }}</th><th scope="col">{{ t('networkDifference') }}</th><th scope="col">{{ t('p') }}</th><th scope="col">{{ t('networkDirectProportion') }}</th></tr></thead>
+        <tbody><tr v-for="row in splitRows" :key="row.comparison"><th scope="row">{{ row.comparison }}</th><td>{{ fmt(row.direct) }}</td><td>{{ fmt(row.indirect) }}</td><td>{{ fmt(row.difference) }} ({{ fmt(row.lower) }}, {{ fmt(row.upper) }})</td><td>{{ fmtP(row.p) }}</td><td>{{ fmtRaw(row.proportion) }}</td></tr></tbody>
+      </table>
+    </div>
+    <h3 class="network-meta-diagnostics-title">{{ t('networkLeagueTitle') }}</h3>
+    <p class="network-meta-hint">{{ t('networkLeagueHint') }}</p>
+    <div class="network-meta-table-wrap">
+      <table class="network-meta-table network-meta-league">
+        <thead><tr><th scope="col">{{ t('networkLeagueRow') }}</th><th v-for="treatment in fit.trts" :key="treatment" scope="col">{{ treatment }}</th></tr></thead>
+        <tbody><tr v-for="(row, index) in league" :key="fit.trts[index]"><th scope="row">{{ fit.trts[index] }}</th><td v-for="(value, j) in row" :key="fit.trts[j]">{{ value }}</td></tr></tbody>
+      </table>
+    </div>
     <h3 class="network-meta-graph-title">{{ t('networkGraph') }}</h3>
     <p class="network-meta-hint">{{ t('networkGraphHint') }}</p>
     <div ref="host" class="network-meta-graph"></div>
@@ -116,7 +155,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
 .network-meta-table { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
 .network-meta-table th, .network-meta-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }
 .network-meta-table th:first-child { text-align: left; }
-.network-meta-graph-title { margin-top: 1.5rem !important; }
+.network-meta-graph-title, .network-meta-diagnostics-title { margin-top: 1.5rem !important; }
 .network-meta-graph { width: 100%; max-width: 640px; min-height: 360px; margin: .5rem auto 1rem; }
 .network-meta-graph :deep(svg) { display: block; max-width: 100%; height: auto; }
 .network-meta-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: .5rem; margin: 1rem 0; }
