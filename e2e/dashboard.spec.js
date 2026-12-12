@@ -184,6 +184,10 @@ test('scatter and line charts can be grouped by a categorical variable', async (
   await expect(groupSelect).toBeVisible();
   await groupSelect.selectOption('group');
   await expect(plot).toBeVisible();
+  await typeSelect.selectOption('box');
+  await expect(groupSelect).toBeVisible();
+  await groupSelect.selectOption('group');
+  await expect(plot).toBeVisible();
 });
 
 
