@@ -121,7 +121,7 @@ export function createArimaSampleDataset() {
 
 
 export function createEtsSampleDataset() {
-  const observations = Array.from({ length: 60 }, (_, i) => {
+  const observations = Array.from({ length: 36 }, (_, i) => {
     const year = 2021 + Math.floor(i / 12);
     const month = String((i % 12) + 1).padStart(2, '0');
     const seasonal = 1 + 0.16 * Math.sin((2 * Math.PI * i) / 12) + 0.05 * Math.cos((2 * Math.PI * i) / 6);
