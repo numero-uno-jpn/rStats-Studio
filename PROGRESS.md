@@ -435,3 +435,16 @@ Next: connect survival curve plots to actual fitted survival-analysis results. D
 - [x] Intermediate failures were test-only: worksheet initialization timing, plot legend SVGs vs main chart SVG, and accessible role applied to the wrapper instead of the chart SVG. Each was corrected; final run #902 is fully green.
 
 Next: extend survival analysis with Cox proportional-hazards regression, using coxph() formula workflows and model diagnostics. Keep Kaplan–Meier estimation separate from covariate-adjusted Cox modelling.
+
+
+### Cox proportional-hazards analysis — verified CI #939 (2026-12-12)
+
+- [x] Added a separate Cox PH catalogue method, distinct from nonparametric Kaplan–Meier estimation.
+- [x] Added GUI selection for time/status, covariates, optional strata, tie handling (Efron/Breslow), confidence level, and robust variance.
+- [x] Added formula builder plus editable direct formula field. Formula variables use stable v1… aliases shown in the UI because the rStats.js formula parser does not accept backtick-quoted names; formula data is mapped to the same aliases, so arbitrary worksheet column names remain usable.
+- [x] Fits with rStats.js coxph() and derives hazard-ratio forest plot rows with coxphForestData(). Shows coefficient, HR, CI, p-value, records, and events.
+- [x] Added all eight locale labels and browser coverage for formula generation, model fitting, forest plot, and Japanese labels.
+- [x] CI run #939 (48923848603) passed Node tests, production build, all 32 Playwright tests, Pages artifact upload, and deployment. Build job 150469384010; deploy job 150469770203.
+- [x] Intermediate formula-parser incompatibility with backticks was corrected by using safe, visible formula aliases (v1…vN); final browser test confirms a successful fit.
+
+Next: add proportional-hazards assumption diagnostics via cox.zph(), with a residual plot and per-term test table, using the same Cox fit object.
