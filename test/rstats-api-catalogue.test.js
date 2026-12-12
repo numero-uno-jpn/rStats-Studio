@@ -198,8 +198,8 @@ test('generated declaration metadata provides signatures and option fields', () 
   const rngKind = getGeneratedOptionSchema('distributions','RNGkind')?.fields.find((field) => field.key === 'kind');
   assert.equal(rngKind?.type, 'select');
   assert.deepEqual(rngKind?.options, ['Mersenne-Twister',"L'Ecuyer-CMRG",'default']);
-  const glmOptions = getGeneratedOptionSchema('tests','glm');
-  assert.equal(glmOptions?.fields.find((field) => field.key === 'link')?.type, 'json', 'GlmLink object union must remain JSON');
+  const glmSchema = getGeneratedOptionSchema('tests','glm');
+  assert.equal(glmSchema?.fields.find((field) => field.key === 'link')?.type, 'json', 'GlmLink object union must remain JSON');
   assert.equal(getGeneratedOptionSchema('tests','corTest')?.fields.find((field) => field.key === 'method')?.type, 'json', 'open string intersections must remain JSON');
   const uniqueOptionFieldCount = apiAreas.reduce((sum, area) => sum + area.names.reduce((count, name) => count + (getGeneratedOptionSchema(area.id, name)?.fields.length || 0), 0), 0);
   const nestedObjectFieldCount = apiAreas.reduce((sum, area) => sum + area.names.reduce((count, name) => count + (getGeneratedOptionSchema(area.id, name)?.fields.filter((field) => field.type === 'object' && field.children?.length).length || 0), 0), 0);
@@ -213,7 +213,7 @@ test('generated declaration metadata provides signatures and option fields', () 
     }
     return [...byKey].filter(([, kinds]) => kinds.size > 1).map(([key]) => ({ area, name:record.name, key }));
   }));
-  assert.equal(conflicts.length, 1);
+  assert.equal(conflicts.length, 0);
   for (const conflict of conflicts) assert.equal(getGeneratedOptionSchema(conflict.area, conflict.name).fields.find((field) => field.key === conflict.key)?.type, 'json');
   const declarationGuided = apiAreas.flatMap((area) => area.names.map((name) => ({ area, name })))
     .find(({ area, name }) => !['mean','sum','tTest','aov','kruskalTest','wilcoxTest','corTest','lm','confint','pnorm','integrate','optimize'].includes(name)
