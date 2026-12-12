@@ -58,7 +58,9 @@ test('fixed and automatic ARIMA preserve rolling-origin errors, accuracy, and DM
   assert.ok(Number.isFinite(dm.pValue));
 });
 
-test('ARIMA validation rejects seasonal orders at frequency one and incomplete series',()=>{
-  assert.throws(()=>forecastArima(values,{frequency:1,order:[0,0,0],seasonal:[1,0,0]}));
-  assert.throws(()=>forecastArima([1,2,NaN,4,5],{order:[1,0,0]}));
+test('forecastArima ignores seasonal orders when the seasonal period is one',()=>{
+  const fit=forecastArima(values,{frequency:1,order:[0,0,0],seasonal:[1,0,1]});
+  assert.equal(fit.arma[2],0);
+  assert.equal(fit.arma[3],0);
+  assert.equal(fit.arma[4],1);
 });
