@@ -39,6 +39,15 @@ export function classifySimpleUnionBranches(branches) {
     ['boolean|null', 'nullableBoolean'],
     ['number|readonly number[]', 'numberOrArray'],
     ['readonly string[]|string', 'stringOrArray'],
+    ['Sample|string', 'numberArrayOrString'],
+    ['boolean|number', 'booleanOrNumber'],
+    ['boolean|readonly number[]', 'booleanOrArray'],
+    ['number|string', 'numberOrString'],
+    ['"auto"|number', 'numberOrString'],
+    ['"cv"|number', 'numberOrString'],
+    ['QccStdDevMethod|number', 'numberOrString'],
+    ['false|number', 'numberOrBoolean'],
+    ['null|readonly string[]|string', 'nullableStringOrArray'],
   ]);
   return supported.get(key) || null;
 }
