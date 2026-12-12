@@ -155,7 +155,7 @@ test('worksheet displays the complete descriptive summary and localizes its meas
   await expect(missingness).toContainText('観測値の内訳');
   await expect(missingness).toContainText('有効な観測値: 24');
   await expect(missingness).toContainText('欠損値: 0');
-  await expect(missingness).toContainText('無効値: 0');
+  await expect(missingness).toContainText('不正値: 0');
 
 });
 
