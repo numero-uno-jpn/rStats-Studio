@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ets, forecastEts, checkresiduals, accuracy, acf, pacf, tsCV, stl, mstl } from '@numero-uno-jpn/rstats/timeseries';
+import { ets, forecastEts, checkresiduals, accuracy, acf, pacf, tsCV, stl, mstl, ndiffs, nsdiffs } from '@numero-uno-jpn/rstats/timeseries';
 
 test('guided ETS options fit a bounded automatic model and produce forecast intervals', () => {
   const values = Array.from({ length: 36 }, (_, i) => {
@@ -69,4 +69,16 @@ test('STL and MSTL preserve component contracts and MSTL interpolates missing ob
   assert.ok(Number.isNaN(mstlFit.remainder[7]));
   assert.ok(Number.isFinite(mstlFit.trend[7]));
   assert.throws(() => stl(missing, { frequency:12, sWindow:11 }), /missing values/);
+});
+
+
+test('ndiffs and nsdiffs return bounded differencing recommendations and omit missing values', () => {
+  const values = Array.from({ length:48 }, (_, i) => 35 + 0.3 * i + 4 * Math.sin((2 * Math.PI * i) / 12));
+  values[8] = NaN;
+  const d = ndiffs(values, { test:'kpss', alpha:0.05, type:'level', maxD:2 });
+  const D = nsdiffs(values, { frequency:12, test:'seas', maxD:1 });
+  assert.ok(Number.isInteger(d) && d >= 0 && d <= 2);
+  assert.ok(Number.isInteger(D) && D >= 0 && D <= 1);
+  assert.equal(ndiffs(values, { test:'adf', alpha:0.05, type:'trend', maxD:2 }) >= 0, true);
+  assert.equal(nsdiffs(values, { frequency:12, test:'ocsb', maxD:1 }) >= 0, true);
 });
