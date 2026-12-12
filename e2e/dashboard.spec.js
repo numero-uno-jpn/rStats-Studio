@@ -610,3 +610,33 @@ test('ARIMA workflow fits a seasonal model and renders forecast intervals', asyn
   await page.locator('#locale-select').selectOption('ja');
   await expect(results).toContainText('自動ARIMA探索の履歴');
 });
+
+
+test('ETS workflow selects a model, fits the series, and renders forecast intervals', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('exponential smoothing');
+  await page.locator('.sidebar').getByRole('button', { name: 'ETS forecasting', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic monthly ETS example' }).click();
+  await expect(page.locator('#ets-value-variable')).toHaveValue('value');
+  await expect(page.locator('#ets-order-variable')).toHaveValue('period');
+  await expect(page.locator('#ets-frequency')).toHaveValue('12');
+  await expect(page.locator('#ets-model')).toHaveValue('ZZZ');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('ETS forecasting', { timeout: 30000 });
+  const results = page.locator('.ets-results');
+  await expect(results).toBeVisible();
+  await expect(results).toContainText('ETS(');
+  await expect(results.locator('.ets-forecast-table tbody tr')).toHaveCount(12);
+  await expect(results.locator('.ets-chart')).toHaveAttribute('role', 'img');
+  await expect(results).toContainText('AICc');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('ETSモデルの推定結果');
+  await expect(results.locator('.ets-chart')).toHaveAttribute('aria-label', '観測系列とETS予測');
+  await expect(page.locator('.rstats-formatted-output')).toContainText('ETS時系列予測');
+  await page.locator('#locale-select').selectOption('en');
+  await page.locator('#ets-model').selectOption('AAA');
+  await page.locator('#ets-damped').selectOption('no');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('ETS forecasting', { timeout: 30000 });
+  await expect(results).toContainText('ETS(A,A,A)');
+});
