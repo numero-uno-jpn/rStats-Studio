@@ -702,7 +702,7 @@ async function buildMetadata() {
           if (!jsonUnionTypeAudit.has(type)) jsonUnionTypeAudit.set(type, { count:0, examples:[] });
           const audit = jsonUnionTypeAudit.get(type);
           audit.count += 1;
-          if (audit.examples.length < 6) audit.examples.push(area + '/' + record.name + '.' + key);
+          audit.examples.push(area + '/' + record.name + '.' + key);
         }
         const kinds = [...new Set(variants.map((field) => field.kind || 'json'))];
         if (kinds.length > 1) {
