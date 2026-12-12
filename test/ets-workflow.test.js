@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ets, forecastEts, checkresiduals, accuracy, acf, pacf, tsCV, stl, mstl, ndiffs, nsdiffs } from '@numero-uno-jpn/rstats/timeseries';
+import { ets, forecastEts, checkresiduals, accuracy, acf, pacf, tsCV, stl, mstl, ndiffs, nsdiffs, forecastArima, forecastFromArima } from '@numero-uno-jpn/rstats/timeseries';
 
 test('guided ETS options fit a bounded automatic model and produce forecast intervals', () => {
   const values = Array.from({ length: 36 }, (_, i) => {
@@ -81,4 +81,28 @@ test('ndiffs and nsdiffs return bounded differencing recommendations and omit mi
   assert.ok(Number.isInteger(D) && D >= 0 && D <= 1);
   assert.equal(ndiffs(values, { test:'adf', alpha:0.05, type:'trend', maxD:2 }) >= 0, true);
   assert.equal(nsdiffs(values, { frequency:12, test:'ocsb', maxD:1 }) >= 0, true);
+});
+
+
+test('rolling-origin tsCV supports manual ARIMA refitting and forecastFromArima', () => {
+  const values = Array.from({ length:30 }, (_, i) => 55 + 0.5 * i + 2 * Math.sin(i * 0.6));
+  const initialWindow = 20, horizon = 3, frequency = 12;
+  let initialFit = null;
+  const errors = tsCV(values, (training, h) => {
+    if (training.length < initialWindow) return Array.from({ length:h }, () => NaN);
+    const fit = forecastArima(training, { frequency, order:[1,1,0], seasonal:[0,0,0], method:'CSS-ML', includeMean:true, includeDrift:false });
+    if (training.length === initialWindow) initialFit = fit;
+    return forecastFromArima(fit, { h }).mean;
+  }, { h:horizon });
+  assert.ok(initialFit);
+  assert.equal(errors.length, values.length);
+  for (let k = 0; k < horizon; k++) {
+    const observed = [], predicted = [];
+    errors.forEach((row, origin) => {
+      const error = row[k], actual = values[origin + k + 1];
+      if (Number.isFinite(error) && Number.isFinite(actual)) { observed.push(actual); predicted.push(actual - error); }
+    });
+    const score = accuracy({ y:values.slice(0, initialWindow), fitted:initialFit.fitted }, { frequency, test:{ y:observed, forecast:predicted } });
+    assert.ok(Number.isFinite(score.test.RMSE));
+  }
 });
