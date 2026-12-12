@@ -386,11 +386,12 @@ function formatNetworkMetaSummary(fit, localeCode, exponentiate) {
   const t = createTranslator(localeCode);
   const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
   const fmt = (value) => Number.isFinite(value) ? nf.format(exponentiate ? Math.exp(value) : value) : '—';
+  const raw = (value) => Number.isFinite(value) ? nf.format(value) : '—';
   return [t('network-meta'), t('studies') + ': ' + fit.k + '  |  ' + t('comparisons') + ': ' + fit.m + '  |  ' + t('treatments') + ': ' + fit.n,
     t('networkReference') + ': ' + (fit.referenceGroup || fit.trts[0]),
     t('metaCommon') + ' / ' + t('metaRandom') + ': ' + t('networkComparisons'),
-    t('cochranQ') + ': ' + fmt(fit.Q) + '  |  ' + t('iSquared') + ': ' + fmt(fit.I2 * 100) + '%  |  ' + t('tauSquared') + ': ' + fmt(fit.tau2),
-    t('withinDesignQ') + ': ' + fmt(fit['Q.heterogeneity']) + '  |  ' + t('betweenDesignQ') + ': ' + fmt(fit['Q.inconsistency']),
+    t('cochranQ') + ': ' + raw(fit.Q) + '  |  ' + t('iSquared') + ': ' + raw(fit.I2 * 100) + '%  |  ' + t('tauSquared') + ': ' + raw(fit.tau2),
+    t('withinDesignQ') + ': ' + raw(fit['Q.heterogeneity']) + '  |  ' + t('betweenDesignQ') + ': ' + raw(fit['Q.inconsistency']),
     ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
 }
 function loadMetaExample() {
