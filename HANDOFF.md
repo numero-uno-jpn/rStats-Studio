@@ -1202,3 +1202,15 @@ The requested audit is complete. Do not restart the baseline audit.
 - Localized model names, table labels, limitations and unavailable reasons in all eight locales; E2E verifies the comparison table and Japanese explanation.
 - Do not imply formal goodness-of-fit testing: no KS p-values, no parameter-estimation correction, no Weibull/Gamma fit yet. AIC/BIC are relative comparisons only among these candidates on identical observations.
 - Code HEAD at checkpoint: 96fb1884de4f2700e46bec80838052876f035ba8. CI for this head pending. Previous head d206e95e6f06ff0631454bf7f347c6fc1d73bac9 passed both push and PR workflows; push included Pages deploy.
+
+
+## Phase 2.1 checkpoint — four-test normality suite (2026-12-13)
+
+- Branch: work/vue3-dashboard-foundation. Code HEAD at implementation checkpoint: 1b3df4b47370b00191c939266abff5e9c7333b0c (progress-doc commit follows).
+- Descriptives and worksheet selection now show Shapiro–Wilk, Lilliefors, Cramér–von Mises, and Shapiro–Francia. Per-method n constraints: 3–5000, >=5, >=8, and 5–5000.
+- Counts are reported as n / missing / invalid. Missing values and invalid/non-finite values are separately counted and excluded. Constant samples are guarded.
+- Engine-returned approximation warnings are shown rather than discarded. All added labels and warning text are translated in eight locales.
+- Unit tests cover reference p-values, per-test sample-size boundaries, constant values, upper bounds, missing/invalid counts, all-missing/all-invalid, and missing engine API. Playwright checks the four methods and Japanese/English explanatory text.
+- CI: Push run 49030321849 passed Node tests, build, Playwright (72 tests), and Pages artifact upload. PR run 49030326410 failed one existing ARIMA xreg E2E after 60s waiting for .forecast-comparison-results; 71 other E2E tests passed. Error banner was empty. Re-run on a new commit before treating PR workflow as green. Do not weaken/remove the unrelated regression test.
+- Next: implement optional Grubbs single-outlier test via rStats.js tests.grubbsTest. Explicitly use twoSided=true; enforce n>=3 and nonconstant data; show n/missing/invalid and G/U/p; warn that the test assumes normality and tests one outlier only. Repeated testing requires multiplicity handling and must not be silently offered as iterative outlier removal.
+- Keep Tukey 1.5×IQR fence count labelled exploratory outlier candidates, not a hypothesis test. Keep PR #1 Draft/unmerged and never modify main.
