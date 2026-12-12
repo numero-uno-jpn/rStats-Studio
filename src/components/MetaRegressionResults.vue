@@ -16,7 +16,6 @@ const fmtP = (value) => Number.isFinite(value) ? (value < 0.001 ? '<0.001' : nf.
 const asArray = (value) => Array.isArray(value) ? value : [value];
 const rows = computed(() => {
   const fit = props.fit;
-  const names = fit.beta.rowNames || [];
   const se = asArray(fit.se), z = asArray(fit.zval), p = asArray(fit.pval);
   const lower = asArray(fit['ci.lb']), upper = asArray(fit['ci.ub']);
   return fit.beta.rows.map((row, index) => ({
