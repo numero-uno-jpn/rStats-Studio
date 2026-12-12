@@ -673,3 +673,31 @@ test('rolling-origin ETS validation reports horizon-specific accuracy in English
   await expect(results).toContainText('ローリングオリジン交差検証');
   await expect(results).toContainText('予測期間別RMSE');
 });
+
+
+test('seasonal decomposition renders MSTL and STL components with Japanese localization', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('seasonal decomposition');
+  await page.locator('.sidebar').getByRole('button', { name: 'Seasonal decomposition', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic monthly decomposition example' }).click();
+  await expect(page.locator('#decomp-value-variable')).toHaveValue('value');
+  await expect(page.locator('#decomp-frequency')).toHaveValue('12');
+  await expect(page.locator('#decomp-method')).toHaveValue('mstl');
+  const run = page.getByRole('button', { name: /Run analysis/ });
+  await expect(run).toBeEnabled();
+  await run.click();
+  await expect.poll(async () => (await page.locator('.decomp-results').count()) + (await page.locator('.error-banner').count()), { timeout:30000 }).toBeGreaterThan(0);
+  const error = page.locator('.error-banner');
+  if (await error.count()) throw new Error('MSTL decomposition failed: ' + (await error.textContent()));
+  const results = page.locator('.decomp-results');
+  await expect(results.locator('.decomp-chart')).toHaveCount(4);
+  await expect(results).toContainText('MSTL');
+  await page.locator('#decomp-method').selectOption('stl');
+  await page.locator('#decomp-s-window').fill('periodic');
+  await run.click();
+  await expect(results.locator('.decomp-chart')).toHaveCount(5);
+  await expect(results).toContainText('STL');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('季節分解の結果');
+  await expect(results).toContainText('季節成分');
+});
