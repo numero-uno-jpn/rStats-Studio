@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { findDiscriminator } from '../src/services/api-type-unions.js';
 
 const root = process.cwd();
 const packageRoot = path.join(root, 'node_modules', '@numero-uno-jpn', 'rstats');
@@ -201,6 +202,21 @@ function parseDefault(description) {
   if ((raw.startsWith('"') && raw.endsWith('"')) || (raw.startsWith("'") && raw.endsWith("'"))) return raw.slice(1, -1);
   return raw;
 }
+function parseInlineObjectFields(type) {
+  const value = type.trim();
+  if (!value.startsWith('{')) return null;
+  const close = findMatching(value, 0, '{', '}');
+  if (close !== value.length - 1) return null;
+  const body = value.slice(1, close);
+  const fields = [];
+  let cursor = 1;
+  for (const segment of splitTopLevel(body, ';')) {
+    const field = parseField(segment, value, cursor);
+    if (field) fields.push(field);
+    cursor += segment.length + 1;
+  }
+  return fields.length ? fields : null;
+}
 function parseField(segment, source, bodyStart) {
   const trimmed = segment.trim();
   if (!trimmed || trimmed.startsWith('[')) return null;
@@ -214,6 +230,8 @@ function parseField(segment, source, bodyStart) {
   const description = docDescription(doc);
   const literals = [...type.matchAll(/["']([^"']+)["']/g)].map((item) => item[1]);
   const unionParts = splitTopLevel(type, '|');
+  const valueParts = unionParts.filter((part) => part.trim() !== 'undefined');
+  const allowsUndefined = valueParts.length !== unionParts.length;
   const literalUnion = unionParts.length > 0 && unionParts.every((part) => {
     const value = part.trim();
     return /^["'][^"']*["']$/.test(value) || /^(?:true|false|null|undefined|-?(?:\d+\.?\d*|\.\d+))$/.test(value);
@@ -233,6 +251,19 @@ function parseField(segment, source, bodyStart) {
   else if (unionParts.length === 1 && !arrayLike && !objectLike && /\bnumber\b/.test(type)) kind = 'number';
   else if (unionParts.length === 1 && !arrayLike && !objectLike && /\bstring\b/.test(type)) kind = 'string';
   let children = [];
+  let discriminator;
+  let variants;
+  if (valueParts.length >= 2) {
+    const branchFields = valueParts.map((part) => parseInlineObjectFields(part.trim()));
+    if (branchFields.every(Boolean)) {
+      const detected = findDiscriminator(branchFields.map((fields, index) => ({ name:String(index + 1), fields })));
+      if (detected) {
+        kind = 'discriminatedUnion';
+        discriminator = detected.discriminator;
+        variants = detected.variants;
+      }
+    }
+  }
   if (type.startsWith('{') && unionParts.length === 1) {
     const open = type.indexOf('{');
     const close = findMatching(type, open, '{', '}');
@@ -247,7 +278,7 @@ function parseField(segment, source, bodyStart) {
       if (children.length) kind = 'object';
     }
   }
-  return { key:name, optional:Boolean(match[2]), type, kind, ...(itemKind ? { itemKind } : {}), ...(recordValueType ? { recordValueType } : {}), values:[...new Set(literals)], default:parseDefault(description), description, ...(children.length ? { children } : {}) };
+  return { key:name, optional:Boolean(match[2]) || allowsUndefined, type, kind, ...(itemKind ? { itemKind } : {}), ...(recordValueType ? { recordValueType } : {}), values:[...new Set(literals)], default:parseDefault(description), description, ...(children.length ? { children } : {}), ...(discriminator ? { discriminator, variants } : {}) };
 }
 async function resolveStringLiteralUnion(file, type, seen = new Set()) {
   const parts = splitTopLevel(type, '|').map((part) => part.trim());
@@ -286,6 +317,12 @@ async function resolveStringLiteralAlias(file, typeName, seen = new Set()) {
   return target ? resolveStringLiteralAlias(target, typeName, seen) : null;
 }
 async function resolveOptionField(file, field, seen, ownerTypeName) {
+  if (field.kind === 'discriminatedUnion') {
+    for (const variant of field.variants || []) {
+      for (const child of variant.fields || []) await resolveOptionField(file, child, new Set(seen), ownerTypeName);
+    }
+    return;
+  }
   if (field.kind === 'record') {
     const valueType = field.recordValueType || '';
     const values = await resolveStringLiteralUnion(file, valueType);
