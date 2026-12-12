@@ -267,6 +267,30 @@ test('generated declaration metadata provides signatures and option fields', () 
   const covWtCenter = getGeneratedOptionSchema('multivariate','covWt')?.fields.find((field) => field.key === 'center');
   assert.equal(covWtCenter?.type, 'booleanOrArray');
   assert.equal(covWtCenter?.itemKind, 'number');
+  const histBreaks = getGeneratedOptionSchema('descriptive','hist')?.fields.find((field) => field.key === 'breaks');
+  assert.equal(histBreaks?.type, 'numberStringOrArray');
+  assert.equal(histBreaks?.itemKind, 'number');
+  assert.ok(histBreaks?.suggestions?.includes('Sturges'));
+  const plotHistBreaks = getGeneratedOptionSchema('plot','histPlotData')?.fields.find((field) => field.key === 'breaks');
+  assert.equal(plotHistBreaks?.type, 'numberStringOrArray');
+  const rmaDfs = getGeneratedOptionSchema('tests','rmaMv')?.fields.find((field) => field.key === 'dfs');
+  assert.equal(rmaDfs?.type, 'stringOrArray');
+  assert.equal(rmaDfs?.itemKind, 'number');
+  assert.ok(rmaDfs?.suggestions?.includes('residual'));
+  const simpleSlopesValues = getGeneratedOptionSchema('causal','simSlopes')?.fields.find((field) => field.key === 'modxValues');
+  assert.equal(simpleSlopesValues?.type, 'stringOrArray');
+  assert.equal(simpleSlopesValues?.itemKind, 'number');
+  const robustInit = getGeneratedOptionSchema('regression','rlm')?.fields.find((field) => field.key === 'init');
+  assert.equal(robustInit?.type, 'stringOrArray');
+  assert.equal(robustInit?.itemKind, 'number');
+  assert.deepEqual(robustInit?.suggestions, ['ls','lts']);
+  const lmerAnovaType = getGeneratedOptionSchema('mixed','lmerAnova')?.fields.find((field) => field.key === 'type');
+  assert.equal(lmerAnovaType?.type, 'select');
+  assert.deepEqual(lmerAnovaType?.options.map((option) => option.value), ['I','II','III',1,2,3]);
+  const glmAnovaTest = getGeneratedOptionSchema('tests','glmAnova')?.fields.find((field) => field.key === 'test');
+  assert.equal(glmAnovaTest?.type, 'select');
+  assert.ok(glmAnovaTest?.options.some((option) => option.value === false));
+
 
   const contrastInteraction = getGeneratedOptionSchema('emmeans','contrast')?.fields.find((field) => field.key === 'interaction');
   assert.equal(contrastInteraction?.type, 'stringOrArray');
