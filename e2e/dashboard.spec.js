@@ -142,6 +142,12 @@ test('worksheet displays the complete descriptive summary and localizes its meas
   await expect(fitTable).toContainText('正規分布');
   await expect(fitTable).toContainText('対数正規分布');
   await expect(page.locator('.distribution-fit-panel')).toContainText('AIC/BICが小さいほど相対的に良好');
+  const grubbs = page.locator('.outlier-test-panel');
+  await expect(grubbs).toBeVisible();
+  await expect(grubbs).toContainText('Grubbsの単一外れ値検定');
+  await expect(grubbs).toContainText('G =');
+  await expect(grubbs).toContainText('正規性を仮定');
+
 });
 
 test('Observable Plot builds a histogram and scatter plot from worksheet data', async ({ page }) => {
