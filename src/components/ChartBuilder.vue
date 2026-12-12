@@ -131,7 +131,7 @@ async function renderChart() {
       const predictor = data.map((row) => row[yVariable.value.name] === null ? NaN : Number(row[yVariable.value.name]));
       if (!rStatsTestModule) rStatsTestModule = await loadRStatsArea('tests');
       if (!rStatsPlotModule) rStatsPlotModule = await loadRStatsPlot();
-      const fit = rStatsTestModule.roc(response, predictor, { levels: [controlLevel, positiveLevel.value], direction: rocDirection.value });
+      const fit = rStatsTestModule.roc(response, predictor, { levels: [controlLevel, positiveLevel.value], direction: rocDirection.value === 'higher' ? '<' : rocDirection.value === 'lower' ? '>' : 'auto' });
       const rocData = rStatsPlotModule.rocPlotData(fit);
       marks = [
         Plot.line(rocData.layers.diagonal, { x: 'x', y: 'y', stroke: 'currentColor', strokeOpacity: 0.45, strokeDasharray: '4,4' }),
@@ -220,8 +220,10 @@ async function renderChart() {
     const validateScale = (values, scale, axis) => {
       if (scale === 'log' && values.some((value) => Number.isFinite(value) && value <= 0)) throw new Error(t.value('chartLogScalePositive').replace('{axis}', axis));
     };
-    validateScale(xScaleValues, xScale.value, t.value('xAxis'));
-    validateScale(yScaleValues, yScale.value, t.value('yAxis'));
+    if (chartType.value !== 'roc') {
+      validateScale(xScaleValues, xScale.value, t.value('xAxis'));
+      validateScale(yScaleValues, yScale.value, t.value('yAxis'));
+    }
     if (version !== renderVersion || !host.value) return;
     const svg = Plot.plot({
       width,
@@ -229,8 +231,8 @@ async function renderChart() {
       marginLeft: 58,
       marginBottom: 52,
       grid: true,
-      x: { label: xLabel, ...(needsNumericX ? { nice: true, type: xScale.value } : {}) },
-      y: { label: yLabel, nice: true, type: yScale.value },
+      x: { label: xLabel, ...(needsNumericX ? { nice: true, type: xScale.value } : chartType.value === 'roc' ? { type: 'linear' } : {}) },
+      y: { label: yLabel, nice: true, type: chartType.value === 'roc' ? 'linear' : yScale.value },
       marks,
     });
     svg.setAttribute('role', 'img');
@@ -275,7 +277,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
       <label v-if="['scatter','line','box','roc'].includes(chartType)"><span>{{ t(chartType === 'roc' ? 'rocPredictor' : 'yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
       <label v-if="['box', 'scatter', 'line'].includes(chartType)"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
       <label v-if="chartType === 'roc' && responseLevels.length"><span>{{ t('positiveClass') }}</span><select v-model="positiveLevel"><option v-for="level in responseLevels" :key="level" :value="level">{{ level }}</option></select></label>
-      <label v-if="chartType === 'roc'"><span>{{ t('rocDirection') }}</span><select v-model="rocDirection"><option value="auto">{{ t('directionAuto') }}</option><option value="<">{{ t('casesHigher') }}</option><option value=">">{{ t('casesLower') }}</option></select></label>
+      <label v-if="chartType === 'roc'"><span>{{ t('rocDirection') }}</span><select v-model="rocDirection"><option value="auto">{{ t('directionAuto') }}</option><option value="higher">{{ t('casesHigher') }}</option><option value="lower">{{ t('casesLower') }}</option></select></label>
       <label v-if="chartType === 'scatter'" class="chart-checkbox"><input v-model="showTrend" type="checkbox"> <span>{{ t('showLinearFit') }}</span></label>
       <label v-if="!['bar', 'box', 'roc'].includes(chartType)"><span>{{ t('xScale') }}</span><select v-model="xScale"><option value="linear">{{ t('scaleLinear') }}</option><option value="log">{{ t('scaleLog') }}</option><option value="sqrt">{{ t('scaleSqrt') }}</option><option value="symlog">{{ t('scaleSymlog') }}</option></select></label>
       <label v-if="chartType !== 'roc'"><span>{{ t('yScale') }}</span><select v-model="yScale"><option value="linear">{{ t('scaleLinear') }}</option><option value="log">{{ t('scaleLog') }}</option><option value="sqrt">{{ t('scaleSqrt') }}</option><option value="symlog">{{ t('scaleSymlog') }}</option></select></label>
