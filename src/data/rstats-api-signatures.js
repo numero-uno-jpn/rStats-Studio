@@ -2,6 +2,7 @@ import { apiSignatures } from './rstats-api-signatures.generated.js';
 
 const primitiveUnionBranches = {
   nullableNumber:['null','number'],
+  nullableNumberOrString:['null','number','string'],
   nullableString:['null','string'],
   nullableBoolean:['null','boolean'],
   numberOrArray:['number','numberArray'],
