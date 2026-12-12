@@ -130,6 +130,12 @@ test('worksheet displays the complete descriptive summary and localizes its meas
   const analysisNormality = page.locator('.results-card .worksheet-normality');
   await expect(analysisNormality).toContainText('Shapiro–Wilk正規性検定');
   await expect(analysisNormality).toContainText('p値');
+  const fitTable = page.locator('.distribution-fit-table');
+  await expect(fitTable).toBeVisible();
+  await expect(fitTable.locator('tbody tr')).toHaveCount(3);
+  await expect(fitTable).toContainText('正規分布');
+  await expect(fitTable).toContainText('対数正規分布');
+  await expect(page.locator('.distribution-fit-panel')).toContainText('AIC/BICが小さいほど相対的に良好');
 });
 
 test('Observable Plot builds a histogram and scatter plot from worksheet data', async ({ page }) => {
