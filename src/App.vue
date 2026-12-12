@@ -746,7 +746,7 @@ function loadLocal() {
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed.variables) && Array.isArray(parsed.rows)) {
       const { notebook: savedNotebook, ...savedDataset } = parsed;
-      dataset.value = { ...savedDataset, id: crypto.randomUUID(), rows: savedDataset.rows.map((row) => ({ ...row, __rowId: row.__rowId || crypto.randomUUID() })) };
+      dataset.value = { ...savedDataset, id: savedDataset.id || crypto.randomUUID(), rows: savedDataset.rows.map((row) => ({ ...row, __rowId: row.__rowId || crypto.randomUUID() })) };
       applyDatasetDefaults(savedDataset);
       if (Array.isArray(savedNotebook)) analysisHistory.value = savedNotebook;
     }
@@ -759,7 +759,7 @@ function formulaAlias(variable) {
   return 'v' + (index + 1);
 }
 function loadNetworkMetaExample() {
-  dataset.value = { ...createNetworkMetaSampleDataset(), revision: dataset.value.revision + 1 };
+  commitDatasetChange(createNetworkMetaSampleDataset());
   applyDatasetDefaults(dataset.value);
   metaEffectVariable.value = 'effect';
   metaSeVariable.value = 'se';
@@ -886,7 +886,7 @@ function formatNetworkMetaSummary(fit, localeCode, exponentiate) {
     ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
 }
 function loadMetaRegressionExample() {
-  dataset.value = { ...createMetaRegressionSampleDataset(), revision: dataset.value.revision + 1 };
+  commitDatasetChange(createMetaRegressionSampleDataset());
   applyDatasetDefaults(dataset.value);
   metaEffectVariable.value = 'effect';
   metaSeVariable.value = 'se';
@@ -899,7 +899,7 @@ function loadMetaRegressionExample() {
   analysisStatus.value = 'idle';
 }
 function loadMetaSubgroupExample() {
-  dataset.value = { ...createMetaSubgroupSampleDataset(), revision: dataset.value.revision + 1 };
+  commitDatasetChange(createMetaSubgroupSampleDataset());
   applyDatasetDefaults(dataset.value);
   metaEffectVariable.value = 'effect';
   metaSeVariable.value = 'se';
@@ -914,7 +914,7 @@ function loadMetaSubgroupExample() {
   analysisStatus.value = 'idle';
 }
 function loadPublicationBiasExample() {
-  dataset.value = { ...createMetaSampleDataset(), revision: dataset.value.revision + 1 };
+  commitDatasetChange(createMetaSampleDataset());
   applyDatasetDefaults(dataset.value);
   metaEffectVariable.value = 'effect';
   metaSeVariable.value = 'se';
@@ -931,7 +931,7 @@ function loadPublicationBiasExample() {
   analysisStatus.value = 'idle';
 }
 function loadMetaInfluenceExample() {
-  dataset.value = { ...createMetaSampleDataset(), revision: dataset.value.revision + 1 };
+  commitDatasetChange(createMetaSampleDataset());
   applyDatasetDefaults(dataset.value);
   metaEffectVariable.value = 'effect';
   metaSeVariable.value = 'se';
@@ -953,7 +953,7 @@ function applyStationarityToArima({ d, D, frequency }) {
   analysisResult.value=null; analysisError.value=''; analysisStatus.value='idle';
 }
 function loadStationarityExample() {
-  dataset.value = { ...createEtsSampleDataset(), revision: dataset.value.revision + 1 };
+  commitDatasetChange(createEtsSampleDataset());
   applyDatasetDefaults(dataset.value);
   stationValueVariable.value='value'; stationOrderVariable.value='period';
   stationFrequency.value=12; stationAlpha.value=0.05; stationDMax.value=2; stationDType.value='level'; stationDTest.value='kpss';
@@ -961,7 +961,7 @@ function loadStationarityExample() {
   analysisResult.value=null; analysisError.value=''; analysisStatus.value='idle';
 }
 function loadDecompositionExample() {
-  dataset.value = { ...createEtsSampleDataset(), revision: dataset.value.revision + 1 };
+  commitDatasetChange(createEtsSampleDataset());
   applyDatasetDefaults(dataset.value);
   decompValueVariable.value = 'value'; decompOrderVariable.value = 'period';
   decompMethod.value = 'mstl'; decompFrequency.value = 12; decompSWindow.value = '11';
@@ -971,7 +971,7 @@ function loadDecompositionExample() {
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
 function loadTscvExample() {
-  dataset.value = { ...createEtsSampleDataset(), revision: dataset.value.revision + 1 };
+  commitDatasetChange(createEtsSampleDataset());
   applyDatasetDefaults(dataset.value);
   tscvValueVariable.value = 'value'; tscvOrderVariable.value = 'period';
   tscvFrequency.value = 12; tscvHorizon.value = 4; tscvInitialWindow.value = 24;
@@ -986,7 +986,7 @@ function loadTscvExample() {
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
 function loadEtsExample() {
-  dataset.value = { ...createEtsSampleDataset(), revision: dataset.value.revision + 1 };
+  commitDatasetChange(createEtsSampleDataset());
   applyDatasetDefaults(dataset.value);
   etsValueVariable.value = 'value';
   etsOrderVariable.value = 'period';
@@ -999,7 +999,7 @@ function loadEtsExample() {
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
 function loadSpectrumExample() {
-  dataset.value = { ...createSpectrumSampleDataset(), revision: dataset.value.revision + 1 };
+  commitDatasetChange(createSpectrumSampleDataset());
   applyDatasetDefaults(dataset.value);
   spectrumSeriesVariables.value = ['signalA','signalB']; spectrumMethod.value = 'pgram'; spectrumFrequency.value = 12;
   spectrumTaper.value = 0.1; spectrumPad.value = 0; spectrumFast.value = true; spectrumDemean.value = false; spectrumDetrend.value = true;
@@ -1010,7 +1010,7 @@ function loadSpectrumExample() {
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
 function loadForecastComparisonExample() {
-  dataset.value = { ...createArimaSampleDataset(), revision: dataset.value.revision + 1 };
+  commitDatasetChange(createArimaSampleDataset());
   applyDatasetDefaults(dataset.value);
   forecastCompareValueVariable.value = 'value'; forecastCompareOrderVariable.value = 'period';
   forecastCompareFrequency.value = 12; forecastCompareHorizon.value = 3; forecastCompareInitialWindow.value = 30; forecastCompareLevel.value = 95;
@@ -1023,7 +1023,7 @@ function loadForecastComparisonExample() {
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
 function loadArimaXregComparisonExample() {
-  dataset.value = { ...createArimaXregSampleDataset(), revision: dataset.value.revision + 1 };
+  commitDatasetChange(createArimaXregSampleDataset());
   applyDatasetDefaults(dataset.value);
   forecastCompareValueVariable.value = 'value'; forecastCompareOrderVariable.value = 'period';
   forecastCompareFrequency.value = 12; forecastCompareHorizon.value = 6; forecastCompareInitialWindow.value = 36; forecastCompareLevel.value = 95;
@@ -1042,7 +1042,7 @@ function loadArimaXregComparisonExample() {
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
 function loadArimaComparisonExample() {
-  dataset.value = { ...createArimaSampleDataset(), revision: dataset.value.revision + 1 };
+  commitDatasetChange(createArimaSampleDataset());
   applyDatasetDefaults(dataset.value);
   forecastCompareValueVariable.value = 'value'; forecastCompareOrderVariable.value = 'period';
   forecastCompareFrequency.value = 12; forecastCompareHorizon.value = 6; forecastCompareInitialWindow.value = 36; forecastCompareLevel.value = 95;
@@ -1060,7 +1060,7 @@ function loadArimaComparisonExample() {
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
 function loadEtsComparisonExample() {
-  dataset.value = { ...createEtsSampleDataset(), revision: dataset.value.revision + 1 };
+  commitDatasetChange(createEtsSampleDataset());
   applyDatasetDefaults(dataset.value);
   forecastCompareValueVariable.value = 'value'; forecastCompareOrderVariable.value = 'period';
   forecastCompareFrequency.value = 12; forecastCompareHorizon.value = 6; forecastCompareInitialWindow.value = 30; forecastCompareLevel.value = 95;
@@ -1073,7 +1073,7 @@ function loadEtsComparisonExample() {
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
 function loadTslmExample() {
-  dataset.value = { ...createTslmSampleDataset(), revision: dataset.value.revision + 1 };
+  commitDatasetChange(createTslmSampleDataset());
   applyDatasetDefaults(dataset.value);
   forecastCompareValueVariable.value = 'value'; forecastCompareOrderVariable.value = 'period';
   forecastCompareFrequency.value = 12; forecastCompareHorizon.value = 6; forecastCompareInitialWindow.value = 30; forecastCompareLevel.value = 95;
@@ -1083,7 +1083,7 @@ function loadTslmExample() {
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
 function loadCrostonExample() {
-  dataset.value = { ...createCrostonSampleDataset(), revision: dataset.value.revision + 1 };
+  commitDatasetChange(createCrostonSampleDataset());
   applyDatasetDefaults(dataset.value);
   forecastCompareValueVariable.value = 'demand'; forecastCompareOrderVariable.value = 'month';
   forecastCompareFrequency.value = 1; forecastCompareHorizon.value = 6; forecastCompareInitialWindow.value = 30; forecastCompareLevel.value = 95;
@@ -1092,7 +1092,7 @@ function loadCrostonExample() {
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
 function loadArimaExample() {
-  dataset.value = { ...createArimaSampleDataset(), revision: dataset.value.revision + 1 };
+  commitDatasetChange(createArimaSampleDataset());
   applyDatasetDefaults(dataset.value);
   arimaValueVariable.value = 'value';
   arimaOrderVariable.value = 'period';
@@ -1111,7 +1111,7 @@ function loadArimaExample() {
   analysisStatus.value = 'idle';
 }
 function loadMetaCumulativeExample() {
-  dataset.value = { ...createMetaSampleDataset(), revision: dataset.value.revision + 1 };
+  commitDatasetChange(createMetaSampleDataset());
   applyDatasetDefaults(dataset.value);
   metaEffectVariable.value = 'effect';
   metaSeVariable.value = 'se';
@@ -1126,7 +1126,7 @@ function loadMetaCumulativeExample() {
   analysisStatus.value = 'idle';
 }
 function loadMetaExample() {
-  dataset.value = { ...createMetaSampleDataset(), revision: dataset.value.revision + 1 };
+  commitDatasetChange(createMetaSampleDataset());
   applyDatasetDefaults(dataset.value);
   metaEffectVariable.value = 'effect';
   metaSeVariable.value = 'se';
