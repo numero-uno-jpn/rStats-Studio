@@ -146,6 +146,18 @@ test('generated declaration metadata provides signatures and option fields', () 
   const mergedFields = optionMethod.schema.fields;
   assert.equal(new Set(mergedFields.map((field) => field.key)).size, mergedFields.length, 'option fields must be deduplicated by key across overloads');
   assert.ok(mergedFields.every((field) => typeof field.optional === 'boolean' && typeof field.sourceType === 'string'));
+  const uniqueOptionFieldCount = apiAreas.reduce((sum, area) => sum + area.names.reduce((count, name) => count + (getGeneratedOptionSchema(area.id, name)?.fields.length || 0), 0), 0);
+  assert.equal(uniqueOptionFieldCount, 2373, 'deduplicated method/key option-field count for pinned rStats.js 1.44.0');
+  const conflicts = Object.entries(apiSignatures).flatMap(([area, records]) => Object.values(records).flatMap((record) => {
+    const byKey = new Map();
+    for (const signature of record.signatures || []) for (const field of signature.optionFields || []) {
+      if (!byKey.has(field.key)) byKey.set(field.key, new Set());
+      byKey.get(field.key).add(field.kind || 'json');
+    }
+    return [...byKey].filter(([, kinds]) => kinds.size > 1).map(([key]) => ({ area, name:record.name, key }));
+  }));
+  assert.equal(conflicts.length, 2);
+  for (const conflict of conflicts) assert.equal(getGeneratedOptionSchema(conflict.area, conflict.name).fields.find((field) => field.key === conflict.key)?.type, 'json');
   const declarationGuided = apiAreas.flatMap((area) => area.names.map((name) => ({ area, name })))
     .find(({ area, name }) => !['mean','sum','tTest','aov','kruskalTest','wilcoxTest','corTest','lm','confint','pnorm','integrate','optimize'].includes(name)
       && (getGeneratedArgumentSchema(area.id, name)?.length || getGeneratedOptionSchema(area.id, name)?.fields?.length));
