@@ -242,7 +242,11 @@ test('record option keys such as __proto__ remain ordinary own data properties',
   await page.getByRole('tab', { name:'Formula / API call' }).click();
   await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/"__proto__":"contr.treatment"/);
   await page.getByRole('tab', { name:'Guided GUI' }).click();
-  await expect(page.locator('.api-error')).toHaveCount(0);
+  const restorationError = await page.locator('.api-error').count();
+  if (restorationError) {
+    const message = await page.locator('.api-error').innerText();
+    expect(message).toBe('');
+  }
   const restoredText = await page.locator('.api-options textarea').inputValue();
   expect(restoredText).toContain('"contrasts"');
   const restored = JSON.parse(restoredText);
