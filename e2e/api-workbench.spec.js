@@ -56,7 +56,7 @@ test('vector and matrix argument controls execute and preserve Formula values', 
   await page.getByRole('tab', { name:'Formula / API call' }).click();
   await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/mean\(\[1, 2, 3\]\)/);
   await page.getByRole('tab', { name:'Guided GUI' }).click();
-  await expect(page.locator('.api-argument-row').first().locator('textarea')).toHaveValue('[1, 2, 3]');
+  await expect.poll(async () => JSON.parse(await page.locator('.api-argument-row').first().locator('textarea').inputValue())).toEqual([1, 2, 3]);
 
   await page.locator('.api-search input').fill('');
   await page.locator('.api-area-select select').selectOption('linalg');
@@ -71,7 +71,7 @@ test('vector and matrix argument controls execute and preserve Formula values', 
   await page.getByRole('tab', { name:'Formula / API call' }).click();
   await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/det\(\[\[1, 2\], \[3, 4\]\]\)/);
   await page.getByRole('tab', { name:'Guided GUI' }).click();
-  await expect(matrixArgument.locator('textarea')).toHaveValue('[[1, 2], [3, 4]]');
+  await expect.poll(async () => JSON.parse(await matrixArgument.locator('textarea').inputValue())).toEqual([[1, 2], [3, 4]]);
 });
 
 
