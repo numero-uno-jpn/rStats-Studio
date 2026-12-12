@@ -35,7 +35,7 @@ import { fitCommonDistributions } from './services/distribution-fit.js';
 import { runTTestAnalysis } from './services/ttest-analysis.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 import { duplicateNotebookBlock as duplicateBlock, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
-import { createAnalysisDependencies, diffWorksheetRows, markAffectedNotebookBlocksStale } from './services/analysis-dependencies.js';
+import { createAnalysisDependencies, diffVariableMetadata, diffWorksheetRows, markAffectedNotebookBlocksStale } from './services/analysis-dependencies.js';
 
 const dataset = ref(createSampleDataset());
 const locale = ref(readLocale());
@@ -506,18 +506,21 @@ function navigate(id) {
   analysisError.value = '';
   analysisStatus.value = 'idle';
 }
-function onWorksheetChange(rows) {
+function commitDatasetChange(nextDataset) {
   const previous = dataset.value;
   const nextRevision = previous.revision + 1;
+  const rowDiff = diffWorksheetRows(previous.rows, nextDataset.rows, previous.variables);
+  const metadataDiff = diffVariableMetadata(previous.variables, nextDataset.variables);
+  const datasetReplaced = Boolean(previous.id && nextDataset.id && previous.id !== nextDataset.id);
   const change = {
-    ...diffWorksheetRows(previous.rows, rows, previous.variables),
+    ...rowDiff,
+    ...metadataDiff,
+    unknown: rowDiff.unknown || metadataDiff.unknown || datasetReplaced,
+    changedColumnIds: [...new Set([...(rowDiff.changedColumnIds || []), ...(metadataDiff.changedColumnIds || [])])],
+    changedMetadataIds: metadataDiff.changedMetadataIds || [],
     revision: nextRevision,
   };
-  const invalidated = markAffectedNotebookBlocksStale(
-    analysisHistory.value,
-    change,
-    previous.id,
-  );
+  const invalidated = markAffectedNotebookBlocksStale(analysisHistory.value, change, previous.id);
   if (invalidated.affectedCount) {
     analysisHistory.value = invalidated.blocks;
     const selectedId = analysisResult.value?.id;
@@ -525,7 +528,10 @@ function onWorksheetChange(rows) {
       analysisResult.value = analysisHistory.value.find((block) => block.id === selectedId) || analysisResult.value;
     }
   }
-  dataset.value = { ...previous, rows, revision: nextRevision };
+  dataset.value = { ...nextDataset, revision: nextRevision };
+}
+function onWorksheetChange(rows) {
+  commitDatasetChange({ ...dataset.value, rows });
 }
 function onVariableSelect(id) { selectedVariableId.value = id; }
 function onWorksheetRange(range) { selectedRowRange.value = range; }
@@ -574,7 +580,7 @@ function addVariable() {
   while (dataset.value.variables.some((variable) => variable.name === 'Variable ' + index)) index += 1;
   const name = 'Variable ' + index;
   const variable = { id:crypto.randomUUID(), name, type:'text', role:'nominal', label:name };
-  dataset.value = { ...dataset.value, variables:[...dataset.value.variables,variable], rows:dataset.value.rows.map((r)=>({...r,[name]:null})), revision:dataset.value.revision + 1 };
+  commitDatasetChange({ ...dataset.value, variables:[...dataset.value.variables,variable], rows:dataset.value.rows.map((r)=>({...r,[name]:null})) });
   selectedVariableId.value = variable.id;
 }
 function exportCsv() {
@@ -637,7 +643,7 @@ async function changeImportSheet(sheet) {
 function confirmImport() {
   if (!pendingDataset.value) return;
   const imported = pendingDataset.value;
-  dataset.value = { ...imported, revision: dataset.value.revision + 1 };
+  commitDatasetChange(imported);
   applyDatasetDefaults(imported);
   pendingDataset.value = null;
   pendingImportFile.value = null;
@@ -650,7 +656,7 @@ function cancelImport() {
 function onVariableReorder(ids) {
   const ordered = ids.map((id) => dataset.value.variables.find((variable) => variable.id === id)).filter(Boolean);
   if (ordered.length !== dataset.value.variables.length) return;
-  dataset.value = { ...dataset.value, variables: ordered, revision: dataset.value.revision + 1 };
+  commitDatasetChange({ ...dataset.value, variables: ordered });
 }
 function updateVariableName(nextName) {
   const variable = selectedVariable.value;
@@ -666,12 +672,11 @@ function updateVariableName(nextName) {
     delete updated[oldName];
     return updated;
   });
-  dataset.value = {
+  commitDatasetChange({
     ...dataset.value,
     variables: dataset.value.variables.map((item) => item.id === variable.id ? { ...item, name, label: item.label === oldName ? name : item.label } : item),
     rows,
-    revision: dataset.value.revision + 1,
-  };
+  });
 }
 function handleVariableNameChange(event) {
   updateVariableName(event.target.value);
@@ -687,7 +692,7 @@ function deleteVariable() {
     delete updated[variable.name];
     return updated;
   });
-  dataset.value = { ...dataset.value, variables, rows, revision: dataset.value.revision + 1 };
+  commitDatasetChange({ ...dataset.value, variables, rows });
   selectedVariableId.value = variables[0].id;
 }
 function updateVariableType(nextType) {
@@ -709,22 +714,20 @@ function updateVariableType(nextType) {
       ['number', 'integer'].includes(nextType) ? Number(value) : String(value);
     return { ...row, [variable.name]: converted };
   });
-  dataset.value = {
+  commitDatasetChange({
     ...dataset.value,
     variables: dataset.value.variables.map((item) => item.id === variable.id ? { ...item, type: nextType, role } : item),
     rows,
-    revision: dataset.value.revision + 1,
-  };
+  });
 }
 function updateVariableRole(nextRole) {
   const variable = selectedVariable.value;
   if (!variable || !['id', 'nominal', 'ordinal', 'continuous'].includes(nextRole)) return;
   if (nextRole === 'continuous' && !['number', 'integer'].includes(variable.type)) return;
-  dataset.value = {
+  commitDatasetChange({
     ...dataset.value,
     variables: dataset.value.variables.map((item) => item.id === variable.id ? { ...item, role: nextRole } : item),
-    revision: dataset.value.revision + 1,
-  };
+  });
 }
 function saveLocal() {
   const errors = validateDataset(dataset.value);
