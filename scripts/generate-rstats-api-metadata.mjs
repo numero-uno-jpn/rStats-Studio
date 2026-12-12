@@ -326,11 +326,11 @@ function defaultArgumentValue(param, kind) {
 }
 function classifyJsonOptionShape(type) {
   const value = type.trim();
-  if (/\\b[A-Za-z_$][A-Za-z0-9_$]*\\s*\\[\\s*["'\\x60]/.test(value)) return 'indexed-access';
-  if (/\\b(?:Record|Map|Set|ReadonlyMap|ReadonlySet)\\s*</.test(value)) return 'record/map';
+  if (/\b[A-Za-z_$][A-Za-z0-9_$]*\s*\[\s*["'\x60]/.test(value)) return 'indexed-access';
+  if (/\b(?:Record|Map|Set|ReadonlyMap|ReadonlySet)\s*</.test(value)) return 'record/map';
   if (splitTopLevel(value, '|').length > 1) return 'union';
-  if (/\\[[^\\]]*\\]|\\b(?:ReadonlyArray|Array|ArrayLike|Float32Array|Float64Array)\\b/.test(value)) return 'array/tuple';
-  if (/\\{/.test(value)) return 'inline-object';
+  if (/\[[^\]]*\]|\b(?:ReadonlyArray|Array|ArrayLike|Float32Array|Float64Array)\b/.test(value)) return 'array/tuple';
+  if (/\{/.test(value)) return 'inline-object';
   if (/=>/.test(value)) return 'function';
   if (/^[A-Z][A-Za-z0-9_]*(?:<.*>)?$/.test(value)) return 'named/opaque';
   return 'other';
