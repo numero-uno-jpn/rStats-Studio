@@ -87,3 +87,27 @@ test('API Workbench exposes alias-backed string arrays and boolean arrays withou
   await drop00.locator('.api-array-item select').last().selectOption('false');
   await expect(page.locator('.api-options textarea')).toHaveValue(/"drop00":\s*\[false\]/);
 });
+
+test('API Workbench preserves number, literal-string, and numeric-vector union values', async ({ page }) => {
+  await openApiLab(page);
+  await page.locator('.api-area-select select').selectOption('descriptive');
+  await page.locator('.api-method').filter({ hasText: /^hist/ }).click();
+
+  const breaks = page.locator('.api-option-field[data-option-key="breaks"]');
+  await breaks.locator('[data-option-enabled="breaks"]').check();
+  const branch = breaks.locator('.api-option-union select');
+  const options = page.locator('.api-options textarea');
+
+  await branch.selectOption('number');
+  await breaks.locator('input[type="number"]').fill('12');
+  await expect(options).toHaveValue(/"breaks": 12/);
+
+  await branch.selectOption('string');
+  await breaks.locator('input[type="text"]').fill('Sturges');
+  await expect(options).toHaveValue(/"breaks": "Sturges"/);
+
+  await branch.selectOption('array');
+  await breaks.locator('.api-array-add').click();
+  await breaks.locator('.api-array-item input').last().fill('8');
+  await expect(options).toHaveValue(/"breaks":\s*\[8\]/);
+});
