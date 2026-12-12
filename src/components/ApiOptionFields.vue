@@ -44,7 +44,7 @@ function simpleUnionBranch(field) {
   if (field.type === 'nullableString') return value === null ? 'null' : typeof value === 'string' ? 'string' : '';
   if (field.type === 'nullableStringOrFalse') return value === null ? 'null' : value === false ? 'false' : typeof value === 'string' ? 'string' : '';
   if (field.type === 'nullableBoolean') return value === null ? 'null' : typeof value === 'boolean' ? 'boolean' : '';
-  if (field.type === 'numberOrArray') return Array.isArray(value) ? 'array' : typeof value === 'number' ? 'number' : '';
+  if (field.type === 'numberOrArray') return Array.isArray(value) ? 'array' : typeof value === 'number' ? 'number' : '';\n  if (field.type === 'numberStringOrArray') return Array.isArray(value) ? 'array' : typeof value === 'number' ? 'number' : typeof value === 'string' ? 'string' : '';
   if (field.type === 'stringOrArray' || field.type === 'numberArrayOrString' || field.type === 'nullableStringOrArray') {
     return Array.isArray(value) ? 'array' : value === null ? 'null' : typeof value === 'string' ? 'string' : '';
   }
@@ -170,15 +170,15 @@ function forwardChange(change) {
           />
         </details>
       </div>
-      <div v-else-if="['nullableNumber','nullableNumberOrString','nullableString','nullableBoolean','nullableStringOrFalse','numberOrArray','stringOrArray','numberArrayOrString','booleanOrNumber','booleanOrArray','booleanOrStringArray','booleanOrBooleanArray','numberOrString','numberOrBoolean','nullableStringOrArray'].includes(field.type)" class="api-option-union">
+      <div v-else-if="['nullableNumber','nullableNumberOrString','nullableString','nullableBoolean','nullableStringOrFalse','numberOrArray','numberStringOrArray','stringOrArray','numberArrayOrString','booleanOrNumber','booleanOrArray','booleanOrStringArray','booleanOrBooleanArray','numberOrString','numberOrBoolean','nullableStringOrArray'].includes(field.type)" class="api-option-union">
         <select :value="simpleUnionBranch(field)" @change="selectSimpleUnion(field,$event.target.value)">
           <option value="">Use library default</option>
           <option v-if="['nullableNumber','nullableNumberOrString','nullableString','nullableBoolean','nullableStringOrFalse','nullableStringOrArray'].includes(field.type)" value="null">null</option>
-          <option v-if="['nullableNumber','nullableNumberOrString','numberOrArray','numberOrString','numberOrBoolean'].includes(field.type)" value="number">Number</option>
+          <option v-if="['nullableNumber','nullableNumberOrString','numberOrArray','numberStringOrArray','numberOrString','numberOrBoolean'].includes(field.type)" value="number">Number</option>
           <option v-if="['nullableString','nullableNumberOrString','nullableStringOrFalse','stringOrArray','numberArrayOrString','numberOrString','nullableStringOrArray'].includes(field.type)" value="string">String</option>
           <option v-if="['nullableBoolean','booleanOrNumber','booleanOrArray','booleanOrStringArray','booleanOrBooleanArray','numberOrBoolean'].includes(field.type)" value="boolean">Boolean</option>
           <option v-if="field.type==='nullableStringOrFalse'" value="false">false</option>
-          <option v-if="['numberOrArray','stringOrArray','numberArrayOrString','booleanOrArray','booleanOrStringArray','booleanOrBooleanArray','nullableStringOrArray'].includes(field.type)" value="array">Array</option>
+          <option v-if="['numberOrArray','numberStringOrArray','stringOrArray','numberArrayOrString','booleanOrArray','booleanOrStringArray','booleanOrBooleanArray','nullableStringOrArray'].includes(field.type)" value="array">Array</option>
         </select>
         <input v-if="['nullableNumber','nullableNumberOrString','numberOrArray','numberOrString','numberOrBoolean'].includes(field.type) && simpleUnionBranch(field)==='number'" type="number" step="any" :value="valueAt(field.key)" @input="update(field,$event.target.value,{ ...field, type:'number' })" />
         <template v-else-if="['nullableString','nullableNumberOrString','nullableStringOrFalse','stringOrArray','numberArrayOrString','numberOrString','nullableStringOrArray'].includes(field.type) && simpleUnionBranch(field)==='string'">
