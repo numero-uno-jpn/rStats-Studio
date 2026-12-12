@@ -1307,7 +1307,7 @@ async function runAnalysis() {
         (arimaSeasonal.value&&frequency===1))) throw new Error(t('tscvInvalidAutoOptions'));
       const xregIds=usesArima?[...new Set(forecastCompareXregVariables.value)]:[];
       const xregVariables=xregIds.map(id=>dataset.value.variables.find(variable=>variable.id===id));
-      if(usesArima&&xregIds.some((id,i)=>!xregVariables[i]||id===valueVariable.id||
+      if(usesArima&&xregIds.some((id,i)=>!xregVariables[i]||id===valueVariable.id||xregVariables[i].role==='id'||
         !numericColumnVariables.value?.some(variable=>variable.id===id))) throw new Error(t('forecastCompareXregInvalid'));
       const xregNames=xregVariables.map(variable=>variable.name);
       const xregColumns=xregVariables.map(variable=>orderedRows.map(({row})=>{
@@ -1315,8 +1315,9 @@ async function runAnalysis() {
       }));
       if(xregColumns.some(column=>column.length!==values.length||column.some(value=>!Number.isFinite(value)))) throw new Error(t('forecastCompareXregInvalid'));
       const parseFutureXreg=(input)=>{
-        const rows=String(input||'').trim().split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
-        return rows.map(line=>line.split(/[,;\t ]+/).map(Number));
+        const text=String(input||'').trim();
+        if(!text)return [];
+        return text.split(/\r?\n/).map(line=>line.trim()===''?[]:line.trim().split(/[,;\t ]+/).map(Number));
       };
       const futureXregRows=xregIds.length?parseFutureXreg(forecastCompareFutureXreg.value):[];
       if(xregIds.length&&(futureXregRows.length!==horizon||futureXregRows.some(row=>row.length!==xregIds.length||row.some(value=>!Number.isFinite(value))))) throw new Error(t('forecastCompareXregInvalid'));
@@ -2120,7 +2121,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
             <label class="checkbox-field"><input v-model="arimaBiasAdj" type="checkbox"> {{ t('arimaBiasAdj') }}</label>
             <div class="form-field">
               <label>{{ t('forecastCompareXregVariables') }}</label>
-              <div v-for="variable in numericColumnVariables.filter(variable => variable.id !== forecastCompareValueVariable)" :key="variable.id" class="checkbox-field">
+              <div v-for="variable in numericColumnVariables.filter(variable => variable.id !== forecastCompareValueVariable && variable.role !== 'id')" :key="variable.id" class="checkbox-field">
                 <input v-model="forecastCompareXregVariables" type="checkbox" :value="variable.id"> {{ variable.name }}
               </div>
             </div>
