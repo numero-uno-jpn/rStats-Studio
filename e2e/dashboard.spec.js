@@ -1057,3 +1057,24 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
   await expect(page.locator('.notebook-block-open strong')).toContainText('Primary outcome');
   await expect(page.locator('.notebook-editor textarea')).toHaveValue(/Pre-specified primary comparison/);
 });
+
+
+test('dataset row changes mark only dependent Notebook analyses stale', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
+  await page.getByRole('searchbox').fill('descriptive');
+  await page.locator('.analysis-method').filter({ hasText: 'Descriptive statistics' }).click();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+
+  const notebook = page.locator('.notebook-inspector');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
+
+  await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
+  await page.getByRole('button', { name: /Add row/ }).click();
+  await expect(page.locator('.workspace-card')).toContainText('25 rows');
+
+  await page.getByRole('searchbox').fill('descriptive');
+  await page.locator('.analysis-method').filter({ hasText: 'Descriptive statistics' }).click();
+  await expect(notebook.locator('.notebook-stale')).toHaveCount(1);
+});
