@@ -983,3 +983,14 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Baseline source HEAD `5db8ff3f3dfa01fe06eba2d2c5c578830e66fd7d` passed push run `48970439082` and PR run `48970443391`.
 - Next: verify the newest branch head and CI, then continue API Workbench hardening at Phase 1A.
 - PR #1 remains draft; do not merge or push to `main`.
+
+
+## API Workbench Formula regression checkpoint — 2026-12-13
+
+- Added a Node regression test proving the pinned `descriptive.quantile` declaration retains multiple overload signatures and the optional `probs` argument.
+- Verified Formula semantics: omitting `probs` and explicitly passing `undefined` produce the same library-default result; an explicit probability vector matches a direct rStats.js call.
+- Added a real rest-parameter execution test comparing `linalg.cbind` through area-qualified Formula syntax with the direct pinned-library call.
+- Source/test commit: `8bdd8160ab4013af072964f5c3b1dc92e42e8263`.
+- CI push run `48995288612` and pull-request run `48995293718`: Node tests and production build passed in both. Browser smoke tests were still running at this checkpoint; Pages deployment remains pending until the push workflow completes.
+- Existing Playwright coverage already tests GUI/Formula optional-argument round-trip and real `cbind` rest-array GUI/Formula round-trip. The new Node tests add direct result parity.
+- Next: confirm both browser suites and deployment; then continue Phase 1A with deterministic declaration-metadata generation/drift checks and audit remaining declaration/runtime edge cases.
