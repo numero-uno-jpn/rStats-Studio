@@ -186,13 +186,23 @@ test('distribution chart workflows use rStats.js plot data for density, ECDF, an
   const plot = chart.locator('.chart-plot > svg');
   const typeSelect = chart.locator('.chart-controls select').first();
   await expect(plot).toBeVisible({ timeout: 15000 });
-  for (const [type, label] of [['density', /Density/], ['ecdf', /Empirical CDF/], ['qq', /Normal Q–Q/]]) {
+  await typeSelect.selectOption('density');
+  await expect(plot).toHaveAttribute('aria-label', /Density/);
+  await expect(plot.locator('path')).toHaveCount(3);
+  const normalReference = chart.getByRole('checkbox', { name: 'Normal reference curve' });
+  await expect(normalReference).toBeChecked();
+  await expect(chart.locator('.chart-summary')).toContainText('Dashed curve: normal reference');
+  await normalReference.uncheck();
+  await expect(plot.locator('path')).toHaveCount(2);
+  for (const [type, label] of [['ecdf', /Empirical CDF/], ['qq', /Normal Q–Q/]]) {
     await typeSelect.selectOption(type);
     await expect(plot).toHaveAttribute('aria-label', label);
     await expect(plot.locator('path, circle')).not.toHaveCount(0);
   }
   await page.locator('#locale-select').selectOption('ja');
+  await typeSelect.selectOption('density');
   await expect(typeSelect.locator('option[value="density"]')).toHaveText('密度曲線');
+  await expect(chart.getByRole('checkbox', { name: '正規分布の参照曲線' })).toBeVisible();
   await expect(typeSelect.locator('option[value="ecdf"]')).toHaveText('経験累積分布関数');
 });
 
