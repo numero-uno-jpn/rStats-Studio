@@ -31,6 +31,7 @@ export function runTTestAnalysis({
     throw new RangeError('The null mean or difference must be finite.');
   }
   if (!(Number(confLevel) > 0 && Number(confLevel) < 1)) throw new RangeError('The confidence level must be between zero and one.');
+  if (!['two.sided', 'less', 'greater'].includes(alternative)) throw new RangeError('The alternative hypothesis must be two.sided, less, or greater.');
 
   if (mode === 'oneSample') {
     const sample = cleanSample(firstValues);
