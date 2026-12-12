@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   duplicateNotebookBlock,
   moveNotebookBlock,
+  restoreAnalysisOptions,
+  snapshotAnalysisOptions,
   removeNotebookBlock,
   updateNotebookBlock,
 } from '../src/services/notebook.js';
@@ -55,4 +57,47 @@ test('Notebook block deletion leaves other blocks intact', () => {
 
 test('Notebook updates reject fields owned by the analysis engine', () => {
   assert.equal(updateNotebookBlock([source], 'a', 'result', null)[0], source);
+});
+
+test('analysis option snapshots preserve typed values and isolate mutable arrays', () => {
+  const refs = {
+    method: { value: 'welch' },
+    confidence: { value: 0.9 },
+    paired: { value: false },
+    variables: { value: ['x', 'y'] },
+  };
+  const snapshot = snapshotAnalysisOptions(refs);
+  refs.method.value = 'student';
+  refs.variables.value.push('z');
+  assert.deepEqual(snapshot, {
+    method: 'welch',
+    confidence: 0.9,
+    paired: false,
+    variables: ['x', 'y'],
+  });
+});
+
+test('historical option restore updates known controls without changing unknown or absent controls', () => {
+  const refs = {
+    method: { value: 'student' },
+    confidence: { value: 0.95 },
+    variables: { value: ['old'] },
+  };
+  const restored = restoreAnalysisOptions(refs, {
+    method: 'welch',
+    variables: ['x', 'y'],
+    unknownOption: 'ignored',
+  });
+  assert.equal(restored, 2);
+  assert.equal(refs.method.value, 'welch');
+  assert.deepEqual(refs.variables.value, ['x', 'y']);
+  assert.equal(refs.confidence.value, 0.95);
+});
+
+test('restoring options rejects malformed snapshots and does not accept inherited keys', () => {
+  const refs = { method: { value: 'student' } };
+  assert.equal(restoreAnalysisOptions(refs, null), 0);
+  assert.equal(restoreAnalysisOptions(refs, ['welch']), 0);
+  assert.equal(restoreAnalysisOptions(refs, Object.assign(Object.create({ method: 'welch' }), { confidence: 0.9 })), 0);
+  assert.equal(refs.method.value, 'student');
 });
