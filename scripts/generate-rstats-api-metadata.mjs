@@ -325,7 +325,7 @@ async function buildMetadata() {
         callableExportCount += 1;
         for (const signature of signatures) {
           signature.params = signature.params.map((param) => {
-            const kind = inferArgumentKind(param);
+            const kind = param.rest ? 'rest' : inferArgumentKind(param);
             argumentKindCounts[kind] = (argumentKindCounts[kind] || 0) + 1;
             if (param.optional) {
               optionalParameterCount += 1;
