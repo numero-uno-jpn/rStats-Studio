@@ -76,6 +76,19 @@ test('rest positional parameters round-trip and execute as repeated arguments', 
   await expect(page.locator('.api-output').first()).toBeVisible();
 });
 
+test('nested option controls expose child settings and update the raw options object', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('.api-area-select select').selectOption('tests');
+  await page.locator('.api-search input').fill('coxph');
+  await page.locator('.api-method').filter({ hasText: /^coxph/ }).click();
+  const control = page.locator('.api-option-field[data-option-key="control"]');
+  await expect(control.locator('.api-option-nested')).toBeVisible();
+  const eps = control.locator('.api-option-child[data-option-key="eps"] input[type="number"]');
+  await expect(eps).toBeVisible();
+  await eps.fill('0.0001');
+  await expect(page.locator('.api-options textarea')).toHaveValue(/"control"\s*:\s*\{\s*"eps"\s*:\s*0\.0001/);
+});
+
 test('Formula mode supports safe callbacks for numerical integration', async ({ page }) => {
   await openApiWorkbench(page);
   await page.getByRole('tab', { name: 'Formula / API call' }).click();
