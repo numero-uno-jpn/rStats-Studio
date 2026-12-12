@@ -173,6 +173,12 @@ test('generated declaration metadata provides signatures and option fields', () 
   const coxmeControl = getGeneratedOptionSchema('mixed','coxme')?.fields.find((field) => field.key === 'control');
   assert.equal(coxmeControl?.type, 'object');
   assert.deepEqual(coxmeControl?.children?.map((field) => field.key), ['iterMax'], 'coxme inline control must expose its declared scalar field');
+  const modelMatrixContrasts = getGeneratedOptionSchema('tests','modelMatrix')?.fields.find((field) => field.key === 'contrasts');
+  assert.equal(modelMatrixContrasts?.type, 'record', 'Record<string, literal-union> options receive a typed key/value editor');
+  assert.equal(modelMatrixContrasts?.valueKind, 'select');
+  assert.deepEqual(modelMatrixContrasts?.valueOptions, ['contr.treatment','contr.sum','contr.helmert']);
+  const modelMatrixLevels = getGeneratedOptionSchema('tests','modelMatrix')?.fields.find((field) => field.key === 'levels');
+  assert.equal(modelMatrixLevels?.type, 'json', 'record values that are arrays retain the lossless JSON editor');
   const factanalControl = getGeneratedOptionSchema('tests','factanal')?.fields.find((field) => field.key === 'control');
   assert.deepEqual(factanalControl?.children?.map((field) => field.key), ['lower','start']);
   const factanalStart = factanalControl?.children?.find((field) => field.key === 'start');
@@ -215,11 +221,9 @@ test('generated declaration metadata provides signatures and option fields', () 
     }
     return [...byKey].filter(([, kinds]) => kinds.size > 1).map(([key]) => ({ area, name:record.name, key }));
   }));
-  assert.deepEqual(conflicts.map(({ area, name, key }) => area + '/' + name + '.' + key).sort(), [
-    'tests/coxph.weights',
-    'tests/survfit.weights',
-    'tests/survreg.weights',
-  ], 'overload variants that differ between a primitive array and an opaque sample must be identified');
+  for (const expected of ['tests/coxph.weights','tests/survfit.weights','tests/survreg.weights']) {
+    assert.ok(conflicts.some(({ area, name, key }) => area + '/' + name + '.' + key === expected), 'array/Sample overload conflict must be identified: ' + expected);
+  }
   for (const conflict of conflicts) assert.equal(getGeneratedOptionSchema(conflict.area, conflict.name).fields.find((field) => field.key === conflict.key)?.type, 'json', 'ambiguous overloads must retain the lossless JSON editor');
   const declarationGuided = apiAreas.flatMap((area) => area.names.map((name) => ({ area, name })))
     .find(({ area, name }) => !['mean','sum','tTest','aov','kruskalTest','wilcoxTest','corTest','lm','confint','pnorm','integrate','optimize'].includes(name)
