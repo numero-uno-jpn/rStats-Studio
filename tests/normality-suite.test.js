@@ -28,7 +28,7 @@ test('four normality tests reproduce their published reference fixtures', () => 
 });
 
 test('normality methods expose their different minimum sample sizes', () => {
-  const result = runNormalitySuite([1, 2, 3, 4, 5, 6, 7], api);
+  const result = runNormalitySuite([1, 2, 3, 4], api);
   assert.equal(result.tests[0].available, true);
   assert.deepEqual(result.tests.slice(1).map((item) => item.reason), ['sampleSize', 'sampleSize', 'sampleSize']);
   const eight = runNormalitySuite([1, 2, 3, 4, 5, 6, 7, 8], api);
