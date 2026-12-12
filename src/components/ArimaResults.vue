@@ -17,6 +17,9 @@ const coefficients = computed(() => props.fit.coef.map((value, index) => ({
   estimate: value,
   se: Number.isFinite(props.fit.varCoef?.[index]?.[index]) ? Math.sqrt(Math.max(0, props.fit.varCoef[index][index])) : NaN,
 })));
+const [ar, ma, sar, sma, period, d, D] = props.fit.arma;
+const modelLabel = computed(() => 'ARIMA(' + ar + ',' + d + ',' + ma + ')' + (sar + D + sma > 0 ? ' (' + sar + ',' + D + ',' + sma + ')[' + period + ']' : ''));
+const traceRows = computed(() => props.fit.trace || []);
 const forecastRows = computed(() => props.forecast.mean.map((mean, index) => ({
   step: index + 1,
   mean,
@@ -48,7 +51,8 @@ const chart = computed(() => {
   <section class="arima-results" aria-labelledby="arima-results-title">
     <h3 id="arima-results-title">{{ t('arimaFitSummary') }}</h3>
     <dl class="arima-stats">
-      <div><dt>{{ t('arimaModel') }}</dt><dd>{{ forecast.method }}</dd></div>
+      <div><dt>{{ t('arimaModel') }}</dt><dd>{{ modelLabel }}</dd></div>
+      <div><dt>{{ t('arimaMethod') }}</dt><dd>{{ fit.method || '—' }}</dd></div>
       <div><dt>{{ t('arimaObservations') }}</dt><dd>{{ fit.nobs }}</dd></div>
       <div><dt>AICc</dt><dd>{{ fmt(fit.aicc) }}</dd></div>
       <div><dt>BIC</dt><dd>{{ fmt(fit.bic) }}</dd></div>
@@ -64,6 +68,16 @@ const chart = computed(() => {
         <tbody><tr v-for="row in coefficients" :key="row.name"><th scope="row">{{ row.name }}</th><td>{{ fmt(row.estimate) }}</td><td>{{ fmt(row.se) }}</td></tr></tbody>
       </table>
     </div>
+    <section v-if="traceRows.length" class="arima-search-trace">
+      <h3 class="arima-section-title">{{ t('arimaSearchTrace') }}</h3>
+      <p class="arima-hint">{{ t('arimaModelsTried') }}: {{ traceRows.length }}</p>
+      <div class="arima-table-wrap">
+        <table class="arima-table arima-trace-table">
+          <thead><tr><th scope="col">p,d,q</th><th scope="col">P,D,Q</th><th scope="col">{{ t('arimaConstant') }}</th><th scope="col">{{ t('arimaInformationCriterion') }}</th></tr></thead>
+          <tbody><tr v-for="(row, index) in traceRows" :key="index"><td>{{ row.order.join(',') }}</td><td>{{ row.seasonal.join(',') }}</td><td>{{ row.constant ? t('yes') : t('no') }}</td><td>{{ fmt(row.ic) }}</td></tr></tbody>
+        </table>
+      </div>
+    </section>
     <h3 class="arima-section-title">{{ t('arimaForecast') }}</h3>
     <p class="arima-hint">{{ t('arimaPredictionIntervals') }}: {{ forecast.level.join(', ') }}%</p>
     <div class="arima-chart-wrap">
