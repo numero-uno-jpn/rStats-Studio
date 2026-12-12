@@ -859,8 +859,8 @@ test('TSLM trend and seasonal regression joins rolling-origin comparison with pr
   await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
   const tslmRows=results.locator('.forecast-future-table tbody tr').filter({hasText:'tslm'});
   await expect(tslmRows).toHaveCount(6);
+  await expect(tslmRows.first().locator('td').nth(2)).not.toHaveText('—');
   await expect(tslmRows.first().locator('td').nth(3)).not.toHaveText('—');
-  await expect(tslmRows.first().locator('td').nth(4)).not.toHaveText('—');
   await expect(results).toContainText('tslm');
   await page.locator('#locale-select').selectOption('ja');
   await expect(results).toContainText('予測モデルの比較');
