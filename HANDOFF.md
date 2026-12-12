@@ -673,3 +673,16 @@ Next: implement guided influence diagnostics for conventional meta-analysis usin
 - This influence-diagnostics milestone is complete and deployed.
 
 Next: add cumulative meta-analysis via `metacum()`, with explicit study ordering (worksheet order by default, optional ascending order variable), common/random pooled estimates, and cumulative confidence intervals. Make the ordering assumption visible because cumulative estimates depend on study order.
+
+
+### Cumulative meta-analysis — verified and deployed (2026-12-12)
+
+- Added cumulative meta-analysis using rStats.js `metacum()`, with common-effect or random-effects pooling, the existing τ² estimator and classic/Hartung–Knapp inference controls, and optional exponentiation of pooled log-ratio estimates.
+- Study order is explicit: worksheet row order by default, or ascending order by a selected variable (numeric ascending, text/date-like values using natural locale-aware ordering). The selected study labels are carried into each cumulative step.
+- Displays the cumulative estimate, SE, confidence interval, p-value, τ², and I² at each step, plus an overall estimate and an accessible SVG trajectory with confidence intervals.
+- The interface warns that intermediate cumulative estimates depend on study order while the final estimate does not. Requires at least two complete studies with positive standard errors.
+- Added eight-language translations and Playwright coverage for variable-based ordering, all eight cumulative rows, plot accessibility, and Japanese localization.
+- Final verified head: `6f7fdda6c8d613d65ec56b3bdfc9367a2bc49953`. CI run #1207 (`48934994994`) passed Node tests, production build, **42/42 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Cumulative meta-analysis browser test passed in 684 ms.
+- This cumulative-analysis milestone is complete and deployed.
+
+Next: expand the time-series analysis family with a guided ARIMA workflow. Inspect rStats.js time-series API and forecast semantics first; expose explicit observation order/frequency, model order and seasonal options, residual diagnostics, and prediction intervals. Do not infer a time index or seasonal frequency from arbitrary worksheet rows without making the assumption visible.
