@@ -29,7 +29,7 @@ import { readDataFile } from './services/rstats-io.js';
 import { validateDataset } from './data/validation.js';
 import { toAnalysisData } from './services/analysisData.js';
 import { buildFrequencyTable } from './services/frequencies.js';
-import { loadRStats, loadRStatsPlot, loadRStatsTimeSeries, runShapiroWilk, summarize } from './services/rstats.js';
+import { loadRStats, loadRStatsPlot, loadRStatsTimeSeries, runNormalitySuite, summarize } from './services/rstats.js';
 import { formatPValue } from './services/statistical-format.js';
 import { fitCommonDistributions } from './services/distribution-fit.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
@@ -266,7 +266,7 @@ async function refreshSelectedSummary() {
       : dataset.value.rows;
     const values = rows.map((row) => row[variable.name]);
     selectedSummary.value = summarize(values, api.core);
-    selectedNormality.value = runShapiroWilk(values, api.tests);
+    selectedNormality.value = runNormalitySuite(values, api.tests);
     summaryStatus.value = 'ready';
   } catch (error) {
     if (request !== summaryRequest) return;
@@ -938,7 +938,7 @@ async function runAnalysis() {
       const variable = dataset.value.variables.find((v) => v.id === analysisVariable.value);
       if (!variable || !['number', 'integer'].includes(variable.type)) throw new Error(t('noNumeric'));
       const rawValues = dataset.value.rows.map((row) => row[variable.name]);
-      result = { kind: 'descriptives', values: summarize(rawValues, rs), normality: runShapiroWilk(rawValues, api.tests), distributionFits: fitCommonDistributions(rawValues, rs) };
+      result = { kind: 'descriptives', values: summarize(rawValues, rs), normality: runNormalitySuite(rawValues, api.tests), distributionFits: fitCommonDistributions(rawValues, rs) };
     } else if (section.value === 'ttests') {
       const outcome = dataset.value.variables.find((v) => v.id === outcomeVariable.value);
       const grouping = dataset.value.variables.find((v) => v.id === groupVariable.value);
