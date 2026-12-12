@@ -69,6 +69,21 @@ test('Formula AST preserves explicit null, false, zero, and undefined in nested 
   assert.deepEqual(expression.entries[0][1].items.map((node) => node.value), [null, false, 0]);
 });
 
+test('Formula object literals keep prototype-sensitive keys as own data properties', async () => {
+  const value = await executeApiExpression('{"__proto__": { polluted: true }, "constructor": 0, "prototype": false}', {
+    variables: [],
+    rows: [],
+  });
+  assert.equal(Object.getPrototypeOf(value), Object.prototype);
+  assert.equal(Object.hasOwn(value, '__proto__'), true);
+  assert.deepEqual(value.__proto__, { polluted:true });
+  assert.equal(Object.hasOwn(value, 'constructor'), true);
+  assert.equal(value.constructor, 0);
+  assert.equal(Object.hasOwn(value, 'prototype'), true);
+  assert.equal(value.prototype, false);
+  assert.equal({}.polluted, undefined);
+});
+
 test('rejects arbitrary JavaScript and trailing statements', () => {
   assert.throws(() => parseApiCall('globalThis.alert(1)'), /Unknown|function call|Unexpected/);
   assert.throws(() => parseApiCall('mean([1, 2]); alert(1)'), /Unexpected character|trailing input/);
@@ -100,6 +115,8 @@ test('supports nested API calls and the documented model-formula form', async ()
   assert.equal(fit.coefficients.length, 2);
   const interval = await executeApiFormula('confint(result)', dataset, fit);
   assert.ok(interval);
+  const nestedInterval = await executeApiFormula('confint(lm("score ~ age", data))', dataset);
+  assert.deepEqual(nestedInterval, interval, 'nested model calls must pass the original fitted object without cloning or flattening');
 });
 
 test('binds dataset columns with spaces through column()', async () => {
