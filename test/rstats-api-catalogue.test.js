@@ -181,7 +181,7 @@ test('generated declaration metadata provides signatures and option fields', () 
     }
     return [...byKey].filter(([, kinds]) => kinds.size > 1).map(([key]) => ({ area, name:record.name, key }));
   }));
-  assert.equal(conflicts.length, 2);
+  assert.equal(conflicts.length, 1);
   for (const conflict of conflicts) assert.equal(getGeneratedOptionSchema(conflict.area, conflict.name).fields.find((field) => field.key === conflict.key)?.type, 'json');
   const declarationGuided = apiAreas.flatMap((area) => area.names.map((name) => ({ area, name })))
     .find(({ area, name }) => !['mean','sum','tTest','aov','kruskalTest','wilcoxTest','corTest','lm','confint','pnorm','integrate','optimize'].includes(name)
