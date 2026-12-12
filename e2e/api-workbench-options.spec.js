@@ -78,7 +78,7 @@ test('API Workbench exposes alias-backed string arrays and boolean arrays withou
   await correction.locator('.api-option-union select').selectOption('array');
   await correction.locator('.api-array-add').click();
   await correction.locator('.api-array-item input').last().fill('only0');
-  await expect(page.locator('.api-options textarea')).toHaveValue(/"to":\s*\["only0"\]/);
+  await expect(page.locator('.api-options textarea')).toHaveValue(/"to":\s*\[\s*"only0"\s*\]/);
 
   const drop00 = page.locator('.api-option-field[data-option-key="drop00"]');
   await drop00.locator('[data-option-enabled="drop00"]').check();
@@ -109,7 +109,7 @@ test('API Workbench preserves number, literal-string, and numeric-vector union v
   await branch.selectOption('array');
   await breaks.locator('.api-array-add').click();
   await breaks.locator('.api-array-item input').last().fill('8');
-  await expect(options).toHaveValue(/"breaks":\s*\[8\]/);
+  await expect(options).toHaveValue(/"breaks":\s*\[\s*8\s*\]/);
 });
 
 test('API Workbench mixed literal selects preserve numeric and boolean values', async ({ page }) => {
