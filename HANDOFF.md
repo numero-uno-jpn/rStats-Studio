@@ -713,3 +713,16 @@ Next: extend the same workflow with automatic model selection via rStats.js `aut
 ### Next autonomous task
 
 Audit the pinned rStats.js 1.44.0 time-series API inventory and capability matrix. Select the next coherent workflow only after confirming its public function signatures, result shapes, missing-data behavior, and native plot-data support. Preserve the API Workbench as the advanced fallback, all eight locales, the browser-local data boundary, and method-specific reference/browser tests.
+
+
+## Time-series API audit — next implementation target
+
+The pinned rStats.js time-series inventory includes `ets`, `forecastEts`, `forecastPlotData`, `accuracy`, `tsCV`, `checkresiduals`, `stl`, and `mstl`. The next guided workflow selected is ETS:
+
+- `ets()` fits/selects an exponential-smoothing state-space model; the fit exposes the selected model/specification, smoothing parameters and states, fitted values, residuals, information criteria, and warnings.
+- `forecastEts()` supplies point forecasts and prediction intervals; `forecastPlotData()` should remain the source of forecast plot layers.
+- Preserve automatic letter-based model selection and allow explicit model letters only when the input contract is valid. Multiplicative components need positive observations; do not silently coerce or discard invalid values.
+- Verify the exact pinned 1.44.0 declarations and missing-value semantics before implementing. Do not expose fixed smoothing parameters as if they were estimated defaults.
+- Keep the guided controls concise and retain the API Workbench as the lossless advanced surface.
+
+After ETS, consider residual diagnostics and forecast accuracy/cross-validation workflows using the corresponding rStats.js APIs.
