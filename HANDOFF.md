@@ -424,3 +424,8 @@ Resume with the remaining lossless option-editor opportunities; do not force amb
 - Browser test added for the three chart types and Japanese option labels.
 - Verification: CI run #776 (48917206005) is queued/in progress. Do not claim success until build, Node tests, Playwright, and Pages deployment are all checked.
 - Resume: inspect run #776; repair any failures. After green, implement chart grouping/faceting and remaining configuration gaps, with tests and progress updates.
+
+
+### Chart grouping follow-up
+
+Scatter and line charts now expose an optional categorical Group by selector. Scatter points are colored by the selected category; line series are split by category. Numeric validation copy is generic and translated in all eight locales. Browser coverage checks grouped scatter and line rendering. Latest branch head at this note: ee224b63f39765806efab0b6bfef693ea2a76874. CI run #785 (48917350709) is queued; verify before claiming completion.
