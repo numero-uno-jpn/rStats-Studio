@@ -101,12 +101,21 @@ test('analysis catalogue is hierarchical and searchable by research intent', asy
   await expect(sidebar.getByRole('button', { name: 'Correlation' })).toBeVisible();
 });
 
-test('worksheet displays basic column statistics from rStats.js', async ({ page }) => {
+test('worksheet displays the complete descriptive summary and localizes its measures', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const summary = page.locator('.worksheet-stat-summary');
+  const grid = summary.locator('.worksheet-stat-grid');
   await expect(summary).toContainText('Column summary');
-  await expect(summary.locator('.worksheet-stat-grid')).toContainText('Mean');
-  await expect(summary.locator('.worksheet-stat-grid')).toContainText('24');
+  for (const label of ['Mean', 'SD', 'Median', 'Minimum', 'Q1', 'Q3', 'IQR', 'MAD', 'Skewness', 'Excess kurtosis', 'Outliers', 'Missing values']) {
+    await expect(grid).toContainText(label);
+  }
+  await expect(grid).toContainText('24');
+  await expect(grid).toContainText('0');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(summary).toContainText('列の基礎統計量');
+  for (const label of ['平均', '標準偏差', '第1四分位数', '第3四分位数', '四分位範囲', '中央絶対偏差', '歪度', '超過尖度', '外れ値数']) {
+    await expect(grid).toContainText(label);
+  }
 });
 
 test('Observable Plot builds a histogram and scatter plot from worksheet data', async ({ page }) => {
