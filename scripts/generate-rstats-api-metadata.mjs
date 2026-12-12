@@ -359,8 +359,11 @@ async function resolveOptionField(file, field, seen, ownerTypeName) {
   if (field.kind === 'json') {
     const aliasArray = field.type.match(/^([A-Z][A-Za-z0-9_$]*)\\s*\\|\\s*readonly\\s+([A-Z][A-Za-z0-9_$]*)\\[\\]$/);
     if (aliasArray && aliasArray[1] === aliasArray[2]) {
-      const values = await resolveStringLiteralAlias(file, aliasArray[1]);
-      if (values?.length) {
+      const aliasType = await resolveTypeAlias(file, aliasArray[1]);
+      const values = aliasType
+        ? splitTopLevel(aliasType, '|').map(parseLiteralValue).filter((value) => typeof value === 'string')
+        : [];
+      if (values.length) {
         field.kind = 'stringOrArray';
         field.itemKind = 'string';
         field.suggestions = values;
