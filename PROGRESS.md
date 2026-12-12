@@ -781,3 +781,17 @@ Next: create a forecast benchmark/comparison workflow using rStats.js baseline f
 - Verified head: `e3bc497843c513688efddafb78d692df1030b8b7`. Forecast comparison is deployed.
 
 Next: implement time-series spectral analysis after auditing the pinned `spec.pgram()` and `spectrum()` API signatures and numerical behavior.
+
+
+### Spectral analysis — verified and deployed (2026-12-12)
+
+- Added `specPgram()`, `spectrum(method: "ar")`, `cpgram()`, and `kernel()` to the GUI workflow.
+- Periodogram UI exposes frequency, taper, pad, fast FFT, demean, detrend, missing-value policy, spans, Daniell/modified-Daniell/Dirichlet/Fejér kernels, and custom symmetric kernel coefficients.
+- AR spectral UI exposes Yule–Walker, Burg, OLS, MLE, order/automatic order, and frequency grid size.
+- Supports multiple series with pairwise squared coherency and phase; shows per-series cumulative periodograms, dominant frequency, and reciprocal period.
+- Added deterministic two-series example, Node coverage for spectral outputs/kernel/missing-value handling, and Playwright test for multivariate plots and Japanese translation.
+- Corrected metadata labels to distinguish effective sample length from FFT length, allowed fractional frequency and AR(0), and enabled the analysis in the run-button allowlist.
+- GitHub Actions run `48950028682` passed Node tests, Vite build, browser suite, Pages upload, and deployment; run `48950032801` passed PR checks.
+- Verified head: `28da3f37820106758964a26bbbf13cecdcf7f277`. Spectral analysis deployed.
+
+Next: add Croston, SBA, and SBJ intermittent-demand forecasts to rolling-origin model comparison. Expose the engine's alpha/type/interval options, use a sparse-demand example, and validate the nonnegative-demand constraints.

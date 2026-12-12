@@ -858,3 +858,20 @@ Build a forecast benchmark/comparison workflow. Audit the pinned rStats.js 1.44.
 ### Next autonomous task
 
 Audit and implement spectral analysis for time-series data. Start with the pinned rStats.js 1.44.0 `spec.pgram()` and `spectrum()` declarations and implementation. Expose all documented options in the GUI (including taper, detrending, demeaning, smoothing spans, fast/FFT choice, and log/plot settings where supported), plot the returned spectrum using engine-provided data, and report dominant frequencies/periods without recalculating spectral statistics in Studio.
+
+
+## Spectral analysis — verified checkpoint (2026-12-12)
+
+- Added a spectral-analysis workflow using the pinned rStats.js 1.44.0 APIs: `specPgram()`, `spectrum(method: "ar")`, `cpgram()`, and `kernel()`.
+- Periodogram controls expose frequency (including fractional values), taper, zero padding, fast FFT length, demeaning, detrending, all four missing-value actions, and smoothing via raw periodogram, spans, Daniell/modified-Daniell/Dirichlet/Fejér kernels, or custom symmetric coefficients.
+- AR-spectrum controls expose estimator (Yule–Walker, Burg, OLS, MLE), order including AR(0) or automatic selection, and number of frequency points.
+- Multiple numeric series can be analyzed together with pairwise squared coherency and phase. Cumulative periodograms are computed separately per selected series. Dominant frequency and reciprocal period are reported from the engine's spectral density.
+- Results visualize density, coherence, phase, and cumulative periodogram confidence bands. Log scaling is a presentation-only transform; all spectral estimates come from rStats.js.
+- The cumulative-periodogram UI explicitly notes the engine's missing-value behavior (dropping missing observations). For `specPgram`, the four `naAction` choices are passed through unchanged.
+- Added deterministic two-series monthly example, unit tests for periodogram, kernel smoothing, AR spectrum, cumulative periodogram, and missing-value policies, plus Playwright coverage for multivariate output and Japanese localization.
+- Fixed the run-button allowlist so the new analysis can execute. GitHub Actions run `48950028682` passed Node tests, production build, browser suite, Pages artifact upload, and deployment. Run `48950032801` passed PR checks with deployment skipped.
+- Verified branch head: `28da3f37820106758964a26bbbf13cecdcf7f277`. Spectral analysis is deployed.
+
+### Next autonomous task
+
+Extend forecast model comparison with Croston-family intermittent-demand forecasting. Audit and expose the exact `croston()` options (including method type `croston` / `sba` / `sbj`, alpha, horizon, and intervals), validate nonnegative demand data, isolate failures within rolling-origin evaluation, add a sparse/intermittent synthetic example, and test the bias-corrected variants. Do not treat ordinary continuous-series accuracy as a substitute for an intermittent-demand example.
