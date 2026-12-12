@@ -9,7 +9,7 @@ const requiredUiKeys = [
   'oneWayAnova', 'wilcoxonRankSum', 'kruskalWallis', 'category', 'count', 'percent',
   'invalid', 'q1', 'q3', 'iqr', 'mad', 'skewness', 'kurtosis', 'outlierCount',
   'shapiroWilk', 'normalityHint', 'normalitySampleSize', 'normalityConstant',
-  'normalitySuiteTitle', 'normalitySuiteHint', 'normalityTestSampleSize', 'lillieforsTest', 'cvmTest', 'sfTest',
+  'normalitySuiteTitle', 'normalitySuiteHint', 'normalityTestSampleSize', 'lillieforsTest', 'cvmTest', 'sfTest', 'normalityApproximationWarning',
   'normalReferenceCurve', 'normalReferenceDescription', 'normalReferenceUnavailable',
   'distribution', 'parameters', 'logLik', 'fitNormal', 'fitExponential', 'fitLognormal',
   'distributionFitTitle', 'distributionFitHint', 'fitReasonSupport', 'fitReasonDegenerate', 'fitReasonLikelihood', 'fitReasonSampleSize',
