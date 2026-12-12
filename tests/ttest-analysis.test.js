@@ -19,6 +19,18 @@ test('one-sample t-test matches an independent SciPy reference', () => {
   assert.ok(Math.abs(result.values.confInt[1] - 5.905258787372894) < 1e-12);
 });
 
+test('one-sided alternatives match independent SciPy reference tails', () => {
+  const common = {
+    mode: 'oneSample',
+    firstValues: [5.1, 4.9, 5.6, 5.8, 6.0, 5.4],
+    mu: 5,
+  };
+  const greater = runTTestAnalysis({ ...common, alternative: 'greater' }, tTest);
+  const less = runTTestAnalysis({ ...common, alternative: 'less' }, tTest);
+  assert.ok(Math.abs(greater.values.pValue - 0.02051459927593976) < 1e-12);
+  assert.ok(Math.abs(less.values.pValue - 0.9794854007240602) < 1e-12);
+});
+
 test('independent Welch t-test matches an independent SciPy reference', () => {
   const result = runTTestAnalysis({
     mode: 'independent',
