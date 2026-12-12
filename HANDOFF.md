@@ -726,3 +726,18 @@ The pinned rStats.js time-series inventory includes `ets`, `forecastEts`, `forec
 - Keep the guided controls concise and retain the API Workbench as the lossless advanced surface.
 
 After ETS, consider residual diagnostics and forecast accuracy/cross-validation workflows using the corresponding rStats.js APIs.
+
+
+## Guided ETS forecasting — verified checkpoint (2026-12-12)
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains draft and unmerged. Never modify/push `main`; do not merge PR #1 without explicit authorization.
+- Verified source head: `1cd2135a9927930a011f16f7a5484c7bc24e2dce`; documentation updates follow this source checkpoint.
+- Guided ETS uses rStats.js 1.44.0 `ets()`, `forecastEts()`, and `forecastPlotData()`. It exposes all valid model codes, damping, selection/estimation criteria, additive/multiplicative constraints, Box–Cox, optional fixed smoothing parameters, and forecast simulation settings.
+- Default model search is bounded (`ZZN`) for responsiveness; full automatic component selection (`ZZZ`) remains selectable. Positive-data validation protects fixed multiplicative components and Box–Cox.
+- Browser results include the native forecast plot, interval table, fit criteria, smoothing parameters, and warnings. rStats.js `format()` remains authoritative; all eight locales are supported.
+- Node tests, Vite build, 44/44 Playwright tests, Pages artifact upload, and GitHub Pages deployment passed in run `48940870523`. Build job `150525254582`; deploy job to be recorded once the final workflow result is available.
+- ETS is complete and deployed. Manual/automatic ARIMA and earlier workflows remain intact.
+
+### Next autonomous task
+
+Audit and implement guided residual diagnostics using the pinned `checkresiduals()`, ACF/PACF, and `accuracy()` APIs. Confirm signatures, result shapes, and missing-data behavior from the published rStats.js 1.44.0 declarations/docs. Keep calculations in rStats.js, retain the API Workbench for advanced functions, and add reference Node tests plus localized Playwright coverage.
