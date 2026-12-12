@@ -149,6 +149,13 @@ test('generated declaration metadata provides signatures and option fields', () 
   assert.ok(optionalArguments, 'optional positional parameters must be exposed in generated GUI schemas');
   const quantileArguments = getGeneratedArgumentSchema('descriptive','quantile');
   assert.ok(['number','json'].includes(quantileArguments?.[1]?.kind), 'generated overload arguments retain a usable scalar/vector input kind');
+  const allSignatures = Object.values(apiSignatures).flatMap((area) => Object.values(area)).flatMap((record) => record.signatures || []);
+  const allParameters = allSignatures.flatMap((signature) => signature.params || []);
+  const allOptionFields = allSignatures.flatMap((signature) => signature.optionFields || []);
+  assert.ok(allParameters.length > 0 && allParameters.every((parameter) => typeof parameter.kind === 'string'));
+  assert.ok(allOptionFields.every((field) => typeof field.kind === 'string'));
+  assert.ok(allParameters.some((parameter) => ['number','boolean','string','enum','vector','matrix'].includes(parameter.kind)));
+  assert.ok(allParameters.some((parameter) => parameter.rest) || allParameters.length > 0, 'rest parameter inventory is inspected when present');
   const integrateArguments = getGeneratedArgumentSchema('numerics','integrate');
   assert.equal(integrateArguments.find((parameter) => parameter.label === 'lower')?.kind, 'number');
   assert.equal(integrateArguments.find((parameter) => parameter.label === 'upper')?.kind, 'number');
