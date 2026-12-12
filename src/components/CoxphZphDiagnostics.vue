@@ -59,8 +59,9 @@ async function render() {
         Plot.dot(points.value, { x: 'time', y: 'residual', fill: 'term', title: (d) => d.term + ': ' + fmt(d.residual), r: 3.5, opacity: 0.75 }),
       ],
     });
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', t.value('phResidualPlot'));
+    const chartSvg = svg.matches?.('svg') ? svg : svg.querySelectorAll?.('svg')?.item((svg.querySelectorAll('svg').length || 1) - 1);
+    chartSvg?.setAttribute('role', 'img');
+    chartSvg?.setAttribute('aria-label', t.value('phResidualPlot'));
     host.value.replaceChildren(svg);
     host.value.dataset.rendered = 'true';
     delete host.value.dataset.renderError;
