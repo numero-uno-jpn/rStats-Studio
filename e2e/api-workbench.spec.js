@@ -137,7 +137,7 @@ test('closed string aliases become selects while object unions remain JSON', asy
   await expect(alternative).toBeVisible();
   await expect(alternative.locator('option')).toHaveText(['Use library default','two.sided','less','greater','two','l','g']);
   await page.locator('.api-search input').fill('glm');
-  await page.locator('.api-method:visible').filter({ hasText: /^glm\s/ }).first().click();
+  await page.locator('.api-method:visible').getByText('glm', { exact: true }).click();
   await expect(page.locator('.api-method-heading h3')).toHaveText('glm');
   await expect(page.locator('.api-option-field[data-option-key="link"] textarea')).toBeVisible();
 });
