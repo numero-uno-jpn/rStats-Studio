@@ -18,6 +18,7 @@ import MetaCumulativeResults from './components/MetaCumulativeResults.vue';
 import ArimaResults from './components/ArimaResults.vue';
 import EtsResults from './components/EtsResults.vue';
 import TsCvResults from './components/TsCvResults.vue';
+import DecompositionResults from './components/DecompositionResults.vue';
 import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createEtsSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
@@ -73,6 +74,13 @@ const metaInfluenceExponentiate = ref(false);
 const metaCumulativePooled = ref('random');
 const metaCumulativeOrderVariable = ref('');
 const metaCumulativeExponentiate = ref(false);
+const decompValueVariable = ref('');
+const decompOrderVariable = ref('');
+const decompMethod = ref('mstl');
+const decompFrequency = ref(12), decompSWindow = ref('11');
+const decompRobust = ref(false), decompSDegree = ref(0), decompTDegree = ref(1), decompLDegree = ref('auto');
+const decompTWindow = ref(''), decompLWindow = ref(''), decompSJump = ref(''), decompTJump = ref(''), decompLJump = ref('');
+const decompInner = ref(''), decompOuter = ref('');
 const tscvValueVariable = ref('');
 const tscvOrderVariable = ref('');
 const tscvFrequency = ref(12), tscvHorizon = ref(4), tscvInitialWindow = ref(24);
@@ -160,7 +168,7 @@ const numericColumnVariables = computed(() => dataset.value.variables.filter((v)
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
 const stale = computed(() => analysisResult.value && analysisResult.value.revision !== dataset.value.revision);
-const analysisIds = ['tscv','ets','descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph'];
+const analysisIds = ['decomposition','tscv','ets','descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph'];
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'},{id:'api-lab',icon:'ƒ'}] },
 ]);
@@ -608,6 +616,16 @@ function loadMetaInfluenceExample() {
   analysisError.value = '';
   analysisStatus.value = 'idle';
 }
+function loadDecompositionExample() {
+  dataset.value = { ...createEtsSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  decompValueVariable.value = 'value'; decompOrderVariable.value = 'period';
+  decompMethod.value = 'mstl'; decompFrequency.value = 12; decompSWindow.value = '11';
+  decompRobust.value = false; decompSDegree.value = 0; decompTDegree.value = 1; decompLDegree.value = 'auto';
+  decompTWindow.value = ''; decompLWindow.value = ''; decompSJump.value = ''; decompTJump.value = ''; decompLJump.value = '';
+  decompInner.value = ''; decompOuter.value = '';
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
 function loadTscvExample() {
   dataset.value = { ...createEtsSampleDataset(), revision: dataset.value.revision + 1 };
   applyDatasetDefaults(dataset.value);
@@ -861,6 +879,46 @@ async function runAnalysis() {
       const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
       result = { kind:'ets', values:fit, forecast, plotData, diagnostics, orderName,
         formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, formatEtsSummary(fit, forecast, code, orderName)])) };
+    } else if (section.value === 'decomposition') {
+      const valueVariable = dataset.value.variables.find((v) => v.id === decompValueVariable.value);
+      const orderVariable = dataset.value.variables.find((v) => v.id === decompOrderVariable.value);
+      if (!valueVariable || !['number','integer'].includes(valueVariable.type) || (orderVariable && orderVariable.id === valueVariable.id)) throw new Error(t('decompNumericSeriesRequired'));
+      let orderedRows = dataset.value.rows.map((row, index) => ({ row, index, order:orderVariable ? row[orderVariable.name] : null }));
+      if (orderVariable) orderedRows.sort((a,b) => {
+        const av=a.order,bv=b.order;
+        if (av===null||av===undefined||av==='') return bv===null||bv===undefined||bv==='' ? a.index-b.index : 1;
+        if (bv===null||bv===undefined||bv==='') return -1;
+        if (typeof av==='number'&&typeof bv==='number') return av-bv||a.index-b.index;
+        return String(av).localeCompare(String(bv),locale.value,{numeric:true})||a.index-b.index;
+      });
+      const rawValues=orderedRows.map(({row})=>row[valueVariable.name]);
+      if (rawValues.some((v)=>v!==null&&v!==undefined&&v!==''&&!Number.isFinite(Number(v)))) throw new Error(t('decompNumericSeriesRequired'));
+      const values=rawValues.map((v)=>v===null||v===undefined||v===''?NaN:Number(v));
+      const frequency=Number(decompFrequency.value);
+      if (!Number.isInteger(frequency)||frequency<1) throw new Error(t('decompInvalidFrequency'));
+      const sWindowText=String(decompSWindow.value).trim().toLowerCase();
+      const sWindow=sWindowText==='periodic'?'periodic':Number(sWindowText);
+      if (sWindow!=='periodic'&&(!Number.isFinite(sWindow)||sWindow<1)) throw new Error(t('decompInvalidSWindow'));
+      const timeSeriesApi=await loadRStatsTimeSeries();
+      const orderName=orderVariable?(orderVariable.label||orderVariable.name):t('arimaWorksheetOrder');
+      let decomposition;
+      if (decompMethod.value==='stl') {
+        if (frequency<2||values.length<=2*frequency) throw new Error(t('decompNeedsTwoPeriods'));
+        if (values.some(Number.isNaN)) throw new Error(t('decompStlNoMissing'));
+        const optionalNumber=(v)=>v===''||v===null||v===undefined?undefined:Number(v);
+        const optional={ tWindow:optionalNumber(decompTWindow.value), lWindow:optionalNumber(decompLWindow.value),
+          sJump:optionalNumber(decompSJump.value), tJump:optionalNumber(decompTJump.value), lJump:optionalNumber(decompLJump.value),
+          inner:optionalNumber(decompInner.value), outer:optionalNumber(decompOuter.value) };
+        if (Object.values(optional).some((v)=>v!==undefined&&!Number.isFinite(v))) throw new Error(t('decompInvalidOptions'));
+        decomposition=timeSeriesApi.stl(values,{frequency,sWindow,sDegree:Number(decompSDegree.value),tDegree:Number(decompTDegree.value),
+          ...(decompLDegree.value==='auto'?{}:{lDegree:Number(decompLDegree.value)}),robust:decompRobust.value,
+          ...Object.fromEntries(Object.entries(optional).filter(([,v])=>v!==undefined))});
+      } else {
+        if (frequency>1&&values.length<=2*frequency) throw new Error(t('decompNeedsTwoPeriods'));
+        if (values.filter(Number.isFinite).length<2) throw new Error(t('decompNeedsTwoObservations'));
+        decomposition=timeSeriesApi.mstl(values,{frequency,sWindow,robust:decompRobust.value});
+      }
+      result={kind:'decomposition',values:decomposition,series:values,method:decompMethod.value,frequency,orderName};
     } else if (section.value === 'tscv') {
       const valueVariable = dataset.value.variables.find((v) => v.id === tscvValueVariable.value);
       const orderVariable = dataset.value.variables.find((v) => v.id === tscvOrderVariable.value);
@@ -1551,7 +1609,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','tscv','ets','arima','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','decomposition','tscv','ets','arima','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
       </aside>
       <div class="results-card">
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button></div></div>
