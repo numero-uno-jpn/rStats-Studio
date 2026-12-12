@@ -85,7 +85,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
   <section class="meta-results" aria-labelledby="meta-results-title">
     <h3 id="meta-results-title">{{ t('metaPooledEstimates') }}</h3>
     <div class="meta-table-wrap">
-      <table class="meta-table">
+      <table class="meta-table meta-pooled-table">
         <thead><tr><th scope="col">{{ t('model') }}</th><th scope="col">{{ t('estimate') }}</th><th scope="col">{{ t('lowerCI') }}</th><th scope="col">{{ t('upperCI') }}</th><th scope="col">{{ t('p') }}</th></tr></thead>
         <tbody><tr v-for="row in pooled" :key="row.type"><th scope="row">{{ pooledLabel(row.type) }}</th><td>{{ fmt(displayed(row.estimate)) }}</td><td>{{ fmt(displayed(row.lower)) }}</td><td>{{ fmt(displayed(row.upper)) }}</td><td>{{ row.type === 'prediction' ? '—' : fmtP(row.type === 'common' ? fit['pval.common'] : fit['pval.random']) }}</td></tr></tbody>
       </table>
