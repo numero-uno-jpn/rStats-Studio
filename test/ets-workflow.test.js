@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ets, forecastEts, checkresiduals, accuracy, acf, pacf, tsCV, stl, mstl, ndiffs, nsdiffs, forecastArima, autoArima, forecastFromArima } from '@numero-uno-jpn/rstats/timeseries';
+import { ets, forecastEts, checkresiduals, accuracy, acf, pacf, tsCV, stl, mstl, ndiffs, nsdiffs, forecastArima, autoArima, forecastFromArima, armaCoefficients } from '@numero-uno-jpn/rstats/timeseries';
 
 test('guided ETS options fit a bounded automatic model and produce forecast intervals', () => {
   const values = Array.from({ length: 36 }, (_, i) => {
@@ -151,4 +151,21 @@ test('tsCV converts failed automatic ARIMA origins into missing forecasts', () =
   const errors = tsCV(values, () => { throw new Error('deliberate origin failure'); }, { h:2 });
   assert.equal(errors.length, values.length);
   assert.ok(errors.every((row) => row.every(Number.isNaN)));
+});
+
+
+test('ARIMA diagnostics use fitted ARMA degrees of freedom and preserve the engine metrics', () => {
+  const values = Array.from({ length:48 }, (_, i) => 60 + 0.3 * i + 2.5 * Math.sin(i * 0.61));
+  const fit = forecastArima(values, { frequency:12, order:[1,1,0], seasonal:[0,0,0], method:'CSS-ML' });
+  const df = armaCoefficients(fit);
+  const ljungBox = checkresiduals(fit.residuals, { frequency:12, df });
+  const inSample = accuracy({ y:fit.series, fitted:fit.fitted }, { frequency:12 });
+  const residualAcf = acf(fit.residuals, { lagMax:12, naAction:'pass', ci:0.95 });
+  const residualPacf = pacf(fit.residuals, { lagMax:12, naAction:'pass' });
+  assert.equal(df, fit.arma[0] + fit.arma[1] + fit.arma[2] + fit.arma[3]);
+  assert.ok(Number.isFinite(ljungBox.pValue));
+  assert.ok(ljungBox.lag >= df + 3);
+  assert.ok(Number.isFinite(inSample.training.RMSE));
+  assert.equal(residualAcf.acf.length, 13);
+  assert.equal(residualPacf.acf.length, 12);
 });

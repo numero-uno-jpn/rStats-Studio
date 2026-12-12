@@ -1100,10 +1100,21 @@ async function runAnalysis() {
         fit = timeSeriesApi.forecastArima(values, options);
       }
       const forecast = timeSeriesApi.forecastFromArima(fit, { h: Number(arimaHorizon.value), level: [Number(arimaLevel.value)] });
+      const diagnosticResult = (calculate) => {
+        try { return { value:calculate(), error:'' }; }
+        catch (error) { return { value:null, error:error.message || String(error) }; }
+      };
+      const residualLagMax = Math.min(24, fit.residuals.length - 1);
+      const diagnostics = {
+        ljungBox:diagnosticResult(() => timeSeriesApi.checkresiduals(fit.residuals, { frequency, df:timeSeriesApi.armaCoefficients(fit) })),
+        accuracy:diagnosticResult(() => timeSeriesApi.accuracy({ y:fit.series, fitted:fit.fitted }, { frequency })),
+        acf:diagnosticResult(() => timeSeriesApi.acf(fit.residuals, { lagMax:residualLagMax, naAction:'pass', ci:0.95 })),
+        pacf:diagnosticResult(() => timeSeriesApi.pacf(fit.residuals, { lagMax:residualLagMax, naAction:'pass' })),
+      };
       const plotApi = await loadRStatsPlot();
       const plotData = plotApi.forecastPlotData(values, forecast, { start: 1, frequency });
       const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
-      result = { kind: 'arima', values: fit, forecast, plotData, orderName, frequency, mode: arimaMode.value,
+      result = { kind: 'arima', values: fit, forecast, diagnostics, plotData, orderName, frequency, mode: arimaMode.value,
         formatted: formatArimaSummary(fit, forecast, locale.value, orderName, arimaMode.value) };
     } else if (section.value === 'meta-cumulative') {
       const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
@@ -1805,7 +1816,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <DecompositionResults v-if="analysisResult.result.kind==='decomposition'" :series="analysisResult.result.series" :result="analysisResult.result.values" :method="analysisResult.result.method" :frequency="analysisResult.result.frequency" :order-name="analysisResult.result.orderName" :locale="locale" />
           <TsCvResults v-if="analysisResult.result.kind==='tscv'" :accuracy="analysisResult.result.accuracyByHorizon" :errors="analysisResult.result.errors" :initial-window="analysisResult.result.initialWindow" :horizon="analysisResult.result.horizon" :model="analysisResult.result.model" :family="analysisResult.result.family" :mode="analysisResult.result.arimaMode" :order-name="analysisResult.result.orderName" :locale="locale" />
           <EtsResults v-if="analysisResult.result.kind==='ets'" :fit="analysisResult.result.values" :forecast="analysisResult.result.forecast" :plot-data="analysisResult.result.plotData" :diagnostics="analysisResult.result.diagnostics" :order-name="analysisResult.result.orderName" :locale="locale" />
-          <ArimaResults v-if="analysisResult.result.kind==='arima'" :fit="analysisResult.result.values" :forecast="analysisResult.result.forecast" :plot-data="analysisResult.result.plotData" :order-name="analysisResult.result.orderName" :locale="locale" />
+          <ArimaResults v-if="analysisResult.result.kind==='arima'" :fit="analysisResult.result.values" :forecast="analysisResult.result.forecast" :plot-data="analysisResult.result.plotData" :diagnostics="analysisResult.result.diagnostics" :order-name="analysisResult.result.orderName" :locale="locale" />
           <MetaCumulativeResults v-if="analysisResult.result.kind==='meta-cumulative'" :overall="analysisResult.result.values" :cumulative="analysisResult.result.cumulative" :study-labels="analysisResult.result.studyLabels" :pooled="analysisResult.result.pooled" :exponentiate="analysisResult.result.exponentiate" :order-name="analysisResult.result.orderName" :locale="locale" />
           <MetaInfluenceResults v-if="analysisResult.result.kind==='meta-influence'" :overall="analysisResult.result.values" :influence="analysisResult.result.influence" :baujat="analysisResult.result.baujat" :study-labels="analysisResult.result.studyLabels" :pooled="analysisResult.result.pooled" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <PublicationBiasResults v-if="analysisResult.result.kind==='publication-bias'"  :test="analysisResult.result.values" :trimfill="analysisResult.result.trimfill" :method="analysisResult.result.method" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />

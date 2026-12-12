@@ -6,6 +6,7 @@ const props = defineProps({
   fit: { type: Object, required: true },
   forecast: { type: Object, required: true },
   plotData: { type: Object, required: true },
+  diagnostics: { type: Object, required: true },
   orderName: { type: String, default: '' },
   locale: { type: String, default: 'en' },
 });
@@ -20,6 +21,22 @@ const coefficients = computed(() => props.fit.coef.map((value, index) => ({
 const [ar, ma, sar, sma, period, d, D] = props.fit.arma;
 const modelLabel = computed(() => 'ARIMA(' + ar + ',' + d + ',' + ma + ')' + (sar + D + sma > 0 ? ' (' + sar + ',' + D + ',' + sma + ')[' + period + ']' : ''));
 const traceRows = computed(() => props.fit.trace || []);
+const diagnosticWarnings = computed(() => Object.entries(props.diagnostics).flatMap(([name, entry]) => [
+  ...(entry?.error ? [name + ': ' + entry.error] : []),
+  ...(entry?.value?.warnings || []),
+]));
+const diagnosticBars = (entry) => {
+  const values = entry?.value?.acf || [];
+  const bars = values.slice(entry?.value?.type === 'partial' ? 0 : 1);
+  return bars.map((value, index) => ({
+    lag:index + 1, value, x:24 + index * (450 / Math.max(1, bars.length)),
+    y:value >= 0 ? 76 - value * 58 : 76,
+    height:Math.abs(value) * 58,
+    width:Math.max(3, 350 / Math.max(1, bars.length)),
+  }));
+};
+const acfBars = computed(() => diagnosticBars(props.diagnostics.acf?.value));
+const pacfBars = computed(() => diagnosticBars(props.diagnostics.pacf?.value));
 const forecastRows = computed(() => props.forecast.mean.map((mean, index) => ({
   step: index + 1,
   mean,
@@ -98,7 +115,51 @@ const chart = computed(() => {
         <tbody><tr v-for="row in forecastRows" :key="row.step"><td>{{ row.step }}</td><td>{{ fmt(row.mean) }}</td><td>{{ fmt(row.lower) }}</td><td>{{ fmt(row.upper) }}</td></tr></tbody>
       </table>
     </div>
-    <ul v-if="fit.warnings?.length || forecast.warnings?.length" class="arima-warnings"><li v-for="(warning, index) in [...new Set([...(fit.warnings || []), ...(forecast.warnings || [])])]" :key="index">{{ warning }}</li></ul>
+    <section class="arima-diagnostics" aria-labelledby="arima-diagnostics-title">
+      <h3 class="arima-section-title" id="arima-diagnostics-title">{{ t('etsDiagnostics') }}</h3>
+      <div v-if="diagnostics.ljungBox.value" class="arima-stats">
+        <div><dt>{{ t('etsLjungBox') }}</dt><dd>{{ fmt(diagnostics.ljungBox.value.statistic) }}</dd></div>
+        <div><dt>{{ t('etsDegreesFreedom') }}</dt><dd>{{ diagnostics.ljungBox.value.parameter }}</dd></div>
+        <div><dt>{{ t('etsLag') }}</dt><dd>{{ diagnostics.ljungBox.value.lag }}</dd></div>
+        <div><dt>p-value</dt><dd>{{ fmt(diagnostics.ljungBox.value.pValue) }}</dd></div>
+      </div>
+      <p v-else-if="diagnostics.ljungBox.error" class="arima-hint">{{ diagnostics.ljungBox.error }}</p>
+      <h4 class="arima-section-title">{{ t('etsAccuracy') }}</h4>
+      <dl v-if="diagnostics.accuracy.value" class="arima-stats">
+        <div><dt>RMSE</dt><dd>{{ fmt(diagnostics.accuracy.value.training.RMSE) }}</dd></div>
+        <div><dt>MAE</dt><dd>{{ fmt(diagnostics.accuracy.value.training.MAE) }}</dd></div>
+        <div><dt>MASE</dt><dd>{{ fmt(diagnostics.accuracy.value.training.MASE) }}</dd></div>
+        <div><dt>ME</dt><dd>{{ fmt(diagnostics.accuracy.value.training.ME) }}</dd></div>
+        <div><dt>MAPE</dt><dd>{{ fmt(diagnostics.accuracy.value.training.MAPE) }}</dd></div>
+        <div><dt>ACF1</dt><dd>{{ fmt(diagnostics.accuracy.value.training.ACF1) }}</dd></div>
+      </dl>
+      <p v-else-if="diagnostics.accuracy.error" class="arima-hint">{{ diagnostics.accuracy.error }}</p>
+      <div class="arima-diagnostic-charts">
+        <div>
+          <h4>{{ t('etsAcf') }}</h4>
+          <svg v-if="acfBars.length" class="arima-diagnostic-chart" viewBox="0 0 500 150" role="img" :aria-label="t('etsAcf')">
+            <line x1="18" y1="76" x2="482" y2="76" stroke="currentColor" />
+            <line v-if="diagnostics.acf.value" x1="18" x2="482" :y1="76 - diagnostics.acf.value.clim * 58" :y2="76 - diagnostics.acf.value.clim * 58" stroke="currentColor" stroke-dasharray="4 3" opacity=".5" />
+            <line v-if="diagnostics.acf.value" x1="18" x2="482" :y1="76 + diagnostics.acf.value.clim * 58" :y2="76 + diagnostics.acf.value.clim * 58" stroke="currentColor" stroke-dasharray="4 3" opacity=".5" />
+            <rect v-for="bar in acfBars" :key="bar.lag" :x="bar.x" :y="bar.y" :width="bar.width" :height="bar.height" fill="currentColor"><title>{{ bar.lag }}: {{ fmt(bar.value) }}</title></rect>
+          </svg>
+          <p v-else class="arima-hint">{{ diagnostics.acf.error || '—' }}</p>
+        </div>
+        <div>
+          <h4>{{ t('etsPacf') }}</h4>
+          <svg v-if="pacfBars.length" class="arima-diagnostic-chart" viewBox="0 0 500 150" role="img" :aria-label="t('etsPacf')">
+            <line x1="18" y1="76" x2="482" y2="76" stroke="currentColor" />
+            <line v-if="diagnostics.pacf.value" x1="18" x2="482" :y1="76 - diagnostics.pacf.value.clim * 58" :y2="76 - diagnostics.pacf.value.clim * 58" stroke="currentColor" stroke-dasharray="4 3" opacity=".5" />
+            <line v-if="diagnostics.pacf.value" x1="18" x2="482" :y1="76 + diagnostics.pacf.value.clim * 58" :y2="76 + diagnostics.pacf.value.clim * 58" stroke="currentColor" stroke-dasharray="4 3" opacity=".5" />
+            <rect v-for="bar in pacfBars" :key="bar.lag" :x="bar.x" :y="bar.y" :width="bar.width" :height="bar.height" fill="currentColor"><title>{{ bar.lag }}: {{ fmt(bar.value) }}</title></rect>
+          </svg>
+          <p v-else class="arima-hint">{{ diagnostics.pacf.error || '—' }}</p>
+        </div>
+      </div>
+    </section>
+    <ul v-if="fit.warnings?.length || forecast.warnings?.length || diagnosticWarnings.length" class="arima-warnings">
+      <li v-for="(warning, index) in [...new Set([...(fit.warnings || []), ...(forecast.warnings || []), ...diagnosticWarnings])]" :key="index">{{ warning }}</li>
+    </ul>
   </section>
 </template>
 
@@ -113,6 +174,11 @@ const chart = computed(() => {
 .arima-hint, .arima-warnings { color: var(--muted, #586579); font-size: .82rem; line-height: 1.5; }
 .arima-chart-wrap { max-width: 680px; margin: .5rem auto; }
 .arima-chart { display: block; width: 100%; color: var(--text, #243044); }
+.arima-diagnostics { margin-top: 1.25rem; }
+.arima-diagnostics h4 { margin: 1rem 0 .5rem; font-size: .9rem; }
+.arima-diagnostic-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: .75rem; }
+.arima-diagnostic-chart { display: block; width: 100%; height: auto; color: var(--text, #243044); }
+.arima-diagnostic-chart rect { opacity: .72; }
 .arima-chart text { fill: currentColor; font-size: 11px; }
 .arima-table-wrap { overflow-x: auto; margin-top: .75rem; }
 .arima-table { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }

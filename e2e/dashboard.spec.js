@@ -592,9 +592,15 @@ test('ARIMA workflow fits a seasonal model and renders forecast intervals', asyn
   await expect(results).toBeVisible();
   await expect(results.locator('.arima-forecast-table tbody tr')).toHaveCount(12);
   await expect(results.locator('.arima-chart')).toHaveAttribute('role', 'img');
+  await expect(results.locator('.arima-diagnostics')).toBeVisible();
+  await expect(results.locator('.arima-diagnostic-charts svg')).toHaveCount(2);
+  await expect(results).toContainText('Ljung–Box statistic');
+  await expect(results).toContainText('In-sample accuracy');
   await expect(results).toContainText('AICc');
   await page.locator('#locale-select').selectOption('ja');
   await expect(results).toContainText('ARIMAモデルの推定結果');
+  await expect(results).toContainText('残差診断');
+  await expect(results).toContainText('残差の自己相関（ACF）');
   await expect(results.locator('.arima-chart')).toHaveAttribute('aria-label', '観測系列とARIMA予測');
   await page.locator('#locale-select').selectOption('en');
   await page.locator('#arima-mode').selectOption('auto');
