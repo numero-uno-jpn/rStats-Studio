@@ -170,7 +170,9 @@ test('generated declaration metadata provides signatures and option fields', () 
   const optimControl = getGeneratedOptionSchema('numerics','constrOptim')?.fields.find((field) => field.key === 'control');
   for (const key of ['parscale','ndeps']) assert.equal(optimControl?.children?.find((field) => field.key === key)?.type, 'json', key + ' accepts either a scalar or a numeric vector');
   const uniqueOptionFieldCount = apiAreas.reduce((sum, area) => sum + area.names.reduce((count, name) => count + (getGeneratedOptionSchema(area.id, name)?.fields.length || 0), 0), 0);
-  assert.equal(uniqueOptionFieldCount, 2373, 'deduplicated method/key option-field count for pinned rStats.js 1.44.0');
+  const nestedObjectFieldCount = apiAreas.reduce((sum, area) => sum + area.names.reduce((count, name) => count + (getGeneratedOptionSchema(area.id, name)?.fields.filter((field) => field.type === 'object' && field.children?.length).length || 0), 0), 0);
+  assert.equal(nestedObjectFieldCount, 11, 'all declaration-derived nested option fields must be exposed recursively');
+  assert.equal(uniqueOptionFieldCount, 2541, 'deduplicated method/key option-field count for pinned rStats.js 1.44.0');
   const conflicts = Object.entries(apiSignatures).flatMap(([area, records]) => Object.values(records).flatMap((record) => {
     const byKey = new Map();
     for (const signature of record.signatures || []) for (const field of signature.optionFields || []) {

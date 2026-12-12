@@ -37,10 +37,10 @@ Pinned declaration snapshot: `@numero-uno-jpn/rstats@1.44.0`. Counts below are *
 - Overload signatures: **1,040**
 - All declared parameter occurrences: **2,507** (includes options/control-object parameter slots)
 - Positional argument occurrences after options/control-object extraction: **1,846**
-- Raw option-field occurrences across overloads: **2,823**
-- Unique method/option-key fields after overload deduplication: **2,373**
-- Repeated option-field occurrences removed by deduplication: **450**
-- Option keys whose declared kinds differ across overloads: **2** (safely exposed as generic JSON)
+- Raw option-field occurrences across overloads: **2,932**
+- Unique method/option-key fields after overload deduplication: **2,541**
+- Repeated option-field occurrences removed by deduplication: **391**
+- Option keys whose declared kinds differ across overloads: **1** (safely exposed as generic JSON)
 - Optional parameter occurrences (including options objects): **746**
 - Optional positional parameter occurrences: **144**
 - Rest parameter occurrences: **15** across 13 exported functions
@@ -83,14 +83,14 @@ Pinned declaration snapshot: `@numero-uno-jpn/rstats@1.44.0`. Counts below are *
 
 | Kind | Occurrences |
 |---|---:|
-| Number | 1,397 |
-| Boolean | 524 |
-| String | 332 |
-| Select / literal union | 284 |
-| Generic JSON | 277 |
-| Nested object | 9 |
+| Number | 851 |
+| Boolean | 582 |
+| String | 110 |
+| Select / literal union | 217 |
+| Generic JSON | 1,161 |
+| Nested object | 11 |
 
-Two option keys have different kinds across overloads: `tests.lm.weights` (string vs JSON) and `tests.survfit.id` (JSON vs string). The generated GUI conservatively exposes these as JSON so neither overload's accepted value is lost.
+One option key has different kinds across overloads: `tests.survfit.confType` (JSON vs select). The generated GUI conservatively exposes it as JSON so neither overload's accepted value is lost.
 
 ### Exported rest-parameter functions
 
@@ -115,7 +115,7 @@ The API Workbench renders rest parameters as JSON arrays and expands their eleme
 - Every declared export occurrence has an extracted signature, but signature extraction is not proof that every inferred type is semantically perfect.
 - Generic JSON remains a substantial positional argument kind (484 occurrences); nested/union types and matrix-specific inference need further work.
 - The matrix editor is available as a manual GUI kind, but no declaration parameter was classified as a matrix in this snapshot.
-- The 277 generic JSON option-field occurrences remain as JSON fallbacks; nine nested-object fields are exposed through the recursive editor. Inline object types and discriminated unions still need a separate audit.
+- The 1,161 generic JSON option-field occurrences remain as lossless JSON fallbacks, including records, arrays, unions, and indexed-access types that should not be flattened into unrelated controls. Eleven declaration-derived nested-object fields are exposed recursively. `SmoothSplineControl` is limited to its five declared fields; `glm`'s indexed `contrasts` and `levels` records remain JSON; scalar-or-vector `OptimControl` fields remain JSON.
 - Raw field counts repeat across overloads; the generated UI deduplicates by method and option key.
 
 ## Export names by entry point
