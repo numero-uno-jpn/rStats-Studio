@@ -1013,3 +1013,15 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - 最新コードHEAD `78ca018f02a239ba12a445cd0b52f1193f159ed6` のPush run `48996392448` は Node tests、build、Playwright、Pages artifact、deployすべてsuccess。PR run `48996397606` は Node tests、build、Playwright success（PR workflowではdeployはskip）。
 - 現在のPR head `3a3b284702ad1b787690372f21156ab90502597b` は上記コードHEADにUI仕様書追加の1コミットのみahead。コード変更なし。
 - 次: Phase 1Cへ進み、型付き入力コントロールの初期値・未指定・null/false/0・配列編集・JSON fallback・不正入力を宣言契約に照らして監査する。JSON経路の損失のない動作は維持する。
+
+
+## Phase 1C — Record/Formula往復とprototype-sensitive key監査 (2026-12-13)
+
+- ApiOptionFields.vue のRecord編集で、__proto__ を通常のown data propertyとして保存するよう Object.defineProperty を使用。ApiWorkbench.vue のネストしたoption path探索もown propertyだけを辿る。
+- JSON/object/boolean型のoption更新もown data propertyとして書き込むよう統一し、prototype setter経由の意図しない変更を防止。
+- Formula ASTからGUIへ戻す際のplain JSON判定に不具合を発見。文字列・真偽値にも Number.isFinite を適用していたため、文字列を含むオプションオブジェクトがJSON fallbackから {} に消えていた。型ごとの判定に修正し、有限数値・文字列・真偽値・nullを正しく保持する。
+- Formula→GUIの復元はASTからJSON-compatible sourceを直接復元し、nested __proto__ キーも保持する。
+- Playwright回帰テストでModelMatrix contrasts Recordの __proto__ をGUI→Formula→GUIと往復し、own property・値・通常のobject prototypeを検証。
+- 最終検証HEAD efadb00c200b20b8b0f0c727d08f03d83b39ccd8: Push run 48999882328 は Node tests / build / Playwright / Pages deployすべてsuccess。PR run 48999886388 は Node tests / build / Playwright success（deployはskip）。
+- 監査中に追加した一時診断コードは最終HEADから除去済み。テストを弱めず、失敗原因を修正して再検証した。
+- 次: Phase 1Cを続け、typed unionのnull/false/0、array編集、JSON fallbackの不正入力・復旧動作を宣言契約と照合する。具体的な不具合が確認できたものだけ修正する。
