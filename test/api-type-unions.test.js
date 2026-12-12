@@ -37,6 +37,7 @@ test('classifies only simple unions with lossless primitive editors', () => {
   assert.equal(classifySimpleUnionBranches(['number','null']), 'nullableNumber');
   assert.equal(classifySimpleUnionBranches(['string','null']), 'nullableString');
   assert.equal(classifySimpleUnionBranches(['boolean','null']), 'nullableBoolean');
+  assert.equal(classifySimpleUnionBranches(['Float64Array','readonly number[]']), 'array');
   assert.equal(classifySimpleUnionBranches(['number','readonly number[]']), 'numberOrArray');
   assert.equal(classifySimpleUnionBranches(['string','readonly string[]']), 'stringOrArray');
   assert.equal(classifySimpleUnionBranches(['Sample','string']), 'numberArrayOrString');
