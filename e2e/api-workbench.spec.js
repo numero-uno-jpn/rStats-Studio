@@ -15,6 +15,16 @@ test('API workbench runs a direct formula against the current worksheet', async 
   await expect(page.locator('.api-output').first()).not.toBeEmpty();
 });
 
+test('Formula passes a nested fitted model directly into a downstream API call', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.getByRole('tab', { name: 'Formula / API call' }).click();
+  await page.locator('.api-formula-editor textarea').fill('confint(lm("Score ~ Age", data))');
+  await page.getByRole('button', { name: 'Run function' }).click();
+  await expect(page.locator('.api-output').first()).toBeVisible();
+  await expect(page.locator('.api-output').first()).not.toBeEmpty();
+  await expect(page.locator('.api-error')).toHaveCount(0);
+});
+
 test('GUI and Formula modes preserve the selected function and arguments', async ({ page }) => {
   await openApiWorkbench(page);
   await page.getByRole('tab', { name: 'Formula / API call' }).click();
