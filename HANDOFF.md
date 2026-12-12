@@ -1214,3 +1214,14 @@ The requested audit is complete. Do not restart the baseline audit.
 - CI: Push run 49030321849 passed Node tests, build, Playwright (72 tests), and Pages artifact upload. PR run 49030326410 failed one existing ARIMA xreg E2E after 60s waiting for .forecast-comparison-results; 71 other E2E tests passed. Error banner was empty. Re-run on a new commit before treating PR workflow as green. Do not weaken/remove the unrelated regression test.
 - Next: implement optional Grubbs single-outlier test via rStats.js tests.grubbsTest. Explicitly use twoSided=true; enforce n>=3 and nonconstant data; show n/missing/invalid and G/U/p; warn that the test assumes normality and tests one outlier only. Repeated testing requires multiplicity handling and must not be silently offered as iterative outlier removal.
 - Keep Tukey 1.5×IQR fence count labelled exploratory outlier candidates, not a hypothesis test. Keep PR #1 Draft/unmerged and never modify main.
+
+
+## Phase 2.1 checkpoint — Grubbs single-outlier test (2026-12-13)
+
+- Code checkpoint: 7520b81a6ed53fd9b9c8d5abae90bbac2a5ca82e; docs checkpoint follows. Branch work/vue3-dashboard-foundation; PR #1 remains Draft/open/unmerged.
+- Dedicated Descriptives now calls rStats.js tests.grubbsTest with twoSided=true. UI reports the candidate extreme observation, G/U statistics, two-sided p-value, n, missing, and invalid.
+- Guards n<3 and constant samples. Tukey 1.5×IQR remains separately labelled as exploratory outlier candidates, not a formal hypothesis test.
+- Eight locales explain normal-population assumption, one-outlier scope, and multiplicity implications of repeated testing/removal.
+- Independent Student-t reference fixture: G 2.473484237348154, U 0.0011225677698320305, two-sided p 3.5380227585714637e-9. Tests also cover two-sided-vs-engine-default, missing/invalid, n boundary, constant sample, and missing API.
+- CI for code HEAD: push 49031212058 success (Node/build/Playwright/Pages artifact); PR 49031217313 success (Node/build/Playwright). Earlier wrong reference transform was corrected; do not reuse its p-value.
+- Next: reassess Phase 2.1 descriptive/distribution completeness. Inspect missingness visualisation and distribution diagnostics; retain the explicit limitation that only Normal/Exponential/Log-normal MLEs are implemented and no formal GOF p-values are available. Then proceed to Phase 2.2 basic tests with independent reference tests.
