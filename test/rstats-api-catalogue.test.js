@@ -201,6 +201,12 @@ test('generated declaration metadata provides signatures and option fields', () 
   const powerSampleSize = getGeneratedOptionSchema('tests','powerTTest')?.fields.find((field) => field.key === 'n');
   assert.equal(powerSampleSize?.type, 'nullableNumber');
   assert.equal(powerSampleSize?.optional, true);
+  const powerAlternative = getGeneratedOptionSchema('tests','powerTTest')?.fields.find((field) => field.key === 'alternative');
+  assert.equal(powerAlternative?.type, 'string', 'open string unions use a free-text control');
+  assert.deepEqual(powerAlternative?.suggestions, ['two.sided','one.sided']);
+  const survivalCtype = getGeneratedOptionSchema('tests','survfit')?.fields.find((field) => field.key === 'ctype');
+  assert.equal(survivalCtype?.type, 'select', 'numeric literal unions use a typed select');
+  assert.deepEqual(survivalCtype?.options.map((option) => option.value), [1,2]);
   const poissonTotal = getGeneratedOptionSchema('tests','poissonTest')?.fields.find((field) => field.key === 'T');
   assert.equal(poissonTotal?.type, 'numberOrArray');
   assert.equal(poissonTotal?.itemKind, 'number');
