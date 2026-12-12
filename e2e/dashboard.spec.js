@@ -584,7 +584,10 @@ test('ARIMA workflow fits a seasonal model and renders forecast intervals', asyn
   await expect(page.locator('#arima-frequency')).toHaveValue('12');
   await expect(page.locator('#arima-seasonal-d')).toHaveValue('1');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('ARIMA forecasting', { timeout: 20000 });
+  await expect.poll(async () => (await page.locator('.rstats-formatted-output').count()) + (await page.locator('.error-banner').count()), { timeout: 20000 }).toBeGreaterThan(0);
+  const runError = page.locator('.error-banner');
+  if (await runError.count()) throw new Error('ARIMA analysis failed: ' + (await runError.textContent()));
+  await expect(page.locator('.rstats-formatted-output')).toContainText('ARIMA forecasting');
   const results = page.locator('.arima-results');
   await expect(results).toBeVisible();
   await expect(results.locator('.arima-forecast-table tbody tr')).toHaveCount(12);
