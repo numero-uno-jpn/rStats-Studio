@@ -67,7 +67,7 @@ export function getGeneratedOptionSchema(area, name) {
         return new Set(propertyValues.map((value) => JSON.stringify(value))).size === 1 ? propertyValues[0] : undefined;
       };
       let type = kinds.length === 1 ? kinds[0] : 'json';
-      if (['array','numberOrArray','stringOrArray'].includes(type) && itemKinds.length !== 1) type = 'json';
+      if (['array','numberOrArray','stringOrArray','numberArrayOrString','booleanOrArray','nullableStringOrArray'].includes(type) && itemKinds.length !== 1) type = 'json';
       if (type === 'record' && valueKinds.length !== 1) type = 'json';
       if (type === 'discriminatedUnion' && discriminators.length !== 1) type = 'json';
       if (children.length && kinds.every((kind) => kind === 'object' || kind === 'json')) type = 'object';
