@@ -552,6 +552,7 @@ async function runAnalysis() {
       if (paired.some((item) => item.se <= 0)) throw new Error(t('networkPositiveSe'));
       if (paired.some((item) => item.t1 === null || item.t1 === undefined || item.t1 === '' || item.t2 === null || item.t2 === undefined || item.t2 === '')) throw new Error(t('networkTreatmentMissing'));
       if (paired.some((item) => String(item.t1) === String(item.t2))) throw new Error(t('networkDifferentTreatments'));
+      if (study && paired.some((item) => item.row[study.name] === null || item.row[study.name] === undefined || item.row[study.name] === '')) throw new Error(t('networkStudyMissing'));
       const treatmentNames = [...new Set(paired.flatMap((item) => [String(item.t1), String(item.t2)]))].sort();
       if (treatmentNames.length < 3) throw new Error(t('networkNeedsThreeTreatments'));
       if (!treatmentNames.includes(networkReferenceGroup.value)) throw new Error(t('networkReferenceInvalid'));
