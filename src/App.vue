@@ -34,7 +34,7 @@ import { formatPValue } from './services/statistical-format.js';
 import { fitCommonDistributions } from './services/distribution-fit.js';
 import { runTTestAnalysis } from './services/ttest-analysis.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
-import { duplicateNotebookBlock as duplicateBlock, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
+import { duplicateNotebookBlock as duplicateBlock, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
 
 const dataset = ref(createSampleDataset());
 const locale = ref(readLocale());
@@ -1194,9 +1194,10 @@ async function runAnalysis({ targetRecordId = null } = {}) {
   const executionId = ++analysisExecutionSequence;
   const startingDatasetRevision = dataset.value.revision;
   const startingSpecRevision = analysisSpecRevision.value;
-  const isCurrentExecution = () => executionId === analysisExecutionSequence
-    && dataset.value.revision === startingDatasetRevision
-    && analysisSpecRevision.value === startingSpecRevision;
+  const isCurrentExecution = () => isNotebookExecutionCurrent(
+    { executionId, datasetRevision: startingDatasetRevision, specRevision: startingSpecRevision },
+    { executionId: analysisExecutionSequence, datasetRevision: dataset.value.revision, specRevision: analysisSpecRevision.value },
+  );
   if (targetRecordId && !analysisHistory.value.some((record) => record.id === targetRecordId)) return;
   analysisStatus.value = 'running';
   analysisError.value = '';
