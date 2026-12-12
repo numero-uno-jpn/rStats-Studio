@@ -36,6 +36,9 @@ export function classifySimpleUnionBranches(branches) {
   const supported = new Map([
     ['null|number', 'nullableNumber'],
     ['EffectSize|null', 'nullableNumberOrString'],
+    ['false|null|string', 'nullableStringOrFalse'],
+    ['boolean|readonly string[]', 'booleanOrStringArray'],
+    ['boolean|readonly boolean[]', 'booleanOrBooleanArray'],
     ['null|string', 'nullableString'],
     ['boolean|null', 'nullableBoolean'],
     ['Float64Array|readonly number[]', 'array'],
@@ -50,6 +53,11 @@ export function classifySimpleUnionBranches(branches) {
     ['QccStdDevMethod|number', 'numberOrString'],
     ['false|number', 'numberOrBoolean'],
     ['null|readonly string[]|string', 'nullableStringOrArray'],
+    ['AovEzEffectSize|readonly AovEzEffectSize[]', 'stringOrArray'],
+    ['ContrastMethod|readonly ContrastMethod[]', 'stringOrArray'],
+    ['RmaCorrectionTo|readonly RmaCorrectionTo[]', 'stringOrArray'],
+    ['RmaMvStruct|readonly RmaMvStruct[]', 'stringOrArray'],
+    ['XlsxColType|readonly XlsxColType[]', 'stringOrArray'],
   ]);
   return supported.get(key) || null;
 }
