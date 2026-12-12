@@ -1016,6 +1016,12 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
   await expect(notebook).toBeVisible();
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
 
+  await page.locator('#method').selectOption('student');
+  await page.locator('#ttest-alternative').selectOption('greater');
+  await notebook.locator('.notebook-block-open').first().click();
+  await expect(page.locator('#method')).toHaveValue('welch');
+  await expect(page.locator('#ttest-alternative')).toHaveValue('two.sided');
+
   const title = notebook.locator('.notebook-editor input');
   const comment = notebook.locator('.notebook-editor textarea');
   await title.fill('Primary outcome — Welch test');
