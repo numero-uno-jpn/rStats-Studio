@@ -235,3 +235,19 @@ Latest implementation commits:
 The API Workbench now recursively renders nested object option schemas rather than stopping after one child level. It shows declaration source types, retains typed primitive controls, and leaves the raw JSON editor and generic key/value builder available. The two declaration-kind conflicts (`tests.lm.weights`, `tests.survfit.id`) remain JSON fallbacks because the overloads genuinely disagree; do not guess a narrower type.
 
 **Verification is pending for this checkpoint.** The next action is to inspect CI on the current branch head, fix any failures, then add a Playwright interaction test for a declaration-derived nested option. Do not merge PR #1 or write to main.
+
+
+## CI recovery checkpoint — 2026-12-12
+
+Latest known commit: `9d9b82f095e19beaad2647af95606042f1b90043` (fix nested option CSS/test selector compatibility). Branch remains `work/vue3-dashboard-foundation`; main untouched; PR #1 remains draft and unmerged.
+
+Previous run `48908165606` failed only at browser test `e2e/api-workbench.spec.js:79`: expected nested child selector `.api-option-child[data-option-key="maxiter"]`, while the recursive component exposed only `.api-option-field`. Node tests, Vite build, and 16 other browser tests passed. Fix: nested instances of `ApiOptionFields.vue` now add the compatibility class `.api-option-child` while retaining `.api-option-field`.
+
+**Immediate resume procedure**
+1. Fetch latest branch HEAD and check push workflow for commit `9d9b82f...`.
+2. If CI is pending, do not assume success. Fetch jobs/logs after completion.
+3. Confirm nested option test passes and deployment completes. If it fails, use the exact failing locator/log to make a minimal fix.
+4. Update `PROGRESS.md` and this file before moving on.
+5. Continue high-value API workflows and import fixtures only after this checkpoint is green.
+
+Avoid losing work at token/session boundaries: each completed unit must be committed on this branch, and both progress files must record exact commit SHA, CI status/run ID, failure details, and one concrete next action. Do not modify main or merge PR #1.
