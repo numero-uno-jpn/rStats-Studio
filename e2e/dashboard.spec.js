@@ -921,7 +921,7 @@ test('fixed and automatic ARIMA use selected external regressors and future regr
   await page.getByRole('button', { name:'Load ARIMA external-regressor example' }).click();
   await expect(page.locator('input[type="checkbox"][value="marketing"]')).toBeChecked();
   await expect(page.locator('input[type="checkbox"][value="price"]')).toBeChecked();
-  await expect(page.locator('#fc-arima-future-xreg')).toHaveValue(/\\d+\\.\\d+,\\s*\\d+\\.\\d+/);
+  await expect(page.locator('#fc-arima-future-xreg')).toHaveValue(/\d+\.\d+,\s*\d+\.\d+/);
   await page.locator('.run-button').click();
   const results=page.locator('.forecast-comparison-results');
   await expect(results).toBeVisible({timeout:60000});

@@ -1315,8 +1315,8 @@ async function runAnalysis() {
       }));
       if(xregColumns.some(column=>column.length!==values.length||column.some(value=>!Number.isFinite(value)))) throw new Error(t('forecastCompareXregInvalid'));
       const parseFutureXreg=(input)=>{
-        const rows=String(input||'').trim().split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
-        return rows.map(line=>line.split(/[,;\\t ]+/).map(Number));
+        const rows=String(input||'').trim().split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+        return rows.map(line=>line.split(/[,;\t ]+/).map(Number));
       };
       const futureXregRows=xregIds.length?parseFutureXreg(forecastCompareFutureXreg.value):[];
       if(xregIds.length&&(futureXregRows.length!==horizon||futureXregRows.some(row=>row.length!==xregIds.length||row.some(value=>!Number.isFinite(value))))) throw new Error(t('forecastCompareXregInvalid'));

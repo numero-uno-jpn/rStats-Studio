@@ -225,5 +225,5 @@ export function createArimaXregFutureValues() {
     const marketing=4+1.4*Math.sin((2*Math.PI*i)/12)+0.35*Math.cos(i*0.7);
     const price=18+0.16*i+0.65*Math.cos((2*Math.PI*i)/6);
     return [marketing,price].map(value=>value.toFixed(4)).join(', ');
-  }).join('\\n');
+  }).join('\n');
 }
