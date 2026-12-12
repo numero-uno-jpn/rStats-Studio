@@ -32,6 +32,37 @@ test('known descriptive and t-test analyses capture stable column IDs', () => {
   assert.deepEqual(ttest.columnIds, ['group-id', 'x-id']);
 });
 
+test('additional explicitly mapped analysis families capture all selected input columns', () => {
+  const frequency = createAnalysisDependencies({
+    section: 'frequencies', options: { frequencyVariable: 'group-id' }, dataset,
+  });
+  assert.deepEqual(frequency.columnIds, ['group-id']);
+  const metaRegression = createAnalysisDependencies({
+    section: 'meta-regression',
+    options: { metaEffectVariable: 'x-id', metaSeVariable: 'z-id', metaModeratorVariable: 'group-id', metaStudyVariable: '' },
+    dataset,
+  });
+  assert.deepEqual(metaRegression.columnIds, ['group-id', 'x-id', 'z-id']);
+  const spectrum = createAnalysisDependencies({
+    section: 'spectral-analysis', options: { spectrumSeriesVariables: ['x-id', 'z-id'] }, dataset,
+  });
+  assert.deepEqual(spectrum.columnIds, ['x-id', 'z-id']);
+  const timeSeries = createAnalysisDependencies({
+    section: 'arima', options: { arimaValueVariable: 'x-id', arimaOrderVariable: 'z-id' }, dataset,
+  });
+  assert.equal(timeSeries.rowOrderSensitive, true);
+  assert.deepEqual(timeSeries.columnIds, ['x-id', 'z-id']);
+});
+
+test('known analysis with a missing required input fails closed', () => {
+  const incomplete = createAnalysisDependencies({
+    section: 'meta-regression',
+    options: { metaEffectVariable: 'x-id', metaSeVariable: '', metaModeratorVariable: 'group-id' },
+    dataset,
+  });
+  assert.equal(incomplete.datasetWide, true);
+});
+
 test('unknown or incomplete analysis dependencies fall back to the whole dataset', () => {
   for (const dependencies of [
     createAnalysisDependencies({ section: 'glm', options: {}, dataset }),
