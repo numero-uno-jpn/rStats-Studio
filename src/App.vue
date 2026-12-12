@@ -78,6 +78,11 @@ const arimaSeasonalP = ref(0), arimaSeasonalD = ref(1), arimaSeasonalQ = ref(1);
 const arimaFrequency = ref(12), arimaHorizon = ref(12), arimaLevel = ref(95);
 const arimaMethod = ref('CSS-ML'), arimaIncludeMean = ref(true), arimaIncludeDrift = ref(false);
 const arimaLambda = ref('none'), arimaBiasAdj = ref(false);
+const arimaMode = ref('manual');
+const arimaIc = ref('aicc'), arimaStepwise = ref(true), arimaNmodels = ref(94);
+const arimaMaxP = ref(5), arimaMaxQ = ref(5), arimaMaxSeasonalP = ref(2), arimaMaxSeasonalQ = ref(2), arimaMaxOrder = ref(5);
+const arimaMaxD = ref(2), arimaMaxSeasonalD = ref(1), arimaTest = ref('kpss'), arimaSeasonalTest = ref('seas');
+const arimaStationary = ref(false), arimaAllowMean = ref(true), arimaAllowDrift = ref(true);
 const metaTauMethod = ref('REML');
 const metaTauCiMethod = ref('QP');
 const metaRandomCiMethod = ref('classic');
@@ -433,7 +438,7 @@ function formatMetaRegressionSummary(fit, localeCode, exponentiate, moderatorNam
     t('tauSquared') + ': ' + nf.format(fit.tau2) + '  |  ' + t('iSquared') + ': ' + nf.format(fit.I2) + '%  |  ' + t('metaR2') + ': ' + (Number.isFinite(fit.R2) ? nf.format(fit.R2) + '%' : '—'),
     ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
 }
-function formatArimaSummary(fit, forecast, localeCode, orderName) {
+function formatArimaSummary(fit, forecast, localeCode, orderName, mode) {
   const t = createTranslator(localeCode);
   const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
   const fmt = (value) => Number.isFinite(value) ? nf.format(value) : '—';
@@ -442,6 +447,7 @@ function formatArimaSummary(fit, forecast, localeCode, orderName) {
   return [t('arima'), t('arimaModel') + ': ARIMA(' + p + ',' + d + ',' + q + ')' + seasonal,
     t('arimaObservations') + ': ' + fit.nobs + '  |  ' + t('arimaFrequency') + ': ' + (fit.arma[4] || 1) + '  |  ' + t('arimaMethod') + ': ' + fit.method,
     t('arimaOrder') + ': ' + orderName,
+    t('arimaMode') + ': ' + t(mode === 'auto' ? 'arimaAutomatic' : 'arimaManual') + (fit.trace ? '  |  ' + t('arimaModelsTried') + ': ' + fit.trace.length : ''),
     'AICc: ' + fmt(fit.aicc) + '  |  BIC: ' + fmt(fit.bic) + '  |  logLik: ' + fmt(fit.loglik),
     t('arimaInnovationVariance') + ': ' + fmt(fit.sigma2) + '  |  ' + t('arimaConvergenceCode') + ': ' + fit.code,
     t('arimaForecastHorizon') + ': ' + forecast.mean.length + '  |  ' + t('arimaForecastLevel') + ': ' + forecast.level.join(', ') + '%',
@@ -582,7 +588,12 @@ function loadArimaExample() {
   arimaP.value = 1; arimaD.value = 1; arimaQ.value = 0;
   arimaSeasonalP.value = 0; arimaSeasonalD.value = 1; arimaSeasonalQ.value = 1;
   arimaFrequency.value = 12; arimaHorizon.value = 12; arimaLevel.value = 95;
+  arimaMode.value = 'manual';
   arimaMethod.value = 'CSS-ML'; arimaIncludeMean.value = false; arimaIncludeDrift.value = false;
+  arimaIc.value = 'aicc'; arimaStepwise.value = true; arimaNmodels.value = 94;
+  arimaMaxP.value = 5; arimaMaxQ.value = 5; arimaMaxSeasonalP.value = 2; arimaMaxSeasonalQ.value = 2; arimaMaxOrder.value = 5;
+  arimaMaxD.value = 2; arimaMaxSeasonalD.value = 1; arimaTest.value = 'kpss'; arimaSeasonalTest.value = 'seas';
+  arimaStationary.value = false; arimaAllowMean.value = true; arimaAllowDrift.value = true;
   arimaLambda.value = 'none'; arimaBiasAdj.value = false;
   analysisResult.value = null;
   analysisError.value = '';
@@ -765,17 +776,32 @@ async function runAnalysis() {
       if (frequency === 1 && orders.slice(3).some((v) => v > 0)) throw new Error(t('arimaSeasonalityNeedsFrequency'));
       if (Number(arimaHorizon.value) < 1 || !Number.isInteger(Number(arimaHorizon.value))) throw new Error(t('arimaInvalidHorizon'));
       if (arimaLambda.value === 'auto' && values.some((v) => Number.isFinite(v) && v <= 0)) throw new Error(t('arimaLambdaNeedsPositive'));
-      const options = { order: orders.slice(0, 3), seasonal: orders.slice(3), frequency, method: arimaMethod.value,
-        includeMean: arimaIncludeMean.value, includeDrift: arimaIncludeDrift.value,
-        ...(arimaLambda.value === 'auto' ? { lambda: 'auto' } : {}), biasadj: arimaBiasAdj.value };
       const timeSeriesApi = await loadRStatsTimeSeries();
-      const fit = timeSeriesApi.forecastArima(values, options);
+      let fit;
+      if (arimaMode.value === 'auto') {
+        const autoOptions = { frequency, ic: arimaIc.value, stepwise: arimaStepwise.value,
+          nmodels: Number(arimaNmodels.value), maxP: Number(arimaMaxP.value), maxQ: Number(arimaMaxQ.value),
+          maxSeasonalP: Number(arimaMaxSeasonalP.value), maxSeasonalQ: Number(arimaMaxSeasonalQ.value),
+          maxOrder: Number(arimaMaxOrder.value), maxD: Number(arimaMaxD.value), maxSeasonalD: Number(arimaMaxSeasonalD.value),
+          test: arimaTest.value, seasonalTest: arimaSeasonalTest.value, stationary: arimaStationary.value,
+          allowmean: arimaAllowMean.value, allowdrift: arimaAllowDrift.value,
+          ...(arimaLambda.value === 'auto' ? { lambda: 'auto' } : {}), biasadj: arimaBiasAdj.value };
+        if (!arimaStepwise.value && Number(autoOptions.maxOrder) < 0) throw new Error(t('arimaInvalidOrders'));
+        if (arimaStepwise.value && (!Number.isInteger(autoOptions.nmodels) || autoOptions.nmodels < 1)) throw new Error(t('arimaInvalidSearchLimit'));
+        if ([autoOptions.maxP, autoOptions.maxQ, autoOptions.maxSeasonalP, autoOptions.maxSeasonalQ, autoOptions.maxOrder, autoOptions.maxD, autoOptions.maxSeasonalD].some((v) => !Number.isInteger(v) || v < 0)) throw new Error(t('arimaInvalidOrders'));
+        fit = timeSeriesApi.autoArima(values, autoOptions);
+      } else {
+        const options = { order: orders.slice(0, 3), seasonal: orders.slice(3), frequency, method: arimaMethod.value,
+          includeMean: arimaIncludeMean.value, includeDrift: arimaIncludeDrift.value,
+          ...(arimaLambda.value === 'auto' ? { lambda: 'auto' } : {}), biasadj: arimaBiasAdj.value };
+        fit = timeSeriesApi.forecastArima(values, options);
+      }
       const forecast = timeSeriesApi.forecastFromArima(fit, { h: Number(arimaHorizon.value), level: [Number(arimaLevel.value)] });
       const plotApi = await loadRStatsPlot();
       const plotData = plotApi.forecastPlotData(values, forecast, { start: 1, frequency });
       const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
-      result = { kind: 'arima', values: fit, forecast, plotData, orderName, frequency,
-        formatted: formatArimaSummary(fit, forecast, locale.value, orderName) };
+      result = { kind: 'arima', values: fit, forecast, plotData, orderName, frequency, mode: arimaMode.value,
+        formatted: formatArimaSummary(fit, forecast, locale.value, orderName, arimaMode.value) };
     } else if (section.value === 'meta-cumulative') {
       const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
       const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
@@ -1010,7 +1036,7 @@ async function runAnalysis() {
       throw new Error(t('comingSoon'));
     }
     result.formattedByLocale = result.kind === 'arima'
-      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatArimaSummary(result.values, result.forecast, code, result.orderName)]))
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatArimaSummary(result.values, result.forecast, code, result.orderName, result.mode)]))
       : result.kind === 'meta-cumulative'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMetaCumulativeSummary(result.values, result.cumulative, result.studyLabels, code, result.pooled, result.exponentiate, result.orderName)]))
       : result.kind === 'meta-influence'
@@ -1035,7 +1061,7 @@ async function runAnalysis() {
     const record = {
       id: crypto.randomUUID(), section: section.value, label: t(section.value),
       revision: dataset.value.revision, createdAt: new Date().toISOString(),
-      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value, survivalTimeVariable: survivalTimeVariable.value, survivalStatusVariable: survivalStatusVariable.value, survivalGroupVariable: survivalGroupVariable.value, survivalFun: survivalFun.value, coxTimeVariable: coxTimeVariable.value, coxStatusVariable: coxStatusVariable.value, coxPredictorVariables: coxPredictorVariables.value, coxStrataVariable: coxStrataVariable.value, coxFormula: coxFormula.value, coxTies: coxTies.value, coxConfLevel: coxConfLevel.value, coxRobust: coxRobust.value, coxZphTransform: coxZphTransform.value, coxZphGlobal: coxZphGlobal.value, glmResponseVariable: glmResponseVariable.value, glmPredictorVariables: glmPredictorVariables.value, glmFamily: glmFamily.value, glmLink: glmLink.value, glmFormula: glmFormula.value, metaEffectVariable: metaEffectVariable.value, metaSeVariable: metaSeVariable.value, metaStudyVariable: metaStudyVariable.value, metaTauMethod: metaTauMethod.value, metaTauCiMethod: metaTauCiMethod.value, metaRandomCiMethod: metaRandomCiMethod.value, metaConfidence: metaConfidence.value, metaExponentiate: metaExponentiate.value, metaPrediction: metaPrediction.value, networkTreatment1Variable: networkTreatment1Variable.value, networkTreatment2Variable: networkTreatment2Variable.value, networkReferenceGroup: networkReferenceGroup.value, networkConfidence: networkConfidence.value, networkSmallValues: networkSmallValues.value, networkExponentiate: networkExponentiate.value, metaModeratorVariable: metaModeratorVariable.value, metaRegExponentiate: metaRegExponentiate.value, metaSubgroupVariable: metaSubgroupVariable.value, metaSubgroupTauCommon: metaSubgroupTauCommon.value, metaSubgroupExponentiate: metaSubgroupExponentiate.value, metaBiasMethod: metaBiasMethod.value, metaBiasTrimfill: metaBiasTrimfill.value, metaBiasSide: metaBiasSide.value, metaBiasMaxiter: metaBiasMaxiter.value, metaBiasExponentiate: metaBiasExponentiate.value, metaInfluencePooled: metaInfluencePooled.value, metaInfluenceExponentiate: metaInfluenceExponentiate.value, metaCumulativePooled: metaCumulativePooled.value, metaCumulativeOrderVariable: metaCumulativeOrderVariable.value, metaCumulativeExponentiate: metaCumulativeExponentiate.value, arimaValueVariable: arimaValueVariable.value, arimaOrderVariable: arimaOrderVariable.value, arimaP: arimaP.value, arimaD: arimaD.value, arimaQ: arimaQ.value, arimaSeasonalP: arimaSeasonalP.value, arimaSeasonalD: arimaSeasonalD.value, arimaSeasonalQ: arimaSeasonalQ.value, arimaFrequency: arimaFrequency.value, arimaHorizon: arimaHorizon.value, arimaLevel: arimaLevel.value, arimaMethod: arimaMethod.value, arimaIncludeMean: arimaIncludeMean.value, arimaIncludeDrift: arimaIncludeDrift.value, arimaLambda: arimaLambda.value, arimaBiasAdj: arimaBiasAdj.value },
+      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value, survivalTimeVariable: survivalTimeVariable.value, survivalStatusVariable: survivalStatusVariable.value, survivalGroupVariable: survivalGroupVariable.value, survivalFun: survivalFun.value, coxTimeVariable: coxTimeVariable.value, coxStatusVariable: coxStatusVariable.value, coxPredictorVariables: coxPredictorVariables.value, coxStrataVariable: coxStrataVariable.value, coxFormula: coxFormula.value, coxTies: coxTies.value, coxConfLevel: coxConfLevel.value, coxRobust: coxRobust.value, coxZphTransform: coxZphTransform.value, coxZphGlobal: coxZphGlobal.value, glmResponseVariable: glmResponseVariable.value, glmPredictorVariables: glmPredictorVariables.value, glmFamily: glmFamily.value, glmLink: glmLink.value, glmFormula: glmFormula.value, metaEffectVariable: metaEffectVariable.value, metaSeVariable: metaSeVariable.value, metaStudyVariable: metaStudyVariable.value, metaTauMethod: metaTauMethod.value, metaTauCiMethod: metaTauCiMethod.value, metaRandomCiMethod: metaRandomCiMethod.value, metaConfidence: metaConfidence.value, metaExponentiate: metaExponentiate.value, metaPrediction: metaPrediction.value, networkTreatment1Variable: networkTreatment1Variable.value, networkTreatment2Variable: networkTreatment2Variable.value, networkReferenceGroup: networkReferenceGroup.value, networkConfidence: networkConfidence.value, networkSmallValues: networkSmallValues.value, networkExponentiate: networkExponentiate.value, metaModeratorVariable: metaModeratorVariable.value, metaRegExponentiate: metaRegExponentiate.value, metaSubgroupVariable: metaSubgroupVariable.value, metaSubgroupTauCommon: metaSubgroupTauCommon.value, metaSubgroupExponentiate: metaSubgroupExponentiate.value, metaBiasMethod: metaBiasMethod.value, metaBiasTrimfill: metaBiasTrimfill.value, metaBiasSide: metaBiasSide.value, metaBiasMaxiter: metaBiasMaxiter.value, metaBiasExponentiate: metaBiasExponentiate.value, metaInfluencePooled: metaInfluencePooled.value, metaInfluenceExponentiate: metaInfluenceExponentiate.value, metaCumulativePooled: metaCumulativePooled.value, metaCumulativeOrderVariable: metaCumulativeOrderVariable.value, metaCumulativeExponentiate: metaCumulativeExponentiate.value, arimaValueVariable: arimaValueVariable.value, arimaOrderVariable: arimaOrderVariable.value, arimaP: arimaP.value, arimaD: arimaD.value, arimaQ: arimaQ.value, arimaSeasonalP: arimaSeasonalP.value, arimaSeasonalD: arimaSeasonalD.value, arimaSeasonalQ: arimaSeasonalQ.value, arimaFrequency: arimaFrequency.value, arimaHorizon: arimaHorizon.value, arimaLevel: arimaLevel.value, arimaMethod: arimaMethod.value, arimaIncludeMean: arimaIncludeMean.value, arimaIncludeDrift: arimaIncludeDrift.value, arimaLambda: arimaLambda.value, arimaBiasAdj: arimaBiasAdj.value, arimaMode: arimaMode.value, arimaIc: arimaIc.value, arimaStepwise: arimaStepwise.value, arimaNmodels: arimaNmodels.value, arimaMaxP: arimaMaxP.value, arimaMaxQ: arimaMaxQ.value, arimaMaxSeasonalP: arimaMaxSeasonalP.value, arimaMaxSeasonalQ: arimaMaxSeasonalQ.value, arimaMaxOrder: arimaMaxOrder.value, arimaMaxD: arimaMaxD.value, arimaMaxSeasonalD: arimaMaxSeasonalD.value, arimaTest: arimaTest.value, arimaSeasonalTest: arimaSeasonalTest.value, arimaStationary: arimaStationary.value, arimaAllowMean: arimaAllowMean.value, arimaAllowDrift: arimaAllowDrift.value },
       result,
     };
     analysisResult.value = record;
@@ -1166,8 +1192,10 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <div class="form-field"><label for="frequency-variable">{{ t('variable') }}</label><select id="frequency-variable" v-model="frequencyVariable"><option v-for="v in dataset.variables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
         <template v-else-if="section==='arima'">
+          <div class="form-field"><label for="arima-mode">{{ t('arimaMode') }}</label><select id="arima-mode" v-model="arimaMode"><option value="manual">{{ t('arimaManual') }}</option><option value="auto">{{ t('arimaAutomatic') }}</option></select></div>
           <div class="form-field"><label for="arima-value-variable">{{ t('arimaSeriesVariable') }}</label><select id="arima-value-variable" v-model="arimaValueVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="arima-order-variable">{{ t('arimaOrder') }}</label><select id="arima-order-variable" v-model="arimaOrderVariable"><option value="">{{ t('arimaWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== arimaValueVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <template v-if="arimaMode==='manual'">
           <div class="form-grid three-columns">
             <div class="form-field"><label for="arima-p">p</label><input id="arima-p" v-model.number="arimaP" type="number" min="0" step="1"></div>
             <div class="form-field"><label for="arima-d">d</label><input id="arima-d" v-model.number="arimaD" type="number" min="0" step="1"></div>
@@ -1182,6 +1210,28 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <div class="form-field"><label for="arima-horizon">{{ t('arimaForecastHorizon') }}</label><input id="arima-horizon" v-model.number="arimaHorizon" type="number" min="1" step="1"></div>
           <div class="form-field"><label for="arima-level">{{ t('arimaForecastLevel') }}</label><select id="arima-level" v-model.number="arimaLevel"><option :value="80">80%</option><option :value="90">90%</option><option :value="95">95%</option><option :value="99">99%</option></select></div>
           <div class="form-field"><label for="arima-method">{{ t('arimaMethod') }}</label><select id="arima-method" v-model="arimaMethod"><option value="CSS-ML">CSS-ML</option><option value="ML">ML</option><option value="CSS">CSS</option></select></div>
+          </template>
+          <template v-else>
+            <div class="form-field"><label for="arima-ic">{{ t('arimaInformationCriterion') }}</label><select id="arima-ic" v-model="arimaIc"><option value="aicc">AICc</option><option value="aic">AIC</option><option value="bic">BIC</option></select></div>
+            <label class="checkbox-field"><input v-model="arimaStepwise" type="checkbox"> {{ t('arimaStepwise') }}</label>
+            <div v-if="arimaStepwise" class="form-field"><label for="arima-nmodels">{{ t('arimaSearchLimit') }}</label><input id="arima-nmodels" v-model.number="arimaNmodels" type="number" min="1" step="1"></div>
+            <div class="form-grid three-columns">
+              <div class="form-field"><label for="arima-max-p">max p</label><input id="arima-max-p" v-model.number="arimaMaxP" type="number" min="0" step="1"></div>
+              <div class="form-field"><label for="arima-max-q">max q</label><input id="arima-max-q" v-model.number="arimaMaxQ" type="number" min="0" step="1"></div>
+              <div class="form-field"><label for="arima-max-order">{{ t('arimaMaxOrder') }}</label><input id="arima-max-order" v-model.number="arimaMaxOrder" type="number" min="0" step="1"></div>
+            </div>
+            <div class="form-grid three-columns">
+              <div class="form-field"><label for="arima-max-seasonal-p">max P</label><input id="arima-max-seasonal-p" v-model.number="arimaMaxSeasonalP" type="number" min="0" step="1"></div>
+              <div class="form-field"><label for="arima-max-seasonal-q">max Q</label><input id="arima-max-seasonal-q" v-model.number="arimaMaxSeasonalQ" type="number" min="0" step="1"></div>
+              <div class="form-field"><label for="arima-max-d">{{ t('arimaMaxDifferencing') }}</label><input id="arima-max-d" v-model.number="arimaMaxD" type="number" min="0" step="1"></div>
+            </div>
+            <div class="form-field"><label for="arima-max-seasonal-d">{{ t('arimaMaxSeasonalDifferencing') }}</label><input id="arima-max-seasonal-d" v-model.number="arimaMaxSeasonalD" type="number" min="0" step="1"></div>
+            <div class="form-field"><label for="arima-unit-root-test">{{ t('arimaUnitRootTest') }}</label><select id="arima-unit-root-test" v-model="arimaTest"><option value="kpss">KPSS</option><option value="adf">ADF</option><option value="pp">Phillips-Perron</option></select></div>
+            <div class="form-field"><label for="arima-seasonal-test">{{ t('arimaSeasonalTest') }}</label><select id="arima-seasonal-test" v-model="arimaSeasonalTest"><option value="seas">Seasonal strength</option><option value="ocsb">OCSB</option></select></div>
+            <label class="checkbox-field"><input v-model="arimaStationary" type="checkbox"> {{ t('arimaStationary') }}</label>
+            <label class="checkbox-field"><input v-model="arimaAllowMean" type="checkbox"> {{ t('arimaAllowMean') }}</label>
+            <label class="checkbox-field"><input v-model="arimaAllowDrift" type="checkbox"> {{ t('arimaAllowDrift') }}</label>
+          </template>
           <div class="form-field"><label for="arima-lambda">{{ t('arimaBoxCox') }}</label><select id="arima-lambda" v-model="arimaLambda"><option value="none">{{ t('none') }}</option><option value="auto">{{ t('automatic') }}</option></select></div>
           <label class="checkbox-field"><input v-model="arimaIncludeMean" type="checkbox"> {{ t('arimaIncludeMean') }}</label>
           <label class="checkbox-field"><input v-model="arimaIncludeDrift" type="checkbox"> {{ t('arimaIncludeDrift') }}</label>
