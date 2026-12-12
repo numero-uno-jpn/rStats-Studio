@@ -270,3 +270,20 @@ test('numeric literal unions preserve numeric values in the typed select', async
   await select.selectOption('2');
   await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ ctype:2 });
 });
+
+
+test('boolean-or-vector options preserve the selected primitive branch', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('.api-area-select select').selectOption('linalg');
+  await page.locator('.api-search input').fill('prcomp');
+  await page.locator('.api-method').filter({ hasText: /^prcomp/ }).click();
+  const center = page.locator('.api-option-field[data-option-key="center"]');
+  await center.locator('[data-option-enabled="center"]').check();
+  const branch = center.locator('select');
+  await expect(branch).toHaveValue('boolean');
+  await branch.selectOption('array');
+  await expect(center.locator('.api-array-editor')).toBeVisible();
+  await center.locator('.api-array-add').click();
+  await center.locator('input[type="number"]').last().fill('0.5');
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ center:[0.5] });
+});
