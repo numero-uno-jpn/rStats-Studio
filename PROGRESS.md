@@ -334,3 +334,16 @@ Correction commit: `88d1a5647a5ef65e7e237e1e1180dc08b01a1d0e`; inventory commit:
 Correction commits: `46789eef97f73b54ecff7f4666eee0b70e2b0a4b`, `77f021d83cba43bf41919e4939f90401d8c8d21b`, `5e573bd4d3a164c6daf1f842ee89078de1b33757`.
 
 Next: continue the option-type audit with high-value shapes that can be represented losslessly; keep ambiguous unions and structured arrays in JSON. Then prioritize additional rStats.js `/plot` method showcases.
+
+
+## rStats.js distribution plot workflows — 2026-12-12
+
+- [x] Extended the chart builder with density, empirical CDF, and normal Q–Q plot types.
+- [x] The new workflows call the pinned rStats.js /plot APIs (densityPlotData, ecdfPlotData, qqPlotData) and pass their returned layers to Observable Plot; statistical plot-data generation remains in rStats.js.
+- [x] Added localized chart labels and minimum-observation validation for all eight supported UI locales.
+- [x] Added browser coverage for rendering all three plot types and Japanese labels.
+- [ ] Verify Node tests, production build, Playwright, and Pages deployment. Latest run #776 (48917206005) is queued/in progress at the time of this record.
+
+Implementation commits: e46caa16e175c9436e5a8825b833d1dd1ca8b01b (chart workflows), 672a98f7569418e3386839c5381891b7296c4b7a (eight-locale labels), 3ec31f137e1f2b6ebd74088a3219d3e3dcd2b075 (browser coverage).
+
+Next: inspect run #776. If green, record exact job results and proceed with the chart workflow's grouping/faceting and configuration gaps; if it fails, fix the precise test/build issue first.
