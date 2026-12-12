@@ -585,3 +585,13 @@ Next: add a dedicated meta-analysis workflow from study-level effect estimates a
 - This milestone is complete and deployed.
 
 Next: expand the meta-analysis family with a guided network meta-analysis workflow using study-level treatment contrasts, reference treatment selection, rStats.js `netmeta()`, and `netgraphData()`. Verify the treatment graph and comparative estimates against deterministic synthetic data. Keep conventional meta-analysis and the full API Workbench intact.
+
+
+### Network meta-analysis workflow — implementation in progress (2026-12-12)
+
+- Added a dedicated network meta-analysis entry, a synthetic connected three-treatment/eight-study example, and guided controls for effect estimate, SE, treatment 1/2, study label, reference treatment, confidence level, and exponentiation of log effects.
+- Uses rStats.js `netmeta()` and `netgraphData()`; results show treatment-versus-reference common/random network estimates, confidence and prediction intervals, network graph, study/contrast/treatment counts, τ², I², total Q, within-design heterogeneity Q, and between-design inconsistency Q.
+- Validates positive SEs, distinct treatments, at least three treatments, reference membership, and complete study labels when a study-label column is selected. Maps disconnected-network errors to localized guidance. Same study labels must be reused for all contrasts from a multi-arm study.
+- Exponentiation is applied only to effect estimates and their intervals; heterogeneity statistics remain on their original scale. All UI messages are localized in eight supported languages.
+- Added Playwright coverage for the synthetic connected network, treatment comparison table, network graph, and Japanese localization.
+- Verification pending on the final head: Node tests, production build, all Playwright tests, Pages artifact, and deployment. The API Workbench remains the advanced fallback for netrank, netsplit, netleague, and other network-meta functions.
