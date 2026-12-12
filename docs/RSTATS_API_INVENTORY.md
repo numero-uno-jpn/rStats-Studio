@@ -230,6 +230,19 @@ The generator is run automatically before `npm run dev`, `npm test`, and `npm ru
 
 ## Lossless typed option controls
 
-The declaration generator exposes a repeated-item editor only for unambiguous homogeneous primitive arrays: `number[]`, `readonly number[]`, `Array<number>`, `ReadonlyArray<number>`, and the corresponding string/boolean forms. Overload variants must agree on the element kind. The GUI edits each element with a type-appropriate control and serializes the same JavaScript array into the options object and Formula representation.
+The declaration generator exposes repeated-item editors only for unambiguous homogeneous primitive arrays. Overload variants must agree on the element kind. The GUI edits each element with a type-appropriate control and serializes the same JavaScript array into the options object and Formula representation.
 
-Tuples, nested/multidimensional arrays, arrays of objects, records/maps, nullable or mixed unions, scalar-or-vector unions, and ambiguous overloads remain in the JSON editor. The raw options JSON editor remains available for every method; the typed list editor is a convenience layer, not a narrower API contract.
+It also exposes typed controls for declaration-proven, lossless primitive unions:
+
+- Nullable number, string, and boolean values.
+- Scalar-or-array number and string values.
+- `Sample | string` (numeric vector or column-name string).
+- Boolean-or-number and boolean-or-numeric-array values.
+- Number-or-string values, including aliases whose declared string alternatives are offered as suggestions.
+- Nullable string-or-string-array values.
+- Numeric literal unions as selects that preserve numeric values.
+- Open string intersections such as `Alternative | (string & {})` as unrestricted text inputs with declaration-derived datalist suggestions. Suggestions never restrict valid custom strings.
+
+A discriminated object union is promoted only when every inline object branch declares the same discriminator property, each branch has one string-literal value for it, and the values are unique. The editor exposes only the selected branch's declared fields and resets branch-specific values when switching branches.
+
+Tuples, nested/multidimensional arrays, arrays with nullable or mixed item types, arrays of objects, records/maps whose value shape is not homogeneous, opaque named unions, complex object/scalar unions, and ambiguous overloads remain in the JSON editor. The raw options JSON editor remains available for every method; typed controls are a convenience layer, not a narrower API contract.
