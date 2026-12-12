@@ -735,7 +735,7 @@ After ETS, consider residual diagnostics and forecast accuracy/cross-validation 
 - Guided ETS uses rStats.js 1.44.0 `ets()`, `forecastEts()`, and `forecastPlotData()`. It exposes all valid model codes, damping, selection/estimation criteria, additive/multiplicative constraints, Box–Cox, optional fixed smoothing parameters, and forecast simulation settings.
 - Default model search is bounded (`ZZN`) for responsiveness; full automatic component selection (`ZZZ`) remains selectable. Positive-data validation protects fixed multiplicative components and Box–Cox.
 - Browser results include the native forecast plot, interval table, fit criteria, smoothing parameters, and warnings. rStats.js `format()` remains authoritative; all eight locales are supported.
-- Node tests, Vite build, 44/44 Playwright tests, Pages artifact upload, and GitHub Pages deployment passed in run `48940870523`. Build job `150525254582`; deploy job to be recorded once the final workflow result is available.
+- Node tests, Vite build, 44/44 Playwright tests, Pages artifact upload, and GitHub Pages deployment passed in run `48940870523`. Build job `150525254582`; deploy job `150525705148`.
 - ETS is complete and deployed. Manual/automatic ARIMA and earlier workflows remain intact.
 
 ### Next autonomous task
