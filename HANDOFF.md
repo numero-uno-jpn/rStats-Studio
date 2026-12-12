@@ -398,3 +398,9 @@ Resume from current branch HEAD; only work on `work/vue3-dashboard-foundation`. 
 1. Verify this change set end-to-end.
 2. Continue type audit of remaining JSON option fields; only add a structured editor when the declaration is unambiguous and lossless.
 3. Then prioritize specialist rStats.js result/plot showcases and real XLSX/SAS/SPSS/Stata import fixtures.
+
+### Overload fallback audit correction — 2026-12-12
+
+The first CI run for the primitive-array feature, `48915749837`, failed one Node assertion because the new primitive-array type correctly exposed three raw declaration conflicts that were previously hidden as generic JSON: `tests.coxph.weights`, `tests.survfit.weights`, and `tests.survreg.weights` (array vs opaque `Sample`). The merged GUI already falls back to JSON for these keys. The test now asserts these exact three conflicts and verifies the merged JSON fallback. Updated counts are number 851, boolean 582, string 110, select 401, primitive array 218, JSON 752, nested object 18. Corrective commits: `88d1a5647a5ef65e7e237e1e1180dc08b01a1d0e`, `48b352a60077e2117ad679de566be4704f35f42b`, `8457c755b7df13f8b30170dcaf80b3f8b1a5b6db`.
+
+**Resume action:** inspect the newest push run for the current branch head. If the new conflict assertions pass, verify build and browser tests. Do not treat the typed-array milestone as complete until CI and deployment are green.
