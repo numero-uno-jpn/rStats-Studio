@@ -700,6 +700,17 @@ function loadEtsExample() {
   etsOptCrit.value = 'lik'; etsNmse.value = 3; etsNpaths.value = ''; etsSeed.value = ''; etsForecastBiasAdj.value = false;
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
+function loadSpectrumExample() {
+  dataset.value = { ...createSpectrumSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  spectrumSeriesVariables.value = ['signalA','signalB']; spectrumMethod.value = 'pgram'; spectrumFrequency.value = 12;
+  spectrumTaper.value = 0.1; spectrumPad.value = 0; spectrumFast.value = true; spectrumDemean.value = false; spectrumDetrend.value = true;
+  spectrumNaAction.value = 'fail'; spectrumLogY.value = false; spectrumCpgramEnabled.value = true;
+  spectrumSmoothingMode.value = 'spans'; spectrumSpans.value = '3,3'; spectrumKernelType.value = 'modified.daniell';
+  spectrumKernelM.value = '1,1'; spectrumKernelR.value = 2; spectrumKernelCoefficients.value = '0.5,0.25';
+  spectrumArMethod.value = 'yule-walker'; spectrumArOrder.value = ''; spectrumNFreq.value = 256;
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
 function loadForecastComparisonExample() {
   dataset.value = { ...createArimaSampleDataset(), revision: dataset.value.revision + 1 };
   applyDatasetDefaults(dataset.value);
