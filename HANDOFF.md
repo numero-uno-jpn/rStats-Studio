@@ -1122,3 +1122,12 @@ The requested audit is complete. Do not restart the baseline audit.
 - Latest complete CI: push run 48999882328 passed Node tests, production build, browser suite, Pages artifact and deployment; PR run 48999886388 passed Node tests, build and browser suite (deployment skipped by design).
 - Temporary diagnostic code used to identify the failure was removed before the passing HEAD. The regression assertions remain strict.
 - Next: continue Phase 1C. Audit null/false/0 typed-union branch preservation, typed array edits, invalid JSON handling and recovery. Add only evidence-based fixes and keep JSON fallback lossless.
+
+
+## Phase 1C checkpoint — Union branches and JSON recovery (2026-12-13)
+
+- Source/test HEAD: 696f694455018e471d3127ad7275a60c668d58f7. PR #1 remains Draft/open; keep work on work/vue3-dashboard-foundation, do not merge or push main.
+- Added Playwright GUI→Formula→GUI round-trip coverage for nullable null, numeric zero, and boolean false in a boolean-or-array union.
+- Fixed stale validation errors: after malformed options JSON produces an error on Run, entering valid JSON now clears that JSON-specific error immediately. Added invalid→valid recovery test.
+- CI: push run 49001834442 passed Node tests, build, browser suite, Pages artifact/deploy; PR run 49001841407 passed Node tests, build, browser suite (deploy skipped).
+- Continue Phase 1C with typed array add/remove/edit round-trips, nested JSON fallback, blank/invalid numeric input, and malformed type cases. Preserve lossless fallback; do not force unsupported union shapes into lossy controls.
