@@ -15,7 +15,8 @@ import MetaSubgroupResults from './components/MetaSubgroupResults.vue';
 import PublicationBiasResults from './components/PublicationBiasResults.vue';
 import MetaInfluenceResults from './components/MetaInfluenceResults.vue';
 import MetaCumulativeResults from './components/MetaCumulativeResults.vue';
-import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
+import ArimaResults from './components/ArimaResults.vue';
+import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
 import { readDataFile } from './services/rstats-io.js';
@@ -70,6 +71,13 @@ const metaInfluenceExponentiate = ref(false);
 const metaCumulativePooled = ref('random');
 const metaCumulativeOrderVariable = ref('');
 const metaCumulativeExponentiate = ref(false);
+const arimaValueVariable = ref('');
+const arimaOrderVariable = ref('');
+const arimaP = ref(1), arimaD = ref(1), arimaQ = ref(0);
+const arimaSeasonalP = ref(0), arimaSeasonalD = ref(1), arimaSeasonalQ = ref(1);
+const arimaFrequency = ref(12), arimaHorizon = ref(12), arimaLevel = ref(95);
+const arimaMethod = ref('CSS-ML'), arimaIncludeMean = ref(true), arimaIncludeDrift = ref(false);
+const arimaLambda = ref('none'), arimaBiasAdj = ref(false);
 const metaTauMethod = ref('REML');
 const metaTauCiMethod = ref('QP');
 const metaRandomCiMethod = ref('classic');
@@ -129,7 +137,7 @@ const numericColumnVariables = computed(() => dataset.value.variables.filter((v)
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
 const stale = computed(() => analysisResult.value && analysisResult.value.revision !== dataset.value.revision);
-const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','network-meta','frequencies','survival','coxph'];
+const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph'];
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'},{id:'api-lab',icon:'ƒ'}] },
 ]);
@@ -425,6 +433,20 @@ function formatMetaRegressionSummary(fit, localeCode, exponentiate, moderatorNam
     t('tauSquared') + ': ' + nf.format(fit.tau2) + '  |  ' + t('iSquared') + ': ' + nf.format(fit.I2) + '%  |  ' + t('metaR2') + ': ' + (Number.isFinite(fit.R2) ? nf.format(fit.R2) + '%' : '—'),
     ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
 }
+function formatArimaSummary(fit, forecast, localeCode, orderName) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(value) : '—';
+  const [p, q, P, Q, period, d, D] = fit.arma;
+  const seasonal = P + D + Q > 0 ? ' (' + P + ',' + D + ',' + Q + ')[' + period + ']' : '';
+  return [t('arima'), t('arimaModel') + ': ARIMA(' + p + ',' + d + ',' + q + ')' + seasonal,
+    t('arimaObservations') + ': ' + fit.nobs + '  |  ' + t('arimaFrequency') + ': ' + (fit.arma[4] || 1) + '  |  ' + t('arimaMethod') + ': ' + fit.method,
+    t('arimaOrder') + ': ' + orderName,
+    'AICc: ' + fmt(fit.aicc) + '  |  BIC: ' + fmt(fit.bic) + '  |  logLik: ' + fmt(fit.loglik),
+    t('arimaInnovationVariance') + ': ' + fmt(fit.sigma2) + '  |  ' + t('arimaConvergenceCode') + ': ' + fit.code,
+    t('arimaForecastHorizon') + ': ' + forecast.mean.length + '  |  ' + t('arimaForecastLevel') + ': ' + forecast.level.join(', ') + '%',
+    ...(fit.warnings?.length || forecast.warnings?.length ? ['', ...new Set([...(fit.warnings || []), ...(forecast.warnings || [])])] : [])].join('\\n');
+}
 function formatMetaCumulativeSummary(overall, cumulative, studyLabels, localeCode, pooled, exponentiate, orderName) {
   const t = createTranslator(localeCode);
   const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
@@ -548,6 +570,20 @@ function loadMetaInfluenceExample() {
   metaRandomCiMethod.value = 'classic';
   metaInfluencePooled.value = 'common';
   metaInfluenceExponentiate.value = true;
+  analysisResult.value = null;
+  analysisError.value = '';
+  analysisStatus.value = 'idle';
+}
+function loadArimaExample() {
+  dataset.value = { ...createArimaSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  arimaValueVariable.value = 'value';
+  arimaOrderVariable.value = 'period';
+  arimaP.value = 1; arimaD.value = 1; arimaQ.value = 0;
+  arimaSeasonalP.value = 0; arimaSeasonalD.value = 1; arimaSeasonalQ.value = 1;
+  arimaFrequency.value = 12; arimaHorizon.value = 12; arimaLevel.value = 95;
+  arimaMethod.value = 'CSS-ML'; arimaIncludeMean.value = false; arimaIncludeDrift.value = false;
+  arimaLambda.value = 'none'; arimaBiasAdj.value = false;
   analysisResult.value = null;
   analysisError.value = '';
   analysisStatus.value = 'idle';
@@ -709,6 +745,36 @@ async function runAnalysis() {
         const plotApi = await loadRStatsPlot();
         result = { kind: 'formatted', values, plotData: plotApi.lmDiagnosticsData(values), detail: t('regression'), formatted: api.formatResult(values, locale.value) };
       }
+    } else if (section.value === 'arima') {
+      const valueVariable = dataset.value.variables.find((v) => v.id === arimaValueVariable.value);
+      const orderVariable = dataset.value.variables.find((v) => v.id === arimaOrderVariable.value);
+      if (!valueVariable || !['number', 'integer'].includes(valueVariable.type) || (orderVariable && orderVariable.id === valueVariable.id)) throw new Error(t('arimaNumericSeriesRequired'));
+      let orderedRows = dataset.value.rows.map((row, index) => ({ row, index, order: orderVariable ? row[orderVariable.name] : null }));
+      if (orderVariable) orderedRows.sort((a, b) => {
+        const av = a.order, bv = b.order;
+        if (av === null || av === undefined || av === '') return bv === null || bv === undefined || bv === '' ? a.index - b.index : 1;
+        if (bv === null || bv === undefined || bv === '') return -1;
+        if (typeof av === 'number' && typeof bv === 'number') return av - bv || a.index - b.index;
+        return String(av).localeCompare(String(bv), locale.value, { numeric: true }) || a.index - b.index;
+      });
+      const values = orderedRows.map(({ row }) => row[valueVariable.name] === null || row[valueVariable.name] === undefined || row[valueVariable.name] === '' ? NaN : Number(row[valueVariable.name]));
+      if (values.filter(Number.isFinite).length < 10) throw new Error(t('arimaNeedsTenObservations'));
+      const frequency = Number(arimaFrequency.value);
+      const orders = [arimaP.value, arimaD.value, arimaQ.value, arimaSeasonalP.value, arimaSeasonalD.value, arimaSeasonalQ.value].map(Number);
+      if (!Number.isInteger(frequency) || frequency < 1 || orders.some((v) => !Number.isInteger(v) || v < 0)) throw new Error(t('arimaInvalidOrders'));
+      if (frequency === 1 && orders.slice(3).some((v) => v > 0)) throw new Error(t('arimaSeasonalityNeedsFrequency'));
+      if (Number(arimaHorizon.value) < 1 || !Number.isInteger(Number(arimaHorizon.value))) throw new Error(t('arimaInvalidHorizon'));
+      if (arimaLambda.value === 'auto' && values.some((v) => Number.isFinite(v) && v <= 0)) throw new Error(t('arimaLambdaNeedsPositive'));
+      const options = { order: orders.slice(0, 3), seasonal: orders.slice(3), frequency, method: arimaMethod.value,
+        includeMean: arimaIncludeMean.value, includeDrift: arimaIncludeDrift.value,
+        ...(arimaLambda.value === 'auto' ? { lambda: 'auto' } : {}), biasadj: arimaBiasAdj.value };
+      const fit = api.timeseries.forecastArima(values, options);
+      const forecast = api.timeseries.forecastFromArima(fit, { h: Number(arimaHorizon.value), level: [Number(arimaLevel.value)] });
+      const plotApi = await loadRStatsPlot();
+      const plotData = plotApi.forecastPlotData(values, forecast, { start: 1, frequency });
+      const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
+      result = { kind: 'arima', values: fit, forecast, plotData, orderName, frequency,
+        formatted: formatArimaSummary(fit, forecast, locale.value, orderName) };
     } else if (section.value === 'meta-cumulative') {
       const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
       const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
@@ -942,7 +1008,9 @@ async function runAnalysis() {
     } else {
       throw new Error(t('comingSoon'));
     }
-    result.formattedByLocale = result.kind === 'meta-cumulative'
+    result.formattedByLocale = result.kind === 'arima'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatArimaSummary(result.values, result.forecast, code, result.orderName)]))
+      : result.kind === 'meta-cumulative'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMetaCumulativeSummary(result.values, result.cumulative, result.studyLabels, code, result.pooled, result.exponentiate, result.orderName)]))
       : result.kind === 'meta-influence'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMetaInfluenceSummary(result.values, result.influence, result.baujat, result.studyLabels, code, result.pooled, result.exponentiate)]))
@@ -966,7 +1034,7 @@ async function runAnalysis() {
     const record = {
       id: crypto.randomUUID(), section: section.value, label: t(section.value),
       revision: dataset.value.revision, createdAt: new Date().toISOString(),
-      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value, survivalTimeVariable: survivalTimeVariable.value, survivalStatusVariable: survivalStatusVariable.value, survivalGroupVariable: survivalGroupVariable.value, survivalFun: survivalFun.value, coxTimeVariable: coxTimeVariable.value, coxStatusVariable: coxStatusVariable.value, coxPredictorVariables: coxPredictorVariables.value, coxStrataVariable: coxStrataVariable.value, coxFormula: coxFormula.value, coxTies: coxTies.value, coxConfLevel: coxConfLevel.value, coxRobust: coxRobust.value, coxZphTransform: coxZphTransform.value, coxZphGlobal: coxZphGlobal.value, glmResponseVariable: glmResponseVariable.value, glmPredictorVariables: glmPredictorVariables.value, glmFamily: glmFamily.value, glmLink: glmLink.value, glmFormula: glmFormula.value, metaEffectVariable: metaEffectVariable.value, metaSeVariable: metaSeVariable.value, metaStudyVariable: metaStudyVariable.value, metaTauMethod: metaTauMethod.value, metaTauCiMethod: metaTauCiMethod.value, metaRandomCiMethod: metaRandomCiMethod.value, metaConfidence: metaConfidence.value, metaExponentiate: metaExponentiate.value, metaPrediction: metaPrediction.value, networkTreatment1Variable: networkTreatment1Variable.value, networkTreatment2Variable: networkTreatment2Variable.value, networkReferenceGroup: networkReferenceGroup.value, networkConfidence: networkConfidence.value, networkSmallValues: networkSmallValues.value, networkExponentiate: networkExponentiate.value, metaModeratorVariable: metaModeratorVariable.value, metaRegExponentiate: metaRegExponentiate.value, metaSubgroupVariable: metaSubgroupVariable.value, metaSubgroupTauCommon: metaSubgroupTauCommon.value, metaSubgroupExponentiate: metaSubgroupExponentiate.value, metaBiasMethod: metaBiasMethod.value, metaBiasTrimfill: metaBiasTrimfill.value, metaBiasSide: metaBiasSide.value, metaBiasMaxiter: metaBiasMaxiter.value, metaBiasExponentiate: metaBiasExponentiate.value, metaInfluencePooled: metaInfluencePooled.value, metaInfluenceExponentiate: metaInfluenceExponentiate.value, metaCumulativePooled: metaCumulativePooled.value, metaCumulativeOrderVariable: metaCumulativeOrderVariable.value, metaCumulativeExponentiate: metaCumulativeExponentiate.value },
+      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value, survivalTimeVariable: survivalTimeVariable.value, survivalStatusVariable: survivalStatusVariable.value, survivalGroupVariable: survivalGroupVariable.value, survivalFun: survivalFun.value, coxTimeVariable: coxTimeVariable.value, coxStatusVariable: coxStatusVariable.value, coxPredictorVariables: coxPredictorVariables.value, coxStrataVariable: coxStrataVariable.value, coxFormula: coxFormula.value, coxTies: coxTies.value, coxConfLevel: coxConfLevel.value, coxRobust: coxRobust.value, coxZphTransform: coxZphTransform.value, coxZphGlobal: coxZphGlobal.value, glmResponseVariable: glmResponseVariable.value, glmPredictorVariables: glmPredictorVariables.value, glmFamily: glmFamily.value, glmLink: glmLink.value, glmFormula: glmFormula.value, metaEffectVariable: metaEffectVariable.value, metaSeVariable: metaSeVariable.value, metaStudyVariable: metaStudyVariable.value, metaTauMethod: metaTauMethod.value, metaTauCiMethod: metaTauCiMethod.value, metaRandomCiMethod: metaRandomCiMethod.value, metaConfidence: metaConfidence.value, metaExponentiate: metaExponentiate.value, metaPrediction: metaPrediction.value, networkTreatment1Variable: networkTreatment1Variable.value, networkTreatment2Variable: networkTreatment2Variable.value, networkReferenceGroup: networkReferenceGroup.value, networkConfidence: networkConfidence.value, networkSmallValues: networkSmallValues.value, networkExponentiate: networkExponentiate.value, metaModeratorVariable: metaModeratorVariable.value, metaRegExponentiate: metaRegExponentiate.value, metaSubgroupVariable: metaSubgroupVariable.value, metaSubgroupTauCommon: metaSubgroupTauCommon.value, metaSubgroupExponentiate: metaSubgroupExponentiate.value, metaBiasMethod: metaBiasMethod.value, metaBiasTrimfill: metaBiasTrimfill.value, metaBiasSide: metaBiasSide.value, metaBiasMaxiter: metaBiasMaxiter.value, metaBiasExponentiate: metaBiasExponentiate.value, metaInfluencePooled: metaInfluencePooled.value, metaInfluenceExponentiate: metaInfluenceExponentiate.value, metaCumulativePooled: metaCumulativePooled.value, metaCumulativeOrderVariable: metaCumulativeOrderVariable.value, metaCumulativeExponentiate: metaCumulativeExponentiate.value, arimaValueVariable: arimaValueVariable.value, arimaOrderVariable: arimaOrderVariable.value, arimaP: arimaP.value, arimaD: arimaD.value, arimaQ: arimaQ.value, arimaSeasonalP: arimaSeasonalP.value, arimaSeasonalD: arimaSeasonalD.value, arimaSeasonalQ: arimaSeasonalQ.value, arimaFrequency: arimaFrequency.value, arimaHorizon: arimaHorizon.value, arimaLevel: arimaLevel.value, arimaMethod: arimaMethod.value, arimaIncludeMean: arimaIncludeMean.value, arimaIncludeDrift: arimaIncludeDrift.value, arimaLambda: arimaLambda.value, arimaBiasAdj: arimaBiasAdj.value },
       result,
     };
     analysisResult.value = record;
@@ -1096,6 +1164,30 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <template v-else-if="section==='frequencies'">
           <div class="form-field"><label for="frequency-variable">{{ t('variable') }}</label><select id="frequency-variable" v-model="frequencyVariable"><option v-for="v in dataset.variables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
+        <template v-else-if="section==='arima'">
+          <div class="form-field"><label for="arima-value-variable">{{ t('arimaSeriesVariable') }}</label><select id="arima-value-variable" v-model="arimaValueVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="arima-order-variable">{{ t('arimaOrder') }}</label><select id="arima-order-variable" v-model="arimaOrderVariable"><option value="">{{ t('arimaWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== arimaValueVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-grid three-columns">
+            <div class="form-field"><label for="arima-p">p</label><input id="arima-p" v-model.number="arimaP" type="number" min="0" step="1"></div>
+            <div class="form-field"><label for="arima-d">d</label><input id="arima-d" v-model.number="arimaD" type="number" min="0" step="1"></div>
+            <div class="form-field"><label for="arima-q">q</label><input id="arima-q" v-model.number="arimaQ" type="number" min="0" step="1"></div>
+          </div>
+          <div class="form-grid three-columns">
+            <div class="form-field"><label for="arima-seasonal-p">P</label><input id="arima-seasonal-p" v-model.number="arimaSeasonalP" type="number" min="0" step="1"></div>
+            <div class="form-field"><label for="arima-seasonal-d">D</label><input id="arima-seasonal-d" v-model.number="arimaSeasonalD" type="number" min="0" step="1"></div>
+            <div class="form-field"><label for="arima-seasonal-q">Q</label><input id="arima-seasonal-q" v-model.number="arimaSeasonalQ" type="number" min="0" step="1"></div>
+          </div>
+          <div class="form-field"><label for="arima-frequency">{{ t('arimaFrequency') }}</label><input id="arima-frequency" v-model.number="arimaFrequency" type="number" min="1" step="1"></div>
+          <div class="form-field"><label for="arima-horizon">{{ t('arimaForecastHorizon') }}</label><input id="arima-horizon" v-model.number="arimaHorizon" type="number" min="1" step="1"></div>
+          <div class="form-field"><label for="arima-level">{{ t('arimaForecastLevel') }}</label><select id="arima-level" v-model.number="arimaLevel"><option :value="80">80%</option><option :value="90">90%</option><option :value="95">95%</option><option :value="99">99%</option></select></div>
+          <div class="form-field"><label for="arima-method">{{ t('arimaMethod') }}</label><select id="arima-method" v-model="arimaMethod"><option value="CSS-ML">CSS-ML</option><option value="ML">ML</option><option value="CSS">CSS</option></select></div>
+          <div class="form-field"><label for="arima-lambda">{{ t('arimaBoxCox') }}</label><select id="arima-lambda" v-model="arimaLambda"><option value="none">{{ t('none') }}</option><option value="auto">{{ t('automatic') }}</option></select></div>
+          <label class="checkbox-field"><input v-model="arimaIncludeMean" type="checkbox"> {{ t('arimaIncludeMean') }}</label>
+          <label class="checkbox-field"><input v-model="arimaIncludeDrift" type="checkbox"> {{ t('arimaIncludeDrift') }}</label>
+          <label class="checkbox-field"><input v-model="arimaBiasAdj" type="checkbox"> {{ t('arimaBiasAdj') }}</label>
+          <p class="form-hint">{{ t('arimaHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadArimaExample">{{ t('arimaLoadExample') }}</button>
+        </template>
         <template v-else-if="section==='meta-cumulative'">
           <div class="form-field"><label for="meta-cumulative-effect-variable">{{ t('metaEffectVariable') }}</label><select id="meta-cumulative-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="meta-cumulative-se-variable">{{ t('metaSeVariable') }}</label><select id="meta-cumulative-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
@@ -1216,6 +1308,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div>
         <template v-if="analysisResult&&!stale">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
+          <ArimaResults v-if="analysisResult.result.kind==='arima'" :fit="analysisResult.result.values" :forecast="analysisResult.result.forecast" :plot-data="analysisResult.result.plotData" :order-name="analysisResult.result.orderName" :locale="locale" />
           <MetaCumulativeResults v-if="analysisResult.result.kind==='meta-cumulative'" :overall="analysisResult.result.values" :cumulative="analysisResult.result.cumulative" :study-labels="analysisResult.result.studyLabels" :pooled="analysisResult.result.pooled" :exponentiate="analysisResult.result.exponentiate" :order-name="analysisResult.result.orderName" :locale="locale" />
           <MetaInfluenceResults v-if="analysisResult.result.kind==='meta-influence'" :overall="analysisResult.result.values" :influence="analysisResult.result.influence" :baujat="analysisResult.result.baujat" :study-labels="analysisResult.result.studyLabels" :pooled="analysisResult.result.pooled" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <PublicationBiasResults v-if="analysisResult.result.kind==='publication-bias'"  :test="analysisResult.result.values" :trimfill="analysisResult.result.trimfill" :method="analysisResult.result.method" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
