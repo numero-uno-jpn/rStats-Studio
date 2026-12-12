@@ -108,7 +108,8 @@ API WorkbenchはrStats.jsの広い機能を利用するための基盤である�
 - Push run 48999882328 と PR run 48999886388 はともに成功（push側はPages deployまで成功）。
 - 完了: nullable null・numeric zero・boolean falseのGUI→Formula→GUI往復、および不正JSON→修正JSONのエラー復旧をPlaywrightで検証。Push run 49001834442 / PR run 49001841407 とも成功。
 - 完了: 数値/文字列配列の追加・編集・削除・Formula往復を検証。数値配列の空欄編集時に表示値が実データとずれる問題をblur時の復元で修正。Push run 49004132631 / PR run 49004137740 とも成功。
-- 残り: nested structured JSON fallbackと不正なnested値の回復を確認し、Phase 1Cの完了条件を閉じる。
+- 完了: GLM linkのJSON fallbackで不正入力→有効値修正→error解消→Formula往復を検証。配列の追加/編集/削除/空欄復元も検証。Push run 49004983177 / PR run 49004987771 とも成功。
+- 最終確認: DataFrame/formula/callback/file/model argument controlsと、未対応型のJSON/Formula fallback境界を確認してPhase 1Cを閉じる。
 
 - 型付きコントロールが実際の宣言契約を満たすことをテストする。
 - vector/matrix/DataFrame/formula/callback/file/model bindingを、利用価値の高い順に専用化する。
