@@ -5,7 +5,7 @@ import { getApiMethodStatus } from '../src/data/rstats-api-status.js';
 import { getOptionSchema } from '../src/data/rstats-option-schemas.js';
 import { getApiSignature, getGeneratedArgumentSchema, getGeneratedOptionSchema } from '../src/data/rstats-api-signatures.js';
 import { apiSignatures } from '../src/data/rstats-api-signatures.generated.js';
-import { executeApiExpression, executeApiFormula, parseApiCall } from '../src/services/formula.js';
+import { executeApiExpression, executeApiFormula, parseApiCall, parseApiExpression } from '../src/services/formula.js';
 
 test('the generated catalogue has every expected rStats.js entry point', () => {
   assert.deepEqual(apiAreas.map((area) => area.id), [
@@ -49,6 +49,24 @@ test('parses nested calls, arrays, strings, and option objects', () => {
   assert.equal(ast.args[0].name, 'score');
   assert.equal(ast.args[1].type, 'array');
   assert.equal(ast.args[2].type, 'object');
+});
+
+test('Formula AST preserves explicit null, false, zero, and undefined in nested values', () => {
+  const ast = parseApiCall('tTest(score, [0, null, false, undefined], { varEqual: false, mu: 0, note: null })');
+  const values = ast.args[1].items.map((node) => node.value);
+  assert.equal(values[0], 0);
+  assert.equal(values[1], null);
+  assert.equal(values[2], false);
+  assert.equal(values[3], undefined);
+  const options = ast.args[2];
+  assert.deepEqual(options.entries.map(([key, node]) => [key, node.value]), [
+    ['varEqual', false],
+    ['mu', 0],
+    ['note', null],
+  ]);
+
+  const expression = parseApiExpression('{ nested: [null, false, 0] }');
+  assert.deepEqual(expression.entries[0][1].items.map((node) => node.value), [null, false, 0]);
 });
 
 test('rejects arbitrary JavaScript and trailing statements', () => {
