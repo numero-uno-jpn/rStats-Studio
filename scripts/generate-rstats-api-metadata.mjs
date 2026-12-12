@@ -219,12 +219,12 @@ function parseInlineObjectFields(type) {
 }
 function parseLiteralValue(part) {
   const value = String(part).trim();
-  const quoted = value.match(/^(['"])([\\s\\S]*)\\1$/);
+  const quoted = value.match(/^(['"])([\s\S]*)\1$/);
   if (quoted) return quoted[2];
   if (value === 'true') return true;
   if (value === 'false') return false;
   if (value === 'null') return null;
-  if (/^-?(?:\\d+\\.?\\d*|\\.\\d+)$/.test(value)) return Number(value);
+  if (/^-?(?:\d+\.?\d*|\.\d+)$/.test(value)) return Number(value);
   return undefined;
 }
 function parseField(segment, source, bodyStart) {
@@ -238,10 +238,10 @@ function parseField(segment, source, bodyStart) {
   const doc = relative >= 0 ? precedingDoc(source, relative) : '';
   const type = match[3].trim();
   const description = docDescription(doc);
-  const literals = valueParts.map(parseLiteralValue).filter((value) => value !== undefined);
   const unionParts = splitTopLevel(type, '|');
   const valueParts = unionParts.filter((part) => part.trim() !== 'undefined');
   const allowsUndefined = valueParts.length !== unionParts.length;
+  const literals = valueParts.map(parseLiteralValue).filter((value) => value !== undefined);
   const literalUnion = unionParts.length > 0 && unionParts.every((part) => {
     const value = part.trim();
     return /^["'][^"']*["']$/.test(value) || /^(?:true|false|null|undefined|-?(?:\d+\.?\d*|\.\d+))$/.test(value);
