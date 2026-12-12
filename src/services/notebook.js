@@ -64,3 +64,11 @@ export function restoreAnalysisOptions(refs, options) {
   }
   return restored;
 }
+
+export function replaceNotebookBlock(blocks, id, patch) {
+  const allowed = ['options', 'result', 'revision', 'updatedAt'];
+  if (!patch || typeof patch !== 'object') return blocks;
+  const changes = Object.fromEntries(allowed.filter((key) => Object.hasOwn(patch, key)).map((key) => [key, patch[key]]));
+  if (!Object.keys(changes).length) return blocks;
+  return blocks.map((block) => block.id === id ? { ...block, ...changes } : block);
+}
