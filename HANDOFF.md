@@ -224,3 +224,14 @@ Latest validated implementation head: `14ee871ed438a4c4cefe5392310387ad030a099d`
 4. Continue statistical result renderers and validation, then project import/export/persistence.
 
 Do not claim all option types are specialized controls: 284 option-field occurrences are still generic JSON/nested objects, and 484 positional arguments remain generic JSON.
+
+
+## Recursive option editor checkpoint — 2026-12-12
+
+Latest implementation commits:
+- `c73f538416b7bc0d406cd749e66c38fbb7c7f99d`: added `src/components/ApiOptionFields.vue`, a recursive declaration-driven option field editor.
+- `e43385d496e5d239db16913195d83923798f0574`: integrated the recursive editor into `ApiWorkbench.vue`; arbitrary nested key paths flow through the existing typed option serializer.
+
+The API Workbench now recursively renders nested object option schemas rather than stopping after one child level. It shows declaration source types, retains typed primitive controls, and leaves the raw JSON editor and generic key/value builder available. The two declaration-kind conflicts (`tests.lm.weights`, `tests.survfit.id`) remain JSON fallbacks because the overloads genuinely disagree; do not guess a narrower type.
+
+**Verification is pending for this checkpoint.** The next action is to inspect CI on the current branch head, fix any failures, then add a Playwright interaction test for a declaration-derived nested option. Do not merge PR #1 or write to main.
