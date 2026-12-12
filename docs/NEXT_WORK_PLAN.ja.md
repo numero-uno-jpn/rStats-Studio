@@ -369,3 +369,12 @@ Rとの一致を無条件に正解としない。rStats.jsが数学的に正し�
 - Grubbs検定は正規母集団を仮定し、一度に1つの外れ値だけを検定する。繰り返し適用は多重性を生じるため、反復除外の自動機能は追加しない。Tukey 1.5×IQRの外れ値候補数とは明確に区別する。
 - Grubbsの独立参照値、境界・定数・欠損・無効値テスト、8言語の注意書き、Playwrightを追加してから次の統計ワークフローへ進む。
 - CI checkpoint: code HEAD 1b3df4b47370b00191c939266abff5e9c7333b0c。Push run 49030321849 success。PR run 49030326410 はARIMA xreg E2E 1件が60秒timeout（他71件pass）でfailure。新しいcommitで再実行し、偶発性か再現性かを確認する。
+
+
+## Phase 2.1 追記 — Grubbs単一外れ値検定の実装完了
+
+- DescriptivesにGrubbs単一外れ値検定を追加。Studioは両側検定を明示し、G/U統計量、p値、対象となった極端値、解析n/欠損/無効数を表示する。
+- n>=3、有限値、非定数データを検証。Tukey fenceによる外れ値候補数と、仮説検定としてのGrubbs結果は別表示にする。
+- 正規母集団の仮定と一度に1件だけを検定する制約、繰り返し検定時の多重性を8言語で説明する。
+- 独立Student-t参照値と境界テストを追加。Push/PRの両CI成功を確認したコードHEADは7520b81a6ed53fd9b9c8d5abae90bbac2a5ca82e（Push 49031212058、PR 49031217313）。
+- Phase 2.1の次の作業: 欠損状況の可視化、分布診断の限界・結果表示を確認し、Normal/Exponential/Log-normal以外のfitや正式GOF検定を未実装として明示する。これらの完成条件を満たしたらPhase 2.2の基本検定に進む。
