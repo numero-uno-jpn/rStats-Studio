@@ -34,6 +34,7 @@ export const analysisCatalogue = [
       { id: 'regression', terms: ['linear model', 'predict', 'slope', 'least squares', '回帰', '予測', '説明変数', '最小二乗'] },
       { id: 'glm', terms: ['generalized linear model', 'logistic regression', 'poisson regression', 'binomial', 'logit', '一般化線形モデル', 'ロジスティック回帰', 'ポアソン回帰'] },
       { id: 'meta', terms: ['meta-analysis', 'meta analysis', 'random effects', 'fixed effect', 'forest plot', 'funnel plot', 'メタ解析', 'メタアナリシス', 'フォレストプロット'] },
+      { id: 'network-meta', terms: ['network meta-analysis', 'network meta analysis', 'treatment network', 'netmeta', 'network graph', 'ネットワークメタ解析', 'ネットワークメタアナリシス'] },
     ],
   },
   {
