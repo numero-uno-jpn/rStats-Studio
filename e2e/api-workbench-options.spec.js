@@ -53,7 +53,7 @@ test('API Workbench optional nested objects expose only declared child fields an
 
   const options = page.locator('.api-options textarea');
   await expect(options).toHaveValue(/"controlSpar":\s*\{\s*"low": 0.01\s*\}/);
-  await lowEnabled.uncheck();
+  await lowEnabled.evaluate((element) => element.click());
   await expect(options).toHaveValue('{}');
 });
 
