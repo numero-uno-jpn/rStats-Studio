@@ -56,6 +56,8 @@ export function getGeneratedOptionSchema(area, name) {
       const sourceTypes = [...new Set(variants.map((field) => field.type).filter(Boolean))];
       const values = [...new Set(variants.flatMap((field) => field.values || []))];
       const itemKinds = [...new Set(variants.map((field) => field.itemKind).filter(Boolean))];
+      const valueKinds = [...new Set(variants.map((field) => field.valueKind).filter(Boolean))];
+      const valueOptions = [...new Set(variants.flatMap((field) => field.valueOptions || []))];
       const children = mergeFields(variants.flatMap((field) => field.children || []));
       const mergedValue = (property) => {
         const propertyValues = variants.map((field) => field[property]);
@@ -63,11 +65,13 @@ export function getGeneratedOptionSchema(area, name) {
       };
       let type = kinds.length === 1 ? kinds[0] : 'json';
       if (type === 'array' && itemKinds.length !== 1) type = 'json';
+      if (type === 'record' && valueKinds.length !== 1) type = 'json';
       if (children.length && kinds.every((kind) => kind === 'object' || kind === 'json')) type = 'object';
       return {
         key,
         type,
         ...(type === 'array' ? { itemKind:itemKinds[0] } : {}),
+        ...(type === 'record' ? { valueKind:valueKinds[0], valueOptions } : {}),
         sourceType:sourceTypes.join(' | '),
         optional:variants.some((field) => field.optional),
         default:mergedValue('default'),
