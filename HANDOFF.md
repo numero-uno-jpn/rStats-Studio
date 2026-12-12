@@ -553,3 +553,14 @@ Next: continue specialist workflows in dependency order. Prioritize a generalize
 - Verification pending: run Node tests, Vite build, all Playwright tests, and Pages deployment on the final branch head before marking complete.
 
 Next: inspect the first full CI run and fix failures. After green, continue to the next specialist workflow, with formula/GUI parity and family-specific reference checks.
+
+
+### Generalized linear model workflow — verified CI and deployment (2026-12-12)
+
+- Final tested head: `3001881f70179fd79fd1e711ac66960fa2fddd17`.
+- CI push run #993 (`48926865372`) passed Node tests, Vite production build, all **35 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150479447961`; deploy job `150479874301`.
+- Verified the guided Gaussian identity-link model on the demonstration data, coefficient table, residual plot, Japanese labels, family-to-link changes, and binary-response validation.
+- The workflow uses the pinned rStats.js 1.44.0 `tests` entry point for `glm()` and `glmSummary()`; no separate regression-area load is needed. The API Workbench remains the universal surface for advanced GLM options and families not included in the guided form.
+- This milestone is complete and deployed.
+
+Next: add a dedicated meta-analysis workflow from study-level effect estimates and standard errors, with explicit model/method options and rStats.js-provided forest/funnel plot data. Preserve the API Workbench as the full advanced fallback; validate with deterministic reference examples before marking the method ready.
