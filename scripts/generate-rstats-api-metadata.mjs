@@ -247,8 +247,8 @@ async function resolveStringLiteralUnion(file, type, seen = new Set()) {
   if (!parts.length) return null;
   const values = [];
   for (const part of parts) {
-    const literal = part.match(/^["']([^"']*)["']$/);
-    if (literal) { values.push(literal[1]); continue; }
+    const literal = part.match(/^"([^"]*)"|'([^']*)'$/);
+    if (literal) { values.push(literal[1] ?? literal[2]); continue; }
     if (part === 'undefined') continue;
     if (/^[A-Z][A-Za-z0-9_$]*$/.test(part)) {
       const aliasValues = await resolveStringLiteralAlias(file, part, new Set(seen));
@@ -273,17 +273,14 @@ async function resolveStringLiteralAlias(file, typeName, seen = new Set()) {
     const end = findStatementEnd(source, valueStart);
     const aliasValue = source.slice(valueStart, end).trim();
     const values = await resolveStringLiteralUnion(file, aliasValue, seen);
-    if (typeName === 'RNGKindName') console.log('DEBUG RNG alias', file, JSON.stringify(aliasValue), JSON.stringify(values));
     return values;
   }
   const target = parseImports(source, file).get(typeName);
-  if (typeName === 'RNGKindName') console.log('DEBUG RNG import', file, target);
   return target ? resolveStringLiteralAlias(target, typeName, seen) : null;
 }
 async function resolveOptionField(file, field, seen, ownerTypeName) {
   if (field.kind === 'json') {
     const values = await resolveStringLiteralUnion(file, field.type);
-    if (field.type.includes('RNGKindName')) console.log('DEBUG RNG field', file, JSON.stringify(field.type), JSON.stringify(values));
     if (values?.length) {
       field.kind = 'select';
       field.values = values;
