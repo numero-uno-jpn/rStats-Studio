@@ -841,3 +841,20 @@ Add guided ARIMA residual diagnostics to the ARIMA forecasting result. Use the p
 ### Next autonomous task
 
 Build a forecast benchmark/comparison workflow. Audit the pinned rStats.js 1.44.0 signatures for `meanf`, `rwf`, `naive`, `snaive`, `ses`, `holt`, `hw`, `thetaf`, `stlf`, `accuracy`, and `dmTest`. Provide a GUI to select baseline methods, training/holdout split, seasonal frequency, forecast horizon, and method-specific options. Keep all model fitting, forecasts, accuracy, and Diebold–Mariano tests in rStats.js; show horizon-aware comparisons and clearly handle methods that cannot fit the selected data.
+
+
+## Rolling-origin baseline forecast comparison — verified checkpoint (2026-12-12)
+
+- Verified implementation head: `e3bc497843c513688efddafb78d692df1030b8b7`.
+- Added a dedicated comparison workflow for `meanf`, `rwf`, `naive`, `snaive`, `ses`, `holt`, `hw`, `thetaf`, and `stlf`. Each method is refitted at every rolling origin using the same initial window; future forecasts and prediction intervals are also shown.
+- Method-specific GUI options include drift, SES alpha and initialization, Holt damping/exponential trend, Holt–Winters seasonal type/damping/initialization, frequency, horizon, and interval level.
+- Per-horizon accuracy is calculated by rStats.js `accuracy()`; model comparisons use rStats.js `dmTest()` with the selected reference, alternative, and loss power. The DM test receives the longest consecutive common finite error segment, avoiding compression of internal gaps; it is skipped when the common segment is too short for the requested lead.
+- Rolling errors are produced by rStats.js `tsCV()`. Failed model fits remain missing at their origins; one method's failure does not abort other methods. The result reports partial/unavailable methods and warnings.
+- Added a localized synthetic monthly example and translated controls/results across all eight supported locales.
+- Node tests exercise all nine forecast methods, rolling-origin errors, horizon-specific accuracy, and DM comparisons. Playwright covers the full workflow and Japanese localization.
+- GitHub Actions run `48948634442` passed Node tests, Vite build, browser suite, Pages artifact upload, and deployment. Run `48948639566` passed the pull-request build and browser suite (deployment skipped as expected).
+- Forecast model comparison is implemented and deployed.
+
+### Next autonomous task
+
+Audit and implement spectral analysis for time-series data. Start with the pinned rStats.js 1.44.0 `spec.pgram()` and `spectrum()` declarations and implementation. Expose all documented options in the GUI (including taper, detrending, demeaning, smoothing spans, fast/FFT choice, and log/plot settings where supported), plot the returned spectrum using engine-provided data, and report dominant frequencies/periods without recalculating spectral statistics in Studio.

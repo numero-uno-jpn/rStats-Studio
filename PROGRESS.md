@@ -767,3 +767,17 @@ Next: add guided ARIMA residual diagnostics using rStats.js `checkresiduals()`, 
 - Verified source head: `1d86f5ab6e58e207c72732176be5bc5bea05e8f0`. Diagnostics are implemented and deployed.
 
 Next: create a forecast benchmark/comparison workflow using rStats.js baseline forecasters (`meanf`, `rwf`, `naive`, `snaive`, `ses`, `holt`, `hw`, `thetaf`, `stlf`), `accuracy()`, and `dmTest()`. Audit exact API signatures and missing-data/holdout behavior before building the GUI.
+
+
+### Rolling-origin baseline forecast comparison — verified and deployed (2026-12-12)
+
+- Added comparison of `meanf`, `rwf`, `naive`, `snaive`, `ses`, `holt`, `hw`, `thetaf`, and `stlf`.
+- Each method is refitted at every rolling origin with the same initial window via rStats.js `tsCV()`. The UI reports per-lead `accuracy()`, final forecasts and prediction intervals.
+- Added method-specific controls for drift, SES alpha/initialization, Holt damping/exponential trend, Holt–Winters seasonal type/damping/initialization, plus frequency, horizon, confidence level, and DM test reference/alternative/power.
+- DM tests use rStats.js `dmTest()` and the longest consecutive segment of common finite forecast errors for each model/reference pair. The test lead is set to the forecast horizon; tests are skipped when the segment is too short. This avoids passing internal missing values to DM or treating separated origins as adjacent.
+- Method failures are isolated by origin and method; other methods continue. The UI displays unavailable/partial methods.
+- Added Node tests across all nine methods and Playwright coverage for the complete workflow and Japanese localization. All eight supported locales have labels and guidance.
+- GitHub Actions run `48948634442` passed Node tests, production build, browser suite, Pages artifact upload, and deployment. Run `48948639566` passed PR checks with deployment skipped.
+- Verified head: `e3bc497843c513688efddafb78d692df1030b8b7`. Forecast comparison is deployed.
+
+Next: implement time-series spectral analysis after auditing the pinned `spec.pgram()` and `spectrum()` API signatures and numerical behavior.
