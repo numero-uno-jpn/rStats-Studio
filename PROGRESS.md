@@ -1004,3 +1004,12 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Commits: generator `fe045facef199801a5868e75332e24ba2387b40d`; package/test integration `a531371a66c3fc62b57afade69d7e3ea5e5bbed3`.
 - CI for latest HEAD `a531371a66c3fc62b57afade69d7e3ea5e5bbed3`: push run `48995679285`, PR run `48995683897`; both were queued at checkpoint. Earlier run on docs/test HEAD `194f8fc573993fe8407a99369f82b370e41620f4` had Node tests and build pass, with browser smoke still in progress. Do not mark this gate verified until latest push and PR workflows finish, including browser tests and Pages deploy.
 - Next: confirm latest CI, then continue Phase 1A with declaration parser edge-case checks and move to Phase 1B's explicit `null`/`false`/`0` preservation and nested model identity tests. Keep JSON fallbacks for values that cannot be represented losslessly.
+
+## Phase 1B — Formula安全性・入れ子モデル連携テスト (2026-12-13)
+
+- `src/services/formula.js` のFormula object literal生成は `Object.defineProperty` を使い、`__proto__` を含むキーを通常の own data property として保持する実装であることを確認。`__proto__` / `constructor` / `prototype` がprototype pollutionを起こさない回帰テストを追加。
+- `confint(lm(...))` の入れ子呼び出しでfit済みモデルをそのまま後続関数へ渡せることをNodeテストとPlaywrightテストで追加。直接実行した `confint(result)` との結果一致も検証。
+- テストコミット `1f38e4ef741720f2e4753825db44a5f02c523cdb`、E2Eコミット `78ca018f02a239ba12a445cd0b52f1193f159ed6`。
+- 最新コードHEAD `78ca018f02a239ba12a445cd0b52f1193f159ed6` のPush run `48996392448` は Node tests、build、Playwright、Pages artifact、deployすべてsuccess。PR run `48996397606` は Node tests、build、Playwright success（PR workflowではdeployはskip）。
+- 現在のPR head `3a3b284702ad1b787690372f21156ab90502597b` は上記コードHEADにUI仕様書追加の1コミットのみahead。コード変更なし。
+- 次: Phase 1Cへ進み、型付き入力コントロールの初期値・未指定・null/false/0・配列編集・JSON fallback・不正入力を宣言契約に照らして監査する。JSON経路の損失のない動作は維持する。
