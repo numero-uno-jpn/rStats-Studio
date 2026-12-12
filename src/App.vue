@@ -507,7 +507,7 @@ async function runAnalysis() {
       const labels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== ''
         ? String(item.row[study.name]) : 'Study ' + (i + 1));
       const confidence = Number(metaConfidence.value);
-      if (!(confidence > 0 && confidence < 1)) throw new Error(t('coxConfLevelInvalid'));
+      if (!(confidence > 0 && confidence < 1)) throw new Error(t('metaConfidenceInvalid'));
       const fit = api.tests.metagen(estimates, standardErrors, {
         methodTau: metaTauMethod.value,
         methodRandomCi: metaRandomCiMethod.value,
