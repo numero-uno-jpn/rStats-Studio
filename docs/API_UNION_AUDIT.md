@@ -155,3 +155,54 @@ CI for the final head containing this checkpoint is pending. Exact post-generato
 - The fixed two-number tuple is a subset of `readonly number[]`; the union therefore accepts exactly the same runtime values as a numeric vector. Both options are now exposed as ordinary numeric-array editors with numeric item controls. This does not broaden the declared accepted value set.
 - Added classifier and generated-metadata tests for both spline APIs.
 - Current-head CI is pending. The previous head passed push Node tests, production build, browser suite, and Pages deployment; the PR browser suite was still running when this third batch began.
+
+
+## Final audited inventory — current implementation head (2026-12-12)
+
+<badge>CI-verified</badge>
+
+- Baseline: 104 unique option fields across 58 declaration types (112 raw union occurrences across overloads).
+- Current: **54 unique fields across 27 declaration types** (58 raw union occurrences).
+- Promoted to declaration-aware typed controls: **50 unique fields**. This includes the two spline tuple/vector fields, which are equivalent to ordinary numeric vectors because the tuple branch is a subset of `readonly number[]`.
+- All 54 remaining fields are explicitly listed below and in `docs/API_UNION_AUDIT.generated.json`. These are intentionally kept on the lossless JSON editor because they involve heterogeneous element types, nullable array elements, vector/matrix/data-frame alternatives, callbacks, fixed tuples, or string/object alternatives.
+- Current generated inventory: 2,932 option-field occurrences, 2,541 unique method/option-key fields, 18 nested-object fields, and 6 overload-kind conflicts.
+- Current generic JSON option kinds: 255 fields. JSON shape audit: 58 union occurrences, 87 array/tuple shapes, 58 record/map shapes, 4 indexed-access shapes, and 48 named/opaque shapes.
+- The declaration audit found no actual exported option that is a discriminated object union with a common unique string-literal discriminator. The future-proof discriminator editor remains, but no artificial engine test was invented.
+
+### All remaining JSON Union fields
+
+- **`readonly (number | null)[] | Float64Array | string`** (8): `tests/glm.weights`, `tests/glm.offset`, `tests/survfit.weights`, `tests/coxph.weights`, `tests/survreg.weights`, `mixed/glmer.weights`, `mixed/glmer.offset`, `mixed/coxme.weights`. Nullable numeric vector or typed numeric array, plus a string branch; item-level null and representation differences need a dedicated editor.
+- **`number | readonly (number | null)[]`** (5): `tests/rmaMv.sigma2`, `tests/rmaMv.tau2`, `tests/rmaMv.rho`, `tests/rmaMv.gamma2`, `tests/rmaMv.phi`. Scalar number or vector whose individual elements may be null.
+- **`string | number | readonly (string | number)[]`** (4): `mixed/confintLmer.parm`, `mixed/confintGlmer.parm`, `regression/polrConfint.parm`, `regression/clmConfint.parm`. String/number scalar and heterogeneous string-number array.
+- **`number | readonly (string | number)[]`** (4): `emmeans/refGrid.covKeep`, `emmeans/emmeans.covKeep`, `emmeans/emtrends.covKeep`, `emmeans/jointTests.covKeep`. Numeric scalar or heterogeneous string-number array.
+- **`readonly (number | string)[] | number | string`** (4): `emmeans/contrast.exclude`, `emmeans/contrast.include`, `emmeans/pairs.exclude`, `emmeans/pairs.include`. Both scalar primitives and a heterogeneous string-number vector.
+- **`readonly number[] | readonly (readonly number[])[]`** (3): `tests/rmst2.covariates`, `tests/predictRmaMv.newmods`, `tests/powerFree1wayTest.prob`. One-dimensional vector or two-dimensional matrix.
+- **`MatrixInput | readonly number[] | string | ModeratorMatrix`** (3): `tests/rma.mods`, `tests/rmaGlmm.mods`, `tests/rmaMv.mods`. Matrix, vector, formula/string, and structured moderator-matrix alternatives.
+- **`GlmFamilyName | GlmFamilySpec`** (2): `tests/glm.family`, `regression/geeglm.family`. Closed family-name choice or a structured family specification object.
+- **`string | {         /** The smallest model, a one-sided formula (default no terms): its terms are never dropped. */         lower?: string;         /** The largest model, a one-sided formula (default the start model): terms are added from it. */         upper?: string;     }`** (2): `tests/step.scope`, `tests/stepAIC.scope`. String formula or an object with lower/upper formula bounds.
+- **`boolean | readonly [boolean, boolean]`** (2): `emmeans/emmSummary.infer`, `emmeans/emmConfint.infer`. Boolean scalar or fixed two-boolean tuple.
+- **`MatrixInput | Sample | DataFrame`** (1): `tests/glmPredict.newdata`. Matrix, numeric sample vector, or data-frame object.
+- **`readonly number[] | ((res: number[], hat: number[], df: number) => readonly number[])`** (1): `tests/vcovHC.omega`. Numeric vector or callback function.
+- **`readonly ClusterLabel[] | Float64Array | Int32Array | readonly (readonly ClusterLabel[] | Float64Array | Int32Array)[]`** (1): `tests/vcovCL.cluster`. Cluster-label vector, typed numeric arrays, or nested cluster matrix.
+- **`number | string | readonly number[] | readonly string[]`** (1): `tests/coefci.parm`. Number/string scalar or separate homogeneous numeric/string vectors.
+- **`readonly (GroupLabel | null)[] | string`** (1): `tests/survfit.id`. String or nullable group-label vector; labels can be numbers or strings.
+- **`TimeTransform | readonly TimeTransform[]`** (1): `tests/coxph.tt`. Callback or callback array.
+- **`boolean | readonly GroupLabel[]`** (1): `tests/coxphResiduals.collapse`. Boolean scalar or heterogeneous numeric/string group-label vector.
+- **`MatrixInput | readonly number[]`** (1): `tests/predictRma.newmods`. Matrix input or one-dimensional numeric vector.
+- **`readonly (string | number)[] | string | number`** (1): `descriptive/addmargins.margin`. String/number scalar or heterogeneous string-number vector.
+- **`readonly string[] | ((name: string) => boolean)`** (1): `descriptive/pivotLonger.cols`. String vector or predicate callback.
+- **`readonly (readonly number[])[] | readonly (readonly (readonly number[])[])[]`** (1): `descriptive/mqcc.newdata`. Two-dimensional or three-dimensional numeric array.
+- **`number | readonly [number, number]`** (1): `numerics/approx.rule`. Number scalar or fixed two-number tuple.
+- **`readonly [number, number] | false`** (1): `mixed/coxme.sparse`. Fixed two-number tuple or false.
+- **`string | GeeId`** (1): `regression/geeglm.id`. String scalar or heterogeneous identifier vector.
+- **`readonly (readonly number[])[] | Sample`** (1): `regression/geeglm.zcor`. Numeric matrix or one-dimensional numeric sample vector.
+- **`string | readonly [string, string]`** (1): `regression/btm.outcome`. String scalar or fixed two-string tuple.
+- **`ArimaSeasonal | readonly [number, number, number]`** (1): `timeseries/arima.seasonal`. Structured seasonal specification object or fixed three-number tuple.
+
+### CI verification
+
+Current implementation head: `a678741c937e7a28e7431ccd01df2c0e887ebfa3`.
+
+- Push workflow `48970036378`: Node tests, production build, browser suite, Pages artifact, and deployment all passed.
+- Pull-request workflow `48970039913`: Node tests, production build, and browser suite passed.
+- No merge to `main` was performed.
