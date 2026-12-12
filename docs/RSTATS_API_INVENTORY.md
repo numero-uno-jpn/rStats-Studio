@@ -86,11 +86,12 @@ Pinned declaration snapshot: `@numero-uno-jpn/rstats@1.44.0`. Counts below are *
 | Number | 851 |
 | Boolean | 582 |
 | String | 110 |
-| Select / literal union | 217 |
-| Generic JSON | 1,154 |
+| Select / literal union | 401 |
+| Homogeneous primitive array | 218 |
+| Generic JSON | 752 |
 | Nested object | 18 |
 
-One option key has different kinds across overloads: `tests.survfit.confType` (JSON vs select). The generated GUI conservatively exposes it as JSON so neither overload's accepted value is lost.
+Three option keys differ across overloads because some signatures use a primitive numeric array while others use the opaque `Sample` type: `tests.coxph.weights`, `tests.survfit.weights`, and `tests.survreg.weights`. All three remain generic JSON in the merged GUI so no accepted overload shape is lost.
 
 ### Exported rest-parameter functions
 
