@@ -701,6 +701,9 @@ test('rolling-origin ETS validation reports horizon-specific accuracy in English
   await expect(results).toContainText('Automatic model selection');
   await expect(results).toContainText('ARIMA(');
   await expect(results.locator('tbody tr')).toHaveCount(4);
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('自動モデル選択');
+  await page.locator('#locale-select').selectOption('en');
 });
 
 
