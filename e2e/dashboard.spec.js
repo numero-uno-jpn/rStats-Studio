@@ -824,3 +824,24 @@ test('spectral analysis renders periodogram, coherence, and cumulative spectrum'
   await expect(results).toContainText('卓越周波数');
   await page.locator('#locale-select').selectOption('en');
 });
+
+
+test('Croston, SBA, and SBJ compare intermittent demand without fabricated intervals', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
+  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
+  await page.getByRole('button', { name:'Load synthetic intermittent monthly demand example' }).click();
+  await expect(page.locator('#fc-croston-alpha')).toHaveValue('0.1');
+  await page.locator('.run-button').click();
+  const results=page.locator('.forecast-comparison-results');
+  await expect(results).toBeVisible({timeout:30000});
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(12);
+  await expect(results).toContainText('croston');
+  await expect(results).toContainText('croston-sba');
+  await expect(results).toContainText('croston-sbj');
+  await expect(results).toContainText('point forecasts only');
+  await expect(results.locator('.forecast-future-table')).toContainText('—');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('予測区間は提供されません');
+  await page.locator('#locale-select').selectOption('en');
+});

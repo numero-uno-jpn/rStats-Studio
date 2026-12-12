@@ -51,6 +51,7 @@ const availableMethods = computed(() => props.result.methods.filter((method) => 
         </tbody>
       </table>
     </div>
+    <p v-if="result.methods.some(method => method.forecast && !method.intervalsAvailable)" class="forecast-comparison-hint">{{ t('forecastCompareCrostonIntervals') }}</p>
     <h4>{{ t('forecastCompareForecasts') }}</h4>
     <div class="forecast-comparison-table-wrap">
       <table class="forecast-comparison-table forecast-future-table">

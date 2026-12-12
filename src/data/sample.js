@@ -157,3 +157,24 @@ export function createSpectrumSampleDataset() {
     rows:observations.map((row,i)=>({__rowId:String(i+1),Month:row.period,'Signal A':row.signalA,'Signal B':row.signalB})),
   };
 }
+
+
+export function createCrostonSampleDataset() {
+  const demands = Array.from({ length:60 }, (_, i) => {
+    const events = { 2:6, 8:4, 15:9, 21:5, 29:7, 34:3, 42:11, 48:6, 55:8, 59:4 };
+    return events[i] ?? 0;
+  });
+  const observations = demands.map((demand, i) => {
+    const year = 2021 + Math.floor(i / 12);
+    const month = String((i % 12) + 1).padStart(2, '0');
+    return { period:year + '-' + month, demand };
+  });
+  return {
+    id:crypto.randomUUID(), name:'Synthetic intermittent monthly demand example', revision:0,
+    variables:[
+      {id:'month',name:'Month',type:'text',role:'nominal',label:'Monthly period'},
+      {id:'demand',name:'Demand',type:'number',role:'continuous',label:'Demand'},
+    ],
+    rows:observations.map((row,i)=>({__rowId:String(i+1),Month:row.period,Demand:row.demand})),
+  };
+}

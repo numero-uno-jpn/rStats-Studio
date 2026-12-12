@@ -22,7 +22,7 @@ import ForecastComparisonResults from './components/ForecastComparisonResults.vu
 import SpectrumResults from './components/SpectrumResults.vue';
 import DecompositionResults from './components/DecompositionResults.vue';
 import StationarityResults from './components/StationarityResults.vue';
-import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createEtsSampleDataset, createSpectrumSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
+import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createEtsSampleDataset, createSpectrumSampleDataset, createCrostonSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
 import { readDataFile } from './services/rstats-io.js';
@@ -94,11 +94,13 @@ const spectrumMethod = ref('pgram'), spectrumFrequency = ref(12), spectrumTaper 
 const spectrumNaAction = ref('fail'), spectrumLogY = ref(false), spectrumCpgramEnabled = ref(true);
 const spectrumSmoothingMode = ref('spans'), spectrumSpans = ref('3,3'), spectrumKernelType = ref('modified.daniell'), spectrumKernelM = ref('1,1'), spectrumKernelR = ref(2), spectrumKernelCoefficients = ref('0.5,0.25');
 const spectrumArMethod = ref('yule-walker'), spectrumArOrder = ref(''), spectrumNFreq = ref(256);
-const forecastCompareAvailableMethods = ['meanf','rwf','naive','snaive','ses','holt','hw','thetaf','stlf'];
-const forecastCompareModels = ref([...forecastCompareAvailableMethods]);
+const forecastCompareDefaultMethods = ['meanf','rwf','naive','snaive','ses','holt','hw','thetaf','stlf'];
+const forecastCompareAvailableMethods = [...forecastCompareDefaultMethods,'croston','croston-sba','croston-sbj'];
+const forecastCompareModels = ref([...forecastCompareDefaultMethods]);
 const forecastCompareValueVariable = ref(''), forecastCompareOrderVariable = ref('');
 const forecastCompareFrequency = ref(12), forecastCompareHorizon = ref(3), forecastCompareInitialWindow = ref(30), forecastCompareLevel = ref(95);
 const forecastCompareReference = ref('naive'), forecastCompareAlternative = ref('two.sided'), forecastComparePower = ref(2);
+const forecastCompareCrostonAlpha = ref(0.1);
 const forecastCompareDrift = ref(false);
 const forecastCompareSesInitial = ref('optimal'), forecastCompareSesAlpha = ref('');
 const forecastCompareHoltInitial = ref('optimal'), forecastCompareHoltDamped = ref(false), forecastCompareHoltExponential = ref(false);
@@ -716,11 +718,20 @@ function loadForecastComparisonExample() {
   applyDatasetDefaults(dataset.value);
   forecastCompareValueVariable.value = 'value'; forecastCompareOrderVariable.value = 'period';
   forecastCompareFrequency.value = 12; forecastCompareHorizon.value = 3; forecastCompareInitialWindow.value = 30; forecastCompareLevel.value = 95;
-  forecastCompareModels.value = [...forecastCompareAvailableMethods]; forecastCompareReference.value = 'naive';
+  forecastCompareModels.value = [...forecastCompareDefaultMethods]; forecastCompareReference.value = 'naive';
   forecastCompareAlternative.value = 'two.sided'; forecastComparePower.value = 2;
   forecastCompareDrift.value = false; forecastCompareSesInitial.value = 'optimal'; forecastCompareSesAlpha.value = '';
   forecastCompareHoltInitial.value = 'optimal'; forecastCompareHoltDamped.value = false; forecastCompareHoltExponential.value = false;
   forecastCompareHwInitial.value = 'optimal'; forecastCompareHwSeasonal.value = 'additive'; forecastCompareHwDamped.value = false;
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
+function loadCrostonExample() {
+  dataset.value = { ...createCrostonSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  forecastCompareValueVariable.value = 'demand'; forecastCompareOrderVariable.value = 'month';
+  forecastCompareFrequency.value = 1; forecastCompareHorizon.value = 6; forecastCompareInitialWindow.value = 30; forecastCompareLevel.value = 95;
+  forecastCompareModels.value = ['naive','croston','croston-sba','croston-sbj']; forecastCompareReference.value = 'naive';
+  forecastCompareAlternative.value = 'two.sided'; forecastComparePower.value = 2; forecastCompareCrostonAlpha.value = 0.1;
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
 function loadArimaExample() {
@@ -1189,6 +1200,11 @@ async function runAnalysis() {
           initialWindow+horizon>values.length||values.filter(Number.isFinite).length<initialWindow+1||!(level>0&&level<100)||
           !Number.isFinite(power)||power<=0||!['two.sided','less','greater'].includes(alternative)) throw new Error(t('forecastCompareInvalidOptions'));
       if (selectedMethods.length<2||selectedMethods.some((id)=>!forecastCompareAvailableMethods.includes(id))||!selectedMethods.includes(forecastCompareReference.value)) throw new Error(t('forecastCompareNeedsTwoModels'));
+      const usesCroston=selectedMethods.some((id)=>id.startsWith('croston'));
+      const crostonAlpha=Number(forecastCompareCrostonAlpha.value);
+      if(usesCroston&&(!Number.isFinite(crostonAlpha)||crostonAlpha<0||crostonAlpha>1||
+        values.some((value)=>!Number.isFinite(value)||value<0)||values.filter((value)=>value>0).length<2||
+        values.slice(0,initialWindow).filter((value)=>value>0).length<2)) throw new Error(t('forecastCompareCrostonInvalid'));
       const minimumWindow=Math.max(2,
         ...(selectedMethods.includes('snaive')?[frequency+1]:[]),
         ...(selectedMethods.includes('hw')?[frequency+3]:[]),
@@ -1199,6 +1215,7 @@ async function runAnalysis() {
       if (sesAlpha!==undefined&&(!Number.isFinite(sesAlpha)||sesAlpha<0||sesAlpha>1)) throw new Error(t('forecastCompareInvalidOptions'));
       const timeSeriesApi=await loadRStatsTimeSeries();
       const methodOptions=(id,h) => {
+        if(id.startsWith('croston')) return {h,alpha:crostonAlpha,type:id==='croston'?'croston':id==='croston-sba'?'sba':'sbj'};
         const options={h,level:[level]};
         if (id==='rwf') options.drift=forecastCompareDrift.value;
         if (['snaive','hw','thetaf','stlf'].includes(id)) options.frequency=frequency;
@@ -1218,7 +1235,7 @@ async function runAnalysis() {
       };
       const methodRuns=[];
       for(const id of selectedMethods){
-        const forecastFunction=timeSeriesApi[id];
+        const forecastFunction=id.startsWith('croston')?timeSeriesApi.croston:timeSeriesApi[id];
         let initialFit=null;
         const errors=timeSeriesApi.tsCV(values,(training,h)=>{
           if(training.length<initialWindow)return Array.from({length:h},()=>NaN);
@@ -1242,7 +1259,7 @@ async function runAnalysis() {
           }catch(error){row.error=error.message||String(error);return row;}
         });
         const warnings=[...(initialFit?.warnings||[]),...(forecast?.warnings||[])];
-        methodRuns.push({id,name:initialFit?.method||forecast?.method||id,errors,initialFit,forecast,accuracyByHorizon,
+        methodRuns.push({id,name:initialFit?.method||forecast?.method||id,errors,initialFit,forecast,intervalsAvailable:Boolean(forecast?.lower?.length&&forecast?.upper?.length),accuracyByHorizon,
           status:initialFit&&forecast?'ok':'partial',error:[!initialFit?t('forecastCompareInitialFitFailed'):'',forecastError].filter(Boolean).join(' '),warnings:[...new Set(warnings)]});
       }
       const referenceRun=methodRuns.find((method)=>method.id===forecastCompareReference.value);
@@ -1264,6 +1281,7 @@ async function runAnalysis() {
         const tr=createTranslator(code),nf=new Intl.NumberFormat(code,{maximumFractionDigits:4});
         const lines=[tr('forecast-comparison'),tr('tscvInitialWindow')+': '+initialWindow,tr('etsForecastHorizon')+': '+horizon,
           tr('etsFrequency')+': '+frequency,tr('arimaForecastLevel')+': '+level+'%',tr('forecastCompareReference')+': '+forecastCompareReference.value];
+        if(methods.some((method)=>method.forecast&&!method.intervalsAvailable))lines.push(tr('forecastCompareCrostonIntervals'));
         for(const method of methods){
           lines.push(method.id+' ('+method.name+'): '+(method.error||tr('yes')));
           for(const row of method.accuracyByHorizon)lines.push('h='+row.horizon+' n='+row.n+' RMSE='+nf.format(row.RMSE??NaN)+' MAE='+nf.format(row.MAE??NaN)+' MASE='+nf.format(row.MASE??NaN)+' DM p='+nf.format(row.dm?.pValue??NaN));
@@ -1877,14 +1895,18 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           </div>
           <div class="form-field"><span class="form-label">{{ t('forecastCompareModels') }}</span>
             <div class="checkbox-grid">
-              <label v-for="method in forecastCompareAvailableMethods" :key="method" class="checkbox-field"><input v-model="forecastCompareModels" type="checkbox" :value="method"> {{ method }}</label>
+              <label v-for="method in forecastCompareAvailableMethods" :key="method" class="checkbox-field"><input v-model="forecastCompareModels" type="checkbox" :value="method"> {{ method==='croston-sba'?'Croston SBA':method==='croston-sbj'?'Croston SBJ':method }}</label>
             </div>
           </div>
           <div class="form-grid two-columns">
-            <div class="form-field"><label for="fc-reference">{{ t('forecastCompareReference') }}</label><select id="fc-reference" v-model="forecastCompareReference"><option v-for="method in forecastCompareModels" :key="method" :value="method">{{ method }}</option></select></div>
+            <div class="form-field"><label for="fc-reference">{{ t('forecastCompareReference') }}</label><select id="fc-reference" v-model="forecastCompareReference"><option v-for="method in forecastCompareModels" :key="method" :value="method">{{ method==='croston-sba'?'Croston SBA':method==='croston-sbj'?'Croston SBJ':method }}</option></select></div>
             <div class="form-field"><label for="fc-alternative">{{ t('forecastCompareAlternative') }}</label><select id="fc-alternative" v-model="forecastCompareAlternative"><option value="two.sided">two.sided</option><option value="less">less</option><option value="greater">greater</option></select></div>
             <div class="form-field"><label for="fc-power">{{ t('forecastComparePower') }}</label><input id="fc-power" v-model.number="forecastComparePower" type="number" min="0.1" step="0.1"></div>
           </div>
+          <template v-if="forecastCompareModels.some(method => method.startsWith('croston'))">
+            <div class="form-field"><label for="fc-croston-alpha">{{ t('forecastCompareCrostonAlpha') }}</label><input id="fc-croston-alpha" v-model.number="forecastCompareCrostonAlpha" type="number" min="0" max="1" step="0.01"></div>
+            <p class="form-hint">{{ t('forecastCompareCrostonHint') }}</p>
+          </template>
           <template v-if="forecastCompareModels.includes('rwf')"><label class="checkbox-field"><input v-model="forecastCompareDrift" type="checkbox"> {{ t('arimaIncludeDrift') }}</label></template>
           <template v-if="forecastCompareModels.includes('ses')">
             <div class="form-field"><label for="fc-ses-initial">{{ t('forecastCompareInitial') }} (SES)</label><select id="fc-ses-initial" v-model="forecastCompareSesInitial"><option value="optimal">optimal</option><option value="simple">simple</option></select></div>
@@ -1902,6 +1924,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           </template>
           <p class="form-hint">{{ t('forecastCompareHint') }}</p>
           <button type="button" class="secondary-button" @click="loadForecastComparisonExample">{{ t('forecastCompareLoadExample') }}</button>
+          <button type="button" class="secondary-button" @click="loadCrostonExample">{{ t('forecastCompareIntermittentExample') }}</button>
         </template>
         <template v-else-if="section==='ets'">
           <div class="form-field"><label for="ets-value-variable">{{ t('etsSeriesVariable') }}</label><select id="ets-value-variable" v-model="etsValueVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
