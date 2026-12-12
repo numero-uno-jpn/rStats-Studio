@@ -354,6 +354,7 @@ test('null, false, and zero option values survive Formula round-trip', async ({ 
   const center = page.locator('.api-option-field[data-option-key="center"]');
   await center.locator('[data-option-enabled="center"]').check();
   await center.locator('select').first().selectOption('boolean');
+  await expect(center.locator('select')).toHaveCount(2);
   await center.locator('select').last().selectOption('false');
   await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ center:false });
   await page.getByRole('tab', { name:'Formula / API call' }).click();
