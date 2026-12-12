@@ -369,3 +369,32 @@ There are **18** nested option fields: `tests.coxph.control`, `tests.clogit.cont
 4. Continue specialist result/plot workflows and real-file import fixtures. Keep `PROGRESS.md` and `HANDOFF.md` current after each milestone.
 
 Resume from current branch HEAD; only work on `work/vue3-dashboard-foundation`. No main writes, no PR merge.
+
+## Primitive option-array controls — 2026-12-12
+
+### Current state
+- Repository: `numero-uno-jpn/rStats-Studio`
+- Working branch: `work/vue3-dashboard-foundation`
+- PR #1 remains draft and unmerged. Do not modify `main`; do not merge without explicit authorization.
+- Added safe typed list editing for homogeneous primitive option arrays. Declaration generator recognizes `number[]`, `readonly number[]`, `Array<number|string|boolean>`, and `ReadonlyArray<number|string|boolean>`.
+- The generated option-schema merger preserves an `itemKind` only when overload variants agree; otherwise the editor remains JSON.
+- Recursive option component supports adding, removing, and editing numeric/string/boolean list elements and emits the updated nested array.
+- Unit fixture: `tests.factanal.control.start` is expected to become a numeric array editor. Browser test verifies list editing and GUI ↔ Formula parity.
+- Safety boundary: tuples, multidimensional/nested arrays, object arrays, records/maps, nullable/mixed unions, scalar/vector unions, and ambiguous overloads remain JSON. Raw JSON is still available for all methods.
+
+### Commits in this work unit
+- Generator: `e6a4a5bfda7d150ea8a6ea7657138e947e14cb03`
+- Overload merge: `d6228e3abf2c04ee1d81a779429a32f7223d157d`
+- Recursive UI: `6e1fc3e8617411c010c6dbad059ecffb13dd5282`
+- Schema test: `e5d5a3a390b54f3b599b307fdc3cf1e3dc5f9650`
+- Browser test and assertion corrections: `c652858364ae8bba1c9fcf55c9c54745483b30c3`, `2390fd1c5b0167e4ac43b9599de21e19ccadacb7`, `ead0f5e8623a552b741f7c89859acde04952a3ad`
+- Inventory/progress documentation: `d2311180c716ae68c85b0db73e04b4ddff7bb54d`, `221021ceca779e3358ab3764934af2533e5cdb40`
+
+### Verification status
+- CI has not yet been checked for the final documentation head. Do not claim tests or Pages deployment passed until the latest push run is inspected.
+- Check latest branch-head Actions first; then inspect build/test/deploy jobs and logs. If green, append exact run and job IDs to this file and `PROGRESS.md`.
+
+### Next autonomous work
+1. Verify this change set end-to-end.
+2. Continue type audit of remaining JSON option fields; only add a structured editor when the declaration is unambiguous and lossless.
+3. Then prioritize specialist rStats.js result/plot showcases and real XLSX/SAS/SPSS/Stata import fixtures.
