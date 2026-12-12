@@ -346,7 +346,7 @@ Next: continue the option-type audit with high-value shapes that can be represen
 
 Implementation commits: e46caa16e175c9436e5a8825b833d1dd1ca8b01b (chart workflows), 672a98f7569418e3386839c5381891b7296c4b7a (eight-locale labels), 3ec31f137e1f2b6ebd74088a3219d3e3dcd2b075 (browser coverage).
 
-Next: inspect run #776. If green, record exact job results and proceed with the chart workflow's grouping/faceting and configuration gaps; if it fails, fix the precise test/build issue first.
+This milestone was verified by CI run #788; subsequent chart-control work is recorded below.
 
 
 ### Chart grouping follow-up — 2026-12-12
@@ -366,4 +366,21 @@ Next: inspect run #776. If green, record exact job results and proceed with the 
 - [x] Both density/ECDF/Q–Q workflows and grouped scatter/line workflows are included in the tested branch snapshot.
 - CI run: 48917381200; build job: 150447673161; deploy job: 150448125117. Tested head: c6f77e5376c1cbf5d4052c851127fd4718e2281c.
 
-Next: improve chart controls without reimplementing statistics: fix the optional grouping selector's empty state and add explicit axis-scale controls (linear/log/sqrt/symlog), with validation, eight-locale labels, and browser tests.
+Next: add specialist rStats.js plot workflows (ROC, survival, forest/funnel, ACF/forecast) through analysis-aware input adapters; avoid adding chart types that cannot provide a statistically valid input contract.
+
+
+### Chart configuration and statistical plot-data parity — 2026-12-12
+
+- [x] Fixed the Group by control so the explicit None selection remains empty instead of silently selecting the first categorical variable.
+- [x] Added linear, logarithmic, square-root, and symmetric-log scale controls for numeric chart axes, with a positive-value guard for logarithmic axes.
+- [x] Added localized axis labels, scale names, and validation messages across all eight supported locales.
+- [x] Added an optional scatter regression line and confidence band. Fits use rStats.js /tests lm(); confidence-band rows come from /plot predictionBandData(). Grouped fits are computed separately per category.
+- [x] Replaced Observable Plot's histogram binning with rStats.js /plot histPlotData().
+- [x] Replaced Observable Plot's box-statistic calculation with rStats.js /plot boxplotData(), including overall and grouped box plots; Observable Plot only draws whiskers, hinges, medians, and outliers.
+- [x] Added browser tests for axis scales, the None group state, translated labels, regression bands, and grouped box plots.
+- [x] CI run #817 (48918487765) passed Node tests, Vite build, all 27 Playwright tests, Pages artifact upload, and deployment. Build job 150451499909 and deploy job 150451965447 succeeded.
+- Failed intermediate CI #805 (48918135406) exposed two browser-test issues: the old box-plot test assumed a default group, and a translated control locator reused an English label. The product was improved to support an overall box plot; the locator was corrected. The later #817 run is fully green.
+
+Implementation commits: 13046811b6151526dc698179d3cb3ba61d1be0ad (axis scales and group state), 1b1e79370d19274232592ff94978fa41b8ede41c (scatter regression bands), 8ed4a9f16113de326a9a73b0d4900236c019efb0 (rStats.js box plots), c932932229eaf95c450bfb8f5e822f013d463e2a (rStats.js histograms), 78756823f8d1ea6af8ab9564c7786fffae9ce8d7 (grouped box-plot browser test).
+
+Next: build specialist plot workflows only where the data contract is complete; prioritize ROC from binary outcome + score, then ACF from ordered numeric series. Survival and meta-analysis plots need explicit model workflows rather than generic chart shortcuts.
