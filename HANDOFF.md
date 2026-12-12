@@ -1160,3 +1160,13 @@ The requested audit is complete. Do not restart the baseline audit.
 - **Open Phase 1C item:** file-byte argument UI is implemented but has no E2E fixture proving selected-file bytes reach a reader. `resolveArgument` converts `File.arrayBuffer()` to `Uint8Array`. Add a deterministic test/fixture and run full CI before closing Phase 1.
 - No source code was changed in the current checkpoint; only progress/handoff documentation is being synchronized. See `PROGRESS.md` for detailed evidence.
 - Resume steps: (1) inspect file-reader declaration and existing import reader path; (2) add a minimal deterministic test for file selection and byte conversion, without adding personal data or an invalid binary fixture; (3) run Node/build/Playwright and both push/PR workflows; (4) close Phase 1 only if the file path is verified; (5) start Phase 2 priority 1, distribution/descriptive analysis, with independent reference-value tests. Keep every milestone recorded here and in `PROGRESS.md`.
+
+
+## Phase 1C file-byte argument checkpoint — 2026-12-13
+
+- Added `src/services/fileBytes.js` and routed API Workbench file arguments through `readFileBytes()`, which validates File/Blob-like input and returns exact bytes as `Uint8Array`.
+- Added `tests/file-bytes.test.js` for all-byte preservation (including high-bit bytes), empty files, and malformed/missing inputs.
+- Source/test commit: `e89fa730346d1994266c1512aa5bf3992a68d2ad` (preceded by helper commit `d2ba1d8a420efef4ab01753cbed8e5016d4e619c` and integration commit `ed467a7b78848bb4d9014c9cb18534b9889383fc`).
+- Push run `49023343262` and PR run `49023347222`: Node tests and build passed; Playwright was in progress at the time of this note. Confirm both full workflows and push Pages deployment before marking this checkpoint green.
+- No valid binary fixture is added; format-specific fidelity belongs to Phase 4. After CI passes, close Phase 1C only for the API Workbench file-byte argument boundary, then begin Phase 2 priority 1 (descriptive/distribution workflows) with independent numeric reference tests.
+- Keep PR #1 Draft and unmerged; do not modify or push to `main`.
