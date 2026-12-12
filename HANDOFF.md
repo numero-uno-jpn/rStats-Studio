@@ -1140,3 +1140,12 @@ The requested audit is complete. Do not restart the baseline audit.
 - Fixed blank numeric array item UI desynchronization: a blank item is not a valid number, so on blur the existing valid value is restored visibly. Applied to both primitive-union arrays and declared typed arrays.
 - CI: push run 49004132631 passed Node tests, build, Playwright, Pages artifact/deploy; PR run 49004137740 passed Node tests, build, Playwright.
 - Next: finish Phase 1C with nested structured JSON fallback and malformed nested values, then transition to Phase 2 expert workflows with independent statistical validation. Do not mark analyses complete from API catalog presence alone.
+
+
+## Phase 1C checkpoint — nested JSON fallback (2026-12-13)
+
+- Source/test HEAD: 616f2b1685b09a06ccc15e8a7f250bbc3bbddeab. PR #1 stays Draft/open. Do not merge or push main.
+- Added GLM link JSON-fallback coverage: malformed JSON reports a field-specific error; replacing it with a valid JSON string clears the stale error; GUI → Formula → GUI preserves the value.
+- Numeric/string array add/edit/remove and Formula round-trips are covered. Blank numeric array values restore the last valid value on blur in both union and typed array editors.
+- Latest CI: push run 49004983177 passed Node tests, build, browser suite, Pages artifact/deploy; PR run 49004987771 passed Node tests, build, browser suite. A previous unrelated ARIMA xreg E2E timeout did not reproduce on this latest head.
+- Next: inspect remaining Phase 1C boundaries (DataFrame/formula/callback/file/model argument controls and unsupported JSON cases), then decide whether Phase 1 is complete. If complete, start Phase 2 expert workflow validation using the existing project priority list.
