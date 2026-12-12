@@ -11,7 +11,7 @@ const requiredUiKeys = [
   'shapiroWilk', 'normalityHint', 'normalitySampleSize', 'normalityConstant',
   'normalReferenceCurve', 'normalReferenceDescription', 'normalReferenceUnavailable',
   'distribution', 'parameters', 'logLik', 'fitNormal', 'fitExponential', 'fitLognormal',
-  'distributionFitTitle', 'distributionFitHint', 'fitReasonSupport', 'fitReasonDegenerate', 'fitReasonLikelihood',
+  'distributionFitTitle', 'distributionFitHint', 'fitReasonSupport', 'fitReasonDegenerate', 'fitReasonLikelihood', 'fitReasonSampleSize',
 ];
 
 test('all eight rStats.js locales have the required Studio UI translations', () => {
