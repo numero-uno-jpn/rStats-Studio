@@ -67,3 +67,23 @@ test('API Workbench rejects malformed raw options JSON without executing the met
   await expect(page.locator('.api-error')).toContainText('Invalid options JSON');
   await expect(page.locator('.api-output')).toHaveCount(0);
 });
+
+test('API Workbench exposes alias-backed string arrays and boolean arrays without coercion', async ({ page }) => {
+  await openApiLab(page);
+  await page.locator('.api-area-select select').selectOption('tests');
+  await page.locator('.api-method').filter({ hasText: /^rmaMh/ }).click();
+
+  const correction = page.locator('.api-option-field[data-option-key="to"]');
+  await correction.locator('[data-option-enabled="to"]').check();
+  await correction.locator('.api-option-union select').selectOption('array');
+  await correction.locator('.api-array-add').click();
+  await correction.locator('.api-array-item input').last().fill('only0');
+  await expect(page.locator('.api-options textarea')).toHaveValue(/"to":\s*\["only0"\]/);
+
+  const drop00 = page.locator('.api-option-field[data-option-key="drop00"]');
+  await drop00.locator('[data-option-enabled="drop00"]').check();
+  await drop00.locator('.api-option-union select').selectOption('array');
+  await drop00.locator('.api-array-add').click();
+  await drop00.locator('.api-array-item select').last().selectOption('false');
+  await expect(page.locator('.api-options textarea')).toHaveValue(/"drop00":\s*\[false\]/);
+});
