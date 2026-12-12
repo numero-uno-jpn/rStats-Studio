@@ -994,3 +994,13 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - CI push run `48995288612` and pull-request run `48995293718`: Node tests and production build passed in both. Browser smoke tests were still running at this checkpoint; Pages deployment remains pending until the push workflow completes.
 - Existing Playwright coverage already tests GUI/Formula optional-argument round-trip and real `cbind` rest-array GUI/Formula round-trip. The new Node tests add direct result parity.
 - Next: confirm both browser suites and deployment; then continue Phase 1A with deterministic declaration-metadata generation/drift checks and audit remaining declaration/runtime edge cases.
+
+
+## Phase 1A — generated metadata reproducibility gate (2026-12-13)
+
+- Added a non-mutating `--check` mode to `scripts/generate-rstats-api-metadata.mjs`. It rebuilds metadata from the pinned `@numero-uno-jpn/rstats@1.44.0` declaration files in memory and byte-compares the expected output with the generated file; missing or stale output now fails with an actionable error.
+- Added `npm run check:api` and chained it after `node --test` in `npm test`. The existing `pretest` hook first regenerates the ignored runtime metadata, so every normal test run now verifies both generation and deterministic reproduction.
+- Existing coverage already checks all 17 declaration entry points against actual callable runtime exports, requires signatures for every runtime function, verifies overload/optional/rest metadata, and exercises inherited/nested option contracts. No duplicate runtime export inventory was introduced.
+- Commits: generator `fe045facef199801a5868e75332e24ba2387b40d`; package/test integration `a531371a66c3fc62b57afade69d7e3ea5e5bbed3`.
+- CI for latest HEAD `a531371a66c3fc62b57afade69d7e3ea5e5bbed3`: push run `48995679285`, PR run `48995683897`; both were queued at checkpoint. Earlier run on docs/test HEAD `194f8fc573993fe8407a99369f82b370e41620f4` had Node tests and build pass, with browser smoke still in progress. Do not mark this gate verified until latest push and PR workflows finish, including browser tests and Pages deploy.
+- Next: confirm latest CI, then continue Phase 1A with declaration parser edge-case checks and move to Phase 1B's explicit `null`/`false`/`0` preservation and nested model identity tests. Keep JSON fallbacks for values that cannot be represented losslessly.
