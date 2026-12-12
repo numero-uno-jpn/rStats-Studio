@@ -42,6 +42,7 @@ test('API Workbench optional nested objects expose only declared child fields an
   const enabled = control.locator('[data-option-enabled="controlSpar"]');
   await expect(enabled).toBeVisible();
   await enabled.check();
+  await control.locator('summary').click();
 
   const low = control.locator('.api-option-field[data-option-key="low"]');
   await expect(low).toBeVisible();
