@@ -1079,3 +1079,14 @@ The requested audit is complete. Do not restart the baseline audit.
 - The 104-field Union option audit is complete; do not repeat it. See `docs/API_UNION_AUDIT.md` and `docs/API_UNION_AUDIT.generated.json`.
 - Baseline HEAD for the plan: `5db8ff3f3dfa01fe06eba2d2c5c578830e66fd7d`. Both push run `48970439082` and PR run `48970443391` passed on that HEAD. Always check for newer commits and workflow runs before resuming.
 - Next planned work: Phase 0 current-head verification, then Phase 1A declaration metadata/runtime API parity. Keep PR #1 draft and do not merge or write to `main`.
+
+
+## Continuation checkpoint — Formula overload/rest regression (2026-12-13)
+
+- Working branch: `work/vue3-dashboard-foundation`; PR #1 remains Draft. Never modify `main` or merge.
+- Test commit: `8bdd8160ab4013af072964f5c3b1dc92e42e8263` (`test: cover overloaded optional and rest Formula calls`).
+- Added Node coverage for overloaded `descriptive.quantile`, optional `probs`, omitted-vs-explicit-`undefined` default semantics, explicit probability vectors, and real `linalg.cbind` rest-argument execution parity against the direct rStats.js call.
+- CI runs for the test commit: push `48995288612`; pull_request `48995293718`. Node tests and Vite production build passed in both. At handoff update, browser smoke tests were still running; do not claim full CI success until both browser jobs finish and the push Pages deployment succeeds.
+- Existing E2E coverage includes GUI/Formula optional-argument round-trip and rest-array `cbind` round-trip/execution.
+- Immediate next action: poll the latest runs for the current branch head. If a browser suite fails, inspect the failed test/log and fix the underlying cause before proceeding.
+- Then continue Phase 1A/1B/1C in order: metadata generation reproducibility and declaration/runtime drift; GUI/Formula parity and nested model identity; type-specific input semantics. Preserve JSON/Formula fallback, safe allowlist parser, and pinned engine.
