@@ -60,7 +60,7 @@ export function createAnalysisDependencies({
   const canProve = Array.isArray(flattenedColumns)
     && flattenedColumns.length > 0
     && flattenedColumns.every((id) => typeof id === 'string' && dataset?.variables?.some((variable) => variable.id === id));
-  const wide = datasetWide === true || !canProve;
+  const wide = datasetWide === true || !dataset?.id || !canProve;
   const columns = wide ? [] : uniqueIds(flattenedColumns);
   const orderSensitive = rowOrderSensitive ?? rowOrderSensitiveSections.has(section);
   return {
@@ -76,7 +76,7 @@ export function createAnalysisDependencies({
 }
 
 export function diffWorksheetRows(beforeRows, afterRows, variables = []) {
-  if (!Array.isArray(beforeRows) || !Array.isArray(afterRows)) {
+  if (!Array.isArray(beforeRows) || !Array.isArray(afterRows) || !Array.isArray(variables)) {
     return { unknown: true, rowSetChanged: true, rowOrderChanged: true, changedRowIds: [], changedColumnIds: [] };
   }
   const beforeIds = beforeRows.map((row) => row?.__rowId);
