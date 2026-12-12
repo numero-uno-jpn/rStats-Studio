@@ -164,7 +164,8 @@ function applyDatasetDefaults(imported) {
   groupVariable.value = categorical?.id ?? '';
   frequencyVariable.value = categorical?.id ?? imported.variables[0]?.id ?? '';
   survivalTimeVariable.value = numeric[0]?.id ?? '';
-  const status = imported.variables.find((v) => ['number', 'integer'].includes(v.type) && (v.role !== 'continuous' || /event|status/i.test(v.name)));
+  const status = imported.variables.find((v) => ['number', 'integer'].includes(v.type) && /event|status/i.test(v.name))
+    ?? imported.variables.find((v) => ['number', 'integer'].includes(v.type) && !['continuous', 'id'].includes(v.role));
   survivalStatusVariable.value = status?.id ?? '';
   survivalGroupVariable.value = categorical?.id ?? '';
 }
