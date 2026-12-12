@@ -1,5 +1,5 @@
 <script setup>
-import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref, toRaw, watch } from 'vue';
 import Worksheet from './components/Worksheet.vue';
 const ApiWorkbench = defineAsyncComponent(() => import('./components/ApiWorkbench.vue'));
 import ChartBuilder from './components/ChartBuilder.vue';
@@ -1851,7 +1851,7 @@ function updateNotebookField(field, value) {
 }
 function duplicateNotebookBlock(record = analysisResult.value) {
   if (!record) return;
-  const duplicated = duplicateBlock(analysisHistory.value, record.id, { copySuffix: notebookCopy.value.copySuffix });
+  const duplicated = duplicateBlock(toRaw(analysisHistory.value), record.id, { copySuffix: notebookCopy.value.copySuffix });
   if (!duplicated.block) return;
   analysisHistory.value = duplicated.blocks;
   openHistory(duplicated.block);
