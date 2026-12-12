@@ -667,3 +667,17 @@ Next: audit the remaining pinned rStats.js time-series APIs and identify the nex
 - Confirmed the ETS result contract includes selected model specification, smoothing parameters/states, fitted values, residuals, AIC/AICc/BIC, and warnings. The forecast contract includes mean, lower/upper intervals, levels, variance where analytic, model name, and warnings.
 - GUI design must distinguish automatic model-letter selection (A/M/N/Z) from a fully specified model, and must not expose fixed smoothing parameters as ordinary defaults when the library is expected to estimate them. Multiplicative models require positive observations; missing-value behavior and the exact pinned declaration signature must be checked before enabling them.
 - Next implementation unit: guided ETS fitting and forecasting, with explicit frequency, model selection, damping, information criterion, Box–Cox, forecast horizon/levels, and engine-native forecast plot data. Keep manual/automatic ARIMA intact and use the API Workbench for advanced ETS options not safely represented in the guided form.
+
+
+### Guided ETS forecasting — verified and deployed (2026-12-12)
+
+- Added a guided ETS workflow backed by the pinned rStats.js 1.44.0 `/timeseries` `ets()` and `forecastEts()` APIs. Plot layers come from `forecastPlotData()`; no smoothing, model-selection, interval, or forecast calculation is reimplemented in Studio.
+- GUI covers all 48 valid three-letter ETS model codes (A/M/Z for error; A/M/N/Z for trend and season), plus damped-trend choice, AICc/AIC/BIC, likelihood/MSE estimation criterion, AMSE horizon count, additive-only selection, multiplicative-trend permission, admissibility restrictions, Box–Cox lambda, optional fixed alpha/beta/gamma/phi, and forecast horizon/level/simulation paths/seed/bias adjustment.
+- Uses a bounded automatic default (`ZZN`) to keep the guided default responsive; `ZZZ` remains available for automatic selection of all three components. Explicit multiplicative components and Box–Cox transformations are guarded by positive-data checks. Missing observations retain their time positions.
+- Added a synthetic monthly dataset, native forecast plot and interval table, fit criteria, estimated smoothing parameters, warning display, and eight-language localization. Native rStats.js `format()` output remains the authoritative formatted summary.
+- Added a Node reference test for the ETS fit/forecast contract and Playwright coverage for automatic selection, explicit seasonal model fitting, interval rendering, and Japanese localization.
+- Final verified branch head before documentation update: `1cd2135a9927930a011f16f7a5484c7bc24e2dce`. GitHub Actions run `48940870523` passed Node tests, Vite build, **44/44 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. ETS workflow test passed as part of the browser suite.
+- During verification, fixed the ETS Run button enablement guard and corrected the test to assert the native rStats.js formatter rather than an application-owned label.
+- ETS forecasting is implemented and deployed. Manual and automatic ARIMA remain available.
+
+Next: add a guided residual-diagnostics workflow using rStats.js `checkresiduals()`, ACF/PACF, and `accuracy()`; verify the exact output contracts and missing-data semantics before implementing. Preserve native calculations, localized `format()` output, and the API Workbench as the advanced fallback.
