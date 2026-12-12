@@ -62,7 +62,8 @@ export function classifySimpleUnionBranches(branches) {
   const quoted = (part) => (part.startsWith('"') && part.endsWith('"')) || (part.startsWith("'") && part.endsWith("'"));
   const numericArray = (part) => part === 'readonly number[]' || part === 'number[]';
   if (normalized.some(numericArray) && normalized.filter((part) => !numericArray(part)).length && normalized.filter((part) => !numericArray(part)).every(quoted)) return 'stringOrArray';
-  if (normalized.includes('number') && normalized.some(numericArray) && normalized.filter((part) => part !== 'number' && !numericArray(part)).every(quoted)) return 'numberStringOrArray';
+  const numericStringChoices = normalized.filter((part) => part !== 'number' && !numericArray(part));
+  if (normalized.includes('number') && normalized.some(numericArray) && numericStringChoices.length > 0 && numericStringChoices.every(quoted)) return 'numberStringOrArray';
   if (normalized.includes('number') && normalized.every((part) => part === 'number' || (part.startsWith('\"') && part.endsWith('\"')) || (part.startsWith("'") && part.endsWith("'")))) return 'numberOrString';
   return supported.get(key) || null;
 }
