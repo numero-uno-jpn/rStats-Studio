@@ -1882,6 +1882,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           </div>
           <div v-if="selectedNormality" class="worksheet-normality">
             <strong>{{ t('normalitySuiteTitle') }}</strong>
+            <p>{{ t('n') }} = {{ selectedNormality.n }} · {{ t('missing') }} = {{ selectedNormality.missing }} · {{ t('invalid') }} = {{ selectedNormality.invalid }}</p>
             <div class="normality-test-grid">
               <div v-for="item in selectedNormality.tests" :key="item.id">
                 <span>{{ t(item.labelKey) }}</span>
@@ -2401,6 +2402,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
           <div v-if="analysisResult.result.kind==='descriptives' && analysisResult.result.normality" class="worksheet-normality">
             <strong>{{ t('normalitySuiteTitle') }}</strong>
+            <p>{{ t('n') }} = {{ analysisResult.result.normality.n }} · {{ t('missing') }} = {{ analysisResult.result.normality.missing }} · {{ t('invalid') }} = {{ analysisResult.result.normality.invalid }}</p>
             <div class="normality-test-grid">
               <div v-for="item in analysisResult.result.normality.tests" :key="item.id">
                 <span>{{ t(item.labelKey) }}</span>
