@@ -131,7 +131,7 @@ test('closed string aliases become selects while object unions remain JSON', asy
   await openApiWorkbench(page);
   await page.locator('.api-area-select select').selectOption('tests');
   await page.locator('.api-search input').fill('tTest');
-  await page.locator('.api-method:visible').filter({ hasText: /^tTest/ }).first().click();
+  await page.locator('.api-method:visible').getByText('tTest', { exact: true }).click();
   await expect(page.locator('.api-method-heading h3')).toHaveText('tTest');
   const alternative = page.locator('.api-option-field[data-option-key="alternative"] select');
   await expect(alternative).toBeVisible();
