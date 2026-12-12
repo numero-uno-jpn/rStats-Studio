@@ -396,3 +396,16 @@ Next: build specialist plot workflows only where the data contract is complete; 
 - [x] CI run #829 (48919116223) passed Node tests, Vite build, Playwright, Pages artifact upload, and deployment. Build job 150453540235; deploy job 150453868351.
 
 Next: add ACF/PACF plots from an explicitly selected numeric series, documenting that the current worksheet row order is treated as time order. Then connect survival plots to actual survival model results rather than treating arbitrary columns as fitted objects.
+
+
+### ACF/PACF chart workflows — PR CI verified (2026-12-12)
+
+- [x] Added ACF and PACF chart types using rStats.js /timeseries acf() and pacf(), with /plot acfPlotData() providing bars and confidence bounds.
+- [x] Added optional lagMax, ACF correlation/covariance selection, and explicit missing-data policy (fail or pairwise omission).
+- [x] Displayed the number of observations used and warned that current worksheet row order is treated as time order.
+- [x] Kept ACF/PACF axes linear and independent of prior chart scale selections.
+- [x] Added all eight locale translations and browser coverage for ACF, PACF, lag, missing-data policy, and Japanese labels.
+- [x] PR validation run #844 (48919542892) passed Node tests, Vite build, and all browser smoke tests. Build job 150455051013 succeeded.
+- [ ] Branch push/deployment run #843 (48919537735) remains pending; deployment is not yet verified for this ACF/PACF commit.
+
+Next: add CCF using two numeric series and the same explicit row-order/missing-value policy, then evaluate survival plot integration from fitted survival objects.
