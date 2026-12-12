@@ -412,3 +412,15 @@ The latest run `48916220030` (workflow run #757) is fully green: Node tests, pro
 The browser test now verifies `factanal.control.start` as a typed numeric list, compares the options textarea by parsing its JSON value, checks the Formula text directly, and verifies switching back to GUI retains the edited value. The only intervening failure was a test assertion API misuse (`expect.poll().resolves`); fixed by using the supported direct matcher. Fix commits: `46789eef97f73b54ecff7f4666eee0b70e2b0a4b`, `77f021d83cba43bf41919e4939f90401d8c8d21b`, `5e573bd4d3a164c6daf1f842ee89078de1b33757`.
 
 Resume with the remaining lossless option-editor opportunities; do not force ambiguous or structurally complex declarations into scalar controls. Then expand rStats.js `/plot` showcases using plot-ready data only.
+
+
+### Distribution chart workflows — 2026-12-12
+
+- Branch: work/vue3-dashboard-foundation
+- Latest implementation commit: 3ec31f137e1f2b6ebd74088a3219d3e3dcd2b075
+- ChartBuilder now includes rStats.js-backed density, ECDF, and normal Q–Q plots in addition to the existing histogram, bar, box, scatter, and line charts.
+- The /plot module is loaded lazily through loadRStatsPlot(); Observable Plot renders the returned layers.curve, layers.steps, and layers.points/line. Data are filtered to finite numeric observations; at least two are required.
+- Labels and validation messages were added for en, ja, zh, ko, es, de, fr, and pt-BR.
+- Browser test added for the three chart types and Japanese option labels.
+- Verification: CI run #776 (48917206005) is queued/in progress. Do not claim success until build, Node tests, Playwright, and Pages deployment are all checked.
+- Resume: inspect run #776; repair any failures. After green, implement chart grouping/faceting and remaining configuration gaps, with tests and progress updates.
