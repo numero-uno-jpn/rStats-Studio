@@ -39,3 +39,28 @@ export function moveNotebookBlock(blocks, id, direction) {
 export function removeNotebookBlock(blocks, id) {
   return blocks.filter((block) => block.id !== id);
 }
+
+function cloneOptionValue(value) {
+  if (value === null || value === undefined || typeof value !== 'object') return value;
+  return structuredClone(value);
+}
+
+export function snapshotAnalysisOptions(refs, unwrap = (value) => value) {
+  return Object.fromEntries(Object.entries(refs).map(([key, control]) => [
+    key,
+    cloneOptionValue(unwrap(control.value)),
+  ]));
+}
+
+export function restoreAnalysisOptions(refs, options) {
+  if (!options || typeof options !== 'object' || Array.isArray(options)) return 0;
+  let restored = 0;
+  for (const [key, value] of Object.entries(options)) {
+    if (!Object.hasOwn(refs, key)) continue;
+    const control = refs[key];
+    if (!control || typeof control !== 'object' || !('value' in control)) continue;
+    control.value = cloneOptionValue(value);
+    restored += 1;
+  }
+  return restored;
+}
