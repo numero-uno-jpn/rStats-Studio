@@ -171,3 +171,20 @@ test('primitive numeric arrays use editable typed list controls and preserve For
   await page.getByRole('tab', { name: 'Guided GUI' }).click();
   await expect(start.locator('input[type="number"]').last()).toHaveValue('0.25');
 });
+
+test('literal-valued records use a key/value editor and preserve Formula parity', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('.api-area-select select').selectOption('tests');
+  await page.locator('.api-search input').fill('modelMatrix');
+  await page.locator('.api-method:visible').getByText('modelMatrix', { exact:true }).click();
+  const contrasts = page.locator('.api-option-field[data-option-key="contrasts"]');
+  await expect(contrasts.locator('.api-record-editor')).toBeVisible();
+  await contrasts.locator('.api-array-add').click();
+  const row = contrasts.locator('.api-record-item').last();
+  await row.locator('input[type="text"]').fill('group');
+  await row.locator('input[type="text"]').dispatchEvent('change');
+  await expect(row.locator('select')).toHaveValue('contr.treatment');
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ contrasts:{ group:'contr.treatment' } });
+  await page.getByRole('tab', { name:'Formula / API call' }).click();
+  await expect.poll(async () => page.locator('.api-formula-editor textarea').inputValue()).toContain('{"contrasts":{"group":"contr.treatment"}}');
+});
