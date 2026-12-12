@@ -49,6 +49,16 @@ test('classifies only simple unions with lossless primitive editors', () => {
   assert.equal(classifySimpleUnionBranches(['number','"auto"']), 'numberOrString');
   assert.equal(classifySimpleUnionBranches(['number','false']), 'numberOrBoolean');
   assert.equal(classifySimpleUnionBranches(['string','readonly string[]','null']), 'nullableStringOrArray');
+  assert.equal(classifySimpleUnionBranches(['false','null','string']), 'nullableStringOrFalse');
+  assert.equal(classifySimpleUnionBranches(['boolean','readonly string[]']), 'booleanOrStringArray');
+  assert.equal(classifySimpleUnionBranches(['boolean','readonly boolean[]']), 'booleanOrBooleanArray');
+  assert.equal(classifySimpleUnionBranches(['number','"periodic"']), 'numberOrString');
+  assert.equal(classifySimpleUnionBranches(['number','"none"','"common"','"individual"']), 'numberOrString');
+  assert.equal(classifySimpleUnionBranches(['ContrastMethod','readonly ContrastMethod[]']), 'stringOrArray');
+  assert.equal(classifySimpleUnionBranches(['AovEzEffectSize','readonly AovEzEffectSize[]']), 'stringOrArray');
+  assert.equal(classifySimpleUnionBranches(['RmaCorrectionTo','readonly RmaCorrectionTo[]']), 'stringOrArray');
+  assert.equal(classifySimpleUnionBranches(['RmaMvStruct','readonly RmaMvStruct[]']), 'stringOrArray');
+  assert.equal(classifySimpleUnionBranches(['XlsxColType','readonly XlsxColType[]']), 'stringOrArray');
   assert.equal(classifySimpleUnionBranches(['number','readonly (number | null)[]']), null);
   assert.equal(classifySimpleUnionBranches(['number','readonly number[]','string']), null);
 });
