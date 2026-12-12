@@ -398,7 +398,7 @@ async function buildMetadata() {
               const shape = classifyJsonOptionShape(field.type);
               jsonOptionShapeCounts[shape] = (jsonOptionShapeCounts[shape] || 0) + 1;
               if (!jsonOptionShapeExamples[shape]) jsonOptionShapeExamples[shape] = [];
-              if (jsonOptionShapeExamples[shape].length < 5 && !jsonOptionShapeExamples[shape].includes(field.type)) jsonOptionShapeExamples[shape].push(field.type);
+              if (jsonOptionShapeExamples[shape].length < 8 && !jsonOptionShapeExamples[shape].some((item) => item.method === area + '/' + name && item.key === field.key)) jsonOptionShapeExamples[shape].push({ method:area + '/' + name, key:field.key, type:field.type });
             }
           }
           signatureCount += 1;
