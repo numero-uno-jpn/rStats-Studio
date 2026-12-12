@@ -262,7 +262,7 @@ test('numeric literal unions preserve numeric values in the typed select', async
   await openApiWorkbench(page);
   await page.locator('.api-area-select select').selectOption('regression');
   await page.locator('.api-search input').fill('psiHuber');
-  await page.locator('.api-method').filter({ hasText: /^psiHuber\\s/ }).click();
+  await page.locator('.api-method').filter({ hasText: /^psiHuber/ }).first().click();
   const deriv = page.locator('.api-option-field[data-option-key="deriv"]');
   await deriv.locator('[data-option-enabled="deriv"]').check();
   const select = deriv.locator('select');
