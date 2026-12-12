@@ -74,7 +74,8 @@ const metaCumulativeOrderVariable = ref('');
 const metaCumulativeExponentiate = ref(false);
 const etsValueVariable = ref('');
 const etsOrderVariable = ref('');
-const etsModel = ref('ZZZ');
+const etsModel = ref('ZZN');
+const etsModelChoices = ['A','M','Z'].flatMap((error) => ['A','M','N','Z'].flatMap((trend) => ['A','M','N','Z'].map((season) => error + trend + season)));
 const etsDamped = ref('auto');
 const etsFrequency = ref(12), etsHorizon = ref(12), etsLevel = ref(95);
 const etsIc = ref('aicc'), etsLambda = ref('');
@@ -606,7 +607,7 @@ function loadEtsExample() {
   applyDatasetDefaults(dataset.value);
   etsValueVariable.value = 'value';
   etsOrderVariable.value = 'period';
-  etsModel.value = 'ZZZ'; etsDamped.value = 'auto';
+  etsModel.value = 'ZZN'; etsDamped.value = 'no';
   etsFrequency.value = 12; etsHorizon.value = 12; etsLevel.value = 95;
   etsIc.value = 'aicc'; etsLambda.value = '';
   etsAlpha.value = ''; etsBeta.value = ''; etsGamma.value = ''; etsPhi.value = '';
@@ -810,6 +811,7 @@ async function runAnalysis() {
       if (!Number.isInteger(frequency) || frequency < 1 || !Number.isInteger(horizon) || horizon < 1 || !(level > 0 && level < 100)) throw new Error(t('etsInvalidForecastOptions'));
       const model = String(etsModel.value).toUpperCase();
       if (!/^[AMZ][ANMZ][ANMZ]$/.test(model)) throw new Error(t('etsInvalidModel'));
+      if (etsDamped.value === 'yes' && model[1] === 'N') throw new Error(t('etsDampedTrendRequired'));
       if (model.includes('M') && values.some((v) => Number.isFinite(v) && v <= 0)) throw new Error(t('etsMultiplicativeNeedsPositive'));
       const lambda = etsLambda.value === '' ? undefined : Number(etsLambda.value);
       if (lambda !== undefined && (!Number.isFinite(lambda) || values.some((v) => Number.isFinite(v) && v <= 0))) throw new Error(t('etsLambdaNeedsPositive'));
@@ -1278,7 +1280,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <div class="form-field"><label for="ets-frequency">{{ t('etsFrequency') }}</label><input id="ets-frequency" v-model.number="etsFrequency" type="number" min="1" step="1"></div>
           <div class="form-field"><label for="ets-horizon">{{ t('etsForecastHorizon') }}</label><input id="ets-horizon" v-model.number="etsHorizon" type="number" min="1" step="1"></div>
           <div class="form-field"><label for="ets-level">{{ t('arimaForecastLevel') }}</label><select id="ets-level" v-model.number="etsLevel"><option :value="80">80%</option><option :value="90">90%</option><option :value="95">95%</option><option :value="99">99%</option></select></div>
-          <div class="form-field"><label for="ets-model">{{ t('etsModel') }}</label><select id="ets-model" v-model="etsModel"><option value="ZZZ">ZZZ — {{ t('etsAutomatic') }}</option><option value="ANN">ANN</option><option value="AAN">AAN</option><option value="ANA">ANA</option><option value="AAA">AAA</option><option value="MNN">MNN</option><option value="MAN">MAN</option><option value="MNM">MNM</option></select></div>
+          <div class="form-field"><label for="ets-model">{{ t('etsModel') }}</label><select id="ets-model" v-model="etsModel"><option value="ZZZ">ZZZ — {{ t('etsAutomatic') }}</option><option v-for="model in etsModelChoices.filter((value) => value !== 'ZZZ')" :key="model" :value="model">{{ model }}</option></select></div>
           <div class="form-field"><label for="ets-damped">{{ t('etsDamped') }}</label><select id="ets-damped" v-model="etsDamped"><option value="auto">{{ t('automatic') }}</option><option value="yes">{{ t('yes') }}</option><option value="no">{{ t('no') }}</option></select></div>
           <div class="form-field"><label for="ets-ic">{{ t('etsInformationCriterion') }}</label><select id="ets-ic" v-model="etsIc"><option value="aicc">AICc</option><option value="aic">AIC</option><option value="bic">BIC</option></select></div>
           <div class="form-field"><label for="ets-opt-crit">{{ t('etsEstimationCriterion') }}</label><select id="ets-opt-crit" v-model="etsOptCrit"><option value="lik">{{ t('etsLikelihood') }}</option><option value="mse">{{ t('etsOneStepMse') }}</option></select></div>
