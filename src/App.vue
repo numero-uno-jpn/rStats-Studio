@@ -14,6 +14,7 @@ import MetaRegressionResults from './components/MetaRegressionResults.vue';
 import MetaSubgroupResults from './components/MetaSubgroupResults.vue';
 import PublicationBiasResults from './components/PublicationBiasResults.vue';
 import MetaInfluenceResults from './components/MetaInfluenceResults.vue';
+import MetaCumulativeResults from './components/MetaCumulativeResults.vue';
 import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
@@ -66,6 +67,9 @@ const metaBiasMaxiter = ref(100);
 const metaBiasExponentiate = ref(true);
 const metaInfluencePooled = ref('common');
 const metaInfluenceExponentiate = ref(false);
+const metaCumulativePooled = ref('random');
+const metaCumulativeOrderVariable = ref('');
+const metaCumulativeExponentiate = ref(false);
 const metaTauMethod = ref('REML');
 const metaTauCiMethod = ref('QP');
 const metaRandomCiMethod = ref('classic');
@@ -125,7 +129,7 @@ const numericColumnVariables = computed(() => dataset.value.variables.filter((v)
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
 const stale = computed(() => analysisResult.value && analysisResult.value.revision !== dataset.value.revision);
-const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','network-meta','frequencies','survival','coxph'];
+const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','network-meta','frequencies','survival','coxph'];
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'},{id:'api-lab',icon:'ƒ'}] },
 ]);
@@ -421,6 +425,19 @@ function formatMetaRegressionSummary(fit, localeCode, exponentiate, moderatorNam
     t('tauSquared') + ': ' + nf.format(fit.tau2) + '  |  ' + t('iSquared') + ': ' + nf.format(fit.I2) + '%  |  ' + t('metaR2') + ': ' + (Number.isFinite(fit.R2) ? nf.format(fit.R2) + '%' : '—'),
     ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
 }
+function formatMetaCumulativeSummary(overall, cumulative, studyLabels, localeCode, pooled, exponentiate, orderName) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(exponentiate ? Math.exp(value) : value) : '—';
+  const raw = (value) => Number.isFinite(value) ? nf.format(value) : '—';
+  const key = pooled === 'random' ? 'random' : 'common';
+  const rows = studyLabels.map((label, i) => [i + 1, label, fmt(cumulative.TE[i]), raw(cumulative.seTE[i]), fmt(cumulative.lower[i]), fmt(cumulative.upper[i]), raw(cumulative.pval[i]), raw(cumulative.tau2[i]), raw(cumulative.I2[i] * 100)].join('  |  '));
+  return [t('meta-cumulative'), t('metaCumulativeOverall') + ': ' + fmt(overall['TE.' + key]) + ' (' + fmt(overall['lower.' + key]) + ', ' + fmt(overall['upper.' + key]) + ')',
+    t('metaCumulativePooled') + ': ' + t(pooled === 'random' ? 'metaRandom' : 'metaCommon'),
+    t('metaCumulativeOrder') + ': ' + orderName,
+    [t('metaCumulativeStep'), t('study'), t('estimate'), t('standardError'), t('lowerCI'), t('upperCI'), t('p'), t('tauSquared'), t('iSquared')].join('  | '), ...rows,
+    t('metaCumulativeHint')].join('\\n');
+}
 function formatMetaInfluenceSummary(overall, influence, baujat, studyLabels, localeCode, pooled, exponentiate) {
   const t = createTranslator(localeCode);
   const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
@@ -531,6 +548,21 @@ function loadMetaInfluenceExample() {
   metaRandomCiMethod.value = 'classic';
   metaInfluencePooled.value = 'common';
   metaInfluenceExponentiate.value = true;
+  analysisResult.value = null;
+  analysisError.value = '';
+  analysisStatus.value = 'idle';
+}
+function loadMetaCumulativeExample() {
+  dataset.value = { ...createMetaSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  metaEffectVariable.value = 'effect';
+  metaSeVariable.value = 'se';
+  metaStudyVariable.value = 'study';
+  metaTauMethod.value = 'REML';
+  metaRandomCiMethod.value = 'classic';
+  metaCumulativePooled.value = 'random';
+  metaCumulativeOrderVariable.value = '';
+  metaCumulativeExponentiate.value = true;
   analysisResult.value = null;
   analysisError.value = '';
   analysisStatus.value = 'idle';
@@ -677,6 +709,30 @@ async function runAnalysis() {
         const plotApi = await loadRStatsPlot();
         result = { kind: 'formatted', values, plotData: plotApi.lmDiagnosticsData(values), detail: t('regression'), formatted: api.formatResult(values, locale.value) };
       }
+    } else if (section.value === 'meta-cumulative') {
+      const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
+      const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
+      const study = dataset.value.variables.find((v) => v.id === metaStudyVariable.value);
+      const order = dataset.value.variables.find((v) => v.id === metaCumulativeOrderVariable.value);
+      if (!effect || !se || effect.id === se.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type) || (order && [effect.id, se.id].includes(order.id))) throw new Error(t('noNumeric'));
+      let paired = dataset.value.rows.map((row) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]), order: order ? row[order.name] : null }))
+        .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]));
+      if (paired.length < 2) throw new Error(t('metaCumulativeNeedsTwoStudies'));
+      if (paired.some((item) => item.se <= 0)) throw new Error(t('metaRegressionPositiveSe'));
+      if (order) paired.sort((a, b) => {
+        const av = a.order, bv = b.order;
+        if (av === null || av === undefined || av === '') return bv === null || bv === undefined || bv === '' ? 0 : 1;
+        if (bv === null || bv === undefined || bv === '') return -1;
+        if (typeof av === 'number' && typeof bv === 'number') return av - bv;
+        return String(av).localeCompare(String(bv), locale.value, { numeric: true });
+      });
+      const metaOptions = { methodTau: metaTauMethod.value, methodTauCi: metaTauCiMethod.value, methodRandomCi: metaRandomCiMethod.value };
+      const overall = api.tests.metagen(paired.map((item) => item.effect), paired.map((item) => item.se), metaOptions);
+      const cumulative = api.tests.metacum(overall, { pooled: metaCumulativePooled.value });
+      const studyLabels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== '' ? String(item.row[study.name]) : 'Study ' + (i + 1));
+      const orderName = order ? (order.label || order.name) : t('metaCumulativeWorksheetOrder');
+      result = { kind: 'meta-cumulative', values: overall, cumulative, studyLabels, pooled: metaCumulativePooled.value, exponentiate: metaCumulativeExponentiate.value, orderName,
+        formatted: formatMetaCumulativeSummary(overall, cumulative, studyLabels, locale.value, metaCumulativePooled.value, metaCumulativeExponentiate.value, orderName) };
     } else if (section.value === 'meta-influence') {
       const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
       const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
@@ -886,7 +942,9 @@ async function runAnalysis() {
     } else {
       throw new Error(t('comingSoon'));
     }
-    result.formattedByLocale = result.kind === 'meta-influence'
+    result.formattedByLocale = result.kind === 'meta-cumulative'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMetaCumulativeSummary(result.values, result.cumulative, result.studyLabels, code, result.pooled, result.exponentiate, result.orderName)]))
+      : result.kind === 'meta-influence'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMetaInfluenceSummary(result.values, result.influence, result.baujat, result.studyLabels, code, result.pooled, result.exponentiate)]))
       : result.kind === 'publication-bias'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatPublicationBiasSummary(result.values, result.trimfill, code, result.exponentiate, result.method)]))
@@ -908,7 +966,7 @@ async function runAnalysis() {
     const record = {
       id: crypto.randomUUID(), section: section.value, label: t(section.value),
       revision: dataset.value.revision, createdAt: new Date().toISOString(),
-      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value, survivalTimeVariable: survivalTimeVariable.value, survivalStatusVariable: survivalStatusVariable.value, survivalGroupVariable: survivalGroupVariable.value, survivalFun: survivalFun.value, coxTimeVariable: coxTimeVariable.value, coxStatusVariable: coxStatusVariable.value, coxPredictorVariables: coxPredictorVariables.value, coxStrataVariable: coxStrataVariable.value, coxFormula: coxFormula.value, coxTies: coxTies.value, coxConfLevel: coxConfLevel.value, coxRobust: coxRobust.value, coxZphTransform: coxZphTransform.value, coxZphGlobal: coxZphGlobal.value, glmResponseVariable: glmResponseVariable.value, glmPredictorVariables: glmPredictorVariables.value, glmFamily: glmFamily.value, glmLink: glmLink.value, glmFormula: glmFormula.value, metaEffectVariable: metaEffectVariable.value, metaSeVariable: metaSeVariable.value, metaStudyVariable: metaStudyVariable.value, metaTauMethod: metaTauMethod.value, metaTauCiMethod: metaTauCiMethod.value, metaRandomCiMethod: metaRandomCiMethod.value, metaConfidence: metaConfidence.value, metaExponentiate: metaExponentiate.value, metaPrediction: metaPrediction.value, networkTreatment1Variable: networkTreatment1Variable.value, networkTreatment2Variable: networkTreatment2Variable.value, networkReferenceGroup: networkReferenceGroup.value, networkConfidence: networkConfidence.value, networkSmallValues: networkSmallValues.value, networkExponentiate: networkExponentiate.value, metaModeratorVariable: metaModeratorVariable.value, metaRegExponentiate: metaRegExponentiate.value, metaSubgroupVariable: metaSubgroupVariable.value, metaSubgroupTauCommon: metaSubgroupTauCommon.value, metaSubgroupExponentiate: metaSubgroupExponentiate.value, metaBiasMethod: metaBiasMethod.value, metaBiasTrimfill: metaBiasTrimfill.value, metaBiasSide: metaBiasSide.value, metaBiasMaxiter: metaBiasMaxiter.value, metaBiasExponentiate: metaBiasExponentiate.value, metaInfluencePooled: metaInfluencePooled.value, metaInfluenceExponentiate: metaInfluenceExponentiate.value },
+      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value, survivalTimeVariable: survivalTimeVariable.value, survivalStatusVariable: survivalStatusVariable.value, survivalGroupVariable: survivalGroupVariable.value, survivalFun: survivalFun.value, coxTimeVariable: coxTimeVariable.value, coxStatusVariable: coxStatusVariable.value, coxPredictorVariables: coxPredictorVariables.value, coxStrataVariable: coxStrataVariable.value, coxFormula: coxFormula.value, coxTies: coxTies.value, coxConfLevel: coxConfLevel.value, coxRobust: coxRobust.value, coxZphTransform: coxZphTransform.value, coxZphGlobal: coxZphGlobal.value, glmResponseVariable: glmResponseVariable.value, glmPredictorVariables: glmPredictorVariables.value, glmFamily: glmFamily.value, glmLink: glmLink.value, glmFormula: glmFormula.value, metaEffectVariable: metaEffectVariable.value, metaSeVariable: metaSeVariable.value, metaStudyVariable: metaStudyVariable.value, metaTauMethod: metaTauMethod.value, metaTauCiMethod: metaTauCiMethod.value, metaRandomCiMethod: metaRandomCiMethod.value, metaConfidence: metaConfidence.value, metaExponentiate: metaExponentiate.value, metaPrediction: metaPrediction.value, networkTreatment1Variable: networkTreatment1Variable.value, networkTreatment2Variable: networkTreatment2Variable.value, networkReferenceGroup: networkReferenceGroup.value, networkConfidence: networkConfidence.value, networkSmallValues: networkSmallValues.value, networkExponentiate: networkExponentiate.value, metaModeratorVariable: metaModeratorVariable.value, metaRegExponentiate: metaRegExponentiate.value, metaSubgroupVariable: metaSubgroupVariable.value, metaSubgroupTauCommon: metaSubgroupTauCommon.value, metaSubgroupExponentiate: metaSubgroupExponentiate.value, metaBiasMethod: metaBiasMethod.value, metaBiasTrimfill: metaBiasTrimfill.value, metaBiasSide: metaBiasSide.value, metaBiasMaxiter: metaBiasMaxiter.value, metaBiasExponentiate: metaBiasExponentiate.value, metaInfluencePooled: metaInfluencePooled.value, metaInfluenceExponentiate: metaInfluenceExponentiate.value, metaCumulativePooled: metaCumulativePooled.value, metaCumulativeOrderVariable: metaCumulativeOrderVariable.value, metaCumulativeExponentiate: metaCumulativeExponentiate.value },
       result,
     };
     analysisResult.value = record;
@@ -1038,6 +1096,18 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <template v-else-if="section==='frequencies'">
           <div class="form-field"><label for="frequency-variable">{{ t('variable') }}</label><select id="frequency-variable" v-model="frequencyVariable"><option v-for="v in dataset.variables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
+        <template v-else-if="section==='meta-cumulative'">
+          <div class="form-field"><label for="meta-cumulative-effect-variable">{{ t('metaEffectVariable') }}</label><select id="meta-cumulative-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-cumulative-se-variable">{{ t('metaSeVariable') }}</label><select id="meta-cumulative-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-cumulative-study-variable">{{ t('networkStudyLabel') }}</label><select id="meta-cumulative-study-variable" v-model="metaStudyVariable"><option value="">{{ t('automatic') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-cumulative-order-variable">{{ t('metaCumulativeOrder') }}</label><select id="meta-cumulative-order-variable" v-model="metaCumulativeOrderVariable"><option value="">{{ t('metaCumulativeWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-cumulative-pooled">{{ t('metaCumulativePooled') }}</label><select id="meta-cumulative-pooled" v-model="metaCumulativePooled"><option value="common">{{ t('metaCommon') }}</option><option value="random">{{ t('metaRandom') }}</option></select></div>
+          <div class="form-field"><label for="meta-cumulative-tau-method">{{ t('tauMethod') }}</label><select id="meta-cumulative-tau-method" v-model="metaTauMethod"><option v-for="value in ['REML','DL','PM','ML','SJ','HE','EB','HS']" :key="value" :value="value">{{ value }}</option></select></div>
+          <div class="form-field"><label for="meta-cumulative-ci-method">{{ t('randomCiMethod') }}</label><select id="meta-cumulative-ci-method" v-model="metaRandomCiMethod"><option value="classic">{{ t('metaClassic') }}</option><option value="HK">{{ t('metaHartungKnapp') }}</option></select></div>
+          <label class="checkbox-field"><input v-model="metaCumulativeExponentiate" type="checkbox"> {{ t('metaRegExponentiate') }}</label>
+          <p class="form-hint">{{ t('metaCumulativeHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadMetaCumulativeExample">{{ t('metaCumulativeLoadExample') }}</button>
+        </template>
         <template v-else-if="section==='meta-influence'">
           <div class="form-field"><label for="meta-influence-effect-variable">{{ t('metaEffectVariable') }}</label><select id="meta-influence-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="meta-influence-se-variable">{{ t('metaSeVariable') }}</label><select id="meta-influence-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
@@ -1146,6 +1216,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div>
         <template v-if="analysisResult&&!stale">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
+          <MetaCumulativeResults v-if="analysisResult.result.kind==='meta-cumulative'" :overall="analysisResult.result.values" :cumulative="analysisResult.result.cumulative" :study-labels="analysisResult.result.studyLabels" :pooled="analysisResult.result.pooled" :exponentiate="analysisResult.result.exponentiate" :order-name="analysisResult.result.orderName" :locale="locale" />
           <MetaInfluenceResults v-if="analysisResult.result.kind==='meta-influence'" :overall="analysisResult.result.values" :influence="analysisResult.result.influence" :baujat="analysisResult.result.baujat" :study-labels="analysisResult.result.studyLabels" :pooled="analysisResult.result.pooled" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <PublicationBiasResults v-if="analysisResult.result.kind==='publication-bias'"  :test="analysisResult.result.values" :trimfill="analysisResult.result.trimfill" :method="analysisResult.result.method" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <MetaSubgroupResults v-if="analysisResult.result.kind==='meta-subgroup'" :fit="analysisResult.result.values" :subgroup-name="analysisResult.result.subgroupName" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
