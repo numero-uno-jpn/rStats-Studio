@@ -41,6 +41,7 @@ export const analysisCatalogue = [
       { id: 'meta-cumulative', terms: ['cumulative meta-analysis', 'cumulative analysis', 'metacum', 'study order', '累積メタ解析', '累積メタアナリシス', 'メタ解析の累積'] },
       { id: 'stationarity', terms: ['stationarity test', 'unit root test', 'differencing order', 'ndiffs', 'nsdiffs', 'KPSS', 'ADF', 'Phillips-Perron', '定常性検定', '単位根検定', '差分次数'] },
       { id: 'decomposition', terms: ['seasonal decomposition', 'STL', 'MSTL', 'trend seasonal remainder', '季節分解', 'トレンド成分', '季節成分', '残差成分'] },
+      { id: 'spectral-analysis', terms: ['spectral analysis','periodogram','power spectrum','spectrum','spec.pgram','cpgram','coherence','cross spectrum','スペクトル解析','ピリオドグラム','パワースペクトル','累積ピリオドグラム','コヒーレンス'] },
       { id: 'forecast-comparison', terms: ['forecast model comparison','meanf','rwf','naive','snaive','ses','holt','Holt-Winters','thetaf','stlf','Diebold-Mariano','dmTest','予測モデル比較','時系列予測比較','予測精度比較'] },
       { id: 'tscv', terms: ['rolling-origin cross-validation', 'time series cross-validation', 'forecast accuracy', 'tsCV', '時系列交差検証', 'ローリングオリジン', '予測精度検証'] },
       { id: 'arima', terms: ['ARIMA', 'time series forecasting', 'seasonal ARIMA', 'forecast', '時系列予測', 'ARIMAモデル', '季節ARIMA'] },

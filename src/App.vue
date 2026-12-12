@@ -19,9 +19,10 @@ import ArimaResults from './components/ArimaResults.vue';
 import EtsResults from './components/EtsResults.vue';
 import TsCvResults from './components/TsCvResults.vue';
 import ForecastComparisonResults from './components/ForecastComparisonResults.vue';
+import SpectrumResults from './components/SpectrumResults.vue';
 import DecompositionResults from './components/DecompositionResults.vue';
 import StationarityResults from './components/StationarityResults.vue';
-import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createEtsSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
+import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createEtsSampleDataset, createSpectrumSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
 import { readDataFile } from './services/rstats-io.js';
@@ -88,6 +89,11 @@ const decompRobust = ref(false), decompSDegree = ref(0), decompTDegree = ref(1),
 const decompTWindow = ref(''), decompLWindow = ref(''), decompSJump = ref(''), decompTJump = ref(''), decompLJump = ref('');
 const decompInner = ref(''), decompOuter = ref('');
 const tscvFamily = ref('ets');
+const spectrumSeriesVariables = ref(['signalA','signalB']);
+const spectrumMethod = ref('pgram'), spectrumFrequency = ref(12), spectrumTaper = ref(0.1), spectrumPad = ref(0), spectrumFast = ref(true), spectrumDemean = ref(false), spectrumDetrend = ref(true);
+const spectrumNaAction = ref('fail'), spectrumLogY = ref(false), spectrumCpgramEnabled = ref(true);
+const spectrumSmoothingMode = ref('spans'), spectrumSpans = ref('3,3'), spectrumKernelType = ref('modified.daniell'), spectrumKernelM = ref('1,1'), spectrumKernelR = ref(2), spectrumKernelCoefficients = ref('0.5,0.25');
+const spectrumArMethod = ref('yule-walker'), spectrumArOrder = ref(''), spectrumNFreq = ref(256);
 const forecastCompareAvailableMethods = ['meanf','rwf','naive','snaive','ses','holt','hw','thetaf','stlf'];
 const forecastCompareModels = ref([...forecastCompareAvailableMethods]);
 const forecastCompareValueVariable = ref(''), forecastCompareOrderVariable = ref('');
@@ -192,7 +198,7 @@ const numericColumnVariables = computed(() => dataset.value.variables.filter((v)
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
 const stale = computed(() => analysisResult.value && analysisResult.value.revision !== dataset.value.revision);
-const analysisIds = ['stationarity','decomposition','tscv','forecast-comparison','ets','descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph'];
+const analysisIds = ['stationarity','decomposition','tscv','forecast-comparison','spectral-analysis','ets','descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph'];
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'},{id:'api-lab',icon:'ƒ'}] },
 ]);
@@ -1081,6 +1087,75 @@ async function runAnalysis() {
       const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
       result = { kind:'tscv', values:accuracyByHorizon, errors, accuracyByHorizon, initialWindow, horizon, frequency,
         model:modelName, family:tscvFamily.value, arimaMode:tscvArimaMode.value, orderName, formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(accuracyByHorizon, code)])) };
+    } else if (section.value === 'spectral-analysis') {
+      const selected=spectrumSeriesVariables.value.map((id)=>dataset.value.variables.find((v)=>v.id===id)).filter(Boolean);
+      if(!selected.length)throw new Error(t('spectrumNoSeries'));
+      if(spectrumMethod.value==='ar'&&selected.length!==1)throw new Error(t('spectrumOnlyOneAr'));
+      const frequency=Number(spectrumFrequency.value),taper=Number(spectrumTaper.value),pad=Number(spectrumPad.value);
+      if(!Number.isInteger(frequency)||frequency<1||!Number.isFinite(taper)||taper<0||taper>0.5||!Number.isFinite(pad)||pad<0)throw new Error(t('spectrumInvalidOptions'));
+      const columns=selected.map((variable)=>dataset.value.rows.map((row)=>row[variable.name]===null||row[variable.name]===undefined||row[variable.name]===''?NaN:Number(row[variable.name])));
+      if(columns.some((values)=>values.some((v)=>!Number.isFinite(v)&&!Number.isNaN(v))))throw new Error(t('spectrumInvalidOptions'));
+      const timeSeriesApi=await loadRStatsTimeSeries();
+      let spectralResult,methodName;
+      if(spectrumMethod.value==='ar'){
+        const nFreq=Number(spectrumNFreq.value),orderText=String(spectrumArOrder.value).trim(),order=orderText===''?undefined:Number(orderText);
+        if(!Number.isInteger(nFreq)||nFreq<2||(order!==undefined&&(!Number.isInteger(order)||order<1)))throw new Error(t('spectrumInvalidOptions'));
+        spectralResult=timeSeriesApi.spectrum(columns[0],{method:'ar',frequency,nFreq,arMethod:spectrumArMethod.value,naAction:spectrumNaAction.value,...(order===undefined?{}:{order})});
+        methodName='spectrum(method: "ar")';
+      }else{
+        const options={frequency,taper,pad,fast:spectrumFast.value,demean:spectrumDemean.value,detrend:spectrumDetrend.value,naAction:spectrumNaAction.value};
+        if(spectrumSmoothingMode.value==='spans'){
+          const spans=String(spectrumSpans.value).split(',').map((x)=>Number(x.trim()));
+          if(!spans.length||spans.some((x)=>!Number.isFinite(x)||x<=0))throw new Error(t('spectrumInvalidOptions'));
+          options.spans=spans.length===1?spans[0]:spans;
+        }else if(spectrumSmoothingMode.value==='kernel'){
+          if(spectrumKernelType.value==='custom'){
+            const coefficients=String(spectrumKernelCoefficients.value).split(',').map((x)=>Number(x.trim()));
+            if(coefficients.length<1||coefficients.some((x)=>!Number.isFinite(x)))throw new Error(t('spectrumInvalidOptions'));
+            options.kernel=timeSeriesApi.kernel(coefficients);
+          }else if(['daniell','modified.daniell'].includes(spectrumKernelType.value)){
+            const m=String(spectrumKernelM.value).split(',').map((x)=>Number(x.trim()));
+            if(!m.length||m.some((x)=>!Number.isInteger(x)||x<0))throw new Error(t('spectrumInvalidOptions'));
+            options.kernel=timeSeriesApi.kernel(spectrumKernelType.value,{m:m.length===1?m[0]:m});
+          }else{
+            const r=Number(spectrumKernelR.value);
+            if(!Number.isInteger(r)||r<1)throw new Error(t('spectrumInvalidOptions'));
+            options.kernel=timeSeriesApi.kernel(spectrumKernelType.value,{r});
+          }
+        }
+        spectralResult=timeSeriesApi.specPgram(columns.length===1?columns[0]:columns,options);
+        methodName='spec.pgram()';
+      }
+      const freq=spectralResult.freq||[];
+      const spectra=spectrumMethod.value==='ar'?[spectralResult.spec||[]]:(spectralResult.spec||[]);
+      const series=selected.map((variable,index)=>{
+        const spec=spectra[index]||[],finite=spec.map((value,i)=>({value,index:i})).filter((x)=>Number.isFinite(x.value)&&Number.isFinite(freq[x.index]));
+        const peak=finite.reduce((best,item)=>!best||item.value>best.value?item:best,null);
+        const dominantFrequency=peak?freq[peak.index]:NaN;
+        return {id:variable.id,name:variable.label||variable.name,freq,spec,dominantFrequency,dominantPeriod:dominantFrequency>0?1/dominantFrequency:dominantFrequency===0?Infinity:NaN};
+      });
+      const pairs=[];
+      if(spectrumMethod.value==='pgram'&&selected.length>1){
+        let pairIndex=0;
+        for(let j=1;j<selected.length;j++)for(let i=0;i<j;i++){
+          pairs.push({name:selected[i].name+' / '+selected[j].name,coherency:spectralResult.coh?.[pairIndex]||[],phase:spectralResult.phase?.[pairIndex]||[]});
+          pairIndex++;
+        }
+      }
+      const cumulative=[];
+      if(spectrumCpgramEnabled.value){
+        for(let i=0;i<selected.length;i++){
+          try{cumulative.push({id:selected[i].id,name:selected[i].name,result:timeSeriesApi.cpgram(columns[i],{frequency,taper})});}
+          catch(error){cumulative.push({id:selected[i].id,name:selected[i].name,error:error.message||String(error)});}
+        }
+      }
+      const warnings=[...(spectralResult.warnings||[]),...cumulative.filter((x)=>x.error).map((x)=>x.name+': '+x.error)];
+      const metadata={df:spectralResult.df,bandwidth:spectralResult.bandwidth,order:spectralResult.order,origN:spectralResult.origN,nUsed:spectralResult.nUsed};
+      const formattedByLocale=Object.fromEntries(supportedLocales.map(({code})=>{
+        const tr=createTranslator(code),nf=new Intl.NumberFormat(code,{maximumFractionDigits:4});
+        return [code,[tr('spectral-analysis'),methodName,...series.map((s)=>s.name+': '+tr('spectrumDominant')+' '+nf.format(s.dominantFrequency)+'; '+tr('spectrumPeriod')+' '+nf.format(s.dominantPeriod))].join('\n')];
+      }));
+      result={kind:'spectral-analysis',values:series,series,pairs,cumulative,frequency,methodName,metadata,logY:spectrumLogY.value,warnings,formattedByLocale};
     } else if (section.value === 'forecast-comparison') {
       const valueVariable = dataset.value.variables.find((v) => v.id === forecastCompareValueVariable.value);
       const orderVariable = dataset.value.variables.find((v) => v.id === forecastCompareOrderVariable.value);
@@ -1742,6 +1817,44 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <p class="form-hint">{{ t('tscvHint') }}</p>
           <button type="button" class="secondary-button" @click="loadTscvExample">{{ t('tscvLoadExample') }}</button>
         </template>
+        <template v-else-if="section==='spectral-analysis'">
+          <div class="form-field"><span class="form-label">{{ t('spectrumSeries') }}</span>
+            <div class="checkbox-grid"><label v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" class="checkbox-field"><input v-model="spectrumSeriesVariables" type="checkbox" :value="v.id"> {{ v.name }}</label></div>
+          </div>
+          <div class="form-grid two-columns">
+            <div class="form-field"><label for="spectrum-method">{{ t('spectrumMethod') }}</label><select id="spectrum-method" v-model="spectrumMethod"><option value="pgram">{{ t('spectrumPgram') }}</option><option value="ar">{{ t('spectrumAr') }}</option></select></div>
+            <div class="form-field"><label for="spectrum-frequency">{{ t('etsFrequency') }}</label><input id="spectrum-frequency" v-model.number="spectrumFrequency" type="number" min="1" step="1"></div>
+            <div class="form-field"><label for="spectrum-taper">{{ t('spectrumTaper') }}</label><input id="spectrum-taper" v-model.number="spectrumTaper" type="number" min="0" max="0.5" step="0.01"></div>
+            <div class="form-field" v-if="spectrumMethod==='pgram'"><label for="spectrum-pad">{{ t('spectrumPad') }}</label><input id="spectrum-pad" v-model.number="spectrumPad" type="number" min="0" step="0.1"></div>
+          </div>
+          <template v-if="spectrumMethod==='pgram'">
+            <div class="form-field"><label for="spectrum-smoothing">{{ t('spectrumSmoothing') }}</label><select id="spectrum-smoothing" v-model="spectrumSmoothingMode"><option value="raw">{{ t('spectrumRaw') }}</option><option value="spans">spans</option><option value="kernel">kernel</option></select></div>
+            <div class="form-field" v-if="spectrumSmoothingMode==='spans'"><label for="spectrum-spans">{{ t('spectrumSpans') }}</label><input id="spectrum-spans" v-model="spectrumSpans" placeholder="3,3"></div>
+            <template v-if="spectrumSmoothingMode==='kernel'">
+              <div class="form-field"><label for="spectrum-kernel-type">{{ t('spectrumKernelType') }}</label><select id="spectrum-kernel-type" v-model="spectrumKernelType"><option value="daniell">daniell</option><option value="modified.daniell">modified.daniell</option><option value="dirichlet">dirichlet</option><option value="fejer">fejer</option><option value="custom">custom coefficients</option></select></div>
+              <div class="form-field" v-if="['daniell','modified.daniell'].includes(spectrumKernelType)"><label for="spectrum-kernel-m">{{ t('spectrumKernelM') }}</label><input id="spectrum-kernel-m" v-model="spectrumKernelM" placeholder="1,1"></div>
+              <div class="form-field" v-if="['dirichlet','fejer'].includes(spectrumKernelType)"><label for="spectrum-kernel-r">{{ t('spectrumKernelR') }}</label><input id="spectrum-kernel-r" v-model.number="spectrumKernelR" type="number" min="1" step="1"></div>
+              <div class="form-field" v-if="spectrumKernelType==='custom'"><label for="spectrum-kernel-coef">{{ t('spectrumKernelCoefficients') }}</label><input id="spectrum-kernel-coef" v-model="spectrumKernelCoefficients" placeholder="0.5,0.25"></div>
+            </template>
+            <div class="form-grid two-columns">
+              <label class="checkbox-field"><input v-model="spectrumFast" type="checkbox"> {{ t('spectrumFast') }}</label>
+              <label class="checkbox-field"><input v-model="spectrumDemean" type="checkbox"> {{ t('spectrumDemean') }}</label>
+              <label class="checkbox-field"><input v-model="spectrumDetrend" type="checkbox"> {{ t('spectrumDetrend') }}</label>
+            </div>
+          </template>
+          <template v-else>
+            <div class="form-grid two-columns">
+              <div class="form-field"><label for="spectrum-ar-method">{{ t('spectrumArMethod') }}</label><select id="spectrum-ar-method" v-model="spectrumArMethod"><option value="yule-walker">yule-walker</option><option value="burg">burg</option><option value="ols">ols</option><option value="mle">mle</option></select></div>
+              <div class="form-field"><label for="spectrum-ar-order">{{ t('spectrumArOrder') }}</label><input id="spectrum-ar-order" v-model="spectrumArOrder" type="number" min="1" step="1" placeholder="automatic"></div>
+              <div class="form-field"><label for="spectrum-nfreq">{{ t('spectrumNFreq') }}</label><input id="spectrum-nfreq" v-model.number="spectrumNFreq" type="number" min="2" step="1"></div>
+            </div>
+          </template>
+          <div class="form-field"><label for="spectrum-na-action">{{ t('spectrumNaAction') }}</label><select id="spectrum-na-action" v-model="spectrumNaAction"><option value="fail">fail</option><option value="omit">omit</option><option value="contiguous">contiguous</option><option value="pass">pass</option></select></div>
+          <label class="checkbox-field"><input v-model="spectrumCpgramEnabled" type="checkbox"> {{ t('spectrumCpgram') }}</label>
+          <label class="checkbox-field"><input v-model="spectrumLogY" type="checkbox"> {{ t('spectrumLogY') }}</label>
+          <p class="form-hint">{{ t('spectrumHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadSpectrumExample">{{ t('spectrumExample') }}</button>
+        </template>
         <template v-else-if="section==='forecast-comparison'">
           <div class="form-field"><label for="fc-value-variable">{{ t('etsSeriesVariable') }}</label><select id="fc-value-variable" v-model="forecastCompareValueVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="fc-order-variable">{{ t('arimaOrder') }}</label><select id="fc-order-variable" v-model="forecastCompareOrderVariable"><option value="">{{ t('arimaWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== forecastCompareValueVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
@@ -1979,6 +2092,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
           <StationarityResults v-if="analysisResult.result.kind==='stationarity'" :d="analysisResult.result.d" :D="analysisResult.result.D" :frequency="analysisResult.result.frequency" :observed="analysisResult.result.observed" :missing="analysisResult.result.missing" :tests="analysisResult.result.tests" :order-name="analysisResult.result.orderName" :on-apply="applyStationarityToArima" :locale="locale" />
           <DecompositionResults v-if="analysisResult.result.kind==='decomposition'" :series="analysisResult.result.series" :result="analysisResult.result.values" :method="analysisResult.result.method" :frequency="analysisResult.result.frequency" :order-name="analysisResult.result.orderName" :locale="locale" />
+          <SpectrumResults v-if="analysisResult.result.kind==='spectral-analysis'" :result="analysisResult.result" :locale="locale" />
           <ForecastComparisonResults v-if="analysisResult.result.kind==='forecast-comparison'" :result="analysisResult.result" :locale="locale" />
           <TsCvResults v-if="analysisResult.result.kind==='tscv'" :accuracy="analysisResult.result.accuracyByHorizon" :errors="analysisResult.result.errors" :initial-window="analysisResult.result.initialWindow" :horizon="analysisResult.result.horizon" :model="analysisResult.result.model" :family="analysisResult.result.family" :mode="analysisResult.result.arimaMode" :order-name="analysisResult.result.orderName" :locale="locale" />
           <EtsResults v-if="analysisResult.result.kind==='ets'" :fit="analysisResult.result.values" :forecast="analysisResult.result.forecast" :plot-data="analysisResult.result.plotData" :diagnostics="analysisResult.result.diagnostics" :order-name="analysisResult.result.orderName" :locale="locale" />
