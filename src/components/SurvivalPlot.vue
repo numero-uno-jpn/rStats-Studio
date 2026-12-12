@@ -35,7 +35,7 @@ async function render() {
     }
     marks.push(
       Plot.line(layers.steps, { x: 'x', y: 'y', stroke: 'group', curve: 'step-after' }),
-      Plot.dot(layers.censor, { x: 'x', y: 'y', stroke: 'group', symbol: 'plus', title: (d) => d.group + ': ' + d.n + ' censored' }),
+      Plot.dot(layers.censor, { x: 'x', y: 'y', stroke: 'group', symbol: 'cross', title: (d) => d.group + ': ' + d.n + ' censored' }),
     );
     const svg = Plot.plot({
       width: Math.max(280, Math.floor(host.value.clientWidth || 720)),
