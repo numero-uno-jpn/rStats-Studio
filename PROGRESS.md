@@ -836,3 +836,17 @@ Next: add ETS to the same comparison workflow by reusing the pinned rStats.js `e
 - Verified implementation head: `c0760a9f08f53f785a8ed8fd94ccb2d821c13476`. ETS comparison deployed.
 
 Next: integrate fixed-order and automatic ARIMA forecasts into the same comparison, reusing standalone ARIMA controls and preserving prediction intervals.
+
+
+### Fixed and automatic ARIMA rolling-origin comparison — verified and deployed (2026-12-12)
+
+- Added fixed-order ARIMA and auto.arima as separate methods in the shared rolling-origin comparison.
+- Fixed model exposes p,d,q and P,D,Q, estimation method, mean/drift and constant handling, Box–Cox, and bias adjustment.
+- Automatic model exposes IC, stepwise/approximation/seasonal controls, start and maximum orders, differencing bounds, unit-root tests, alpha, stationary mode, allow-mean/drift, optional fixed d/D, Box–Cox, and bias adjustment.
+- Both methods refit at each origin and preserve `forecastFromArima()` prediction intervals. Missing observations are rejected for ARIMA comparisons.
+- External regressors are not yet supported because future xreg values are not supplied; this is explicitly disclosed in the UI and recorded as the next stage.
+- Added a 48-month synthetic example, unit tests for fixed/auto contracts and rolling-origin evaluation, and Playwright coverage for interval rendering.
+- GitHub Actions run `48955093039` passed PR tests/build/browser suite; push run `48955088781` passed tests/build/browser suite and Pages deployment.
+- Verified implementation head: `2d3c9da7d3de78d60d453a08114867d8acc7a196`. ARIMA comparison deployed.
+
+Next: add xreg worksheet-column selection and future xreg matrix input for both fixed and automatic ARIMA, using observed future covariates inside rolling-origin folds.

@@ -925,3 +925,20 @@ Extend rolling-origin comparison to the existing ETS model family. Audit `ets()`
 ### Next autonomous task
 
 Add fixed-order ARIMA and automatic ARIMA as selectable rolling-origin comparison methods. Audit the exact `Arima()`, `autoArima()`, and `forecastArima()` contracts; expose nonseasonal and seasonal orders, drift/mean handling, stepwise/approximation/search bounds for auto selection, and preserve prediction intervals. Reuse existing standalone ARIMA option states where possible. Validate seasonal period and data requirements; isolate model-selection failures by origin. Add a synthetic ARIMA comparison example and tests for both fixed and automatic models.
+
+
+## Fixed and automatic ARIMA rolling-origin comparison — verified checkpoint (2026-12-12)
+
+- Added separate selectable `arima` (fixed order) and `auto-arima` methods to the shared rolling-origin comparison.
+- Fixed ARIMA exposes p,d,q and P,D,Q; seasonal frequency; estimation method; mean/drift handling; an automatic/yes/no constant-term control; optional automatic Box–Cox transformation; and bias adjustment.
+- Automatic ARIMA exposes information criterion, stepwise search, approximation, seasonal search, start p/q/P/Q, maximum p/q/P/Q/order/d/D, unit-root and seasonal tests, test alpha, stationary mode, allow-mean/drift, optional fixed d/D, Box–Cox, and bias adjustment.
+- Both methods refit independently at each rolling origin and use `forecastFromArima()` for point forecasts and prediction intervals. The comparison rejects missing observations for ARIMA methods and validates seasonal period/order and search bounds before fitting.
+- The worksheet does not yet provide future values for external regressors, so `xreg`/ `xregNames` are explicitly disclosed as not included; this is the next extension rather than silently fitting an incomplete regressor model.
+- Added a deterministic 48-month ARIMA example and a dedicated preset comparing naive, fixed ARIMA, and automatic ARIMA.
+- Added unit tests for fixed and automatic fit contracts, search trace, seasonal period, interval output, rolling-origin errors, horizon accuracy, and DM comparison. Added Playwright coverage for both ARIMA variants and interval output.
+- GitHub Actions run `48955093039` passed PR Node tests, production build, and browser suite. Push run `48955088781` passed the same checks and GitHub Pages deployment.
+- Verified implementation head before this documentation update: `2d3c9da7d3de78d60d453a08114867d8acc7a196`. Fixed and automatic ARIMA comparison is deployed.
+
+### Next autonomous task
+
+Add external-regressor (xreg) support to fixed and automatic ARIMA comparison. Let users select numeric worksheet columns as regressors and provide a future regressor matrix with one row per forecast horizon. For rolling-origin validation, slice historical regressors by training length and use the observed next-horizon regressor rows; for final forecasts, validate the user-supplied future matrix dimensions and finiteness. Pass matching `xreg`/ `xregNames` to fitting and forecasting, test both ARIMA modes, and make the absence of future regressors an explicit validation error when regressors are selected.
