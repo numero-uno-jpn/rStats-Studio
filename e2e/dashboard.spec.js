@@ -432,3 +432,25 @@ test('meta-analysis fits study effects and renders forest and funnel plots', asy
   await expect(results).toContainText('統合推定値');
   await expect(results).toContainText('フォレストプロット');
 });
+
+
+test('network meta-analysis fits connected treatment contrasts and renders the network graph', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('network meta-analysis');
+  await page.locator('.sidebar').getByRole('button', { name: 'Network meta-analysis' }).click();
+  await page.getByRole('button', { name: 'Load synthetic treatment network' }).click();
+  await expect(page.locator('#network-treatment1')).toHaveValue('treatment1');
+  await expect(page.locator('#network-treatment2')).toHaveValue('treatment2');
+  await expect(page.locator('#network-reference')).toHaveValue('A');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Network meta-analysis', { timeout: 15000 });
+  const results = page.locator('.network-meta-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.network-meta-table tbody tr')).toHaveCount(2);
+  const graph = results.locator('.network-meta-graph');
+  await expect.poll(async () => (await graph.getAttribute('data-rendered')) || (await graph.getAttribute('data-render-error'))).toBe('true');
+  await expect(graph.locator('svg')).toHaveAttribute('role', 'img');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('治療ネットワーク図');
+  await expect(results).toContainText('基準治療に対するネットワーク推定値');
+});
