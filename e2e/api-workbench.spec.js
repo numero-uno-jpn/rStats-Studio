@@ -109,7 +109,7 @@ test('coxme inline control exposes only iterMax', async ({ page }) => {
   await openApiWorkbench(page);
   await page.locator('.api-area-select select').selectOption('mixed');
   await page.locator('.api-search input').fill('coxme');
-  await page.locator('.api-method').filter({ hasText: /^coxme/ }).click();
+  await page.getByRole('button', { name: 'coxme Guided' }).click();
   const control = page.locator('.api-option-field[data-option-key="control"]');
   await control.locator('.api-option-nested summary').click();
   await expect(control.locator('.api-option-child[data-option-key="iterMax"] input[type="number"]')).toBeVisible();
