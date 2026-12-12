@@ -27,6 +27,7 @@ let renderVersion = 0;
 let plotModule = null;
 let rStatsPlotModule = null;
 let rStatsTestModule = null;
+let rStatsTimeseriesModule = null;
 
 const t = computed(() => createTranslator(props.locale));
 const numericVariables = computed(() => props.dataset.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
@@ -152,11 +153,11 @@ async function renderChart() {
       if (values.filter(Number.isFinite).length < 2) throw new Error(t.value('chartNeedsTwoObservations'));
       const lagValue = Number(lagMax.value);
       const lagOption = Number.isInteger(lagValue) && lagValue > 0 ? { lagMax: lagValue } : {};
-      if (!rStatsTestModule) rStatsTestModule = await loadRStatsArea('timeseries');
+      if (!rStatsTimeseriesModule) rStatsTimeseriesModule = await loadRStatsArea('timeseries');
       if (!rStatsPlotModule) rStatsPlotModule = await loadRStatsPlot();
       const fit = chartType.value === 'acf'
-        ? rStatsTestModule.acf(values, { type: acfType.value, naAction: naAction.value, ...lagOption })
-        : rStatsTestModule.pacf(values, { naAction: naAction.value, ...lagOption });
+        ? rStatsTimeseriesModule.acf(values, { type: acfType.value, naAction: naAction.value, ...lagOption })
+        : rStatsTimeseriesModule.pacf(values, { naAction: naAction.value, ...lagOption });
       const correlationData = rStatsPlotModule.acfPlotData(fit);
       marks = [
         Plot.areaY(correlationData.layers.band, { x: 'lag', y1: 'lower', y2: 'upper', fill: 'currentColor', fillOpacity: 0.12 }),
