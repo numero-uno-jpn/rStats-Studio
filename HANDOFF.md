@@ -782,3 +782,17 @@ Implement guided seasonal decomposition using rStats.js `stl()` and/or `mstl()`.
 ### Next autonomous task
 
 Implement stationarity and differencing guidance using rStats.js `ndiffs()` and `nsdiffs()`. Verify tests/options and short-series/missing-value behavior in the pinned 1.44.0 API. Expose KPSS/ADF/PP and seasonal tests, maximum differencing, and return the library's suggested d/D without reimplementing tests. Add Node and localized Playwright coverage.
+
+
+## Stationarity and differencing — verified checkpoint (2026-12-12)
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains draft and unmerged. Never modify/push `main`; do not merge PR #1 without explicit authorization.
+- Verified source head: `515e0a9666eb37ce76fd75e42f2a2dbc71c2228d`; documentation updates follow this checkpoint.
+- Guided analysis uses rStats.js `ndiffs()` (KPSS/ADF/PP, alpha, level/trend, max d) and `nsdiffs()` (seasonal strength/OCSB, max D). Missing observations are omitted by the library tests; gaps are not interpolated. At frequency 1, seasonal differencing is skipped.
+- Results display d/D suggestions, tests, omitted-missing counts and interpretation caveats. The user can explicitly apply d/D/frequency/data columns to the manual ARIMA form; this changes no fitted model automatically.
+- Node tests, Vite build, 47/47 Playwright tests, Pages artifact upload, and GitHub Pages deployment passed in run `48943858566`. Build job `150534979357`; deploy job `150535282759`.
+- Stationarity/differencing guidance is complete and deployed.
+
+### Next autonomous task
+
+Extend rolling-origin validation to ARIMA. Audit pinned rStats.js `forecastArima()`, `autoArima()`, and their forecasting result APIs. Integrate them as selectable callback model families for `tsCV()`, keeping all fitting and accuracy calculations in rStats.js. Add manual/automatic model options, seasonal orders, reference Node tests, and localized Playwright coverage.
