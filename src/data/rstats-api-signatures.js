@@ -55,6 +55,7 @@ export function getGeneratedOptionSchema(area, name) {
       const kinds = [...new Set(variants.map((field) => field.kind || 'json'))];
       const sourceTypes = [...new Set(variants.map((field) => field.type).filter(Boolean))];
       const values = [...new Set(variants.flatMap((field) => field.values || []))];
+      const suggestions = [...new Set(variants.flatMap((field) => field.suggestions || []))];
       const itemKinds = [...new Set(variants.map((field) => field.itemKind).filter(Boolean))];
       const valueKinds = [...new Set(variants.map((field) => field.valueKind).filter(Boolean))];
       const valueOptions = [...new Set(variants.flatMap((field) => field.valueOptions || []))];
@@ -93,6 +94,7 @@ export function getGeneratedOptionSchema(area, name) {
         max:mergedValue('max'),
         step:mergedValue('step'),
         values,
+        suggestions,
         options:values.map((value) => ({ value, label:String(value) })),
         children,
         description:variants.find((field) => field.description)?.description || sourceTypes[0] || '',
