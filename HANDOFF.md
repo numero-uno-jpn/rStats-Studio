@@ -1309,3 +1309,12 @@ The requested audit is complete. Do not restart the baseline audit.
 - Relevant commits: service replacement 513ec546edb0df74b0b7796dff087036f07548e4; unit test 77325508a9bdd3fa12564e3bffdd6c2adb40b470; guard service 630c1e054ff8d158d92f0f0840f09154c3f506ff; guard test e2d3923b6fdd452d1518a83b89c53db7438b2293; App integration ded17988feeb53af012fc0c96b113106b2f482d9; E2E 5c31f2b1f66a6d1e8b31fc143d892181a25ae773; deletion cancellation 710e03b6116033361e0765e08e70f9f815961d6c.
 - CI run 49037600927 was cancelled during Playwright after Node tests, build, and dist check passed. It did not provide a browser-test conclusion. Check a fresh complete workflow for the latest branch HEAD before claiming success.
 - Next: complete CI verification. Then begin P2 selective recomputation: first define an explicit dependency model for dataset revision, source columns, analysis section, and options; ensure invalidation is conservative and never reuses results when dependencies are uncertain. Add unit tests for dependency intersections and revision changes before wiring caching. See docs/UI_SPECIFICATION.ja.md and docs/UI_IMPLEMENTATION_GAP.ja.md.
+
+
+## CI and selection-race checkpoint (2026-12-13)
+
+- CI run 49039804446 for code commit 710e03b6116033361e0765e08e70f9f815961d6c passed all stages, including Playwright, artifact upload, and Pages deploy.
+- Follow-up commit cc2fdab30d00f36922ed1c6882bea124383795fb increments the execution sequence on section navigation and Notebook block selection. This prevents a pending completion from replacing a newly selected block even if the newly selected block has identical option values and therefore does not change the analysis-spec revision.
+- CI run 49040097264 validates the follow-up commit: Node tests, build, and dist check passed; Chromium install completed; browser smoke tests were still in progress at the last check. Recheck before claiming green.
+- P1 remains in progress; Undo/Redo and visible per-block stale/running/error/latest status remain unimplemented.
+- Next after CI: P2 dependency service based on spec sections 16.3–16.5. Capture stable column IDs, row-set/order/metadata/schema dependencies, and mark formula/dynamic analyses dataset-wide when dependencies cannot be proven. Worksheet currently emits the whole row array; diff old/new rows by stable __rowId and variable ID. Never infer “unaffected” from incomplete dependency information. Add service tests before wiring automatic recalculation.
