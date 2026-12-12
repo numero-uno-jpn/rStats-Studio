@@ -384,3 +384,15 @@ Next: add specialist rStats.js plot workflows (ROC, survival, forest/funnel, ACF
 Implementation commits: 13046811b6151526dc698179d3cb3ba61d1be0ad (axis scales and group state), 1b1e79370d19274232592ff94978fa41b8ede41c (scatter regression bands), 8ed4a9f16113de326a9a73b0d4900236c019efb0 (rStats.js box plots), c932932229eaf95c450bfb8f5e822f013d463e2a (rStats.js histograms), 78756823f8d1ea6af8ab9564c7786fffae9ce8d7 (grouped box-plot browser test).
 
 Next: build specialist plot workflows only where the data contract is complete; prioritize ROC from binary outcome + score, then ACF from ordered numeric series. Survival and meta-analysis plots need explicit model workflows rather than generic chart shortcuts.
+
+
+### ROC plot workflow — verified CI #829 (2026-12-12)
+
+- [x] Added ROC chart selection with a categorical binary outcome and numeric predictor.
+- [x] Requires exactly two observed outcome levels; the case/positive level is explicitly selectable. Other outcome levels are rejected rather than silently excluded.
+- [x] Added automatic / higher-case / lower-case direction selection and plotted ROC curve, chance diagonal, Youden-optimal point, and AUC summary.
+- [x] Uses rStats.js /tests roc() and /plot rocPlotData(); the renderer only draws returned layers.
+- [x] Added translations for all eight supported locales and a browser test for level, direction, AUC, and Japanese labels.
+- [x] CI run #829 (48919116223) passed Node tests, Vite build, Playwright, Pages artifact upload, and deployment. Build job 150453540235; deploy job 150453868351.
+
+Next: add ACF/PACF plots from an explicitly selected numeric series, documenting that the current worksheet row order is treated as time order. Then connect survival plots to actual survival model results rather than treating arbitrary columns as fitted objects.
