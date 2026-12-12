@@ -55,16 +55,19 @@ export function getGeneratedOptionSchema(area, name) {
       const kinds = [...new Set(variants.map((field) => field.kind || 'json'))];
       const sourceTypes = [...new Set(variants.map((field) => field.type).filter(Boolean))];
       const values = [...new Set(variants.flatMap((field) => field.values || []))];
+      const itemKinds = [...new Set(variants.map((field) => field.itemKind).filter(Boolean))];
       const children = mergeFields(variants.flatMap((field) => field.children || []));
       const mergedValue = (property) => {
         const propertyValues = variants.map((field) => field[property]);
         return new Set(propertyValues.map((value) => JSON.stringify(value))).size === 1 ? propertyValues[0] : undefined;
       };
       let type = kinds.length === 1 ? kinds[0] : 'json';
+      if (type === 'array' && itemKinds.length !== 1) type = 'json';
       if (children.length && kinds.every((kind) => kind === 'object' || kind === 'json')) type = 'object';
       return {
         key,
         type,
+        ...(type === 'array' ? { itemKind:itemKinds[0] } : {}),
         sourceType:sourceTypes.join(' | '),
         optional:variants.some((field) => field.optional),
         default:mergedValue('default'),
