@@ -183,6 +183,14 @@ test('analysis results preserve native localized rStats.js formatter output', as
   await page.locator('#locale-select').selectOption('ja');
   await expect(results).toContainText(/検定/);
   await expect(page.locator('.result-note')).toBeVisible();
+  await page.locator('#ttest-mode').selectOption('oneSample');
+  await page.locator('#ttest-mu').fill('20');
+  await page.locator('.run-button').click();
+  await expect(page.locator('.ttest-info-panel')).toContainText('件数 = 24');
+  await page.locator('#ttest-mode').selectOption('paired');
+  await page.locator('#paired-variable').selectOption('age');
+  await page.locator('.run-button').click();
+  await expect(page.locator('.ttest-info-panel')).toContainText('完全ペア数 = 24');
 });
 
 
