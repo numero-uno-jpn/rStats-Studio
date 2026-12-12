@@ -188,12 +188,12 @@ test('distribution chart workflows use rStats.js plot data for density, ECDF, an
   await expect(plot).toBeVisible({ timeout: 15000 });
   await typeSelect.selectOption('density');
   await expect(plot).toHaveAttribute('aria-label', /Density/);
-  await expect(plot.locator('path')).toHaveCount(3);
+  await expect(plot.locator('[stroke-dasharray="5,4"]')).toHaveCount(1);
   const normalReference = chart.getByRole('checkbox', { name: 'Normal reference curve' });
   await expect(normalReference).toBeChecked();
   await expect(chart.locator('.chart-summary')).toContainText('Dashed curve: normal reference');
   await normalReference.uncheck();
-  await expect(plot.locator('path')).toHaveCount(2);
+  await expect(plot.locator('[stroke-dasharray="5,4"]')).toHaveCount(0);
   for (const [type, label] of [['ecdf', /Empirical CDF/], ['qq', /Normal Q–Q/]]) {
     await typeSelect.selectOption(type);
     await expect(plot).toHaveAttribute('aria-label', label);
