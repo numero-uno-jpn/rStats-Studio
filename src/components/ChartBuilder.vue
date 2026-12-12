@@ -106,12 +106,12 @@ async function renderChart() {
       if (!xVariable.value || !yVariable.value || xVariable.value.id === yVariable.value.id) throw new Error(t.value('chartNeedsTwoNumeric'));
       needsNumericX = true;
       const valid = data.filter((row) => Number.isFinite(Number(row[xVariable.value.name])) && Number.isFinite(Number(row[yVariable.value.name])) && row[xVariable.value.name] !== null && row[yVariable.value.name] !== null);
-      marks = [Plot.dot(valid, { x: xVariable.value.name, y: yVariable.value.name })];
+      marks = [Plot.dot(valid, { x: xVariable.value.name, y: yVariable.value.name, ...(groupVariable.value ? { fill: groupVariable.value.name } : {}) })];
     } else if (chartType.value === 'line') {
       if (!xVariable.value || !yVariable.value || xVariable.value.id === yVariable.value.id) throw new Error(t.value('chartNeedsTwoNumeric'));
       needsNumericX = true;
       const valid = data.filter((row) => Number.isFinite(Number(row[xVariable.value.name])) && Number.isFinite(Number(row[yVariable.value.name])) && row[xVariable.value.name] !== null && row[yVariable.value.name] !== null);
-      marks = [Plot.line(valid, { x: xVariable.value.name, y: yVariable.value.name }), Plot.dot(valid, { x: xVariable.value.name, y: yVariable.value.name, r: 2 })];
+      marks = [Plot.line(valid, { x: xVariable.value.name, y: yVariable.value.name, ...(groupVariable.value ? { z: groupVariable.value.name, stroke: groupVariable.value.name } : {}) }), Plot.dot(valid, { x: xVariable.value.name, y: yVariable.value.name, r: 2, ...(groupVariable.value ? { fill: groupVariable.value.name } : {}) })];
     }
     if (version !== renderVersion || !host.value) return;
     const svg = Plot.plot({
@@ -164,7 +164,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
       <label><span>{{ t('chartType') }}</span><select v-model="chartType"><option value="histogram">{{ t('histogram') }}</option><option value="density">{{ t('densityPlot') }}</option><option value="ecdf">{{ t('ecdfPlot') }}</option><option value="qq">{{ t('qqPlot') }}</option><option value="bar">{{ t('barChart') }}</option><option value="box">{{ t('boxplot') }}</option><option value="scatter">{{ t('scatterplot') }}</option><option value="line">{{ t('lineChart') }}</option></select></label>
       <label v-if="chartType !== 'box'"><span>{{ t('xAxis') }}</span><select v-model="xVariableId"><option v-for="v in (chartType === 'bar' ? barVariables : numericVariables)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
       <label v-if="['scatter','line','box'].includes(chartType)"><span>{{ t('yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
-      <label v-if="chartType === 'box'"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+      <label v-if="['box', 'scatter', 'line'].includes(chartType)"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
     </div>
     <div ref="host" class="chart-plot" :aria-busy="chartStatus==='loading'"></div>
     <p v-if="chartError" class="chart-error" role="alert">{{ chartError }}</p>
