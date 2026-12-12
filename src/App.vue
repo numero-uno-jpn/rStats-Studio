@@ -9,7 +9,8 @@ import CoxphForestPlot from './components/CoxphForestPlot.vue';
 import CoxphZphDiagnostics from './components/CoxphZphDiagnostics.vue';
 import GlmResults from './components/GlmResults.vue';
 import MetaAnalysisResults from './components/MetaAnalysisResults.vue';
-import { createSampleDataset, createMetaSampleDataset, getNumericValues } from './data/sample.js';
+import NetworkMetaResults from './components/NetworkMetaResults.vue';
+import { createSampleDataset, createMetaSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
 import { readDataFile } from './services/rstats-io.js';
@@ -55,6 +56,17 @@ const metaRandomCiMethod = ref('classic');
 const metaConfidence = ref(0.95);
 const metaExponentiate = ref(false);
 const metaPrediction = ref(true);
+const networkTreatment1Variable = ref('');
+const networkTreatment2Variable = ref('');
+const networkReferenceGroup = ref('');
+const networkConfidence = ref(0.95);
+const networkExponentiate = ref(false);
+const networkTreatments = computed(() => {
+  const a = dataset.value.variables.find((v) => v.id === networkTreatment1Variable.value);
+  const b = dataset.value.variables.find((v) => v.id === networkTreatment2Variable.value);
+  if (!a || !b) return [];
+  return [...new Set(dataset.value.rows.flatMap((row) => [row[a.name], row[b.name]]).filter((value) => value !== null && value !== '').map(String))].sort();
+});
 const glmLinkChoicesByFamily = {
   gaussian: ['identity', 'log', 'inverse'],
   binomial: ['logit', 'probit', 'cauchit', 'log', 'cloglog'],
@@ -93,7 +105,7 @@ const numericColumnVariables = computed(() => dataset.value.variables.filter((v)
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
 const stale = computed(() => analysisResult.value && analysisResult.value.revision !== dataset.value.revision);
-const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','frequencies','survival','coxph'];
+const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','network-meta','frequencies','survival','coxph'];
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'},{id:'api-lab',icon:'ƒ'}] },
 ]);
@@ -209,6 +221,9 @@ function applyDatasetDefaults(imported) {
   metaEffectVariable.value = metaEffect?.id ?? '';
   metaSeVariable.value = numeric.find((v) => v.id !== metaEffectVariable.value && /(^|_)se$|^sei$|standard.?error|seTE/i.test(v.name))?.id ?? '';
   metaStudyVariable.value = imported.variables.find((v) => v.id !== metaEffectVariable.value && v.id !== metaSeVariable.value && (v.role === 'nominal' || v.role === 'ordinal' || ['factor', 'text'].includes(v.type)))?.id ?? '';
+  networkTreatment1Variable.value = imported.variables.find((v) => /treatment.?1|treat.?1/i.test(v.name))?.id ?? '';
+  networkTreatment2Variable.value = imported.variables.find((v) => /treatment.?2|treat.?2/i.test(v.name))?.id ?? '';
+  networkReferenceGroup.value = '';
   const glmResponse = numeric.find((v) => /score|outcome|response/i.test(v.name)) ?? numeric[1] ?? numeric[0];
   glmResponseVariable.value = glmResponse?.id ?? '';
   glmPredictorVariables.value = numeric.filter((v) => v.id !== glmResponseVariable.value).slice(0, 1).map((v) => v.id);
@@ -352,6 +367,32 @@ function formulaAlias(variable) {
   const index = dataset.value.variables.findIndex((item) => item.id === variable.id);
   return 'v' + (index + 1);
 }
+function loadNetworkMetaExample() {
+  dataset.value = { ...createNetworkMetaSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  metaEffectVariable.value = 'effect';
+  metaSeVariable.value = 'se';
+  metaStudyVariable.value = 'study';
+  networkTreatment1Variable.value = 'treatment1';
+  networkTreatment2Variable.value = 'treatment2';
+  networkReferenceGroup.value = 'A';
+  networkConfidence.value = 0.95;
+  networkExponentiate.value = true;
+  analysisResult.value = null;
+  analysisError.value = '';
+  analysisStatus.value = 'idle';
+}
+function formatNetworkMetaSummary(fit, localeCode, exponentiate) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(exponentiate ? Math.exp(value) : value) : '—';
+  return [t('network-meta'), t('studies') + ': ' + fit.k + '  |  ' + t('comparisons') + ': ' + fit.m + '  |  ' + t('treatments') + ': ' + fit.n,
+    t('networkReference') + ': ' + (fit.referenceGroup || fit.trts[0]),
+    t('metaCommon') + ' / ' + t('metaRandom') + ': ' + t('networkComparisons'),
+    t('cochranQ') + ': ' + fmt(fit.Q) + '  |  ' + t('iSquared') + ': ' + fmt(fit.I2 * 100) + '%  |  ' + t('tauSquared') + ': ' + fmt(fit.tau2),
+    t('withinDesignQ') + ': ' + fmt(fit['Q.heterogeneity']) + '  |  ' + t('betweenDesignQ') + ': ' + fmt(fit['Q.inconsistency']),
+    ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
+}
 function loadMetaExample() {
   dataset.value = { ...createMetaSampleDataset(), revision: dataset.value.revision + 1 };
   applyDatasetDefaults(dataset.value);
@@ -494,6 +535,37 @@ async function runAnalysis() {
         const plotApi = await loadRStatsPlot();
         result = { kind: 'formatted', values, plotData: plotApi.lmDiagnosticsData(values), detail: t('regression'), formatted: api.formatResult(values, locale.value) };
       }
+    } else if (section.value === 'network-meta') {
+      const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
+      const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
+      const treat1 = dataset.value.variables.find((v) => v.id === networkTreatment1Variable.value);
+      const treat2 = dataset.value.variables.find((v) => v.id === networkTreatment2Variable.value);
+      const study = dataset.value.variables.find((v) => v.id === metaStudyVariable.value);
+      if (!effect || !se || !treat1 || !treat2 || effect.id === se.id || treat1.id === treat2.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type)) throw new Error(t('noNumeric'));
+      const paired = dataset.value.rows.map((row, index) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]), t1: row[treat1.name], t2: row[treat2.name], index }))
+        .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]));
+      if (paired.length < 2) throw new Error(t('networkNeedsTwoContrasts'));
+      if (paired.some((item) => item.se <= 0)) throw new Error(t('networkPositiveSe'));
+      if (paired.some((item) => item.t1 === null || item.t1 === undefined || item.t1 === '' || item.t2 === null || item.t2 === undefined || item.t2 === '')) throw new Error(t('networkTreatmentMissing'));
+      if (paired.some((item) => String(item.t1) === String(item.t2))) throw new Error(t('networkDifferentTreatments'));
+      const treatmentNames = [...new Set(paired.flatMap((item) => [String(item.t1), String(item.t2)]))].sort();
+      if (treatmentNames.length < 3) throw new Error(t('networkNeedsThreeTreatments'));
+      if (!treatmentNames.includes(networkReferenceGroup.value)) throw new Error(t('networkReferenceInvalid'));
+      const labels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== ''
+        ? String(item.row[study.name]) : 'Study ' + (i + 1));
+      const confidence = Number(networkConfidence.value);
+      if (!(confidence > 0 && confidence < 1)) throw new Error(t('metaConfidenceInvalid'));
+      const fit = api.tests.netmeta(
+        paired.map((item) => item.effect),
+        paired.map((item) => item.se),
+        paired.map((item) => String(item.t1)),
+        paired.map((item) => String(item.t2)),
+        labels,
+        { referenceGroup: networkReferenceGroup.value, level: confidence, levelMa: confidence, levelPredict: confidence },
+      );
+      const plotApi = await loadRStatsPlot();
+      const graphData = plotApi.netgraphData({ trts: fit.trts, studlab: fit.studlab, treat1: fit.treat1, treat2: fit.treat2 });
+      result = { kind: 'network-meta', values: fit, graphData, exponentiate: networkExponentiate.value, formatted: formatNetworkMetaSummary(fit, locale.value, networkExponentiate.value) };
     } else if (section.value === 'meta') {
       const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
       const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
@@ -591,7 +663,9 @@ async function runAnalysis() {
     } else {
       throw new Error(t('comingSoon'));
     }
-    result.formattedByLocale = result.kind === 'meta'
+    result.formattedByLocale = result.kind === 'network-meta'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatNetworkMetaSummary(result.values, code, result.exponentiate)]))
+      : result.kind === 'meta'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMetaSummary(result.values, code, result.exponentiate)]))
       : result.kind === 'glm'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatGlmSummary(result.fit, result.values, code)]))
@@ -603,7 +677,7 @@ async function runAnalysis() {
     const record = {
       id: crypto.randomUUID(), section: section.value, label: t(section.value),
       revision: dataset.value.revision, createdAt: new Date().toISOString(),
-      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value, survivalTimeVariable: survivalTimeVariable.value, survivalStatusVariable: survivalStatusVariable.value, survivalGroupVariable: survivalGroupVariable.value, survivalFun: survivalFun.value, coxTimeVariable: coxTimeVariable.value, coxStatusVariable: coxStatusVariable.value, coxPredictorVariables: coxPredictorVariables.value, coxStrataVariable: coxStrataVariable.value, coxFormula: coxFormula.value, coxTies: coxTies.value, coxConfLevel: coxConfLevel.value, coxRobust: coxRobust.value, coxZphTransform: coxZphTransform.value, coxZphGlobal: coxZphGlobal.value, glmResponseVariable: glmResponseVariable.value, glmPredictorVariables: glmPredictorVariables.value, glmFamily: glmFamily.value, glmLink: glmLink.value, glmFormula: glmFormula.value, metaEffectVariable: metaEffectVariable.value, metaSeVariable: metaSeVariable.value, metaStudyVariable: metaStudyVariable.value, metaTauMethod: metaTauMethod.value, metaTauCiMethod: metaTauCiMethod.value, metaRandomCiMethod: metaRandomCiMethod.value, metaConfidence: metaConfidence.value, metaExponentiate: metaExponentiate.value, metaPrediction: metaPrediction.value },
+      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value, survivalTimeVariable: survivalTimeVariable.value, survivalStatusVariable: survivalStatusVariable.value, survivalGroupVariable: survivalGroupVariable.value, survivalFun: survivalFun.value, coxTimeVariable: coxTimeVariable.value, coxStatusVariable: coxStatusVariable.value, coxPredictorVariables: coxPredictorVariables.value, coxStrataVariable: coxStrataVariable.value, coxFormula: coxFormula.value, coxTies: coxTies.value, coxConfLevel: coxConfLevel.value, coxRobust: coxRobust.value, coxZphTransform: coxZphTransform.value, coxZphGlobal: coxZphGlobal.value, glmResponseVariable: glmResponseVariable.value, glmPredictorVariables: glmPredictorVariables.value, glmFamily: glmFamily.value, glmLink: glmLink.value, glmFormula: glmFormula.value, metaEffectVariable: metaEffectVariable.value, metaSeVariable: metaSeVariable.value, metaStudyVariable: metaStudyVariable.value, metaTauMethod: metaTauMethod.value, metaTauCiMethod: metaTauCiMethod.value, metaRandomCiMethod: metaRandomCiMethod.value, metaConfidence: metaConfidence.value, metaExponentiate: metaExponentiate.value, metaPrediction: metaPrediction.value, networkTreatment1Variable: networkTreatment1Variable.value, networkTreatment2Variable: networkTreatment2Variable.value, networkReferenceGroup: networkReferenceGroup.value, networkConfidence: networkConfidence.value, networkExponentiate: networkExponentiate.value },
       result,
     };
     analysisResult.value = record;
@@ -733,6 +807,18 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <template v-else-if="section==='frequencies'">
           <div class="form-field"><label for="frequency-variable">{{ t('variable') }}</label><select id="frequency-variable" v-model="frequencyVariable"><option v-for="v in dataset.variables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
+        <template v-else-if="section==='network-meta'">
+          <div class="form-field"><label for="network-effect-variable">{{ t('metaEffectVariable') }}</label><select id="network-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="network-se-variable">{{ t('metaSeVariable') }}</label><select id="network-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="network-treatment1">{{ t('networkTreatment1Variable') }}</label><select id="network-treatment1" v-model="networkTreatment1Variable"><option v-for="v in dataset.variables.filter(v => v.id !== networkTreatment2Variable && v.id !== metaEffectVariable && v.id !== metaSeVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="network-treatment2">{{ t('networkTreatment2Variable') }}</label><select id="network-treatment2" v-model="networkTreatment2Variable"><option v-for="v in dataset.variables.filter(v => v.id !== networkTreatment1Variable && v.id !== metaEffectVariable && v.id !== metaSeVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="network-study-variable">{{ t('networkStudyLabel') }}</label><select id="network-study-variable" v-model="metaStudyVariable"><option value="">{{ t('automatic') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.id !== networkTreatment1Variable && v.id !== networkTreatment2Variable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="network-reference">{{ t('networkReferenceGroup') }}</label><select id="network-reference" v-model="networkReferenceGroup"><option v-for="treatment in networkTreatments" :key="treatment" :value="treatment">{{ treatment }}</option></select></div>
+          <div class="form-field"><label for="network-confidence">{{ t('networkConfidence') }}</label><input id="network-confidence" v-model.number="networkConfidence" type="number" min="0.5" max="0.999" step="0.01"></div>
+          <label class="checkbox-field"><input v-model="networkExponentiate" type="checkbox"> {{ t('networkExponentiate') }}</label>
+          <p class="form-hint">{{ t('networkMissingHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadNetworkMetaExample">{{ t('networkLoadExample') }}</button>
+        </template>
         <template v-else-if="section==='meta'">
           <div class="form-field"><label for="meta-effect-variable">{{ t('metaEffectVariable') }}</label><select id="meta-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="meta-se-variable">{{ t('metaSeVariable') }}</label><select id="meta-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
@@ -778,13 +864,14 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
       </aside>
       <div class="results-card">
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button></div></div>
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div>
         <template v-if="analysisResult&&!stale">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
+          <NetworkMetaResults v-if="analysisResult.result.kind==='network-meta'" :fit="analysisResult.result.values" :graph-data="analysisResult.result.graphData" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <MetaAnalysisResults v-if="analysisResult.result.kind==='meta'" :fit="analysisResult.result.values" :forest-data="analysisResult.result.forestData" :funnel-data="analysisResult.result.funnelData" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <GlmResults v-if="analysisResult.result.kind==='glm'" :fit="analysisResult.result.fit" :summary="analysisResult.result.values" :locale="locale" />
           <CoxphForestPlot v-if="analysisResult.result.kind==='coxph' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" />
