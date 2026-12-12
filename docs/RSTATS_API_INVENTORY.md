@@ -115,7 +115,7 @@ The API Workbench renders rest parameters as JSON arrays and expands their eleme
 - Every declared export occurrence has an extracted signature, but signature extraction is not proof that every inferred type is semantically perfect.
 - Generic JSON remains a substantial positional argument kind (484 occurrences); nested/union types and matrix-specific inference need further work.
 - The matrix editor is available as a manual GUI kind, but no declaration parameter was classified as a matrix in this snapshot.
-- The 284 generic JSON option-field occurrences still need review for nested-object/discriminated-union affordances.
+- The 277 generic JSON option-field occurrences remain as JSON fallbacks; nine nested-object fields are exposed through the recursive editor. Inline object types and discriminated unions still need a separate audit.
 - Raw field counts repeat across overloads; the generated UI deduplicates by method and option key.
 
 ## Export names by entry point

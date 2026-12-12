@@ -279,3 +279,28 @@ Avoid losing work at token/session boundaries: each completed unit must be commi
 ### Resume safety
 - Start by checking branch HEAD and the latest push workflow; do not assume the previous deployment is still the latest if new commits exist.
 - Use only the working branch. No merge, no main-branch writes, and no claims of complete API coverage based solely on generated metadata.
+
+
+## GUI / Formula parity follow-up — 2026-12-12
+
+### Exact state
+- Repository: `numero-uno-jpn/rStats-Studio`
+- Branch: `work/vue3-dashboard-foundation`
+- Latest feature/test commit: `4508c295b40d1f39b6482f02f045befb42bb515d`.
+- Changed files: `e2e/api-workbench.spec.js` and `docs/RSTATS_API_INVENTORY.md`.
+- Previous implementation commit: `07eaf4b2c4c5944cc1d356a9d34c4b1adca36d61`.
+- PR #1 remains draft and unmerged; do not modify `main`.
+
+### Verified results
+- The nested-option browser test now verifies the complete path: edit `nls.control.maxiter` in GUI, see the raw options JSON update, switch to Formula and verify the nested options literal, then switch back and verify the GUI value remains 200.
+- Inventory correction: 2,823 raw option-field occurrences are split into number 1,397; boolean 524; string 332; select 284; generic JSON 277; nested object 9. These counts sum exactly to 2,823.
+- Run `48909086473` succeeded end-to-end: Node tests, production build, **17/17 Playwright tests**, Pages artifact, and deployment. Build job `150419519305`; deploy job `150419895488`.
+- This verifies the tested nested options workflow and GUI ↔ Formula serialization, not complete semantic coverage for every API method.
+
+### Next action
+1. Audit the remaining generic JSON option fields and positional arguments in the generated metadata. Focus on inline object types, arrays of option objects, unions/discriminated unions, and typed arrays.
+2. Promote a field to a structured control only when its declaration semantics are unambiguous; keep JSON for ambiguous overloads and retain the raw options editor.
+3. Add schema tests for the selected cases and browser tests for any new structured controls.
+4. Continue specialist result/plot workflows and binary import fixtures. Update `PROGRESS.md` and `HANDOFF.md` after each meaningful unit.
+
+Resume by fetching the branch ref before writing; use only `work/vue3-dashboard-foundation`. No main-branch writes and no PR merge.

@@ -256,3 +256,16 @@ Next action: inspect the push workflow for the latest branch HEAD. If pending, c
 ### Next autonomous work
 
 Audit the generated option and argument metadata for the 17 rStats.js entry points, then improve high-value input schemas and add parity tests. Preserve ambiguous overload fields as JSON unless the declarations support a safe narrower control. After that, continue specialist result/plot workflows and binary import fixtures. Do not claim complete API coverage from schema extraction alone.
+
+
+## Nested option GUI ↔ Formula parity — 2026-12-12
+
+- [x] Extended the recursive nested-option browser test: edit `regression.nls` `control.maxiter`, confirm the raw JSON object, switch to Formula mode and confirm the nested option is serialized, then return to GUI mode and confirm the value is restored.
+- [x] Corrected the declaration-kind inventory table. Exact raw option-field occurrences from the generator are: number 1,397; boolean 524; string 332; select/literal union 284; generic JSON 277; nested object 9 (total 2,823). The previous table had the select and JSON/object totals misattributed.
+- [x] Clarified remaining type work: 277 generic JSON option fields remain fallbacks; nine nested-object fields are exposed recursively. Inline object types and discriminated unions still require review.
+- [x] Feature/test commit: `4508c295b40d1f39b6482f02f045befb42bb515d`.
+- [x] GitHub Actions run `48909086473` passed: npm install, dependency audit, Node tests, Vite production build, **17/17 Playwright tests**, Pages artifact upload, and deployment. Build job `150419519305`; deploy job `150419895488`.
+
+### Next autonomous work
+
+Continue the generated metadata audit beyond the current nine nested-object controls: identify inline object/array/union option types that are currently generic JSON, and only promote them to structured controls when the declaration contract is unambiguous. Add schema-focused tests and preserve the raw JSON escape hatch. Then proceed to high-value specialist workflows and import-format fixtures.
