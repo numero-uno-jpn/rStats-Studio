@@ -118,3 +118,22 @@ export function createArimaSampleDataset() {
     rows: observations.map((row, i) => ({ __rowId: String(i + 1), Month: row.period, Value: row.value })),
   };
 }
+
+
+export function createEtsSampleDataset() {
+  const observations = Array.from({ length: 60 }, (_, i) => {
+    const year = 2021 + Math.floor(i / 12);
+    const month = String((i % 12) + 1).padStart(2, '0');
+    const seasonal = 1 + 0.16 * Math.sin((2 * Math.PI * i) / 12) + 0.05 * Math.cos((2 * Math.PI * i) / 6);
+    const value = (82 + 0.42 * i + 3.5 * Math.sin(i * 0.73)) * seasonal;
+    return { period: year + '-' + month, value: Number(value.toFixed(3)) };
+  });
+  return {
+    id: crypto.randomUUID(), name: 'Synthetic monthly ETS example', revision: 0,
+    variables: [
+      { id: 'period', name: 'Month', type: 'text', role: 'nominal', label: 'Monthly period' },
+      { id: 'value', name: 'Value', type: 'number', role: 'continuous', label: 'Observed value' },
+    ],
+    rows: observations.map((row, i) => ({ __rowId: String(i + 1), Month: row.period, Value: row.value })),
+  };
+}
