@@ -754,3 +754,17 @@ Audit and implement guided residual diagnostics using the pinned `checkresiduals
 ### Next autonomous task
 
 Implement rolling-origin forecast validation using rStats.js `tsCV()` and `accuracy()`. Confirm the callback contract and early-origin/failure behavior from the pinned 1.44.0 source/docs. Keep all fitting and scoring in rStats.js; provide concise model/horizon/window controls and localized metrics, with reference Node tests and Playwright coverage.
+
+
+## Rolling-origin ETS validation — verified checkpoint (2026-12-12)
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains draft and unmerged. Never modify/push `main`; do not merge PR #1 without explicit authorization.
+- Verified source head: `b9938abbddc6bc6155509b8f4aa8f8311c47b7a7`; documentation updates follow this checkpoint.
+- Guided rolling-origin validation uses rStats.js `tsCV()` and `accuracy()`. The callback refits ETS at each eligible origin using only the training prefix. Early origins return missing forecasts; failed fits are left missing. Horizon-specific ME/RMSE/MAE/MAPE/MASE are calculated by rStats.js, with MASE scaled from the initial training window.
+- GUI exposes series/order, frequency, horizon, initial window, ETS model code, damping, information criterion, Box–Cox, additive-only and admissibility controls. Results show forecast count, RMSE by horizon, and a localized accuracy table.
+- Node tests, Vite build, 45/45 Playwright tests, Pages artifact upload, and GitHub Pages deployment passed in run `48941973160`. Build job `150528870578`; deploy job `150529248791`.
+- Rolling-origin ETS validation is complete and deployed.
+
+### Next autonomous task
+
+Implement guided seasonal decomposition using rStats.js `stl()` and/or `mstl()`. Confirm minimum series length, missing-value handling/interpolation, and full public options from pinned 1.44.0 source/docs. Expose STL windows, degrees, jumps, robust iterations and seasonal period in GUI; render observed/seasonal/trend/remainder components. Keep all decomposition calculations in rStats.js and add Node plus Playwright coverage.
