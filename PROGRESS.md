@@ -347,3 +347,11 @@ Next: continue the option-type audit with high-value shapes that can be represen
 Implementation commits: e46caa16e175c9436e5a8825b833d1dd1ca8b01b (chart workflows), 672a98f7569418e3386839c5381891b7296c4b7a (eight-locale labels), 3ec31f137e1f2b6ebd74088a3219d3e3dcd2b075 (browser coverage).
 
 Next: inspect run #776. If green, record exact job results and proceed with the chart workflow's grouping/faceting and configuration gaps; if it fails, fix the precise test/build issue first.
+
+
+### Chart grouping follow-up — 2026-12-12
+
+- [x] Added categorical grouping to scatter and line charts using Observable Plot's fill/stroke and series grouping channels; no statistical values are computed in the component.
+- [x] Exposed the group selector for scatter and line charts and generalized the numeric-variable validation text in all eight locales.
+- [x] Added browser coverage for grouped scatter and line chart rendering.
+- [ ] CI verification pending on run #785 (48917350709), latest tested head ee224b63f39765806efab0b6bfef693ea2a76874.
