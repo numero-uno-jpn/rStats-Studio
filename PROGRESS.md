@@ -230,3 +230,16 @@ Next autonomous step: inspect the two option-kind conflicts and sample nested JS
 Implementation commits: `c73f538416b7bc0d406cd749e66c38fbb7c7f99d` (new recursive component), `e43385d496e5d239db16913195d83923798f0574` (API Workbench integration).
 
 Next autonomous step: run CI for the new branch head, fix any template/runtime issues, then add a browser test that edits a declaration-derived nested option and confirms the emitted options object retains the expected nested structure. Continue the 284 generic/nested option-field audit; do not infer unsupported fields from catalogue presence.
+
+
+## CI recovery and recursive-field selector fix — 2026-12-12
+
+- [x] Inspected failed GitHub Actions run 48908165606 at commit `ebd4e0a9b2213cc097835c5748948fae09d9aadf`; dependency install, Node tests, Vite build, and the other 16 browser tests passed.
+- [x] Identified the sole browser failure: the existing nested-option test intentionally selects child controls via `.api-option-child[data-option-key="maxiter"]`, but the new recursive component rendered every level only with `.api-option-field`.
+- [x] Updated `src/components/ApiOptionFields.vue` so nested descendants also retain the `.api-option-child` compatibility class. Root fields keep their existing class; nested field paths determine the additional class.
+- [ ] Re-run and verify the full browser suite and Pages deployment after commit `9d9b82f095e19beaad2647af95606042f1b90043`.
+- [ ] If CI passes, add a dedicated three-level nested-object fixture/test (if an actual rStats.js declaration exposes one); otherwise keep current declaration-driven recursive coverage and do not invent a schema fixture that implies library support.
+
+Recovery details: the failed run was not a build/compiler problem. Its only failure was a DOM class contract mismatch in `e2e/api-workbench.spec.js:79-90`; preserve both `.api-option-field` and `.api-option-child` selectors when refactoring nested controls. The full logs are available from GitHub Actions run 48908165606, job 150416420785.
+
+Next action: inspect the push workflow for the latest branch HEAD. If pending, continue independent repository inspection; when complete, fetch job logs and address any failures before starting a new feature.
