@@ -56,7 +56,7 @@ export function createAnalysisDependencies({
   const resolver = knownSections.get(section);
   const inferred = resolver ? resolver(options) : null;
   const resolvedColumns = columnIds ?? inferred;
-  const flattenedColumns = Array.isArray(resolvedColumns) ? resolvedColumns.flat(Infinity) : null;
+  const flattenedColumns = Array.isArray(resolvedColumns) ? resolvedColumns.flat(Infinity).filter((id) => typeof id === 'string' && id.length > 0) : null;
   const canProve = Array.isArray(flattenedColumns)
     && flattenedColumns.length > 0
     && flattenedColumns.every((id) => typeof id === 'string' && dataset?.variables?.some((variable) => variable.id === id));
