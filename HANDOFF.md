@@ -422,10 +422,15 @@ Resume with the remaining lossless option-editor opportunities; do not force amb
 - The /plot module is loaded lazily through loadRStatsPlot(); Observable Plot renders the returned layers.curve, layers.steps, and layers.points/line. Data are filtered to finite numeric observations; at least two are required.
 - Labels and validation messages were added for en, ja, zh, ko, es, de, fr, and pt-BR.
 - Browser test added for the three chart types and Japanese option labels.
-- Verification: CI run #776 (48917206005) is queued/in progress. Do not claim success until build, Node tests, Playwright, and Pages deployment are all checked.
+- Verification: CI run #788 (48917381200) passed completely. Node tests, Vite build, Playwright browser tests, Pages artifact upload, and deployment all succeeded. Build job 150447673161 and deploy job 150448125117 both concluded success.
 - Resume: inspect run #776; repair any failures. After green, implement chart grouping/faceting and remaining configuration gaps, with tests and progress updates.
 
 
 ### Chart grouping follow-up
 
-Scatter and line charts now expose an optional categorical Group by selector. Scatter points are colored by the selected category; line series are split by category. Numeric validation copy is generic and translated in all eight locales. Browser coverage checks grouped scatter and line rendering. Latest branch head at this note: ee224b63f39765806efab0b6bfef693ea2a76874. CI run #785 (48917350709) is queued; verify before claiming completion.
+Scatter and line charts now expose an optional categorical Group by selector. Scatter points are colored by the selected category; line series are split by category. Numeric validation copy is generic and translated in all eight locales. Browser coverage checks grouped scatter and line rendering. Latest tested branch snapshot: c6f77e5376c1cbf5d4052c851127fd4718e2281c. CI run #788 (48917381200) passed Node tests, production build, Playwright, artifact upload, and Pages deployment.
+
+
+### Verified chart workflows and next task
+
+CI run #788 (48917381200) is fully green: build job 150447673161 and deploy job 150448125117 succeeded. The tested snapshot includes density, ECDF, normal Q–Q, and grouped scatter/line workflows. Resume by fixing the group selector so the explicit None choice remains selected, then add axis-scale controls (linear/log/sqrt/symlog) with safe validation, translations across all eight locales, and Playwright coverage. Statistical computations must remain in rStats.js.
