@@ -262,7 +262,7 @@ test('numeric literal unions preserve numeric values in the typed select', async
   await openApiWorkbench(page);
   await page.locator('.api-area-select select').selectOption('tests');
   await page.locator('.api-search input').fill('survfit');
-  await page.locator('.api-method').filter({ hasText: /^survfit/ }).click();
+  await page.getByRole('button', { name:'survfit Guided' }).click();
   const ctype = page.locator('.api-option-field[data-option-key="ctype"]');
   await ctype.locator('[data-option-enabled="ctype"]').check();
   const select = ctype.locator('select');
@@ -279,7 +279,7 @@ test('boolean-or-vector options preserve the selected primitive branch', async (
   await page.locator('.api-method').filter({ hasText: /^prcomp/ }).click();
   const center = page.locator('.api-option-field[data-option-key="center"]');
   await center.locator('[data-option-enabled="center"]').check();
-  const branch = center.locator('select');
+  const branch = center.locator('select').first();
   await expect(branch).toHaveValue('boolean');
   await branch.selectOption('array');
   await expect(center.locator('.api-array-editor')).toBeVisible();
