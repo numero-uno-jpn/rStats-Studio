@@ -701,3 +701,27 @@ test('seasonal decomposition renders MSTL and STL components with Japanese local
   await expect(results).toContainText('季節分解の結果');
   await expect(results).toContainText('季節成分');
 });
+
+
+test('stationarity analysis displays non-seasonal and seasonal differencing recommendations', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('stationarity test');
+  await page.locator('.sidebar').getByRole('button', { name: 'Stationarity and differencing', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic monthly stationarity example' }).click();
+  await expect(page.locator('#station-value-variable')).toHaveValue('value');
+  await expect(page.locator('#station-frequency')).toHaveValue('12');
+  await expect(page.locator('#station-d-test')).toHaveValue('kpss');
+  const run = page.getByRole('button', { name: /Run analysis/ });
+  await expect(run).toBeEnabled();
+  await run.click();
+  await expect.poll(async () => (await page.locator('.station-results').count()) + (await page.locator('.error-banner').count()), { timeout:30000 }).toBeGreaterThan(0);
+  const error = page.locator('.error-banner');
+  if (await error.count()) throw new Error('Stationarity analysis failed: ' + (await error.textContent()));
+  const results = page.locator('.station-results');
+  await expect(results).toBeVisible();
+  await expect(results).toContainText('Suggested non-seasonal differencing');
+  await expect(results).toContainText('Suggested seasonal differencing');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('差分次数の推奨');
+  await expect(results).toContainText('非季節差分の推奨次数');
+});
