@@ -7,10 +7,13 @@ const props = defineProps({
   initialWindow: { type: Number, required: true },
   horizon: { type: Number, required: true },
   model: { type: String, required: true },
+  family: { type: String, default: 'ets' },
+  mode: { type: String, default: 'manual' },
   orderName: { type: String, default: '' },
   locale: { type: String, default: 'en' },
 });
 const t = computed(() => createTranslator(props.locale));
+const modelLabel = computed(() => props.family === 'arima' && props.mode === 'auto' ? t.value('tscvAutomaticArima') + ' · ' + props.model : props.model);
 const nf = computed(() => new Intl.NumberFormat(props.locale, { maximumFractionDigits:4 }));
 const fmt = (value) => Number.isFinite(value) ? nf.value.format(value) : '—';
 const chart = computed(() => {
@@ -29,7 +32,7 @@ const validForecasts = computed(() => props.errors.flat().filter(Number.isFinite
   <section class="tscv-results" aria-labelledby="tscv-results-title">
     <h3 id="tscv-results-title">{{ t('tscvResultsTitle') }}</h3>
     <dl class="tscv-stats">
-      <div><dt>{{ t('etsModel') }}</dt><dd>{{ model }}</dd></div>
+      <div><dt>{{ t('etsModel') }}</dt><dd>{{ modelLabel }}</dd></div>
       <div><dt>{{ t('tscvInitialWindow') }}</dt><dd>{{ initialWindow }}</dd></div>
       <div><dt>{{ t('etsForecastHorizon') }}</dt><dd>{{ horizon }}</dd></div>
       <div><dt>{{ t('tscvValidForecasts') }}</dt><dd>{{ validForecasts }}</dd></div>
