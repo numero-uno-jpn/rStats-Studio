@@ -133,6 +133,19 @@ const networkMetaTranslations = {
 };
 for (const [code, labels] of Object.entries(networkMetaTranslations)) Object.assign(translations[code], labels);
 
+
+const networkMetaValidationTranslations = {
+  en: { networkTreatmentMissing:'Every retained contrast must specify both treatments.', networkDisconnected:'The treatment network is disconnected; connect all treatments through study comparisons.' },
+  ja: { networkTreatmentMissing:'解析に含める各比較では、2つの治療を指定してください。', networkDisconnected:'治療ネットワークが連結していません。研究間比較を通じてすべての治療を接続してください。' },
+  zh: { networkTreatmentMissing:'每项纳入分析的对比都必须指定两种治疗。', networkDisconnected:'治疗网络不连通；请通过研究比较连接所有治疗。' },
+  ko: { networkTreatmentMissing:'분석에 포함되는 각 비교에는 두 치료가 모두 지정되어야 합니다.', networkDisconnected:'치료 네트워크가 연결되어 있지 않습니다. 연구 비교를 통해 모든 치료를 연결하세요.' },
+  es: { networkTreatmentMissing:'Cada comparación incluida debe especificar ambos tratamientos.', networkDisconnected:'La red de tratamientos no está conectada; conecte todos los tratamientos mediante comparaciones de estudios.' },
+  de: { networkTreatmentMissing:'Für jeden berücksichtigten Vergleich müssen beide Behandlungen angegeben sein.', networkDisconnected:'Das Behandlungsnetz ist nicht zusammenhängend; verbinden Sie alle Behandlungen über Studienvergleiche.' },
+  fr: { networkTreatmentMissing:'Chaque comparaison retenue doit préciser les deux traitements.', networkDisconnected:'Le réseau de traitements est déconnecté ; reliez tous les traitements par des comparaisons d’études.' },
+  'pt-BR': { networkTreatmentMissing:'Cada comparação incluída deve especificar os dois tratamentos.', networkDisconnected:'A rede de tratamentos está desconectada; conecte todos os tratamentos por meio das comparações dos estudos.' },
+};
+for (const [code, labels] of Object.entries(networkMetaValidationTranslations)) Object.assign(translations[code], labels);
+
 export function createTranslator(locale) {
   const dictionary = translations[locale] || en;
   return (key) => dictionary[key] ?? en[key] ?? key;
