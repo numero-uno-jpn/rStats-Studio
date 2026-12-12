@@ -489,3 +489,15 @@ CI run #788 (48917381200) is fully green: build job 150447673161 and deploy job 
 - CI run #902 (48922171268) fully green: Node tests, build, 31 Playwright tests, Pages artifact upload, and deployment. Build job 150463781537; deploy job 150464266524.
 - Earlier browser failures were test selectors/timing only; final run verified the plot and risk table.
 - Next: Cox proportional-hazards model workflow (coxph) with covariate/formula controls and diagnostics, distinct from Kaplan–Meier estimation.
+
+
+### Cox proportional-hazards workflow — verified CI #939
+
+- Latest tested head: f1bfb11332596d7f58d0331c1203f5b218c3e540.
+- New catalogue method `coxph`, separate from Kaplan–Meier `survival`.
+- GUI controls: time, event status, covariates, optional strata, Efron/Breslow ties, confidence level, robust variance. Formula is generated from selections but remains directly editable.
+- The rStats.js formula parser rejects backtick-quoted names. The app therefore maps each worksheet variable to a stable formula alias v1…vN and displays the alias-to-column mapping; the formula frame uses identical keys. This preserves support for arbitrary worksheet column names without relying on unsupported quoting.
+- Fits via rStats.js coxph(); forest data via coxphForestData(). Dedicated component shows HR forest plot and coefficient/HR/CI/p table plus n/events.
+- Eight locales covered.
+- CI run #939 (48923848603) fully green: Node tests, build, all 32 Playwright tests, Pages artifact upload, deployment. Build job 150469384010; deploy job 150469770203.
+- Next: add cox.zph proportional-hazards diagnostics from the fitted Cox result, with test table and residual visualization.
