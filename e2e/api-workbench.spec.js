@@ -17,7 +17,7 @@ test('API workbench runs a direct formula against the current worksheet', async 
 
 test('GUI formula and data bindings can feed a previous model into Formula mode', async ({ page }) => {
   await openApiWorkbench(page);
-  await page.locator('.api-area-select select').selectOption('regression');
+  await page.locator('.api-area-select select').selectOption('tests');
   await page.locator('.api-search input').fill('lm');
   await page.locator('.api-method').filter({ hasText: /^lm/ }).click();
 
