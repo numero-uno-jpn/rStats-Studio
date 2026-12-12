@@ -1,5 +1,6 @@
 function classify(value) {
   if (value === null || value === undefined || (typeof value === 'string' && value.trim() === '')) return { kind: 'missing' };
+  if (typeof value !== 'number' && typeof value !== 'string') return { kind: 'invalid' };
   const number = Number(value);
   return Number.isFinite(number) ? { kind: 'valid', value: number } : { kind: 'invalid' };
 }
