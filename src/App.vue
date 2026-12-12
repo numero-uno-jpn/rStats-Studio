@@ -425,7 +425,7 @@ function formatMetaSubgroupSummary(fit, localeCode, exponentiate, subgroupName) 
     t('metaBetweenSubgroupCommon') + ': Q = ' + raw(fit['Q.b.common']) + ', df = ' + fit['df.Q.b'] + ', p = ' + p(fit['pval.Q.b.common']),
     t('metaBetweenSubgroupRandom') + ': Q = ' + raw(fit['Q.b.random']) + ', df = ' + fit['df.Q.b'] + ', p = ' + p(fit['pval.Q.b.random']),
     t('metaWithinSubgroupQ') + ': ' + raw(fit['Q.w.common']) + '  |  ' + t('tauSquared') + ': ' + raw(fit.tau2),
-    ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\\n');
+    ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
 }
 function formatNetworkMetaSummary(fit, localeCode, exponentiate) {
   const t = createTranslator(localeCode);
