@@ -432,7 +432,7 @@ function formatMetaInfluenceSummary(overall, influence, baujat, studyLabels, loc
   return [t('meta-influence'), t('metaInfluenceBaseline') + ': ' + fmt(overall['TE.' + key]) + ' (' + fmt(overall['lower.' + key]) + ', ' + fmt(overall['upper.' + key]) + ')',
     t('metaInfluencePooled') + ': ' + t(pooled === 'random' ? 'metaRandom' : 'metaCommon'),
     [t('metaInfluenceOmittedStudy'), t('estimate'), t('standardError'), t('lowerCI'), t('upperCI'), t('tauSquared'), t('iSquared')].join('  | '),
-    ...rows, '', t('metaBaujatTitle'), [t('study'), t('metaBaujatQContribution'), t('metaBaujatEffectInfluence')].join('  | '), ...points].join('\\n');
+    ...rows, '', t('metaBaujatTitle'), [t('study'), t('metaBaujatQContribution'), t('metaBaujatEffectInfluence')].join('  | '), ...points].join('\n');
 }
 function formatPublicationBiasSummary(test, trimfill, localeCode, exponentiate, method) {
   const t = createTranslator(localeCode);
@@ -1138,7 +1138,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
       </aside>
       <div class="results-card">
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button></div></div>
