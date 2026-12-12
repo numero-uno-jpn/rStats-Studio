@@ -12,6 +12,8 @@ const chartType = ref('histogram');
 const xVariableId = ref('');
 const yVariableId = ref('');
 const groupVariableId = ref('');
+const xScale = ref('linear');
+const yScale = ref('linear');
 const chartError = ref('');
 const chartStatus = ref('idle');
 let renderVersion = 0;
@@ -34,8 +36,8 @@ function initializeVariables() {
   if (!yVariableId.value || !numericVariables.value.some((v) => v.id === yVariableId.value)) {
     yVariableId.value = numericVariables.value[1]?.id || numericVariables.value[0]?.id || '';
   }
-  if (!groupVariableId.value || !categoricalVariables.value.some((v) => v.id === groupVariableId.value)) {
-    groupVariableId.value = categoricalVariables.value[0]?.id || '';
+  if (groupVariableId.value && !categoricalVariables.value.some((v) => v.id === groupVariableId.value)) {
+    groupVariableId.value = '';
   }
 }
 
@@ -66,16 +68,21 @@ async function renderChart() {
     let xLabel = xVariable.value?.label || xVariable.value?.name || '';
     let yLabel = yVariable.value?.label || yVariable.value?.name || '';
     let needsNumericX = false;
+    let xScaleValues = [];
+    let yScaleValues = [];
     if (chartType.value === 'histogram') {
       if (!xVariable.value || !['number', 'integer'].includes(xVariable.value.type)) throw new Error(t.value('chartNeedsNumericX'));
       needsNumericX = true;
       const values = data.filter((row) => Number.isFinite(Number(row[xVariable.value.name])) && row[xVariable.value.name] !== null);
+      xScaleValues = values.map((row) => Number(row[xVariable.value.name]));
       marks = [Plot.rectY(values, Plot.binX({ y: 'count' }, { x: xVariable.value.name, thresholds: 30 })), Plot.ruleY([0])];
+      yScaleValues = values.map((row) => Number(row[xVariable.value.name]));
       yLabel = t.value('count');
     } else if (chartType.value === 'density' || chartType.value === 'ecdf' || chartType.value === 'qq') {
       if (!xVariable.value) throw new Error(t.value('chartNeedsNumericX'));
       const values = data.map((row) => row[xVariable.value.name]).filter((value) => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))).map(Number);
       if (values.length < 2) throw new Error(t.value('chartNeedsTwoObservations'));
+      xScaleValues = values;
       if (!rStatsPlotModule) rStatsPlotModule = await loadRStatsPlot();
       const plotData = chartType.value === 'density'
         ? rStatsPlotModule.densityPlotData(values)
@@ -83,12 +90,16 @@ async function renderChart() {
           ? rStatsPlotModule.ecdfPlotData(values)
           : rStatsPlotModule.qqPlotData(values);
       if (chartType.value === 'density') {
+        yScaleValues = plotData.layers.curve.map((point) => Number(point.y));
         marks = [Plot.areaY(plotData.layers.curve, { x: 'x', y: 'y', fill: 'currentColor', fillOpacity: 0.12 }), Plot.line(plotData.layers.curve, { x: 'x', y: 'y' })];
         yLabel = plotData.meta?.yLabel || t.value('density');
       } else if (chartType.value === 'ecdf') {
+        yScaleValues = plotData.layers.steps.map((point) => Number(point.y));
         marks = [Plot.line(plotData.layers.steps, { x: 'x', y: 'y', curve: 'step-after' })];
         yLabel = plotData.meta?.yLabel || t.value('cumulativeProbability');
       } else {
+        xScaleValues = plotData.layers.points.map((point) => Number(point.x));
+        yScaleValues = plotData.layers.points.map((point) => Number(point.y));
         marks = [Plot.dot(plotData.layers.points, { x: 'x', y: 'y' }), Plot.line(plotData.layers.line, { x: 'x', y: 'y', stroke: 'currentColor' })];
         xLabel = t.value('theoreticalQuantile');
         yLabel = xVariable.value.label || xVariable.value.name;
@@ -100,19 +111,30 @@ async function renderChart() {
       yLabel = t.value('count');
     } else if (chartType.value === 'box') {
       if (!yVariable.value || !groupVariable.value) throw new Error(t.value('chartNeedsGroupAndY'));
-      marks = [Plot.boxY(data.filter((row) => Number.isFinite(Number(row[yVariable.value.name])) && row[yVariable.value.name] !== null), { x: groupVariable.value.name, y: yVariable.value.name })];
+      const valid = data.filter((row) => Number.isFinite(Number(row[yVariable.value.name])) && row[yVariable.value.name] !== null);
+      yScaleValues = valid.map((row) => Number(row[yVariable.value.name]));
+      marks = [Plot.boxY(valid, { x: groupVariable.value.name, y: yVariable.value.name })];
       xLabel = groupVariable.value.label || groupVariable.value.name;
     } else if (chartType.value === 'scatter') {
       if (!xVariable.value || !yVariable.value || xVariable.value.id === yVariable.value.id) throw new Error(t.value('chartNeedsTwoNumeric'));
       needsNumericX = true;
       const valid = data.filter((row) => Number.isFinite(Number(row[xVariable.value.name])) && Number.isFinite(Number(row[yVariable.value.name])) && row[xVariable.value.name] !== null && row[yVariable.value.name] !== null);
+      xScaleValues = valid.map((row) => Number(row[xVariable.value.name]));
+      yScaleValues = valid.map((row) => Number(row[yVariable.value.name]));
       marks = [Plot.dot(valid, { x: xVariable.value.name, y: yVariable.value.name, ...(groupVariable.value ? { fill: groupVariable.value.name } : {}) })];
     } else if (chartType.value === 'line') {
       if (!xVariable.value || !yVariable.value || xVariable.value.id === yVariable.value.id) throw new Error(t.value('chartNeedsTwoNumeric'));
       needsNumericX = true;
       const valid = data.filter((row) => Number.isFinite(Number(row[xVariable.value.name])) && Number.isFinite(Number(row[yVariable.value.name])) && row[xVariable.value.name] !== null && row[yVariable.value.name] !== null);
+      xScaleValues = valid.map((row) => Number(row[xVariable.value.name]));
+      yScaleValues = valid.map((row) => Number(row[yVariable.value.name]));
       marks = [Plot.line(valid, { x: xVariable.value.name, y: yVariable.value.name, ...(groupVariable.value ? { z: groupVariable.value.name, stroke: groupVariable.value.name } : {}) }), Plot.dot(valid, { x: xVariable.value.name, y: yVariable.value.name, r: 2, ...(groupVariable.value ? { fill: groupVariable.value.name } : {}) })];
     }
+    const validateScale = (values, scale, axis) => {
+      if (scale === 'log' && values.some((value) => Number.isFinite(value) && value <= 0)) throw new Error(t.value('chartLogScalePositive').replace('{axis}', axis));
+    };
+    validateScale(xScaleValues, xScale.value, t.value('xAxis'));
+    validateScale(yScaleValues, yScale.value, t.value('yAxis'));
     if (version !== renderVersion || !host.value) return;
     const svg = Plot.plot({
       width,
@@ -120,8 +142,8 @@ async function renderChart() {
       marginLeft: 58,
       marginBottom: 52,
       grid: true,
-      x: { label: xLabel, ...(needsNumericX ? { nice: true } : {}) },
-      y: { label: yLabel, nice: true },
+      x: { label: xLabel, ...(needsNumericX ? { nice: true, type: xScale.value } : {}) },
+      y: { label: yLabel, nice: true, type: yScale.value },
       marks,
     });
     svg.setAttribute('role', 'img');
@@ -148,7 +170,7 @@ function downloadChart() {
   URL.revokeObjectURL(url);
 }
 
-watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, props.locale], renderChart);
+watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, xScale.value, yScale.value, props.locale], renderChart);
 function handleResize() { renderChart(); }
 onMounted(() => { renderChart(); window.addEventListener('resize', handleResize); });
 onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); renderVersion += 1; host.value?.replaceChildren(); });
@@ -165,6 +187,8 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
       <label v-if="chartType !== 'box'"><span>{{ t('xAxis') }}</span><select v-model="xVariableId"><option v-for="v in (chartType === 'bar' ? barVariables : numericVariables)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
       <label v-if="['scatter','line','box'].includes(chartType)"><span>{{ t('yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
       <label v-if="['box', 'scatter', 'line'].includes(chartType)"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+      <label v-if="!['bar', 'box'].includes(chartType)"><span>{{ t('xScale') }}</span><select v-model="xScale"><option value="linear">{{ t('scaleLinear') }}</option><option value="log">{{ t('scaleLog') }}</option><option value="sqrt">{{ t('scaleSqrt') }}</option><option value="symlog">{{ t('scaleSymlog') }}</option></select></label>
+      <label><span>{{ t('yScale') }}</span><select v-model="yScale"><option value="linear">{{ t('scaleLinear') }}</option><option value="log">{{ t('scaleLog') }}</option><option value="sqrt">{{ t('scaleSqrt') }}</option><option value="symlog">{{ t('scaleSymlog') }}</option></select></label>
     </div>
     <div ref="host" class="chart-plot" :aria-busy="chartStatus==='loading'"></div>
     <p v-if="chartError" class="chart-error" role="alert">{{ chartError }}</p>
