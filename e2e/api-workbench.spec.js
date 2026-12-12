@@ -80,7 +80,7 @@ test('nested option controls expose child settings and update the raw options ob
   await openApiWorkbench(page);
   await page.locator('.api-area-select select').selectOption('tests');
   await page.locator('.api-search input').fill('coxph');
-  await page.locator('.api-method').filter({ hasText: /^coxph/ }).click();
+  await page.locator('.api-method').first().click();
   const control = page.locator('.api-option-field[data-option-key="control"]');
   await expect(control.locator('.api-option-nested')).toBeVisible();
   const eps = control.locator('.api-option-child[data-option-key="eps"] input[type="number"]');
