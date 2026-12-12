@@ -30,6 +30,7 @@ import { validateDataset } from './data/validation.js';
 import { toAnalysisData } from './services/analysisData.js';
 import { buildFrequencyTable } from './services/frequencies.js';
 import { loadRStats, loadRStatsPlot, loadRStatsTimeSeries, runShapiroWilk, summarize } from './services/rstats.js';
+import { formatPValue } from './services/statistical-format.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 
 const dataset = ref(createSampleDataset());
@@ -1876,7 +1877,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           </div>
           <div v-if="selectedNormality" class="worksheet-normality">
             <strong>{{ t('shapiroWilk') }}</strong>
-            <span v-if="selectedNormality.available">W = {{ formatNumber(selectedNormality.result.statistic) }} · {{ t('p') }} = {{ formatNumber(selectedNormality.result.pValue) }}</span>
+            <span v-if="selectedNormality.available">W = {{ formatNumber(selectedNormality.result.statistic) }} · {{ t('p') }} = {{ formatPValue(selectedNormality.result.pValue, locale) }}</span>
             <span v-else>{{ t(selectedNormality.reason === 'constant' ? 'normalityConstant' : 'normalitySampleSize') }}</span>
             <p>{{ t('normalityHint') }}</p>
           </div>
@@ -2390,7 +2391,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
           <div v-if="analysisResult.result.kind==='descriptives' && analysisResult.result.normality" class="worksheet-normality">
             <strong>{{ t('shapiroWilk') }}</strong>
-            <span v-if="analysisResult.result.normality.available">W = {{ formatNumber(analysisResult.result.normality.result.statistic) }} · {{ t('p') }} = {{ formatNumber(analysisResult.result.normality.result.pValue) }}</span>
+            <span v-if="analysisResult.result.normality.available">W = {{ formatNumber(analysisResult.result.normality.result.statistic) }} · {{ t('p') }} = {{ formatPValue(analysisResult.result.normality.result.pValue, locale) }}</span>
             <span v-else>{{ t(analysisResult.result.normality.reason === 'constant' ? 'normalityConstant' : 'normalitySampleSize') }}</span>
             <p>{{ t('normalityHint') }}</p>
           </div>
