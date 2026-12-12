@@ -284,6 +284,13 @@ test('generated declaration metadata provides signatures and option fields', () 
   assert.equal(robustInit?.type, 'stringOrArray');
   assert.equal(robustInit?.itemKind, 'number');
   assert.deepEqual(robustInit?.suggestions, ['ls','lts']);
+  const bsBoundaryKnots = getGeneratedOptionSchema('smoothing','bs')?.fields.find((field) => field.key === 'boundaryKnots');
+  assert.equal(bsBoundaryKnots?.type, 'array');
+  assert.equal(bsBoundaryKnots?.itemKind, 'number');
+  const nsBoundaryKnots = getGeneratedOptionSchema('smoothing','ns')?.fields.find((field) => field.key === 'boundaryKnots');
+  assert.equal(nsBoundaryKnots?.type, 'array');
+  assert.equal(nsBoundaryKnots?.itemKind, 'number');
+
   const lmerAnovaType = getGeneratedOptionSchema('mixed','lmerAnova')?.fields.find((field) => field.key === 'type');
   assert.equal(lmerAnovaType?.type, 'select');
   assert.deepEqual(lmerAnovaType?.options.map((option) => option.value), ['I','II','III',1,2,3]);
