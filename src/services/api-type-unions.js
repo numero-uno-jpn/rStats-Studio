@@ -38,9 +38,7 @@ export function classifySimpleUnionBranches(branches) {
     ['null|string', 'nullableString'],
     ['boolean|null', 'nullableBoolean'],
     ['number|readonly number[]', 'numberOrArray'],
-    ['number|string[]', 'json'],
     ['readonly string[]|string', 'stringOrArray'],
-    ['boolean|number', 'json'],
   ]);
   return supported.get(key) || null;
 }
