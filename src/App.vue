@@ -418,13 +418,14 @@ function formatMetaRegressionSummary(fit, localeCode, exponentiate, moderatorNam
     t('tauSquared') + ': ' + nf.format(fit.tau2) + '  |  ' + t('iSquared') + ': ' + nf.format(fit.I2) + '%  |  ' + t('metaR2') + ': ' + (Number.isFinite(fit.R2) ? nf.format(fit.R2) + '%' : '—'),
     ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
 }
-function formatPublicationBiasSummary(test, trimfill, localeCode, exponentiate) {
+function formatPublicationBiasSummary(test, trimfill, localeCode, exponentiate, method) {
   const t = createTranslator(localeCode);
   const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
   const fmt = (value) => Number.isFinite(value) ? nf.format(exponentiate ? Math.exp(value) : value) : '—';
   const raw = (value) => Number.isFinite(value) ? nf.format(value) : '—';
   const p = (value) => Number.isFinite(value) ? (value < 0.001 ? '<0.001' : nf.format(value)) : '—';
-  const lines = [t('publication-bias'), test.method, t('metaBiasStatistic') + ': ' + raw(test.statistic) + '  |  ' + t('degreesFreedom') + ': ' + (test.df === null ? '—' : test.df) + '  |  p = ' + p(test.pValue),
+  const methodLabel = t(method === 'Begg' ? 'metaBiasBegg' : method === 'Thompson' ? 'metaBiasThompson' : 'metaBiasEgger');
+  const lines = [t('publication-bias'), methodLabel, t('metaBiasStatistic') + ': ' + raw(test.statistic) + '  |  ' + t('degreesFreedom') + ': ' + (test.df === null ? '—' : test.df) + '  |  p = ' + p(test.pValue),
     t('metaBiasEstimateAndSe') + ': ' + raw(test.estimate[0]) + '  |  ' + raw(test.estimate[1])];
   if (trimfill) lines.push('', t('metaTrimfill'), t('metaTrimfillAdded') + ': ' + trimfill.k0 + '  |  ' + t('metaTrimfillSide') + ': ' + t(trimfill.side === 'left' ? 'metaTrimfillLeft' : 'metaTrimfillRight') + '  |  ' + t('studies') + ': ' + trimfill.meta.k,
     t('metaCommon') + ': ' + fmt(trimfill.meta['TE.common']) + ' (' + fmt(trimfill.meta['lower.common']) + ', ' + fmt(trimfill.meta['upper.common']) + ')',
@@ -663,8 +664,8 @@ async function runAnalysis() {
         if (!Number.isInteger(maxiter) || maxiter < 1) throw new Error(t('metaBiasMaxiterInvalid'));
         trimfill = api.tests.trimfill(overall, { ...metaOptions, maxiter, ...(metaBiasSide.value === 'auto' ? {} : { side: metaBiasSide.value }) });
       }
-      result = { kind: 'publication-bias', values: biasTest, trimfill, exponentiate: metaBiasExponentiate.value,
-        formatted: formatPublicationBiasSummary(biasTest, trimfill, locale.value, metaBiasExponentiate.value) };
+      result = { kind: 'publication-bias', values: biasTest, trimfill, method: metaBiasMethod.value, exponentiate: metaBiasExponentiate.value,
+        formatted: formatPublicationBiasSummary(biasTest, trimfill, locale.value, metaBiasExponentiate.value, metaBiasMethod.value) };
     } else if (section.value === 'meta-subgroup') {
       const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
       const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
@@ -840,7 +841,7 @@ async function runAnalysis() {
       throw new Error(t('comingSoon'));
     }
     result.formattedByLocale = result.kind === 'publication-bias'
-      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatPublicationBiasSummary(result.values, result.trimfill, code, result.exponentiate)]))
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatPublicationBiasSummary(result.values, result.trimfill, code, result.exponentiate, result.method)]))
       : result.kind === 'meta-subgroup'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMetaSubgroupSummary(result.values, code, result.exponentiate, result.subgroupName)]))
       : result.kind === 'meta-regression'
@@ -1086,7 +1087,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div>
         <template v-if="analysisResult&&!stale">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
-          <PublicationBiasResults v-if="analysisResult.result.kind==='publication-bias'" :test="analysisResult.result.values" :trimfill="analysisResult.result.trimfill" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
+          <PublicationBiasResults v-if="analysisResult.result.kind==='publication-bias'"  :test="analysisResult.result.values" :trimfill="analysisResult.result.trimfill" :method="analysisResult.result.method" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <MetaSubgroupResults v-if="analysisResult.result.kind==='meta-subgroup'" :fit="analysisResult.result.values" :subgroup-name="analysisResult.result.subgroupName" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <MetaRegressionResults v-if="analysisResult.result.kind==='meta-regression'" :fit="analysisResult.result.values" :moderator-name="analysisResult.result.moderatorName" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <NetworkMetaResults v-if="analysisResult.result.kind==='network-meta'" :fit="analysisResult.result.values" :graph-data="analysisResult.result.graphData" :ranking="analysisResult.result.ranking" :split="analysisResult.result.split" :league="analysisResult.result.league" :small-values="analysisResult.result.smallValues" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
