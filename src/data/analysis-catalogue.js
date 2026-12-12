@@ -34,6 +34,14 @@ export const analysisCatalogue = [
       { id: 'regression', terms: ['linear model', 'predict', 'slope', 'least squares', '回帰', '予測', '説明変数', '最小二乗'] },
     ],
   },
+  {
+    id: 'survival',
+    labelKey: 'categorySurvival',
+    icon: '⌛',
+    methods: [
+      { id: 'survival', terms: ['kaplan meier', 'survival curve', 'censored', 'time to event', '生存時間', 'カプランマイヤー', '打ち切り', 'イベント'] },
+    ],
+  },
 ];
 
 export function searchAnalysisCatalogue(groups, query, translate) {
