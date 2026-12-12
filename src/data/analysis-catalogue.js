@@ -32,6 +32,7 @@ export const analysisCatalogue = [
     icon: 'ƒ',
     methods: [
       { id: 'regression', terms: ['linear model', 'predict', 'slope', 'least squares', '回帰', '予測', '説明変数', '最小二乗'] },
+      { id: 'glm', terms: ['generalized linear model', 'logistic regression', 'poisson regression', 'binomial', 'logit', '一般化線形モデル', 'ロジスティック回帰', 'ポアソン回帰'] },
     ],
   },
   {
