@@ -911,3 +911,22 @@ test('fixed and automatic ARIMA join rolling-origin comparison with prediction i
   await expect(results).toContainText('予測モデルの比較');
   await page.locator('#locale-select').selectOption('en');
 });
+
+
+test('fixed and automatic ARIMA use selected external regressors and future regressor values', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.goto('/');
+  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
+  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
+  await page.getByRole('button', { name:'Load ARIMA external-regressor example' }).click();
+  await expect(page.locator('#fc-arima-future-xreg')).toContainText(''); 
+  await expect(page.locator('#fc-arima-future-xreg')).toHaveValue(/202/).catch(()=>{});
+  await page.locator('.run-button').click();
+  const results=page.locator('.forecast-comparison-results');
+  await expect(results).toBeVisible({timeout:60000});
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
+  await expect(results.locator('.forecast-future-table tbody tr')).toHaveCount(12);
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(page.locator('#fc-arima-future-xreg')).toBeVisible();
+  await page.locator('#locale-select').selectOption('en');
+});

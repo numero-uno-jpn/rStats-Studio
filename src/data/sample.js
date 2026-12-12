@@ -196,3 +196,34 @@ export function createTslmSampleDataset() {
     rows:observations.map((row,i)=>({__rowId:String(i+1),Month:row.period,Value:row.value})),
   };
 }
+
+
+export function createArimaXregSampleDataset() {
+  const observations = Array.from({ length:48 }, (_, i) => {
+    const year = 2020 + Math.floor(i / 12);
+    const month = String((i % 12) + 1).padStart(2, '0');
+    const marketing = 4 + 1.4 * Math.sin((2 * Math.PI * i) / 12) + 0.35 * Math.cos(i * 0.7);
+    const price = 18 + 0.16 * i + 0.65 * Math.cos((2 * Math.PI * i) / 6);
+    const value = 58 + 0.38 * i + 2.2 * marketing - 0.72 * price + 3.5 * Math.sin((2 * Math.PI * i) / 12) + 0.45 * Math.cos(i * 1.31);
+    return { period:year+'-'+month, value:Number(value.toFixed(4)), marketing:Number(marketing.toFixed(4)), price:Number(price.toFixed(4)) };
+  });
+  return {
+    id:crypto.randomUUID(), name:'Synthetic ARIMA external-regressor example', revision:0,
+    variables:[
+      {id:'period',name:'Month',type:'text',role:'nominal',label:'Monthly period'},
+      {id:'value',name:'Value',type:'number',role:'continuous',label:'Observed value'},
+      {id:'marketing',name:'Marketing',type:'number',role:'continuous',label:'Marketing index'},
+      {id:'price',name:'Price',type:'number',role:'continuous',label:'Price index'},
+    ],
+    rows:observations.map((row,i)=>({__rowId:String(i+1),Month:row.period,Value:row.value,Marketing:row.marketing,Price:row.price})),
+  };
+}
+
+export function createArimaXregFutureValues() {
+  return Array.from({length:6},(_,step)=>{
+    const i=48+step;
+    const marketing=4+1.4*Math.sin((2*Math.PI*i)/12)+0.35*Math.cos(i*0.7);
+    const price=18+0.16*i+0.65*Math.cos((2*Math.PI*i)/6);
+    return [marketing,price].map(value=>value.toFixed(4)).join(', ');
+  }).join('\\n');
+}

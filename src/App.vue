@@ -22,7 +22,7 @@ import ForecastComparisonResults from './components/ForecastComparisonResults.vu
 import SpectrumResults from './components/SpectrumResults.vue';
 import DecompositionResults from './components/DecompositionResults.vue';
 import StationarityResults from './components/StationarityResults.vue';
-import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createEtsSampleDataset, createSpectrumSampleDataset, createCrostonSampleDataset, createTslmSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
+import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createArimaXregSampleDataset, createEtsSampleDataset, createSpectrumSampleDataset, createCrostonSampleDataset, createTslmSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
 import { readDataFile } from './services/rstats-io.js';
@@ -101,6 +101,7 @@ const forecastCompareValueVariable = ref(''), forecastCompareOrderVariable = ref
 const forecastCompareFrequency = ref(12), forecastCompareHorizon = ref(3), forecastCompareInitialWindow = ref(30), forecastCompareLevel = ref(95);
 const forecastCompareReference = ref('naive'), forecastCompareAlternative = ref('two.sided'), forecastComparePower = ref(2);
 const forecastCompareCrostonAlpha = ref(0.1);
+const forecastCompareXregVariables = ref([]), forecastCompareFutureXreg = ref('');
 const forecastCompareTslmTrend = ref(true), forecastCompareTslmSeason = ref(true);
 const forecastCompareDrift = ref(false);
 const forecastCompareSesInitial = ref('optimal'), forecastCompareSesAlpha = ref('');
@@ -730,6 +731,25 @@ function loadForecastComparisonExample() {
   forecastCompareTslmTrend.value = true; forecastCompareTslmSeason.value = true;
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
+function loadArimaXregComparisonExample() {
+  dataset.value = { ...createArimaXregSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  forecastCompareValueVariable.value = 'value'; forecastCompareOrderVariable.value = 'period';
+  forecastCompareFrequency.value = 12; forecastCompareHorizon.value = 6; forecastCompareInitialWindow.value = 36; forecastCompareLevel.value = 95;
+  forecastCompareModels.value = ['naive','arima','auto-arima']; forecastCompareReference.value = 'naive';
+  forecastCompareAlternative.value = 'two.sided'; forecastComparePower.value = 2;
+  arimaP.value = 1; arimaD.value = 0; arimaQ.value = 0; arimaSeasonalP.value = 0; arimaSeasonalD.value = 0; arimaSeasonalQ.value = 0;
+  arimaMethod.value = 'ML'; arimaIncludeMean.value = true; arimaIncludeDrift.value = false; arimaIncludeConstant.value = 'auto';
+  arimaLambda.value = 'none'; arimaBiasAdj.value = false; arimaIc.value = 'aicc'; arimaStepwise.value = true; arimaNmodels.value = 20;
+  arimaMaxP.value = 2; arimaMaxQ.value = 2; arimaMaxSeasonalP.value = 1; arimaMaxSeasonalQ.value = 1; arimaMaxOrder.value = 4;
+  arimaMaxD.value = 1; arimaMaxSeasonalD.value = 1; arimaTest.value = 'kpss'; arimaSeasonalTest.value = 'seas';
+  arimaStationary.value = false; arimaAllowMean.value = true; arimaAllowDrift.value = true; arimaApproximation.value = false;
+  arimaSeasonal.value = true; arimaAlpha.value = 0.05; arimaStartP.value = 1; arimaStartQ.value = 1;
+  arimaStartSeasonalP.value = 1; arimaStartSeasonalQ.value = 1; arimaAutoD.value = ''; arimaAutoSeasonalD.value = '';
+  forecastCompareXregVariables.value = ['marketing','price'];
+  forecastCompareFutureXreg.value = createArimaXregFutureValues();
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
 function loadArimaComparisonExample() {
   dataset.value = { ...createArimaSampleDataset(), revision: dataset.value.revision + 1 };
   applyDatasetDefaults(dataset.value);
@@ -739,7 +759,8 @@ function loadArimaComparisonExample() {
   forecastCompareAlternative.value = 'two.sided'; forecastComparePower.value = 2;
   arimaP.value = 1; arimaD.value = 0; arimaQ.value = 0; arimaSeasonalP.value = 0; arimaSeasonalD.value = 0; arimaSeasonalQ.value = 0;
   arimaMethod.value = 'ML'; arimaIncludeMean.value = true; arimaIncludeDrift.value = false; arimaIncludeConstant.value = 'auto';
-  arimaLambda.value = 'none'; arimaBiasAdj.value = false; arimaIc.value = 'aicc'; arimaStepwise.value = true; arimaNmodels.value = 20;
+  arimaLambda.value = 'none'; arimaBiasAdj.value = false; arimaIc.value = 'aicc';
+  forecastCompareXregVariables.value = []; forecastCompareFutureXreg.value = ''; arimaStepwise.value = true; arimaNmodels.value = 20;
   arimaMaxP.value = 2; arimaMaxQ.value = 2; arimaMaxSeasonalP.value = 1; arimaMaxSeasonalQ.value = 1; arimaMaxOrder.value = 4;
   arimaMaxD.value = 1; arimaMaxSeasonalD.value = 1; arimaTest.value = 'kpss'; arimaSeasonalTest.value = 'seas';
   arimaStationary.value = false; arimaAllowMean.value = true; arimaAllowDrift.value = true; arimaApproximation.value = false;
@@ -1284,6 +1305,23 @@ async function runAnalysis() {
         (autoD!==undefined&&(!Number.isInteger(autoD)||autoD<0))||
         (autoSeasonalD!==undefined&&(!Number.isInteger(autoSeasonalD)||autoSeasonalD<0))||
         (arimaSeasonal.value&&frequency===1))) throw new Error(t('tscvInvalidAutoOptions'));
+      const xregIds=usesArima?[...new Set(forecastCompareXregVariables.value)]:[];
+      const xregVariables=xregIds.map(id=>dataset.value.variables.find(variable=>variable.id===id));
+      if(usesArima&&xregIds.some((id,i)=>!xregVariables[i]||id===valueVariable.id||
+        !numericColumnVariables.value?.some(variable=>variable.id===id))) throw new Error(t('forecastCompareXregInvalid'));
+      const xregNames=xregVariables.map(variable=>variable.name);
+      const xregColumns=xregVariables.map(variable=>orderedRows.map(({row})=>{
+        const raw=row[variable.name];return raw===null||raw===undefined||raw===''?NaN:Number(raw);
+      }));
+      if(xregColumns.some(column=>column.length!==values.length||column.some(value=>!Number.isFinite(value)))) throw new Error(t('forecastCompareXregInvalid'));
+      const parseFutureXreg=(input)=>{
+        const rows=String(input||'').trim().split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
+        return rows.map(line=>line.split(/[,;\\t ]+/).map(Number));
+      };
+      const futureXregRows=xregIds.length?parseFutureXreg(forecastCompareFutureXreg.value):[];
+      if(xregIds.length&&(futureXregRows.length!==horizon||futureXregRows.some(row=>row.length!==xregIds.length||row.some(value=>!Number.isFinite(value))))) throw new Error(t('forecastCompareXregInvalid'));
+      const futureXregColumns=xregIds.map((id,column)=>futureXregRows.map(row=>row[column]));
+      const xregForOrigin=(start,h)=>xregIds.length?xregColumns.map(column=>column.slice(start,start+h)):[];
       if(usesArima&&arimaLambda.value==='auto'&&values.some(v=>v<=0)) throw new Error(t('etsLambdaNeedsPositive'));
       if(usesArima&&arimaIncludeConstant.value!=='auto'&&!['yes','no'].includes(arimaIncludeConstant.value)) throw new Error(t('forecastCompareInvalidOptions'));
       if(etsEnabled&&(!/^[AMZ][ANMZ][ANMZ]$/.test(etsModelCode)||
@@ -1298,12 +1336,13 @@ async function runAnalysis() {
       const sesAlpha=sesAlphaText===''?undefined:Number(sesAlphaText);
       if (sesAlpha!==undefined&&(!Number.isFinite(sesAlpha)||sesAlpha<0||sesAlpha>1)) throw new Error(t('forecastCompareInvalidOptions'));
       const timeSeriesApi=await loadRStatsTimeSeries();
-      const methodOptions=(id,h) => {
+      const methodOptions=(id,h,trainingLength=values.length) => {
         if(id==='tslm') return {frequency,trend:forecastCompareTslmTrend.value,season:forecastCompareTslmSeason.value};
         if(id==='arima') return {frequency,order:fixedArimaOrders.slice(0,3),seasonal:fixedArimaOrders.slice(3),
           method:arimaMethod.value,includeMean:arimaIncludeMean.value,includeDrift:arimaIncludeDrift.value,
           ...(arimaIncludeConstant.value==='auto'?{}:{includeConstant:arimaIncludeConstant.value==='yes'}),
-          ...(arimaLambda.value==='auto'?{lambda:'auto'}:{}),biasadj:arimaBiasAdj.value};
+          ...(arimaLambda.value==='auto'?{lambda:'auto'}:{}),biasadj:arimaBiasAdj.value,
+          ...(xregIds.length?{xreg:xregColumns.map(column=>column.slice(0,trainingLength)),xregNames}: {})};
         if(id==='auto-arima') return {frequency,ic:arimaIc.value,stepwise:arimaStepwise.value,nmodels:Number(arimaNmodels.value),
           approximation:arimaApproximation.value,seasonal:arimaSeasonal.value,maxP:Number(arimaMaxP.value),maxQ:Number(arimaMaxQ.value),
           maxSeasonalP:Number(arimaMaxSeasonalP.value),maxSeasonalQ:Number(arimaMaxSeasonalQ.value),maxOrder:Number(arimaMaxOrder.value),
@@ -1312,7 +1351,8 @@ async function runAnalysis() {
           seasonalTest:arimaSeasonalTest.value,alpha:Number(arimaAlpha.value),stationary:arimaStationary.value,
           allowmean:arimaAllowMean.value,allowdrift:arimaAllowDrift.value,
           ...(autoD===undefined?{}:{d:autoD}),...(autoSeasonalD===undefined?{}:{D:autoSeasonalD}),
-          ...(arimaLambda.value==='auto'?{lambda:'auto'}:{}),biasadj:arimaBiasAdj.value};
+          ...(arimaLambda.value==='auto'?{lambda:'auto'}:{}),biasadj:arimaBiasAdj.value,
+          ...(xregIds.length?{xreg:xregColumns.map(column=>column.slice(0,trainingLength)),xregNames}: {})};
         if(id==='ets') return {frequency,model:etsModelCode,ic:etsIc.value,nmse:etsNmseValue,optCrit:etsOptCrit.value,
           additiveOnly:etsAdditiveOnly.value,allowMultiplicativeTrend:etsAllowMultiplicativeTrend.value,restrict:etsRestrict.value,biasadj:etsForecastBiasAdj.value,
           ...(etsDamped.value==='auto'?{}:{damped:etsDamped.value==='yes'}),...(etsLambdaValue===undefined?{}:{lambda:etsLambdaValue}),
@@ -1344,14 +1384,15 @@ async function runAnalysis() {
         let initialFit=null;
         const errors=timeSeriesApi.tsCV(values,(training,h)=>{
           if(training.length<initialWindow)return Array.from({length:h},()=>NaN);
-          const fit=id==='tslm'?timeSeriesApi.tslm(training,methodOptions(id,h)):
+          const fit=id==='tslm'?timeSeriesApi.tslm(training,methodOptions(id,h,training.length)):
             id==='ets'?timeSeriesApi.ets(training,methodOptions(id,h)):
             id==='arima'?timeSeriesApi.forecastArima(training,methodOptions(id,h)):
-            id==='auto-arima'?timeSeriesApi.autoArima(training,methodOptions(id,h)):forecastFunction(training,methodOptions(id,h));
+            id==='auto-arima'?timeSeriesApi.autoArima(training,methodOptions(id,h,training.length)):forecastFunction(training,methodOptions(id,h));
           if(training.length===initialWindow)initialFit=fit;
           return id==='tslm'?fit.forecast(h,[level]).mean:
             id==='ets'?timeSeriesApi.forecastEts(fit,etsForecastOptions(h)).mean:
-            (id==='arima'||id==='auto-arima')?timeSeriesApi.forecastFromArima(fit,{h,level:[level],biasadj:arimaBiasAdj.value}).mean:fit.mean;
+            (id==='arima'||id==='auto-arima')?timeSeriesApi.forecastFromArima(fit,{h,level:[level],biasadj:arimaBiasAdj.value,
+              ...(xregIds.length?{xreg:xregForOrigin(training.length,h)}:{})}).mean:fit.mean;
         },{h:horizon});
         let forecast=null,forecastError='';
         try{
@@ -1362,8 +1403,9 @@ async function runAnalysis() {
             const fit=timeSeriesApi.ets(values,methodOptions(id,horizon));
             forecast=timeSeriesApi.forecastEts(fit,etsForecastOptions(horizon));
           }else if(id==='arima'||id==='auto-arima'){
-            const fit=id==='arima'?timeSeriesApi.forecastArima(values,methodOptions(id,horizon)):timeSeriesApi.autoArima(values,methodOptions(id,horizon));
-            forecast=timeSeriesApi.forecastFromArima(fit,{h:horizon,level:[level],biasadj:arimaBiasAdj.value});
+            const fit=id==='arima'?timeSeriesApi.forecastArima(values,methodOptions(id,horizon)):timeSeriesApi.autoArima(values,methodOptions(id,horizon,values.length));
+            forecast=timeSeriesApi.forecastFromArima(fit,{h:horizon,level:[level],biasadj:arimaBiasAdj.value,
+              ...(xregIds.length?{xreg:futureXregColumns}:{})});
           }else forecast=forecastFunction(values,methodOptions(id,horizon));
         }catch(error){forecastError=error.message||String(error);}
         const accuracyByHorizon=Array.from({length:horizon},(_,k)=>{
@@ -2076,6 +2118,17 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
             </template>
             <div class="form-field"><label for="fc-arima-lambda">{{ t('arimaBoxCox') }}</label><select id="fc-arima-lambda" v-model="arimaLambda"><option value="none">{{ t('none') }}</option><option value="auto">{{ t('automatic') }}</option></select></div>
             <label class="checkbox-field"><input v-model="arimaBiasAdj" type="checkbox"> {{ t('arimaBiasAdj') }}</label>
+            <div class="form-field">
+              <label>{{ t('forecastCompareXregVariables') }}</label>
+              <div v-for="variable in numericColumnVariables.filter(variable => variable.id !== forecastCompareValueVariable)" :key="variable.id" class="checkbox-field">
+                <input v-model="forecastCompareXregVariables" type="checkbox" :value="variable.id"> {{ variable.name }}
+              </div>
+            </div>
+            <div v-if="forecastCompareXregVariables.length" class="form-field">
+              <label for="fc-arima-future-xreg">{{ t('forecastCompareFutureXreg') }}</label>
+              <textarea id="fc-arima-future-xreg" v-model="forecastCompareFutureXreg" rows="6" :placeholder="t('forecastCompareFutureXregPlaceholder')"></textarea>
+              <p class="form-hint">{{ t('forecastCompareFutureXregHint') }} {{ forecastCompareXregVariables.map(id => dataset.variables.find(variable => variable.id === id)?.name || id).join(', ') }}</p>
+            </div>
             <p class="form-hint">{{ t('forecastCompareArimaHint') }}</p>
           </template>
           <template v-if="forecastCompareModels.includes('ets')">
@@ -2121,6 +2174,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <p class="form-hint">{{ t('forecastCompareHint') }}</p>
           <button type="button" class="secondary-button" @click="loadForecastComparisonExample">{{ t('forecastCompareLoadExample') }}</button>
           <button type="button" class="secondary-button" @click="loadArimaComparisonExample">{{ t('forecastCompareArimaExample') }}</button>
+          <button type="button" class="secondary-button" @click="loadArimaXregComparisonExample">{{ t('forecastCompareArimaXregExample') }}</button>
           <button type="button" class="secondary-button" @click="loadEtsComparisonExample">{{ t('forecastCompareEtsExample') }}</button>
           <button type="button" class="secondary-button" @click="loadTslmExample">{{ t('forecastCompareTslmExample') }}</button>
           <button type="button" class="secondary-button" @click="loadCrostonExample">{{ t('forecastCompareIntermittentExample') }}</button>
