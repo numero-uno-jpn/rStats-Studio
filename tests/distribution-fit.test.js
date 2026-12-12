@@ -56,3 +56,10 @@ test('missing and invalid observations are counted without entering the likeliho
 test('distribution fitting rejects missing engine functions', () => {
   assert.throws(() => fitCommonDistributions(values, { dnorm, dexp }), /dlnorm/);
 });
+
+test('all-missing and all-invalid samples report unavailable distribution fits', () => {
+  const missing = fitCommonDistributions([null, undefined, ''], api);
+  assert.deepEqual(missing, { n: 0, missing: 3, invalid: 0, fits: [], reason: 'sampleSize' });
+  const invalid = fitCommonDistributions(['bad', NaN, Infinity], api);
+  assert.deepEqual(invalid, { n: 0, missing: 0, invalid: 3, fits: [], reason: 'sampleSize' });
+});
