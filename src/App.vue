@@ -2087,7 +2087,10 @@ async function runAnalysis({ targetRecordId = null } = {}) {
     const existing = targetRecordId
       ? analysisHistory.value.find((record) => record.id === targetRecordId)
       : null;
-    if (targetRecordId && !existing) return;
+    if (targetRecordId && !existing) {
+      if (executionId === analysisExecutionSequence) analysisStatus.value = 'idle';
+      return;
+    }
     const timestamp = new Date().toISOString();
     const record = existing
       ? {
@@ -2137,6 +2140,10 @@ function duplicateNotebookBlock(record = analysisResult.value) {
 }
 function deleteNotebookBlock(record = analysisResult.value) {
   if (!record || !window.confirm(notebookCopy.value.confirm)) return;
+  if (analysisStatus.value === 'running' && analysisResult.value?.id === record.id) {
+    analysisExecutionSequence += 1;
+    analysisStatus.value = 'idle';
+  }
   analysisHistory.value = removeNotebookBlock(analysisHistory.value, record.id);
   if (analysisResult.value?.id === record.id) {
     const next = analysisHistory.value[0] || null;
