@@ -103,6 +103,7 @@ test('analysis catalogue is hierarchical and searchable by research intent', asy
 
 test('worksheet displays the complete descriptive summary and localizes its measures', async ({ page }) => {
   await page.goto('/rStats-Studio/');
+  await page.locator('#locale-select').selectOption('en');
   const summary = page.locator('.worksheet-stat-summary');
   const grid = summary.locator('.worksheet-stat-grid');
   await expect(summary).toContainText('Column summary');
