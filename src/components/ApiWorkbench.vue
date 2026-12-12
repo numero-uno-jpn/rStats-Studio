@@ -250,7 +250,7 @@ function setOptionValueAt(path, field, raw) {
   const options = currentOptions();
   let target = options;
   for (const key of path.slice(0, -1)) {
-    if (!target[key] || typeof target[key] !== 'object' || Array.isArray(target[key])) {
+    if (!Object.prototype.hasOwnProperty.call(target, key) || !target[key] || typeof target[key] !== 'object' || Array.isArray(target[key])) {
       Object.defineProperty(target, key, { value:{}, enumerable:true, writable:true, configurable:true });
     }
     target = target[key];
@@ -292,7 +292,7 @@ function setOptionEnabledAt(path, field, enabled) {
   const options = currentOptions();
   let target = options;
   for (const key of path.slice(0, -1)) {
-    if (!target[key] || typeof target[key] !== 'object' || Array.isArray(target[key])) {
+    if (!Object.prototype.hasOwnProperty.call(target, key) || !target[key] || typeof target[key] !== 'object' || Array.isArray(target[key])) {
       Object.defineProperty(target, key, { value:{}, enumerable:true, writable:true, configurable:true });
     }
     target = target[key];
