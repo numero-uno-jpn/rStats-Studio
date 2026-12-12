@@ -504,3 +504,27 @@ test('subgroup meta-analysis pools categorical study groups and reports between-
   await expect(results).toContainText('サブグループ別の統合推定値');
   await expect(results).toContainText('サブグループ間Q（共通効果）');
 });
+
+
+test('publication-bias diagnostics run Egger and trim-and-fill and localize results', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('publication bias');
+  await page.locator('.sidebar').getByRole('button', { name: 'Publication-bias diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic study effects' }).click();
+  await expect(page.locator('#meta-bias-effect-variable')).toHaveValue('effect');
+  await expect(page.locator('#meta-bias-se-variable')).toHaveValue('se');
+  await expect(page.locator('#meta-bias-method')).toHaveValue('Egger');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Publication-bias diagnostics', { timeout: 15000 });
+  const results = page.locator('.publication-bias-results');
+  await expect(results).toBeVisible();
+  await expect(results).toContainText('Egger regression test');
+  await expect(results.locator('.publication-bias-trimfill')).toBeVisible();
+  await expect(results.locator('.publication-bias-table tbody tr')).toHaveCount(2);
+  await page.locator('#meta-bias-method').selectOption('Begg');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(results).toContainText('Begg rank-correlation test');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('ファンネルプロットの非対称性検定');
+  await expect(results).toContainText('Trim-and-fill感度分析');
+});
