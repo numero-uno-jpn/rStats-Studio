@@ -466,3 +466,13 @@ CI run #788 (48917381200) is fully green: build job 150447673161 and deploy job 
 - Eight locales translated; browser tests cover ACF/PACF and Japanese UI.
 - PR validation run #844 (48919542892) passed Node tests, build, and browser tests (job 150455051013). Push run #843 (48919537735) is still pending, so do not claim Pages deployment for this commit yet.
 - Next: add CCF for two numeric series with the same explicit assumptions and input policy; then investigate survival plots tied to fitted survival objects.
+
+
+### ACF/PACF/CCF workflows — verified push CI #858
+
+- Latest feature commit: ee2debb0de40dc71eaf265d6aac0ba741d5cd918.
+- ACF/PACF use rStats.js /timeseries acf()/pacf() and /plot acfPlotData(); CCF uses ccf(x,y) for two distinct numeric series and the same plot-data adapter.
+- Controls: maximum lag, correlation/covariance where applicable, missing policy (fail/pairwise omission), observations-used summary. Worksheet row order is explicitly stated as time order; correlation charts keep linear axes even when other chart scales were previously selected.
+- All eight locales translated. Browser tests cover ACF, PACF, CCF, and Japanese controls.
+- Push CI run #858 (48919962880) fully green: Node tests, production build, 30 Playwright tests, Pages artifact upload, and deployment. Build job 150456734717, deploy job 150457247782. PR run #859 (48919968972) also passed all 30 browser tests.
+- Next: integrate survival plots with fitted survival-analysis result objects, using rStats.js survPlotData(); do not create survival curves from unvalidated arbitrary columns.
