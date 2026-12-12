@@ -32,6 +32,42 @@ test('independent Welch t-test matches an independent SciPy reference', () => {
   assert.ok(Math.abs(result.values.pValue - 0.08495606629724337) < 1e-12);
 });
 
+test('pooled Student t-test matches an independent SciPy reference', () => {
+  const result = runTTestAnalysis({
+    mode: 'independent',
+    firstValues: [1, 2, 3, 4],
+    secondValues: [3, 4, 5, 6],
+    varEqual: true,
+  }, tTest);
+  assert.deepEqual(result.sampleSizes, [4, 4]);
+  assert.ok(Math.abs(result.values.statistic - (-2.1908902300206643)) < 1e-12);
+  assert.ok(Math.abs(result.values.pValue - 0.07098765432098762) < 1e-12);
+});
+
+test('pooled Student t-test requires at least two valid observations in each group', () => {
+  assert.throws(() => runTTestAnalysis({
+    mode: 'independent',
+    firstValues: [1],
+    secondValues: [2, 3],
+    varEqual: true,
+  }, tTest), /requires more observations/);
+});
+
+test('whitespace-only observations are missing rather than numeric zero', () => {
+  const result = runTTestAnalysis({
+    mode: 'oneSample',
+    firstValues: [1, '   ', '\t', 2, null],
+  }, tTest);
+  assert.deepEqual(result.sampleSizes, [2]);
+  assert.equal(result.missing, 3);
+  assert.equal(result.invalid, 0);
+  assert.throws(() => runTTestAnalysis({
+    mode: 'oneSample',
+    firstValues: [1, 2],
+    mu: '   ',
+  }, tTest), /null mean or difference/);
+});
+
 test('paired t-test uses complete pairs and matches an independent SciPy reference', () => {
   const result = runTTestAnalysis({
     mode: 'paired',
