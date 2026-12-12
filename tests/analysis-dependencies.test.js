@@ -60,6 +60,13 @@ test('additional explicitly mapped analysis families capture all selected input 
   assert.deepEqual(unorderedTimeSeries.columnIds, ['x-id']);
 });
 
+test('dependency inference fails closed when the dataset has no stable identity', () => {
+  const dependencies = createAnalysisDependencies({
+    section: 'descriptives', options: { analysisVariable: 'x-id' }, dataset: { ...dataset, id: null },
+  });
+  assert.equal(dependencies.datasetWide, true);
+});
+
 test('known analysis with a missing required input fails closed', () => {
   const incomplete = createAnalysisDependencies({
     section: 'meta-regression',
