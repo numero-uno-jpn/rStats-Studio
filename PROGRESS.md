@@ -409,3 +409,15 @@ Next: add ACF/PACF plots from an explicitly selected numeric series, documenting
 - [ ] Branch push/deployment run #843 (48919537735) remains pending; deployment is not yet verified for this ACF/PACF commit.
 
 Next: add CCF using two numeric series and the same explicit row-order/missing-value policy, then evaluate survival plot integration from fitted survival objects.
+
+
+### ACF/PACF/CCF plot workflows — full CI and deployment verified (2026-12-12)
+
+- [x] ACF and PACF use rStats.js /timeseries acf()/pacf() and /plot acfPlotData(); lag, ACF statistic type, missing-data policy, observation count, and worksheet row-order warning are exposed.
+- [x] CCF compares two distinct numeric worksheet variables using /timeseries ccf() and /plot acfPlotData(); supports lag, correlation/covariance, and missing-data policy.
+- [x] ACF/PACF/CCF share a clear time-order warning and use linear axes independent of previous chart settings.
+- [x] Added all eight locale translations and browser coverage for ACF, PACF, CCF, lag and missing-data controls.
+- [x] Latest push run #858 (48919962880) passed Node tests, production build, all 30 Playwright tests, Pages artifact upload, and deployment. Build job 150456734717; deploy job 150457247782.
+- [x] PR run #859 (48919968972) also passed Node tests, build, and all 30 browser tests.
+
+Next: connect survival curve plots to actual fitted survival-analysis results. Do not fabricate survival fits from arbitrary worksheet columns; add an analysis-aware visualization path that receives the fitted object and uses survPlotData().
