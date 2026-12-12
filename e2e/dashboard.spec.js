@@ -117,10 +117,16 @@ test('worksheet displays the complete descriptive summary and localizes its meas
   await expect(normality).toContainText('W =');
   await expect(normality).toContainText('p =');
   await expect(normality).toContainText('does not establish normality');
+  await expect(normality).toContainText('Lilliefors');
+  await expect(normality).toContainText('Cramér–von Mises');
+  await expect(normality).toContainText('Shapiro–Francia');
   await page.locator('#locale-select').selectOption('ja');
   await expect(summary).toContainText('列の基礎統計量');
   await expect(normality).toContainText('Shapiro–Wilk正規性検定');
-  await expect(normality).toContainText('正規性を証明するものではありません');
+  await expect(normality).toContainText('正規性の証明ではなく');
+  await expect(normality).toContainText('Lilliefors検定');
+  await expect(normality).toContainText('Cramér–von Mises検定');
+  await expect(normality).toContainText('Shapiro–Francia検定');
   for (const label of ['平均', '標準偏差', '第1四分位数', '第3四分位数', '四分位範囲', '中央絶対偏差', '歪度', '超過尖度', '外れ値数']) {
     await expect(grid).toContainText(label);
   }
