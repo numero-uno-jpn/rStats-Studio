@@ -51,8 +51,13 @@ async function render() {
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', t.value('survivalCurve'));
     host.value.replaceChildren(svg);
+    host.value.dataset.rendered = 'true';
+    delete host.value.dataset.renderError;
   } catch (error) {
-    if (version === renderVersion && host.value) host.value.textContent = error.message || String(error);
+    if (version === renderVersion && host.value) {
+      host.value.dataset.renderError = error.message || String(error);
+      host.value.textContent = error.message || String(error);
+    }
   }
 }
 function handleResize() { render(); }
