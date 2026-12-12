@@ -1200,3 +1200,14 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Root cause: `analysisHistory.value` is a Vue reactive proxy. The Notebook service deep-copies saved options with `structuredClone`, which throws `DataCloneError` when given Vue proxies. The UI now passes `toRaw(analysisHistory.value)` to the pure duplication service. This unwraps the reactive collection without weakening the deep-copy guarantee; the returned array is assigned back through the ref and becomes reactive again.
 - Fix commit: `d5f81d69144ca799f3ceb827e4f755060966e7f8`. CI for this commit has not yet been observed; do not claim the fix is verified until Node/build/Playwright complete.
 - Next: verify CI for the fix; then implement complete analysis-option snapshot/restore for historical Notebook blocks. Keep the pure service separate from Vue; restore only analysis controls, not UI/dataset refs. Preserve PR #1 Draft/open/unmerged and do not write to `main`.
+
+
+## Research Notebook option restoration — 2026-12-13
+
+- Expanded each new Notebook block's options snapshot from the former partial set (~92 fields) to all 231 analysis-control refs declared in src/App.vue. Dataset, locale, active section, selected-variable inspector, result/history, and transient UI refs are excluded.
+- Added pure snapshotAnalysisOptions / restoreAnalysisOptions helpers in src/services/notebook.js. Snapshotting clones arrays/objects; restoration only updates known own keys and ignores unknown or missing keys. Three Node tests cover typed values, mutable-array isolation, partial restore, malformed input, and inherited keys.
+- Historical block selection now restores its saved options. Playwright test changes t-test method and alternative, reopens the historical block, and asserts Welch / two-sided are restored before continuing duplicate/reorder/delete/reload checks.
+- Browser test exposed Vue Proxy handling twice: duplication now passes toRaw(analysisHistory.value) (commit d5f81d69144ca799f3ceb827e4f755060966e7f8); restoration now passes toRaw(record.options) (commit 1bd09aba84b2cd3f9ad66cccae42df28d4ff49cb).
+- Intermediate CI run 49037358848 passed Node tests/build but failed the new restore assertion because the options object still contained proxied nested arrays. That failure is addressed by the latter commit; do not treat the intermediate run as validation.
+- Current code HEAD for validation: 1bd09aba84b2cd3f9ad66cccae42df28d4ff49cb. CI run 49037600927: Node tests, production build, and dist check passed; Playwright was still running at this checkpoint. Obtain its final result before claiming P1 option restoration verified.
+- Next: if Playwright is green, implement in-place rerun of a selected Notebook block while preserving title/comment/order, with execution-ID and dataset-revision guards. Then implement dependency-aware selective recomputation (P2). Keep PR #1 Draft/open/unmerged and do not write to main.
