@@ -421,3 +421,17 @@ Next: add CCF using two numeric series and the same explicit row-order/missing-v
 - [x] PR run #859 (48919968972) also passed Node tests, build, and all 30 browser tests.
 
 Next: connect survival curve plots to actual fitted survival-analysis results. Do not fabricate survival fits from arbitrary worksheet columns; add an analysis-aware visualization path that receives the fitted object and uses survPlotData().
+
+
+### Kaplan–Meier survival analysis — verified CI #902 (2026-12-12)
+
+- [x] Added a Survival analysis catalogue entry and dedicated GUI for time, event status (0/1), optional group stratification, and curve transformation (survival, cumulative event probability, cumulative hazard, cloglog).
+- [x] Added an Event indicator to the demo dataset so the workflow can be exercised without inventing status from another variable. The import defaults prefer explicit event/status columns and avoid identifier columns.
+- [x] Validates numeric time/status, non-negative times, binary event status, and at least two usable observations; missing rows are omitted consistently across time/status/group.
+- [x] Fits with rStats.js survfit() and derives steps, confidence bands, censor marks, and risk-table rows with survPlotData().
+- [x] Added a dedicated SurvivalPlot renderer with grouped curves, confidence bands, censor marks, an accessible chart SVG, and a number-at-risk table.
+- [x] Added localized summary output and all eight locale labels for controls, summary, curve, censor marks, and risk table.
+- [x] CI run #902 (48922171268) passed Node tests, production build, all 31 Playwright tests, Pages artifact upload, and deployment. Build job 150463781537; deploy job 150464266524.
+- [x] Intermediate failures were test-only: worksheet initialization timing, plot legend SVGs vs main chart SVG, and accessible role applied to the wrapper instead of the chart SVG. Each was corrected; final run #902 is fully green.
+
+Next: extend survival analysis with Cox proportional-hazards regression, using coxph() formula workflows and model diagnostics. Keep Kaplan–Meier estimation separate from covariate-adjusted Cox modelling.
