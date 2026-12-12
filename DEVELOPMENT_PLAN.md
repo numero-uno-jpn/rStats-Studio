@@ -850,3 +850,12 @@ The chart builder now includes a binary-outcome ROC workflow. The user selects a
 CI run `48919116223` passed Node tests, production build, Playwright, Pages artifact upload, and deployment (build job `150453540235`, deploy job `150453868351`).
 
 **Next:** add ACF/PACF from an explicitly selected numeric series, making the worksheet row order/time-order assumption visible; then connect survival plots to actual fitted survival objects.
+
+
+## ACF/PACF workflows — 2026-12-12
+
+The chart builder now exposes autocorrelation (ACF) and partial autocorrelation (PACF) plots. It uses rStats.js `/timeseries` `acf()` / `pacf()` and `/plot` `acfPlotData()`; Observable Plot draws the returned bars and white-noise bounds. The UI exposes maximum lag, correlation/covariance for ACF, and missing-value policy (fail or pairwise omission), and displays the number of observations used. It explicitly warns that current worksheet row order is interpreted as time order. All eight UI locales are covered.
+
+PR validation run `48919542892` passed Node tests, production build, and browser tests (job `150455051013`). The corresponding push run `48919537735` remains pending; Pages deployment is not yet verified for this milestone.
+
+**Next:** add cross-correlation (CCF) from two numeric series, then connect survival curves to fitted survival-analysis results.
