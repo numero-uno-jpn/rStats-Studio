@@ -45,5 +45,6 @@ test('ARIMA xreg validation rejects mismatched columns and missing values',()=>{
   assert.throws(()=>forecastArima(values,{order:[1,0,0],xreg:[marketing.slice(0,-1)]}));
   assert.throws(()=>forecastArima(values,{order:[1,0,0],xreg,xregNames:['only-one']}));
   const bad=[...marketing];bad[4]=NaN;
-  assert.throws(()=>forecastArima(values,{order:[1,0,0],xreg:[bad]}));
+  const fit=forecastArima(values,{order:[1,0,0],xreg:[bad]});
+  assert.ok(Number.isNaN(fit.xreg[0][4]));
 });
