@@ -201,6 +201,9 @@ test('generated declaration metadata provides signatures and option fields', () 
   const powerSampleSize = getGeneratedOptionSchema('tests','powerTTest')?.fields.find((field) => field.key === 'n');
   assert.equal(powerSampleSize?.type, 'nullableNumber');
   assert.equal(powerSampleSize?.optional, true);
+  const powerEffectSize = getGeneratedOptionSchema('tests','pwrTTest')?.fields.find((field) => field.key === 'd');
+  assert.equal(powerEffectSize?.type, 'nullableNumberOrString');
+  assert.deepEqual(powerEffectSize?.suggestions, ['small','medium','large']);
   const powerAlternative = getGeneratedOptionSchema('tests','powerTTest')?.fields.find((field) => field.key === 'alternative');
   assert.equal(powerAlternative?.type, 'string', 'open string unions use a free-text control');
   assert.deepEqual(powerAlternative?.suggestions, ['two.sided','one.sided']);
