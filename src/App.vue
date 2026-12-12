@@ -5,6 +5,7 @@ const ApiWorkbench = defineAsyncComponent(() => import('./components/ApiWorkbenc
 import ChartBuilder from './components/ChartBuilder.vue';
 import AnalysisDiagnostics from './components/AnalysisDiagnostics.vue';
 import SurvivalPlot from './components/SurvivalPlot.vue';
+import CoxphForestPlot from './components/CoxphForestPlot.vue';
 import { createSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
@@ -27,6 +28,14 @@ const survivalTimeVariable = ref('followup');
 const survivalStatusVariable = ref('event');
 const survivalGroupVariable = ref('group');
 const survivalFun = ref('surv');
+const coxTimeVariable = ref('followup');
+const coxStatusVariable = ref('event');
+const coxPredictorVariables = ref(['age']);
+const coxStrataVariable = ref('group');
+const coxFormula = ref('Surv(`Follow-up`, Event) ~ Age + strata(Group)');
+const coxTies = ref('efron');
+const coxConfLevel = ref(0.95);
+const coxRobust = ref(false);
 const frequencyVariable = ref('group');
 const method = ref('welch');
 const analysisResult = ref(null);
@@ -51,7 +60,7 @@ const numericColumnVariables = computed(() => dataset.value.variables.filter((v)
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
 const stale = computed(() => analysisResult.value && analysisResult.value.revision !== dataset.value.revision);
-const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','frequencies','survival'];
+const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','frequencies','survival','coxph'];
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'},{id:'api-lab',icon:'ƒ'}] },
 ]);
@@ -168,6 +177,11 @@ function applyDatasetDefaults(imported) {
     ?? imported.variables.find((v) => ['number', 'integer'].includes(v.type) && !['continuous', 'id'].includes(v.role));
   survivalStatusVariable.value = status?.id ?? '';
   survivalGroupVariable.value = categorical?.id ?? '';
+  coxTimeVariable.value = numeric[0]?.id ?? '';
+  coxStatusVariable.value = status?.id ?? '';
+  coxPredictorVariables.value = numeric.filter((v) => v.id !== coxTimeVariable.value && v.id !== coxStatusVariable.value).slice(0, 1).map((v) => v.id);
+  coxStrataVariable.value = categorical?.id ?? '';
+  buildCoxFormula();
 }
 async function changeImportSheet(sheet) {
   if (!pendingImportFile.value) return;
@@ -292,6 +306,18 @@ function loadLocal() {
     try { localStorage.removeItem('rStatsStudioProject'); } catch { /* Storage may be blocked. */ }
   }
 }
+function quoteFormulaName(name) {
+  return /^[A-Za-z.][A-Za-z0-9._]*$/.test(name) ? name : '`' + String(name).replaceAll('`', '\\`') + '`';
+}
+function buildCoxFormula() {
+  const time = dataset.value.variables.find((v) => v.id === coxTimeVariable.value);
+  const status = dataset.value.variables.find((v) => v.id === coxStatusVariable.value);
+  if (!time || !status) return;
+  const terms = coxPredictorVariables.value.map((id) => dataset.value.variables.find((v) => v.id === id)).filter(Boolean).map((v) => quoteFormulaName(v.name));
+  const strata = dataset.value.variables.find((v) => v.id === coxStrataVariable.value);
+  if (strata) terms.push('strata(' + quoteFormulaName(strata.name) + ')');
+  coxFormula.value = 'Surv(' + quoteFormulaName(time.name) + ', ' + quoteFormulaName(status.name) + ') ~ ' + (terms.length ? terms.join(' + ') : '1');
+}
 function formatSurvivalSummary(fit, localeCode) {
   const t = createTranslator(localeCode);
   const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 2 });
@@ -385,6 +411,19 @@ async function runAnalysis() {
       const plotApi = await loadRStatsPlot();
       const plotData = plotApi.survPlotData(fit, { fun: survivalFun.value });
       result = { kind: 'survival', values: fit, plotData, fun: survivalFun.value, formatted: formatSurvivalSummary(fit, locale.value) };
+    } else if (section.value === 'coxph') {
+      if (!coxFormula.value.trim()) throw new Error(t('coxFormulaRequired'));
+      const confLevel = Number(coxConfLevel.value);
+      if (!(confLevel > 0 && confLevel < 1)) throw new Error(t('coxConfLevelInvalid'));
+      const fit = api.tests.coxph(coxFormula.value, toAnalysisData(dataset.value), {
+        ties: coxTies.value,
+        confLevel,
+        robust: coxRobust.value,
+        naAction: 'omit',
+      });
+      const plotApi = await loadRStatsPlot();
+      const plotData = plotApi.coxphForestData(fit);
+      result = { kind: 'coxph', values: fit, plotData, formatted: api.formatResult(fit, locale.value), formula: coxFormula.value };
     } else {
       throw new Error(t('comingSoon'));
     }
@@ -394,7 +433,7 @@ async function runAnalysis() {
     const record = {
       id: crypto.randomUUID(), section: section.value, label: t(section.value),
       revision: dataset.value.revision, createdAt: new Date().toISOString(),
-      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value, survivalTimeVariable: survivalTimeVariable.value, survivalStatusVariable: survivalStatusVariable.value, survivalGroupVariable: survivalGroupVariable.value, survivalFun: survivalFun.value },
+      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value, survivalTimeVariable: survivalTimeVariable.value, survivalStatusVariable: survivalStatusVariable.value, survivalGroupVariable: survivalGroupVariable.value, survivalFun: survivalFun.value, coxTimeVariable: coxTimeVariable.value, coxStatusVariable: coxStatusVariable.value, coxPredictorVariables: coxPredictorVariables.value, coxStrataVariable: coxStrataVariable.value, coxFormula: coxFormula.value, coxTies: coxTies.value, coxConfLevel: coxConfLevel.value, coxRobust: coxRobust.value },
       result,
     };
     analysisResult.value = record;
@@ -524,6 +563,17 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <template v-else-if="section==='frequencies'">
           <div class="form-field"><label for="frequency-variable">{{ t('variable') }}</label><select id="frequency-variable" v-model="frequencyVariable"><option v-for="v in dataset.variables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
+        <template v-else-if="section==='coxph'">
+          <div class="form-field"><label for="cox-time-variable">{{ t('survivalTime') }}</label><select id="cox-time-variable" v-model="coxTimeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="cox-status-variable">{{ t('survivalStatus') }}</label><select id="cox-status-variable" v-model="coxStatusVariable"><option v-for="v in numericColumnVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <fieldset class="form-field"><legend>{{ t('coxPredictors') }}</legend><label v-for="v in dataset.variables.filter(v => v.id !== coxTimeVariable && v.id !== coxStatusVariable && v.role !== 'id')" :key="v.id" class="checkbox-field"><input v-model="coxPredictorVariables" type="checkbox" :value="v.id"> {{ v.name }}</label></fieldset>
+          <div class="form-field"><label for="cox-strata-variable">{{ t('survivalGroup') }}</label><select id="cox-strata-variable" v-model="coxStrataVariable"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables.filter(v => v.id !== coxStatusVariable)" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <button type="button" class="secondary-button" @click="buildCoxFormula">{{ t('buildFormula') }}</button>
+          <div class="form-field"><label for="cox-formula">{{ t('formula') }}</label><textarea id="cox-formula" v-model="coxFormula" rows="3" spellcheck="false"></textarea><small>{{ t('coxFormulaHint') }}</small></div>
+          <div class="form-field"><label for="cox-ties">{{ t('ties') }}</label><select id="cox-ties" v-model="coxTies"><option value="efron">Efron</option><option value="breslow">Breslow</option></select></div>
+          <div class="form-field"><label for="cox-confidence">{{ t('confidenceLevel') }}</label><input id="cox-confidence" v-model.number="coxConfLevel" type="number" min="0.5" max="0.999" step="0.01"></div>
+          <label class="checkbox-field"><input v-model="coxRobust" type="checkbox"> {{ t('robustVariance') }}</label>
+        </template>
         <template v-else-if="section==='survival'">
           <div class="form-field"><label for="survival-time-variable">{{ t('survivalTime') }}</label><select id="survival-time-variable" v-model="survivalTimeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="survival-status-variable">{{ t('survivalStatus') }}</label><select id="survival-status-variable" v-model="survivalStatusVariable"><option v-for="v in numericColumnVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
@@ -535,14 +585,15 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','frequencies','survival'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
       </aside>
       <div class="results-card">
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button></div></div>
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div>
         <template v-if="analysisResult&&!stale">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
-          <SurvivalPlot v-if="analysisResult.result.kind==='survival' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" :fun="analysisResult.result.fun" />
+          <CoxphForestPlot v-if="analysisResult.result.kind==='coxph' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" />
+          <SurvivalPlot v-else-if="analysisResult.result.kind==='survival' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" :fun="analysisResult.result.fun" />
           <AnalysisDiagnostics v-else-if="analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" />
           <div class="result-note">{{ t('resultWarning') }}</div>
         </template>
