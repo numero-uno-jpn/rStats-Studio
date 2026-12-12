@@ -325,7 +325,9 @@ test('survival analysis fits Kaplan–Meier curves and renders confidence bands 
   await expect(results).toContainText('Survival fit summary', { timeout: 15000 });
   const plot = page.locator('.survival-plot');
   await expect(plot).toBeVisible();
-  await expect(plot.locator('.survival-plot-host > svg')).toHaveAttribute('aria-label', /Kaplan–Meier survival curve/);
+  const plotHost = plot.locator('.survival-plot-host');
+  await expect.poll(async () => (await plotHost.getAttribute('data-rendered')) || (await plotHost.getAttribute('data-render-error'))).toBe('true');
+  await expect(plotHost.locator('> svg')).toHaveAttribute('aria-label', /Kaplan–Meier survival curve/);
   await expect(plot.locator('.survival-risk-table tbody tr')).toHaveCount(2);
   await page.locator('#locale-select').selectOption('ja');
   await expect(plot).toContainText('リスク集合');
