@@ -1235,3 +1235,15 @@ The requested audit is complete. Do not restart the baseline audit.
 - Eight-locale labels and i18n completeness test updated; Playwright verifies Japanese labels and counts.
 - CI exact code HEAD: Push 49032211902 success including Node, build, Playwright and Pages artifact; PR 49032217360 success including Node, build and Playwright. An earlier E2E assertion expected English after the test switched to Japanese; corrected the test's expected locale.
 - Next: Phase 2.2 t-tests. rStats.js public API supports one-sample, independent Welch/pooled, and paired tests through tTest(x, options) / tTest(x, y, options), with mu, alternative, confLevel, paired, varEqual. Implement GUI modes, pairwise-complete handling for paired data, n/missing/invalid reporting, and independent SciPy fixtures before claiming the workflow complete.
+
+
+## Autonomous continuation checkpoint — Phase 2.2 t-test audit (2026-12-13)
+
+- Current branch: `work/vue3-dashboard-foundation`; latest code/test HEAD at this checkpoint: `568fdaaf27e2017e0fc87d5d44593b1710a4f54a`. PR #1 remains Draft/open/unmerged. Never merge, mark ready, or write to `main`.
+- One-sample, independent Welch/pooled Student, and paired t-tests are already wired into the GUI. Native rStats.js formatted results are displayed, and the UI has eight-locale translations and mode-specific sample/missingness information.
+- Fixed whitespace-only values being coerced to zero; they are now missing. Whitespace-only null mean/difference is rejected.
+- Fixed pooled Student minimum-size guard: each group must have at least two valid observations. A combined total of three with one singleton group is not sufficient to estimate both sample variances.
+- Added SciPy pooled Student fixture: t = -2.1908902300206643, p = 0.07098765432098762, df = 6. Added boundary tests for singleton groups and whitespace handling. Existing SciPy tests cover one-sample, Welch and paired.
+- Service commit: `fe7b4b5efaf50df8798e9229607873df229486b9`; test commit: `568fdaaf27e2017e0fc87d5d44593b1710a4f54a`.
+- PR CI run `49034027525` was queued at the checkpoint; poll before claiming validation. No push-event run was returned for this SHA.
+- Resume: verify CI; audit alternative values and zero-variance behavior; then proceed to ANOVA/post-hoc/effect sizes with independent statistical references. See `PROGRESS.md` for the full milestone log.
