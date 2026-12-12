@@ -1131,3 +1131,12 @@ The requested audit is complete. Do not restart the baseline audit.
 - Fixed stale validation errors: after malformed options JSON produces an error on Run, entering valid JSON now clears that JSON-specific error immediately. Added invalid→valid recovery test.
 - CI: push run 49001834442 passed Node tests, build, browser suite, Pages artifact/deploy; PR run 49001841407 passed Node tests, build, browser suite (deploy skipped).
 - Continue Phase 1C with typed array add/remove/edit round-trips, nested JSON fallback, blank/invalid numeric input, and malformed type cases. Preserve lossless fallback; do not force unsupported union shapes into lossy controls.
+
+
+## Phase 1C checkpoint — typed array controls (2026-12-13)
+
+- Source/test HEAD: 94ac87e486259310d6c006d535a50063904afef8. PR #1 remains Draft/open; work only on work/vue3-dashboard-foundation; no main push or merge.
+- Extended numeric array tests for item editing, Formula round-trip, GUI restoration, and deletion. Added string-array Formula round-trip coverage.
+- Fixed blank numeric array item UI desynchronization: a blank item is not a valid number, so on blur the existing valid value is restored visibly. Applied to both primitive-union arrays and declared typed arrays.
+- CI: push run 49004132631 passed Node tests, build, Playwright, Pages artifact/deploy; PR run 49004137740 passed Node tests, build, Playwright.
+- Next: finish Phase 1C with nested structured JSON fallback and malformed nested values, then transition to Phase 2 expert workflows with independent statistical validation. Do not mark analyses complete from API catalog presence alone.
