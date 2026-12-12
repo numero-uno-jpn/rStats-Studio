@@ -783,7 +783,7 @@ test('rolling-origin forecast comparison evaluates baseline methods and DM tests
   await page.locator('.run-button').click();
   const results=page.locator('.forecast-comparison-results');
   await expect(results).toBeVisible({timeout:30000});
-  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(27);
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(30);
   await expect(results.locator('.forecast-future-table tbody tr').first()).toBeVisible();
   await expect(results).toContainText('meanf');
   await expect(results).toContainText('stlf');
@@ -843,5 +843,27 @@ test('Croston, SBA, and SBJ compare intermittent demand without fabricated inter
   await expect(results.locator('.forecast-future-table')).toContainText('—');
   await page.locator('#locale-select').selectOption('ja');
   await expect(results).toContainText('予測区間は提供されません');
+  await page.locator('#locale-select').selectOption('en');
+});
+
+
+test('TSLM trend and seasonal regression joins rolling-origin comparison with prediction intervals', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
+  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
+  await page.getByRole('button', { name:'Load synthetic trend and seasonal regression example' }).click();
+  await expect(page.locator('#fc-value-variable')).toHaveValue('value');
+  await expect(page.locator('input[type="checkbox"]').filter({ has: page.locator('') })).toHaveCount(0).catch(()=>{});
+  await page.locator('.run-button').click();
+  const results=page.locator('.forecast-comparison-results');
+  await expect(results).toBeVisible({timeout:30000});
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
+  const tslmRows=results.locator('.forecast-future-table tbody tr').filter({hasText:'tslm'});
+  await expect(tslmRows).toHaveCount(6);
+  await expect(tslmRows.first().locator('td').nth(3)).not.toHaveText('—');
+  await expect(tslmRows.first().locator('td').nth(4)).not.toHaveText('—');
+  await expect(results).toContainText('TSLM');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('予測モデルの比較');
   await page.locator('#locale-select').selectOption('en');
 });

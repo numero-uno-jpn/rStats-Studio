@@ -178,3 +178,21 @@ export function createCrostonSampleDataset() {
     rows:observations.map((row,i)=>({__rowId:String(i+1),Month:row.period,Demand:row.demand})),
   };
 }
+
+
+export function createTslmSampleDataset() {
+  const observations = Array.from({ length:60 }, (_, i) => {
+    const year = 2021 + Math.floor(i / 12);
+    const month = String((i % 12) + 1).padStart(2, '0');
+    const value = 24 + 0.32 * i + 3.8 * Math.sin((2 * Math.PI * i) / 12) + 0.45 * Math.cos(i * 0.83);
+    return { period:year + '-' + month, value:Number(value.toFixed(4)) };
+  });
+  return {
+    id:crypto.randomUUID(), name:'Synthetic trend and seasonal regression example', revision:0,
+    variables:[
+      {id:'period',name:'Month',type:'text',role:'nominal',label:'Monthly period'},
+      {id:'value',name:'Value',type:'number',role:'continuous',label:'Observed value'},
+    ],
+    rows:observations.map((row,i)=>({__rowId:String(i+1),Month:row.period,Value:row.value})),
+  };
+}

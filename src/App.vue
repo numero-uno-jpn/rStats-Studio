@@ -94,13 +94,14 @@ const spectrumMethod = ref('pgram'), spectrumFrequency = ref(12), spectrumTaper 
 const spectrumNaAction = ref('fail'), spectrumLogY = ref(false), spectrumCpgramEnabled = ref(true);
 const spectrumSmoothingMode = ref('spans'), spectrumSpans = ref('3,3'), spectrumKernelType = ref('modified.daniell'), spectrumKernelM = ref('1,1'), spectrumKernelR = ref(2), spectrumKernelCoefficients = ref('0.5,0.25');
 const spectrumArMethod = ref('yule-walker'), spectrumArOrder = ref(''), spectrumNFreq = ref(256);
-const forecastCompareDefaultMethods = ['meanf','rwf','naive','snaive','ses','holt','hw','thetaf','stlf'];
+const forecastCompareDefaultMethods = ['meanf','rwf','naive','snaive','ses','holt','hw','thetaf','stlf','tslm'];
 const forecastCompareAvailableMethods = [...forecastCompareDefaultMethods,'croston','croston-sba','croston-sbj'];
 const forecastCompareModels = ref([...forecastCompareDefaultMethods]);
 const forecastCompareValueVariable = ref(''), forecastCompareOrderVariable = ref('');
 const forecastCompareFrequency = ref(12), forecastCompareHorizon = ref(3), forecastCompareInitialWindow = ref(30), forecastCompareLevel = ref(95);
 const forecastCompareReference = ref('naive'), forecastCompareAlternative = ref('two.sided'), forecastComparePower = ref(2);
 const forecastCompareCrostonAlpha = ref(0.1);
+const forecastCompareTslmTrend = ref(true), forecastCompareTslmSeason = ref(true);
 const forecastCompareDrift = ref(false);
 const forecastCompareSesInitial = ref('optimal'), forecastCompareSesAlpha = ref('');
 const forecastCompareHoltInitial = ref('optimal'), forecastCompareHoltDamped = ref(false), forecastCompareHoltExponential = ref(false);
@@ -723,6 +724,17 @@ function loadForecastComparisonExample() {
   forecastCompareDrift.value = false; forecastCompareSesInitial.value = 'optimal'; forecastCompareSesAlpha.value = '';
   forecastCompareHoltInitial.value = 'optimal'; forecastCompareHoltDamped.value = false; forecastCompareHoltExponential.value = false;
   forecastCompareHwInitial.value = 'optimal'; forecastCompareHwSeasonal.value = 'additive'; forecastCompareHwDamped.value = false;
+  forecastCompareTslmTrend.value = true; forecastCompareTslmSeason.value = true;
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
+function loadTslmExample() {
+  dataset.value = { ...createTslmSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  forecastCompareValueVariable.value = 'value'; forecastCompareOrderVariable.value = 'period';
+  forecastCompareFrequency.value = 12; forecastCompareHorizon.value = 6; forecastCompareInitialWindow.value = 30; forecastCompareLevel.value = 95;
+  forecastCompareModels.value = ['meanf','naive','tslm']; forecastCompareReference.value = 'naive';
+  forecastCompareAlternative.value = 'two.sided'; forecastComparePower.value = 2;
+  forecastCompareTslmTrend.value = true; forecastCompareTslmSeason.value = true;
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
 function loadCrostonExample() {
@@ -1208,13 +1220,18 @@ async function runAnalysis() {
       const minimumWindow=Math.max(2,
         ...(selectedMethods.includes('snaive')?[frequency+1]:[]),
         ...(selectedMethods.includes('hw')?[frequency+3]:[]),
-        ...(selectedMethods.includes('stlf')?[2*frequency+1]:[]));
-      if (initialWindow<minimumWindow || (selectedMethods.includes('stlf')&&frequency<=1) || (selectedMethods.includes('hw')&&frequency<=1)) throw new Error(t('forecastCompareInvalidOptions'));
+        ...(selectedMethods.includes('stlf')?[2*frequency+1]:[]),
+        ...(selectedMethods.includes('tslm')&&forecastCompareTslmSeason.value?[frequency+2]:[]),
+        ...(selectedMethods.includes('tslm')&&!forecastCompareTslmSeason.value&&forecastCompareTslmTrend.value?[3]:[]),
+        ...(selectedMethods.includes('tslm')&&!forecastCompareTslmSeason.value&&!forecastCompareTslmTrend.value?[2]:[]));
+      if (initialWindow<minimumWindow || (selectedMethods.includes('stlf')&&frequency<=1) || (selectedMethods.includes('hw')&&frequency<=1) ||
+        (selectedMethods.includes('tslm')&&forecastCompareTslmSeason.value&&frequency<=1)) throw new Error(t('forecastCompareInvalidOptions'));
       const sesAlphaText=String(forecastCompareSesAlpha.value).trim();
       const sesAlpha=sesAlphaText===''?undefined:Number(sesAlphaText);
       if (sesAlpha!==undefined&&(!Number.isFinite(sesAlpha)||sesAlpha<0||sesAlpha>1)) throw new Error(t('forecastCompareInvalidOptions'));
       const timeSeriesApi=await loadRStatsTimeSeries();
       const methodOptions=(id,h) => {
+        if(id==='tslm') return {frequency,trend:forecastCompareTslmTrend.value,season:forecastCompareTslmSeason.value};
         if(id.startsWith('croston')) return {h,alpha:crostonAlpha,type:id==='croston'?'croston':id==='croston-sba'?'sba':'sbj'};
         const options={h,level:[level]};
         if (id==='rwf') options.drift=forecastCompareDrift.value;
@@ -1235,17 +1252,21 @@ async function runAnalysis() {
       };
       const methodRuns=[];
       for(const id of selectedMethods){
-        const forecastFunction=id.startsWith('croston')?timeSeriesApi.croston:timeSeriesApi[id];
+        const forecastFunction=id==='tslm'?null:(id.startsWith('croston')?timeSeriesApi.croston:timeSeriesApi[id]);
         let initialFit=null;
         const errors=timeSeriesApi.tsCV(values,(training,h)=>{
           if(training.length<initialWindow)return Array.from({length:h},()=>NaN);
-          const fit=forecastFunction(training,methodOptions(id,h));
+          const fit=id==='tslm'?timeSeriesApi.tslm(training,methodOptions(id,h)):forecastFunction(training,methodOptions(id,h));
           if(training.length===initialWindow)initialFit=fit;
-          return fit.mean;
+          return id==='tslm'?fit.forecast(h,[level]).mean:fit.mean;
         },{h:horizon});
         let forecast=null,forecastError='';
-        try{forecast=forecastFunction(values,methodOptions(id,horizon));}
-        catch(error){forecastError=error.message||String(error);}
+        try{
+          if(id==='tslm'){
+            const fit=timeSeriesApi.tslm(values,methodOptions(id,horizon));
+            forecast={...fit.forecast(horizon,[level]),method:'TSLM'};
+          }else forecast=forecastFunction(values,methodOptions(id,horizon));
+        }catch(error){forecastError=error.message||String(error);}
         const accuracyByHorizon=Array.from({length:horizon},(_,k)=>{
           const segment=longestSegment((origin)=>Number.isFinite(errors[origin]?.[k])&&Number.isFinite(values[origin+k+1]));
           const observed=Array.from({length:segment.length},(_,i)=>values[segment.start+i+k+1]);
@@ -1259,7 +1280,7 @@ async function runAnalysis() {
           }catch(error){row.error=error.message||String(error);return row;}
         });
         const warnings=[...(initialFit?.warnings||[]),...(forecast?.warnings||[])];
-        methodRuns.push({id,name:initialFit?.method||forecast?.method||id,errors,initialFit,forecast,intervalsAvailable:Boolean(forecast?.lower?.length&&forecast?.upper?.length),accuracyByHorizon,
+        methodRuns.push({id,name:id==='tslm'?'TSLM':(initialFit?.method||forecast?.method||id),errors,initialFit,forecast,intervalsAvailable:Boolean(forecast?.lower?.length&&forecast?.upper?.length),accuracyByHorizon,
           status:initialFit&&forecast?'ok':'partial',error:[!initialFit?t('forecastCompareInitialFitFailed'):'',forecastError].filter(Boolean).join(' '),warnings:[...new Set(warnings)]});
       }
       const referenceRun=methodRuns.find((method)=>method.id===forecastCompareReference.value);
@@ -1907,6 +1928,11 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
             <div class="form-field"><label for="fc-croston-alpha">{{ t('forecastCompareCrostonAlpha') }}</label><input id="fc-croston-alpha" v-model.number="forecastCompareCrostonAlpha" type="number" min="0" max="1" step="0.01"></div>
             <p class="form-hint">{{ t('forecastCompareCrostonHint') }}</p>
           </template>
+          <template v-if="forecastCompareModels.includes('tslm')">
+            <label class="checkbox-field"><input v-model="forecastCompareTslmTrend" type="checkbox"> {{ t('forecastCompareTslmTrend') }}</label>
+            <label class="checkbox-field"><input v-model="forecastCompareTslmSeason" type="checkbox"> {{ t('forecastCompareTslmSeason') }}</label>
+            <p class="form-hint">{{ t('forecastCompareTslmHint') }}</p>
+          </template>
           <template v-if="forecastCompareModels.includes('rwf')"><label class="checkbox-field"><input v-model="forecastCompareDrift" type="checkbox"> {{ t('arimaIncludeDrift') }}</label></template>
           <template v-if="forecastCompareModels.includes('ses')">
             <div class="form-field"><label for="fc-ses-initial">{{ t('forecastCompareInitial') }} (SES)</label><select id="fc-ses-initial" v-model="forecastCompareSesInitial"><option value="optimal">optimal</option><option value="simple">simple</option></select></div>
@@ -1924,6 +1950,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           </template>
           <p class="form-hint">{{ t('forecastCompareHint') }}</p>
           <button type="button" class="secondary-button" @click="loadForecastComparisonExample">{{ t('forecastCompareLoadExample') }}</button>
+          <button type="button" class="secondary-button" @click="loadTslmExample">{{ t('forecastCompareTslmExample') }}</button>
           <button type="button" class="secondary-button" @click="loadCrostonExample">{{ t('forecastCompareIntermittentExample') }}</button>
         </template>
         <template v-else-if="section==='ets'">
