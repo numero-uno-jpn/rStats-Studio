@@ -253,7 +253,19 @@ async function resolveOptionType(file, typeName, seen = new Set()) {
   }
   const unique = new Map();
   for (const field of fields) unique.set(field.key, field);
-  return [...unique.values()];
+  const resolvedFields = [...unique.values()];
+  for (const field of resolvedFields) {
+    const nestedTypes = optionTypeNames(field.type);
+    const children = [];
+    for (const nestedType of nestedTypes) {
+      if (nestedType !== typeName) children.push(...await resolveOptionType(file, nestedType, new Set(seen)));
+    }
+    if (children.length) {
+      field.kind = 'object';
+      field.children = [...new Map(children.map((child) => [child.key, child])).values()];
+    }
+  }
+  return resolvedFields;
 }
 function optionTypeNames(type) {
   return [...new Set(type.match(/\b[A-Z][A-Za-z0-9_]*(?:Options|Control)\b/g) || [])];
