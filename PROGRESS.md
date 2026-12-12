@@ -692,3 +692,15 @@ Next: add a guided residual-diagnostics workflow using rStats.js `checkresiduals
 - ETS fit, forecast, and residual diagnostics are complete and deployed.
 
 Next: add a guided rolling-origin forecast validation workflow using rStats.js `tsCV()` and `accuracy()`. First verify how the library handles early origins and failed fits; expose forecast model family, horizon, training window policy, and summary metrics without duplicating fitting or accuracy calculations.
+
+
+### Rolling-origin ETS forecast validation — verified and deployed (2026-12-12)
+
+- Added a guided rolling-origin validation workflow backed by rStats.js `tsCV()` and `accuracy()`. At each eligible origin, the selected ETS model is refitted only on the observations available at that time; the forecast error matrix is retained from the engine.
+- Exposes the numeric series, optional time-order variable, seasonal frequency, forecast horizon, initial training window, all valid ETS model codes, damping, AICc/AIC/BIC, Box–Cox lambda, additive-only selection, and model admissibility restriction.
+- Early origins are deliberately returned as missing until the initial training window is reached. Failed fits/forecasts remain missing as handled by `tsCV()`; no values are imputed. Horizon-specific ME/RMSE/MAE/MAPE/MASE are calculated by rStats.js `accuracy()`, using the first training window for the MASE scale.
+- Added horizon-specific accuracy table and RMSE plot, synthetic monthly validation data, eight-language localization, Node tests for `tsCV()`/accuracy behavior, and Playwright coverage for the workflow and Japanese labels.
+- Verified source head: `b9938abbddc6bc6155509b8f4aa8f8311c47b7a7`. GitHub Actions run `48941973160` passed Node tests, Vite build, **45/45 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150528870578`; deploy job `150529248791`.
+- Rolling-origin ETS validation is implemented and deployed.
+
+Next: implement a guided seasonal decomposition workflow. Audit rStats.js `stl()` and `mstl()` contracts, especially the minimum two-period requirement, missing-value interpolation, and the full STL window/degree/jump/robustness options. Keep decomposition calculations in rStats.js and show the observed, seasonal, trend, and remainder components.
