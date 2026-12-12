@@ -594,3 +594,16 @@ Next: add a guided categorical subgroup-analysis workflow using rStats.js `metaS
 - This subgroup-analysis milestone is complete and deployed.
 
 Next: extend the meta-analysis family with publication-bias diagnostics (Egger/Begg/Thompson tests via `metabias()`) and optionally trim-and-fill via `trimfill()`. Expose method-specific input requirements and avoid presenting funnel asymmetry tests as proof of publication bias.
+
+
+### Publication-bias diagnostics and trim-and-fill — verified and deployed (2026-12-12)
+
+- Added a guided publication-bias diagnostics entry for continuous effect estimates and positive standard errors. Supports Egger regression, Begg rank correlation, and Thompson regression tests via rStats.js `metabias()`.
+- Optional Duval–Tweedie trim-and-fill sensitivity analysis via `trimfill()`, with automatic/left/right filling side and a positive integer iteration limit. Displays estimated number of filled studies and common/random pooled estimates with confidence intervals.
+- Test statistics, degrees of freedom, p-values, and method-specific estimate/uncertainty are displayed. The Begg output label explicitly distinguishes its standard deviation from a standard error.
+- The UI explicitly warns that funnel asymmetry does not prove publication bias, that few studies reduce test power, and that trim-and-fill is a sensitivity analysis rather than a method to recover the true effect. Harbord and Peters require 2×2 counts and remain in the API Workbench.
+- Added eight-language translations and Playwright coverage for Egger, Begg, trim-and-fill, and Japanese localization.
+- Final verified head: `67747c4af76809521fe4b2a1ab07579b7f7bd5d9`. CI run #1170 (`48933757285`) passed Node tests, production build, **40/40 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Publication-bias browser test passed in 855 ms; the follow-up localization assertion also passed.
+- This publication-bias milestone is complete and deployed.
+
+Next: implement guided influence diagnostics for conventional meta-analysis using `metainf()` and `baujat()`, showing leave-one-out pooled estimates and each study's influence on heterogeneity and pooled effect. Keep advanced diagnostics and options available in the API Workbench.
