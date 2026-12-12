@@ -1118,3 +1118,14 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - 修正したCI失敗: 初回のmissing/invalid対応でrunNormalitySuiteのカウンター宣言が漏れ、Node testが失敗。実装を修正後、Node tests/build/Playwright/Pages artifactまでPush workflow run 49030321849 はsuccess。
 - 同じHEAD 1b3df4b47370b00191c939266abff5e9c7333b0c のPR run 49030326410 は、既存E2E「fixed and automatic ARIMA use selected external regressors and future regressor values」が .forecast-comparison-results を60秒待ってtimeoutしfailure（他71件はpass）。エラーバナーは空。Push runは全てsuccess。新しいcommitで再実行し、再現性を確認する。機能テストを弱めて回避しない。
 - 現在の次の実装候補: rStats.js grubbsTestを利用した単一外れ値検定。two-sidedを明示し、正規母集団仮定・単一外れ値のみ・反復検定には多重性問題があることを明記する。Tukey fenceの探索的候補数とGrubbsの仮説検定を混同しない。
+
+
+## Phase 2.1 — Grubbs単一外れ値検定を追加 (2026-12-13)
+
+- Descriptives専用解析にrStats.jsのgrubbsTestを統合。Studio側はtwoSided=trueを明示し、エンジン既定の片側検定を誤用しない。
+- G / U統計量、両側p値、検定対象の最も極端な観測値を表示。解析n、欠損数、無効値数も表示する。
+- n<3、定数データは検定不可としてガード。Tukey 1.5×IQRによる探索的候補数とは別の結果パネルに分離。
+- 正規母集団仮定、単一外れ値検定であること、反復検定・除外には多重性の対処が必要であることを8言語で明示。
+- 独立Student-t参照 fixtureでG=2.473484237348154、U=0.0011225677698320305、two-sided p=3.5380227585714637e-9を照合。欠損/invalid、n境界、定数、two-sided選択、API不足もテスト。
+- 初回fixtureのStudent-t変換式の分母を誤ったためNodeテストが失敗。Grubbsの標準変換式に修正し、最新HEAD 7520b81a6ed53fd9b9c8d5abae90bbac2a5ca82eでPush run 49031212058 success（Node/build/Playwright/Pages artifact）、PR run 49031217313 success（Node/build/Playwright）。
+- 次: Phase 2.1の分布診断を締めるため、欠損状況の可視化と分布診断結果の解釈・検証範囲を確認。次の基本検定ワークフローへ進む前に、記述統計・分布の完成条件を再評価する。
