@@ -22,7 +22,7 @@ export function getGeneratedArgumentSchema(area, name) {
     };
   }).filter(Boolean);
   return parameters
-    .filter((parameter) => !/(?:Options|Control)\b/.test(parameter.type))
+    .filter((parameter) => parameter.rest || !/(?:Options|Control)\b/.test(parameter.type))
     .map((parameter) => ({
       label:parameter.name,
       optional:Boolean(parameter.optional),
