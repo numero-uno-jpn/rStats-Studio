@@ -208,6 +208,19 @@ const summaryStatus = ref('idle');
 let summaryRequest = 0;
 const tx = computed(() => createTranslator(locale.value));
 const t = (key) => tx.value(key);
+const notebookCopy = computed(() => ({
+  en: { heading:'Research Notebook', title:'Block title', comment:'Research notes', placeholder:'Record purpose, interpretation, limitations, or next steps…', duplicate:'Duplicate', remove:'Delete', up:'Move up', down:'Move down', empty:'Run an analysis to add the first Notebook block.', count:'blocks', confirm:'Delete this Notebook block?', copySuffix:'copy' },
+  ja: { heading:'Research Notebook', title:'ブロックのタイトル', comment:'研究メモ・解釈', placeholder:'目的、結果の解釈、限界、次の手順などを記録します…', duplicate:'複製', remove:'削除', up:'上へ', down:'下へ', empty:'解析を実行すると、ここにNotebookブロックが追加されます。', count:'ブロック', confirm:'このNotebookブロックを削除しますか？', copySuffix:'コピー' },
+  zh: { heading:'研究笔记本', title:'区块标题', comment:'研究备注', placeholder:'记录研究目的、结果解释、局限性或后续步骤…', duplicate:'复制', remove:'删除', up:'上移', down:'下移', empty:'运行分析后，结果将添加到研究笔记本。', count:'个区块', confirm:'删除此笔记本区块？', copySuffix:'副本' },
+  ko: { heading:'Research Notebook', title:'블록 제목', comment:'연구 메모', placeholder:'연구 목적, 결과 해석, 한계 또는 다음 단계를 기록하세요…', duplicate:'복제', remove:'삭제', up:'위로', down:'아래로', empty:'분석을 실행하면 Notebook 블록이 추가됩니다.', count:'개 블록', confirm:'이 Notebook 블록을 삭제할까요?', copySuffix:'복사본' },
+  es: { heading:'Cuaderno de investigación', title:'Título del bloque', comment:'Notas de investigación', placeholder:'Registre el propósito, la interpretación, las limitaciones o los siguientes pasos…', duplicate:'Duplicar', remove:'Eliminar', up:'Subir', down:'Bajar', empty:'Ejecute un análisis para añadir el primer bloque.', count:'bloques', confirm:'¿Eliminar este bloque?', copySuffix:'copia' },
+  de: { heading:'Research-Notizbuch', title:'Blocktitel', comment:'Forschungsnotizen', placeholder:'Zweck, Interpretation, Einschränkungen oder nächste Schritte festhalten…', duplicate:'Duplizieren', remove:'Löschen', up:'Nach oben', down:'Nach unten', empty:'Führen Sie eine Analyse aus, um den ersten Block hinzuzufügen.', count:'Blöcke', confirm:'Diesen Notizbuchblock löschen?', copySuffix:'Kopie' },
+  fr: { heading:'Carnet de recherche', title:'Titre du bloc', comment:'Notes de recherche', placeholder:'Consignez l’objectif, l’interprétation, les limites ou les prochaines étapes…', duplicate:'Dupliquer', remove:'Supprimer', up:'Monter', down:'Descendre', empty:'Exécutez une analyse pour ajouter le premier bloc.', count:'blocs', confirm:'Supprimer ce bloc du carnet ?', copySuffix:'copie' },
+  'pt-BR': { heading:'Caderno de pesquisa', title:'Título do bloco', comment:'Notas de pesquisa', placeholder:'Registre objetivo, interpretação, limitações ou próximas etapas…', duplicate:'Duplicar', remove:'Excluir', up:'Mover para cima', down:'Mover para baixo', empty:'Execute uma análise para adicionar o primeiro bloco.', count:'blocos', confirm:'Excluir este bloco do caderno?', copySuffix:'cópia' },
+})[locale.value] || {});
+watch(analysisHistory, (records) => {
+  try { localStorage.setItem('rStatsStudioNotebook', JSON.stringify(records)); } catch { /* Project export remains available when browser storage is full. */ }
+}, { deep: true });
 const selectedVariable = computed(() => dataset.value.variables.find((v) => v.id === selectedVariableId.value));
 const numericVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
 const numericColumnVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type)));
@@ -455,7 +468,7 @@ function saveLocal() {
   const errors = validateDataset(dataset.value);
   if (errors.length) { window.alert(t('datasetInvalid')); return; }
   try {
-    localStorage.setItem('rStatsStudioProject', JSON.stringify(dataset.value));
+    localStorage.setItem('rStatsStudioProject', JSON.stringify({ ...dataset.value, notebook: analysisHistory.value }));
     window.alert(t('saved'));
   } catch {
     window.alert('Local storage is full or unavailable.');
@@ -469,6 +482,7 @@ function loadLocal() {
     if (Array.isArray(parsed.variables) && Array.isArray(parsed.rows)) {
       dataset.value = { ...parsed, id: crypto.randomUUID(), rows: parsed.rows.map((row) => ({ ...row, __rowId: row.__rowId || crypto.randomUUID() })) };
       applyDatasetDefaults(parsed);
+      if (Array.isArray(parsed.notebook)) analysisHistory.value = parsed.notebook;
     }
   } catch {
     try { localStorage.removeItem('rStatsStudioProject'); } catch { /* Storage may be blocked. */ }
@@ -1813,18 +1827,57 @@ async function runAnalysis() {
         ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatCoxphSummary(result.values, code)]))
         : Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(result.values, code)]));
     const record = {
-      id: crypto.randomUUID(), section: section.value, label: t(section.value),
+      id: crypto.randomUUID(), section: section.value, label: t(section.value), title: t(section.value), comment: '',
       revision: dataset.value.revision, createdAt: new Date().toISOString(),
       options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value, ttestMode: ttestMode.value, pairedVariable: pairedVariable.value, ttestMu: ttestMu.value, ttestAlternative: ttestAlternative.value, ttestConfidence: ttestConfidence.value, survivalTimeVariable: survivalTimeVariable.value, survivalStatusVariable: survivalStatusVariable.value, survivalGroupVariable: survivalGroupVariable.value, survivalFun: survivalFun.value, coxTimeVariable: coxTimeVariable.value, coxStatusVariable: coxStatusVariable.value, coxPredictorVariables: coxPredictorVariables.value, coxStrataVariable: coxStrataVariable.value, coxFormula: coxFormula.value, coxTies: coxTies.value, coxConfLevel: coxConfLevel.value, coxRobust: coxRobust.value, coxZphTransform: coxZphTransform.value, coxZphGlobal: coxZphGlobal.value, glmResponseVariable: glmResponseVariable.value, glmPredictorVariables: glmPredictorVariables.value, glmFamily: glmFamily.value, glmLink: glmLink.value, glmFormula: glmFormula.value, metaEffectVariable: metaEffectVariable.value, metaSeVariable: metaSeVariable.value, metaStudyVariable: metaStudyVariable.value, metaTauMethod: metaTauMethod.value, metaTauCiMethod: metaTauCiMethod.value, metaRandomCiMethod: metaRandomCiMethod.value, metaConfidence: metaConfidence.value, metaExponentiate: metaExponentiate.value, metaPrediction: metaPrediction.value, networkTreatment1Variable: networkTreatment1Variable.value, networkTreatment2Variable: networkTreatment2Variable.value, networkReferenceGroup: networkReferenceGroup.value, networkConfidence: networkConfidence.value, networkSmallValues: networkSmallValues.value, networkExponentiate: networkExponentiate.value, metaModeratorVariable: metaModeratorVariable.value, metaRegExponentiate: metaRegExponentiate.value, metaSubgroupVariable: metaSubgroupVariable.value, metaSubgroupTauCommon: metaSubgroupTauCommon.value, metaSubgroupExponentiate: metaSubgroupExponentiate.value, metaBiasMethod: metaBiasMethod.value, metaBiasTrimfill: metaBiasTrimfill.value, metaBiasSide: metaBiasSide.value, metaBiasMaxiter: metaBiasMaxiter.value, metaBiasExponentiate: metaBiasExponentiate.value, metaInfluencePooled: metaInfluencePooled.value, metaInfluenceExponentiate: metaInfluenceExponentiate.value, metaCumulativePooled: metaCumulativePooled.value, metaCumulativeOrderVariable: metaCumulativeOrderVariable.value, metaCumulativeExponentiate: metaCumulativeExponentiate.value, arimaValueVariable: arimaValueVariable.value, arimaOrderVariable: arimaOrderVariable.value, arimaP: arimaP.value, arimaD: arimaD.value, arimaQ: arimaQ.value, arimaSeasonalP: arimaSeasonalP.value, arimaSeasonalD: arimaSeasonalD.value, arimaSeasonalQ: arimaSeasonalQ.value, arimaFrequency: arimaFrequency.value, arimaHorizon: arimaHorizon.value, arimaLevel: arimaLevel.value, arimaMethod: arimaMethod.value, arimaIncludeMean: arimaIncludeMean.value, arimaIncludeDrift: arimaIncludeDrift.value, arimaLambda: arimaLambda.value, arimaBiasAdj: arimaBiasAdj.value, arimaMode: arimaMode.value, arimaIc: arimaIc.value, arimaStepwise: arimaStepwise.value, arimaNmodels: arimaNmodels.value, arimaMaxP: arimaMaxP.value, arimaMaxQ: arimaMaxQ.value, arimaMaxSeasonalP: arimaMaxSeasonalP.value, arimaMaxSeasonalQ: arimaMaxSeasonalQ.value, arimaMaxOrder: arimaMaxOrder.value, arimaMaxD: arimaMaxD.value, arimaMaxSeasonalD: arimaMaxSeasonalD.value, arimaTest: arimaTest.value, arimaSeasonalTest: arimaSeasonalTest.value, arimaStationary: arimaStationary.value, arimaAllowMean: arimaAllowMean.value, arimaAllowDrift: arimaAllowDrift.value },
       result,
     };
     analysisResult.value = record;
-    analysisHistory.value = [record, ...analysisHistory.value].slice(0, 20);
+    analysisHistory.value = [record, ...analysisHistory.value];
     analysisStatus.value = 'done';
   } catch (error) {
     analysisError.value = error.message || String(error);
     analysisStatus.value = 'error';
   }
+}
+function updateNotebookField(field, value) {
+  const id = analysisResult.value?.id;
+  if (!id || !['title', 'comment'].includes(field)) return;
+  analysisHistory.value = analysisHistory.value.map((record) => record.id === id ? { ...record, [field]: value } : record);
+  analysisResult.value = analysisHistory.value.find((record) => record.id === id) || null;
+}
+function duplicateNotebookBlock(record = analysisResult.value) {
+  if (!record) return;
+  const index = analysisHistory.value.findIndex((item) => item.id === record.id);
+  const copy = {
+    ...record,
+    id: crypto.randomUUID(),
+    title: (record.title || record.label) + ' — ' + notebookCopy.value.copySuffix,
+    comment: record.comment || '',
+    createdAt: new Date().toISOString(),
+    options: { ...record.options },
+  };
+  const next = [...analysisHistory.value];
+  next.splice(index < 0 ? 0 : index + 1, 0, copy);
+  analysisHistory.value = next;
+  openHistory(copy);
+}
+function deleteNotebookBlock(record = analysisResult.value) {
+  if (!record || !window.confirm(notebookCopy.value.confirm)) return;
+  analysisHistory.value = analysisHistory.value.filter((item) => item.id !== record.id);
+  if (analysisResult.value?.id === record.id) {
+    const next = analysisHistory.value[0] || null;
+    if (next) openHistory(next);
+    else { analysisResult.value = null; analysisStatus.value = 'idle'; }
+  }
+}
+function moveNotebookBlock(record, direction) {
+  const from = analysisHistory.value.findIndex((item) => item.id === record?.id);
+  const to = from + direction;
+  if (from < 0 || to < 0 || to >= analysisHistory.value.length) return;
+  const next = [...analysisHistory.value];
+  [next[from], next[to]] = [next[to], next[from]];
+  analysisHistory.value = next;
 }
 function openHistory(record) {
   section.value = record.section;
@@ -1847,7 +1900,7 @@ function downloadResults() {
   URL.revokeObjectURL(url);
 }
 function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[locale.value] ?? analysisResult.value.result.formatted ?? '');}
-onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSelectedSummary();});
+onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();try{const saved=localStorage.getItem('rStatsStudioNotebook');if(saved&&!analysisHistory.value.length){const parsed=JSON.parse(saved);if(Array.isArray(parsed))analysisHistory.value=parsed;}}catch{/* Ignore malformed optional notebook cache. */}refreshSelectedSummary();});
 </script>
 
 <template>
@@ -1877,13 +1930,6 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         </div>
         <p v-if="!visibleAnalysisGroups.length" class="analysis-search-empty">{{ t('noAnalysisMatches') }}</p>
       </section>
-    <section class="nav-group history-group">
-      <h2>{{ t('history') }}</h2>
-      <p v-if="!analysisHistory.length" class="history-empty">{{ t('noHistory') }}</p>
-      <button v-for="record in analysisHistory" :key="record.id" class="history-item" @click="openHistory(record)">
-        <span>{{ t(record.section) }}</span><small>{{ formatDate(record.createdAt) }}<b v-if="record.revision !== dataset.revision"> · {{ t('staleShort') }}</b></small>
-      </button>
-    </section>
     </div>
     <div class="sidebar-bottom"><div class="privacy-icon">◈</div><p>{{ t('privacy') }}</p><small>rStats.js · MIT</small></div>
   </aside>
@@ -2528,6 +2574,35 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
     <div v-if="isDataView" class="mobile-inspector"><strong>{{ t('inspector') }}</strong><span v-if="selectedVariable">{{ selectedVariable.name }} · {{ t(selectedVariable.type) }}</span></div>
     <footer class="app-footer"><span>rStats Studio · 0.2.0</span><span>MIT License · <a href="https://github.com/numero-uno-jpn/rStats-Studio">Source</a></span></footer>
   </main>
+  <aside v-if="!isDataView && section!=='api-lab'" class="inspector notebook-inspector">
+    <div class="inspector-heading"><span class="eyebrow">rStats Studio</span><h2>{{ notebookCopy.heading }}</h2></div>
+    <div class="notebook-count">{{ analysisHistory.length }} {{ notebookCopy.count }}</div>
+    <div v-if="!analysisHistory.length" class="notebook-empty">{{ notebookCopy.empty }}</div>
+    <div v-else class="notebook-block-list" aria-label="Research Notebook blocks">
+      <div v-for="(record,index) in analysisHistory" :key="record.id" class="notebook-block" :class="{active:analysisResult?.id===record.id}">
+        <button class="notebook-block-open" @click="openHistory(record)">
+          <strong>{{ record.title || record.label }}</strong>
+          <small>{{ t(record.section) }} · {{ formatDate(record.createdAt) }}</small>
+          <small v-if="record.revision!==dataset.revision" class="notebook-stale">{{ t('staleShort') }}</small>
+        </button>
+        <div class="notebook-block-actions">
+          <button type="button" :aria-label="notebookCopy.up" :title="notebookCopy.up" :disabled="index===0" @click="moveNotebookBlock(record,-1)">↑</button>
+          <button type="button" :aria-label="notebookCopy.down" :title="notebookCopy.down" :disabled="index===analysisHistory.length-1" @click="moveNotebookBlock(record,1)">↓</button>
+          <button type="button" :aria-label="notebookCopy.duplicate" :title="notebookCopy.duplicate" @click="duplicateNotebookBlock(record)">＋</button>
+          <button type="button" :aria-label="notebookCopy.remove" :title="notebookCopy.remove" @click="deleteNotebookBlock(record)">×</button>
+        </div>
+      </div>
+    </div>
+    <div v-if="analysisResult" class="notebook-editor">
+      <label>{{ notebookCopy.title }}<input :value="analysisResult.title || analysisResult.label" maxlength="160" @input="updateNotebookField('title',$event.target.value)"></label>
+      <label>{{ notebookCopy.comment }}<textarea :value="analysisResult.comment || ''" rows="6" :placeholder="notebookCopy.placeholder" @input="updateNotebookField('comment',$event.target.value)"></textarea></label>
+      <div class="notebook-editor-actions">
+        <button type="button" class="button button-secondary" @click="duplicateNotebookBlock()">{{ notebookCopy.duplicate }}</button>
+        <button type="button" class="button button-secondary" @click="deleteNotebookBlock()">{{ notebookCopy.remove }}</button>
+      </div>
+    </div>
+    <div class="inspector-bottom"><div class="privacy-dot"></div><p>{{ t('privacy') }}</p></div>
+  </aside>
   <aside v-if="isDataView" class="inspector">
     <div class="inspector-heading"><span class="eyebrow">{{ t('inspector') }}</span><h2>{{ t('selectedVariable') }}</h2></div>
     <template v-if="selectedVariable">
