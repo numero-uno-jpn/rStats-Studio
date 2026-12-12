@@ -100,3 +100,21 @@ export function createMetaSubgroupSampleDataset() {
     rows: studies.map(([label, effect, se, subgroup], i) => ({ __rowId: String(i + 1), Study: label, Effect: effect, SE: se, 'Risk group': subgroup })),
   };
 }
+
+
+export function createArimaSampleDataset() {
+  const observations = Array.from({ length: 48 }, (_, i) => {
+    const year = 2020 + Math.floor(i / 12);
+    const month = String((i % 12) + 1).padStart(2, '0');
+    const value = 72 + 0.55 * i + 7 * Math.sin((2 * Math.PI * i) / 12) + 1.8 * Math.cos((2 * Math.PI * i) / 6) + 0.7 * Math.sin(i * 1.71);
+    return { period: year + '-' + month, value: Number(value.toFixed(3)) };
+  });
+  return {
+    id: crypto.randomUUID(), name: 'Synthetic monthly ARIMA example', revision: 0,
+    variables: [
+      { id: 'period', name: 'Month', type: 'text', role: 'nominal', label: 'Monthly period' },
+      { id: 'value', name: 'Value', type: 'number', role: 'continuous', label: 'Observed value' },
+    ],
+    rows: observations.map((row, i) => ({ __rowId: String(i + 1), Month: row.period, Value: row.value })),
+  };
+}
