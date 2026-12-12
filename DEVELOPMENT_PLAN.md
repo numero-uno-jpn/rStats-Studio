@@ -868,3 +868,14 @@ The chart builder supports autocorrelation (ACF), partial autocorrelation (PACF)
 Push CI run `48919962880` passed Node tests, production build, all 30 Playwright tests, Pages artifact upload, and deployment (build job `150456734717`, deploy job `150457247782`). PR run `48919968972` also passed all 30 browser tests.
 
 **Next:** add survival visualizations through the analysis-result workflow, where an actual `survfit`/Cox model fit is available; use `survPlotData()` rather than trying to infer a survival fit from arbitrary columns.
+
+
+## Kaplan–Meier survival analysis — 2026-12-12
+
+A dedicated Survival analysis workflow is now available in the catalogue. It accepts numeric time, numeric 0/1 event status, optional categorical strata, and curve transformations (survival probability, cumulative event probability, cumulative hazard, complementary log-log). The demo dataset contains an explicit Event indicator; imported-data defaults prefer variables named event/status and avoid ID columns. Missing time/status/selected-group rows are omitted together, and invalid status/time values are rejected.
+
+The fit is computed with rStats.js `survfit()`; `survPlotData()` supplies step curves, confidence bands, censor marks, and number-at-risk rows. A dedicated renderer displays the grouped Kaplan–Meier curves and risk table; localized result summaries report records, events, median confidence limits, and restricted mean. All eight locales are covered.
+
+CI run `48922171268` passed Node tests, production build, all 31 Playwright tests, Pages artifact upload, and deployment (build job `150463781537`, deploy job `150464266524`).
+
+**Next:** add Cox proportional-hazards regression using `coxph()` with formula/covariate controls and diagnostics, keeping it separate from nonparametric Kaplan–Meier estimation.
