@@ -205,6 +205,9 @@ test('primitive numeric arrays use editable typed list controls and preserve For
   await expect(item).toHaveValue('0.25');
   await item.fill('0.75');
   await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ control:{ start:[0.75] } });
+  await item.fill('');
+  await expect(item).toHaveValue('0.75');
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ control:{ start:[0.75] } });
   await page.getByRole('tab', { name: 'Formula / API call' }).click();
   await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/"start":\[0.75\]/);
   await page.getByRole('tab', { name: 'Guided GUI' }).click();
