@@ -1,0 +1,51 @@
+# UI specification implementation gap — 2026-12-13
+
+Reference: `docs/UI_SPECIFICATION.ja.md` (876 lines), current branch `work/vue3-dashboard-foundation`.
+
+## Baseline inspected
+
+- `src/App.vue` is a large single-file Vue 3 application. It already uses a three-column CSS grid (navigation / main / inspector), but the inspector is only rendered for Data and Variables. Analysis pages therefore do not yet use the third pane as a Research Notebook.
+- Analysis results are appended to `analysisHistory`, but the list is truncated to 20 records. The sidebar list is a history launcher, not an editable document. `openHistory` restores the displayed result only; it does not restore the saved options into the analysis controls.
+- Analysis records contain an ID, section, label, dataset revision, timestamp, options, and result. They do not yet contain user-editable title/comment/caption content, stable notebook order semantics, or block operations.
+- Dataset edits increment one global `dataset.revision`. The displayed result is marked stale whenever its revision differs. There is no per-analysis dependency graph or selective re-execution.
+- `saveLocal` stores only the dataset in localStorage. There is no self-contained project archive, schema migration, integrity manifest, or IndexedDB persistence for project data.
+- `ChartBuilder.vue` exists, but chart configuration/output is not yet represented as a first-class Notebook block.
+- The application already has responsive CSS, an analysis catalogue, native rStats.js formatted output, and broad analysis coverage. Preserve these rather than replacing the application wholesale.
+
+## Priority-ordered implementation plan
+
+### P0 — inventory and compatibility
+- Keep this gap document and update `PROGRESS.md` / `HANDOFF.md` at each checkpoint.
+- Preserve MIT, Vue 3, local-only processing, eight locales, the existing API Workbench, and all current analyses.
+- Avoid a large rewrite of `App.vue`; extract focused components/services as they become necessary.
+
+### P1 — Notebook editing foundation
+- Use the existing third pane on analysis pages for a persistent ordered Notebook.
+- Give analysis blocks stable IDs, editable titles and comments, and duplicate/delete/reorder operations.
+- Persist Notebook content alongside the current local project; remove the arbitrary 20-item history cap.
+- Keep user content separate from engine result objects so re-runs cannot erase notes.
+- Next increments: restore full analysis options on selection; edit old blocks in place; add block-level execution status and robust stale/error handling.
+
+### P2 — data and analysis dependencies
+- Introduce explicit dataset, variable metadata, and analysis-specification revisions.
+- Record column/row/metadata dependencies at execution time; conservatively mark unknown dependencies as dataset-wide.
+- Re-run only affected blocks; guard async results by execution ID and captured revisions.
+- Add transaction-based data edit history and Undo/Redo without rewinding revision numbers.
+
+### P3 — chart and report workflow
+- Promote charts to independent Notebook blocks with separate visual settings and captions.
+- Add Notebook outline/search and print/PDF output; preserve comments and ordering.
+
+### P4 — project persistence
+- Move project persistence from localStorage-only to IndexedDB.
+- Define a versioned, self-contained `.rstatsstudio` archive with manifest and integrity checks.
+- Save source data, canonical data, metadata, notebook, analyses, results, engine versions, and display settings; support safe migrations and re-execution comparisons.
+
+### P5 — acceptance and quality
+- Implement the full 14-step scenario in `UI_SPECIFICATION.ja.md`.
+- Test all eight locales, keyboard navigation, narrow screens, persistence after reload, selective recomputation, Undo/Redo, and PDF quality.
+- Do not call any phase complete until its automated tests and CI are green.
+
+## Immediate next slice
+
+Implement P1's Notebook shell using the existing analysis inspector column: editable block title/comment, stable ordered list, duplicate/delete/reorder, and persistence. This is intentionally a foundation, not a claim that full specification compliance is complete.
