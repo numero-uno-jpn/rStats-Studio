@@ -44,3 +44,22 @@ test('descriptive summary returns null dispersion for a single observation', () 
 test('descriptive summary rejects data without numeric observations', () => {
   assert.throws(() => summarize([null, '', 'x', Infinity], descriptiveApi), /No numeric observations/);
 });
+
+test('descriptive summary retains missingness in full and selected-range inputs', () => {
+  const result = summarize([2, null, 4, '', undefined, 100], descriptiveApi);
+  assert.equal(result.n, 3);
+  assert.equal(result.missing, 3);
+  assert.equal(result.invalid, 0);
+  assert.equal(result.mean, 106 / 3);
+  assert.equal(result.min, 2);
+  assert.equal(result.max, 100);
+  assert.equal(result.outlierCount, 1);
+});
+
+test('descriptive summary handles large vectors without spread-argument limits', () => {
+  const values = Array.from({ length: 150000 }, (_, index) => index);
+  const result = summarize(values, descriptiveApi);
+  assert.equal(result.n, 150000);
+  assert.equal(result.min, 0);
+  assert.equal(result.max, 149999);
+});
