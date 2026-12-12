@@ -1071,3 +1071,11 @@ The requested audit is complete. Do not restart the baseline audit.
 1. Check current PR head and latest Actions after the documentation-only commits.
 2. Do not convert the 54 remaining JSON unions unless a dedicated editor can preserve every branch exactly.
 3. If implementing such editors later, prioritize per-item nullable/mixed primitive arrays, fixed tuples, matrix inputs, and structured family/scope objects, with declaration, round-trip, malformed-input, and real-engine tests.
+
+
+## Next-session master plan — 2026-12-13
+
+- Read and follow [`docs/NEXT_WORK_PLAN.ja.md`](docs/NEXT_WORK_PLAN.ja.md) for the prioritized remaining work, acceptance criteria, and next-session startup instructions.
+- The 104-field Union option audit is complete; do not repeat it. See `docs/API_UNION_AUDIT.md` and `docs/API_UNION_AUDIT.generated.json`.
+- Baseline HEAD for the plan: `5db8ff3f3dfa01fe06eba2d2c5c578830e66fd7d`. Both push run `48970439082` and PR run `48970443391` passed on that HEAD. Always check for newer commits and workflow runs before resuming.
+- Next planned work: Phase 0 current-head verification, then Phase 1A declaration metadata/runtime API parity. Keep PR #1 draft and do not merge or write to `main`.
