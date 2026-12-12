@@ -1153,3 +1153,12 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Commits: service fix `fe7b4b5efaf50df8798e9229607873df229486b9`; tests `568fdaaf27e2017e0fc87d5d44593b1710a4f54a`.
 - CI for exact HEAD `568fdaaf27e2017e0fc87d5d44593b1710a4f54a`: PR run `49034027525` queued at checkpoint. No push-event run was returned for this SHA; poll the PR run and inspect Node/build/Playwright results before marking verified.
 - Next: inspect t-test UI/engine contract for alternative-hypothesis validation, zero-variance/identical samples, and Welch/pooled degrees-of-freedom reporting. Add reference and browser tests only where a concrete gap is found. Then proceed to ANOVA/post-hoc and effect-size workflows with independent references.
+
+
+## Phase 2.2 checkpoint — t-test option and reference audit (2026-12-13)
+
+- Extended the prior t-test edge-case checkpoint with explicit alternative-hypothesis validation. Only `two.sided`, `less`, and `greater` are accepted; unsupported spellings now fail clearly instead of being passed silently to the engine.
+- Added independent SciPy one-sided reference checks for the same one-sample fixture: greater-tail p = 0.02051459927593976; less-tail p = 0.9794854007240602. Added an invalid-alternative regression test.
+- Latest code/test HEAD: `138c33e85c9be28c99217bee486cb4a6981a150e` (service validation commit `741f768228ac81e1501761722b6decb30072843d`; one-sided fixture commit `408aaf89aaf8af922a196fb63af65331072a790f`; invalid-alternative test `138c33e85c9be28c99217bee486cb4a6981a150e`).
+- CI: a PR run for intermediate HEAD `408aaf89aaf8af922a196fb63af65331072a790f` started but was cancelled before npm install/tests when the next test commit superseded it. No completed CI result is yet available for final HEAD; do not mark this checkpoint CI-verified. Trigger/inspect a fresh run and allow it to finish without pushing further commits.
+- Next: first obtain a complete CI run for `138c33e85c9be28c99217bee486cb4a6981a150e`. Then continue Phase 2 with ANOVA/post-hoc/effect-size workflows, guided by the pinned rStats.js APIs and independent numerical fixtures.
