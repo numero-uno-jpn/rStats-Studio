@@ -83,6 +83,7 @@ test('nested option controls expose child settings and update the raw options ob
   await page.locator('.api-method').first().click();
   const control = page.locator('.api-option-field[data-option-key="control"]');
   await expect(control.locator('.api-option-nested')).toBeVisible();
+  await control.locator('.api-option-nested summary').click();
   const maxiter = control.locator('.api-option-child[data-option-key="maxiter"] input[type="number"]');
   await expect(maxiter).toBeVisible();
   await maxiter.fill('200');
