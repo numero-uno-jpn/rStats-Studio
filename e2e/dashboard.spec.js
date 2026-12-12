@@ -340,10 +340,9 @@ test('Cox proportional hazards analysis builds a formula and renders a hazard-ra
   await page.getByRole('searchbox').fill('cox regression');
   await sidebar.getByRole('button', { name: 'Cox proportional hazards' }).click();
   const formula = page.locator('#cox-formula');
-  await expect(formula).toHaveValue('Surv(`Follow-up`, Event) ~ Age + strata(Group)');
+  await expect(formula).toHaveValue('Surv(v5, v6) ~ v3 + strata(v2)');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.error-banner')).toBeVisible({ timeout: 15000 });
-  console.log('COX ANALYSIS ERROR:', await page.locator('.error-banner').innerText());
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Cox model summary', { timeout: 15000 });
   const forest = page.locator('.cox-forest-plot');
   await expect(forest).toBeVisible();
   const host = forest.locator('.cox-forest-plot-host');
