@@ -28,6 +28,7 @@ test('the declaration inventory matches callable runtime exports for every entry
     const actual = Object.keys(module).filter((name) => typeof module[name] === 'function').sort();
     const declared = area.names.filter((name) => typeof module[name] === 'function').sort();
     assert.deepEqual(declared, actual, 'runtime export mismatch in /' + area.id);
+    for (const name of actual) assert.ok(getApiSignature(area.id, name)?.signatures?.length, 'missing declaration signature for /' + area.id + '/' + name);
   }
 });
 
