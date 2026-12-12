@@ -67,6 +67,33 @@ test('dependency inference fails closed when the dataset has no stable identity'
   assert.equal(dependencies.datasetWide, true);
 });
 
+test('group, network, and forecast analyses capture their explicit data columns', () => {
+  const anova = createAnalysisDependencies({
+    section: 'anova', options: { outcomeVariable: 'x-id', groupVariable: 'group-id' }, dataset,
+  });
+  assert.deepEqual(anova.columnIds, ['group-id', 'x-id']);
+  const network = createAnalysisDependencies({
+    section: 'network-meta',
+    options: {
+      metaEffectVariable: 'x-id', metaSeVariable: 'z-id',
+      networkTreatment1Variable: 'group-id', networkTreatment2Variable: 'x-id',
+      metaStudyVariable: '',
+    },
+    dataset,
+  });
+  assert.deepEqual(network.columnIds, ['group-id', 'x-id', 'z-id']);
+  const forecast = createAnalysisDependencies({
+    section: 'forecast-comparison',
+    options: {
+      forecastCompareValueVariable: 'x-id', forecastCompareOrderVariable: '',
+      forecastCompareXregVariables: ['z-id'],
+    },
+    dataset,
+  });
+  assert.deepEqual(forecast.columnIds, ['x-id', 'z-id']);
+  assert.equal(forecast.rowOrderSensitive, true);
+});
+
 test('known analysis with a missing required input fails closed', () => {
   const incomplete = createAnalysisDependencies({
     section: 'meta-regression',
