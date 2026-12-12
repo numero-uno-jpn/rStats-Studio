@@ -119,3 +119,31 @@ Remaining audit:
 - Continue auditing mixed number/string/boolean literal unions and remaining alias-backed unions individually. Do not broaden a control merely because one branch looks familiar.
 
 Current source checkpoint: `6c8b9613f86b6c11bc95d63c54ef4562135167e0` (generator alias-suggestion fix). Recheck Actions for the latest branch head before marking this checkpoint verified.
+
+
+## Implementation checkpoint 2 — scalar/vector and literal-only unions (2026-12-12)
+
+A second conservative batch extends the same declaration-driven approach:
+
+- `number | readonly number[] | "Sturges" | "Scott" | "FD" | "Freedman-Diaconis"` now has a three-branch `numberStringOrArray` editor. The numeric-array branch keeps numeric items; the string branch is free text with the declared histogram-rule suggestions.
+- String-literal choices combined with numeric vectors now use `stringOrArray` with `itemKind: number` when the declaration is exactly a closed set of string literals plus `readonly number[]`. This covers `rmaMv.dfs` and `simSlopes.modxValues`.
+- `"ls" | "lts" | Sample` is represented as string-or-numeric-array only after following `Sample` and confirming its exact numeric-vector alias. The GUI emits numeric arrays.
+- `LmerAnovaType | 1 | 2 | 3` and `GlmAnovaTest | false` now become mixed-type selects only after resolving every alias to a closed string-literal set. Values remain numbers, strings, and booleans as declared.
+- `boolean | 0 | 1 | 2 | 3` is represented by a select with both boolean values and the four numeric literals; the select's value mapping retains the original primitive type.
+- Number-or-string unions with string-literal choices (for example `number | "periodic"`, `number | "none" | "common" | "individual"`) keep the numeric branch unrestricted and show the declared string choices as suggestions.
+- `DistMethod | string` and `HclustMethod | string` remain unrestricted text fields with declaration-derived suggestions. Custom strings are not restricted to the known literals.
+
+Tests added:
+- Unit classifications for numeric/string/vector union shapes.
+- Metadata assertions for histogram breaks, plot histogram breaks, meta-analysis dfs, simple-slopes moderator values, robust-regression initialization, mixed-model ANOVA type, GLM ANOVA test, distance/hierarchical-clustering method aliases, and number-or-string suggestions.
+- Playwright coverage for switching between number, string, and numeric-array branches, and for numeric/boolean mixed literal selects.
+
+The following remain deliberately JSON because the declared value shape is heterogeneous or structurally distinct:
+- `GeeId` is an array of `number | string | boolean`; a homogeneous vector editor would lose valid values.
+- `GroupLabel` arrays may mix numbers and strings.
+- `MatrixInput`, `DataFrame`, `ModeratorMatrix`, vector, and matrix alternatives remain JSON.
+- `GlmFamilyName | GlmFamilySpec` mixes a closed family name and a structured family specification; no branch editor is introduced without a lossless schema for the object.
+- `TimeTransform` and other callback unions remain JSON.
+- Tuples, nullable-element arrays, nested matrices, and heterogeneous arrays remain JSON.
+
+CI for the final head containing this checkpoint is pending. Exact post-generator union counts will be added only after the full current-head workflow passes.
