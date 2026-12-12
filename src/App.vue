@@ -86,6 +86,10 @@ const decompFrequency = ref(12), decompSWindow = ref('11');
 const decompRobust = ref(false), decompSDegree = ref(0), decompTDegree = ref(1), decompLDegree = ref('auto');
 const decompTWindow = ref(''), decompLWindow = ref(''), decompSJump = ref(''), decompTJump = ref(''), decompLJump = ref('');
 const decompInner = ref(''), decompOuter = ref('');
+const tscvFamily = ref('ets');
+const tscvArimaP = ref(1), tscvArimaD = ref(1), tscvArimaQ = ref(0);
+const tscvArimaSeasonalP = ref(0), tscvArimaSeasonalD = ref(0), tscvArimaSeasonalQ = ref(0);
+const tscvArimaMethod = ref('CSS-ML'), tscvIncludeMean = ref(true), tscvIncludeDrift = ref(false);
 const tscvValueVariable = ref('');
 const tscvOrderVariable = ref('');
 const tscvFrequency = ref(12), tscvHorizon = ref(4), tscvInitialWindow = ref(24);
@@ -652,7 +656,9 @@ function loadTscvExample() {
   applyDatasetDefaults(dataset.value);
   tscvValueVariable.value = 'value'; tscvOrderVariable.value = 'period';
   tscvFrequency.value = 12; tscvHorizon.value = 4; tscvInitialWindow.value = 24;
-  tscvModel.value = 'ZZN'; tscvDamped.value = 'no'; tscvIc.value = 'aicc';
+  tscvFamily.value='ets'; tscvModel.value = 'ZZN'; tscvDamped.value = 'no'; tscvIc.value = 'aicc';
+  tscvArimaP.value=1; tscvArimaD.value=1; tscvArimaQ.value=0; tscvArimaSeasonalP.value=0; tscvArimaSeasonalD.value=0; tscvArimaSeasonalQ.value=0;
+  tscvArimaMethod.value='CSS-ML'; tscvIncludeMean.value=true; tscvIncludeDrift.value=false;
   tscvAdditiveOnly.value = false; tscvRestrict.value = true; tscvLambda.value = '';
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
@@ -989,21 +995,35 @@ async function runAnalysis() {
       const frequency = Number(tscvFrequency.value), horizon = Number(tscvHorizon.value), initialWindow = Number(tscvInitialWindow.value);
       if (!Number.isInteger(frequency) || frequency < 1 || !Number.isInteger(horizon) || horizon < 1 || !Number.isInteger(initialWindow) || initialWindow < 2 || initialWindow >= values.length) throw new Error(t('tscvInvalidOptions'));
       if (values.filter(Number.isFinite).length < initialWindow + horizon) throw new Error(t('tscvInsufficientData'));
-      const model = String(tscvModel.value).toUpperCase();
-      if (!/^[AMZ][ANMZ][ANMZ]$/.test(model)) throw new Error(t('etsInvalidModel'));
-      if (tscvDamped.value === 'yes' && model[1] === 'N') throw new Error(t('etsDampedTrendRequired'));
-      if (model.includes('M') && values.some((v) => Number.isFinite(v) && v <= 0)) throw new Error(t('etsMultiplicativeNeedsPositive'));
-      const lambda = tscvLambda.value === '' ? undefined : Number(tscvLambda.value);
-      if (lambda !== undefined && (!Number.isFinite(lambda) || values.some((v) => Number.isFinite(v) && v <= 0))) throw new Error(t('etsLambdaNeedsPositive'));
       const timeSeriesApi = await loadRStatsTimeSeries();
-      const fitOptions = { frequency, model, ic:tscvIc.value, additiveOnly:tscvAdditiveOnly.value, restrict:tscvRestrict.value,
-        ...(tscvDamped.value === 'auto' ? {} : { damped:tscvDamped.value === 'yes' }), ...(lambda === undefined ? {} : { lambda }) };
-      let initialFit = null;
+      const lambdaText=String(tscvLambda.value).trim();
+      const lambda=lambdaText===''?undefined:(lambdaText.toLowerCase()==='auto'?'auto':Number(lambdaText));
+      if(lambda!==undefined&&lambda!=='auto'&&!Number.isFinite(lambda)) throw new Error(t('etsLambdaNeedsPositive'));
+      if(lambda!==undefined&&values.some((v)=>Number.isFinite(v)&&v<=0)) throw new Error(t('etsLambdaNeedsPositive'));
+      let initialFit=null, modelName='';
       const errors = timeSeriesApi.tsCV(values, (training, h) => {
         if (training.length < initialWindow) return Array.from({ length:h }, () => NaN);
-        const fit = timeSeriesApi.ets(training, fitOptions);
-        if (training.length === initialWindow) initialFit = fit;
-        return timeSeriesApi.forecastEts(fit, { h }).mean;
+        if (tscvFamily.value==='ets') {
+          const model = String(tscvModel.value).toUpperCase();
+          if (!/^[AMZ][ANMZ][ANMZ]$/.test(model)) throw new Error(t('etsInvalidModel'));
+          if (tscvDamped.value === 'yes' && model[1] === 'N') throw new Error(t('etsDampedTrendRequired'));
+          if (model.includes('M') && training.some((v) => Number.isFinite(v) && v <= 0)) throw new Error(t('etsMultiplicativeNeedsPositive'));
+          if (lambda==='auto') throw new Error(t('tscvAutoLambdaArimaOnly'));
+          const fitOptions = { frequency, model, ic:tscvIc.value, additiveOnly:tscvAdditiveOnly.value, restrict:tscvRestrict.value,
+            ...(tscvDamped.value === 'auto' ? {} : { damped:tscvDamped.value === 'yes' }), ...(lambda === undefined ? {} : { lambda }) };
+          const fit = timeSeriesApi.ets(training, fitOptions);
+          const forecast=timeSeriesApi.forecastEts(fit, { h });
+          if (training.length === initialWindow) { initialFit=fit; modelName=fit.method; }
+          return forecast.mean;
+        }
+        const orders=[tscvArimaP.value,tscvArimaD.value,tscvArimaQ.value,tscvArimaSeasonalP.value,tscvArimaSeasonalD.value,tscvArimaSeasonalQ.value].map(Number);
+        if(orders.some((v)=>!Number.isInteger(v)||v<0)) throw new Error(t('arimaInvalidOrders'));
+        if(frequency===1&&orders.slice(3).some((v)=>v>0)) throw new Error(t('arimaSeasonalityNeedsFrequency'));
+        const fit=timeSeriesApi.forecastArima(training,{frequency,order:orders.slice(0,3),seasonal:orders.slice(3),method:tscvArimaMethod.value,
+          includeMean:tscvIncludeMean.value,includeDrift:tscvIncludeDrift.value,...(lambda===undefined?{}:{lambda})});
+        const forecast=timeSeriesApi.forecastFromArima(fit,{h});
+        if(training.length===initialWindow){initialFit=fit;modelName=forecast.method;}
+        return forecast.mean;
       }, { h:horizon });
       if (!initialFit) throw new Error(t('tscvInitialFitFailed'));
       const accuracyByHorizon = Array.from({ length:horizon }, (_, k) => {
@@ -1019,7 +1039,7 @@ async function runAnalysis() {
       });
       const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
       result = { kind:'tscv', values:accuracyByHorizon, errors, accuracyByHorizon, initialWindow, horizon, frequency,
-        model:initialFit.method, orderName, formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(accuracyByHorizon, code)])) };
+        model:modelName, family:tscvFamily.value, orderName, formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(accuracyByHorizon, code)])) };
     } else if (section.value === 'arima') {
       const valueVariable = dataset.value.variables.find((v) => v.id === arimaValueVariable.value);
       const orderVariable = dataset.value.variables.find((v) => v.id === arimaOrderVariable.value);
