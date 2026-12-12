@@ -31,6 +31,7 @@ import { toAnalysisData } from './services/analysisData.js';
 import { buildFrequencyTable } from './services/frequencies.js';
 import { loadRStats, loadRStatsPlot, loadRStatsTimeSeries, runShapiroWilk, summarize } from './services/rstats.js';
 import { formatPValue } from './services/statistical-format.js';
+import { fitCommonDistributions } from './services/distribution-fit.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 
 const dataset = ref(createSampleDataset());
@@ -919,6 +920,10 @@ function formatSurvivalSummary(fit, localeCode) {
 function formatNumber(value) {
   return value===null||value===undefined||!Number.isFinite(value)?'—':new Intl.NumberFormat(locale.value,{maximumFractionDigits:4}).format(value);
 }
+function formatDistributionParameters(parameters) {
+  const symbols = { mean: 'μ', sd: 'σ', rate: 'λ', meanlog: 'μlog', sdlog: 'σlog' };
+  return Object.entries(parameters || {}).map(([key, value]) => (symbols[key] || key) + ' = ' + formatNumber(value)).join(' · ');
+}
 async function runAnalysis() {
   analysisStatus.value = 'running';
   analysisError.value = '';
@@ -933,7 +938,7 @@ async function runAnalysis() {
       const variable = dataset.value.variables.find((v) => v.id === analysisVariable.value);
       if (!variable || !['number', 'integer'].includes(variable.type)) throw new Error(t('noNumeric'));
       const rawValues = dataset.value.rows.map((row) => row[variable.name]);
-      result = { kind: 'descriptives', values: summarize(rawValues, rs), normality: runShapiroWilk(rawValues, api.tests) };
+      result = { kind: 'descriptives', values: summarize(rawValues, rs), normality: runShapiroWilk(rawValues, api.tests), distributionFits: fitCommonDistributions(rawValues, rs) };
     } else if (section.value === 'ttests') {
       const outcome = dataset.value.variables.find((v) => v.id === outcomeVariable.value);
       const grouping = dataset.value.variables.find((v) => v.id === groupVariable.value);
@@ -2395,6 +2400,25 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
             <span v-else>{{ t(analysisResult.result.normality.reason === 'constant' ? 'normalityConstant' : 'normalitySampleSize') }}</span>
             <p>{{ t('normalityHint') }}</p>
           </div>
+          <section v-if="analysisResult.result.kind==='descriptives' && analysisResult.result.distributionFits" class="distribution-fit-panel">
+            <h3>{{ t('distributionFitTitle') }}</h3>
+            <table class="distribution-fit-table">
+              <thead><tr><th>{{ t('distribution') }}</th><th>{{ t('parameters') }}</th><th>{{ t('logLik') }}</th><th>AIC</th><th>BIC</th></tr></thead>
+              <tbody>
+                <tr v-for="fit in analysisResult.result.distributionFits.fits" :key="fit.name">
+                  <td>{{ t(fit.name === 'normal' ? 'fitNormal' : fit.name === 'exponential' ? 'fitExponential' : 'fitLognormal') }}</td>
+                  <template v-if="fit.available">
+                    <td>{{ formatDistributionParameters(fit.parameters) }}</td>
+                    <td>{{ formatNumber(fit.logLik) }}</td>
+                    <td>{{ formatNumber(fit.aic) }}</td>
+                    <td>{{ formatNumber(fit.bic) }}</td>
+                  </template>
+                  <td v-else colspan="4">{{ t(fit.reason === 'support' ? 'fitReasonSupport' : fit.reason === 'degenerate' ? 'fitReasonDegenerate' : 'fitReasonLikelihood') }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>{{ t('distributionFitHint') }}</p>
+          </section>
           <StationarityResults v-if="analysisResult.result.kind==='stationarity'" :d="analysisResult.result.d" :D="analysisResult.result.D" :frequency="analysisResult.result.frequency" :observed="analysisResult.result.observed" :missing="analysisResult.result.missing" :tests="analysisResult.result.tests" :order-name="analysisResult.result.orderName" :on-apply="applyStationarityToArima" :locale="locale" />
           <DecompositionResults v-if="analysisResult.result.kind==='decomposition'" :series="analysisResult.result.series" :result="analysisResult.result.values" :method="analysisResult.result.method" :frequency="analysisResult.result.frequency" :order-name="analysisResult.result.orderName" :locale="locale" />
           <SpectrumResults v-if="analysisResult.result.kind==='spectral-analysis'" :result="analysisResult.result" :locale="locale" />
