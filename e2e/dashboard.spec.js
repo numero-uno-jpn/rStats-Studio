@@ -899,7 +899,12 @@ test('fixed and automatic ARIMA join rolling-origin comparison with prediction i
   await expect(page.locator('#fc-arima-nmodels')).toHaveValue('20');
   await page.locator('.run-button').click();
   const results=page.locator('.forecast-comparison-results');
-  await expect(results).toBeVisible({timeout:60000});
+  try {
+    await expect(results).toBeVisible({timeout:60000});
+  } catch (failure) {
+    console.log('ARIMA xreg comparison error banner:', (await page.locator('.error-banner').allTextContents()).join(' | '));
+    throw failure;
+  }
   await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
   const arimaRows=results.locator('.forecast-future-table tbody tr').filter({hasText:/^arima\s/});
   const autoRows=results.locator('.forecast-future-table tbody tr').filter({hasText:/^auto-arima\s/});
