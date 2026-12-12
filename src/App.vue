@@ -2180,7 +2180,7 @@ async function runAnalysis({ targetRecordId = null } = {}) {
     } else {
       analysisHistory.value = [record, ...analysisHistory.value];
     }
-    analysisResult.value = record;
+    analysisResult.value = analysisHistory.value.find((item) => item.id === record.id) || record;
     analysisStatus.value = 'done';
   } catch (error) {
     if (executionId !== analysisExecutionSequence) return;
