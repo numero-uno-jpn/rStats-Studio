@@ -76,7 +76,7 @@ async function renderChart() {
       const values = data.filter((row) => Number.isFinite(Number(row[xVariable.value.name])) && row[xVariable.value.name] !== null);
       xScaleValues = values.map((row) => Number(row[xVariable.value.name]));
       marks = [Plot.rectY(values, Plot.binX({ y: 'count' }, { x: xVariable.value.name, thresholds: 30 })), Plot.ruleY([0])];
-      yScaleValues = values.map((row) => Number(row[xVariable.value.name]));
+      yScaleValues = [1];
       yLabel = t.value('count');
     } else if (chartType.value === 'density' || chartType.value === 'ecdf' || chartType.value === 'qq') {
       if (!xVariable.value) throw new Error(t.value('chartNeedsNumericX'));
