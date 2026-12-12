@@ -337,3 +337,14 @@ Rとの一致を無条件に正解としない。rStats.jsが数学的に正し�
 - Tukey 1.5×IQR fenceによる値は「外れ値候補」であり、正式な外れ値検定とは区別する。
 - HEAD 16657dfdd372b5f8fc61b8deaa1b7747470f84a0: Push run 49026239182 はbuild / Node / Playwright / Pages deploy成功。PR run 49026243680 はbuild / Node / Playwright成功。
 - Phase 2優先度1の残作業: Shapiro–Wilk等の正規性検定、分布適合・診断、解釈上の注意。次はShapiro–Wilkを独立参照値で検証し、8言語対応のUIへ追加。
+
+ 
+## Phase 2.1 実装記録 — 正規性・分布診断 (2026-12-13)
+
+- Shapiro–Wilkをワークシート要約と専用Descriptives解析に統合。標本数3～5,000件、定数データのガードを追加し、SciPy参照fixtureを検証する単体テストを追加。
+- p値は0.001未満を「<0.001」と表示し、極小値を0.0000と誤表示しない。小数点はlocaleに従う。
+- 密度曲線に標本平均・標本SDによる正規参照曲線（破線）を追加。rStats.jsのdnormを使う。これは形式的な分布適合検定ではない。
+- density / ECDF / Q-QはrStats.js plot data APIを使用。正規参照曲線のON/OFF、日英表示をE2Eで検証。
+- 8言語の翻訳を追加し、完全性テスト対象に含めた。
+- 公開API確認の結果、rStats.js 1.44.0にはdistSummaryと各分布関数はあるが、一般的な標本分布fit推定関数はない。分布適合を完了扱いにせず、必要なら別途検証した推定法を実装する。
+- HEAD `f5998547eca9161ffa3bc9cce40b11df61e04817`。Push run `49028336885` queued、PR run `49028341079` pending（記録時点）。次はこのHEADの両CI結果を確定させる。
