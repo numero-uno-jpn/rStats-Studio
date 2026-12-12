@@ -352,8 +352,8 @@ async function resolveOptionField(file, field, seen, ownerTypeName) {
     if (values?.length) {
       field.kind = 'select';
       field.values = values;
-    } else if (/\\(\\s*string\\s*&\\s*\\{\\s*\\}\\s*\\)/.test(field.type)) {
-      const aliases = [...field.type.matchAll(/\\b[A-Z][A-Za-z0-9_$]*\\b/g)].map((match) => match[0]);
+    } else if (/\(\s*string\s*&\s*\{\s*\}\s*\)/.test(field.type)) {
+      const aliases = [...field.type.matchAll(/\b[A-Z][A-Za-z0-9_$]*\b/g)].map((match) => match[0]);
       const suggestions = [...(field.values || [])];
       for (const alias of aliases) {
         const aliasValues = await resolveStringLiteralAlias(file, alias);
