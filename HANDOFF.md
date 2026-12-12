@@ -875,3 +875,20 @@ Audit and implement spectral analysis for time-series data. Start with the pinne
 ### Next autonomous task
 
 Extend forecast model comparison with Croston-family intermittent-demand forecasting. Audit and expose the exact `croston()` options (including method type `croston` / `sba` / `sbj`, alpha, horizon, and intervals), validate nonnegative demand data, isolate failures within rolling-origin evaluation, add a sparse/intermittent synthetic example, and test the bias-corrected variants. Do not treat ordinary continuous-series accuracy as a substitute for an intermittent-demand example.
+
+
+## Croston-family intermittent-demand comparison — verified checkpoint (2026-12-12)
+
+- Added Croston, SBA, and SBJ as selectable methods in the rolling-origin forecast comparison. The three GUI choices call the pinned rStats.js 1.44.0 `croston()` API with `type: "croston"`, `"sba"`, or `"sbj"`; the shared smoothing parameter alpha is configurable from 0 to 1.
+- Exposed the common forecast horizon and included each variant in the same rolling-origin `tsCV()`, per-horizon `accuracy()`, and pairwise Diebold–Mariano comparison workflow as the existing baseline methods.
+- Croston has a strict data guard in Studio: all observations must be present, finite, and non-negative; at least two non-zero demands must occur in the full series and in the initial training window. Rolling origins where the training data do not yet contain two demands are naturally isolated by rStats.js `tsCV()` as missing forecasts rather than aborting other origins.
+- The rStats.js Croston API returns point forecasts only and has no prediction-interval output. The results table leaves interval cells blank and displays an explicit localized note; Studio does not fabricate intervals.
+- Added a deterministic 60-month intermittent-demand dataset with sparse non-zero demand events, a dedicated load-example action, and a comparison preset using naive + all three Croston variants.
+- Added unit tests for the Croston/SBA/SBJ correction factors, alpha boundaries, insufficient demand, missing input, constant multi-step forecasts, and rolling-origin error isolation. Added Playwright coverage for all three methods, interval disclosure, and Japanese localization.
+- Translated new controls, validation guidance, and interval disclosure into all eight supported locales.
+- GitHub Actions run `48951379246` passed PR Node tests, production build, and browser suite. Push run `48951375816` passed the same checks and GitHub Pages deployment.
+- Verified implementation head before this documentation update: `42f1022eee4fb6e8ffdd0d21c0d7b058a9c296d8`. Croston-family intermittent-demand comparison is deployed.
+
+### Next autonomous task
+
+Add the rStats.js `tslm()` trend/season regression forecast to the rolling-origin comparison. Audit its exact options and returned forecast method, expose trend and seasonal-dummy toggles plus frequency, preserve prediction intervals from `fit.forecast()`, and handle missing observations / singular seasonal designs as method-specific failures. Add a deterministic trend-plus-season synthetic example and test the fitted/forecast contracts and horizon-specific comparison.

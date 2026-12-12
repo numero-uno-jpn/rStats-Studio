@@ -795,3 +795,17 @@ Next: implement time-series spectral analysis after auditing the pinned `spec.pg
 - Verified head: `28da3f37820106758964a26bbbf13cecdcf7f277`. Spectral analysis deployed.
 
 Next: add Croston, SBA, and SBJ intermittent-demand forecasts to rolling-origin model comparison. Expose the engine's alpha/type/interval options, use a sparse-demand example, and validate the nonnegative-demand constraints.
+
+
+### Croston-family intermittent-demand comparison — verified and deployed (2026-12-12)
+
+- Added Croston, SBA, and SBJ to rolling-origin model comparison using the pinned `croston()` API and `type` option. Exposed shared alpha (0–1) and forecast horizon.
+- Added strict Studio validation for complete, finite, non-negative demand values and at least two non-zero observations in the full series and initial training window.
+- Rolling-origin folds with fewer than two demand events are isolated by the engine's `tsCV()` error handling; remaining origins and methods continue.
+- Croston output has point forecasts only. Interval cells remain blank and the UI explicitly discloses that the API does not provide prediction intervals.
+- Added a sparse 60-month demand example, preset comparison against naive, Node tests for correction factors / validation / rolling-origin isolation, and Playwright coverage including Japanese localization.
+- Added all new messages in eight supported locales.
+- GitHub Actions run `48951379246` passed PR Node tests, build, and browser suite. Push run `48951375816` passed tests, build, browser suite, and Pages deployment.
+- Verified implementation head: `42f1022eee4fb6e8ffdd0d21c0d7b058a9c296d8`. Croston comparison deployed.
+
+Next: integrate `tslm()` trend/season regression forecasting into the same rolling-origin comparison. Expose frequency, trend, and seasonal options; preserve the engine's prediction intervals and isolate fit failures.
