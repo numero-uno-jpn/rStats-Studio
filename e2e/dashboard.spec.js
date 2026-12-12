@@ -414,6 +414,7 @@ test('meta-analysis fits study effects and renders forest and funnel plots', asy
   await page.getByRole('button', { name: 'Load synthetic study example' }).click();
   await expect(page.locator('#meta-effect-variable')).toHaveValue('effect');
   await expect(page.locator('#meta-se-variable')).toHaveValue('se');
+  await page.locator('#meta-tau-ci').selectOption('J');
   await page.locator('#meta-random-ci').selectOption('HK');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Meta-analysis', { timeout: 15000 });
