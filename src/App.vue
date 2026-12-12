@@ -1041,7 +1041,7 @@ async function runAnalysis() {
           : timeSeriesApi.forecastArima(training,{frequency,order:arimaOrders.slice(0,3),seasonal:arimaOrders.slice(3),method:tscvArimaMethod.value,
               includeMean:tscvIncludeMean.value,includeDrift:tscvIncludeDrift.value,...(lambda===undefined?{}:{lambda})});
         const forecast=timeSeriesApi.forecastFromArima(fit,{h});
-        if(training.length===initialWindow){initialFit=fit;modelName=forecast.method;}
+        if(training.length===initialWindow){initialFit=fit;modelName=(tscvArimaMode.value==='auto'?t('tscvAutomaticArima')+' · ':'')+forecast.method;}
         return forecast.mean;
       }, { h:horizon });
       if (!initialFit) throw new Error(t('tscvInitialFitFailed'));
