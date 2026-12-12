@@ -29,7 +29,7 @@ import { readDataFile } from './services/rstats-io.js';
 import { validateDataset } from './data/validation.js';
 import { toAnalysisData } from './services/analysisData.js';
 import { buildFrequencyTable } from './services/frequencies.js';
-import { loadRStats, loadRStatsPlot, loadRStatsTimeSeries, summarize } from './services/rstats.js';
+import { loadRStats, loadRStatsPlot, loadRStatsTimeSeries, runShapiroWilk, summarize } from './services/rstats.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 
 const dataset = ref(createSampleDataset());
@@ -194,6 +194,7 @@ const worksheetRef = ref(null);
 const pendingDataset = ref(null);
 const pendingImportFile = ref(null);
 const selectedSummary = ref(null);
+const selectedNormality = ref(null);
 const selectedRowRange = ref(null);
 const summaryStatus = ref('idle');
 let summaryRequest = 0;
@@ -250,6 +251,7 @@ async function refreshSelectedSummary() {
   const variable = selectedVariable.value;
   if (!variable || !['number', 'integer'].includes(variable.type) || variable.role !== 'continuous') {
     selectedSummary.value = null;
+    selectedNormality.value = null;
     summaryStatus.value = 'idle';
     return;
   }
@@ -262,10 +264,12 @@ async function refreshSelectedSummary() {
       : dataset.value.rows;
     const values = rows.map((row) => row[variable.name]);
     selectedSummary.value = summarize(values, api.core);
+    selectedNormality.value = runShapiroWilk(values, api.tests);
     summaryStatus.value = 'ready';
   } catch (error) {
     if (request !== summaryRequest) return;
     selectedSummary.value = null;
+    selectedNormality.value = null;
     summaryStatus.value = 'error';
   }
 }
@@ -927,7 +931,8 @@ async function runAnalysis() {
     if (section.value === 'descriptives') {
       const variable = dataset.value.variables.find((v) => v.id === analysisVariable.value);
       if (!variable || !['number', 'integer'].includes(variable.type)) throw new Error(t('noNumeric'));
-      result = { kind: 'descriptives', values: summarize(dataset.value.rows.map((row) => row[variable.name]), rs) };
+      const rawValues = dataset.value.rows.map((row) => row[variable.name]);
+      result = { kind: 'descriptives', values: summarize(rawValues, rs), normality: runShapiroWilk(rawValues, api.tests) };
     } else if (section.value === 'ttests') {
       const outcome = dataset.value.variables.find((v) => v.id === outcomeVariable.value);
       const grouping = dataset.value.variables.find((v) => v.id === groupVariable.value);
@@ -1869,6 +1874,12 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <div v-else-if="selectedSummary" class="worksheet-stat-grid">
             <div v-for="key in ['n','missing','invalid','mean','sd','median','min','q1','q3','max','iqr','mad','skewness','kurtosis','outlierCount']" :key="key"><span>{{ t(key) }}</span><strong>{{ ['n','missing','invalid','outlierCount'].includes(key) ? selectedSummary[key] : formatNumber(selectedSummary[key]) }}</strong></div>
           </div>
+          <div v-if="selectedNormality" class="worksheet-normality">
+            <strong>{{ t('shapiroWilk') }}</strong>
+            <span v-if="selectedNormality.available">W = {{ formatNumber(selectedNormality.result.statistic) }} · {{ t('p') }} = {{ formatNumber(selectedNormality.result.pValue) }}</span>
+            <span v-else>{{ t(selectedNormality.reason === 'constant' ? 'normalityConstant' : 'normalitySampleSize') }}</span>
+            <p>{{ t('normalityHint') }}</p>
+          </div>
           <div v-else-if="summaryStatus==='error'" class="worksheet-stat-loading">{{ t('summaryError') }}</div>
           <div v-else-if="selectedFrequencySummary" class="worksheet-stat-grid">
             <div><span>{{ t('n') }}</span><strong>{{ selectedFrequencySummary.n }}</strong></div>
@@ -2377,6 +2388,12 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div>
         <template v-if="analysisResult&&!stale">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
+          <div v-if="analysisResult.result.kind==='descriptives' && analysisResult.result.normality" class="worksheet-normality">
+            <strong>{{ t('shapiroWilk') }}</strong>
+            <span v-if="analysisResult.result.normality.available">W = {{ formatNumber(analysisResult.result.normality.result.statistic) }} · {{ t('p') }} = {{ formatNumber(analysisResult.result.normality.result.pValue) }}</span>
+            <span v-else>{{ t(analysisResult.result.normality.reason === 'constant' ? 'normalityConstant' : 'normalitySampleSize') }}</span>
+            <p>{{ t('normalityHint') }}</p>
+          </div>
           <StationarityResults v-if="analysisResult.result.kind==='stationarity'" :d="analysisResult.result.d" :D="analysisResult.result.D" :frequency="analysisResult.result.frequency" :observed="analysisResult.result.observed" :missing="analysisResult.result.missing" :tests="analysisResult.result.tests" :order-name="analysisResult.result.orderName" :on-apply="applyStationarityToArima" :locale="locale" />
           <DecompositionResults v-if="analysisResult.result.kind==='decomposition'" :series="analysisResult.result.series" :result="analysisResult.result.values" :method="analysisResult.result.method" :frequency="analysisResult.result.frequency" :order-name="analysisResult.result.orderName" :locale="locale" />
           <SpectrumResults v-if="analysisResult.result.kind==='spectral-analysis'" :result="analysisResult.result" :locale="locale" />
