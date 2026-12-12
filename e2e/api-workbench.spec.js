@@ -200,7 +200,16 @@ test('primitive numeric arrays use editable typed list controls and preserve For
   await page.getByRole('tab', { name: 'Formula / API call' }).click();
   await expect.poll(async () => page.locator('.api-formula-editor textarea').inputValue()).toContain('{"control":{"start":[0.25]}}');
   await page.getByRole('tab', { name: 'Guided GUI' }).click();
-  await expect(start.locator('input[type="number"]').last()).toHaveValue('0.25');
+  const item = start.locator('input[type="number"]').last();
+  await expect(item).toHaveValue('0.25');
+  await item.fill('0.75');
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ control:{ start:[0.75] } });
+  await page.getByRole('tab', { name: 'Formula / API call' }).click();
+  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/"start":\[0.75\]/);
+  await page.getByRole('tab', { name: 'Guided GUI' }).click();
+  await expect(start.locator('input[type="number"]').last()).toHaveValue('0.75');
+  await start.locator('.api-array-remove').last().click();
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ control:{ start:[] } });
 });
 
 test('literal-valued records use a key/value editor and preserve Formula parity', async ({ page }) => {
@@ -409,5 +418,9 @@ test('closed string aliases can be edited as a scalar or string array', async ({
   await expect(interaction.locator('.api-array-editor')).toBeVisible();
   await interaction.locator('.api-array-add').click();
   await interaction.locator('input[type="text"]').last().fill('pairwise');
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ interaction:['pairwise'] });
+  await page.getByRole('tab', { name:'Formula / API call' }).click();
+  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/"interaction":\["pairwise"\]/);
+  await page.getByRole('tab', { name:'Guided GUI' }).click();
   await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ interaction:['pairwise'] });
 });
