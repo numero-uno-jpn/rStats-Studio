@@ -920,6 +920,9 @@ function formatSurvivalSummary(fit, localeCode) {
 function formatNumber(value) {
   return value===null||value===undefined||!Number.isFinite(value)?'—':new Intl.NumberFormat(locale.value,{maximumFractionDigits:4}).format(value);
 }
+function percentageWidth(value, total) {
+  return (total > 0 ? (value / total) * 100 : 0) + '%';
+}
 function formatDistributionParameters(parameters) {
   const symbols = { mean: 'μ', sd: 'σ', rate: 'λ', meanlog: 'μlog', sdlog: 'σlog' };
   return Object.entries(parameters || {}).map(([key, value]) => (symbols[key] || key) + ' = ' + formatNumber(value)).join(' · ');
@@ -2400,6 +2403,19 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div>
         <template v-if="analysisResult&&!stale">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
+          <section v-if="analysisResult.result.kind==='descriptives' && analysisResult.result.values" class="missingness-panel">
+            <h3>{{ t('missingnessTitle') }}</h3>
+            <div class="missingness-bar" role="img" :aria-label="t('missingnessTitle') + ': ' + t('n') + ' ' + analysisResult.result.values.n + ', ' + t('missing') + ' ' + analysisResult.result.values.missing + ', ' + t('invalid') + ' ' + analysisResult.result.values.invalid">
+              <span class="missingness-valid" :style="{ width: percentageWidth(analysisResult.result.values.n, analysisResult.result.values.n + analysisResult.result.values.missing + analysisResult.result.values.invalid) }"></span>
+              <span class="missingness-missing" :style="{ width: percentageWidth(analysisResult.result.values.missing, analysisResult.result.values.n + analysisResult.result.values.missing + analysisResult.result.values.invalid) }"></span>
+              <span class="missingness-invalid" :style="{ width: percentageWidth(analysisResult.result.values.invalid, analysisResult.result.values.n + analysisResult.result.values.missing + analysisResult.result.values.invalid) }"></span>
+            </div>
+            <div class="missingness-legend">
+              <span><i class="missingness-valid"></i>{{ t('validObservations') }}: {{ analysisResult.result.values.n }}</span>
+              <span><i class="missingness-missing"></i>{{ t('missing') }}: {{ analysisResult.result.values.missing }}</span>
+              <span><i class="missingness-invalid"></i>{{ t('invalid') }}: {{ analysisResult.result.values.invalid }}</span>
+            </div>
+          </section>
           <div v-if="analysisResult.result.kind==='descriptives' && analysisResult.result.normality" class="worksheet-normality">
             <strong>{{ t('normalitySuiteTitle') }}</strong>
             <p>{{ t('n') }} = {{ analysisResult.result.normality.n }} · {{ t('missing') }} = {{ analysisResult.result.normality.missing }} · {{ t('invalid') }} = {{ analysisResult.result.normality.invalid }}</p>
