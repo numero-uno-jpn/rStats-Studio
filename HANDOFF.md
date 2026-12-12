@@ -539,3 +539,17 @@ Next: verify CI and fix any build/browser failures. If green, proceed to the nex
 - Cox PH assumption diagnostics are complete: rStats.js `coxZph()`, transformed-time scaled Schoenfeld residual plot, term/global score-test table, warnings/errors, and eight locales.
 
 Next: continue specialist workflows in dependency order. Prioritize a generalized linear model workflow with explicit family/link controls and formula editing, using the pinned rStats.js GLM API; include missing-data and response-family validation, native formatted output, and regression tests. Keep the API Workbench as the complete fallback surface.
+
+
+### Generalized linear model workflow — implementation in progress (2026-12-12)
+
+- Added a dedicated GLM catalogue entry and guided controls for numeric response, selected predictors, family, family-compatible link, formula builder, and directly editable formula with visible variable aliases.
+- Supported guided families: gaussian, binomial, quasibinomial, poisson, quasipoisson, Gamma, and inverse.gaussian. Family changes select a valid default link (identity, logit, log, inverse, or 1/mu^2 as appropriate). Advanced quasi-variance and negative-binomial shape specifications remain available through the full API Workbench rather than being flattened into an incomplete GUI.
+- Added response-contract checks: binomial/quasibinomial require both 0 and 1 only; Poisson/quasi-Poisson require non-negative integer counts; Gamma/inverse Gaussian require positive responses. Fits use rStats.js `glm()` with `naAction: 'omit'`; coefficient inference uses `glmSummary()`.
+- Added a dedicated results component with coefficient table, working-residual-versus-fitted plot, family/link, deviance, null deviance, residual df, AIC, iteration/convergence state, and warnings. It uses the rStats.js fit output; the residual plot is explicitly labeled as working residuals.
+- Added UI translations for all eight locales and Playwright coverage for formula generation, coefficient/diagnostic rendering, locale switching, family/link changes, and binomial response validation.
+- The GLM functions are exported from the pinned rStats.js `tests` area, not the separate `regression` area; the implementation calls them through the already-loaded core API. Do not add an unnecessary regression-area load.
+- Commits in this work unit include component `a7774ed`, catalogue `58db17e`, GLM translations `26f00ed` / `6956613`, main workflow `26ff924`, API area correction `035d613`, and browser coverage `6373e81` (additional fixes may follow).
+- Verification pending: run Node tests, Vite build, all Playwright tests, and Pages deployment on the final branch head before marking complete.
+
+Next: inspect the first full CI run and fix failures. After green, continue to the next specialist workflow, with formula/GUI parity and family-specific reference checks.
