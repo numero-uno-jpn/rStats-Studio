@@ -247,7 +247,7 @@ async function renderChart() {
     const validateScale = (values, scale, axis) => {
       if (scale === 'log' && values.some((value) => Number.isFinite(value) && value <= 0)) throw new Error(t.value('chartLogScalePositive').replace('{axis}', axis));
     };
-    if (chartType.value !== 'roc') {
+    if (!['roc', 'acf', 'pacf'].includes(chartType.value)) {
       validateScale(xScaleValues, xScale.value, t.value('xAxis'));
       validateScale(yScaleValues, yScale.value, t.value('yAxis'));
     }
@@ -258,8 +258,8 @@ async function renderChart() {
       marginLeft: 58,
       marginBottom: 52,
       grid: true,
-      x: { label: xLabel, ...(needsNumericX ? { nice: true, type: xScale.value } : chartType.value === 'roc' ? { type: 'linear' } : {}) },
-      y: { label: yLabel, nice: true, type: chartType.value === 'roc' ? 'linear' : yScale.value },
+      x: { label: xLabel, ...(needsNumericX ? { nice: true, type: ['roc', 'acf', 'pacf'].includes(chartType.value) ? 'linear' : xScale.value } : {}) },
+      y: { label: yLabel, nice: true, type: ['roc', 'acf', 'pacf'].includes(chartType.value) ? 'linear' : yScale.value },
       marks,
     });
     svg.setAttribute('role', 'img');
