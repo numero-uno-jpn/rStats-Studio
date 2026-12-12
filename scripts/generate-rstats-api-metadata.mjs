@@ -223,9 +223,12 @@ function parseField(segment, source, bodyStart) {
   const primitiveArray = type.trim().match(/^(?:readonly\s+)?(number|string|boolean)\s*\[\s*\]$/)
     || type.trim().match(/^(?:ReadonlyArray|Array)\s*<\s*(number|string|boolean)\s*>$/);
   const itemKind = primitiveArray?.[1] || null;
+  const recordMatch = type.trim().match(/^Record\s*<\s*string\s*,\s*([^,>]+)\s*>$/);
+  const recordValueType = recordMatch?.[1]?.trim() || null;
   let kind = 'json';
   if (literalUnion && literals.length) kind = 'select';
   else if (itemKind) kind = 'array';
+  else if (recordValueType) kind = 'record';
   else if (unionParts.length === 1 && !arrayLike && !objectLike && /\bboolean\b/.test(type)) kind = 'boolean';
   else if (unionParts.length === 1 && !arrayLike && !objectLike && /\bnumber\b/.test(type)) kind = 'number';
   else if (unionParts.length === 1 && !arrayLike && !objectLike && /\bstring\b/.test(type)) kind = 'string';
@@ -244,7 +247,7 @@ function parseField(segment, source, bodyStart) {
       if (children.length) kind = 'object';
     }
   }
-  return { key:name, optional:Boolean(match[2]), type, kind, ...(itemKind ? { itemKind } : {}), values:[...new Set(literals)], default:parseDefault(description), description, ...(children.length ? { children } : {}) };
+  return { key:name, optional:Boolean(match[2]), type, kind, ...(itemKind ? { itemKind } : {}), ...(recordValueType ? { recordValueType } : {}), values:[...new Set(literals)], default:parseDefault(description), description, ...(children.length ? { children } : {}) };
 }
 async function resolveStringLiteralUnion(file, type, seen = new Set()) {
   const parts = splitTopLevel(type, '|').map((part) => part.trim());
@@ -283,6 +286,17 @@ async function resolveStringLiteralAlias(file, typeName, seen = new Set()) {
   return target ? resolveStringLiteralAlias(target, typeName, seen) : null;
 }
 async function resolveOptionField(file, field, seen, ownerTypeName) {
+  if (field.kind === 'record') {
+    const valueType = field.recordValueType || '';
+    const values = await resolveStringLiteralUnion(file, valueType);
+    if (values?.length) {
+      field.valueKind = 'select';
+      field.valueOptions = values;
+    } else if (/^number$/.test(valueType)) field.valueKind = 'number';
+    else if (/^boolean$/.test(valueType)) field.valueKind = 'boolean';
+    else if (/^string$/.test(valueType)) field.valueKind = 'string';
+    else field.kind = 'json';
+  }
   if (field.kind === 'json') {
     const values = await resolveStringLiteralUnion(file, field.type);
     if (values?.length) {
