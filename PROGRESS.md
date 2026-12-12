@@ -958,3 +958,19 @@ Continue the 104-field union audit from actual declarations. Prioritize `EffectS
 - Promoted `smoothing/bs.boundaryKnots` and `smoothing/ns.boundaryKnots` to numeric-array editors with numeric element controls.
 - Added unit and metadata tests. CI for this latest change is pending.
 - The preceding head `33f6a871b125f281239c8aa0daf190c6b23a83c5` passed Node tests, production build, browser suite, and Pages deployment in push run `48969669699`. The latest PR run was still completing its browser suite; recheck current-head CI before declaring final verification.
+
+
+## API option Union audit — completed (2026-12-12)
+
+- Completed the baseline audit of 104 unique JSON-union option fields across 58 declaration types from pinned rStats.js 1.44.0.
+- Implemented and tested 50 lossless typed promotions. The two spline boundary-knot fields `bs.boundaryKnots` and `ns.boundaryKnots` were additionally collapsed from tuple-or-vector to numeric vector because the tuple branch is a strict subset of `readonly number[]`.
+- Final generated inventory: **54 unique remaining JSON-union fields across 27 declaration types**, representing 58 raw union occurrences across overloads. The 54 fields are explicitly listed with reasons in `docs/API_UNION_AUDIT.generated.json` and `docs/API_UNION_AUDIT.md`.
+- Option inventory: 2,932 option-field occurrences; 2,541 unique method/option-key fields; 18 nested-object fields; 255 generic JSON option kinds; six overload-kind conflicts.
+- Remaining JSON unions are deliberately retained for nullable/mixed-element arrays, heterogeneous vectors, matrix/vector/data-frame alternatives, callbacks, fixed tuples and tuple/scalar alternatives, and string/object alternatives. No actual exported option declaration satisfies the strict discriminated-object-union rule.
+- The generator now emits all remaining union fields in its audit output, not only six examples per declaration type.
+- Latest verified implementation source head: `a678741c937e7a28e7431ccd01df2c0e887ebfa3`. Push workflow `48970036378` passed Node tests, production build, Playwright browser suite, Pages artifact, and deployment. PR workflow `48970039913` passed Node tests, build, and browser suite.
+- Documentation-only finalization commits follow the verified source head. No changes to `main`; PR #1 remains draft and unmerged.
+
+### Audit result
+
+The 104-field audit is complete. Do not force the remaining 54 fields into homogeneous controls: the JSON editor is the lossless path until the UI has dedicated per-item union, tuple, matrix, callback, or structured-object editors.
