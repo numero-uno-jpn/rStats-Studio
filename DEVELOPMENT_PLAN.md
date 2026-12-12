@@ -821,3 +821,8 @@ The GUI now represents generated rest parameters as an array of repeated positio
 ### Declaration coverage audit (2026-12-12)
 
 The pinned 1.44.0 declaration inventory now extracts signatures for all 927 exported name occurrences (923 unique names) across 17 areas, including 1,040 overload signatures. The audit found 2,507 positional parameter occurrences, 2,823 option-field occurrences, 144 optional positional parameters, and 15 rest parameter occurrences. Raw kind counts and representative rest signatures are recorded in `docs/RSTATS_API_INVENTORY.md`. The real `linalg.cbind` rest workflow passes browser round-trip and execution. Remaining coverage work is deduplicating overload option fields, improving generic/nested JSON inference, and validating enum/vector/matrix controls.
+
+
+### Overload-aware option metadata (2026-12-12)
+
+Option fields are now merged across overloads by method/key. The pinned 1.44.0 declaration set has 2,823 raw option-field occurrences and 2,373 unique method/key fields after deduplication. Literal values are unioned; optionality and source types are retained. Two kind conflicts (`tests.lm.weights`, `tests.survfit.id`) are conservatively exposed as JSON. The positional inventory separately counts 1,846 argument occurrences after excluding options/control objects. Remaining work is nested-object/discriminated-union editors and validation of generic JSON fields.
