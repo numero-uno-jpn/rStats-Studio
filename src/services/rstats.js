@@ -131,10 +131,16 @@ export function runNormalitySuite(values, tests) {
     throw new TypeError('The complete normality test API is not available.');
   }
   const clean = [];
+  let missing = 0;
+  let invalid = 0;
   for (const value of values) {
-    if (value === null || value === undefined || value === '') continue;
+    if (value === null || value === undefined || value === '') {
+      missing += 1;
+      continue;
+    }
     const number = Number(value);
     if (Number.isFinite(number)) clean.push(number);
+    else invalid += 1;
   }
   const n = clean.length;
   let min = n ? clean[0] : NaN;
