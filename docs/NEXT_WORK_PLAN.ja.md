@@ -4,7 +4,7 @@
 対象リポジトリ: https://github.com/numero-uno-jpn/rStats-Studio  
 作業ブランチ: `work/vue3-dashboard-foundation` のみ  
 PR: [#1](https://github.com/numero-uno-jpn/rStats-Studio/pull/1)（Draft・未マージ）  
-基準HEAD: `5db8ff3f3dfa01fe06eba2d2c5c578830e66fd7d`  
+基準HEAD: `16657dfdd372b5f8fc61b8deaa1b7747470f84a0`  
 エンジン: `@numero-uno-jpn/rstats@1.44.0`  
 公開プレビュー: https://numero-uno-jpn.github.io/rStats-Studio/
 
@@ -329,3 +329,11 @@ Rとの一致を無条件に正解としない。rStats.jsが数学的に正し�
 - PR head `3a3b284702ad1b787690372f21156ab90502597b` はUI仕様書追加のみで、コード差分なし。
 - 次はPhase 1C: 型付き入力コントロールの初期値・未指定値・null/false/0・配列・JSON fallback・不正入力を監査する。
 
+
+## Phase 2.1 進捗更新 — 記述統計UI (2026-12-13)
+
+- 記述統計の要約値をワークシート下部に拡張表示し、Descriptives解析でも欠損・無効値の件数を保持する。
+- 8言語の指標名、150,000件の大規模列テスト、欠損数・外れ値候補の単体テスト、日英表示のPlaywrightテストを追加。
+- Tukey 1.5×IQR fenceによる値は「外れ値候補」であり、正式な外れ値検定とは区別する。
+- HEAD 16657dfdd372b5f8fc61b8deaa1b7747470f84a0: Push run 49026239182 はbuild / Node / Playwright / Pages deploy成功。PR run 49026243680 はbuild / Node / Playwright成功。
+- Phase 2優先度1の残作業: Shapiro–Wilk等の正規性検定、分布適合・診断、解釈上の注意。次はShapiro–Wilkを独立参照値で検証し、8言語対応のUIへ追加。
