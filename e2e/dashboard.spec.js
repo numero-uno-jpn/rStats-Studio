@@ -419,7 +419,7 @@ test('meta-analysis fits study effects and renders forest and funnel plots', asy
   await expect(page.locator('.rstats-formatted-output')).toContainText('Meta-analysis', { timeout: 15000 });
   const results = page.locator('.meta-results');
   await expect(results).toBeVisible();
-  await expect(results.locator('.meta-table tbody tr')).toHaveCount(3);
+  await expect(results.locator('.meta-pooled-table tbody tr')).toHaveCount(3);
   await expect(results.locator('.meta-study-table-wrap tbody tr')).toHaveCount(8);
   const forest = results.locator('.meta-forest-host');
   const funnel = results.locator('.meta-plot-host').last();
