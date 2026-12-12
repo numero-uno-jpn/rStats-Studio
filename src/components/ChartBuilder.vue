@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
-import { loadRStatsArea, loadRStatsPlot } from '../services/rstats.js';
+import { loadRStats, loadRStatsArea, loadRStatsPlot } from '../services/rstats.js';
 
 const props = defineProps({
   dataset: { type: Object, required: true },
@@ -15,6 +15,7 @@ const groupVariableId = ref('');
 const xScale = ref('linear');
 const yScale = ref('linear');
 const showTrend = ref(false);
+const showNormalReference = ref(true);
 const positiveLevel = ref('');
 const rocDirection = ref('auto');
 const acfType = ref('correlation');
@@ -112,6 +113,19 @@ async function renderChart() {
       if (chartType.value === 'density') {
         yScaleValues = plotData.layers.curve.map((point) => Number(point.y));
         marks = [Plot.areaY(plotData.layers.curve, { x: 'x', y: 'y', fill: 'currentColor', fillOpacity: 0.12 }), Plot.line(plotData.layers.curve, { x: 'x', y: 'y' })];
+        if (showNormalReference.value) {
+          const api = await loadRStats();
+          const mean = api.core.mean(values);
+          const sd = api.core.sd(values);
+          if (Number.isFinite(mean) && Number.isFinite(sd) && sd > 0) {
+            const reference = plotData.layers.curve.map((point) => ({ x: point.x, y: api.core.dnorm(point.x, { mean, sd }) }));
+            yScaleValues.push(...reference.map((point) => point.y));
+            marks.push(Plot.line(reference, { x: 'x', y: 'y', stroke: 'currentColor', strokeDasharray: '5,4', strokeOpacity: 0.7 }));
+            chartSummary.value = t.value('normalReferenceDescription') + ' (mean = ' + mean.toPrecision(4) + ', SD = ' + sd.toPrecision(4) + ')';
+          } else {
+            chartSummary.value = t.value('normalReferenceUnavailable');
+          }
+        }
         yLabel = plotData.meta?.yLabel || t.value('density');
       } else if (chartType.value === 'ecdf') {
         yScaleValues = plotData.layers.steps.map((point) => Number(point.y));
@@ -308,7 +322,7 @@ function downloadChart() {
   URL.revokeObjectURL(url);
 }
 
-watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, xScale.value, yScale.value, showTrend.value, positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale], renderChart);
+watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, xScale.value, yScale.value, showTrend.value, showNormalReference.value, positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale], renderChart);
 function handleResize() { renderChart(); }
 onMounted(() => { renderChart(); window.addEventListener('resize', handleResize); });
 onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); renderVersion += 1; host.value?.replaceChildren(); });
@@ -331,6 +345,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
       <label v-if="chartType === 'roc' && responseLevels.length"><span>{{ t('positiveClass') }}</span><select v-model="positiveLevel"><option v-for="level in responseLevels" :key="level" :value="level">{{ level }}</option></select></label>
       <label v-if="chartType === 'roc'"><span>{{ t('rocDirection') }}</span><select v-model="rocDirection"><option value="auto">{{ t('directionAuto') }}</option><option value="higher">{{ t('casesHigher') }}</option><option value="lower">{{ t('casesLower') }}</option></select></label>
       <label v-if="chartType === 'scatter'" class="chart-checkbox"><input v-model="showTrend" type="checkbox"> <span>{{ t('showLinearFit') }}</span></label>
+      <label v-if="chartType === 'density'" class="chart-checkbox"><input v-model="showNormalReference" type="checkbox"> <span>{{ t('normalReferenceCurve') }}</span></label>
       <label v-if="!['bar', 'box', 'roc', 'acf', 'pacf', 'ccf'].includes(chartType)"><span>{{ t('xScale') }}</span><select v-model="xScale"><option value="linear">{{ t('scaleLinear') }}</option><option value="log">{{ t('scaleLog') }}</option><option value="sqrt">{{ t('scaleSqrt') }}</option><option value="symlog">{{ t('scaleSymlog') }}</option></select></label>
       <label v-if="!['roc','acf','pacf','ccf'].includes(chartType)"><span>{{ t('yScale') }}</span><select v-model="yScale"><option value="linear">{{ t('scaleLinear') }}</option><option value="log">{{ t('scaleLog') }}</option><option value="sqrt">{{ t('scaleSqrt') }}</option><option value="symlog">{{ t('scaleSymlog') }}</option></select></label>
     </div>
