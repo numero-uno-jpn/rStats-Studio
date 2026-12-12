@@ -207,3 +207,23 @@ test('chart grouping can be disabled and numeric axes expose scale controls', as
   await expect(controls.locator('label').filter({ hasText: 'X軸スケール' })).toBeVisible();
   await expect(xScale.locator('option[value="symlog"]')).toHaveText('対称対数');
 });
+
+
+test('scatter plot adds rStats.js regression fit and confidence band, including grouped fits', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const typeSelect = controls.locator('select').first();
+  await typeSelect.selectOption('scatter');
+  const groupSelect = controls.locator('label').filter({ hasText: 'Group by' }).locator('select');
+  const toggle = controls.locator('label').filter({ hasText: 'Show linear fit and confidence band' }).locator('input');
+  const plot = chart.locator('.chart-plot > svg');
+  await expect(plot).toBeVisible();
+  const before = await plot.locator('path').count();
+  await toggle.check();
+  await expect.poll(() => plot.locator('path').count()).toBeGreaterThan(before);
+  await groupSelect.selectOption('group');
+  await expect(plot).toBeVisible();
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(controls.locator('label').filter({ hasText: '回帰直線と信頼帯を表示' })).toBeVisible();
+});
