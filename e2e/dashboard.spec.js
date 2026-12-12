@@ -835,7 +835,7 @@ test('Croston, SBA, and SBJ compare intermittent demand without fabricated inter
   await page.locator('.run-button').click();
   const results=page.locator('.forecast-comparison-results');
   await expect(results).toBeVisible({timeout:30000});
-  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(12);
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(24);
   await expect(results).toContainText('croston');
   await expect(results).toContainText('croston-sba');
   await expect(results).toContainText('croston-sbj');
