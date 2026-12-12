@@ -1033,3 +1033,13 @@ Current branch remains `work/vue3-dashboard-foundation`; PR #1 remains draft. Ne
 3. Once green, read the generator's `Unique JSON union option fields by declaration type` output and update exact counts in the audit and inventory.
 4. Continue with safe remaining aliases and mixed literal/vector unions. Add schema, UI round-trip, malformed-input, and real-engine tests for each batch.
 5. Preserve JSON fallbacks for all shapes that cannot be edited without semantic loss. Keep the audit log and this handoff synchronized after each batch.
+
+
+## API option Union audit — batch 2 resume checkpoint (2026-12-12)
+
+- Full audit inventory and dispositions: `docs/API_UNION_AUDIT.md` (baseline 104 fields / 58 declaration types; exact reduced counts await current-head generator output).
+- Batch 1: safe closed string alias arrays, open DensityKernel string, boolean/string and boolean/boolean arrays, nullable string/false, numeric string-literal unions, imported Sample vector unions.
+- Batch 2: numeric scalar/string literal/vector `numberStringOrArray`; string-literal/numeric-vector unions; alias-verified `Sample` with `"ls" | "lts"`; mixed literal selects for `LmerAnovaType | 1 | 2 | 3`, `GlmAnovaTest | false`, and boolean plus numeric literals; open-string aliases `DistMethod | string` and `HclustMethod | string`.
+- UI and metadata tests added, including Playwright branch switching and mixed-primitive value preservation. A direct rStats.js execution test uses `pwrTTest({ n: 20, d: "small" })`.
+- Conservative JSON fallbacks remain for mixed `GeeId`/`GroupLabel` vectors, matrix/data-frame/family-spec unions, callbacks, tuples, nullable-element arrays, and nested matrices.
+- Latest docs checkpoint commit: `03a3d174e7422d582c416ab050f84b48b7e12578`. Current-head Actions is pending; verify latest PR head, then fix failures before proceeding. Do not claim completion until the complete 104-field inventory has been reconciled against the regenerated audit and all current-head checks pass.
