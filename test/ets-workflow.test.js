@@ -10,7 +10,7 @@ test('guided ETS options fit a bounded automatic model and produce forecast inte
   const fit = ets(values, { frequency:12, model:'ZZN', damped:false, ic:'aicc', optCrit:'lik', nmse:3 });
   const forecast = forecastEts(fit, { h:12, level:[95], biasadj:false });
   assert.match(fit.method, /^ETS\(/);
-  assert.equal(fit.spec.m, 12);
+  assert.equal(fit.spec.m, 1, 'the ZZN model has no seasonal component');
   assert.equal(forecast.mean.length, 12);
   assert.equal(forecast.lower.length, 12);
   assert.equal(forecast.upper.length, 12);
