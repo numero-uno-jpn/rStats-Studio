@@ -4,7 +4,7 @@ import { createTranslator } from '../i18n/messages.js';
 const props=defineProps({
   d:{type:Number,required:true},D:{type:Number,required:true},frequency:{type:Number,required:true},
   observed:{type:Number,required:true},missing:{type:Number,required:true},tests:{type:Object,required:true},
-  orderName:{type:String,default:''},locale:{type:String,default:'en'},
+  orderName:{type:String,default:''},onApply:{type:Function,default:null},locale:{type:String,default:'en'},
 });
 const t=computed(()=>createTranslator(props.locale));
 const dTest=computed(()=>({kpss:'KPSS',adf:'ADF',pp:'Phillips–Perron'}[props.tests.d]||props.tests.d));
@@ -28,6 +28,7 @@ const seasonalTest=computed(()=>({seas:t.value('stationSeasonalityStrength'),ocs
       <div><dt>{{ t('stationSeasonalTest') }}</dt><dd>{{ seasonalTest }} · max D={{ tests.maxSeasonalD }}</dd></div>
     </dl>
     <p class="station-hint">{{ t('stationOrderHint') }}</p>
+    <button v-if="onApply" type="button" class="station-apply" @click="onApply({ d, D, frequency })">{{ t('stationApplyToArima') }}</button>
   </section>
 </template>
 <style scoped>
@@ -39,5 +40,5 @@ const seasonalTest=computed(()=>({seas:t.value('stationSeasonalityStrength'),ocs
 .station-stats dt,.station-tests dt{color:var(--muted,#586579);font-size:.76rem}
 .station-stats dd,.station-tests dd{margin:.2rem 0 0;font-weight:650;font-variant-numeric:tabular-nums}
 .station-tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.5rem}
-.station-hint{color:var(--muted,#586579);font-size:.82rem;line-height:1.5}
+.station-hint{color:var(--muted,#586579);font-size:.82rem;line-height:1.5}\n.station-apply{margin-top:.5rem;padding:.6rem .9rem;border:1px solid var(--border,#d8dee8);border-radius:.45rem;background:var(--surface,#fff);color:var(--text,#243044);font-weight:600;cursor:pointer}
 </style>
