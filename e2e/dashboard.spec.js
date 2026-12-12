@@ -1072,7 +1072,7 @@ test('dataset row changes mark only dependent Notebook analyses stale', async ({
 
   await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
   await page.getByRole('button', { name: /Add column/ }).click();
-  await expect(page.locator('.workspace-card')).toContainText('4 Variables');
+  await expect(page.locator('.workspace-card')).toContainText('7 Variables');
 
   await page.getByRole('searchbox').fill('descriptive');
   await page.locator('.analysis-method').filter({ hasText: 'Descriptive statistics' }).click();
