@@ -82,7 +82,7 @@ test('API Workbench exposes alias-backed string arrays and boolean arrays withou
 
   const drop00 = page.locator('.api-option-field[data-option-key="drop00"]');
   await drop00.locator('[data-option-enabled="drop00"]').check();
-  await drop00.locator('.api-option-union select').selectOption('array');
+  await drop00.locator('.api-option-union select').first().selectOption('array');
   await drop00.locator('.api-array-add').click();
   await drop00.locator('.api-array-item select').last().selectOption('false');
   await expect(page.locator('.api-options textarea')).toHaveValue(/"drop00":\s*\[\s*false\s*\]/);
