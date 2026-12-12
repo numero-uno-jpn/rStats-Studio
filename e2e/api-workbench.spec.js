@@ -42,6 +42,39 @@ test('GUI formula and data bindings can feed a previous model into Formula mode'
 });
 
 
+test('vector and matrix argument controls execute and preserve Formula values', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('.api-area-select select').selectOption('descriptive');
+  await page.locator('.api-search input').fill('mean');
+  await page.locator('.api-method:visible').getByText('mean', { exact:true }).click();
+  const vectorArgument = page.locator('.api-argument-row').first();
+  await vectorArgument.locator('select').first().selectOption('vector');
+  await vectorArgument.locator('textarea').fill('[1, 2, 3]');
+  await page.getByRole('button', { name:'Run function' }).click();
+  await expect(page.locator('.api-output').first()).toBeVisible();
+  await expect(page.locator('.api-error')).toHaveCount(0);
+  await page.getByRole('tab', { name:'Formula / API call' }).click();
+  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/mean\(\[1, 2, 3\]\)/);
+  await page.getByRole('tab', { name:'Guided GUI' }).click();
+  await expect(page.locator('.api-argument-row').first().locator('textarea')).toHaveValue('[1, 2, 3]');
+
+  await page.locator('.api-search input').fill('');
+  await page.locator('.api-area-select select').selectOption('linalg');
+  await page.locator('.api-search input').fill('det');
+  await page.locator('.api-method:visible').getByText('det', { exact:true }).click();
+  const matrixArgument = page.locator('.api-argument-row').first();
+  await expect(matrixArgument.locator('select').first()).toHaveValue('matrix');
+  await matrixArgument.locator('textarea').fill('[[1, 2], [3, 4]]');
+  await page.getByRole('button', { name:'Run function' }).click();
+  await expect(page.locator('.api-output').first()).toBeVisible();
+  await expect(page.locator('.api-error')).toHaveCount(0);
+  await page.getByRole('tab', { name:'Formula / API call' }).click();
+  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/det\(\[\[1, 2\], \[3, 4\]\]\)/);
+  await page.getByRole('tab', { name:'Guided GUI' }).click();
+  await expect(matrixArgument.locator('textarea')).toHaveValue('[[1, 2], [3, 4]]');
+});
+
+
 test('Formula passes a nested fitted model directly into a downstream API call', async ({ page }) => {
   await openApiWorkbench(page);
   await page.getByRole('tab', { name: 'Formula / API call' }).click();
