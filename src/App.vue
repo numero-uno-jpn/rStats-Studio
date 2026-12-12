@@ -359,6 +359,7 @@ function loadMetaExample() {
   metaSeVariable.value = 'se';
   metaStudyVariable.value = 'study';
   metaTauMethod.value = 'REML';
+  metaTauCiMethod.value = 'QP';
   metaRandomCiMethod.value = 'classic';
   metaConfidence.value = 0.95;
   metaExponentiate.value = true;
