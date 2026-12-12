@@ -232,3 +232,27 @@ test('scatter plot adds rStats.js regression fit and confidence band, including 
   await page.locator('#locale-select').selectOption('ja');
   await expect(controls.locator('label').filter({ hasText: '回帰直線と信頼帯を表示' })).toBeVisible();
 });
+
+
+test('ROC chart uses rStats.js and exposes positive class, direction, and AUC', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const typeSelect = controls.locator('select').first();
+  await typeSelect.selectOption('roc');
+  const outcome = controls.locator('label').filter({ hasText: 'Binary outcome' }).locator('select');
+  const predictor = controls.locator('label').filter({ hasText: 'Numeric predictor' }).locator('select');
+  const positive = controls.locator('label').filter({ hasText: 'Case (positive) level' }).locator('select');
+  const direction = controls.locator('label').filter({ hasText: 'Direction' }).locator('select');
+  await expect(outcome).toBeVisible();
+  await expect(predictor).toBeVisible();
+  await expect(positive).toHaveValue('Treatment');
+  await direction.selectOption('higher');
+  await expect(chart.locator('.chart-plot > svg')).toHaveAttribute('aria-label', /ROC curve/);
+  await expect(chart.locator('.chart-summary')).toContainText('AUC:');
+  await positive.selectOption('Control');
+  await expect(chart.locator('.chart-summary')).toContainText('AUC:');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(controls.locator('label').filter({ hasText: '二値アウトカム' })).toBeVisible();
+  await expect(chart.locator('.chart-summary')).toContainText('AUC');
+});
