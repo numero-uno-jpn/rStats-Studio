@@ -58,8 +58,8 @@ function forwardChange(change) {
           <option value="true">true</option>
           <option value="false">false</option>
         </select>
-        <input v-else-if="field.type==='string'" type="text" :value="valueAt(field.key)??''" @change="update(field,$event.target.value)" />
-        <input v-else-if="field.type==='number'" type="number" :min="field.min" :max="field.max" :step="field.step||'any'" :value="valueAt(field.key)??''" @change="update(field,$event.target.value)" />
+        <input v-else-if="field.type==='string'" type="text" :value="valueAt(field.key)??''" @input="update(field,$event.target.value)" />
+        <input v-else-if="field.type==='number'" type="number" :min="field.min" :max="field.max" :step="field.step||'any'" :value="valueAt(field.key)??''" @input="update(field,$event.target.value)" />
         <textarea v-else rows="2" :value="valueAt(field.key)===undefined?'':JSON.stringify(valueAt(field.key))" @change="update(field,$event.target.value)" placeholder="{}"></textarea>
       </label>
       <p v-if="field.description">{{ field.description }}</p>
