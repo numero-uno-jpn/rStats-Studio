@@ -26,8 +26,22 @@ function optionToken(option) {
 function optionLabel(option) {
   return option && typeof option === 'object' ? option.label : String(option);
 }
-function update(field, raw) {
-  emit('change', { path:[...props.path, field.key], field, raw });
+function update(field, raw, valueField = field) {
+  emit('change', { path:[...props.path, field.key], field:valueField, raw });
+}
+function unionValue(field) {
+  const value = valueAt(field.key);
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? value[field.discriminator] ?? ''
+    : '';
+}
+function selectedUnionVariant(field) {
+  const value = unionValue(field);
+  return field.variants?.find((variant) => String(variant.value) === String(value));
+}
+function selectUnionVariant(field, raw) {
+  const variant = field.variants?.find((item) => String(item.value) === String(raw));
+  update(field, variant ? JSON.stringify({ [field.discriminator]:variant.value }) : '', { ...field, type:'json' });
 }
 function arrayValue(key) {
   const value = valueAt(key);
@@ -124,6 +138,23 @@ function forwardChange(change) {
             @change="forwardChange"
           />
         </details>
+      </div>
+      <div v-else-if="field.type==='discriminatedUnion'" class="api-option-union">
+        <label>
+          <span>{{ field.discriminator }}</span>
+          <select :value="unionValue(field)" @change="selectUnionVariant(field,$event.target.value)">
+            <option value="">—</option>
+            <option v-for="variant in field.variants" :key="String(variant.value)" :value="String(variant.value)">{{ variant.name }}</option>
+          </select>
+        </label>
+        <ApiOptionFields
+          v-if="selectedUnionVariant(field)"
+          :fields="selectedUnionVariant(field).fields.filter((child) => child.key !== field.discriminator)"
+          :options="recordValue(field.key)"
+          :path="[...path, field.key]"
+          :text="text"
+          @change="forwardChange"
+        />
       </div>
       <label v-else>
         <span :title="field.sourceType || field.description">
