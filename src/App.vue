@@ -7,6 +7,7 @@ import AnalysisDiagnostics from './components/AnalysisDiagnostics.vue';
 import SurvivalPlot from './components/SurvivalPlot.vue';
 import CoxphForestPlot from './components/CoxphForestPlot.vue';
 import CoxphZphDiagnostics from './components/CoxphZphDiagnostics.vue';
+import GlmResults from './components/GlmResults.vue';
 import { createSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
@@ -39,6 +40,25 @@ const coxConfLevel = ref(0.95);
 const coxRobust = ref(false);
 const coxZphTransform = ref('km');
 const coxZphGlobal = ref(true);
+const glmResponseVariable = ref('score');
+const glmPredictorVariables = ref(['age']);
+const glmFamily = ref('gaussian');
+const glmLink = ref('identity');
+const glmFormula = ref('v4 ~ v3');
+const glmLinkChoicesByFamily = {
+  gaussian: ['identity', 'log', 'inverse'],
+  binomial: ['logit', 'probit', 'cauchit', 'log', 'cloglog'],
+  quasibinomial: ['logit', 'probit', 'cauchit', 'log', 'cloglog'],
+  poisson: ['log', 'identity', 'sqrt'],
+  quasipoisson: ['log', 'identity', 'sqrt'],
+  Gamma: ['inverse', 'identity', 'log'],
+  'inverse.gaussian': ['1/mu^2', 'inverse', 'identity', 'log'],
+};
+const glmLinkChoices = computed(() => glmLinkChoicesByFamily[glmFamily.value] || ['identity']);
+watch(glmFamily, (family) => {
+  const choices = glmLinkChoicesByFamily[family] || ['identity'];
+  if (!choices.includes(glmLink.value)) glmLink.value = choices[0];
+});
 const frequencyVariable = ref('group');
 const method = ref('welch');
 const analysisResult = ref(null);
@@ -63,7 +83,7 @@ const numericColumnVariables = computed(() => dataset.value.variables.filter((v)
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
 const stale = computed(() => analysisResult.value && analysisResult.value.revision !== dataset.value.revision);
-const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','frequencies','survival','coxph'];
+const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','glm','frequencies','survival','coxph'];
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'},{id:'api-lab',icon:'ƒ'}] },
 ]);
@@ -175,6 +195,10 @@ function applyDatasetDefaults(imported) {
   predictorVariable.value = numeric[1]?.id ?? numeric[0]?.id ?? '';
   groupVariable.value = categorical?.id ?? '';
   frequencyVariable.value = categorical?.id ?? imported.variables[0]?.id ?? '';
+  const glmResponse = numeric.find((v) => /score|outcome|response/i.test(v.name)) ?? numeric[1] ?? numeric[0];
+  glmResponseVariable.value = glmResponse?.id ?? '';
+  glmPredictorVariables.value = numeric.filter((v) => v.id !== glmResponseVariable.value).slice(0, 1).map((v) => v.id);
+  buildGlmFormula();
   const timeVariable = numeric.find((v) => /time|follow.?up|duration/i.test(v.name)) ?? numeric[0];
   survivalTimeVariable.value = timeVariable?.id ?? '';
   const status = imported.variables.find((v) => ['number', 'integer'].includes(v.type) && /event|status/i.test(v.name))
@@ -314,6 +338,30 @@ function formulaAlias(variable) {
   const index = dataset.value.variables.findIndex((item) => item.id === variable.id);
   return 'v' + (index + 1);
 }
+function buildGlmFormula() {
+  const response = dataset.value.variables.find((v) => v.id === glmResponseVariable.value);
+  if (!response) return;
+  const { keyFor } = toAnalysisData(dataset.value);
+  const terms = glmPredictorVariables.value
+    .filter((id) => id !== response.id)
+    .map((id) => {
+      const variable = dataset.value.variables.find((v) => v.id === id);
+      if (!variable) return null;
+      const alias = keyFor(variable.id);
+      return ['factor', 'text'].includes(variable.type) || ['nominal', 'ordinal'].includes(variable.role) ? 'factor(' + alias + ')' : alias;
+    }).filter(Boolean);
+  glmFormula.value = keyFor(response.id) + ' ~ ' + (terms.length ? terms.join(' + ') : '1');
+}
+function formatGlmSummary(fit, summary, localeCode) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(value) : '—';
+  const p = (value) => Number.isFinite(value) ? (value < 0.001 ? '<0.001' : nf.format(value)) : '—';
+  const pivots = fit.qr?.pivot?.slice(0, summary.estimate.length) || summary.estimate.map((_, i) => i);
+  const header = [t('term'), t('estimate'), t('stdError'), summary.statisticName, t('p')].join('  |  ');
+  const rows = summary.estimate.map((estimate, i) => [fit.coefNames?.[pivots[i]] || 'β' + (i + 1), fmt(estimate), fmt(summary.stdError[i]), fmt(summary.statistic[i]), p(summary.pValue[i])].join('  |  '));
+  return [t('glm'), fit.family + ' / ' + fit.link, t('records') + ': ' + fit.fittedValues.length + '  |  ' + t('deviance') + ': ' + fmt(fit.deviance) + '  |  ' + t('aic') + ': ' + fmt(fit.aic), header, ...rows, t('iterations') + ': ' + fit.iter + '  |  ' + t('converged') + ': ' + (fit.converged ? t('yes') : t('no')), ...(fit.warnings?.length || summary.warnings?.length ? ['', ...(fit.warnings || []), ...(summary.warnings || [])] : [])].join('\n');
+}
 function buildCoxFormula() {
   const time = dataset.value.variables.find((v) => v.id === coxTimeVariable.value);
   const status = dataset.value.variables.find((v) => v.id === coxStatusVariable.value);
@@ -403,6 +451,19 @@ async function runAnalysis() {
         const plotApi = await loadRStatsPlot();
         result = { kind: 'formatted', values, plotData: plotApi.lmDiagnosticsData(values), detail: t('regression'), formatted: api.formatResult(values, locale.value) };
       }
+    } else if (section.value === 'glm') {
+      const response = dataset.value.variables.find((v) => v.id === glmResponseVariable.value);
+      if (!response || !['number', 'integer'].includes(response.type)) throw new Error(t('noNumeric'));
+      const observed = dataset.value.rows.map((row) => row[response.name]).filter((value) => value !== null && value !== '' && Number.isFinite(Number(value))).map(Number);
+      if (!observed.length) throw new Error(t('noNumeric'));
+      if (['binomial', 'quasibinomial'].includes(glmFamily.value) && (observed.some((value) => value !== 0 && value !== 1) || new Set(observed).size !== 2)) throw new Error(t('glmBinaryRequired'));
+      if (['poisson', 'quasipoisson'].includes(glmFamily.value) && observed.some((value) => value < 0 || !Number.isInteger(value))) throw new Error(t('glmCountRequired'));
+      if (['Gamma', 'inverse.gaussian'].includes(glmFamily.value) && observed.some((value) => value <= 0)) throw new Error(t('glmPositiveRequired'));
+      if (!glmFormula.value.trim()) throw new Error(t('coxFormulaRequired'));
+      const { data } = toAnalysisData(dataset.value);
+      const fit = api.tests.glm(glmFormula.value, data, { family: glmFamily.value, link: glmLink.value, naAction: 'omit' });
+      const summary = api.tests.glmSummary(fit);
+      result = { kind: 'glm', values: summary, fit, formatted: formatGlmSummary(fit, summary, locale.value) };
     } else if (section.value === 'survival') {
       const time = dataset.value.variables.find((v) => v.id === survivalTimeVariable.value);
       const status = dataset.value.variables.find((v) => v.id === survivalStatusVariable.value);
@@ -450,7 +511,9 @@ async function runAnalysis() {
     } else {
       throw new Error(t('comingSoon'));
     }
-    result.formattedByLocale = result.kind === 'survival'
+    result.formattedByLocale = result.kind === 'glm'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatGlmSummary(result.fit, result.values, code)]))
+      : result.kind === 'survival'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatSurvivalSummary(result.values, code)]))
       : result.kind === 'coxph'
         ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatCoxphSummary(result.values, code)]))
@@ -458,7 +521,7 @@ async function runAnalysis() {
     const record = {
       id: crypto.randomUUID(), section: section.value, label: t(section.value),
       revision: dataset.value.revision, createdAt: new Date().toISOString(),
-      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value, survivalTimeVariable: survivalTimeVariable.value, survivalStatusVariable: survivalStatusVariable.value, survivalGroupVariable: survivalGroupVariable.value, survivalFun: survivalFun.value, coxTimeVariable: coxTimeVariable.value, coxStatusVariable: coxStatusVariable.value, coxPredictorVariables: coxPredictorVariables.value, coxStrataVariable: coxStrataVariable.value, coxFormula: coxFormula.value, coxTies: coxTies.value, coxConfLevel: coxConfLevel.value, coxRobust: coxRobust.value, coxZphTransform: coxZphTransform.value, coxZphGlobal: coxZphGlobal.value },
+      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value, survivalTimeVariable: survivalTimeVariable.value, survivalStatusVariable: survivalStatusVariable.value, survivalGroupVariable: survivalGroupVariable.value, survivalFun: survivalFun.value, coxTimeVariable: coxTimeVariable.value, coxStatusVariable: coxStatusVariable.value, coxPredictorVariables: coxPredictorVariables.value, coxStrataVariable: coxStrataVariable.value, coxFormula: coxFormula.value, coxTies: coxTies.value, coxConfLevel: coxConfLevel.value, coxRobust: coxRobust.value, coxZphTransform: coxZphTransform.value, coxZphGlobal: coxZphGlobal.value, glmResponseVariable: glmResponseVariable.value, glmPredictorVariables: glmPredictorVariables.value, glmFamily: glmFamily.value, glmLink: glmLink.value, glmFormula: glmFormula.value },
       result,
     };
     analysisResult.value = record;
@@ -588,6 +651,14 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <template v-else-if="section==='frequencies'">
           <div class="form-field"><label for="frequency-variable">{{ t('variable') }}</label><select id="frequency-variable" v-model="frequencyVariable"><option v-for="v in dataset.variables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
+        <template v-else-if="section==='glm'">
+          <div class="form-field"><label for="glm-response-variable">{{ t('glmResponse') }}</label><select id="glm-response-variable" v-model="glmResponseVariable"><option v-for="v in numericColumnVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <fieldset class="form-field"><legend>{{ t('glmPredictors') }}</legend><label v-for="v in dataset.variables.filter(v => v.id !== glmResponseVariable && v.role !== 'id' && v.type !== 'text')" :key="v.id" class="checkbox-field"><input v-model="glmPredictorVariables" type="checkbox" :value="v.id"> {{ v.name }}</label></fieldset>
+          <div class="form-field"><label for="glm-family">{{ t('glmFamily') }}</label><select id="glm-family" v-model="glmFamily"><option v-for="family in Object.keys(glmLinkChoicesByFamily)" :key="family" :value="family">{{ family }}</option></select></div>
+          <div class="form-field"><label for="glm-link">{{ t('glmLink') }}</label><select id="glm-link" v-model="glmLink"><option v-for="link in glmLinkChoices" :key="link" :value="link">{{ link }}</option></select></div>
+          <button type="button" class="secondary-button" @click="buildGlmFormula">{{ t('glmBuildFormula') }}</button>
+          <div class="form-field"><label for="glm-formula">{{ t('formula') }}</label><textarea id="glm-formula" v-model="glmFormula" rows="3" spellcheck="false"></textarea><small>{{ t('glmFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="(v, index) in dataset.variables" :key="v.id">v{{ index + 1 }} = {{ v.name }}</span></div></div>
+        </template>
         <template v-else-if="section==='coxph'">
           <div class="form-field"><label for="cox-time-variable">{{ t('survivalTime') }}</label><select id="cox-time-variable" v-model="coxTimeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="cox-status-variable">{{ t('survivalStatus') }}</label><select id="cox-status-variable" v-model="coxStatusVariable"><option v-for="v in numericColumnVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
@@ -612,13 +683,14 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
       </aside>
       <div class="results-card">
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button></div></div>
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div>
         <template v-if="analysisResult&&!stale">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
+          <GlmResults v-if="analysisResult.result.kind==='glm'" :fit="analysisResult.result.fit" :summary="analysisResult.result.values" :locale="locale" />
           <CoxphForestPlot v-if="analysisResult.result.kind==='coxph' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" />
           <CoxphZphDiagnostics v-if="analysisResult.result.kind==='coxph'" :diagnostics="analysisResult.result.phDiagnostics" :error="analysisResult.result.phDiagnosticError" :locale="locale" />
           <SurvivalPlot v-else-if="analysisResult.result.kind==='survival' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" :fun="analysisResult.result.fun" />
