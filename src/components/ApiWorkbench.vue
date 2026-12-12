@@ -8,6 +8,7 @@ import { getApiSignature, getGeneratedArgumentSchema, getGeneratedOptionSchema }
 import { executeApiExpression, executeApiFormula, formulaHelpExamples, parseApiCall } from '../services/formula.js';
 import { loadRStats, loadRStatsArea } from '../services/rstats.js';
 import { toAnalysisData } from '../services/analysisData.js';
+import ApiOptionFields from './ApiOptionFields.vue';
 
 const props = defineProps({
   dataset: { type: Object, required: true },
@@ -281,8 +282,8 @@ function setOptionValueAt(path, field, raw) {
 function setOptionValue(field, raw) {
   setOptionValueAt([field.key], field, raw);
 }
-function setNestedOptionValue(parent, field, raw) {
-  setOptionValueAt([parent.key, field.key], field, raw);
+function onOptionFieldChange({ path, field, raw }) {
+  setOptionValueAt(path, field, raw);
 }
 function syncOptionRowsFromText() {
   try {
@@ -625,40 +626,12 @@ watch(() => props.locale, async () => {
           <div v-if="!argumentRows.length" class="api-no-arguments">{{ text.noResult }}</div>
           <div v-if="selectedSchema?.fields?.length" class="api-option-schema">
             <h4>{{ selectedSchema.title }}</h4>
-            <div v-for="field in selectedSchema.fields" :key="field.key" class="api-option-field" :data-option-key="field.key">
-              <label v-if="field.type!=='object' || !field.children?.length"><span>{{ field.key }} <small v-if="field.default!==undefined">· default: {{ field.default===null?'automatic':field.default }}</small></span>
-                <select v-if="field.type==='select'" :value="optionValue(field.key)===undefined?'':String(optionValue(field.key))" @change="setOptionValue(field,$event.target.value)">
-                  <option value="">Use library default</option>
-                  <option v-for="option in field.options" :key="optionToken(option)" :value="optionToken(option)">{{ optionLabel(option) }}</option>
-                </select>
-                <select v-else-if="field.type==='boolean'" :value="optionValue(field.key)===undefined?'':String(optionValue(field.key))" @change="setOptionValue(field,$event.target.value)">
-                  <option value="">Use library default</option><option value="true">true</option><option value="false">false</option>
-                </select>
-                <input v-else-if="field.type==='string'" type="text" :value="optionValue(field.key)??''" @change="setOptionValue(field,$event.target.value)" />
-                <input v-else-if="field.type==='number'" type="number" :min="field.min" :max="field.max" :step="field.step||'any'" :value="optionValue(field.key)??''" @change="setOptionValue(field,$event.target.value)" />
-                <textarea v-else-if="field.type==='json' || field.type==='object'" rows="2" :value="optionValue(field.key)===undefined?'':JSON.stringify(optionValue(field.key))" @change="setOptionValue(field,$event.target.value)" placeholder="[1, 2, 3]"></textarea>
-              </label>
-              <div v-else class="api-option-nested">
-                <details>
-                  <summary>{{ field.key }} · {{ text.nestedOptions }} ({{ field.children.length }})</summary>
-                  <div v-for="child in field.children" :key="child.key" class="api-option-child" :data-option-key="child.key">
-                    <label><span>{{ child.key }} <small v-if="child.default!==undefined">· default: {{ child.default }}</small></span>
-                      <select v-if="child.type==='select'" :value="optionValueAt([field.key,child.key])===undefined?'':String(optionValueAt([field.key,child.key]))" @input="setNestedOptionValue(field,child,$event.target.value)">
-                        <option value="">Use library default</option><option v-for="option in child.options" :key="optionToken(option)" :value="optionToken(option)">{{ optionLabel(option) }}</option>
-                      </select>
-                      <select v-else-if="child.type==='boolean'" :value="optionValueAt([field.key,child.key])===undefined?'':String(optionValueAt([field.key,child.key]))" @change="setNestedOptionValue(field,child,$event.target.value)">
-                        <option value="">Use library default</option><option value="true">true</option><option value="false">false</option>
-                      </select>
-                      <input v-else-if="child.type==='number'" type="number" :min="child.min" :max="child.max" :step="child.step||'any'" :value="optionValueAt([field.key,child.key])??''" @change="setNestedOptionValue(field,child,$event.target.value)" />
-                      <input v-else-if="child.type==='string'" type="text" :value="optionValueAt([field.key,child.key])??''" @change="setNestedOptionValue(field,child,$event.target.value)" />
-                      <textarea v-else rows="2" :value="optionValueAt([field.key,child.key])===undefined?'':JSON.stringify(optionValueAt([field.key,child.key]))" @change="setNestedOptionValue(field,child,$event.target.value)" placeholder="{}"></textarea>
-                    </label>
-                    <p>{{ child.description }}</p>
-                  </div>
-                </details>
-              </div>
-              <p>{{ field.description }}</p>
-            </div>
+            <ApiOptionFields
+              :fields="selectedSchema.fields"
+              :options="currentOptions()"
+              :text="text"
+              @change="onOptionFieldChange"
+            />
           </div>
           <details class="api-option-builder">
             <summary>{{ text.optionBuilder }} · {{ optionRows.length }}</summary>
