@@ -834,10 +834,17 @@ async function runAnalysis() {
       const forecastOptions = { h:horizon, level:[level], biasadj:etsForecastBiasAdj.value,
         ...(npaths === undefined ? {} : { npaths }), ...(seed === undefined ? {} : { seed }) };
       const forecast = timeSeriesApi.forecastEts(fit, forecastOptions);
+      const diagnosticLag = Math.min(24, values.length - 1);
+      const diagnostics = {
+        ljungBox:timeSeriesApi.checkresiduals(fit.residuals, { frequency, df:0 }),
+        acf:timeSeriesApi.acf(fit.residuals, { lagMax:diagnosticLag, naAction:'pass', ci:0.95 }),
+        pacf:timeSeriesApi.pacf(fit.residuals, { lagMax:diagnosticLag, naAction:'pass' }),
+        accuracy:timeSeriesApi.accuracy({ y:fit.x, fitted:fit.fitted }, { frequency }),
+      };
       const plotApi = await loadRStatsPlot();
       const plotData = plotApi.forecastPlotData(values, forecast, { start:1, frequency });
       const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
-      result = { kind:'ets', values:fit, forecast, plotData, orderName,
+      result = { kind:'ets', values:fit, forecast, plotData, diagnostics, orderName,
         formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, formatEtsSummary(fit, forecast, code, orderName)])) };
     } else if (section.value === 'arima') {
       const valueVariable = dataset.value.variables.find((v) => v.id === arimaValueVariable.value);
