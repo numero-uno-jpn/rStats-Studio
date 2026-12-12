@@ -1192,3 +1192,13 @@ The requested audit is complete. Do not restart the baseline audit.
 - rStats.js 1.44.0 exposes `distSummary` and distribution density/CDF/quantile functions but no general sample distribution-fitting estimator in its public distributions API. Do not claim MLE or formal distribution fitting is implemented.
 - CI for exact HEAD: push run `49028336885` queued; PR run `49028341079` pending at checkpoint. Recheck both before considering this checkpoint verified. Earlier runs were cancelled because subsequent commits superseded them.
 - Next: inspect the actual status of both runs; fix failures with minimal changes. Then decide whether to implement a separately validated distribution-estimation workflow (candidate normal/lognormal/exponential only at first) or explicitly leave formal fitting unimplemented. Add missingness visualization and robust outlier method only after independent reference validation.
+
+ 
+## Phase 2.1 checkpoint — common distribution MLE (2026-12-13, CI pending)
+
+- Added Normal, Exponential and Log-normal MLE estimates to the dedicated Descriptives analysis. Parameters use closed-form MLEs; log-likelihoods use rStats.js dnorm/dexp/dlnorm. AIC/BIC are calculated from the same complete observations.
+- Support checks: Exponential requires x >= 0; Log-normal requires x > 0. Constant/zero-scale estimates, n < 2 and non-finite likelihoods are shown as unavailable. Missing and invalid observations are counted and excluded.
+- Added SciPy-reference tests for parameters/logLik/AIC/BIC plus support, degenerate, missing/invalid and engine API guards.
+- Localized model names, table labels, limitations and unavailable reasons in all eight locales; E2E verifies the comparison table and Japanese explanation.
+- Do not imply formal goodness-of-fit testing: no KS p-values, no parameter-estimation correction, no Weibull/Gamma fit yet. AIC/BIC are relative comparisons only among these candidates on identical observations.
+- Code HEAD at checkpoint: 96fb1884de4f2700e46bec80838052876f035ba8. CI for this head pending. Previous head d206e95e6f06ff0631454bf7f347c6fc1d73bac9 passed both push and PR workflows; push included Pages deploy.
