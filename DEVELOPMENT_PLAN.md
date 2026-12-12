@@ -859,3 +859,12 @@ The chart builder now exposes autocorrelation (ACF) and partial autocorrelation 
 PR validation run `48919542892` passed Node tests, production build, and browser tests (job `150455051013`). The corresponding push run `48919537735` remains pending; Pages deployment is not yet verified for this milestone.
 
 **Next:** add cross-correlation (CCF) from two numeric series, then connect survival curves to fitted survival-analysis results.
+
+
+## ACF/PACF/CCF workflows — 2026-12-12
+
+The chart builder supports autocorrelation (ACF), partial autocorrelation (PACF), and cross-correlation (CCF). ACF/PACF use rStats.js `/timeseries` `acf()` / `pacf()`; CCF uses `ccf()` on two distinct numeric series. All three use `/plot` `acfPlotData()` for the bars and confidence bounds. Controls include maximum lag, correlation/covariance where applicable, and explicit missing-value policy. The UI displays observations used and warns that current worksheet row order is interpreted as time order. The correlation charts use linear axes. All eight locales are covered.
+
+Push CI run `48919962880` passed Node tests, production build, all 30 Playwright tests, Pages artifact upload, and deployment (build job `150456734717`, deploy job `150457247782`). PR run `48919968972` also passed all 30 browser tests.
+
+**Next:** add survival visualizations through the analysis-result workflow, where an actual `survfit`/Cox model fit is available; use `survPlotData()` rather than trying to infer a survival fit from arbitrary columns.
