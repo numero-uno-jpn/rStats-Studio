@@ -271,14 +271,19 @@ async function resolveStringLiteralAlias(file, typeName, seen = new Set()) {
   if (match) {
     const valueStart = match.index + match[0].length;
     const end = findStatementEnd(source, valueStart);
-    return resolveStringLiteralUnion(file, source.slice(valueStart, end).trim(), seen);
+    const aliasValue = source.slice(valueStart, end).trim();
+    const values = await resolveStringLiteralUnion(file, aliasValue, seen);
+    if (typeName === 'RNGKindName') console.log('DEBUG RNG alias', file, JSON.stringify(aliasValue), JSON.stringify(values));
+    return values;
   }
   const target = parseImports(source, file).get(typeName);
+  if (typeName === 'RNGKindName') console.log('DEBUG RNG import', file, target);
   return target ? resolveStringLiteralAlias(target, typeName, seen) : null;
 }
 async function resolveOptionField(file, field, seen, ownerTypeName) {
   if (field.kind === 'json') {
     const values = await resolveStringLiteralUnion(file, field.type);
+    if (field.type.includes('RNGKindName')) console.log('DEBUG RNG field', file, JSON.stringify(field.type), JSON.stringify(values));
     if (values?.length) {
       field.kind = 'select';
       field.values = values;
