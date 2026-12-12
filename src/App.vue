@@ -1041,7 +1041,7 @@ async function runAnalysis() {
           : timeSeriesApi.forecastArima(training,{frequency,order:arimaOrders.slice(0,3),seasonal:arimaOrders.slice(3),method:tscvArimaMethod.value,
               includeMean:tscvIncludeMean.value,includeDrift:tscvIncludeDrift.value,...(lambda===undefined?{}:{lambda})});
         const forecast=timeSeriesApi.forecastFromArima(fit,{h});
-        if(training.length===initialWindow){initialFit=fit;modelName=(tscvArimaMode.value==='auto'?t('tscvAutomaticArima')+' · ':'')+forecast.method;}
+        if(training.length===initialWindow){initialFit=fit;modelName=forecast.method;}
         return forecast.mean;
       }, { h:horizon });
       if (!initialFit) throw new Error(t('tscvInitialFitFailed'));
@@ -1058,7 +1058,7 @@ async function runAnalysis() {
       });
       const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
       result = { kind:'tscv', values:accuracyByHorizon, errors, accuracyByHorizon, initialWindow, horizon, frequency,
-        model:modelName, family:tscvFamily.value, orderName, formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(accuracyByHorizon, code)])) };
+        model:modelName, family:tscvFamily.value, arimaMode:tscvArimaMode.value, orderName, formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(accuracyByHorizon, code)])) };
     } else if (section.value === 'arima') {
       const valueVariable = dataset.value.variables.find((v) => v.id === arimaValueVariable.value);
       const orderVariable = dataset.value.variables.find((v) => v.id === arimaOrderVariable.value);
@@ -1803,7 +1803,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
           <StationarityResults v-if="analysisResult.result.kind==='stationarity'" :d="analysisResult.result.d" :D="analysisResult.result.D" :frequency="analysisResult.result.frequency" :observed="analysisResult.result.observed" :missing="analysisResult.result.missing" :tests="analysisResult.result.tests" :order-name="analysisResult.result.orderName" :on-apply="applyStationarityToArima" :locale="locale" />
           <DecompositionResults v-if="analysisResult.result.kind==='decomposition'" :series="analysisResult.result.series" :result="analysisResult.result.values" :method="analysisResult.result.method" :frequency="analysisResult.result.frequency" :order-name="analysisResult.result.orderName" :locale="locale" />
-          <TsCvResults v-if="analysisResult.result.kind==='tscv'" :accuracy="analysisResult.result.accuracyByHorizon" :errors="analysisResult.result.errors" :initial-window="analysisResult.result.initialWindow" :horizon="analysisResult.result.horizon" :model="analysisResult.result.model" :order-name="analysisResult.result.orderName" :locale="locale" />
+          <TsCvResults v-if="analysisResult.result.kind==='tscv'" :accuracy="analysisResult.result.accuracyByHorizon" :errors="analysisResult.result.errors" :initial-window="analysisResult.result.initialWindow" :horizon="analysisResult.result.horizon" :model="analysisResult.result.model" :family="analysisResult.result.family" :mode="analysisResult.result.arimaMode" :order-name="analysisResult.result.orderName" :locale="locale" />
           <EtsResults v-if="analysisResult.result.kind==='ets'" :fit="analysisResult.result.values" :forecast="analysisResult.result.forecast" :plot-data="analysisResult.result.plotData" :diagnostics="analysisResult.result.diagnostics" :order-name="analysisResult.result.orderName" :locale="locale" />
           <ArimaResults v-if="analysisResult.result.kind==='arima'" :fit="analysisResult.result.values" :forecast="analysisResult.result.forecast" :plot-data="analysisResult.result.plotData" :order-name="analysisResult.result.orderName" :locale="locale" />
           <MetaCumulativeResults v-if="analysisResult.result.kind==='meta-cumulative'" :overall="analysisResult.result.values" :cumulative="analysisResult.result.cumulative" :study-labels="analysisResult.result.studyLabels" :pooled="analysisResult.result.pooled" :exponentiate="analysisResult.result.exponentiate" :order-name="analysisResult.result.orderName" :locale="locale" />
