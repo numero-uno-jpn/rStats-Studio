@@ -81,3 +81,22 @@ export function createMetaRegressionSampleDataset() {
     rows: studies.map(([label, effect, se, moderator], i) => ({ __rowId: String(i + 1), Study: label, Effect: effect, SE: se, Moderator: moderator })),
   };
 }
+
+
+export function createMetaSubgroupSampleDataset() {
+  const studies = [
+    ['Study A1', -0.08, 0.09, 'Low risk'], ['Study A2', 0.02, 0.10, 'Low risk'], ['Study A3', -0.02, 0.08, 'Low risk'],
+    ['Study B1', 0.16, 0.11, 'Moderate risk'], ['Study B2', 0.23, 0.10, 'Moderate risk'], ['Study B3', 0.19, 0.12, 'Moderate risk'],
+    ['Study C1', 0.34, 0.10, 'High risk'], ['Study C2', 0.41, 0.13, 'High risk'], ['Study C3', 0.37, 0.11, 'High risk'],
+  ];
+  return {
+    id: crypto.randomUUID(), name: 'Synthetic meta-subgroup example', revision: 0,
+    variables: [
+      { id: 'study', name: 'Study', type: 'text', role: 'nominal', label: 'Study label' },
+      { id: 'effect', name: 'Effect', type: 'number', role: 'continuous', label: 'Log effect estimate' },
+      { id: 'se', name: 'SE', type: 'number', role: 'continuous', label: 'Standard error' },
+      { id: 'subgroup', name: 'Risk group', type: 'factor', role: 'nominal', label: 'Study subgroup', levels: ['Low risk', 'Moderate risk', 'High risk'] },
+    ],
+    rows: studies.map(([label, effect, se, subgroup], i) => ({ __rowId: String(i + 1), Study: label, Effect: effect, SE: se, 'Risk group': subgroup })),
+  };
+}
