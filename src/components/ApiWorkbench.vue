@@ -343,6 +343,7 @@ function syncOptionRowsFromText() {
       type: item === null ? 'null' : Array.isArray(item) || typeof item === 'object' ? 'json' : typeof item,
       value: item === null ? '' : typeof item === 'object' ? JSON.stringify(item, null, 2) : String(item),
     }));
+    if (error.value.startsWith('Invalid options JSON:') || error.value === text.value.badOptions) error.value = '';
   } catch {
     // Keep the last valid structured representation while raw JSON is being edited.
   }
