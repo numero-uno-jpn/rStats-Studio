@@ -625,7 +625,7 @@ test('ETS workflow selects a model, fits the series, and renders forecast interv
   await expect.poll(async () => (await page.locator('.rstats-formatted-output').count()) + (await page.locator('.error-banner').count()), { timeout: 30000 }).toBeGreaterThan(0);
   const etsError = page.locator('.error-banner');
   if (await etsError.count()) throw new Error('ETS analysis failed: ' + (await etsError.textContent()));
-  await expect(page.locator('.rstats-formatted-output')).toContainText('ETS forecasting');
+  await expect(page.locator('.rstats-formatted-output')).toContainText('ETS(A,N,N)');
   const results = page.locator('.ets-results');
   await expect(results).toBeVisible();
   await expect(results).toContainText('ETS(');
@@ -635,11 +635,11 @@ test('ETS workflow selects a model, fits the series, and renders forecast interv
   await page.locator('#locale-select').selectOption('ja');
   await expect(results).toContainText('ETSモデルの推定結果');
   await expect(results.locator('.ets-chart')).toHaveAttribute('aria-label', '観測系列とETS予測');
-  await expect(page.locator('.rstats-formatted-output')).toContainText('ETS時系列予測');
+  await expect(results).toContainText('予測区間の信頼水準');
   await page.locator('#locale-select').selectOption('en');
   await page.locator('#ets-model').selectOption('AAA');
   await page.locator('#ets-damped').selectOption('no');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('ETS forecasting', { timeout: 30000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('ETS(A,A,A)', { timeout: 30000 });
   await expect(results).toContainText('ETS(A,A,A)');
 });
