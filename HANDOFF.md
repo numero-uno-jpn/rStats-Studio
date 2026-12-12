@@ -1101,3 +1101,13 @@ The requested audit is complete. Do not restart the baseline audit.
 - Latest source HEAD at this checkpoint: `a531371a66c3fc62b57afade69d7e3ea5e5bbed3`. Push CI `48995679285`; PR CI `48995683897`. Both queued when checked. Confirm complete Node/build/browser results and push Pages deployment before marking the gate green.
 - Progress details are appended to `PROGRESS.md`.
 - Next: poll latest HEAD workflows. If green, continue Phase 1A declaration parser edge cases and Phase 1B null/false/zero preservation plus nested model identity. If failed, inspect logs and fix before proceeding.
+
+## Phase 1B — Formula安全性・入れ子モデル連携テスト (2026-12-13)
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains Draft/open. Do not merge or push to `main`.
+- Verified source HEAD `78ca018f02a239ba12a445cd0b52f1193f159ed6` and current PR head `3a3b284702ad1b787690372f21156ab90502597b` (one docs-only commit ahead; `docs/UI_SPECIFICATION.ja.md`).
+- Added a regression test for Formula object keys `__proto__`, `constructor`, and `prototype`; the evaluator uses own data properties and must not mutate `Object.prototype`.
+- Added Node and Playwright coverage for nested `confint(lm(...))`, confirming the fitted model passes directly into the downstream API call.
+- Commits: `1f38e4ef741720f2e4753825db44a5f02c523cdb`, `78ca018f02a239ba12a445cd0b52f1193f159ed6`.
+- Push run `48996392448`: build/test/browser smoke/Pages artifact/deploy all succeeded. PR run `48996397606`: build/test/browser smoke succeeded; deployment correctly skipped.
+- Next: proceed to Phase 1C input-control semantics. Audit declared defaults vs omitted values, null/false/zero, typed arrays, JSON fallback, and malformed input. Keep GUI and Formula representations lossless; add small unit/E2E batches and checkpoint docs after each completed batch.
