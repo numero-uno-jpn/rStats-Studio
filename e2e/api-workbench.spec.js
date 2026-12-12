@@ -306,3 +306,19 @@ test('effect-size aliases preserve number, null, and named string alternatives',
   await effectSize.locator('input[type="number"]').fill('0.5');
   await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ d:0.5 });
 });
+
+
+test('closed string aliases can be edited as a scalar or string array', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('.api-area-select select').selectOption('emmeans');
+  await page.locator('.api-search input').fill('contrast');
+  await page.locator('.api-method').filter({ hasText: /^contrast/ }).first().click();
+  const interaction = page.locator('.api-option-field[data-option-key="interaction"]');
+  await interaction.locator('[data-option-enabled="interaction"]').check();
+  const branch = interaction.locator('select').first();
+  await branch.selectOption('array');
+  await expect(interaction.locator('.api-array-editor')).toBeVisible();
+  await interaction.locator('.api-array-add').click();
+  await interaction.locator('input[type="text"]').last().fill('pairwise');
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ interaction:['pairwise'] });
+});
