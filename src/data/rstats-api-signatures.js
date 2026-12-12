@@ -85,7 +85,7 @@ export function getGeneratedOptionSchema(area, name) {
         key,
         type,
         ...(type === 'discriminatedUnion' ? { discriminator:discriminators[0], variants:mergedVariants } : {}),
-        ...(['array','numberOrArray','stringOrArray'].includes(type) ? { itemKind:itemKinds[0] } : {}),
+        ...(['array','numberOrArray','stringOrArray','numberArrayOrString','booleanOrArray','nullableStringOrArray'].includes(type) ? { itemKind:itemKinds[0] } : {}),
         ...(type === 'record' ? { valueKind:valueKinds[0], valueOptions } : {}),
         sourceType:sourceTypes.join(' | '),
         optional:variants.some((field) => field.optional),
