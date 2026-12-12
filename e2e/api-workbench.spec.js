@@ -88,6 +88,10 @@ test('nested option controls expose child settings and update the raw options ob
   await expect(maxiter).toBeVisible();
   await maxiter.fill('200');
   await expect(page.locator('.api-options textarea')).toHaveValue(/"control"\s*:\s*\{\s*"maxiter"\s*:\s*200/);
+  await page.getByRole('tab', { name: 'Formula / API call' }).click();
+  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/"control":\{"maxiter":200\}/);
+  await page.getByRole('tab', { name: 'Guided GUI' }).click();
+  await expect(maxiter).toHaveValue('200');
 });
 
 test('Formula mode supports safe callbacks for numerical integration', async ({ page }) => {

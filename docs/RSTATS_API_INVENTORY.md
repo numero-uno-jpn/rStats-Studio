@@ -86,8 +86,9 @@ Pinned declaration snapshot: `@numero-uno-jpn/rstats@1.44.0`. Counts below are *
 | Number | 1,397 |
 | Boolean | 524 |
 | String | 332 |
-| Select / literal union | 286 |
-| Generic JSON / nested object | 284 |
+| Select / literal union | 284 |
+| Generic JSON | 277 |
+| Nested object | 9 |
 
 Two option keys have different kinds across overloads: `tests.lm.weights` (string vs JSON) and `tests.survfit.id` (JSON vs string). The generated GUI conservatively exposes these as JSON so neither overload's accepted value is lost.
 
