@@ -468,7 +468,11 @@ function astToPlainValue(node) {
   throw new Error('This expression is not a JSON-only value.');
 }
 function isPlainValueNode(node) {
-  if (node.type === 'literal') return node.value === null || ['string','number','boolean'].includes(typeof node.value) && Number.isFinite(node.value);
+  if (node.type === 'literal') {
+    if (node.value === null) return true;
+    if (typeof node.value === 'number') return Number.isFinite(node.value);
+    return typeof node.value === 'string' || typeof node.value === 'boolean';
+  }
   if (node.type === 'array') return node.items.every(isPlainValueNode);
   if (node.type === 'object') return node.entries.every(([, value]) => isPlainValueNode(value));
   return false;
@@ -556,10 +560,6 @@ function syncFormulaToGui() {
   selectedArea.value = resolved.area;
   selectedMethod.value = resolved.functionName;
   const nodes = ast.args.slice();
-  const tail = nodes[nodes.length - 1];
-  if (formulaText.value.includes('__proto__') && !(tail?.type === 'object' && isPlainValueNode(tail))) {
-    throw new Error('DEBUG Formula AST tail: ' + JSON.stringify(nodes.map((node) => ({ type:node.type, plain:isPlainValueNode(node), source:astToSource(node) }))));
-  }
   optionsText.value = '{}';
   if (nodes.length && nodes[nodes.length - 1].type === 'object' && isPlainValueNode(nodes[nodes.length - 1])) {
     optionsText.value = astToSource(nodes.pop());
