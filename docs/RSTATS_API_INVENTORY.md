@@ -35,17 +35,21 @@ Pinned declaration snapshot: `@numero-uno-jpn/rstats@1.44.0`. Counts below are *
 - Export occurrences with callable declaration signatures: **927 / 927**
 - Unique exported function names across entry points: **923**
 - Overload signatures: **1,040**
-- Positional parameter occurrences: **2,507**
-- Option-field occurrences: **2,823**
+- All declared parameter occurrences: **2,507** (includes options/control-object parameter slots)
+- Positional argument occurrences after options/control-object extraction: **1,846**
+- Raw option-field occurrences across overloads: **2,823**
+- Unique method/option-key fields after overload deduplication: **2,373**
+- Repeated option-field occurrences removed by deduplication: **450**
+- Option keys whose declared kinds differ across overloads: **2** (safely exposed as generic JSON)
 - Optional parameter occurrences (including options objects): **746**
 - Optional positional parameter occurrences: **144**
 - Rest parameter occurrences: **15** across 13 exported functions
 
-### Positional argument kinds
+### Declared parameter kinds (all overload parameter slots)
 
 | Kind | Occurrences |
 |---|---:|
-| Generic JSON | 1,124 |
+| Generic JSON (includes options-object slots) | 1,124 |
 | Dataset column / sample | 544 |
 | Number | 502 |
 | Data frame | 85 |
@@ -58,7 +62,24 @@ Pinned declaration snapshot: `@numero-uno-jpn/rstats@1.44.0`. Counts below are *
 | File / bytes | 13 |
 | Rest parameter | 15 |
 
-### Option-field kinds
+### Positional argument kinds (options/control objects excluded)
+
+| Kind | Occurrences |
+|---|---:|
+| Dataset column / sample | 538 |
+| Number | 498 |
+| Generic JSON | 484 |
+| Data frame | 85 |
+| Vector | 64 |
+| Formula | 49 |
+| String | 34 |
+| Boolean | 31 |
+| Enum | 15 |
+| Rest parameter | 15 |
+| Callback / expression | 20 |
+| File / bytes | 13 |
+
+### Option-field kinds (raw overload occurrences)
 
 | Kind | Occurrences |
 |---|---:|
@@ -67,6 +88,8 @@ Pinned declaration snapshot: `@numero-uno-jpn/rstats@1.44.0`. Counts below are *
 | String | 332 |
 | Select / literal union | 286 |
 | Generic JSON / nested object | 284 |
+
+Two option keys have different kinds across overloads: `tests.lm.weights` (string vs JSON) and `tests.survfit.id` (JSON vs string). The generated GUI conservatively exposes these as JSON so neither overload's accepted value is lost.
 
 ### Exported rest-parameter functions
 
@@ -84,14 +107,15 @@ Pinned declaration snapshot: `@numero-uno-jpn/rstats@1.44.0`. Counts below are *
 - `regression.glmNbAnova(fits: (GlmNbResult | GlmNbFormulaResult)[])`
 - `smoothing.anovaLoess(fits: LoessResult[])`
 
-The API Workbench now renders rest parameters as JSON arrays and expands their elements into positional arguments. A browser test exercises the real `linalg.cbind` rest signature through GUI → Formula → GUI and execution.
+The API Workbench renders rest parameters as JSON arrays and expands their elements into positional arguments. A browser test exercises the real `linalg.cbind` rest signature through GUI → Formula → GUI and execution.
 
 ### Interpretation and remaining gaps
 
 - Every declared export occurrence has an extracted signature, but signature extraction is not proof that every inferred type is semantically perfect.
-- Generic JSON remains the largest argument kind (1,124 occurrences); nested/union types and matrix-specific inference need further work.
+- Generic JSON remains a substantial positional argument kind (484 occurrences); nested/union types and matrix-specific inference need further work.
 - The matrix editor is available as a manual GUI kind, but no declaration parameter was classified as a matrix in this snapshot.
-- Option-field occurrences repeat across overloads; deduplicated per-method option coverage will be audited separately.
+- The 284 generic JSON option-field occurrences still need review for nested-object/discriminated-union affordances.
+- Raw field counts repeat across overloads; the generated UI deduplicates by method and option key.
 
 ## Export names by entry point
 ### Probability distributions (`/distributions`)
