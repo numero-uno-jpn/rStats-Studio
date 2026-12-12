@@ -42,7 +42,7 @@ async function render() {
         Plot.ruleY(studies.value, { y: 'y', x1: 'lower', x2: 'upper', stroke: 'currentColor', strokeOpacity: 0.8 }),
         Plot.dot(studies.value, { x: 'estimate', y: 'y', title: (d) => d.label + ': ' + fmt(d.estimate), r: 4 }),
         Plot.ruleY(pooled.value, { y: 'y', x1: 'lower', x2: 'upper', stroke: 'currentColor', strokeWidth: 3 }),
-        Plot.dot(pooled.value, { x: 'estimate', y: 'y', title: (d) => pooledLabel(d.type), r: 5, fill: 'currentColor' }),
+        Plot.dot(pooled.value, { x: 'estimate', y: 'y', title: (d) => pooledLabel(d.type), r: 6, symbol: 'diamond', fill: 'currentColor' }),
       ],
     });
     forest.setAttribute('role', 'img');
