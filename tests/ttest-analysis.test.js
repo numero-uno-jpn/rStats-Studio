@@ -81,4 +81,5 @@ test('t-test adapter rejects insufficient samples and invalid options', () => {
   assert.throws(() => runTTestAnalysis({ mode: 'paired', firstValues: [1, 2], secondValues: [1] }, tTest), /same number of rows/);
   assert.throws(() => runTTestAnalysis({ mode: 'independent', firstValues: [1], secondValues: [2] }, tTest), /requires more observations/);
   assert.throws(() => runTTestAnalysis({ mode: 'oneSample', firstValues: [1, 2], confLevel: 1 }, tTest), /confidence level/);
+  assert.throws(() => runTTestAnalysis({ mode: 'oneSample', firstValues: [1, 2], mu: '' }, tTest), /null mean or difference/);
 });
