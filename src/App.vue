@@ -400,7 +400,6 @@ function formatMetaRegressionSummary(fit, localeCode, exponentiate, moderatorNam
   const p = Array.isArray(fit.pval) ? fit.pval : [fit.pval];
   const lower = Array.isArray(fit['ci.lb']) ? fit['ci.lb'] : [fit['ci.lb']];
   const upper = Array.isArray(fit['ci.ub']) ? fit['ci.ub'] : [fit['ci.ub']];
-  const names = fit.beta.rowNames || [];
   const rows = fit.beta.rows.map((row, i) => [i === 0 ? t('intercept') : moderatorName, fmt(row[0]), fmt(se[i]), fmt(lower[i]), fmt(upper[i]), fmt(z[i]), fmtP(p[i])].join('  |  '));
   return [t('meta-regression'), t('studies') + ': ' + fit.k + '  |  ' + t('metaRegressionModerator') + ': ' + moderatorName,
     [t('term'), t('estimate'), t('standardError'), t('lowerCI'), t('upperCI'), t('zStatistic'), t('p')].join('  | '),
