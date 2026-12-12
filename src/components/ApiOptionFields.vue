@@ -13,6 +13,12 @@ function valueAt(key) {
     ? props.options[key]
     : undefined;
 }
+function hasValue(key) {
+  return Boolean(props.options && Object.prototype.hasOwnProperty.call(props.options, key));
+}
+function toggleOptional(field, enabled) {
+  emit('change', { path:[...props.path, field.key], field, enabled });
+}
 function optionToken(option) {
   const value = option && typeof option === 'object' ? option.value : option;
   return String(value);
@@ -102,6 +108,11 @@ function forwardChange(change) {
 <template>
   <div class="api-option-fields">
     <div v-for="field in fields" :key="field.key" class="api-option-field" :class="{ 'api-option-child': path.length > 0 }" :data-option-key="field.key">
+      <label v-if="field.optional" class="api-option-optional">
+        <input type="checkbox" :checked="hasValue(field.key)" :data-option-enabled="field.key" @change="toggleOptional(field,$event.target.checked)" />
+        <span>{{ text.useArgument }}</span>
+      </label>
+      <div v-if="!field.optional || hasValue(field.key)" class="api-option-editor">
       <div v-if="field.type==='object' && field.children?.length" class="api-option-nested">
         <details>
           <summary :title="field.sourceType || field.description">{{ field.key }} · {{ text.nestedOptions }} ({{ field.children.length }})</summary>
@@ -161,6 +172,7 @@ function forwardChange(change) {
         </div>
       </label>
       <p v-if="field.description">{{ field.description }}</p>
+      </div>
     </div>
   </div>
 </template>
