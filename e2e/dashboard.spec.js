@@ -410,7 +410,7 @@ test('GLM family controls update links and validate binomial response values', a
 test('meta-analysis fits study effects and renders forest and funnel plots', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('meta-analysis');
-  await page.locator('.sidebar').getByRole('button', { name: 'Meta-analysis' }).click();
+  await page.locator('.sidebar').getByRole('button', { name: 'Meta-analysis', exact: true }).click();
   await page.getByRole('button', { name: 'Load synthetic study example' }).click();
   await expect(page.locator('#meta-effect-variable')).toHaveValue('effect');
   await expect(page.locator('#meta-se-variable')).toHaveValue('se');
