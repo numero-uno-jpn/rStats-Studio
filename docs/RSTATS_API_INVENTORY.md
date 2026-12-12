@@ -246,3 +246,25 @@ It also exposes typed controls for declaration-proven, lossless primitive unions
 A discriminated object union is promoted only when every inline object branch declares the same discriminator property, each branch has one string-literal value for it, and the values are unique. The editor exposes only the selected branch's declared fields and resets branch-specific values when switching branches.
 
 Tuples, nested/multidimensional arrays, arrays with nullable or mixed item types, arrays of objects, records/maps whose value shape is not homogeneous, opaque named unions, complex object/scalar unions, and ambiguous overloads remain in the JSON editor. The raw options JSON editor remains available for every method; typed controls are a convenience layer, not a narrower API contract.
+
+
+## Generated snapshot — pinned rStats.js 1.44.0
+
+Counts are generated from the pinned declarations during `npm test`; option-kind counts are per overload occurrence, while the unique method/option-key count deduplicates overloads.
+
+| Metric | Count |
+|---|---:|
+| Option-field occurrences | 2,932 |
+| Unique method/option-key fields | 2,541 |
+| Nested object fields | 18 |
+| Optional parameters (including option objects) | 746 |
+| Optional positional parameters | 144 |
+| Rest parameters | 15 |
+| Remaining JSON fields | 323 |
+| Remaining JSON union fields (per overload) | 112 |
+| Unique remaining JSON union fields | 104 |
+| Distinct remaining union declaration types | 58 |
+
+Option-kind occurrences: number 851; boolean 582; JSON 323; select 430; array 239; nullableBoolean 2; string 234; numberOrArray 64; numberArrayOrString 15; record 16; nullableNumber 90; stringOrArray 28; object 18; numberOrString 15; booleanOrNumber 9; booleanOrArray 6; nullableString 4; numberOrBoolean 2; nullableStringOrArray 4.
+
+Remaining JSON shapes: union 112; array/tuple 87; record/map 66; named/opaque 54; indexed-access 4. No actual exported option field in the pinned declarations currently satisfies the strict discriminated-object-union rule. Six overload-kind conflicts are reported; `lm.weights` is safely merged to `numberArrayOrString`, while nullable-item vectors and other ambiguous combinations remain JSON.
