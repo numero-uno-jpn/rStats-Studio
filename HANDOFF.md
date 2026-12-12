@@ -606,3 +606,16 @@ Next: expand the meta-analysis family with a guided network meta-analysis workfl
 - This milestone is complete and deployed. The conventional meta-analysis workflow remains intact.
 
 Next: continue expanding specialist workflows and verify each with deterministic examples. Candidate follow-on: meta-regression (moderators and meta-regression coefficients) or additional network-meta diagnostics (netrank, netsplit, league tables); advanced functions remain accessible in the API Workbench.
+
+
+### Network meta-analysis diagnostics — verified and deployed (2026-12-12)
+
+- Added treatment ranking with rStats.js `netrank()` (P-scores); users explicitly choose whether smaller or larger effects are desirable. Scores are ranked descending, with the direction passed to the library rather than recomputed in the UI.
+- Added node-splitting diagnostics via `netsplit()`: direct and indirect estimates, their difference and confidence interval, p-value, and direct-evidence proportion for each treatment pair.
+- Added a league table via `netleague()`: lower triangle shows network estimates and upper triangle direct estimates. The table is explicitly labeled as log-effect scale and remains untransformed even when ratio estimates elsewhere are exponentiated.
+- Extended the network result component and all eight supported locales. Added Playwright assertions for treatment rankings, node-splitting rows, league-table rows, and Japanese labels.
+- Fixed the E2E table selector to scope the reference-treatment estimates separately from the newly added tables.
+- Final verified head: `166fb29c4a676964ecd232d8bfcd4c9a51b66b9f`. CI run #1102 (`48931720537`) passed Node tests, production build, all Playwright browser tests, Pages artifact upload, and GitHub Pages deployment.
+- The network meta-analysis expansion is complete and deployed.
+
+Next: add a guided meta-regression workflow for study-level moderators. Begin with one continuous moderator, using `metagen()` plus `metareg()`; expose the coefficient estimate, SE, confidence interval, p-value, residual heterogeneity, omnibus moderator test, and R-squared heterogeneity explained. Keep categorical/multiple moderators and the full option surface in the API Workbench until their design matrix and contrast handling are explicitly supported.
