@@ -260,8 +260,7 @@ async function refreshSelectedSummary() {
     const rows = selectedRowRange.value
       ? dataset.value.rows.slice(selectedRowRange.value.startRow, selectedRowRange.value.endRow + 1)
       : dataset.value.rows;
-    const values = rows.map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))).map(Number);
-    if (!values.length) throw new Error('No numeric observations are available in the selected range.');
+    const values = rows.map((row) => row[variable.name]);
     selectedSummary.value = summarize(values, api.core);
     summaryStatus.value = 'ready';
   } catch (error) {
@@ -1868,7 +1867,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <p v-if="selectedRowRange" class="worksheet-selection-meta">{{ t('selectedRows') }} {{ selectedRowRange.endRow - selectedRowRange.startRow + 1 }}</p>
           <div v-if="summaryStatus==='loading'" class="worksheet-stat-loading">{{ t('calculating') }}</div>
           <div v-else-if="selectedSummary" class="worksheet-stat-grid">
-            <div v-for="key in ['n','mean','sd','median','min','max']" :key="key"><span>{{ t(key) }}</span><strong>{{ key==='n' ? selectedSummary[key] : formatNumber(selectedSummary[key]) }}</strong></div>
+            <div v-for="key in ['n','missing','invalid','mean','sd','median','min','q1','q3','max','iqr','mad','skewness','kurtosis','outlierCount']" :key="key"><span>{{ t(key) }}</span><strong>{{ ['n','missing','invalid','outlierCount'].includes(key) ? selectedSummary[key] : formatNumber(selectedSummary[key]) }}</strong></div>
           </div>
           <div v-else-if="summaryStatus==='error'" class="worksheet-stat-loading">{{ t('summaryError') }}</div>
           <div v-else-if="selectedFrequencySummary" class="worksheet-stat-grid">
