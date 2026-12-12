@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ets, forecastEts, checkresiduals, accuracy, acf, pacf, tsCV, stl, mstl, ndiffs, nsdiffs, forecastArima, forecastFromArima } from '@numero-uno-jpn/rstats/timeseries';
+import { ets, forecastEts, checkresiduals, accuracy, acf, pacf, tsCV, stl, mstl, ndiffs, nsdiffs, forecastArima, autoArima, forecastFromArima } from '@numero-uno-jpn/rstats/timeseries';
 
 test('guided ETS options fit a bounded automatic model and produce forecast intervals', () => {
   const values = Array.from({ length: 36 }, (_, i) => {
@@ -105,4 +105,50 @@ test('rolling-origin tsCV supports manual ARIMA refitting and forecastFromArima'
     const score = accuracy({ y:values.slice(0, initialWindow), fitted:initialFit.fitted }, { frequency, test:{ y:observed, forecast:predicted } });
     assert.ok(Number.isFinite(score.test.RMSE));
   }
+});
+
+
+test('rolling-origin tsCV supports bounded automatic ARIMA selection and horizon accuracy', () => {
+  const values = Array.from({ length:36 }, (_, i) => 55 + 0.5 * i + 2 * Math.sin(i * 0.6));
+  const initialWindow = 24, horizon = 3, frequency = 12;
+  let initialFit = null, selectedMethod = '';
+  const errors = tsCV(values, (training, h) => {
+    if (training.length < initialWindow) return Array.from({ length:h }, () => NaN);
+    const fit = autoArima(training, {
+      frequency, ic:'aicc', stepwise:true, nmodels:4, approximation:true,
+      maxP:1, maxQ:1, maxSeasonalP:0, maxSeasonalQ:0, maxOrder:2,
+      maxD:1, maxSeasonalD:0, test:'kpss', seasonalTest:'seas', alpha:0.05,
+      stationary:false, allowmean:true, allowdrift:true,
+    });
+    const forecast = forecastFromArima(fit, { h });
+    if (training.length === initialWindow) {
+      initialFit = fit;
+      selectedMethod = forecast.method;
+    }
+    return forecast.mean;
+  }, { h:horizon });
+  assert.ok(initialFit);
+  assert.ok(initialFit.trace.length > 0);
+  assert.match(selectedMethod, /^ARIMA\\(/);
+  assert.equal(errors.length, values.length);
+  assert.ok(errors.slice(0, initialWindow - 1).every((row) => row.every(Number.isNaN)));
+  for (let k = 0; k < horizon; k++) {
+    const observed = [], predicted = [];
+    errors.forEach((row, origin) => {
+      const error = row[k], actual = values[origin + k + 1];
+      if (Number.isFinite(error) && Number.isFinite(actual)) { observed.push(actual); predicted.push(actual - error); }
+    });
+    const score = accuracy({ y:values.slice(0, initialWindow), fitted:initialFit.fitted }, {
+      frequency, test:{ y:observed, forecast:predicted },
+    });
+    assert.ok(observed.length > 0);
+    assert.ok(Number.isFinite(score.test.RMSE));
+  }
+});
+
+test('tsCV converts failed automatic ARIMA origins into missing forecasts', () => {
+  const values = Array.from({ length:8 }, (_, i) => 10 + i);
+  const errors = tsCV(values, () => { throw new Error('deliberate origin failure'); }, { h:2 });
+  assert.equal(errors.length, values.length);
+  assert.ok(errors.every((row) => row.every(Number.isNaN)));
 });
