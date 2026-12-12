@@ -181,8 +181,8 @@ function forwardChange(change) {
           <option v-if="field.type==='nullableStringOrFalse'" value="false">false</option>
           <option v-if="['numberOrArray','numberStringOrArray','stringOrArray','numberArrayOrString','booleanOrArray','booleanOrStringArray','booleanOrBooleanArray','nullableStringOrArray'].includes(field.type)" value="array">Array</option>
         </select>
-        <input v-if="['nullableNumber','nullableNumberOrString','numberOrArray','numberOrString','numberOrBoolean'].includes(field.type) && simpleUnionBranch(field)==='number'" type="number" step="any" :value="valueAt(field.key)" @input="update(field,$event.target.value,{ ...field, type:'number' })" />
-        <template v-else-if="['nullableString','nullableNumberOrString','nullableStringOrFalse','stringOrArray','numberArrayOrString','numberOrString','nullableStringOrArray'].includes(field.type) && simpleUnionBranch(field)==='string'">
+        <input v-if="['nullableNumber','nullableNumberOrString','numberOrArray','numberStringOrArray','numberOrString','numberOrBoolean'].includes(field.type) && simpleUnionBranch(field)==='number'" type="number" step="any" :value="valueAt(field.key)" @input="update(field,$event.target.value,{ ...field, type:'number' })" />
+        <template v-else-if="['nullableString','nullableNumberOrString','nullableStringOrFalse','stringOrArray','numberArrayOrString','numberOrString','numberStringOrArray','nullableStringOrArray'].includes(field.type) && simpleUnionBranch(field)==='string'">
           <input type="text" :list="field.suggestions?.length ? suggestionListId(field) : undefined" :value="valueAt(field.key)" @input="update(field,$event.target.value,{ ...field, type:'string' })" />
           <datalist v-if="field.suggestions?.length" :id="suggestionListId(field)">
             <option v-for="suggestion in field.suggestions" :key="suggestion" :value="suggestion"></option>
