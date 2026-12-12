@@ -622,7 +622,10 @@ test('ETS workflow selects a model, fits the series, and renders forecast interv
   await expect(page.locator('#ets-frequency')).toHaveValue('12');
   await expect(page.locator('#ets-model')).toHaveValue('ZZN');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('ETS forecasting', { timeout: 30000 });
+  await expect.poll(async () => (await page.locator('.rstats-formatted-output').count()) + (await page.locator('.error-banner').count()), { timeout: 30000 }).toBeGreaterThan(0);
+  const etsError = page.locator('.error-banner');
+  if (await etsError.count()) throw new Error('ETS analysis failed: ' + (await etsError.textContent()));
+  await expect(page.locator('.rstats-formatted-output')).toContainText('ETS forecasting');
   const results = page.locator('.ets-results');
   await expect(results).toBeVisible();
   await expect(results).toContainText('ETS(');
