@@ -1,13 +1,34 @@
 const knownSections = new Map([
   ['descriptives', (options) => [options.analysisVariable]],
+  ['frequencies', (options) => [options.frequencyVariable]],
   ['ttests', (options) => [
     options.outcomeVariable,
     options.ttestMode === 'independent' ? options.groupVariable : options.pairedVariable,
   ]],
+  ['correlation', (options) => [options.outcomeVariable, options.predictorVariable]],
+  ['regression', (options) => [options.outcomeVariable, options.predictorVariable]],
+  ['meta', (options) => [options.metaEffectVariable, options.metaSeVariable, options.metaStudyVariable]],
+  ['meta-regression', (options) => [options.metaEffectVariable, options.metaSeVariable, options.metaStudyVariable, options.metaModeratorVariable]],
+  ['meta-subgroup', (options) => [options.metaEffectVariable, options.metaSeVariable, options.metaStudyVariable, options.metaSubgroupVariable]],
+  ['publication-bias', (options) => [options.metaEffectVariable, options.metaSeVariable]],
+  ['meta-influence', (options) => [options.metaEffectVariable, options.metaSeVariable, options.metaStudyVariable]],
+  ['meta-cumulative', (options) => [options.metaEffectVariable, options.metaSeVariable, options.metaStudyVariable, options.metaCumulativeOrderVariable]],
+  ['stationarity', (options) => [options.stationValueVariable, options.stationOrderVariable]],
+  ['decomposition', (options) => [options.decompValueVariable, options.decompOrderVariable]],
+  ['spectral-analysis', (options) => [options.spectrumSeriesVariables]],
+  ['arima', (options) => [options.arimaValueVariable, options.arimaOrderVariable]],
+  ['ets', (options) => [options.etsValueVariable, options.etsOrderVariable]],
+  ['tscv', (options) => [options.tscvValueVariable, options.tscvOrderVariable]],
+  ['survival', (options) => [options.survivalTimeVariable, options.survivalStatusVariable, options.survivalGroupVariable]],
+]);
+
+const rowOrderSensitiveSections = new Set([
+  'stationarity', 'decomposition', 'spectral-analysis', 'arima', 'ets', 'tscv', 'meta-cumulative',
 ]);
 
 function uniqueIds(values) {
-  return [...new Set((values || []).filter((value) => typeof value === 'string' && value.length > 0))].sort();
+  const flattened = (values || []).flat(Infinity);
+  return [...new Set(flattened.filter((value) => typeof value === 'string' && value.length > 0))].sort();
 }
 
 function stableValue(value) {
@@ -37,12 +58,13 @@ export function createAnalysisDependencies({
     && resolvedColumns.every((id) => dataset?.variables?.some((variable) => variable.id === id));
   const wide = datasetWide === true || !canProve;
   const columns = wide ? [] : uniqueIds(resolvedColumns);
+  const orderSensitive = rowOrderSensitive ?? rowOrderSensitiveSections.has(section);
   return {
     datasetId: dataset?.id ?? null,
     columnIds: columns,
     metadataColumnIds: wide ? [] : uniqueIds(metadataColumnIds ?? columns),
     rowSetSensitive: wide ? true : Boolean(rowSetSensitive),
-    rowOrderSensitive: wide ? true : Boolean(rowOrderSensitive),
+    rowOrderSensitive: wide ? true : Boolean(orderSensitive),
     schemaSensitive: wide ? true : Boolean(schemaSensitive),
     datasetWide: wide,
     dependencyVersion: 1,
