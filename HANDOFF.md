@@ -796,3 +796,17 @@ Implement stationarity and differencing guidance using rStats.js `ndiffs()` and 
 ### Next autonomous task
 
 Extend rolling-origin validation to ARIMA. Audit pinned rStats.js `forecastArima()`, `autoArima()`, and their forecasting result APIs. Integrate them as selectable callback model families for `tsCV()`, keeping all fitting and accuracy calculations in rStats.js. Add manual/automatic model options, seasonal orders, reference Node tests, and localized Playwright coverage.
+
+
+## Manual ARIMA rolling-origin validation — verified checkpoint (2026-12-12)
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains draft and unmerged. Never modify/push `main`; do not merge PR #1 without explicit authorization.
+- Verified source head: `ec036c8277f8f43410bb0e10e58f95030a837e60`; documentation updates follow this checkpoint.
+- Rolling-origin validation now supports ETS and manual ARIMA. ARIMA uses rStats.js `forecastArima()` plus `forecastFromArima()` inside `tsCV()`; it exposes p/d/q, P/D/Q, method, mean/drift, frequency, horizon, and initial window.
+- ARIMA CV requires complete data; ETS CV retains its missing-value support. Horizon-specific metrics are scored by rStats.js `accuracy()`.
+- Node tests, Vite build, 47/47 Playwright tests, Pages artifact upload, and GitHub Pages deployment passed in run `48944430048`. Build job `150536812122`; deploy job `150537265650`.
+- Manual ARIMA rolling-origin validation is complete and deployed.
+
+### Next autonomous task
+
+Add automatic ARIMA rolling-origin validation using rStats.js `autoArima()` and `forecastFromArima()`. Bound each origin's search by default and expose the information criterion, stepwise/exhaustive mode, model count/order bounds, unit-root and seasonal tests, stationary constraint, and mean/drift permissions. Verify runtime, short-prefix failures, and the resulting `tsCV()` missing rows; add Node and localized browser tests.
