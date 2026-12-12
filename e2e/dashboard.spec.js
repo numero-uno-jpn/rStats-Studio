@@ -777,7 +777,8 @@ test('stationarity analysis displays non-seasonal and seasonal differencing reco
 
 test('rolling-origin forecast comparison evaluates baseline methods and DM tests', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name:'Forecast model comparison' }).click();
+  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
+  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
   await page.getByRole('button', { name:'Load synthetic monthly forecast comparison example' }).click();
   await page.locator('.run-button').click();
   const results=page.locator('.forecast-comparison-results');
