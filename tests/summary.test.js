@@ -41,8 +41,23 @@ test('descriptive summary returns null dispersion for a single observation', () 
   assert.equal(result.outlierCount, 0);
 });
 
-test('descriptive summary rejects data without numeric observations', () => {
-  assert.throws(() => summarize([null, '', 'x', Infinity], descriptiveApi), /No numeric observations/);
+test('descriptive summary preserves all-missing and all-invalid columns without inventing statistics', () => {
+  const missing = summarize([null, '', undefined], descriptiveApi);
+  assert.equal(missing.n, 0);
+  assert.equal(missing.missing, 3);
+  assert.equal(missing.invalid, 0);
+  assert.equal(missing.mean, null);
+  assert.equal(missing.median, null);
+  assert.equal(missing.min, null);
+  assert.equal(missing.q1, null);
+  assert.equal(missing.q3, null);
+  assert.equal(missing.max, null);
+  assert.equal(missing.outlierCount, 0);
+  const invalid = summarize(['x', Infinity, NaN], descriptiveApi);
+  assert.equal(invalid.n, 0);
+  assert.equal(invalid.missing, 0);
+  assert.equal(invalid.invalid, 3);
+  assert.equal(invalid.sd, null);
 });
 
 test('descriptive summary retains missingness in full and selected-range inputs', () => {
