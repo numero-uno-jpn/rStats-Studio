@@ -1225,3 +1225,13 @@ The requested audit is complete. Do not restart the baseline audit.
 - Independent Student-t reference fixture: G 2.473484237348154, U 0.0011225677698320305, two-sided p 3.5380227585714637e-9. Tests also cover two-sided-vs-engine-default, missing/invalid, n boundary, constant sample, and missing API.
 - CI for code HEAD: push 49031212058 success (Node/build/Playwright/Pages artifact); PR 49031217313 success (Node/build/Playwright). Earlier wrong reference transform was corrected; do not reuse its p-value.
 - Next: reassess Phase 2.1 descriptive/distribution completeness. Inspect missingness visualisation and distribution diagnostics; retain the explicit limitation that only Normal/Exponential/Log-normal MLEs are implemented and no formal GOF p-values are available. Then proceed to Phase 2.2 basic tests with independent reference tests.
+
+
+## Phase 2.1 checkpoint — missingness visualization (2026-12-13)
+
+- Code checkpoint: 59c1a64e6051558f0bdd5014ba96172ecfd9833d; docs commits follow. PR #1 stays Draft/open/unmerged.
+- Descriptives now shows a stacked valid/missing/invalid bar plus text counts and an aria-label. The three categories are visually distinct and also named in the legend.
+- summarize now returns n=0 and null statistics for all-missing/all-invalid columns rather than throwing or inventing zeros. Distribution fit returns sampleSize unavailable; normality and Grubbs wrappers also guard these inputs.
+- Eight-locale labels and i18n completeness test updated; Playwright verifies Japanese labels and counts.
+- CI exact code HEAD: Push 49032211902 success including Node, build, Playwright and Pages artifact; PR 49032217360 success including Node, build and Playwright. An earlier E2E assertion expected English after the test switched to Japanese; corrected the test's expected locale.
+- Next: Phase 2.2 t-tests. rStats.js public API supports one-sample, independent Welch/pooled, and paired tests through tTest(x, options) / tTest(x, y, options), with mu, alternative, confLevel, paired, varEqual. Implement GUI modes, pairwise-complete handling for paired data, n/missing/invalid reporting, and independent SciPy fixtures before claiming the workflow complete.
