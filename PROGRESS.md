@@ -646,3 +646,15 @@ Next: expand the time-series analysis family with a guided ARIMA workflow. Inspe
 - This manual seasonal ARIMA milestone is complete and deployed.
 
 Next: extend the same workflow with automatic model selection via rStats.js `autoArima()`, exposing the information criterion, stepwise/exhaustive search, search bounds, differencing tests, and a concise model-search trace. Keep manual orders available as the current mode.
+
+
+### Automatic ARIMA model selection — verified CI and deployment (2026-12-12)
+
+- Extended the guided ARIMA workflow with automatic model selection through the pinned rStats.js `/timeseries` `autoArima()` API while retaining manual order entry as a separate mode.
+- Exposes AICc/AIC/BIC selection, stepwise versus exhaustive search, model-count limit, non-seasonal and seasonal order bounds, differencing limits, KPSS/ADF/Phillips–Perron unit-root test selection, seasonal differencing test, stationary constraint, mean/drift permissions, and the existing Box–Cox/bias-adjustment controls.
+- Automatic mode uses the engine's returned model and search trace; the application does not implement ARIMA selection or ranking itself. The results view presents the candidate search trace, and the summary distinguishes automatic from manual fitting.
+- Added Playwright coverage for automatic mode, constrained search, a non-empty model trace, and Japanese trace localization.
+- Latest branch head: `d79a389eab902bb6f8ec0d9ac8060eddc5243f61`. GitHub Actions push run `48937103253` succeeded: npm tests, Vite production build, Playwright browser suite, Pages artifact upload, and GitHub Pages deployment. Build job `150512986957`; deploy job `150513441071`.
+- Automatic ARIMA is implemented and deployed. The existing manual ARIMA workflow remains available.
+
+Next: audit the remaining pinned rStats.js time-series APIs and identify the next analysis workflow whose input contract and native plot/result data can be represented without duplicating statistical calculations in Studio.
