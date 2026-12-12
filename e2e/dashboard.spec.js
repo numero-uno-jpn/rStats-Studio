@@ -124,6 +124,12 @@ test('worksheet displays the complete descriptive summary and localizes its meas
   for (const label of ['平均', '標準偏差', '第1四分位数', '第3四分位数', '四分位範囲', '中央絶対偏差', '歪度', '超過尖度', '外れ値数']) {
     await expect(grid).toContainText(label);
   }
+  await page.getByRole('searchbox').fill('summary');
+  await page.locator('.sidebar').getByRole('button', { name: 'Descriptives' }).click();
+  await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
+  const analysisNormality = page.locator('.results-card .worksheet-normality');
+  await expect(analysisNormality).toContainText('Shapiro–Wilk正規性検定');
+  await expect(analysisNormality).toContainText('p値');
 });
 
 test('Observable Plot builds a histogram and scatter plot from worksheet data', async ({ page }) => {
