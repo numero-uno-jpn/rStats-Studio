@@ -14,6 +14,7 @@ let renderVersion = 0;
 const t = computed(() => createTranslator(props.locale));
 const nf = computed(() => new Intl.NumberFormat(props.locale, { maximumFractionDigits: 3 }));
 const fmt = (value) => Number.isFinite(value) ? nf.value.format(props.exponentiate ? Math.exp(value) : value) : '—';
+const fmtRaw = (value) => Number.isFinite(value) ? nf.value.format(value) : '—';
 const fmtP = (value) => Number.isFinite(value) ? (value < 0.001 ? '<0.001' : nf.value.format(value)) : '—';
 const rows = computed(() => {
   const fit = props.fit;
@@ -97,11 +98,11 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
       <div><dt>{{ t('studies') }}</dt><dd>{{ fit.k }}</dd></div>
       <div><dt>{{ t('comparisons') }}</dt><dd>{{ fit.m }}</dd></div>
       <div><dt>{{ t('treatments') }}</dt><dd>{{ fit.n }}</dd></div>
-      <div><dt>{{ t('tauSquared') }}</dt><dd>{{ fmt(fit.tau2) }}</dd></div>
-      <div><dt>{{ t('iSquared') }}</dt><dd>{{ fmt(fit.I2 * 100) }}%</dd></div>
-      <div><dt>{{ t('cochranQ') }}</dt><dd>{{ fmt(fit.Q) }}</dd></div>
-      <div><dt>{{ t('withinDesignQ') }}</dt><dd>{{ fmt(fit['Q.heterogeneity']) }}</dd></div>
-      <div><dt>{{ t('betweenDesignQ') }}</dt><dd>{{ fmt(fit['Q.inconsistency']) }}</dd></div>
+      <div><dt>{{ t('tauSquared') }}</dt><dd>{{ fmtRaw(fit.tau2) }}</dd></div>
+      <div><dt>{{ t('iSquared') }}</dt><dd>{{ fmtRaw(fit.I2 * 100) }}%</dd></div>
+      <div><dt>{{ t('cochranQ') }}</dt><dd>{{ fmtRaw(fit.Q) }}</dd></div>
+      <div><dt>{{ t('withinDesignQ') }}</dt><dd>{{ fmtRaw(fit['Q.heterogeneity']) }}</dd></div>
+      <div><dt>{{ t('betweenDesignQ') }}</dt><dd>{{ fmtRaw(fit['Q.inconsistency']) }}</dd></div>
     </dl>
     <ul v-if="fit.warnings?.length" class="network-meta-warnings"><li v-for="(warning, index) in fit.warnings" :key="index">{{ warning }}</li></ul>
   </section>
