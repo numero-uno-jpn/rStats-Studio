@@ -186,3 +186,20 @@ Next autonomous step: add a first-class rest-parameter editor and spread semanti
 - [ ] Improve option-field controls for nested objects, discriminated unions, and documented defaults.
 
 Next autonomous step: build a coverage audit from generated metadata that reports counts and representative examples by parameter kind and option-field kind, then correct inference gaps found by the audit.
+
+
+## Full declaration coverage and rest-argument verification — 2026-12-12
+
+- [x] Audited every exported name: **927/927 export occurrences** have extracted callable signatures across 17 entry points; 923 unique names and 1,040 overload signatures.
+- [x] Audited 2,507 positional parameter occurrences and 2,823 option-field occurrences. Parameter kinds include 1,124 generic JSON, 544 column/sample, 502 number, 85 data-frame, 66 vector, 49 formula, 37 string, 32 boolean, 20 enum, 20 expression, 13 file, and 15 rest.
+- [x] Identified 746 optional parameter occurrences (144 optional positional) and all 15 rest parameter occurrences across 13 API functions.
+- [x] Fixed the rest-parameter filter so a rest union containing an `Options` type (e.g. `regression.clmAnova`) remains visible.
+- [x] Added a real `linalg.cbind` browser test: rest-array GUI input → Formula expansion → GUI reconstruction → actual function execution.
+- [x] Added an assertion that every callable runtime export has generated declaration signatures.
+- [x] Added the audit snapshot and representative rest-function list to `docs/RSTATS_API_INVENTORY.md`.
+- [x] Latest implementation head `432785eeb20c8468203163b5ac10236f4a001d80`: Node tests, production build, **16/16 Playwright tests**, Pages artifact, and preview deployment passed. Push run `48903836845`; PR run `48903841018`.
+- [ ] Generic JSON is still the largest argument category (1,124 parameter occurrences); refine nested unions and matrix inference.
+- [ ] Deduplicate option-field coverage per method and verify the 284 generic/nested option fields.
+- [ ] Expand browser tests for enum/vector/matrix inputs and representative rest APIs beyond cbind.
+
+Next autonomous step: audit option metadata by method and deduplicate fields across overloads, then add editors for nested objects and discriminated unions.
