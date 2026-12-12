@@ -10,7 +10,7 @@ export function loadRStatsPlot() {
 export function loadRStats() {
   if (!apiPromise) {
     apiPromise = Promise.all([
-      loadRStatsAreas(['distributions', 'tests', 'linalg', 'descriptive', 'numerics', 'special']),
+      loadRStatsAreas(['distributions', 'tests', 'linalg', 'descriptive', 'numerics', 'special', 'regression']),
       loadRStatsArea('format'),
       loadRStatsArea('locales'),
     ]).then(([coreAreas, formatApi, extraLocales]) => {
