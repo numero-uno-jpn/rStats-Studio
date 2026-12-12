@@ -199,7 +199,7 @@ function forwardChange(change) {
         </select>
         <div v-else-if="['numberOrArray','numberStringOrArray','stringOrArray','numberArrayOrString','booleanOrArray','booleanOrStringArray','booleanOrBooleanArray','nullableStringOrArray'].includes(field.type) && simpleUnionBranch(field)==='array'" class="api-array-editor">
           <div v-for="(item,index) in arrayValue(field.key)" :key="index" class="api-array-item">
-            <input v-if="field.itemKind==='number'" type="number" step="any" :value="item" :aria-label="field.key + ' ' + (index + 1)" @input="updateArrayItem(field,index,$event.target.value)" @change="restoreArrayItem(field,index,$event)" />
+            <input v-if="field.itemKind==='number'" type="number" step="any" :value="item" :aria-label="field.key + ' ' + (index + 1)" @input="updateArrayItem(field,index,$event.target.value)" @blur="restoreArrayItem(field,index,$event)" />
             <select v-else-if="field.itemKind==='boolean'" :value="String(item)" :aria-label="field.key + ' ' + (index + 1)" @change="updateArrayItem(field,index,$event.target.value)">
               <option value="true">true</option>
               <option value="false">false</option>
