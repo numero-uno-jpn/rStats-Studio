@@ -1071,6 +1071,14 @@ test('dataset row changes mark only dependent Notebook analyses stale', async ({
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
 
   await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
+  await page.getByRole('button', { name: /Add column/ }).click();
+  await expect(page.locator('.workspace-card')).toContainText('4 Variables');
+
+  await page.getByRole('searchbox').fill('descriptive');
+  await page.locator('.analysis-method').filter({ hasText: 'Descriptive statistics' }).click();
+  await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
+
+  await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
   await page.getByRole('button', { name: /Add row/ }).click();
   await expect(page.locator('.workspace-card')).toContainText('25 rows');
 
