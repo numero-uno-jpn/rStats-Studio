@@ -78,8 +78,8 @@ test('rest positional parameters round-trip and execute as repeated arguments', 
 
 test('nested option controls expose child settings and update the raw options object', async ({ page }) => {
   await openApiWorkbench(page);
-  await page.locator('.api-area-select select').selectOption('tests');
-  await page.locator('.api-search input').fill('coxph');
+  await page.locator('.api-area-select select').selectOption('regression');
+  await page.locator('.api-search input').fill('nls');
   await page.locator('.api-method').first().click();
   const control = page.locator('.api-option-field[data-option-key="control"]');
   await expect(control.locator('.api-option-nested')).toBeVisible();
