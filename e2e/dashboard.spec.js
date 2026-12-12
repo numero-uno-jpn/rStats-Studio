@@ -793,3 +793,23 @@ test('rolling-origin forecast comparison evaluates baseline methods and DM tests
   await expect(results).toContainText('予測モデルの比較');
   await page.locator('#locale-select').selectOption('en');
 });
+
+
+test('spectral analysis renders periodogram, coherence, and cumulative spectrum', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
+  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Spectral analysis' }).click();
+  await page.getByRole('button', { name:'Load synthetic multivariate spectrum example' }).click();
+  await page.locator('.run-button').click();
+  const results=page.locator('.spectrum-results');
+  await expect(results).toBeVisible({timeout:30000});
+  await expect(results.locator('.spectrum-chart')).toHaveAttribute('role','img');
+  await expect(results.locator('.spectrum-pairs')).toBeVisible();
+  await expect(results.locator('.spectrum-cumulative')).toBeVisible();
+  await expect(results).toContainText('Signal A');
+  await expect(results).toContainText('Signal B');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('スペクトル解析');
+  await expect(results).toContainText('卓越周波数');
+  await page.locator('#locale-select').selectOption('en');
+});
