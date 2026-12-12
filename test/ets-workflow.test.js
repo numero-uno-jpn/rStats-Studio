@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ets, forecastEts, checkresiduals, accuracy, acf, pacf, tsCV } from '@numero-uno-jpn/rstats/timeseries';
+import { ets, forecastEts, checkresiduals, accuracy, acf, pacf, tsCV, stl, mstl } from '@numero-uno-jpn/rstats/timeseries';
 
 test('guided ETS options fit a bounded automatic model and produce forecast intervals', () => {
   const values = Array.from({ length: 36 }, (_, i) => {
@@ -51,4 +51,22 @@ test('rolling-origin tsCV preserves early missing origins and scores each horizo
     assert.ok(observed.length > 0);
     assert.ok(Number.isFinite(score.test.RMSE));
   }
+});
+
+
+test('STL and MSTL preserve component contracts and MSTL interpolates missing observations', () => {
+  const values = Array.from({ length:36 }, (_, i) => 80 + 0.4 * i + 7 * Math.sin((2 * Math.PI * i) / 12));
+  const stlFit = stl(values, { frequency:12, sWindow:11, robust:false });
+  assert.equal(stlFit.seasonal.length, 36);
+  assert.equal(stlFit.trend.length, 36);
+  assert.equal(stlFit.remainder.length, 36);
+  assert.equal(stlFit.weights.length, 36);
+  assert.equal(stlFit.win.length, 3);
+  const missing = values.slice();
+  missing[7] = NaN;
+  const mstlFit = mstl(missing, { frequency:12, sWindow:11, robust:false });
+  assert.ok(Number.isNaN(mstlFit.data[7]));
+  assert.ok(Number.isNaN(mstlFit.remainder[7]));
+  assert.ok(Number.isFinite(mstlFit.trend[7]));
+  assert.throws(() => stl(missing, { frequency:12, sWindow:11 }), /missing values/);
 });
