@@ -217,3 +217,16 @@ Next autonomous step: audit option metadata by method and deduplicate fields acr
 - [ ] Add browser tests for enum/vector/matrix controls and rest methods beyond cbind.
 
 Next autonomous step: inspect the two option-kind conflicts and sample nested JSON option fields, then add a nested option editor that keeps raw JSON as a lossless escape hatch.
+
+
+## Recursive API option editor — 2026-12-12
+
+- [x] Replaced the one-level nested option renderer with a recursive Vue component, `src/components/ApiOptionFields.vue`.
+- [x] Nested declaration-derived option objects now render recursively at arbitrary schema depth; edits emit a full key path and reuse the existing typed option serializer.
+- [x] Kept the raw JSON options editor and typed key/value builder as lossless escape hatches.
+- [x] Displayed declaration source types alongside generated option labels so generic JSON fallbacks and nested fields are easier to inspect.
+- [ ] Verify the recursive component through the latest Node tests, Vite build, Playwright suite, and Pages preview deployment.
+
+Implementation commits: `c73f538416b7bc0d406cd749e66c38fbb7c7f99d` (new recursive component), `e43385d496e5d239db16913195d83923798f0574` (API Workbench integration).
+
+Next autonomous step: run CI for the new branch head, fix any template/runtime issues, then add a browser test that edits a declaration-derived nested option and confirms the emitted options object retains the expected nested structure. Continue the 284 generic/nested option-field audit; do not infer unsupported fields from catalogue presence.
