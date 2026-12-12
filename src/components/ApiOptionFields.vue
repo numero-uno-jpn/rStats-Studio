@@ -110,7 +110,7 @@ function forwardChange(change) {
     <div v-for="field in fields" :key="field.key" class="api-option-field" :class="{ 'api-option-child': path.length > 0 }" :data-option-key="field.key">
       <label v-if="field.optional" class="api-option-optional">
         <input type="checkbox" :checked="hasValue(field.key)" :data-option-enabled="field.key" @change="toggleOptional(field,$event.target.checked)" />
-        <span>{{ text.useArgument }}</span>
+        <span>{{ text.useOption }}</span>
       </label>
       <div v-if="!field.optional || hasValue(field.key)" class="api-option-editor">
       <div v-if="field.type==='object' && field.children?.length" class="api-option-nested">
