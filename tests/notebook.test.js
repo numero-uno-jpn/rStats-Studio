@@ -6,6 +6,7 @@ import {
   restoreAnalysisOptions,
   snapshotAnalysisOptions,
   replaceNotebookBlock,
+  isNotebookExecutionCurrent,
   removeNotebookBlock,
   updateNotebookBlock,
 } from '../src/services/notebook.js';
@@ -124,4 +125,13 @@ test('in-place Notebook result replacement preserves title, notes, identity, and
   assert.deepEqual(updated[0].options, { method: 'welch' });
   assert.equal(updated[0].revision, 3);
   assert.equal(updated[1], blocks[1]);
+});
+
+test('execution guard rejects superseded runs and changed dataset or analysis spec revisions', () => {
+  const start = { executionId: 4, datasetRevision: 12, specRevision: 8 };
+  assert.equal(isNotebookExecutionCurrent(start, { ...start }), true);
+  assert.equal(isNotebookExecutionCurrent(start, { ...start, executionId: 5 }), false);
+  assert.equal(isNotebookExecutionCurrent(start, { ...start, datasetRevision: 13 }), false);
+  assert.equal(isNotebookExecutionCurrent(start, { ...start, specRevision: 9 }), false);
+  assert.equal(isNotebookExecutionCurrent(null, { ...start }), false);
 });
