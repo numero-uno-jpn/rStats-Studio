@@ -8,7 +8,8 @@ import SurvivalPlot from './components/SurvivalPlot.vue';
 import CoxphForestPlot from './components/CoxphForestPlot.vue';
 import CoxphZphDiagnostics from './components/CoxphZphDiagnostics.vue';
 import GlmResults from './components/GlmResults.vue';
-import { createSampleDataset, getNumericValues } from './data/sample.js';
+import MetaAnalysisResults from './components/MetaAnalysisResults.vue';
+import { createSampleDataset, createMetaSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
 import { readDataFile } from './services/rstats-io.js';
@@ -45,6 +46,14 @@ const glmPredictorVariables = ref(['age']);
 const glmFamily = ref('gaussian');
 const glmLink = ref('identity');
 const glmFormula = ref('v4 ~ v3');
+const metaEffectVariable = ref('effect');
+const metaSeVariable = ref('se');
+const metaStudyVariable = ref('study');
+const metaTauMethod = ref('REML');
+const metaRandomCiMethod = ref('classic');
+const metaConfidence = ref(0.95);
+const metaExponentiate = ref(false);
+const metaPrediction = ref(true);
 const glmLinkChoicesByFamily = {
   gaussian: ['identity', 'log', 'inverse'],
   binomial: ['logit', 'probit', 'cauchit', 'log', 'cloglog'],
@@ -83,7 +92,7 @@ const numericColumnVariables = computed(() => dataset.value.variables.filter((v)
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
 const stale = computed(() => analysisResult.value && analysisResult.value.revision !== dataset.value.revision);
-const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','glm','frequencies','survival','coxph'];
+const analysisIds = ['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','frequencies','survival','coxph'];
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'},{id:'api-lab',icon:'ƒ'}] },
 ]);
@@ -195,6 +204,11 @@ function applyDatasetDefaults(imported) {
   predictorVariable.value = numeric[1]?.id ?? numeric[0]?.id ?? '';
   groupVariable.value = categorical?.id ?? '';
   frequencyVariable.value = categorical?.id ?? imported.variables[0]?.id ?? '';
+  const metaEffect = numeric.find((v) => /effect|estimate|(^|_)TE$|^yi$/i.test(v.name)) ?? numeric[0];
+  metaEffectVariable.value = metaEffect?.id ?? '';
+  metaSeVariable.value = numeric.find((v) => v.id !== metaEffectVariable.value && /(^|_)se$|standard.?error|seTE/i.test(v.name))?.id
+    ?? numeric.find((v) => v.id !== metaEffectVariable.value)?.id ?? '';
+  metaStudyVariable.value = imported.variables.find((v) => v.id !== metaEffectVariable.value && v.id !== metaSeVariable.value && (v.role === 'nominal' || v.role === 'ordinal' || ['factor', 'text'].includes(v.type)))?.id ?? '';
   const glmResponse = numeric.find((v) => /score|outcome|response/i.test(v.name)) ?? numeric[1] ?? numeric[0];
   glmResponseVariable.value = glmResponse?.id ?? '';
   glmPredictorVariables.value = numeric.filter((v) => v.id !== glmResponseVariable.value).slice(0, 1).map((v) => v.id);
@@ -338,6 +352,33 @@ function formulaAlias(variable) {
   const index = dataset.value.variables.findIndex((item) => item.id === variable.id);
   return 'v' + (index + 1);
 }
+function loadMetaExample() {
+  dataset.value = { ...createMetaSampleDataset(), revision: dataset.value.revision + 1 };
+  metaEffectVariable.value = 'effect';
+  metaSeVariable.value = 'se';
+  metaStudyVariable.value = 'study';
+  metaTauMethod.value = 'REML';
+  metaRandomCiMethod.value = 'classic';
+  metaConfidence.value = 0.95;
+  metaExponentiate.value = true;
+  metaPrediction.value = true;
+  analysisResult.value = null;
+  analysisError.value = '';
+  analysisStatus.value = 'idle';
+}
+function rowHasNumber(value) { return value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)); }
+function formatMetaSummary(fit, localeCode, exponentiate) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(exponentiate ? Math.exp(value) : value) : '—';
+  const p = (value) => Number.isFinite(value) ? (value < 0.001 ? '<0.001' : nf.format(value)) : '—';
+  const header = [t('model'), t('estimate'), t('lowerCI'), t('upperCI'), t('p')].join('  |  ');
+  const rows = [
+    [t('metaCommon'), fmt(fit['TE.common']), fmt(fit['lower.common']), fmt(fit['upper.common']), p(fit['pval.common'])].join('  |  '),
+    [t('metaRandom'), fmt(fit['TE.random']), fmt(fit['lower.random']), fmt(fit['upper.random']), p(fit['pval.random'])].join('  |  '),
+  ];
+  return [t('meta'), t('studies') + ': ' + fit.k + '  |  ' + t('tauMethod') + ': ' + fit.methodTau + '  |  ' + t('randomCiMethod') + ': ' + fit.methodRandomCi, header, ...rows, t('cochranQ') + ': ' + fmt(fit.Q) + '  |  ' + t('heterogeneityP') + ': ' + p(fit['pval.Q']) + '  |  ' + t('iSquared') + ': ' + fmt(fit.I2 * 100) + '%  |  ' + t('tauSquared') + ': ' + fmt(fit.tau2), ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
+}
 function buildGlmFormula() {
   const response = dataset.value.variables.find((v) => v.id === glmResponseVariable.value);
   if (!response) return;
@@ -451,6 +492,40 @@ async function runAnalysis() {
         const plotApi = await loadRStatsPlot();
         result = { kind: 'formatted', values, plotData: plotApi.lmDiagnosticsData(values), detail: t('regression'), formatted: api.formatResult(values, locale.value) };
       }
+    } else if (section.value === 'meta') {
+      const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
+      const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
+      const study = dataset.value.variables.find((v) => v.id === metaStudyVariable.value);
+      if (!effect || !se || effect.id === se.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type)) throw new Error(t('noNumeric'));
+      const paired = dataset.value.rows.map((row, index) => ({ row, index, effect: Number(row[effect.name]), se: Number(row[se.name]) }))
+        .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]));
+      if (paired.some((item) => item.se < 0)) throw new Error(t('metaNegativeSe'));
+      if (paired.length < 2) throw new Error(t('metaNeedsTwoStudies'));
+      if (paired.every((item) => item.se === 0)) throw new Error(t('metaNoPositiveSe'));
+      const estimates = paired.map((item) => item.effect);
+      const standardErrors = paired.map((item) => item.se);
+      const labels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== ''
+        ? String(item.row[study.name]) : 'Study ' + (i + 1));
+      const confidence = Number(metaConfidence.value);
+      if (!(confidence > 0 && confidence < 1)) throw new Error(t('coxConfLevelInvalid'));
+      const fit = api.tests.metagen(estimates, standardErrors, {
+        methodTau: metaTauMethod.value,
+        methodRandomCi: metaRandomCiMethod.value,
+        level: confidence,
+        levelMa: confidence,
+        levelPredict: confidence,
+      });
+      const plotApi = await loadRStatsPlot();
+      const forestData = plotApi.forestPlotData(fit, {
+        labels,
+        level: confidence,
+        common: true,
+        random: true,
+        prediction: metaPrediction.value,
+        ...(metaExponentiate.value ? { transform: Math.exp } : {}),
+      });
+      const funnelData = plotApi.funnelPlotData(fit, { reference: 'random', level: confidence });
+      result = { kind: 'meta', values: fit, forestData, funnelData, exponentiate: metaExponentiate.value, formatted: formatMetaSummary(fit, locale.value, metaExponentiate.value) };
     } else if (section.value === 'glm') {
       const response = dataset.value.variables.find((v) => v.id === glmResponseVariable.value);
       if (!response || !['number', 'integer'].includes(response.type)) throw new Error(t('noNumeric'));
@@ -511,7 +586,9 @@ async function runAnalysis() {
     } else {
       throw new Error(t('comingSoon'));
     }
-    result.formattedByLocale = result.kind === 'glm'
+    result.formattedByLocale = result.kind === 'meta'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMetaSummary(result.values, code, result.exponentiate)]))
+      : result.kind === 'glm'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatGlmSummary(result.fit, result.values, code)]))
       : result.kind === 'survival'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatSurvivalSummary(result.values, code)]))
@@ -521,7 +598,7 @@ async function runAnalysis() {
     const record = {
       id: crypto.randomUUID(), section: section.value, label: t(section.value),
       revision: dataset.value.revision, createdAt: new Date().toISOString(),
-      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value, survivalTimeVariable: survivalTimeVariable.value, survivalStatusVariable: survivalStatusVariable.value, survivalGroupVariable: survivalGroupVariable.value, survivalFun: survivalFun.value, coxTimeVariable: coxTimeVariable.value, coxStatusVariable: coxStatusVariable.value, coxPredictorVariables: coxPredictorVariables.value, coxStrataVariable: coxStrataVariable.value, coxFormula: coxFormula.value, coxTies: coxTies.value, coxConfLevel: coxConfLevel.value, coxRobust: coxRobust.value, coxZphTransform: coxZphTransform.value, coxZphGlobal: coxZphGlobal.value, glmResponseVariable: glmResponseVariable.value, glmPredictorVariables: glmPredictorVariables.value, glmFamily: glmFamily.value, glmLink: glmLink.value, glmFormula: glmFormula.value },
+      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value, survivalTimeVariable: survivalTimeVariable.value, survivalStatusVariable: survivalStatusVariable.value, survivalGroupVariable: survivalGroupVariable.value, survivalFun: survivalFun.value, coxTimeVariable: coxTimeVariable.value, coxStatusVariable: coxStatusVariable.value, coxPredictorVariables: coxPredictorVariables.value, coxStrataVariable: coxStrataVariable.value, coxFormula: coxFormula.value, coxTies: coxTies.value, coxConfLevel: coxConfLevel.value, coxRobust: coxRobust.value, coxZphTransform: coxZphTransform.value, coxZphGlobal: coxZphGlobal.value, glmResponseVariable: glmResponseVariable.value, glmPredictorVariables: glmPredictorVariables.value, glmFamily: glmFamily.value, glmLink: glmLink.value, glmFormula: glmFormula.value, metaEffectVariable: metaEffectVariable.value, metaSeVariable: metaSeVariable.value, metaStudyVariable: metaStudyVariable.value, metaTauMethod: metaTauMethod.value, metaRandomCiMethod: metaRandomCiMethod.value, metaConfidence: metaConfidence.value, metaExponentiate: metaExponentiate.value, metaPrediction: metaPrediction.value },
       result,
     };
     analysisResult.value = record;
@@ -651,6 +728,18 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <template v-else-if="section==='frequencies'">
           <div class="form-field"><label for="frequency-variable">{{ t('variable') }}</label><select id="frequency-variable" v-model="frequencyVariable"><option v-for="v in dataset.variables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
+        <template v-else-if="section==='meta'">
+          <div class="form-field"><label for="meta-effect-variable">{{ t('metaEffectVariable') }}</label><select id="meta-effect-variable" v-model="metaEffectVariable"><option v-for="v in numericColumnVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-se-variable">{{ t('metaSeVariable') }}</label><select id="meta-se-variable" v-model="metaSeVariable"><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable)" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-study-variable">{{ t('metaStudyLabel') }}</label><select id="meta-study-variable" v-model="metaStudyVariable"><option value="">{{ t('automatic') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-tau-method">{{ t('metaTauMethod') }}</label><select id="meta-tau-method" v-model="metaTauMethod"><option v-for="method in ['REML','DL','PM','ML','SJ','HE','EB','HS']" :key="method" :value="method">{{ method }}</option></select></div>
+          <div class="form-field"><label for="meta-random-ci">{{ t('metaRandomCiMethod') }}</label><select id="meta-random-ci" v-model="metaRandomCiMethod"><option value="classic">Classic</option><option value="HK">Hartung–Knapp</option></select></div>
+          <div class="form-field"><label for="meta-confidence">{{ t('metaConfidence') }}</label><input id="meta-confidence" v-model.number="metaConfidence" type="number" min="0.5" max="0.999" step="0.01"></div>
+          <label class="checkbox-field"><input v-model="metaExponentiate" type="checkbox"> {{ t('metaExponentiate') }}</label>
+          <label class="checkbox-field"><input v-model="metaPrediction" type="checkbox"> {{ t('metaPredictionInterval') }}</label>
+          <p class="form-hint">{{ t('metaMissingHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadMetaExample">{{ t('metaLoadExample') }}</button>
+        </template>
         <template v-else-if="section==='glm'">
           <div class="form-field"><label for="glm-response-variable">{{ t('glmResponse') }}</label><select id="glm-response-variable" v-model="glmResponseVariable"><option v-for="v in numericColumnVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <fieldset class="form-field"><legend>{{ t('glmPredictors') }}</legend><label v-for="v in dataset.variables.filter(v => v.id !== glmResponseVariable && v.role !== 'id' && v.type !== 'text')" :key="v.id" class="checkbox-field"><input v-model="glmPredictorVariables" type="checkbox" :value="v.id"> {{ v.name }}</label></fieldset>
@@ -683,13 +772,14 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
       </aside>
       <div class="results-card">
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button></div></div>
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div>
         <template v-if="analysisResult&&!stale">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
+          <MetaAnalysisResults v-if="analysisResult.result.kind==='meta'" :fit="analysisResult.result.values" :forest-data="analysisResult.result.forestData" :funnel-data="analysisResult.result.funnelData" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <GlmResults v-if="analysisResult.result.kind==='glm'" :fit="analysisResult.result.fit" :summary="analysisResult.result.values" :locale="locale" />
           <CoxphForestPlot v-if="analysisResult.result.kind==='coxph' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" />
           <CoxphZphDiagnostics v-if="analysisResult.result.kind==='coxph'" :diagnostics="analysisResult.result.phDiagnostics" :error="analysisResult.result.phDiagnosticError" :locale="locale" />
