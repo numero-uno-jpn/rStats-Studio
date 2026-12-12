@@ -159,6 +159,16 @@ test('generated declaration metadata provides signatures and option fields', () 
     for (const field of schema?.fields || []) if (field.children?.length) assertUniqueNestedKeys(field.children, area.id + '/' + name + '.' + field.key);
   }
   assert.ok(getGeneratedOptionSchema('regression','nls')?.fields.find((field) => field.key === 'control')?.children?.some((field) => field.key === 'maxiter'), 'NlsControl child fields must be resolved');
+  const glmOptions = getGeneratedOptionSchema('tests','glm');
+  for (const key of ['contrasts','levels']) {
+    const field = glmOptions?.fields.find((item) => item.key === key);
+    assert.equal(field?.type, 'json', 'indexed Record option ' + key + ' must remain a JSON value');
+    assert.equal(field?.children?.length || 0, 0, 'indexed access must not expose unrelated ModelMatrixOptions fields');
+  }
+  const splineControl = getGeneratedOptionSchema('smoothing','smoothSpline')?.fields.find((field) => field.key === 'controlSpar');
+  assert.deepEqual(splineControl?.children?.map((field) => field.key), ['low','high','tol','eps','maxit'], 'SmoothSplineControl must expose only its declared control fields');
+  const optimControl = getGeneratedOptionSchema('numerics','constrOptim')?.fields.find((field) => field.key === 'control');
+  for (const key of ['parscale','ndeps']) assert.equal(optimControl?.children?.find((field) => field.key === key)?.type, 'json', key + ' accepts either a scalar or a numeric vector');
   const uniqueOptionFieldCount = apiAreas.reduce((sum, area) => sum + area.names.reduce((count, name) => count + (getGeneratedOptionSchema(area.id, name)?.fields.length || 0), 0), 0);
   assert.equal(uniqueOptionFieldCount, 2373, 'deduplicated method/key option-field count for pinned rStats.js 1.44.0');
   const conflicts = Object.entries(apiSignatures).flatMap(([area, records]) => Object.values(records).flatMap((record) => {
