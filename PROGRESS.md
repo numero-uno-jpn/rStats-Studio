@@ -475,3 +475,14 @@ Next: verify CI and fix any build/browser failures. If green, proceed to the nex
 - Second CI run on head `985259e`: Node tests and Vite build passed; the Cox diagnostics browser test reached the plot but found that the accessible role had been assigned to Observable Plot's wrapper rather than its nested chart SVG.
 - Corrected `CoxphZphDiagnostics.vue` to identify the actual final SVG (the plot may include a separate legend SVG) and apply `role=img` and the localized accessible label to that element. Commit: `6d25c40`.
 - Re-run full CI on the new branch head; browser suite and deployment remain unverified.
+
+
+### Cox proportional-hazards diagnostics — fully verified CI and deployment (2026-12-12)
+
+- Final tested implementation/documentation head: `a713c2b6a0576252551f0db23f02293dbe26d9a3`.
+- Corrected the chart accessibility handling by assigning the image role and localized accessible name to the actual chart SVG rather than Observable Plot's wrapper. The browser assertion targets the final SVG when a legend is present.
+- CI push run #968 (`48925889546`) fully passed: Node tests, Vite production build, all **33 Playwright tests**, Pages artifact upload, and deployment. Build job `150476155228`; deploy job `150476594148`.
+- The first run failed only on the browser test's strict locator/role assertion; the final run verifies the diagnostic table, plot, and Japanese labels. No remaining CI failures on this implementation head.
+- Cox PH assumption diagnostics are complete: rStats.js `coxZph()`, transformed-time scaled Schoenfeld residual plot, term/global score-test table, warnings/errors, and eight locales.
+
+Next: continue specialist workflows in dependency order. Prioritize a generalized linear model workflow with explicit family/link controls and formula editing, using the pinned rStats.js GLM API; include missing-data and response-family validation, native formatted output, and regression tests. Keep the API Workbench as the complete fallback surface.
