@@ -204,6 +204,9 @@ test('generated declaration metadata provides signatures and option fields', () 
   const powerAlternative = getGeneratedOptionSchema('tests','powerTTest')?.fields.find((field) => field.key === 'alternative');
   assert.equal(powerAlternative?.type, 'string', 'open string unions use a free-text control');
   assert.deepEqual(powerAlternative?.suggestions, ['two.sided','one.sided']);
+  const openAliasAlternative = getGeneratedOptionSchema('tests','lblTest')?.fields.find((field) => field.key === 'alternative');
+  assert.equal(openAliasAlternative?.type, 'string');
+  assert.deepEqual(openAliasAlternative?.suggestions, ['two.sided','less','greater']);
   const survivalCtype = getGeneratedOptionSchema('tests','survfit')?.fields.find((field) => field.key === 'ctype');
   assert.equal(survivalCtype?.type, 'select', 'numeric literal unions use a typed select');
   assert.deepEqual(survivalCtype?.options.map((option) => option.value), [1,2]);
