@@ -40,7 +40,7 @@ const chartPoints = computed(() => {
     <h3 id="meta-influence-results-title">{{ t('metaInfluenceLeaveOneOut') }}</h3>
     <p class="meta-influence-baseline">{{ t('metaInfluenceBaseline') }}: <strong>{{ effect(overall['TE.' + pooledKey]) }}</strong> ({{ effect(overall['lower.' + pooledKey]) }}, {{ effect(overall['upper.' + pooledKey]) }}) · {{ t('metaInfluencePooled') }}: {{ t(pooled === 'random' ? 'metaRandom' : 'metaCommon') }}</p>
     <div class="meta-influence-table-wrap">
-      <table class="meta-influence-table">
+      <table class="meta-influence-table meta-influence-loo-table">
         <thead><tr><th scope="col">{{ t('metaInfluenceOmittedStudy') }}</th><th scope="col">{{ t('estimate') }}</th><th scope="col">{{ t('standardError') }}</th><th scope="col">{{ t('lowerCI') }}</th><th scope="col">{{ t('upperCI') }}</th><th scope="col">{{ t('p') }}</th><th scope="col">{{ t('tauSquared') }}</th><th scope="col">{{ t('iSquared') }}</th></tr></thead>
         <tbody><tr v-for="row in rows"  :key="row.index"><th scope="row">{{ row.label }}</th><td>{{ effect(row.estimate) }}</td><td>{{ raw(row.se) }}</td><td>{{ effect(row.lower) }}</td><td>{{ effect(row.upper) }}</td><td>{{ fmtP(row.p) }}</td><td>{{ raw(row.tau2) }}</td><td>{{ raw(row.i2) }}%</td></tr></tbody>
       </table>
