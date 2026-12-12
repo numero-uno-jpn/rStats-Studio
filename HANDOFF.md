@@ -1267,3 +1267,13 @@ The requested audit is complete. Do not restart the baseline audit.
 - Eight locale labels included. Result objects remain separate from user title/comment fields.
 - Current CI status: no completed workflow for exact code HEAD yet. Earlier push workflow was superseded by follow-up commits. Run/inspect Node tests, build, and Playwright before claiming verification.
 - Important remaining work: restore a selected block's saved options into the analysis controls; rerun edits in place with execution/revision guards; add E2E tests including persistence after reload. Then implement data/analysis dependencies and selective recomputation (P2). See `PROGRESS.md` for full record.
+
+
+## Latest UI specification checkpoint — Notebook E2E (2026-12-13)
+
+- Branch: `work/vue3-dashboard-foundation`. Latest code/test commit: `a847b7701cd2e16cb4f70b31ce64f7109d49f63c`. PR #1 head includes progress/handoff docs; remains Draft/open/unmerged. Do not merge or touch `main`.
+- Read `docs/UI_SPECIFICATION.ja.md` in full; gap analysis at `docs/UI_IMPLEMENTATION_GAP.ja.md`.
+- P1 Notebook foundation: third pane on analysis pages; responsive mobile drawer; ordered stable-ID blocks; editable titles/comments; duplicate/delete/move; no 20-item cap; local cache plus inclusion in local project save/load; startup restores most recent block. Operations are isolated in `src/services/notebook.js` and covered by five Node tests.
+- Added Playwright scenario in `e2e/dashboard.spec.js` for edit, duplicate, reorder, delete, and reload persistence.
+- CI is NOT verified. The only observed run, `49035966659`, was cancelled before Node tests/build/Playwright; latest code/PR heads have no reported status checks. Do not claim green.
+- Resume: obtain a full CI run for current PR head. Then restore a block's full saved options into analysis controls and implement in-place rerun with execution ID + dataset/spec revision guards. P2 selective data-dependency recomputation follows only after P1 is validated. Details in `PROGRESS.md`.
