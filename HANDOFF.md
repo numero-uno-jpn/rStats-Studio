@@ -1111,3 +1111,14 @@ The requested audit is complete. Do not restart the baseline audit.
 - Commits: `1f38e4ef741720f2e4753825db44a5f02c523cdb`, `78ca018f02a239ba12a445cd0b52f1193f159ed6`.
 - Push run `48996392448`: build/test/browser smoke/Pages artifact/deploy all succeeded. PR run `48996397606`: build/test/browser smoke succeeded; deployment correctly skipped.
 - Next: proceed to Phase 1C input-control semantics. Audit declared defaults vs omitted values, null/false/zero, typed arrays, JSON fallback, and malformed input. Keep GUI and Formula representations lossless; add small unit/E2E batches and checkpoint docs after each completed batch.
+
+
+## Phase 1C checkpoint — Record / Formula safety (2026-12-13)
+
+- Current source/test HEAD before this checkpoint: efadb00c200b20b8b0f0c727d08f03d83b39ccd8. Branch remains work/vue3-dashboard-foundation; PR #1 remains Draft/open. Do not merge or push to main.
+- Record option editing now uses own-property writes for prototype-sensitive keys. Nested option path traversal checks own properties; JSON/object/boolean option updates use Object.defineProperty.
+- Fixed isPlainValueNode: string and boolean literals had been incorrectly rejected by Number.isFinite, causing Formula-to-GUI restoration to silently replace a valid trailing options object with {}. The predicate now handles null, string, boolean, and finite number separately.
+- Formula-to-GUI option restoration uses the AST source for JSON-compatible object values. Playwright regression covers ModelMatrix contrasts.__proto__ across GUI → Formula → GUI, including own-property and prototype assertions.
+- Latest complete CI: push run 48999882328 passed Node tests, production build, browser suite, Pages artifact and deployment; PR run 48999886388 passed Node tests, build and browser suite (deployment skipped by design).
+- Temporary diagnostic code used to identify the failure was removed before the passing HEAD. The regression assertions remain strict.
+- Next: continue Phase 1C. Audit null/false/0 typed-union branch preservation, typed array edits, invalid JSON handling and recovery. Add only evidence-based fixes and keep JSON fallback lossless.
