@@ -462,3 +462,24 @@ test('network meta-analysis fits connected treatment contrasts and renders the n
   await expect(results).toContainText('治療順位（P-score）');
   await expect(results).toContainText('直接エビデンスと間接エビデンスの比較');
 });
+
+
+test('meta-regression estimates a continuous study-level moderator and displays diagnostics', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('meta-regression');
+  await page.locator('.sidebar').getByRole('button', { name: 'Meta-regression', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic meta-regression example' }).click();
+  await expect(page.locator('#meta-reg-effect-variable')).toHaveValue('effect');
+  await expect(page.locator('#meta-reg-se-variable')).toHaveValue('se');
+  await expect(page.locator('#meta-reg-moderator-variable')).toHaveValue('moderator');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Meta-regression', { timeout: 15000 });
+  const results = page.locator('.meta-regression-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.meta-regression-table tbody tr')).toHaveCount(2);
+  await expect(results).toContainText('Residual heterogeneity');
+  await expect(results).toContainText('Omnibus moderator test');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('回帰係数');
+  await expect(results).toContainText('残差異質性');
+});
