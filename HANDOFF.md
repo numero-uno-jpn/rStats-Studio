@@ -699,3 +699,17 @@ Next: expand the time-series analysis family with a guided ARIMA workflow. Inspe
 - This manual seasonal ARIMA milestone is complete and deployed.
 
 Next: extend the same workflow with automatic model selection via rStats.js `autoArima()`, exposing the information criterion, stepwise/exhaustive search, search bounds, differencing tests, and a concise model-search trace. Keep manual orders available as the current mode.
+
+
+## Automatic ARIMA model selection — verified checkpoint (2026-12-12)
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains draft and unmerged. Never modify/push `main`; do not merge PR #1 without explicit authorization.
+- Verified branch head: `d79a389eab902bb6f8ec0d9ac8060eddc5243f61`.
+- Automatic ARIMA uses rStats.js 1.44.0 `/timeseries` `autoArima()`; GUI exposes information criterion, stepwise/exhaustive search, model/search bounds, differencing limits/tests, stationary/mean/drift controls, and Box–Cox options. Manual ARIMA remains intact.
+- Results expose the engine's model search trace; no model selection algorithm is duplicated in Studio.
+- Latest push CI run `48937103253` succeeded, including Node tests, Vite production build, Playwright browser suite, Pages artifact upload, and deployment. Build job `150512986957`; deploy job `150513441071`.
+- Progress record updated in the same branch after this verification.
+
+### Next autonomous task
+
+Audit the pinned rStats.js 1.44.0 time-series API inventory and capability matrix. Select the next coherent workflow only after confirming its public function signatures, result shapes, missing-data behavior, and native plot-data support. Preserve the API Workbench as the advanced fallback, all eight locales, the browser-local data boundary, and method-specific reference/browser tests.
