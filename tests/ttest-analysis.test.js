@@ -124,6 +124,14 @@ test('independent and one-sample tests count missing and invalid values separate
   assert.equal(independent.invalid, 2);
 });
 
+test('t-test adapter rejects unsupported alternative hypotheses', () => {
+  assert.throws(() => runTTestAnalysis({
+    mode: 'oneSample',
+    firstValues: [1, 2, 3],
+    alternative: 'two-sided',
+  }, tTest), /alternative hypothesis must be/);
+});
+
 test('t-test adapter rejects insufficient samples and invalid options', () => {
   assert.throws(() => runTTestAnalysis({ mode: 'oneSample', firstValues: [1] }, tTest), /at least two valid observations/);
   assert.throws(() => runTTestAnalysis({ mode: 'paired', firstValues: [1, 2], secondValues: [1] }, tTest), /same number of rows/);
