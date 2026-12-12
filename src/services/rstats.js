@@ -71,6 +71,13 @@ export function summarize(values, rs) {
   const lowerFence = q1 - 1.5 * iqr;
   const upperFence = q3 + 1.5 * iqr;
 
+  let min = clean[0];
+  let max = clean[0];
+  for (let i = 1; i < clean.length; i += 1) {
+    if (clean[i] < min) min = clean[i];
+    if (clean[i] > max) max = clean[i];
+  }
+
   return {
     n: clean.length,
     missing,
@@ -78,10 +85,10 @@ export function summarize(values, rs) {
     mean: rs.mean(clean),
     sd: clean.length > 1 ? rs.sd(clean) : null,
     median: rs.median(clean),
-    min: Math.min(...clean),
+    min,
     q1,
     q3,
-    max: Math.max(...clean),
+    max,
     iqr,
     mad: finiteOrNull(rs.mad(clean)),
     skewness: finiteOrNull(rs.skewness(clean)),
