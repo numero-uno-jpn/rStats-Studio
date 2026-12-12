@@ -942,3 +942,18 @@ Add fixed-order ARIMA and automatic ARIMA as selectable rolling-origin compariso
 ### Next autonomous task
 
 Add external-regressor (xreg) support to fixed and automatic ARIMA comparison. Let users select numeric worksheet columns as regressors and provide a future regressor matrix with one row per forecast horizon. For rolling-origin validation, slice historical regressors by training length and use the observed next-horizon regressor rows; for final forecasts, validate the user-supplied future matrix dimensions and finiteness. Pass matching `xreg`/ `xregNames` to fitting and forecasting, test both ARIMA modes, and make the absence of future regressors an explicit validation error when regressors are selected.
+
+
+## ARIMA external-regressor comparison — implementation checkpoint (2026-12-12)
+
+- Added worksheet-column selection for numeric external regressors shared by fixed-order ARIMA and auto.arima comparison methods.
+- Rolling-origin folds fit with each selected regressor's historical prefix and forecast using the observed next-horizon regressor rows. Final forecasts use a user-entered future matrix with exactly one finite row per forecast step and one column per selected regressor.
+- Passes matching `xreg` and `xregNames` to rStats.js `forecastArima()` / `autoArima()`, and future `xreg` to `forecastFromArima()`. Studio does not calculate regression coefficients or forecasts.
+- Added a deterministic 48-month example with Marketing and Price regressors, engine-level Node tests for fixed/automatic fitting and rolling-origin slicing, and Playwright coverage of the full GUI workflow.
+- Tightened input validation: numeric ID columns cannot be selected as regressors; incomplete historical columns and malformed future matrices are rejected. Blank rows inside the future matrix are no longer silently discarded. Localized the corrected xreg workflow guidance in all eight supported locales.
+- Source commits: `e6679e67d04120077b5481f0231d941d9af1d0bf`, `cb2af1ebf5addc960ee3becab1ab76e2c8cc0c7b`, `dc29277791bb336face84b40b327f6b26775ed66`, `23676552e509918b44f90c5d7eccd3f0c88b163f`.
+- GitHub Actions push run `48958284442` was pending at checkpoint time. Do not call this milestone CI-verified until Node tests, production build, full Playwright suite, and Pages deployment all pass.
+
+### Next autonomous task
+
+Audit the pinned rStats.js 1.44.0 `cox.zph()` contract and implement proportional-hazards assumption diagnostics for the existing Cox PH workflow. Use the fitted Cox object, engine-provided test results and residual/plot data; do not recompute the test in Studio. Cover global and per-covariate tests, transform options, missing/unsupported terms, diagnostic plots, reference Node tests, and localized Playwright coverage.
