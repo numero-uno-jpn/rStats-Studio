@@ -56,3 +56,14 @@ test('API Workbench optional nested objects expose only declared child fields an
   await lowEnabled.uncheck();
   await expect(options).toHaveValue('{}');
 });
+
+test('API Workbench rejects malformed raw options JSON without executing the method', async ({ page }) => {
+  await openApiLab(page);
+  await page.locator('.api-area-select select').selectOption('distributions');
+  await page.locator('.api-method').filter({ hasText: /^pnorm/ }).click();
+
+  await page.locator('.api-options textarea').fill('{"lowerTail": }');
+  await page.locator('.api-run').click();
+  await expect(page.locator('.api-error')).toContainText('Invalid options JSON');
+  await expect(page.locator('.api-output')).toHaveCount(0);
+});
