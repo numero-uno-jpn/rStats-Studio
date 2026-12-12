@@ -40,6 +40,7 @@ export const analysisCatalogue = [
     icon: '⌛',
     methods: [
       { id: 'survival', terms: ['kaplan meier', 'survival curve', 'censored', 'time to event', '生存時間', 'カプランマイヤー', '打ち切り', 'イベント'] },
+      { id: 'coxph', terms: ['cox regression', 'cox proportional hazards', 'hazard ratio', 'coxph', 'Cox回帰', 'ハザード比', '比例ハザード'] },
     ],
   },
 ];
