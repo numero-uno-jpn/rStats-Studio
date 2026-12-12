@@ -155,7 +155,10 @@ test('generated declaration metadata provides signatures and option fields', () 
   assert.ok(allParameters.length > 0 && allParameters.every((parameter) => typeof parameter.kind === 'string'));
   assert.ok(allOptionFields.every((field) => typeof field.kind === 'string'));
   assert.ok(allParameters.some((parameter) => ['number','boolean','string','enum','vector','matrix'].includes(parameter.kind)));
-  assert.ok(allParameters.some((parameter) => parameter.rest) || allParameters.length > 0, 'rest parameter inventory is inspected when present');
+  const restMethod = Object.entries(apiSignatures).flatMap(([area, records]) => Object.values(records)
+    .filter((record) => (record.signatures || []).some((signature) => signature.params.some((parameter) => parameter.rest)))
+    .map((record) => ({ area, record })))[0];
+  if (restMethod) assert.ok(getGeneratedArgumentSchema(restMethod.area, restMethod.record.name).some((parameter) => parameter.rest));
   const integrateArguments = getGeneratedArgumentSchema('numerics','integrate');
   assert.equal(integrateArguments.find((parameter) => parameter.label === 'lower')?.kind, 'number');
   assert.equal(integrateArguments.find((parameter) => parameter.label === 'upper')?.kind, 'number');
