@@ -78,3 +78,5 @@ const metadata=computed(()=>[
 .decomp-chart svg{display:block;width:100%;height:auto;color:var(--text,#243044)}
 .decomp-range{margin:.25rem 0 0;color:var(--muted,#586579);font-size:.75rem;text-align:right;font-variant-numeric:tabular-nums}
 .decomp-warnings{color:var(--muted,#586579);font-size:.82rem}
+
+</style>
