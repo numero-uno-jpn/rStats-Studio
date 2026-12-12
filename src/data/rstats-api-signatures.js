@@ -38,21 +38,34 @@ export function getGeneratedArgumentSchema(area, name) {
 export function getGeneratedOptionSchema(area, name) {
   const record = getApiSignature(area, name);
   if (!record) return null;
-  const fields = new Map();
+  const candidates = new Map();
   for (const signature of record.signatures || []) {
     for (const field of signature.optionFields || []) {
-      const options = (field.values || []).map((value) => ({ value, label:value }));
-      fields.set(field.key, {
-        key:field.key,
-        type:field.kind || 'json',
-        default:field.default,
-        min:field.min,
-        max:field.max,
-        step:field.step,
-        options,
-        description:field.description || field.type,
-      });
+      if (!candidates.has(field.key)) candidates.set(field.key, []);
+      candidates.get(field.key).push(field);
     }
   }
-  return fields.size ? { title:name + ' options (from TypeScript declarations)', fields:[...fields.values()] } : null;
+  const fields = [...candidates].map(([key, variants]) => {
+    const kinds = [...new Set(variants.map((field) => field.kind || 'json'))];
+    const sourceTypes = [...new Set(variants.map((field) => field.type).filter(Boolean))];
+    const values = [...new Set(variants.flatMap((field) => field.values || []))];
+    const mergedValue = (property) => {
+      const propertyValues = variants.map((field) => field[property]);
+      return new Set(propertyValues.map((value) => JSON.stringify(value))).size === 1 ? propertyValues[0] : undefined;
+    };
+    return {
+      key,
+      type:kinds.length === 1 ? kinds[0] : 'json',
+      sourceType:sourceTypes.join(' | '),
+      optional:variants.some((field) => field.optional),
+      default:mergedValue('default'),
+      min:mergedValue('min'),
+      max:mergedValue('max'),
+      step:mergedValue('step'),
+      values,
+      options:values.map((value) => ({ value, label:String(value) })),
+      description:variants.find((field) => field.description)?.description || sourceTypes[0] || '',
+    };
+  });
+  return fields.length ? { title:name + ' options (from TypeScript declarations)', fields } : null;
 }
