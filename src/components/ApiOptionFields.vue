@@ -126,7 +126,7 @@ function updateRecordEntry(field, oldKey, nextKey, raw) {
   if (value === undefined) return;
   const next = { ...current };
   if (key !== oldKey) delete next[oldKey];
-  next[key] = value;
+  Object.defineProperty(next, key, { value, enumerable:true, writable:true, configurable:true });
   update(field, next);
 }
 function addRecordEntry(field) {
