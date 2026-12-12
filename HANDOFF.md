@@ -595,3 +595,14 @@ Next: expand the meta-analysis family with a guided network meta-analysis workfl
 - Exponentiation is applied only to effect estimates and their intervals; heterogeneity statistics remain on their original scale. All UI messages are localized in eight supported languages.
 - Added Playwright coverage for the synthetic connected network, treatment comparison table, network graph, and Japanese localization.
 - Verification pending on the final head: Node tests, production build, all Playwright tests, Pages artifact, and deployment. The API Workbench remains the advanced fallback for netrank, netsplit, netleague, and other network-meta functions.
+
+
+### Network meta-analysis workflow — verified CI and deployment (2026-12-12)
+
+- Final tested implementation head: `c229b10819eacec88fcad842a5e6cba883c9a19a`.
+- CI push run #1086 (`48929392425`) passed Node tests, Vite production build, **37/37 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150487644220`; deploy job `150488033422`.
+- The first browser run exposed only an ambiguous sidebar locator: the conventional Meta-analysis search result also matched Network meta-analysis. The test now selects the exact conventional item; both conventional and network meta-analysis tests pass.
+- Verified the synthetic three-treatment/eight-study connected network, reference-treatment comparison matrix, common/random estimates, confidence and prediction intervals, treatment graph, exponentiated log effects, and Japanese labels. The disconnected-network error is mapped to localized guidance.
+- This milestone is complete and deployed. The conventional meta-analysis workflow remains intact.
+
+Next: continue expanding specialist workflows and verify each with deterministic examples. Candidate follow-on: meta-regression (moderators and meta-regression coefficients) or additional network-meta diagnostics (netrank, netsplit, league tables); advanced functions remain accessible in the API Workbench.
