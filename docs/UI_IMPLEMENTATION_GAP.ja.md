@@ -49,3 +49,18 @@ Reference: `docs/UI_SPECIFICATION.ja.md` (876 lines), current branch `work/vue3-
 ## Immediate next slice
 
 Implement P1's Notebook shell using the existing analysis inspector column: editable block title/comment, stable ordered list, duplicate/delete/reorder, and persistence. This is intentionally a foundation, not a claim that full specification compliance is complete.
+
+
+## 2026-12-13 implementation checkpoint — P2 foundation
+
+Implemented the first dependency-aware invalidation slice:
+
+- `src/services/analysis-dependencies.js` records stable column IDs for the currently proven descriptive-statistics and t-test inputs. Unknown/dynamic/formula analyses and incomplete dependency information are dataset-wide by default.
+- Worksheet diffs use stable `__rowId` values and variable IDs. Missing/duplicate row IDs fail closed. Metadata diffs detect column addition/removal, rename, type, role, and other variable metadata changes.
+- Affected Notebook blocks are marked stale while preserving the last successful result. Unaffected blocks remain current even when the dataset revision advances.
+- Data edits, variable metadata edits, column reorder, and import now use centralized revision-aware invalidation. The stale marker reflects explicit dependency status.
+- Unit tests cover the dependency model and invalidation behavior.
+
+Still not implemented: automatic selective background reruns, complete dependency capture for the other analysis families, visible running/error/latest lifecycle, data-edit Undo/Redo, and persisted edit audit history. These remain required; this checkpoint is not phase completion.
+
+Next: implement background recalculation through an execution path that does not borrow/mutate the visible option controls, captures immutable options + dataset snapshots, and reuses the existing execution/revision guard. Dataset-wide fallback must remain for all unproven analysis sections.
