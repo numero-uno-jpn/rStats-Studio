@@ -280,3 +280,29 @@ test('ACF and PACF charts use rStats.js with explicit lag and missing-data polic
   await expect(controls.locator('label').filter({ hasText: '最大ラグ' })).toBeVisible();
   await expect(chart.locator('.chart-hint')).toContainText('行順');
 });
+
+
+test('CCF chart compares two numeric series with explicit lag and missing-data settings', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const typeSelect = controls.locator('select').first();
+  await typeSelect.selectOption('ccf');
+  const firstSeries = controls.locator('label').filter({ hasText: 'First numeric series' }).locator('select');
+  const secondSeries = controls.locator('label').filter({ hasText: 'Second numeric series' }).locator('select');
+  const lag = controls.locator('label').filter({ hasText: 'Maximum lag' }).locator('input');
+  const statistic = controls.locator('label').filter({ hasText: 'CCF statistic' }).locator('select');
+  const missing = controls.locator('label').filter({ hasText: 'Missing values' }).locator('select');
+  await expect(firstSeries).toBeVisible();
+  await expect(secondSeries).toBeVisible();
+  expect(await firstSeries.inputValue()).not.toBe(await secondSeries.inputValue());
+  await lag.fill('4');
+  await statistic.selectOption('covariance');
+  await missing.selectOption('pass');
+  const plot = chart.locator('.chart-plot > svg');
+  await expect(plot).toHaveAttribute('aria-label', /Cross-correlation \(CCF\)/);
+  await expect(chart.locator('.chart-summary')).toContainText('Observations used: 24');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(controls.locator('label').filter({ hasText: '第1数値系列' })).toBeVisible();
+  await expect(controls.locator('label').filter({ hasText: '第2数値系列' })).toBeVisible();
+});
