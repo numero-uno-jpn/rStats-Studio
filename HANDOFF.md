@@ -1247,3 +1247,13 @@ The requested audit is complete. Do not restart the baseline audit.
 - Service commit: `fe7b4b5efaf50df8798e9229607873df229486b9`; test commit: `568fdaaf27e2017e0fc87d5d44593b1710a4f54a`.
 - PR CI run `49034027525` was queued at the checkpoint; poll before claiming validation. No push-event run was returned for this SHA.
 - Resume: verify CI; audit alternative values and zero-variance behavior; then proceed to ANOVA/post-hoc/effect sizes with independent statistical references. See `PROGRESS.md` for the full milestone log.
+
+
+## Continuation checkpoint — t-test option validation (2026-12-13)
+
+- Latest code/test HEAD: `138c33e85c9be28c99217bee486cb4a6981a150e`. PR #1 remains Draft/open/unmerged; do not merge, ready, or write to `main`.
+- Adapter now validates alternative hypothesis strings strictly: `two.sided`, `less`, and `greater` only.
+- Independent SciPy one-sided references added: greater p = 0.02051459927593976 and less p = 0.9794854007240602. Unsupported `two-sided` spelling is explicitly rejected.
+- Previous t-test fixes remain: whitespace-only observations count as missing; whitespace null value rejected; pooled Student requires at least two valid observations in each group. SciPy pooled reference and one-sample/Welch/paired references are recorded in the test suite.
+- CI for final HEAD `138c33e85c9be28c99217bee486cb4a6981a150e` has not yet completed. An intermediate PR run was cancelled before tests when a later commit superseded it. Obtain a fresh complete run before claiming validation.
+- Resume by verifying CI without further commits, then proceed to ANOVA/post-hoc/effect-size validation. Detailed checkpoint is in `PROGRESS.md`.
