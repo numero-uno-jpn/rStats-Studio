@@ -19,7 +19,7 @@ test('GUI formula and data bindings can feed a previous model into Formula mode'
   await openApiWorkbench(page);
   await page.locator('.api-area-select select').selectOption('tests');
   await page.locator('.api-search input').fill('lm');
-  await page.locator('.api-method').filter({ hasText: /^lm/ }).click();
+  await page.locator('.api-method').filter({ hasText: /^lm / }).first().click();
 
   const formulaArgument = page.locator('.api-argument-row').nth(0);
   await expect(formulaArgument.locator('textarea')).toBeVisible();
