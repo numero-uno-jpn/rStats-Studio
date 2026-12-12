@@ -15,6 +15,33 @@ test('API workbench runs a direct formula against the current worksheet', async 
   await expect(page.locator('.api-output').first()).not.toBeEmpty();
 });
 
+test('GUI formula and data bindings can feed a previous model into Formula mode', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('.api-area-select select').selectOption('regression');
+  await page.locator('.api-search input').fill('lm');
+  await page.locator('.api-method').filter({ hasText: /^lm/ }).click();
+
+  const formulaArgument = page.locator('.api-argument-row').nth(0);
+  await expect(formulaArgument.locator('textarea')).toBeVisible();
+  await formulaArgument.locator('textarea').fill('Score ~ Age');
+  const dataArgument = page.locator('.api-argument-row').nth(1);
+  await expect(dataArgument.locator('select')).toHaveValue('data');
+  await page.getByRole('button', { name:'Run function' }).click();
+  await expect(page.locator('.api-output').first()).toBeVisible();
+  await expect(page.locator('.api-error')).toHaveCount(0);
+
+  await page.getByRole('tab', { name:'Formula / API call' }).click();
+  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/lm\("Score ~ Age", data\)/);
+  await page.locator('.api-formula-editor textarea').fill('confint(result)');
+  await page.getByRole('button', { name:'Run function' }).click();
+  await expect(page.locator('.api-output').first()).toBeVisible();
+  await expect(page.locator('.api-error')).toHaveCount(0);
+  await page.getByRole('tab', { name:'Guided GUI' }).click();
+  await expect(page.locator('.api-method-heading h3')).toHaveText('confint');
+  await expect(page.locator('.api-argument-row').first().locator('select')).toHaveValue('previous');
+});
+
+
 test('Formula passes a nested fitted model directly into a downstream API call', async ({ page }) => {
   await openApiWorkbench(page);
   await page.getByRole('tab', { name: 'Formula / API call' }).click();
