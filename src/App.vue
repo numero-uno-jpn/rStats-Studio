@@ -498,7 +498,19 @@ function setLocale(value) {
   try { localStorage.setItem('rStatsStudioLocale', value); } catch { /* Preferences are optional. */ }
   document.documentElement.lang = value;
 }
+function settleInterruptedNotebookExecution() {
+  const id = analysisResult.value?.id;
+  if (!id) return;
+  const block = analysisHistory.value.find((record) => record.id === id);
+  if (!block || block.status !== 'running') return;
+  const status = block.statusBeforeRun || (block.revision === dataset.value.revision ? 'latest' : 'stale');
+  analysisHistory.value = replaceNotebookBlock(analysisHistory.value, id, {
+    status, statusBeforeRun: null, errorMessage: null,
+  });
+  analysisResult.value = analysisHistory.value.find((record) => record.id === id) || analysisResult.value;
+}
 function navigate(id) {
+  settleInterruptedNotebookExecution();
   analysisExecutionSequence += 1;
   section.value = id;
   mobileNavOpen.value = false;
@@ -1225,7 +1237,13 @@ async function runAnalysis({ targetRecordId = null } = {}) {
   analysisStatus.value = 'running';
   analysisError.value = '';
   if (targetRecordId) {
-    analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, { status: 'running', errorMessage: null });
+    const previousBlock = analysisHistory.value.find((record) => record.id === targetRecordId);
+    const statusBeforeRun = previousBlock?.status === 'running'
+      ? previousBlock.statusBeforeRun
+      : (previousBlock?.status || (previousBlock?.revision === dataset.value.revision ? 'latest' : 'stale'));
+    analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
+      status: 'running', statusBeforeRun, errorMessage: null,
+    });
     analysisResult.value = analysisHistory.value.find((record) => record.id === targetRecordId) || analysisResult.value;
   } else {
     analysisResult.value = null;
@@ -2111,7 +2129,7 @@ async function runAnalysis({ targetRecordId = null } = {}) {
         analysisStatus.value = 'error';
         if (targetRecordId) {
           analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
-            status: 'stale', staleRevision: dataset.value.revision, errorMessage: null,
+            status: 'stale', statusBeforeRun: null, staleRevision: dataset.value.revision, errorMessage: null,
           });
           analysisResult.value = analysisHistory.value.find((record) => record.id === targetRecordId) || analysisResult.value;
         }
@@ -2157,7 +2175,7 @@ async function runAnalysis({ targetRecordId = null } = {}) {
     if (existing) {
       analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
         revision: record.revision, updatedAt: record.updatedAt, options: record.options, result: record.result,
-        dependencies: record.dependencies, datasetId: record.datasetId, status: record.status, staleRevision: null,
+        dependencies: record.dependencies, datasetId: record.datasetId, status: record.status, statusBeforeRun: null, staleRevision: null,
       });
     } else {
       analysisHistory.value = [record, ...analysisHistory.value];
@@ -2175,6 +2193,7 @@ async function runAnalysis({ targetRecordId = null } = {}) {
     if (targetRecordId) {
       analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
         status: inputsChanged ? 'stale' : 'error',
+        statusBeforeRun: null,
         staleRevision: inputsChanged ? dataset.value.revision : null,
         errorMessage: inputsChanged ? null : (error.message || String(error)),
       });
@@ -2219,6 +2238,7 @@ function rerunNotebookBlock(record = analysisResult.value) {
   runAnalysis({ targetRecordId: record.id });
 }
 function openHistory(record) {
+  settleInterruptedNotebookExecution();
   analysisExecutionSequence += 1;
   restoreAnalysisOptions(analysisOptionRefs, toRaw(record.options));
   section.value = record.section;
