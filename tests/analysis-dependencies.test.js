@@ -127,7 +127,9 @@ test('worksheet diff distinguishes row-set and row-order changes', () => {
   const before = [{ __rowId: 'r1', x: 1 }, { __rowId: 'r2', x: 2 }];
   const deleted = [{ __rowId: 'r2', x: 2 }];
   const reordered = [{ __rowId: 'r2', x: 2 }, { __rowId: 'r1', x: 1 }];
-  assert.equal(diffWorksheetRows(before, deleted, dataset.variables).rowSetChanged, true);
+  const deletedDiff = diffWorksheetRows(before, deleted, dataset.variables);
+  assert.equal(deletedDiff.rowSetChanged, true);
+  assert.deepEqual(deletedDiff.changedRowIds, ['r1']);
   assert.equal(diffWorksheetRows(before, reordered, dataset.variables).rowOrderChanged, true);
 });
 
