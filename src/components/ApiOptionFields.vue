@@ -40,7 +40,7 @@ function unionValue(field) {
 }
 function simpleUnionBranch(field) {
   const value = valueAt(field.key);
-  if (field.type === 'nullableNumber') return value === null ? 'null' : typeof value === 'number' ? 'number' : '';
+  if (field.type === 'nullableNumber' || field.type === 'nullableNumberOrString') return value === null ? 'null' : typeof value === 'number' ? 'number' : typeof value === 'string' ? 'string' : '';
   if (field.type === 'nullableString') return value === null ? 'null' : typeof value === 'string' ? 'string' : '';
   if (field.type === 'nullableBoolean') return value === null ? 'null' : typeof value === 'boolean' ? 'boolean' : '';
   if (field.type === 'numberOrArray') return Array.isArray(value) ? 'array' : typeof value === 'number' ? 'number' : '';
@@ -168,17 +168,17 @@ function forwardChange(change) {
           />
         </details>
       </div>
-      <div v-else-if="['nullableNumber','nullableString','nullableBoolean','numberOrArray','stringOrArray','numberArrayOrString','booleanOrNumber','booleanOrArray','numberOrString','numberOrBoolean','nullableStringOrArray'].includes(field.type)" class="api-option-union">
+      <div v-else-if="['nullableNumber','nullableNumberOrString','nullableString','nullableBoolean','numberOrArray','stringOrArray','numberArrayOrString','booleanOrNumber','booleanOrArray','numberOrString','numberOrBoolean','nullableStringOrArray'].includes(field.type)" class="api-option-union">
         <select :value="simpleUnionBranch(field)" @change="selectSimpleUnion(field,$event.target.value)">
           <option value="">Use library default</option>
-          <option v-if="['nullableNumber','nullableString','nullableBoolean','nullableStringOrArray'].includes(field.type)" value="null">null</option>
-          <option v-if="['nullableNumber','numberOrArray','numberOrString','numberOrBoolean'].includes(field.type)" value="number">Number</option>
-          <option v-if="['nullableString','stringOrArray','numberArrayOrString','numberOrString','nullableStringOrArray'].includes(field.type)" value="string">String</option>
+          <option v-if="['nullableNumber','nullableNumberOrString','nullableString','nullableBoolean','nullableStringOrArray'].includes(field.type)" value="null">null</option>
+          <option v-if="['nullableNumber','nullableNumberOrString','numberOrArray','numberOrString','numberOrBoolean'].includes(field.type)" value="number">Number</option>
+          <option v-if="['nullableString','nullableNumberOrString','stringOrArray','numberArrayOrString','numberOrString','nullableStringOrArray'].includes(field.type)" value="string">String</option>
           <option v-if="['nullableBoolean','booleanOrNumber','booleanOrArray','numberOrBoolean'].includes(field.type)" value="boolean">Boolean</option>
           <option v-if="['numberOrArray','stringOrArray','numberArrayOrString','booleanOrArray','nullableStringOrArray'].includes(field.type)" value="array">Array</option>
         </select>
-        <input v-if="['nullableNumber','numberOrArray','numberOrString','numberOrBoolean'].includes(field.type) && simpleUnionBranch(field)==='number'" type="number" step="any" :value="valueAt(field.key)" @input="update(field,$event.target.value,{ ...field, type:'number' })" />
-        <template v-else-if="['nullableString','stringOrArray','numberArrayOrString','numberOrString','nullableStringOrArray'].includes(field.type) && simpleUnionBranch(field)==='string'">
+        <input v-if="['nullableNumber','nullableNumberOrString','numberOrArray','numberOrString','numberOrBoolean'].includes(field.type) && simpleUnionBranch(field)==='number'" type="number" step="any" :value="valueAt(field.key)" @input="update(field,$event.target.value,{ ...field, type:'number' })" />
+        <template v-else-if="['nullableString','nullableNumberOrString','stringOrArray','numberArrayOrString','numberOrString','nullableStringOrArray'].includes(field.type) && simpleUnionBranch(field)==='string'">
           <input type="text" :list="field.suggestions?.length ? suggestionListId(field) : undefined" :value="valueAt(field.key)" @input="update(field,$event.target.value,{ ...field, type:'string' })" />
           <datalist v-if="field.suggestions?.length" :id="suggestionListId(field)">
             <option v-for="suggestion in field.suggestions" :key="suggestion" :value="suggestion"></option>
