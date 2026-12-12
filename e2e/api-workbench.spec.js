@@ -327,6 +327,18 @@ test('boolean-or-vector options preserve the selected primitive branch', async (
 });
 
 
+test('invalid options JSON can be corrected without leaving a stale error', async ({ page }) => {
+  await openApiWorkbench(page);
+  const options = page.locator('.api-options textarea');
+  await options.fill('{"mu":');
+  await page.getByRole('button', { name:'Run function' }).click();
+  await expect(page.locator('.api-error')).toContainText('Invalid options JSON');
+  await options.fill('{"mu":0}');
+  await expect(page.locator('.api-error')).toHaveCount(0);
+  await expect.poll(async () => JSON.parse(await options.inputValue())).toEqual({ mu:0 });
+});
+
+
 test('null, false, and zero option values survive Formula round-trip', async ({ page }) => {
   await openApiWorkbench(page);
   await page.locator('.api-area-select select').selectOption('tests');
