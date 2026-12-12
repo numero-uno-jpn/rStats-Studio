@@ -251,3 +251,31 @@ Previous run `48908165606` failed only at browser test `e2e/api-workbench.spec.j
 5. Continue high-value API workflows and import fixtures only after this checkpoint is green.
 
 Avoid losing work at token/session boundaries: each completed unit must be committed on this branch, and both progress files must record exact commit SHA, CI status/run ID, failure details, and one concrete next action. Do not modify main or merge PR #1.
+
+
+## Session-resilient handoff — recursive options verified (2026-12-12)
+
+### Exact repository state
+- Repository: `numero-uno-jpn/rStats-Studio`
+- Branch: `work/vue3-dashboard-foundation`
+- Latest feature commit: `07eaf4b2c4c5944cc1d356a9d34c4b1adca36d61` — immediate nested scalar option propagation.
+- Latest progress-record commit: `71026d9e1568a82807edefcd9ca1fbbe083ee3a7` — records the CI-verified milestone.
+- Latest feature path: `src/components/ApiOptionFields.vue`; recursive child fields emit their full key path, and number/string controls now emit on `input`.
+- PR #1 remains draft and unmerged. Do not modify or push `main`.
+
+### Verification facts
+- Run `48908483333` failed at `e2e/api-workbench.spec.js:90`: nested `control.maxiter` was visible but filling it left raw options JSON at `{}`. Node tests and build passed; 16/17 browser tests passed.
+- Root cause addressed in `07eaf4b2`: scalar text/number controls now call the update handler on `input`, so the nested key path is serialized without waiting for a blur/change event.
+- Run `48908677251` completed successfully. Build job `150418109665`: npm install, audit (0 vulnerabilities), Node tests, Vite build, and **17/17 Playwright tests** all passed; Pages artifact uploaded. Deploy job `150418435899` succeeded.
+- The recursive nested-option interaction is now browser-verified. This does not imply every option or every rStats.js method is fully guided/validated.
+
+### Immediate next action
+1. Fetch the current branch head before writing. The progress-record commit is `71026d9e1568a82807edefcd9ca1fbbe083ee3a7`; verify no newer commit exists.
+2. Audit generated option/argument kinds across all 17 rStats.js 1.44.0 entry points. Focus on nested JSON, arrays/unions, optionality, and literal enum/default semantics; retain JSON fallback for ambiguous overloads.
+3. Add deterministic tests for representative nested option types and GUI ↔ Formula parity before expanding controls.
+4. Continue specialist result/plot workflows and binary import fixtures from `PROGRESS.md` and `DEVELOPMENT_PLAN.md`.
+5. After each meaningful milestone, update both `PROGRESS.md` and `HANDOFF.md` with exact commit/run IDs, outcomes, and one next action. Wait for CI before another push when practical to avoid cancelling deployment runs.
+
+### Resume safety
+- Start by checking branch HEAD and the latest push workflow; do not assume the previous deployment is still the latest if new commits exist.
+- Use only the working branch. No merge, no main-branch writes, and no claims of complete API coverage based solely on generated metadata.
