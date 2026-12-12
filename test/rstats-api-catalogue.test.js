@@ -22,6 +22,14 @@ test('the generated catalogue has every expected rStats.js entry point', () => {
   assert.deepEqual(resolveApiFunction('mixed.setWarningHandler'), { area:'mixed', functionName:'setWarningHandler' });
 });
 
+
+test('rStats.js executes a named EffectSize option from the declaration union', async () => {
+  const { pwrTTest } = await import('@numero-uno-jpn/rstats/tests');
+  const result = pwrTTest({ n:20, d:'small' });
+  assert.equal(typeof result.power, 'number');
+  assert.ok(result.power > 0 && result.power < 1);
+});
+
 test('the declaration inventory matches callable runtime exports for every entry point', async () => {
   for (const area of apiAreas) {
     const module = await import(area.packagePath);
@@ -227,6 +235,39 @@ test('generated declaration metadata provides signatures and option fields', () 
   const densityKernel = getGeneratedOptionSchema('descriptive','density')?.fields.find((field) => field.key === 'kernel');
   assert.equal(densityKernel?.type, 'string');
   assert.ok(densityKernel?.suggestions?.includes('gaussian'));
+  const densityPlotKernel = getGeneratedOptionSchema('plot','densityPlotData')?.fields.find((field) => field.key === 'kernel');
+  assert.equal(densityPlotKernel?.type, 'string', 'imported DensityKernel | string remains an open string editor');
+  assert.ok(densityPlotKernel?.suggestions?.includes('gaussian'));
+  const aovEzEffectSizes = getGeneratedOptionSchema('tests','aovEz')?.fields.find((field) => field.key === 'es');
+  assert.equal(aovEzEffectSizes?.type, 'stringOrArray');
+  assert.equal(aovEzEffectSizes?.itemKind, 'string');
+  assert.ok(aovEzEffectSizes?.suggestions?.includes('ges'));
+  const rmaCorrectionTo = getGeneratedOptionSchema('tests','rmaMh')?.fields.find((field) => field.key === 'to');
+  assert.equal(rmaCorrectionTo?.type, 'stringOrArray');
+  assert.ok(rmaCorrectionTo?.suggestions?.includes('only0'));
+  const rmaMvStruct = getGeneratedOptionSchema('tests','rmaMv')?.fields.find((field) => field.key === 'struct');
+  assert.equal(rmaMvStruct?.type, 'stringOrArray');
+  assert.ok(rmaMvStruct?.suggestions?.includes('UN'));
+  const xlsxColTypes = getGeneratedOptionSchema('io','readXlsx')?.fields.find((field) => field.key === 'colTypes');
+  assert.equal(xlsxColTypes?.type, 'stringOrArray');
+  assert.ok(xlsxColTypes?.suggestions?.includes('numeric'));
+  const xlsxColNames = getGeneratedOptionSchema('io','readXlsx')?.fields.find((field) => field.key === 'colNames');
+  assert.equal(xlsxColNames?.type, 'booleanOrStringArray');
+  assert.equal(xlsxColNames?.itemKind, 'string');
+  const rmaDrop00 = getGeneratedOptionSchema('tests','rmaMh')?.fields.find((field) => field.key === 'drop00');
+  assert.equal(rmaDrop00?.type, 'booleanOrBooleanArray');
+  assert.equal(rmaDrop00?.itemKind, 'boolean');
+  const glmerReForm = getGeneratedOptionSchema('mixed','glmerPredict')?.fields.find((field) => field.key === 'reForm');
+  assert.equal(glmerReForm?.type, 'nullableStringOrFalse');
+  const lmerReForm = getGeneratedOptionSchema('mixed','lmerPredict')?.fields.find((field) => field.key === 'reForm');
+  assert.equal(lmerReForm?.type, 'nullableStringOrFalse');
+  const rqTau = getGeneratedOptionSchema('regression','rq')?.fields.find((field) => field.key === 'tau');
+  assert.equal(rqTau?.type, 'numberOrArray');
+  assert.equal(rqTau?.itemKind, 'number');
+  const covWtCenter = getGeneratedOptionSchema('multivariate','covWt')?.fields.find((field) => field.key === 'center');
+  assert.equal(covWtCenter?.type, 'booleanOrArray');
+  assert.equal(covWtCenter?.itemKind, 'number');
+
   const contrastInteraction = getGeneratedOptionSchema('emmeans','contrast')?.fields.find((field) => field.key === 'interaction');
   assert.equal(contrastInteraction?.type, 'stringOrArray');
   assert.equal(contrastInteraction?.itemKind, 'string');
