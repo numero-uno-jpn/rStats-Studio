@@ -526,5 +526,6 @@ test('publication-bias diagnostics run Egger and trim-and-fill and localize resu
   await expect(results).toContainText('Begg rank-correlation test');
   await page.locator('#locale-select').selectOption('ja');
   await expect(results).toContainText('ファンネルプロットの非対称性検定');
+  await expect(results).toContainText('Beggでは標準偏差');
   await expect(results).toContainText('Trim-and-fill感度分析');
 });
