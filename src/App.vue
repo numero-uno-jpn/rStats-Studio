@@ -19,6 +19,7 @@ import ArimaResults from './components/ArimaResults.vue';
 import EtsResults from './components/EtsResults.vue';
 import TsCvResults from './components/TsCvResults.vue';
 import DecompositionResults from './components/DecompositionResults.vue';
+import StationarityResults from './components/StationarityResults.vue';
 import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createEtsSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
@@ -74,6 +75,10 @@ const metaInfluenceExponentiate = ref(false);
 const metaCumulativePooled = ref('random');
 const metaCumulativeOrderVariable = ref('');
 const metaCumulativeExponentiate = ref(false);
+const stationValueVariable = ref('');
+const stationOrderVariable = ref('');
+const stationFrequency = ref(12), stationAlpha = ref(0.05), stationDMax = ref(2), stationDType = ref('level'), stationDTest = ref('kpss');
+const stationDSeasonalTest = ref('seas'), stationDSeasonalMax = ref(1);
 const decompValueVariable = ref('');
 const decompOrderVariable = ref('');
 const decompMethod = ref('mstl');
@@ -168,7 +173,7 @@ const numericColumnVariables = computed(() => dataset.value.variables.filter((v)
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
 const stale = computed(() => analysisResult.value && analysisResult.value.revision !== dataset.value.revision);
-const analysisIds = ['decomposition','tscv','ets','descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph'];
+const analysisIds = ['stationarity','decomposition','tscv','ets','descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph'];
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'},{id:'api-lab',icon:'ƒ'}] },
 ]);
@@ -616,6 +621,14 @@ function loadMetaInfluenceExample() {
   analysisError.value = '';
   analysisStatus.value = 'idle';
 }
+function loadStationarityExample() {
+  dataset.value = { ...createEtsSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  stationValueVariable.value='value'; stationOrderVariable.value='period';
+  stationFrequency.value=12; stationAlpha.value=0.05; stationDMax.value=2; stationDType.value='level'; stationDTest.value='kpss';
+  stationDSeasonalTest.value='seas'; stationDSeasonalMax.value=1;
+  analysisResult.value=null; analysisError.value=''; analysisStatus.value='idle';
+}
 function loadDecompositionExample() {
   dataset.value = { ...createEtsSampleDataset(), revision: dataset.value.revision + 1 };
   applyDatasetDefaults(dataset.value);
@@ -879,6 +892,37 @@ async function runAnalysis() {
       const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
       result = { kind:'ets', values:fit, forecast, plotData, diagnostics, orderName,
         formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, formatEtsSummary(fit, forecast, code, orderName)])) };
+    } else if (section.value === 'stationarity') {
+      const valueVariable=dataset.value.variables.find((v)=>v.id===stationValueVariable.value);
+      const orderVariable=dataset.value.variables.find((v)=>v.id===stationOrderVariable.value);
+      if(!valueVariable||!['number','integer'].includes(valueVariable.type)||(orderVariable&&orderVariable.id===valueVariable.id)) throw new Error(t('stationNumericSeriesRequired'));
+      let orderedRows=dataset.value.rows.map((row,index)=>({row,index,order:orderVariable?row[orderVariable.name]:null}));
+      if(orderVariable) orderedRows.sort((a,b)=>{
+        const av=a.order,bv=b.order;
+        if(av===null||av===undefined||av==='') return bv===null||bv===undefined||bv===''?a.index-b.index:1;
+        if(bv===null||bv===undefined||bv==='') return -1;
+        if(typeof av==='number'&&typeof bv==='number') return av-bv||a.index-b.index;
+        return String(av).localeCompare(String(bv),locale.value,{numeric:true})||a.index-b.index;
+      });
+      const rawValues=orderedRows.map(({row})=>row[valueVariable.name]);
+      if(rawValues.some((v)=>v!==null&&v!==undefined&&v!==''&&!Number.isFinite(Number(v)))) throw new Error(t('stationNumericSeriesRequired'));
+      const values=rawValues.map((v)=>v===null||v===undefined||v===''?NaN:Number(v));
+      const observed=values.filter(Number.isFinite), frequency=Number(stationFrequency.value);
+      const maxD=Number(stationDMax.value), maxSeasonalD=Number(stationDSeasonalMax.value), alpha=Number(stationAlpha.value);
+      if(!Number.isInteger(frequency)||frequency<1||!Number.isInteger(maxD)||maxD<0||!Number.isInteger(maxSeasonalD)||maxSeasonalD<0||!(alpha>=0.01&&alpha<=0.1)) throw new Error(t('stationInvalidOptions'));
+      if(observed.length<10) throw new Error(t('stationInsufficientData'));
+      const timeSeriesApi=await loadRStatsTimeSeries();
+      const d=timeSeriesApi.ndiffs(values,{test:stationDTest.value,alpha,type:stationDType.value,maxD});
+      let D=0;
+      if(frequency>1){
+        if(stationDSeasonalTest.value==='seas'&&observed.length<=2*frequency) throw new Error(t('stationSeasonalNeedsTwoPeriods'));
+        if(stationDSeasonalTest.value==='ocsb'&&observed.length<=frequency+5) throw new Error(t('stationOcsbNeedsMoreData'));
+        D=timeSeriesApi.nsdiffs(values,{frequency,test:stationDSeasonalTest.value,maxD:maxSeasonalD});
+      }
+      const orderName=orderVariable?(orderVariable.label||orderVariable.name):t('arimaWorksheetOrder');
+      result={kind:'stationarity',values:{d,D},d,D,frequency,observed:observed.length,missing:values.length-observed.length,
+        tests:{d:stationDTest.value,type:stationDType.value,alpha,maxD,seasonal:frequency>1?stationDSeasonalTest.value:'none',maxSeasonalD},
+        orderName,formattedByLocale:Object.fromEntries(supportedLocales.map(({code})=>[code,api.formatResult({d,D},code)]))};
     } else if (section.value === 'decomposition') {
       const valueVariable = dataset.value.variables.find((v) => v.id === decompValueVariable.value);
       const orderVariable = dataset.value.variables.find((v) => v.id === decompOrderVariable.value);
@@ -1633,7 +1677,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','decomposition','tscv','ets','arima','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','stationarity','decomposition','tscv','ets','arima','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
       </aside>
       <div class="results-card">
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button></div></div>
