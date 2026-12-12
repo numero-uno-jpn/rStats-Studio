@@ -926,7 +926,7 @@ test('fixed and automatic ARIMA use selected external regressors and future regr
   const results=page.locator('.forecast-comparison-results');
   await expect(results).toBeVisible({timeout:60000});
   await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
-  await expect(results.locator('.forecast-future-table tbody tr')).toHaveCount(12);
+  await expect(results.locator('.forecast-future-table tbody tr')).toHaveCount(18);
   await page.locator('#locale-select').selectOption('ja');
   await expect(page.locator('#fc-arima-future-xreg')).toBeVisible();
   await page.locator('#locale-select').selectOption('en');
