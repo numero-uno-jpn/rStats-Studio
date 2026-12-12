@@ -309,3 +309,12 @@ Rとの一致を無条件に正解としない。rStats.jsが数学的に正し�
 ---
 
 **完成の定義**：APIカタログの網羅率やGUIコントロール数ではなく、主要な研究ワークフローを正確に・再現可能に・理解可能に実行でき、データを安全に扱い、未検証範囲を誤認させない状態を完成とする。
+
+## Phase 1B 追加検証チェックポイント（2026-12-13）
+
+- Formula object literal の `__proto__` / `constructor` / `prototype` キーを own data property として保持し、prototype pollution を起こさない回帰テストを追加。
+- `confint(lm(...))` の入れ子モデル実行について、NodeとPlaywrightで検証。`confint(result)` と同じ結果になることも確認する。
+- コードHEAD `78ca018f02a239ba12a445cd0b52f1193f159ed6` のPush run `48996392448` はNode tests / build / Playwright / Pages deployすべて成功。PR run `48996397606` はNode tests / build / Playwright成功。
+- PR head `3a3b284702ad1b787690372f21156ab90502597b` はUI仕様書追加のみで、コード差分なし。
+- 次はPhase 1C: 型付き入力コントロールの初期値・未指定値・null/false/0・配列・JSON fallback・不正入力を監査する。
+
