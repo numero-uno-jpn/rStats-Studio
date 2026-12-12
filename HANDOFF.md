@@ -741,3 +741,16 @@ After ETS, consider residual diagnostics and forecast accuracy/cross-validation 
 ### Next autonomous task
 
 Audit and implement guided residual diagnostics using the pinned `checkresiduals()`, ACF/PACF, and `accuracy()` APIs. Confirm signatures, result shapes, and missing-data behavior from the published rStats.js 1.44.0 declarations/docs. Keep calculations in rStats.js, retain the API Workbench for advanced functions, and add reference Node tests plus localized Playwright coverage.
+
+
+## ETS residual diagnostics — verified checkpoint (2026-12-12)
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains draft and unmerged. Never modify/push `main`; do not merge PR #1 without explicit authorization.
+- Verified source head: `becdf22793adee3c60874fcdbfc5284eb99e5ea9`; documentation updates follow this checkpoint.
+- ETS results now include rStats.js `checkresiduals()`, `acf()`, `pacf()`, and `accuracy()`. Displays Ljung–Box statistic/df/p/lag, in-sample ME/RMSE/MAE/MAPE/MASE/ACF1, and residual ACF/PACF plots. Missing-value behavior remains the library's: pairwise for ACF/PACF and trimming/interpolation for Ljung–Box.
+- Node tests, Vite build, 44/44 Playwright tests, Pages artifact upload, and GitHub Pages deployment passed in run `48941399965`. Build job `150526996173`; deploy job `150527420495`.
+- ETS forecasting and residual diagnostics are complete and deployed.
+
+### Next autonomous task
+
+Implement rolling-origin forecast validation using rStats.js `tsCV()` and `accuracy()`. Confirm the callback contract and early-origin/failure behavior from the pinned 1.44.0 source/docs. Keep all fitting and scoring in rStats.js; provide concise model/horizon/window controls and localized metrics, with reference Node tests and Playwright coverage.
