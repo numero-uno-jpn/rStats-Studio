@@ -507,6 +507,7 @@ const etsTranslations = {
     stationHint:"ndiffs() and nsdiffs() are run by rStats.js. Missing observations are omitted from these tests; gaps in time are not interpolated. For frequency 1, seasonal differencing is skipped.",
     stationLoadExample:"Load synthetic monthly stationarity example",
     stationOrderHint:"Use the suggested d and D as starting points only. The appropriate orders depend on the model, sample length, seasonal structure, and residual diagnostics.",
+    stationApplyToArima:'Apply d and D to manual ARIMA settings',
   },
   ja: {
     ets:'ETS時系列予測', etsSeriesVariable:'数値時系列', etsModel:'ETSモデル', etsAutomatic:'自動モデル選択',
@@ -609,6 +610,7 @@ const etsTranslations = {
     stationHint:"ndiffs()とnsdiffs()はrStats.jsで実行します。欠損観測は検定から除外し、時間のギャップは補間しません。頻度が1の場合、季節差分検定は省略します。",
     stationLoadExample:"月次定常性検討の合成例を読み込む",
     stationOrderHint:"推奨されたdとDは出発点としてのみ使用してください。適切な次数はモデル、標本数、季節構造、残差診断によって異なります。",
+    stationApplyToArima:'d・Dを手動ARIMA設定に反映',
   },
   zh: {
     ets:'ETS 时间序列预测', etsSeriesVariable:'数值时间序列', etsModel:'ETS 模型', etsAutomatic:'自动选择模型', etsDamped:'阻尼趋势', etsFrequency:'季节频率', etsForecastHorizon:'预测期数',
@@ -705,6 +707,7 @@ const etsTranslations = {
     stationHint:"ndiffs() 和 nsdiffs() 由 rStats.js 执行。缺失观测会从检验中排除，不会插补时间间隔。频率为 1 时跳过季节差分检验。",
     stationLoadExample:"加载合成月度平稳性示例",
     stationOrderHint:"建议的 d 和 D 仅作为起点；合适的阶数取决于模型、样本量、季节结构和残差诊断。",
+    stationApplyToArima:'将 d 和 D 应用到手动 ARIMA 设置',
   },
   ko: {
     ets:'ETS 시계열 예측', etsSeriesVariable:'숫자형 시계열', etsModel:'ETS 모형', etsAutomatic:'자동 모형 선택', etsDamped:'감쇠 추세', etsFrequency:'계절 주기', etsForecastHorizon:'예측 기간',
@@ -801,6 +804,7 @@ const etsTranslations = {
     stationHint:"ndiffs()와 nsdiffs()는 rStats.js가 실행합니다. 결측 관측은 검정에서 제외하며 시간 간격은 보간하지 않습니다. 빈도가 1이면 계절 차분 검정을 생략합니다.",
     stationLoadExample:"합성 월별 정상성 예제 불러오기",
     stationOrderHint:"권장 d와 D는 출발점으로만 사용하세요. 적절한 차수는 모형, 표본 길이, 계절 구조 및 잔차 진단에 따라 달라집니다.",
+    stationApplyToArima:'d와 D를 수동 ARIMA 설정에 적용',
   },
   es: {
     ets:'Pronóstico ETS', etsSeriesVariable:'Serie temporal numérica', etsModel:'Modelo ETS', etsAutomatic:'Selección automática del modelo', etsDamped:'Tendencia amortiguada', etsFrequency:'Frecuencia estacional', etsForecastHorizon:'Horizonte de pronóstico',
@@ -897,6 +901,7 @@ const etsTranslations = {
     stationHint:"rStats.js ejecuta ndiffs() y nsdiffs(). Las observaciones ausentes se omiten; no se interpolan los huecos temporales. Con frecuencia 1 se omite la prueba estacional.",
     stationLoadExample:"Cargar ejemplo sintético mensual de estacionariedad",
     stationOrderHint:"Use d y D sugeridos solo como punto de partida. Los órdenes adecuados dependen del modelo, tamaño muestral, estructura estacional y diagnóstico de residuos.",
+    stationApplyToArima:'Aplicar d y D a la configuración manual de ARIMA',
   },
   de: {
     ets:'ETS-Zeitreihenprognose', etsSeriesVariable:'Numerische Zeitreihe', etsModel:'ETS-Modell', etsAutomatic:'Automatische Modellauswahl', etsDamped:'Gedämpfter Trend', etsFrequency:'Saisonale Frequenz', etsForecastHorizon:'Prognosehorizont',
@@ -993,6 +998,7 @@ const etsTranslations = {
     stationHint:"ndiffs() und nsdiffs() werden von rStats.js ausgeführt. Fehlende Beobachtungen werden ausgelassen; Zeitlücken werden nicht interpoliert. Bei Frequenz 1 wird der saisonale Test übersprungen.",
     stationLoadExample:"Synthetisches monatliches Stationaritätsbeispiel laden",
     stationOrderHint:"Verwenden Sie d und D nur als Ausgangspunkt. Geeignete Ordnungen hängen von Modell, Stichprobenlänge, Saisonstruktur und Residuen-Diagnostik ab.",
+    stationApplyToArima:'d und D auf die manuellen ARIMA-Einstellungen anwenden',
   },
   fr: {
     ets:'Prévision ETS', etsSeriesVariable:'Série temporelle numérique', etsModel:'Modèle ETS', etsAutomatic:'Sélection automatique du modèle', etsDamped:'Tendance amortie', etsFrequency:'Fréquence saisonnière', etsForecastHorizon:'Horizon de prévision',
@@ -1089,6 +1095,7 @@ const etsTranslations = {
     stationHint:"ndiffs() et nsdiffs() sont exécutés par rStats.js. Les observations manquantes sont exclues ; les lacunes temporelles ne sont pas interpolées. Avec une fréquence de 1, le test saisonnier est ignoré.",
     stationLoadExample:"Charger un exemple synthétique mensuel de stationnarité",
     stationOrderHint:"Utilisez d et D suggérés uniquement comme point de départ. Les ordres appropriés dépendent du modèle, de la taille de l’échantillon, de la structure saisonnière et du diagnostic des résidus.",
+    stationApplyToArima:'Appliquer d et D aux paramètres ARIMA manuels',
   },
   'pt-BR': {
     ets:'Previsão ETS', etsSeriesVariable:'Série temporal numérica', etsModel:'Modelo ETS', etsAutomatic:'Seleção automática do modelo', etsDamped:'Tendência amortecida', etsFrequency:'Frequência sazonal', etsForecastHorizon:'Horizonte de previsão',
@@ -1185,6 +1192,7 @@ const etsTranslations = {
     stationHint:"ndiffs() e nsdiffs() são executados pelo rStats.js. Observações ausentes são omitidas; lacunas temporais não são interpoladas. Com frequência 1, o teste sazonal é ignorado.",
     stationLoadExample:"Carregar exemplo sintético mensal de estacionariedade",
     stationOrderHint:"Use d e D sugeridos apenas como ponto de partida. As ordens adequadas dependem do modelo, tamanho da amostra, estrutura sazonal e diagnóstico dos resíduos.",
+    stationApplyToArima:'Aplicar d e D às configurações manuais do ARIMA',
   },
 };
 for (const [code, labels] of Object.entries(etsTranslations)) Object.assign(translations[code], labels);
