@@ -974,3 +974,12 @@ Continue the 104-field union audit from actual declarations. Prioritize `EffectS
 ### Audit result
 
 The 104-field audit is complete. Do not force the remaining 54 fields into homogeneous controls: the JSON editor is the lossless path until the UI has dedicated per-item union, tuple, matrix, callback, or structured-object editors.
+
+
+## Next-session plan saved — 2026-12-13
+
+- Added [`docs/NEXT_WORK_PLAN.ja.md`](docs/NEXT_WORK_PLAN.ja.md), a prioritized implementation and validation plan through release readiness.
+- Union-type option audit is complete; no repeat work required.
+- Baseline source HEAD `5db8ff3f3dfa01fe06eba2d2c5c578830e66fd7d` passed push run `48970439082` and PR run `48970443391`.
+- Next: verify the newest branch head and CI, then continue API Workbench hardening at Phase 1A.
+- PR #1 remains draft; do not merge or push to `main`.
