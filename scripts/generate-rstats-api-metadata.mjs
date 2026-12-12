@@ -458,6 +458,7 @@ async function buildMetadata() {
   let signatureCount = 0, optionFieldCount = 0, uniqueOptionFieldCount = 0, optionKindConflictCount = 0;
   const optionKindConflictExamples = [];
   const nestedOptionFields = [];
+  const jsonUnionTypeAudit = new Map();
   let optionalParameterCount = 0, optionalPositionalParameterCount = 0, restParameterCount = 0;
   const restParameterExamples = [];
   const argumentKindCounts = Object.create(null);
@@ -535,6 +536,15 @@ async function buildMetadata() {
       for (const [key, variants] of methodFields) {
         const nested = variants.find((field) => field.children?.length);
         if (nested) nestedOptionFields.push({ method:area + '/' + record.name, key, sourceType:nested.type, children:nested.children.map((child) => ({ key:child.key, type:child.type, children:(child.children || []).map((item) => item.key) })) });
+        const unionTypes = [...new Set(variants
+          .filter((field) => (field.kind || 'json') === 'json' && classifyJsonOptionShape(field.type) === 'union')
+          .map((field) => field.type))];
+        for (const type of unionTypes) {
+          if (!jsonUnionTypeAudit.has(type)) jsonUnionTypeAudit.set(type, { count:0, examples:[] });
+          const audit = jsonUnionTypeAudit.get(type);
+          audit.count += 1;
+          if (audit.examples.length < 6) audit.examples.push(area + '/' + record.name + '.' + key);
+        }
         const kinds = [...new Set(variants.map((field) => field.kind || 'json'))];
         if (kinds.length > 1) {
           optionKindConflictCount += 1;
@@ -555,6 +565,7 @@ async function buildMetadata() {
   console.log('Option field kinds per overload: ' + JSON.stringify(optionKindCounts));
   console.log('JSON option type shapes: ' + JSON.stringify({ counts:jsonOptionShapeCounts, examples:jsonOptionShapeExamples }));
   console.log('Unique nested-object option fields: ' + JSON.stringify(nestedOptionFields));
+  console.log('Unique JSON union option fields by declaration type: ' + JSON.stringify([...jsonUnionTypeAudit].map(([type, audit]) => ({ type, ...audit })).sort((a, b) => b.count - a.count)));
   console.log('Unique method/option-key fields: ' + uniqueOptionFieldCount + '; repeated overload occurrences: ' + (optionFieldCount - uniqueOptionFieldCount) + '; keys with conflicting kinds: ' + optionKindConflictCount + '.');
   if (optionKindConflictExamples.length) console.log('Option kind conflict examples: ' + optionKindConflictExamples.join('; '));
   console.log('Optional parameters including options objects: ' + optionalParameterCount + '; optional positional parameters: ' + optionalPositionalParameterCount + '; rest parameters: ' + restParameterCount + '.');
