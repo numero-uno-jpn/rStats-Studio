@@ -82,6 +82,7 @@ test('nested option controls expose child settings and update the raw options ob
   await page.locator('.api-search input').fill('nls');
   await page.locator('.api-method').first().click();
   const control = page.locator('.api-option-field[data-option-key="control"]');
+  await control.locator('[data-option-enabled="control"]').check();
   await expect(control.locator('.api-option-nested')).toBeVisible();
   await control.locator('.api-option-nested summary').click();
   const maxiter = control.locator('.api-option-child[data-option-key="maxiter"] input[type="number"]');
@@ -100,6 +101,7 @@ test('clogit inline control exposes eps and iterMax', async ({ page }) => {
   await page.locator('.api-search input').fill('clogit');
   await page.locator('.api-method').filter({ hasText: /^clogit/ }).click();
   const control = page.locator('.api-option-field[data-option-key="control"]');
+  await control.locator('[data-option-enabled="control"]').check();
   await control.locator('.api-option-nested summary').click();
   await expect(control.locator('.api-option-child[data-option-key="eps"] input[type="number"]')).toBeVisible();
   await expect(control.locator('.api-option-child[data-option-key="iterMax"] input[type="number"]')).toBeVisible();
@@ -136,13 +138,17 @@ test('closed string aliases become selects while object unions remain JSON', asy
   await page.locator('.api-search input').fill('tTest');
   await page.locator('.api-method:visible').getByText('tTest', { exact: true }).click();
   await expect(page.locator('.api-method-heading h3')).toHaveText('tTest');
-  const alternative = page.locator('.api-option-field[data-option-key="alternative"] select');
+  const alternativeField = page.locator('.api-option-field[data-option-key="alternative"]');
+  await alternativeField.locator('[data-option-enabled="alternative"]').check();
+  const alternative = alternativeField.locator('select');
   await expect(alternative).toBeVisible();
   await expect(alternative.locator('option')).toHaveText(['Use library default','two.sided','less','greater','two','l','g']);
   await page.locator('.api-search input').fill('glm');
   await page.locator('.api-method:visible').getByText('glm', { exact: true }).click();
   await expect(page.locator('.api-method-heading h3')).toHaveText('glm');
-  await expect(page.locator('.api-option-field[data-option-key="link"] textarea')).toBeVisible();
+  const link = page.locator('.api-option-field[data-option-key="link"]');
+  await link.locator('[data-option-enabled="link"]').check();
+  await expect(link.locator('textarea')).toBeVisible();
 });
 
 test('Formula mode supports safe callbacks for numerical integration', async ({ page }) => {
@@ -178,6 +184,7 @@ test('literal-valued records use a key/value editor and preserve Formula parity'
   await page.locator('.api-search input').fill('modelMatrix');
   await page.locator('.api-method:visible').getByText('modelMatrix', { exact:true }).click();
   const contrasts = page.locator('.api-option-field[data-option-key="contrasts"]');
+  await contrasts.locator('[data-option-enabled="contrasts"]').check();
   await expect(contrasts.locator('.api-record-editor')).toBeVisible();
   await contrasts.locator('.api-array-add').click();
   const row = contrasts.locator('.api-record-item').last();
