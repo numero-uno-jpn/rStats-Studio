@@ -379,7 +379,7 @@ function formatMetaSummary(fit, localeCode, exponentiate) {
     [t('metaCommon'), fmt(fit['TE.common']), fmt(fit['lower.common']), fmt(fit['upper.common']), p(fit['pval.common'])].join('  |  '),
     [t('metaRandom'), fmt(fit['TE.random']), fmt(fit['lower.random']), fmt(fit['upper.random']), p(fit['pval.random'])].join('  |  '),
   ];
-  return [t('meta'), t('studies') + ': ' + fit.k + '  |  ' + t('tauMethod') + ': ' + fit.methodTau + '  |  ' + t('randomCiMethod') + ': ' + fit.methodRandomCi, header, ...rows, t('cochranQ') + ': ' + fmt(fit.Q) + '  |  ' + t('heterogeneityP') + ': ' + p(fit['pval.Q']) + '  |  ' + t('iSquared') + ': ' + fmt(fit.I2 * 100) + '%  |  ' + t('tauSquared') + ': ' + fmt(fit.tau2) + ' [' + fmt(fit['lower.tau2']) + ', ' + fmt(fit['upper.tau2']) + ']', ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
+  return [t('meta'), t('studies') + ': ' + fit.k + '  |  ' + t('tauMethod') + ': ' + fit.methodTau + '  |  ' + t('metaTauCiMethod') + ': ' + fit.methodTauCi + '  |  ' + t('randomCiMethod') + ': ' + fit.methodRandomCi, header, ...rows, t('cochranQ') + ': ' + fmt(fit.Q) + '  |  ' + t('heterogeneityP') + ': ' + p(fit['pval.Q']) + '  |  ' + t('iSquared') + ': ' + fmt(fit.I2 * 100) + '%  |  ' + t('tauSquared') + ': ' + fmt(fit.tau2) + ' [' + fmt(fit['lower.tau2']) + ', ' + fmt(fit['upper.tau2']) + ']', ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
 }
 function buildGlmFormula() {
   const response = dataset.value.variables.find((v) => v.id === glmResponseVariable.value);
