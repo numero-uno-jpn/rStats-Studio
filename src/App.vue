@@ -927,7 +927,7 @@ async function runAnalysis() {
     if (section.value === 'descriptives') {
       const variable = dataset.value.variables.find((v) => v.id === analysisVariable.value);
       if (!variable || !['number', 'integer'].includes(variable.type)) throw new Error(t('noNumeric'));
-      result = { kind: 'descriptives', values: summarize(getNumericValues(dataset.value, variable.name), rs) };
+      result = { kind: 'descriptives', values: summarize(dataset.value.rows.map((row) => row[variable.name]), rs) };
     } else if (section.value === 'ttests') {
       const outcome = dataset.value.variables.find((v) => v.id === outcomeVariable.value);
       const grouping = dataset.value.variables.find((v) => v.id === groupVariable.value);
