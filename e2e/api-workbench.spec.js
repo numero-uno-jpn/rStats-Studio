@@ -260,17 +260,16 @@ test('poissonTest accepts scalar and vector totals through the engine', async ({
 
 test('numeric literal unions preserve numeric values in the typed select', async ({ page }) => {
   await openApiWorkbench(page);
-  await page.locator('.api-area-select select').selectOption('tests');
-  await page.locator('.api-search input').fill('survfit');
-  await page.getByRole('button', { name:'survfit Guided' }).click();
-  const ctype = page.locator('.api-option-field[data-option-key="ctype"]');
-  await ctype.locator('[data-option-enabled="ctype"]').check();
-  const select = ctype.locator('select');
-  await expect(select.locator('option')).toHaveText(['Use library default','1','2']);
-  await select.selectOption('2');
-  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ ctype:2 });
+  await page.locator('.api-area-select select').selectOption('regression');
+  await page.locator('.api-search input').fill('psiHuber');
+  await page.locator('.api-method').filter({ hasText: /^psiHuber\\s/ }).click();
+  const deriv = page.locator('.api-option-field[data-option-key="deriv"]');
+  await deriv.locator('[data-option-enabled="deriv"]').check();
+  const select = deriv.locator('select');
+  await expect(select.locator('option')).toHaveText(['Use library default','0','1']);
+  await select.selectOption('1');
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ deriv:1 });
 });
-
 
 test('boolean-or-vector options preserve the selected primitive branch', async ({ page }) => {
   await openApiWorkbench(page);
