@@ -147,6 +147,28 @@ async function renderChart() {
       xScaleValues = rocData.layers.curve.map((point) => Number(point.x));
       yScaleValues = rocData.layers.curve.map((point) => Number(point.y));
       chartSummary.value = t.value('auc') + ': ' + Number(rocData.meta.auc).toFixed(3);
+    } else if (chartType.value === 'ccf') {
+      if (!xVariable.value || !yVariable.value || xVariable.value.id === yVariable.value.id) throw new Error(t.value('chartNeedsTwoNumeric'));
+      const xValues = data.map((row) => row[xVariable.value.name] === null ? NaN : Number(row[xVariable.value.name]));
+      const yValues = data.map((row) => row[yVariable.value.name] === null ? NaN : Number(row[yVariable.value.name]));
+      if (xValues.filter(Number.isFinite).length < 2 || yValues.filter(Number.isFinite).length < 2) throw new Error(t.value('chartNeedsTwoObservations'));
+      const lagValue = Number(lagMax.value);
+      const lagOption = Number.isInteger(lagValue) && lagValue > 0 ? { lagMax: lagValue } : {};
+      if (!rStatsTimeseriesModule) rStatsTimeseriesModule = await loadRStatsArea('timeseries');
+      if (!rStatsPlotModule) rStatsPlotModule = await loadRStatsPlot();
+      const fit = rStatsTimeseriesModule.ccf(xValues, yValues, { type: acfType.value, naAction: naAction.value, ...lagOption });
+      const correlationData = rStatsPlotModule.acfPlotData(fit);
+      marks = [
+        Plot.areaY(correlationData.layers.band, { x: 'lag', y1: 'lower', y2: 'upper', fill: 'currentColor', fillOpacity: 0.12 }),
+        Plot.ruleX(correlationData.layers.bars, { x: 'lag', y1: 0, y2: 'acf', stroke: 'currentColor' }),
+        Plot.ruleY([0]),
+      ];
+      xLabel = t.value('lag');
+      yLabel = acfType.value === 'covariance' ? t.value('crossCovariance') : t.value('crossCorrelation');
+      xScaleValues = correlationData.layers.bars.map((point) => Number(point.lag));
+      yScaleValues = correlationData.layers.bars.map((point) => Number(point.acf)).concat(correlationData.layers.band.flatMap((point) => [Number(point.lower), Number(point.upper)]));
+      needsNumericX = true;
+      chartSummary.value = t.value('observationsUsed') + ': ' + fit.nUsed;
     } else if (chartType.value === 'acf' || chartType.value === 'pacf') {
       if (!xVariable.value) throw new Error(t.value('chartNeedsNumericX'));
       const values = data.map((row) => row[xVariable.value.name] === null ? NaN : Number(row[xVariable.value.name]));
@@ -247,7 +269,7 @@ async function renderChart() {
     const validateScale = (values, scale, axis) => {
       if (scale === 'log' && values.some((value) => Number.isFinite(value) && value <= 0)) throw new Error(t.value('chartLogScalePositive').replace('{axis}', axis));
     };
-    if (!['roc', 'acf', 'pacf'].includes(chartType.value)) {
+    if (!['roc', 'acf', 'pacf', 'ccf'].includes(chartType.value)) {
       validateScale(xScaleValues, xScale.value, t.value('xAxis'));
       validateScale(yScaleValues, yScale.value, t.value('yAxis'));
     }
@@ -258,12 +280,12 @@ async function renderChart() {
       marginLeft: 58,
       marginBottom: 52,
       grid: true,
-      x: { label: xLabel, ...(needsNumericX ? { nice: true, type: ['roc', 'acf', 'pacf'].includes(chartType.value) ? 'linear' : xScale.value } : {}) },
+      x: { label: xLabel, ...(needsNumericX ? { nice: true, type: ['roc', 'acf', 'pacf', 'ccf'].includes(chartType.value) ? 'linear' : xScale.value } : {}) },
       y: { label: yLabel, nice: true, type: ['roc', 'acf', 'pacf'].includes(chartType.value) ? 'linear' : yScale.value },
       marks,
     });
     svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', t.value('chartTitle') + ': ' + t.value(chartType.value === 'bar' ? 'barChart' : chartType.value === 'box' ? 'boxplot' : chartType.value === 'scatter' ? 'scatterplot' : chartType.value === 'line' ? 'lineChart' : chartType.value === 'density' ? 'densityPlot' : chartType.value === 'ecdf' ? 'ecdfPlot' : chartType.value === 'qq' ? 'qqPlot' : chartType.value === 'roc' ? 'rocPlot' : chartType.value === 'acf' ? 'acfPlot' : chartType.value === 'pacf' ? 'pacfPlot' : 'histogram'));
+    svg.setAttribute('aria-label', t.value('chartTitle') + ': ' + t.value(chartType.value === 'bar' ? 'barChart' : chartType.value === 'box' ? 'boxplot' : chartType.value === 'scatter' ? 'scatterplot' : chartType.value === 'line' ? 'lineChart' : chartType.value === 'density' ? 'densityPlot' : chartType.value === 'ecdf' ? 'ecdfPlot' : chartType.value === 'qq' ? 'qqPlot' : chartType.value === 'roc' ? 'rocPlot' : chartType.value === 'acf' ? 'acfPlot' : chartType.value === 'pacf' ? 'pacfPlot' : chartType.value === 'ccf' ? 'ccfPlot' : 'histogram'));
     host.value.replaceChildren(svg);
     chartStatus.value = 'ready';
   } catch (error) {
@@ -299,22 +321,22 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
       <button class="button button-secondary" :disabled="chartStatus !== 'ready'" @click="downloadChart">{{ t('downloadChart') }}</button>
     </div>
     <div class="chart-controls">
-      <label><span>{{ t('chartType') }}</span><select v-model="chartType"><option value="histogram">{{ t('histogram') }}</option><option value="density">{{ t('densityPlot') }}</option><option value="ecdf">{{ t('ecdfPlot') }}</option><option value="qq">{{ t('qqPlot') }}</option><option value="bar">{{ t('barChart') }}</option><option value="box">{{ t('boxplot') }}</option><option value="scatter">{{ t('scatterplot') }}</option><option value="line">{{ t('lineChart') }}</option><option value="roc">{{ t('rocPlot') }}</option><option value="acf">{{ t('acfPlot') }}</option><option value="pacf">{{ t('pacfPlot') }}</option></select></label>
-      <label v-if="chartType !== 'box'"><span>{{ t(chartType === 'roc' ? 'rocOutcome' : ['acf','pacf'].includes(chartType) ? 'seriesVariable' : 'xAxis') }}</span><select v-model="xVariableId"><option v-for="v in (chartType === 'bar' ? barVariables : chartType === 'roc' ? categoricalVariables : numericVariables)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
-      <label v-if="['scatter','line','box','roc'].includes(chartType)"><span>{{ t(chartType === 'roc' ? 'rocPredictor' : 'yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+      <label><span>{{ t('chartType') }}</span><select v-model="chartType"><option value="histogram">{{ t('histogram') }}</option><option value="density">{{ t('densityPlot') }}</option><option value="ecdf">{{ t('ecdfPlot') }}</option><option value="qq">{{ t('qqPlot') }}</option><option value="bar">{{ t('barChart') }}</option><option value="box">{{ t('boxplot') }}</option><option value="scatter">{{ t('scatterplot') }}</option><option value="line">{{ t('lineChart') }}</option><option value="roc">{{ t('rocPlot') }}</option><option value="acf">{{ t('acfPlot') }}</option><option value="pacf">{{ t('pacfPlot') }}</option><option value="ccf">{{ t('ccfPlot') }}</option></select></label>
+      <label v-if="chartType !== 'box'"><span>{{ t(chartType === 'roc' ? 'rocOutcome' : chartType === 'ccf' ? 'seriesX' : ['acf','pacf'].includes(chartType) ? 'seriesVariable' : 'xAxis') }}</span><select v-model="xVariableId"><option v-for="v in (chartType === 'bar' ? barVariables : chartType === 'roc' ? categoricalVariables : numericVariables)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+      <label v-if="['scatter','line','box','roc','ccf'].includes(chartType)"><span>{{ t(chartType === 'roc' ? 'rocPredictor' : chartType === 'ccf' ? 'seriesY' : 'yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
       <label v-if="['box', 'scatter', 'line'].includes(chartType)"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
-      <label v-if="['acf','pacf'].includes(chartType)"><span>{{ t('lagMax') }}</span><input v-model.number="lagMax" type="number" min="1" :max="Math.max(1, dataset.rows.length - 1)" :placeholder="t('automatic')"></label>
-      <label v-if="chartType === 'acf'"><span>{{ t('acfType') }}</span><select v-model="acfType"><option value="correlation">{{ t('correlation') }}</option><option value="covariance">{{ t('autocovariance') }}</option></select></label>
-      <label v-if="['acf','pacf'].includes(chartType)"><span>{{ t('missingValues') }}</span><select v-model="naAction"><option value="fail">{{ t('missingFail') }}</option><option value="pass">{{ t('missingPairwise') }}</option></select></label>
+      <label v-if="['acf','pacf','ccf'].includes(chartType)"><span>{{ t('lagMax') }}</span><input v-model.number="lagMax" type="number" min="1" :max="Math.max(1, dataset.rows.length - 1)" :placeholder="t('automatic')"></label>
+      <label v-if="['acf','ccf'].includes(chartType)"><span>{{ t('acfType') }}</span><select v-model="acfType"><option value="correlation">{{ t('correlation') }}</option><option value="covariance">{{ t(chartType === 'ccf' ? 'crossCovariance' : 'autocovariance') }}</option></select></label>
+      <label v-if="['acf','pacf','ccf'].includes(chartType)"><span>{{ t('missingValues') }}</span><select v-model="naAction"><option value="fail">{{ t('missingFail') }}</option><option value="pass">{{ t('missingPairwise') }}</option></select></label>
       <label v-if="chartType === 'roc' && responseLevels.length"><span>{{ t('positiveClass') }}</span><select v-model="positiveLevel"><option v-for="level in responseLevels" :key="level" :value="level">{{ level }}</option></select></label>
       <label v-if="chartType === 'roc'"><span>{{ t('rocDirection') }}</span><select v-model="rocDirection"><option value="auto">{{ t('directionAuto') }}</option><option value="higher">{{ t('casesHigher') }}</option><option value="lower">{{ t('casesLower') }}</option></select></label>
       <label v-if="chartType === 'scatter'" class="chart-checkbox"><input v-model="showTrend" type="checkbox"> <span>{{ t('showLinearFit') }}</span></label>
-      <label v-if="!['bar', 'box', 'roc', 'acf', 'pacf'].includes(chartType)"><span>{{ t('xScale') }}</span><select v-model="xScale"><option value="linear">{{ t('scaleLinear') }}</option><option value="log">{{ t('scaleLog') }}</option><option value="sqrt">{{ t('scaleSqrt') }}</option><option value="symlog">{{ t('scaleSymlog') }}</option></select></label>
-      <label v-if="!['roc','acf','pacf'].includes(chartType)"><span>{{ t('yScale') }}</span><select v-model="yScale"><option value="linear">{{ t('scaleLinear') }}</option><option value="log">{{ t('scaleLog') }}</option><option value="sqrt">{{ t('scaleSqrt') }}</option><option value="symlog">{{ t('scaleSymlog') }}</option></select></label>
+      <label v-if="!['bar', 'box', 'roc', 'acf', 'pacf', 'ccf'].includes(chartType)"><span>{{ t('xScale') }}</span><select v-model="xScale"><option value="linear">{{ t('scaleLinear') }}</option><option value="log">{{ t('scaleLog') }}</option><option value="sqrt">{{ t('scaleSqrt') }}</option><option value="symlog">{{ t('scaleSymlog') }}</option></select></label>
+      <label v-if="!['roc','acf','pacf','ccf'].includes(chartType)"><span>{{ t('yScale') }}</span><select v-model="yScale"><option value="linear">{{ t('scaleLinear') }}</option><option value="log">{{ t('scaleLog') }}</option><option value="sqrt">{{ t('scaleSqrt') }}</option><option value="symlog">{{ t('scaleSymlog') }}</option></select></label>
     </div>
     <p v-if="chartSummary" class="chart-summary">{{ chartSummary }}</p>
     <div ref="host" class="chart-plot" :aria-busy="chartStatus==='loading'"></div>
     <p v-if="chartError" class="chart-error" role="alert">{{ chartError }}</p>
-    <p v-else class="chart-hint">{{ ['acf','pacf'].includes(chartType) ? t('timeOrderHint') : t('chartHint') }}</p>
+    <p v-else class="chart-hint">{{ ['acf','pacf','ccf'].includes(chartType) ? t('timeOrderHint') : t('chartHint') }}</p>
   </section>
 </template>
