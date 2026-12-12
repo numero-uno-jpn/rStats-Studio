@@ -95,7 +95,7 @@ const spectrumNaAction = ref('fail'), spectrumLogY = ref(false), spectrumCpgramE
 const spectrumSmoothingMode = ref('spans'), spectrumSpans = ref('3,3'), spectrumKernelType = ref('modified.daniell'), spectrumKernelM = ref('1,1'), spectrumKernelR = ref(2), spectrumKernelCoefficients = ref('0.5,0.25');
 const spectrumArMethod = ref('yule-walker'), spectrumArOrder = ref(''), spectrumNFreq = ref(256);
 const forecastCompareDefaultMethods = ['meanf','rwf','naive','snaive','ses','holt','hw','thetaf','stlf','tslm'];
-const forecastCompareAvailableMethods = [...forecastCompareDefaultMethods,'ets','croston','croston-sba','croston-sbj'];
+const forecastCompareAvailableMethods = [...forecastCompareDefaultMethods,'ets','arima','auto-arima','croston','croston-sba','croston-sbj'];
 const forecastCompareModels = ref([...forecastCompareDefaultMethods]);
 const forecastCompareValueVariable = ref(''), forecastCompareOrderVariable = ref('');
 const forecastCompareFrequency = ref(12), forecastCompareHorizon = ref(3), forecastCompareInitialWindow = ref(30), forecastCompareLevel = ref(95);
@@ -138,6 +138,9 @@ const arimaFrequency = ref(12), arimaHorizon = ref(12), arimaLevel = ref(95);
 const arimaMethod = ref('CSS-ML'), arimaIncludeMean = ref(true), arimaIncludeDrift = ref(false);
 const arimaLambda = ref('none'), arimaBiasAdj = ref(false);
 const arimaMode = ref('manual');
+const arimaApproximation = ref(false), arimaSeasonal = ref(true), arimaAlpha = ref(0.05);
+const arimaStartP = ref(2), arimaStartQ = ref(2), arimaStartSeasonalP = ref(1), arimaStartSeasonalQ = ref(1);
+const arimaAutoD = ref(''), arimaAutoSeasonalD = ref(''), arimaIncludeConstant = ref('auto');
 const arimaIc = ref('aicc'), arimaStepwise = ref(true), arimaNmodels = ref(94);
 const arimaMaxP = ref(5), arimaMaxQ = ref(5), arimaMaxSeasonalP = ref(2), arimaMaxSeasonalQ = ref(2), arimaMaxOrder = ref(5);
 const arimaMaxD = ref(2), arimaMaxSeasonalD = ref(1), arimaTest = ref('kpss'), arimaSeasonalTest = ref('seas');
@@ -727,6 +730,23 @@ function loadForecastComparisonExample() {
   forecastCompareTslmTrend.value = true; forecastCompareTslmSeason.value = true;
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
+function loadArimaComparisonExample() {
+  dataset.value = { ...createArimaSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  forecastCompareValueVariable.value = 'value'; forecastCompareOrderVariable.value = 'period';
+  forecastCompareFrequency.value = 12; forecastCompareHorizon.value = 6; forecastCompareInitialWindow.value = 36; forecastCompareLevel.value = 95;
+  forecastCompareModels.value = ['naive','arima','auto-arima']; forecastCompareReference.value = 'naive';
+  forecastCompareAlternative.value = 'two.sided'; forecastComparePower.value = 2;
+  arimaP.value = 1; arimaD.value = 0; arimaQ.value = 0; arimaSeasonalP.value = 0; arimaSeasonalD.value = 0; arimaSeasonalQ.value = 0;
+  arimaMethod.value = 'ML'; arimaIncludeMean.value = true; arimaIncludeDrift.value = false; arimaIncludeConstant.value = 'auto';
+  arimaLambda.value = 'none'; arimaBiasAdj.value = false; arimaIc.value = 'aicc'; arimaStepwise.value = true; arimaNmodels.value = 20;
+  arimaMaxP.value = 2; arimaMaxQ.value = 2; arimaMaxSeasonalP.value = 1; arimaMaxSeasonalQ.value = 1; arimaMaxOrder.value = 4;
+  arimaMaxD.value = 1; arimaMaxSeasonalD.value = 1; arimaTest.value = 'kpss'; arimaSeasonalTest.value = 'seas';
+  arimaStationary.value = false; arimaAllowMean.value = true; arimaAllowDrift.value = true; arimaApproximation.value = false;
+  arimaSeasonal.value = true; arimaAlpha.value = 0.05; arimaStartP.value = 1; arimaStartQ.value = 1;
+  arimaStartSeasonalP.value = 1; arimaStartSeasonalQ.value = 1; arimaAutoD.value = ''; arimaAutoSeasonalD.value = '';
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
 function loadEtsComparisonExample() {
   dataset.value = { ...createEtsSampleDataset(), revision: dataset.value.revision + 1 };
   applyDatasetDefaults(dataset.value);
@@ -1237,7 +1257,9 @@ async function runAnalysis() {
         ...(selectedMethods.includes('tslm')&&forecastCompareTslmSeason.value?[frequency+2]:[]),
         ...(selectedMethods.includes('tslm')&&!forecastCompareTslmSeason.value&&forecastCompareTslmTrend.value?[3]:[]),
         ...(selectedMethods.includes('tslm')&&!forecastCompareTslmSeason.value&&!forecastCompareTslmTrend.value?[2]:[]),
-        ...(selectedMethods.includes('ets')&&String(etsModel.value).toUpperCase()[2]!=='N'&&frequency>1?[2*frequency]:[]));
+        ...(selectedMethods.includes('ets')&&String(etsModel.value).toUpperCase()[2]!=='N'&&frequency>1?[2*frequency]:[]),
+        ...(selectedMethods.includes('arima')&&arimaSeasonalP.value+arimaSeasonalD.value+arimaSeasonalQ.value>0&&frequency>1?[2*frequency+1]:[]),
+        ...(selectedMethods.includes('auto-arima')&&arimaSeasonal.value&&arimaMaxSeasonalD.value>0&&frequency>1?[2*frequency+1]:[]));
       if (initialWindow<minimumWindow || (selectedMethods.includes('stlf')&&frequency<=1) || (selectedMethods.includes('hw')&&frequency<=1) ||
         (selectedMethods.includes('tslm')&&forecastCompareTslmSeason.value&&frequency<=1)) throw new Error(t('forecastCompareInvalidOptions'));
       const etsEnabled=selectedMethods.includes('ets');
@@ -1248,6 +1270,22 @@ async function runAnalysis() {
         gamma:etsGamma.value===''?undefined:Number(etsGamma.value),phi:etsPhi.value===''?undefined:Number(etsPhi.value)};
       const etsNpathsValue=etsNpaths.value===''?undefined:Number(etsNpaths.value);
       const etsSeedValue=etsSeed.value===''?undefined:Number(etsSeed.value);
+      const usesArima=selectedMethods.some(id=>id==='arima'||id==='auto-arima');
+      const fixedArimaOrders=[arimaP.value,arimaD.value,arimaQ.value,arimaSeasonalP.value,arimaSeasonalD.value,arimaSeasonalQ.value].map(Number);
+      const autoArimaNumbers=[arimaNmodels.value,arimaMaxP.value,arimaMaxQ.value,arimaMaxSeasonalP.value,arimaMaxSeasonalQ.value,arimaMaxOrder.value,arimaMaxD.value,arimaMaxSeasonalD.value,
+        arimaStartP.value,arimaStartQ.value,arimaStartSeasonalP.value,arimaStartSeasonalQ.value].map(Number);
+      const autoD=String(arimaAutoD.value).trim()===''?undefined:Number(arimaAutoD.value);
+      const autoSeasonalD=String(arimaAutoSeasonalD.value).trim()===''?undefined:Number(arimaAutoSeasonalD.value);
+      if(usesArima&&values.some(v=>!Number.isFinite(v))) throw new Error(t('tscvArimaMissingNotSupported'));
+      if(selectedMethods.includes('arima')&&(fixedArimaOrders.some(v=>!Number.isInteger(v)||v<0)||
+        (frequency===1&&fixedArimaOrders.slice(3).some(v=>v>0)))) throw new Error(t('arimaInvalidOrders'));
+      if(selectedMethods.includes('auto-arima')&&(autoArimaNumbers.some(v=>!Number.isInteger(v)||v<0)||autoArimaNumbers[0]<1||
+        !(Number(arimaAlpha.value)>=0.01&&Number(arimaAlpha.value)<=0.1)||
+        (autoD!==undefined&&(!Number.isInteger(autoD)||autoD<0))||
+        (autoSeasonalD!==undefined&&(!Number.isInteger(autoSeasonalD)||autoSeasonalD<0))||
+        (arimaSeasonal.value&&frequency===1&&arimaMaxSeasonalD.value>0))) throw new Error(t('tscvInvalidAutoOptions'));
+      if(usesArima&&arimaLambda.value==='auto'&&values.some(v=>v<=0)) throw new Error(t('etsLambdaNeedsPositive'));
+      if(usesArima&&arimaIncludeConstant.value!=='auto'&&!['yes','no'].includes(arimaIncludeConstant.value)) throw new Error(t('forecastCompareInvalidOptions'));
       if(etsEnabled&&(!/^[AMZ][ANMZ][ANMZ]$/.test(etsModelCode)||
         (etsDamped.value==='yes'&&etsModelCode[1]==='N')||
         (etsModelCode.includes('M')&&values.some(v=>Number.isFinite(v)&&v<=0))||
@@ -1262,6 +1300,19 @@ async function runAnalysis() {
       const timeSeriesApi=await loadRStatsTimeSeries();
       const methodOptions=(id,h) => {
         if(id==='tslm') return {frequency,trend:forecastCompareTslmTrend.value,season:forecastCompareTslmSeason.value};
+        if(id==='arima') return {frequency,order:fixedArimaOrders.slice(0,3),seasonal:fixedArimaOrders.slice(3),
+          method:arimaMethod.value,includeMean:arimaIncludeMean.value,includeDrift:arimaIncludeDrift.value,
+          ...(arimaIncludeConstant.value==='auto'?{}:{includeConstant:arimaIncludeConstant.value==='yes'}),
+          ...(arimaLambda.value==='auto'?{lambda:'auto'}:{}),biasadj:arimaBiasAdj.value};
+        if(id==='auto-arima') return {frequency,ic:arimaIc.value,stepwise:arimaStepwise.value,nmodels:Number(arimaNmodels.value),
+          approximation:arimaApproximation.value,seasonal:arimaSeasonal.value,maxP:Number(arimaMaxP.value),maxQ:Number(arimaMaxQ.value),
+          maxSeasonalP:Number(arimaMaxSeasonalP.value),maxSeasonalQ:Number(arimaMaxSeasonalQ.value),maxOrder:Number(arimaMaxOrder.value),
+          maxD:Number(arimaMaxD.value),maxSeasonalD:Number(arimaMaxSeasonalD.value),startP:Number(arimaStartP.value),startQ:Number(arimaStartQ.value),
+          startSeasonalP:Number(arimaStartSeasonalP.value),startSeasonalQ:Number(arimaStartSeasonalQ.value),test:arimaTest.value,
+          seasonalTest:arimaSeasonalTest.value,alpha:Number(arimaAlpha.value),stationary:arimaStationary.value,
+          allowmean:arimaAllowMean.value,allowdrift:arimaAllowDrift.value,
+          ...(autoD===undefined?{}:{d:autoD}),...(autoSeasonalD===undefined?{}:{D:autoSeasonalD}),
+          ...(arimaLambda.value==='auto'?{lambda:'auto'}:{}),biasadj:arimaBiasAdj.value};
         if(id==='ets') return {frequency,model:etsModelCode,ic:etsIc.value,nmse:etsNmseValue,optCrit:etsOptCrit.value,
           additiveOnly:etsAdditiveOnly.value,allowMultiplicativeTrend:etsAllowMultiplicativeTrend.value,restrict:etsRestrict.value,biasadj:etsForecastBiasAdj.value,
           ...(etsDamped.value==='auto'?{}:{damped:etsDamped.value==='yes'}),...(etsLambdaValue===undefined?{}:{lambda:etsLambdaValue}),
@@ -1289,15 +1340,18 @@ async function runAnalysis() {
       };
       const methodRuns=[];
       for(const id of selectedMethods){
-        const forecastFunction=(id==='tslm'||id==='ets')?null:(id.startsWith('croston')?timeSeriesApi.croston:timeSeriesApi[id]);
+        const forecastFunction=(id==='tslm'||id==='ets'||id==='arima'||id==='auto-arima')?null:(id.startsWith('croston')?timeSeriesApi.croston:timeSeriesApi[id]);
         let initialFit=null;
         const errors=timeSeriesApi.tsCV(values,(training,h)=>{
           if(training.length<initialWindow)return Array.from({length:h},()=>NaN);
           const fit=id==='tslm'?timeSeriesApi.tslm(training,methodOptions(id,h)):
-            id==='ets'?timeSeriesApi.ets(training,methodOptions(id,h)):forecastFunction(training,methodOptions(id,h));
+            id==='ets'?timeSeriesApi.ets(training,methodOptions(id,h)):
+            id==='arima'?timeSeriesApi.forecastArima(training,methodOptions(id,h)):
+            id==='auto-arima'?timeSeriesApi.autoArima(training,methodOptions(id,h)):forecastFunction(training,methodOptions(id,h));
           if(training.length===initialWindow)initialFit=fit;
           return id==='tslm'?fit.forecast(h,[level]).mean:
-            id==='ets'?timeSeriesApi.forecastEts(fit,etsForecastOptions(h)).mean:fit.mean;
+            id==='ets'?timeSeriesApi.forecastEts(fit,etsForecastOptions(h)).mean:
+            (id==='arima'||id==='auto-arima')?timeSeriesApi.forecastFromArima(fit,{h,level:[level],biasadj:arimaBiasAdj.value}).mean:fit.mean;
         },{h:horizon});
         let forecast=null,forecastError='';
         try{
@@ -1307,6 +1361,9 @@ async function runAnalysis() {
           }else if(id==='ets'){
             const fit=timeSeriesApi.ets(values,methodOptions(id,horizon));
             forecast=timeSeriesApi.forecastEts(fit,etsForecastOptions(horizon));
+          }else if(id==='arima'||id==='auto-arima'){
+            const fit=id==='arima'?timeSeriesApi.forecastArima(values,methodOptions(id,horizon)):timeSeriesApi.autoArima(values,methodOptions(id,horizon));
+            forecast=timeSeriesApi.forecastFromArima(fit,{h:horizon,level:[level],biasadj:arimaBiasAdj.value});
           }else forecast=forecastFunction(values,methodOptions(id,horizon));
         }catch(error){forecastError=error.message||String(error);}
         const accuracyByHorizon=Array.from({length:horizon},(_,k)=>{
@@ -1970,6 +2027,58 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
             <div class="form-field"><label for="fc-croston-alpha">{{ t('forecastCompareCrostonAlpha') }}</label><input id="fc-croston-alpha" v-model.number="forecastCompareCrostonAlpha" type="number" min="0" max="1" step="0.01"></div>
             <p class="form-hint">{{ t('forecastCompareCrostonHint') }}</p>
           </template>
+          <template v-if="forecastCompareModels.includes('arima') || forecastCompareModels.includes('auto-arima')">
+            <template v-if="forecastCompareModels.includes('arima')">
+              <div class="form-grid three-columns">
+                <div class="form-field"><label for="fc-arima-p">p</label><input id="fc-arima-p" v-model.number="arimaP" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-d">d</label><input id="fc-arima-d" v-model.number="arimaD" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-q">q</label><input id="fc-arima-q" v-model.number="arimaQ" type="number" min="0" step="1"></div>
+              </div>
+              <div class="form-grid three-columns">
+                <div class="form-field"><label for="fc-arima-sp">P</label><input id="fc-arima-sp" v-model.number="arimaSeasonalP" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-sd">D</label><input id="fc-arima-sd" v-model.number="arimaSeasonalD" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-sq">Q</label><input id="fc-arima-sq" v-model.number="arimaSeasonalQ" type="number" min="0" step="1"></div>
+              </div>
+              <div class="form-field"><label for="fc-arima-method">{{ t('arimaMethod') }}</label><select id="fc-arima-method" v-model="arimaMethod"><option value="CSS-ML">CSS-ML</option><option value="ML">ML</option><option value="CSS">CSS</option></select></div>
+              <label class="checkbox-field"><input v-model="arimaIncludeMean" type="checkbox"> {{ t('arimaIncludeMean') }}</label>
+              <label class="checkbox-field"><input v-model="arimaIncludeDrift" type="checkbox"> {{ t('arimaIncludeDrift') }}</label>
+              <div class="form-field"><label for="fc-arima-constant">{{ t('forecastCompareArimaConstant') }}</label><select id="fc-arima-constant" v-model="arimaIncludeConstant"><option value="auto">{{ t('automatic') }}</option><option value="yes">{{ t('yes') }}</option><option value="no">{{ t('no') }}</option></select></div>
+            </template>
+            <template v-if="forecastCompareModels.includes('auto-arima')">
+              <div class="form-field"><label for="fc-arima-ic">{{ t('arimaInformationCriterion') }}</label><select id="fc-arima-ic" v-model="arimaIc"><option value="aicc">AICc</option><option value="aic">AIC</option><option value="bic">BIC</option></select></div>
+              <label class="checkbox-field"><input v-model="arimaStepwise" type="checkbox"> {{ t('arimaStepwise') }}</label>
+              <label class="checkbox-field"><input v-model="arimaApproximation" type="checkbox"> {{ t('arimaApproximation') }}</label>
+              <label class="checkbox-field"><input v-model="arimaSeasonal" type="checkbox"> {{ t('forecastCompareArimaSeasonal') }}</label>
+              <div class="form-grid three-columns">
+                <div class="form-field"><label for="fc-arima-nmodels">{{ t('arimaSearchLimit') }}</label><input id="fc-arima-nmodels" v-model.number="arimaNmodels" type="number" min="1" step="1"></div>
+                <div class="form-field"><label for="fc-arima-alpha">{{ t('forecastCompareArimaAlpha') }}</label><input id="fc-arima-alpha" v-model.number="arimaAlpha" type="number" min="0.01" max="0.1" step="0.01"></div>
+                <div class="form-field"><label for="fc-arima-d-auto">{{ t('forecastCompareArimaFixedD') }}</label><input id="fc-arima-d-auto" v-model="arimaAutoD" type="number" min="0" step="1" :placeholder="t('automatic')"></div>
+                <div class="form-field"><label for="fc-arima-D-auto">{{ t('forecastCompareArimaFixedSeasonalD') }}</label><input id="fc-arima-D-auto" v-model="arimaAutoSeasonalD" type="number" min="0" step="1" :placeholder="t('automatic')"></div>
+                <div class="form-field"><label for="fc-arima-start-p">start p</label><input id="fc-arima-start-p" v-model.number="arimaStartP" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-start-q">start q</label><input id="fc-arima-start-q" v-model.number="arimaStartQ" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-start-P">start P</label><input id="fc-arima-start-P" v-model.number="arimaStartSeasonalP" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-start-Q">start Q</label><input id="fc-arima-start-Q" v-model.number="arimaStartSeasonalQ" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-max-p">max p</label><input id="fc-arima-max-p" v-model.number="arimaMaxP" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-max-q">max q</label><input id="fc-arima-max-q" v-model.number="arimaMaxQ" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-max-P">max P</label><input id="fc-arima-max-P" v-model.number="arimaMaxSeasonalP" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-max-Q">max Q</label><input id="fc-arima-max-Q" v-model.number="arimaMaxSeasonalQ" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-max-order">{{ t('arimaMaxOrder') }}</label><input id="fc-arima-max-order" v-model.number="arimaMaxOrder" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-max-d">{{ t('arimaMaxDifferencing') }}</label><input id="fc-arima-max-d" v-model.number="arimaMaxD" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-max-D">{{ t('arimaMaxSeasonalDifferencing') }}</label><input id="fc-arima-max-D" v-model.number="arimaMaxSeasonalD" type="number" min="0" step="1"></div>
+              </div>
+              <div class="form-grid two-columns">
+                <div class="form-field"><label for="fc-arima-test">{{ t('arimaUnitRootTest') }}</label><select id="fc-arima-test" v-model="arimaTest"><option value="kpss">KPSS</option><option value="adf">ADF</option><option value="pp">Phillips-Perron</option></select></div>
+                <div class="form-field"><label for="fc-arima-seasonal-test">{{ t('arimaSeasonalTest') }}</label><select id="fc-arima-seasonal-test" v-model="arimaSeasonalTest"><option value="seas">Seasonal strength</option><option value="ocsb">OCSB</option></select></div>
+              </div>
+              <label class="checkbox-field"><input v-model="arimaStationary" type="checkbox"> {{ t('arimaStationary') }}</label>
+              <label class="checkbox-field"><input v-model="arimaAllowMean" type="checkbox"> {{ t('arimaAllowMean') }}</label>
+              <label class="checkbox-field"><input v-model="arimaAllowDrift" type="checkbox"> {{ t('arimaAllowDrift') }}</label>
+            </template>
+            <div class="form-field"><label for="fc-arima-lambda">{{ t('arimaBoxCox') }}</label><select id="fc-arima-lambda" v-model="arimaLambda"><option value="none">{{ t('none') }}</option><option value="auto">{{ t('automatic') }}</option></select></div>
+            <label class="checkbox-field"><input v-model="arimaBiasAdj" type="checkbox"> {{ t('arimaBiasAdj') }}</label>
+            <p class="form-hint">{{ t('forecastCompareArimaHint') }}</p>
+          </template>
+          <button type="button" class="secondary-button" @click="loadArimaComparisonExample">{{ t('forecastCompareArimaExample') }}</button>
           <template v-if="forecastCompareModels.includes('ets')">
             <div class="form-field"><label for="fc-ets-model">{{ t('etsModel') }}</label><select id="fc-ets-model" v-model="etsModel"><option value="ZZZ">ZZZ — {{ t('etsAutomatic') }}</option><option v-for="model in etsModelChoices.filter(value => value !== 'ZZZ')" :key="model" :value="model">{{ model }}</option></select></div>
             <div class="form-field"><label for="fc-ets-damped">{{ t('etsDamped') }}</label><select id="fc-ets-damped" v-model="etsDamped"><option value="auto">{{ t('automatic') }}</option><option value="yes">{{ t('yes') }}</option><option value="no">{{ t('no') }}</option></select></div>
@@ -2012,6 +2121,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           </template>
           <p class="form-hint">{{ t('forecastCompareHint') }}</p>
           <button type="button" class="secondary-button" @click="loadForecastComparisonExample">{{ t('forecastCompareLoadExample') }}</button>
+          <button type="button" class="secondary-button" @click="loadArimaComparisonExample">{{ t('forecastCompareArimaExample') }}</button>
           <button type="button" class="secondary-button" @click="loadEtsComparisonExample">{{ t('forecastCompareEtsExample') }}</button>
           <button type="button" class="secondary-button" @click="loadTslmExample">{{ t('forecastCompareTslmExample') }}</button>
           <button type="button" class="secondary-button" @click="loadCrostonExample">{{ t('forecastCompareIntermittentExample') }}</button>

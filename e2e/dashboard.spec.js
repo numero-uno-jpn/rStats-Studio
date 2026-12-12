@@ -887,3 +887,27 @@ test('ETS joins rolling-origin comparison and preserves engine prediction interv
   await expect(results).toContainText('予測モデルの比較');
   await page.locator('#locale-select').selectOption('en');
 });
+
+
+test('fixed and automatic ARIMA join rolling-origin comparison with prediction intervals', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.goto('/');
+  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
+  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
+  await page.getByRole('button', { name:'Load synthetic ARIMA comparison example' }).click();
+  await expect(page.locator('#fc-arima-p')).toHaveValue('1');
+  await expect(page.locator('#fc-arima-nmodels')).toHaveValue('20');
+  await page.locator('.run-button').click();
+  const results=page.locator('.forecast-comparison-results');
+  await expect(results).toBeVisible({timeout:60000});
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
+  const arimaRows=results.locator('.forecast-future-table tbody tr').filter({hasText:'arima'});
+  const autoRows=results.locator('.forecast-future-table tbody tr').filter({hasText:'auto-arima'});
+  await expect(arimaRows).toHaveCount(6);
+  await expect(autoRows).toHaveCount(6);
+  await expect(arimaRows.first().locator('td').nth(2)).not.toHaveText('—');
+  await expect(arimaRows.first().locator('td').nth(3)).not.toHaveText('—');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('予測モデルの比較');
+  await page.locator('#locale-select').selectOption('en');
+});
