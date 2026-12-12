@@ -2402,7 +2402,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           </div>
           <section v-if="analysisResult.result.kind==='descriptives' && analysisResult.result.distributionFits" class="distribution-fit-panel">
             <h3>{{ t('distributionFitTitle') }}</h3>
-            <table class="distribution-fit-table">
+            <table v-if="analysisResult.result.distributionFits.fits.length" class="distribution-fit-table">
               <thead><tr><th>{{ t('distribution') }}</th><th>{{ t('parameters') }}</th><th>{{ t('logLik') }}</th><th>AIC</th><th>BIC</th></tr></thead>
               <tbody>
                 <tr v-for="fit in analysisResult.result.distributionFits.fits" :key="fit.name">
@@ -2417,7 +2417,8 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
                 </tr>
               </tbody>
             </table>
-            <p>{{ t('distributionFitHint') }}</p>
+            <p v-if="analysisResult.result.distributionFits.fits.length">{{ t('distributionFitHint') }}</p>
+            <p v-else>{{ t('fitReasonSampleSize') }}</p>
           </section>
           <StationarityResults v-if="analysisResult.result.kind==='stationarity'" :d="analysisResult.result.d" :D="analysisResult.result.D" :frequency="analysisResult.result.frequency" :observed="analysisResult.result.observed" :missing="analysisResult.result.missing" :tests="analysisResult.result.tests" :order-name="analysisResult.result.orderName" :on-apply="applyStationarityToArima" :locale="locale" />
           <DecompositionResults v-if="analysisResult.result.kind==='decomposition'" :series="analysisResult.result.series" :result="analysisResult.result.values" :method="analysisResult.result.method" :frequency="analysisResult.result.frequency" :order-name="analysisResult.result.orderName" :locale="locale" />
