@@ -160,6 +160,7 @@ test('generated declaration metadata provides signatures and option fields', () 
     .filter((record) => (record.signatures || []).some((signature) => signature.params.some((parameter) => parameter.rest)))
     .map((record) => ({ area, record })))[0];
   if (restMethod) assert.ok(getGeneratedArgumentSchema(restMethod.area, restMethod.record.name).some((parameter) => parameter.rest));
+  assert.ok(getGeneratedArgumentSchema('regression','clmAnova').some((parameter) => parameter.rest), 'rest parameters whose element union includes an options type must remain visible');
   const integrateArguments = getGeneratedArgumentSchema('numerics','integrate');
   assert.equal(integrateArguments.find((parameter) => parameter.label === 'lower')?.kind, 'number');
   assert.equal(integrateArguments.find((parameter) => parameter.label === 'upper')?.kind, 'number');
