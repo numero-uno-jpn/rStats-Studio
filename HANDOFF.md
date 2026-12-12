@@ -205,3 +205,22 @@ Latest validated implementation head: `432785eeb20c8468203163b5ac10236f4a001d80`
 5. Continue specialist result renderers, statistical validation, and project import/export.
 
 The inventory counts are overload occurrences, not unique semantic parameters. Do not equate signature extraction or a Guided badge with complete method correctness.
+
+
+## Overload-aware option schema checkpoint — 2026-12-12
+
+Latest validated implementation head: `14ee871ed438a4c4cefe5392310387ad030a099d`.
+
+- Generated option schemas merge overloads by key, union literal choices, retain optionality and source types, and use JSON when overloads disagree on field kind.
+- Raw option field occurrences: 2,823. Unique method/key fields: **2,373**. Repeated overload occurrences: 450. Conflicting kind keys: 2 (`tests.lm.weights`, `tests.survfit.id`), both safely rendered as JSON.
+- Positional argument inventory excludes options/control objects: 1,846 occurrences, including 484 generic JSON and 15 rest parameters. Full parameter occurrences including options slots: 2,507.
+- Inventory counts and rest examples are documented in `docs/RSTATS_API_INVENTORY.md`.
+- Latest head passed Node tests, production build, 16/16 Playwright tests, Pages artifact upload, and preview deployment. Push run `48904802187`; PR run `48904812485`.
+
+### Next tasks
+1. Inspect `tests.lm.weights` and `tests.survfit.id` overload type conflicts; decide whether a more precise union control is safe or JSON is the right fallback.
+2. Inspect representative nested JSON option fields among the 284 occurrences; add nested editors only where schemas are reliable, preserving raw JSON.
+3. Add browser coverage for enum/vector/matrix inputs and additional rest methods.
+4. Continue statistical result renderers and validation, then project import/export/persistence.
+
+Do not claim all option types are specialized controls: 284 option-field occurrences are still generic JSON/nested objects, and 484 positional arguments remain generic JSON.
