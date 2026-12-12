@@ -162,9 +162,9 @@ test('primitive numeric arrays use editable typed list controls and preserve For
   await expect(start.locator('.api-array-editor')).toBeVisible();
   await start.locator('.api-array-add').click();
   await start.locator('input[type="number"]').last().fill('0.25');
-  await expect(page.locator('.api-options textarea')).toHaveValue(/"control"\s*:\s*\{[^}]*"start"\s*:\s*\[0\\.25\]/);
+  await expect(page.locator('.api-options textarea')).toHaveValue(/"control"\s*:\s*\{[^}]*"start"\s*:\s*\[0\.25\]/);
   await page.getByRole('tab', { name: 'Formula / API call' }).click();
-  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/"control":\{"start":\[0\\.25\]/);
+  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/"control":\{"start":\[0\.25\]/);
   await page.getByRole('tab', { name: 'Guided GUI' }).click();
   await expect(start.locator('input[type="number"]').last()).toHaveValue('0.25');
 });
