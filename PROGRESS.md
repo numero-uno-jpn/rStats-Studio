@@ -461,3 +461,10 @@ Next: add proportional-hazards assumption diagnostics via cox.zph(), with a resi
 - Verification is pending for this exact head. Do not claim the browser suite or Pages deployment passes until the latest push CI is inspected.
 
 Next: verify CI and fix any build/browser failures. If green, proceed to the next specialist analysis workflow with complete input and result contracts; maintain all eight locales and reference-based statistical validation.
+
+
+### Cox PH diagnostics browser-test correction — 2026-12-12
+
+- First verification on head `a7882f9`: Node tests and Vite build passed; Playwright found one test-only strict-mode issue because Observable Plot creates both a legend SVG and the chart SVG. The assertion now targets the final chart SVG (commit `c620670`).
+- No application runtime failure was reported by this run; all other browser assertions in the run completed without reported failure.
+- New exact-head CI is pending. Confirm browser suite, artifact upload, and Pages deployment before marking the milestone verified.
