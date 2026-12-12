@@ -629,11 +629,15 @@ test('ETS workflow selects a model, fits the series, and renders forecast interv
   const results = page.locator('.ets-results');
   await expect(results).toBeVisible();
   await expect(results).toContainText('ETS(');
+  await expect(results.locator('.ets-diagnostics')).toContainText('Ljung–Box');
+  await expect(results.locator('.ets-diagnostic-charts svg')).toHaveCount(2);
   await expect(results.locator('.ets-forecast-table tbody tr')).toHaveCount(12);
   await expect(results.locator('.ets-chart')).toHaveAttribute('role', 'img');
   await expect(results).toContainText('AICc');
   await page.locator('#locale-select').selectOption('ja');
   await expect(results).toContainText('ETSモデルの推定結果');
+  await expect(results.locator('.ets-diagnostics')).toContainText('残差診断');
+  await expect(results.locator('.ets-diagnostics')).toContainText('残差の自己相関');
   await expect(results.locator('.ets-chart')).toHaveAttribute('aria-label', '観測系列とETS予測');
   await expect(results).toContainText('予測区間の信頼水準');
   await page.locator('#locale-select').selectOption('en');
