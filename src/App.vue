@@ -500,8 +500,9 @@ async function runAnalysis() {
       const paired = dataset.value.rows.map((row, index) => ({ row, index, effect: Number(row[effect.name]), se: Number(row[se.name]) }))
         .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]));
       if (paired.some((item) => item.se < 0)) throw new Error(t('metaNegativeSe'));
-      if (paired.length < 2 || paired.filter((item) => item.se > 0).length < 2) throw new Error(t('metaNeedsTwoStudies'));
+      if (paired.length < 2) throw new Error(t('metaNeedsTwoStudies'));
       if (paired.every((item) => item.se === 0)) throw new Error(t('metaNoPositiveSe'));
+      if (paired.filter((item) => item.se > 0).length < 2) throw new Error(t('metaNeedsTwoStudies'));
       const estimates = paired.map((item) => item.effect);
       const standardErrors = paired.map((item) => item.se);
       const labels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== ''
