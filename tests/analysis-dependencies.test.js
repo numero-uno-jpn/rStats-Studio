@@ -1,0 +1,118 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  createAnalysisDependencies,
+  diffVariableMetadata,
+  diffWorksheetRows,
+  isAnalysisAffected,
+  markAffectedNotebookBlocksStale,
+} from '../src/services/analysis-dependencies.js';
+
+const dataset = {
+  id: 'dataset-1',
+  variables: [
+    { id: 'x-id', name: 'x', type: 'number', role: 'continuous' },
+    { id: 'group-id', name: 'group', type: 'factor', role: 'nominal', levels: ['A', 'B'] },
+    { id: 'z-id', name: 'z', type: 'number', role: 'continuous' },
+  ],
+};
+
+test('known descriptive and t-test analyses capture stable column IDs', () => {
+  const descriptive = createAnalysisDependencies({
+    section: 'descriptives', options: { analysisVariable: 'x-id' }, dataset,
+  });
+  assert.deepEqual(descriptive.columnIds, ['x-id']);
+  assert.deepEqual(descriptive.metadataColumnIds, ['x-id']);
+  assert.equal(descriptive.datasetWide, false);
+  const ttest = createAnalysisDependencies({
+    section: 'ttests',
+    options: { outcomeVariable: 'x-id', groupVariable: 'group-id', ttestMode: 'independent' },
+    dataset,
+  });
+  assert.deepEqual(ttest.columnIds, ['group-id', 'x-id']);
+});
+
+test('unknown or incomplete analysis dependencies fall back to the whole dataset', () => {
+  for (const dependencies of [
+    createAnalysisDependencies({ section: 'glm', options: {}, dataset }),
+    createAnalysisDependencies({ section: 'descriptives', options: { analysisVariable: 'missing' }, dataset }),
+  ]) {
+    assert.equal(dependencies.datasetWide, true);
+    assert.equal(dependencies.rowSetSensitive, true);
+    assert.equal(isAnalysisAffected(dependencies, { changedColumnIds: [] }), true);
+  }
+});
+
+test('worksheet diff detects cell edits by stable row and column IDs', () => {
+  const before = [{ __rowId: 'r1', x: 1, group: 'A' }, { __rowId: 'r2', x: 2, group: 'B' }];
+  const after = [{ __rowId: 'r1', x: 10, group: 'A' }, { __rowId: 'r2', x: 2, group: 'B' }];
+  assert.deepEqual(diffWorksheetRows(before, after, dataset.variables), {
+    unknown: false, rowSetChanged: false, rowOrderChanged: false,
+    changedRowIds: ['r1'], changedColumnIds: ['x-id'],
+  });
+});
+
+test('worksheet diff distinguishes row-set and row-order changes', () => {
+  const before = [{ __rowId: 'r1', x: 1 }, { __rowId: 'r2', x: 2 }];
+  const deleted = [{ __rowId: 'r2', x: 2 }];
+  const reordered = [{ __rowId: 'r2', x: 2 }, { __rowId: 'r1', x: 1 }];
+  assert.equal(diffWorksheetRows(before, deleted, dataset.variables).rowSetChanged, true);
+  assert.equal(diffWorksheetRows(before, reordered, dataset.variables).rowOrderChanged, true);
+});
+
+test('worksheet diff fails closed when row IDs are absent or duplicated', () => {
+  const result = diffWorksheetRows([{ x: 1 }], [{ x: 2 }], dataset.variables);
+  assert.equal(result.unknown, true);
+  assert.equal(result.rowSetChanged, true);
+});
+
+test('metadata diff identifies levels, names, type, and schema changes', () => {
+  const changed = diffVariableMetadata(dataset.variables, [
+    { ...dataset.variables[0], name: 'outcome' },
+    { ...dataset.variables[1], levels: ['A', 'B', 'C'] },
+    dataset.variables[2],
+    { id: 'new-id', name: 'new', type: 'text', role: 'nominal' },
+  ]);
+  assert.equal(changed.schemaChanged, true);
+  assert.deepEqual(changed.changedMetadataIds, ['group-id', 'new-id', 'x-id']);
+  assert.deepEqual(changed.changedColumnIds, ['new-id', 'x-id']);
+});
+
+test('dependency intersection prevents unrelated cell edits from invalidating analyses', () => {
+  const deps = createAnalysisDependencies({
+    section: 'descriptives', options: { analysisVariable: 'x-id' }, dataset,
+  });
+  assert.equal(isAnalysisAffected(deps, { changedColumnIds: ['z-id'] }, dataset.id), false);
+  assert.equal(isAnalysisAffected(deps, { changedColumnIds: ['x-id'] }, dataset.id), true);
+  assert.equal(isAnalysisAffected(deps, { changedMetadataIds: ['x-id'] }, dataset.id), true);
+  assert.equal(isAnalysisAffected(deps, { changedColumnIds: [] }, 'other-dataset'), true);
+});
+
+test('row and schema sensitivities are evaluated explicitly', () => {
+  const deps = createAnalysisDependencies({
+    section: 'descriptives', options: { analysisVariable: 'x-id' }, dataset,
+    rowSetSensitive: false, rowOrderSensitive: false, schemaSensitive: true,
+  });
+  assert.equal(isAnalysisAffected(deps, { rowSetChanged: true }), false);
+  assert.equal(isAnalysisAffected(deps, { rowOrderChanged: true }), false);
+  assert.equal(isAnalysisAffected(deps, { schemaChanged: true }), true);
+});
+
+test('affected blocks become stale without replacing their last successful result', () => {
+  const deps = createAnalysisDependencies({
+    section: 'descriptives', options: { analysisVariable: 'x-id' }, dataset,
+  });
+  const blocks = [
+    { id: 'a', dependencies: deps, result: { value: 1 }, status: 'latest' },
+    { id: 'b', dependencies: createAnalysisDependencies({ section: 'descriptives', options: { analysisVariable: 'z-id' }, dataset }), result: { value: 2 } },
+    { id: 'legacy', result: { value: 3 } },
+  ];
+  const result = markAffectedNotebookBlocksStale(blocks, {
+    changedColumnIds: ['x-id'], revision: 5,
+  }, dataset.id);
+  assert.equal(result.affectedCount, 2);
+  assert.equal(result.blocks[0].status, 'stale');
+  assert.deepEqual(result.blocks[0].result, { value: 1 });
+  assert.equal(result.blocks[1], blocks[1]);
+  assert.equal(result.blocks[2].status, 'stale');
+});
