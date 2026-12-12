@@ -290,6 +290,19 @@ test('generated declaration metadata provides signatures and option fields', () 
   const glmAnovaTest = getGeneratedOptionSchema('tests','glmAnova')?.fields.find((field) => field.key === 'test');
   assert.equal(glmAnovaTest?.type, 'select');
   assert.ok(glmAnovaTest?.options.some((option) => option.value === false));
+  const distMethod = getGeneratedOptionSchema('multivariate','dist')?.fields.find((field) => field.key === 'method');
+  assert.equal(distMethod?.type, 'string');
+  assert.ok(distMethod?.suggestions?.includes('euclidean'));
+  const hclustMethod = getGeneratedOptionSchema('multivariate','hclust')?.fields.find((field) => field.key === 'method');
+  assert.equal(hclustMethod?.type, 'string');
+  assert.ok(hclustMethod?.suggestions?.includes('ward.D2'));
+  const stlWindow = getGeneratedOptionSchema('timeseries','stl')?.fields.find((field) => field.key === 'sWindow');
+  assert.equal(stlWindow?.type, 'numberOrString');
+  assert.ok(stlWindow?.suggestions?.includes('periodic'));
+  const survfitRmean = getGeneratedOptionSchema('tests','survfit')?.fields.find((field) => field.key === 'rmean');
+  assert.equal(survfitRmean?.type, 'numberOrString');
+  assert.ok(survfitRmean?.suggestions?.includes('common'));
+
 
 
   const contrastInteraction = getGeneratedOptionSchema('emmeans','contrast')?.fields.find((field) => field.key === 'interaction');
