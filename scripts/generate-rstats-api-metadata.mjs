@@ -383,7 +383,7 @@ async function resolveOptionField(file, field, seen, ownerTypeName, source) {
         }
       } else if (parts.includes('boolean') && aliases.includes('Sample')) {
         const sampleType = await resolveTypeAlias(file, 'Sample');
-        if (sampleType && /readonly\\s+number\\s*\\[\\]/.test(sampleType) && /Float64Array/.test(sampleType)) {
+        if (sampleType && /readonly\s+number\s*\[\]/.test(sampleType) && /Float64Array/.test(sampleType)) {
           field.kind = 'booleanOrArray';
           field.itemKind = 'number';
         }
