@@ -2239,10 +2239,11 @@ function rerunNotebookBlock(record = analysisResult.value) {
 }
 function openHistory(record) {
   settleInterruptedNotebookExecution();
+  const currentRecord = analysisHistory.value.find((item) => item.id === record.id) || record;
   analysisExecutionSequence += 1;
-  restoreAnalysisOptions(analysisOptionRefs, toRaw(record.options));
-  section.value = record.section;
-  analysisResult.value = record;
+  restoreAnalysisOptions(analysisOptionRefs, toRaw(currentRecord.options));
+  section.value = currentRecord.section;
+  analysisResult.value = currentRecord;
   analysisError.value = '';
   analysisStatus.value = 'done';
   mobileNavOpen.value = false;
