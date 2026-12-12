@@ -352,3 +352,22 @@ test('Cox proportional hazards analysis builds a formula and renders a hazard-ra
   await page.locator('#locale-select').selectOption('ja');
   await expect(forest).toContainText('Coxハザード比フォレストプロット');
 });
+
+
+test('Cox PH diagnostics render Schoenfeld residuals and a term test table', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const sidebar = page.locator('.sidebar');
+  await page.getByRole('searchbox').fill('cox regression');
+  await sidebar.getByRole('button', { name: 'Cox proportional hazards' }).click();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Cox model summary', { timeout: 15000 });
+  const diagnostics = page.locator('.cox-zph-diagnostics');
+  await expect(diagnostics).toBeVisible();
+  await expect(diagnostics.locator('.cox-zph-table tbody tr')).toHaveCount(3);
+  const plot = diagnostics.locator('.cox-zph-plot-host');
+  await expect.poll(async () => (await plot.getAttribute('data-rendered')) || (await plot.getAttribute('data-render-error'))).toBe('true');
+  await expect(plot.locator('svg')).toHaveAttribute('role', 'img');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(diagnostics).toContainText('比例ハザード性の診断');
+  await expect(diagnostics.locator('.cox-zph-table')).toContainText('全体');
+});
