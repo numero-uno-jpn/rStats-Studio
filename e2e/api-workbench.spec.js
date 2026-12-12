@@ -42,6 +42,22 @@ test('GUI preserves omitted optional positional arguments when switching to Form
   await expect(optional.first()).not.toBeChecked();
 });
 
+test('numeric API arguments use numeric controls and survive Formula round-trip', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('.api-area-select select').selectOption('numerics');
+  await page.locator('.api-search input').fill('integrate');
+  await page.locator('.api-method').filter({ hasText: /^integrate/ }).click();
+  const numbers = page.locator('.api-argument-row input[type="number"]');
+  await expect(numbers).toHaveCount(2);
+  await expect(numbers.nth(0)).toHaveValue('0');
+  await expect(numbers.nth(1)).toHaveValue('1');
+  await page.getByRole('tab', { name: 'Formula / API call' }).click();
+  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/, 0, 1/);
+  await page.getByRole('tab', { name: 'Guided GUI' }).click();
+  await expect(page.locator('.api-argument-row input[type="number"]').nth(0)).toHaveValue('0');
+  await expect(page.locator('.api-argument-row input[type="number"]').nth(1)).toHaveValue('1');
+});
+
 test('Formula mode supports safe callbacks for numerical integration', async ({ page }) => {
   await openApiWorkbench(page);
   await page.getByRole('tab', { name: 'Formula / API call' }).click();
