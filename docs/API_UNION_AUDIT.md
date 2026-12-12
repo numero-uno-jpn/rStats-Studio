@@ -147,3 +147,11 @@ The following remain deliberately JSON because the declared value shape is heter
 - Tuples, nullable-element arrays, nested matrices, and heterogeneous arrays remain JSON.
 
 CI for the final head containing this checkpoint is pending. Exact post-generator union counts will be added only after the full current-head workflow passes.
+
+
+## Implementation checkpoint 3 — tuple/vector subset simplification (2026-12-12)
+
+- Audited `readonly [number, number] | readonly number[]` for `bs.boundaryKnots` and `ns.boundaryKnots`.
+- The fixed two-number tuple is a subset of `readonly number[]`; the union therefore accepts exactly the same runtime values as a numeric vector. Both options are now exposed as ordinary numeric-array editors with numeric item controls. This does not broaden the declared accepted value set.
+- Added classifier and generated-metadata tests for both spline APIs.
+- Current-head CI is pending. The previous head passed push Node tests, production build, browser suite, and Pages deployment; the PR browser suite was still running when this third batch began.
