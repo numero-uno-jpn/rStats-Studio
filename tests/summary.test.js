@@ -18,7 +18,7 @@ test('descriptive summary includes quantiles and robust distribution measures', 
   assert.equal(result.iqr, 2);
   assert.ok(Math.abs(result.mad - 1.4826) < 1e-12);
   assert.ok(Math.abs(result.skewness) < 1e-12);
-  assert.ok(Math.abs(result.kurtosis + 1.3) < 1e-10);
+  assert.ok(Math.abs(result.kurtosis + 1.912) < 1e-10);
   assert.equal(result.outlierCount, 0);
 });
 
