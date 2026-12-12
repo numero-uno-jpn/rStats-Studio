@@ -57,10 +57,10 @@ test('locale selector changes the interface language and mobile navigation opens
 test('worksheet controls add a variable, rename it, and preserve the project locally', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const workspace = page.locator('.workspace-card');
-  await expect(workspace).toContainText(/7 Variables/);
+  await expect(workspace).toContainText(/6 Variables/);
 
   await page.getByRole('button', { name: /Add variable/ }).click();
-  await expect(workspace).toContainText(/6 Variables/);
+  await expect(workspace).toContainText(/7 Variables/);
 
   const variableName = page.locator('.inspector-input');
   await expect(variableName).toHaveValue('Variable 7');
@@ -71,7 +71,7 @@ test('worksheet controls add a variable, rename it, and preserve the project loc
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: /Save locally/ }).click();
   await page.reload();
-  await expect(workspace).toContainText(/6 Variables/);
+  await expect(workspace).toContainText(/7 Variables/);
   await expect(page.locator('.worksheet-host')).toContainText('Notes');
 });
 
