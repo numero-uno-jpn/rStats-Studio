@@ -1,31 +1,54 @@
-name: Deploy to GitHub Pages
+name: Deploy rStats Studio to GitHub Pages
 
 on:
   push:
+    branches: [main, 'work/**']
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
 permissions:
-  actions: read
   contents: read
   pages: write
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/setup-node@v4
         with:
-          path: .
+          node-version: 22
+      - run: npm install
+      - name: Summarize dependency audit
+        run: |
+          npm audit --json > /tmp/npm-audit.json || true
+          node -e "const a=require('/tmp/npm-audit.json'); const v=Object.entries(a.vulnerabilities||{}).map(([name,item])=>({name,severity:item.severity,isDirect:item.isDirect,range:item.range,fixAvailable:item.fixAvailable,via:item.via.map(x=>typeof x==='string'?x:{title:x.title,url:x.url,range:x.range})})); console.log(JSON.stringify({summary:a.metadata?.vulnerabilities,vulnerabilities:v},null,2))"
+      - run: npm test
+      - run: npm run build
+      - run: test -s dist/index.html
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser smoke tests
+        run: npm run test:e2e
+      - uses: actions/configure-pages@v5
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/vue3-dashboard-foundation'
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/vue3-dashboard-foundation'
+        with:
+          path: dist
+  deploy:
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/vue3-dashboard-foundation') && github.event_name != 'pull_request'
+    needs: build
+    environment:
+      name: ${{ github.ref == 'refs/heads/main' && 'github-pages' || 'github-pages-preview' }}
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-24.04
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4

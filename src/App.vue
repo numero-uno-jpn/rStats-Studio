@@ -1,0 +1,2478 @@
+<script setup>
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue';
+import Worksheet from './components/Worksheet.vue';
+const ApiWorkbench = defineAsyncComponent(() => import('./components/ApiWorkbench.vue'));
+import ChartBuilder from './components/ChartBuilder.vue';
+import AnalysisDiagnostics from './components/AnalysisDiagnostics.vue';
+import SurvivalPlot from './components/SurvivalPlot.vue';
+import CoxphForestPlot from './components/CoxphForestPlot.vue';
+import CoxphZphDiagnostics from './components/CoxphZphDiagnostics.vue';
+import GlmResults from './components/GlmResults.vue';
+import MetaAnalysisResults from './components/MetaAnalysisResults.vue';
+import NetworkMetaResults from './components/NetworkMetaResults.vue';
+import MetaRegressionResults from './components/MetaRegressionResults.vue';
+import MetaSubgroupResults from './components/MetaSubgroupResults.vue';
+import PublicationBiasResults from './components/PublicationBiasResults.vue';
+import MetaInfluenceResults from './components/MetaInfluenceResults.vue';
+import MetaCumulativeResults from './components/MetaCumulativeResults.vue';
+import ArimaResults from './components/ArimaResults.vue';
+import EtsResults from './components/EtsResults.vue';
+import TsCvResults from './components/TsCvResults.vue';
+import ForecastComparisonResults from './components/ForecastComparisonResults.vue';
+import SpectrumResults from './components/SpectrumResults.vue';
+import DecompositionResults from './components/DecompositionResults.vue';
+import StationarityResults from './components/StationarityResults.vue';
+import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createArimaXregSampleDataset, createArimaXregFutureValues, createEtsSampleDataset, createSpectrumSampleDataset, createCrostonSampleDataset, createTslmSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
+import { createTranslator, supportedLocales } from './i18n/messages.js';
+import { serializeCsv } from './data/csv.js';
+import { readDataFile } from './services/rstats-io.js';
+import { validateDataset } from './data/validation.js';
+import { toAnalysisData } from './services/analysisData.js';
+import { buildFrequencyTable } from './services/frequencies.js';
+import { loadRStats, loadRStatsPlot, loadRStatsTimeSeries, runShapiroWilk, summarize } from './services/rstats.js';
+import { formatPValue } from './services/statistical-format.js';
+import { fitCommonDistributions } from './services/distribution-fit.js';
+import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
+
+const dataset = ref(createSampleDataset());
+const locale = ref(readLocale());
+const section = ref('data');
+const selectedVariableId = ref('score');
+const analysisVariable = ref('score');
+const outcomeVariable = ref('score');
+const groupVariable = ref('group');
+const predictorVariable = ref('age');
+const survivalTimeVariable = ref('followup');
+const survivalStatusVariable = ref('event');
+const survivalGroupVariable = ref('group');
+const survivalFun = ref('surv');
+const coxTimeVariable = ref('followup');
+const coxStatusVariable = ref('event');
+const coxPredictorVariables = ref(['age']);
+const coxStrataVariable = ref('group');
+const coxFormula = ref('Surv(v5, v6) ~ v3 + strata(v2)');
+const coxTies = ref('efron');
+const coxConfLevel = ref(0.95);
+const coxRobust = ref(false);
+const coxZphTransform = ref('km');
+const coxZphGlobal = ref(true);
+const glmResponseVariable = ref('score');
+const glmPredictorVariables = ref(['age']);
+const glmFamily = ref('gaussian');
+const glmLink = ref('identity');
+const glmFormula = ref('v4 ~ v3');
+const metaEffectVariable = ref('');
+const metaSeVariable = ref('');
+const metaStudyVariable = ref('');
+const metaModeratorVariable = ref('');
+const metaRegExponentiate = ref(false);
+const metaSubgroupVariable = ref('');
+const metaSubgroupTauCommon = ref(false);
+const metaSubgroupExponentiate = ref(false);
+const metaBiasMethod = ref('Egger');
+const metaBiasTrimfill = ref(true);
+const metaBiasSide = ref('auto');
+const metaBiasMaxiter = ref(100);
+const metaBiasExponentiate = ref(true);
+const metaInfluencePooled = ref('common');
+const metaInfluenceExponentiate = ref(false);
+const metaCumulativePooled = ref('random');
+const metaCumulativeOrderVariable = ref('');
+const metaCumulativeExponentiate = ref(false);
+const stationValueVariable = ref('');
+const stationOrderVariable = ref('');
+const stationFrequency = ref(12), stationAlpha = ref(0.05), stationDMax = ref(2), stationDType = ref('level'), stationDTest = ref('kpss');
+const stationDSeasonalTest = ref('seas'), stationDSeasonalMax = ref(1);
+const decompValueVariable = ref('');
+const decompOrderVariable = ref('');
+const decompMethod = ref('mstl');
+const decompFrequency = ref(12), decompSWindow = ref('11');
+const decompRobust = ref(false), decompSDegree = ref(0), decompTDegree = ref(1), decompLDegree = ref('auto');
+const decompTWindow = ref(''), decompLWindow = ref(''), decompSJump = ref(''), decompTJump = ref(''), decompLJump = ref('');
+const decompInner = ref(''), decompOuter = ref('');
+const tscvFamily = ref('ets');
+const spectrumSeriesVariables = ref(['signalA','signalB']);
+const spectrumMethod = ref('pgram'), spectrumFrequency = ref(12), spectrumTaper = ref(0.1), spectrumPad = ref(0), spectrumFast = ref(true), spectrumDemean = ref(false), spectrumDetrend = ref(true);
+const spectrumNaAction = ref('fail'), spectrumLogY = ref(false), spectrumCpgramEnabled = ref(true);
+const spectrumSmoothingMode = ref('spans'), spectrumSpans = ref('3,3'), spectrumKernelType = ref('modified.daniell'), spectrumKernelM = ref('1,1'), spectrumKernelR = ref(2), spectrumKernelCoefficients = ref('0.5,0.25');
+const spectrumArMethod = ref('yule-walker'), spectrumArOrder = ref(''), spectrumNFreq = ref(256);
+const forecastCompareDefaultMethods = ['meanf','rwf','naive','snaive','ses','holt','hw','thetaf','stlf','tslm'];
+const forecastCompareAvailableMethods = [...forecastCompareDefaultMethods,'ets','arima','auto-arima','croston','croston-sba','croston-sbj'];
+const forecastCompareModels = ref([...forecastCompareDefaultMethods]);
+const forecastCompareValueVariable = ref(''), forecastCompareOrderVariable = ref('');
+const forecastCompareFrequency = ref(12), forecastCompareHorizon = ref(3), forecastCompareInitialWindow = ref(30), forecastCompareLevel = ref(95);
+const forecastCompareReference = ref('naive'), forecastCompareAlternative = ref('two.sided'), forecastComparePower = ref(2);
+const forecastCompareCrostonAlpha = ref(0.1);
+const forecastCompareXregVariables = ref([]), forecastCompareFutureXreg = ref('');
+const forecastCompareTslmTrend = ref(true), forecastCompareTslmSeason = ref(true);
+const forecastCompareDrift = ref(false);
+const forecastCompareSesInitial = ref('optimal'), forecastCompareSesAlpha = ref('');
+const forecastCompareHoltInitial = ref('optimal'), forecastCompareHoltDamped = ref(false), forecastCompareHoltExponential = ref(false);
+const forecastCompareHwInitial = ref('optimal'), forecastCompareHwSeasonal = ref('additive'), forecastCompareHwDamped = ref(false);
+const tscvArimaP = ref(1), tscvArimaD = ref(1), tscvArimaQ = ref(0);
+const tscvArimaSeasonalP = ref(0), tscvArimaSeasonalD = ref(0), tscvArimaSeasonalQ = ref(0);
+const tscvArimaMethod = ref('CSS-ML'), tscvIncludeMean = ref(true), tscvIncludeDrift = ref(false);
+const tscvArimaMode = ref('manual');
+const tscvAutoIc = ref('aicc'), tscvAutoStepwise = ref(true), tscvAutoNmodels = ref(10), tscvAutoApproximation = ref(true);
+const tscvAutoMaxP = ref(2), tscvAutoMaxQ = ref(2), tscvAutoMaxSeasonalP = ref(0), tscvAutoMaxSeasonalQ = ref(0), tscvAutoMaxOrder = ref(3);
+const tscvAutoMaxD = ref(2), tscvAutoMaxSeasonalD = ref(1), tscvAutoTest = ref('kpss'), tscvAutoSeasonalTest = ref('seas'), tscvAutoAlpha = ref(0.05);
+const tscvAutoStationary = ref(false), tscvAutoAllowMean = ref(true), tscvAutoAllowDrift = ref(true);
+const tscvValueVariable = ref('');
+const tscvOrderVariable = ref('');
+const tscvFrequency = ref(12), tscvHorizon = ref(4), tscvInitialWindow = ref(24);
+const tscvModel = ref('ZZN'), tscvDamped = ref('no'), tscvIc = ref('aicc');
+const tscvAdditiveOnly = ref(false), tscvRestrict = ref(true), tscvLambda = ref('');
+const etsValueVariable = ref('');
+const etsOrderVariable = ref('');
+const etsModel = ref('ZZN');
+const etsModelChoices = ['A','M','Z'].flatMap((error) => ['A','M','N','Z'].flatMap((trend) => ['A','M','N','Z'].map((season) => error + trend + season)));
+const etsDamped = ref('auto');
+const etsFrequency = ref(12), etsHorizon = ref(12), etsLevel = ref(95);
+const etsIc = ref('aicc'), etsLambda = ref('');
+const etsAlpha = ref(''), etsBeta = ref(''), etsGamma = ref(''), etsPhi = ref('');
+const etsAdditiveOnly = ref(false), etsAllowMultiplicativeTrend = ref(false), etsRestrict = ref(true);
+const etsOptCrit = ref('lik'), etsNmse = ref(3);
+const etsNpaths = ref(''), etsSeed = ref(''), etsForecastBiasAdj = ref(false);
+const arimaValueVariable = ref('');
+const arimaOrderVariable = ref('');
+const arimaP = ref(1), arimaD = ref(1), arimaQ = ref(0);
+const arimaSeasonalP = ref(0), arimaSeasonalD = ref(1), arimaSeasonalQ = ref(1);
+const arimaFrequency = ref(12), arimaHorizon = ref(12), arimaLevel = ref(95);
+const arimaMethod = ref('CSS-ML'), arimaIncludeMean = ref(true), arimaIncludeDrift = ref(false);
+const arimaLambda = ref('none'), arimaBiasAdj = ref(false);
+const arimaMode = ref('manual');
+const arimaApproximation = ref(false), arimaSeasonal = ref(true), arimaAlpha = ref(0.05);
+const arimaStartP = ref(2), arimaStartQ = ref(2), arimaStartSeasonalP = ref(1), arimaStartSeasonalQ = ref(1);
+const arimaAutoD = ref(''), arimaAutoSeasonalD = ref(''), arimaIncludeConstant = ref('auto');
+const arimaIc = ref('aicc'), arimaStepwise = ref(true), arimaNmodels = ref(94);
+const arimaMaxP = ref(5), arimaMaxQ = ref(5), arimaMaxSeasonalP = ref(2), arimaMaxSeasonalQ = ref(2), arimaMaxOrder = ref(5);
+const arimaMaxD = ref(2), arimaMaxSeasonalD = ref(1), arimaTest = ref('kpss'), arimaSeasonalTest = ref('seas');
+const arimaStationary = ref(false), arimaAllowMean = ref(true), arimaAllowDrift = ref(true);
+const metaTauMethod = ref('REML');
+const metaTauCiMethod = ref('QP');
+const metaRandomCiMethod = ref('classic');
+const metaConfidence = ref(0.95);
+const metaExponentiate = ref(false);
+const metaPrediction = ref(true);
+const networkTreatment1Variable = ref('');
+const networkTreatment2Variable = ref('');
+const networkReferenceGroup = ref('');
+const networkConfidence = ref(0.95);
+const networkSmallValues = ref('desirable');
+const networkExponentiate = ref(false);
+const networkTreatments = computed(() => {
+  const a = dataset.value.variables.find((v) => v.id === networkTreatment1Variable.value);
+  const b = dataset.value.variables.find((v) => v.id === networkTreatment2Variable.value);
+  if (!a || !b) return [];
+  return [...new Set(dataset.value.rows.flatMap((row) => [row[a.name], row[b.name]]).filter((value) => value !== null && value !== '').map(String))].sort();
+});
+watch(networkTreatments, (treatments) => {
+  if (!treatments.includes(networkReferenceGroup.value)) networkReferenceGroup.value = treatments[0] ?? '';
+});
+const glmLinkChoicesByFamily = {
+  gaussian: ['identity', 'log', 'inverse'],
+  binomial: ['logit', 'probit', 'cauchit', 'log', 'cloglog'],
+  quasibinomial: ['logit', 'probit', 'cauchit', 'log', 'cloglog'],
+  poisson: ['log', 'identity', 'sqrt'],
+  quasipoisson: ['log', 'identity', 'sqrt'],
+  Gamma: ['inverse', 'identity', 'log'],
+  'inverse.gaussian': ['1/mu^2', 'inverse', 'identity', 'log'],
+};
+const glmLinkChoices = computed(() => glmLinkChoicesByFamily[glmFamily.value] || ['identity']);
+watch(glmFamily, (family) => {
+  const choices = glmLinkChoicesByFamily[family] || ['identity'];
+  if (!choices.includes(glmLink.value)) glmLink.value = choices[0];
+});
+const frequencyVariable = ref('group');
+const method = ref('welch');
+const analysisResult = ref(null);
+const analysisHistory = ref([]);
+const analysisError = ref('');
+const analysisStatus = ref('idle');
+const mobileNavOpen = ref(false);
+const analysisSearch = ref('');
+const expandedAnalysisGroups = ref(['describe', 'compare']);
+const worksheetRef = ref(null);
+const pendingDataset = ref(null);
+const pendingImportFile = ref(null);
+const selectedSummary = ref(null);
+const selectedNormality = ref(null);
+const selectedRowRange = ref(null);
+const summaryStatus = ref('idle');
+let summaryRequest = 0;
+const tx = computed(() => createTranslator(locale.value));
+const t = (key) => tx.value(key);
+const selectedVariable = computed(() => dataset.value.variables.find((v) => v.id === selectedVariableId.value));
+const numericVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
+const numericColumnVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type)));
+const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
+const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
+const stale = computed(() => analysisResult.value && analysisResult.value.revision !== dataset.value.revision);
+const analysisIds = ['stationarity','decomposition','tscv','forecast-comparison','spectral-analysis','ets','descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph'];
+const navGroups = computed(() => [
+  { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'},{id:'api-lab',icon:'ƒ'}] },
+]);
+const visibleAnalysisGroups = computed(() => searchAnalysisCatalogue(
+  analysisCatalogue,
+  analysisSearch.value,
+  (id) => t(id),
+).map((group) => ({ ...group, label: t(group.labelKey) })));
+function analysisGroupExpanded(id) {
+  return Boolean(analysisSearch.value.trim()) || expandedAnalysisGroups.value.includes(id);
+}
+function toggleAnalysisGroup(id) {
+  if (analysisSearch.value.trim()) return;
+  expandedAnalysisGroups.value = expandedAnalysisGroups.value.includes(id)
+    ? expandedAnalysisGroups.value.filter((item) => item !== id)
+    : [...expandedAnalysisGroups.value, id];
+}
+const isDataView = computed(() => ['data','variables'].includes(section.value));
+
+function readLocale() {
+  try { return localStorage.getItem('rStatsStudioLocale') || 'en'; } catch { return 'en'; }
+}
+function setLocale(value) {
+  locale.value = value;
+  try { localStorage.setItem('rStatsStudioLocale', value); } catch { /* Preferences are optional. */ }
+  document.documentElement.lang = value;
+}
+function navigate(id) {
+  section.value = id;
+  mobileNavOpen.value = false;
+  analysisResult.value = null;
+  analysisError.value = '';
+  analysisStatus.value = 'idle';
+}
+function onWorksheetChange(rows) {
+  dataset.value = { ...dataset.value, rows, revision: dataset.value.revision + 1 };
+}
+function onVariableSelect(id) { selectedVariableId.value = id; }
+function onWorksheetRange(range) { selectedRowRange.value = range; }
+async function refreshSelectedSummary() {
+  const request = ++summaryRequest;
+  const variable = selectedVariable.value;
+  if (!variable || !['number', 'integer'].includes(variable.type) || variable.role !== 'continuous') {
+    selectedSummary.value = null;
+    selectedNormality.value = null;
+    summaryStatus.value = 'idle';
+    return;
+  }
+  summaryStatus.value = 'loading';
+  try {
+    const api = await loadRStats();
+    if (request !== summaryRequest) return;
+    const rows = selectedRowRange.value
+      ? dataset.value.rows.slice(selectedRowRange.value.startRow, selectedRowRange.value.endRow + 1)
+      : dataset.value.rows;
+    const values = rows.map((row) => row[variable.name]);
+    selectedSummary.value = summarize(values, api.core);
+    selectedNormality.value = runShapiroWilk(values, api.tests);
+    summaryStatus.value = 'ready';
+  } catch (error) {
+    if (request !== summaryRequest) return;
+    selectedSummary.value = null;
+    selectedNormality.value = null;
+    summaryStatus.value = 'error';
+  }
+}
+watch(() => [dataset.value.revision, selectedVariableId.value, selectedRowRange.value?.startRow, selectedRowRange.value?.endRow], refreshSelectedSummary);
+const selectedFrequencySummary = computed(() => {
+  const variable = selectedVariable.value;
+  if (!variable || ['number', 'integer'].includes(variable.type)) return null;
+  const rows = selectedRowRange.value
+    ? dataset.value.rows.slice(selectedRowRange.value.startRow, selectedRowRange.value.endRow + 1)
+    : dataset.value.rows;
+  const values = rows.map((row) => row[variable.name]);
+  return buildFrequencyTable(values);
+});
+function addRow() {
+  worksheetRef.value?.insertRow();
+}
+function addVariable() {
+  let index = dataset.value.variables.length + 1;
+  while (dataset.value.variables.some((variable) => variable.name === 'Variable ' + index)) index += 1;
+  const name = 'Variable ' + index;
+  const variable = { id:crypto.randomUUID(), name, type:'text', role:'nominal', label:name };
+  dataset.value = { ...dataset.value, variables:[...dataset.value.variables,variable], rows:dataset.value.rows.map((r)=>({...r,[name]:null})), revision:dataset.value.revision + 1 };
+  selectedVariableId.value = variable.id;
+}
+function exportCsv() {
+  const lines = serializeCsv(dataset.value);
+  const url = URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  const anchor = document.createElement('a'); anchor.href=url; anchor.download='rstats-studio-data.csv'; anchor.click(); URL.revokeObjectURL(url);
+}
+async function importDataFile(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  try {
+    pendingImportFile.value = file;
+    pendingDataset.value = await readDataFile(file);
+  } catch (error) {
+    window.alert(t('importError') + ' ' + error.message);
+  } finally {
+    event.target.value = '';
+  }
+}
+function applyDatasetDefaults(imported) {
+  const numeric = imported.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous');
+  const categorical = imported.variables.find((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type)));
+  selectedVariableId.value = imported.variables[0]?.id ?? null;
+  analysisVariable.value = numeric[0]?.id ?? '';
+  outcomeVariable.value = numeric[0]?.id ?? '';
+  predictorVariable.value = numeric[1]?.id ?? numeric[0]?.id ?? '';
+  groupVariable.value = categorical?.id ?? '';
+  frequencyVariable.value = categorical?.id ?? imported.variables[0]?.id ?? '';
+  const metaEffect = numeric.find((v) => /effect|estimate|log.?or|log.?hr|^TE$|^yi$/i.test(v.name));
+  metaEffectVariable.value = metaEffect?.id ?? '';
+  metaSeVariable.value = numeric.find((v) => v.id !== metaEffectVariable.value && /(^|_)se$|^sei$|standard.?error|seTE/i.test(v.name))?.id ?? '';
+  metaStudyVariable.value = imported.variables.find((v) => v.id !== metaEffectVariable.value && v.id !== metaSeVariable.value && (v.role === 'nominal' || v.role === 'ordinal' || ['factor', 'text'].includes(v.type)))?.id ?? '';
+  networkTreatment1Variable.value = imported.variables.find((v) => /treatment.?1|treat.?1/i.test(v.name))?.id ?? '';
+  networkTreatment2Variable.value = imported.variables.find((v) => /treatment.?2|treat.?2/i.test(v.name))?.id ?? '';
+  networkReferenceGroup.value = networkTreatments.value[0] ?? '';
+  const glmResponse = numeric.find((v) => /score|outcome|response/i.test(v.name)) ?? numeric[1] ?? numeric[0];
+  glmResponseVariable.value = glmResponse?.id ?? '';
+  glmPredictorVariables.value = numeric.filter((v) => v.id !== glmResponseVariable.value).slice(0, 1).map((v) => v.id);
+  buildGlmFormula();
+  const timeVariable = numeric.find((v) => /time|follow.?up|duration/i.test(v.name)) ?? numeric[0];
+  survivalTimeVariable.value = timeVariable?.id ?? '';
+  const status = imported.variables.find((v) => ['number', 'integer'].includes(v.type) && /event|status/i.test(v.name))
+    ?? imported.variables.find((v) => ['number', 'integer'].includes(v.type) && !['continuous', 'id'].includes(v.role));
+  survivalStatusVariable.value = status?.id ?? '';
+  survivalGroupVariable.value = categorical?.id ?? '';
+  coxTimeVariable.value = timeVariable?.id ?? '';
+  coxStatusVariable.value = status?.id ?? '';
+  coxPredictorVariables.value = numeric.filter((v) => v.id !== coxTimeVariable.value && v.id !== coxStatusVariable.value).slice(0, 1).map((v) => v.id);
+  coxStrataVariable.value = categorical?.id ?? '';
+  buildCoxFormula();
+}
+async function changeImportSheet(sheet) {
+  if (!pendingImportFile.value) return;
+  try {
+    pendingDataset.value = await readDataFile(pendingImportFile.value, { xlsx: { sheet } });
+  } catch (error) {
+    window.alert(t('importError') + ' ' + error.message);
+  }
+}
+function confirmImport() {
+  if (!pendingDataset.value) return;
+  const imported = pendingDataset.value;
+  dataset.value = { ...imported, revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(imported);
+  pendingDataset.value = null;
+  pendingImportFile.value = null;
+  section.value = 'data';
+}
+function cancelImport() {
+  pendingDataset.value = null;
+  pendingImportFile.value = null;
+}
+function onVariableReorder(ids) {
+  const ordered = ids.map((id) => dataset.value.variables.find((variable) => variable.id === id)).filter(Boolean);
+  if (ordered.length !== dataset.value.variables.length) return;
+  dataset.value = { ...dataset.value, variables: ordered, revision: dataset.value.revision + 1 };
+}
+function updateVariableName(nextName) {
+  const variable = selectedVariable.value;
+  const name = nextName.trim();
+  if (!variable || !name || name === '__rowId' || dataset.value.variables.some((item) => item.id !== variable.id && item.name === name)) {
+    window.alert(t(name === '__rowId' ? 'reservedName' : 'duplicateName'));
+    return;
+  }
+  if (name === variable.name) return;
+  const oldName = variable.name;
+  const rows = dataset.value.rows.map((row) => {
+    const updated = { ...row, [name]: row[oldName] };
+    delete updated[oldName];
+    return updated;
+  });
+  dataset.value = {
+    ...dataset.value,
+    variables: dataset.value.variables.map((item) => item.id === variable.id ? { ...item, name, label: item.label === oldName ? name : item.label } : item),
+    rows,
+    revision: dataset.value.revision + 1,
+  };
+}
+function handleVariableNameChange(event) {
+  updateVariableName(event.target.value);
+  event.target.value = selectedVariable.value?.name || '';
+}
+function deleteVariable() {
+  const variable = selectedVariable.value;
+  if (!variable || dataset.value.variables.length <= 1) return;
+  if (!window.confirm(t('deleteVariableConfirm') + ' ' + variable.name + '?')) return;
+  const variables = dataset.value.variables.filter((item) => item.id !== variable.id);
+  const rows = dataset.value.rows.map((row) => {
+    const updated = { ...row };
+    delete updated[variable.name];
+    return updated;
+  });
+  dataset.value = { ...dataset.value, variables, rows, revision: dataset.value.revision + 1 };
+  selectedVariableId.value = variables[0].id;
+}
+function updateVariableType(nextType) {
+  const variable = selectedVariable.value;
+  if (!variable || !['number', 'integer', 'factor', 'text'].includes(nextType)) return;
+  const values = dataset.value.rows.map((row) => row[variable.name]);
+  if (['number', 'integer'].includes(nextType)) {
+    const invalid = values.some((value) => value !== null && value !== '' &&
+      (!Number.isFinite(Number(value)) || (nextType === 'integer' && !Number.isInteger(Number(value)))));
+    if (invalid) {
+      window.alert(nextType === 'integer' ? t('invalidInteger') : t('invalidNumber'));
+      return;
+    }
+  }
+  const role = variable.role === 'id' ? 'id' : (['number', 'integer'].includes(nextType) ? 'continuous' : 'nominal');
+  const rows = dataset.value.rows.map((row) => {
+    const value = row[variable.name];
+    const converted = value === null || value === '' ? null :
+      ['number', 'integer'].includes(nextType) ? Number(value) : String(value);
+    return { ...row, [variable.name]: converted };
+  });
+  dataset.value = {
+    ...dataset.value,
+    variables: dataset.value.variables.map((item) => item.id === variable.id ? { ...item, type: nextType, role } : item),
+    rows,
+    revision: dataset.value.revision + 1,
+  };
+}
+function updateVariableRole(nextRole) {
+  const variable = selectedVariable.value;
+  if (!variable || !['id', 'nominal', 'ordinal', 'continuous'].includes(nextRole)) return;
+  if (nextRole === 'continuous' && !['number', 'integer'].includes(variable.type)) return;
+  dataset.value = {
+    ...dataset.value,
+    variables: dataset.value.variables.map((item) => item.id === variable.id ? { ...item, role: nextRole } : item),
+    revision: dataset.value.revision + 1,
+  };
+}
+function saveLocal() {
+  const errors = validateDataset(dataset.value);
+  if (errors.length) { window.alert(t('datasetInvalid')); return; }
+  try {
+    localStorage.setItem('rStatsStudioProject', JSON.stringify(dataset.value));
+    window.alert(t('saved'));
+  } catch {
+    window.alert('Local storage is full or unavailable.');
+  }
+}
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem('rStatsStudioProject');
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed.variables) && Array.isArray(parsed.rows)) {
+      dataset.value = { ...parsed, id: crypto.randomUUID(), rows: parsed.rows.map((row) => ({ ...row, __rowId: row.__rowId || crypto.randomUUID() })) };
+      applyDatasetDefaults(parsed);
+    }
+  } catch {
+    try { localStorage.removeItem('rStatsStudioProject'); } catch { /* Storage may be blocked. */ }
+  }
+}
+function formulaAlias(variable) {
+  const index = dataset.value.variables.findIndex((item) => item.id === variable.id);
+  return 'v' + (index + 1);
+}
+function loadNetworkMetaExample() {
+  dataset.value = { ...createNetworkMetaSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  metaEffectVariable.value = 'effect';
+  metaSeVariable.value = 'se';
+  metaStudyVariable.value = 'study';
+  networkTreatment1Variable.value = 'treatment1';
+  networkTreatment2Variable.value = 'treatment2';
+  networkReferenceGroup.value = 'A';
+  networkConfidence.value = 0.95;
+  networkSmallValues.value = 'desirable';
+  networkExponentiate.value = true;
+  analysisResult.value = null;
+  analysisError.value = '';
+  analysisStatus.value = 'idle';
+}
+function formatMetaRegressionSummary(fit, localeCode, exponentiate, moderatorName) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(exponentiate ? Math.exp(value) : value) : '—';
+  const fmtP = (value) => Number.isFinite(value) ? (value < 0.001 ? '<0.001' : nf.format(value)) : '—';
+  const se = Array.isArray(fit.se) ? fit.se : [fit.se];
+  const z = Array.isArray(fit.zval) ? fit.zval : [fit.zval];
+  const p = Array.isArray(fit.pval) ? fit.pval : [fit.pval];
+  const lower = Array.isArray(fit['ci.lb']) ? fit['ci.lb'] : [fit['ci.lb']];
+  const upper = Array.isArray(fit['ci.ub']) ? fit['ci.ub'] : [fit['ci.ub']];
+  const rows = fit.beta.rows.map((row, i) => [i === 0 ? t('intercept') : moderatorName, fmt(row[0]), fmt(se[i]), fmt(lower[i]), fmt(upper[i]), fmt(z[i]), fmtP(p[i])].join('  |  '));
+  return [t('meta-regression'), t('studies') + ': ' + fit.k + '  |  ' + t('metaRegressionModerator') + ': ' + moderatorName,
+    [t('term'), t('estimate'), t('standardError'), t('lowerCI'), t('upperCI'), t('zStatistic'), t('p')].join('  | '),
+    ...rows,
+    t('metaResidualHeterogeneity') + ': Q = ' + nf.format(fit.QE) + ', p = ' + fmtP(fit.QEp) + '  |  ' + t('metaModeratorTest') + ': QM = ' + nf.format(fit.QM) + ', p = ' + fmtP(fit.QMp),
+    t('tauSquared') + ': ' + nf.format(fit.tau2) + '  |  ' + t('iSquared') + ': ' + nf.format(fit.I2) + '%  |  ' + t('metaR2') + ': ' + (Number.isFinite(fit.R2) ? nf.format(fit.R2) + '%' : '—'),
+    ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
+}
+function formatArimaSummary(fit, forecast, localeCode, orderName, mode) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(value) : '—';
+  const [p, q, P, Q, period, d, D] = fit.arma;
+  const seasonal = P + D + Q > 0 ? ' (' + P + ',' + D + ',' + Q + ')[' + period + ']' : '';
+  return [t('arima'), t('arimaModel') + ': ARIMA(' + p + ',' + d + ',' + q + ')' + seasonal,
+    t('arimaObservations') + ': ' + fit.nobs + '  |  ' + t('arimaFrequency') + ': ' + (fit.arma[4] || 1) + '  |  ' + t('arimaMethod') + ': ' + fit.method,
+    t('arimaOrder') + ': ' + orderName,
+    t('arimaMode') + ': ' + t(mode === 'auto' ? 'arimaAutomatic' : 'arimaManual') + (fit.trace ? '  |  ' + t('arimaModelsTried') + ': ' + fit.trace.length : ''),
+    'AICc: ' + fmt(fit.aicc) + '  |  BIC: ' + fmt(fit.bic) + '  |  logLik: ' + fmt(fit.loglik),
+    t('arimaInnovationVariance') + ': ' + fmt(fit.sigma2) + '  |  ' + t('arimaConvergenceCode') + ': ' + fit.code,
+    t('arimaForecastHorizon') + ': ' + forecast.mean.length + '  |  ' + t('arimaForecastLevel') + ': ' + forecast.level.join(', ') + '%',
+    ...(fit.warnings?.length || forecast.warnings?.length ? ['', ...new Set([...(fit.warnings || []), ...(forecast.warnings || [])])] : [])].join('\n');
+}
+function formatEtsSummary(fit, forecast, localeCode, orderName) {
+  const t = createTranslator(localeCode);
+  const fmt = (value) => Number.isFinite(value) ? new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 }).format(value) : '—';
+  return [t('ets'), t('etsModel') + ': ' + fit.method,
+    t('etsObservations') + ': ' + fit.x.filter(Number.isFinite).length + ' / ' + fit.x.length,
+    t('etsFrequency') + ': ' + fit.spec.m + '  |  ' + t('etsOrderVariable') + ': ' + (orderName || t('arimaWorksheetOrder')),
+    'AICc: ' + fmt(fit.aicc) + '  |  AIC: ' + fmt(fit.aic) + '  |  BIC: ' + fmt(fit.bic),
+    t('etsForecastHorizon') + ': ' + forecast.mean.length + '  |  ' + t('arimaForecastLevel') + ': ' + forecast.level.join(', ') + '%',
+    ...(fit.warnings?.length || forecast.warnings?.length ? ['', ...new Set([...(fit.warnings || []), ...(forecast.warnings || [])])] : [])].join('\\n');
+}
+function formatMetaCumulativeSummary(overall, cumulative, studyLabels, localeCode, pooled, exponentiate, orderName) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(exponentiate ? Math.exp(value) : value) : '—';
+  const raw = (value) => Number.isFinite(value) ? nf.format(value) : '—';
+  const key = pooled === 'random' ? 'random' : 'common';
+  const rows = studyLabels.map((label, i) => [i + 1, label, fmt(cumulative.TE[i]), raw(cumulative.seTE[i]), fmt(cumulative.lower[i]), fmt(cumulative.upper[i]), raw(cumulative.pval[i]), raw(cumulative.tau2[i]), raw(cumulative.I2[i] * 100)].join('  |  '));
+  return [t('meta-cumulative'), t('metaCumulativeOverall') + ': ' + fmt(overall['TE.' + key]) + ' (' + fmt(overall['lower.' + key]) + ', ' + fmt(overall['upper.' + key]) + ')',
+    t('metaCumulativePooled') + ': ' + t(pooled === 'random' ? 'metaRandom' : 'metaCommon'),
+    t('metaCumulativeOrder') + ': ' + (orderName || t('metaCumulativeWorksheetOrder')),
+    [t('metaCumulativeStep'), t('study'), t('estimate'), t('standardError'), t('lowerCI'), t('upperCI'), t('p'), t('tauSquared'), t('iSquared')].join('  | '), ...rows,
+    t('metaCumulativeHint')].join('\n');
+}
+function formatMetaInfluenceSummary(overall, influence, baujat, studyLabels, localeCode, pooled, exponentiate) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(exponentiate ? Math.exp(value) : value) : '—';
+  const raw = (value) => Number.isFinite(value) ? nf.format(value) : '—';
+  const key = pooled === 'random' ? 'random' : 'common';
+  const rows = studyLabels.map((label, i) => [label, fmt(influence.TE[i]), raw(influence.seTE[i]), fmt(influence.lower[i]), fmt(influence.upper[i]), raw(influence.tau2[i]), raw(influence.I2[i] * 100)].join('  |  '));
+  const points = studyLabels.map((label, i) => [label, raw(baujat.x[i]), raw(baujat.y[i])].join('  |  '));
+  return [t('meta-influence'), t('metaInfluenceBaseline') + ': ' + fmt(overall['TE.' + key]) + ' (' + fmt(overall['lower.' + key]) + ', ' + fmt(overall['upper.' + key]) + ')',
+    t('metaInfluencePooled') + ': ' + t(pooled === 'random' ? 'metaRandom' : 'metaCommon'),
+    [t('metaInfluenceOmittedStudy'), t('estimate'), t('standardError'), t('lowerCI'), t('upperCI'), t('tauSquared'), t('iSquared')].join('  | '),
+    ...rows, '', t('metaBaujatTitle'), [t('study'), t('metaBaujatQContribution'), t('metaBaujatEffectInfluence')].join('  | '), ...points].join('\n');
+}
+function formatPublicationBiasSummary(test, trimfill, localeCode, exponentiate, method) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(exponentiate ? Math.exp(value) : value) : '—';
+  const raw = (value) => Number.isFinite(value) ? nf.format(value) : '—';
+  const p = (value) => Number.isFinite(value) ? (value < 0.001 ? '<0.001' : nf.format(value)) : '—';
+  const methodLabel = t(method === 'Begg' ? 'metaBiasBegg' : method === 'Thompson' ? 'metaBiasThompson' : 'metaBiasEgger');
+  const lines = [t('publication-bias'), methodLabel, t('metaBiasStatistic') + ': ' + raw(test.statistic) + '  |  ' + t('degreesFreedom') + ': ' + (test.df === null ? '—' : test.df) + '  |  p = ' + p(test.pValue),
+    t('metaBiasEstimateAndSe') + ': ' + raw(test.estimate[0]) + '  |  ' + raw(test.estimate[1])];
+  if (trimfill) lines.push('', t('metaTrimfill'), t('metaTrimfillAdded') + ': ' + trimfill.k0 + '  |  ' + t('metaTrimfillSide') + ': ' + t(trimfill.side === 'left' ? 'metaTrimfillLeft' : 'metaTrimfillRight') + '  |  ' + t('studies') + ': ' + trimfill.meta.k,
+    t('metaCommon') + ': ' + fmt(trimfill.meta['TE.common']) + ' (' + fmt(trimfill.meta['lower.common']) + ', ' + fmt(trimfill.meta['upper.common']) + ')',
+    t('metaRandom') + ': ' + fmt(trimfill.meta['TE.random']) + ' (' + fmt(trimfill.meta['lower.random']) + ', ' + fmt(trimfill.meta['upper.random']) + ')');
+  if (test.warnings?.length || trimfill?.warnings?.length) lines.push('', ...new Set([...(test.warnings || []), ...(trimfill?.warnings || [])]));
+  return lines.join('\n');
+}
+function formatMetaSubgroupSummary(fit, localeCode, exponentiate, subgroupName) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(exponentiate ? Math.exp(value) : value) : '—';
+  const raw = (value) => Number.isFinite(value) ? nf.format(value) : '—';
+  const p = (value) => Number.isFinite(value) ? (value < 0.001 ? '<0.001' : nf.format(value)) : '—';
+  const rows = fit.levels.map((level, i) => [level, fit['k.w'][i], fmt(fit['TE.common.w'][i]), raw(fit['seTE.common.w'][i]), fmt(fit['TE.random.w'][i]), raw(fit['seTE.random.w'][i]), raw(fit['tau2.w'][i]), raw(fit['Q.w'][i])].join('  |  '));
+  return [t('meta-subgroup'), t('studies') + ': ' + fit.levels.reduce((sum, _, i) => sum + fit['k.w'][i], 0) + '  |  ' + t('metaSubgroupVariable') + ': ' + subgroupName,
+    [t('subgroup'), t('studies'), t('metaCommon'), t('standardError'), t('metaRandom'), t('standardError'), t('tauSquared'), t('cochranQ')].join('  | '),
+    ...rows,
+    t('metaBetweenSubgroupCommon') + ': Q = ' + raw(fit['Q.b.common']) + ', df = ' + fit['df.Q.b'] + ', p = ' + p(fit['pval.Q.b.common']),
+    t('metaBetweenSubgroupRandom') + ': Q = ' + raw(fit['Q.b.random']) + ', df = ' + fit['df.Q.b'] + ', p = ' + p(fit['pval.Q.b.random']),
+    t('metaWithinSubgroupQ') + ': ' + raw(fit['Q.w.common']) + '  |  ' + t('tauSquared') + ': ' + raw(fit.tau2),
+    ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
+}
+function formatNetworkMetaSummary(fit, localeCode, exponentiate) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(exponentiate ? Math.exp(value) : value) : '—';
+  const raw = (value) => Number.isFinite(value) ? nf.format(value) : '—';
+  return [t('network-meta'), t('studies') + ': ' + fit.k + '  |  ' + t('comparisons') + ': ' + fit.m + '  |  ' + t('treatments') + ': ' + fit.n,
+    t('networkReference') + ': ' + (fit.referenceGroup || fit.trts[0]),
+    t('metaCommon') + ' / ' + t('metaRandom') + ': ' + t('networkComparisons'),
+    t('cochranQ') + ': ' + raw(fit.Q) + '  |  ' + t('iSquared') + ': ' + raw(fit.I2 * 100) + '%  |  ' + t('tauSquared') + ': ' + raw(fit.tau2),
+    t('withinDesignQ') + ': ' + raw(fit['Q.heterogeneity']) + '  |  ' + t('betweenDesignQ') + ': ' + raw(fit['Q.inconsistency']),
+    ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
+}
+function loadMetaRegressionExample() {
+  dataset.value = { ...createMetaRegressionSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  metaEffectVariable.value = 'effect';
+  metaSeVariable.value = 'se';
+  metaStudyVariable.value = 'study';
+  metaModeratorVariable.value = 'moderator';
+  metaTauMethod.value = 'REML';
+  metaRegExponentiate.value = false;
+  analysisResult.value = null;
+  analysisError.value = '';
+  analysisStatus.value = 'idle';
+}
+function loadMetaSubgroupExample() {
+  dataset.value = { ...createMetaSubgroupSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  metaEffectVariable.value = 'effect';
+  metaSeVariable.value = 'se';
+  metaStudyVariable.value = 'study';
+  metaSubgroupVariable.value = 'subgroup';
+  metaTauMethod.value = 'REML';
+  metaRandomCiMethod.value = 'classic';
+  metaSubgroupTauCommon.value = false;
+  metaSubgroupExponentiate.value = false;
+  analysisResult.value = null;
+  analysisError.value = '';
+  analysisStatus.value = 'idle';
+}
+function loadPublicationBiasExample() {
+  dataset.value = { ...createMetaSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  metaEffectVariable.value = 'effect';
+  metaSeVariable.value = 'se';
+  metaStudyVariable.value = 'study';
+  metaTauMethod.value = 'REML';
+  metaRandomCiMethod.value = 'classic';
+  metaBiasMethod.value = 'Egger';
+  metaBiasTrimfill.value = true;
+  metaBiasSide.value = 'auto';
+  metaBiasMaxiter.value = 100;
+  metaBiasExponentiate.value = true;
+  analysisResult.value = null;
+  analysisError.value = '';
+  analysisStatus.value = 'idle';
+}
+function loadMetaInfluenceExample() {
+  dataset.value = { ...createMetaSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  metaEffectVariable.value = 'effect';
+  metaSeVariable.value = 'se';
+  metaStudyVariable.value = 'study';
+  metaTauMethod.value = 'REML';
+  metaRandomCiMethod.value = 'classic';
+  metaInfluencePooled.value = 'common';
+  metaInfluenceExponentiate.value = true;
+  analysisResult.value = null;
+  analysisError.value = '';
+  analysisStatus.value = 'idle';
+}
+function applyStationarityToArima({ d, D, frequency }) {
+  arimaD.value=d; arimaSeasonalD.value=D; arimaFrequency.value=frequency;
+  arimaValueVariable.value=stationValueVariable.value;
+  arimaOrderVariable.value=stationOrderVariable.value;
+  arimaMode.value='manual';
+  section.value='arima';
+  analysisResult.value=null; analysisError.value=''; analysisStatus.value='idle';
+}
+function loadStationarityExample() {
+  dataset.value = { ...createEtsSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  stationValueVariable.value='value'; stationOrderVariable.value='period';
+  stationFrequency.value=12; stationAlpha.value=0.05; stationDMax.value=2; stationDType.value='level'; stationDTest.value='kpss';
+  stationDSeasonalTest.value='seas'; stationDSeasonalMax.value=1;
+  analysisResult.value=null; analysisError.value=''; analysisStatus.value='idle';
+}
+function loadDecompositionExample() {
+  dataset.value = { ...createEtsSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  decompValueVariable.value = 'value'; decompOrderVariable.value = 'period';
+  decompMethod.value = 'mstl'; decompFrequency.value = 12; decompSWindow.value = '11';
+  decompRobust.value = false; decompSDegree.value = 0; decompTDegree.value = 1; decompLDegree.value = 'auto';
+  decompTWindow.value = ''; decompLWindow.value = ''; decompSJump.value = ''; decompTJump.value = ''; decompLJump.value = '';
+  decompInner.value = ''; decompOuter.value = '';
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
+function loadTscvExample() {
+  dataset.value = { ...createEtsSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  tscvValueVariable.value = 'value'; tscvOrderVariable.value = 'period';
+  tscvFrequency.value = 12; tscvHorizon.value = 4; tscvInitialWindow.value = 24;
+  tscvFamily.value='ets'; tscvModel.value = 'ZZN'; tscvDamped.value = 'no'; tscvIc.value = 'aicc';
+  tscvArimaP.value=1; tscvArimaD.value=1; tscvArimaQ.value=0; tscvArimaSeasonalP.value=0; tscvArimaSeasonalD.value=0; tscvArimaSeasonalQ.value=0;
+  tscvArimaMethod.value='CSS-ML'; tscvIncludeMean.value=true; tscvIncludeDrift.value=false; tscvArimaMode.value='manual';
+  tscvAutoIc.value='aicc'; tscvAutoStepwise.value=true; tscvAutoNmodels.value=10; tscvAutoApproximation.value=true;
+  tscvAutoMaxP.value=2; tscvAutoMaxQ.value=2; tscvAutoMaxSeasonalP.value=0; tscvAutoMaxSeasonalQ.value=0; tscvAutoMaxOrder.value=3;
+  tscvAutoMaxD.value=2; tscvAutoMaxSeasonalD.value=1; tscvAutoTest.value='kpss'; tscvAutoSeasonalTest.value='seas'; tscvAutoAlpha.value=0.05;
+  tscvAutoStationary.value=false; tscvAutoAllowMean.value=true; tscvAutoAllowDrift.value=true;
+  tscvAdditiveOnly.value = false; tscvRestrict.value = true; tscvLambda.value = '';
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
+function loadEtsExample() {
+  dataset.value = { ...createEtsSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  etsValueVariable.value = 'value';
+  etsOrderVariable.value = 'period';
+  etsModel.value = 'ZZN'; etsDamped.value = 'no';
+  etsFrequency.value = 12; etsHorizon.value = 12; etsLevel.value = 95;
+  etsIc.value = 'aicc'; etsLambda.value = '';
+  etsAlpha.value = ''; etsBeta.value = ''; etsGamma.value = ''; etsPhi.value = '';
+  etsAdditiveOnly.value = false; etsAllowMultiplicativeTrend.value = false; etsRestrict.value = true;
+  etsOptCrit.value = 'lik'; etsNmse.value = 3; etsNpaths.value = ''; etsSeed.value = ''; etsForecastBiasAdj.value = false;
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
+function loadSpectrumExample() {
+  dataset.value = { ...createSpectrumSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  spectrumSeriesVariables.value = ['signalA','signalB']; spectrumMethod.value = 'pgram'; spectrumFrequency.value = 12;
+  spectrumTaper.value = 0.1; spectrumPad.value = 0; spectrumFast.value = true; spectrumDemean.value = false; spectrumDetrend.value = true;
+  spectrumNaAction.value = 'fail'; spectrumLogY.value = false; spectrumCpgramEnabled.value = true;
+  spectrumSmoothingMode.value = 'spans'; spectrumSpans.value = '3,3'; spectrumKernelType.value = 'modified.daniell';
+  spectrumKernelM.value = '1,1'; spectrumKernelR.value = 2; spectrumKernelCoefficients.value = '0.5,0.25';
+  spectrumArMethod.value = 'yule-walker'; spectrumArOrder.value = ''; spectrumNFreq.value = 256;
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
+function loadForecastComparisonExample() {
+  dataset.value = { ...createArimaSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  forecastCompareValueVariable.value = 'value'; forecastCompareOrderVariable.value = 'period';
+  forecastCompareFrequency.value = 12; forecastCompareHorizon.value = 3; forecastCompareInitialWindow.value = 30; forecastCompareLevel.value = 95;
+  forecastCompareModels.value = [...forecastCompareDefaultMethods]; forecastCompareReference.value = 'naive';
+  forecastCompareAlternative.value = 'two.sided'; forecastComparePower.value = 2;
+  forecastCompareDrift.value = false; forecastCompareSesInitial.value = 'optimal'; forecastCompareSesAlpha.value = '';
+  forecastCompareHoltInitial.value = 'optimal'; forecastCompareHoltDamped.value = false; forecastCompareHoltExponential.value = false;
+  forecastCompareHwInitial.value = 'optimal'; forecastCompareHwSeasonal.value = 'additive'; forecastCompareHwDamped.value = false;
+  forecastCompareTslmTrend.value = true; forecastCompareTslmSeason.value = true;
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
+function loadArimaXregComparisonExample() {
+  dataset.value = { ...createArimaXregSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  forecastCompareValueVariable.value = 'value'; forecastCompareOrderVariable.value = 'period';
+  forecastCompareFrequency.value = 12; forecastCompareHorizon.value = 6; forecastCompareInitialWindow.value = 36; forecastCompareLevel.value = 95;
+  forecastCompareModels.value = ['naive','arima','auto-arima']; forecastCompareReference.value = 'naive';
+  forecastCompareAlternative.value = 'two.sided'; forecastComparePower.value = 2;
+  arimaP.value = 1; arimaD.value = 0; arimaQ.value = 0; arimaSeasonalP.value = 0; arimaSeasonalD.value = 0; arimaSeasonalQ.value = 0;
+  arimaMethod.value = 'ML'; arimaIncludeMean.value = true; arimaIncludeDrift.value = false; arimaIncludeConstant.value = 'auto';
+  arimaLambda.value = 'none'; arimaBiasAdj.value = false; arimaIc.value = 'aicc'; arimaStepwise.value = true; arimaNmodels.value = 20;
+  arimaMaxP.value = 2; arimaMaxQ.value = 2; arimaMaxSeasonalP.value = 1; arimaMaxSeasonalQ.value = 1; arimaMaxOrder.value = 4;
+  arimaMaxD.value = 1; arimaMaxSeasonalD.value = 1; arimaTest.value = 'kpss'; arimaSeasonalTest.value = 'seas';
+  arimaStationary.value = false; arimaAllowMean.value = true; arimaAllowDrift.value = true; arimaApproximation.value = false;
+  arimaSeasonal.value = true; arimaAlpha.value = 0.05; arimaStartP.value = 1; arimaStartQ.value = 1;
+  arimaStartSeasonalP.value = 1; arimaStartSeasonalQ.value = 1; arimaAutoD.value = ''; arimaAutoSeasonalD.value = '';
+  forecastCompareXregVariables.value = ['marketing','price'];
+  forecastCompareFutureXreg.value = createArimaXregFutureValues();
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
+function loadArimaComparisonExample() {
+  dataset.value = { ...createArimaSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  forecastCompareValueVariable.value = 'value'; forecastCompareOrderVariable.value = 'period';
+  forecastCompareFrequency.value = 12; forecastCompareHorizon.value = 6; forecastCompareInitialWindow.value = 36; forecastCompareLevel.value = 95;
+  forecastCompareModels.value = ['naive','arima','auto-arima']; forecastCompareReference.value = 'naive';
+  forecastCompareAlternative.value = 'two.sided'; forecastComparePower.value = 2;
+  arimaP.value = 1; arimaD.value = 0; arimaQ.value = 0; arimaSeasonalP.value = 0; arimaSeasonalD.value = 0; arimaSeasonalQ.value = 0;
+  arimaMethod.value = 'ML'; arimaIncludeMean.value = true; arimaIncludeDrift.value = false; arimaIncludeConstant.value = 'auto';
+  arimaLambda.value = 'none'; arimaBiasAdj.value = false; arimaIc.value = 'aicc';
+  forecastCompareXregVariables.value = []; forecastCompareFutureXreg.value = ''; arimaStepwise.value = true; arimaNmodels.value = 20;
+  arimaMaxP.value = 2; arimaMaxQ.value = 2; arimaMaxSeasonalP.value = 1; arimaMaxSeasonalQ.value = 1; arimaMaxOrder.value = 4;
+  arimaMaxD.value = 1; arimaMaxSeasonalD.value = 1; arimaTest.value = 'kpss'; arimaSeasonalTest.value = 'seas';
+  arimaStationary.value = false; arimaAllowMean.value = true; arimaAllowDrift.value = true; arimaApproximation.value = false;
+  arimaSeasonal.value = true; arimaAlpha.value = 0.05; arimaStartP.value = 1; arimaStartQ.value = 1;
+  arimaStartSeasonalP.value = 1; arimaStartSeasonalQ.value = 1; arimaAutoD.value = ''; arimaAutoSeasonalD.value = '';
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
+function loadEtsComparisonExample() {
+  dataset.value = { ...createEtsSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  forecastCompareValueVariable.value = 'value'; forecastCompareOrderVariable.value = 'period';
+  forecastCompareFrequency.value = 12; forecastCompareHorizon.value = 6; forecastCompareInitialWindow.value = 30; forecastCompareLevel.value = 95;
+  forecastCompareModels.value = ['meanf','naive','ets']; forecastCompareReference.value = 'naive';
+  forecastCompareAlternative.value = 'two.sided'; forecastComparePower.value = 2;
+  etsModel.value = 'AAA'; etsDamped.value = 'no'; etsIc.value = 'aicc'; etsOptCrit.value = 'lik';
+  etsNmse.value = 3; etsLambda.value = ''; etsAlpha.value = ''; etsBeta.value = ''; etsGamma.value = ''; etsPhi.value = '';
+  etsAdditiveOnly.value = false; etsAllowMultiplicativeTrend.value = false; etsRestrict.value = true;
+  etsForecastBiasAdj.value = false; etsNpaths.value = ''; etsSeed.value = '';
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
+function loadTslmExample() {
+  dataset.value = { ...createTslmSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  forecastCompareValueVariable.value = 'value'; forecastCompareOrderVariable.value = 'period';
+  forecastCompareFrequency.value = 12; forecastCompareHorizon.value = 6; forecastCompareInitialWindow.value = 30; forecastCompareLevel.value = 95;
+  forecastCompareModels.value = ['meanf','naive','tslm']; forecastCompareReference.value = 'naive';
+  forecastCompareAlternative.value = 'two.sided'; forecastComparePower.value = 2;
+  forecastCompareTslmTrend.value = true; forecastCompareTslmSeason.value = true;
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
+function loadCrostonExample() {
+  dataset.value = { ...createCrostonSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  forecastCompareValueVariable.value = 'demand'; forecastCompareOrderVariable.value = 'month';
+  forecastCompareFrequency.value = 1; forecastCompareHorizon.value = 6; forecastCompareInitialWindow.value = 30; forecastCompareLevel.value = 95;
+  forecastCompareModels.value = ['naive','croston','croston-sba','croston-sbj']; forecastCompareReference.value = 'naive';
+  forecastCompareAlternative.value = 'two.sided'; forecastComparePower.value = 2; forecastCompareCrostonAlpha.value = 0.1;
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
+function loadArimaExample() {
+  dataset.value = { ...createArimaSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  arimaValueVariable.value = 'value';
+  arimaOrderVariable.value = 'period';
+  arimaP.value = 1; arimaD.value = 1; arimaQ.value = 0;
+  arimaSeasonalP.value = 0; arimaSeasonalD.value = 1; arimaSeasonalQ.value = 1;
+  arimaFrequency.value = 12; arimaHorizon.value = 12; arimaLevel.value = 95;
+  arimaMode.value = 'manual';
+  arimaMethod.value = 'CSS-ML'; arimaIncludeMean.value = false; arimaIncludeDrift.value = false;
+  arimaIc.value = 'aicc'; arimaStepwise.value = true; arimaNmodels.value = 94;
+  arimaMaxP.value = 5; arimaMaxQ.value = 5; arimaMaxSeasonalP.value = 2; arimaMaxSeasonalQ.value = 2; arimaMaxOrder.value = 5;
+  arimaMaxD.value = 2; arimaMaxSeasonalD.value = 1; arimaTest.value = 'kpss'; arimaSeasonalTest.value = 'seas';
+  arimaStationary.value = false; arimaAllowMean.value = true; arimaAllowDrift.value = true;
+  arimaLambda.value = 'none'; arimaBiasAdj.value = false;
+  analysisResult.value = null;
+  analysisError.value = '';
+  analysisStatus.value = 'idle';
+}
+function loadMetaCumulativeExample() {
+  dataset.value = { ...createMetaSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  metaEffectVariable.value = 'effect';
+  metaSeVariable.value = 'se';
+  metaStudyVariable.value = 'study';
+  metaTauMethod.value = 'REML';
+  metaRandomCiMethod.value = 'classic';
+  metaCumulativePooled.value = 'random';
+  metaCumulativeOrderVariable.value = '';
+  metaCumulativeExponentiate.value = true;
+  analysisResult.value = null;
+  analysisError.value = '';
+  analysisStatus.value = 'idle';
+}
+function loadMetaExample() {
+  dataset.value = { ...createMetaSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  metaEffectVariable.value = 'effect';
+  metaSeVariable.value = 'se';
+  metaStudyVariable.value = 'study';
+  metaTauMethod.value = 'REML';
+  metaTauCiMethod.value = 'QP';
+  metaRandomCiMethod.value = 'classic';
+  metaConfidence.value = 0.95;
+  metaExponentiate.value = true;
+  metaPrediction.value = true;
+  analysisResult.value = null;
+  analysisError.value = '';
+  analysisStatus.value = 'idle';
+}
+function rowHasNumber(value) { return value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)); }
+function formatMetaSummary(fit, localeCode, exponentiate) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(exponentiate ? Math.exp(value) : value) : '—';
+  const p = (value) => Number.isFinite(value) ? (value < 0.001 ? '<0.001' : nf.format(value)) : '—';
+  const header = [t('model'), t('estimate'), t('lowerCI'), t('upperCI'), t('p')].join('  |  ');
+  const rows = [
+    [t('metaCommon'), fmt(fit['TE.common']), fmt(fit['lower.common']), fmt(fit['upper.common']), p(fit['pval.common'])].join('  |  '),
+    [t('metaRandom'), fmt(fit['TE.random']), fmt(fit['lower.random']), fmt(fit['upper.random']), p(fit['pval.random'])].join('  |  '),
+  ];
+  return [t('meta'), t('studies') + ': ' + fit.k + '  |  ' + t('tauMethod') + ': ' + fit.methodTau + '  |  ' + t('metaTauCiMethod') + ': ' + fit.methodTauCi + '  |  ' + t('randomCiMethod') + ': ' + fit.methodRandomCi, header, ...rows, t('cochranQ') + ': ' + fmt(fit.Q) + '  |  ' + t('heterogeneityP') + ': ' + p(fit['pval.Q']) + '  |  ' + t('iSquared') + ': ' + fmt(fit.I2 * 100) + '%  |  ' + t('tauSquared') + ': ' + fmt(fit.tau2) + ' [' + fmt(fit['lower.tau2']) + ', ' + fmt(fit['upper.tau2']) + ']', ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
+}
+function buildGlmFormula() {
+  const response = dataset.value.variables.find((v) => v.id === glmResponseVariable.value);
+  if (!response) return;
+  const { keyFor } = toAnalysisData(dataset.value);
+  const terms = glmPredictorVariables.value
+    .filter((id) => id !== response.id)
+    .map((id) => {
+      const variable = dataset.value.variables.find((v) => v.id === id);
+      if (!variable) return null;
+      const alias = keyFor(variable.id);
+      return ['factor', 'text'].includes(variable.type) || ['nominal', 'ordinal'].includes(variable.role) ? 'factor(' + alias + ')' : alias;
+    }).filter(Boolean);
+  glmFormula.value = keyFor(response.id) + ' ~ ' + (terms.length ? terms.join(' + ') : '1');
+}
+function formatGlmSummary(fit, summary, localeCode) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(value) : '—';
+  const p = (value) => Number.isFinite(value) ? (value < 0.001 ? '<0.001' : nf.format(value)) : '—';
+  const pivots = fit.qr?.pivot?.slice(0, summary.estimate.length) || summary.estimate.map((_, i) => i);
+  const header = [t('term'), t('estimate'), t('stdError'), summary.statisticName, t('p')].join('  |  ');
+  const rows = summary.estimate.map((estimate, i) => [fit.coefNames?.[pivots[i]] || 'β' + (i + 1), fmt(estimate), fmt(summary.stdError[i]), fmt(summary.statistic[i]), p(summary.pValue[i])].join('  |  '));
+  return [t('glm'), fit.family + ' / ' + fit.link, t('records') + ': ' + fit.fittedValues.length + '  |  ' + t('deviance') + ': ' + fmt(fit.deviance) + '  |  ' + t('aic') + ': ' + fmt(fit.aic), header, ...rows, t('iterations') + ': ' + fit.iter + '  |  ' + t('converged') + ': ' + (fit.converged ? t('yes') : t('no')), ...(fit.warnings?.length || summary.warnings?.length ? ['', ...(fit.warnings || []), ...(summary.warnings || [])] : [])].join('\n');
+}
+function buildCoxFormula() {
+  const time = dataset.value.variables.find((v) => v.id === coxTimeVariable.value);
+  const status = dataset.value.variables.find((v) => v.id === coxStatusVariable.value);
+  if (!time || !status) return;
+  const terms = coxPredictorVariables.value.map((id) => dataset.value.variables.find((v) => v.id === id)).filter((v) => v && v.id !== coxStrataVariable.value).map(formulaAlias);
+  const strata = dataset.value.variables.find((v) => v.id === coxStrataVariable.value);
+  if (strata) terms.push('strata(' + formulaAlias(strata) + ')');
+  coxFormula.value = 'Surv(' + formulaAlias(time) + ', ' + formulaAlias(status) + ') ~ ' + (terms.length ? terms.join(' + ') : '1');
+}
+function formatCoxphSummary(fit, localeCode) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 3 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(value) : '—';
+  const header = [t('variable'), t('coefficient'), t('hazardRatio'), t('lowerCI'), t('upperCI'), t('p')].join('  |  ');
+  const rows = (fit.coefNames || []).map((name, i) => [name, fmt(fit.coefficients[i]), fmt(Math.exp(fit.coefficients[i])), fmt(fit.lower[i]), fmt(fit.upper[i]), fmt(fit.pValue[i])].join('  |  '));
+  return [t('coxSummary'), t('records') + ': ' + fit.n + '  |  ' + t('events') + ': ' + fit.nevent, header, ...rows, ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
+}
+function formatSurvivalSummary(fit, localeCode) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 2 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(value) : '—';
+  const header = [t('stratum'), t('records'), t('events'), t('median'), t('medianLower'), t('medianUpper'), t('restrictedMean')].join('  |  ');
+  const rows = (fit.medianRows || []).map((name, i) => [name, fit.records?.[i] ?? '—', fit.events?.[i] ?? '—', fmt(fit.median?.[i]?.[0]), fmt(fit.median?.[i]?.[1]), fmt(fit.median?.[i]?.[2]), fmt(fit.rmean?.[i])].join('  |  '));
+  return [t('survivalSummary'), header, ...rows, ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
+}
+function formatNumber(value) {
+  return value===null||value===undefined||!Number.isFinite(value)?'—':new Intl.NumberFormat(locale.value,{maximumFractionDigits:4}).format(value);
+}
+function formatDistributionParameters(parameters) {
+  const symbols = { mean: 'μ', sd: 'σ', rate: 'λ', meanlog: 'μlog', sdlog: 'σlog' };
+  return Object.entries(parameters || {}).map(([key, value]) => (symbols[key] || key) + ' = ' + formatNumber(value)).join(' · ');
+}
+async function runAnalysis() {
+  analysisStatus.value = 'running';
+  analysisError.value = '';
+  analysisResult.value = null;
+  try {
+    const validationErrors = validateDataset(dataset.value);
+    if (validationErrors.length) throw new Error(t('datasetInvalid'));
+    const api = await loadRStats();
+    const rs = api.core;
+    let result;
+    if (section.value === 'descriptives') {
+      const variable = dataset.value.variables.find((v) => v.id === analysisVariable.value);
+      if (!variable || !['number', 'integer'].includes(variable.type)) throw new Error(t('noNumeric'));
+      const rawValues = dataset.value.rows.map((row) => row[variable.name]);
+      result = { kind: 'descriptives', values: summarize(rawValues, rs), normality: runShapiroWilk(rawValues, api.tests), distributionFits: fitCommonDistributions(rawValues, rs) };
+    } else if (section.value === 'ttests') {
+      const outcome = dataset.value.variables.find((v) => v.id === outcomeVariable.value);
+      const grouping = dataset.value.variables.find((v) => v.id === groupVariable.value);
+      if (!outcome || !grouping || !['number', 'integer'].includes(outcome.type)) throw new Error(t('noNumeric'));
+      const levels = [...new Set(dataset.value.rows.map((r) => r[grouping.name]).filter((v) => v !== null && v !== ''))];
+      if (levels.length !== 2) throw new Error(t('needTwoGroups'));
+      const vectors = levels.map((level) => dataset.value.rows.filter((r) => r[grouping.name] === level).map((r) => r[outcome.name]).filter((v) => v !== null && Number.isFinite(Number(v))).map(Number));
+      const values = rs.tTest(vectors[0], vectors[1], { varEqual: method.value === 'student' });
+      result = { kind: 'test', groups: levels, values, formatted: api.formatResult(values, locale.value) };
+    } else if (['anova', 'nonparametric'].includes(section.value)) {
+      const outcome = dataset.value.variables.find((v) => v.id === outcomeVariable.value);
+      const grouping = dataset.value.variables.find((v) => v.id === groupVariable.value);
+      if (!outcome || !grouping || !['number', 'integer'].includes(outcome.type)) throw new Error(t('noNumeric'));
+      const levels = [...new Set(dataset.value.rows.map((r) => r[grouping.name]).filter((v) => v !== null && v !== ''))];
+      if (levels.length < 2) throw new Error(t('needTwoGroups'));
+      const { data, keyFor } = toAnalysisData(dataset.value);
+      const formula = keyFor(outcome.id) + ' ~ factor(' + keyFor(grouping.id) + ')';
+      if (section.value === 'anova') {
+        const values = rs.aovSummary(rs.aov(formula, data));
+        result = { kind: 'formatted', values, detail: t('oneWayAnova'), formatted: api.formatResult(values, locale.value) };
+      } else if (levels.length === 2) {
+        const values = api.tests.wilcoxTest(formula, data, { exact: false });
+        result = { kind: 'formatted', values, detail: t('wilcoxonRankSum'), formatted: api.formatResult(values, locale.value) };
+      } else {
+        const values = api.tests.kruskalTest(formula, data);
+        result = { kind: 'formatted', values, detail: t('kruskalWallis'), formatted: api.formatResult(values, locale.value) };
+      }
+    } else if (section.value === 'frequencies') {
+      const variable = dataset.value.variables.find((v) => v.id === frequencyVariable.value);
+      if (!variable) throw new Error(t('noNumeric'));
+      const values = dataset.value.rows.map((row) => row[variable.name]);
+      result = { kind: 'frequencies', variable: variable.name, values: buildFrequencyTable(values) };
+    } else if (['correlation', 'regression'].includes(section.value)) {
+      const outcome = dataset.value.variables.find((v) => v.id === outcomeVariable.value);
+      const predictor = dataset.value.variables.find((v) => v.id === predictorVariable.value);
+      if (!outcome || !predictor || outcome.id === predictor.id || !['number', 'integer'].includes(outcome.type) || !['number', 'integer'].includes(predictor.type)) throw new Error(t('noNumeric'));
+      const { data, keyFor } = toAnalysisData(dataset.value);
+      const y = keyFor(outcome.id);
+      const x = keyFor(predictor.id);
+      if (section.value === 'correlation') {
+        const values = api.tests.corTest('~ ' + x + ' + ' + y, data);
+        result = { kind: 'formatted', values, detail: t('correlation'), formatted: api.formatResult(values, locale.value) };
+      } else {
+        const values = rs.lm(y + ' ~ ' + x, data);
+        const plotApi = await loadRStatsPlot();
+        result = { kind: 'formatted', values, plotData: plotApi.lmDiagnosticsData(values), detail: t('regression'), formatted: api.formatResult(values, locale.value) };
+      }
+    } else if (section.value === 'ets') {
+      const valueVariable = dataset.value.variables.find((v) => v.id === etsValueVariable.value);
+      const orderVariable = dataset.value.variables.find((v) => v.id === etsOrderVariable.value);
+      if (!valueVariable || !['number', 'integer'].includes(valueVariable.type) || (orderVariable && orderVariable.id === valueVariable.id)) throw new Error(t('etsNumericSeriesRequired'));
+      let orderedRows = dataset.value.rows.map((row, index) => ({ row, index, order: orderVariable ? row[orderVariable.name] : null }));
+      if (orderVariable) orderedRows.sort((a, b) => {
+        const av = a.order, bv = b.order;
+        if (av === null || av === undefined || av === '') return bv === null || bv === undefined || bv === '' ? a.index - b.index : 1;
+        if (bv === null || bv === undefined || bv === '') return -1;
+        if (typeof av === 'number' && typeof bv === 'number') return av - bv || a.index - b.index;
+        return String(av).localeCompare(String(bv), locale.value, { numeric: true }) || a.index - b.index;
+      });
+      const rawValues = orderedRows.map(({ row }) => row[valueVariable.name]);
+      if (rawValues.some((v) => v !== null && v !== undefined && v !== '' && !Number.isFinite(Number(v)))) throw new Error(t('etsNumericSeriesRequired'));
+      const values = rawValues.map((v) => v === null || v === undefined || v === '' ? NaN : Number(v));
+      if (values.filter(Number.isFinite).length < 2) throw new Error(t('etsNeedsTwoObservations'));
+      const frequency = Number(etsFrequency.value), horizon = Number(etsHorizon.value), level = Number(etsLevel.value);
+      if (!Number.isInteger(frequency) || frequency < 1 || !Number.isInteger(horizon) || horizon < 1 || !(level > 0 && level < 100)) throw new Error(t('etsInvalidForecastOptions'));
+      const model = String(etsModel.value).toUpperCase();
+      if (!/^[AMZ][ANMZ][ANMZ]$/.test(model)) throw new Error(t('etsInvalidModel'));
+      if (etsDamped.value === 'yes' && model[1] === 'N') throw new Error(t('etsDampedTrendRequired'));
+      if (model.includes('M') && values.some((v) => Number.isFinite(v) && v <= 0)) throw new Error(t('etsMultiplicativeNeedsPositive'));
+      const lambda = etsLambda.value === '' ? undefined : Number(etsLambda.value);
+      if (lambda !== undefined && (!Number.isFinite(lambda) || values.some((v) => Number.isFinite(v) && v <= 0))) throw new Error(t('etsLambdaNeedsPositive'));
+      const nmse = Number(etsNmse.value);
+      if (!Number.isInteger(nmse) || nmse < 1 || nmse > 30) throw new Error(t('etsInvalidNmse'));
+      const optionalNumber = (value) => value === '' || value === null || value === undefined ? undefined : Number(value);
+      const fixed = { alpha:optionalNumber(etsAlpha.value), beta:optionalNumber(etsBeta.value), gamma:optionalNumber(etsGamma.value), phi:optionalNumber(etsPhi.value) };
+      if (Object.values(fixed).some((v) => v !== undefined && !Number.isFinite(v))) throw new Error(t('etsInvalidSmoothingParameter'));
+      const timeSeriesApi = await loadRStatsTimeSeries();
+      const options = { frequency, model, ic:etsIc.value, nmse, optCrit:etsOptCrit.value,
+        additiveOnly:etsAdditiveOnly.value, allowMultiplicativeTrend:etsAllowMultiplicativeTrend.value, restrict:etsRestrict.value,
+        ...(etsDamped.value === 'auto' ? {} : { damped:etsDamped.value === 'yes' }),
+        ...(lambda === undefined ? {} : { lambda }),
+        ...(fixed.alpha === undefined ? {} : { alpha:fixed.alpha }), ...(fixed.beta === undefined ? {} : { beta:fixed.beta }),
+        ...(fixed.gamma === undefined ? {} : { gamma:fixed.gamma }), ...(fixed.phi === undefined ? {} : { phi:fixed.phi }) };
+      const fit = timeSeriesApi.ets(values, options);
+      const npaths = etsNpaths.value === '' ? undefined : Number(etsNpaths.value);
+      const seed = etsSeed.value === '' ? undefined : Number(etsSeed.value);
+      if ((npaths !== undefined && (!Number.isInteger(npaths) || npaths < 1)) || (seed !== undefined && !Number.isInteger(seed))) throw new Error(t('etsInvalidSimulationOptions'));
+      const forecastOptions = { h:horizon, level:[level], biasadj:etsForecastBiasAdj.value,
+        ...(npaths === undefined ? {} : { npaths }), ...(seed === undefined ? {} : { seed }) };
+      const forecast = timeSeriesApi.forecastEts(fit, forecastOptions);
+      const diagnosticLag = Math.min(24, values.length - 1);
+      const diagnostics = {
+        ljungBox:timeSeriesApi.checkresiduals(fit.residuals, { frequency, df:0 }),
+        acf:timeSeriesApi.acf(fit.residuals, { lagMax:diagnosticLag, naAction:'pass', ci:0.95 }),
+        pacf:timeSeriesApi.pacf(fit.residuals, { lagMax:diagnosticLag, naAction:'pass' }),
+        accuracy:timeSeriesApi.accuracy({ y:fit.x, fitted:fit.fitted }, { frequency }),
+      };
+      const plotApi = await loadRStatsPlot();
+      const plotData = plotApi.forecastPlotData(values, forecast, { start:1, frequency });
+      const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
+      result = { kind:'ets', values:fit, forecast, plotData, diagnostics, orderName,
+        formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, formatEtsSummary(fit, forecast, code, orderName)])) };
+    } else if (section.value === 'stationarity') {
+      const valueVariable=dataset.value.variables.find((v)=>v.id===stationValueVariable.value);
+      const orderVariable=dataset.value.variables.find((v)=>v.id===stationOrderVariable.value);
+      if(!valueVariable||!['number','integer'].includes(valueVariable.type)||(orderVariable&&orderVariable.id===valueVariable.id)) throw new Error(t('stationNumericSeriesRequired'));
+      let orderedRows=dataset.value.rows.map((row,index)=>({row,index,order:orderVariable?row[orderVariable.name]:null}));
+      if(orderVariable) orderedRows.sort((a,b)=>{
+        const av=a.order,bv=b.order;
+        if(av===null||av===undefined||av==='') return bv===null||bv===undefined||bv===''?a.index-b.index:1;
+        if(bv===null||bv===undefined||bv==='') return -1;
+        if(typeof av==='number'&&typeof bv==='number') return av-bv||a.index-b.index;
+        return String(av).localeCompare(String(bv),locale.value,{numeric:true})||a.index-b.index;
+      });
+      const rawValues=orderedRows.map(({row})=>row[valueVariable.name]);
+      if(rawValues.some((v)=>v!==null&&v!==undefined&&v!==''&&!Number.isFinite(Number(v)))) throw new Error(t('stationNumericSeriesRequired'));
+      const values=rawValues.map((v)=>v===null||v===undefined||v===''?NaN:Number(v));
+      const observed=values.filter(Number.isFinite), frequency=Number(stationFrequency.value);
+      const maxD=Number(stationDMax.value), maxSeasonalD=Number(stationDSeasonalMax.value), alpha=Number(stationAlpha.value);
+      if(!Number.isInteger(frequency)||frequency<1||!Number.isInteger(maxD)||maxD<0||!Number.isInteger(maxSeasonalD)||maxSeasonalD<0||!(alpha>=0.01&&alpha<=0.1)) throw new Error(t('stationInvalidOptions'));
+      if(observed.length<10) throw new Error(t('stationInsufficientData'));
+      const timeSeriesApi=await loadRStatsTimeSeries();
+      const d=timeSeriesApi.ndiffs(values,{test:stationDTest.value,alpha,type:stationDType.value,maxD});
+      let D=0;
+      if(frequency>1){
+        if(stationDSeasonalTest.value==='seas'&&observed.length<=2*frequency) throw new Error(t('stationSeasonalNeedsTwoPeriods'));
+        if(stationDSeasonalTest.value==='ocsb'&&observed.length<=frequency+5) throw new Error(t('stationOcsbNeedsMoreData'));
+        D=timeSeriesApi.nsdiffs(values,{frequency,test:stationDSeasonalTest.value,maxD:maxSeasonalD});
+      }
+      const orderName=orderVariable?(orderVariable.label||orderVariable.name):t('arimaWorksheetOrder');
+      result={kind:'stationarity',values:{d,D},d,D,frequency,observed:observed.length,missing:values.length-observed.length,
+        tests:{d:stationDTest.value,type:stationDType.value,alpha,maxD,seasonal:frequency>1?stationDSeasonalTest.value:'none',maxSeasonalD},
+        orderName,formattedByLocale:Object.fromEntries(supportedLocales.map(({code})=>[code,api.formatResult({d,D},code)]))};
+    } else if (section.value === 'decomposition') {
+      const valueVariable = dataset.value.variables.find((v) => v.id === decompValueVariable.value);
+      const orderVariable = dataset.value.variables.find((v) => v.id === decompOrderVariable.value);
+      if (!valueVariable || !['number','integer'].includes(valueVariable.type) || (orderVariable && orderVariable.id === valueVariable.id)) throw new Error(t('decompNumericSeriesRequired'));
+      let orderedRows = dataset.value.rows.map((row, index) => ({ row, index, order:orderVariable ? row[orderVariable.name] : null }));
+      if (orderVariable) orderedRows.sort((a,b) => {
+        const av=a.order,bv=b.order;
+        if (av===null||av===undefined||av==='') return bv===null||bv===undefined||bv==='' ? a.index-b.index : 1;
+        if (bv===null||bv===undefined||bv==='') return -1;
+        if (typeof av==='number'&&typeof bv==='number') return av-bv||a.index-b.index;
+        return String(av).localeCompare(String(bv),locale.value,{numeric:true})||a.index-b.index;
+      });
+      const rawValues=orderedRows.map(({row})=>row[valueVariable.name]);
+      if (rawValues.some((v)=>v!==null&&v!==undefined&&v!==''&&!Number.isFinite(Number(v)))) throw new Error(t('decompNumericSeriesRequired'));
+      const values=rawValues.map((v)=>v===null||v===undefined||v===''?NaN:Number(v));
+      const frequency=Number(decompFrequency.value);
+      if (!Number.isInteger(frequency)||frequency<1) throw new Error(t('decompInvalidFrequency'));
+      const sWindowText=String(decompSWindow.value).trim().toLowerCase();
+      const sWindow=sWindowText==='periodic'?'periodic':Number(sWindowText);
+      if (sWindow!=='periodic'&&(!Number.isFinite(sWindow)||sWindow<1)) throw new Error(t('decompInvalidSWindow'));
+      const timeSeriesApi=await loadRStatsTimeSeries();
+      const orderName=orderVariable?(orderVariable.label||orderVariable.name):t('arimaWorksheetOrder');
+      let decomposition;
+      if (decompMethod.value==='stl') {
+        if (frequency<2||values.length<=2*frequency) throw new Error(t('decompNeedsTwoPeriods'));
+        if (values.some(Number.isNaN)) throw new Error(t('decompStlNoMissing'));
+        const optionalNumber=(v)=>v===''||v===null||v===undefined?undefined:Number(v);
+        const optional={ tWindow:optionalNumber(decompTWindow.value), lWindow:optionalNumber(decompLWindow.value),
+          sJump:optionalNumber(decompSJump.value), tJump:optionalNumber(decompTJump.value), lJump:optionalNumber(decompLJump.value),
+          inner:optionalNumber(decompInner.value), outer:optionalNumber(decompOuter.value) };
+        if (Object.values(optional).some((v)=>v!==undefined&&!Number.isFinite(v))) throw new Error(t('decompInvalidOptions'));
+        decomposition=timeSeriesApi.stl(values,{frequency,sWindow,sDegree:Number(decompSDegree.value),tDegree:Number(decompTDegree.value),
+          ...(decompLDegree.value==='auto'?{}:{lDegree:Number(decompLDegree.value)}),robust:decompRobust.value,
+          ...Object.fromEntries(Object.entries(optional).filter(([,v])=>v!==undefined))});
+      } else {
+        if (frequency>1&&values.length<=2*frequency) throw new Error(t('decompNeedsTwoPeriods'));
+        if (values.filter(Number.isFinite).length<2) throw new Error(t('decompNeedsTwoObservations'));
+        decomposition=timeSeriesApi.mstl(values,{frequency,sWindow,robust:decompRobust.value});
+      }
+      result={kind:'decomposition',values:decomposition,series:values,method:decompMethod.value,frequency,orderName};
+    } else if (section.value === 'tscv') {
+      const valueVariable = dataset.value.variables.find((v) => v.id === tscvValueVariable.value);
+      const orderVariable = dataset.value.variables.find((v) => v.id === tscvOrderVariable.value);
+      if (!valueVariable || !['number', 'integer'].includes(valueVariable.type) || (orderVariable && orderVariable.id === valueVariable.id)) throw new Error(t('tscvNumericSeriesRequired'));
+      let orderedRows = dataset.value.rows.map((row, index) => ({ row, index, order: orderVariable ? row[orderVariable.name] : null }));
+      if (orderVariable) orderedRows.sort((a, b) => {
+        const av = a.order, bv = b.order;
+        if (av === null || av === undefined || av === '') return bv === null || bv === undefined || bv === '' ? a.index - b.index : 1;
+        if (bv === null || bv === undefined || bv === '') return -1;
+        if (typeof av === 'number' && typeof bv === 'number') return av - bv || a.index - b.index;
+        return String(av).localeCompare(String(bv), locale.value, { numeric:true }) || a.index - b.index;
+      });
+      const rawValues = orderedRows.map(({ row }) => row[valueVariable.name]);
+      if (rawValues.some((v) => v !== null && v !== undefined && v !== '' && !Number.isFinite(Number(v)))) throw new Error(t('tscvNumericSeriesRequired'));
+      const values = rawValues.map((v) => v === null || v === undefined || v === '' ? NaN : Number(v));
+      const frequency = Number(tscvFrequency.value), horizon = Number(tscvHorizon.value), initialWindow = Number(tscvInitialWindow.value);
+      if (!Number.isInteger(frequency) || frequency < 1 || !Number.isInteger(horizon) || horizon < 1 || !Number.isInteger(initialWindow) || initialWindow < 2 || initialWindow >= values.length) throw new Error(t('tscvInvalidOptions'));
+      if (values.filter(Number.isFinite).length < initialWindow + horizon) throw new Error(t('tscvInsufficientData'));
+      if (tscvFamily.value==='arima' && values.some((v)=>!Number.isFinite(v))) throw new Error(t('tscvArimaMissingNotSupported'));
+      const arimaOrders=[tscvArimaP.value,tscvArimaD.value,tscvArimaQ.value,tscvArimaSeasonalP.value,tscvArimaSeasonalD.value,tscvArimaSeasonalQ.value].map(Number);
+      if(tscvFamily.value==='arima'&&tscvArimaMode.value==='manual'&&arimaOrders.some((v)=>!Number.isInteger(v)||v<0)) throw new Error(t('arimaInvalidOrders'));
+      if(tscvFamily.value==='arima'&&tscvArimaMode.value==='manual'&&frequency===1&&arimaOrders.slice(3).some((v)=>v>0)) throw new Error(t('arimaSeasonalityNeedsFrequency'));
+      const autoNumbers=[tscvAutoNmodels.value,tscvAutoMaxP.value,tscvAutoMaxQ.value,tscvAutoMaxSeasonalP.value,tscvAutoMaxSeasonalQ.value,tscvAutoMaxOrder.value,tscvAutoMaxD.value,tscvAutoMaxSeasonalD.value].map(Number);
+      if(tscvFamily.value==='arima'&&tscvArimaMode.value==='auto'&&(autoNumbers.some((v)=>!Number.isInteger(v)||v<0)||autoNumbers[0]<4||!(tscvAutoAlpha.value>=0.01&&tscvAutoAlpha.value<=0.1))) throw new Error(t('tscvInvalidAutoOptions'));
+      const timeSeriesApi = await loadRStatsTimeSeries();
+      const lambdaText=String(tscvLambda.value).trim();
+      const lambda=lambdaText===''?undefined:(lambdaText.toLowerCase()==='auto'?'auto':Number(lambdaText));
+      if(lambda!==undefined&&lambda!=='auto'&&!Number.isFinite(lambda)) throw new Error(t('etsLambdaNeedsPositive'));
+      if(lambda!==undefined&&values.some((v)=>Number.isFinite(v)&&v<=0)) throw new Error(t('etsLambdaNeedsPositive'));
+      let initialFit=null, modelName='';
+      const errors = timeSeriesApi.tsCV(values, (training, h) => {
+        if (training.length < initialWindow) return Array.from({ length:h }, () => NaN);
+        if (tscvFamily.value==='ets') {
+          const model = String(tscvModel.value).toUpperCase();
+          if (!/^[AMZ][ANMZ][ANMZ]$/.test(model)) throw new Error(t('etsInvalidModel'));
+          if (tscvDamped.value === 'yes' && model[1] === 'N') throw new Error(t('etsDampedTrendRequired'));
+          if (model.includes('M') && training.some((v) => Number.isFinite(v) && v <= 0)) throw new Error(t('etsMultiplicativeNeedsPositive'));
+          if (lambda==='auto') throw new Error(t('tscvAutoLambdaArimaOnly'));
+          const fitOptions = { frequency, model, ic:tscvIc.value, additiveOnly:tscvAdditiveOnly.value, restrict:tscvRestrict.value,
+            ...(tscvDamped.value === 'auto' ? {} : { damped:tscvDamped.value === 'yes' }), ...(lambda === undefined ? {} : { lambda }) };
+          const fit = timeSeriesApi.ets(training, fitOptions);
+          const forecast=timeSeriesApi.forecastEts(fit, { h });
+          if (training.length === initialWindow) { initialFit=fit; modelName=fit.method; }
+          return forecast.mean;
+        }
+        const fit=tscvArimaMode.value==='auto'
+          ? timeSeriesApi.autoArima(training,{frequency,ic:tscvAutoIc.value,stepwise:tscvAutoStepwise.value,nmodels:Number(tscvAutoNmodels.value),
+              approximation:tscvAutoApproximation.value,maxP:Number(tscvAutoMaxP.value),maxQ:Number(tscvAutoMaxQ.value),
+              maxSeasonalP:Number(tscvAutoMaxSeasonalP.value),maxSeasonalQ:Number(tscvAutoMaxSeasonalQ.value),maxOrder:Number(tscvAutoMaxOrder.value),
+              maxD:Number(tscvAutoMaxD.value),maxSeasonalD:Number(tscvAutoMaxSeasonalD.value),test:tscvAutoTest.value,seasonalTest:tscvAutoSeasonalTest.value,
+              alpha:Number(tscvAutoAlpha.value),stationary:tscvAutoStationary.value,allowmean:tscvAutoAllowMean.value,allowdrift:tscvAutoAllowDrift.value,
+              ...(lambda===undefined?{}:{lambda})})
+          : timeSeriesApi.forecastArima(training,{frequency,order:arimaOrders.slice(0,3),seasonal:arimaOrders.slice(3),method:tscvArimaMethod.value,
+              includeMean:tscvIncludeMean.value,includeDrift:tscvIncludeDrift.value,...(lambda===undefined?{}:{lambda})});
+        const forecast=timeSeriesApi.forecastFromArima(fit,{h});
+        if(training.length===initialWindow){initialFit=fit;modelName=forecast.method;}
+        return forecast.mean;
+      }, { h:horizon });
+      if (!initialFit) throw new Error(t('tscvInitialFitFailed'));
+      const accuracyByHorizon = Array.from({ length:horizon }, (_, k) => {
+        const observed = [], predicted = [];
+        errors.forEach((row, origin) => {
+          const error = row[k], actual = values[origin + k + 1];
+          if (Number.isFinite(error) && Number.isFinite(actual)) { observed.push(actual); predicted.push(actual - error); }
+        });
+        if (!observed.length) throw new Error(t('tscvNoValidForecasts'));
+        const result = timeSeriesApi.accuracy({ y:values.slice(0, initialWindow), fitted:initialFit.fitted }, { frequency,
+          test:{ y:observed, forecast:predicted } });
+        return { horizon:k + 1, n:observed.length, ...result.test };
+      });
+      const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
+      result = { kind:'tscv', values:accuracyByHorizon, errors, accuracyByHorizon, initialWindow, horizon, frequency,
+        model:modelName, family:tscvFamily.value, arimaMode:tscvArimaMode.value, orderName, formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(accuracyByHorizon, code)])) };
+    } else if (section.value === 'spectral-analysis') {
+      const selected=spectrumSeriesVariables.value.map((id)=>dataset.value.variables.find((v)=>v.id===id)).filter(Boolean);
+      if(!selected.length)throw new Error(t('spectrumNoSeries'));
+      if(spectrumMethod.value==='ar'&&selected.length!==1)throw new Error(t('spectrumOnlyOneAr'));
+      const frequency=Number(spectrumFrequency.value),taper=Number(spectrumTaper.value),pad=Number(spectrumPad.value);
+      if(!Number.isFinite(frequency)||frequency<=0||!Number.isFinite(taper)||taper<0||taper>0.5||!Number.isFinite(pad)||pad<0)throw new Error(t('spectrumInvalidOptions'));
+      const columns=selected.map((variable)=>dataset.value.rows.map((row)=>row[variable.name]===null||row[variable.name]===undefined||row[variable.name]===''?NaN:Number(row[variable.name])));
+      if(columns.some((values)=>values.some((v)=>!Number.isFinite(v)&&!Number.isNaN(v))))throw new Error(t('spectrumInvalidOptions'));
+      const timeSeriesApi=await loadRStatsTimeSeries();
+      let spectralResult,methodName;
+      if(spectrumMethod.value==='ar'){
+        const nFreq=Number(spectrumNFreq.value),orderText=String(spectrumArOrder.value).trim(),order=orderText===''?undefined:Number(orderText);
+        if(!Number.isInteger(nFreq)||nFreq<1||(order!==undefined&&(!Number.isInteger(order)||order<0)))throw new Error(t('spectrumInvalidOptions'));
+        spectralResult=timeSeriesApi.spectrum(columns[0],{method:'ar',frequency,nFreq,arMethod:spectrumArMethod.value,naAction:spectrumNaAction.value,...(order===undefined?{}:{order})});
+        methodName='spectrum(method: "ar")';
+      }else{
+        const options={frequency,taper,pad,fast:spectrumFast.value,demean:spectrumDemean.value,detrend:spectrumDetrend.value,naAction:spectrumNaAction.value};
+        if(spectrumSmoothingMode.value==='spans'){
+          const spans=String(spectrumSpans.value).split(',').map((x)=>Number(x.trim()));
+          if(!spans.length||spans.some((x)=>!Number.isFinite(x)||x<=0))throw new Error(t('spectrumInvalidOptions'));
+          options.spans=spans.length===1?spans[0]:spans;
+        }else if(spectrumSmoothingMode.value==='kernel'){
+          if(spectrumKernelType.value==='custom'){
+            const coefficients=String(spectrumKernelCoefficients.value).split(',').map((x)=>Number(x.trim()));
+            if(coefficients.length<1||coefficients.some((x)=>!Number.isFinite(x)))throw new Error(t('spectrumInvalidOptions'));
+            options.kernel=timeSeriesApi.kernel(coefficients);
+          }else if(['daniell','modified.daniell'].includes(spectrumKernelType.value)){
+            const m=String(spectrumKernelM.value).split(',').map((x)=>Number(x.trim()));
+            if(!m.length||m.some((x)=>!Number.isInteger(x)||x<0))throw new Error(t('spectrumInvalidOptions'));
+            options.kernel=timeSeriesApi.kernel(spectrumKernelType.value,{m:m.length===1?m[0]:m});
+          }else{
+            const r=Number(spectrumKernelR.value);
+            if(!Number.isInteger(r)||r<1)throw new Error(t('spectrumInvalidOptions'));
+            options.kernel=timeSeriesApi.kernel(spectrumKernelType.value,{r});
+          }
+        }
+        spectralResult=timeSeriesApi.specPgram(columns.length===1?columns[0]:columns,options);
+        methodName='spec.pgram()';
+      }
+      const freq=spectralResult.freq||[];
+      const spectra=spectrumMethod.value==='ar'?[spectralResult.spec||[]]:(spectralResult.spec||[]);
+      const series=selected.map((variable,index)=>{
+        const spec=spectra[index]||[],finite=spec.map((value,i)=>({value,index:i})).filter((x)=>Number.isFinite(x.value)&&Number.isFinite(freq[x.index]));
+        const peak=finite.reduce((best,item)=>!best||item.value>best.value?item:best,null);
+        const dominantFrequency=peak?freq[peak.index]:NaN;
+        return {id:variable.id,name:variable.label||variable.name,freq,spec,dominantFrequency,dominantPeriod:dominantFrequency>0?1/dominantFrequency:dominantFrequency===0?Infinity:NaN};
+      });
+      const pairs=[];
+      if(spectrumMethod.value==='pgram'&&selected.length>1){
+        let pairIndex=0;
+        for(let j=1;j<selected.length;j++)for(let i=0;i<j;i++){
+          pairs.push({name:selected[i].name+' / '+selected[j].name,coherency:spectralResult.coh?.[pairIndex]||[],phase:spectralResult.phase?.[pairIndex]||[]});
+          pairIndex++;
+        }
+      }
+      const cumulative=[];
+      if(spectrumCpgramEnabled.value){
+        for(let i=0;i<selected.length;i++){
+          try{cumulative.push({id:selected[i].id,name:selected[i].name,result:timeSeriesApi.cpgram(columns[i],{frequency,taper})});}
+          catch(error){cumulative.push({id:selected[i].id,name:selected[i].name,error:error.message||String(error)});}
+        }
+      }
+      const warnings=[...(spectralResult.warnings||[]),...cumulative.filter((x)=>x.error).map((x)=>x.name+': '+x.error)];
+      const metadata={df:spectralResult.df,bandwidth:spectralResult.bandwidth,order:spectralResult.order,origN:spectralResult.origN,nUsed:spectralResult.nUsed};
+      const formattedByLocale=Object.fromEntries(supportedLocales.map(({code})=>{
+        const tr=createTranslator(code),nf=new Intl.NumberFormat(code,{maximumFractionDigits:4});
+        return [code,[tr('spectral-analysis'),methodName,...series.map((s)=>s.name+': '+tr('spectrumDominant')+' '+nf.format(s.dominantFrequency)+'; '+tr('spectrumPeriod')+' '+nf.format(s.dominantPeriod))].join('\n')];
+      }));
+      result={kind:'spectral-analysis',values:series,series,pairs,cumulative,frequency,methodName,metadata,logY:spectrumLogY.value,warnings,formattedByLocale};
+    } else if (section.value === 'forecast-comparison') {
+      const valueVariable = dataset.value.variables.find((v) => v.id === forecastCompareValueVariable.value);
+      const orderVariable = dataset.value.variables.find((v) => v.id === forecastCompareOrderVariable.value);
+      if (!valueVariable || !['number','integer'].includes(valueVariable.type) || (orderVariable && orderVariable.id === valueVariable.id)) throw new Error(t('etsNumericSeriesRequired'));
+      const orderedRows = dataset.value.rows.map((row,index) => ({ row,index,order:orderVariable ? row[orderVariable.name] : index })).sort((a,b) => {
+        const av=a.order,bv=b.order;
+        if (av===null || av===undefined || av==='') return bv===null || bv===undefined || bv==='' ? a.index-b.index : 1;
+        if (bv===null || bv===undefined || bv==='') return -1;
+        if (typeof av==='number' && typeof bv==='number') return av-bv || a.index-b.index;
+        return String(av).localeCompare(String(bv),locale.value,{numeric:true}) || a.index-b.index;
+      });
+      const rawValues = orderedRows.map(({row}) => row[valueVariable.name]);
+      if (rawValues.some((v) => v!==null && v!==undefined && v!=='' && !Number.isFinite(Number(v)))) throw new Error(t('etsNumericSeriesRequired'));
+      const values = rawValues.map((v) => v===null || v===undefined || v==='' ? NaN : Number(v));
+      const frequency=Number(forecastCompareFrequency.value), horizon=Number(forecastCompareHorizon.value);
+      const initialWindow=Number(forecastCompareInitialWindow.value), level=Number(forecastCompareLevel.value);
+      const power=Number(forecastComparePower.value), alternative=forecastCompareAlternative.value;
+      const selectedMethods=[...new Set(forecastCompareModels.value)];
+      if (!Number.isInteger(frequency)||frequency<1||!Number.isInteger(horizon)||horizon<1||!Number.isInteger(initialWindow)||initialWindow<2||
+          initialWindow+horizon>values.length||values.filter(Number.isFinite).length<initialWindow+1||!(level>0&&level<100)||
+          !Number.isFinite(power)||power<=0||!['two.sided','less','greater'].includes(alternative)) throw new Error(t('forecastCompareInvalidOptions'));
+      if (selectedMethods.length<2||selectedMethods.some((id)=>!forecastCompareAvailableMethods.includes(id))||!selectedMethods.includes(forecastCompareReference.value)) throw new Error(t('forecastCompareNeedsTwoModels'));
+      const usesCroston=selectedMethods.some((id)=>id.startsWith('croston'));
+      const crostonAlpha=Number(forecastCompareCrostonAlpha.value);
+      if(usesCroston&&(!Number.isFinite(crostonAlpha)||crostonAlpha<0||crostonAlpha>1||
+        values.some((value)=>!Number.isFinite(value)||value<0)||values.filter((value)=>value>0).length<2||
+        values.slice(0,initialWindow).filter((value)=>value>0).length<2)) throw new Error(t('forecastCompareCrostonInvalid'));
+      const minimumWindow=Math.max(2,
+        ...(selectedMethods.includes('snaive')?[frequency+1]:[]),
+        ...(selectedMethods.includes('hw')?[frequency+3]:[]),
+        ...(selectedMethods.includes('stlf')?[2*frequency+1]:[]),
+        ...(selectedMethods.includes('tslm')&&forecastCompareTslmSeason.value?[frequency+2]:[]),
+        ...(selectedMethods.includes('tslm')&&!forecastCompareTslmSeason.value&&forecastCompareTslmTrend.value?[3]:[]),
+        ...(selectedMethods.includes('tslm')&&!forecastCompareTslmSeason.value&&!forecastCompareTslmTrend.value?[2]:[]),
+        ...(selectedMethods.includes('ets')&&String(etsModel.value).toUpperCase()[2]!=='N'&&frequency>1?[2*frequency]:[]),
+        ...(selectedMethods.includes('arima')&&arimaSeasonalP.value+arimaSeasonalD.value+arimaSeasonalQ.value>0&&frequency>1?[2*frequency+1]:[]),
+        ...(selectedMethods.includes('auto-arima')&&arimaSeasonal.value&&frequency>1&&(arimaMaxSeasonalP.value+arimaMaxSeasonalQ.value+arimaMaxSeasonalD.value>0)?[2*frequency+1]:[]));
+      if (initialWindow<minimumWindow || (selectedMethods.includes('stlf')&&frequency<=1) || (selectedMethods.includes('hw')&&frequency<=1) ||
+        (selectedMethods.includes('tslm')&&forecastCompareTslmSeason.value&&frequency<=1)) throw new Error(t('forecastCompareInvalidOptions'));
+      const etsEnabled=selectedMethods.includes('ets');
+      const etsModelCode=String(etsModel.value).toUpperCase();
+      const etsLambdaValue=etsLambda.value===''?undefined:Number(etsLambda.value);
+      const etsNmseValue=Number(etsNmse.value);
+      const etsFixed={alpha:etsAlpha.value===''?undefined:Number(etsAlpha.value),beta:etsBeta.value===''?undefined:Number(etsBeta.value),
+        gamma:etsGamma.value===''?undefined:Number(etsGamma.value),phi:etsPhi.value===''?undefined:Number(etsPhi.value)};
+      const etsNpathsValue=etsNpaths.value===''?undefined:Number(etsNpaths.value);
+      const etsSeedValue=etsSeed.value===''?undefined:Number(etsSeed.value);
+      const usesArima=selectedMethods.some(id=>id==='arima'||id==='auto-arima');
+      const fixedArimaOrders=[arimaP.value,arimaD.value,arimaQ.value,arimaSeasonalP.value,arimaSeasonalD.value,arimaSeasonalQ.value].map(Number);
+      const autoArimaNumbers=[arimaNmodels.value,arimaMaxP.value,arimaMaxQ.value,arimaMaxSeasonalP.value,arimaMaxSeasonalQ.value,arimaMaxOrder.value,arimaMaxD.value,arimaMaxSeasonalD.value,
+        arimaStartP.value,arimaStartQ.value,arimaStartSeasonalP.value,arimaStartSeasonalQ.value].map(Number);
+      const autoD=String(arimaAutoD.value).trim()===''?undefined:Number(arimaAutoD.value);
+      const autoSeasonalD=String(arimaAutoSeasonalD.value).trim()===''?undefined:Number(arimaAutoSeasonalD.value);
+      if(usesArima&&values.some(v=>!Number.isFinite(v))) throw new Error(t('tscvArimaMissingNotSupported'));
+      if(selectedMethods.includes('arima')&&(fixedArimaOrders.some(v=>!Number.isInteger(v)||v<0)||
+        (frequency===1&&fixedArimaOrders.slice(3).some(v=>v>0)))) throw new Error(t('arimaInvalidOrders'));
+      if(selectedMethods.includes('auto-arima')&&(autoArimaNumbers.some(v=>!Number.isInteger(v)||v<0)||autoArimaNumbers[0]<1||
+        !(Number(arimaAlpha.value)>=0.01&&Number(arimaAlpha.value)<=0.1)||
+        (autoD!==undefined&&(!Number.isInteger(autoD)||autoD<0))||
+        (autoSeasonalD!==undefined&&(!Number.isInteger(autoSeasonalD)||autoSeasonalD<0))||
+        (arimaSeasonal.value&&frequency===1))) throw new Error(t('tscvInvalidAutoOptions'));
+      const xregIds=usesArima?[...new Set(forecastCompareXregVariables.value)]:[];
+      const xregVariables=xregIds.map(id=>dataset.value.variables.find(variable=>variable.id===id));
+      if(usesArima&&xregIds.some((id,i)=>!xregVariables[i]||id===valueVariable.id||xregVariables[i].role==='id'||
+        !numericColumnVariables.value?.some(variable=>variable.id===id))) throw new Error(t('forecastCompareXregInvalid'));
+      const xregNames=xregVariables.map(variable=>variable.name);
+      const xregColumns=xregVariables.map(variable=>orderedRows.map(({row})=>{
+        const raw=row[variable.name];return raw===null||raw===undefined||raw===''?NaN:Number(raw);
+      }));
+      if(xregColumns.some(column=>column.length!==values.length||column.some(value=>!Number.isFinite(value)))) throw new Error(t('forecastCompareXregInvalid'));
+      const parseFutureXreg=(input)=>{
+        const text=String(input||'').trim();
+        if(!text)return [];
+        return text.split(/\r?\n/).map(line=>line.trim()===''?[]:line.trim().split(/[,;\t ]+/).map(Number));
+      };
+      const futureXregRows=xregIds.length?parseFutureXreg(forecastCompareFutureXreg.value):[];
+      if(xregIds.length&&(futureXregRows.length!==horizon||futureXregRows.some(row=>row.length!==xregIds.length||row.some(value=>!Number.isFinite(value))))) throw new Error(t('forecastCompareXregInvalid'));
+      const futureXregColumns=xregIds.map((id,column)=>futureXregRows.map(row=>row[column]));
+      const xregForOrigin=(start,h)=>xregIds.length?xregColumns.map(column=>column.slice(start,start+h)):[];
+      if(usesArima&&arimaLambda.value==='auto'&&values.some(v=>v<=0)) throw new Error(t('etsLambdaNeedsPositive'));
+      if(usesArima&&arimaIncludeConstant.value!=='auto'&&!['yes','no'].includes(arimaIncludeConstant.value)) throw new Error(t('forecastCompareInvalidOptions'));
+      if(etsEnabled&&(!/^[AMZ][ANMZ][ANMZ]$/.test(etsModelCode)||
+        (etsDamped.value==='yes'&&etsModelCode[1]==='N')||
+        (etsModelCode.includes('M')&&values.some(v=>Number.isFinite(v)&&v<=0))||
+        (etsLambdaValue!==undefined&&(!Number.isFinite(etsLambdaValue)||values.some(v=>Number.isFinite(v)&&v<=0)))||
+        !Number.isInteger(etsNmseValue)||etsNmseValue<1||etsNmseValue>30||
+        Object.values(etsFixed).some(v=>v!==undefined&&!Number.isFinite(v))||
+        (etsNpathsValue!==undefined&&(!Number.isInteger(etsNpathsValue)||etsNpathsValue<1))||
+        (etsSeedValue!==undefined&&!Number.isInteger(etsSeedValue)))) throw new Error(t('etsInvalidForecastOptions'));
+      const sesAlphaText=String(forecastCompareSesAlpha.value).trim();
+      const sesAlpha=sesAlphaText===''?undefined:Number(sesAlphaText);
+      if (sesAlpha!==undefined&&(!Number.isFinite(sesAlpha)||sesAlpha<0||sesAlpha>1)) throw new Error(t('forecastCompareInvalidOptions'));
+      const timeSeriesApi=await loadRStatsTimeSeries();
+      const methodOptions=(id,h,trainingLength=values.length) => {
+        if(id==='tslm') return {frequency,trend:forecastCompareTslmTrend.value,season:forecastCompareTslmSeason.value};
+        if(id==='arima') return {frequency,order:fixedArimaOrders.slice(0,3),seasonal:fixedArimaOrders.slice(3),
+          method:arimaMethod.value,includeMean:arimaIncludeMean.value,includeDrift:arimaIncludeDrift.value,
+          ...(arimaIncludeConstant.value==='auto'?{}:{includeConstant:arimaIncludeConstant.value==='yes'}),
+          ...(arimaLambda.value==='auto'?{lambda:'auto'}:{}),biasadj:arimaBiasAdj.value,
+          ...(xregIds.length?{xreg:xregColumns.map(column=>column.slice(0,trainingLength)),xregNames}: {})};
+        if(id==='auto-arima') return {frequency,ic:arimaIc.value,stepwise:arimaStepwise.value,nmodels:Number(arimaNmodels.value),
+          approximation:arimaApproximation.value,seasonal:arimaSeasonal.value,maxP:Number(arimaMaxP.value),maxQ:Number(arimaMaxQ.value),
+          maxSeasonalP:Number(arimaMaxSeasonalP.value),maxSeasonalQ:Number(arimaMaxSeasonalQ.value),maxOrder:Number(arimaMaxOrder.value),
+          maxD:Number(arimaMaxD.value),maxSeasonalD:Number(arimaMaxSeasonalD.value),startP:Number(arimaStartP.value),startQ:Number(arimaStartQ.value),
+          startSeasonalP:Number(arimaStartSeasonalP.value),startSeasonalQ:Number(arimaStartSeasonalQ.value),test:arimaTest.value,
+          seasonalTest:arimaSeasonalTest.value,alpha:Number(arimaAlpha.value),stationary:arimaStationary.value,
+          allowmean:arimaAllowMean.value,allowdrift:arimaAllowDrift.value,
+          ...(autoD===undefined?{}:{d:autoD}),...(autoSeasonalD===undefined?{}:{D:autoSeasonalD}),
+          ...(arimaLambda.value==='auto'?{lambda:'auto'}:{}),biasadj:arimaBiasAdj.value,
+          ...(xregIds.length?{xreg:xregColumns.map(column=>column.slice(0,trainingLength)),xregNames}: {})};
+        if(id==='ets') return {frequency,model:etsModelCode,ic:etsIc.value,nmse:etsNmseValue,optCrit:etsOptCrit.value,
+          additiveOnly:etsAdditiveOnly.value,allowMultiplicativeTrend:etsAllowMultiplicativeTrend.value,restrict:etsRestrict.value,biasadj:etsForecastBiasAdj.value,
+          ...(etsDamped.value==='auto'?{}:{damped:etsDamped.value==='yes'}),...(etsLambdaValue===undefined?{}:{lambda:etsLambdaValue}),
+          ...(etsFixed.alpha===undefined?{}:{alpha:etsFixed.alpha}),...(etsFixed.beta===undefined?{}:{beta:etsFixed.beta}),
+          ...(etsFixed.gamma===undefined?{}:{gamma:etsFixed.gamma}),...(etsFixed.phi===undefined?{}:{phi:etsFixed.phi})};
+        if(id.startsWith('croston')) return {h,alpha:crostonAlpha,type:id==='croston'?'croston':id==='croston-sba'?'sba':'sbj'};
+        const options={h,level:[level]};
+        if (id==='rwf') options.drift=forecastCompareDrift.value;
+        if (['snaive','hw','thetaf','stlf'].includes(id)) options.frequency=frequency;
+        if (id==='ses') { options.initial=forecastCompareSesInitial.value; if(sesAlpha!==undefined) options.alpha=sesAlpha; }
+        if (id==='holt') { options.initial=forecastCompareHoltInitial.value; options.damped=forecastCompareHoltDamped.value; options.exponential=forecastCompareHoltExponential.value; }
+        if (id==='hw') { options.initial=forecastCompareHwInitial.value; options.seasonal=forecastCompareHwSeasonal.value; options.damped=forecastCompareHwDamped.value; }
+        return options;
+      };
+      const etsForecastOptions=(h)=>({h,level:[level],biasadj:etsForecastBiasAdj.value,
+        ...(etsNpathsValue===undefined?{}:{npaths:etsNpathsValue}),...(etsSeedValue===undefined?{}:{seed:etsSeedValue})});
+      const longestSegment=(isValid) => {
+        let best={start:-1,length:0},start=-1;
+        for(let i=0;i<values.length;i++){
+          if(isValid(i)){if(start<0)start=i;}
+          else if(start>=0){if(i-start>best.length)best={start,length:i-start};start=-1;}
+        }
+        if(start>=0&&values.length-start>best.length)best={start,length:values.length-start};
+        return best;
+      };
+      const methodRuns=[];
+      for(const id of selectedMethods){
+        const forecastFunction=(id==='tslm'||id==='ets'||id==='arima'||id==='auto-arima')?null:(id.startsWith('croston')?timeSeriesApi.croston:timeSeriesApi[id]);
+        let initialFit=null;
+        const errors=timeSeriesApi.tsCV(values,(training,h)=>{
+          if(training.length<initialWindow)return Array.from({length:h},()=>NaN);
+          const fit=id==='tslm'?timeSeriesApi.tslm(training,methodOptions(id,h,training.length)):
+            id==='ets'?timeSeriesApi.ets(training,methodOptions(id,h)):
+            id==='arima'?timeSeriesApi.forecastArima(training,methodOptions(id,h,training.length)):
+            id==='auto-arima'?timeSeriesApi.autoArima(training,methodOptions(id,h,training.length)):forecastFunction(training,methodOptions(id,h));
+          if(training.length===initialWindow)initialFit=fit;
+          return id==='tslm'?fit.forecast(h,[level]).mean:
+            id==='ets'?timeSeriesApi.forecastEts(fit,etsForecastOptions(h)).mean:
+            (id==='arima'||id==='auto-arima')?timeSeriesApi.forecastFromArima(fit,{h,level:[level],biasadj:arimaBiasAdj.value,
+              ...(xregIds.length?{xreg:xregForOrigin(training.length,h)}:{})}).mean:fit.mean;
+        },{h:horizon});
+        let forecast=null,forecastError='';
+        try{
+          if(id==='tslm'){
+            const fit=timeSeriesApi.tslm(values,methodOptions(id,horizon));
+            forecast={...fit.forecast(horizon,[level]),method:'TSLM'};
+          }else if(id==='ets'){
+            const fit=timeSeriesApi.ets(values,methodOptions(id,horizon));
+            forecast=timeSeriesApi.forecastEts(fit,etsForecastOptions(horizon));
+          }else if(id==='arima'||id==='auto-arima'){
+            const fit=id==='arima'?timeSeriesApi.forecastArima(values,methodOptions(id,horizon)):timeSeriesApi.autoArima(values,methodOptions(id,horizon,values.length));
+            forecast=timeSeriesApi.forecastFromArima(fit,{h:horizon,level:[level],biasadj:arimaBiasAdj.value,
+              ...(xregIds.length?{xreg:futureXregColumns}:{})});
+          }else forecast=forecastFunction(values,methodOptions(id,horizon));
+        }catch(error){forecastError=error.message||String(error);}
+        const accuracyByHorizon=Array.from({length:horizon},(_,k)=>{
+          const segment=longestSegment((origin)=>Number.isFinite(errors[origin]?.[k])&&Number.isFinite(values[origin+k+1]));
+          const observed=Array.from({length:segment.length},(_,i)=>values[segment.start+i+k+1]);
+          const predicted=observed.map((actual,i)=>actual-errors[segment.start+i][k]);
+          const row={horizon:k+1,n:segment.length};
+          if(!initialFit){row.error=t('forecastCompareInitialFitFailed');return row;}
+          if(!segment.length){row.error=t('forecastCompareNoValidOrigins');return row;}
+          try{
+            const score=timeSeriesApi.accuracy({y:values.slice(0,initialWindow),fitted:initialFit.fitted},{frequency,test:{y:observed,forecast:predicted}});
+            return {...row,...score.test};
+          }catch(error){row.error=error.message||String(error);return row;}
+        });
+        const warnings=[...(initialFit?.warnings||[]),...(forecast?.warnings||[])];
+        methodRuns.push({id,name:id==='tslm'?'TSLM':(initialFit?.method||forecast?.method||id),errors,initialFit,forecast,intervalsAvailable:Boolean(forecast?.lower?.length&&forecast?.upper?.length),accuracyByHorizon,
+          status:initialFit&&forecast?'ok':'partial',error:[!initialFit?t('forecastCompareInitialFitFailed'):'',forecastError].filter(Boolean).join(' '),warnings:[...new Set(warnings)]});
+      }
+      const referenceRun=methodRuns.find((method)=>method.id===forecastCompareReference.value);
+      for(const method of methodRuns){
+        method.accuracyByHorizon=method.accuracyByHorizon.map((row,k)=>{
+          if(method.id===forecastCompareReference.value)return {...row,dm:null,dmError:''};
+          if(!referenceRun)return {...row,dm:null,dmError:t('forecastCompareInsufficientDm')};
+          const segment=longestSegment((origin)=>Number.isFinite(method.errors[origin]?.[k])&&Number.isFinite(referenceRun.errors[origin]?.[k]));
+          if(segment.length<k+1)return {...row,dm:null,dmError:t('forecastCompareInsufficientDm')};
+          const e1=Array.from({length:segment.length},(_,i)=>method.errors[segment.start+i][k]);
+          const e2=Array.from({length:segment.length},(_,i)=>referenceRun.errors[segment.start+i][k]);
+          try{return {...row,dm:timeSeriesApi.dmTest(e1,e2,{h:k+1,power,alternative}),dmError:''};}
+          catch(error){return {...row,dm:null,dmError:error.message||String(error)};}
+        });
+      }
+      const methods=methodRuns.map(({errors,initialFit,...method})=>method);
+      const orderName=orderVariable?(orderVariable.label||orderVariable.name):t('arimaWorksheetOrder');
+      const formattedByLocale=Object.fromEntries(supportedLocales.map(({code})=>{
+        const tr=createTranslator(code),nf=new Intl.NumberFormat(code,{maximumFractionDigits:4});
+        const lines=[tr('forecast-comparison'),tr('tscvInitialWindow')+': '+initialWindow,tr('etsForecastHorizon')+': '+horizon,
+          tr('etsFrequency')+': '+frequency,tr('arimaForecastLevel')+': '+level+'%',tr('forecastCompareReference')+': '+forecastCompareReference.value];
+        if(methods.some((method)=>method.forecast&&!method.intervalsAvailable))lines.push(tr('forecastCompareCrostonIntervals'));
+        for(const method of methods){
+          lines.push(method.id+' ('+method.name+'): '+(method.error||tr('yes')));
+          for(const row of method.accuracyByHorizon)lines.push('h='+row.horizon+' n='+row.n+' RMSE='+nf.format(row.RMSE??NaN)+' MAE='+nf.format(row.MAE??NaN)+' MASE='+nf.format(row.MASE??NaN)+' DM p='+nf.format(row.dm?.pValue??NaN));
+          if(method.forecast)method.forecast.mean.forEach((value,i)=>lines.push(method.id+' '+tr('arimaForecastStep')+' '+(i+1)+': '+nf.format(value)));
+        }
+        return [code,lines.join('\n')];
+      }));
+      result={kind:'forecast-comparison',values:methods,methods,frequency,horizon,initialWindow,level,reference:forecastCompareReference.value,
+        alternative,power,orderName,formattedByLocale};
+    } else if (section.value === 'arima') {
+      const valueVariable = dataset.value.variables.find((v) => v.id === arimaValueVariable.value);
+      const orderVariable = dataset.value.variables.find((v) => v.id === arimaOrderVariable.value);
+      if (!valueVariable || !['number', 'integer'].includes(valueVariable.type) || (orderVariable && orderVariable.id === valueVariable.id)) throw new Error(t('arimaNumericSeriesRequired'));
+      let orderedRows = dataset.value.rows.map((row, index) => ({ row, index, order: orderVariable ? row[orderVariable.name] : null }));
+      if (orderVariable) orderedRows.sort((a, b) => {
+        const av = a.order, bv = b.order;
+        if (av === null || av === undefined || av === '') return bv === null || bv === undefined || bv === '' ? a.index - b.index : 1;
+        if (bv === null || bv === undefined || bv === '') return -1;
+        if (typeof av === 'number' && typeof bv === 'number') return av - bv || a.index - b.index;
+        return String(av).localeCompare(String(bv), locale.value, { numeric: true }) || a.index - b.index;
+      });
+      const values = orderedRows.map(({ row }) => row[valueVariable.name] === null || row[valueVariable.name] === undefined || row[valueVariable.name] === '' ? NaN : Number(row[valueVariable.name]));
+      if (values.filter(Number.isFinite).length < 10) throw new Error(t('arimaNeedsTenObservations'));
+      const frequency = Number(arimaFrequency.value);
+      const orders = [arimaP.value, arimaD.value, arimaQ.value, arimaSeasonalP.value, arimaSeasonalD.value, arimaSeasonalQ.value].map(Number);
+      if (!Number.isInteger(frequency) || frequency < 1 || orders.some((v) => !Number.isInteger(v) || v < 0)) throw new Error(t('arimaInvalidOrders'));
+      if (frequency === 1 && orders.slice(3).some((v) => v > 0)) throw new Error(t('arimaSeasonalityNeedsFrequency'));
+      if (Number(arimaHorizon.value) < 1 || !Number.isInteger(Number(arimaHorizon.value))) throw new Error(t('arimaInvalidHorizon'));
+      if (arimaLambda.value === 'auto' && values.some((v) => Number.isFinite(v) && v <= 0)) throw new Error(t('arimaLambdaNeedsPositive'));
+      const timeSeriesApi = await loadRStatsTimeSeries();
+      let fit;
+      if (arimaMode.value === 'auto') {
+        const autoOptions = { frequency, ic: arimaIc.value, stepwise: arimaStepwise.value,
+          nmodels: Number(arimaNmodels.value), maxP: Number(arimaMaxP.value), maxQ: Number(arimaMaxQ.value),
+          maxSeasonalP: Number(arimaMaxSeasonalP.value), maxSeasonalQ: Number(arimaMaxSeasonalQ.value),
+          maxOrder: Number(arimaMaxOrder.value), maxD: Number(arimaMaxD.value), maxSeasonalD: Number(arimaMaxSeasonalD.value),
+          test: arimaTest.value, seasonalTest: arimaSeasonalTest.value, stationary: arimaStationary.value,
+          allowmean: arimaAllowMean.value, allowdrift: arimaAllowDrift.value,
+          ...(arimaLambda.value === 'auto' ? { lambda: 'auto' } : {}), biasadj: arimaBiasAdj.value };
+        if (!arimaStepwise.value && Number(autoOptions.maxOrder) < 0) throw new Error(t('arimaInvalidOrders'));
+        if (arimaStepwise.value && (!Number.isInteger(autoOptions.nmodels) || autoOptions.nmodels < 1)) throw new Error(t('arimaInvalidSearchLimit'));
+        if ([autoOptions.maxP, autoOptions.maxQ, autoOptions.maxSeasonalP, autoOptions.maxSeasonalQ, autoOptions.maxOrder, autoOptions.maxD, autoOptions.maxSeasonalD].some((v) => !Number.isInteger(v) || v < 0)) throw new Error(t('arimaInvalidOrders'));
+        fit = timeSeriesApi.autoArima(values, autoOptions);
+      } else {
+        const options = { order: orders.slice(0, 3), seasonal: orders.slice(3), frequency, method: arimaMethod.value,
+          includeMean: arimaIncludeMean.value, includeDrift: arimaIncludeDrift.value,
+          ...(arimaLambda.value === 'auto' ? { lambda: 'auto' } : {}), biasadj: arimaBiasAdj.value };
+        fit = timeSeriesApi.forecastArima(values, options);
+      }
+      const forecast = timeSeriesApi.forecastFromArima(fit, { h: Number(arimaHorizon.value), level: [Number(arimaLevel.value)] });
+      const diagnosticResult = (calculate) => {
+        try { return { value:calculate(), error:'' }; }
+        catch (error) { return { value:null, error:error.message || String(error) }; }
+      };
+      const residualLagMax = Math.min(24, fit.residuals.length - 1);
+      const diagnostics = {
+        ljungBox:diagnosticResult(() => timeSeriesApi.checkresiduals(fit.residuals, { frequency, df:fit.arma[0]+fit.arma[1]+fit.arma[2]+fit.arma[3] })),
+        accuracy:diagnosticResult(() => timeSeriesApi.accuracy({ y:fit.series, fitted:fit.fitted }, { frequency })),
+        acf:diagnosticResult(() => timeSeriesApi.acf(fit.residuals, { lagMax:residualLagMax, naAction:'pass', ci:0.95 })),
+        pacf:diagnosticResult(() => timeSeriesApi.pacf(fit.residuals, { lagMax:residualLagMax, naAction:'pass' })),
+      };
+      const plotApi = await loadRStatsPlot();
+      const plotData = plotApi.forecastPlotData(values, forecast, { start: 1, frequency });
+      const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
+      result = { kind: 'arima', values: fit, forecast, diagnostics, plotData, orderName, frequency, mode: arimaMode.value,
+        formatted: formatArimaSummary(fit, forecast, locale.value, orderName, arimaMode.value) };
+    } else if (section.value === 'meta-cumulative') {
+      const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
+      const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
+      const study = dataset.value.variables.find((v) => v.id === metaStudyVariable.value);
+      const order = dataset.value.variables.find((v) => v.id === metaCumulativeOrderVariable.value);
+      if (!effect || !se || effect.id === se.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type) || (order && [effect.id, se.id].includes(order.id))) throw new Error(t('noNumeric'));
+      let paired = dataset.value.rows.map((row) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]), order: order ? row[order.name] : null }))
+        .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]));
+      if (paired.length < 2) throw new Error(t('metaCumulativeNeedsTwoStudies'));
+      if (paired.some((item) => item.se <= 0)) throw new Error(t('metaRegressionPositiveSe'));
+      if (order) paired.sort((a, b) => {
+        const av = a.order, bv = b.order;
+        if (av === null || av === undefined || av === '') return bv === null || bv === undefined || bv === '' ? 0 : 1;
+        if (bv === null || bv === undefined || bv === '') return -1;
+        if (typeof av === 'number' && typeof bv === 'number') return av - bv;
+        return String(av).localeCompare(String(bv), locale.value, { numeric: true });
+      });
+      const metaOptions = { methodTau: metaTauMethod.value, methodTauCi: metaTauCiMethod.value, methodRandomCi: metaRandomCiMethod.value };
+      const overall = api.tests.metagen(paired.map((item) => item.effect), paired.map((item) => item.se), metaOptions);
+      const cumulative = api.tests.metacum(overall, { pooled: metaCumulativePooled.value });
+      const studyLabels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== '' ? String(item.row[study.name]) : 'Study ' + (i + 1));
+      const orderName = order ? (order.label || order.name) : '';
+      result = { kind: 'meta-cumulative', values: overall, cumulative, studyLabels, pooled: metaCumulativePooled.value, exponentiate: metaCumulativeExponentiate.value, orderName,
+        formatted: formatMetaCumulativeSummary(overall, cumulative, studyLabels, locale.value, metaCumulativePooled.value, metaCumulativeExponentiate.value, orderName) };
+    } else if (section.value === 'meta-influence') {
+      const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
+      const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
+      const study = dataset.value.variables.find((v) => v.id === metaStudyVariable.value);
+      if (!effect || !se || effect.id === se.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type)) throw new Error(t('noNumeric'));
+      const paired = dataset.value.rows.map((row) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]) }))
+        .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]));
+      if (paired.length < 3) throw new Error(t('metaInfluenceNeedsThreeStudies'));
+      if (paired.some((item) => item.se <= 0)) throw new Error(t('metaRegressionPositiveSe'));
+      const metaOptions = { methodTau: metaTauMethod.value, methodTauCi: metaTauCiMethod.value, methodRandomCi: metaRandomCiMethod.value };
+      const overall = api.tests.metagen(paired.map((item) => item.effect), paired.map((item) => item.se), metaOptions);
+      const influence = api.tests.metainf(overall, { pooled: metaInfluencePooled.value });
+      const baujat = api.tests.baujat(overall);
+      const studyLabels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== '' ? String(item.row[study.name]) : 'Study ' + (i + 1));
+      result = { kind: 'meta-influence', values: overall, influence, baujat, studyLabels, pooled: metaInfluencePooled.value, exponentiate: metaInfluenceExponentiate.value,
+        formatted: formatMetaInfluenceSummary(overall, influence, baujat, studyLabels, locale.value, metaInfluencePooled.value, metaInfluenceExponentiate.value) };
+    } else if (section.value === 'publication-bias') {
+      const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
+      const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
+      if (!effect || !se || effect.id === se.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type)) throw new Error(t('noNumeric'));
+      const paired = dataset.value.rows.map((row) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]) }))
+        .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]));
+      if (paired.length < 3) throw new Error(t('metaBiasNeedsThreeStudies'));
+      if (paired.some((item) => item.se <= 0)) throw new Error(t('metaRegressionPositiveSe'));
+      const metaOptions = { methodTau: metaTauMethod.value, methodTauCi: metaTauCiMethod.value, methodRandomCi: metaRandomCiMethod.value };
+      const overall = api.tests.metagen(paired.map((item) => item.effect), paired.map((item) => item.se), metaOptions);
+      const biasTest = api.tests.metabias(overall, { method: metaBiasMethod.value });
+      let trimfill = null;
+      if (metaBiasTrimfill.value) {
+        const maxiter = Number(metaBiasMaxiter.value);
+        if (!Number.isInteger(maxiter) || maxiter < 1) throw new Error(t('metaBiasMaxiterInvalid'));
+        trimfill = api.tests.trimfill(overall, { ...metaOptions, maxiter, ...(metaBiasSide.value === 'auto' ? {} : { side: metaBiasSide.value }) });
+      }
+      result = { kind: 'publication-bias', values: biasTest, trimfill, method: metaBiasMethod.value, exponentiate: metaBiasExponentiate.value,
+        formatted: formatPublicationBiasSummary(biasTest, trimfill, locale.value, metaBiasExponentiate.value, metaBiasMethod.value) };
+    } else if (section.value === 'meta-subgroup') {
+      const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
+      const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
+      const subgroup = dataset.value.variables.find((v) => v.id === metaSubgroupVariable.value);
+      if (!effect || !se || !subgroup || effect.id === se.id || effect.id === subgroup.id || se.id === subgroup.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type) || !['nominal', 'ordinal'].includes(subgroup.role)) throw new Error(t('metaSubgroupVariablesRequired'));
+      const paired = dataset.value.rows.map((row) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]), group: row[subgroup.name] }))
+        .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]) && item.group !== null && item.group !== undefined && item.group !== '');
+      if (paired.length < 2) throw new Error(t('metaNeedsTwoStudies'));
+      if (paired.some((item) => item.se <= 0)) throw new Error(t('metaRegressionPositiveSe'));
+      const groups = paired.map((item) => String(item.group));
+      if (new Set(groups).size < 2) throw new Error(t('metaSubgroupNeedsTwoGroups'));
+      const estimates = paired.map((item) => item.effect);
+      const standardErrors = paired.map((item) => item.se);
+      const metaOptions = { methodTau: metaTauMethod.value, methodTauCi: metaTauCiMethod.value, methodRandomCi: metaRandomCiMethod.value };
+      const overall = api.tests.metagen(estimates, standardErrors, metaOptions);
+      const fit = api.tests.metaSubgroup(overall, groups, (indices) => api.tests.metagen(indices.map((i) => estimates[i]), indices.map((i) => standardErrors[i]), metaOptions), {
+        ...metaOptions, tauCommon: metaSubgroupTauCommon.value,
+      });
+      result = { kind: 'meta-subgroup', values: fit, subgroupName: subgroup.label || subgroup.name, exponentiate: metaSubgroupExponentiate.value,
+        formatted: formatMetaSubgroupSummary(fit, locale.value, metaSubgroupExponentiate.value, subgroup.label || subgroup.name) };
+    } else if (section.value === 'meta-regression') {
+      const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
+      const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
+      const moderator = dataset.value.variables.find((v) => v.id === metaModeratorVariable.value);
+      if (!effect || !se || !moderator || effect.id === se.id || effect.id === moderator.id || se.id === moderator.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type) || !['number', 'integer'].includes(moderator.type)) throw new Error(t('metaRegressionNumericRequired'));
+      const paired = dataset.value.rows.map((row) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]), moderator: Number(row[moderator.name]) }))
+        .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]) && rowHasNumber(item.row[moderator.name]));
+      if (paired.length < 3) throw new Error(t('metaRegressionNeedsThreeStudies'));
+      if (paired.some((item) => item.se <= 0)) throw new Error(t('metaRegressionPositiveSe'));
+      if (new Set(paired.map((item) => item.moderator)).size < 2) throw new Error(t('metaRegressionModeratorVaries'));
+      const baseFit = api.tests.metagen(paired.map((item) => item.effect), paired.map((item) => item.se), {
+        methodTau: metaTauMethod.value, methodTauCi: metaTauCiMethod.value, methodRandomCi: metaRandomCiMethod.value,
+      });
+      const fit = api.tests.metareg(baseFit, paired.map((item) => [item.moderator]));
+      result = { kind: 'meta-regression', values: fit, moderatorName: moderator.label || moderator.name, exponentiate: metaRegExponentiate.value, omitted: dataset.value.rows.length - paired.length,
+        formatted: formatMetaRegressionSummary(fit, locale.value, metaRegExponentiate.value, moderator.label || moderator.name) };
+    } else if (section.value === 'network-meta') {
+      const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
+      const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
+      const treat1 = dataset.value.variables.find((v) => v.id === networkTreatment1Variable.value);
+      const treat2 = dataset.value.variables.find((v) => v.id === networkTreatment2Variable.value);
+      const study = dataset.value.variables.find((v) => v.id === metaStudyVariable.value);
+      if (!effect || !se || !treat1 || !treat2 || effect.id === se.id || treat1.id === treat2.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type)) throw new Error(t('noNumeric'));
+      const paired = dataset.value.rows.map((row, index) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]), t1: row[treat1.name], t2: row[treat2.name], index }))
+        .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]));
+      if (paired.length < 2) throw new Error(t('networkNeedsTwoContrasts'));
+      if (paired.some((item) => item.se <= 0)) throw new Error(t('networkPositiveSe'));
+      if (paired.some((item) => item.t1 === null || item.t1 === undefined || item.t1 === '' || item.t2 === null || item.t2 === undefined || item.t2 === '')) throw new Error(t('networkTreatmentMissing'));
+      if (paired.some((item) => String(item.t1) === String(item.t2))) throw new Error(t('networkDifferentTreatments'));
+      if (study && paired.some((item) => item.row[study.name] === null || item.row[study.name] === undefined || item.row[study.name] === '')) throw new Error(t('networkStudyMissing'));
+      const treatmentNames = [...new Set(paired.flatMap((item) => [String(item.t1), String(item.t2)]))].sort();
+      if (treatmentNames.length < 3) throw new Error(t('networkNeedsThreeTreatments'));
+      if (!treatmentNames.includes(networkReferenceGroup.value)) throw new Error(t('networkReferenceInvalid'));
+      const labels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== ''
+        ? String(item.row[study.name]) : 'Study ' + (i + 1));
+      const confidence = Number(networkConfidence.value);
+      if (!(confidence > 0 && confidence < 1)) throw new Error(t('metaConfidenceInvalid'));
+      let fit;
+      try {
+        fit = api.tests.netmeta(
+          paired.map((item) => item.effect),
+          paired.map((item) => item.se),
+          paired.map((item) => String(item.t1)),
+          paired.map((item) => String(item.t2)),
+          labels,
+          { referenceGroup: networkReferenceGroup.value, level: confidence, levelMa: confidence, levelPredict: confidence },
+        );
+      } catch (error) {
+        if (/network is not connected/i.test(error.message || '')) throw new Error(t('networkDisconnected'));
+        throw error;
+      }
+      const plotApi = await loadRStatsPlot();
+      const graphData = plotApi.netgraphData({ trts: fit.trts, studlab: fit.studlab, treat1: fit.treat1, treat2: fit.treat2 });
+      const ranking = api.tests.netrank(fit, { random: true, smallValues: networkSmallValues.value });
+      const split = api.tests.netsplit(fit);
+      const league = api.tests.netleague(fit, { random: true, digits: 3 });
+      result = { kind: 'network-meta', values: fit, graphData, ranking, split, league, smallValues: networkSmallValues.value, exponentiate: networkExponentiate.value, formatted: formatNetworkMetaSummary(fit, locale.value, networkExponentiate.value) };
+    } else if (section.value === 'meta') {
+      const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
+      const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
+      const study = dataset.value.variables.find((v) => v.id === metaStudyVariable.value);
+      if (!effect || !se || effect.id === se.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type)) throw new Error(t('noNumeric'));
+      const paired = dataset.value.rows.map((row, index) => ({ row, index, effect: Number(row[effect.name]), se: Number(row[se.name]) }))
+        .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]));
+      if (paired.some((item) => item.se < 0)) throw new Error(t('metaNegativeSe'));
+      if (paired.length < 2) throw new Error(t('metaNeedsTwoStudies'));
+      if (paired.every((item) => item.se === 0)) throw new Error(t('metaNoPositiveSe'));
+      if (paired.filter((item) => item.se > 0).length < 2) throw new Error(t('metaNeedsTwoStudies'));
+      const estimates = paired.map((item) => item.effect);
+      const standardErrors = paired.map((item) => item.se);
+      const labels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== ''
+        ? String(item.row[study.name]) : 'Study ' + (i + 1));
+      const confidence = Number(metaConfidence.value);
+      if (!(confidence > 0 && confidence < 1)) throw new Error(t('metaConfidenceInvalid'));
+      const fit = api.tests.metagen(estimates, standardErrors, {
+        methodTau: metaTauMethod.value,
+        methodTauCi: metaTauCiMethod.value,
+        methodRandomCi: metaRandomCiMethod.value,
+        level: confidence,
+        levelMa: confidence,
+        levelPredict: confidence,
+        levelHetstat: confidence,
+      });
+      const plotApi = await loadRStatsPlot();
+      const forestData = plotApi.forestPlotData(fit, {
+        labels,
+        level: confidence,
+        common: true,
+        random: true,
+        prediction: metaPrediction.value,
+        ...(metaExponentiate.value ? { transform: Math.exp } : {}),
+      });
+      const funnelData = plotApi.funnelPlotData(fit, { reference: 'random', level: confidence });
+      result = { kind: 'meta', values: fit, forestData, funnelData, exponentiate: metaExponentiate.value, formatted: formatMetaSummary(fit, locale.value, metaExponentiate.value) };
+    } else if (section.value === 'glm') {
+      const response = dataset.value.variables.find((v) => v.id === glmResponseVariable.value);
+      if (!response || !['number', 'integer'].includes(response.type)) throw new Error(t('noNumeric'));
+      const observed = dataset.value.rows.map((row) => row[response.name]).filter((value) => value !== null && value !== '' && Number.isFinite(Number(value))).map(Number);
+      if (!observed.length) throw new Error(t('noNumeric'));
+      if (['binomial', 'quasibinomial'].includes(glmFamily.value) && (observed.some((value) => value !== 0 && value !== 1) || new Set(observed).size !== 2)) throw new Error(t('glmBinaryRequired'));
+      if (['poisson', 'quasipoisson'].includes(glmFamily.value) && observed.some((value) => value < 0 || !Number.isInteger(value))) throw new Error(t('glmCountRequired'));
+      if (['Gamma', 'inverse.gaussian'].includes(glmFamily.value) && observed.some((value) => value <= 0)) throw new Error(t('glmPositiveRequired'));
+      if (!glmFormula.value.trim()) throw new Error(t('glmFormulaRequired'));
+      const { data } = toAnalysisData(dataset.value);
+      const fit = rs.glm(glmFormula.value, data, { family: glmFamily.value, link: glmLink.value, naAction: 'omit' });
+      const summary = rs.glmSummary(fit);
+      result = { kind: 'glm', values: summary, fit, formatted: formatGlmSummary(fit, summary, locale.value) };
+    } else if (section.value === 'survival') {
+      const time = dataset.value.variables.find((v) => v.id === survivalTimeVariable.value);
+      const status = dataset.value.variables.find((v) => v.id === survivalStatusVariable.value);
+      const grouping = dataset.value.variables.find((v) => v.id === survivalGroupVariable.value);
+      if (!time || !status || !['number', 'integer'].includes(time.type) || !['number', 'integer'].includes(status.type)) throw new Error(t('survivalNeedsTimeStatus'));
+      const invalidStatus = dataset.value.rows.some((row) => row[status.name] !== null && row[status.name] !== '' && ![0, 1].includes(Number(row[status.name])));
+      if (invalidStatus) throw new Error(t('survivalStatusBinary'));
+      const valid = dataset.value.rows.filter((row) => {
+        const timeValue = row[time.name], statusValue = row[status.name];
+        return timeValue !== null && timeValue !== '' && Number.isFinite(Number(timeValue)) && Number(timeValue) >= 0
+          && statusValue !== null && statusValue !== '' && Number.isFinite(Number(statusValue))
+          && (!grouping || (row[grouping.name] !== null && row[grouping.name] !== ''));
+      });
+      if (valid.length < 2) throw new Error(t('chartNeedsTwoObservations'));
+      const times = valid.map((row) => Number(row[time.name]));
+      const events = valid.map((row) => Number(row[status.name]));
+      const options = grouping ? { group: valid.map((row) => String(row[grouping.name])) } : {};
+      const fit = api.tests.survfit(times, events, options);
+      const plotApi = await loadRStatsPlot();
+      const plotData = plotApi.survPlotData(fit, { fun: survivalFun.value });
+      result = { kind: 'survival', values: fit, plotData, fun: survivalFun.value, formatted: formatSurvivalSummary(fit, locale.value) };
+    } else if (section.value === 'coxph') {
+      if (!coxFormula.value.trim()) throw new Error(t('coxFormulaRequired'));
+      const confLevel = Number(coxConfLevel.value);
+      if (!(confLevel > 0 && confLevel < 1)) throw new Error(t('coxConfLevelInvalid'));
+      const analysisFrame = toAnalysisData(dataset.value);
+      const formulaData = Object.fromEntries(dataset.value.variables.map((variable, index) => ['v' + (index + 1), analysisFrame.data[analysisFrame.keyFor(variable.id)]]));
+      const fit = api.tests.coxph(coxFormula.value, formulaData, {
+        ties: coxTies.value,
+        confLevel,
+        robust: coxRobust.value,
+        naAction: 'omit',
+      });
+      const plotApi = await loadRStatsPlot();
+      const plotData = plotApi.coxphForestData(fit);
+      if (!plotData.layers.rows.length) throw new Error(t('coxNeedsPredictor'));
+      let phDiagnostics = null;
+      let phDiagnosticError = '';
+      try {
+        phDiagnostics = api.tests.coxZph(fit, { transform: coxZphTransform.value, global: coxZphGlobal.value });
+      } catch (error) {
+        phDiagnosticError = error.message || String(error);
+      }
+      result = { kind: 'coxph', values: fit, plotData, phDiagnostics, phDiagnosticError, formatted: formatCoxphSummary(fit, locale.value), formula: coxFormula.value };
+    } else {
+      throw new Error(t('comingSoon'));
+    }
+    result.formattedByLocale = result.kind === 'arima'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatArimaSummary(result.values, result.forecast, code, result.orderName, result.mode)]))
+      : result.kind === 'meta-cumulative'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMetaCumulativeSummary(result.values, result.cumulative, result.studyLabels, code, result.pooled, result.exponentiate, result.orderName)]))
+      : result.kind === 'meta-influence'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMetaInfluenceSummary(result.values, result.influence, result.baujat, result.studyLabels, code, result.pooled, result.exponentiate)]))
+      : result.kind === 'publication-bias'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatPublicationBiasSummary(result.values, result.trimfill, code, result.exponentiate, result.method)]))
+      : result.kind === 'meta-subgroup'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMetaSubgroupSummary(result.values, code, result.exponentiate, result.subgroupName)]))
+      : result.kind === 'meta-regression'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMetaRegressionSummary(result.values, code, result.exponentiate, result.moderatorName)]))
+      : result.kind === 'network-meta'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatNetworkMetaSummary(result.values, code, result.exponentiate)]))
+      : result.kind === 'meta'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMetaSummary(result.values, code, result.exponentiate)]))
+      : result.kind === 'glm'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatGlmSummary(result.fit, result.values, code)]))
+      : result.kind === 'survival'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatSurvivalSummary(result.values, code)]))
+      : result.kind === 'coxph'
+        ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatCoxphSummary(result.values, code)]))
+        : Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(result.values, code)]));
+    const record = {
+      id: crypto.randomUUID(), section: section.value, label: t(section.value),
+      revision: dataset.value.revision, createdAt: new Date().toISOString(),
+      options: { analysisVariable: analysisVariable.value, outcomeVariable: outcomeVariable.value, predictorVariable: predictorVariable.value, groupVariable: groupVariable.value, frequencyVariable: frequencyVariable.value, method: method.value, survivalTimeVariable: survivalTimeVariable.value, survivalStatusVariable: survivalStatusVariable.value, survivalGroupVariable: survivalGroupVariable.value, survivalFun: survivalFun.value, coxTimeVariable: coxTimeVariable.value, coxStatusVariable: coxStatusVariable.value, coxPredictorVariables: coxPredictorVariables.value, coxStrataVariable: coxStrataVariable.value, coxFormula: coxFormula.value, coxTies: coxTies.value, coxConfLevel: coxConfLevel.value, coxRobust: coxRobust.value, coxZphTransform: coxZphTransform.value, coxZphGlobal: coxZphGlobal.value, glmResponseVariable: glmResponseVariable.value, glmPredictorVariables: glmPredictorVariables.value, glmFamily: glmFamily.value, glmLink: glmLink.value, glmFormula: glmFormula.value, metaEffectVariable: metaEffectVariable.value, metaSeVariable: metaSeVariable.value, metaStudyVariable: metaStudyVariable.value, metaTauMethod: metaTauMethod.value, metaTauCiMethod: metaTauCiMethod.value, metaRandomCiMethod: metaRandomCiMethod.value, metaConfidence: metaConfidence.value, metaExponentiate: metaExponentiate.value, metaPrediction: metaPrediction.value, networkTreatment1Variable: networkTreatment1Variable.value, networkTreatment2Variable: networkTreatment2Variable.value, networkReferenceGroup: networkReferenceGroup.value, networkConfidence: networkConfidence.value, networkSmallValues: networkSmallValues.value, networkExponentiate: networkExponentiate.value, metaModeratorVariable: metaModeratorVariable.value, metaRegExponentiate: metaRegExponentiate.value, metaSubgroupVariable: metaSubgroupVariable.value, metaSubgroupTauCommon: metaSubgroupTauCommon.value, metaSubgroupExponentiate: metaSubgroupExponentiate.value, metaBiasMethod: metaBiasMethod.value, metaBiasTrimfill: metaBiasTrimfill.value, metaBiasSide: metaBiasSide.value, metaBiasMaxiter: metaBiasMaxiter.value, metaBiasExponentiate: metaBiasExponentiate.value, metaInfluencePooled: metaInfluencePooled.value, metaInfluenceExponentiate: metaInfluenceExponentiate.value, metaCumulativePooled: metaCumulativePooled.value, metaCumulativeOrderVariable: metaCumulativeOrderVariable.value, metaCumulativeExponentiate: metaCumulativeExponentiate.value, arimaValueVariable: arimaValueVariable.value, arimaOrderVariable: arimaOrderVariable.value, arimaP: arimaP.value, arimaD: arimaD.value, arimaQ: arimaQ.value, arimaSeasonalP: arimaSeasonalP.value, arimaSeasonalD: arimaSeasonalD.value, arimaSeasonalQ: arimaSeasonalQ.value, arimaFrequency: arimaFrequency.value, arimaHorizon: arimaHorizon.value, arimaLevel: arimaLevel.value, arimaMethod: arimaMethod.value, arimaIncludeMean: arimaIncludeMean.value, arimaIncludeDrift: arimaIncludeDrift.value, arimaLambda: arimaLambda.value, arimaBiasAdj: arimaBiasAdj.value, arimaMode: arimaMode.value, arimaIc: arimaIc.value, arimaStepwise: arimaStepwise.value, arimaNmodels: arimaNmodels.value, arimaMaxP: arimaMaxP.value, arimaMaxQ: arimaMaxQ.value, arimaMaxSeasonalP: arimaMaxSeasonalP.value, arimaMaxSeasonalQ: arimaMaxSeasonalQ.value, arimaMaxOrder: arimaMaxOrder.value, arimaMaxD: arimaMaxD.value, arimaMaxSeasonalD: arimaMaxSeasonalD.value, arimaTest: arimaTest.value, arimaSeasonalTest: arimaSeasonalTest.value, arimaStationary: arimaStationary.value, arimaAllowMean: arimaAllowMean.value, arimaAllowDrift: arimaAllowDrift.value },
+      result,
+    };
+    analysisResult.value = record;
+    analysisHistory.value = [record, ...analysisHistory.value].slice(0, 20);
+    analysisStatus.value = 'done';
+  } catch (error) {
+    analysisError.value = error.message || String(error);
+    analysisStatus.value = 'error';
+  }
+}
+function openHistory(record) {
+  section.value = record.section;
+  analysisResult.value = record;
+  analysisError.value = '';
+  analysisStatus.value = 'done';
+  mobileNavOpen.value = false;
+}
+function formatDate(value) {
+  return new Intl.DateTimeFormat(locale.value, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value));
+}
+function downloadResults() {
+  if (!analysisResult.value) return;
+  const blob = new Blob([JSON.stringify(analysisResult.value, null, 2)], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = 'rstats-studio-result.json';
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[locale.value] ?? analysisResult.value.result.formatted ?? '');}
+onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSelectedSummary();});
+</script>
+
+<template>
+<div class="app-frame" :class="{'app-frame-api':section==='api-lab'}">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <aside class="sidebar" :class="{'sidebar-open':mobileNavOpen}">
+    <div class="brand"><div class="brand-mark">r</div><div><strong>rStats Studio</strong><small>Statistical workbench</small></div></div>
+    <div class="sidebar-scroll">
+      <section v-for="group in navGroups" :key="group.label" class="nav-group">
+        <h2>{{ t(group.label) }}</h2>
+        <button v-for="item in group.items" :key="item.id" class="nav-item" :class="{active:section===item.id}" @click="navigate(item.id)">
+          <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span><span>{{ item.id==='api-lab' ? t('apiLab') : t(item.id) }}</span>
+        </button>
+      </section>
+      <section class="nav-group analysis-catalogue">
+        <h2>{{ t('analyses') }}</h2>
+        <label class="analysis-search"><span class="sr-only">{{ t('searchAnalyses') }}</span><input v-model="analysisSearch" type="search" :placeholder="t('searchAnalyses')" /></label>
+        <div v-for="group in visibleAnalysisGroups" :key="group.id" class="analysis-category">
+          <button class="analysis-category-toggle" :aria-expanded="analysisGroupExpanded(group.id)" @click="toggleAnalysisGroup(group.id)">
+            <span class="analysis-category-icon" aria-hidden="true">{{ group.icon }}</span><span>{{ group.label }}</span><span class="analysis-category-count">{{ group.methods.length }}</span><span class="analysis-category-chevron" aria-hidden="true">{{ analysisGroupExpanded(group.id) ? '−' : '+' }}</span>
+          </button>
+          <div v-if="analysisGroupExpanded(group.id)" class="analysis-category-items">
+            <button v-for="item in group.methods" :key="item.id" class="nav-item analysis-method" :class="{active:section===item.id}" @click="navigate(item.id)">
+              <span>{{ t(item.id) }}</span>
+            </button>
+          </div>
+        </div>
+        <p v-if="!visibleAnalysisGroups.length" class="analysis-search-empty">{{ t('noAnalysisMatches') }}</p>
+      </section>
+    <section class="nav-group history-group">
+      <h2>{{ t('history') }}</h2>
+      <p v-if="!analysisHistory.length" class="history-empty">{{ t('noHistory') }}</p>
+      <button v-for="record in analysisHistory" :key="record.id" class="history-item" @click="openHistory(record)">
+        <span>{{ t(record.section) }}</span><small>{{ formatDate(record.createdAt) }}<b v-if="record.revision !== dataset.revision"> · {{ t('staleShort') }}</b></small>
+      </button>
+    </section>
+    </div>
+    <div class="sidebar-bottom"><div class="privacy-icon">◈</div><p>{{ t('privacy') }}</p><small>rStats.js · MIT</small></div>
+  </aside>
+  <div v-if="mobileNavOpen" class="mobile-scrim" @click="mobileNavOpen=false"></div>
+  <main id="main-content" class="main-column">
+    <header class="topbar">
+      <div class="topbar-left"><button class="mobile-menu" :aria-label="t('menu')" @click="mobileNavOpen=!mobileNavOpen">☰</button><span class="breadcrumb">rStats Studio <span>/</span>{{ section==='api-lab' ? t('apiLab') : t(section) }}</span></div>
+      <div class="topbar-right"><span class="privacy-state" :title="t('privacy')" :aria-label="t('privacy')"><i></i></span><label class="sr-only" for="locale-select">{{ t('language') }}</label>
+        <select id="locale-select" class="locale-select" :value="locale" @change="setLocale($event.target.value)"><option v-for="item in supportedLocales" :key="item.code" :value="item.code">{{ item.label }}</option></select>
+      </div>
+    </header>
+    <div class="page-heading">
+      <div><div class="eyebrow">{{ isDataView||section==='api-lab'?t('workspace'):t('analyses') }}</div><h1>{{ isDataView?t('dataTitle'):(section==='api-lab'?t('apiLab'):t(section)) }}</h1><p>{{ isDataView?t('dataSubtitle'):(section==='api-lab'?t('apiLabSubtitle'):t('analysisTitle')) }}</p></div>
+      <div class="heading-actions">
+        <label v-if="section==='data'" class="button button-secondary file-button">{{ t('importData') }}<input type="file" accept=".csv,.csv2,.tsv,.tab,.txt,.xlsx,.sas7bdat,.xpt,.sav,.zsav,.por,.dta" @change="importDataFile"></label>
+        <button v-if="section==='data'" class="button button-secondary" @click="exportCsv">{{ t('exportCsv') }}</button>
+        <button v-if="section==='data'" class="button button-secondary" @click="saveLocal">{{ t('saveLocal') }}</button>
+        <button v-if="section==='data'" class="button button-primary" @click="addRow">＋ {{ t('addRow') }}</button>
+      </div>
+    </div>
+    <section v-if="isDataView" class="content-grid">
+      <div class="workspace-card">
+        <div class="card-toolbar"><div><strong>{{ dataset.name }}</strong><span>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</span></div><button class="text-button" @click="addVariable">＋ {{ t('addColumn') }}</button></div>
+        <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder"/>
+        <div v-if="selectedVariable" class="worksheet-stat-summary">
+          <div class="worksheet-stat-heading"><strong>{{ selectedVariable.label || selectedVariable.name }}</strong><span>{{ t('columnSummary') }}</span></div>
+          <p v-if="selectedRowRange" class="worksheet-selection-meta">{{ t('selectedRows') }} {{ selectedRowRange.endRow - selectedRowRange.startRow + 1 }}</p>
+          <div v-if="summaryStatus==='loading'" class="worksheet-stat-loading">{{ t('calculating') }}</div>
+          <div v-else-if="selectedSummary" class="worksheet-stat-grid">
+            <div v-for="key in ['n','missing','invalid','mean','sd','median','min','q1','q3','max','iqr','mad','skewness','kurtosis','outlierCount']" :key="key"><span>{{ t(key) }}</span><strong>{{ ['n','missing','invalid','outlierCount'].includes(key) ? selectedSummary[key] : formatNumber(selectedSummary[key]) }}</strong></div>
+          </div>
+          <div v-if="selectedNormality" class="worksheet-normality">
+            <strong>{{ t('shapiroWilk') }}</strong>
+            <span v-if="selectedNormality.available">W = {{ formatNumber(selectedNormality.result.statistic) }} · {{ t('p') }} = {{ formatPValue(selectedNormality.result.pValue, locale) }}</span>
+            <span v-else>{{ t(selectedNormality.reason === 'constant' ? 'normalityConstant' : 'normalitySampleSize') }}</span>
+            <p>{{ t('normalityHint') }}</p>
+          </div>
+          <div v-else-if="summaryStatus==='error'" class="worksheet-stat-loading">{{ t('summaryError') }}</div>
+          <div v-else-if="selectedFrequencySummary" class="worksheet-stat-grid">
+            <div><span>{{ t('n') }}</span><strong>{{ selectedFrequencySummary.n }}</strong></div>
+            <div><span>{{ t('missing') }}</span><strong>{{ selectedFrequencySummary.missing }}</strong></div>
+            <div><span>{{ t('unique') }}</span><strong>{{ selectedFrequencySummary.rows.length }}</strong></div>
+            <div v-for="row in selectedFrequencySummary.rows.slice(0,3)" :key="row.level"><span>{{ row.level }}</span><strong>{{ row.count }}</strong></div>
+          </div>
+          <div v-else class="worksheet-stat-loading">{{ t('selectNumericSummary') }}</div>
+        </div>
+        <ChartBuilder :dataset="dataset" :locale="locale" />
+        <div class="card-footer"><span>{{ t('sampleNotice') }}</span><span>rStats.js 1.44.0 · Observable Plot</span></div>
+      </div>
+    </section>
+    <ApiWorkbench v-else-if="section==='api-lab'" :dataset="dataset" :locale="locale" />
+    <section v-else class="analysis-layout">
+      <aside class="options-card">
+        <div class="card-title"><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div>
+        <div v-if="section==='descriptives'" class="form-field"><label for="analysis-variable">{{ t('variable') }}</label><select id="analysis-variable" v-model="analysisVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+        <template v-else-if="section==='ttests'">
+          <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="group-variable">{{ t('group') }}</label><select id="group-variable" v-model="groupVariable"><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="method">{{ t('method') }}</label><select id="method" v-model="method"><option value="welch">{{ t('welch') }}</option><option value="student">{{ t('student') }}</option></select></div>
+        </template>
+        <template v-else-if="['anova','nonparametric'].includes(section)">
+          <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="group-variable">{{ t('group') }}</label><select id="group-variable" v-model="groupVariable"><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+        </template>
+        <template v-else-if="section==='frequencies'">
+          <div class="form-field"><label for="frequency-variable">{{ t('variable') }}</label><select id="frequency-variable" v-model="frequencyVariable"><option v-for="v in dataset.variables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+        </template>
+        <template v-else-if="section==='stationarity'">
+          <div class="form-field"><label for="station-value-variable">{{ t('etsSeriesVariable') }}</label><select id="station-value-variable" v-model="stationValueVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="station-order-variable">{{ t('arimaOrder') }}</label><select id="station-order-variable" v-model="stationOrderVariable"><option value="">{{ t('arimaWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== stationValueVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="station-frequency">{{ t('etsFrequency') }}</label><input id="station-frequency" v-model.number="stationFrequency" type="number" min="1" step="1"></div>
+          <div class="form-field"><label for="station-d-test">{{ t('stationNonseasonalTest') }}</label><select id="station-d-test" v-model="stationDTest"><option value="kpss">KPSS</option><option value="adf">ADF</option><option value="pp">Phillips–Perron</option></select></div>
+          <div class="form-field"><label for="station-alpha">{{ t('stationAlpha') }}</label><select id="station-alpha" v-model.number="stationAlpha"><option :value="0.01">0.01</option><option :value="0.05">0.05</option><option :value="0.1">0.10</option></select></div>
+          <div class="form-field"><label for="station-type">{{ t('stationDeterministic') }}</label><select id="station-type" v-model="stationDType"><option value="level">{{ t('stationLevel') }}</option><option value="trend">{{ t('stationTrend') }}</option></select></div>
+          <div class="form-field"><label for="station-max-d">{{ t('stationMaxD') }}</label><input id="station-max-d" v-model.number="stationDMax" type="number" min="0" step="1"></div>
+          <template v-if="stationFrequency>1">
+            <div class="form-field"><label for="station-seasonal-test">{{ t('stationSeasonalTest') }}</label><select id="station-seasonal-test" v-model="stationDSeasonalTest"><option value="seas">{{ t('stationSeasonalityStrength') }}</option><option value="ocsb">OCSB</option></select></div>
+            <div class="form-field"><label for="station-max-seasonal-d">{{ t('stationMaxSeasonalD') }}</label><input id="station-max-seasonal-d" v-model.number="stationDSeasonalMax" type="number" min="0" step="1"></div>
+          </template>
+          <p class="form-hint">{{ t('stationHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadStationarityExample">{{ t('stationLoadExample') }}</button>
+        </template>
+        <template v-else-if="section==='stationarity'">
+          <div class="form-field"><label for="station-value-variable">{{ t('etsSeriesVariable') }}</label><select id="station-value-variable" v-model="stationValueVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="station-order-variable">{{ t('arimaOrder') }}</label><select id="station-order-variable" v-model="stationOrderVariable"><option value="">{{ t('arimaWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== stationValueVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="station-frequency">{{ t('etsFrequency') }}</label><input id="station-frequency" v-model.number="stationFrequency" type="number" min="1" step="1"></div>
+          <div class="form-field"><label for="station-d-test">{{ t('stationNonseasonalTest') }}</label><select id="station-d-test" v-model="stationDTest"><option value="kpss">KPSS</option><option value="adf">ADF</option><option value="pp">Phillips–Perron</option></select></div>
+          <div class="form-field"><label for="station-alpha">{{ t('stationAlpha') }}</label><select id="station-alpha" v-model.number="stationAlpha"><option :value="0.01">0.01</option><option :value="0.05">0.05</option><option :value="0.1">0.10</option></select></div>
+          <div class="form-field"><label for="station-type">{{ t('stationDeterministic') }}</label><select id="station-type" v-model="stationDType"><option value="level">{{ t('stationLevel') }}</option><option value="trend">{{ t('stationTrend') }}</option></select></div>
+          <div class="form-field"><label for="station-max-d">{{ t('stationMaxD') }}</label><input id="station-max-d" v-model.number="stationDMax" type="number" min="0" step="1"></div>
+          <template v-if="stationFrequency>1">
+            <div class="form-field"><label for="station-seasonal-test">{{ t('stationSeasonalTest') }}</label><select id="station-seasonal-test" v-model="stationDSeasonalTest"><option value="seas">{{ t('stationSeasonalityStrength') }}</option><option value="ocsb">OCSB</option></select></div>
+            <div class="form-field"><label for="station-max-seasonal-d">{{ t('stationMaxSeasonalD') }}</label><input id="station-max-seasonal-d" v-model.number="stationDSeasonalMax" type="number" min="0" step="1"></div>
+          </template>
+          <p class="form-hint">{{ t('stationHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadStationarityExample">{{ t('stationLoadExample') }}</button>
+        </template>
+        <template v-else-if="section==='decomposition'">
+          <div class="form-field"><label for="decomp-value-variable">{{ t('etsSeriesVariable') }}</label><select id="decomp-value-variable" v-model="decompValueVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="decomp-order-variable">{{ t('arimaOrder') }}</label><select id="decomp-order-variable" v-model="decompOrderVariable"><option value="">{{ t('arimaWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== decompValueVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="decomp-method">{{ t('decompMethod') }}</label><select id="decomp-method" v-model="decompMethod"><option value="mstl">MSTL</option><option value="stl">STL</option></select></div>
+          <div class="form-field"><label for="decomp-frequency">{{ t('etsFrequency') }}</label><input id="decomp-frequency" v-model.number="decompFrequency" type="number" min="1" step="1"></div>
+          <div class="form-field"><label for="decomp-s-window">{{ t('decompSeasonalWindow') }}</label><input id="decomp-s-window" v-model="decompSWindow" type="text" placeholder="11 or periodic"></div>
+          <label class="checkbox-field"><input v-model="decompRobust" type="checkbox"> {{ t('decompRobust') }}</label>
+          <template v-if="decompMethod==='stl'">
+            <div class="form-field"><label for="decomp-s-degree">{{ t('decompSeasonalDegree') }}</label><select id="decomp-s-degree" v-model.number="decompSDegree"><option :value="0">0</option><option :value="1">1</option></select></div>
+            <div class="form-field"><label for="decomp-t-degree">{{ t('decompTrendDegree') }}</label><select id="decomp-t-degree" v-model.number="decompTDegree"><option :value="0">0</option><option :value="1">1</option></select></div>
+            <div class="form-field"><label for="decomp-l-degree">{{ t('decompLowpassDegree') }}</label><select id="decomp-l-degree" v-model="decompLDegree"><option value="auto">{{ t('automatic') }}</option><option value="0">0</option><option value="1">1</option></select></div>
+            <div class="form-grid two-columns">
+              <div class="form-field"><label for="decomp-t-window">{{ t('decompTrendWindow') }}</label><input id="decomp-t-window" v-model="decompTWindow" type="number" min="1" step="1" :placeholder="t('decompEngineDefault')"></div>
+              <div class="form-field"><label for="decomp-l-window">{{ t('decompLowpassWindow') }}</label><input id="decomp-l-window" v-model="decompLWindow" type="number" min="1" step="1" :placeholder="t('decompEngineDefault')"></div>
+              <div class="form-field"><label for="decomp-s-jump">{{ t('decompSeasonalJump') }}</label><input id="decomp-s-jump" v-model="decompSJump" type="number" min="1" step="1" :placeholder="t('decompEngineDefault')"></div>
+              <div class="form-field"><label for="decomp-t-jump">{{ t('decompTrendJump') }}</label><input id="decomp-t-jump" v-model="decompTJump" type="number" min="1" step="1" :placeholder="t('decompEngineDefault')"></div>
+              <div class="form-field"><label for="decomp-l-jump">{{ t('decompLowpassJump') }}</label><input id="decomp-l-jump" v-model="decompLJump" type="number" min="1" step="1" :placeholder="t('decompEngineDefault')"></div>
+              <div class="form-field"><label for="decomp-inner">{{ t('decompInnerIterations') }}</label><input id="decomp-inner" v-model="decompInner" type="number" min="0" step="1" :placeholder="t('decompEngineDefault')"></div>
+              <div class="form-field"><label for="decomp-outer">{{ t('decompOuterIterations') }}</label><input id="decomp-outer" v-model="decompOuter" type="number" min="0" step="1" :placeholder="t('decompEngineDefault')"></div>
+            </div>
+          </template>
+          <p class="form-hint">{{ t('decompHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadDecompositionExample">{{ t('decompLoadExample') }}</button>
+        </template>
+        <template v-else-if="section==='tscv'">
+          <div class="form-field"><label for="tscv-value-variable">{{ t('etsSeriesVariable') }}</label><select id="tscv-value-variable" v-model="tscvValueVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="tscv-order-variable">{{ t('arimaOrder') }}</label><select id="tscv-order-variable" v-model="tscvOrderVariable"><option value="">{{ t('arimaWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== tscvValueVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="tscv-frequency">{{ t('etsFrequency') }}</label><input id="tscv-frequency" v-model.number="tscvFrequency" type="number" min="1" step="1"></div>
+          <div class="form-field"><label for="tscv-horizon">{{ t('etsForecastHorizon') }}</label><input id="tscv-horizon" v-model.number="tscvHorizon" type="number" min="1" step="1"></div>
+          <div class="form-field"><label for="tscv-initial-window">{{ t('tscvInitialWindow') }}</label><input id="tscv-initial-window" v-model.number="tscvInitialWindow" type="number" min="2" step="1"></div>
+          <div class="form-field"><label for="tscv-family">{{ t('tscvModelFamily') }}</label><select id="tscv-family" v-model="tscvFamily"><option value="ets">ETS</option><option value="arima">ARIMA</option></select></div>
+          <template v-if="tscvFamily==='ets'">
+            <div class="form-field"><label for="tscv-model">{{ t('etsModel') }}</label><select id="tscv-model" v-model="tscvModel"><option value="ZZZ">ZZZ — {{ t('etsAutomatic') }}</option><option v-for="model in etsModelChoices.filter((value) => value !== 'ZZZ')" :key="model" :value="model">{{ model }}</option></select></div>
+            <div class="form-field"><label for="tscv-damped">{{ t('etsDamped') }}</label><select id="tscv-damped" v-model="tscvDamped"><option value="auto">{{ t('automatic') }}</option><option value="yes">{{ t('yes') }}</option><option value="no">{{ t('no') }}</option></select></div>
+            <div class="form-field"><label for="tscv-ic">{{ t('etsInformationCriterion') }}</label><select id="tscv-ic" v-model="tscvIc"><option value="aicc">AICc</option><option value="aic">AIC</option><option value="bic">BIC</option></select></div>
+            <label class="checkbox-field"><input v-model="tscvAdditiveOnly" type="checkbox"> {{ t('etsAdditiveOnly') }}</label>
+            <label class="checkbox-field"><input v-model="tscvRestrict" type="checkbox"> {{ t('etsRestrictModels') }}</label>
+          </template>
+          <template v-else>
+            <div class="form-field"><label for="tscv-arima-mode">{{ t('tscvArimaMode') }}</label><select id="tscv-arima-mode" v-model="tscvArimaMode"><option value="manual">{{ t('tscvManualArima') }}</option><option value="auto">{{ t('tscvAutomaticArima') }}</option></select></div>
+            <template v-if="tscvArimaMode==='manual'">
+              <div class="form-grid two-columns">
+                <div class="form-field"><label for="tscv-arima-p">p</label><input id="tscv-arima-p" v-model.number="tscvArimaP" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="tscv-arima-d">d</label><input id="tscv-arima-d" v-model.number="tscvArimaD" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="tscv-arima-q">q</label><input id="tscv-arima-q" v-model.number="tscvArimaQ" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="tscv-seasonal-p">P</label><input id="tscv-seasonal-p" v-model.number="tscvArimaSeasonalP" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="tscv-seasonal-d">D</label><input id="tscv-seasonal-d" v-model.number="tscvArimaSeasonalD" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="tscv-seasonal-q">Q</label><input id="tscv-seasonal-q" v-model.number="tscvArimaSeasonalQ" type="number" min="0" step="1"></div>
+              </div>
+              <div class="form-field"><label for="tscv-arima-method">{{ t('arimaMethod') }}</label><select id="tscv-arima-method" v-model="tscvArimaMethod"><option value="CSS-ML">CSS-ML</option><option value="ML">ML</option><option value="CSS">CSS</option></select></div>
+              <label class="checkbox-field"><input v-model="tscvIncludeMean" type="checkbox"> {{ t('arimaIncludeMean') }}</label>
+              <label class="checkbox-field"><input v-model="tscvIncludeDrift" type="checkbox"> {{ t('arimaIncludeDrift') }}</label>
+            </template>
+            <template v-else>
+              <div class="form-field"><label for="tscv-auto-ic">{{ t('arimaInformationCriterion') }}</label><select id="tscv-auto-ic" v-model="tscvAutoIc"><option value="aicc">AICc</option><option value="aic">AIC</option><option value="bic">BIC</option></select></div>
+              <label class="checkbox-field"><input v-model="tscvAutoStepwise" type="checkbox"> {{ t('arimaStepwise') }}</label>
+              <label class="checkbox-field"><input v-model="tscvAutoApproximation" type="checkbox"> {{ t('arimaApproximation') }}</label>
+              <div class="form-grid two-columns">
+                <div class="form-field"><label for="tscv-auto-nmodels">{{ t('arimaNmodels') }}</label><input id="tscv-auto-nmodels" v-model.number="tscvAutoNmodels" type="number" min="4" step="1"></div>
+                <div class="form-field"><label for="tscv-auto-max-order">{{ t('arimaMaxOrder') }}</label><input id="tscv-auto-max-order" v-model.number="tscvAutoMaxOrder" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="tscv-auto-max-p">max p</label><input id="tscv-auto-max-p" v-model.number="tscvAutoMaxP" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="tscv-auto-max-q">max q</label><input id="tscv-auto-max-q" v-model.number="tscvAutoMaxQ" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="tscv-auto-max-sp">max P</label><input id="tscv-auto-max-sp" v-model.number="tscvAutoMaxSeasonalP" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="tscv-auto-max-sq">max Q</label><input id="tscv-auto-max-sq" v-model.number="tscvAutoMaxSeasonalQ" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="tscv-auto-max-d">{{ t('arimaMaxD') }}</label><input id="tscv-auto-max-d" v-model.number="tscvAutoMaxD" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="tscv-auto-max-sd">{{ t('arimaMaxSeasonalD') }}</label><input id="tscv-auto-max-sd" v-model.number="tscvAutoMaxSeasonalD" type="number" min="0" step="1"></div>
+              </div>
+              <div class="form-field"><label for="tscv-auto-test">{{ t('arimaUnitRootTest') }}</label><select id="tscv-auto-test" v-model="tscvAutoTest"><option value="kpss">KPSS</option><option value="adf">ADF</option><option value="pp">Phillips–Perron</option></select></div>
+              <div class="form-field"><label for="tscv-auto-seasonal-test">{{ t('arimaSeasonalTest') }}</label><select id="tscv-auto-seasonal-test" v-model="tscvAutoSeasonalTest"><option value="seas">{{ t('stationSeasonalityStrength') }}</option><option value="ocsb">OCSB</option></select></div>
+              <div class="form-field"><label for="tscv-auto-alpha">{{ t('stationAlpha') }}</label><select id="tscv-auto-alpha" v-model.number="tscvAutoAlpha"><option :value="0.01">0.01</option><option :value="0.05">0.05</option><option :value="0.1">0.10</option></select></div>
+              <label class="checkbox-field"><input v-model="tscvAutoStationary" type="checkbox"> {{ t('arimaStationary') }}</label>
+              <label class="checkbox-field"><input v-model="tscvAutoAllowMean" type="checkbox"> {{ t('arimaAllowMean') }}</label>
+              <label class="checkbox-field"><input v-model="tscvAutoAllowDrift" type="checkbox"> {{ t('arimaAllowDrift') }}</label>
+            </template>
+          </template>
+          <div class="form-field"><label for="tscv-lambda">{{ t('etsBoxCoxLambda') }}</label><input id="tscv-lambda" v-model="tscvLambda" type="text" :placeholder="t('tscvLambdaPlaceholder')"></div>
+          <p class="form-hint">{{ t('tscvHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadTscvExample">{{ t('tscvLoadExample') }}</button>
+        </template>
+        <template v-else-if="section==='spectral-analysis'">
+          <div class="form-field"><span class="form-label">{{ t('spectrumSeries') }}</span>
+            <div class="checkbox-grid"><label v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" class="checkbox-field"><input v-model="spectrumSeriesVariables" type="checkbox" :value="v.id"> {{ v.name }}</label></div>
+          </div>
+          <div class="form-grid two-columns">
+            <div class="form-field"><label for="spectrum-method">{{ t('spectrumMethod') }}</label><select id="spectrum-method" v-model="spectrumMethod"><option value="pgram">{{ t('spectrumPgram') }}</option><option value="ar">{{ t('spectrumAr') }}</option></select></div>
+            <div class="form-field"><label for="spectrum-frequency">{{ t('etsFrequency') }}</label><input id="spectrum-frequency" v-model.number="spectrumFrequency" type="number" min="1" step="1"></div>
+            <div class="form-field"><label for="spectrum-taper">{{ t('spectrumTaper') }}</label><input id="spectrum-taper" v-model.number="spectrumTaper" type="number" min="0" max="0.5" step="0.01"></div>
+            <div class="form-field" v-if="spectrumMethod==='pgram'"><label for="spectrum-pad">{{ t('spectrumPad') }}</label><input id="spectrum-pad" v-model.number="spectrumPad" type="number" min="0" step="0.1"></div>
+          </div>
+          <template v-if="spectrumMethod==='pgram'">
+            <div class="form-field"><label for="spectrum-smoothing">{{ t('spectrumSmoothing') }}</label><select id="spectrum-smoothing" v-model="spectrumSmoothingMode"><option value="raw">{{ t('spectrumRaw') }}</option><option value="spans">spans</option><option value="kernel">kernel</option></select></div>
+            <div class="form-field" v-if="spectrumSmoothingMode==='spans'"><label for="spectrum-spans">{{ t('spectrumSpans') }}</label><input id="spectrum-spans" v-model="spectrumSpans" placeholder="3,3"></div>
+            <template v-if="spectrumSmoothingMode==='kernel'">
+              <div class="form-field"><label for="spectrum-kernel-type">{{ t('spectrumKernelType') }}</label><select id="spectrum-kernel-type" v-model="spectrumKernelType"><option value="daniell">daniell</option><option value="modified.daniell">modified.daniell</option><option value="dirichlet">dirichlet</option><option value="fejer">fejer</option><option value="custom">custom coefficients</option></select></div>
+              <div class="form-field" v-if="['daniell','modified.daniell'].includes(spectrumKernelType)"><label for="spectrum-kernel-m">{{ t('spectrumKernelM') }}</label><input id="spectrum-kernel-m" v-model="spectrumKernelM" placeholder="1,1"></div>
+              <div class="form-field" v-if="['dirichlet','fejer'].includes(spectrumKernelType)"><label for="spectrum-kernel-r">{{ t('spectrumKernelR') }}</label><input id="spectrum-kernel-r" v-model.number="spectrumKernelR" type="number" min="1" step="1"></div>
+              <div class="form-field" v-if="spectrumKernelType==='custom'"><label for="spectrum-kernel-coef">{{ t('spectrumKernelCoefficients') }}</label><input id="spectrum-kernel-coef" v-model="spectrumKernelCoefficients" placeholder="0.5,0.25"></div>
+            </template>
+            <div class="form-grid two-columns">
+              <label class="checkbox-field"><input v-model="spectrumFast" type="checkbox"> {{ t('spectrumFast') }}</label>
+              <label class="checkbox-field"><input v-model="spectrumDemean" type="checkbox"> {{ t('spectrumDemean') }}</label>
+              <label class="checkbox-field"><input v-model="spectrumDetrend" type="checkbox"> {{ t('spectrumDetrend') }}</label>
+            </div>
+          </template>
+          <template v-else>
+            <div class="form-grid two-columns">
+              <div class="form-field"><label for="spectrum-ar-method">{{ t('spectrumArMethod') }}</label><select id="spectrum-ar-method" v-model="spectrumArMethod"><option value="yule-walker">yule-walker</option><option value="burg">burg</option><option value="ols">ols</option><option value="mle">mle</option></select></div>
+              <div class="form-field"><label for="spectrum-ar-order">{{ t('spectrumArOrder') }}</label><input id="spectrum-ar-order" v-model="spectrumArOrder" type="number" min="0" step="1" placeholder="automatic"></div>
+              <div class="form-field"><label for="spectrum-nfreq">{{ t('spectrumNFreq') }}</label><input id="spectrum-nfreq" v-model.number="spectrumNFreq" type="number" min="1" step="1"></div>
+            </div>
+          </template>
+          <div class="form-field"><label for="spectrum-na-action">{{ t('spectrumNaAction') }}</label><select id="spectrum-na-action" v-model="spectrumNaAction"><option value="fail">fail</option><option value="omit">omit</option><option value="contiguous">contiguous</option><option value="pass">pass</option></select></div>
+          <label class="checkbox-field"><input v-model="spectrumCpgramEnabled" type="checkbox"> {{ t('spectrumCpgram') }}</label>
+          <label class="checkbox-field"><input v-model="spectrumLogY" type="checkbox"> {{ t('spectrumLogY') }}</label>
+          <p class="form-hint">{{ t('spectrumHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadSpectrumExample">{{ t('spectrumExample') }}</button>
+        </template>
+        <template v-else-if="section==='forecast-comparison'">
+          <div class="form-field"><label for="fc-value-variable">{{ t('etsSeriesVariable') }}</label><select id="fc-value-variable" v-model="forecastCompareValueVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="fc-order-variable">{{ t('arimaOrder') }}</label><select id="fc-order-variable" v-model="forecastCompareOrderVariable"><option value="">{{ t('arimaWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== forecastCompareValueVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-grid two-columns">
+            <div class="form-field"><label for="fc-frequency">{{ t('etsFrequency') }}</label><input id="fc-frequency" v-model.number="forecastCompareFrequency" type="number" min="1" step="1"></div>
+            <div class="form-field"><label for="fc-horizon">{{ t('etsForecastHorizon') }}</label><input id="fc-horizon" v-model.number="forecastCompareHorizon" type="number" min="1" step="1"></div>
+            <div class="form-field"><label for="fc-initial-window">{{ t('tscvInitialWindow') }}</label><input id="fc-initial-window" v-model.number="forecastCompareInitialWindow" type="number" min="2" step="1"></div>
+            <div class="form-field"><label for="fc-level">{{ t('arimaForecastLevel') }}</label><select id="fc-level" v-model.number="forecastCompareLevel"><option :value="80">80%</option><option :value="90">90%</option><option :value="95">95%</option><option :value="99">99%</option></select></div>
+          </div>
+          <div class="form-field"><span class="form-label">{{ t('forecastCompareModels') }}</span>
+            <div class="checkbox-grid">
+              <label v-for="method in forecastCompareAvailableMethods" :key="method" class="checkbox-field"><input v-model="forecastCompareModels" type="checkbox" :value="method"> {{ method==='croston-sba'?'Croston SBA':method==='croston-sbj'?'Croston SBJ':method }}</label>
+            </div>
+          </div>
+          <div class="form-grid two-columns">
+            <div class="form-field"><label for="fc-reference">{{ t('forecastCompareReference') }}</label><select id="fc-reference" v-model="forecastCompareReference"><option v-for="method in forecastCompareModels" :key="method" :value="method">{{ method==='croston-sba'?'Croston SBA':method==='croston-sbj'?'Croston SBJ':method }}</option></select></div>
+            <div class="form-field"><label for="fc-alternative">{{ t('forecastCompareAlternative') }}</label><select id="fc-alternative" v-model="forecastCompareAlternative"><option value="two.sided">two.sided</option><option value="less">less</option><option value="greater">greater</option></select></div>
+            <div class="form-field"><label for="fc-power">{{ t('forecastComparePower') }}</label><input id="fc-power" v-model.number="forecastComparePower" type="number" min="0.1" step="0.1"></div>
+          </div>
+          <template v-if="forecastCompareModels.some(method => method.startsWith('croston'))">
+            <div class="form-field"><label for="fc-croston-alpha">{{ t('forecastCompareCrostonAlpha') }}</label><input id="fc-croston-alpha" v-model.number="forecastCompareCrostonAlpha" type="number" min="0" max="1" step="0.01"></div>
+            <p class="form-hint">{{ t('forecastCompareCrostonHint') }}</p>
+          </template>
+          <template v-if="forecastCompareModels.includes('arima') || forecastCompareModels.includes('auto-arima')">
+            <template v-if="forecastCompareModels.includes('arima')">
+              <div class="form-grid three-columns">
+                <div class="form-field"><label for="fc-arima-p">p</label><input id="fc-arima-p" v-model.number="arimaP" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-d">d</label><input id="fc-arima-d" v-model.number="arimaD" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-q">q</label><input id="fc-arima-q" v-model.number="arimaQ" type="number" min="0" step="1"></div>
+              </div>
+              <div class="form-grid three-columns">
+                <div class="form-field"><label for="fc-arima-sp">P</label><input id="fc-arima-sp" v-model.number="arimaSeasonalP" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-sd">D</label><input id="fc-arima-sd" v-model.number="arimaSeasonalD" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-sq">Q</label><input id="fc-arima-sq" v-model.number="arimaSeasonalQ" type="number" min="0" step="1"></div>
+              </div>
+              <div class="form-field"><label for="fc-arima-method">{{ t('arimaMethod') }}</label><select id="fc-arima-method" v-model="arimaMethod"><option value="CSS-ML">CSS-ML</option><option value="ML">ML</option><option value="CSS">CSS</option></select></div>
+              <label class="checkbox-field"><input v-model="arimaIncludeMean" type="checkbox"> {{ t('arimaIncludeMean') }}</label>
+              <label class="checkbox-field"><input v-model="arimaIncludeDrift" type="checkbox"> {{ t('arimaIncludeDrift') }}</label>
+              <div class="form-field"><label for="fc-arima-constant">{{ t('forecastCompareArimaConstant') }}</label><select id="fc-arima-constant" v-model="arimaIncludeConstant"><option value="auto">{{ t('automatic') }}</option><option value="yes">{{ t('yes') }}</option><option value="no">{{ t('no') }}</option></select></div>
+            </template>
+            <template v-if="forecastCompareModels.includes('auto-arima')">
+              <div class="form-field"><label for="fc-arima-ic">{{ t('arimaInformationCriterion') }}</label><select id="fc-arima-ic" v-model="arimaIc"><option value="aicc">AICc</option><option value="aic">AIC</option><option value="bic">BIC</option></select></div>
+              <label class="checkbox-field"><input v-model="arimaStepwise" type="checkbox"> {{ t('arimaStepwise') }}</label>
+              <label class="checkbox-field"><input v-model="arimaApproximation" type="checkbox"> {{ t('arimaApproximation') }}</label>
+              <label class="checkbox-field"><input v-model="arimaSeasonal" type="checkbox"> {{ t('forecastCompareArimaSeasonal') }}</label>
+              <div class="form-grid three-columns">
+                <div class="form-field"><label for="fc-arima-nmodels">{{ t('arimaSearchLimit') }}</label><input id="fc-arima-nmodels" v-model.number="arimaNmodels" type="number" min="1" step="1"></div>
+                <div class="form-field"><label for="fc-arima-alpha">{{ t('forecastCompareArimaAlpha') }}</label><input id="fc-arima-alpha" v-model.number="arimaAlpha" type="number" min="0.01" max="0.1" step="0.01"></div>
+                <div class="form-field"><label for="fc-arima-d-auto">{{ t('forecastCompareArimaFixedD') }}</label><input id="fc-arima-d-auto" v-model="arimaAutoD" type="number" min="0" step="1" :placeholder="t('automatic')"></div>
+                <div class="form-field"><label for="fc-arima-D-auto">{{ t('forecastCompareArimaFixedSeasonalD') }}</label><input id="fc-arima-D-auto" v-model="arimaAutoSeasonalD" type="number" min="0" step="1" :placeholder="t('automatic')"></div>
+                <div class="form-field"><label for="fc-arima-start-p">start p</label><input id="fc-arima-start-p" v-model.number="arimaStartP" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-start-q">start q</label><input id="fc-arima-start-q" v-model.number="arimaStartQ" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-start-P">start P</label><input id="fc-arima-start-P" v-model.number="arimaStartSeasonalP" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-start-Q">start Q</label><input id="fc-arima-start-Q" v-model.number="arimaStartSeasonalQ" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-max-p">max p</label><input id="fc-arima-max-p" v-model.number="arimaMaxP" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-max-q">max q</label><input id="fc-arima-max-q" v-model.number="arimaMaxQ" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-max-P">max P</label><input id="fc-arima-max-P" v-model.number="arimaMaxSeasonalP" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-max-Q">max Q</label><input id="fc-arima-max-Q" v-model.number="arimaMaxSeasonalQ" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-max-order">{{ t('arimaMaxOrder') }}</label><input id="fc-arima-max-order" v-model.number="arimaMaxOrder" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-max-d">{{ t('arimaMaxDifferencing') }}</label><input id="fc-arima-max-d" v-model.number="arimaMaxD" type="number" min="0" step="1"></div>
+                <div class="form-field"><label for="fc-arima-max-D">{{ t('arimaMaxSeasonalDifferencing') }}</label><input id="fc-arima-max-D" v-model.number="arimaMaxSeasonalD" type="number" min="0" step="1"></div>
+              </div>
+              <div class="form-grid two-columns">
+                <div class="form-field"><label for="fc-arima-test">{{ t('arimaUnitRootTest') }}</label><select id="fc-arima-test" v-model="arimaTest"><option value="kpss">KPSS</option><option value="adf">ADF</option><option value="pp">Phillips-Perron</option></select></div>
+                <div class="form-field"><label for="fc-arima-seasonal-test">{{ t('arimaSeasonalTest') }}</label><select id="fc-arima-seasonal-test" v-model="arimaSeasonalTest"><option value="seas">Seasonal strength</option><option value="ocsb">OCSB</option></select></div>
+              </div>
+              <label class="checkbox-field"><input v-model="arimaStationary" type="checkbox"> {{ t('arimaStationary') }}</label>
+              <label class="checkbox-field"><input v-model="arimaAllowMean" type="checkbox"> {{ t('arimaAllowMean') }}</label>
+              <label class="checkbox-field"><input v-model="arimaAllowDrift" type="checkbox"> {{ t('arimaAllowDrift') }}</label>
+            </template>
+            <div class="form-field"><label for="fc-arima-lambda">{{ t('arimaBoxCox') }}</label><select id="fc-arima-lambda" v-model="arimaLambda"><option value="none">{{ t('none') }}</option><option value="auto">{{ t('automatic') }}</option></select></div>
+            <label class="checkbox-field"><input v-model="arimaBiasAdj" type="checkbox"> {{ t('arimaBiasAdj') }}</label>
+            <div class="form-field">
+              <label>{{ t('forecastCompareXregVariables') }}</label>
+              <div v-for="variable in numericColumnVariables.filter(variable => variable.id !== forecastCompareValueVariable && variable.role !== 'id')" :key="variable.id" class="checkbox-field">
+                <input v-model="forecastCompareXregVariables" type="checkbox" :value="variable.id"> {{ variable.name }}
+              </div>
+            </div>
+            <div v-if="forecastCompareXregVariables.length" class="form-field">
+              <label for="fc-arima-future-xreg">{{ t('forecastCompareFutureXreg') }}</label>
+              <textarea id="fc-arima-future-xreg" v-model="forecastCompareFutureXreg" rows="6" :placeholder="t('forecastCompareFutureXregPlaceholder')"></textarea>
+              <p class="form-hint">{{ t('forecastCompareFutureXregHint') }} {{ forecastCompareXregVariables.map(id => dataset.variables.find(variable => variable.id === id)?.name || id).join(', ') }}</p>
+            </div>
+            <p class="form-hint">{{ t('forecastCompareArimaHint') }}</p>
+          </template>
+          <template v-if="forecastCompareModels.includes('ets')">
+            <div class="form-field"><label for="fc-ets-model">{{ t('etsModel') }}</label><select id="fc-ets-model" v-model="etsModel"><option value="ZZZ">ZZZ — {{ t('etsAutomatic') }}</option><option v-for="model in etsModelChoices.filter(value => value !== 'ZZZ')" :key="model" :value="model">{{ model }}</option></select></div>
+            <div class="form-field"><label for="fc-ets-damped">{{ t('etsDamped') }}</label><select id="fc-ets-damped" v-model="etsDamped"><option value="auto">{{ t('automatic') }}</option><option value="yes">{{ t('yes') }}</option><option value="no">{{ t('no') }}</option></select></div>
+            <div class="form-grid two-columns">
+              <div class="form-field"><label for="fc-ets-ic">{{ t('etsInformationCriterion') }}</label><select id="fc-ets-ic" v-model="etsIc"><option value="aicc">AICc</option><option value="aic">AIC</option><option value="bic">BIC</option></select></div>
+              <div class="form-field"><label for="fc-ets-optcrit">{{ t('etsEstimationCriterion') }}</label><select id="fc-ets-optcrit" v-model="etsOptCrit"><option value="lik">{{ t('etsLikelihood') }}</option><option value="mse">{{ t('etsOneStepMse') }}</option></select></div>
+              <div class="form-field"><label for="fc-ets-nmse">{{ t('etsNmse') }}</label><input id="fc-ets-nmse" v-model.number="etsNmse" type="number" min="1" max="30" step="1"></div>
+              <div class="form-field"><label for="fc-ets-lambda">{{ t('etsBoxCoxLambda') }}</label><input id="fc-ets-lambda" v-model="etsLambda" type="number" step="any" :placeholder="t('etsNoTransform')"></div>
+              <div class="form-field"><label for="fc-ets-alpha">alpha ({{ t('etsOptionalFixed') }})</label><input id="fc-ets-alpha" v-model="etsAlpha" type="number" min="0" max="1" step="any"></div>
+              <div class="form-field"><label for="fc-ets-beta">beta ({{ t('etsOptionalFixed') }})</label><input id="fc-ets-beta" v-model="etsBeta" type="number" min="0" max="1" step="any"></div>
+              <div class="form-field"><label for="fc-ets-gamma">gamma ({{ t('etsOptionalFixed') }})</label><input id="fc-ets-gamma" v-model="etsGamma" type="number" min="0" max="1" step="any"></div>
+              <div class="form-field"><label for="fc-ets-phi">phi ({{ t('etsOptionalFixed') }})</label><input id="fc-ets-phi" v-model="etsPhi" type="number" min="0" max="1" step="any"></div>
+              <div class="form-field"><label for="fc-ets-npaths">{{ t('etsSimulationPaths') }}</label><input id="fc-ets-npaths" v-model="etsNpaths" type="number" min="1" step="1"></div>
+              <div class="form-field"><label for="fc-ets-seed">{{ t('etsRandomSeed') }}</label><input id="fc-ets-seed" v-model="etsSeed" type="number" step="1"></div>
+            </div>
+            <label class="checkbox-field"><input v-model="etsAdditiveOnly" type="checkbox"> {{ t('etsAdditiveOnly') }}</label>
+            <label class="checkbox-field"><input v-model="etsAllowMultiplicativeTrend" type="checkbox"> {{ t('etsAllowMultiplicativeTrend') }}</label>
+            <label class="checkbox-field"><input v-model="etsRestrict" type="checkbox"> {{ t('etsRestrict') }}</label>
+            <label class="checkbox-field"><input v-model="etsForecastBiasAdj" type="checkbox"> {{ t('etsForecastBiasAdj') }}</label>
+          </template>
+          <template v-if="forecastCompareModels.includes('tslm')">
+            <label class="checkbox-field"><input v-model="forecastCompareTslmTrend" type="checkbox"> {{ t('forecastCompareTslmTrend') }}</label>
+            <label class="checkbox-field"><input v-model="forecastCompareTslmSeason" type="checkbox"> {{ t('forecastCompareTslmSeason') }}</label>
+            <p class="form-hint">{{ t('forecastCompareTslmHint') }}</p>
+          </template>
+          <template v-if="forecastCompareModels.includes('rwf')"><label class="checkbox-field"><input v-model="forecastCompareDrift" type="checkbox"> {{ t('arimaIncludeDrift') }}</label></template>
+          <template v-if="forecastCompareModels.includes('ses')">
+            <div class="form-field"><label for="fc-ses-initial">{{ t('forecastCompareInitial') }} (SES)</label><select id="fc-ses-initial" v-model="forecastCompareSesInitial"><option value="optimal">optimal</option><option value="simple">simple</option></select></div>
+            <div class="form-field"><label for="fc-ses-alpha">{{ t('forecastCompareAlpha') }}</label><input id="fc-ses-alpha" v-model="forecastCompareSesAlpha" type="number" min="0" max="1" step="0.01" placeholder="blank = estimate"></div>
+          </template>
+          <template v-if="forecastCompareModels.includes('holt')">
+            <div class="form-field"><label for="fc-holt-initial">{{ t('forecastCompareInitial') }} (Holt)</label><select id="fc-holt-initial" v-model="forecastCompareHoltInitial"><option value="optimal">optimal</option><option value="simple">simple</option></select></div>
+            <label class="checkbox-field"><input v-model="forecastCompareHoltDamped" type="checkbox"> {{ t('etsDamped') }}</label>
+            <label class="checkbox-field"><input v-model="forecastCompareHoltExponential" type="checkbox"> {{ t('forecastCompareExponential') }}</label>
+          </template>
+          <template v-if="forecastCompareModels.includes('hw')">
+            <div class="form-field"><label for="fc-hw-initial">{{ t('forecastCompareInitial') }} (Holt-Winters)</label><select id="fc-hw-initial" v-model="forecastCompareHwInitial"><option value="optimal">optimal</option><option value="simple">simple</option></select></div>
+            <div class="form-field"><label for="fc-hw-seasonal">{{ t('forecastCompareSeasonal') }}</label><select id="fc-hw-seasonal" v-model="forecastCompareHwSeasonal"><option value="additive">additive</option><option value="multiplicative">multiplicative</option></select></div>
+            <label class="checkbox-field"><input v-model="forecastCompareHwDamped" type="checkbox"> {{ t('etsDamped') }}</label>
+          </template>
+          <p class="form-hint">{{ t('forecastCompareHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadForecastComparisonExample">{{ t('forecastCompareLoadExample') }}</button>
+          <button type="button" class="secondary-button" @click="loadArimaComparisonExample">{{ t('forecastCompareArimaExample') }}</button>
+          <button type="button" class="secondary-button" @click="loadArimaXregComparisonExample">{{ t('forecastCompareArimaXregExample') }}</button>
+          <button type="button" class="secondary-button" @click="loadEtsComparisonExample">{{ t('forecastCompareEtsExample') }}</button>
+          <button type="button" class="secondary-button" @click="loadTslmExample">{{ t('forecastCompareTslmExample') }}</button>
+          <button type="button" class="secondary-button" @click="loadCrostonExample">{{ t('forecastCompareIntermittentExample') }}</button>
+        </template>
+        <template v-else-if="section==='ets'">
+          <div class="form-field"><label for="ets-value-variable">{{ t('etsSeriesVariable') }}</label><select id="ets-value-variable" v-model="etsValueVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="ets-order-variable">{{ t('arimaOrder') }}</label><select id="ets-order-variable" v-model="etsOrderVariable"><option value="">{{ t('arimaWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== etsValueVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="ets-frequency">{{ t('etsFrequency') }}</label><input id="ets-frequency" v-model.number="etsFrequency" type="number" min="1" step="1"></div>
+          <div class="form-field"><label for="ets-horizon">{{ t('etsForecastHorizon') }}</label><input id="ets-horizon" v-model.number="etsHorizon" type="number" min="1" step="1"></div>
+          <div class="form-field"><label for="ets-level">{{ t('arimaForecastLevel') }}</label><select id="ets-level" v-model.number="etsLevel"><option :value="80">80%</option><option :value="90">90%</option><option :value="95">95%</option><option :value="99">99%</option></select></div>
+          <div class="form-field"><label for="ets-model">{{ t('etsModel') }}</label><select id="ets-model" v-model="etsModel"><option value="ZZZ">ZZZ — {{ t('etsAutomatic') }}</option><option v-for="model in etsModelChoices.filter((value) => value !== 'ZZZ')" :key="model" :value="model">{{ model }}</option></select></div>
+          <div class="form-field"><label for="ets-damped">{{ t('etsDamped') }}</label><select id="ets-damped" v-model="etsDamped"><option value="auto">{{ t('automatic') }}</option><option value="yes">{{ t('yes') }}</option><option value="no">{{ t('no') }}</option></select></div>
+          <div class="form-field"><label for="ets-ic">{{ t('etsInformationCriterion') }}</label><select id="ets-ic" v-model="etsIc"><option value="aicc">AICc</option><option value="aic">AIC</option><option value="bic">BIC</option></select></div>
+          <div class="form-field"><label for="ets-opt-crit">{{ t('etsEstimationCriterion') }}</label><select id="ets-opt-crit" v-model="etsOptCrit"><option value="lik">{{ t('etsLikelihood') }}</option><option value="mse">{{ t('etsOneStepMse') }}</option></select></div>
+          <div class="form-field"><label for="ets-nmse">{{ t('etsNmse') }}</label><input id="ets-nmse" v-model.number="etsNmse" type="number" min="1" max="30" step="1"></div>
+          <div class="form-field"><label for="ets-lambda">{{ t('etsBoxCoxLambda') }}</label><input id="ets-lambda" v-model="etsLambda" type="number" step="any" :placeholder="t('etsNoTransform')"></div>
+          <div class="form-grid two-columns">
+            <div class="form-field"><label for="ets-alpha">alpha ({{ t('etsOptionalFixed') }})</label><input id="ets-alpha" v-model="etsAlpha" type="number" min="0" max="1" step="any"></div>
+            <div class="form-field"><label for="ets-beta">beta ({{ t('etsOptionalFixed') }})</label><input id="ets-beta" v-model="etsBeta" type="number" min="0" max="1" step="any"></div>
+            <div class="form-field"><label for="ets-gamma">gamma ({{ t('etsOptionalFixed') }})</label><input id="ets-gamma" v-model="etsGamma" type="number" min="0" max="1" step="any"></div>
+            <div class="form-field"><label for="ets-phi">phi ({{ t('etsOptionalFixed') }})</label><input id="ets-phi" v-model="etsPhi" type="number" min="0" max="1" step="any"></div>
+          </div>
+          <label class="checkbox-field"><input v-model="etsAdditiveOnly" type="checkbox"> {{ t('etsAdditiveOnly') }}</label>
+          <label class="checkbox-field"><input v-model="etsAllowMultiplicativeTrend" type="checkbox"> {{ t('etsAllowMultiplicativeTrend') }}</label>
+          <label class="checkbox-field"><input v-model="etsRestrict" type="checkbox"> {{ t('etsRestrictModels') }}</label>
+          <div class="form-field"><label for="ets-npaths">{{ t('etsSimulationPaths') }}</label><input id="ets-npaths" v-model="etsNpaths" type="number" min="1" step="1" :placeholder="t('etsEngineDefault')"></div>
+          <div class="form-field"><label for="ets-seed">{{ t('etsRandomSeed') }}</label><input id="ets-seed" v-model="etsSeed" type="number" step="1" :placeholder="t('etsOptional')"></div>
+          <label class="checkbox-field"><input v-model="etsForecastBiasAdj" type="checkbox"> {{ t('etsForecastBiasAdj') }}</label>
+          <p class="form-hint">{{ t('etsHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadEtsExample">{{ t('etsLoadExample') }}</button>
+        </template>
+        <template v-else-if="section==='arima'">
+          <div class="form-field"><label for="arima-mode">{{ t('arimaMode') }}</label><select id="arima-mode" v-model="arimaMode"><option value="manual">{{ t('arimaManual') }}</option><option value="auto">{{ t('arimaAutomatic') }}</option></select></div>
+          <div class="form-field"><label for="arima-value-variable">{{ t('arimaSeriesVariable') }}</label><select id="arima-value-variable" v-model="arimaValueVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="arima-order-variable">{{ t('arimaOrder') }}</label><select id="arima-order-variable" v-model="arimaOrderVariable"><option value="">{{ t('arimaWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== arimaValueVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="arima-frequency">{{ t('arimaFrequency') }}</label><input id="arima-frequency" v-model.number="arimaFrequency" type="number" min="1" step="1"></div>
+          <div class="form-field"><label for="arima-horizon">{{ t('arimaForecastHorizon') }}</label><input id="arima-horizon" v-model.number="arimaHorizon" type="number" min="1" step="1"></div>
+          <div class="form-field"><label for="arima-level">{{ t('arimaForecastLevel') }}</label><select id="arima-level" v-model.number="arimaLevel"><option :value="80">80%</option><option :value="90">90%</option><option :value="95">95%</option><option :value="99">99%</option></select></div>
+          <template v-if="arimaMode==='manual'">
+          <div class="form-grid three-columns">
+            <div class="form-field"><label for="arima-p">p</label><input id="arima-p" v-model.number="arimaP" type="number" min="0" step="1"></div>
+            <div class="form-field"><label for="arima-d">d</label><input id="arima-d" v-model.number="arimaD" type="number" min="0" step="1"></div>
+            <div class="form-field"><label for="arima-q">q</label><input id="arima-q" v-model.number="arimaQ" type="number" min="0" step="1"></div>
+          </div>
+          <div class="form-grid three-columns">
+            <div class="form-field"><label for="arima-seasonal-p">P</label><input id="arima-seasonal-p" v-model.number="arimaSeasonalP" type="number" min="0" step="1"></div>
+            <div class="form-field"><label for="arima-seasonal-d">D</label><input id="arima-seasonal-d" v-model.number="arimaSeasonalD" type="number" min="0" step="1"></div>
+            <div class="form-field"><label for="arima-seasonal-q">Q</label><input id="arima-seasonal-q" v-model.number="arimaSeasonalQ" type="number" min="0" step="1"></div>
+          </div>
+          <div class="form-field"><label for="arima-method">{{ t('arimaMethod') }}</label><select id="arima-method" v-model="arimaMethod"><option value="CSS-ML">CSS-ML</option><option value="ML">ML</option><option value="CSS">CSS</option></select></div>
+          </template>
+          <template v-else>
+            <div class="form-field"><label for="arima-ic">{{ t('arimaInformationCriterion') }}</label><select id="arima-ic" v-model="arimaIc"><option value="aicc">AICc</option><option value="aic">AIC</option><option value="bic">BIC</option></select></div>
+            <label class="checkbox-field"><input v-model="arimaStepwise" type="checkbox"> {{ t('arimaStepwise') }}</label>
+            <div v-if="arimaStepwise" class="form-field"><label for="arima-nmodels">{{ t('arimaSearchLimit') }}</label><input id="arima-nmodels" v-model.number="arimaNmodels" type="number" min="1" step="1"></div>
+            <div class="form-grid three-columns">
+              <div class="form-field"><label for="arima-max-p">max p</label><input id="arima-max-p" v-model.number="arimaMaxP" type="number" min="0" step="1"></div>
+              <div class="form-field"><label for="arima-max-q">max q</label><input id="arima-max-q" v-model.number="arimaMaxQ" type="number" min="0" step="1"></div>
+              <div class="form-field"><label for="arima-max-order">{{ t('arimaMaxOrder') }}</label><input id="arima-max-order" v-model.number="arimaMaxOrder" type="number" min="0" step="1"></div>
+            </div>
+            <div class="form-grid three-columns">
+              <div class="form-field"><label for="arima-max-seasonal-p">max P</label><input id="arima-max-seasonal-p" v-model.number="arimaMaxSeasonalP" type="number" min="0" step="1"></div>
+              <div class="form-field"><label for="arima-max-seasonal-q">max Q</label><input id="arima-max-seasonal-q" v-model.number="arimaMaxSeasonalQ" type="number" min="0" step="1"></div>
+              <div class="form-field"><label for="arima-max-d">{{ t('arimaMaxDifferencing') }}</label><input id="arima-max-d" v-model.number="arimaMaxD" type="number" min="0" step="1"></div>
+            </div>
+            <div class="form-field"><label for="arima-max-seasonal-d">{{ t('arimaMaxSeasonalDifferencing') }}</label><input id="arima-max-seasonal-d" v-model.number="arimaMaxSeasonalD" type="number" min="0" step="1"></div>
+            <div class="form-field"><label for="arima-unit-root-test">{{ t('arimaUnitRootTest') }}</label><select id="arima-unit-root-test" v-model="arimaTest"><option value="kpss">KPSS</option><option value="adf">ADF</option><option value="pp">Phillips-Perron</option></select></div>
+            <div class="form-field"><label for="arima-seasonal-test">{{ t('arimaSeasonalTest') }}</label><select id="arima-seasonal-test" v-model="arimaSeasonalTest"><option value="seas">Seasonal strength</option><option value="ocsb">OCSB</option></select></div>
+            <label class="checkbox-field"><input v-model="arimaStationary" type="checkbox"> {{ t('arimaStationary') }}</label>
+            <label class="checkbox-field"><input v-model="arimaAllowMean" type="checkbox"> {{ t('arimaAllowMean') }}</label>
+            <label class="checkbox-field"><input v-model="arimaAllowDrift" type="checkbox"> {{ t('arimaAllowDrift') }}</label>
+            <p class="form-hint">{{ t('arimaAutoHint') }}</p>
+          </template>
+          <div class="form-field"><label for="arima-lambda">{{ t('arimaBoxCox') }}</label><select id="arima-lambda" v-model="arimaLambda"><option value="none">{{ t('none') }}</option><option value="auto">{{ t('automatic') }}</option></select></div>
+          <template v-if="arimaMode==='manual'">
+            <label class="checkbox-field"><input v-model="arimaIncludeMean" type="checkbox"> {{ t('arimaIncludeMean') }}</label>
+            <label class="checkbox-field"><input v-model="arimaIncludeDrift" type="checkbox"> {{ t('arimaIncludeDrift') }}</label>
+          </template>
+          <label class="checkbox-field"><input v-model="arimaBiasAdj" type="checkbox"> {{ t('arimaBiasAdj') }}</label>
+          <p class="form-hint">{{ t('arimaHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadArimaExample">{{ t('arimaLoadExample') }}</button>
+        </template>
+        <template v-else-if="section==='meta-cumulative'">
+          <div class="form-field"><label for="meta-cumulative-effect-variable">{{ t('metaEffectVariable') }}</label><select id="meta-cumulative-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-cumulative-se-variable">{{ t('metaSeVariable') }}</label><select id="meta-cumulative-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-cumulative-study-variable">{{ t('networkStudyLabel') }}</label><select id="meta-cumulative-study-variable" v-model="metaStudyVariable"><option value="">{{ t('automatic') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-cumulative-order-variable">{{ t('metaCumulativeOrder') }}</label><select id="meta-cumulative-order-variable" v-model="metaCumulativeOrderVariable"><option value="">{{ t('metaCumulativeWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-cumulative-pooled">{{ t('metaCumulativePooled') }}</label><select id="meta-cumulative-pooled" v-model="metaCumulativePooled"><option value="common">{{ t('metaCommon') }}</option><option value="random">{{ t('metaRandom') }}</option></select></div>
+          <div class="form-field"><label for="meta-cumulative-tau-method">{{ t('tauMethod') }}</label><select id="meta-cumulative-tau-method" v-model="metaTauMethod"><option v-for="value in ['REML','DL','PM','ML','SJ','HE','EB','HS']" :key="value" :value="value">{{ value }}</option></select></div>
+          <div class="form-field"><label for="meta-cumulative-ci-method">{{ t('randomCiMethod') }}</label><select id="meta-cumulative-ci-method" v-model="metaRandomCiMethod"><option value="classic">{{ t('metaClassic') }}</option><option value="HK">{{ t('metaHartungKnapp') }}</option></select></div>
+          <label class="checkbox-field"><input v-model="metaCumulativeExponentiate" type="checkbox"> {{ t('metaRegExponentiate') }}</label>
+          <p class="form-hint">{{ t('metaCumulativeHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadMetaCumulativeExample">{{ t('metaCumulativeLoadExample') }}</button>
+        </template>
+        <template v-else-if="section==='meta-influence'">
+          <div class="form-field"><label for="meta-influence-effect-variable">{{ t('metaEffectVariable') }}</label><select id="meta-influence-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-influence-se-variable">{{ t('metaSeVariable') }}</label><select id="meta-influence-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-influence-study-variable">{{ t('networkStudyLabel') }}</label><select id="meta-influence-study-variable" v-model="metaStudyVariable"><option value="">{{ t('automatic') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-influence-pooled">{{ t('metaInfluencePooled') }}</label><select id="meta-influence-pooled" v-model="metaInfluencePooled"><option value="common">{{ t('metaCommon') }}</option><option value="random">{{ t('metaRandom') }}</option></select></div>
+          <div class="form-field"><label for="meta-influence-tau-method">{{ t('tauMethod') }}</label><select id="meta-influence-tau-method" v-model="metaTauMethod"><option v-for="value in ['REML','DL','PM','ML','SJ','HE','EB','HS']" :key="value" :value="value">{{ value }}</option></select></div>
+          <div class="form-field"><label for="meta-influence-ci-method">{{ t('randomCiMethod') }}</label><select id="meta-influence-ci-method" v-model="metaRandomCiMethod"><option value="classic">{{ t('metaClassic') }}</option><option value="HK">{{ t('metaHartungKnapp') }}</option></select></div>
+          <label class="checkbox-field"><input v-model="metaInfluenceExponentiate" type="checkbox"> {{ t('metaRegExponentiate') }}</label>
+          <p class="form-hint">{{ t('metaInfluenceHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadMetaInfluenceExample">{{ t('metaInfluenceLoadExample') }}</button>
+        </template>
+        <template v-else-if="section==='publication-bias'">
+          <div class="form-field"><label for="meta-bias-effect-variable">{{ t('metaEffectVariable') }}</label><select id="meta-bias-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-bias-se-variable">{{ t('metaSeVariable') }}</label><select id="meta-bias-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-bias-method">{{ t('metaBiasMethod') }}</label><select id="meta-bias-method" v-model="metaBiasMethod"><option value="Egger">Egger</option><option value="Begg">Begg</option><option value="Thompson">Thompson</option></select></div>
+          <label class="checkbox-field"><input v-model="metaBiasTrimfill" type="checkbox"> {{ t('metaBiasRunTrimfill') }}</label>
+          <div v-if="metaBiasTrimfill" class="form-field"><label for="meta-bias-side">{{ t('metaTrimfillSide') }}</label><select id="meta-bias-side" v-model="metaBiasSide"><option value="auto">{{ t('automatic') }}</option><option value="left">{{ t('metaTrimfillLeft') }}</option><option value="right">{{ t('metaTrimfillRight') }}</option></select></div>
+          <div v-if="metaBiasTrimfill" class="form-field"><label for="meta-bias-maxiter">{{ t('metaBiasMaxiter') }}</label><input id="meta-bias-maxiter" v-model.number="metaBiasMaxiter" type="number" min="1" step="1"></div>
+          <label class="checkbox-field"><input v-model="metaBiasExponentiate" type="checkbox"> {{ t('metaRegExponentiate') }}</label>
+          <p class="form-hint">{{ t('metaBiasHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadPublicationBiasExample">{{ t('metaBiasLoadExample') }}</button>
+        </template>
+        <template v-else-if="section==='meta-subgroup'">
+          <div class="form-field"><label for="meta-subgroup-effect-variable">{{ t('metaEffectVariable') }}</label><select id="meta-subgroup-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-subgroup-se-variable">{{ t('metaSeVariable') }}</label><select id="meta-subgroup-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-subgroup-variable">{{ t('metaSubgroupVariable') }}</label><select id="meta-subgroup-variable" v-model="metaSubgroupVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.role !== 'id' && ['nominal','ordinal'].includes(v.role))" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-subgroup-tau-method">{{ t('tauMethod') }}</label><select id="meta-subgroup-tau-method" v-model="metaTauMethod"><option v-for="value in ['REML','DL','PM','ML','SJ','HE','EB','HS']" :key="value" :value="value">{{ value }}</option></select></div>
+          <div class="form-field"><label for="meta-subgroup-ci-method">{{ t('randomCiMethod') }}</label><select id="meta-subgroup-ci-method" v-model="metaRandomCiMethod"><option value="classic">{{ t('metaClassic') }}</option><option value="HK">{{ t('metaHartungKnapp') }}</option></select></div>
+          <label class="checkbox-field"><input v-model="metaSubgroupTauCommon" type="checkbox"> {{ t('metaSubgroupTauCommon') }}</label>
+          <label class="checkbox-field"><input v-model="metaSubgroupExponentiate" type="checkbox"> {{ t('metaRegExponentiate') }}</label>
+          <p class="form-hint">{{ t('metaSubgroupHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadMetaSubgroupExample">{{ t('metaSubgroupLoadExample') }}</button>
+        </template>
+        <template v-else-if="section==='meta-regression'">
+          <div class="form-field"><label for="meta-reg-effect-variable">{{ t('metaEffectVariable') }}</label><select id="meta-reg-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-reg-se-variable">{{ t('metaSeVariable') }}</label><select id="meta-reg-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-reg-moderator-variable">{{ t('metaRegressionModerator') }}</label><select id="meta-reg-moderator-variable" v-model="metaModeratorVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-reg-tau-method">{{ t('tauMethod') }}</label><select id="meta-reg-tau-method" v-model="metaTauMethod"><option v-for="value in ['REML','DL','PM','ML','SJ','HE','EB','HS']" :key="value" :value="value">{{ value }}</option></select></div>
+          <div class="form-field"><label for="meta-reg-ci-method">{{ t('randomCiMethod') }}</label><select id="meta-reg-ci-method" v-model="metaRandomCiMethod"><option value="classic">{{ t('metaClassic') }}</option><option value="HK">{{ t('metaHartungKnapp') }}</option></select></div>
+          <label class="checkbox-field"><input v-model="metaRegExponentiate" type="checkbox"> {{ t('metaRegExponentiate') }}</label>
+          <p class="form-hint">{{ t('metaRegressionHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadMetaRegressionExample">{{ t('metaRegressionLoadExample') }}</button>
+        </template>
+        <template v-else-if="section==='network-meta'">
+          <div class="form-field"><label for="network-effect-variable">{{ t('metaEffectVariable') }}</label><select id="network-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="network-se-variable">{{ t('metaSeVariable') }}</label><select id="network-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="network-treatment1">{{ t('networkTreatment1Variable') }}</label><select id="network-treatment1" v-model="networkTreatment1Variable"><option v-for="v in dataset.variables.filter(v => v.id !== networkTreatment2Variable && v.id !== metaEffectVariable && v.id !== metaSeVariable && v.id !== metaStudyVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="network-treatment2">{{ t('networkTreatment2Variable') }}</label><select id="network-treatment2" v-model="networkTreatment2Variable"><option v-for="v in dataset.variables.filter(v => v.id !== networkTreatment1Variable && v.id !== metaEffectVariable && v.id !== metaSeVariable && v.id !== metaStudyVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="network-study-variable">{{ t('networkStudyLabel') }}</label><select id="network-study-variable" v-model="metaStudyVariable"><option value="">{{ t('automatic') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.id !== networkTreatment1Variable && v.id !== networkTreatment2Variable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="network-reference">{{ t('networkReferenceGroup') }}</label><select id="network-reference" v-model="networkReferenceGroup"><option v-for="treatment in networkTreatments" :key="treatment" :value="treatment">{{ treatment }}</option></select></div>
+          <div class="form-field"><label for="network-confidence">{{ t('networkConfidence') }}</label><input id="network-confidence" v-model.number="networkConfidence" type="number" min="0.5" max="0.999" step="0.01"></div>
+          <div class="form-field"><label for="network-ranking-direction">{{ t('networkRankingDirection') }}</label><select id="network-ranking-direction" v-model="networkSmallValues"><option value="desirable">{{ t('networkLowerDesirable') }}</option><option value="undesirable">{{ t('networkHigherDesirable') }}</option></select></div>
+          <label class="checkbox-field"><input v-model="networkExponentiate" type="checkbox"> {{ t('networkExponentiate') }}</label>
+          <p class="form-hint">{{ t('networkMissingHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadNetworkMetaExample">{{ t('networkLoadExample') }}</button>
+        </template>
+        <template v-else-if="section==='meta'">
+          <div class="form-field"><label for="meta-effect-variable">{{ t('metaEffectVariable') }}</label><select id="meta-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-se-variable">{{ t('metaSeVariable') }}</label><select id="meta-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-study-variable">{{ t('metaStudyLabel') }}</label><select id="meta-study-variable" v-model="metaStudyVariable"><option value="">{{ t('automatic') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="meta-tau-method">{{ t('metaTauMethod') }}</label><select id="meta-tau-method" v-model="metaTauMethod"><option v-for="method in ['REML','DL','PM','ML','SJ','HE','EB','HS']" :key="method" :value="method">{{ method }}</option></select></div>
+          <div class="form-field"><label for="meta-tau-ci">{{ t('metaTauCiMethod') }}</label><select id="meta-tau-ci" v-model="metaTauCiMethod"><option value="QP">Q-profile</option><option value="J">Jackson</option><option value="BJ">Biggerstaff–Jackson</option></select></div>
+          <div class="form-field"><label for="meta-random-ci">{{ t('metaRandomCiMethod') }}</label><select id="meta-random-ci" v-model="metaRandomCiMethod"><option value="classic">Classic</option><option value="HK">Hartung–Knapp</option></select></div>
+          <div class="form-field"><label for="meta-confidence">{{ t('metaConfidence') }}</label><input id="meta-confidence" v-model.number="metaConfidence" type="number" min="0.5" max="0.999" step="0.01"></div>
+          <label class="checkbox-field"><input v-model="metaExponentiate" type="checkbox"> {{ t('metaExponentiate') }}</label>
+          <label class="checkbox-field"><input v-model="metaPrediction" type="checkbox"> {{ t('metaPredictionInterval') }}</label>
+          <p class="form-hint">{{ t('metaMissingHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadMetaExample">{{ t('metaLoadExample') }}</button>
+        </template>
+        <template v-else-if="section==='glm'">
+          <div class="form-field"><label for="glm-response-variable">{{ t('glmResponse') }}</label><select id="glm-response-variable" v-model="glmResponseVariable"><option v-for="v in numericColumnVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <fieldset class="form-field"><legend>{{ t('glmPredictors') }}</legend><label v-for="v in dataset.variables.filter(v => v.id !== glmResponseVariable && v.role !== 'id' && v.type !== 'text')" :key="v.id" class="checkbox-field"><input v-model="glmPredictorVariables" type="checkbox" :value="v.id"> {{ v.name }}</label></fieldset>
+          <div class="form-field"><label for="glm-family">{{ t('glmFamily') }}</label><select id="glm-family" v-model="glmFamily"><option v-for="family in Object.keys(glmLinkChoicesByFamily)" :key="family" :value="family">{{ family }}</option></select></div>
+          <div class="form-field"><label for="glm-link">{{ t('glmLink') }}</label><select id="glm-link" v-model="glmLink"><option v-for="link in glmLinkChoices" :key="link" :value="link">{{ link }}</option></select></div>
+          <button type="button" class="secondary-button" @click="buildGlmFormula">{{ t('glmBuildFormula') }}</button>
+          <div class="form-field"><label for="glm-formula">{{ t('formula') }}</label><textarea id="glm-formula" v-model="glmFormula" rows="3" spellcheck="false"></textarea><small>{{ t('glmFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="(v, index) in dataset.variables" :key="v.id">v{{ index + 1 }} = {{ v.name }}</span></div></div>
+        </template>
+        <template v-else-if="section==='coxph'">
+          <div class="form-field"><label for="cox-time-variable">{{ t('survivalTime') }}</label><select id="cox-time-variable" v-model="coxTimeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="cox-status-variable">{{ t('survivalStatus') }}</label><select id="cox-status-variable" v-model="coxStatusVariable"><option v-for="v in numericColumnVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <fieldset class="form-field"><legend>{{ t('coxPredictors') }}</legend><label v-for="v in dataset.variables.filter(v => v.id !== coxTimeVariable && v.id !== coxStatusVariable && v.id !== coxStrataVariable && v.role !== 'id')" :key="v.id" class="checkbox-field"><input v-model="coxPredictorVariables" type="checkbox" :value="v.id"> {{ v.name }}</label></fieldset>
+          <div class="form-field"><label for="cox-strata-variable">{{ t('survivalGroup') }}</label><select id="cox-strata-variable" v-model="coxStrataVariable"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables.filter(v => v.id !== coxStatusVariable)" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <button type="button" class="secondary-button" @click="buildCoxFormula">{{ t('buildFormula') }}</button>
+          <div class="form-field"><label for="cox-formula">{{ t('formula') }}</label><textarea id="cox-formula" v-model="coxFormula" rows="3" spellcheck="false"></textarea><small>{{ t('coxFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="(v, index) in dataset.variables" :key="v.id">v{{ index + 1 }} = {{ v.name }}</span></div></div>
+          <div class="form-field"><label for="cox-ties">{{ t('ties') }}</label><select id="cox-ties" v-model="coxTies"><option value="efron">Efron</option><option value="breslow">Breslow</option></select></div>
+          <div class="form-field"><label for="cox-confidence">{{ t('confidenceLevel') }}</label><input id="cox-confidence" v-model.number="coxConfLevel" type="number" min="0.5" max="0.999" step="0.01"></div>
+          <label class="checkbox-field"><input v-model="coxRobust" type="checkbox"> {{ t('robustVariance') }}</label>
+          <div class="form-field"><label for="cox-zph-transform">{{ t('phTransform') }}</label><select id="cox-zph-transform" v-model="coxZphTransform"><option value="km">Kaplan–Meier</option><option value="rank">Rank</option><option value="identity">Identity</option><option value="log">Log</option></select></div>
+          <label class="checkbox-field"><input v-model="coxZphGlobal" type="checkbox"> {{ t('globalPhTest') }}</label>
+        </template>
+        <template v-else-if="section==='survival'">
+          <div class="form-field"><label for="survival-time-variable">{{ t('survivalTime') }}</label><select id="survival-time-variable" v-model="survivalTimeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="survival-status-variable">{{ t('survivalStatus') }}</label><select id="survival-status-variable" v-model="survivalStatusVariable"><option v-for="v in numericColumnVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="survival-group-variable">{{ t('survivalGroup') }}</label><select id="survival-group-variable" v-model="survivalGroupVariable"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="survival-function">{{ t('survivalFunction') }}</label><select id="survival-function" v-model="survivalFun"><option value="surv">{{ t('survivalProbability') }}</option><option value="event">{{ t('cumulativeIncidence') }}</option><option value="cumhaz">{{ t('cumulativeHazard') }}</option><option value="cloglog">{{ t('cloglog') }}</option></select></div>
+        </template>
+        <template v-else-if="['correlation','regression'].includes(section)">
+          <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+        </template>
+        <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','stationarity','decomposition','tscv','forecast-comparison','spectral-analysis','ets','arima','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
+      </aside>
+      <div class="results-card">
+        <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button></div></div>
+        <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div>
+        <template v-if="analysisResult&&!stale">
+          <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
+          <div v-if="analysisResult.result.kind==='descriptives' && analysisResult.result.normality" class="worksheet-normality">
+            <strong>{{ t('shapiroWilk') }}</strong>
+            <span v-if="analysisResult.result.normality.available">W = {{ formatNumber(analysisResult.result.normality.result.statistic) }} · {{ t('p') }} = {{ formatPValue(analysisResult.result.normality.result.pValue, locale) }}</span>
+            <span v-else>{{ t(analysisResult.result.normality.reason === 'constant' ? 'normalityConstant' : 'normalitySampleSize') }}</span>
+            <p>{{ t('normalityHint') }}</p>
+          </div>
+          <section v-if="analysisResult.result.kind==='descriptives' && analysisResult.result.distributionFits" class="distribution-fit-panel">
+            <h3>{{ t('distributionFitTitle') }}</h3>
+            <table v-if="analysisResult.result.distributionFits.fits.length" class="distribution-fit-table">
+              <thead><tr><th>{{ t('distribution') }}</th><th>{{ t('parameters') }}</th><th>{{ t('logLik') }}</th><th>AIC</th><th>BIC</th></tr></thead>
+              <tbody>
+                <tr v-for="fit in analysisResult.result.distributionFits.fits" :key="fit.name">
+                  <td>{{ t(fit.name === 'normal' ? 'fitNormal' : fit.name === 'exponential' ? 'fitExponential' : 'fitLognormal') }}</td>
+                  <template v-if="fit.available">
+                    <td>{{ formatDistributionParameters(fit.parameters) }}</td>
+                    <td>{{ formatNumber(fit.logLik) }}</td>
+                    <td>{{ formatNumber(fit.aic) }}</td>
+                    <td>{{ formatNumber(fit.bic) }}</td>
+                  </template>
+                  <td v-else colspan="4">{{ t(fit.reason === 'support' ? 'fitReasonSupport' : fit.reason === 'degenerate' ? 'fitReasonDegenerate' : 'fitReasonLikelihood') }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <p v-if="analysisResult.result.distributionFits.fits.length">{{ t('distributionFitHint') }}</p>
+            <p v-else>{{ t('fitReasonSampleSize') }}</p>
+          </section>
+          <StationarityResults v-if="analysisResult.result.kind==='stationarity'" :d="analysisResult.result.d" :D="analysisResult.result.D" :frequency="analysisResult.result.frequency" :observed="analysisResult.result.observed" :missing="analysisResult.result.missing" :tests="analysisResult.result.tests" :order-name="analysisResult.result.orderName" :on-apply="applyStationarityToArima" :locale="locale" />
+          <DecompositionResults v-if="analysisResult.result.kind==='decomposition'" :series="analysisResult.result.series" :result="analysisResult.result.values" :method="analysisResult.result.method" :frequency="analysisResult.result.frequency" :order-name="analysisResult.result.orderName" :locale="locale" />
+          <SpectrumResults v-if="analysisResult.result.kind==='spectral-analysis'" :result="analysisResult.result" :locale="locale" />
+          <ForecastComparisonResults v-if="analysisResult.result.kind==='forecast-comparison'" :result="analysisResult.result" :locale="locale" />
+          <TsCvResults v-if="analysisResult.result.kind==='tscv'" :accuracy="analysisResult.result.accuracyByHorizon" :errors="analysisResult.result.errors" :initial-window="analysisResult.result.initialWindow" :horizon="analysisResult.result.horizon" :model="analysisResult.result.model" :family="analysisResult.result.family" :mode="analysisResult.result.arimaMode" :order-name="analysisResult.result.orderName" :locale="locale" />
+          <EtsResults v-if="analysisResult.result.kind==='ets'" :fit="analysisResult.result.values" :forecast="analysisResult.result.forecast" :plot-data="analysisResult.result.plotData" :diagnostics="analysisResult.result.diagnostics" :order-name="analysisResult.result.orderName" :locale="locale" />
+          <ArimaResults v-if="analysisResult.result.kind==='arima'" :fit="analysisResult.result.values" :forecast="analysisResult.result.forecast" :plot-data="analysisResult.result.plotData" :diagnostics="analysisResult.result.diagnostics" :order-name="analysisResult.result.orderName" :locale="locale" />
+          <MetaCumulativeResults v-if="analysisResult.result.kind==='meta-cumulative'" :overall="analysisResult.result.values" :cumulative="analysisResult.result.cumulative" :study-labels="analysisResult.result.studyLabels" :pooled="analysisResult.result.pooled" :exponentiate="analysisResult.result.exponentiate" :order-name="analysisResult.result.orderName" :locale="locale" />
+          <MetaInfluenceResults v-if="analysisResult.result.kind==='meta-influence'" :overall="analysisResult.result.values" :influence="analysisResult.result.influence" :baujat="analysisResult.result.baujat" :study-labels="analysisResult.result.studyLabels" :pooled="analysisResult.result.pooled" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
+          <PublicationBiasResults v-if="analysisResult.result.kind==='publication-bias'"  :test="analysisResult.result.values" :trimfill="analysisResult.result.trimfill" :method="analysisResult.result.method" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
+          <MetaSubgroupResults v-if="analysisResult.result.kind==='meta-subgroup'" :fit="analysisResult.result.values" :subgroup-name="analysisResult.result.subgroupName" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
+          <MetaRegressionResults v-if="analysisResult.result.kind==='meta-regression'" :fit="analysisResult.result.values" :moderator-name="analysisResult.result.moderatorName" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
+          <NetworkMetaResults v-if="analysisResult.result.kind==='network-meta'" :fit="analysisResult.result.values" :graph-data="analysisResult.result.graphData" :ranking="analysisResult.result.ranking" :split="analysisResult.result.split" :league="analysisResult.result.league" :small-values="analysisResult.result.smallValues" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
+          <MetaAnalysisResults v-if="analysisResult.result.kind==='meta'" :fit="analysisResult.result.values" :forest-data="analysisResult.result.forestData" :funnel-data="analysisResult.result.funnelData" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
+          <GlmResults v-if="analysisResult.result.kind==='glm'" :fit="analysisResult.result.fit" :summary="analysisResult.result.values" :locale="locale" />
+          <CoxphForestPlot v-if="analysisResult.result.kind==='coxph' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" />
+          <CoxphZphDiagnostics v-if="analysisResult.result.kind==='coxph'" :diagnostics="analysisResult.result.phDiagnostics" :error="analysisResult.result.phDiagnosticError" :locale="locale" />
+          <SurvivalPlot v-else-if="analysisResult.result.kind==='survival' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" :fun="analysisResult.result.fun" />
+          <AnalysisDiagnostics v-else-if="analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" />
+          <div class="result-note">{{ t('resultWarning') }}</div>
+        </template>
+        <div v-else-if="!analysisError" class="empty-state"><div class="empty-icon">∑</div><strong>{{ t('ready') }}</strong><p>{{ t('noResult') }}</p></div>
+      </div>
+    </section>
+    <div v-if="isDataView" class="mobile-inspector"><strong>{{ t('inspector') }}</strong><span v-if="selectedVariable">{{ selectedVariable.name }} · {{ t(selectedVariable.type) }}</span></div>
+    <footer class="app-footer"><span>rStats Studio · 0.2.0</span><span>MIT License · <a href="https://github.com/numero-uno-jpn/rStats-Studio">Source</a></span></footer>
+  </main>
+  <aside v-if="isDataView" class="inspector">
+    <div class="inspector-heading"><span class="eyebrow">{{ t('inspector') }}</span><h2>{{ t('selectedVariable') }}</h2></div>
+    <template v-if="selectedVariable">
+      <div class="variable-symbol">ƒ</div>
+      <label class="inspector-control"><span>{{ t('variableName') }}</span><input class="inspector-input" :value="selectedVariable.name" @change="handleVariableNameChange"></label>
+      <p class="variable-label">{{ selectedVariable.label }}</p>
+      <label class="inspector-control"><span>{{ t('type') }}</span><select :value="selectedVariable.type" @change="updateVariableType($event.target.value)"><option value="number">{{ t('numeric') }}</option><option value="integer">{{ t('integer') }}</option><option value="factor">{{ t('factor') }}</option><option value="text">{{ t('text') }}</option></select></label>
+      <label class="inspector-control"><span>{{ t('role') }}</span><select :value="selectedVariable.role" @change="updateVariableRole($event.target.value)"><option value="id">{{ t('id') }}</option><option value="nominal">{{ t('nominal') }}</option><option value="ordinal">{{ t('ordinal') }}</option><option value="continuous" :disabled="!['number', 'integer'].includes(selectedVariable.type)">{{ t('continuous') }}</option></select></label>
+      <div class="inspector-field"><span>{{ t('missing') }}</span><strong>{{ dataset.rows.filter((row)=>row[selectedVariable.name]===null||row[selectedVariable.name]==='').length }}</strong></div>
+      <button class="button button-danger delete-variable" @click="deleteVariable" :disabled="dataset.variables.length <= 1">{{ t('deleteVariable') }}</button>
+      <div v-if="selectedLevels.length" class="level-list"><span>{{ t('frequencies') }}</span><div v-for="level in selectedLevels" :key="level">{{ level }}</div></div>
+    </template>
+    <div v-else class="inspector-empty">{{ t('noSelection') }}</div>
+    <div class="inspector-bottom"><div class="privacy-dot"></div><p>{{ t('privacy') }}</p></div>
+  </aside>
+  <div v-if="pendingDataset" class="modal-scrim" role="presentation" @click.self="cancelImport">
+    <section class="import-dialog" role="dialog" aria-modal="true" aria-labelledby="import-preview-title">
+      <div class="results-heading"><div><span class="eyebrow">{{ t('importData') }}</span><h2 id="import-preview-title">{{ t('importPreview') }}</h2></div><button class="icon-close" :aria-label="t('cancel')" @click="cancelImport">×</button></div>
+      <p class="preview-summary">{{ pendingDataset.name }} · {{ pendingDataset.rows.length }} {{ t('rows') }} · {{ pendingDataset.variables.length }} {{ t('variables') }}</p>
+      <label v-if="pendingDataset.importMetadata?.availableSheets?.length > 1" class="import-sheet-select">{{ t('excelSheet') }} <select :value="pendingDataset.importMetadata.sheet" @change="changeImportSheet($event.target.value)"><option v-for="sheet in pendingDataset.importMetadata.availableSheets" :key="sheet" :value="sheet">{{ sheet }}</option></select></label>
+      <p v-if="pendingDataset.importMetadata" class="preview-summary">{{ pendingDataset.importMetadata.sourceFormat }}<span v-if="pendingDataset.importMetadata.encoding"> · {{ pendingDataset.importMetadata.encoding }}</span><span v-if="pendingDataset.importMetadata.sheet"> · {{ pendingDataset.importMetadata.sheet }}</span></p>
+      <ul v-if="pendingDataset.importMetadata?.warnings?.length" class="import-warnings"><li v-for="(warning,index) in pendingDataset.importMetadata.warnings" :key="index">{{ warning }}</li></ul>
+      <div class="preview-table-wrap"><table class="preview-table"><thead><tr><th v-for="v in pendingDataset.variables.slice(0,8)" :key="v.id">{{ v.name }}</th></tr></thead><tbody><tr v-for="(row,index) in pendingDataset.rows.slice(0,6)" :key="row.__rowId || index"><td v-for="v in pendingDataset.variables.slice(0,8)" :key="v.id">{{ row[v.name] === null ? '—' : row[v.name] }}</td></tr></tbody></table></div>
+      <p class="preview-summary">{{ t('sampleNotice') }}</p>
+      <div class="dialog-actions"><button class="button button-secondary" @click="cancelImport">{{ t('cancel') }}</button><button class="button button-primary" @click="confirmImport">{{ t('confirm') }}</button></div>
+    </section>
+  </div>
+</div>
+</template>

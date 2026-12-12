@@ -1,0 +1,1204 @@
+# HANDOFF — rStats Studio
+
+Updated 2026-12-12
+Repository: https://github.com/numero-uno-jpn/rStats-Studio
+Working branch: `work/vue3-dashboard-foundation` only.
+PR #1: https://github.com/numero-uno-jpn/rStats-Studio/pull/1 (draft, do not merge without explicit authorization)
+Preview: https://numero-uno-jpn.github.io/rStats-Studio/
+
+## Product direction
+The goal is a multilingual browser-based statistical workbench and, importantly, a showcase for the full rStats.js capabilities. Prefer direct use of rStats.js public APIs, locale objects, formatted output, and plot-data functions. Avoid rebuilding library functionality in Studio unless there is a clear UX reason. Statistical correctness and transparent implementation status take precedence over the number of visible methods.
+
+## Current stack
+Vue 3.5.47, Vite 8.4.2, Jspreadsheet CE 5.0.4, jSuites 5.12.0, rStats.js 1.44.0, Observable Plot 0.6.19 (ISC). Eight locales: en, ja, zh, ko, es, de, pt-BR, fr. Static Pages deployment; data remains browser-local. Jspreadsheet Pro APIs are out of scope.
+
+## Current implementation
+- rStats.js /io readers wired for CSV/CSV2, TSV/TSV2, TXT, XLSX, SAS7BDAT, XPT, SAV, ZSAV, POR, DTA. Excel sheet selection; metadata preservation needs real format fixtures.
+- Hierarchical method catalogue and intent/synonym search; currently seven executable analyses only. Expand from verified rStats.js API inventory.
+- Worksheet summaries for numeric and categorical variables. Jspreadsheet selection range is captured and row-range summaries are implemented, but need browser interaction tests and sort/filter index verification.
+- Observable Plot exploratory chart builder: histogram, bar/count, box, scatter, line.
+- Regression uses rStats.js /plot lmDiagnosticsData and displays four diagnostic panels via Observable Plot.
+- Primary result display uses rStats.js format() output directly. The wrapper builds output for all eight rStats.js locale objects; UI language selects the corresponding native formatter text. Preserve wording, headings, terminology, tables and spacing. Do not parse or re-render formatted output.
+- The original result object remains available for JSON export and calculations. Do not derive values from the formatted text.
+- An application-owned toBlocks renderer was prototyped and removed following product review. Do not restore it as the default output.
+
+## Latest work
+- Native formatter integration: `2db961fb2b58251d7e8d57d77355f45951ec3ecc`
+- Formatter browser test: `1daa64ab05ad9324613f7b5ef3b6419e370f3dac`
+- Removed ResultBlocks: `9acf61a84936c2122303e48f206717401b2701c0`
+- Capability matrix update: `3a0c7b80bb49203d62664d2342486072a666de1f`
+- Plan: `09c00a39309152f7d2e80ae09b61137d2b8c5806`
+- Progress: `f62909c8f5f04c0be7a01dc9afa8ddbd3950feeb`
+
+## Validation
+Latest Pages workflow on the work branch: run `48884993166` (pending at handoff update). Earlier native-output run `48884753388` passed npm tests and Vite build but was cancelled during Playwright browser installation when a newer push superseded it. Another PR run was similarly cancelled. Recheck latest Actions before claiming the browser test passed.
+
+## Next autonomous work
+1. Confirm latest Actions run, including Playwright tests and Pages deployment.
+2. Expand the method catalogue from the pinned rStats.js README/API and ROADMAP: distributions, descriptive/statistical summaries, hypothesis tests, contingency tables, multiple comparisons, ANOVA, effect sizes/power, GLM, mixed models, survival, meta-analysis, multivariate, time series, causal inference, control charts, plot data. Label each accurately as integrated or available in engine but not yet wired into a Studio workflow.
+3. Integrate more rStats.js functions directly: descriptive distributions, robust/paired/multiple-comparison tests, GLM, repeated/mixed models, survival, meta-analysis, multivariate, time series, power/sample size. Use the native formatter and native locale objects for results.
+4. Showcase rStats.js /plot data functions beyond lm diagnostics: distribution/QQ, survival, forest, time series, Bland–Altman, control charts, as supported by pinned release.
+5. Add real import fixtures for XLSX, SAS, SPSS, Stata and delimited edge cases; verify labels, formats, value labels, tagged/user missing values, row names, dates, encoding, sheet selection, warnings.
+6. Add browser tests for worksheet editing, range selection, sorting/filtering, import formats, and locale switching.
+7. Update DEVELOPMENT_PLAN.md, PROGRESS.md, HANDOFF.md after each meaningful unit.
+
+## Constraints
+- Work only on `work/vue3-dashboard-foundation`; never modify or push to `main`.
+- Do not merge PR #1 without explicit authorization.
+- Keep data in-browser; no telemetry or application-server uploads.
+- Keep dependencies exact-pinned and preserve CE licensing.
+- Showcase rStats.js itself; do not duplicate its formatting, statistical methods, or plot-data calculations in application code.
+## Full API workbench — 2026-12-12
+
+- Plan extension committed in DEVELOPMENT_PLAN.md: 31b22cb4c36a77b607bd1181b5a78581468525f6.
+- API inventory generated from rStats.js 1.44.0 declaration entry points: 17 areas, 927 declared runtime export names across areas, 923 unique names before filtering.
+- New files: src/data/rstats-api-catalogue.js, docs/RSTATS_API_INVENTORY.md, src/services/rstats-areas.js, src/services/formula.js, src/components/ApiWorkbench.vue, and test/rstats-api-catalogue.test.js.
+- src/services/rstats.js now uses lazy package subpath imports rather than mixing the monolithic CDN bundle with a separate tests bundle. Existing workflows retain api.core, api.tests, formatResult, and plot loading.
+- The new API Lab page provides method search, GUI argument rows, JSON options, file bytes, dataset/data-frame and previous-result bindings, plus a restricted nested-call Formula mode. It deliberately does not use eval/new Function.
+- The inventory/runtime parity test and formula parser tests were added. Push run 48890765085 and PR run 48890772833 were still in progress at the time of this handoff.
+- Known limitations: option controls are currently generic/lossless JSON rather than method-specific forms; callbacks and some opaque model objects need dedicated bindings; catalogue visibility is not a claim that every method has a validated workflow.
+
+Next:
+1. Read the GitHub Actions result for the latest commit and fix any build/test failures.
+2. Verify the API catalogue/runtime parity test against every subpath.
+3. Add per-function argument metadata and guided schemas, starting with high-value methods (distributions, tests, regression, survival, meta-analysis, time series, multivariate).
+4. Add formula parity tests and preserve fitted-model object identity for chained calls.
+5. Continue with representative binary import fixtures, plot-data showcases, and method-specific statistical validation.
+
+
+## Continuation checkpoint — 2026-12-12
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains draft and must not be merged without explicit authorization. Do not modify/push main.
+- Latest known API Workbench base: `be572da571d67a546591e6d690de3c60b0425236`.
+- CI for that base failed in `test/rstats-api-catalogue.test.js`: 29/30 passed; ambient-global rejection assertion failed. Parser hardening was committed as `894b5f7315f7bd7f75ecf1de51345ed25603a31b`, rejecting ambient globals/constructors at identifier parsing. CI for this fix is pending and must be checked first.
+- Current argument presets and option schemas are sparse curated metadata; generic GUI argument rows, nested JSON options, and Formula mode remain the universal fallback. Continue expanding schema coverage from verified declarations/JSDoc and preserve omission-vs-explicit-default semantics.
+- The API inventory contains 17 package entry points and 923 unique declared names before runtime filtering. Catalogue presence is not a claim of guided or validated workflows.
+- Next: verify new CI; then add guided schemas for high-value distributions, descriptive functions, hypothesis tests, regression/GLM, survival, meta-analysis, time series and multivariate methods. Add schema completeness/validity tests; keep full JSON options and Formula mode as escape hatches.
+- Keep progress and handoff updated after each meaningful work unit. No merge, no main-branch writes.
+## API Workbench follow-up — 2026-12-12
+
+Current branch: work/vue3-dashboard-foundation
+Current PR: #1 (draft; do not merge without explicit authorization)
+Current head: c8ad8f396d85ae2ffefa893921d98a4944e3401f
+
+The API Lab now includes:
+- 17 entry points and a declaration/runtime parity test for the pinned rStats.js 1.44.0 package.
+- Lazy subpath imports replacing the mixed CDN/core/tests bundle path.
+- Guided positional inputs, method presets, typed generic options, curated option controls, and advanced JSON.
+- Formula parser with nested API calls, qualified duplicate exports, data/data-frame and column bindings, previous result, file inputs in GUI, arithmetic, array indexing, and allowlisted callback expressions.
+- GUI/Formula synchronization and browser smoke tests.
+- docs/FORMULA_LANGUAGE.md and docs/RSTATS_API_INVENTORY.md.
+
+Latest CI observation: run 48895114783 failed one Node test. The test expected a scalar callback to map an array in one call; the test now calls it separately for each scalar observation. The other API-workbench tests passed. The production build and browser tests were skipped because npm test failed. The corrected head c8ad8f396d85ae2ffefa893921d98a4944e3401f still needs a fresh CI run.
+
+Next:
+1. Verify npm test, Vite build, and the three new Playwright tests on the current head.
+2. Fix any failures before adding more functionality.
+3. Continue expanding method-specific option/argument schemas and data-type-aware controls.
+4. Add dedicated result views for fitted models, diagnostics, survival curves, multivariate and time-series results.
+5. Build import/export, project persistence, and statistical validation coverage until the plan's full completion criteria are met.
+## Declaration-driven API GUI — latest follow-up
+
+Latest branch head: 71125209270c6c23c19d54373398336be93b7134
+
+New work after the earlier API Workbench checkpoint:
+- `scripts/generate-rstats-api-metadata.mjs` reads the installed pinned rStats.js 1.44.0 declaration files and writes `src/data/rstats-api-signatures.generated.js`.
+- `predev`, `pretest`, and `prebuild` run the generator.
+- `src/data/rstats-api-signatures.js` exposes signatures, generic required-argument presets, and option-interface fields.
+- The API Workbench displays signatures/overloads and merges generated option fields with curated controls.
+- API Workbench is lazy-loaded to keep declaration metadata out of the initial app bundle.
+- Added tests for generated signatures and option metadata.
+
+Important next verification:
+1. Run `npm test` (the `pretest` generator must complete and emit the 17-area metadata file).
+2. Inspect generator counts and confirm mean, tTest, integrate signatures plus tTest option fields are extracted.
+3. Run `npm run build`.
+4. Run `npm run test:e2e` and fix any failures.
+5. Review generated signatures for functions with const-callable declarations, inherited option interfaces, overloads, and inline option types.
+
+No fresh CI result is currently attached to head 71125209270c6c23c19d54373398336be93b7134. Do not claim the generated metadata pipeline or latest browser tests have passed until they are run.
+
+
+## Autonomous continuation checkpoint — 2026-12-12
+
+Current branch: `work/vue3-dashboard-foundation`
+Latest implementation head before this documentation checkpoint: `808f03f37ed1732092d6c6ff2cb29bafa87af1b4`
+PR #1 remains draft; do not merge without explicit authorization. Do not modify or push `main`.
+
+### Verified implementation and CI
+- Declaration metadata generator for pinned rStats.js 1.44.0 now successfully extracts **17 areas, 927 exported names, 1,040 overload signatures, and 2,823 option fields**. The previous `parseField` regular-expression escaping bug was fixed.
+- API Workbench uses declaration-generated argument/option schemas and now labels those methods as Guided. Curated controls still take precedence; generic typed options and raw JSON remain lossless fallbacks.
+- Worksheet programmatic row insertion explicitly synchronizes the canonical dataset after Jspreadsheet's method returns.
+- Playwright selectors now target the primary formatted result and regression navigation searches the catalogue before selecting the analysis.
+- Latest validated implementation head `808f03f37ed1732092d6c6ff2cb29bafa87af1b4`: npm tests passed, production build passed, **13/13 browser tests passed**, Pages artifact upload and preview deployment passed. Runs: push `48899523641`, PR `48899529212`.
+- Earlier push run `48899088121` had a flaky row-count assertion; the programmatic insertion synchronization was added afterward and the latest head passed the full suite.
+
+### Next work — continue autonomously
+1. Audit generated parameter kinds and option fields across the 17 areas; verify that generated fields preserve optionality, literal unions, defaults, nested types, and inherited interfaces.
+2. Improve data-type-aware GUI renderers for vectors, matrices, data frames, formulas, callbacks, file inputs, and opaque fitted-model bindings. Never remove the generic typed options editor or raw JSON escape hatch.
+3. Add GUI/Formula parity tests for equivalent calls and preserve fitted-model object identity through chained analyses.
+4. Add specialist result views and statistical validation for survival, multivariate, time-series, meta-analysis, and regression workflows.
+5. Expand import/export, project persistence, metadata, and missing-value tests.
+6. Update `PROGRESS.md` and this handoff after each meaningful work unit; rerun CI after each coherent change.
+
+Do not treat catalogue presence or generated metadata counts as proof that every method is fully integrated or statistically validated.
+
+
+## Optional-argument implementation checkpoint — 2026-12-12
+
+Latest validated implementation head: `f2832b62a701776a743df427c48181da56fe6069`.
+
+- Generated argument schemas merge parameters by position across every overload, using optionality from any overload. Curated presets overlay the generated positional list rather than hiding later arguments.
+- Optional GUI arguments have per-argument enable checkboxes in all eight locales. Disabled optional slots resolve to JavaScript `undefined`, preserving default-parameter behavior and positional alignment; they are not passed as `null`.
+- Formula mode supports the safe `undefined` literal and round-trips omitted optional slots.
+- The overloaded `quantile` API is covered by a browser test that switches GUI → Formula → GUI while preserving omitted optional `probs`.
+- Generated metadata test asserts optional positional parameters exist; 14/14 Playwright tests passed, as did Node tests, production build, Pages artifact upload, and preview deployment. Push run `48900956383`; PR run `48900959831`.
+- Zero-valued generated argument defaults now remain visible instead of being collapsed to empty strings.
+
+### Next tasks
+1. Add first-class rest-parameter handling, including safe Formula spread serialization and round-trip behavior. Until then, users can manually add positional rows with the universal Add argument control.
+2. Improve generated parameter-kind inference and dedicated vector/matrix/data-frame/callback/file renderers; keep JSON available as a lossless fallback.
+3. Add parity tests for optional arguments, rest arguments, and multiple overloads.
+4. Continue specialist result renderers and statistical validation, then import/export and persistence coverage.
+
+Do not claim every rStats.js argument or function is fully covered yet; the rest-parameter and specialized input workflows remain open.
+
+
+## Rest parameters and typed GUI controls — 2026-12-12
+
+Latest validated implementation head: `15fc0f996b88c7a80cd6019bc0afc27068622dfa`.
+
+- Rest parameters are represented by a repeated-argument JSON array row. GUI execution spreads array elements into positional arguments. Formula serialization emits those elements as positional arguments; Formula-to-GUI gathers trailing nodes back into the rest row and preserves expression arrays.
+- Generated argument-kind inference now distinguishes numeric, boolean, string, literal-union enum, vector, matrix, data frame, dataset sample/column, formula, callback, file, and generic JSON types.
+- GUI controls now include number inputs, boolean selects, string inputs, enum selects, vector and matrix JSON editors, plus expression and generic JSON fallbacks. Formula-to-GUI restores the inferred typed controls.
+- Enum defaults are raw UI values, not quoted JSON text. Numeric values are validated as finite numbers and empty numeric fields are rejected.
+- Integration, optimize, and uniroot bounds use numeric GUI controls.
+- Latest CI on head `15fc0f996b88c7a80cd6019bc0afc27068622dfa`: Node tests, production build, 15/15 browser tests, Pages artifact and preview deployment passed. Push run `48902409295`; PR run `48902420671`.
+
+### Next tasks
+1. Audit generated metadata by parameter kind and option-field kind across all 17 entry points; report counts and representative signatures.
+2. Verify rest handling against a real exported rest-parameter method if one exists in the pinned declarations.
+3. Add browser coverage for enum/vector/matrix controls and Formula round-trips.
+4. Improve nested option editors and preserve defaults/optional semantics across overloads.
+5. Continue specialist result views, statistical validation, and complete import/export/persistence work.
+
+The generated kind is a UI hint, not a replacement for the rStats.js type contract. All calculations and authoritative validation remain in rStats.js.
+
+
+## Full API declaration coverage checkpoint — 2026-12-12
+
+Latest validated implementation head: `432785eeb20c8468203163b5ac10236f4a001d80`.
+
+- 927/927 export occurrences across 17 entry points have extracted callable signatures; 923 unique function names and 1,040 overload signatures.
+- Declaration audit counts 2,507 positional parameter occurrences and 2,823 option-field occurrences. Parameter-kind counts: JSON 1,124; column/sample 544; number 502; data frame 85; vector 66; formula 49; string 37; boolean 32; enum 20; expression 20; file 13; rest 15.
+- 746 optional parameter occurrences (144 positional) and 15 rest occurrences across 13 functions.
+- Rest-parameter arrays are exposed as repeated positional arguments. The `linalg.cbind` browser test proves GUI → Formula → GUI round-trip and executes the function. The filter was corrected so `regression.clmAnova` rest arrays are not lost merely because their element union contains an Options type.
+- Every callable runtime export is now required to have generated signature metadata by test.
+- Inventory audit is recorded in `docs/RSTATS_API_INVENTORY.md`.
+- Latest head passed Node tests, production build, 16/16 Playwright tests, Pages artifact upload and preview deployment. Push run `48903836845`; PR run `48903841018`.
+
+### Next work
+1. Deduplicate option-field schemas per method across overloads; compare the 2,823 raw field occurrences with unique method/key counts.
+2. Inspect the 284 generic/nested option fields and implement nested-object/discriminated-union editors without removing raw JSON.
+3. Audit the 1,124 generic JSON positional parameters; improve type inference for unions, matrices, and typed arrays.
+4. Add browser tests for enum/vector/matrix controls and additional rest APIs (`rbind`, `completeCases`, `anova`).
+5. Continue specialist result renderers, statistical validation, and project import/export.
+
+The inventory counts are overload occurrences, not unique semantic parameters. Do not equate signature extraction or a Guided badge with complete method correctness.
+
+
+## Overload-aware option schema checkpoint — 2026-12-12
+
+Latest validated implementation head: `14ee871ed438a4c4cefe5392310387ad030a099d`.
+
+- Generated option schemas merge overloads by key, union literal choices, retain optionality and source types, and use JSON when overloads disagree on field kind.
+- Raw option field occurrences: 2,823. Unique method/key fields: **2,373**. Repeated overload occurrences: 450. Conflicting kind keys: 2 (`tests.lm.weights`, `tests.survfit.id`), both safely rendered as JSON.
+- Positional argument inventory excludes options/control objects: 1,846 occurrences, including 484 generic JSON and 15 rest parameters. Full parameter occurrences including options slots: 2,507.
+- Inventory counts and rest examples are documented in `docs/RSTATS_API_INVENTORY.md`.
+- Latest head passed Node tests, production build, 16/16 Playwright tests, Pages artifact upload, and preview deployment. Push run `48904802187`; PR run `48904812485`.
+
+### Next tasks
+1. Inspect `tests.lm.weights` and `tests.survfit.id` overload type conflicts; decide whether a more precise union control is safe or JSON is the right fallback.
+2. Inspect representative nested JSON option fields among the 284 occurrences; add nested editors only where schemas are reliable, preserving raw JSON.
+3. Add browser coverage for enum/vector/matrix inputs and additional rest methods.
+4. Continue statistical result renderers and validation, then project import/export/persistence.
+
+Do not claim all option types are specialized controls: 284 option-field occurrences are still generic JSON/nested objects, and 484 positional arguments remain generic JSON.
+
+
+## Recursive option editor checkpoint — 2026-12-12
+
+Latest implementation commits:
+- `c73f538416b7bc0d406cd749e66c38fbb7c7f99d`: added `src/components/ApiOptionFields.vue`, a recursive declaration-driven option field editor.
+- `e43385d496e5d239db16913195d83923798f0574`: integrated the recursive editor into `ApiWorkbench.vue`; arbitrary nested key paths flow through the existing typed option serializer.
+
+The API Workbench now recursively renders nested object option schemas rather than stopping after one child level. It shows declaration source types, retains typed primitive controls, and leaves the raw JSON editor and generic key/value builder available. The two declaration-kind conflicts (`tests.lm.weights`, `tests.survfit.id`) remain JSON fallbacks because the overloads genuinely disagree; do not guess a narrower type.
+
+**Verification is pending for this checkpoint.** The next action is to inspect CI on the current branch head, fix any failures, then add a Playwright interaction test for a declaration-derived nested option. Do not merge PR #1 or write to main.
+
+
+## CI recovery checkpoint — 2026-12-12
+
+Latest known commit: `9d9b82f095e19beaad2647af95606042f1b90043` (fix nested option CSS/test selector compatibility). Branch remains `work/vue3-dashboard-foundation`; main untouched; PR #1 remains draft and unmerged.
+
+Previous run `48908165606` failed only at browser test `e2e/api-workbench.spec.js:79`: expected nested child selector `.api-option-child[data-option-key="maxiter"]`, while the recursive component exposed only `.api-option-field`. Node tests, Vite build, and 16 other browser tests passed. Fix: nested instances of `ApiOptionFields.vue` now add the compatibility class `.api-option-child` while retaining `.api-option-field`.
+
+**Immediate resume procedure**
+1. Fetch latest branch HEAD and check push workflow for commit `9d9b82f...`.
+2. If CI is pending, do not assume success. Fetch jobs/logs after completion.
+3. Confirm nested option test passes and deployment completes. If it fails, use the exact failing locator/log to make a minimal fix.
+4. Update `PROGRESS.md` and this file before moving on.
+5. Continue high-value API workflows and import fixtures only after this checkpoint is green.
+
+Avoid losing work at token/session boundaries: each completed unit must be committed on this branch, and both progress files must record exact commit SHA, CI status/run ID, failure details, and one concrete next action. Do not modify main or merge PR #1.
+
+
+## Session-resilient handoff — recursive options verified (2026-12-12)
+
+### Exact repository state
+- Repository: `numero-uno-jpn/rStats-Studio`
+- Branch: `work/vue3-dashboard-foundation`
+- Latest feature commit: `07eaf4b2c4c5944cc1d356a9d34c4b1adca36d61` — immediate nested scalar option propagation.
+- Latest progress-record commit: `71026d9e1568a82807edefcd9ca1fbbe083ee3a7` — records the CI-verified milestone.
+- Latest feature path: `src/components/ApiOptionFields.vue`; recursive child fields emit their full key path, and number/string controls now emit on `input`.
+- PR #1 remains draft and unmerged. Do not modify or push `main`.
+
+### Verification facts
+- Run `48908483333` failed at `e2e/api-workbench.spec.js:90`: nested `control.maxiter` was visible but filling it left raw options JSON at `{}`. Node tests and build passed; 16/17 browser tests passed.
+- Root cause addressed in `07eaf4b2`: scalar text/number controls now call the update handler on `input`, so the nested key path is serialized without waiting for a blur/change event.
+- Run `48908677251` completed successfully. Build job `150418109665`: npm install, audit (0 vulnerabilities), Node tests, Vite build, and **17/17 Playwright tests** all passed; Pages artifact uploaded. Deploy job `150418435899` succeeded.
+- The recursive nested-option interaction is now browser-verified. This does not imply every option or every rStats.js method is fully guided/validated.
+
+### Immediate next action
+1. Fetch the current branch head before writing. The progress-record commit is `71026d9e1568a82807edefcd9ca1fbbe083ee3a7`; verify no newer commit exists.
+2. Audit generated option/argument kinds across all 17 rStats.js 1.44.0 entry points. Focus on nested JSON, arrays/unions, optionality, and literal enum/default semantics; retain JSON fallback for ambiguous overloads.
+3. Add deterministic tests for representative nested option types and GUI ↔ Formula parity before expanding controls.
+4. Continue specialist result/plot workflows and binary import fixtures from `PROGRESS.md` and `DEVELOPMENT_PLAN.md`.
+5. After each meaningful milestone, update both `PROGRESS.md` and `HANDOFF.md` with exact commit/run IDs, outcomes, and one next action. Wait for CI before another push when practical to avoid cancelling deployment runs.
+
+### Resume safety
+- Start by checking branch HEAD and the latest push workflow; do not assume the previous deployment is still the latest if new commits exist.
+- Use only the working branch. No merge, no main-branch writes, and no claims of complete API coverage based solely on generated metadata.
+
+
+## GUI / Formula parity follow-up — 2026-12-12
+
+### Exact state
+- Repository: `numero-uno-jpn/rStats-Studio`
+- Branch: `work/vue3-dashboard-foundation`
+- Latest feature/test commit: `4508c295b40d1f39b6482f02f045befb42bb515d`.
+- Changed files: `e2e/api-workbench.spec.js` and `docs/RSTATS_API_INVENTORY.md`.
+- Previous implementation commit: `07eaf4b2c4c5944cc1d356a9d34c4b1adca36d61`.
+- PR #1 remains draft and unmerged; do not modify `main`.
+
+### Verified results
+- The nested-option browser test now verifies the complete path: edit `nls.control.maxiter` in GUI, see the raw options JSON update, switch to Formula and verify the nested options literal, then switch back and verify the GUI value remains 200.
+- Inventory correction: 2,823 raw option-field occurrences are split into number 1,397; boolean 524; string 332; select 284; generic JSON 277; nested object 9. These counts sum exactly to 2,823.
+- Run `48909086473` succeeded end-to-end: Node tests, production build, **17/17 Playwright tests**, Pages artifact, and deployment. Build job `150419519305`; deploy job `150419895488`.
+- This verifies the tested nested options workflow and GUI ↔ Formula serialization, not complete semantic coverage for every API method.
+
+### Next action
+1. Audit the remaining generic JSON option fields and positional arguments in the generated metadata. Focus on inline object types, arrays of option objects, unions/discriminated unions, and typed arrays.
+2. Promote a field to a structured control only when its declaration semantics are unambiguous; keep JSON for ambiguous overloads and retain the raw options editor.
+3. Add schema tests for the selected cases and browser tests for any new structured controls.
+4. Continue specialist result/plot workflows and binary import fixtures. Update `PROGRESS.md` and `HANDOFF.md` after each meaningful unit.
+
+Resume by fetching the branch ref before writing; use only `work/vue3-dashboard-foundation`. No main-branch writes and no PR merge.
+
+
+## Latest verified metadata state — 2026-12-12
+
+### Exact repository state
+- Repository: `numero-uno-jpn/rStats-Studio`
+- Branch: `work/vue3-dashboard-foundation`
+- Latest implementation/test commit: `125007969bf9a27da416e11da16ff15c1f7a1fd8`.
+- Previous implementation/parser commits: `48618df3c1eed3010119795610222926adbffa90`, `bf22063ddf6122bb9225c1fcdf4977ae35eaa244`, `892543abd81790dd3c33a0e128e567a3eecce08a`, `6d754e362e3181f474ea316d972d87046edfc424`.
+- PR #1 remains unmerged. Do not modify `main`.
+
+### Corrected declaration metadata
+- Pinned package: `@numero-uno-jpn/rstats@1.44.0`; 17 areas; 927 callable exported names; 1,040 overload signatures.
+- Raw option-field occurrences: **2,932**; unique method/key fields: **2,541**; repeated overload occurrences: **391**.
+- Option kinds per overload: number 851; boolean 582; JSON 1,161; select 217; string 110; nested object 11.
+- Exactly 11 nested-object fields are exposed recursively: `tests.coxph.control`, `tests.survreg.control`, `tests.rma.control`, `numerics.optim.control`, `numerics.nlminb.control`, `numerics.constrOptim.control`, `regression.nls.control`, `regression.tobit.control`, `regression.mle.control`, `timeseries.structTS.optimControl`, and `smoothing.smoothSpline.controlSpar`.
+- The sole overload kind conflict is `tests.survfit.confType` (JSON vs select), and it remains JSON.
+- `glm.contrasts` and `glm.levels` are indexed Record values, not nested `ModelMatrixOptions` objects. `OptimControl.parscale` and `ndeps` accept scalar or vector values and remain JSON. `SmoothSplineControl` exposes exactly `low`, `high`, `tol`, `eps`, and `maxit`.
+- The old 2,823 / 2,373 / 450 inventory figures were superseded after the parser was corrected to ignore comments and preserve complex type shapes. The current inventory and tests contain the corrected counts.
+
+### Verification
+- Run `48910489385` succeeded: npm install/audit, Node tests, Vite build, **17/17 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150424277159`; deploy job `150424723842`.
+- Failed intermediate runs `48909957711`, `48910021321`, and `48910381010` were test-driven corrections: first the new type assertions exposed indexed-access handling; then the parser's corrected output required updating the unique-field and overload-conflict expectations. Final run above is green.
+
+### Immediate next action
+1. Audit the 1,161 generic JSON option-field occurrences by source type: records/maps, arrays/tuples, unions, indexed access, inline objects, and named/opaque types.
+2. Promote only semantically safe shapes to structured controls. Do not flatten a Record into a fixed schema, a scalar/vector union into a scalar, or overload-conflicting values into a lossy control.
+3. Keep the raw JSON editor and advanced key/value builder available; add round-trip tests for any new editor.
+4. Continue specialist result/plot workflows and binary import fixtures. Record each milestone in both progress and handoff files.
+
+Resume by checking branch HEAD and latest workflow. Work only on `work/vue3-dashboard-foundation`; no main-branch writes and no PR merge.
+
+
+## Inline object option milestone — 2026-12-12
+
+### Exact state
+- Repository: `numero-uno-jpn/rStats-Studio`
+- Branch: `work/vue3-dashboard-foundation`
+- Latest feature/test commit: `97e7fc334c6a8606e60738d12384888b4461b1ff`.
+- Parser now handles named nested interfaces and inline object literals. It skips comments while balancing braces and does not flatten indexed access, records, arrays, or scalar/vector unions.
+- PR #1 remains unmerged; do not modify `main`.
+
+### Verified nested object fields
+There are **18** nested option fields: `tests.coxph.control`, `tests.clogit.control`, `tests.factanal.control`, `tests.survreg.control`, `tests.rma.control`, `tests.rmaMv.control`, `numerics.optim.control`, `numerics.nlminb.control`, `numerics.constrOptim.control`, `mixed.glmer.start`, `mixed.simulateLmer.newparams`, `mixed.simulateGlmer.newparams`, `mixed.coxme.control`, `regression.nls.control`, `regression.tobit.control`, `regression.mle.control`, `timeseries.structTS.optimControl`, and `smoothing.smoothSpline.controlSpar`.
+
+- Seven are inline object literals. Browser tests cover `clogit` scalar fields, `coxme`'s sole `iterMax` field, and `factanal`'s scalar plus JSON-array child.
+- Node schema tests also verify `rmaMv`, `glmer.start`, `simulateLmer.newparams`, and `simulateGlmer.newparams`.
+- Arrays remain JSON where a dedicated list editor could not preserve all shapes; scalar/vector unions `OptimControl.parscale` and `ndeps` remain JSON.
+
+### Current option metadata counts
+- Raw option-field occurrences: 2,932; unique method/key fields: 2,541; repeated overload occurrences: 391; kind conflicts: 1 (`tests.survfit.confType`, JSON fallback).
+- Kinds per overload: number 851; boolean 582; JSON 1,154; select 217; string 110; nested object 18.
+- JSON shapes: array/tuple 305; union 545; named/opaque 218; record/map 82; indexed access 4.
+
+### Verification
+- Run `48912057604` succeeded end-to-end. Node tests and Vite build passed; **20/20 Playwright tests** passed; Pages artifact uploaded and deployment succeeded. Build job `150429675125`; deploy job `150429979098`.
+- A prior combined E2E test timed out because the `coxme` search matched `coxmePredict` and `coxmeAnova` too; it was split into independent tests and changed to select the exact `coxme Guided` button. The final suite is green.
+
+### Immediate next action
+1. Resolve named/opaque aliases and union members only when the declaration is a closed string-literal union; expose them as selects when safe.
+2. Preserve JSON for open string intersections, object unions (e.g. `GlmLink`), nullable unions, scalar/vector unions, records, and indexed-access values.
+3. Then review primitive array/list editing, keeping multidimensional matrices and heterogeneous tuples lossless.
+4. Continue specialist result/plot workflows and real-file import fixtures. Keep `PROGRESS.md` and `HANDOFF.md` current after each milestone.
+
+Resume from current branch HEAD; only work on `work/vue3-dashboard-foundation`. No main writes, no PR merge.
+
+## Primitive option-array controls — 2026-12-12
+
+### Current state
+- Repository: `numero-uno-jpn/rStats-Studio`
+- Working branch: `work/vue3-dashboard-foundation`
+- PR #1 remains draft and unmerged. Do not modify `main`; do not merge without explicit authorization.
+- Added safe typed list editing for homogeneous primitive option arrays. Declaration generator recognizes `number[]`, `readonly number[]`, `Array<number|string|boolean>`, and `ReadonlyArray<number|string|boolean>`.
+- The generated option-schema merger preserves an `itemKind` only when overload variants agree; otherwise the editor remains JSON.
+- Recursive option component supports adding, removing, and editing numeric/string/boolean list elements and emits the updated nested array.
+- Unit fixture: `tests.factanal.control.start` is expected to become a numeric array editor. Browser test verifies list editing and GUI ↔ Formula parity.
+- Safety boundary: tuples, multidimensional/nested arrays, object arrays, records/maps, nullable/mixed unions, scalar/vector unions, and ambiguous overloads remain JSON. Raw JSON is still available for all methods.
+
+### Commits in this work unit
+- Generator: `e6a4a5bfda7d150ea8a6ea7657138e947e14cb03`
+- Overload merge: `d6228e3abf2c04ee1d81a779429a32f7223d157d`
+- Recursive UI: `6e1fc3e8617411c010c6dbad059ecffb13dd5282`
+- Schema test: `e5d5a3a390b54f3b599b307fdc3cf1e3dc5f9650`
+- Browser test and assertion corrections: `c652858364ae8bba1c9fcf55c9c54745483b30c3`, `2390fd1c5b0167e4ac43b9599de21e19ccadacb7`, `ead0f5e8623a552b741f7c89859acde04952a3ad`
+- Inventory/progress documentation: `d2311180c716ae68c85b0db73e04b4ddff7bb54d`, `221021ceca779e3358ab3764934af2533e5cdb40`
+
+### Verification status
+- CI has not yet been checked for the final documentation head. Do not claim tests or Pages deployment passed until the latest push run is inspected.
+- Check latest branch-head Actions first; then inspect build/test/deploy jobs and logs. If green, append exact run and job IDs to this file and `PROGRESS.md`.
+
+### Next autonomous work
+1. Verify this change set end-to-end.
+2. Continue type audit of remaining JSON option fields; only add a structured editor when the declaration is unambiguous and lossless.
+3. Then prioritize specialist rStats.js result/plot showcases and real XLSX/SAS/SPSS/Stata import fixtures.
+
+### Overload fallback audit correction — 2026-12-12
+
+The first CI run for the primitive-array feature, `48915749837`, failed one Node assertion because the new primitive-array type correctly exposed three raw declaration conflicts that were previously hidden as generic JSON: `tests.coxph.weights`, `tests.survfit.weights`, and `tests.survreg.weights` (array vs opaque `Sample`). The merged GUI already falls back to JSON for these keys. The test now asserts these exact three conflicts and verifies the merged JSON fallback. Updated counts are number 851, boolean 582, string 110, select 401, primitive array 218, JSON 752, nested object 18. Corrective commits: `88d1a5647a5ef65e7e237e1e1180dc08b01a1d0e`, `48b352a60077e2117ad679de566be4704f35f42b`, `8457c755b7df13f8b30170dcaf80b3f8b1a5b6db`.
+
+**Resume action:** inspect the newest push run for the current branch head. If the new conflict assertions pass, verify build and browser tests. Do not treat the typed-array milestone as complete until CI and deployment are green.
+
+### Typed-array browser validation completed — 2026-12-12
+
+The latest run `48916220030` (workflow run #757) is fully green: Node tests, production build, all 22 Playwright tests, Pages artifact upload, and deployment. Build job `150443771687` and deploy job `150444198328` both succeeded.
+
+The browser test now verifies `factanal.control.start` as a typed numeric list, compares the options textarea by parsing its JSON value, checks the Formula text directly, and verifies switching back to GUI retains the edited value. The only intervening failure was a test assertion API misuse (`expect.poll().resolves`); fixed by using the supported direct matcher. Fix commits: `46789eef97f73b54ecff7f4666eee0b70e2b0a4b`, `77f021d83cba43bf41919e4939f90401d8c8d21b`, `5e573bd4d3a164c6daf1f842ee89078de1b33757`.
+
+Resume with the remaining lossless option-editor opportunities; do not force ambiguous or structurally complex declarations into scalar controls. Then expand rStats.js `/plot` showcases using plot-ready data only.
+
+
+### Distribution chart workflows — 2026-12-12
+
+- Branch: work/vue3-dashboard-foundation
+- Latest implementation commit: 3ec31f137e1f2b6ebd74088a3219d3e3dcd2b075
+- ChartBuilder now includes rStats.js-backed density, ECDF, and normal Q–Q plots in addition to the existing histogram, bar, box, scatter, and line charts.
+- The /plot module is loaded lazily through loadRStatsPlot(); Observable Plot renders the returned layers.curve, layers.steps, and layers.points/line. Data are filtered to finite numeric observations; at least two are required.
+- Labels and validation messages were added for en, ja, zh, ko, es, de, fr, and pt-BR.
+- Browser test added for the three chart types and Japanese option labels.
+- Verification: CI run #788 (48917381200) passed completely. Node tests, Vite build, Playwright browser tests, Pages artifact upload, and deployment all succeeded. Build job 150447673161 and deploy job 150448125117 both concluded success.
+- Resume: inspect run #776; repair any failures. After green, implement chart grouping/faceting and remaining configuration gaps, with tests and progress updates.
+
+
+### Chart grouping follow-up
+
+Scatter and line charts now expose an optional categorical Group by selector. Scatter points are colored by the selected category; line series are split by category. Numeric validation copy is generic and translated in all eight locales. Browser coverage checks grouped scatter and line rendering. Latest tested branch snapshot: c6f77e5376c1cbf5d4052c851127fd4718e2281c. CI run #788 (48917381200) passed Node tests, production build, Playwright, artifact upload, and Pages deployment.
+
+
+### Verified chart workflows and next task
+
+CI run #788 (48917381200) is fully green: build job 150447673161 and deploy job 150448125117 succeeded. The tested snapshot includes density, ECDF, normal Q–Q, and grouped scatter/line workflows. That follow-up is complete and verified by CI #817. Next, add specialist workflows only with complete input contracts: ROC from binary outcome + score, then ACF from an ordered numeric series. Survival and meta-analysis plots should be connected to their model workflows, not fabricated from arbitrary columns.
+
+
+### Chart configuration and rStats.js plot-data parity — verified CI #817
+
+- Latest tested branch head: c932932229eaf95c450bfb8f5e822f013d463e2a.
+- Group by None remains selectable. Numeric X/Y scales: linear, log, sqrt, symlog; log axes reject non-positive plotted values.
+- Scatter supports optional linear regression overlays and confidence bands, using rStats.js /tests lm() and /plot predictionBandData(); grouped fits are separate by category.
+- Histogram binning now uses /plot histPlotData(). Boxplot quartiles, whiskers, and outliers now use /plot boxplotData() for both overall and grouped plots. Observable Plot only renders these rows.
+- Eight locale translations and browser coverage were added.
+- CI run #817 (48918487765) is fully green: Node tests, production build, all 27 Playwright tests, artifact upload, and Pages deployment. Build job 150451499909 and deploy job 150451965447 succeeded.
+- Intermediate run #805 failed two browser assertions; both were addressed before #817. No outstanding test failures remain in the latest run.
+- Next: implement specialist ROC and ACF workflows with explicit, validated input contracts; keep survival and meta-analysis charts tied to their corresponding model fit workflows.
+
+
+### ROC chart workflow — verified CI #829
+
+- Latest ROC implementation commit: 05f0c0218935be8a839b034ccf529109198e0132.
+- Chart type ROC accepts a categorical binary outcome and numeric predictor. It validates exactly two observed levels, allows the user to choose the positive/case level and direction (auto, cases higher, cases lower), and displays the AUC.
+- Statistical fit: rStats.js /tests roc(response, predictor, options); plotting data: /plot rocPlotData(fit). Draws the curve, chance diagonal, and Youden-optimal point.
+- Labels/validation are localized across en, ja, zh, ko, es, de, fr, pt-BR. Browser coverage checks the workflow and Japanese labels.
+- CI run #829 (48919116223) fully green: Node tests, production build, browser tests, artifact upload, deployment. Build job 150453540235 and deploy job 150453868351.
+- Next: ACF/PACF from an explicitly chosen numeric series with a clear worksheet-order warning; then survival plots connected to fitted survival objects.
+
+
+### ACF/PACF chart workflows — PR validation passed
+
+- Commit: 58feaf137c98a76bc3ad02bb6a0c8952b2c531be.
+- ACF/PACF use rStats.js /timeseries acf()/pacf() and /plot acfPlotData(). UI includes maximum lag, ACF correlation/covariance type, and missing policy (fail/pairwise omission).
+- Shows observations used and warns that worksheet row order is treated as time order. ACF/PACF axes stay linear even if a previous chart had log scales selected.
+- Eight locales translated; browser tests cover ACF/PACF and Japanese UI.
+- PR validation run #844 (48919542892) passed Node tests, build, and browser tests (job 150455051013). Push run #843 (48919537735) is still pending, so do not claim Pages deployment for this commit yet.
+- Next: add CCF for two numeric series with the same explicit assumptions and input policy; then investigate survival plots tied to fitted survival objects.
+
+
+### ACF/PACF/CCF workflows — verified push CI #858
+
+- Latest feature commit: ee2debb0de40dc71eaf265d6aac0ba741d5cd918.
+- ACF/PACF use rStats.js /timeseries acf()/pacf() and /plot acfPlotData(); CCF uses ccf(x,y) for two distinct numeric series and the same plot-data adapter.
+- Controls: maximum lag, correlation/covariance where applicable, missing policy (fail/pairwise omission), observations-used summary. Worksheet row order is explicitly stated as time order; correlation charts keep linear axes even when other chart scales were previously selected.
+- All eight locales translated. Browser tests cover ACF, PACF, CCF, and Japanese controls.
+- Push CI run #858 (48919962880) fully green: Node tests, production build, 30 Playwright tests, Pages artifact upload, and deployment. Build job 150456734717, deploy job 150457247782. PR run #859 (48919968972) also passed all 30 browser tests.
+- Next: integrate survival plots with fitted survival-analysis result objects, using rStats.js survPlotData(); do not create survival curves from unvalidated arbitrary columns.
+
+
+### Kaplan–Meier survival analysis — verified push CI #902
+
+- Latest tested commit: 56d8f5e37c3bfee895fd89d86c24424c37e62160 (survival chart renderer accessibility fix).
+- New analysis-catalogue method: survival. GUI selects numeric time, numeric event status (0/1), optional categorical stratification, and survival-curve transformation (surv/event/cumhaz/cloglog).
+- Demo dataset now includes an explicit Event indicator; import defaults search event/status-named numeric variables first and avoid ID columns.
+- Validates non-negative numeric time, binary event status, and usable rows; rows missing time/status/selected group are omitted together.
+- Uses rStats.js survfit(time,status,{group}) and survPlotData(fit,{fun}); the component renders grouped step curves, confidence bands, censoring marks, and a risk table. Result summary includes per-stratum records, events, median confidence limits, and restricted mean.
+- All eight locales translated.
+- CI run #902 (48922171268) fully green: Node tests, build, 31 Playwright tests, Pages artifact upload, and deployment. Build job 150463781537; deploy job 150464266524.
+- Earlier browser failures were test selectors/timing only; final run verified the plot and risk table.
+- Next: Cox proportional-hazards model workflow (coxph) with covariate/formula controls and diagnostics, distinct from Kaplan–Meier estimation.
+
+
+### Cox proportional-hazards workflow — verified CI #939
+
+- Latest tested head: f1bfb11332596d7f58d0331c1203f5b218c3e540.
+- New catalogue method `coxph`, separate from Kaplan–Meier `survival`.
+- GUI controls: time, event status, covariates, optional strata, Efron/Breslow ties, confidence level, robust variance. Formula is generated from selections but remains directly editable.
+- The rStats.js formula parser rejects backtick-quoted names. The app therefore maps each worksheet variable to a stable formula alias v1…vN and displays the alias-to-column mapping; the formula frame uses identical keys. This preserves support for arbitrary worksheet column names without relying on unsupported quoting.
+- Fits via rStats.js coxph(); forest data via coxphForestData(). Dedicated component shows HR forest plot and coefficient/HR/CI/p table plus n/events.
+- Eight locales covered.
+- CI run #939 (48923848603) fully green: Node tests, build, all 32 Playwright tests, Pages artifact upload, deployment. Build job 150469384010; deploy job 150469770203.
+- Next: add cox.zph proportional-hazards diagnostics from the fitted Cox result, with test table and residual visualization.
+
+
+### Cox proportional-hazards diagnostics implementation — 2026-12-12
+
+- Added the missing `CoxphZphDiagnostics.vue` component referenced by `App.vue`. It renders scaled Schoenfeld residuals against transformed event time using Observable Plot, and a term/global score-test table (chi-square, df, p-value).
+- Displays diagnostic warnings and an explicit unavailable/error state; does not silently suppress coxZph failures.
+- Added translated labels and cautious interpretation guidance for all eight locales (en, ja, zh, ko, es, de, fr, pt-BR).
+- Added Playwright coverage for the Cox PH diagnostics plot, per-term/global table, and Japanese locale.
+- The initial CI failure on commit `e7eb5e6` was due to the imported component being absent. Node tests passed; Vite build failed at unresolved import. Corrected by commits `ba725f7` (component), `be5b7d7` (translations), `ccd52dd` (browser test), and `be2e24d` (correct expected row count: one covariate term plus GLOBAL).
+- Current branch head: `be2e24d0dbd80c4473b41a3aff0e9acb12d67a97`.
+- Verification is pending for this exact head. Do not claim the browser suite or Pages deployment passes until the latest push CI is inspected.
+
+Next: verify CI and fix any build/browser failures. If green, proceed to the next specialist analysis workflow with complete input and result contracts; maintain all eight locales and reference-based statistical validation.
+
+
+### Cox PH diagnostics browser-test correction — 2026-12-12
+
+- First verification on head `a7882f9`: Node tests and Vite build passed; Playwright found one test-only strict-mode issue because Observable Plot creates both a legend SVG and the chart SVG. The assertion now targets the final chart SVG (commit `c620670`).
+- No application runtime failure was reported by this run; all other browser assertions in the run completed without reported failure.
+- New exact-head CI is pending. Confirm browser suite, artifact upload, and Pages deployment before marking the milestone verified.
+
+
+### Cox diagnostics SVG accessibility correction — 2026-12-12
+
+- Second CI run on head `985259e`: Node tests and Vite build passed; the Cox diagnostics browser test reached the plot but found that the accessible role had been assigned to Observable Plot's wrapper rather than its nested chart SVG.
+- Corrected `CoxphZphDiagnostics.vue` to identify the actual final SVG (the plot may include a separate legend SVG) and apply `role=img` and the localized accessible label to that element. Commit: `6d25c40`.
+- Re-run full CI on the new branch head; browser suite and deployment remain unverified.
+
+
+### Cox proportional-hazards diagnostics — fully verified CI and deployment (2026-12-12)
+
+- Final tested implementation/documentation head: `a713c2b6a0576252551f0db23f02293dbe26d9a3`.
+- Corrected the chart accessibility handling by assigning the image role and localized accessible name to the actual chart SVG rather than Observable Plot's wrapper. The browser assertion targets the final SVG when a legend is present.
+- CI push run #968 (`48925889546`) fully passed: Node tests, Vite production build, all **33 Playwright tests**, Pages artifact upload, and deployment. Build job `150476155228`; deploy job `150476594148`.
+- The first run failed only on the browser test's strict locator/role assertion; the final run verifies the diagnostic table, plot, and Japanese labels. No remaining CI failures on this implementation head.
+- Cox PH assumption diagnostics are complete: rStats.js `coxZph()`, transformed-time scaled Schoenfeld residual plot, term/global score-test table, warnings/errors, and eight locales.
+
+Next: continue specialist workflows in dependency order. Prioritize a generalized linear model workflow with explicit family/link controls and formula editing, using the pinned rStats.js GLM API; include missing-data and response-family validation, native formatted output, and regression tests. Keep the API Workbench as the complete fallback surface.
+
+
+### Generalized linear model workflow — implementation in progress (2026-12-12)
+
+- Added a dedicated GLM catalogue entry and guided controls for numeric response, selected predictors, family, family-compatible link, formula builder, and directly editable formula with visible variable aliases.
+- Supported guided families: gaussian, binomial, quasibinomial, poisson, quasipoisson, Gamma, and inverse.gaussian. Family changes select a valid default link (identity, logit, log, inverse, or 1/mu^2 as appropriate). Advanced quasi-variance and negative-binomial shape specifications remain available through the full API Workbench rather than being flattened into an incomplete GUI.
+- Added response-contract checks: binomial/quasibinomial require both 0 and 1 only; Poisson/quasi-Poisson require non-negative integer counts; Gamma/inverse Gaussian require positive responses. Fits use rStats.js `glm()` with `naAction: 'omit'`; coefficient inference uses `glmSummary()`.
+- Added a dedicated results component with coefficient table, working-residual-versus-fitted plot, family/link, deviance, null deviance, residual df, AIC, iteration/convergence state, and warnings. It uses the rStats.js fit output; the residual plot is explicitly labeled as working residuals.
+- Added UI translations for all eight locales and Playwright coverage for formula generation, coefficient/diagnostic rendering, locale switching, family/link changes, and binomial response validation.
+- The GLM functions are exported from the pinned rStats.js `tests` area, not the separate `regression` area; the implementation calls them through the already-loaded core API. Do not add an unnecessary regression-area load.
+- Commits in this work unit include component `a7774ed`, catalogue `58db17e`, GLM translations `26f00ed` / `6956613`, main workflow `26ff924`, API area correction `035d613`, and browser coverage `6373e81` (additional fixes may follow).
+- Verification pending: run Node tests, Vite build, all Playwright tests, and Pages deployment on the final branch head before marking complete.
+
+Next: inspect the first full CI run and fix failures. After green, continue to the next specialist workflow, with formula/GUI parity and family-specific reference checks.
+
+
+### Generalized linear model workflow — verified CI and deployment (2026-12-12)
+
+- Final tested head: `3001881f70179fd79fd1e711ac66960fa2fddd17`.
+- CI push run #993 (`48926865372`) passed Node tests, Vite production build, all **35 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150479447961`; deploy job `150479874301`.
+- Verified the guided Gaussian identity-link model on the demonstration data, coefficient table, residual plot, Japanese labels, family-to-link changes, and binary-response validation.
+- The workflow uses the pinned rStats.js 1.44.0 `tests` entry point for `glm()` and `glmSummary()`; no separate regression-area load is needed. The API Workbench remains the universal surface for advanced GLM options and families not included in the guided form.
+- This milestone is complete and deployed.
+
+Next: add a dedicated meta-analysis workflow from study-level effect estimates and standard errors, with explicit model/method options and rStats.js-provided forest/funnel plot data. Preserve the API Workbench as the full advanced fallback; validate with deterministic reference examples before marking the method ready.
+
+
+### Meta-analysis workflow — implementation in progress (2026-12-12)
+
+- Added a dedicated Meta-analysis catalogue item and a synthetic eight-study example dataset (study label, log-effect estimate, standard error). Loading the example also refreshes defaults for the other analysis workflows.
+- Guided inputs select effect estimate, standard error, optional study labels, τ² estimator (REML, DL, PM, ML, SJ, HE, EB, HS), random-effects CI method (classic or Hartung–Knapp), confidence level, exponentiation for ratio measures, and prediction interval display.
+- The workflow uses rStats.js `metagen()`, `forestPlotData()`, and `funnelPlotData()`. Missing effect/SE pairs are omitted together; negative SEs are rejected; at least two studies with positive SEs are required. Ratio transformation is applied to the forest plot only; the funnel plot remains on the original effect scale and is labeled accordingly.
+- Results include common-effect and random-effects estimates, confidence intervals, p-values, prediction interval, τ², I², Cochran's Q, forest plot, study weights, and funnel plot. UI strings have been translated into all eight supported locales.
+- Added Playwright coverage for synthetic example loading, Hartung–Knapp selection, pooled/study tables, forest/funnel rendering, and Japanese localization.
+- Verification pending on the final head: Node tests, production build, full Playwright suite, Pages artifact, and deployment. Fix any failures before marking complete.
+
+
+### Meta-analysis workflow — verified CI and deployment (2026-12-12)
+
+- Final tested head: `9d74365b82bdfe517612e58111ff3fa579df4a99`.
+- CI push run #1048 (`48928233042`) passed Node tests, Vite production build, all Playwright browser tests (including the new meta-analysis path), Pages artifact upload, and GitHub Pages deployment. Build job `150483892352`; deploy job `150484380168`.
+- Verified synthetic study example, REML model, Q-profile/Jackson τ² interval selection, classic/Hartung–Knapp random-effects intervals, exponentiated forest plot, untransformed funnel plot, study weights, pooled estimates, prediction interval, heterogeneity statistics, and Japanese labels.
+- The workflow passes `methodTau`, `methodTauCi`, `methodRandomCi`, `level`, `levelMa`, `levelPredict`, and `levelHetstat` to rStats.js. Missing pairs are omitted together, negative SEs rejected, and at least two positive-SE studies required.
+- This milestone is complete and deployed.
+
+Next: expand the meta-analysis family with a guided network meta-analysis workflow using study-level treatment contrasts, reference treatment selection, rStats.js `netmeta()`, and `netgraphData()`. Verify the treatment graph and comparative estimates against deterministic synthetic data. Keep conventional meta-analysis and the full API Workbench intact.
+
+
+### Network meta-analysis workflow — implementation in progress (2026-12-12)
+
+- Added a dedicated network meta-analysis entry, a synthetic connected three-treatment/eight-study example, and guided controls for effect estimate, SE, treatment 1/2, study label, reference treatment, confidence level, and exponentiation of log effects.
+- Uses rStats.js `netmeta()` and `netgraphData()`; results show treatment-versus-reference common/random network estimates, confidence and prediction intervals, network graph, study/contrast/treatment counts, τ², I², total Q, within-design heterogeneity Q, and between-design inconsistency Q.
+- Validates positive SEs, distinct treatments, at least three treatments, reference membership, and complete study labels when a study-label column is selected. Maps disconnected-network errors to localized guidance. Same study labels must be reused for all contrasts from a multi-arm study.
+- Exponentiation is applied only to effect estimates and their intervals; heterogeneity statistics remain on their original scale. All UI messages are localized in eight supported languages.
+- Added Playwright coverage for the synthetic connected network, treatment comparison table, network graph, and Japanese localization.
+- Verification pending on the final head: Node tests, production build, all Playwright tests, Pages artifact, and deployment. The API Workbench remains the advanced fallback for netrank, netsplit, netleague, and other network-meta functions.
+
+
+### Network meta-analysis workflow — verified CI and deployment (2026-12-12)
+
+- Final tested implementation head: `c229b10819eacec88fcad842a5e6cba883c9a19a`.
+- CI push run #1086 (`48929392425`) passed Node tests, Vite production build, **37/37 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150487644220`; deploy job `150488033422`.
+- The first browser run exposed only an ambiguous sidebar locator: the conventional Meta-analysis search result also matched Network meta-analysis. The test now selects the exact conventional item; both conventional and network meta-analysis tests pass.
+- Verified the synthetic three-treatment/eight-study connected network, reference-treatment comparison matrix, common/random estimates, confidence and prediction intervals, treatment graph, exponentiated log effects, and Japanese labels. The disconnected-network error is mapped to localized guidance.
+- This milestone is complete and deployed. The conventional meta-analysis workflow remains intact.
+
+Next: continue expanding specialist workflows and verify each with deterministic examples. Candidate follow-on: meta-regression (moderators and meta-regression coefficients) or additional network-meta diagnostics (netrank, netsplit, league tables); advanced functions remain accessible in the API Workbench.
+
+
+### Network meta-analysis diagnostics — verified and deployed (2026-12-12)
+
+- Added treatment ranking with rStats.js `netrank()` (P-scores); users explicitly choose whether smaller or larger effects are desirable. Scores are ranked descending, with the direction passed to the library rather than recomputed in the UI.
+- Added node-splitting diagnostics via `netsplit()`: direct and indirect estimates, their difference and confidence interval, p-value, and direct-evidence proportion for each treatment pair.
+- Added a league table via `netleague()`: lower triangle shows network estimates and upper triangle direct estimates. The table is explicitly labeled as log-effect scale and remains untransformed even when ratio estimates elsewhere are exponentiated.
+- Extended the network result component and all eight supported locales. Added Playwright assertions for treatment rankings, node-splitting rows, league-table rows, and Japanese labels.
+- Fixed the E2E table selector to scope the reference-treatment estimates separately from the newly added tables.
+- Final verified head: `166fb29c4a676964ecd232d8bfcd4c9a51b66b9f`. CI run #1102 (`48931720537`) passed Node tests, production build, all Playwright browser tests, Pages artifact upload, and GitHub Pages deployment.
+- The network meta-analysis expansion is complete and deployed.
+
+Next: add a guided meta-regression workflow for study-level moderators. Begin with one continuous moderator, using `metagen()` plus `metareg()`; expose the coefficient estimate, SE, confidence interval, p-value, residual heterogeneity, omnibus moderator test, and R-squared heterogeneity explained. Keep categorical/multiple moderators and the full option surface in the API Workbench until their design matrix and contrast handling are explicitly supported.
+
+
+### Continuous meta-regression workflow — verified and deployed (2026-12-12)
+
+- Added a guided meta-regression catalogue entry and a nine-study synthetic example with one continuous study-level moderator.
+- GUI selects effect estimate, standard error, and moderator; offers REML, DL, PM, ML, SJ, HE, EB, HS heterogeneity estimators; offers classic or Hartung–Knapp coefficient inference; and optionally exponentiates coefficient estimates and confidence intervals for log-ratio effects.
+- Uses rStats.js `metagen()` to create the study-level meta-analysis and `metareg()` for the moderator model. The workflow requires at least three complete studies, positive standard errors, and a moderator with at least two distinct values; missing effect/SE/moderator rows are omitted jointly.
+- Results display intercept and moderator coefficients, SEs, z statistics, 95% CIs, p-values, residual heterogeneity QE/QEp, omnibus moderator QM/QMp, tau², I², and R² (percentage of between-study heterogeneity explained). R² is explicitly distinguished from patient-level outcome variance explained.
+- Categorical and multiple moderators remain in the API Workbench; this guided form deliberately supports one continuous moderator rather than inventing unverified contrast coding.
+- Added eight-language UI translations and Playwright coverage. The first browser run found that the main Run button's enabled-section guard omitted `meta-regression`; fixed the guard and reran the full suite.
+- Final verified head: `fc64e891293f3fa02145e5a8a758f061cbca2e65`. CI run #1131 (`48932692804`) passed Node tests, Vite production build, **38/38 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. The new meta-regression browser test passed in 794 ms.
+- This meta-regression milestone is complete and deployed.
+
+Next: add a guided categorical subgroup-analysis workflow using rStats.js `metaSubgroup()`, with a categorical study-level subgroup, subgroup pooled estimates, within-subgroup heterogeneity, and between-subgroup Q tests. Keep the full callback/refit and advanced options in the API Workbench.
+
+
+### Categorical subgroup meta-analysis — verified and deployed (2026-12-12)
+
+- Added a guided subgroup meta-analysis catalogue entry and a nine-study synthetic dataset with three categorical study-level subgroups.
+- GUI selects effect estimate, standard error, and a distinct nominal/ordinal subgroup variable; offers the same eight τ² estimators used by the conventional meta-analysis, classic/Hartung–Knapp inference, a common-τ²-across-subgroups option, and optional exponentiation of pooled log-ratio estimates.
+- Uses rStats.js `metagen()` for the overall model and `metaSubgroup()` for subgroup fits, within-subgroup Q, and between-subgroup common/random Q tests. The subgroup refit callback uses the original study indices supplied by rStats.js; no subgroup pooling formula is reimplemented in the UI.
+- Missing effect/SE/subgroup rows are omitted jointly; included standard errors must be positive and at least two non-empty subgroups are required. The result table displays subgroup counts, common/random pooled estimates and SEs, τ², and within-subgroup Q; diagnostics show between-subgroup Q, df, and p-values.
+- Added an explicit interpretation note that subgroup differences are observational and do not establish causal effect modification. Translations cover all eight supported locales.
+- Added Playwright coverage for all three subgroup rows, between/within subgroup tests, and Japanese localization. The new test passed in 658 ms.
+- Final verified head: `c2b742b942452924e8c7167e19f1ecc21f0ca8ee`. CI run #1149 (`48933152092`) passed Node tests, Vite production build, **39/39 Playwright tests**, Pages artifact upload, and GitHub Pages deployment.
+- This subgroup-analysis milestone is complete and deployed.
+
+Next: extend the meta-analysis family with publication-bias diagnostics (Egger/Begg/Thompson tests via `metabias()`) and optionally trim-and-fill via `trimfill()`. Expose method-specific input requirements and avoid presenting funnel asymmetry tests as proof of publication bias.
+
+
+### Publication-bias diagnostics and trim-and-fill — verified and deployed (2026-12-12)
+
+- Added a guided publication-bias diagnostics entry for continuous effect estimates and positive standard errors. Supports Egger regression, Begg rank correlation, and Thompson regression tests via rStats.js `metabias()`.
+- Optional Duval–Tweedie trim-and-fill sensitivity analysis via `trimfill()`, with automatic/left/right filling side and a positive integer iteration limit. Displays estimated number of filled studies and common/random pooled estimates with confidence intervals.
+- Test statistics, degrees of freedom, p-values, and method-specific estimate/uncertainty are displayed. The Begg output label explicitly distinguishes its standard deviation from a standard error.
+- The UI explicitly warns that funnel asymmetry does not prove publication bias, that few studies reduce test power, and that trim-and-fill is a sensitivity analysis rather than a method to recover the true effect. Harbord and Peters require 2×2 counts and remain in the API Workbench.
+- Added eight-language translations and Playwright coverage for Egger, Begg, trim-and-fill, and Japanese localization.
+- Final verified head: `67747c4af76809521fe4b2a1ab07579b7f7bd5d9`. CI run #1170 (`48933757285`) passed Node tests, production build, **40/40 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Publication-bias browser test passed in 855 ms; the follow-up localization assertion also passed.
+- This publication-bias milestone is complete and deployed.
+
+Next: implement guided influence diagnostics for conventional meta-analysis using `metainf()` and `baujat()`, showing leave-one-out pooled estimates and each study's influence on heterogeneity and pooled effect. Keep advanced diagnostics and options available in the API Workbench.
+
+
+### Meta-analysis influence diagnostics — verified and deployed (2026-12-12)
+
+- Added guided leave-one-out and Baujat diagnostics for continuous-effect meta-analysis.
+- Uses rStats.js `metainf()` for each leave-one-study-out pooled estimate, confidence interval, p-value, τ², and I². Users choose common-effect or random-effects pooling and can select the heterogeneity estimator and classic/Hartung–Knapp inference.
+- Uses rStats.js `baujat()` for each study's contribution to Cochran's Q and influence on the common-effect estimate. Displays the Baujat scatter plot plus the exact coordinates in a table; the UI explicitly warns that influential points are review prompts, not automatic exclusion criteria.
+- Study labels are carried through to both diagnostics. Requires at least three complete studies with positive standard errors.
+- Added eight-language translations and Playwright coverage for eight leave-one-out rows, eight Baujat coordinates, plot accessibility, and Japanese localization.
+- Final verified head: `6c27ed9a7dc98e1b7c7a4a2c4d8c0e7b13a4f881`. CI run #1192 (`48934530344`) passed Node tests, production build, **41/41 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Influence diagnostics browser test passed in 1.0 s.
+- This influence-diagnostics milestone is complete and deployed.
+
+Next: add cumulative meta-analysis via `metacum()`, with explicit study ordering (worksheet order by default, optional ascending order variable), common/random pooled estimates, and cumulative confidence intervals. Make the ordering assumption visible because cumulative estimates depend on study order.
+
+
+### Cumulative meta-analysis — verified and deployed (2026-12-12)
+
+- Added cumulative meta-analysis using rStats.js `metacum()`, with common-effect or random-effects pooling, the existing τ² estimator and classic/Hartung–Knapp inference controls, and optional exponentiation of pooled log-ratio estimates.
+- Study order is explicit: worksheet row order by default, or ascending order by a selected variable (numeric ascending, text/date-like values using natural locale-aware ordering). The selected study labels are carried into each cumulative step.
+- Displays the cumulative estimate, SE, confidence interval, p-value, τ², and I² at each step, plus an overall estimate and an accessible SVG trajectory with confidence intervals.
+- The interface warns that intermediate cumulative estimates depend on study order while the final estimate does not. Requires at least two complete studies with positive standard errors.
+- Added eight-language translations and Playwright coverage for variable-based ordering, all eight cumulative rows, plot accessibility, and Japanese localization.
+- Final verified head: `6f7fdda6c8d613d65ec56b3bdfc9367a2bc49953`. CI run #1207 (`48934994994`) passed Node tests, production build, **42/42 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Cumulative meta-analysis browser test passed in 684 ms.
+- This cumulative-analysis milestone is complete and deployed.
+
+Next: expand the time-series analysis family with a guided ARIMA workflow. Inspect rStats.js time-series API and forecast semantics first; expose explicit observation order/frequency, model order and seasonal options, residual diagnostics, and prediction intervals. Do not infer a time index or seasonal frequency from arbitrary worksheet rows without making the assumption visible.
+
+
+### Seasonal ARIMA forecasting — verified and deployed (2026-12-12)
+
+- Added a guided ARIMA workflow using the lazy-loaded rStats.js `/timeseries` entry point. This keeps the large time-series module out of the initial core bundle and loads it only when needed.
+- Supports explicit non-seasonal `(p,d,q)` and seasonal `(P,D,Q)[frequency]` orders; CSS-ML/ML/CSS estimation; observation frequency; forecast horizon; prediction interval level; mean/drift controls; automatic Box-Cox lambda; and back-transform bias adjustment.
+- Users may select an optional ordering variable; otherwise worksheet row order is used. Sorting preserves missing-value time positions rather than dropping gaps. Seasonal terms require frequency above one, and automatic Box-Cox requires positive observed values.
+- Uses rStats.js `forecastArima()`, `forecastFromArima()`, and `forecastPlotData()`. Results display model fit criteria (AICc, BIC, log-likelihood), innovation variance, convergence code, coefficient estimates/SEs, forecast table and prediction intervals, plus an accessible observed/forecast plot.
+- Added a deterministic 48-month synthetic example and eight-language UI translations. The initial integration exposed that time-series is a separate rStats.js entry point rather than part of the default core API; added a dedicated lazy loader. The remaining test failure was an assertion against visible text instead of the SVG's accessible label and was corrected.
+- Final verified head: `475d332f78b79f9809e1efa19011724d065c925e`. CI run #1232 (`48936414684`) passed Node tests, production build, **43/43 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Seasonal ARIMA browser test passed in 1.0 s.
+- This manual seasonal ARIMA milestone is complete and deployed.
+
+Next: extend the same workflow with automatic model selection via rStats.js `autoArima()`, exposing the information criterion, stepwise/exhaustive search, search bounds, differencing tests, and a concise model-search trace. Keep manual orders available as the current mode.
+
+
+## Automatic ARIMA model selection — verified checkpoint (2026-12-12)
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains draft and unmerged. Never modify/push `main`; do not merge PR #1 without explicit authorization.
+- Verified branch head: `d79a389eab902bb6f8ec0d9ac8060eddc5243f61`.
+- Automatic ARIMA uses rStats.js 1.44.0 `/timeseries` `autoArima()`; GUI exposes information criterion, stepwise/exhaustive search, model/search bounds, differencing limits/tests, stationary/mean/drift controls, and Box–Cox options. Manual ARIMA remains intact.
+- Results expose the engine's model search trace; no model selection algorithm is duplicated in Studio.
+- Latest push CI run `48937103253` succeeded, including Node tests, Vite production build, Playwright browser suite, Pages artifact upload, and deployment. Build job `150512986957`; deploy job `150513441071`.
+- Progress record updated in the same branch after this verification.
+
+### Next autonomous task
+
+Audit the pinned rStats.js 1.44.0 time-series API inventory and capability matrix. Select the next coherent workflow only after confirming its public function signatures, result shapes, missing-data behavior, and native plot-data support. Preserve the API Workbench as the advanced fallback, all eight locales, the browser-local data boundary, and method-specific reference/browser tests.
+
+
+## Time-series API audit — next implementation target
+
+The pinned rStats.js time-series inventory includes `ets`, `forecastEts`, `forecastPlotData`, `accuracy`, `tsCV`, `checkresiduals`, `stl`, and `mstl`. The next guided workflow selected is ETS:
+
+- `ets()` fits/selects an exponential-smoothing state-space model; the fit exposes the selected model/specification, smoothing parameters and states, fitted values, residuals, information criteria, and warnings.
+- `forecastEts()` supplies point forecasts and prediction intervals; `forecastPlotData()` should remain the source of forecast plot layers.
+- Preserve automatic letter-based model selection and allow explicit model letters only when the input contract is valid. Multiplicative components need positive observations; do not silently coerce or discard invalid values.
+- Verify the exact pinned 1.44.0 declarations and missing-value semantics before implementing. Do not expose fixed smoothing parameters as if they were estimated defaults.
+- Keep the guided controls concise and retain the API Workbench as the lossless advanced surface.
+
+After ETS, consider residual diagnostics and forecast accuracy/cross-validation workflows using the corresponding rStats.js APIs.
+
+
+## Guided ETS forecasting — verified checkpoint (2026-12-12)
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains draft and unmerged. Never modify/push `main`; do not merge PR #1 without explicit authorization.
+- Verified source head: `1cd2135a9927930a011f16f7a5484c7bc24e2dce`; documentation updates follow this source checkpoint.
+- Guided ETS uses rStats.js 1.44.0 `ets()`, `forecastEts()`, and `forecastPlotData()`. It exposes all valid model codes, damping, selection/estimation criteria, additive/multiplicative constraints, Box–Cox, optional fixed smoothing parameters, and forecast simulation settings.
+- Default model search is bounded (`ZZN`) for responsiveness; full automatic component selection (`ZZZ`) remains selectable. Positive-data validation protects fixed multiplicative components and Box–Cox.
+- Browser results include the native forecast plot, interval table, fit criteria, smoothing parameters, and warnings. rStats.js `format()` remains authoritative; all eight locales are supported.
+- Node tests, Vite build, 44/44 Playwright tests, Pages artifact upload, and GitHub Pages deployment passed in run `48940870523`. Build job `150525254582`; deploy job `150525705148`.
+- ETS is complete and deployed. Manual/automatic ARIMA and earlier workflows remain intact.
+
+### Next autonomous task
+
+Audit and implement guided residual diagnostics using the pinned `checkresiduals()`, ACF/PACF, and `accuracy()` APIs. Confirm signatures, result shapes, and missing-data behavior from the published rStats.js 1.44.0 declarations/docs. Keep calculations in rStats.js, retain the API Workbench for advanced functions, and add reference Node tests plus localized Playwright coverage.
+
+
+## ETS residual diagnostics — verified checkpoint (2026-12-12)
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains draft and unmerged. Never modify/push `main`; do not merge PR #1 without explicit authorization.
+- Verified source head: `becdf22793adee3c60874fcdbfc5284eb99e5ea9`; documentation updates follow this checkpoint.
+- ETS results now include rStats.js `checkresiduals()`, `acf()`, `pacf()`, and `accuracy()`. Displays Ljung–Box statistic/df/p/lag, in-sample ME/RMSE/MAE/MAPE/MASE/ACF1, and residual ACF/PACF plots. Missing-value behavior remains the library's: pairwise for ACF/PACF and trimming/interpolation for Ljung–Box.
+- Node tests, Vite build, 44/44 Playwright tests, Pages artifact upload, and GitHub Pages deployment passed in run `48941399965`. Build job `150526996173`; deploy job `150527420495`.
+- ETS forecasting and residual diagnostics are complete and deployed.
+
+### Next autonomous task
+
+Implement rolling-origin forecast validation using rStats.js `tsCV()` and `accuracy()`. Confirm the callback contract and early-origin/failure behavior from the pinned 1.44.0 source/docs. Keep all fitting and scoring in rStats.js; provide concise model/horizon/window controls and localized metrics, with reference Node tests and Playwright coverage.
+
+
+## Rolling-origin ETS validation — verified checkpoint (2026-12-12)
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains draft and unmerged. Never modify/push `main`; do not merge PR #1 without explicit authorization.
+- Verified source head: `b9938abbddc6bc6155509b8f4aa8f8311c47b7a7`; documentation updates follow this checkpoint.
+- Guided rolling-origin validation uses rStats.js `tsCV()` and `accuracy()`. The callback refits ETS at each eligible origin using only the training prefix. Early origins return missing forecasts; failed fits are left missing. Horizon-specific ME/RMSE/MAE/MAPE/MASE are calculated by rStats.js, with MASE scaled from the initial training window.
+- GUI exposes series/order, frequency, horizon, initial window, ETS model code, damping, information criterion, Box–Cox, additive-only and admissibility controls. Results show forecast count, RMSE by horizon, and a localized accuracy table.
+- Node tests, Vite build, 45/45 Playwright tests, Pages artifact upload, and GitHub Pages deployment passed in run `48941973160`. Build job `150528870578`; deploy job `150529248791`.
+- Rolling-origin ETS validation is complete and deployed.
+
+### Next autonomous task
+
+Implement guided seasonal decomposition using rStats.js `stl()` and/or `mstl()`. Confirm minimum series length, missing-value handling/interpolation, and full public options from pinned 1.44.0 source/docs. Expose STL windows, degrees, jumps, robust iterations and seasonal period in GUI; render observed/seasonal/trend/remainder components. Keep all decomposition calculations in rStats.js and add Node plus Playwright coverage.
+
+
+## STL/MSTL seasonal decomposition — verified checkpoint (2026-12-12)
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains draft and unmerged. Never modify/push `main`; do not merge PR #1 without explicit authorization.
+- Verified source head: `552cb6aa3e4d19164a019f25044b1bbd41044649`; documentation updates follow this checkpoint.
+- Guided decomposition uses rStats.js `stl()` and `mstl()`. MSTL handles missing values via library interpolation; STL requires complete data and a series longer than two seasonal periods.
+- STL GUI exposes every public option: s/t/l windows, degrees, jumps, robust flag, inner/outer iterations. MSTL exposes frequency, sWindow and robust. Results render observed, seasonal, trend, remainder and STL robustness weights.
+- Node tests, Vite build, 46/46 Playwright tests, Pages artifact upload, and GitHub Pages deployment passed in run `48942661328`. Build job `150531498695`; deploy job `150531925066`.
+- STL/MSTL decomposition is complete and deployed.
+
+### Next autonomous task
+
+Implement stationarity and differencing guidance using rStats.js `ndiffs()` and `nsdiffs()`. Verify tests/options and short-series/missing-value behavior in the pinned 1.44.0 API. Expose KPSS/ADF/PP and seasonal tests, maximum differencing, and return the library's suggested d/D without reimplementing tests. Add Node and localized Playwright coverage.
+
+
+## Stationarity and differencing — verified checkpoint (2026-12-12)
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains draft and unmerged. Never modify/push `main`; do not merge PR #1 without explicit authorization.
+- Verified source head: `515e0a9666eb37ce76fd75e42f2a2dbc71c2228d`; documentation updates follow this checkpoint.
+- Guided analysis uses rStats.js `ndiffs()` (KPSS/ADF/PP, alpha, level/trend, max d) and `nsdiffs()` (seasonal strength/OCSB, max D). Missing observations are omitted by the library tests; gaps are not interpolated. At frequency 1, seasonal differencing is skipped.
+- Results display d/D suggestions, tests, omitted-missing counts and interpretation caveats. The user can explicitly apply d/D/frequency/data columns to the manual ARIMA form; this changes no fitted model automatically.
+- Node tests, Vite build, 47/47 Playwright tests, Pages artifact upload, and GitHub Pages deployment passed in run `48943858566`. Build job `150534979357`; deploy job `150535282759`.
+- Stationarity/differencing guidance is complete and deployed.
+
+### Next autonomous task
+
+Extend rolling-origin validation to ARIMA. Audit pinned rStats.js `forecastArima()`, `autoArima()`, and their forecasting result APIs. Integrate them as selectable callback model families for `tsCV()`, keeping all fitting and accuracy calculations in rStats.js. Add manual/automatic model options, seasonal orders, reference Node tests, and localized Playwright coverage.
+
+
+## Manual ARIMA rolling-origin validation — verified checkpoint (2026-12-12)
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains draft and unmerged. Never modify/push `main`; do not merge PR #1 without explicit authorization.
+- Verified source head: `ec036c8277f8f43410bb0e10e58f95030a837e60`; documentation updates follow this checkpoint.
+- Rolling-origin validation now supports ETS and manual ARIMA. ARIMA uses rStats.js `forecastArima()` plus `forecastFromArima()` inside `tsCV()`; it exposes p/d/q, P/D/Q, method, mean/drift, frequency, horizon, and initial window.
+- ARIMA CV requires complete data; ETS CV retains its missing-value support. Horizon-specific metrics are scored by rStats.js `accuracy()`.
+- Node tests, Vite build, 47/47 Playwright tests, Pages artifact upload, and GitHub Pages deployment passed in run `48944430048`. Build job `150536812122`; deploy job `150537265650`.
+- Manual ARIMA rolling-origin validation is complete and deployed.
+
+### Next autonomous task
+
+Add automatic ARIMA rolling-origin validation using rStats.js `autoArima()` and `forecastFromArima()`. Bound each origin's search by default and expose the information criterion, stepwise/exhaustive mode, model count/order bounds, unit-root and seasonal tests, stationary constraint, and mean/drift permissions. Verify runtime, short-prefix failures, and the resulting `tsCV()` missing rows; add Node and localized browser tests.
+
+
+## Automatic ARIMA rolling-origin validation — verified checkpoint (2026-12-12)
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains draft and unmerged. Never modify/push `main`; do not merge PR #1 without explicit authorization.
+- Verified source head: `7bfa2d110670b964a1470389c835f4d3a62dd5a8`; this documentation checkpoint follows the implementation and verification.
+- Rolling-origin validation now supports ETS, manual ARIMA, and automatic ARIMA. Automatic mode calls rStats.js 1.44.0 `autoArima()` at each origin, then `forecastFromArima()`; all fitting and forecasting remain in the engine.
+- Search is bounded by default. GUI exposes AICc/AIC/BIC, stepwise/exhaustive selection, model count, nonseasonal/seasonal order bounds, differencing limits and tests, alpha, stationary restriction, mean/drift permissions, and Box–Cox.
+- rStats.js `tsCV()` catches a failed origin fit/forecast and records missing forecasts for that origin. The UI separately leaves early origins missing until the configured initial window. The initial fit supplies the MASE scale; `accuracy()` calculates horizon-specific metrics.
+- The result explicitly identifies automatic model selection, and that label remains reactive when switching among the eight supported locales. Node tests cover bounded automatic selection, forecast shape, horizon accuracy, and failed-origin behavior; Playwright covers automatic mode and Japanese localization.
+- GitHub Actions run `48946737449` (build, Node tests, Vite build, browser suite, Pages artifact, deployment) succeeded. Run `48946741254` also passed the build and browser suite; its deploy job was correctly skipped for the pull-request event.
+- Automatic ARIMA rolling-origin validation is implemented and deployed.
+
+### Next autonomous task
+
+Add guided ARIMA residual diagnostics to the ARIMA forecasting result. Use the pinned rStats.js 1.44.0 `checkresiduals()`, `armaCoefficients()`, `acf()`, `pacf()`, and `accuracy()` APIs. Confirm the model degrees-of-freedom contract and residual missing-value behavior; render Ljung–Box results, in-sample accuracy, and ACF/PACF plots. Do not recalculate any diagnostic statistic in Studio. Add reference Node tests and localized Playwright coverage.
+
+
+## ARIMA residual diagnostics — verified checkpoint (2026-12-12)
+
+- Verified implementation head: `1d86f5ab6e58e207c72732176be5bc5bea05e8f0`.
+- ARIMA results now include Ljung–Box diagnostics, in-sample forecast accuracy, residual ACF, and residual PACF. All numerical results are produced by the pinned rStats.js 1.44.0 engine.
+- The Ljung–Box test uses `checkresiduals()` with ARMA degrees of freedom calculated from the first four `fit.arma` entries (p + q + P + Q). The internal `armaCoefficients()` helper is not exported by the public timeseries entry point, so Studio deliberately does not import it.
+- Accuracy uses `accuracy({ y: fit.series, fitted: fit.fitted }, { frequency })`. ACF/PACF use the fitted residuals with `naAction: 'pass'`; the engine's missing-pair policy is preserved. Diagnostic failures are isolated so they do not discard an otherwise successful forecast.
+- Node coverage checks the Ljung–Box df, in-sample accuracy, ACF/PACF lengths, and a seasonal ARIMA fixture with finite residual correlation values. Playwright verifies both charts, diagnostic labels, and Japanese localization.
+- GitHub Actions run `48947497861` passed Node tests, Vite build, browser tests, Pages artifact upload, and deployment. Run `48947501227` also passed Node tests, build, and browser tests.
+- ARIMA residual diagnostics are implemented and deployed.
+
+### Next autonomous task
+
+Build a forecast benchmark/comparison workflow. Audit the pinned rStats.js 1.44.0 signatures for `meanf`, `rwf`, `naive`, `snaive`, `ses`, `holt`, `hw`, `thetaf`, `stlf`, `accuracy`, and `dmTest`. Provide a GUI to select baseline methods, training/holdout split, seasonal frequency, forecast horizon, and method-specific options. Keep all model fitting, forecasts, accuracy, and Diebold–Mariano tests in rStats.js; show horizon-aware comparisons and clearly handle methods that cannot fit the selected data.
+
+
+## Rolling-origin baseline forecast comparison — verified checkpoint (2026-12-12)
+
+- Verified implementation head: `e3bc497843c513688efddafb78d692df1030b8b7`.
+- Added a dedicated comparison workflow for `meanf`, `rwf`, `naive`, `snaive`, `ses`, `holt`, `hw`, `thetaf`, and `stlf`. Each method is refitted at every rolling origin using the same initial window; future forecasts and prediction intervals are also shown.
+- Method-specific GUI options include drift, SES alpha and initialization, Holt damping/exponential trend, Holt–Winters seasonal type/damping/initialization, frequency, horizon, and interval level.
+- Per-horizon accuracy is calculated by rStats.js `accuracy()`; model comparisons use rStats.js `dmTest()` with the selected reference, alternative, and loss power. The DM test receives the longest consecutive common finite error segment, avoiding compression of internal gaps; it is skipped when the common segment is too short for the requested lead.
+- Rolling errors are produced by rStats.js `tsCV()`. Failed model fits remain missing at their origins; one method's failure does not abort other methods. The result reports partial/unavailable methods and warnings.
+- Added a localized synthetic monthly example and translated controls/results across all eight supported locales.
+- Node tests exercise all nine forecast methods, rolling-origin errors, horizon-specific accuracy, and DM comparisons. Playwright covers the full workflow and Japanese localization.
+- GitHub Actions run `48948634442` passed Node tests, Vite build, browser suite, Pages artifact upload, and deployment. Run `48948639566` passed the pull-request build and browser suite (deployment skipped as expected).
+- Forecast model comparison is implemented and deployed.
+
+### Next autonomous task
+
+Audit and implement spectral analysis for time-series data. Start with the pinned rStats.js 1.44.0 `spec.pgram()` and `spectrum()` declarations and implementation. Expose all documented options in the GUI (including taper, detrending, demeaning, smoothing spans, fast/FFT choice, and log/plot settings where supported), plot the returned spectrum using engine-provided data, and report dominant frequencies/periods without recalculating spectral statistics in Studio.
+
+
+## Spectral analysis — verified checkpoint (2026-12-12)
+
+- Added a spectral-analysis workflow using the pinned rStats.js 1.44.0 APIs: `specPgram()`, `spectrum(method: "ar")`, `cpgram()`, and `kernel()`.
+- Periodogram controls expose frequency (including fractional values), taper, zero padding, fast FFT length, demeaning, detrending, all four missing-value actions, and smoothing via raw periodogram, spans, Daniell/modified-Daniell/Dirichlet/Fejér kernels, or custom symmetric coefficients.
+- AR-spectrum controls expose estimator (Yule–Walker, Burg, OLS, MLE), order including AR(0) or automatic selection, and number of frequency points.
+- Multiple numeric series can be analyzed together with pairwise squared coherency and phase. Cumulative periodograms are computed separately per selected series. Dominant frequency and reciprocal period are reported from the engine's spectral density.
+- Results visualize density, coherence, phase, and cumulative periodogram confidence bands. Log scaling is a presentation-only transform; all spectral estimates come from rStats.js.
+- The cumulative-periodogram UI explicitly notes the engine's missing-value behavior (dropping missing observations). For `specPgram`, the four `naAction` choices are passed through unchanged.
+- Added deterministic two-series monthly example, unit tests for periodogram, kernel smoothing, AR spectrum, cumulative periodogram, and missing-value policies, plus Playwright coverage for multivariate output and Japanese localization.
+- Fixed the run-button allowlist so the new analysis can execute. GitHub Actions run `48950028682` passed Node tests, production build, browser suite, Pages artifact upload, and deployment. Run `48950032801` passed PR checks with deployment skipped.
+- Verified branch head: `28da3f37820106758964a26bbbf13cecdcf7f277`. Spectral analysis is deployed.
+
+### Next autonomous task
+
+Extend forecast model comparison with Croston-family intermittent-demand forecasting. Audit and expose the exact `croston()` options (including method type `croston` / `sba` / `sbj`, alpha, horizon, and intervals), validate nonnegative demand data, isolate failures within rolling-origin evaluation, add a sparse/intermittent synthetic example, and test the bias-corrected variants. Do not treat ordinary continuous-series accuracy as a substitute for an intermittent-demand example.
+
+
+## Croston-family intermittent-demand comparison — verified checkpoint (2026-12-12)
+
+- Added Croston, SBA, and SBJ as selectable methods in the rolling-origin forecast comparison. The three GUI choices call the pinned rStats.js 1.44.0 `croston()` API with `type: "croston"`, `"sba"`, or `"sbj"`; the shared smoothing parameter alpha is configurable from 0 to 1.
+- Exposed the common forecast horizon and included each variant in the same rolling-origin `tsCV()`, per-horizon `accuracy()`, and pairwise Diebold–Mariano comparison workflow as the existing baseline methods.
+- Croston has a strict data guard in Studio: all observations must be present, finite, and non-negative; at least two non-zero demands must occur in the full series and in the initial training window. Rolling origins where the training data do not yet contain two demands are naturally isolated by rStats.js `tsCV()` as missing forecasts rather than aborting other origins.
+- The rStats.js Croston API returns point forecasts only and has no prediction-interval output. The results table leaves interval cells blank and displays an explicit localized note; Studio does not fabricate intervals.
+- Added a deterministic 60-month intermittent-demand dataset with sparse non-zero demand events, a dedicated load-example action, and a comparison preset using naive + all three Croston variants.
+- Added unit tests for the Croston/SBA/SBJ correction factors, alpha boundaries, insufficient demand, missing input, constant multi-step forecasts, and rolling-origin error isolation. Added Playwright coverage for all three methods, interval disclosure, and Japanese localization.
+- Translated new controls, validation guidance, and interval disclosure into all eight supported locales.
+- GitHub Actions run `48951379246` passed PR Node tests, production build, and browser suite. Push run `48951375816` passed the same checks and GitHub Pages deployment.
+- Verified implementation head before this documentation update: `42f1022eee4fb6e8ffdd0d21c0d7b058a9c296d8`. Croston-family intermittent-demand comparison is deployed.
+
+### Next autonomous task
+
+Add the rStats.js `tslm()` trend/season regression forecast to the rolling-origin comparison. Audit its exact options and returned forecast method, expose trend and seasonal-dummy toggles plus frequency, preserve prediction intervals from `fit.forecast()`, and handle missing observations / singular seasonal designs as method-specific failures. Add a deterministic trend-plus-season synthetic example and test the fitted/forecast contracts and horizon-specific comparison.
+
+
+## TSLM trend/season regression forecasting — verified checkpoint (2026-12-12)
+
+- Added `tslm` to the shared rolling-origin model comparison using the pinned rStats.js 1.44.0 `tslm()` API. Each fold fits a regression model and calls the returned `fit.forecast(h, [level])` method; forecasts and prediction intervals are preserved from the engine.
+- GUI exposes the documented TSLM options: frequency (shared comparison setting), linear trend on/off, and seasonal dummy effects on/off. Seasonal TSLM is rejected when frequency is 1 or below; method-specific rank/fit errors are isolated by `tsCV()` and the direct forecast failure is reported independently.
+- Added a deterministic 60-month trend-plus-season series and a dedicated example preset comparing `meanf`, `naive`, and `tslm`.
+- Added tests for full trend-plus-season coefficients, trend-only and season-only specifications, invalid seasonal frequency, prediction intervals, and rolling-origin horizon accuracy / DM comparison.
+- Added Playwright coverage for the TSLM preset, six future forecasts with lower/upper intervals, and localization. Updated the baseline comparison fixture for the additional default model.
+- All new TSLM guidance and controls are translated across the eight supported locales.
+- GitHub Actions run `48952318738` passed PR Node tests, Vite build, and browser suite. Push run `48952315386` passed the same checks and GitHub Pages deployment.
+- Verified implementation head before this documentation update: `bb1559d82cae08a1b38afdbe5b765a8401e2e09d`. TSLM comparison is deployed.
+
+### Next autonomous task
+
+Extend rolling-origin comparison to the existing ETS model family. Audit `ets()` and `forecastEts()` options and fit-result contracts in rStats.js 1.44.0; add an ETS selectable method with model/damping/information-criterion/estimation-criterion controls (only the documented options relevant to fitting), preserve engine prediction intervals, and isolate fit failures per origin. Add a deterministic seasonal/trend dataset comparison and tests. Do not duplicate Studio's standalone ETS UI; share the same underlying options and maintain the standalone workflow.
+
+
+## ETS rolling-origin comparison — verified checkpoint (2026-12-12)
+
+- Added ETS as a selectable model in the shared rolling-origin comparison, implemented with rStats.js 1.44.0 `ets()` plus `forecastEts()` at every origin and for the final horizon.
+- Reused the standalone ETS controls so the comparison exposes the complete documented fit/forecast configuration: model code (including automatic ZZZ), damping, information criterion, estimation criterion, nmse, Box–Cox lambda, fixed alpha/beta/gamma/phi, additive-only, multiplicative-trend allowance, restriction toggle, bias adjustment, simulation path count, and seed. Frequency, horizon, and interval level use the shared comparison controls.
+- Added method-specific validation for model code, damped trend compatibility, multiplicative/Box–Cox positivity, nmse, fixed parameters, and simulation path/seed values. Seasonal ETS requires at least two seasonal cycles in the initial window. Failed origins remain isolated by `tsCV()`.
+- Forecast output retains engine lower/upper prediction intervals. Result tables now display the fitted engine model name (for example, ETS(A,A,A)) alongside the selected method ID.
+- Added a dedicated ETS comparison preset using the existing synthetic monthly ETS data, with a fixed additive error/trend/season model for reproducible browser coverage.
+- Added tests for fit/forecast identity, interval ordering, fixed smoothing parameters, Box–Cox, deterministic seeded forecasts, rolling-origin horizon accuracy, DM comparison, and rejection of impossible multiplicative/non-finite options.
+- Added Playwright coverage for six forecast horizons and lower/upper prediction intervals. CI browser workers are capped at two to avoid CPU contention among multiple computational forecast workflows.
+- GitHub Actions run `48953750255` passed PR build/browser checks; push run `48953744770` passed Node tests, production build, browser suite, and GitHub Pages deployment.
+- Verified implementation head before this documentation update: `c0760a9f08f53f785a8ed8fd94ccb2d821c13476`. ETS comparison is deployed.
+
+### Next autonomous task
+
+Add fixed-order ARIMA and automatic ARIMA as selectable rolling-origin comparison methods. Audit the exact `Arima()`, `autoArima()`, and `forecastArima()` contracts; expose nonseasonal and seasonal orders, drift/mean handling, stepwise/approximation/search bounds for auto selection, and preserve prediction intervals. Reuse existing standalone ARIMA option states where possible. Validate seasonal period and data requirements; isolate model-selection failures by origin. Add a synthetic ARIMA comparison example and tests for both fixed and automatic models.
+
+
+## Fixed and automatic ARIMA rolling-origin comparison — verified checkpoint (2026-12-12)
+
+- Added separate selectable `arima` (fixed order) and `auto-arima` methods to the shared rolling-origin comparison.
+- Fixed ARIMA exposes p,d,q and P,D,Q; seasonal frequency; estimation method; mean/drift handling; an automatic/yes/no constant-term control; optional automatic Box–Cox transformation; and bias adjustment.
+- Automatic ARIMA exposes information criterion, stepwise search, approximation, seasonal search, start p/q/P/Q, maximum p/q/P/Q/order/d/D, unit-root and seasonal tests, test alpha, stationary mode, allow-mean/drift, optional fixed d/D, Box–Cox, and bias adjustment.
+- Both methods refit independently at each rolling origin and use `forecastFromArima()` for point forecasts and prediction intervals. The comparison rejects missing observations for ARIMA methods and validates seasonal period/order and search bounds before fitting.
+- The worksheet does not yet provide future values for external regressors, so `xreg`/ `xregNames` are explicitly disclosed as not included; this is the next extension rather than silently fitting an incomplete regressor model.
+- Added a deterministic 48-month ARIMA example and a dedicated preset comparing naive, fixed ARIMA, and automatic ARIMA.
+- Added unit tests for fixed and automatic fit contracts, search trace, seasonal period, interval output, rolling-origin errors, horizon accuracy, and DM comparison. Added Playwright coverage for both ARIMA variants and interval output.
+- GitHub Actions run `48955093039` passed PR Node tests, production build, and browser suite. Push run `48955088781` passed the same checks and GitHub Pages deployment.
+- Verified implementation head before this documentation update: `2d3c9da7d3de78d60d453a08114867d8acc7a196`. Fixed and automatic ARIMA comparison is deployed.
+
+### Next autonomous task
+
+Add external-regressor (xreg) support to fixed and automatic ARIMA comparison. Let users select numeric worksheet columns as regressors and provide a future regressor matrix with one row per forecast horizon. For rolling-origin validation, slice historical regressors by training length and use the observed next-horizon regressor rows; for final forecasts, validate the user-supplied future matrix dimensions and finiteness. Pass matching `xreg`/ `xregNames` to fitting and forecasting, test both ARIMA modes, and make the absence of future regressors an explicit validation error when regressors are selected.
+
+
+## ARIMA external-regressor comparison — implementation checkpoint (2026-12-12)
+
+- Added worksheet-column selection for numeric external regressors shared by fixed-order ARIMA and auto.arima comparison methods.
+- Rolling-origin folds fit with each selected regressor's historical prefix and forecast using the observed next-horizon regressor rows. Final forecasts use a user-entered future matrix with exactly one finite row per forecast step and one column per selected regressor.
+- Passes matching `xreg` and `xregNames` to rStats.js `forecastArima()` / `autoArima()`, and future `xreg` to `forecastFromArima()`. Studio does not calculate regression coefficients or forecasts.
+- Added a deterministic 48-month example with Marketing and Price regressors, engine-level Node tests for fixed/automatic fitting and rolling-origin slicing, and Playwright coverage of the full GUI workflow.
+- Tightened input validation: numeric ID columns cannot be selected as regressors; incomplete historical columns and malformed future matrices are rejected. Blank rows inside the future matrix are no longer silently discarded. Localized the corrected xreg workflow guidance in all eight supported locales.
+- Source commits: `e6679e67d04120077b5481f0231d941d9af1d0bf`, `cb2af1ebf5addc960ee3becab1ab76e2c8cc0c7b`, `dc29277791bb336face84b40b327f6b26775ed66`, `23676552e509918b44f90c5d7eccd3f0c88b163f`.
+- GitHub Actions push run `48958284442` was pending at checkpoint time. Do not call this milestone CI-verified until Node tests, production build, full Playwright suite, and Pages deployment all pass.
+
+### Next autonomous task
+
+Continue the API Workbench completeness work identified in `DEVELOPMENT_PLAN.md`: audit the declaration-driven metadata for nested option objects and discriminated unions, then implement type-aware nested editors where they preserve the exact rStats.js 1.44.0 input contract. Keep the generic typed key/value editor and raw JSON editor as lossless fallbacks. Add representative round-trip and execution tests for nested objects, union branches, optional fields, and malformed inputs; keep statistical calculations in rStats.js.
+
+
+## Optional and nested API option controls — implementation checkpoint (2026-12-12)
+
+- The declaration-driven API Workbench now exposes an explicit enable/omit checkbox for optional option fields. Unchecked fields are absent from the options object, so rStats.js retains authority over defaults; checked fields are initialized with a type-appropriate value or the declared default.
+- Optional nested objects can be enabled as empty objects and their optional child properties edited independently. Removing the last child cleans up the now-empty parent object. This preserves the distinction between an omitted option and an explicitly supplied false, zero, empty string, null, array, or object value.
+- The optional-option label is localized in all eight supported UI locales.
+- Added Playwright coverage for enabling an optional boolean option, executing pnorm with it, omitting it again and re-executing, plus round-tripping a nested SmoothSplineControl option using only declared child fields.
+- Source commits: `c0640b48f76f30d4a932ba5354edefa68763856e`, `4fb32f076e684bf6a847ac8e69d4b02f7024eba9`, `790bf93f7222a982addf4cebce94fa8d46bfb828`, `4189eab27bed961e0ddf403ffc107ce29b1aa74a`, `4b857a1e615f684857d7ea3da43973e5fba8d04f`, `2f32fc9ca7c7a74d586d2240bb353550bfe7cf15`.
+- The initial push run `48959887129` passed Node tests and production build before being superseded by the localization/test-selector correction. Latest push run `48960092276` is pending; do not claim browser-suite or deployment verification until it completes.
+
+### Next autonomous task
+
+Audit the remaining union-shaped option declarations from the pinned rStats.js 1.44.0 generator report. Implement a typed branch selector only for unions whose branches can be proven from declarations (especially discriminated object unions with a common literal discriminator). Preserve the original JSON editor for ambiguous scalar/array/opaque unions. Add parser/schema tests, UI round-trip and malformed-input tests, and at least one real engine execution test. Never guess a union branch or silently coerce between types.
+
+
+## Declaration-proven discriminated unions — implementation checkpoint (2026-12-12)
+
+- Added a declaration parser for inline object unions. It promotes a union to a typed branch editor only when every branch has the same discriminator property, each branch declares exactly one string-literal value for it, and all values are unique.
+- Generated option metadata retains the discriminator, branch values, and recursively resolved branch fields. Overload merging combines fields by branch value and falls back to generic JSON if discriminator metadata conflicts.
+- API Workbench displays a branch selector, initializes the selected branch with its discriminator, and exposes only the declared fields for that branch. Changing branches resets branch-specific values rather than carrying stale properties across incompatible shapes.
+- Ambiguous scalar, array/tuple, named/opaque, and other unions remain on the lossless JSON editor. No type coercion or inferred branch is applied.
+- Added unit tests for valid unique discriminators and rejection of overlapping/non-literal candidates. Added Playwright coverage for optional-option execution/omission, nested option round-trip, and malformed JSON rejection.
+- Source commits: `32c1db189499510ce14f5b02f2d6233e5ead49ab`, `e5eb9cfb0eac14662b7b0b8262128051fe1ddca4`, `c77512b18cd30e3e4fd9d9af9986ee230ef38ba1`, `9d213824c8d6c5035beeadaa17c4f348a510f38e`, `df0131fcd8f9990ea43a09bb60934daaaa81b6c3`, `b6d1dace757dda495697782406478853a0b5b00d`.
+- GitHub Actions run `48960302546` passed Node tests and production build; browser tests and Pages deployment were still running at the checkpoint. PR run `48960306942` had also passed Node tests/build and was running browser tests. Do not mark the milestone fully verified until both browser suites and the push deployment pass.
+
+### Next autonomous task
+
+Inspect the generated 1.44.0 metadata report for actual discriminated-union occurrences and add a browser test against a real exported method if one exists. Verify branch switching, nested branch fields, optional omission, raw-JSON round-trip, and engine execution. Then classify the remaining 545 union-shaped JSON fields by actual declaration shape and improve only cases whose alternatives can be represented losslessly; keep the generic JSON fallback for all ambiguous unions. Update the inventory counts and capability documentation from generated evidence.
+
+
+## Declaration-driven union audit and primitive union controls — checkpoint (2026-12-12)
+
+- Audited the pinned rStats.js 1.44.0 declaration metadata. No real exported option field is a discriminated object union with a common unique string-literal discriminator; the discriminator-based editor is retained as a safe future-proof capability, but there is no real API to use for a branch-editor engine test yet.
+- Added lossless controls for nullable number/string/boolean fields, scalar-or-array number/string fields, Sample-or-column-name inputs, boolean-or-number and boolean-or-numeric-vector inputs, number-or-string inputs, and nullable string-or-array inputs. Numeric literal unions now use selects with numeric values preserved as numbers.
+- Open string intersections such as `Alternative | (string & {})` use free-text input with declaration-derived datalist suggestions. The input remains unrestricted, preserving the open string contract rather than turning suggestions into a closed select.
+- Real API examples are covered by metadata/E2E tests: `powerTTest.n`, `poissonTest.T`, `powerTTest.alternative`, `lblTest.alternative`, `survfit.ctype`, `aov.weights`, `prcomp.center`, `density.bw`, `qcc.stdDev`, and `contrast.by`. The `poissonTest` formula execution is also covered.
+- The first union audit checkpoint found 153 unique remaining JSON union fields across 70 declaration types after nullable/scalar-array/open-string/numeric-literal promotion. A further conservative pass now handles additional mixed branches; exact post-pass counts must be taken from the latest CI generator output.
+- `npm test` and production build passed on commit `edb56b7460570b7773943ad180fd8bdd6376c6d5`; its browser job was cancelled by the next push. The latest full successful Pages workflow is `48961753132` (all Node tests, build, browser tests, artifact upload, and deploy passed) but it predates the newest mixed-union extension. Latest workflow `48962834948` for branch head `3eef0334d5734b93d7020a63d712da18fad18c91` was pending when this checkpoint was written; recheck it before claiming current-head verification.
+- Continue only with declaration-proven lossless patterns. Keep nested arrays, nullable array elements, opaque named unions, and complex object/scalar unions on JSON until their exact runtime representation can be represented without coercion.
+
+### Next autonomous task
+
+Verify the latest-head workflow. Fix any metadata, UI, or browser failures. Once green, update the inventory with the final generated option-kind/union counts, then continue auditing the remaining union types for a small number of safe, high-value editor patterns. Keep HANDOFF.md and PROGRESS.md synchronized after each completed milestone.
+
+
+## Sample alias resolution and overload merging — checkpoint (2026-12-12)
+
+- Added declaration-following for simple named type aliases. `Sample` is resolved through its import to the declared numeric-vector representation; it is not guessed from the name.
+- Added lossless overload-kind merging where a narrower signature and a wider signature form an already-supported primitive union. `lm.weights` now merges `Sample` and `Sample | string` as `numberArrayOrString`. The nullable-item vector overloads in `survfit.weights`, `coxph.weights`, and `survreg.weights` remain JSON because representing their nullable elements as ordinary numeric arrays would be lossy.
+- Latest pinned 1.44.0 generator audit: 2,932 option-field occurrences; 2,541 unique method/option-key fields; 18 nested-object fields. Kinds per overload: number 851, boolean 582, JSON 323, select 430, array 239, nullableBoolean 2, string 234, numberOrArray 64, numberArrayOrString 15, record 16, nullableNumber 90, stringOrArray 28, object 18, numberOrString 15, booleanOrNumber 9, booleanOrArray 6, nullableString 4, numberOrBoolean 2, nullableStringOrArray 4.
+- Remaining JSON shape counts: union 112, array/tuple 87, record/map 66, named/opaque 54, indexed-access 4. The declaration audit reports 104 unique remaining JSON union fields across 58 declaration types. Six overload-kind conflicts remain; only `lm.weights` is promoted to a safe union editor, while conflicts involving nullable-item arrays and mixed/opaque forms remain JSON.
+- Latest full workflow `48965112048` passed: Node tests 74/74, production build, browser smoke tests, Pages artifact upload, and deploy. No merge or push to `main` was performed.
+
+### Next autonomous task
+
+Continue the 104-field union audit from actual declarations. Prioritize `EffectSize | null`, `DensityKernel | string`, `ContrastMethod | readonly ContrastMethod[]`, `boolean | readonly string[]`, and `string | false | null`. Promote only cases whose aliases and element shapes can be proven lossless. Then update the generated inventory counts and this handoff again. Keep `number | readonly (number | null)[]`, nested arrays, mixed string/number arrays, and matrix/data-frame unions on JSON unless an editor can preserve their full semantics.
+
+
+## API option Union audit continuation — 2026-12-12
+
+Current branch remains `work/vue3-dashboard-foundation`; PR #1 remains draft. Never push to `main` or merge the PR without explicit authorization.
+
+- Baseline audit is saved in `docs/API_UNION_AUDIT.md`: 104 unique option fields across 58 remaining JSON union declaration types (generator baseline run `48965112048`).
+- Batch 1 implements declaration-proven controls for string-literal alias-or-array unions (`ContrastMethod`, `AovEzEffectSize`, `RmaCorrectionTo`, `RmaMvStruct`, `XlsxColType`), `DensityKernel | string`, boolean/string arrays, boolean arrays, `string | false | null`, number/string-literal unions, and imported `Sample` vector alternatives.
+- `Sample` was checked against the exact rStats.js v1.44.0 declaration: `readonly number[] | Float64Array`. The Studio's ordinary numeric-array editor is a valid representation of that vector type. Heterogeneous and nullable-element vectors remain JSON.
+- Tests added: union classifier tests, generated metadata tests for alias suggestions and kinds, direct rStats.js execution of `pwrTTest({ n: 20, d: "small" })`, and Playwright coverage for string and boolean arrays.
+- The previous latest-head CI failure `48966657136` was one assertion: `emmeans/contrast.interaction` was JSON instead of `stringOrArray`. The generator's alias-array resolver was updated to follow aliases and attach suggestions after the type has been classified.
+- Latest docs checkpoint commit: `fc7bd258e9bfd014b4d32e5a156e5c03615a77c6`. Full CI for the current branch head has not yet been confirmed.
+
+### Resume sequence
+1. Fetch PR #1 head SHA with `get_pr_info`; check push and pull-request Actions runs for that exact SHA.
+2. If CI fails, inspect the job log and fix the specific failing declaration/parser/UI contract. Do not infer success from earlier runs.
+3. Once green, read the generator's `Unique JSON union option fields by declaration type` output and update exact counts in the audit and inventory.
+4. Continue with safe remaining aliases and mixed literal/vector unions. Add schema, UI round-trip, malformed-input, and real-engine tests for each batch.
+5. Preserve JSON fallbacks for all shapes that cannot be edited without semantic loss. Keep the audit log and this handoff synchronized after each batch.
+
+
+## API option Union audit — batch 2 resume checkpoint (2026-12-12)
+
+- Full audit inventory and dispositions: `docs/API_UNION_AUDIT.md` (baseline 104 fields / 58 declaration types; exact reduced counts await current-head generator output).
+- Batch 1: safe closed string alias arrays, open DensityKernel string, boolean/string and boolean/boolean arrays, nullable string/false, numeric string-literal unions, imported Sample vector unions.
+- Batch 2: numeric scalar/string literal/vector `numberStringOrArray`; string-literal/numeric-vector unions; alias-verified `Sample` with `"ls" | "lts"`; mixed literal selects for `LmerAnovaType | 1 | 2 | 3`, `GlmAnovaTest | false`, and boolean plus numeric literals; open-string aliases `DistMethod | string` and `HclustMethod | string`.
+- UI and metadata tests added, including Playwright branch switching and mixed-primitive value preservation. A direct rStats.js execution test uses `pwrTTest({ n: 20, d: "small" })`.
+- Conservative JSON fallbacks remain for mixed `GeeId`/`GroupLabel` vectors, matrix/data-frame/family-spec unions, callbacks, tuples, nullable-element arrays, and nested matrices.
+- Latest docs checkpoint commit: `03a3d174e7422d582c416ab050f84b48b7e12578`. Current-head Actions is pending; verify latest PR head, then fix failures before proceeding. Do not claim completion until the complete 104-field inventory has been reconciled against the regenerated audit and all current-head checks pass.
+
+
+## API Union audit — batch 3 checkpoint (2026-12-12)
+
+- Batch 3 collapses `readonly [number, number] | readonly number[]` to the equivalent numeric-array editor for `bs.boundaryKnots` and `ns.boundaryKnots`; a fixed tuple is a subset of the vector branch. Numeric item typing is explicit.
+- Added classifier and metadata assertions for both methods.
+- Latest source commit before this documentation checkpoint: `34cb2e3085e8c870ef81be90324e1b10f3668a9d`; latest docs checkpoint: `b99b9d83750dc5b1b7d808c87737757ea47d50ab`.
+- Recheck current-head push and PR workflows. Prior head `33f6a871b125f281239c8aa0daf190c6b23a83c5` passed push tests/build/browser/deploy; PR browser job was still in progress. Do not mark the current head verified until it completes.
+
+
+
+## API option Union audit — COMPLETE (2026-12-12)
+
+The requested audit is complete. Do not restart the baseline audit.
+
+- Baseline: 104 unique option fields across 58 declaration types; 112 raw union occurrences.
+- Final: 54 unique JSON-fallback union fields across 27 declaration types; 58 raw union occurrences.
+- 50 unique fields were promoted to declaration-aware typed controls. The two spline boundary-knot tuple/vector unions were also safely collapsed to numeric arrays because the tuple branch is a subset of the vector branch.
+- Complete remaining-field inventory and per-type rationale: `docs/API_UNION_AUDIT.generated.json` and `docs/API_UNION_AUDIT.md`.
+- Updated overall API snapshot and kind counts: `docs/RSTATS_API_INVENTORY.md`.
+- All remaining JSON unions are intentionally retained for heterogeneous/nullable arrays, matrices and data frames, callbacks, tuples, and structured object alternatives. The JSON editor preserves the full API contract.
+- Source implementation head `a678741c937e7a28e7431ccd01df2c0e887ebfa3` passed push run `48970036378` (Node tests, Vite build, Playwright, Pages deployment) and PR run `48970039913` (Node tests, build, Playwright).
+- The branch is still `work/vue3-dashboard-foundation`; PR #1 is draft and unmerged. Never merge or push to `main` without explicit authorization.
+
+### If continuing later
+1. Check current PR head and latest Actions after the documentation-only commits.
+2. Do not convert the 54 remaining JSON unions unless a dedicated editor can preserve every branch exactly.
+3. If implementing such editors later, prioritize per-item nullable/mixed primitive arrays, fixed tuples, matrix inputs, and structured family/scope objects, with declaration, round-trip, malformed-input, and real-engine tests.
+
+
+## Next-session master plan — 2026-12-13
+
+- Read and follow [`docs/NEXT_WORK_PLAN.ja.md`](docs/NEXT_WORK_PLAN.ja.md) for the prioritized remaining work, acceptance criteria, and next-session startup instructions.
+- The 104-field Union option audit is complete; do not repeat it. See `docs/API_UNION_AUDIT.md` and `docs/API_UNION_AUDIT.generated.json`.
+- Baseline HEAD for the plan: `5db8ff3f3dfa01fe06eba2d2c5c578830e66fd7d`. Both push run `48970439082` and PR run `48970443391` passed on that HEAD. Always check for newer commits and workflow runs before resuming.
+- Next planned work: Phase 0 current-head verification, then Phase 1A declaration metadata/runtime API parity. Keep PR #1 draft and do not merge or write to `main`.
+
+
+## Continuation checkpoint — Formula overload/rest regression (2026-12-13)
+
+- Working branch: `work/vue3-dashboard-foundation`; PR #1 remains Draft. Never modify `main` or merge.
+- Test commit: `8bdd8160ab4013af072964f5c3b1dc92e42e8263` (`test: cover overloaded optional and rest Formula calls`).
+- Added Node coverage for overloaded `descriptive.quantile`, optional `probs`, omitted-vs-explicit-`undefined` default semantics, explicit probability vectors, and real `linalg.cbind` rest-argument execution parity against the direct rStats.js call.
+- CI runs for the test commit: push `48995288612`; pull_request `48995293718`. Node tests and Vite production build passed in both. At handoff update, browser smoke tests were still running; do not claim full CI success until both browser jobs finish and the push Pages deployment succeeds.
+- Existing E2E coverage includes GUI/Formula optional-argument round-trip and rest-array `cbind` round-trip/execution.
+- Immediate next action: poll the latest runs for the current branch head. If a browser suite fails, inspect the failed test/log and fix the underlying cause before proceeding.
+- Then continue Phase 1A/1B/1C in order: metadata generation reproducibility and declaration/runtime drift; GUI/Formula parity and nested model identity; type-specific input semantics. Preserve JSON/Formula fallback, safe allowlist parser, and pinned engine.
+
+
+## Continuation checkpoint — Phase 1A metadata reproducibility (2026-12-13)
+
+- Current work branch remains `work/vue3-dashboard-foundation`; PR #1 remains Draft. No main push or merge.
+- Implemented generator `--check` mode in commit `fe045facef199801a5868e75332e24ba2387b40d`; integrated `npm run check:api` after Node tests in `npm test` in commit `a531371a66c3fc62b57afade69d7e3ea5e5bbed3`.
+- The check regenerates expected API metadata in memory from the pinned 1.44.0 declarations and byte-compares it with the generated runtime file. Normal `npm test` first runs existing `pretest` generation, then Node tests, then the reproducibility check.
+- Existing tests already reconcile all 17 declaration entry points with runtime callable exports and require declaration signatures for every callable export, in addition to option/overload tests.
+- Latest source HEAD at this checkpoint: `a531371a66c3fc62b57afade69d7e3ea5e5bbed3`. Push CI `48995679285`; PR CI `48995683897`. Both queued when checked. Confirm complete Node/build/browser results and push Pages deployment before marking the gate green.
+- Progress details are appended to `PROGRESS.md`.
+- Next: poll latest HEAD workflows. If green, continue Phase 1A declaration parser edge cases and Phase 1B null/false/zero preservation plus nested model identity. If failed, inspect logs and fix before proceeding.
+
+## Phase 1B — Formula安全性・入れ子モデル連携テスト (2026-12-13)
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains Draft/open. Do not merge or push to `main`.
+- Verified source HEAD `78ca018f02a239ba12a445cd0b52f1193f159ed6` and current PR head `3a3b284702ad1b787690372f21156ab90502597b` (one docs-only commit ahead; `docs/UI_SPECIFICATION.ja.md`).
+- Added a regression test for Formula object keys `__proto__`, `constructor`, and `prototype`; the evaluator uses own data properties and must not mutate `Object.prototype`.
+- Added Node and Playwright coverage for nested `confint(lm(...))`, confirming the fitted model passes directly into the downstream API call.
+- Commits: `1f38e4ef741720f2e4753825db44a5f02c523cdb`, `78ca018f02a239ba12a445cd0b52f1193f159ed6`.
+- Push run `48996392448`: build/test/browser smoke/Pages artifact/deploy all succeeded. PR run `48996397606`: build/test/browser smoke succeeded; deployment correctly skipped.
+- Next: proceed to Phase 1C input-control semantics. Audit declared defaults vs omitted values, null/false/zero, typed arrays, JSON fallback, and malformed input. Keep GUI and Formula representations lossless; add small unit/E2E batches and checkpoint docs after each completed batch.
+
+
+## Phase 1C checkpoint — Record / Formula safety (2026-12-13)
+
+- Current source/test HEAD before this checkpoint: efadb00c200b20b8b0f0c727d08f03d83b39ccd8. Branch remains work/vue3-dashboard-foundation; PR #1 remains Draft/open. Do not merge or push to main.
+- Record option editing now uses own-property writes for prototype-sensitive keys. Nested option path traversal checks own properties; JSON/object/boolean option updates use Object.defineProperty.
+- Fixed isPlainValueNode: string and boolean literals had been incorrectly rejected by Number.isFinite, causing Formula-to-GUI restoration to silently replace a valid trailing options object with {}. The predicate now handles null, string, boolean, and finite number separately.
+- Formula-to-GUI option restoration uses the AST source for JSON-compatible object values. Playwright regression covers ModelMatrix contrasts.__proto__ across GUI → Formula → GUI, including own-property and prototype assertions.
+- Latest complete CI: push run 48999882328 passed Node tests, production build, browser suite, Pages artifact and deployment; PR run 48999886388 passed Node tests, build and browser suite (deployment skipped by design).
+- Temporary diagnostic code used to identify the failure was removed before the passing HEAD. The regression assertions remain strict.
+- Next: continue Phase 1C. Audit null/false/0 typed-union branch preservation, typed array edits, invalid JSON handling and recovery. Add only evidence-based fixes and keep JSON fallback lossless.
+
+
+## Phase 1C checkpoint — Union branches and JSON recovery (2026-12-13)
+
+- Source/test HEAD: 696f694455018e471d3127ad7275a60c668d58f7. PR #1 remains Draft/open; keep work on work/vue3-dashboard-foundation, do not merge or push main.
+- Added Playwright GUI→Formula→GUI round-trip coverage for nullable null, numeric zero, and boolean false in a boolean-or-array union.
+- Fixed stale validation errors: after malformed options JSON produces an error on Run, entering valid JSON now clears that JSON-specific error immediately. Added invalid→valid recovery test.
+- CI: push run 49001834442 passed Node tests, build, browser suite, Pages artifact/deploy; PR run 49001841407 passed Node tests, build, browser suite (deploy skipped).
+- Continue Phase 1C with typed array add/remove/edit round-trips, nested JSON fallback, blank/invalid numeric input, and malformed type cases. Preserve lossless fallback; do not force unsupported union shapes into lossy controls.
+
+
+## Phase 1C checkpoint — typed array controls (2026-12-13)
+
+- Source/test HEAD: 94ac87e486259310d6c006d535a50063904afef8. PR #1 remains Draft/open; work only on work/vue3-dashboard-foundation; no main push or merge.
+- Extended numeric array tests for item editing, Formula round-trip, GUI restoration, and deletion. Added string-array Formula round-trip coverage.
+- Fixed blank numeric array item UI desynchronization: a blank item is not a valid number, so on blur the existing valid value is restored visibly. Applied to both primitive-union arrays and declared typed arrays.
+- CI: push run 49004132631 passed Node tests, build, Playwright, Pages artifact/deploy; PR run 49004137740 passed Node tests, build, Playwright.
+- Next: finish Phase 1C with nested structured JSON fallback and malformed nested values, then transition to Phase 2 expert workflows with independent statistical validation. Do not mark analyses complete from API catalog presence alone.
+
+
+## Phase 1C checkpoint — nested JSON fallback (2026-12-13)
+
+- Source/test HEAD: 616f2b1685b09a06ccc15e8a7f250bbc3bbddeab. PR #1 stays Draft/open. Do not merge or push main.
+- Added GLM link JSON-fallback coverage: malformed JSON reports a field-specific error; replacing it with a valid JSON string clears the stale error; GUI → Formula → GUI preserves the value.
+- Numeric/string array add/edit/remove and Formula round-trips are covered. Blank numeric array values restore the last valid value on blur in both union and typed array editors.
+- Latest CI: push run 49004983177 passed Node tests, build, browser suite, Pages artifact/deploy; PR run 49004987771 passed Node tests, build, browser suite. A previous unrelated ARIMA xreg E2E timeout did not reproduce on this latest head.
+- Next: inspect remaining Phase 1C boundaries (DataFrame/formula/callback/file/model argument controls and unsupported JSON cases), then decide whether Phase 1 is complete. If complete, start Phase 2 expert workflow validation using the existing project priority list.
+
+
+## Current-head verification — 2026-12-13 (resume here)
+
+- Branch `work/vue3-dashboard-foundation`; current verified HEAD before this documentation commit: `e0a1e34a45c2ace590211a462aafd268d5325b26`.
+- PR #1 remains open and Draft, unmerged. Do not merge, ready the PR, or write to `main`.
+- Push run `49007717674` and PR run `49007723672` both passed on that exact HEAD; push included successful Pages deployment. `npm test` includes API metadata reproducibility check.
+- Phase 0 current-head gate complete. Phase 1A and 1B are supported by existing implementation/tests. Phase 1C has coverage for DataFrame/formula/previous-model, nested model calls, callbacks, vectors/matrices, JSON fallback, records, typed arrays, null/false/zero and invalid-input recovery.
+- **Open Phase 1C item:** file-byte argument UI is implemented but has no E2E fixture proving selected-file bytes reach a reader. `resolveArgument` converts `File.arrayBuffer()` to `Uint8Array`. Add a deterministic test/fixture and run full CI before closing Phase 1.
+- No source code was changed in the current checkpoint; only progress/handoff documentation is being synchronized. See `PROGRESS.md` for detailed evidence.
+- Resume steps: (1) inspect file-reader declaration and existing import reader path; (2) add a minimal deterministic test for file selection and byte conversion, without adding personal data or an invalid binary fixture; (3) run Node/build/Playwright and both push/PR workflows; (4) close Phase 1 only if the file path is verified; (5) start Phase 2 priority 1, distribution/descriptive analysis, with independent reference-value tests. Keep every milestone recorded here and in `PROGRESS.md`.
+
+
+## Phase 1C file-byte argument checkpoint — 2026-12-13
+
+- Added `src/services/fileBytes.js` and routed API Workbench file arguments through `readFileBytes()`, which validates File/Blob-like input and returns exact bytes as `Uint8Array`.
+- Added `tests/file-bytes.test.js` for all-byte preservation (including high-bit bytes), empty files, and malformed/missing inputs.
+- Source/test commit: `e89fa730346d1994266c1512aa5bf3992a68d2ad` (preceded by helper commit `d2ba1d8a420efef4ab01753cbed8e5016d4e619c` and integration commit `ed467a7b78848bb4d9014c9cb18534b9889383fc`).
+- Push run `49023343262` and PR run `49023347222`: Node tests and build passed; Playwright was in progress at the time of this note. Confirm both full workflows and push Pages deployment before marking this checkpoint green.
+- No valid binary fixture is added; format-specific fidelity belongs to Phase 4. After CI passes, close Phase 1C only for the API Workbench file-byte argument boundary, then begin Phase 2 priority 1 (descriptive/distribution workflows) with independent numeric reference tests.
+- Keep PR #1 Draft and unmerged; do not modify or push to `main`.
+
+## Phase 2.1 checkpoint — descriptive summary UI (2026-12-13)
+
+- Source/test HEAD 16657dfdd372b5f8fc61b8deaa1b7747470f84a0; PR #1 remains Draft/open/unmerged.
+- Worksheet summary now shows N, missing, invalid, mean, SD, median, min, Q1, Q3, max, IQR, MAD, skewness, excess kurtosis and Tukey 1.5×IQR outlier count. Dedicated Descriptives analysis also passes raw values into the summary so missingness is not filtered away before counting.
+- Added 150k-value regression test for min/max without spread-argument limits, missing/invalid distinction, Tukey outlier fixture, and E2E coverage of all metrics plus Japanese localization.
+- Added labels for all eight locales. English label corruption and locale-dependent E2E assumptions were fixed.
+- CI on exact HEAD: push run 49026239182 passed build, Node tests, Playwright and Pages deploy; PR run 49026243680 passed build, Node tests and Playwright (deploy skipped).
+- Do not treat Tukey fences as a formal outlier test. Remaining Phase 2 priority-1 work: normality testing, distribution fitting/diagnostics, and explicit warnings/interpretation.
+- Next: implement a guided Shapiro–Wilk normality result with sample-size/constant-data guards, independently verify its numeric result against SciPy reference values, localize all eight languages, and add browser coverage. Then evaluate distribution-fit APIs and plots.
+
+ 
+## Phase 2.1 checkpoint — normality and distribution diagnostics (2026-12-13)
+
+- Branch `work/vue3-dashboard-foundation`; HEAD `f5998547eca9161ffa3bc9cce40b11df61e04817`; PR #1 remains Draft/open/unmerged.
+- Shapiro–Wilk is wired into worksheet summaries and the dedicated Descriptives workflow. Guard n=3..5000 and constant samples; SciPy reference fixture and boundary tests are in `tests/normality.test.js`.
+- p-value formatter in `src/services/statistical-format.js` prevents values below .001 from rounding to zero and respects locale decimal separators. Tests in `tests/statistical-format.test.js`.
+- Density chart optionally overlays a dashed normal reference curve computed from sample mean/SD using rStats.js `dnorm`. It is explicitly a visual reference, not a fitted-distribution test. Labels exist in all eight locales.
+- Existing density, ECDF and Q-Q plots use rStats.js plot data. E2E expanded to cover overlay toggle and Japanese label.
+- rStats.js 1.44.0 exposes `distSummary` and distribution density/CDF/quantile functions but no general sample distribution-fitting estimator in its public distributions API. Do not claim MLE or formal distribution fitting is implemented.
+- CI for exact HEAD: push run `49028336885` queued; PR run `49028341079` pending at checkpoint. Recheck both before considering this checkpoint verified. Earlier runs were cancelled because subsequent commits superseded them.
+- Next: inspect the actual status of both runs; fix failures with minimal changes. Then decide whether to implement a separately validated distribution-estimation workflow (candidate normal/lognormal/exponential only at first) or explicitly leave formal fitting unimplemented. Add missingness visualization and robust outlier method only after independent reference validation.
+
+ 
+## Phase 2.1 checkpoint — common distribution MLE (2026-12-13, CI pending)
+
+- Added Normal, Exponential and Log-normal MLE estimates to the dedicated Descriptives analysis. Parameters use closed-form MLEs; log-likelihoods use rStats.js dnorm/dexp/dlnorm. AIC/BIC are calculated from the same complete observations.
+- Support checks: Exponential requires x >= 0; Log-normal requires x > 0. Constant/zero-scale estimates, n < 2 and non-finite likelihoods are shown as unavailable. Missing and invalid observations are counted and excluded.
+- Added SciPy-reference tests for parameters/logLik/AIC/BIC plus support, degenerate, missing/invalid and engine API guards.
+- Localized model names, table labels, limitations and unavailable reasons in all eight locales; E2E verifies the comparison table and Japanese explanation.
+- Do not imply formal goodness-of-fit testing: no KS p-values, no parameter-estimation correction, no Weibull/Gamma fit yet. AIC/BIC are relative comparisons only among these candidates on identical observations.
+- Code HEAD at checkpoint: 96fb1884de4f2700e46bec80838052876f035ba8. CI for this head pending. Previous head d206e95e6f06ff0631454bf7f347c6fc1d73bac9 passed both push and PR workflows; push included Pages deploy.

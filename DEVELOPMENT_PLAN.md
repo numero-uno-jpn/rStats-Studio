@@ -5,7 +5,7 @@
 - Repository: https://github.com/numero-uno-jpn/rStats-Studio
 - Public URL: https://numero-uno-jpn.github.io/rStats-Studio/
 - Application license: MIT
-- Statistical engine: rStats.js, initially pinned to 1.43.0
+- Statistical engine: rStats.js, initially pinned to 1.44.0
 - Audience: Researchers and clinicians who need a practical browser-based statistical workbench.
 
 ## 1. Product vision
@@ -33,7 +33,7 @@ The product is not intended to clone Excel or replace every specialist statistic
 | Hosting | GitHub Pages; static files only |
 | Main layout | Dashboard with three panes |
 | Worksheet | Jspreadsheet CE, MIT-licensed Community Edition |
-| Statistical engine | rStats.js, initially 1.43.0 |
+| Statistical engine | rStats.js, initially 1.44.0 |
 | Styling | Application-owned CSS using Grid and Flexbox |
 | Languages | Match rStats.js output locales: English, Japanese, Simplified Chinese, Korean, Spanish, German, French, Brazilian Portuguese |
 | Data handling | Browser-side; no application backend |
@@ -41,14 +41,14 @@ The product is not intended to clone Excel or replace every specialist statistic
 
 ### 2.1 Jspreadsheet CE: license and edition boundary
 
-The selected worksheet library is Jspreadsheet CE, not Jspreadsheet Pro. The upstream jspreadsheet/ce repository and package manifest identify the Community Edition as MIT-licensed. The upstream project also contains a Vue integration package.
+The selected worksheet library is Jspreadsheet CE, not Jspreadsheet Pro. The upstream jspreadsheet/ce repository and package manifest identify the Community Edition as MIT-licensed. The upstream project also contains a Vue integration package, but the separately published @jspreadsheet-ce/vue package currently has no declared license in npm metadata. The app therefore uses the MIT-licensed CE core directly from a Vue lifecycle component.
 
 - Repository: https://github.com/jspreadsheet/ce
 - License: https://github.com/jspreadsheet/ce/blob/master/LICENSE
 - Package manifest: https://github.com/jspreadsheet/ce/blob/master/package.json
-- Vue integration source: https://github.com/jspreadsheet/ce/tree/master/packages/vue
+- Vue wrapper package: https://www.npmjs.com/package/@jspreadsheet-ce/vue (license metadata must be verified separately)
 
-The upstream package manifest currently identifies the CE package as version 5.0.4 and declares MIT. Re-check the package and wrapper versions at implementation time and pin exact versions in the lockfile. Do not use a Pro package, Pro key, Pro-only API, or Pro-only feature in the MIT build.
+The upstream package manifest identifies the CE package as version 5.0.4 and declares MIT. Pin the core and its required dependencies exactly. The separate Vue wrapper is not a runtime dependency unless its own license is later verified. Do not use a Pro package, Pro key, Pro-only API, or Pro-only feature in the MIT build.
 
 Do not assume XLSX import/export, the complete Excel formula catalogue, collaboration, or every feature shown in Pro marketing material is available in CE. The first release will use only CE features verified against the exact pinned package and its documentation. CSV import/export will be implemented and tested independently if necessary. XLSX support is a separate later decision and must not silently introduce a non-MIT dependency or paid feature.
 
@@ -66,7 +66,7 @@ Do not assume XLSX import/export, the complete Excel formula catalogue, collabor
 The inspected main branch contains an early prototype:
 
 - A single index.html contains markup, styles, translations, a custom data table, and analysis logic.
-- It imports rStats.js 1.43.0 from jsDelivr as a browser ES module.
+- It imports rStats.js 1.44.0 from jsDelivr as a browser ES module.
 - The current data table is a custom HTML table, not Jspreadsheet.
 - CSV import is lightweight and browser-local.
 - The sample dataset has 24 observations and five variables.
@@ -121,7 +121,7 @@ Use the Digital Agency of Japan design system and accessibility guidance as refe
 
 ### 5.1 Library integration
 
-Integrate Jspreadsheet CE through the Vue 3-compatible integration supported by the exact pinned CE release. Verify the official wrapper package name, peer dependencies, lifecycle behavior, and license before choosing its import path. If the wrapper is unsuitable or incompatible, use the official CE JavaScript API from a Vue component rather than substituting a Pro wrapper.
+Integrate Jspreadsheet CE 5.0.4 through its vanilla JavaScript API inside a Vue 3 component lifecycle. The separately published Vue wrapper is not required and must not be added unless its own license and compatibility are independently verified.
 
 Create and destroy the spreadsheet instance with the Vue component lifecycle. Avoid duplicate instances after section changes, and remove event listeners on unmount.
 
@@ -277,8 +277,7 @@ After the initial set is reliable, add methods in coherent groups, prioritizing 
 
 - Paired and one-sample comparisons.
 - Multiple-comparison procedures and effect sizes.
-- Confidence intervals and distribution diagnostics.
-- Categorical-data tests.
+- Confidence intervals and distribution diagnostics.- Categorical-data tests.
 - Multiple linear regression and model diagnostics.
 - Generalized linear models.
 - Survival analysis.
@@ -406,7 +405,7 @@ Phases are ordered by dependency. Complete and review one phase before starting 
 ### Phase 0 — Baseline audit and decisions
 
 - Inventory prototype, analysis calls, translations, and Pages workflow.
-- Verify rStats.js 1.43.0 API usage and create a known-good fixture set.
+- Verify rStats.js 1.44.0 API usage and create a known-good fixture set.
 - Verify Jspreadsheet CE and Vue wrapper package, versions, dependencies, license, and CE feature boundaries.
 - Record the CE-only feature matrix; exclude Pro-only features.
 - Define canonical dataset and analysis-result schemas.
@@ -435,7 +434,7 @@ Exit criteria: all primary sections render in the three-pane shell on desktop an
 ### Phase 3 — Canonical data model and worksheet
 
 - Implement dataset and variable schemas.
-- Integrate Jspreadsheet CE through the verified Vue integration.
+- Integrate Jspreadsheet CE 5.0.4 through its vanilla JavaScript API inside a Vue 3 component lifecycle. Do not depend on the separately published @jspreadsheet-ce/vue wrapper unless its own license is explicitly declared and verified; npm currently reports no license metadata for that wrapper.
 - Implement spreadsheet/model synchronization and lifecycle cleanup.
 - Add cell editing, row/column operations, clipboard behavior, and supported CE controls.
 - Add CSV import preview and CSV export.
@@ -530,13 +529,12 @@ Reconsider these only through an explicit product and license review.
 
 ## 15. Immediate next actions
 
-1. Verify the exact Jspreadsheet CE v5 package and Vue wrapper pairing, MIT license metadata, and CE-only API surface.
-2. Create a minimal Vue 3 + Vite + Jspreadsheet CE proof of concept with a small fixture dataset.
-3. Test cell edits, row/column operations, clipboard behavior, lifecycle cleanup, and CSV round trip.
-4. Define and test the canonical dataset model before migrating all analysis modules.
-5. Migrate the prototype into the new shell while preserving the current public URL.
-6. Add statistical reference fixtures before enabling migrated analyses in the new UI.
-
+1. Run browser-level checks for cell editing, clipboard, row and column operations, sorting/filtering, responsive behavior, and lifecycle cleanup.
+2. Add independent numerical reference fixtures for descriptive statistics and Welch/Student two-group t-tests.
+3. Complete native-language review of all eight UI and Jspreadsheet toolbar locales, including accessibility labels and validation feedback.
+4. Implement and validate one-way ANOVA and nonparametric tests using the documented rStats.js APIs.
+5. Add correlation and simple regression workflows with reference fixtures and reproducibility metadata.
+6. Evaluate IndexedDB project persistence, XLSX import/export, and additional statistical data formats as separate workstreams.
 ## 16. Plan maintenance
 
 Update this document when a major architecture or product decision changes. Keep implementation status in a separate progress log or roadmap so this remains the stable target plan. Record material deviations with their reason, impact, and any new license or validation implications.
@@ -547,8 +545,348 @@ Update this document when a major architecture or product decision changes. Keep
 - rStats.js: https://github.com/numero-uno-jpn/rStats.js
 - Jspreadsheet CE: https://github.com/jspreadsheet/ce
 - Jspreadsheet CE package manifest: https://github.com/jspreadsheet/ce/blob/master/package.json
-- Jspreadsheet CE Vue integration: https://github.com/jspreadsheet/ce/tree/master/packages/vue
+- Jspreadsheet CE direct Vue lifecycle integration: https://bossanova.uk/jspreadsheet/docs/vue
 - Vue: https://vuejs.org/
 - Vite: https://vite.dev/
 - Vite static deployment guide: https://vite.dev/guide/static-deploy.html
 - GitHub Pages: https://docs.github.com/en/pages
+
+---
+
+# Product direction update — 2026-12-12
+
+This section supersedes earlier interface assumptions wherever they conflict with the product requirements below.
+
+## Product objective
+
+Build a capable statistical workbench, not a spreadsheet with a handful of test buttons. Users should be able to discover an appropriate method from the question they want to answer, prepare and inspect data efficiently, and produce concise, readable, reproducible results. rStats.js is the authoritative engine for data import/export and statistical computation wherever its supported APIs provide the capability.
+
+## Confirmed product requirements
+
+1. **Use the complete rStats.js data I/O capability.** Audit the exact pinned release's public API, documentation, supported formats, options, metadata handling, and browser compatibility. Replace the CSV-only application-owned import path with adapters to rStats.js for every supported format. Preserve import preview, type/metadata review, error reporting, and loss-awareness. Do not claim support for formats or metadata that the engine cannot round-trip.
+2. **Hierarchical analysis catalogue.** Organize methods by user intent and statistical family, not as a flat list. Initial top-level paths should include: Describe data; Compare groups; Relationships; Prediction and modelling; Categorical data; Nonparametric methods; Time-to-event; Multivariate methods; and Data diagnostics. Expand/collapse groups, show method names with plain-language descriptions, and keep advanced methods discoverable without overwhelming new users.
+3. **Task-oriented discovery.** Provide search across method names, synonyms, research questions, variable requirements, and short descriptions. Include a guided “What are you trying to find out?” entry point and contextual recommendations based on selected variable types/measurement levels. Recommendations must explain why a method fits and must not silently choose or run an analysis.
+4. **Concise output first.** Use rStats.js simple/concise output formats proactively wherever supported. Present a clear primary result, key estimate, uncertainty, sample size, and concise interpretation first; provide expandable detailed/statistical output, diagnostics, and reproducibility information. Never hide warnings, assumptions, or important caveats to make output look simple.
+5. **Worksheet descriptive-statistics inspection.** Add an at-a-glance summary for selected columns and selected ranges: n, missing, mean, SD, median, quartiles, min/max, and frequency summaries where appropriate. Prefer a Jspreadsheet-integrated status/summary panel or contextual selection inspector so users can inspect data without leaving the worksheet. Recalculate efficiently after edits and distinguish selected-cell/range statistics from whole-column statistics.
+6. **Statistics-oriented Jspreadsheet experience.** Treat Jspreadsheet CE as an editing surface, not the product design. Add statistical affordances around it: variable labels/type/measurement badges, missingness and value previews, selection summaries, quick filters, variable roles, category counts, data-quality warnings, and clear actions. Keep canonical data outside the grid; preserve CE licensing/API boundaries and test every exposed grid operation.
+7. **Observable Plot charts.** Integrate Observable Plot for analytical graphics. Build a chart workflow with sensible chart suggestions, variable mapping, grouping/faceting, labels, scales, themes, and export. Start with histogram/density, box/violin, dot/strip, bar/count, scatter with smooth/regression, line, and residual/diagnostic plots. Charts must be generated from the canonical dataset or normalized analysis results, be responsive/accessibility-conscious, and show units/missing-data decisions. Do not reimplement statistical calculations in chart code.
+8. **Continuity and progress records.** Update DEVELOPMENT_PLAN.md when product decisions or priorities change. Update PROGRESS.md after each meaningful work unit with completed items, current branch/commit, verification, blockers, and next autonomous action. Maintain a concise HANDOFF.md with exact branch/HEAD, project state, decisions, files touched, tests/deploy state, and the next concrete task so a new conversation can resume without relying on chat history.
+
+## Architecture implications
+
+- Add a data-I/O adapter around rStats.js public import/export APIs; retain application-owned canonical dataset validation and preview workflow.
+- Create a metadata-backed analysis catalogue (stable method ID, category, intent tags, synonyms, description, input schema, supported output modes, implementation/validation status).
+- Separate catalogue search/recommendation, analysis configuration, execution adapters, result normalization, and result presentation.
+- Introduce a concise result view plus expandable detailed output; use engine-provided simple output rather than hand-formatting statistical objects where available.
+- Add a worksheet selection-summary service and Jspreadsheet integration layer; avoid putting statistical logic inside the grid component.
+- Add Observable Plot as a pinned dependency and isolate plot specifications/render lifecycle in chart components.
+- Keep all computation local in the browser. Do not send datasets to remote services. Review all new dependencies and formats for license, size, privacy, and static-host compatibility.
+
+## Delivery sequence and acceptance gates
+
+### Phase A — API and product inventory
+- Inspect rStats.js 1.44.0 public documentation/exports for all import/export formats and simple output modes.
+- Inventory all exported statistical functions and group them into a searchable catalogue; classify implemented, adapter-ready, unsupported, and requiring validation.
+- Inspect Observable Plot compatibility/licensing and define a minimal pinned integration.
+- Acceptance: evidence-backed capability matrix; no guessed APIs or unsupported feature claims.
+
+### Phase B — discoverability foundation
+- Implement hierarchical catalogue, search/synonyms, task-oriented question flow, and variable-aware method hints.
+- Keep existing analyses working during migration.
+- Acceptance: a user can find an analysis by method name or research question in a few interactions; keyboard and mobile navigation work.
+
+### Phase C — worksheet as a statistical workspace
+- Add selection and column descriptive summaries, missingness, category distributions, and data-quality indicators.
+- Integrate summaries into the worksheet experience without obscuring editing.
+- Acceptance: summary values update after cell edits, row operations, variable changes, and selection changes; independent fixtures verify calculations.
+
+### Phase D — import/export completeness
+- Implement all rStats.js-supported data formats and options through its public APIs; add format detection, preview, metadata mapping, and round-trip tests.
+- Keep CSV fallback only where needed and clearly identify engine vs app-specific behavior.
+- Acceptance: every advertised format has import/export fixtures, documented fidelity limits, and no silent loss.
+
+### Phase E — concise results and charting
+- Make concise/simple output the default with expandable details and diagnostics.
+- Add Observable Plot chart gallery, mappings, and chart-specific configuration.
+- Acceptance: representative analyses have concise and detailed views; chart fixtures cover numeric/categorical combinations and missing values.
+
+### Phase F — broaden methods and validation
+- Populate the full catalogue from the pinned engine's actual exports, then implement methods in coherent families.
+- Add independent numerical fixtures, missing-data tests, edge cases, and reproducibility metadata before marking a method complete.
+- Acceptance: catalogue status is honest; no method is labelled implemented merely because an export exists.
+
+### Phase G — hardening and release
+- Complete accessibility, localization, responsive, privacy, performance, dependency, and browser tests.
+- Preserve GitHub Pages preview deployment from the work branch; do not merge into main without explicit authorization.
+- Acceptance: all tests pass; documentation, progress, and handoff are current.
+
+## Priority order
+
+Start with Phase A, then build the discovery foundation (Phase B) and worksheet statistics (Phase C) early because they reshape the core experience. In parallel, establish the Observable Plot integration boundary. Complete data-I/O API inventory before replacing the current CSV importer. Do not expand statistical method count until navigation, output, and validation architecture can support it.
+
+
+## Phase A audit findings — 2026-12-12
+
+The verified API inventory is maintained in [docs/RSTATS_CAPABILITY_MATRIX.md](docs/RSTATS_CAPABILITY_MATRIX.md). The pinned rStats.js release exposes a separate `/io` entry point with readers for delimited text (readTable/readCsv/readCsv2/readDelim/readDelim2), Excel .xlsx (readXlsx/excelSheets), SAS .sas7bdat, SAS transport .xpt, SPSS .sav/.zsav/.por, and Stata .dta. These readers return column-oriented data plus type/label/value-label/missingness/warning metadata. They are browser-compatible and consume file bytes.
+
+**Critical boundary:** rStats.js 1.44.0 exposes import readers but no file writers in its `/io` entry. Therefore the application will use rStats.js for every supported import format, while export remains an independent application/library capability. XLSX export and other writer formats must not be represented as rStats.js features.
+
+For readable output, the verified `/format` entry provides `format`, `toBlocks`, `resolveText`, and `print`. Studio's primary result view deliberately uses rStats.js `format` output directly, with the locale objects supplied by rStats.js. The library's formatting, terminology, and output conventions are part of the product showcase and must not be recreated by an application-owned renderer. `toBlocks` remains available as an optional future integration only if a concrete use case requires structured interaction that the native formatter cannot provide. Numerical values for computation must always be read from result properties, never parsed from formatted text.
+
+The rStats.js README documents its `/plot` entry as plot-ready data for Observable Plot and Plotly. Observable Plot 0.6.19 is present only as an upstream development dependency, so Studio must add its own pinned runtime dependency. See the capability matrix for detailed API evidence and integration constraints.
+
+
+## Implementation checkpoint — 2026-12-12
+
+- Phase A API audit: complete at the documentation level; see `docs/RSTATS_CAPABILITY_MATRIX.md`.
+- Phase B: first implementation slice complete — hierarchical category navigation, intent/synonym search, expandable groups, and eight-language labels. The catalogue currently contains the seven existing executable analyses; expanding it to the full verified rStats.js method inventory remains future work.
+- Phase D: first import adapter slice implemented — rStats.js readers are wired for delimited text, XLSX, SAS, SPSS, and Stata families. Excel sheet enumeration/selection is wired. Source column names are retained separately from normalized unique Studio variable names.
+- Verification: GitHub Actions run 48878243706 passed Node tests, production build, all six Playwright tests, Pages artifact upload; deployment was still running at this checkpoint. Pull-request validation run 48878257136 passed build and all six Playwright tests (deployment correctly skipped for PR event).
+- Not yet complete: dedicated fixtures for each import format and metadata round-trips; browser verification of worksheet selection summaries; full analysis catalogue; broader rStats.js `/plot` showcases; and complete statistical validation.
+
+Next priority: add real format fixtures and robust metadata mapping tests, then worksheet descriptive summaries and full task-based method discovery. Add Observable Plot as a direct pinned runtime dependency when the first chart feature is implemented.
+
+
+## Phase C first implementation slice — 2026-12-12
+
+The worksheet now has a compact column-summary panel directly beneath Jspreadsheet. For continuous numeric variables it calls the pinned rStats.js descriptive functions (n, mean, SD, median, minimum, maximum); for categorical/text variables it shows n, missing count, unique count, and the three most frequent values. The summary refreshes when the selected variable or canonical dataset revision changes.
+
+This is an initial column-level summary, not yet a selected-cell/range summary. Range-aware summaries and richer distribution charts remain planned. The panel must remain subordinate to the spreadsheet and must not obstruct cell editing. GitHub Actions run 48879037771 passed Node tests, production build, all seven Playwright tests, and Pages artifact upload; deployment was in progress at the time of this update. PR validation run 48879042072 also passed all seven browser tests.
+
+
+## Phase E first implementation slice — 2026-12-12
+
+Studio now declares Observable Plot 0.6.19 (ISC) as an exact-pinned runtime dependency and lazy-loads it in `src/components/ChartBuilder.vue`. The first chart builder supports histogram, categorical bar/count, box plot, scatter plot, and line chart; variable mapping, data-driven refresh, responsive re-rendering, accessible SVG labeling, and SVG download are included. The chart builder is integrated below the worksheet summary.
+
+GitHub Actions PR validation run 48881268435 passed all eight Playwright tests, including the chart workflow. The browser test verifies that all five chart types render and that the SVG download action is enabled.
+
+**Boundary:** These are exploratory charts rendered directly from the canonical dataset. Statistical/model-specific plot data from rStats.js `/plot` (e.g. regression diagnostics, QQ, density, survival, forest, and time-series plots) remains a subsequent integration task. Do not duplicate statistical calculations inside the chart layer.
+
+
+## Implementation checkpoint — native rStats.js output and model diagnostics (2026-12-12)
+
+The result display uses rStats.js `format()` output directly. The application asks rStats.js to format the same numerical result for each of the eight supported locale objects and switches the displayed text when the UI language changes. The output is preserved in a whitespace-preserving text region; Studio does not parse, translate, reorder, or recreate the library's statistical presentation. The application retains the original result object separately for calculations, JSON export, and future interactions. An application-owned `toBlocks()` renderer was prototyped and then removed after product review: the library's native output is the more important showcase.
+
+The linear regression workflow now lazy-loads the pinned rStats.js `/plot` entry and calls `lmDiagnosticsData(fit)`. The four standard diagnostic panels (residuals vs fitted, normal Q–Q, scale-location, residuals vs leverage) are drawn with Observable Plot using only the plot-ready layers supplied by rStats.js. This keeps statistical derivation in rStats.js and visual rendering in Observable Plot.
+
+The worksheet selection callback now captures the Jspreadsheet CE selection rectangle. The summary panel reports the number of selected rows and computes the selected numeric variable's descriptive statistics for that row interval; categorical summaries are likewise restricted to the selected rows. When no cell range is selected, the existing whole-column summary remains the default.
+
+**Validation boundary:** CI must pass the new structured-output and regression-diagnostics browser tests before this slice is marked verified. Range selection behavior is based on the documented Jspreadsheet CE `onselection(instance, x1, y1, x2, y2, origin)` event; a dedicated browser interaction test remains to be added.
+
+---
+
+# Full rStats.js Showcase and Formula Workbench Extension
+
+Updated: 2026-12-12  
+This section is a binding extension to the baseline plan above. Where the baseline's initial-release scope or candidate wording is narrower, this extension defines the long-term product target requested for rStats Studio.
+
+## Product objective
+
+Deliver a complete, approachable showcase of the pinned rStats.js public API. Every public runtime function and every documented option in the pinned release must be discoverable and usable from the Studio. The UI must provide both a guided graphical workflow and direct formula/function-call entry. This is not limited to the seven analyses currently executable in the prototype.
+
+The application must not claim that a function is integrated merely because it appears in a catalogue. Each item has an explicit state: `ready`, `partial`, `engine-only`, `unsupported-input`, or `blocked`. Only tested `ready` workflows are presented as fully integrated.
+
+## Interaction model: GUI and Formula are peers
+
+Every analysis workspace provides two synchronized modes:
+
+1. **Guided GUI** — variable roles, method choices, and common options are rendered as appropriate controls.
+2. **Formula / API call** — users can enter an rStats.js formula or direct function call, inspect the parsed call, and execute it without rewriting it as a GUI workflow.
+
+Both modes compile to the same normalized analysis specification. Switching modes must preserve all options, including values that have no dedicated visual control. An option must never be silently discarded when the user switches modes.
+
+### Complete option access
+
+- Every function argument is represented in the analysis specification.
+- Common, well-understood values use suitable controls (variable picker, number, text, boolean, enum, array, matrix, data-frame mapping, formula, or file selector).
+- All remaining and nested options remain editable in a structured argument/options editor, including arbitrary documented nested objects.
+- Provide an advanced JSON/object editor as a lossless escape hatch. This is a first-class GUI control, not a hidden developer-only facility.
+- Unknown keys are rejected by rStats.js and must be surfaced verbatim; the UI must not silently normalize or rename option keys.
+- Show the library default when known; distinguish an omitted option from an explicit value equal to the default.
+- Function documentation and option help link to the exact pinned rStats.js API reference.
+- The UI schema is metadata for presentation only. It must not redefine statistical defaults or validation rules owned by rStats.js.
+
+### Formula surface
+
+Support two related formula forms:
+
+- **Model formula strings** accepted by rStats.js, e.g. `lm("y ~ x + age", data)`, including the documented terms and safe-prediction semantics of the pinned release.
+- **Direct API calls**, e.g. `tTest(groupA, groupB, { varEqual: false })`, `pnorm(1.96)`, or `coxph("Surv(time, status) ~ treatment", data)`.
+
+The console uses a restricted parser and explicit API allowlist; it must not use `eval`, `new Function`, or unrestricted JavaScript execution. Identifiers resolve only to documented Studio bindings (dataset columns, matrices/data frames, prior result handles, and approved constants). Errors include the function name and source location where possible. Preserve the original source formula in result provenance.
+
+## API inventory and registry
+
+The pinned engine is rStats.js 1.44.0 at this plan revision. The inventory is generated from the package's published TypeScript declaration entry points and checked against runtime exports. It covers at least:
+
+- `distributions`, `tests`, `linalg`, `descriptive`, `numerics`, and `special`
+- `mixed`, `regression`, `multivariate`, `timeseries`, `smoothing`, `causal`
+- `plot`, `emmeans`, `io`, `format`, and `locales`
+
+The catalogue includes functions, not erased TypeScript-only types. Non-function runtime exports (locale factories, constants, handlers) are separately identified. Each inventory row records its entry point, export name, description/reference, input contract, option schema, formula eligibility, UI workflow, result type, implementation state, and verification evidence.
+
+A version-change check must compare the pinned release's declaration exports with the checked-in inventory and runtime registry. A newly added, removed, or changed export must fail the completeness check or produce an explicit review report. Do not silently mark a new release complete.
+
+## Full showcase coverage
+
+The showcase navigation is organized around user tasks and statistical domains, not around a flat list of hundreds of function names. It includes:
+
+- Data import, metadata, transformations, and data-frame utilities.
+- Descriptive statistics, summaries, frequency/contingency tables, and data quality.
+- Probability distributions, quantiles, random generation, RNG state and streams.
+- Hypothesis tests, confidence intervals, equivalence/non-inferiority, multiple comparisons, effect sizes, and power/sample-size design.
+- Linear, generalized linear, robust, ordinal, multinomial, nonlinear, quantile, GEE, penalized, negative-binomial, and mixed models.
+- Repeated-measures ANOVA, estimated marginal means, contrasts, and post-hoc inference.
+- Survival, competing risks, time-dependent ROC, diagnostic accuracy, and agreement.
+- Meta-analysis, meta-regression, and network meta-analysis.
+- Multivariate analysis, dimension reduction, classification, clustering, and correspondence analysis.
+- Time series, forecasting, spectra, state-space models, smoothing, and splines.
+- Causal inference, matching, weighting, mediation, moderation, and balance diagnostics.
+- Statistical plot-data functions, numerical optimization, linear algebra, and special functions.
+- Native result formatting and all eight rStats.js locales.
+
+Do not create duplicate statistical implementations in Vue. Statistical calculations and plot-ready data come from rStats.js. Studio-only code handles input binding, workflow orchestration, rendering, accessibility, and persistence.
+
+## Runtime architecture requirements
+
+- Use one coherent loading strategy for rStats.js entry points. Do not mix the monolithic CDN bundle with area bundles when the upstream package warns that doing so duplicates shared code or RNG state.
+- Load large or specialist entry points lazily, cache each module promise, and reset failed promises so users can retry.
+- Keep fitted-model objects intact in memory when follow-up methods require their internal state; do not structured-clone or JSON-round-trip them before model methods.
+- Record the exact rStats.js version, entry point, function, original formula, positional arguments, options, dataset revision, locale, and timestamp with every result.
+- Keep the raw result object available for downstream methods and machine-readable export. Use rStats.js `format()` output as the primary human-readable output.
+- Use rStats.js `/plot` functions for statistical plot data. Observable Plot (or another reviewed renderer) only renders the returned data.
+- File readers are exposed through an import workflow with file selection, parsing options, sheet selection, metadata and warnings. Do not force binary file input into a text formula field.
+- Keep all research data and calculations in the browser. No telemetry or dataset uploads.
+
+## API completeness and validation gates
+
+A release is not a complete showcase until:
+
+1. Every runtime public function in every pinned entry point is inventoried and discoverable.
+2. Every documented argument and option has a lossless GUI representation; common options additionally have purpose-built controls.
+3. Every applicable function can be called through the direct Formula/API surface.
+4. Every function has a documented input contract, result contract, and capability status.
+5. Every workflow marked `ready` has deterministic unit tests and a reference/example verification appropriate to that function.
+6. GUI-generated calls and equivalent Formula calls produce equivalent normalized specifications and results.
+7. No formula execution path uses arbitrary JavaScript evaluation.
+8. All eight locales (en, ja, zh, ko, es, de, fr, pt-BR) are complete for Studio-owned UI text; native rStats.js formatting uses its own locale factories.
+9. Lazy-loaded modules do not create duplicate RNG states or duplicate shared implementations.
+10. The catalogue/inventory completeness check passes against the exact pinned rStats.js release.
+
+A function that needs a file, model object, callback, random state, or specialized data structure may have a dedicated workflow rather than a simple variable picker. Such a workflow still counts only when its required inputs and options are accessible and tested.
+
+## Implementation sequence for this extension
+
+1. Generate the complete export inventory from the pinned rStats.js declaration entry points and compare it with runtime exports.
+2. Build a lazy-loaded area registry and an API metadata model with explicit capability states.
+3. Build the restricted Formula/API-call parser and dataset/result binding environment.
+4. Build reusable GUI field renderers for scalar, enum, vector, matrix, data-frame, formula, nested-object, and file inputs.
+5. Add a universal lossless options editor for every function.
+6. Migrate the current seven workflows onto the shared specification/execution/result pipeline.
+7. Expand specialist workflows in dependency order, using rStats.js examples and tests as implementation evidence.
+8. Add the matching rStats.js plot-data showcases and native formatter demonstrations.
+9. Add parity tests between GUI and Formula, export-inventory drift tests, and function-specific statistical verification.
+10. Publish the coverage dashboard and keep it current with every engine upgrade.
+
+The existing baseline phases remain valid for the worksheet, persistence, accessibility, and deployment work. This extension adds the full-API and Formula workstream and supersedes any interpretation that the seven prototype analyses or a curated subset constitute the final product.
+## Implementation decisions and current state (2026-12-12)
+
+The first API Workbench implementation establishes these shared mechanisms:
+
+- API inventory: all 17 published rStats.js 1.44.0 subpath entry points are represented. The generated declaration inventory contains 927 per-entry export names and 923 unique names before runtime filtering. Tests compare each declaration list with callable runtime exports and compare the six root-package areas with the root export surface.
+- Lazy loading: the Studio imports the same 17 package subpaths through one deduplicating loader. The former mixed monolithic-CDN/core-plus-tests loading path has been removed. The six root-package areas remain available through the existing analysis adapter.
+- GUI: method search, area navigation, guided positional arguments, dataset-column/data-frame/file/JSON/expression/previous-result bindings, curated controls for common method options, a generic typed key/value options builder, and an advanced raw JSON editor.
+- Formula: one-call API syntax, nested API calls, area-qualified duplicate exports, dataset bindings, previous-result chaining, arrays/objects, arithmetic, array indexing, and safe arrow callbacks. The parser uses an allowlist and does not evaluate arbitrary JavaScript.
+- Synchronization: the GUI serializes to Formula; Formula calls can be parsed back into GUI rows while preserving nested expressions. File handles remain a GUI-only input.
+- Documentation: docs/RSTATS_API_INVENTORY.md and docs/FORMULA_LANGUAGE.md define the API surface and expression contract.
+
+This is a foundation for full coverage, not completion. Every method still needs signature/option metadata, purpose-built controls where warranted, representative workflows, output presentation, and statistical validation. The generic typed option editor is the lossless fallback for options that do not yet have curated controls. Completion remains governed by the 100% public function/argument/option criteria in Section 11.
+### Declaration-driven UI metadata
+
+The API Workbench now derives signatures and option fields from the pinned rStats.js TypeScript declarations rather than relying only on hand-written metadata. The generator follows all 17 entry-point re-exports and extracts overloads, parameter names/types/optionality, JSDoc descriptions, and option-interface fields. It runs before development, test, and production-build commands. Curated controls remain overrides for common workflows; generated controls cover the rest, and the typed key/value plus raw JSON editors remain universal fallbacks. The API Workbench is lazy-loaded so this metadata does not inflate the initial dashboard bundle.
+
+
+Latest verification checkpoint (2026-12-12): the declaration parser produces 1,040 overload signatures and 2,823 option fields across the 17 entry points. API capability labels now account for generated metadata. The full browser suite (13/13), Node tests, production build, Pages artifact, and branch preview deployment passed at implementation head `808f03f37ed1732092d6c6ff2cb29bafa87af1b4`. This verifies the metadata pipeline and foundation only; per-method correctness, complete option semantics, and statistical coverage remain open.
+
+### Optional positional argument semantics (2026-12-12)
+
+Generated positional metadata now merges all overloads and retains optionality across overload variants. The GUI exposes optional arguments as disabled-by-default slots; disabled slots resolve to `undefined` so later positional arguments keep their correct positions and the library's defaults remain authoritative. Formula mode accepts and serializes the same safe `undefined` literal. Curated presets are overlays on the generated signature, not replacements. The overload/optional round-trip is covered by a `quantile` browser test. Rest parameters and dedicated vector/matrix controls remain future work; the generic Add argument and JSON controls are still the fallback.
+
+
+### Rest and type-aware argument controls (2026-12-12)
+
+The GUI now represents generated rest parameters as an array of repeated positional arguments and expands them for execution/Formula serialization. Declaration-driven kind inference supplies numeric, boolean, string, enum, vector, matrix, data-frame, sample/column, callback, formula, and file hints. Purpose-built controls are available for scalar and array types, with the generic JSON and expression editors retained as fallbacks. These are presentation hints only; rStats.js remains authoritative for validation and calculation. The current 15-test browser suite, Node tests, production build, and Pages deployment pass at implementation head `15fc0f996b88c7a80cd6019bc0afc27068622dfa`. Real API rest-parameter coverage and a complete kind-by-kind audit remain open.
+
+
+### Declaration coverage audit (2026-12-12)
+
+The pinned 1.44.0 declaration inventory now extracts signatures for all 927 exported name occurrences (923 unique names) across 17 areas, including 1,040 overload signatures. The audit found 2,507 positional parameter occurrences, 2,823 option-field occurrences, 144 optional positional parameters, and 15 rest parameter occurrences. Raw kind counts and representative rest signatures are recorded in `docs/RSTATS_API_INVENTORY.md`. The real `linalg.cbind` rest workflow passes browser round-trip and execution. Remaining coverage work is deduplicating overload option fields, improving generic/nested JSON inference, and validating enum/vector/matrix controls.
+
+
+### Overload-aware option metadata (2026-12-12)
+
+Option fields are now merged across overloads by method/key. The pinned 1.44.0 declaration set has 2,823 raw option-field occurrences and 2,373 unique method/key fields after deduplication. Literal values are unioned; optionality and source types are retained. Two kind conflicts (`tests.lm.weights`, `tests.survfit.id`) are conservatively exposed as JSON. The positional inventory separately counts 1,846 argument occurrences after excluding options/control objects. Remaining work is nested-object/discriminated-union editors and validation of generic JSON fields.
+
+
+## Chart workflow expansion — 2026-12-12
+
+The chart builder now uses rStats.js `/plot` output for distribution/statistical derivations wherever the pinned release provides it:
+
+- Density, ECDF, and normal Q–Q plots use `densityPlotData`, `ecdfPlotData`, and `qqPlotData`.
+- Histogram bins use `histPlotData`; boxplot hinges, whiskers, and outliers use `boxplotData` (including an overall ungrouped box plot).
+- Scatter regression lines and confidence bands use `/tests` `lm` and `/plot` `predictionBandData`, including separate fits for each selected group.
+- Scatter and line charts support categorical grouping; numeric axes support linear, log, sqrt, and symlog scales. Log scales validate positive values.
+- All controls and validation text are localized for the eight supported locales.
+
+CI run `48918487765` passed Node tests, production build, all 27 Playwright tests, Pages artifact upload, and deployment. Build job `150451499909`; deploy job `150451965447`.
+
+**Next implementation priority:** add ROC plotting from a binary outcome and numeric score, then ACF from an explicitly ordered numeric series. Survival and meta-analysis visualizations must be driven by their corresponding fitted model results and must not be improvised from arbitrary columns.
+
+
+## ROC workflow — 2026-12-12
+
+The chart builder now includes a binary-outcome ROC workflow. The user selects a categorical outcome, a numeric predictor, the positive/case level, and the direction. Exactly two observed outcome levels are required; additional levels are rejected to avoid silently dropping categories. rStats.js `/tests` `roc()` computes the fit and `/plot` `rocPlotData()` supplies the curve, chance diagonal, and Youden-optimal point. The AUC is shown with the chart. All eight UI locales are covered.
+
+CI run `48919116223` passed Node tests, production build, Playwright, Pages artifact upload, and deployment (build job `150453540235`, deploy job `150453868351`).
+
+**Next:** add ACF/PACF from an explicitly selected numeric series, making the worksheet row order/time-order assumption visible; then connect survival plots to actual fitted survival objects.
+
+
+## ACF/PACF workflows — 2026-12-12
+
+The chart builder now exposes autocorrelation (ACF) and partial autocorrelation (PACF) plots. It uses rStats.js `/timeseries` `acf()` / `pacf()` and `/plot` `acfPlotData()`; Observable Plot draws the returned bars and white-noise bounds. The UI exposes maximum lag, correlation/covariance for ACF, and missing-value policy (fail or pairwise omission), and displays the number of observations used. It explicitly warns that current worksheet row order is interpreted as time order. All eight UI locales are covered.
+
+PR validation run `48919542892` passed Node tests, production build, and browser tests (job `150455051013`). The corresponding push run `48919537735` remains pending; Pages deployment is not yet verified for this milestone.
+
+**Next:** add cross-correlation (CCF) from two numeric series, then connect survival curves to fitted survival-analysis results.
+
+
+## ACF/PACF/CCF workflows — 2026-12-12
+
+The chart builder supports autocorrelation (ACF), partial autocorrelation (PACF), and cross-correlation (CCF). ACF/PACF use rStats.js `/timeseries` `acf()` / `pacf()`; CCF uses `ccf()` on two distinct numeric series. All three use `/plot` `acfPlotData()` for the bars and confidence bounds. Controls include maximum lag, correlation/covariance where applicable, and explicit missing-value policy. The UI displays observations used and warns that current worksheet row order is interpreted as time order. The correlation charts use linear axes. All eight locales are covered.
+
+Push CI run `48919962880` passed Node tests, production build, all 30 Playwright tests, Pages artifact upload, and deployment (build job `150456734717`, deploy job `150457247782`). PR run `48919968972` also passed all 30 browser tests.
+
+**Next:** add survival visualizations through the analysis-result workflow, where an actual `survfit`/Cox model fit is available; use `survPlotData()` rather than trying to infer a survival fit from arbitrary columns.
+
+
+## Kaplan–Meier survival analysis — 2026-12-12
+
+A dedicated Survival analysis workflow is now available in the catalogue. It accepts numeric time, numeric 0/1 event status, optional categorical strata, and curve transformations (survival probability, cumulative event probability, cumulative hazard, complementary log-log). The demo dataset contains an explicit Event indicator; imported-data defaults prefer variables named event/status and avoid ID columns. Missing time/status/selected-group rows are omitted together, and invalid status/time values are rejected.
+
+The fit is computed with rStats.js `survfit()`; `survPlotData()` supplies step curves, confidence bands, censor marks, and number-at-risk rows. A dedicated renderer displays the grouped Kaplan–Meier curves and risk table; localized result summaries report records, events, median confidence limits, and restricted mean. All eight locales are covered.
+
+CI run `48922171268` passed Node tests, production build, all 31 Playwright tests, Pages artifact upload, and deployment (build job `150463781537`, deploy job `150464266524`).
+
+**Next:** add Cox proportional-hazards regression using `coxph()` with formula/covariate controls and diagnostics, keeping it separate from nonparametric Kaplan–Meier estimation.
+
+
+## Cox proportional-hazards analysis — 2026-12-12
+
+Added a Cox PH analysis method separate from Kaplan–Meier estimation. GUI inputs include time/status, covariates, optional strata, Efron/Breslow tie handling, confidence level, and robust variance. A formula builder is paired with an editable formula field. Since the rStats.js formula parser does not support backtick-quoted names, the app maps worksheet columns to stable `v1`…`vN` aliases and displays the alias map; the formula data frame uses the same aliases.
+
+The fit uses rStats.js `coxph()` and forest data uses `coxphForestData()`. A dedicated renderer displays the hazard-ratio forest plot and a table of coefficients, HR, confidence limits, p-values, records, and events. All eight locales are covered.
+
+CI run `48923848603` passed Node tests, production build, all 32 Playwright tests, Pages artifact upload, and deployment (build job `150469384010`, deploy job `150469770203`).
+
+**Next:** add proportional-hazards assumption diagnostics with `cox.zph()` and residual plots from the same fitted model.

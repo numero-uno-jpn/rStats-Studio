@@ -1,0 +1,327 @@
+{
+  "source": "rStats.js 1.44.0 declaration metadata",
+  "generatedAt": "2026-12-12",
+  "baseline": {
+    "uniqueFields": 104,
+    "rawUnionOccurrences": 112,
+    "declarationTypes": 58
+  },
+  "current": {
+    "uniqueFields": 54,
+    "rawUnionOccurrences": 58,
+    "declarationTypes": 27
+  },
+  "promoted": {
+    "uniqueFields": 50,
+    "declarationTypes": 31
+  },
+  "optionFieldOccurrences": 2932,
+  "uniqueMethodOptionKeys": 2541,
+  "nestedObjectFields": 18,
+  "overloadKindConflicts": 6,
+  "optionKindCounts": {
+    "number": 851,
+    "boolean": 582,
+    "json": 255,
+    "select": 435,
+    "array": 241,
+    "nullableBoolean": 2,
+    "string": 257,
+    "numberOrArray": 65,
+    "numberArrayOrString": 15,
+    "record": 16,
+    "nullableNumber": 90,
+    "nullableNumberOrString": 10,
+    "booleanOrStringArray": 2,
+    "stringOrArray": 43,
+    "numberOrString": 19,
+    "object": 18,
+    "booleanOrBooleanArray": 1,
+    "booleanOrNumber": 9,
+    "booleanOrArray": 7,
+    "numberStringOrArray": 2,
+    "nullableStringOrFalse": 2,
+    "nullableString": 4,
+    "numberOrBoolean": 2,
+    "nullableStringOrArray": 4
+  },
+  "jsonShapeCounts": {
+    "array/tuple": 87,
+    "record/map": 58,
+    "union": 58,
+    "indexed-access": 4,
+    "named/opaque": 48
+  },
+  "remaining": [
+    {
+      "type": "readonly (number | null)[] | Float64Array | string",
+      "count": 8,
+      "fields": [
+        "tests/glm.weights",
+        "tests/glm.offset",
+        "tests/survfit.weights",
+        "tests/coxph.weights",
+        "tests/survreg.weights",
+        "mixed/glmer.weights",
+        "mixed/glmer.offset",
+        "mixed/coxme.weights"
+      ],
+      "disposition": "json-fallback",
+      "reason": "Nullable numeric vector or typed numeric array, plus a string branch; item-level null and representation differences need a dedicated editor."
+    },
+    {
+      "type": "number | readonly (number | null)[]",
+      "count": 5,
+      "fields": [
+        "tests/rmaMv.sigma2",
+        "tests/rmaMv.tau2",
+        "tests/rmaMv.rho",
+        "tests/rmaMv.gamma2",
+        "tests/rmaMv.phi"
+      ],
+      "disposition": "json-fallback",
+      "reason": "Scalar number or vector whose individual elements may be null."
+    },
+    {
+      "type": "string | number | readonly (string | number)[]",
+      "count": 4,
+      "fields": [
+        "mixed/confintLmer.parm",
+        "mixed/confintGlmer.parm",
+        "regression/polrConfint.parm",
+        "regression/clmConfint.parm"
+      ],
+      "disposition": "json-fallback",
+      "reason": "String/number scalar and heterogeneous string-number array."
+    },
+    {
+      "type": "number | readonly (string | number)[]",
+      "count": 4,
+      "fields": [
+        "emmeans/refGrid.covKeep",
+        "emmeans/emmeans.covKeep",
+        "emmeans/emtrends.covKeep",
+        "emmeans/jointTests.covKeep"
+      ],
+      "disposition": "json-fallback",
+      "reason": "Numeric scalar or heterogeneous string-number array."
+    },
+    {
+      "type": "readonly (number | string)[] | number | string",
+      "count": 4,
+      "fields": [
+        "emmeans/contrast.exclude",
+        "emmeans/contrast.include",
+        "emmeans/pairs.exclude",
+        "emmeans/pairs.include"
+      ],
+      "disposition": "json-fallback",
+      "reason": "Both scalar primitives and a heterogeneous string-number vector."
+    },
+    {
+      "type": "readonly number[] | readonly (readonly number[])[]",
+      "count": 3,
+      "fields": [
+        "tests/rmst2.covariates",
+        "tests/predictRmaMv.newmods",
+        "tests/powerFree1wayTest.prob"
+      ],
+      "disposition": "json-fallback",
+      "reason": "One-dimensional vector or two-dimensional matrix."
+    },
+    {
+      "type": "MatrixInput | readonly number[] | string | ModeratorMatrix",
+      "count": 3,
+      "fields": [
+        "tests/rma.mods",
+        "tests/rmaGlmm.mods",
+        "tests/rmaMv.mods"
+      ],
+      "disposition": "json-fallback",
+      "reason": "Matrix, vector, formula/string, and structured moderator-matrix alternatives."
+    },
+    {
+      "type": "GlmFamilyName | GlmFamilySpec",
+      "count": 2,
+      "fields": [
+        "tests/glm.family",
+        "regression/geeglm.family"
+      ],
+      "disposition": "json-fallback",
+      "reason": "Closed family-name choice or a structured family specification object."
+    },
+    {
+      "type": "string | {\n        /** The smallest model, a one-sided formula (default no terms): its terms are never dropped. */\n        lower?: string;\n        /** The largest model, a one-sided formula (default the start model): terms are added from it. */\n        upper?: string;\n    }",
+      "count": 2,
+      "fields": [
+        "tests/step.scope",
+        "tests/stepAIC.scope"
+      ],
+      "disposition": "json-fallback",
+      "reason": "String formula or an object with lower/upper formula bounds."
+    },
+    {
+      "type": "boolean | readonly [boolean, boolean]",
+      "count": 2,
+      "fields": [
+        "emmeans/emmSummary.infer",
+        "emmeans/emmConfint.infer"
+      ],
+      "disposition": "json-fallback",
+      "reason": "Boolean scalar or fixed two-boolean tuple."
+    },
+    {
+      "type": "MatrixInput | Sample | DataFrame",
+      "count": 1,
+      "fields": [
+        "tests/glmPredict.newdata"
+      ],
+      "disposition": "json-fallback",
+      "reason": "Matrix, numeric sample vector, or data-frame object."
+    },
+    {
+      "type": "readonly number[] | ((res: number[], hat: number[], df: number) => readonly number[])",
+      "count": 1,
+      "fields": [
+        "tests/vcovHC.omega"
+      ],
+      "disposition": "json-fallback",
+      "reason": "Numeric vector or callback function."
+    },
+    {
+      "type": "readonly ClusterLabel[] | Float64Array | Int32Array | readonly (readonly ClusterLabel[] | Float64Array | Int32Array)[]",
+      "count": 1,
+      "fields": [
+        "tests/vcovCL.cluster"
+      ],
+      "disposition": "json-fallback",
+      "reason": "Cluster-label vector, typed numeric arrays, or nested cluster matrix."
+    },
+    {
+      "type": "number | string | readonly number[] | readonly string[]",
+      "count": 1,
+      "fields": [
+        "tests/coefci.parm"
+      ],
+      "disposition": "json-fallback",
+      "reason": "Number/string scalar or separate homogeneous numeric/string vectors."
+    },
+    {
+      "type": "readonly (GroupLabel | null)[] | string",
+      "count": 1,
+      "fields": [
+        "tests/survfit.id"
+      ],
+      "disposition": "json-fallback",
+      "reason": "String or nullable group-label vector; labels can be numbers or strings."
+    },
+    {
+      "type": "TimeTransform | readonly TimeTransform[]",
+      "count": 1,
+      "fields": [
+        "tests/coxph.tt"
+      ],
+      "disposition": "json-fallback",
+      "reason": "Callback or callback array."
+    },
+    {
+      "type": "boolean | readonly GroupLabel[]",
+      "count": 1,
+      "fields": [
+        "tests/coxphResiduals.collapse"
+      ],
+      "disposition": "json-fallback",
+      "reason": "Boolean scalar or heterogeneous numeric/string group-label vector."
+    },
+    {
+      "type": "MatrixInput | readonly number[]",
+      "count": 1,
+      "fields": [
+        "tests/predictRma.newmods"
+      ],
+      "disposition": "json-fallback",
+      "reason": "Matrix input or one-dimensional numeric vector."
+    },
+    {
+      "type": "readonly (string | number)[] | string | number",
+      "count": 1,
+      "fields": [
+        "descriptive/addmargins.margin"
+      ],
+      "disposition": "json-fallback",
+      "reason": "String/number scalar or heterogeneous string-number vector."
+    },
+    {
+      "type": "readonly string[] | ((name: string) => boolean)",
+      "count": 1,
+      "fields": [
+        "descriptive/pivotLonger.cols"
+      ],
+      "disposition": "json-fallback",
+      "reason": "String vector or predicate callback."
+    },
+    {
+      "type": "readonly (readonly number[])[] | readonly (readonly (readonly number[])[])[]",
+      "count": 1,
+      "fields": [
+        "descriptive/mqcc.newdata"
+      ],
+      "disposition": "json-fallback",
+      "reason": "Two-dimensional or three-dimensional numeric array."
+    },
+    {
+      "type": "number | readonly [number, number]",
+      "count": 1,
+      "fields": [
+        "numerics/approx.rule"
+      ],
+      "disposition": "json-fallback",
+      "reason": "Number scalar or fixed two-number tuple."
+    },
+    {
+      "type": "readonly [number, number] | false",
+      "count": 1,
+      "fields": [
+        "mixed/coxme.sparse"
+      ],
+      "disposition": "json-fallback",
+      "reason": "Fixed two-number tuple or false."
+    },
+    {
+      "type": "string | GeeId",
+      "count": 1,
+      "fields": [
+        "regression/geeglm.id"
+      ],
+      "disposition": "json-fallback",
+      "reason": "String scalar or heterogeneous identifier vector."
+    },
+    {
+      "type": "readonly (readonly number[])[] | Sample",
+      "count": 1,
+      "fields": [
+        "regression/geeglm.zcor"
+      ],
+      "disposition": "json-fallback",
+      "reason": "Numeric matrix or one-dimensional numeric sample vector."
+    },
+    {
+      "type": "string | readonly [string, string]",
+      "count": 1,
+      "fields": [
+        "regression/btm.outcome"
+      ],
+      "disposition": "json-fallback",
+      "reason": "String scalar or fixed two-string tuple."
+    },
+    {
+      "type": "ArimaSeasonal | readonly [number, number, number]",
+      "count": 1,
+      "fields": [
+        "timeseries/arima.seasonal"
+      ],
+      "disposition": "json-fallback",
+      "reason": "Structured seasonal specification object or fixed three-number tuple."
+    }
+  ]
+}

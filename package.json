@@ -1,0 +1,34 @@
+{
+  "name": "rstats-studio",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test && npm run check:api",
+    "test:e2e": "playwright test",
+    "generate:api": "node scripts/generate-rstats-api-metadata.mjs",
+    "predev": "npm run generate:api",
+    "pretest": "npm run generate:api",
+    "prebuild": "npm run generate:api",
+    "check:api": "node scripts/generate-rstats-api-metadata.mjs --check"
+  },
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
+  },
+  "dependencies": {
+    "jspreadsheet-ce": "5.0.4",
+    "jsuites": "5.12.0",
+    "vue": "3.5.47",
+    "material-icons": "1.13.14",
+    "@numero-uno-jpn/rstats": "1.44.0",
+    "@observablehq/plot": "0.6.19"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.1.1",
+    "vite": "8.4.2",
+    "@playwright/test": "1.66.0"
+  }
+}

@@ -1,0 +1,983 @@
+import { test, expect } from '@playwright/test';
+
+test('dashboard renders three panes and initializes the worksheet', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  await page.goto('/rStats-Studio/');
+  await expect(page.locator('.sidebar')).toBeVisible();
+  await expect(page.locator('.main-column')).toBeVisible();
+  await expect(page.locator('.inspector')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Data worksheet');
+  await page.waitForFunction(() => {
+    const host = document.querySelector('.worksheet-host');
+    return !!host && host.children.length > 0;
+  });
+  expect(pageErrors).toEqual([]);
+});
+
+test('CSV import opens a preview and replaces the worksheet only after confirmation', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const csv = [
+    'patient_code,score,group',
+    'A001,1,Control',
+    'A002,2,Control',
+    'A003,3,Control',
+    'B001,4,Treatment',
+    'B002,5,Treatment',
+    'B003,6,Treatment',
+  ].join('\n');
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'clinical-fixture.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(csv),
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('6 rows');
+  await expect(dialog).toContainText('patient_code');
+  await dialog.getByRole('button', { name: 'Import data' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.workspace-card')).toContainText('6 rows');
+  await page.waitForFunction(() => {
+    const host = document.querySelector('.worksheet-host');
+    return !!host && host.textContent.includes('score');
+  });
+});
+
+test('locale selector changes the interface language and mobile navigation opens', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('データワークシート');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.mobile-menu')).toBeVisible();
+  await page.locator('.mobile-menu').click();
+  await expect(page.locator('.sidebar')).toHaveClass(/sidebar-open/);
+});
+
+test('worksheet controls add a variable, rename it, and preserve the project locally', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const workspace = page.locator('.workspace-card');
+  await expect(workspace).toContainText(/6 Variables/);
+
+  await page.getByRole('button', { name: /Add variable/ }).click();
+  await expect(workspace).toContainText(/7 Variables/);
+
+  const variableName = page.locator('.inspector-input');
+  await expect(variableName).toHaveValue('Variable 7');
+  await variableName.fill('Notes');
+  await variableName.press('Tab');
+  await expect(variableName).toHaveValue('Notes');
+
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: /Save locally/ }).click();
+  await page.reload();
+  await expect(workspace).toContainText(/7 Variables/);
+  await expect(page.locator('.worksheet-host')).toContainText('Notes');
+});
+
+test('add-row action updates the canonical dataset row count', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.waitForFunction(() => {
+    const host = document.querySelector('.worksheet-host');
+    return !!host && host.children.length > 0;
+  });
+  const workspace = page.locator('.workspace-card');
+  await expect(workspace).toContainText('24 rows');
+  await page.getByRole('button', { name: /Add row/ }).click();
+  await expect(workspace).toContainText('25 rows');
+});
+
+test('analysis catalogue is hierarchical and searchable by research intent', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const sidebar = page.locator('.sidebar');
+  await expect(sidebar).toContainText('Describe data');
+  await expect(sidebar).toContainText('Compare groups');
+  const search = page.getByRole('searchbox');
+  await search.fill('mean difference');
+  await expect(sidebar.getByRole('button', { name: 'T-tests' })).toBeVisible();
+  await expect(sidebar.getByRole('button', { name: 'Frequencies' })).toHaveCount(0);
+  await search.fill('');
+  await sidebar.getByRole('button', { name: /Relationships/ }).click();
+  await expect(sidebar.getByRole('button', { name: 'Correlation' })).toBeVisible();
+});
+
+test('worksheet displays the complete descriptive summary and localizes its measures', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('#locale-select').selectOption('en');
+  const summary = page.locator('.worksheet-stat-summary');
+  const grid = summary.locator('.worksheet-stat-grid');
+  await expect(summary).toContainText('Column summary');
+  for (const label of ['Mean', 'SD', 'Median', 'Minimum', 'Q1', 'Q3', 'IQR', 'MAD', 'Skewness', 'Excess kurtosis', 'Outliers', 'Missing values']) {
+    await expect(grid).toContainText(label);
+  }
+  await expect(grid).toContainText('24');
+  await expect(grid).toContainText('0');
+  const normality = summary.locator('.worksheet-normality');
+  await expect(normality).toContainText('Shapiro–Wilk normality test');
+  await expect(normality).toContainText('W =');
+  await expect(normality).toContainText('p =');
+  await expect(normality).toContainText('does not establish normality');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(summary).toContainText('列の基礎統計量');
+  await expect(normality).toContainText('Shapiro–Wilk正規性検定');
+  await expect(normality).toContainText('正規性を証明するものではありません');
+  for (const label of ['平均', '標準偏差', '第1四分位数', '第3四分位数', '四分位範囲', '中央絶対偏差', '歪度', '超過尖度', '外れ値数']) {
+    await expect(grid).toContainText(label);
+  }
+  await page.getByRole('searchbox').fill('summary');
+  await page.locator('.sidebar').getByRole('button', { name: '記述統計' }).click();
+  await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
+  const analysisNormality = page.locator('.results-card .worksheet-normality');
+  await expect(analysisNormality).toContainText('Shapiro–Wilk正規性検定');
+  await expect(analysisNormality).toContainText('p値');
+  const fitTable = page.locator('.distribution-fit-table');
+  await expect(fitTable).toBeVisible();
+  await expect(fitTable.locator('tbody tr')).toHaveCount(3);
+  await expect(fitTable).toContainText('正規分布');
+  await expect(fitTable).toContainText('対数正規分布');
+  await expect(page.locator('.distribution-fit-panel')).toContainText('AIC/BICが小さいほど相対的に良好');
+});
+
+test('Observable Plot builds a histogram and scatter plot from worksheet data', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const chart = page.locator('.chart-builder');
+  await expect(chart).toContainText('Create a chart');
+  const plot = chart.locator('.chart-plot > svg');
+  const typeSelect = chart.locator('.chart-controls select').first();
+  await expect(plot).toBeVisible({ timeout: 15000 });
+  await expect(plot).toHaveAttribute('aria-label', /Histogram/);
+  for (const [type, label] of [['scatter', /Scatter plot/], ['bar', /Bar chart/], ['box', /Box plot/], ['line', /Line chart/]]) {
+    await typeSelect.selectOption(type);
+    await expect(plot).toHaveAttribute('aria-label', label);
+  }
+  await expect(chart.getByRole('button', { name: 'Download SVG' })).toBeEnabled();
+});
+
+
+test('analysis results preserve native localized rStats.js formatter output', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const sidebar = page.locator('.sidebar');
+  await sidebar.getByRole('button', { name: 'T-tests' }).click();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const results = page.locator('.rstats-formatted-output');
+  await expect(results).toBeVisible({ timeout: 15000 });
+  await expect(results).toContainText(/Welch|t-test/i);
+  await expect(results).toContainText(/p-value/i);
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText(/検定/);
+  await expect(page.locator('.result-note')).toBeVisible();
+});
+
+
+test('linear regression renders rStats.js diagnostic plot-data panels', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('linear model');
+  await page.locator('.sidebar').getByRole('button', { name: 'Regression' }).click();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const diagnostics = page.locator('.analysis-diagnostics');
+  await expect(diagnostics).toBeVisible({ timeout: 15000 });
+  await expect(diagnostics.locator('.diagnostic-panel')).toHaveCount(4);
+  await expect(diagnostics.locator('[data-panel="residualsFitted"] svg')).toBeVisible();
+  await expect(diagnostics.locator('[data-panel="qq"] svg')).toBeVisible();
+  await expect(diagnostics.locator('[data-panel="scaleLocation"] svg')).toBeVisible();
+  await expect(diagnostics.locator('[data-panel="leverage"] svg')).toBeVisible();
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(diagnostics).toContainText('回帰モデルの診断');
+});
+
+
+test('distribution chart workflows use rStats.js plot data for density, ECDF, and Q-Q', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const chart = page.locator('.chart-builder');
+  const plot = chart.locator('.chart-plot > svg');
+  const typeSelect = chart.locator('.chart-controls select').first();
+  await expect(plot).toBeVisible({ timeout: 15000 });
+  await typeSelect.selectOption('density');
+  await expect(plot).toHaveAttribute('aria-label', /Density/);
+  await expect(plot.locator('[stroke-dasharray="5,4"]')).toHaveCount(1);
+  const normalReference = chart.getByRole('checkbox', { name: 'Normal reference curve' });
+  await expect(normalReference).toBeChecked();
+  await expect(chart.locator('.chart-summary')).toContainText('Dashed curve: normal reference');
+  await normalReference.uncheck();
+  await expect(plot.locator('[stroke-dasharray="5,4"]')).toHaveCount(0);
+  for (const [type, label] of [['ecdf', /Empirical CDF/], ['qq', /Normal Q–Q/]]) {
+    await typeSelect.selectOption(type);
+    await expect(plot).toHaveAttribute('aria-label', label);
+    await expect(plot.locator('path, circle')).not.toHaveCount(0);
+  }
+  await page.locator('#locale-select').selectOption('ja');
+  await typeSelect.selectOption('density');
+  await expect(typeSelect.locator('option[value="density"]')).toHaveText('密度曲線');
+  await expect(chart.getByRole('checkbox', { name: '正規分布の参照曲線' })).toBeVisible();
+  await expect(typeSelect.locator('option[value="ecdf"]')).toHaveText('経験累積分布関数');
+});
+
+
+test('scatter and line charts can be grouped by a categorical variable', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const chart = page.locator('.chart-builder');
+  const typeSelect = chart.locator('.chart-controls select').first();
+  const groupSelect = chart.locator('.chart-controls label').filter({ hasText: 'Group by' }).locator('select');
+  const plot = chart.locator('.chart-plot > svg');
+  await typeSelect.selectOption('scatter');
+  await expect(groupSelect).toBeVisible();
+  await groupSelect.selectOption('group');
+  await expect(plot).toBeVisible();
+  await typeSelect.selectOption('line');
+  await expect(groupSelect).toBeVisible();
+  await groupSelect.selectOption('group');
+  await expect(plot).toBeVisible();
+  await typeSelect.selectOption('box');
+  await expect(groupSelect).toBeVisible();
+  await groupSelect.selectOption('group');
+  await expect(plot).toBeVisible();
+});
+
+
+test('chart grouping can be disabled and numeric axes expose scale controls', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const typeSelect = controls.locator('select').first();
+  const groupSelect = controls.locator('label').filter({ hasText: 'Group by' }).locator('select');
+  await typeSelect.selectOption('scatter');
+  await groupSelect.selectOption('group');
+  await expect(groupSelect).toHaveValue('group');
+  await groupSelect.selectOption('');
+  await expect(groupSelect).toHaveValue('');
+  const xScale = controls.locator('label').filter({ hasText: 'X scale' }).locator('select');
+  const yScale = controls.locator('label').filter({ hasText: 'Y scale' }).locator('select');
+  await xScale.selectOption('log');
+  await yScale.selectOption('sqrt');
+  await expect(chart.locator('.chart-plot > svg')).toBeVisible();
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(controls.locator('label').filter({ hasText: 'X軸スケール' })).toBeVisible();
+  const xScaleJa = controls.locator('label').filter({ hasText: 'X軸スケール' }).locator('select');
+  await expect(xScaleJa.locator('option[value="symlog"]')).toHaveText('対称対数');
+});
+
+
+test('scatter plot adds rStats.js regression fit and confidence band, including grouped fits', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const typeSelect = controls.locator('select').first();
+  await typeSelect.selectOption('scatter');
+  const groupSelect = controls.locator('label').filter({ hasText: 'Group by' }).locator('select');
+  const toggle = controls.locator('label').filter({ hasText: 'Show linear fit and confidence band' }).locator('input');
+  const plot = chart.locator('.chart-plot > svg');
+  await expect(plot).toBeVisible();
+  const before = await plot.locator('path').count();
+  await toggle.check();
+  await expect.poll(() => plot.locator('path').count()).toBeGreaterThan(before);
+  await groupSelect.selectOption('group');
+  await expect(plot).toBeVisible();
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(controls.locator('label').filter({ hasText: '回帰直線と信頼帯を表示' })).toBeVisible();
+});
+
+
+test('ROC chart uses rStats.js and exposes positive class, direction, and AUC', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const typeSelect = controls.locator('select').first();
+  await typeSelect.selectOption('roc');
+  const outcome = controls.locator('label').filter({ hasText: 'Binary outcome' }).locator('select');
+  const predictor = controls.locator('label').filter({ hasText: 'Numeric predictor' }).locator('select');
+  const positive = controls.locator('label').filter({ hasText: 'Case (positive) level' }).locator('select');
+  const direction = controls.locator('label').filter({ hasText: 'Direction' }).locator('select');
+  await expect(outcome).toBeVisible();
+  await expect(predictor).toBeVisible();
+  await expect(positive).toHaveValue('Treatment');
+  await direction.selectOption('higher');
+  await expect(chart.locator('.chart-plot > svg')).toHaveAttribute('aria-label', /ROC curve/);
+  await expect(chart.locator('.chart-summary')).toContainText('AUC:');
+  await positive.selectOption('Control');
+  await expect(chart.locator('.chart-summary')).toContainText('AUC:');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(controls.locator('label').filter({ hasText: '二値アウトカム' })).toBeVisible();
+  await expect(chart.locator('.chart-summary')).toContainText('AUC');
+});
+
+
+test('ACF and PACF charts use rStats.js with explicit lag and missing-data policy', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const typeSelect = controls.locator('select').first();
+  await typeSelect.selectOption('acf');
+  const series = controls.locator('label').filter({ hasText: 'Numeric series' }).locator('select');
+  const lag = controls.locator('label').filter({ hasText: 'Maximum lag' }).locator('input');
+  const missing = controls.locator('label').filter({ hasText: 'Missing values' }).locator('select');
+  const acfType = controls.locator('label').filter({ hasText: 'ACF statistic' }).locator('select');
+  await lag.fill('5');
+  await acfType.selectOption('covariance');
+  await missing.selectOption('pass');
+  const plot = chart.locator('.chart-plot > svg');
+  await expect(plot).toHaveAttribute('aria-label', /Autocorrelation \(ACF\)/);
+  await expect(chart.locator('.chart-summary')).toContainText('Observations used: 24');
+  await typeSelect.selectOption('pacf');
+  await expect(plot).toHaveAttribute('aria-label', /Partial autocorrelation \(PACF\)/);
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(controls.locator('label').filter({ hasText: '最大ラグ' })).toBeVisible();
+  await expect(chart.locator('.chart-hint')).toContainText('行順');
+});
+
+
+test('CCF chart compares two numeric series with explicit lag and missing-data settings', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const typeSelect = controls.locator('select').first();
+  await typeSelect.selectOption('ccf');
+  const firstSeries = controls.locator('label').filter({ hasText: 'First numeric series' }).locator('select');
+  const secondSeries = controls.locator('label').filter({ hasText: 'Second numeric series' }).locator('select');
+  const lag = controls.locator('label').filter({ hasText: 'Maximum lag' }).locator('input');
+  const statistic = controls.locator('label').filter({ hasText: 'CCF statistic' }).locator('select');
+  const missing = controls.locator('label').filter({ hasText: 'Missing values' }).locator('select');
+  await expect(firstSeries).toBeVisible();
+  await expect(secondSeries).toBeVisible();
+  expect(await firstSeries.inputValue()).not.toBe(await secondSeries.inputValue());
+  await lag.fill('4');
+  await statistic.selectOption('covariance');
+  await missing.selectOption('pass');
+  const plot = chart.locator('.chart-plot > svg');
+  await expect(plot).toHaveAttribute('aria-label', /Cross-correlation \(CCF\)/);
+  await expect(chart.locator('.chart-summary')).toContainText('Observations used: 24');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(controls.locator('label').filter({ hasText: '第1数値系列' })).toBeVisible();
+  await expect(controls.locator('label').filter({ hasText: '第2数値系列' })).toBeVisible();
+});
+
+
+test('survival analysis fits Kaplan–Meier curves and renders confidence bands and a risk table', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const sidebar = page.locator('.sidebar');
+  await page.getByRole('searchbox').fill('kaplan meier');
+  await sidebar.getByRole('button', { name: 'Survival analysis' }).click();
+  await expect(page.locator('#survival-time-variable')).toHaveValue('followup');
+  await expect(page.locator('#survival-status-variable')).toHaveValue('event');
+  await expect(page.locator('#survival-group-variable')).toHaveValue('group');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const results = page.locator('.rstats-formatted-output');
+  await expect(results).toContainText('Survival fit summary', { timeout: 15000 });
+  const plot = page.locator('.survival-plot');
+  await expect(plot).toBeVisible();
+  const plotHost = plot.locator('.survival-plot-host');
+  await expect.poll(async () => (await plotHost.getAttribute('data-rendered')) || (await plotHost.getAttribute('data-render-error'))).toBe('true');
+  await expect(plotHost.locator('svg').last()).toHaveAttribute('role', 'img');
+  await expect(plot.locator('.survival-risk-table tbody tr')).toHaveCount(2);
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(plot).toContainText('リスク集合');
+});
+
+
+test('Cox proportional hazards analysis builds a formula and renders a hazard-ratio forest plot', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const sidebar = page.locator('.sidebar');
+  await page.getByRole('searchbox').fill('cox regression');
+  await sidebar.getByRole('button', { name: 'Cox proportional hazards' }).click();
+  const formula = page.locator('#cox-formula');
+  await expect(formula).toHaveValue('Surv(v5, v6) ~ v3 + strata(v2)');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Cox model summary', { timeout: 15000 });
+  const forest = page.locator('.cox-forest-plot');
+  await expect(forest).toBeVisible();
+  const host = forest.locator('.cox-forest-plot-host');
+  await expect.poll(async () => (await host.getAttribute('data-rendered')) || (await host.getAttribute('data-render-error'))).toBe('true');
+  await expect(host.locator('svg')).toBeVisible();
+  await expect(forest.locator('.cox-forest-table tbody tr')).toHaveCount(1);
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(forest).toContainText('Coxハザード比フォレストプロット');
+});
+
+
+test('Cox PH diagnostics render Schoenfeld residuals and a term test table', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const sidebar = page.locator('.sidebar');
+  await page.getByRole('searchbox').fill('cox regression');
+  await sidebar.getByRole('button', { name: 'Cox proportional hazards' }).click();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Cox model summary', { timeout: 15000 });
+  const diagnostics = page.locator('.cox-zph-diagnostics');
+  await expect(diagnostics).toBeVisible();
+  await expect(diagnostics.locator('.cox-zph-table tbody tr')).toHaveCount(2);
+  const plot = diagnostics.locator('.cox-zph-plot-host');
+  await expect.poll(async () => (await plot.getAttribute('data-rendered')) || (await plot.getAttribute('data-render-error'))).toBe('true');
+  await expect(plot.locator('svg').last()).toHaveAttribute('role', 'img');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(diagnostics).toContainText('比例ハザード性の診断');
+  await expect(diagnostics.locator('.cox-zph-table')).toContainText('全体');
+});
+
+
+test('generalized linear model builds a formula and renders coefficients and residual diagnostics', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const sidebar = page.locator('.sidebar');
+  await page.getByRole('searchbox').fill('generalized linear model');
+  await sidebar.getByRole('button', { name: 'Generalized linear model' }).click();
+  await expect(page.locator('#glm-formula')).toHaveValue('v4 ~ v3');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Generalized linear model', { timeout: 15000 });
+  const results = page.locator('.glm-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.glm-table tbody tr')).toHaveCount(2);
+  const plot = results.locator('.glm-plot-host');
+  await expect.poll(async () => (await plot.getAttribute('data-rendered')) || (await plot.getAttribute('data-render-error'))).toBe('true');
+  await expect(plot.locator('svg')).toHaveAttribute('role', 'img');
+  await page.locator('#glm-family').selectOption('binomial');
+  await expect(page.locator('#glm-link')).toHaveValue('logit');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('モデル係数');
+});
+
+
+test('GLM family controls update links and validate binomial response values', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('generalized linear model');
+  await page.locator('.sidebar').getByRole('button', { name: 'Generalized linear model' }).click();
+  await page.locator('#glm-family').selectOption('binomial');
+  await expect(page.locator('#glm-link')).toHaveValue('logit');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.getByRole('alert')).toContainText('Binomial responses', { timeout: 10000 });
+  await page.locator('#glm-family').selectOption('poisson');
+  await expect(page.locator('#glm-link')).toHaveValue('log');
+});
+
+
+test('meta-analysis fits study effects and renders forest and funnel plots', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('meta-analysis');
+  await page.locator('.sidebar').getByRole('button', { name: 'Meta-analysis', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic study example' }).click();
+  await expect(page.locator('#meta-effect-variable')).toHaveValue('effect');
+  await expect(page.locator('#meta-se-variable')).toHaveValue('se');
+  await page.locator('#meta-tau-ci').selectOption('J');
+  await page.locator('#meta-random-ci').selectOption('HK');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Meta-analysis', { timeout: 15000 });
+  const results = page.locator('.meta-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.meta-pooled-table tbody tr')).toHaveCount(3);
+  await expect(results.locator('.meta-study-table-wrap tbody tr')).toHaveCount(8);
+  const forest = results.locator('.meta-forest-host');
+  const funnel = results.locator('.meta-plot-host').last();
+  await expect.poll(async () => (await forest.getAttribute('data-rendered')) || (await forest.getAttribute('data-render-error'))).toBe('true');
+  await expect.poll(async () => (await funnel.getAttribute('data-rendered')) || (await funnel.getAttribute('data-render-error'))).toBe('true');
+  await expect(forest.locator('svg')).toHaveAttribute('role', 'img');
+  await expect(funnel.locator('svg')).toHaveAttribute('role', 'img');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('統合推定値');
+  await expect(results).toContainText('フォレストプロット');
+});
+
+
+test('network meta-analysis fits connected treatment contrasts and renders the network graph', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('network meta-analysis');
+  await page.locator('.sidebar').getByRole('button', { name: 'Network meta-analysis' }).click();
+  await page.getByRole('button', { name: 'Load synthetic treatment network' }).click();
+  await expect(page.locator('#network-treatment1')).toHaveValue('treatment1');
+  await expect(page.locator('#network-treatment2')).toHaveValue('treatment2');
+  await expect(page.locator('#network-reference')).toHaveValue('A');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Network meta-analysis', { timeout: 15000 });
+  const results = page.locator('.network-meta-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.network-meta-estimates tbody tr')).toHaveCount(2);
+  await expect(results.locator('.network-meta-ranking tbody tr')).toHaveCount(3);
+  await expect(results.locator('.network-meta-split tbody tr')).toHaveCount(3);
+  await expect(results.locator('.network-meta-league tbody tr')).toHaveCount(3);
+  await expect(results).toContainText('Treatment ranking (P-scores)');
+  await expect(results).toContainText('Direct versus indirect evidence');
+  const graph = results.locator('.network-meta-graph');
+
+  await expect.poll(async () => (await graph.getAttribute('data-rendered')) || (await graph.getAttribute('data-render-error'))).toBe('true');
+  await expect(graph.locator('svg')).toHaveAttribute('role', 'img');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('治療ネットワーク図');
+  await expect(results).toContainText('基準治療に対するネットワーク推定値');
+  await expect(results).toContainText('治療順位（P-score）');
+  await expect(results).toContainText('直接エビデンスと間接エビデンスの比較');
+});
+
+
+test('meta-regression estimates a continuous study-level moderator and displays diagnostics', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('meta-regression');
+  await page.locator('.sidebar').getByRole('button', { name: 'Meta-regression', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic meta-regression example' }).click();
+  await expect(page.locator('#meta-reg-effect-variable')).toHaveValue('effect');
+  await expect(page.locator('#meta-reg-se-variable')).toHaveValue('se');
+  await expect(page.locator('#meta-reg-moderator-variable')).toHaveValue('moderator');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Meta-regression', { timeout: 15000 });
+  const results = page.locator('.meta-regression-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.meta-regression-table tbody tr')).toHaveCount(2);
+  await expect(results).toContainText('Residual heterogeneity');
+  await expect(results).toContainText('Omnibus moderator test');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('回帰係数');
+  await expect(results).toContainText('残差異質性');
+});
+
+
+test('subgroup meta-analysis pools categorical study groups and reports between-group tests', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('subgroup meta-analysis');
+  await page.locator('.sidebar').getByRole('button', { name: 'Subgroup meta-analysis', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic subgroup example' }).click();
+  await expect(page.locator('#meta-subgroup-effect-variable')).toHaveValue('effect');
+  await expect(page.locator('#meta-subgroup-se-variable')).toHaveValue('se');
+  await expect(page.locator('#meta-subgroup-variable')).toHaveValue('subgroup');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Subgroup meta-analysis', { timeout: 15000 });
+  const results = page.locator('.meta-subgroup-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.meta-subgroup-table tbody tr')).toHaveCount(3);
+  await expect(results).toContainText('Between-subgroup Q (common effect)');
+  await expect(results).toContainText('Within-subgroup Q');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('サブグループ別の統合推定値');
+  await expect(results).toContainText('サブグループ間Q（共通効果）');
+});
+
+
+test('publication-bias diagnostics run Egger and trim-and-fill and localize results', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('publication bias');
+  await page.locator('.sidebar').getByRole('button', { name: 'Publication-bias diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic study effects' }).click();
+  await expect(page.locator('#meta-bias-effect-variable')).toHaveValue('effect');
+  await expect(page.locator('#meta-bias-se-variable')).toHaveValue('se');
+  await expect(page.locator('#meta-bias-method')).toHaveValue('Egger');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Publication-bias diagnostics', { timeout: 15000 });
+  const results = page.locator('.publication-bias-results');
+  await expect(results).toBeVisible();
+  await expect(results).toContainText('Egger regression test');
+  await expect(results.locator('.publication-bias-trimfill')).toBeVisible();
+  await expect(results.locator('.publication-bias-table tbody tr')).toHaveCount(2);
+  await page.locator('#meta-bias-method').selectOption('Begg');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(results).toContainText('Begg rank-correlation test');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('ファンネルプロットの非対称性検定');
+  await expect(results).toContainText('Beggでは標準偏差');
+  await expect(results).toContainText('Trim-and-fill感度分析');
+});
+
+
+test('meta-analysis influence diagnostics show leave-one-out estimates and Baujat coordinates', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('meta-analysis influence');
+  await page.locator('.sidebar').getByRole('button', { name: 'Meta-analysis influence diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic meta-analysis example' }).click();
+  await expect(page.locator('#meta-influence-effect-variable')).toHaveValue('effect');
+  await expect(page.locator('#meta-influence-se-variable')).toHaveValue('se');
+  await expect(page.locator('#meta-influence-study-variable')).toHaveValue('study');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Meta-analysis influence diagnostics', { timeout: 15000 });
+  const results = page.locator('.meta-influence-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.meta-influence-loo-table tbody tr')).toHaveCount(8);
+  await expect(results.locator('.meta-influence-chart')).toHaveAttribute('role', 'img');
+  await expect(results.locator('.meta-influence-baujat-table tbody tr')).toHaveCount(8);
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('1研究ずつ除外する解析');
+  await expect(results).toContainText('Baujat影響度プロット');
+});
+
+
+test('cumulative meta-analysis respects selected study order and displays cumulative confidence intervals', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('cumulative meta-analysis');
+  await page.locator('.sidebar').getByRole('button', { name: 'Cumulative meta-analysis', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic cumulative meta-analysis example' }).click();
+  await expect(page.locator('#meta-cumulative-effect-variable')).toHaveValue('effect');
+  await expect(page.locator('#meta-cumulative-se-variable')).toHaveValue('se');
+  await expect(page.locator('#meta-cumulative-study-variable')).toHaveValue('study');
+  await page.locator('#meta-cumulative-order-variable').selectOption('study');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Cumulative meta-analysis', { timeout: 15000 });
+  const results = page.locator('.meta-cumulative-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.meta-cumulative-table tbody tr')).toHaveCount(8);
+  await expect(results.locator('.meta-cumulative-chart')).toHaveAttribute('role', 'img');
+  await expect(results).toContainText('Study');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('累積統合推定値');
+  await expect(results).toContainText('研究の順序');
+});
+
+
+test('ARIMA workflow fits a seasonal model and renders forecast intervals', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('ARIMA');
+  await page.locator('.sidebar').getByRole('button', { name: 'ARIMA forecasting', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic monthly ARIMA example' }).click();
+  await expect(page.locator('#arima-value-variable')).toHaveValue('value');
+  await expect(page.locator('#arima-order-variable')).toHaveValue('period');
+  await expect(page.locator('#arima-frequency')).toHaveValue('12');
+  await expect(page.locator('#arima-seasonal-d')).toHaveValue('1');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect.poll(async () => (await page.locator('.rstats-formatted-output').count()) + (await page.locator('.error-banner').count()), { timeout: 20000 }).toBeGreaterThan(0);
+  const runError = page.locator('.error-banner');
+  if (await runError.count()) throw new Error('ARIMA analysis failed: ' + (await runError.textContent()));
+  await expect(page.locator('.rstats-formatted-output')).toContainText('ARIMA forecasting');
+  const results = page.locator('.arima-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.arima-forecast-table tbody tr')).toHaveCount(12);
+  await expect(results.locator('.arima-chart')).toHaveAttribute('role', 'img');
+  await expect(results.locator('.arima-diagnostics')).toBeVisible();
+  const diagnosticCharts = results.locator('.arima-diagnostic-charts svg');
+  if (await diagnosticCharts.count() !== 2) {
+    throw new Error('ARIMA diagnostic charts unavailable: ' + (await results.locator('.arima-diagnostics').innerText()));
+  }
+  await expect(results).toContainText('Ljung–Box statistic');
+  await expect(results).toContainText('In-sample accuracy');
+  await expect(results).toContainText('AICc');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('ARIMAモデルの推定結果');
+  await expect(results).toContainText('残差診断');
+  await expect(results).toContainText('残差の自己相関（ACF）');
+  await expect(results.locator('.arima-chart')).toHaveAttribute('aria-label', '観測系列とARIMA予測');
+  await page.locator('#locale-select').selectOption('en');
+  await page.locator('#arima-mode').selectOption('auto');
+  await page.locator('#arima-nmodels').fill('12');
+  await page.locator('#arima-max-p').fill('2');
+  await page.locator('#arima-max-q').fill('2');
+  await page.locator('#arima-max-seasonal-p').fill('1');
+  await page.locator('#arima-max-seasonal-q').fill('1');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('ARIMA forecasting', { timeout: 20000 });
+  await expect(results.locator('.arima-search-trace')).toBeVisible();
+  await expect.poll(async () => results.locator('.arima-trace-table tbody tr').count()).toBeGreaterThan(0);
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('自動ARIMA探索の履歴');
+});
+
+
+test('ETS workflow selects a model, fits the series, and renders forecast intervals', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('exponential smoothing');
+  await page.locator('.sidebar').getByRole('button', { name: 'ETS forecasting', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic monthly ETS example' }).click();
+  await expect(page.locator('#ets-value-variable')).toHaveValue('value');
+  await expect(page.locator('#ets-order-variable')).toHaveValue('period');
+  await expect(page.locator('#ets-frequency')).toHaveValue('12');
+  await expect(page.locator('#ets-model')).toHaveValue('ZZN');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect.poll(async () => (await page.locator('.rstats-formatted-output').count()) + (await page.locator('.error-banner').count()), { timeout: 30000 }).toBeGreaterThan(0);
+  const etsError = page.locator('.error-banner');
+  if (await etsError.count()) throw new Error('ETS analysis failed: ' + (await etsError.textContent()));
+  await expect(page.locator('.rstats-formatted-output')).toContainText('ETS(A,N,N)');
+  const results = page.locator('.ets-results');
+  await expect(results).toBeVisible();
+  await expect(results).toContainText('ETS(');
+  await expect(results.locator('.ets-diagnostics')).toContainText('Ljung–Box');
+  await expect(results.locator('.ets-diagnostic-charts svg')).toHaveCount(2);
+  await expect(results.locator('.ets-forecast-table tbody tr')).toHaveCount(12);
+  await expect(results.locator('.ets-chart')).toHaveAttribute('role', 'img');
+  await expect(results).toContainText('AICc');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('ETSモデルの推定結果');
+  await expect(results.locator('.ets-diagnostics')).toContainText('残差診断');
+  await expect(results.locator('.ets-diagnostics')).toContainText('残差の自己相関');
+  await expect(results.locator('.ets-chart')).toHaveAttribute('aria-label', '観測系列とETS予測');
+  await expect(results).toContainText('予測区間の信頼水準');
+  await page.locator('#locale-select').selectOption('en');
+  await page.locator('#ets-model').selectOption('AAA');
+  await page.locator('#ets-damped').selectOption('no');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('ETS(A,A,A)', { timeout: 30000 });
+  await expect(results).toContainText('ETS(A,A,A)');
+});
+
+
+test('rolling-origin ETS validation reports horizon-specific accuracy in English and Japanese', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('rolling-origin forecast validation');
+  await page.locator('.sidebar').getByRole('button', { name: 'Rolling-origin forecast validation', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic monthly validation example' }).click();
+  await expect(page.locator('#tscv-value-variable')).toHaveValue('value');
+  await expect(page.locator('#tscv-order-variable')).toHaveValue('period');
+  await expect(page.locator('#tscv-initial-window')).toHaveValue('24');
+  await expect(page.locator('#tscv-model')).toHaveValue('ZZN');
+  const run = page.getByRole('button', { name: /Run analysis/ });
+  await expect(run).toBeEnabled();
+  await run.click();
+  await expect.poll(async () => (await page.locator('.tscv-results').count()) + (await page.locator('.error-banner').count()), { timeout:30000 }).toBeGreaterThan(0);
+  const error = page.locator('.error-banner');
+  if (await error.count()) throw new Error('Rolling-origin validation failed: ' + (await error.textContent()));
+  const results = page.locator('.tscv-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('tbody tr')).toHaveCount(4);
+  await expect(results).toContainText('RMSE');
+  await expect(results.locator('.tscv-chart')).toHaveAttribute('role', 'img');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('ローリングオリジン交差検証');
+  await expect(results).toContainText('予測期間別RMSE');
+  await page.locator('#locale-select').selectOption('en');
+  await page.locator('#tscv-family').selectOption('arima');
+  await expect(page.locator('#tscv-arima-p')).toBeVisible();
+  await page.locator('#tscv-arima-p').fill('0');
+  await page.locator('#tscv-arima-d').fill('1');
+  await page.locator('#tscv-arima-q').fill('0');
+  await run.click();
+  await expect(results).toContainText('ARIMA(0,1,0)', { timeout:30000 });
+  await expect(results.locator('tbody tr')).toHaveCount(4);
+  await page.locator('#tscv-arima-mode').selectOption('auto');
+  await page.locator('#tscv-auto-nmodels').fill('4');
+  await page.locator('#tscv-auto-max-p').fill('1');
+  await page.locator('#tscv-auto-max-q').fill('1');
+  await page.locator('#tscv-auto-max-sp').fill('0');
+  await page.locator('#tscv-auto-max-sq').fill('0');
+  await page.locator('#tscv-auto-max-order').fill('2');
+  await page.locator('#tscv-auto-max-d').fill('1');
+  await page.locator('#tscv-auto-max-sd').fill('0');
+  const previousModel = await results.locator('.tscv-stats dd').first().textContent();
+  await run.click();
+  await expect.poll(async () => {
+    if (await page.locator('.error-banner').count()) return 'error';
+    if (!(await results.count())) return 'running';
+    const currentModel = await results.locator('.tscv-stats dd').first().textContent();
+    return currentModel !== previousModel ? 'done' : 'waiting';
+  }, { timeout:30000 }).toBe('done');
+  await expect(results).toContainText('Automatic model selection');
+  await expect(results).toContainText('ARIMA(');
+  await expect(results.locator('tbody tr')).toHaveCount(4);
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('自動モデル選択');
+  await page.locator('#locale-select').selectOption('en');
+});
+
+
+test('seasonal decomposition renders MSTL and STL components with Japanese localization', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('seasonal decomposition');
+  await page.locator('.sidebar').getByRole('button', { name: 'Seasonal decomposition', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic monthly decomposition example' }).click();
+  await expect(page.locator('#decomp-value-variable')).toHaveValue('value');
+  await expect(page.locator('#decomp-frequency')).toHaveValue('12');
+  await expect(page.locator('#decomp-method')).toHaveValue('mstl');
+  const run = page.getByRole('button', { name: /Run analysis/ });
+  await expect(run).toBeEnabled();
+  await run.click();
+  await expect.poll(async () => (await page.locator('.decomp-results').count()) + (await page.locator('.error-banner').count()), { timeout:30000 }).toBeGreaterThan(0);
+  const error = page.locator('.error-banner');
+  if (await error.count()) throw new Error('MSTL decomposition failed: ' + (await error.textContent()));
+  const results = page.locator('.decomp-results');
+  await expect(results.locator('.decomp-chart')).toHaveCount(4);
+  await expect(results).toContainText('MSTL');
+  await page.locator('#decomp-method').selectOption('stl');
+  await page.locator('#decomp-s-window').fill('periodic');
+  await run.click();
+  await expect(results.locator('.decomp-chart')).toHaveCount(5);
+  await expect(results).toContainText('STL');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('季節分解の結果');
+  await expect(results).toContainText('季節成分');
+});
+
+
+test('stationarity analysis displays non-seasonal and seasonal differencing recommendations', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('stationarity test');
+  await page.locator('.sidebar').getByRole('button', { name: 'Stationarity and differencing', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic monthly stationarity example' }).click();
+  await expect(page.locator('#station-value-variable')).toHaveValue('value');
+  await expect(page.locator('#station-frequency')).toHaveValue('12');
+  await expect(page.locator('#station-d-test')).toHaveValue('kpss');
+  const run = page.getByRole('button', { name: /Run analysis/ });
+  await expect(run).toBeEnabled();
+  await run.click();
+  await expect.poll(async () => (await page.locator('.station-results').count()) + (await page.locator('.error-banner').count()), { timeout:30000 }).toBeGreaterThan(0);
+  const error = page.locator('.error-banner');
+  if (await error.count()) throw new Error('Stationarity analysis failed: ' + (await error.textContent()));
+  const results = page.locator('.station-results');
+  await expect(results).toBeVisible();
+  await expect(results).toContainText('Suggested non-seasonal differencing');
+  await expect(results).toContainText('Suggested seasonal differencing');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('差分次数の推奨');
+  await expect(results).toContainText('非季節差分の推奨次数');
+  await expect(results.getByRole('button', { name: 'd・Dを手動ARIMA設定に反映' })).toBeVisible();
+  await page.locator('#locale-select').selectOption('en');
+  const recommendedD = (await results.locator('.station-stats dd').nth(0).textContent()).trim();
+  const recommendedSeasonalD = (await results.locator('.station-stats dd').nth(1).textContent()).trim();
+  await page.getByRole('button', { name: 'Apply d and D to manual ARIMA settings' }).click();
+  await expect(page.locator('#arima-d')).toHaveValue(recommendedD);
+  await expect(page.locator('#arima-seasonal-d')).toHaveValue(recommendedSeasonalD);
+});
+
+
+test('rolling-origin forecast comparison evaluates baseline methods and DM tests', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
+  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
+  await page.getByRole('button', { name:'Load synthetic monthly forecast comparison example' }).click();
+  await page.locator('.run-button').click();
+  const results=page.locator('.forecast-comparison-results');
+  await expect(results).toBeVisible({timeout:30000});
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(30);
+  await expect(results.locator('.forecast-future-table tbody tr').first()).toBeVisible();
+  await expect(results).toContainText('meanf');
+  await expect(results).toContainText('stlf');
+  await expect(results).toContainText('DM statistic');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('ローリングオリジン予測精度');
+  await expect(results).toContainText('予測モデルの比較');
+  await page.locator('#locale-select').selectOption('en');
+});
+
+
+test('spectral analysis renders periodogram, coherence, and cumulative spectrum', async ({ page }) => {
+  test.setTimeout(60000);
+  page.setDefaultTimeout(5000);
+  console.log('spectral step 1: open');
+  await page.goto('/');
+  console.log('spectral step 2: expand group');
+  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
+  console.log('spectral step 3: select analysis');
+  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Spectral analysis' }).click();
+  console.log('spectral step 4: load example');
+  await page.getByRole('button', { name:'Load synthetic multivariate spectrum example' }).click();
+  console.log('spectral step 5: run');
+  await page.locator('.run-button').click();
+  const results=page.locator('.spectrum-results');
+  console.log('spectral step 6: results visible');
+  await expect(results).toBeVisible({timeout:10000});
+  await expect(results.locator('.spectrum-chart')).toHaveAttribute('role','img');
+  console.log('spectral step 7: coherence');
+  await expect(results.locator('.spectrum-pairs')).toBeVisible();
+  console.log('spectral step 8: cumulative');
+  await expect(results.locator('.spectrum-cumulative')).toBeVisible();
+  await expect(results).toContainText('Signal A');
+  await expect(results).toContainText('Signal B');
+  console.log('spectral step 9: japanese');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('スペクトル解析');
+  await expect(results).toContainText('卓越周波数');
+  await page.locator('#locale-select').selectOption('en');
+});
+
+
+test('Croston, SBA, and SBJ compare intermittent demand without fabricated intervals', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
+  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
+  await page.getByRole('button', { name:'Load synthetic intermittent monthly demand example' }).click();
+  await expect(page.locator('#fc-croston-alpha')).toHaveValue('0.1');
+  await page.locator('.run-button').click();
+  const results=page.locator('.forecast-comparison-results');
+  await expect(results).toBeVisible({timeout:30000});
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(24);
+  await expect(results).toContainText('croston');
+  await expect(results).toContainText('croston-sba');
+  await expect(results).toContainText('croston-sbj');
+  await expect(results).toContainText('point forecasts only');
+  await expect(results.locator('.forecast-future-table')).toContainText('—');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('予測区間は提供されません');
+  await page.locator('#locale-select').selectOption('en');
+});
+
+
+test('TSLM trend and seasonal regression joins rolling-origin comparison with prediction intervals', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
+  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
+  await page.getByRole('button', { name:'Load synthetic trend and seasonal regression example' }).click();
+  await expect(page.locator('#fc-value-variable')).toHaveValue('value');
+  await page.locator('.run-button').click();
+  const results=page.locator('.forecast-comparison-results');
+  await expect(results).toBeVisible({timeout:30000});
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
+  const tslmRows=results.locator('.forecast-future-table tbody tr').filter({hasText:'tslm'});
+  await expect(tslmRows).toHaveCount(6);
+  await expect(tslmRows.first().locator('td').nth(2)).not.toHaveText('—');
+  await expect(tslmRows.first().locator('td').nth(3)).not.toHaveText('—');
+  await expect(results).toContainText('tslm');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('予測モデルの比較');
+  await page.locator('#locale-select').selectOption('en');
+});
+
+
+test('ETS joins rolling-origin comparison and preserves engine prediction intervals', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
+  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
+  await page.getByRole('button', { name:'Load synthetic ETS model comparison example' }).click();
+  await expect(page.locator('#fc-ets-model')).toHaveValue('AAA');
+  await page.locator('.run-button').click();
+  const results=page.locator('.forecast-comparison-results');
+  await expect(results).toBeVisible({timeout:30000});
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
+  const etsRows=results.locator('.forecast-future-table tbody tr').filter({hasText:'ets'});
+  await expect(etsRows).toHaveCount(6);
+  await expect(etsRows.first().locator('td').nth(2)).not.toHaveText('—');
+  await expect(etsRows.first().locator('td').nth(3)).not.toHaveText('—');
+  await expect(results).toContainText('ETS(A,A,A)');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('予測モデルの比較');
+  await page.locator('#locale-select').selectOption('en');
+});
+
+
+test('fixed and automatic ARIMA join rolling-origin comparison with prediction intervals', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.goto('/');
+  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
+  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
+  await page.getByRole('button', { name:'Load synthetic ARIMA comparison example' }).click();
+  await expect(page.locator('#fc-arima-p')).toHaveValue('1');
+  await expect(page.locator('#fc-arima-nmodels')).toHaveValue('20');
+  await page.locator('.run-button').click();
+  const results=page.locator('.forecast-comparison-results');
+  await expect(results).toBeVisible({timeout:60000});
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
+  const arimaRows=results.locator('.forecast-future-table tbody tr').filter({hasText:/^arima\s/});
+  const autoRows=results.locator('.forecast-future-table tbody tr').filter({hasText:/^auto-arima\s/});
+  await expect(arimaRows).toHaveCount(6);
+  await expect(autoRows).toHaveCount(6);
+  await expect(arimaRows.first().locator('td').nth(2)).not.toHaveText('—');
+  await expect(arimaRows.first().locator('td').nth(3)).not.toHaveText('—');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('予測モデルの比較');
+  await page.locator('#locale-select').selectOption('en');
+});
+
+
+test('fixed and automatic ARIMA use selected external regressors and future regressor values', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.goto('/');
+  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
+  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
+  await page.getByRole('button', { name:'Load ARIMA external-regressor example' }).click();
+  await expect(page.locator('input[type="checkbox"][value="marketing"]')).toBeChecked();
+  await expect(page.locator('input[type="checkbox"][value="price"]')).toBeChecked();
+  const futureXreg=page.locator('#fc-arima-future-xreg');
+  await expect(futureXreg).toHaveValue(/\d+\.\d+,\s*\d+\.\d+/);
+  const validFutureXreg=await futureXreg.inputValue();
+  await futureXreg.fill(validFutureXreg.replace(/\r?\n/, '\n\n'));
+  await page.locator('.run-button').click();
+  await expect(page.locator('.error-banner')).toContainText('External regressors');
+  await futureXreg.fill(validFutureXreg);
+  await page.locator('.run-button').click();
+  const results=page.locator('.forecast-comparison-results');
+  try {
+    await expect(results).toBeVisible({timeout:60000});
+  } catch (failure) {
+    console.log('ARIMA xreg comparison error banner:', (await page.locator('.error-banner').allTextContents()).join(' | '));
+    throw failure;
+  }
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
+  await expect(results.locator('.forecast-future-table tbody tr')).toHaveCount(18);
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(page.locator('#fc-arima-future-xreg')).toBeVisible();
+  await page.locator('#locale-select').selectOption('en');
+});

@@ -1,0 +1,73 @@
+export const analysisCatalogue = [
+  {
+    id: 'describe',
+    labelKey: 'categoryDescribe',
+    icon: '∑',
+    methods: [
+      { id: 'descriptives', terms: ['summary', 'mean', 'median', 'standard deviation', 'quartile', 'distribution', '記述統計', '要約', '平均', '中央値', '標準偏差', '分布'] },
+      { id: 'frequencies', terms: ['count', 'frequency table', 'categorical', 'proportion', 'missing', '度数', '頻度', 'カテゴリ', '割合', '欠損'] },
+    ],
+  },
+  {
+    id: 'compare',
+    labelKey: 'categoryCompare',
+    icon: '⇄',
+    methods: [
+      { id: 'ttests', terms: ['t test', 'two groups', 'mean difference', 'welch', 'student', '2群', '平均差', '群間比較', 't検定'] },
+      { id: 'anova', terms: ['analysis of variance', 'three or more groups', 'f test', '一元配置', '分散分析', '3群以上'] },
+      { id: 'nonparametric', terms: ['wilcoxon', 'mann-whitney', 'kruskal-wallis', 'rank sum', '順位和', 'ノンパラメトリック', 'ノンパラ'] },
+    ],
+  },
+  {
+    id: 'relationships',
+    labelKey: 'categoryRelationships',
+    icon: '↗',
+    methods: [
+      { id: 'correlation', terms: ['pearson', 'spearman', 'association', 'relationship', '相関', '関連', '関係'] },
+    ],
+  },
+  {
+    id: 'models',
+    labelKey: 'categoryModels',
+    icon: 'ƒ',
+    methods: [
+      { id: 'regression', terms: ['linear model', 'predict', 'slope', 'least squares', '回帰', '予測', '説明変数', '最小二乗'] },
+      { id: 'glm', terms: ['generalized linear model', 'logistic regression', 'poisson regression', 'binomial', 'logit', '一般化線形モデル', 'ロジスティック回帰', 'ポアソン回帰'] },
+      { id: 'meta', terms: ['meta-analysis', 'meta analysis', 'random effects', 'fixed effect', 'forest plot', 'funnel plot', 'メタ解析', 'メタアナリシス', 'フォレストプロット'] },
+      { id: 'meta-regression', terms: ['meta-regression', 'meta regression', 'moderator analysis', 'study-level moderator', 'メタ回帰', 'メタ回帰分析', 'モデレーター'] },
+      { id: 'meta-subgroup', terms: ['subgroup meta-analysis', 'subgroup analysis', 'meta subgroup', 'between subgroup', 'サブグループ解析', 'サブグループメタ解析', '層別メタ解析'] },
+      { id: 'publication-bias', terms: ['publication bias', 'funnel plot asymmetry', 'egger test', 'begg test', 'trim and fill', 'trimfill', '出版バイアス', 'ファンネルプロット非対称性', 'Egger検定'] },
+      { id: 'meta-influence', terms: ['meta-analysis influence', 'leave-one-out', 'influence diagnostics', 'Baujat plot', 'metainf', 'baujat', '影響度解析', 'leave-one-out解析', 'Baujatプロット'] },
+      { id: 'meta-cumulative', terms: ['cumulative meta-analysis', 'cumulative analysis', 'metacum', 'study order', '累積メタ解析', '累積メタアナリシス', 'メタ解析の累積'] },
+      { id: 'stationarity', terms: ['stationarity test', 'unit root test', 'differencing order', 'ndiffs', 'nsdiffs', 'KPSS', 'ADF', 'Phillips-Perron', '定常性検定', '単位根検定', '差分次数'] },
+      { id: 'decomposition', terms: ['seasonal decomposition', 'STL', 'MSTL', 'trend seasonal remainder', '季節分解', 'トレンド成分', '季節成分', '残差成分'] },
+      { id: 'spectral-analysis', terms: ['spectral analysis','periodogram','power spectrum','spectrum','spec.pgram','cpgram','coherence','cross spectrum','スペクトル解析','ピリオドグラム','パワースペクトル','累積ピリオドグラム','コヒーレンス'] },
+      { id: 'forecast-comparison', terms: ['forecast model comparison','meanf','rwf','naive','snaive','ses','holt','Holt-Winters','thetaf','stlf','Diebold-Mariano','dmTest','予測モデル比較','時系列予測比較','予測精度比較'] },
+      { id: 'tscv', terms: ['rolling-origin cross-validation', 'time series cross-validation', 'forecast accuracy', 'tsCV', '時系列交差検証', 'ローリングオリジン', '予測精度検証'] },
+      { id: 'arima', terms: ['ARIMA', 'time series forecasting', 'seasonal ARIMA', 'forecast', '時系列予測', 'ARIMAモデル', '季節ARIMA'] },
+      { id: 'ets', terms: ['ETS', 'exponential smoothing', 'state space', 'Holt-Winters', '指数平滑', '指数平滑化', 'Holt-Winters法'] },
+      { id: 'network-meta', terms: ['network meta-analysis', 'network meta analysis', 'treatment network', 'netmeta', 'network graph', 'ネットワークメタ解析', 'ネットワークメタアナリシス'] },
+    ],
+  },
+  {
+    id: 'survival',
+    labelKey: 'categorySurvival',
+    icon: '⌛',
+    methods: [
+      { id: 'survival', terms: ['kaplan meier', 'survival curve', 'censored', 'time to event', '生存時間', 'カプランマイヤー', '打ち切り', 'イベント'] },
+      { id: 'coxph', terms: ['cox regression', 'cox proportional hazards', 'hazard ratio', 'coxph', 'Cox回帰', 'ハザード比', '比例ハザード'] },
+    ],
+  },
+];
+
+export function searchAnalysisCatalogue(groups, query, translate) {
+  const q = String(query || '').trim().toLocaleLowerCase();
+  return groups.map((group) => ({
+    ...group,
+    methods: group.methods.filter((method) => {
+      if (!q) return true;
+      const terms = [translate(method.id), ...method.terms];
+      return terms.some((term) => String(term).toLocaleLowerCase().includes(q));
+    }),
+  })).filter((group) => group.methods.length);
+}

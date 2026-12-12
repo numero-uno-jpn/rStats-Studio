@@ -1,0 +1,119 @@
+import { loadRStatsArea, loadRStatsAreas } from './rstats-areas.js';
+export { loadRStatsArea, loadRStatsAreas } from './rstats-areas.js';
+
+let apiPromise;
+
+export function loadRStatsTimeSeries() {
+  return loadRStatsArea('timeseries');
+}
+
+export function loadRStatsPlot() {
+  return loadRStatsArea('plot');
+}
+
+export function loadRStats() {
+  if (!apiPromise) {
+    apiPromise = Promise.all([
+      loadRStatsAreas(['distributions', 'tests', 'linalg', 'descriptive', 'numerics', 'special']),
+      loadRStatsArea('format'),
+      loadRStatsArea('locales'),
+    ]).then(([coreAreas, formatApi, extraLocales]) => {
+      const core = Object.assign({}, ...Object.values(coreAreas));
+      const tests = coreAreas.tests;
+      const localeFactories = {
+        en: formatApi.localeEn,
+        ja: formatApi.localeJa,
+        zh: extraLocales.localeZh,
+        ko: extraLocales.localeKo,
+        es: extraLocales.localeEs,
+        de: extraLocales.localeDe,
+        fr: extraLocales.localeFr,
+        'pt-BR': extraLocales.localePt,
+      };
+      return {
+        core,
+        tests,
+        formatApi,
+        localeFactories,
+        formatResult(result, localeCode, options = {}) {
+          const factory = localeFactories[localeCode] || localeFactories.en;
+          return formatApi.format(result, { locale: factory(), ...options });
+        },
+      };
+    }).catch((error) => {
+      apiPromise = undefined;
+      throw new Error('rStats.js could not be loaded: ' + error.message);
+    });
+  }
+  return apiPromise;
+}
+
+export function summarize(values, rs) {
+  const clean = [];
+  let missing = 0;
+  let invalid = 0;
+  for (const value of values) {
+    if (value === null || value === undefined || value === '') {
+      missing += 1;
+      continue;
+    }
+    const number = Number(value);
+    if (Number.isFinite(number)) clean.push(number);
+    else invalid += 1;
+  }
+  if (!clean.length) throw new Error('No numeric observations are available.');
+
+  const quartiles = rs.quantile(clean, [0.25, 0.75]);
+  const q1 = quartiles[0];
+  const q3 = quartiles[1];
+  const iqr = rs.IQR(clean);
+  const finiteOrNull = (value) => Number.isFinite(value) ? value : null;
+  const lowerFence = q1 - 1.5 * iqr;
+  const upperFence = q3 + 1.5 * iqr;
+
+  let min = clean[0];
+  let max = clean[0];
+  for (let i = 1; i < clean.length; i += 1) {
+    if (clean[i] < min) min = clean[i];
+    if (clean[i] > max) max = clean[i];
+  }
+
+  return {
+    n: clean.length,
+    missing,
+    invalid,
+    mean: rs.mean(clean),
+    sd: clean.length > 1 ? rs.sd(clean) : null,
+    median: rs.median(clean),
+    min,
+    q1,
+    q3,
+    max,
+    iqr,
+    mad: finiteOrNull(rs.mad(clean)),
+    skewness: finiteOrNull(rs.skewness(clean)),
+    kurtosis: finiteOrNull(rs.kurtosis(clean)),
+    outlierCount: clean.filter((value) => value < lowerFence || value > upperFence).length,
+  };
+}
+
+
+export function runShapiroWilk(values, tests) {
+  if (typeof tests?.shapiroTest !== 'function') throw new TypeError('Shapiro-Wilk test is not available.');
+  const clean = [];
+  for (const value of values) {
+    if (value === null || value === undefined || value === '') continue;
+    const number = Number(value);
+    if (Number.isFinite(number)) clean.push(number);
+  }
+  const n = clean.length;
+  if (n < 3 || n > 5000) return { available: false, reason: 'sampleSize', n };
+  let min = clean[0];
+  let max = clean[0];
+  for (let i = 1; i < n; i += 1) {
+    if (clean[i] < min) min = clean[i];
+    if (clean[i] > max) max = clean[i];
+  }
+  if (min === max) return { available: false, reason: 'constant', n };
+  return { available: true, n, result: tests.shapiroTest(clean) };
+}

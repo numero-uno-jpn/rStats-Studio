@@ -1,0 +1,106 @@
+<script setup>
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { createTranslator } from '../i18n/messages.js';
+
+const props = defineProps({
+  plotData: { type: Object, required: true },
+  locale: { type: String, default: 'en' },
+  fun: { type: String, default: 'surv' },
+});
+const host = ref(null);
+let plotModule = null;
+let renderVersion = 0;
+const t = computed(() => createTranslator(props.locale));
+const groups = computed(() => props.plotData.meta?.groups || [...new Set(props.plotData.layers.steps.map((row) => row.group))]);
+const riskTimes = computed(() => [...new Set(props.plotData.layers.riskTable.map((row) => row.x))]);
+const riskRows = computed(() => groups.value.map((group) => ({ group, values: riskTimes.value.map((time) => riskValue(group, time)) })));
+
+function riskValue(group, time) {
+  return props.plotData.layers.riskTable.find((row) => row.group === group && row.x === time)?.nRisk ?? '—';
+}
+function formatTime(value) {
+  return new Intl.NumberFormat(props.locale, { maximumFractionDigits: 2 }).format(value);
+}
+async function render() {
+  const version = ++renderVersion;
+  if (!host.value) return;
+  try {
+    if (!plotModule) plotModule = await import('@observablehq/plot');
+    if (version !== renderVersion || !host.value) return;
+    const Plot = plotModule;
+    const layers = props.plotData.layers;
+    const marks = [];
+    if (props.fun !== 'cumhaz') {
+      marks.push(Plot.areaY(layers.steps, { x: 'x', y1: 'ymin', y2: 'ymax', z: 'group', fill: 'group', fillOpacity: 0.14, curve: 'step-after' }));
+    }
+    marks.push(
+      Plot.line(layers.steps, { x: 'x', y: 'y', stroke: 'group', curve: 'step-after' }),
+      Plot.dot(layers.censor, { x: 'x', y: 'y', stroke: 'group', symbol: 'cross', title: (d) => d.group + ': ' + d.n + ' censored' }),
+    );
+    const svg = Plot.plot({
+      width: Math.max(280, Math.floor(host.value.clientWidth || 720)),
+      height: 360,
+      marginLeft: 64,
+      marginBottom: 52,
+      grid: true,
+      x: { label: props.plotData.meta.xLabel },
+      y: { label: props.plotData.meta.yLabel, ...(props.fun === 'surv' || props.fun === 'event' ? { domain: [0, 1] } : {}) },
+      color: { legend: groups.value.length > 1 },
+      marks,
+    });
+    const chartSvg = svg.matches?.('svg') ? svg : svg.querySelectorAll?.('svg')?.item((svg.querySelectorAll('svg').length || 1) - 1);
+    chartSvg?.setAttribute('role', 'img');
+    chartSvg?.setAttribute('aria-label', t.value('survivalCurve'));
+    host.value.replaceChildren(svg);
+    host.value.dataset.rendered = 'true';
+    delete host.value.dataset.renderError;
+  } catch (error) {
+    if (version === renderVersion && host.value) {
+      host.value.dataset.renderError = error.message || String(error);
+      host.value.textContent = error.message || String(error);
+    }
+  }
+}
+function handleResize() { render(); }
+onMounted(() => { render(); window.addEventListener('resize', handleResize); });
+watch(() => [props.plotData, props.locale, props.fun], render);
+onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); renderVersion += 1; });
+</script>
+
+<template>
+  <section class="survival-plot" aria-labelledby="survival-plot-title">
+    <div class="survival-plot-heading">
+      <h3 id="survival-plot-title">{{ t('survivalCurve') }}</h3>
+      <span>{{ t('censorMarksHint') }}</span>
+    </div>
+    <div ref="host" class="survival-plot-host"></div>
+    <section class="survival-risk-section" aria-labelledby="survival-risk-title">
+      <h4 id="survival-risk-title">{{ t('riskTable') }}</h4>
+      <div class="survival-risk-table-wrap">
+        <table class="survival-risk-table">
+          <thead><tr><th>{{ t('group') }}</th><th v-for="time in riskTimes" :key="time">{{ formatTime(time) }}</th></tr></thead>
+          <tbody>
+            <tr v-for="row in riskRows" :key="row.group">
+              <th scope="row">{{ row.group }}</th>
+              <td v-for="(value, index) in row.values" :key="riskTimes[index]">{{ value }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+</template>
+
+<style scoped>
+.survival-plot { margin-top: 1.5rem; border-top: 1px solid var(--border, #d8dee8); padding-top: 1.25rem; }
+.survival-plot-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.survival-plot-heading h3, .survival-risk-section h4 { margin: 0; font-size: 1rem; }
+.survival-plot-heading span { color: var(--muted, #586579); font-size: .82rem; }
+.survival-plot-host { min-height: 280px; width: 100%; margin-top: .75rem; }
+.survival-plot-host :deep(svg) { display: block; max-width: 100%; height: auto; }
+.survival-risk-section { margin-top: 1rem; }
+.survival-risk-table-wrap { overflow-x: auto; margin-top: .5rem; }
+.survival-risk-table { border-collapse: collapse; width: 100%; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.survival-risk-table th, .survival-risk-table td { border-bottom: 1px solid var(--border, #d8dee8); padding: .45rem .6rem; text-align: right; white-space: nowrap; }
+.survival-risk-table th:first-child { text-align: left; }
+</style>
