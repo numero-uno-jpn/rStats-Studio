@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { findDiscriminator } from '../src/services/api-type-unions.js';
+import { classifySimpleUnionBranches, findDiscriminator } from '../src/services/api-type-unions.js';
 
 const root = process.cwd();
 const packageRoot = path.join(root, 'node_modules', '@numero-uno-jpn', 'rstats');
@@ -244,7 +244,9 @@ function parseField(segment, source, bodyStart) {
   const recordMatch = type.trim().match(/^Record\s*<\s*string\s*,\s*([^,>]+)\s*>$/);
   const recordValueType = recordMatch?.[1]?.trim() || null;
   let kind = 'json';
-  if (literalUnion && literals.length) kind = 'select';
+  const simpleUnionKind = classifySimpleUnionBranches(valueParts);
+  if (simpleUnionKind) kind = simpleUnionKind;
+  else if (literalUnion && literals.length) kind = 'select';
   else if (itemKind) kind = 'array';
   else if (recordValueType) kind = 'record';
   else if (unionParts.length === 1 && !arrayLike && !objectLike && /\bboolean\b/.test(type)) kind = 'boolean';
@@ -278,7 +280,8 @@ function parseField(segment, source, bodyStart) {
       if (children.length) kind = 'object';
     }
   }
-  return { key:name, optional:Boolean(match[2]) || allowsUndefined, type, kind, ...(itemKind ? { itemKind } : {}), ...(recordValueType ? { recordValueType } : {}), values:[...new Set(literals)], default:parseDefault(description), description, ...(children.length ? { children } : {}), ...(discriminator ? { discriminator, variants } : {}) };
+  const unionItemKind = kind === 'numberOrArray' ? 'number' : kind === 'stringOrArray' ? 'string' : null;
+  return { key:name, optional:Boolean(match[2]) || allowsUndefined, type, kind, ...((itemKind || unionItemKind) ? { itemKind:itemKind || unionItemKind } : {}), ...(recordValueType ? { recordValueType } : {}), values:[...new Set(literals)], default:parseDefault(description), description, ...(children.length ? { children } : {}), ...(discriminator ? { discriminator, variants } : {}) };
 }
 async function resolveStringLiteralUnion(file, type, seen = new Set()) {
   const parts = splitTopLevel(type, '|').map((part) => part.trim());
