@@ -117,3 +117,39 @@ export function runShapiroWilk(values, tests) {
   if (min === max) return { available: false, reason: 'constant', n };
   return { available: true, n, result: tests.shapiroTest(clean) };
 }
+
+
+export function runNormalitySuite(values, tests) {
+  if (typeof tests?.shapiroTest !== 'function' || typeof tests?.lillieTest !== 'function'
+    || typeof tests?.cvmTest !== 'function' || typeof tests?.sfTest !== 'function') {
+    throw new TypeError('The complete normality test API is not available.');
+  }
+  const clean = [];
+  for (const value of values) {
+    if (value === null || value === undefined || value === '') continue;
+    const number = Number(value);
+    if (Number.isFinite(number)) clean.push(number);
+  }
+  const n = clean.length;
+  let min = n ? clean[0] : NaN;
+  let max = min;
+  for (let i = 1; i < n; i += 1) {
+    if (clean[i] < min) min = clean[i];
+    if (clean[i] > max) max = clean[i];
+  }
+  const constant = n > 0 && min === max;
+  const specs = [
+    { id: 'shapiroWilk', labelKey: 'shapiroWilk', fn: tests.shapiroTest, min: 3, max: 5000 },
+    { id: 'lilliefors', labelKey: 'lillieforsTest', fn: tests.lillieTest, min: 5, max: Infinity },
+    { id: 'cvm', labelKey: 'cvmTest', fn: tests.cvmTest, min: 8, max: Infinity },
+    { id: 'shapiroFrancia', labelKey: 'sfTest', fn: tests.sfTest, min: 5, max: 5000 },
+  ];
+  return {
+    n,
+    tests: specs.map((spec) => {
+      if (constant) return { id: spec.id, labelKey: spec.labelKey, available: false, reason: 'constant' };
+      if (n < spec.min || n > spec.max) return { id: spec.id, labelKey: spec.labelKey, available: false, reason: 'sampleSize' };
+      return { id: spec.id, labelKey: spec.labelKey, available: true, result: spec.fn(clean) };
+    }),
+  };
+}
