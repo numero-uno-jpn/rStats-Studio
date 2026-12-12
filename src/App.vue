@@ -2907,7 +2907,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();try{const 
         <button class="notebook-block-open" @click="openHistory(record)">
           <strong>{{ record.title || record.label }}</strong>
           <small>{{ t(record.section) }} · {{ formatDate(record.createdAt) }}</small>
-          <small v-if="record.revision!==dataset.revision" class="notebook-stale">{{ t('staleShort') }}</small>
+          <small v-if="record.status==='stale' || (!record.dependencies && record.revision!==dataset.revision)" class="notebook-stale">{{ t('staleShort') }}</small>
         </button>
         <div class="notebook-block-actions">
           <button type="button" :aria-label="notebookCopy.up" :title="notebookCopy.up" :disabled="index===0" @click="moveNotebookBlock(record,-1)">↑</button>
