@@ -32,7 +32,7 @@ const coxTimeVariable = ref('followup');
 const coxStatusVariable = ref('event');
 const coxPredictorVariables = ref(['age']);
 const coxStrataVariable = ref('group');
-const coxFormula = ref('Surv(`Follow-up`, Event) ~ Age + strata(Group)');
+const coxFormula = ref('Surv(v5, v6) ~ v3 + strata(v2)');
 const coxTies = ref('efron');
 const coxConfLevel = ref(0.95);
 const coxRobust = ref(false);
@@ -307,17 +307,18 @@ function loadLocal() {
     try { localStorage.removeItem('rStatsStudioProject'); } catch { /* Storage may be blocked. */ }
   }
 }
-function quoteFormulaName(name) {
-  return /^[A-Za-z.][A-Za-z0-9._]*$/.test(name) ? name : '`' + String(name).replaceAll('`', '\\`') + '`';
+function formulaAlias(variable) {
+  const index = dataset.value.variables.findIndex((item) => item.id === variable.id);
+  return 'v' + (index + 1);
 }
 function buildCoxFormula() {
   const time = dataset.value.variables.find((v) => v.id === coxTimeVariable.value);
   const status = dataset.value.variables.find((v) => v.id === coxStatusVariable.value);
   if (!time || !status) return;
-  const terms = coxPredictorVariables.value.map((id) => dataset.value.variables.find((v) => v.id === id)).filter((v) => v && v.id !== coxStrataVariable.value).map((v) => quoteFormulaName(v.name));
+  const terms = coxPredictorVariables.value.map((id) => dataset.value.variables.find((v) => v.id === id)).filter((v) => v && v.id !== coxStrataVariable.value).map(formulaAlias);
   const strata = dataset.value.variables.find((v) => v.id === coxStrataVariable.value);
-  if (strata) terms.push('strata(' + quoteFormulaName(strata.name) + ')');
-  coxFormula.value = 'Surv(' + quoteFormulaName(time.name) + ', ' + quoteFormulaName(status.name) + ') ~ ' + (terms.length ? terms.join(' + ') : '1');
+  if (strata) terms.push('strata(' + formulaAlias(strata) + ')');
+  coxFormula.value = 'Surv(' + formulaAlias(time) + ', ' + formulaAlias(status) + ') ~ ' + (terms.length ? terms.join(' + ') : '1');
 }
 function formatCoxphSummary(fit, localeCode) {
   const t = createTranslator(localeCode);
@@ -425,7 +426,7 @@ async function runAnalysis() {
       const confLevel = Number(coxConfLevel.value);
       if (!(confLevel > 0 && confLevel < 1)) throw new Error(t('coxConfLevelInvalid'));
       const analysisFrame = toAnalysisData(dataset.value);
-      const formulaData = Object.fromEntries(dataset.value.variables.map((variable) => [variable.name, analysisFrame.data[analysisFrame.keyFor(variable.id)]]));
+      const formulaData = Object.fromEntries(dataset.value.variables.map((variable, index) => ['v' + (index + 1), analysisFrame.data[analysisFrame.keyFor(variable.id)]]));
       const fit = api.tests.coxph(coxFormula.value, formulaData, {
         ties: coxTies.value,
         confLevel,
@@ -583,7 +584,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <fieldset class="form-field"><legend>{{ t('coxPredictors') }}</legend><label v-for="v in dataset.variables.filter(v => v.id !== coxTimeVariable && v.id !== coxStatusVariable && v.id !== coxStrataVariable && v.role !== 'id')" :key="v.id" class="checkbox-field"><input v-model="coxPredictorVariables" type="checkbox" :value="v.id"> {{ v.name }}</label></fieldset>
           <div class="form-field"><label for="cox-strata-variable">{{ t('survivalGroup') }}</label><select id="cox-strata-variable" v-model="coxStrataVariable"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables.filter(v => v.id !== coxStatusVariable)" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <button type="button" class="secondary-button" @click="buildCoxFormula">{{ t('buildFormula') }}</button>
-          <div class="form-field"><label for="cox-formula">{{ t('formula') }}</label><textarea id="cox-formula" v-model="coxFormula" rows="3" spellcheck="false"></textarea><small>{{ t('coxFormulaHint') }}</small></div>
+          <div class="form-field"><label for="cox-formula">{{ t('formula') }}</label><textarea id="cox-formula" v-model="coxFormula" rows="3" spellcheck="false"></textarea><small>{{ t('coxFormulaHint') }}</small><div class="formula-aliases"><span v-for="(v, index) in dataset.variables" :key="v.id">v{{ index + 1 }} = {{ v.name }}</span></div></div>
           <div class="form-field"><label for="cox-ties">{{ t('ties') }}</label><select id="cox-ties" v-model="coxTies"><option value="efron">Efron</option><option value="breslow">Breslow</option></select></div>
           <div class="form-field"><label for="cox-confidence">{{ t('confidenceLevel') }}</label><input id="cox-confidence" v-model.number="coxConfLevel" type="number" min="0.5" max="0.999" step="0.01"></div>
           <label class="checkbox-field"><input v-model="coxRobust" type="checkbox"> {{ t('robustVariance') }}</label>
