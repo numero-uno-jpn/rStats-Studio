@@ -686,3 +686,16 @@ Next: add cumulative meta-analysis via `metacum()`, with explicit study ordering
 - This cumulative-analysis milestone is complete and deployed.
 
 Next: expand the time-series analysis family with a guided ARIMA workflow. Inspect rStats.js time-series API and forecast semantics first; expose explicit observation order/frequency, model order and seasonal options, residual diagnostics, and prediction intervals. Do not infer a time index or seasonal frequency from arbitrary worksheet rows without making the assumption visible.
+
+
+### Seasonal ARIMA forecasting — verified and deployed (2026-12-12)
+
+- Added a guided ARIMA workflow using the lazy-loaded rStats.js `/timeseries` entry point. This keeps the large time-series module out of the initial core bundle and loads it only when needed.
+- Supports explicit non-seasonal `(p,d,q)` and seasonal `(P,D,Q)[frequency]` orders; CSS-ML/ML/CSS estimation; observation frequency; forecast horizon; prediction interval level; mean/drift controls; automatic Box-Cox lambda; and back-transform bias adjustment.
+- Users may select an optional ordering variable; otherwise worksheet row order is used. Sorting preserves missing-value time positions rather than dropping gaps. Seasonal terms require frequency above one, and automatic Box-Cox requires positive observed values.
+- Uses rStats.js `forecastArima()`, `forecastFromArima()`, and `forecastPlotData()`. Results display model fit criteria (AICc, BIC, log-likelihood), innovation variance, convergence code, coefficient estimates/SEs, forecast table and prediction intervals, plus an accessible observed/forecast plot.
+- Added a deterministic 48-month synthetic example and eight-language UI translations. The initial integration exposed that time-series is a separate rStats.js entry point rather than part of the default core API; added a dedicated lazy loader. The remaining test failure was an assertion against visible text instead of the SVG's accessible label and was corrected.
+- Final verified head: `475d332f78b79f9809e1efa19011724d065c925e`. CI run #1232 (`48936414684`) passed Node tests, production build, **43/43 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Seasonal ARIMA browser test passed in 1.0 s.
+- This manual seasonal ARIMA milestone is complete and deployed.
+
+Next: extend the same workflow with automatic model selection via rStats.js `autoArima()`, exposing the information criterion, stepwise/exhaustive search, search bounds, differencing tests, and a concise model-search trace. Keep manual orders available as the current mode.
