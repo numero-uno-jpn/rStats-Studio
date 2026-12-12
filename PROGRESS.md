@@ -717,3 +717,15 @@ Next: implement a guided seasonal decomposition workflow. Audit rStats.js `stl()
 - STL/MSTL seasonal decomposition is implemented and deployed.
 
 Next: add a guided stationarity/differencing analysis for ARIMA preparation using rStats.js `ndiffs()` and `nsdiffs()`, including KPSS/ADF/Phillips–Perron and seasonal OCSB/seasonality tests, with engine-returned recommendations and explicit caveats for short or incomplete series.
+
+
+### Stationarity and differencing recommendations — verified and deployed (2026-12-12)
+
+- Added a guided ARIMA-preparation analysis backed by rStats.js `ndiffs()` and `nsdiffs()`. The non-seasonal test offers KPSS, ADF, and Phillips–Perron with alpha, deterministic-term type, and maximum d. The seasonal test offers seasonal strength (MSTL) and OCSB with maximum D.
+- The app displays the engine-returned d/D suggestions, test settings, observation and omitted-missing counts, and explanatory caveats. Missing values are omitted by the rStats.js differencing tests; time gaps are not interpolated. Seasonal differencing is skipped at frequency 1.
+- Added an explicit action to apply d, D, frequency, and selected data/time-order variables to the manual ARIMA form. It switches the ARIMA mode to manual so the recommendations are actually used; no model fit is triggered automatically.
+- Added Node coverage for both differencing functions and their missing-value behavior, plus Playwright coverage for recommendations, Japanese localization, and applying the values to the ARIMA form.
+- Verified source head: `515e0a9666eb37ce76fd75e42f2a2dbc71c2228d`. GitHub Actions run `48943858566` passed **42 Node tests**, Vite production build, **47/47 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150534979357`; deploy job `150535282759`.
+- Stationarity/differencing guidance and its manual ARIMA handoff are implemented and deployed.
+
+Next: extend rolling-origin validation from ETS to ARIMA. Verify `forecastArima()` and `autoArima()` forecast contracts and computational limits within `tsCV()`; expose manual versus automatic ARIMA fitting, seasonal orders, and validation horizon while preserving the rStats.js callback and accuracy calculations.
