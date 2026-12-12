@@ -15,6 +15,9 @@ const groupVariableId = ref('');
 const xScale = ref('linear');
 const yScale = ref('linear');
 const showTrend = ref(false);
+const positiveLevel = ref('');
+const rocDirection = ref('auto');
+const chartSummary = ref('');
 const chartError = ref('');
 const chartStatus = ref('idle');
 let renderVersion = 0;
@@ -29,14 +32,21 @@ const barVariables = computed(() => categoricalVariables.value.length ? categori
 const xVariable = computed(() => props.dataset.variables.find((v) => v.id === xVariableId.value));
 const yVariable = computed(() => props.dataset.variables.find((v) => v.id === yVariableId.value));
 const groupVariable = computed(() => props.dataset.variables.find((v) => v.id === groupVariableId.value));
+const responseLevels = computed(() => {
+  if (!xVariable.value) return [];
+  return [...new Set(props.dataset.rows.map((row) => row[xVariable.value.name]).filter((value) => value !== null && value !== undefined && value !== '').map(String))].sort();
+});
 
 function initializeVariables() {
-  const allowedX = chartType.value === 'bar' ? barVariables.value : numericVariables.value;
+  const allowedX = chartType.value === 'bar' ? barVariables.value : chartType.value === 'roc' ? categoricalVariables.value : numericVariables.value;
   if (!allowedX.some((v) => v.id === xVariableId.value)) {
     xVariableId.value = allowedX[0]?.id || '';
   }
   if (!yVariableId.value || !numericVariables.value.some((v) => v.id === yVariableId.value)) {
     yVariableId.value = numericVariables.value[1]?.id || numericVariables.value[0]?.id || '';
+  }
+  if (chartType.value === 'roc' && responseLevels.value.length && !responseLevels.value.includes(positiveLevel.value)) {
+    positiveLevel.value = responseLevels.value[responseLevels.value.length - 1];
   }
   if (groupVariableId.value && !categoricalVariables.value.some((v) => v.id === groupVariableId.value)) {
     groupVariableId.value = '';
@@ -59,6 +69,7 @@ async function renderChart() {
   if (!host.value) return;
   initializeVariables();
   chartError.value = '';
+  chartSummary.value = '';
   chartStatus.value = 'loading';
   try {
     if (!plotModule) plotModule = await import('@observablehq/plot');
@@ -110,6 +121,28 @@ async function renderChart() {
         yLabel = xVariable.value.label || xVariable.value.name;
       }
       needsNumericX = true;
+    } else if (chartType.value === 'roc') {
+      if (!xVariable.value || !yVariable.value) throw new Error(t.value('rocNeedsPredictor'));
+      const observedLevels = responseLevels.value;
+      if (observedLevels.length !== 2) throw new Error(t.value('rocNeedsBinaryOutcome'));
+      if (!positiveLevel.value || !observedLevels.includes(positiveLevel.value)) throw new Error(t.value('rocNeedsBinaryOutcome'));
+      const controlLevel = observedLevels.find((level) => level !== positiveLevel.value);
+      const response = data.map((row) => row[xVariable.value.name] === null ? null : String(row[xVariable.value.name]));
+      const predictor = data.map((row) => row[yVariable.value.name] === null ? NaN : Number(row[yVariable.value.name]));
+      if (!rStatsTestModule) rStatsTestModule = await loadRStatsArea('tests');
+      if (!rStatsPlotModule) rStatsPlotModule = await loadRStatsPlot();
+      const fit = rStatsTestModule.roc(response, predictor, { levels: [controlLevel, positiveLevel.value], direction: rocDirection.value });
+      const rocData = rStatsPlotModule.rocPlotData(fit);
+      marks = [
+        Plot.line(rocData.layers.diagonal, { x: 'x', y: 'y', stroke: 'currentColor', strokeOpacity: 0.45, strokeDasharray: '4,4' }),
+        Plot.line(rocData.layers.curve, { x: 'x', y: 'y', stroke: 'currentColor', strokeWidth: 2 }),
+        Plot.dot(rocData.layers.best, { x: 'x', y: 'y', fill: 'currentColor', r: 4 }),
+      ];
+      xLabel = t.value('falsePositiveRate');
+      yLabel = t.value('sensitivity');
+      xScaleValues = rocData.layers.curve.map((point) => Number(point.x));
+      yScaleValues = rocData.layers.curve.map((point) => Number(point.y));
+      chartSummary.value = t.value('auc') + ': ' + Number(rocData.meta.auc).toFixed(3);
     } else if (chartType.value === 'bar') {
       if (!xVariable.value) throw new Error(t.value('chartNeedsX'));
       marks = [Plot.barY(data.filter((row) => row[xVariable.value.name] !== null), Plot.groupX({ y: 'count' }, { x: xVariable.value.name, sort: { x: '-y' } }))];
@@ -201,7 +234,7 @@ async function renderChart() {
       marks,
     });
     svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', t.value('chartTitle') + ': ' + t.value(chartType.value === 'bar' ? 'barChart' : chartType.value === 'box' ? 'boxplot' : chartType.value === 'scatter' ? 'scatterplot' : chartType.value === 'line' ? 'lineChart' : chartType.value === 'density' ? 'densityPlot' : chartType.value === 'ecdf' ? 'ecdfPlot' : chartType.value === 'qq' ? 'qqPlot' : 'histogram'));
+    svg.setAttribute('aria-label', t.value('chartTitle') + ': ' + t.value(chartType.value === 'bar' ? 'barChart' : chartType.value === 'box' ? 'boxplot' : chartType.value === 'scatter' ? 'scatterplot' : chartType.value === 'line' ? 'lineChart' : chartType.value === 'density' ? 'densityPlot' : chartType.value === 'ecdf' ? 'ecdfPlot' : chartType.value === 'qq' ? 'qqPlot' : chartType.value === 'roc' ? 'rocPlot' : 'histogram'));
     host.value.replaceChildren(svg);
     chartStatus.value = 'ready';
   } catch (error) {
@@ -224,7 +257,7 @@ function downloadChart() {
   URL.revokeObjectURL(url);
 }
 
-watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, xScale.value, yScale.value, showTrend.value, props.locale], renderChart);
+watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, xScale.value, yScale.value, showTrend.value, positiveLevel.value, rocDirection.value, props.locale], renderChart);
 function handleResize() { renderChart(); }
 onMounted(() => { renderChart(); window.addEventListener('resize', handleResize); });
 onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); renderVersion += 1; host.value?.replaceChildren(); });
@@ -237,14 +270,17 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
       <button class="button button-secondary" :disabled="chartStatus !== 'ready'" @click="downloadChart">{{ t('downloadChart') }}</button>
     </div>
     <div class="chart-controls">
-      <label><span>{{ t('chartType') }}</span><select v-model="chartType"><option value="histogram">{{ t('histogram') }}</option><option value="density">{{ t('densityPlot') }}</option><option value="ecdf">{{ t('ecdfPlot') }}</option><option value="qq">{{ t('qqPlot') }}</option><option value="bar">{{ t('barChart') }}</option><option value="box">{{ t('boxplot') }}</option><option value="scatter">{{ t('scatterplot') }}</option><option value="line">{{ t('lineChart') }}</option></select></label>
-      <label v-if="chartType !== 'box'"><span>{{ t('xAxis') }}</span><select v-model="xVariableId"><option v-for="v in (chartType === 'bar' ? barVariables : numericVariables)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
-      <label v-if="['scatter','line','box'].includes(chartType)"><span>{{ t('yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+      <label><span>{{ t('chartType') }}</span><select v-model="chartType"><option value="histogram">{{ t('histogram') }}</option><option value="density">{{ t('densityPlot') }}</option><option value="ecdf">{{ t('ecdfPlot') }}</option><option value="qq">{{ t('qqPlot') }}</option><option value="bar">{{ t('barChart') }}</option><option value="box">{{ t('boxplot') }}</option><option value="scatter">{{ t('scatterplot') }}</option><option value="line">{{ t('lineChart') }}</option><option value="roc">{{ t('rocPlot') }}</option></select></label>
+      <label v-if="chartType !== 'box'"><span>{{ t(chartType === 'roc' ? 'rocOutcome' : 'xAxis') }}</span><select v-model="xVariableId"><option v-for="v in (chartType === 'bar' ? barVariables : chartType === 'roc' ? categoricalVariables : numericVariables)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+      <label v-if="['scatter','line','box','roc'].includes(chartType)"><span>{{ t(chartType === 'roc' ? 'rocPredictor' : 'yAxis') }}</span><select v-model="yVariableId"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
       <label v-if="['box', 'scatter', 'line'].includes(chartType)"><span>{{ t('groupBy') }}</span><select v-model="groupVariableId"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></label>
+      <label v-if="chartType === 'roc' && responseLevels.length"><span>{{ t('positiveClass') }}</span><select v-model="positiveLevel"><option v-for="level in responseLevels" :key="level" :value="level">{{ level }}</option></select></label>
+      <label v-if="chartType === 'roc'"><span>{{ t('rocDirection') }}</span><select v-model="rocDirection"><option value="auto">{{ t('directionAuto') }}</option><option value="<">{{ t('casesHigher') }}</option><option value=">">{{ t('casesLower') }}</option></select></label>
       <label v-if="chartType === 'scatter'" class="chart-checkbox"><input v-model="showTrend" type="checkbox"> <span>{{ t('showLinearFit') }}</span></label>
-      <label v-if="!['bar', 'box'].includes(chartType)"><span>{{ t('xScale') }}</span><select v-model="xScale"><option value="linear">{{ t('scaleLinear') }}</option><option value="log">{{ t('scaleLog') }}</option><option value="sqrt">{{ t('scaleSqrt') }}</option><option value="symlog">{{ t('scaleSymlog') }}</option></select></label>
-      <label><span>{{ t('yScale') }}</span><select v-model="yScale"><option value="linear">{{ t('scaleLinear') }}</option><option value="log">{{ t('scaleLog') }}</option><option value="sqrt">{{ t('scaleSqrt') }}</option><option value="symlog">{{ t('scaleSymlog') }}</option></select></label>
+      <label v-if="!['bar', 'box', 'roc'].includes(chartType)"><span>{{ t('xScale') }}</span><select v-model="xScale"><option value="linear">{{ t('scaleLinear') }}</option><option value="log">{{ t('scaleLog') }}</option><option value="sqrt">{{ t('scaleSqrt') }}</option><option value="symlog">{{ t('scaleSymlog') }}</option></select></label>
+      <label v-if="chartType !== 'roc'"><span>{{ t('yScale') }}</span><select v-model="yScale"><option value="linear">{{ t('scaleLinear') }}</option><option value="log">{{ t('scaleLog') }}</option><option value="sqrt">{{ t('scaleSqrt') }}</option><option value="symlog">{{ t('scaleSymlog') }}</option></select></label>
     </div>
+    <p v-if="chartSummary" class="chart-summary">{{ chartSummary }}</p>
     <div ref="host" class="chart-plot" :aria-busy="chartStatus==='loading'"></div>
     <p v-if="chartError" class="chart-error" role="alert">{{ chartError }}</p>
     <p v-else class="chart-hint">{{ t('chartHint') }}</p>
