@@ -110,7 +110,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
     <p class="network-meta-hint">{{ t('networkRankingHint') }} {{ t(props.smallValues === 'desirable' ? 'networkLowerDesirable' : 'networkHigherDesirable') }}</p>
     <div class="network-meta-table-wrap">
       <table class="network-meta-table network-meta-ranking">
-        <thead><tr><th scope="col">{{ t('treatment') }}</th><th scope="col">{{ t('networkPScore') }}</th><th scope="col">{{ t('rank') }}</th></tr></thead>
+        <thead><tr><th scope="col">{{ t('treatment') }}</th><th scope="col">{{ t('networkPScore') }}</th><th scope="col">{{ t('networkRank') }}</th></tr></thead>
         <tbody><tr v-for="(row, index) in rankingRows" :key="row.treatment"><th scope="row">{{ row.treatment }}</th><td>{{ fmtRaw(row.score) }}</td><td>{{ index + 1 }}</td></tr></tbody>
       </table>
     </div>
@@ -118,7 +118,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
     <p class="network-meta-hint">{{ t('networkSplitHint') }}</p>
     <div class="network-meta-table-wrap">
       <table class="network-meta-table network-meta-split">
-        <thead><tr><th scope="col">{{ t('comparison') }}</th><th scope="col">{{ t('networkDirect') }}</th><th scope="col">{{ t('networkIndirect') }}</th><th scope="col">{{ t('networkDifference') }}</th><th scope="col">{{ t('p') }}</th><th scope="col">{{ t('networkDirectProportion') }}</th></tr></thead>
+        <thead><tr><th scope="col">{{ t('networkComparisonHeading') }}</th><th scope="col">{{ t('networkDirect') }}</th><th scope="col">{{ t('networkIndirect') }}</th><th scope="col">{{ t('networkDifference') }}</th><th scope="col">{{ t('networkPValue') }}</th><th scope="col">{{ t('networkDirectProportion') }}</th></tr></thead>
         <tbody><tr v-for="row in splitRows" :key="row.comparison"><th scope="row">{{ row.comparison }}</th><td>{{ fmt(row.direct) }}</td><td>{{ fmt(row.indirect) }}</td><td>{{ fmt(row.difference) }} ({{ fmt(row.lower) }}, {{ fmt(row.upper) }})</td><td>{{ fmtP(row.p) }}</td><td>{{ fmtRaw(row.proportion) }}</td></tr></tbody>
       </table>
     </div>
