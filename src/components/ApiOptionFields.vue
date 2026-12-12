@@ -252,7 +252,7 @@ function forwardChange(change) {
         <textarea v-else-if="field.type==='json'" rows="2" :value="valueAt(field.key)===undefined?'':JSON.stringify(valueAt(field.key))" @change="update(field,$event.target.value)" placeholder="{}"></textarea>
         <div v-else-if="field.type==='array'" class="api-array-editor">
           <div v-for="(item,index) in arrayValue(field.key)" :key="index" class="api-array-item">
-            <input v-if="field.itemKind==='number'" type="number" step="any" :value="item" :aria-label="field.key + ' ' + (index + 1)" @input="updateArrayItem(field,index,$event.target.value)" />
+            <input v-if="field.itemKind==='number'" type="number" step="any" :value="item" :aria-label="field.key + ' ' + (index + 1)" @input="updateArrayItem(field,index,$event.target.value)" @blur="restoreArrayItem(field,index,$event)" />
             <select v-else-if="field.itemKind==='boolean'" :value="String(item)" :aria-label="field.key + ' ' + (index + 1)" @change="updateArrayItem(field,index,$event.target.value)">
               <option value="true">true</option>
               <option value="false">false</option>
