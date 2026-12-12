@@ -358,8 +358,10 @@ async function resolveOptionField(file, field, seen, ownerTypeName) {
   }
   if (field.kind === 'json') {
     const aliasArray = field.type.match(/^([A-Z][A-Za-z0-9_$]*)\\s*\\|\\s*readonly\\s+([A-Z][A-Za-z0-9_$]*)\\[\\]$/);
+    if (field.type.includes('AovEzEffectSize')) console.log('DEBUG AovEz alias array', file, field.type, aliasArray);
     if (aliasArray && aliasArray[1] === aliasArray[2]) {
       const aliasType = await resolveTypeAlias(file, aliasArray[1]);
+      if (field.type.includes('AovEzEffectSize')) console.log('DEBUG AovEz alias type', aliasType);
       const values = aliasType
         ? splitTopLevel(aliasType, '|').map(parseLiteralValue).filter((value) => typeof value === 'string')
         : [];
