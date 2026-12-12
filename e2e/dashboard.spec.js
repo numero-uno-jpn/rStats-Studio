@@ -405,3 +405,29 @@ test('GLM family controls update links and validate binomial response values', a
   await page.locator('#glm-family').selectOption('poisson');
   await expect(page.locator('#glm-link')).toHaveValue('log');
 });
+
+
+test('meta-analysis fits study effects and renders forest and funnel plots', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('meta-analysis');
+  await page.locator('.sidebar').getByRole('button', { name: 'Meta-analysis' }).click();
+  await page.getByRole('button', { name: 'Load synthetic study example' }).click();
+  await expect(page.locator('#meta-effect-variable')).toHaveValue('effect');
+  await expect(page.locator('#meta-se-variable')).toHaveValue('se');
+  await page.locator('#meta-random-ci').selectOption('HK');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Meta-analysis', { timeout: 15000 });
+  const results = page.locator('.meta-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.meta-table tbody tr')).toHaveCount(3);
+  await expect(results.locator('.meta-study-table-wrap tbody tr')).toHaveCount(8);
+  const forest = results.locator('.meta-forest-host');
+  const funnel = results.locator('.meta-plot-host').last();
+  await expect.poll(async () => (await forest.getAttribute('data-rendered')) || (await forest.getAttribute('data-render-error'))).toBe('true');
+  await expect.poll(async () => (await funnel.getAttribute('data-rendered')) || (await funnel.getAttribute('data-render-error'))).toBe('true');
+  await expect(forest.locator('svg')).toHaveAttribute('role', 'img');
+  await expect(funnel.locator('svg')).toHaveAttribute('role', 'img');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('統合推定値');
+  await expect(results).toContainText('フォレストプロット');
+});
