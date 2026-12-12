@@ -1,5 +1,41 @@
 import { apiSignatures } from './rstats-api-signatures.generated.js';
 
+const primitiveUnionBranches = {
+  nullableNumber:['null','number'],
+  nullableString:['null','string'],
+  nullableBoolean:['null','boolean'],
+  numberOrArray:['number','numberArray'],
+  stringOrArray:['string','stringArray'],
+  numberArrayOrString:['numberArray','string'],
+  booleanOrNumber:['boolean','number'],
+  booleanOrArray:['boolean','numberArray'],
+  numberOrString:['number','string'],
+  numberOrBoolean:['number','boolean'],
+  nullableStringOrArray:['null','string','stringArray'],
+};
+function primitiveBranches(field) {
+  const kind = field.kind || 'json';
+  if (kind === 'array') {
+    if (field.itemKind === 'number') return ['numberArray'];
+    if (field.itemKind === 'string') return ['stringArray'];
+    return null;
+  }
+  if (['number','string','boolean'].includes(kind)) return [kind];
+  return primitiveUnionBranches[kind] || null;
+}
+function mergePrimitiveUnionKind(variants) {
+  const branches = new Set();
+  for (const field of variants) {
+    const fieldBranches = primitiveBranches(field);
+    if (!fieldBranches) return null;
+    fieldBranches.forEach((branch) => branches.add(branch));
+  }
+  const matches = Object.entries(primitiveUnionBranches).filter(([, candidate]) =>
+    candidate.length === branches.size && candidate.every((branch) => branches.has(branch))
+  );
+  return matches[0]?.[0] || null;
+}
+
 export function getApiSignature(area, name) {
   return apiSignatures?.[area]?.[name] || null;
 }
@@ -66,7 +102,7 @@ export function getGeneratedOptionSchema(area, name) {
         const propertyValues = variants.map((field) => field[property]);
         return new Set(propertyValues.map((value) => JSON.stringify(value))).size === 1 ? propertyValues[0] : undefined;
       };
-      let type = kinds.length === 1 ? kinds[0] : 'json';
+      let type = kinds.length === 1 ? kinds[0] : (mergePrimitiveUnionKind(variants) || 'json');
       if (['array','numberOrArray','stringOrArray','numberArrayOrString','booleanOrArray','nullableStringOrArray'].includes(type) && itemKinds.length !== 1) type = 'json';
       if (type === 'record' && valueKinds.length !== 1) type = 'json';
       if (type === 'discriminatedUnion' && discriminators.length !== 1) type = 'json';
