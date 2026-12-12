@@ -1180,3 +1180,15 @@ The requested audit is complete. Do not restart the baseline audit.
 - CI on exact HEAD: push run 49026239182 passed build, Node tests, Playwright and Pages deploy; PR run 49026243680 passed build, Node tests and Playwright (deploy skipped).
 - Do not treat Tukey fences as a formal outlier test. Remaining Phase 2 priority-1 work: normality testing, distribution fitting/diagnostics, and explicit warnings/interpretation.
 - Next: implement a guided Shapiro–Wilk normality result with sample-size/constant-data guards, independently verify its numeric result against SciPy reference values, localize all eight languages, and add browser coverage. Then evaluate distribution-fit APIs and plots.
+
+ 
+## Phase 2.1 checkpoint — normality and distribution diagnostics (2026-12-13)
+
+- Branch `work/vue3-dashboard-foundation`; HEAD `f5998547eca9161ffa3bc9cce40b11df61e04817`; PR #1 remains Draft/open/unmerged.
+- Shapiro–Wilk is wired into worksheet summaries and the dedicated Descriptives workflow. Guard n=3..5000 and constant samples; SciPy reference fixture and boundary tests are in `tests/normality.test.js`.
+- p-value formatter in `src/services/statistical-format.js` prevents values below .001 from rounding to zero and respects locale decimal separators. Tests in `tests/statistical-format.test.js`.
+- Density chart optionally overlays a dashed normal reference curve computed from sample mean/SD using rStats.js `dnorm`. It is explicitly a visual reference, not a fitted-distribution test. Labels exist in all eight locales.
+- Existing density, ECDF and Q-Q plots use rStats.js plot data. E2E expanded to cover overlay toggle and Japanese label.
+- rStats.js 1.44.0 exposes `distSummary` and distribution density/CDF/quantile functions but no general sample distribution-fitting estimator in its public distributions API. Do not claim MLE or formal distribution fitting is implemented.
+- CI for exact HEAD: push run `49028336885` queued; PR run `49028341079` pending at checkpoint. Recheck both before considering this checkpoint verified. Earlier runs were cancelled because subsequent commits superseded them.
+- Next: inspect the actual status of both runs; fix failures with minimal changes. Then decide whether to implement a separately validated distribution-estimation workflow (candidate normal/lognormal/exponential only at first) or explicitly leave formal fitting unimplemented. Add missingness visualization and robust outlier method only after independent reference validation.
