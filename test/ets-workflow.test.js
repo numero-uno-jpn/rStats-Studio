@@ -14,5 +14,9 @@ test('guided ETS options fit a bounded automatic model and produce forecast inte
   assert.equal(forecast.mean.length, 12);
   assert.equal(forecast.lower.length, 12);
   assert.equal(forecast.upper.length, 12);
+  const ljungBox = (await import('@numero-uno-jpn/rstats/timeseries')).checkresiduals(fit.residuals, { frequency:12, df:0 });
+  const diagnostics = (await import('@numero-uno-jpn/rstats/timeseries')).accuracy({ y:fit.x, fitted:fit.fitted }, { frequency:12 });
+  assert.ok(Number.isFinite(ljungBox.pValue));
+  assert.ok(Number.isFinite(diagnostics.training.RMSE));
   assert.ok(forecast.mean.every(Number.isFinite));
 });
