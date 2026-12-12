@@ -647,3 +647,29 @@ test('ETS workflow selects a model, fits the series, and renders forecast interv
   await expect(page.locator('.rstats-formatted-output')).toContainText('ETS(A,A,A)', { timeout: 30000 });
   await expect(results).toContainText('ETS(A,A,A)');
 });
+
+
+test('rolling-origin ETS validation reports horizon-specific accuracy in English and Japanese', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('rolling-origin forecast validation');
+  await page.locator('.sidebar').getByRole('button', { name: 'Rolling-origin forecast validation', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic monthly validation example' }).click();
+  await expect(page.locator('#tscv-value-variable')).toHaveValue('value');
+  await expect(page.locator('#tscv-order-variable')).toHaveValue('period');
+  await expect(page.locator('#tscv-initial-window')).toHaveValue('24');
+  await expect(page.locator('#tscv-model')).toHaveValue('ZZN');
+  const run = page.getByRole('button', { name: /Run analysis/ });
+  await expect(run).toBeEnabled();
+  await run.click();
+  await expect.poll(async () => (await page.locator('.tscv-results').count()) + (await page.locator('.error-banner').count()), { timeout:30000 }).toBeGreaterThan(0);
+  const error = page.locator('.error-banner');
+  if (await error.count()) throw new Error('Rolling-origin validation failed: ' + (await error.textContent()));
+  const results = page.locator('.tscv-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('tbody tr')).toHaveCount(4);
+  await expect(results).toContainText('RMSE');
+  await expect(results.locator('.tscv-chart')).toHaveAttribute('role', 'img');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('ローリングオリジン交差検証');
+  await expect(results).toContainText('予測期間別RMSE');
+});
