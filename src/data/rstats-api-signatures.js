@@ -45,27 +45,39 @@ export function getGeneratedOptionSchema(area, name) {
       candidates.get(field.key).push(field);
     }
   }
-  const fields = [...candidates].map(([key, variants]) => {
-    const kinds = [...new Set(variants.map((field) => field.kind || 'json'))];
-    const sourceTypes = [...new Set(variants.map((field) => field.type).filter(Boolean))];
-    const values = [...new Set(variants.flatMap((field) => field.values || []))];
-    const mergedValue = (property) => {
-      const propertyValues = variants.map((field) => field[property]);
-      return new Set(propertyValues.map((value) => JSON.stringify(value))).size === 1 ? propertyValues[0] : undefined;
-    };
-    return {
-      key,
-      type:kinds.length === 1 ? kinds[0] : 'json',
-      sourceType:sourceTypes.join(' | '),
-      optional:variants.some((field) => field.optional),
-      default:mergedValue('default'),
-      min:mergedValue('min'),
-      max:mergedValue('max'),
-      step:mergedValue('step'),
-      values,
-      options:values.map((value) => ({ value, label:String(value) })),
-      description:variants.find((field) => field.description)?.description || sourceTypes[0] || '',
-    };
-  });
+  const mergeFields = (fieldVariants) => {
+    const grouped = new Map();
+    for (const field of fieldVariants) {
+      if (!grouped.has(field.key)) grouped.set(field.key, []);
+      grouped.get(field.key).push(field);
+    }
+    return [...grouped].map(([key, variants]) => {
+      const kinds = [...new Set(variants.map((field) => field.kind || 'json'))];
+      const sourceTypes = [...new Set(variants.map((field) => field.type).filter(Boolean))];
+      const values = [...new Set(variants.flatMap((field) => field.values || []))];
+      const children = mergeFields(variants.flatMap((field) => field.children || []));
+      const mergedValue = (property) => {
+        const propertyValues = variants.map((field) => field[property]);
+        return new Set(propertyValues.map((value) => JSON.stringify(value))).size === 1 ? propertyValues[0] : undefined;
+      };
+      let type = kinds.length === 1 ? kinds[0] : 'json';
+      if (children.length && kinds.every((kind) => kind === 'object' || kind === 'json')) type = 'object';
+      return {
+        key,
+        type,
+        sourceType:sourceTypes.join(' | '),
+        optional:variants.some((field) => field.optional),
+        default:mergedValue('default'),
+        min:mergedValue('min'),
+        max:mergedValue('max'),
+        step:mergedValue('step'),
+        values,
+        options:values.map((value) => ({ value, label:String(value) })),
+        children,
+        description:variants.find((field) => field.description)?.description || sourceTypes[0] || '',
+      };
+    });
+  };
+  const fields = mergeFields([...candidates.values()].flat());
   return fields.length ? { title:name + ' options (from TypeScript declarations)', fields } : null;
 }
