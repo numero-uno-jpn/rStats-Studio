@@ -231,8 +231,7 @@ test('generated declaration metadata provides signatures and option fields', () 
   assert.equal(lmWeights?.itemKind, 'number');
   for (const method of ['survfit','coxph','survreg']) {
     const weights = getGeneratedOptionSchema('tests',method)?.fields.find((field) => field.key === 'weights');
-    assert.equal(weights?.type, 'array', method + ' Sample aliases resolve to numeric vectors');
-    assert.equal(weights?.itemKind, 'number');
+    assert.equal(weights?.type, 'json', method + ' keeps nullable-number vector/string unions in the raw editor');
   }
   const tTestAlternative = getGeneratedOptionSchema('tests','tTest')?.fields.find((field) => field.key === 'alternative');
   assert.equal(tTestAlternative?.type, 'select');
