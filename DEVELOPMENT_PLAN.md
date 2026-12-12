@@ -841,3 +841,12 @@ The chart builder now uses rStats.js `/plot` output for distribution/statistical
 CI run `48918487765` passed Node tests, production build, all 27 Playwright tests, Pages artifact upload, and deployment. Build job `150451499909`; deploy job `150451965447`.
 
 **Next implementation priority:** add ROC plotting from a binary outcome and numeric score, then ACF from an explicitly ordered numeric series. Survival and meta-analysis visualizations must be driven by their corresponding fitted model results and must not be improvised from arbitrary columns.
+
+
+## ROC workflow — 2026-12-12
+
+The chart builder now includes a binary-outcome ROC workflow. The user selects a categorical outcome, a numeric predictor, the positive/case level, and the direction. Exactly two observed outcome levels are required; additional levels are rejected to avoid silently dropping categories. rStats.js `/tests` `roc()` computes the fit and `/plot` `rocPlotData()` supplies the curve, chance diagonal, and Youden-optimal point. The AUC is shown with the chart. All eight UI locales are covered.
+
+CI run `48919116223` passed Node tests, production build, Playwright, Pages artifact upload, and deployment (build job `150453540235`, deploy job `150453868351`).
+
+**Next:** add ACF/PACF from an explicitly selected numeric series, making the worksheet row order/time-order assumption visible; then connect survival plots to actual fitted survival objects.
