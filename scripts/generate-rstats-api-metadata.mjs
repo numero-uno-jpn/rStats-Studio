@@ -391,12 +391,15 @@ async function resolveOptionField(file, field, seen, ownerTypeName) {
       }
     }
   }
-  if (field.kind === 'numberOrString') {
+  if (field.kind === 'numberOrString' || field.kind === 'nullableNumberOrString') {
     const aliases = [...field.type.matchAll(/\b[A-Z][A-Za-z0-9_$]*\b/g)].map((match) => match[0]);
     const suggestions = (field.values || []).filter((value) => typeof value === 'string');
     for (const alias of aliases) {
-      const aliasValues = await resolveStringLiteralAlias(file, alias);
-      if (aliasValues?.length) suggestions.push(...aliasValues);
+      const aliasType = await resolveTypeAlias(file, alias);
+      if (aliasType) {
+        const aliasValues = splitTopLevel(aliasType, '|').map(parseLiteralValue).filter((value) => typeof value === 'string');
+        if (aliasValues.length) suggestions.push(...aliasValues);
+      }
     }
     if (suggestions.length) field.suggestions = [...new Set(suggestions)];
   }
