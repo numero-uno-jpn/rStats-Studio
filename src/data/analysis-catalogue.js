@@ -39,6 +39,7 @@ export const analysisCatalogue = [
       { id: 'publication-bias', terms: ['publication bias', 'funnel plot asymmetry', 'egger test', 'begg test', 'trim and fill', 'trimfill', '出版バイアス', 'ファンネルプロット非対称性', 'Egger検定'] },
       { id: 'meta-influence', terms: ['meta-analysis influence', 'leave-one-out', 'influence diagnostics', 'Baujat plot', 'metainf', 'baujat', '影響度解析', 'leave-one-out解析', 'Baujatプロット'] },
       { id: 'meta-cumulative', terms: ['cumulative meta-analysis', 'cumulative analysis', 'metacum', 'study order', '累積メタ解析', '累積メタアナリシス', 'メタ解析の累積'] },
+      { id: 'tscv', terms: ['rolling-origin cross-validation', 'time series cross-validation', 'forecast accuracy', 'tsCV', '時系列交差検証', 'ローリングオリジン', '予測精度検証'] },
       { id: 'arima', terms: ['ARIMA', 'time series forecasting', 'seasonal ARIMA', 'forecast', '時系列予測', 'ARIMAモデル', '季節ARIMA'] },
       { id: 'ets', terms: ['ETS', 'exponential smoothing', 'state space', 'Holt-Winters', '指数平滑', '指数平滑化', 'Holt-Winters法'] },
       { id: 'network-meta', terms: ['network meta-analysis', 'network meta analysis', 'treatment network', 'netmeta', 'network graph', 'ネットワークメタ解析', 'ネットワークメタアナリシス'] },
