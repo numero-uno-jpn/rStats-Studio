@@ -324,6 +324,17 @@ function defaultArgumentValue(param, kind) {
   }
   return '';
 }
+function classifyJsonOptionShape(type) {
+  const value = type.trim();
+  if (/\\b[A-Za-z_$][A-Za-z0-9_$]*\\s*\\[\\s*["'\\x60]/.test(value)) return 'indexed-access';
+  if (/\\b(?:Record|Map|Set|ReadonlyMap|ReadonlySet)\\s*</.test(value)) return 'record/map';
+  if (splitTopLevel(value, '|').length > 1) return 'union';
+  if (/\\[[^\\]]*\\]|\\b(?:ReadonlyArray|Array|ArrayLike|Float32Array|Float64Array)\\b/.test(value)) return 'array/tuple';
+  if (/\\{/.test(value)) return 'inline-object';
+  if (/=>/.test(value)) return 'function';
+  if (/^[A-Z][A-Za-z0-9_]*(?:<.*>)?$/.test(value)) return 'named/opaque';
+  return 'other';
+}
 async function buildMetadata() {
   const output = {};
   let exportCount = 0, callableExportCount = 0, nonFunctionExportCount = 0;
@@ -335,6 +346,8 @@ async function buildMetadata() {
   const argumentKindCounts = Object.create(null);
   const positionalArgumentKindCounts = Object.create(null);
   const optionKindCounts = Object.create(null);
+  const jsonOptionShapeCounts = Object.create(null);
+  const jsonOptionShapeExamples = Object.create(null);
   for (const area of areas) {
     const entry = path.join(packageRoot, 'dist', 'entries', area + '.d.ts');
     const entrySource = await readText(entry);
@@ -378,7 +391,16 @@ async function buildMetadata() {
           signature.optionTypes = optionTypes;
           signature.optionFields = [...new Map(optionFields.map((field) => [field.key, field])).values()];
           optionFieldCount += signature.optionFields.length;
-          for (const field of signature.optionFields) optionKindCounts[field.kind || 'json'] = (optionKindCounts[field.kind || 'json'] || 0) + 1;
+          for (const field of signature.optionFields) {
+            const kind = field.kind || 'json';
+            optionKindCounts[kind] = (optionKindCounts[kind] || 0) + 1;
+            if (kind === 'json') {
+              const shape = classifyJsonOptionShape(field.type);
+              jsonOptionShapeCounts[shape] = (jsonOptionShapeCounts[shape] || 0) + 1;
+              if (!jsonOptionShapeExamples[shape]) jsonOptionShapeExamples[shape] = [];
+              if (jsonOptionShapeExamples[shape].length < 5 && !jsonOptionShapeExamples[shape].includes(field.type)) jsonOptionShapeExamples[shape].push(field.type);
+            }
+          }
           signatureCount += 1;
         }
         areaMetadata[name] = { name, area, source:modulePath, signatures };
@@ -414,6 +436,7 @@ async function buildMetadata() {
   console.log('Parameter kinds per overload (including options-object slots): ' + JSON.stringify(argumentKindCounts));
   console.log('Positional argument kinds per overload (excluding options/control objects): ' + JSON.stringify(positionalArgumentKindCounts));
   console.log('Option field kinds per overload: ' + JSON.stringify(optionKindCounts));
+  console.log('JSON option type shapes: ' + JSON.stringify({ counts:jsonOptionShapeCounts, examples:jsonOptionShapeExamples }));
   console.log('Unique nested-object option fields: ' + JSON.stringify(nestedOptionFields));
   console.log('Unique method/option-key fields: ' + uniqueOptionFieldCount + '; repeated overload occurrences: ' + (optionFieldCount - uniqueOptionFieldCount) + '; keys with conflicting kinds: ' + optionKindConflictCount + '.');
   if (optionKindConflictExamples.length) console.log('Option kind conflict examples: ' + optionKindConflictExamples.join('; '));
