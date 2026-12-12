@@ -199,7 +199,10 @@ export function runGrubbsOutlierTest(values, tests, rs) {
   }
   if (min === max) return { ...base, available: false, reason: 'constant' };
   const mean = rs.mean(clean);
-  const testedValue = Math.abs(min - mean) > Math.abs(max - mean) ? min : max;
+  const scale = Math.max(Math.abs(min), Math.abs(max), Math.abs(mean));
+  const lowDistance = Math.abs(min / scale - mean / scale);
+  const highDistance = Math.abs(max / scale - mean / scale);
+  const testedValue = lowDistance > highDistance ? min : max;
   return {
     ...base,
     available: true,
