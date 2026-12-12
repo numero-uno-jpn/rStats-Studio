@@ -9,6 +9,7 @@ import { executeApiExpression, executeApiFormula, formulaHelpExamples, parseApiC
 import { loadRStats, loadRStatsArea } from '../services/rstats.js';
 import { toAnalysisData } from '../services/analysisData.js';
 import ApiOptionFields from './ApiOptionFields.vue';
+import { readFileBytes } from '../services/fileBytes.js';
 
 const props = defineProps({
   dataset: { type: Object, required: true },
@@ -210,7 +211,7 @@ async function resolveArgument(argument) {
   }
   if (argument.kind === 'file') {
     if (!argument.file) throw new Error(text.value.fileNeeded);
-    return new Uint8Array(await argument.file.arrayBuffer());
+    return readFileBytes(argument.file);
   }
   if (argument.kind === 'formula' || argument.kind === 'string') return argument.value;
   if (argument.kind === 'expression') return executeApiExpression(argument.value, props.dataset, resultValue.value);
