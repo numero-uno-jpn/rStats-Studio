@@ -704,3 +704,16 @@ Next: add a guided rolling-origin forecast validation workflow using rStats.js `
 - Rolling-origin ETS validation is implemented and deployed.
 
 Next: implement a guided seasonal decomposition workflow. Audit rStats.js `stl()` and `mstl()` contracts, especially the minimum two-period requirement, missing-value interpolation, and the full STL window/degree/jump/robustness options. Keep decomposition calculations in rStats.js and show the observed, seasonal, trend, and remainder components.
+
+
+### Seasonal decomposition with STL/MSTL — verified and deployed (2026-12-12)
+
+- Added guided seasonal decomposition using rStats.js 1.44.0 `stl()` and `mstl()`. Studio only validates inputs and presents the returned components; LOESS smoothing, interpolation, robustness weights, and decomposition are performed by rStats.js.
+- MSTL exposes seasonal frequency, seasonal window (`sWindow` including `periodic`), and robust fitting. It supports missing observations through rStats.js interpolation while preserving missing positions in the remainder.
+- STL exposes the full public options: frequency, seasonal window, seasonal/trend/low-pass degrees, trend and low-pass windows, all three jumps, robust fitting, inner iterations, and outer robustness iterations. STL's complete-series requirement and strict more-than-two-period length requirement are validated before execution.
+- Results render observed, seasonal, trend, remainder, and (for STL) robustness-weight components, plus the effective windows/degrees/jumps/iteration metadata. Added synthetic monthly data and eight-language localization.
+- Added Node tests for STL/MSTL result shapes and missing-value behavior, plus Playwright coverage for both methods and Japanese localization.
+- Verified source head: `552cb6aa3e4d19164a019f25044b1bbd41044649`. GitHub Actions run `48942661328` passed **41 Node tests**, Vite production build, **46/46 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150531498695`; deploy job `150531925066`.
+- STL/MSTL seasonal decomposition is implemented and deployed.
+
+Next: add a guided stationarity/differencing analysis for ARIMA preparation using rStats.js `ndiffs()` and `nsdiffs()`, including KPSS/ADF/Phillips–Perron and seasonal OCSB/seasonality tests, with engine-returned recommendations and explicit caveats for short or incomplete series.
