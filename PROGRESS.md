@@ -865,3 +865,17 @@ Next: add xreg worksheet-column selection and future xreg matrix input for both 
 ### Next autonomous task
 
 Continue the API Workbench completeness work identified in `DEVELOPMENT_PLAN.md`: audit the declaration-driven metadata for nested option objects and discriminated unions, then implement type-aware nested editors where they preserve the exact rStats.js 1.44.0 input contract. Keep the generic typed key/value editor and raw JSON editor as lossless fallbacks. Add representative round-trip and execution tests for nested objects, union branches, optional fields, and malformed inputs; keep statistical calculations in rStats.js.
+
+
+## Optional and nested API option controls — implementation checkpoint (2026-12-12)
+
+- The declaration-driven API Workbench now exposes an explicit enable/omit checkbox for optional option fields. Unchecked fields are absent from the options object, so rStats.js retains authority over defaults; checked fields are initialized with a type-appropriate value or the declared default.
+- Optional nested objects can be enabled as empty objects and their optional child properties edited independently. Removing the last child cleans up the now-empty parent object. This preserves the distinction between an omitted option and an explicitly supplied false, zero, empty string, null, array, or object value.
+- The optional-option label is localized in all eight supported UI locales.
+- Added Playwright coverage for enabling an optional boolean option, executing pnorm with it, omitting it again and re-executing, plus round-tripping a nested SmoothSplineControl option using only declared child fields.
+- Source commits: `c0640b48f76f30d4a932ba5354edefa68763856e`, `4fb32f076e684bf6a847ac8e69d4b02f7024eba9`, `790bf93f7222a982addf4cebce94fa8d46bfb828`, `4189eab27bed961e0ddf403ffc107ce29b1aa74a`, `4b857a1e615f684857d7ea3da43973e5fba8d04f`, `2f32fc9ca7c7a74d586d2240bb353550bfe7cf15`.
+- The initial push run `48959887129` passed Node tests and production build before being superseded by the localization/test-selector correction. Latest push run `48960092276` is pending; do not claim browser-suite or deployment verification until it completes.
+
+### Next autonomous task
+
+Audit the remaining union-shaped option declarations from the pinned rStats.js 1.44.0 generator report. Implement a typed branch selector only for unions whose branches can be proven from declarations (especially discriminated object unions with a common literal discriminator). Preserve the original JSON editor for ambiguous scalar/array/opaque unions. Add parser/schema tests, UI round-trip and malformed-input tests, and at least one real engine execution test. Never guess a union branch or silently coerce between types.
