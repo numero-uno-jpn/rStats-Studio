@@ -768,3 +768,17 @@ Implement rolling-origin forecast validation using rStats.js `tsCV()` and `accur
 ### Next autonomous task
 
 Implement guided seasonal decomposition using rStats.js `stl()` and/or `mstl()`. Confirm minimum series length, missing-value handling/interpolation, and full public options from pinned 1.44.0 source/docs. Expose STL windows, degrees, jumps, robust iterations and seasonal period in GUI; render observed/seasonal/trend/remainder components. Keep all decomposition calculations in rStats.js and add Node plus Playwright coverage.
+
+
+## STL/MSTL seasonal decomposition — verified checkpoint (2026-12-12)
+
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains draft and unmerged. Never modify/push `main`; do not merge PR #1 without explicit authorization.
+- Verified source head: `552cb6aa3e4d19164a019f25044b1bbd41044649`; documentation updates follow this checkpoint.
+- Guided decomposition uses rStats.js `stl()` and `mstl()`. MSTL handles missing values via library interpolation; STL requires complete data and a series longer than two seasonal periods.
+- STL GUI exposes every public option: s/t/l windows, degrees, jumps, robust flag, inner/outer iterations. MSTL exposes frequency, sWindow and robust. Results render observed, seasonal, trend, remainder and STL robustness weights.
+- Node tests, Vite build, 46/46 Playwright tests, Pages artifact upload, and GitHub Pages deployment passed in run `48942661328`. Build job `150531498695`; deploy job `150531925066`.
+- STL/MSTL decomposition is complete and deployed.
+
+### Next autonomous task
+
+Implement stationarity and differencing guidance using rStats.js `ndiffs()` and `nsdiffs()`. Verify tests/options and short-series/missing-value behavior in the pinned 1.44.0 API. Expose KPSS/ADF/PP and seasonal tests, maximum differencing, and return the library's suggested d/D without reimplementing tests. Add Node and localized Playwright coverage.
