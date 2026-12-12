@@ -100,6 +100,14 @@ API WorkbenchはrStats.jsの広い機能を利用するための基盤である�
 - 前回結果やfit済みモデルを後続呼び出しに渡す場合、オブジェクト同一性・内部構造を壊さない。
 
 #### 1C. 入力コントロールの品質
+
+**進捗（2026-12-13）**
+
+- Record編集のprototype-sensitive key対策、およびFormula AST→GUIのJSON互換値判定を修正済み。
+- 文字列/真偽値/null/有限数値をplain JSON literalとして扱う。GUI→Formula→GUIでnested __proto__ keyを保持するPlaywright回帰テストを追加。
+- Push run 48999882328 と PR run 48999886388 はともに成功（push側はPages deployまで成功）。
+- 残り: null/false/0のunion branch、typed array編集、invalid JSONのエラー表示と復旧、複雑な型のfallbackを継続監査する。
+
 - 型付きコントロールが実際の宣言契約を満たすことをテストする。
 - vector/matrix/DataFrame/formula/callback/file/model bindingを、利用価値の高い順に専用化する。
 - JSONフォールバックは常に残し、未知の型や複雑な値を入力不能にしない。
