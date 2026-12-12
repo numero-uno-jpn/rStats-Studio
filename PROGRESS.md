@@ -580,3 +580,17 @@ Next: add a guided meta-regression workflow for study-level moderators. Begin wi
 - This meta-regression milestone is complete and deployed.
 
 Next: add a guided categorical subgroup-analysis workflow using rStats.js `metaSubgroup()`, with a categorical study-level subgroup, subgroup pooled estimates, within-subgroup heterogeneity, and between-subgroup Q tests. Keep the full callback/refit and advanced options in the API Workbench.
+
+
+### Categorical subgroup meta-analysis — verified and deployed (2026-12-12)
+
+- Added a guided subgroup meta-analysis catalogue entry and a nine-study synthetic dataset with three categorical study-level subgroups.
+- GUI selects effect estimate, standard error, and a distinct nominal/ordinal subgroup variable; offers the same eight τ² estimators used by the conventional meta-analysis, classic/Hartung–Knapp inference, a common-τ²-across-subgroups option, and optional exponentiation of pooled log-ratio estimates.
+- Uses rStats.js `metagen()` for the overall model and `metaSubgroup()` for subgroup fits, within-subgroup Q, and between-subgroup common/random Q tests. The subgroup refit callback uses the original study indices supplied by rStats.js; no subgroup pooling formula is reimplemented in the UI.
+- Missing effect/SE/subgroup rows are omitted jointly; included standard errors must be positive and at least two non-empty subgroups are required. The result table displays subgroup counts, common/random pooled estimates and SEs, τ², and within-subgroup Q; diagnostics show between-subgroup Q, df, and p-values.
+- Added an explicit interpretation note that subgroup differences are observational and do not establish causal effect modification. Translations cover all eight supported locales.
+- Added Playwright coverage for all three subgroup rows, between/within subgroup tests, and Japanese localization. The new test passed in 658 ms.
+- Final verified head: `c2b742b942452924e8c7167e19f1ecc21f0ca8ee`. CI run #1149 (`48933152092`) passed Node tests, Vite production build, **39/39 Playwright tests**, Pages artifact upload, and GitHub Pages deployment.
+- This subgroup-analysis milestone is complete and deployed.
+
+Next: extend the meta-analysis family with publication-bias diagnostics (Egger/Begg/Thompson tests via `metabias()`) and optionally trim-and-fill via `trimfill()`. Expose method-specific input requirements and avoid presenting funnel asymmetry tests as proof of publication bias.
