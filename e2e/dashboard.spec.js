@@ -543,7 +543,7 @@ test('meta-analysis influence diagnostics show leave-one-out estimates and Bauja
   await expect(page.locator('.rstats-formatted-output')).toContainText('Meta-analysis influence diagnostics', { timeout: 15000 });
   const results = page.locator('.meta-influence-results');
   await expect(results).toBeVisible();
-  await expect(results.locator('.meta-influence-table tbody tr')).toHaveCount(8);
+  await expect(results.locator('.meta-influence-loo-table tbody tr')).toHaveCount(8);
   await expect(results.locator('.meta-influence-chart')).toHaveAttribute('role', 'img');
   await expect(results.locator('.meta-influence-baujat-table tbody tr')).toHaveCount(8);
   await page.locator('#locale-select').selectOption('ja');
