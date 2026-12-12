@@ -511,7 +511,7 @@ function commitDatasetChange(nextDataset) {
   const nextRevision = previous.revision + 1;
   const rowDiff = diffWorksheetRows(previous.rows, nextDataset.rows, previous.variables);
   const metadataDiff = diffVariableMetadata(previous.variables, nextDataset.variables);
-  const datasetReplaced = Boolean(previous.id && nextDataset.id && previous.id !== nextDataset.id);
+  const datasetReplaced = previous.id !== nextDataset.id;
   const change = {
     ...rowDiff,
     ...metadataDiff,
