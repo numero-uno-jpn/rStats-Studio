@@ -391,6 +391,19 @@ const autoArimaTranslations = {
 };
 for (const [code, labels] of Object.entries(autoArimaTranslations)) Object.assign(translations[code], labels);
 
+
+const autoArimaTraceTranslations = {
+  en: { arimaSearchTrace:'Automatic search trace', arimaConstant:'Constant' },
+  ja: { arimaSearchTrace:'自動ARIMA探索の履歴', arimaConstant:'定数項' },
+  zh: { arimaSearchTrace:'自动搜索轨迹', arimaConstant:'常数项' },
+  ko: { arimaSearchTrace:'자동 탐색 기록', arimaConstant:'상수항' },
+  es: { arimaSearchTrace:'Registro de búsqueda automática', arimaConstant:'Constante' },
+  de: { arimaSearchTrace:'Protokoll der automatischen Suche', arimaConstant:'Konstante' },
+  fr: { arimaSearchTrace:'Trace de la recherche automatique', arimaConstant:'Constante' },
+  'pt-BR': { arimaSearchTrace:'Registro da busca automática', arimaConstant:'Constante' },
+};
+for (const [code, labels] of Object.entries(autoArimaTraceTranslations)) Object.assign(translations[code], labels);
+
 export function createTranslator(locale) {
   const dictionary = translations[locale] || en;
   return (key) => dictionary[key] ?? en[key] ?? key;
