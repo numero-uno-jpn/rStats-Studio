@@ -922,3 +922,20 @@ Verify the latest-head workflow. Fix any metadata, UI, or browser failures. Once
 ### Next autonomous task
 
 Continue the 104-field union audit from actual declarations. Prioritize `EffectSize | null`, `DensityKernel | string`, `ContrastMethod | readonly ContrastMethod[]`, `boolean | readonly string[]`, and `string | false | null`. Promote only cases whose aliases and element shapes can be proven lossless. Then update the generated inventory counts and this handoff again. Keep `number | readonly (number | null)[]`, nested arrays, mixed string/number arrays, and matrix/data-frame unions on JSON unless an editor can preserve their full semantics.
+
+
+## API option Union audit — batch 1 (2026-12-12)
+
+- Created `docs/API_UNION_AUDIT.md` with the complete baseline inventory: 104 unique method/option-key fields across 58 declaration types, including per-type counts and representative methods.
+- Audited the pinned rStats.js 1.44.0 declarations for the high-value candidates and implemented safe controls for closed string-alias arrays (`ContrastMethod`, `AovEzEffectSize`, `RmaCorrectionTo`, `RmaMvStruct`, `XlsxColType`), open string alias `DensityKernel | string`, boolean/string arrays, boolean arrays, nullable string/false, number/string-literal unions, and imported `Sample` vector alternatives.
+- Followed exact alias declarations from the v1.44.0 declaration files. `Sample` is explicitly `readonly number[] | Float64Array`; only after confirming this does the Studio map `number | Sample` to number-or-array and `boolean | Sample` to boolean-or-numeric-array. Mixed GroupLabel arrays remain JSON.
+- Added tests for classification, metadata suggestions, the imported alias cases, a real `pwrTTest({ n: 20, d: "small" })` execution, and Playwright editing of string/boolean arrays.
+- Latest pre-audit branch head `21d1547491586eb8ba0422a22f7b1fbc97d24e7c` failed workflow `48966657136` because `emmeans/contrast.interaction` generated as JSON instead of string-or-array. The alias resolver was corrected to follow the declaration alias and populate its suggestions even when the type classifier already selected the string-array editor.
+- Implementation and documentation are committed in small checkpoints on `work/vue3-dashboard-foundation`; no changes to `main`, no PR merge.
+- Latest audit documentation commit: `73685d3680f03f676fbf630149813485c68fa59c`. The full CI result for the latest branch head is still pending; do not mark this batch verified until Node tests, build, Playwright, and Pages deployment pass.
+
+### Next
+1. Check the Actions run for the latest branch head and fix all failures before continuing.
+2. Inspect the remaining union types in `docs/API_UNION_AUDIT.md`, especially alias unions and mixed scalar/literal/vector types.
+3. Add only declaration-proven, lossless editors; preserve JSON for heterogeneous arrays, tuples, callbacks, matrix/data-frame unions, and opaque types.
+4. Re-run the generated metadata audit and update `docs/RSTATS_API_INVENTORY.md`, `docs/API_UNION_AUDIT.md`, `PROGRESS.md`, and `HANDOFF.md` with exact post-change counts and CI IDs.
