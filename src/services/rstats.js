@@ -49,7 +49,43 @@ export function loadRStats() {
 }
 
 export function summarize(values, rs) {
-  const clean = values.filter((v) => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v))).map(Number);
+  const clean = [];
+  let missing = 0;
+  let invalid = 0;
+  for (const value of values) {
+    if (value === null || value === undefined || value === '') {
+      missing += 1;
+      continue;
+    }
+    const number = Number(value);
+    if (Number.isFinite(number)) clean.push(number);
+    else invalid += 1;
+  }
   if (!clean.length) throw new Error('No numeric observations are available.');
-  return { n: clean.length, mean: rs.mean(clean), sd: clean.length > 1 ? rs.sd(clean) : null, median: rs.median(clean), min: Math.min(...clean), max: Math.max(...clean) };
+
+  const quartiles = rs.quantile(clean, [0.25, 0.75]);
+  const q1 = quartiles[0];
+  const q3 = quartiles[1];
+  const iqr = rs.IQR(clean);
+  const finiteOrNull = (value) => Number.isFinite(value) ? value : null;
+  const lowerFence = q1 - 1.5 * iqr;
+  const upperFence = q3 + 1.5 * iqr;
+
+  return {
+    n: clean.length,
+    missing,
+    invalid,
+    mean: rs.mean(clean),
+    sd: clean.length > 1 ? rs.sd(clean) : null,
+    median: rs.median(clean),
+    min: Math.min(...clean),
+    q1,
+    q3,
+    max: Math.max(...clean),
+    iqr,
+    mad: finiteOrNull(rs.mad(clean)),
+    skewness: finiteOrNull(rs.skewness(clean)),
+    kurtosis: finiteOrNull(rs.kurtosis(clean)),
+    outlierCount: clean.filter((value) => value < lowerFence || value > upperFence).length,
+  };
 }
