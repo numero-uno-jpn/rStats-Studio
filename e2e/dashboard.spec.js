@@ -168,3 +168,20 @@ test('distribution chart workflows use rStats.js plot data for density, ECDF, an
   await expect(typeSelect.locator('option[value="density"]')).toHaveText('密度曲線');
   await expect(typeSelect.locator('option[value="ecdf"]')).toHaveText('経験累積分布関数');
 });
+
+
+test('scatter and line charts can be grouped by a categorical variable', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const chart = page.locator('.chart-builder');
+  const typeSelect = chart.locator('.chart-controls select').first();
+  const groupSelect = chart.locator('.chart-controls label').filter({ hasText: 'Group by' }).locator('select');
+  const plot = chart.locator('.chart-plot > svg');
+  await typeSelect.selectOption('scatter');
+  await expect(groupSelect).toBeVisible();
+  await groupSelect.selectOption('group');
+  await expect(plot).toBeVisible();
+  await typeSelect.selectOption('line');
+  await expect(groupSelect).toBeVisible();
+  await groupSelect.selectOption('group');
+  await expect(plot).toBeVisible();
+});
