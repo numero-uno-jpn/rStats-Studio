@@ -20,7 +20,7 @@ const rows = computed(() => {
   const se = asArray(fit.se), z = asArray(fit.zval), p = asArray(fit.pval);
   const lower = asArray(fit['ci.lb']), upper = asArray(fit['ci.ub']);
   return fit.beta.rows.map((row, index) => ({
-    name: names[index] === 'intrcpt' ? t.value('intercept') : (names[index] || (index === 0 ? t.value('intercept') : props.moderatorName)),
+    name: index === 0 ? t.value('intercept') : props.moderatorName,
     estimate: row[0], se: se[index], z: z[index], p: p[index], lower: lower[index], upper: upper[index],
   }));
 });
