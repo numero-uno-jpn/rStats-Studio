@@ -107,6 +107,19 @@ const metaConfidenceInvalidTranslations = {
 };
 for (const [code, labels] of Object.entries(metaConfidenceInvalidTranslations)) Object.assign(translations[code], labels);
 
+
+const metaTauCiTranslations = {
+  en: { metaTauCiMethod:'Between-study variance interval method', tauSquaredCI:'τ² confidence interval' },
+  ja: { metaTauCiMethod:'研究間分散の信頼区間法', tauSquaredCI:'τ²の信頼区間' },
+  zh: { metaTauCiMethod:'研究间方差区间方法', tauSquaredCI:'τ² 置信区间' },
+  ko: { metaTauCiMethod:'연구 간 분산 구간 방법', tauSquaredCI:'τ² 신뢰구간' },
+  es: { metaTauCiMethod:'Método del intervalo de varianza entre estudios', tauSquaredCI:'Intervalo de confianza de τ²' },
+  de: { metaTauCiMethod:'Intervallmethode der Zwischenstudienvarianz', tauSquaredCI:'τ²-Konfidenzintervall' },
+  fr: { metaTauCiMethod:'Méthode de l’intervalle de variance inter-études', tauSquaredCI:'Intervalle de confiance de τ²' },
+  'pt-BR': { metaTauCiMethod:'Método do intervalo da variância entre estudos', tauSquaredCI:'Intervalo de confiança de τ²' },
+};
+for (const [code, labels] of Object.entries(metaTauCiTranslations)) Object.assign(translations[code], labels);
+
 export function createTranslator(locale) {
   const dictionary = translations[locale] || en;
   return (key) => dictionary[key] ?? en[key] ?? key;
