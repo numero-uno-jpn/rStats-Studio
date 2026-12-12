@@ -446,7 +446,7 @@ test('network meta-analysis fits connected treatment contrasts and renders the n
   await expect(page.locator('.rstats-formatted-output')).toContainText('Network meta-analysis', { timeout: 15000 });
   const results = page.locator('.network-meta-results');
   await expect(results).toBeVisible();
-  await expect(results.locator('.network-meta-table tbody tr')).toHaveCount(2);
+  await expect(results.locator('.network-meta-estimates tbody tr')).toHaveCount(2);
   await expect(results.locator('.network-meta-ranking tbody tr')).toHaveCount(3);
   await expect(results.locator('.network-meta-split tbody tr')).toHaveCount(3);
   await expect(results.locator('.network-meta-league tbody tr')).toHaveCount(3);
