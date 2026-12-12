@@ -29,7 +29,7 @@ import { readDataFile } from './services/rstats-io.js';
 import { validateDataset } from './data/validation.js';
 import { toAnalysisData } from './services/analysisData.js';
 import { buildFrequencyTable } from './services/frequencies.js';
-import { loadRStats, loadRStatsPlot, loadRStatsTimeSeries, runNormalitySuite, summarize } from './services/rstats.js';
+import { loadRStats, loadRStatsPlot, loadRStatsTimeSeries, runGrubbsOutlierTest, runNormalitySuite, summarize } from './services/rstats.js';
 import { formatPValue } from './services/statistical-format.js';
 import { fitCommonDistributions } from './services/distribution-fit.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
@@ -938,7 +938,7 @@ async function runAnalysis() {
       const variable = dataset.value.variables.find((v) => v.id === analysisVariable.value);
       if (!variable || !['number', 'integer'].includes(variable.type)) throw new Error(t('noNumeric'));
       const rawValues = dataset.value.rows.map((row) => row[variable.name]);
-      result = { kind: 'descriptives', values: summarize(rawValues, rs), normality: runNormalitySuite(rawValues, api.tests), distributionFits: fitCommonDistributions(rawValues, rs) };
+      result = { kind: 'descriptives', values: summarize(rawValues, rs), normality: runNormalitySuite(rawValues, api.tests), outlierTest: runGrubbsOutlierTest(rawValues, api.tests, rs), distributionFits: fitCommonDistributions(rawValues, rs) };
     } else if (section.value === 'ttests') {
       const outcome = dataset.value.variables.find((v) => v.id === outcomeVariable.value);
       const grouping = dataset.value.variables.find((v) => v.id === groupVariable.value);
@@ -2431,6 +2431,16 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
             </table>
             <p v-if="analysisResult.result.distributionFits.fits.length">{{ t('distributionFitHint') }}</p>
             <p v-else>{{ t('fitReasonSampleSize') }}</p>
+          </section>
+          <section v-if="analysisResult.result.kind==='descriptives' && analysisResult.result.outlierTest" class="outlier-test-panel">
+            <h3>{{ t('grubbsTitle') }}</h3>
+            <p>{{ t('n') }} = {{ analysisResult.result.outlierTest.n }} · {{ t('missing') }} = {{ analysisResult.result.outlierTest.missing }} · {{ t('invalid') }} = {{ analysisResult.result.outlierTest.invalid }}</p>
+            <template v-if="analysisResult.result.outlierTest.available">
+              <p>{{ t('grubbsCandidate') }}: <strong>{{ formatNumber(analysisResult.result.outlierTest.testedValue) }}</strong></p>
+              <p>G = {{ formatNumber(analysisResult.result.outlierTest.result.statistic[0]) }} · U = {{ formatNumber(analysisResult.result.outlierTest.result.statistic[1]) }} · {{ t('p') }} = {{ formatPValue(analysisResult.result.outlierTest.result.pValue, locale) }}</p>
+            </template>
+            <p v-else>{{ t(analysisResult.result.outlierTest.reason === 'constant' ? 'grubbsConstant' : 'grubbsSampleSize') }}</p>
+            <p>{{ t('grubbsHint') }}</p>
           </section>
           <StationarityResults v-if="analysisResult.result.kind==='stationarity'" :d="analysisResult.result.d" :D="analysisResult.result.D" :frequency="analysisResult.result.frequency" :observed="analysisResult.result.observed" :missing="analysisResult.result.missing" :tests="analysisResult.result.tests" :order-name="analysisResult.result.orderName" :on-apply="applyStationarityToArima" :locale="locale" />
           <DecompositionResults v-if="analysisResult.result.kind==='decomposition'" :series="analysisResult.result.series" :result="analysisResult.result.values" :method="analysisResult.result.method" :frequency="analysisResult.result.frequency" :order-name="analysisResult.result.orderName" :locale="locale" />
