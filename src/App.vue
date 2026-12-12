@@ -196,6 +196,7 @@ const analysisHistory = ref([]);
 const analysisError = ref('');
 const analysisStatus = ref('idle');
 const mobileNavOpen = ref(false);
+const notebookOpen = ref(false);
 const analysisSearch = ref('');
 const expandedAnalysisGroups = ref(['describe', 'compare']);
 const worksheetRef = ref(null);
@@ -1885,6 +1886,7 @@ function openHistory(record) {
   analysisError.value = '';
   analysisStatus.value = 'done';
   mobileNavOpen.value = false;
+  notebookOpen.value = false;
 }
 function formatDate(value) {
   return new Intl.DateTimeFormat(locale.value, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value));
@@ -1939,6 +1941,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();try{const 
       <div class="topbar-left"><button class="mobile-menu" :aria-label="t('menu')" @click="mobileNavOpen=!mobileNavOpen">☰</button><span class="breadcrumb">rStats Studio <span>/</span>{{ section==='api-lab' ? t('apiLab') : t(section) }}</span></div>
       <div class="topbar-right"><span class="privacy-state" :title="t('privacy')" :aria-label="t('privacy')"><i></i></span><label class="sr-only" for="locale-select">{{ t('language') }}</label>
         <select id="locale-select" class="locale-select" :value="locale" @change="setLocale($event.target.value)"><option v-for="item in supportedLocales" :key="item.code" :value="item.code">{{ item.label }}</option></select>
+        <button v-if="!isDataView && section!=='api-lab'" type="button" class="notebook-mobile-toggle" @click="notebookOpen=!notebookOpen">{{ notebookCopy.heading }}</button>
       </div>
     </header>
     <div class="page-heading">
@@ -2574,7 +2577,8 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();try{const 
     <div v-if="isDataView" class="mobile-inspector"><strong>{{ t('inspector') }}</strong><span v-if="selectedVariable">{{ selectedVariable.name }} · {{ t(selectedVariable.type) }}</span></div>
     <footer class="app-footer"><span>rStats Studio · 0.2.0</span><span>MIT License · <a href="https://github.com/numero-uno-jpn/rStats-Studio">Source</a></span></footer>
   </main>
-  <aside v-if="!isDataView && section!=='api-lab'" class="inspector notebook-inspector">
+  <div v-if="notebookOpen" class="notebook-mobile-scrim" @click="notebookOpen=false"></div>
+  <aside v-if="!isDataView && section!=='api-lab'" class="inspector notebook-inspector" :class="{'notebook-open':notebookOpen}">
     <div class="inspector-heading"><span class="eyebrow">rStats Studio</span><h2>{{ notebookCopy.heading }}</h2></div>
     <div class="notebook-count">{{ analysisHistory.length }} {{ notebookCopy.count }}</div>
     <div v-if="!analysisHistory.length" class="notebook-empty">{{ notebookCopy.empty }}</div>
