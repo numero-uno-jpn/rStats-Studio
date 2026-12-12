@@ -20,7 +20,7 @@ const fmtP = (value) => Number.isFinite(value) ? (value < 0.001 ? '<0.001' : nf.
 const studies = computed(() => props.forestData.layers.studies || []);
 const pooled = computed(() => props.forestData.layers.pooled || []);
 const pooledLabel = (type) => type === 'common' ? t.value('metaCommon') : type === 'random' ? t.value('metaRandom') : t.value('metaPrediction');
-const displayed = (value) => props.exponentiate && Number.isFinite(value) ? Math.exp(value) : value;
+const displayed = (value) => value;
 
 async function render() {
   const version = ++renderVersion;
