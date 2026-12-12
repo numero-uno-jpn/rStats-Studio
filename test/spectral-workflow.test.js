@@ -47,11 +47,12 @@ test('specPgram missing-value policies are preserved', () => {
   const values=makeSeries();
   const edgeMissing=[NaN,...values.slice(1,-1),NaN];
   const omitted=specPgram(edgeMissing,{frequency:12,naAction:'omit'});
-  assert.ok(omitted.nUsed<values.length);
+  assert.equal(omitted.origN,values.length-2);
+  assert.ok(omitted.nUsed>=omitted.origN);
   const passed=specPgram(edgeMissing,{frequency:12,naAction:'pass'});
   assert.ok(passed.spec[0].some(Number.isNaN));
   const internal=[...values];internal[30]=NaN;
   assert.throws(()=>specPgram(internal,{frequency:12,naAction:'omit'}));
   const contiguous=specPgram(internal,{frequency:12,naAction:'contiguous'});
-  assert.ok(contiguous.nUsed<values.length);
+  assert.ok(contiguous.origN<values.length);
 });
