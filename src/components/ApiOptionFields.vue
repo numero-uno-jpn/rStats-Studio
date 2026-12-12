@@ -23,6 +23,32 @@ function optionLabel(option) {
 function update(field, raw) {
   emit('change', { path:[...props.path, field.key], field, raw });
 }
+function arrayValue(key) {
+  const value = valueAt(key);
+  return Array.isArray(value) ? value : [];
+}
+function updateArrayItem(field, index, raw) {
+  let value = raw;
+  if (field.itemKind === 'number') {
+    if (raw === '') return;
+    value = Number(raw);
+    if (!Number.isFinite(value)) return;
+  } else if (field.itemKind === 'boolean') {
+    value = raw === 'true';
+  }
+  const next = [...arrayValue(field.key)];
+  next[index] = value;
+  update(field, next);
+}
+function addArrayItem(field) {
+  const initial = field.itemKind === 'number' ? 0 : field.itemKind === 'boolean' ? false : '';
+  update(field, [...arrayValue(field.key), initial]);
+}
+function removeArrayItem(field, index) {
+  const next = [...arrayValue(field.key)];
+  next.splice(index, 1);
+  update(field, next);
+}
 function forwardChange(change) {
   emit('change', change);
 }
@@ -60,9 +86,29 @@ function forwardChange(change) {
         </select>
         <input v-else-if="field.type==='string'" type="text" :value="valueAt(field.key)??''" @input="update(field,$event.target.value)" />
         <input v-else-if="field.type==='number'" type="number" :min="field.min" :max="field.max" :step="field.step||'any'" :value="valueAt(field.key)??''" @input="update(field,$event.target.value)" />
-        <textarea v-else rows="2" :value="valueAt(field.key)===undefined?'':JSON.stringify(valueAt(field.key))" @change="update(field,$event.target.value)" placeholder="{}"></textarea>
+        <textarea v-else-if="field.type==='json'" rows="2" :value="valueAt(field.key)===undefined?'':JSON.stringify(valueAt(field.key))" @change="update(field,$event.target.value)" placeholder="{}"></textarea>
+        <div v-else-if="field.type==='array'" class="api-array-editor">
+          <div v-for="(item,index) in arrayValue(field.key)" :key="index" class="api-array-item">
+            <input v-if="field.itemKind==='number'" type="number" step="any" :value="item" :aria-label="field.key + ' ' + (index + 1)" @input="updateArrayItem(field,index,$event.target.value)" />
+            <select v-else-if="field.itemKind==='boolean'" :value="String(item)" :aria-label="field.key + ' ' + (index + 1)" @change="updateArrayItem(field,index,$event.target.value)">
+              <option value="true">true</option>
+              <option value="false">false</option>
+            </select>
+            <input v-else type="text" :value="item" :aria-label="field.key + ' ' + (index + 1)" @input="updateArrayItem(field,index,$event.target.value)" />
+            <button type="button" class="api-array-remove" :aria-label="text.remove" @click="removeArrayItem(field,index)">×</button>
+          </div>
+          <button type="button" class="api-array-add" @click="addArrayItem(field)">＋ {{ text.addOption }}</button>
+        </div>
       </label>
       <p v-if="field.description">{{ field.description }}</p>
     </div>
   </div>
 </template>
+
+<style scoped>
+.api-array-editor{display:flex;flex-direction:column;gap:6px;min-width:0}
+.api-array-item{display:grid;grid-template-columns:minmax(0,1fr) 30px;gap:6px;align-items:center}
+.api-array-item input,.api-array-item select{width:100%;min-width:0;min-height:33px;padding:6px 8px;border:1px solid #b6c1cd;border-radius:5px;background:#fff;color:#25364a;font:11px ui-monospace,SFMono-Regular,Consolas,monospace}
+.api-array-remove{width:30px;height:30px;border:1px solid #b6c1cd;border-radius:5px;background:#fff;color:#075da8}
+.api-array-add{align-self:flex-start;padding:5px 8px;border:1px solid #b6c1cd;border-radius:5px;background:#fff;color:#075da8;font-size:10px}
+</style>
