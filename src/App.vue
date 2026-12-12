@@ -90,6 +90,11 @@ const tscvFamily = ref('ets');
 const tscvArimaP = ref(1), tscvArimaD = ref(1), tscvArimaQ = ref(0);
 const tscvArimaSeasonalP = ref(0), tscvArimaSeasonalD = ref(0), tscvArimaSeasonalQ = ref(0);
 const tscvArimaMethod = ref('CSS-ML'), tscvIncludeMean = ref(true), tscvIncludeDrift = ref(false);
+const tscvArimaMode = ref('manual');
+const tscvAutoIc = ref('aicc'), tscvAutoStepwise = ref(true), tscvAutoNmodels = ref(10), tscvAutoApproximation = ref(true);
+const tscvAutoMaxP = ref(2), tscvAutoMaxQ = ref(2), tscvAutoMaxSeasonalP = ref(0), tscvAutoMaxSeasonalQ = ref(0), tscvAutoMaxOrder = ref(3);
+const tscvAutoMaxD = ref(2), tscvAutoMaxSeasonalD = ref(1), tscvAutoTest = ref('kpss'), tscvAutoSeasonalTest = ref('seas'), tscvAutoAlpha = ref(0.05);
+const tscvAutoStationary = ref(false), tscvAutoAllowMean = ref(true), tscvAutoAllowDrift = ref(true);
 const tscvValueVariable = ref('');
 const tscvOrderVariable = ref('');
 const tscvFrequency = ref(12), tscvHorizon = ref(4), tscvInitialWindow = ref(24);
@@ -658,7 +663,11 @@ function loadTscvExample() {
   tscvFrequency.value = 12; tscvHorizon.value = 4; tscvInitialWindow.value = 24;
   tscvFamily.value='ets'; tscvModel.value = 'ZZN'; tscvDamped.value = 'no'; tscvIc.value = 'aicc';
   tscvArimaP.value=1; tscvArimaD.value=1; tscvArimaQ.value=0; tscvArimaSeasonalP.value=0; tscvArimaSeasonalD.value=0; tscvArimaSeasonalQ.value=0;
-  tscvArimaMethod.value='CSS-ML'; tscvIncludeMean.value=true; tscvIncludeDrift.value=false;
+  tscvArimaMethod.value='CSS-ML'; tscvIncludeMean.value=true; tscvIncludeDrift.value=false; tscvArimaMode.value='manual';
+  tscvAutoIc.value='aicc'; tscvAutoStepwise.value=true; tscvAutoNmodels.value=10; tscvAutoApproximation.value=true;
+  tscvAutoMaxP.value=2; tscvAutoMaxQ.value=2; tscvAutoMaxSeasonalP.value=0; tscvAutoMaxSeasonalQ.value=0; tscvAutoMaxOrder.value=3;
+  tscvAutoMaxD.value=2; tscvAutoMaxSeasonalD.value=1; tscvAutoTest.value='kpss'; tscvAutoSeasonalTest.value='seas'; tscvAutoAlpha.value=0.05;
+  tscvAutoStationary.value=false; tscvAutoAllowMean.value=true; tscvAutoAllowDrift.value=true;
   tscvAdditiveOnly.value = false; tscvRestrict.value = true; tscvLambda.value = '';
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
@@ -997,8 +1006,10 @@ async function runAnalysis() {
       if (values.filter(Number.isFinite).length < initialWindow + horizon) throw new Error(t('tscvInsufficientData'));
       if (tscvFamily.value==='arima' && values.some((v)=>!Number.isFinite(v))) throw new Error(t('tscvArimaMissingNotSupported'));
       const arimaOrders=[tscvArimaP.value,tscvArimaD.value,tscvArimaQ.value,tscvArimaSeasonalP.value,tscvArimaSeasonalD.value,tscvArimaSeasonalQ.value].map(Number);
-      if(tscvFamily.value==='arima'&&arimaOrders.some((v)=>!Number.isInteger(v)||v<0)) throw new Error(t('arimaInvalidOrders'));
-      if(tscvFamily.value==='arima'&&frequency===1&&arimaOrders.slice(3).some((v)=>v>0)) throw new Error(t('arimaSeasonalityNeedsFrequency'));
+      if(tscvFamily.value==='arima'&&tscvArimaMode.value==='manual'&&arimaOrders.some((v)=>!Number.isInteger(v)||v<0)) throw new Error(t('arimaInvalidOrders'));
+      if(tscvFamily.value==='arima'&&tscvArimaMode.value==='manual'&&frequency===1&&arimaOrders.slice(3).some((v)=>v>0)) throw new Error(t('arimaSeasonalityNeedsFrequency'));
+      const autoNumbers=[tscvAutoNmodels.value,tscvAutoMaxP.value,tscvAutoMaxQ.value,tscvAutoMaxSeasonalP.value,tscvAutoMaxSeasonalQ.value,tscvAutoMaxOrder.value,tscvAutoMaxD.value,tscvAutoMaxSeasonalD.value].map(Number);
+      if(tscvFamily.value==='arima'&&tscvArimaMode.value==='auto'&&(autoNumbers.some((v)=>!Number.isInteger(v)||v<0)||autoNumbers[0]<4||!(tscvAutoAlpha.value>=0.01&&tscvAutoAlpha.value<=0.1))) throw new Error(t('tscvInvalidAutoOptions'));
       const timeSeriesApi = await loadRStatsTimeSeries();
       const lambdaText=String(tscvLambda.value).trim();
       const lambda=lambdaText===''?undefined:(lambdaText.toLowerCase()==='auto'?'auto':Number(lambdaText));
@@ -1020,8 +1031,15 @@ async function runAnalysis() {
           if (training.length === initialWindow) { initialFit=fit; modelName=fit.method; }
           return forecast.mean;
         }
-        const fit=timeSeriesApi.forecastArima(training,{frequency,order:arimaOrders.slice(0,3),seasonal:arimaOrders.slice(3),method:tscvArimaMethod.value,
-          includeMean:tscvIncludeMean.value,includeDrift:tscvIncludeDrift.value,...(lambda===undefined?{}:{lambda})});
+        const fit=tscvArimaMode.value==='auto'
+          ? timeSeriesApi.autoArima(training,{frequency,ic:tscvAutoIc.value,stepwise:tscvAutoStepwise.value,nmodels:Number(tscvAutoNmodels.value),
+              approximation:tscvAutoApproximation.value,maxP:Number(tscvAutoMaxP.value),maxQ:Number(tscvAutoMaxQ.value),
+              maxSeasonalP:Number(tscvAutoMaxSeasonalP.value),maxSeasonalQ:Number(tscvAutoMaxSeasonalQ.value),maxOrder:Number(tscvAutoMaxOrder.value),
+              maxD:Number(tscvAutoMaxD.value),maxSeasonalD:Number(tscvAutoMaxSeasonalD.value),test:tscvAutoTest.value,seasonalTest:tscvAutoSeasonalTest.value,
+              alpha:Number(tscvAutoAlpha.value),stationary:tscvAutoStationary.value,allowmean:tscvAutoAllowMean.value,allowdrift:tscvAutoAllowDrift.value,
+              ...(lambda===undefined?{}:{lambda})})
+          : timeSeriesApi.forecastArima(training,{frequency,order:arimaOrders.slice(0,3),seasonal:arimaOrders.slice(3),method:tscvArimaMethod.value,
+              includeMean:tscvIncludeMean.value,includeDrift:tscvIncludeDrift.value,...(lambda===undefined?{}:{lambda})});
         const forecast=timeSeriesApi.forecastFromArima(fit,{h});
         if(training.length===initialWindow){initialFit=fit;modelName=forecast.method;}
         return forecast.mean;
