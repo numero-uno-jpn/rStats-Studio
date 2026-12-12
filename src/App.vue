@@ -18,6 +18,7 @@ import MetaCumulativeResults from './components/MetaCumulativeResults.vue';
 import ArimaResults from './components/ArimaResults.vue';
 import EtsResults from './components/EtsResults.vue';
 import TsCvResults from './components/TsCvResults.vue';
+import TsCvResults from './components/TsCvResults.vue';
 import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createEtsSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
@@ -1345,6 +1346,21 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <template v-else-if="section==='frequencies'">
           <div class="form-field"><label for="frequency-variable">{{ t('variable') }}</label><select id="frequency-variable" v-model="frequencyVariable"><option v-for="v in dataset.variables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
+        <template v-else-if="section==='tscv'">
+          <div class="form-field"><label for="tscv-value-variable">{{ t('etsSeriesVariable') }}</label><select id="tscv-value-variable" v-model="tscvValueVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="tscv-order-variable">{{ t('arimaOrder') }}</label><select id="tscv-order-variable" v-model="tscvOrderVariable"><option value="">{{ t('arimaWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== tscvValueVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="tscv-frequency">{{ t('etsFrequency') }}</label><input id="tscv-frequency" v-model.number="tscvFrequency" type="number" min="1" step="1"></div>
+          <div class="form-field"><label for="tscv-horizon">{{ t('etsForecastHorizon') }}</label><input id="tscv-horizon" v-model.number="tscvHorizon" type="number" min="1" step="1"></div>
+          <div class="form-field"><label for="tscv-initial-window">{{ t('tscvInitialWindow') }}</label><input id="tscv-initial-window" v-model.number="tscvInitialWindow" type="number" min="2" step="1"></div>
+          <div class="form-field"><label for="tscv-model">{{ t('etsModel') }}</label><select id="tscv-model" v-model="tscvModel"><option value="ZZZ">ZZZ — {{ t('etsAutomatic') }}</option><option v-for="model in etsModelChoices.filter((value) => value !== 'ZZZ')" :key="model" :value="model">{{ model }}</option></select></div>
+          <div class="form-field"><label for="tscv-damped">{{ t('etsDamped') }}</label><select id="tscv-damped" v-model="tscvDamped"><option value="auto">{{ t('automatic') }}</option><option value="yes">{{ t('yes') }}</option><option value="no">{{ t('no') }}</option></select></div>
+          <div class="form-field"><label for="tscv-ic">{{ t('etsInformationCriterion') }}</label><select id="tscv-ic" v-model="tscvIc"><option value="aicc">AICc</option><option value="aic">AIC</option><option value="bic">BIC</option></select></div>
+          <div class="form-field"><label for="tscv-lambda">{{ t('etsBoxCoxLambda') }}</label><input id="tscv-lambda" v-model="tscvLambda" type="number" step="any" :placeholder="t('etsNoTransform')"></div>
+          <label class="checkbox-field"><input v-model="tscvAdditiveOnly" type="checkbox"> {{ t('etsAdditiveOnly') }}</label>
+          <label class="checkbox-field"><input v-model="tscvRestrict" type="checkbox"> {{ t('etsRestrictModels') }}</label>
+          <p class="form-hint">{{ t('tscvHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadTscvExample">{{ t('tscvLoadExample') }}</button>
+        </template>
         <template v-else-if="section==='ets'">
           <div class="form-field"><label for="ets-value-variable">{{ t('etsSeriesVariable') }}</label><select id="ets-value-variable" v-model="etsValueVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="ets-order-variable">{{ t('arimaOrder') }}</label><select id="ets-order-variable" v-model="etsOrderVariable"><option value="">{{ t('arimaWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== etsValueVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
@@ -1543,6 +1559,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div>
         <template v-if="analysisResult&&!stale">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
+          <TsCvResults v-if="analysisResult.result.kind==='tscv'" :accuracy="analysisResult.result.accuracyByHorizon" :errors="analysisResult.result.errors" :initial-window="analysisResult.result.initialWindow" :horizon="analysisResult.result.horizon" :model="analysisResult.result.model" :order-name="analysisResult.result.orderName" :locale="locale" />
           <EtsResults v-if="analysisResult.result.kind==='ets'" :fit="analysisResult.result.values" :forecast="analysisResult.result.forecast" :plot-data="analysisResult.result.plotData" :diagnostics="analysisResult.result.diagnostics" :order-name="analysisResult.result.orderName" :locale="locale" />
           <ArimaResults v-if="analysisResult.result.kind==='arima'" :fit="analysisResult.result.values" :forecast="analysisResult.result.forecast" :plot-data="analysisResult.result.plotData" :order-name="analysisResult.result.orderName" :locale="locale" />
           <MetaCumulativeResults v-if="analysisResult.result.kind==='meta-cumulative'" :overall="analysisResult.result.values" :cumulative="analysisResult.result.cumulative" :study-labels="analysisResult.result.studyLabels" :pooled="analysisResult.result.pooled" :exponentiate="analysisResult.result.exponentiate" :order-name="analysisResult.result.orderName" :locale="locale" />
