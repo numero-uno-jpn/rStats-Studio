@@ -56,6 +56,7 @@ const selectedSchema = computed(() => {
   for (const field of curated?.fields || []) {
     const previous = fields.get(field.key);
     const merged = { ...previous, ...field };
+    if (previous?.type && field.type && previous.type !== field.type) merged.type = 'json';
     if (previous?.options?.length || field.options?.length) {
       const curatedOptions = field.options || [];
       const curatedValues = new Set(curatedOptions.map(optionToken));
