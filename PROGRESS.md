@@ -822,3 +822,17 @@ Next: integrate `tslm()` trend/season regression forecasting into the same rolli
 - Verified implementation head: `bb1559d82cae08a1b38afdbe5b765a8401e2e09d`. TSLM comparison deployed.
 
 Next: add ETS to the same comparison workflow by reusing the pinned rStats.js `ets()` + `forecastEts()` contracts and the standalone ETS option definitions.
+
+
+### ETS rolling-origin comparison — verified and deployed (2026-12-12)
+
+- Added ETS as a selectable method in rolling-origin comparison, fitting `ets()` and forecasting with `forecastEts()` for each origin and final horizon.
+- Reused all standalone ETS controls: model code/automatic selection, damping, IC, estimation criterion, nmse, lambda, fixed alpha/beta/gamma/phi, additive-only, multiplicative trend, restrict, bias adjustment, npaths, seed; shared frequency/horizon/level.
+- Added validation for model code, damping compatibility, positivity for multiplicative/Box–Cox models, nmse, fixed parameters, simulation settings, and seasonal initial-window length.
+- Preserved engine prediction intervals and displayed the fitted ETS model identity in the comparison results.
+- Added synthetic ETS preset, unit coverage for fit/forecast, interval ordering, options, deterministic seed, rolling-origin accuracy/DM, and Playwright coverage.
+- Capped CI Playwright workers at two to avoid CPU contention from concurrent forecasting analyses.
+- GitHub Actions run `48953750255` passed PR checks; push run `48953744770` passed tests/build/browser suite and Pages deployment.
+- Verified implementation head: `c0760a9f08f53f785a8ed8fd94ccb2d821c13476`. ETS comparison deployed.
+
+Next: integrate fixed-order and automatic ARIMA forecasts into the same comparison, reusing standalone ARIMA controls and preserving prediction intervals.

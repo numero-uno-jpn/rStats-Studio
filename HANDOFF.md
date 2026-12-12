@@ -908,3 +908,20 @@ Add the rStats.js `tslm()` trend/season regression forecast to the rolling-origi
 ### Next autonomous task
 
 Extend rolling-origin comparison to the existing ETS model family. Audit `ets()` and `forecastEts()` options and fit-result contracts in rStats.js 1.44.0; add an ETS selectable method with model/damping/information-criterion/estimation-criterion controls (only the documented options relevant to fitting), preserve engine prediction intervals, and isolate fit failures per origin. Add a deterministic seasonal/trend dataset comparison and tests. Do not duplicate Studio's standalone ETS UI; share the same underlying options and maintain the standalone workflow.
+
+
+## ETS rolling-origin comparison — verified checkpoint (2026-12-12)
+
+- Added ETS as a selectable model in the shared rolling-origin comparison, implemented with rStats.js 1.44.0 `ets()` plus `forecastEts()` at every origin and for the final horizon.
+- Reused the standalone ETS controls so the comparison exposes the complete documented fit/forecast configuration: model code (including automatic ZZZ), damping, information criterion, estimation criterion, nmse, Box–Cox lambda, fixed alpha/beta/gamma/phi, additive-only, multiplicative-trend allowance, restriction toggle, bias adjustment, simulation path count, and seed. Frequency, horizon, and interval level use the shared comparison controls.
+- Added method-specific validation for model code, damped trend compatibility, multiplicative/Box–Cox positivity, nmse, fixed parameters, and simulation path/seed values. Seasonal ETS requires at least two seasonal cycles in the initial window. Failed origins remain isolated by `tsCV()`.
+- Forecast output retains engine lower/upper prediction intervals. Result tables now display the fitted engine model name (for example, ETS(A,A,A)) alongside the selected method ID.
+- Added a dedicated ETS comparison preset using the existing synthetic monthly ETS data, with a fixed additive error/trend/season model for reproducible browser coverage.
+- Added tests for fit/forecast identity, interval ordering, fixed smoothing parameters, Box–Cox, deterministic seeded forecasts, rolling-origin horizon accuracy, DM comparison, and rejection of impossible multiplicative/non-finite options.
+- Added Playwright coverage for six forecast horizons and lower/upper prediction intervals. CI browser workers are capped at two to avoid CPU contention among multiple computational forecast workflows.
+- GitHub Actions run `48953750255` passed PR build/browser checks; push run `48953744770` passed Node tests, production build, browser suite, and GitHub Pages deployment.
+- Verified implementation head before this documentation update: `c0760a9f08f53f785a8ed8fd94ccb2d821c13476`. ETS comparison is deployed.
+
+### Next autonomous task
+
+Add fixed-order ARIMA and automatic ARIMA as selectable rolling-origin comparison methods. Audit the exact `Arima()`, `autoArima()`, and `forecastArima()` contracts; expose nonseasonal and seasonal orders, drift/mean handling, stepwise/approximation/search bounds for auto selection, and preserve prediction intervals. Reuse existing standalone ARIMA option states where possible. Validate seasonal period and data requirements; isolate model-selection failures by origin. Add a synthetic ARIMA comparison example and tests for both fixed and automatic models.
