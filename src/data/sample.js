@@ -37,3 +37,26 @@ export function createMetaSampleDataset() {
     rows: studies.map(([label, effect, se], i) => ({ __rowId: String(i + 1), Study: label, Effect: effect, SE: se })),
   };
 }
+
+
+export function createNetworkMetaSampleDataset() {
+  const contrasts = [
+    ['Study 1', 'A', 'B', 0.20, 0.10], ['Study 2', 'A', 'B', 0.25, 0.12],
+    ['Study 3', 'B', 'C', 0.15, 0.09], ['Study 4', 'B', 'C', 0.22, 0.11],
+    ['Study 5', 'A', 'C', 0.35, 0.14], ['Study 6', 'A', 'C', 0.28, 0.12],
+    ['Study 7', 'A', 'B', 0.18, 0.10], ['Study 8', 'B', 'C', 0.19, 0.10],
+  ];
+  return {
+    id: crypto.randomUUID(), name: 'Synthetic network meta-analysis example', revision: 0,
+    variables: [
+      { id: 'study', name: 'Study', type: 'text', role: 'nominal', label: 'Study label' },
+      { id: 'treatment1', name: 'Treatment 1', type: 'text', role: 'nominal', label: 'First treatment' },
+      { id: 'treatment2', name: 'Treatment 2', type: 'text', role: 'nominal', label: 'Second treatment' },
+      { id: 'effect', name: 'Effect', type: 'number', role: 'continuous', label: 'Log effect estimate' },
+      { id: 'se', name: 'SE', type: 'number', role: 'continuous', label: 'Standard error' },
+    ],
+    rows: contrasts.map(([study, treatment1, treatment2, effect, se], i) => ({
+      __rowId: String(i + 1), Study: study, 'Treatment 1': treatment1, 'Treatment 2': treatment2, Effect: effect, SE: se,
+    })),
+  };
+}
