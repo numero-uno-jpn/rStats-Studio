@@ -18,6 +18,7 @@ import MetaCumulativeResults from './components/MetaCumulativeResults.vue';
 import ArimaResults from './components/ArimaResults.vue';
 import EtsResults from './components/EtsResults.vue';
 import TsCvResults from './components/TsCvResults.vue';
+import ForecastComparisonResults from './components/ForecastComparisonResults.vue';
 import DecompositionResults from './components/DecompositionResults.vue';
 import StationarityResults from './components/StationarityResults.vue';
 import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createEtsSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
@@ -87,6 +88,15 @@ const decompRobust = ref(false), decompSDegree = ref(0), decompTDegree = ref(1),
 const decompTWindow = ref(''), decompLWindow = ref(''), decompSJump = ref(''), decompTJump = ref(''), decompLJump = ref('');
 const decompInner = ref(''), decompOuter = ref('');
 const tscvFamily = ref('ets');
+const forecastCompareAvailableMethods = ['meanf','rwf','naive','snaive','ses','holt','hw','thetaf','stlf'];
+const forecastCompareModels = ref([...forecastCompareAvailableMethods]);
+const forecastCompareValueVariable = ref(''), forecastCompareOrderVariable = ref('');
+const forecastCompareFrequency = ref(12), forecastCompareHorizon = ref(3), forecastCompareInitialWindow = ref(30), forecastCompareLevel = ref(95);
+const forecastCompareReference = ref('naive'), forecastCompareAlternative = ref('two.sided'), forecastComparePower = ref(2);
+const forecastCompareDrift = ref(false);
+const forecastCompareSesInitial = ref('optimal'), forecastCompareSesAlpha = ref('');
+const forecastCompareHoltInitial = ref('optimal'), forecastCompareHoltDamped = ref(false), forecastCompareHoltExponential = ref(false);
+const forecastCompareHwInitial = ref('optimal'), forecastCompareHwSeasonal = ref('additive'), forecastCompareHwDamped = ref(false);
 const tscvArimaP = ref(1), tscvArimaD = ref(1), tscvArimaQ = ref(0);
 const tscvArimaSeasonalP = ref(0), tscvArimaSeasonalD = ref(0), tscvArimaSeasonalQ = ref(0);
 const tscvArimaMethod = ref('CSS-ML'), tscvIncludeMean = ref(true), tscvIncludeDrift = ref(false);
@@ -182,7 +192,7 @@ const numericColumnVariables = computed(() => dataset.value.variables.filter((v)
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
 const stale = computed(() => analysisResult.value && analysisResult.value.revision !== dataset.value.revision);
-const analysisIds = ['stationarity','decomposition','tscv','ets','descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph'];
+const analysisIds = ['stationarity','decomposition','tscv','forecast-comparison','ets','descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph'];
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'},{id:'api-lab',icon:'ƒ'}] },
 ]);
@@ -684,6 +694,18 @@ function loadEtsExample() {
   etsOptCrit.value = 'lik'; etsNmse.value = 3; etsNpaths.value = ''; etsSeed.value = ''; etsForecastBiasAdj.value = false;
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
+function loadForecastComparisonExample() {
+  dataset.value = { ...createArimaSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  forecastCompareValueVariable.value = 'value'; forecastCompareOrderVariable.value = 'period';
+  forecastCompareFrequency.value = 12; forecastCompareHorizon.value = 3; forecastCompareInitialWindow.value = 30; forecastCompareLevel.value = 95;
+  forecastCompareModels.value = [...forecastCompareAvailableMethods]; forecastCompareReference.value = 'naive';
+  forecastCompareAlternative.value = 'two.sided'; forecastComparePower.value = 2;
+  forecastCompareDrift.value = false; forecastCompareSesInitial.value = 'optimal'; forecastCompareSesAlpha.value = '';
+  forecastCompareHoltInitial.value = 'optimal'; forecastCompareHoltDamped.value = false; forecastCompareHoltExponential.value = false;
+  forecastCompareHwInitial.value = 'optimal'; forecastCompareHwSeasonal.value = 'additive'; forecastCompareHwDamped.value = false;
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
 function loadArimaExample() {
   dataset.value = { ...createArimaSampleDataset(), revision: dataset.value.revision + 1 };
   applyDatasetDefaults(dataset.value);
@@ -1059,6 +1081,112 @@ async function runAnalysis() {
       const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
       result = { kind:'tscv', values:accuracyByHorizon, errors, accuracyByHorizon, initialWindow, horizon, frequency,
         model:modelName, family:tscvFamily.value, arimaMode:tscvArimaMode.value, orderName, formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(accuracyByHorizon, code)])) };
+    } else if (section.value === 'forecast-comparison') {
+      const valueVariable = dataset.value.variables.find((v) => v.id === forecastCompareValueVariable.value);
+      const orderVariable = dataset.value.variables.find((v) => v.id === forecastCompareOrderVariable.value);
+      if (!valueVariable || !['number','integer'].includes(valueVariable.type) || (orderVariable && orderVariable.id === valueVariable.id)) throw new Error(t('etsNumericSeriesRequired'));
+      const orderedRows = dataset.value.rows.map((row,index) => ({ row,index,order:orderVariable ? row[orderVariable.name] : index })).sort((a,b) => {
+        const av=a.order,bv=b.order;
+        if (av===null || av===undefined || av==='') return bv===null || bv===undefined || bv==='' ? a.index-b.index : 1;
+        if (bv===null || bv===undefined || bv==='') return -1;
+        if (typeof av==='number' && typeof bv==='number') return av-bv || a.index-b.index;
+        return String(av).localeCompare(String(bv),locale.value,{numeric:true}) || a.index-b.index;
+      });
+      const rawValues = orderedRows.map(({row}) => row[valueVariable.name]);
+      if (rawValues.some((v) => v!==null && v!==undefined && v!=='' && !Number.isFinite(Number(v)))) throw new Error(t('etsNumericSeriesRequired'));
+      const values = rawValues.map((v) => v===null || v===undefined || v==='' ? NaN : Number(v));
+      const frequency=Number(forecastCompareFrequency.value), horizon=Number(forecastCompareHorizon.value);
+      const initialWindow=Number(forecastCompareInitialWindow.value), level=Number(forecastCompareLevel.value);
+      const power=Number(forecastComparePower.value), alternative=forecastCompareAlternative.value;
+      const selectedMethods=[...new Set(forecastCompareModels.value)];
+      if (!Number.isInteger(frequency)||frequency<1||!Number.isInteger(horizon)||horizon<1||!Number.isInteger(initialWindow)||initialWindow<2||
+          initialWindow+horizon>values.length||values.filter(Number.isFinite).length<initialWindow+1||!(level>0&&level<100)||
+          !Number.isFinite(power)||power<=0||!['two.sided','less','greater'].includes(alternative)) throw new Error(t('forecastCompareInvalidOptions'));
+      if (selectedMethods.length<2||selectedMethods.some((id)=>!forecastCompareAvailableMethods.includes(id))||!selectedMethods.includes(forecastCompareReference.value)) throw new Error(t('forecastCompareNeedsTwoModels'));
+      const minimumWindow=Math.max(2,
+        ...(selectedMethods.includes('snaive')?[frequency+1]:[]),
+        ...(selectedMethods.includes('hw')?[frequency+3]:[]),
+        ...(selectedMethods.includes('stlf')?[2*frequency+1]:[]));
+      if (initialWindow<minimumWindow || (selectedMethods.includes('stlf')&&frequency<=1) || (selectedMethods.includes('hw')&&frequency<=1)) throw new Error(t('forecastCompareInvalidOptions'));
+      const sesAlphaText=String(forecastCompareSesAlpha.value).trim();
+      const sesAlpha=sesAlphaText===''?undefined:Number(sesAlphaText);
+      if (sesAlpha!==undefined&&(!Number.isFinite(sesAlpha)||sesAlpha<0||sesAlpha>1)) throw new Error(t('forecastCompareInvalidOptions'));
+      const timeSeriesApi=await loadRStatsTimeSeries();
+      const methodOptions=(id,h) => {
+        const options={h,level:[level]};
+        if (id==='rwf') options.drift=forecastCompareDrift.value;
+        if (['snaive','hw','thetaf','stlf'].includes(id)) options.frequency=frequency;
+        if (id==='ses') { options.initial=forecastCompareSesInitial.value; if(sesAlpha!==undefined) options.alpha=sesAlpha; }
+        if (id==='holt') { options.initial=forecastCompareHoltInitial.value; options.damped=forecastCompareHoltDamped.value; options.exponential=forecastCompareHoltExponential.value; }
+        if (id==='hw') { options.initial=forecastCompareHwInitial.value; options.seasonal=forecastCompareHwSeasonal.value; options.damped=forecastCompareHwDamped.value; }
+        return options;
+      };
+      const longestSegment=(isValid) => {
+        let best={start:-1,length:0},start=-1;
+        for(let i=0;i<values.length;i++){
+          if(isValid(i)){if(start<0)start=i;}
+          else if(start>=0){if(i-start>best.length)best={start,length:i-start};start=-1;}
+        }
+        if(start>=0&&values.length-start>best.length)best={start,length:values.length-start};
+        return best;
+      };
+      const methodRuns=[];
+      for(const id of selectedMethods){
+        const forecastFunction=timeSeriesApi[id];
+        let initialFit=null;
+        const errors=timeSeriesApi.tsCV(values,(training,h)=>{
+          if(training.length<initialWindow)return Array.from({length:h},()=>NaN);
+          const fit=forecastFunction(training,methodOptions(id,h));
+          if(training.length===initialWindow)initialFit=fit;
+          return fit.mean;
+        },{h:horizon});
+        let forecast=null,forecastError='';
+        try{forecast=forecastFunction(values,methodOptions(id,horizon));}
+        catch(error){forecastError=error.message||String(error);}
+        const accuracyByHorizon=Array.from({length:horizon},(_,k)=>{
+          const segment=longestSegment((origin)=>Number.isFinite(errors[origin]?.[k])&&Number.isFinite(values[origin+k+1]));
+          const observed=Array.from({length:segment.length},(_,i)=>values[segment.start+i+k+1]);
+          const predicted=observed.map((actual,i)=>actual-errors[segment.start+i][k]);
+          const row={horizon:k+1,n:segment.length};
+          if(!initialFit){row.error=t('forecastCompareInitialFitFailed');return row;}
+          if(!segment.length){row.error=t('forecastCompareNoValidOrigins');return row;}
+          try{
+            const score=timeSeriesApi.accuracy({y:values.slice(0,initialWindow),fitted:initialFit.fitted},{frequency,test:{y:observed,forecast:predicted}});
+            return {...row,...score.test};
+          }catch(error){row.error=error.message||String(error);return row;}
+        });
+        const warnings=[...(initialFit?.warnings||[]),...(forecast?.warnings||[])];
+        methodRuns.push({id,name:initialFit?.method||forecast?.method||id,errors,initialFit,forecast,accuracyByHorizon,
+          status:initialFit&&forecast?'ok':'partial',error:[!initialFit?t('forecastCompareInitialFitFailed'):'',forecastError].filter(Boolean).join(' '),warnings:[...new Set(warnings)]});
+      }
+      const referenceRun=methodRuns.find((method)=>method.id===forecastCompareReference.value);
+      for(const method of methodRuns){
+        method.accuracyByHorizon=method.accuracyByHorizon.map((row,k)=>{
+          if(method.id===forecastCompareReference.value)return {...row,dm:null,dmError:''};
+          if(!referenceRun)return {...row,dm:null,dmError:t('forecastCompareInsufficientDm')};
+          const segment=longestSegment((origin)=>Number.isFinite(method.errors[origin]?.[k])&&Number.isFinite(referenceRun.errors[origin]?.[k]));
+          if(segment.length<k+1)return {...row,dm:null,dmError:t('forecastCompareInsufficientDm')};
+          const e1=Array.from({length:segment.length},(_,i)=>method.errors[segment.start+i][k]);
+          const e2=Array.from({length:segment.length},(_,i)=>referenceRun.errors[segment.start+i][k]);
+          try{return {...row,dm:timeSeriesApi.dmTest(e1,e2,{h:k+1,power,alternative}),dmError:''};}
+          catch(error){return {...row,dm:null,dmError:error.message||String(error)};}
+        });
+      }
+      const methods=methodRuns.map(({errors,initialFit,...method})=>method);
+      const orderName=orderVariable?(orderVariable.label||orderVariable.name):t('arimaWorksheetOrder');
+      const formattedByLocale=Object.fromEntries(supportedLocales.map(({code})=>{
+        const tr=createTranslator(code),nf=new Intl.NumberFormat(code,{maximumFractionDigits:4});
+        const lines=[tr('forecast-comparison'),tr('tscvInitialWindow')+': '+initialWindow,tr('etsForecastHorizon')+': '+horizon,
+          tr('etsFrequency')+': '+frequency,tr('forecastCompareReference')+': '+forecastCompareReference.value];
+        for(const method of methods){
+          lines.push(method.id+' ('+method.name+'): '+(method.error||tr('yes')));
+          for(const row of method.accuracyByHorizon)lines.push('h='+row.horizon+' n='+row.n+' RMSE='+nf.format(row.RMSE??NaN)+' MAE='+nf.format(row.MAE??NaN)+' MASE='+nf.format(row.MASE??NaN)+' DM p='+nf.format(row.dm?.pValue??NaN));
+          if(method.forecast)method.forecast.mean.forEach((value,i)=>lines.push(method.id+' '+tr('arimaForecastStep')+' '+(i+1)+': '+nf.format(value)));
+        }
+        return [code,lines.join('\n')];
+      }));
+      result={kind:'forecast-comparison',values:methods,methods,frequency,horizon,initialWindow,reference:forecastCompareReference.value,
+        alternative,power,orderName,formattedByLocale};
     } else if (section.value === 'arima') {
       const valueVariable = dataset.value.variables.find((v) => v.id === arimaValueVariable.value);
       const orderVariable = dataset.value.variables.find((v) => v.id === arimaOrderVariable.value);
@@ -1614,6 +1742,43 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <p class="form-hint">{{ t('tscvHint') }}</p>
           <button type="button" class="secondary-button" @click="loadTscvExample">{{ t('tscvLoadExample') }}</button>
         </template>
+        <template v-else-if="section==='forecast-comparison'">
+          <div class="form-field"><label for="fc-value-variable">{{ t('etsSeriesVariable') }}</label><select id="fc-value-variable" v-model="forecastCompareValueVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="fc-order-variable">{{ t('arimaOrder') }}</label><select id="fc-order-variable" v-model="forecastCompareOrderVariable"><option value="">{{ t('arimaWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== forecastCompareValueVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-grid two-columns">
+            <div class="form-field"><label for="fc-frequency">{{ t('etsFrequency') }}</label><input id="fc-frequency" v-model.number="forecastCompareFrequency" type="number" min="1" step="1"></div>
+            <div class="form-field"><label for="fc-horizon">{{ t('etsForecastHorizon') }}</label><input id="fc-horizon" v-model.number="forecastCompareHorizon" type="number" min="1" step="1"></div>
+            <div class="form-field"><label for="fc-initial-window">{{ t('tscvInitialWindow') }}</label><input id="fc-initial-window" v-model.number="forecastCompareInitialWindow" type="number" min="2" step="1"></div>
+            <div class="form-field"><label for="fc-level">{{ t('arimaForecastLevel') }}</label><select id="fc-level" v-model.number="forecastCompareLevel"><option :value="80">80%</option><option :value="90">90%</option><option :value="95">95%</option><option :value="99">99%</option></select></div>
+          </div>
+          <div class="form-field"><span class="form-label">{{ t('forecastCompareModels') }}</span>
+            <div class="checkbox-grid">
+              <label v-for="method in forecastCompareAvailableMethods" :key="method" class="checkbox-field"><input v-model="forecastCompareModels" type="checkbox" :value="method"> {{ method }}</label>
+            </div>
+          </div>
+          <div class="form-grid two-columns">
+            <div class="form-field"><label for="fc-reference">{{ t('forecastCompareReference') }}</label><select id="fc-reference" v-model="forecastCompareReference"><option v-for="method in forecastCompareModels" :key="method" :value="method">{{ method }}</option></select></div>
+            <div class="form-field"><label for="fc-alternative">{{ t('forecastCompareAlternative') }}</label><select id="fc-alternative" v-model="forecastCompareAlternative"><option value="two.sided">two.sided</option><option value="less">less</option><option value="greater">greater</option></select></div>
+            <div class="form-field"><label for="fc-power">{{ t('forecastComparePower') }}</label><input id="fc-power" v-model.number="forecastComparePower" type="number" min="0.1" step="0.1"></div>
+          </div>
+          <template v-if="forecastCompareModels.includes('rwf')"><label class="checkbox-field"><input v-model="forecastCompareDrift" type="checkbox"> {{ t('arimaIncludeDrift') }}</label></template>
+          <template v-if="forecastCompareModels.includes('ses')">
+            <div class="form-field"><label for="fc-ses-initial">{{ t('forecastCompareInitial') }} (SES)</label><select id="fc-ses-initial" v-model="forecastCompareSesInitial"><option value="optimal">optimal</option><option value="simple">simple</option></select></div>
+            <div class="form-field"><label for="fc-ses-alpha">{{ t('forecastCompareAlpha') }}</label><input id="fc-ses-alpha" v-model="forecastCompareSesAlpha" type="number" min="0" max="1" step="0.01" placeholder="blank = estimate"></div>
+          </template>
+          <template v-if="forecastCompareModels.includes('holt')">
+            <div class="form-field"><label for="fc-holt-initial">{{ t('forecastCompareInitial') }} (Holt)</label><select id="fc-holt-initial" v-model="forecastCompareHoltInitial"><option value="optimal">optimal</option><option value="simple">simple</option></select></div>
+            <label class="checkbox-field"><input v-model="forecastCompareHoltDamped" type="checkbox"> {{ t('etsDamped') }}</label>
+            <label class="checkbox-field"><input v-model="forecastCompareHoltExponential" type="checkbox"> {{ t('forecastCompareExponential') }}</label>
+          </template>
+          <template v-if="forecastCompareModels.includes('hw')">
+            <div class="form-field"><label for="fc-hw-initial">{{ t('forecastCompareInitial') }} (Holt-Winters)</label><select id="fc-hw-initial" v-model="forecastCompareHwInitial"><option value="optimal">optimal</option><option value="simple">simple</option></select></div>
+            <div class="form-field"><label for="fc-hw-seasonal">{{ t('forecastCompareSeasonal') }}</label><select id="fc-hw-seasonal" v-model="forecastCompareHwSeasonal"><option value="additive">additive</option><option value="multiplicative">multiplicative</option></select></div>
+            <label class="checkbox-field"><input v-model="forecastCompareHwDamped" type="checkbox"> {{ t('etsDamped') }}</label>
+          </template>
+          <p class="form-hint">{{ t('forecastCompareHint') }}</p>
+          <button type="button" class="secondary-button" @click="loadForecastComparisonExample">{{ t('forecastCompareLoadExample') }}</button>
+        </template>
         <template v-else-if="section==='ets'">
           <div class="form-field"><label for="ets-value-variable">{{ t('etsSeriesVariable') }}</label><select id="ets-value-variable" v-model="etsValueVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="ets-order-variable">{{ t('arimaOrder') }}</label><select id="ets-order-variable" v-model="etsOrderVariable"><option value="">{{ t('arimaWorksheetOrder') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== etsValueVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
@@ -1805,7 +1970,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','stationarity','decomposition','tscv','ets','arima','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','stationarity','decomposition','tscv','forecast-comparison','ets','arima','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
       </aside>
       <div class="results-card">
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button></div></div>
@@ -1814,6 +1979,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
           <StationarityResults v-if="analysisResult.result.kind==='stationarity'" :d="analysisResult.result.d" :D="analysisResult.result.D" :frequency="analysisResult.result.frequency" :observed="analysisResult.result.observed" :missing="analysisResult.result.missing" :tests="analysisResult.result.tests" :order-name="analysisResult.result.orderName" :on-apply="applyStationarityToArima" :locale="locale" />
           <DecompositionResults v-if="analysisResult.result.kind==='decomposition'" :series="analysisResult.result.series" :result="analysisResult.result.values" :method="analysisResult.result.method" :frequency="analysisResult.result.frequency" :order-name="analysisResult.result.orderName" :locale="locale" />
+          <ForecastComparisonResults v-if="analysisResult.result.kind==='forecast-comparison'" :result="analysisResult.result" :locale="locale" />
           <TsCvResults v-if="analysisResult.result.kind==='tscv'" :accuracy="analysisResult.result.accuracyByHorizon" :errors="analysisResult.result.errors" :initial-window="analysisResult.result.initialWindow" :horizon="analysisResult.result.horizon" :model="analysisResult.result.model" :family="analysisResult.result.family" :mode="analysisResult.result.arimaMode" :order-name="analysisResult.result.orderName" :locale="locale" />
           <EtsResults v-if="analysisResult.result.kind==='ets'" :fit="analysisResult.result.values" :forecast="analysisResult.result.forecast" :plot-data="analysisResult.result.plotData" :diagnostics="analysisResult.result.diagnostics" :order-name="analysisResult.result.orderName" :locale="locale" />
           <ArimaResults v-if="analysisResult.result.kind==='arima'" :fit="analysisResult.result.values" :forecast="analysisResult.result.forecast" :plot-data="analysisResult.result.plotData" :diagnostics="analysisResult.result.diagnostics" :order-name="analysisResult.result.orderName" :locale="locale" />

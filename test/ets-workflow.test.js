@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ets, forecastEts, checkresiduals, accuracy, acf, pacf, tsCV, stl, mstl, ndiffs, nsdiffs, forecastArima, autoArima, forecastFromArima } from '@numero-uno-jpn/rstats/timeseries';
+import { ets, forecastEts, checkresiduals, accuracy, acf, pacf, tsCV, stl, mstl, ndiffs, nsdiffs, forecastArima, autoArima, forecastFromArima, meanf, rwf, naive, snaive, ses, holt, hw, thetaf, stlf, dmTest } from '@numero-uno-jpn/rstats/timeseries';
 
 test('guided ETS options fit a bounded automatic model and produce forecast intervals', () => {
   const values = Array.from({ length: 36 }, (_, i) => {
@@ -180,4 +180,47 @@ test('seasonal ARIMA residual diagnostics retain usable ACF and PACF values', ()
   assert.ok(fit.residuals.some(Number.isFinite));
   assert.ok(residualAcf.acf.slice(1).some(Number.isFinite));
   assert.ok(residualPacf.acf.some(Number.isFinite));
+});
+
+
+test('baseline forecast methods support rolling-origin accuracy and Diebold-Mariano comparison', () => {
+  const values = Array.from({ length:48 }, (_, i) => 72 + 0.55 * i + 7 * Math.sin((2 * Math.PI * i) / 12) + 1.8 * Math.cos((2 * Math.PI * i) / 6) + 0.7 * Math.sin(i * 1.71));
+  const frequency=12, horizon=3, initialWindow=30;
+  const methods={meanf,rwf,naive,snaive,ses,holt,hw,thetaf,stlf};
+  const options=(id,h)=>{
+    const value={h,level:[95]};
+    if(['snaive','hw','thetaf','stlf'].includes(id))value.frequency=frequency;
+    if(id==='ses')value.initial='optimal';
+    if(id==='holt')Object.assign(value,{initial:'optimal',damped:false,exponential:false});
+    if(id==='hw')Object.assign(value,{initial:'optimal',damped:false,seasonal:'additive'});
+    return value;
+  };
+  const errors={},fits={},forecasts={};
+  for(const [id,fn] of Object.entries(methods)){
+    let initialFit=null;
+    errors[id]=tsCV(values,(training,h)=>{
+      if(training.length<initialWindow)return Array.from({length:h},()=>NaN);
+      const fit=fn(training,options(id,h));
+      if(training.length===initialWindow)initialFit=fit;
+      return fit.mean;
+    },{h:horizon});
+    fits[id]=initialFit;
+    forecasts[id]=fn(values,options(id,horizon));
+    assert.ok(initialFit, id+' initial fit');
+    assert.equal(forecasts[id].mean.length,horizon);
+    assert.ok(errors[id].some(row=>row.some(Number.isFinite)));
+  }
+  for(let k=0;k<horizon;k++){
+    const observed=[],predicted=[];
+    errors.meanf.forEach((row,origin)=>{
+      const actual=values[origin+k+1],error=row[k];
+      if(Number.isFinite(actual)&&Number.isFinite(error)){observed.push(actual);predicted.push(actual-error);}
+    });
+    const score=accuracy({y:values.slice(0,initialWindow),fitted:fits.meanf.fitted},{frequency,test:{y:observed,forecast:predicted}});
+    assert.ok(Number.isFinite(score.test.RMSE));
+    const e1=errors.meanf.map(row=>row[k]).filter(Number.isFinite);
+    const e2=errors.naive.map(row=>row[k]).filter(Number.isFinite);
+    const dm=dmTest(e1,e2,{h:k+1,power:2,alternative:'two.sided'});
+    assert.ok(Number.isFinite(dm.pValue));
+  }
 });

@@ -773,3 +773,22 @@ test('stationarity analysis displays non-seasonal and seasonal differencing reco
   await expect(page.locator('#arima-d')).toHaveValue(recommendedD);
   await expect(page.locator('#arima-seasonal-d')).toHaveValue(recommendedSeasonalD);
 });
+
+
+test('rolling-origin forecast comparison evaluates baseline methods and DM tests', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name:'Forecast model comparison' }).click();
+  await page.getByRole('button', { name:'Load synthetic monthly forecast comparison example' }).click();
+  await page.locator('.run-button').click();
+  const results=page.locator('.forecast-comparison-results');
+  await expect(results).toBeVisible({timeout:30000});
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(27);
+  await expect(results.locator('.forecast-future-table tbody tr').first()).toBeVisible();
+  await expect(results).toContainText('meanf');
+  await expect(results).toContainText('stlf');
+  await expect(results).toContainText('DM statistic');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(results).toContainText('ローリングオリジン予測精度');
+  await expect(results).toContainText('予測モデルの比較');
+  await page.locator('#locale-select').selectOption('en');
+});
