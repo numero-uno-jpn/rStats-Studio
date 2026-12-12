@@ -171,7 +171,19 @@ test('closed string aliases become selects while object unions remain JSON', asy
   await expect(page.locator('.api-method-heading h3')).toHaveText('glm');
   const link = page.locator('.api-option-field[data-option-key="link"]');
   await link.locator('[data-option-enabled="link"]').check();
-  await expect(link.locator('textarea')).toBeVisible();
+  const editor = link.locator('textarea');
+  await expect(editor).toBeVisible();
+  await editor.fill('{');
+  await editor.dispatchEvent('change');
+  await expect(page.locator('.api-error')).toContainText('Invalid JSON for option link');
+  await editor.fill('"logit"');
+  await editor.dispatchEvent('change');
+  await expect(page.locator('.api-error')).toHaveCount(0);
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ link:'logit' });
+  await page.getByRole('tab', { name:'Formula / API call' }).click();
+  await expect(page.locator('.api-formula-editor textarea')).toHaveValue(/"link":"logit"/);
+  await page.getByRole('tab', { name:'Guided GUI' }).click();
+  await expect(editor).toHaveValue('"logit"');
 });
 
 test('Formula mode supports safe callbacks for numerical integration', async ({ page }) => {
