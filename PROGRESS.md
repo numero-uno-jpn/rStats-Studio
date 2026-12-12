@@ -170,3 +170,19 @@ Next autonomous step: audit generated argument/option field types against the AP
 - [ ] Continue auditing complex parameter kinds (vector, matrix, data-frame, callback, file) and preserve lossless Formula/GUI parity.
 
 Next autonomous step: add a first-class rest-parameter editor and spread semantics, then add typed vector/matrix controls while retaining JSON as the universal fallback.
+
+
+## Rest parameters and type-aware argument controls — 2026-12-12
+
+- [x] Generated rest parameters are now represented as repeated positional arguments using a JSON array editor; execution expands array items into positional arguments.
+- [x] Formula serialization expands rest-array items into ordinary positional call arguments. Formula-to-GUI gathers trailing arguments back into one rest-array row; expression arrays remain editable as safe expressions.
+- [x] Added generated argument-kind inference for number, boolean, string, literal-union enum, vector, matrix, data frame, dataset sample/column, formula, callback, file, and generic JSON.
+- [x] Added purpose-built controls for numeric, boolean, string, enum, vector, and matrix arguments, with JSON/expression fallbacks.
+- [x] Preserved enum literal values and corrected enum default serialization. Formula-to-GUI now restores typed scalar and array controls.
+- [x] Updated integration/optimization/root-finding bounds to use numeric controls.
+- [x] Added numeric GUI-to-Formula-to-GUI browser coverage. Latest implementation head `15fc0f996b88c7a80cd6019bc0afc27068622dfa`: Node tests, production build, **15/15 Playwright tests**, Pages artifact upload, and preview deployment passed. Push run `48902409295`; PR run `48902420671`.
+- [ ] Add a representative real API rest-parameter workflow test if the pinned declaration inventory contains an exported rest-parameter function; the generic array/spread path is implemented but needs API-specific verification.
+- [ ] Audit inferred types and defaults across all 17 entry points, especially overload unions, nested arrays, and literal enums.
+- [ ] Improve option-field controls for nested objects, discriminated unions, and documented defaults.
+
+Next autonomous step: build a coverage audit from generated metadata that reports counts and representative examples by parameter kind and option-field kind, then correct inference gaps found by the audit.
