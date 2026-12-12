@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ets, forecastEts } from '@numero-uno-jpn/rstats/timeseries';
+import { ets, forecastEts, checkresiduals, accuracy, acf, pacf } from '@numero-uno-jpn/rstats/timeseries';
 
 test('guided ETS options fit a bounded automatic model and produce forecast intervals', () => {
   const values = Array.from({ length: 36 }, (_, i) => {
@@ -14,9 +14,13 @@ test('guided ETS options fit a bounded automatic model and produce forecast inte
   assert.equal(forecast.mean.length, 12);
   assert.equal(forecast.lower.length, 12);
   assert.equal(forecast.upper.length, 12);
-  const ljungBox = (await import('@numero-uno-jpn/rstats/timeseries')).checkresiduals(fit.residuals, { frequency:12, df:0 });
-  const diagnostics = (await import('@numero-uno-jpn/rstats/timeseries')).accuracy({ y:fit.x, fitted:fit.fitted }, { frequency:12 });
+  const ljungBox = checkresiduals(fit.residuals, { frequency:12, df:0 });
+  const diagnostics = accuracy({ y:fit.x, fitted:fit.fitted }, { frequency:12 });
+  const residualAcf = acf(fit.residuals, { lagMax:12, naAction:'pass', ci:0.95 });
+  const residualPacf = pacf(fit.residuals, { lagMax:12, naAction:'pass' });
   assert.ok(Number.isFinite(ljungBox.pValue));
   assert.ok(Number.isFinite(diagnostics.training.RMSE));
+  assert.equal(residualAcf.acf.length, 13);
+  assert.equal(residualPacf.acf.length, 12);
   assert.ok(forecast.mean.every(Number.isFinite));
 });
