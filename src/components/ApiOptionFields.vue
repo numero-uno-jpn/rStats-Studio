@@ -49,6 +49,51 @@ function removeArrayItem(field, index) {
   next.splice(index, 1);
   update(field, next);
 }
+function recordValue(key) {
+  const value = valueAt(key);
+  return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+}
+function recordEntries(key) {
+  return Object.entries(recordValue(key));
+}
+function parseRecordValue(field, raw) {
+  if (field.valueKind === 'number') {
+    if (raw === '') return undefined;
+    const value = Number(raw);
+    return Number.isFinite(value) ? value : undefined;
+  }
+  if (field.valueKind === 'boolean') return raw === 'true';
+  return raw;
+}
+function updateRecordEntry(field, oldKey, nextKey, raw) {
+  const key = String(nextKey).trim();
+  if (!key) return;
+  const current = recordValue(field.key);
+  if (key !== oldKey && Object.prototype.hasOwnProperty.call(current, key)) return;
+  const value = parseRecordValue(field, raw);
+  if (value === undefined) return;
+  const next = { ...current };
+  if (key !== oldKey) delete next[oldKey];
+  next[key] = value;
+  update(field, next);
+}
+function addRecordEntry(field) {
+  const next = { ...recordValue(field.key) };
+  let index = Object.keys(next).length + 1;
+  let key = 'factor' + index;
+  while (Object.prototype.hasOwnProperty.call(next, key)) key = 'factor' + (++index);
+  const value = field.valueKind === 'number' ? 0
+    : field.valueKind === 'boolean' ? false
+      : field.valueKind === 'select' ? (field.valueOptions?.[0] ?? '')
+        : '';
+  next[key] = value;
+  update(field, next);
+}
+function removeRecordEntry(field, key) {
+  const next = { ...recordValue(field.key) };
+  delete next[key];
+  update(field, next);
+}
 function forwardChange(change) {
   emit('change', change);
 }
@@ -99,6 +144,21 @@ function forwardChange(change) {
           </div>
           <button type="button" class="api-array-add" @click="addArrayItem(field)">＋ {{ text.addOption }}</button>
         </div>
+        <div v-else-if="field.type==='record'" class="api-record-editor">
+          <div v-for="([entryKey,entryValue],index) in recordEntries(field.key)" :key="entryKey" class="api-record-item">
+            <input type="text" :value="entryKey" :aria-label="field.key + ' key ' + (index + 1)" @change="updateRecordEntry(field,entryKey,$event.target.value,entryValue)" />
+            <select v-if="field.valueKind==='select'" :value="String(entryValue)" :aria-label="field.key + ' value ' + (index + 1)" @change="updateRecordEntry(field,entryKey,entryKey,$event.target.value)">
+              <option v-for="option in field.valueOptions" :key="option" :value="option">{{ option }}</option>
+            </select>
+            <select v-else-if="field.valueKind==='boolean'" :value="String(entryValue)" :aria-label="field.key + ' value ' + (index + 1)" @change="updateRecordEntry(field,entryKey,entryKey,$event.target.value)">
+              <option value="true">true</option>
+              <option value="false">false</option>
+            </select>
+            <input v-else :type="field.valueKind==='number'?'number':'text'" :step="field.valueKind==='number'?'any':undefined" :value="entryValue" :aria-label="field.key + ' value ' + (index + 1)" @change="updateRecordEntry(field,entryKey,entryKey,$event.target.value)" />
+            <button type="button" class="api-array-remove" :aria-label="text.remove" @click="removeRecordEntry(field,entryKey)">×</button>
+          </div>
+          <button type="button" class="api-array-add" @click="addRecordEntry(field)">＋ {{ text.addOption }}</button>
+        </div>
       </label>
       <p v-if="field.description">{{ field.description }}</p>
     </div>
@@ -111,4 +171,10 @@ function forwardChange(change) {
 .api-array-item input,.api-array-item select{width:100%;min-width:0;min-height:33px;padding:6px 8px;border:1px solid #b6c1cd;border-radius:5px;background:#fff;color:#25364a;font:11px ui-monospace,SFMono-Regular,Consolas,monospace}
 .api-array-remove{width:30px;height:30px;border:1px solid #b6c1cd;border-radius:5px;background:#fff;color:#075da8}
 .api-array-add{align-self:flex-start;padding:5px 8px;border:1px solid #b6c1cd;border-radius:5px;background:#fff;color:#075da8;font-size:10px}
+</style>
+
+<style scoped>
+.api-record-editor{display:flex;flex-direction:column;gap:6px;min-width:0}
+.api-record-item{display:grid;grid-template-columns:minmax(80px,.8fr) minmax(0,1fr) 30px;gap:6px;align-items:center}
+.api-record-item input,.api-record-item select{width:100%;min-width:0;min-height:33px;padding:6px 8px;border:1px solid #b6c1cd;border-radius:5px;background:#fff;color:#25364a;font:11px ui-monospace,SFMono-Regular,Consolas,monospace}
 </style>
