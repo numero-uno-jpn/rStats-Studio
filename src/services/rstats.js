@@ -3,6 +3,10 @@ export { loadRStatsArea, loadRStatsAreas } from './rstats-areas.js';
 
 let apiPromise;
 
+export function loadRStatsTimeSeries() {
+  return loadRStatsArea('timeseries');
+}
+
 export function loadRStatsPlot() {
   return loadRStatsArea('plot');
 }
