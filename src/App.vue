@@ -1231,6 +1231,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
             <label class="checkbox-field"><input v-model="arimaStationary" type="checkbox"> {{ t('arimaStationary') }}</label>
             <label class="checkbox-field"><input v-model="arimaAllowMean" type="checkbox"> {{ t('arimaAllowMean') }}</label>
             <label class="checkbox-field"><input v-model="arimaAllowDrift" type="checkbox"> {{ t('arimaAllowDrift') }}</label>
+            <p class="form-hint">{{ t('arimaAutoHint') }}</p>
           </template>
           <div class="form-field"><label for="arima-lambda">{{ t('arimaBoxCox') }}</label><select id="arima-lambda" v-model="arimaLambda"><option value="none">{{ t('none') }}</option><option value="auto">{{ t('automatic') }}</option></select></div>
           <template v-if="arimaMode==='manual'">
