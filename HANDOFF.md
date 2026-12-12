@@ -619,3 +619,17 @@ Next: continue expanding specialist workflows and verify each with deterministic
 - The network meta-analysis expansion is complete and deployed.
 
 Next: add a guided meta-regression workflow for study-level moderators. Begin with one continuous moderator, using `metagen()` plus `metareg()`; expose the coefficient estimate, SE, confidence interval, p-value, residual heterogeneity, omnibus moderator test, and R-squared heterogeneity explained. Keep categorical/multiple moderators and the full option surface in the API Workbench until their design matrix and contrast handling are explicitly supported.
+
+
+### Continuous meta-regression workflow — verified and deployed (2026-12-12)
+
+- Added a guided meta-regression catalogue entry and a nine-study synthetic example with one continuous study-level moderator.
+- GUI selects effect estimate, standard error, and moderator; offers REML, DL, PM, ML, SJ, HE, EB, HS heterogeneity estimators; offers classic or Hartung–Knapp coefficient inference; and optionally exponentiates coefficient estimates and confidence intervals for log-ratio effects.
+- Uses rStats.js `metagen()` to create the study-level meta-analysis and `metareg()` for the moderator model. The workflow requires at least three complete studies, positive standard errors, and a moderator with at least two distinct values; missing effect/SE/moderator rows are omitted jointly.
+- Results display intercept and moderator coefficients, SEs, z statistics, 95% CIs, p-values, residual heterogeneity QE/QEp, omnibus moderator QM/QMp, tau², I², and R² (percentage of between-study heterogeneity explained). R² is explicitly distinguished from patient-level outcome variance explained.
+- Categorical and multiple moderators remain in the API Workbench; this guided form deliberately supports one continuous moderator rather than inventing unverified contrast coding.
+- Added eight-language UI translations and Playwright coverage. The first browser run found that the main Run button's enabled-section guard omitted `meta-regression`; fixed the guard and reran the full suite.
+- Final verified head: `fc64e891293f3fa02145e5a8a758f061cbca2e65`. CI run #1131 (`48932692804`) passed Node tests, Vite production build, **38/38 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. The new meta-regression browser test passed in 794 ms.
+- This meta-regression milestone is complete and deployed.
+
+Next: add a guided categorical subgroup-analysis workflow using rStats.js `metaSubgroup()`, with a categorical study-level subgroup, subgroup pooled estimates, within-subgroup heterogeneity, and between-subgroup Q tests. Keep the full callback/refit and advanced options in the API Workbench.
