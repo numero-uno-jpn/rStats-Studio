@@ -286,3 +286,23 @@ test('boolean-or-vector options preserve the selected primitive branch', async (
   await center.locator('input[type="number"]').last().fill('0.5');
   await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ center:[0.5] });
 });
+
+
+test('effect-size aliases preserve number, null, and named string alternatives', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('.api-area-select select').selectOption('tests');
+  await page.locator('.api-search input').fill('pwrTTest');
+  await page.locator('.api-method').filter({ hasText: /^pwrTTest/ }).first().click();
+  const effectSize = page.locator('.api-option-field[data-option-key="d"]');
+  await effectSize.locator('[data-option-enabled="d"]').check();
+  const branch = effectSize.locator('select').first();
+  await expect(branch).toHaveValue('null');
+  await branch.selectOption('string');
+  const textInput = effectSize.locator('input[list]');
+  await expect(effectSize.locator('datalist option')).toHaveCount(3);
+  await textInput.fill('medium');
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ d:'medium' });
+  await branch.selectOption('number');
+  await effectSize.locator('input[type="number"]').fill('0.5');
+  await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ d:0.5 });
+});
