@@ -256,7 +256,7 @@ function setOptionValueAt(path, field, raw) {
     target = target[key];
   }
   const key = path[path.length - 1];
-  if (raw === '') {
+  if (raw === '' && field.type !== 'string') {
     delete target[key];
     if (path.length > 1 && Object.keys(target).length === 0) {
       let parent = options;
@@ -309,6 +309,9 @@ function setOptionEnabledAt(path, field, enabled) {
     let value = field.default;
     if (value === undefined || value === null) {
       if (field.type === 'object' || field.type === 'record' || field.type === 'discriminatedUnion') value = {};
+      else if (field.type === 'nullableNumber' || field.type === 'nullableString' || field.type === 'nullableBoolean') value = null;
+      else if (field.type === 'numberOrArray') value = 0;
+      else if (field.type === 'stringOrArray') value = '';
       else if (field.type === 'array') value = [];
       else if (field.type === 'boolean') value = false;
       else if (field.type === 'number') value = 0;
