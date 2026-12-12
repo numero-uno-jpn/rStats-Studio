@@ -17,6 +17,7 @@ import MetaInfluenceResults from './components/MetaInfluenceResults.vue';
 import MetaCumulativeResults from './components/MetaCumulativeResults.vue';
 import ArimaResults from './components/ArimaResults.vue';
 import EtsResults from './components/EtsResults.vue';
+import TsCvResults from './components/TsCvResults.vue';
 import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createEtsSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv } from './data/csv.js';
@@ -72,6 +73,11 @@ const metaInfluenceExponentiate = ref(false);
 const metaCumulativePooled = ref('random');
 const metaCumulativeOrderVariable = ref('');
 const metaCumulativeExponentiate = ref(false);
+const tscvValueVariable = ref('');
+const tscvOrderVariable = ref('');
+const tscvFrequency = ref(12), tscvHorizon = ref(4), tscvInitialWindow = ref(24);
+const tscvModel = ref('ZZN'), tscvDamped = ref('no'), tscvIc = ref('aicc');
+const tscvAdditiveOnly = ref(false), tscvRestrict = ref(true), tscvLambda = ref('');
 const etsValueVariable = ref('');
 const etsOrderVariable = ref('');
 const etsModel = ref('ZZN');
@@ -154,7 +160,7 @@ const numericColumnVariables = computed(() => dataset.value.variables.filter((v)
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
 const stale = computed(() => analysisResult.value && analysisResult.value.revision !== dataset.value.revision);
-const analysisIds = ['ets','descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph'];
+const analysisIds = ['tscv','ets','descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph'];
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'},{id:'api-lab',icon:'ƒ'}] },
 ]);
@@ -602,6 +608,15 @@ function loadMetaInfluenceExample() {
   analysisError.value = '';
   analysisStatus.value = 'idle';
 }
+function loadTscvExample() {
+  dataset.value = { ...createEtsSampleDataset(), revision: dataset.value.revision + 1 };
+  applyDatasetDefaults(dataset.value);
+  tscvValueVariable.value = 'value'; tscvOrderVariable.value = 'period';
+  tscvFrequency.value = 12; tscvHorizon.value = 4; tscvInitialWindow.value = 24;
+  tscvModel.value = 'ZZN'; tscvDamped.value = 'no'; tscvIc.value = 'aicc';
+  tscvAdditiveOnly.value = false; tscvRestrict.value = true; tscvLambda.value = '';
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
 function loadEtsExample() {
   dataset.value = { ...createEtsSampleDataset(), revision: dataset.value.revision + 1 };
   applyDatasetDefaults(dataset.value);
@@ -846,6 +861,55 @@ async function runAnalysis() {
       const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
       result = { kind:'ets', values:fit, forecast, plotData, diagnostics, orderName,
         formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, formatEtsSummary(fit, forecast, code, orderName)])) };
+    } else if (section.value === 'tscv') {
+      const valueVariable = dataset.value.variables.find((v) => v.id === tscvValueVariable.value);
+      const orderVariable = dataset.value.variables.find((v) => v.id === tscvOrderVariable.value);
+      if (!valueVariable || !['number', 'integer'].includes(valueVariable.type) || (orderVariable && orderVariable.id === valueVariable.id)) throw new Error(t('tscvNumericSeriesRequired'));
+      let orderedRows = dataset.value.rows.map((row, index) => ({ row, index, order: orderVariable ? row[orderVariable.name] : null }));
+      if (orderVariable) orderedRows.sort((a, b) => {
+        const av = a.order, bv = b.order;
+        if (av === null || av === undefined || av === '') return bv === null || bv === undefined || bv === '' ? a.index - b.index : 1;
+        if (bv === null || bv === undefined || bv === '') return -1;
+        if (typeof av === 'number' && typeof bv === 'number') return av - bv || a.index - b.index;
+        return String(av).localeCompare(String(bv), locale.value, { numeric:true }) || a.index - b.index;
+      });
+      const rawValues = orderedRows.map(({ row }) => row[valueVariable.name]);
+      if (rawValues.some((v) => v !== null && v !== undefined && v !== '' && !Number.isFinite(Number(v)))) throw new Error(t('tscvNumericSeriesRequired'));
+      const values = rawValues.map((v) => v === null || v === undefined || v === '' ? NaN : Number(v));
+      const frequency = Number(tscvFrequency.value), horizon = Number(tscvHorizon.value), initialWindow = Number(tscvInitialWindow.value);
+      if (!Number.isInteger(frequency) || frequency < 1 || !Number.isInteger(horizon) || horizon < 1 || !Number.isInteger(initialWindow) || initialWindow < 2 || initialWindow >= values.length) throw new Error(t('tscvInvalidOptions'));
+      if (values.filter(Number.isFinite).length < initialWindow + horizon) throw new Error(t('tscvInsufficientData'));
+      const model = String(tscvModel.value).toUpperCase();
+      if (!/^[AMZ][ANMZ][ANMZ]$/.test(model)) throw new Error(t('etsInvalidModel'));
+      if (tscvDamped.value === 'yes' && model[1] === 'N') throw new Error(t('etsDampedTrendRequired'));
+      if (model.includes('M') && values.some((v) => Number.isFinite(v) && v <= 0)) throw new Error(t('etsMultiplicativeNeedsPositive'));
+      const lambda = tscvLambda.value === '' ? undefined : Number(tscvLambda.value);
+      if (lambda !== undefined && (!Number.isFinite(lambda) || values.some((v) => Number.isFinite(v) && v <= 0))) throw new Error(t('etsLambdaNeedsPositive'));
+      const timeSeriesApi = await loadRStatsTimeSeries();
+      const fitOptions = { frequency, model, ic:tscvIc.value, additiveOnly:tscvAdditiveOnly.value, restrict:tscvRestrict.value,
+        ...(tscvDamped.value === 'auto' ? {} : { damped:tscvDamped.value === 'yes' }), ...(lambda === undefined ? {} : { lambda }) };
+      let initialFit = null;
+      const errors = timeSeriesApi.tsCV(values, (training, h) => {
+        if (training.length < initialWindow) return Array.from({ length:h }, () => NaN);
+        const fit = timeSeriesApi.ets(training, fitOptions);
+        if (training.length === initialWindow) initialFit = fit;
+        return timeSeriesApi.forecastEts(fit, { h }).mean;
+      }, { h:horizon });
+      if (!initialFit) throw new Error(t('tscvInitialFitFailed'));
+      const accuracyByHorizon = Array.from({ length:horizon }, (_, k) => {
+        const observed = [], predicted = [];
+        errors.forEach((row, origin) => {
+          const error = row[k], actual = values[origin + k + 1];
+          if (Number.isFinite(error) && Number.isFinite(actual)) { observed.push(actual); predicted.push(actual - error); }
+        });
+        if (!observed.length) throw new Error(t('tscvNoValidForecasts'));
+        const result = timeSeriesApi.accuracy({ y:values.slice(0, initialWindow), fitted:initialFit.fitted }, { frequency,
+          test:{ y:observed, forecast:predicted } });
+        return { horizon:k + 1, n:observed.length, ...result.test };
+      });
+      const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
+      result = { kind:'tscv', values:accuracyByHorizon, errors, accuracyByHorizon, initialWindow, horizon, frequency,
+        model:initialFit.method, orderName, formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(accuracyByHorizon, code)])) };
     } else if (section.value === 'arima') {
       const valueVariable = dataset.value.variables.find((v) => v.id === arimaValueVariable.value);
       const orderVariable = dataset.value.variables.find((v) => v.id === arimaOrderVariable.value);
@@ -1472,7 +1536,7 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();refreshSel
           <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','ets','arima','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','tscv','ets','arima','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
       </aside>
       <div class="results-card">
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button></div></div>
