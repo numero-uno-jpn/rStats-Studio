@@ -288,8 +288,45 @@ function setOptionValueAt(path, field, raw) {
 function setOptionValue(field, raw) {
   setOptionValueAt([field.key], field, raw);
 }
-function onOptionFieldChange({ path, field, raw }) {
-  setOptionValueAt(path, field, raw);
+function setOptionEnabledAt(path, field, enabled) {
+  const options = currentOptions();
+  let target = options;
+  for (const key of path.slice(0, -1)) {
+    if (!target[key] || typeof target[key] !== 'object' || Array.isArray(target[key])) {
+      Object.defineProperty(target, key, { value:{}, enumerable:true, writable:true, configurable:true });
+    }
+    target = target[key];
+  }
+  const key = path[path.length - 1];
+  if (!enabled) {
+    delete target[key];
+    if (path.length > 1 && Object.keys(target).length === 0) {
+      let parent = options;
+      for (const parentKey of path.slice(0, -2)) parent = parent[parentKey];
+      delete parent[path[path.length - 2]];
+    }
+  } else {
+    let value = field.default;
+    if (value === undefined || value === null) {
+      if (field.type === 'object' || field.type === 'record') value = {};
+      else if (field.type === 'array') value = [];
+      else if (field.type === 'boolean') value = false;
+      else if (field.type === 'number') value = 0;
+      else if (field.type === 'string') value = '';
+      else if (field.type === 'select') {
+        const option = field.options?.[0];
+        value = option && typeof option === 'object' ? option.value : option ?? null;
+      } else value = null;
+    }
+    Object.defineProperty(target, key, { value, enumerable:true, writable:true, configurable:true });
+  }
+  optionsText.value = JSON.stringify(options, null, 2);
+  syncOptionRowsFromText();
+  error.value = '';
+}
+function onOptionFieldChange({ path, field, raw, enabled }) {
+  if (typeof enabled === 'boolean') setOptionEnabledAt(path, field, enabled);
+  else setOptionValueAt(path, field, raw);
 }
 function syncOptionRowsFromText() {
   try {
