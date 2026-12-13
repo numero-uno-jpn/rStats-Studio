@@ -1498,3 +1498,11 @@ const spectralAnalysisTranslations = {
   },
 };
 for (const [code, labels] of Object.entries(spectralAnalysisTranslations)) Object.assign(translations[code], labels);
+Object.assign(translations.en, { exportProject: 'Export project', importProject: 'Import project', projectLoaded: 'Project loaded', projectInvalid: 'The project file is invalid or cannot be opened by this version.' });
+Object.assign(translations.ja, { exportProject: 'プロジェクトを書き出す', importProject: 'プロジェクトを読み込む', projectLoaded: 'プロジェクトを読み込みました', projectInvalid: 'プロジェクトファイルが不正か、このバージョンでは開けません。' });
+Object.assign(translations.zh, { exportProject: '导出项目', importProject: '导入项目', projectLoaded: '项目已加载', projectInvalid: '项目文件无效，或此版本无法打开。' });
+Object.assign(translations.ko, { exportProject: '프로젝트 내보내기', importProject: '프로젝트 가져오기', projectLoaded: '프로젝트를 불러왔습니다', projectInvalid: '프로젝트 파일이 잘못되었거나 이 버전에서 열 수 없습니다.' });
+Object.assign(translations.es, { exportProject: 'Exportar proyecto', importProject: 'Importar proyecto', projectLoaded: 'Proyecto cargado', projectInvalid: 'El archivo del proyecto no es válido o esta versión no puede abrirlo.' });
+Object.assign(translations.de, { exportProject: 'Projekt exportieren', importProject: 'Projekt importieren', projectLoaded: 'Projekt geladen', projectInvalid: 'Die Projektdatei ist ungültig oder kann von dieser Version nicht geöffnet werden.' });
+Object.assign(translations.fr, { exportProject: 'Exporter le projet', importProject: 'Importer le projet', projectLoaded: 'Projet chargé', projectInvalid: 'Le fichier de projet est invalide ou ne peut pas être ouvert par cette version.' });
+Object.assign(translations['pt-BR'], { exportProject: 'Exportar projeto', importProject: 'Importar projeto', projectLoaded: 'Projeto carregado', projectInvalid: 'O arquivo do projeto é inválido ou não pode ser aberto por esta versão.' });
