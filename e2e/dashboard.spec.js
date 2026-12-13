@@ -741,9 +741,9 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await page.locator('.sidebar').getByRole('button', { name: 'Cox proportional hazards' }).click();
   await page.locator('#cox-ties').selectOption('breslow');
   await page.locator('#cox-confidence').fill('0.9');
-  await page.locator('input[type="checkbox"]').nth(2).check();
+  await page.locator('label.checkbox-field').filter({ hasText: 'Robust variance' }).locator('input').check();
   await page.locator('#cox-zph-transform').selectOption('rank');
-  await page.locator('input[type="checkbox"]').nth(3).uncheck();
+  await page.locator('label.checkbox-field').filter({ hasText: 'Global PH test' }).locator('input').uncheck();
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Cox model summary', { timeout: 15000 });
   await expect.poll(() => page.evaluate(() => {
