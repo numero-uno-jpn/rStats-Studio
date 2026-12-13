@@ -1583,3 +1583,13 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Eight locales have localized action labels. E2E mocks window.print and verifies the print media visibility contract.
 - This is a browser-generated PDF workflow; tagged-PDF, PDF/UA, and accessibility conformance are not claimed.
 - Next: verify all latest CI jobs and Pages deployment, then inspect multi-page chart/table pagination and add print preview refinements if needed.
+
+
+## Phase 6.8–6.10 — export and print CI checkpoint (2026-12-13)
+
+- Final code HEAD: ad49c18b7d275b3a5b6064f0bbb0317b8d4cc80b.
+- PR workflow 49087760149: success (Node tests, API metadata check, production build, all Playwright browser tests).
+- Push workflow 49087755565: success, including GitHub Pages artifact upload and deploy-pages job. No failed steps.
+- Passing browser coverage includes CSV/TSV download and BOM/delimiter assertions, 2× PNG signature and filename, SVG export availability, print action invocation, and print-media visibility isolation.
+- PR #1 remains open and Draft; no merge was performed.
+- Next: inspect multi-page print pagination for long formatted output, wide tables, and diagnostic SVGs; add a clear printed dataset/analysis-configuration summary where the immutable analysis record exposes it. Verify keyboard/screen-reader behavior of print/export controls. Then proceed with analysis catalogue completeness.

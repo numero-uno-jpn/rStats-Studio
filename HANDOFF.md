@@ -1751,3 +1751,11 @@ Do not merge PR #1 or push to `main`.
 - Print CSS hides application chrome and controls and prints only the current results card, including result text, provenance, tables and inline SVG charts.
 - E2E checks the print action and print-media visibility. The browser-generated PDF is not claimed to be tagged, PDF/UA, or otherwise certified accessible.
 - Next: validate latest Push/PR CI and Pages deployment; then inspect page breaks with long results and multi-page tables/charts.
+
+
+## Export/print milestone CI confirmation
+
+- Code head ad49c18b7d275b3a5b6064f0bbb0317b8d4cc80b passed PR workflow 49087760149 and Push workflow 49087755565.
+- Push workflow completed GitHub Pages deployment successfully. PR #1 is still Draft and unmerged.
+- E2E includes UTF-8 CSV/TSV downloads, PNG file signature, and print media visibility / print action.
+- Next: validate pagination for long results and charts/tables; consider adding dataset and analysis configuration to printed reports. Keep browser-generated PDF claims limited to what is tested.
