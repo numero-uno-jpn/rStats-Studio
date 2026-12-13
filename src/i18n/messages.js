@@ -1630,7 +1630,7 @@ Object.assign(translations.es, {
 });
 Object.assign(translations.de, {
   datasetAuditTitle:'Änderungsprotokoll des Datensatzes',
-  datasetAuditDescription:'Im Projekt gespeicherter, nur ergänzbarer Verlauf. Er ist manipulationsfähig und kein reguliertes Auditsystem.',
+  datasetAuditDescription:'Im Projekt gespeicherter, nur ergänzbarer Verlauf. Er ist nicht manipulationssicher und kein reguliertes Auditsystem.',
   noDatasetAudit:'Es wurden noch keine Datenänderungen aufgezeichnet.',
   auditChanges:'Änderungen',
   auditViewDetails:'Änderungsdetails anzeigen',
