@@ -199,6 +199,7 @@ const ttestAlternative = ref('two.sided');
 const ttestConfidence = ref(0.95);
 const anovaVarEqual = ref(false);
 const anovaPostHoc = ref('games-howell');
+watch(anovaVarEqual, (equal) => { if (!equal && anovaPostHoc.value === 'tukey') anovaPostHoc.value = 'games-howell'; });
 const analysisResult = ref(null);
 const analysisHistory = ref([]);
 const analysisError = ref('');
