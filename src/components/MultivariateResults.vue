@@ -99,7 +99,7 @@ async function render() {
   }
 }
 
-watch(() => [props.result, props.locale], render);
+watch(() => [props.result, props.locale], render, { flush: 'post' });
 onMounted(render);
 onBeforeUnmount(() => {
   version += 1;
