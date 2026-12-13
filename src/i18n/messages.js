@@ -68,6 +68,18 @@ const glmTranslations = {
 };
 for (const [code, labels] of Object.entries(glmTranslations)) Object.assign(translations[code], labels);
 
+const blandAltmanTranslations = {
+  en: { blandAltmanMean:'Mean of paired measurements', blandAltmanDifference:'Difference between measurements', blandAltmanPair:'Pair', blandAltmanPlot:'Bland–Altman plot', blandAltmanConfidence:'Confidence level', blandAltmanLimits:'Agreement limits and confidence intervals', blandAltmanMeasure:'Measure', blandAltmanLower:'Lower limit of agreement', blandAltmanMeanDifference:'Mean difference', blandAltmanUpper:'Upper limit of agreement' },
+  ja: { blandAltmanMean:'2測定値の平均', blandAltmanDifference:'測定値の差', blandAltmanPair:'ペア', blandAltmanPlot:'Bland–Altmanプロット', blandAltmanConfidence:'信頼水準', blandAltmanLimits:'一致限界と信頼区間', blandAltmanMeasure:'指標', blandAltmanLower:'一致限界（下限）', blandAltmanMeanDifference:'平均差', blandAltmanUpper:'一致限界（上限）' },
+  zh: { blandAltmanMean:'两次测量的平均值', blandAltmanDifference:'测量差值', blandAltmanPair:'配对', blandAltmanPlot:'Bland–Altman 图', blandAltmanConfidence:'置信水平', blandAltmanLimits:'一致性界限及置信区间', blandAltmanMeasure:'指标', blandAltmanLower:'一致性下限', blandAltmanMeanDifference:'平均差', blandAltmanUpper:'一致性上限' },
+  ko: { blandAltmanMean:'두 측정값의 평균', blandAltmanDifference:'측정값 차이', blandAltmanPair:'쌍', blandAltmanPlot:'Bland–Altman 도표', blandAltmanConfidence:'신뢰수준', blandAltmanLimits:'일치 한계 및 신뢰구간', blandAltmanMeasure:'측정값', blandAltmanLower:'일치 하한', blandAltmanMeanDifference:'평균 차이', blandAltmanUpper:'일치 상한' },
+  es: { blandAltmanMean:'Media de las mediciones emparejadas', blandAltmanDifference:'Diferencia entre mediciones', blandAltmanPair:'Par', blandAltmanPlot:'Gráfico de Bland–Altman', blandAltmanConfidence:'Nivel de confianza', blandAltmanLimits:'Límites de concordancia e intervalos de confianza', blandAltmanMeasure:'Medida', blandAltmanLower:'Límite inferior de concordancia', blandAltmanMeanDifference:'Diferencia media', blandAltmanUpper:'Límite superior de concordancia' },
+  de: { blandAltmanMean:'Mittelwert der gepaarten Messungen', blandAltmanDifference:'Differenz der Messungen', blandAltmanPair:'Paar', blandAltmanPlot:'Bland–Altman-Diagramm', blandAltmanConfidence:'Konfidenzniveau', blandAltmanLimits:'Übereinstimmungsgrenzen und Konfidenzintervalle', blandAltmanMeasure:'Kennwert', blandAltmanLower:'Untere Übereinstimmungsgrenze', blandAltmanMeanDifference:'Mittlere Differenz', blandAltmanUpper:'Obere Übereinstimmungsgrenze' },
+  fr: { blandAltmanMean:'Moyenne des mesures appariées', blandAltmanDifference:'Différence entre les mesures', blandAltmanPair:'Paire', blandAltmanPlot:'Graphique de Bland–Altman', blandAltmanConfidence:'Niveau de confiance', blandAltmanLimits:'Limites d’accord et intervalles de confiance', blandAltmanMeasure:'Mesure', blandAltmanLower:'Limite inférieure d’accord', blandAltmanMeanDifference:'Différence moyenne', blandAltmanUpper:'Limite supérieure d’accord' },
+  'pt-BR': { blandAltmanMean:'Média das medições pareadas', blandAltmanDifference:'Diferença entre as medições', blandAltmanPair:'Par', blandAltmanPlot:'Gráfico de Bland–Altman', blandAltmanConfidence:'Nível de confiança', blandAltmanLimits:'Limites de concordância e intervalos de confiança', blandAltmanMeasure:'Medida', blandAltmanLower:'Limite inferior de concordância', blandAltmanMeanDifference:'Diferença média', blandAltmanUpper:'Limite superior de concordância' },
+};
+for (const [code, labels] of Object.entries(blandAltmanTranslations)) Object.assign(translations[code], labels);
+
 
 const glmFormulaRequiredTranslations = {
   en: { glmFormulaRequired:'Enter a generalized linear model formula.' },
