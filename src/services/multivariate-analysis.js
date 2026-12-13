@@ -67,7 +67,7 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
     const data = toAnalysisData(dataset);
     const groupingKey = data.keyFor(grouping.id);
     const predictorKeys = predictors.map((variable) => data.keyFor(variable.id));
-    const formula = groupingKey + ' ~ ' + predictorKeys.join(' + ');
+    const formula = (['number', 'integer'].includes(grouping.type) ? 'factor(' + groupingKey + ')' : groupingKey) + ' ~ ' + predictorKeys.join(' + ');
     const tol = parseOptionalNumber(options.ldaTol, 'LDA tolerance');
     if (tol !== undefined && !(tol > 0)) throw new RangeError('LDA tolerance must be greater than zero.');
     const prior = parseMembers(options.ldaPrior);
