@@ -347,6 +347,8 @@ const ordinalFormula = ref('');
 const ordinalPlotVariable = ref('age');
 const ordinalPlotType = ref('prob');
 const ordinalPlotN = ref(101);
+const ordinalPlotFrom = ref('');
+const ordinalPlotTo = ref('');
 const ordinalPlotAt = ref('{}');
 
 const correlationAlternative = ref('two.sided');
@@ -410,6 +412,8 @@ const analysisOptionRefs = {
   ordinalPlotVariable,
   ordinalPlotType,
   ordinalPlotN,
+  ordinalPlotFrom,
+  ordinalPlotTo,
   ordinalPlotAt,
   cumincTimeVariable,
   cumincStatusVariable,
@@ -2106,7 +2110,10 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         if (!plotVariable || !formula.includes(keyFor(plotVariable.id))) throw new Error(t('ordinalPlotVariableRequired'));
         const plotAt = parseJsonObject(getOption('ordinalPlotAt'), 'ordinalPlotAtInvalid');
         const plotApi = await loadRStatsPlot();
-        const probabilityPlot = plotApi.ordinalProbData(fit, keyFor(plotVariable.id), { n:plotN, type:getOption('ordinalPlotType'), at:plotAt });
+        const plotFrom = String(getOption('ordinalPlotFrom') || '').trim() === '' ? undefined : Number(getOption('ordinalPlotFrom'));
+        const plotTo = String(getOption('ordinalPlotTo') || '').trim() === '' ? undefined : Number(getOption('ordinalPlotTo'));
+        if ((plotFrom !== undefined && !Number.isFinite(plotFrom)) || (plotTo !== undefined && !Number.isFinite(plotTo)) || (plotFrom !== undefined && plotTo !== undefined && plotFrom >= plotTo)) throw new Error(t('ordinalPlotRangeInvalid'));
+        const probabilityPlot = plotApi.ordinalProbData(fit, keyFor(plotVariable.id), { n:plotN, type:getOption('ordinalPlotType'), at:plotAt, ...(plotFrom === undefined ? {} : { from:plotFrom }), ...(plotTo === undefined ? {} : { to:plotTo }) });
         result = {
           kind:'ordinal-regression', fit, values:summary, summary, formula, plotData:probabilityPlot,
           displayFormula:formula, plotVariableName:plotVariable.label || plotVariable.name, nObs:fit.nobs,
