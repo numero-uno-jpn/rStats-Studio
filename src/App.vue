@@ -547,7 +547,13 @@ function commitDatasetChange(nextDataset) {
     }
   }
   dataset.value = { ...nextDataset, revision: nextRevision };
-  if (!datasetReplaced) enqueueNotebookRecalculations(invalidated.affectedIds);
+  if (datasetReplaced) {
+    backgroundExecutionSequence += 1;
+    activeBackgroundRecordId = null;
+    pendingNotebookRecalculationIds = [];
+  } else {
+    enqueueNotebookRecalculations(invalidated.affectedIds);
+  }
 }
 function onWorksheetChange(rows) {
   commitDatasetChange({ ...dataset.value, rows });
