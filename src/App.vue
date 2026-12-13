@@ -36,6 +36,7 @@ import { runTTestAnalysis } from './services/ttest-analysis.js';
 import { runAnovaAnalysis } from './services/anova-analysis.js';
 import { runCorrelationAnalysis } from './services/correlation-analysis.js';
 import { runNonparametricAnalysis } from './services/nonparametric-analysis.js';
+import { createAnalysisExport } from './services/analysis-export.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 import { duplicateNotebookBlock as duplicateBlock, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
 import { createAnalysisDependencies, diffVariableMetadata, diffWorksheetRows, markAffectedNotebookBlocksStale, mergeRecalculationQueue } from './services/analysis-dependencies.js';
@@ -2564,11 +2565,12 @@ function formatDate(value) {
 }
 function downloadResults() {
   if (!analysisResult.value) return;
-  const blob = new Blob([JSON.stringify(analysisResult.value, null, 2)], { type: 'application/json;charset=utf-8' });
+  const bundle = createAnalysisExport(analysisResult.value, dataset.value);
+  const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = 'rstats-studio-result.json';
+  anchor.download = `rstats-studio-${analysisResult.value.section}-reproducibility.json`;
   anchor.click();
   URL.revokeObjectURL(url);
 }
