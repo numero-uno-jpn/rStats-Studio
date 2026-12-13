@@ -73,3 +73,12 @@ Next: implement background recalculation through an execution path that does not
 - Affected Notebook blocks are marked stale; unaffected blocks remain current. The last successful result remains visible with a stale warning. Per-block stale/running/error/latest labels are localized in all eight languages, and interrupted reruns do not leave blocks stuck in running state.
 - Affected block IDs and a coalescing queue helper are available, but automatic background recalculation is not yet connected. It must run against immutable dataset/options snapshots and never mutate visible controls.
 - Data-edit Undo/Redo and a complete audit trail remain unimplemented. This is a foundation, not P1/P2 completion.
+
+
+## 2026-12-13 — automatic recalculation and data history
+
+- Automatic selective recalculation is now connected. The executor uses cloned saved Notebook options and an immutable dataset snapshot; it never changes the visible analysis section or controls. A coalescing queue runs affected blocks sequentially.
+- Unrelated edits do not invalidate a known dependency set. If the dataset changes during a background run, the run is accepted only while the block remains running (unaffected); relevant edits mark it stale and queue a fresh run. Dataset replacement cancels pending background work and leaves old blocks stale rather than applying old options to a new dataset.
+- Per-block stale/running/error/latest states and last-successful-result retention are implemented. Interrupted runs and page reloads normalize running states safely.
+- Worksheet data changes support bounded (30 transition) Undo/Redo via toolbar and keyboard shortcuts. Undo/redo use normal dataset revision and dependency invalidation. The history is session-local.
+- Remaining gaps: persisted undo history, a visible data-change audit log, full dependency inference for formula-driven/unknown analyses, and further E2E validation of queue races and failures. Do not mark the whole product complete.
