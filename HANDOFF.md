@@ -1589,7 +1589,7 @@ Current branch: `work/vue3-dashboard-foundation`. PR #1 remains Draft/open/unmer
 
 ### Implemented
 - `src/services/project-file.js` defines `PROJECT_FORMAT='rstats-studio-project'`, `PROJECT_SCHEMA_VERSION=1`, `createProjectSnapshot`, `parseProjectSnapshot`, and `serializeProjectSnapshot`.
-- v1 stores software provenance, locale, full canonical dataset, and ordered Notebook records.
+- v1 stores software provenance, locale, full canonical dataset, ordered Notebook records, and bounded Undo/Redo transition snapshots (up to the existing 30-transition limit).
 - Legacy unversioned local project objects migrate to v1. Missing legacy variable/row IDs receive deterministic identifiers.
 - Unsupported future schema versions are rejected. Failed local loads preserve the stored bytes so a newer app can read them later.
 - App local save/load uses the schema envelope. Data view exposes full `.rstatsproj` JSON export/import. Import parses and validates before replacing the current dataset and Notebook.
