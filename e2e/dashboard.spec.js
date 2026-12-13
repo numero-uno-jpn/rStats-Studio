@@ -2174,19 +2174,24 @@ test('LDA exposes class and predictor controls, renders discriminant scores and 
   await page.locator('#multivariate-lda-grouping').selectOption('group');
   await page.locator('#multivariate-lda-na').selectOption('omit');
   await page.locator('#multivariate-lda-cv').check();
+  await page.locator('#multivariate-lda-newdata').fill('30, 50\\n35, 55');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Linear discriminant analysis (LDA)', { timeout: 30000 });
   await expect(page.locator('.multivariate-lda-results')).toBeVisible();
   await expect(page.locator('.multivariate-lda-results .multivariate-plot svg[class^="plot-"]')).toBeVisible();
   await expect(page.locator('.multivariate-lda-results').getByText('Posterior probabilities')).toBeVisible();
+  await expect(page.locator('.multivariate-lda-results').getByText('Predictions for new observations')).toBeVisible();
   const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
   expect(record.options.multivariateMethod).toBe('lda');
   expect(record.options.multivariateLdaGrouping).toBe('group');
   expect(record.options.multivariateLdaPredictors).toEqual(expect.arrayContaining(['age', 'score']));
   expect(record.options.multivariateLdaCV).toBe(true);
+  expect(record.options.multivariateLdaNewdata).toBe('30, 50\\n35, 55');
+  expect(record.result.externalPrediction.class.length).toBe(2);
   expect(record.result.kind).toBe('multivariate-lda');
   expect(record.result.cv.class.length).toBe(record.result.nObs);
   const originalScores = record.result.prediction.x.values;
+  const originalExternalPredictions = record.result.externalPrediction.class;
 
   await page.locator('.notebook-inspector').getByRole('button', { name: 'Rerun this block' }).click();
   await expectNotebookLatest(page.locator('.notebook-inspector'));
@@ -2194,6 +2199,7 @@ test('LDA exposes class and predictor controls, renders discriminant scores and 
   expect(replay.result.kind).toBe('multivariate-lda');
   expect(replay.result.prediction.x.values).toEqual(originalScores);
   expect(replay.result.cv.class).toEqual(record.result.cv.class);
+  expect(replay.result.externalPrediction.class).toEqual(originalExternalPredictions);
 });
 
 test('MANOVA exposes response and predictor variables and renders all four engine test tables', async ({ page }) => {

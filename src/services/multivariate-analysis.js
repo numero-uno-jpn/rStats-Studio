@@ -32,23 +32,6 @@ function parseOptionalNumber(value, label) {
   return number;
 }
 
-function parseLdaNewdata(value, predictors) {
-  const source = String(value ?? '').trim();
-  if (!source) return null;
-  const rows = source.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  return rows.map((line, index) => {
-    const cells = line.split(/[,;\t]/).map((cell) => cell.trim());
-    if (cells.length !== predictors.length || cells.some((cell) => cell === '')) {
-      throw new RangeError('LDA newdata row ' + (index + 1) + ' must contain exactly ' + predictors.length + ' comma-separated values in predictor order.');
-    }
-    const values = cells.map(Number);
-    if (values.some((number) => !Number.isFinite(number))) {
-      throw new RangeError('LDA newdata row ' + (index + 1) + ' contains a non-finite numeric value.');
-    }
-    return values;
-  });
-}
-
 function parseMembers(value) {
   if (!String(value || '').trim()) return undefined;
   const values = String(value).split(/[,;\s]+/).filter(Boolean).map(Number);
@@ -103,24 +86,11 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
     const cv = options.ldaCV === true
       ? multivariate.lda(formula, data.data, { ...fitOptions, CV: true })
       : null;
-    const newdata = parseLdaNewdata(options.ldaNewdata, predictors);
-    const externalPrediction = newdata
-      ? multivariate.ldaPredict(fit, { newdata, ...(dimen === undefined ? {} : { dimen }) })
-      : null;
-    const externalPredictionRows = externalPrediction
-      ? externalPrediction.class.map((predicted, index) => ({
-        observation: index + 1,
-        predicted: predicted ?? '',
-        probabilities: externalPrediction.posterior.values[index] || [],
-        scores: externalPrediction.x.values[index] || [],
-      }))
-      : [];
     const omittedRows = fit.naAction?.omitted?.length || 0;
     const classColumn = dataset.rows.map((row) => row[grouping.name] == null ? null : String(row[grouping.name]));
-    const allInputIndices = dataset.rows.map((_, index) => index);
     const retainedIndices = fit.naAction?.omitted
-      ? allInputIndices.filter((index) => !fit.naAction.omitted.includes(index))
-      : allInputIndices;
+      ? dataset.rows.map((_, index) => index).filter((index) => !fit.naAction.omitted.includes(index))
+      : dataset.rows.map((_, index) => index);
     const scoreColumns = prediction.x.cols || [];
     const scoreRows = prediction.x.values.map((values, index) => ({
       observation: index + 1,
@@ -143,8 +113,6 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
       fit,
       prediction,
       cv,
-      externalPrediction,
-      externalPredictionRows,
       formula,
       displayFormula: (grouping.label || grouping.name) + ' ~ ' + predictors.map((variable) => variable.label || variable.name).join(' + '),
       nObs: fit.N,
@@ -155,7 +123,7 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
       classNames: fit.lev,
       scoreColumns,
       plotData: { scores: scoreRows, posterior: posteriorRows, meta: { xLabel: scoreColumns[0] || 'LD1', yLabel: scoreColumns[1] || '' } },
-      options: { grouping: options.grouping, ldaPredictors: options.ldaPredictors, tol, prior, naAction: fitOptions.naAction, dimen, CV: options.ldaCV === true, ldaNewdata: options.ldaNewdata || '' },
+      options: { grouping: options.grouping, ldaPredictors: options.ldaPredictors, tol, prior, naAction: fitOptions.naAction, dimen, CV: options.ldaCV === true },
       warnings: [...(fit.warnings || []), ...(cv?.warnings || [])],
     };
   }
