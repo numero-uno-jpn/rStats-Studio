@@ -537,6 +537,7 @@ const selectedVariable = computed(() => dataset.value.variables.find((v) => v.id
 const numericVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
 const numericColumnVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type)));
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
+const regressionFactorVariables = computed(() => dataset.value.variables.filter((v) => ['factor', 'text'].includes(v.type)));
 const nonparametricGroupCount = computed(() => {
   const variable = dataset.value.variables.find((v) => v.id === groupVariable.value);
   if (!variable) return 0;
