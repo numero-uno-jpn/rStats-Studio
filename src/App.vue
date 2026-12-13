@@ -580,7 +580,7 @@ const coxProfileVariables = computed(() => {
   const factorTerms = new Set([...formula.matchAll(/\bfactor\s*\(\s*(v\d+)\s*\)/gi)].map((match) => match[1]));
   return dataset.value.variables.map((variable, index) => {
     const formulaName = 'v' + (index + 1);
-    const isCategorical = categoricalVariables.value.some((candidate) => candidate.id === variable.id) || factorTerms.has(formulaName);
+    const isCategorical = categoricalVariables.value.some((candidate) => candidate.id === variable.id) || ['factor', 'text'].includes(variable.type) || factorTerms.has(formulaName);
     return { ...variable, formulaName, profileKind: isCategorical ? 'categorical' : 'numeric' };
   }).filter((variable) => referenced.has(variable.formulaName) && !responseNames.has(variable.formulaName));
 });
