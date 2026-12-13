@@ -1743,3 +1743,18 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Pull Request workflow 49099639775: Node tests, production build and Playwright browser suite succeeded.
 - PR #1 remains Draft/open/unmerged; main remains untouched.
 - Next: add a structured Kaplan–Meier summary table (stratum, records, events, median survival with confidence bounds, restricted mean, warnings) alongside the curve and risk table. Then audit survival/Cox replay and result options.
+
+
+## Phase 2.9–2.10 — Kaplan–Meier summary, survival/Cox replay, and interval labels (2026-12-13)
+
+- Added a structured Kaplan–Meier summary table with stratum, records, events, median survival, median confidence bounds, restricted mean, and engine warnings; the latest dedicated E2E assertion commit before this work was `71cc4d7919d325fe56c8dfeec9949f510edff171`, whose Push workflow `49100103062` passed.
+- Added a browser regression test that changes the Kaplan–Meier curve transformation and Cox options, verifies the exact Notebook option snapshot, reloads the browser, and confirms the selected controls are restored.
+- Fixed a missing `globalPhTest` translation key in all eight locales; the Cox global proportional-hazards option had been rendered as a raw key.
+- The first replay-test CI attempt exposed a selector mismatch (the visible robust-variance label includes “Use robust (sandwich) variance”). The test was corrected to target the actual localized label; no assertions were weakened.
+- Cox forest and formatted-result confidence interval headings now use the actual selected confidence level rather than hard-coded “95%”. Dedicated `coxLowerCI` / `coxUpperCI` labels avoid changing the fixed-level labels used by meta-regression.
+- Statistical fitting and confidence intervals remain delegated to rStats.js; Studio only displays the engine-produced interval values and selected level.
+- Latest implementation/test head before this documentation update: `ad10e6cd1712c0beb53cee5abd68102eede6113e`. The first corrected replay run (`52bc63832d5adb37db5decbda9f010560b33ff2d`) passed Push and PR Node tests, production build, Playwright browser suite, and Pages deployment.
+- The confidence-level label refinement and this additional E2E assertion are awaiting CI on the new head.
+- PR #1 remains Draft/open/unmerged; `main` remains untouched.
+
+Next: verify the new confidence-level label test in both CI workflows, then continue the structured-result and option/replay audit with GLM and other model families.
