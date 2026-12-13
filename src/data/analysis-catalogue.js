@@ -48,7 +48,7 @@ export const analysisCatalogue = [
     labelKey: 'categoryModels',
     icon: 'ƒ',
     methods: [
-      { id: 'regression', terms: ['linear model', 'predict', 'slope', 'least squares', '回帰', '予測', '説明変数', '最小二乗'] },
+      { id: 'regression', terms: ['linear model', 'predict', 'slope', 'least squares', 'ordinal logistic regression', 'ordered logit', 'cumulative link model', 'polr', '順序ロジスティック回帰', '回帰', '予測', '説明変数', '最小二乗'] },
       { id: 'glm', terms: ['generalized linear model', 'logistic regression', 'poisson regression', 'binomial', 'logit', '一般化線形モデル', 'ロジスティック回帰', 'ポアソン回帰'] },
       { id: 'meta', terms: ['meta-analysis', 'meta analysis', 'random effects', 'fixed effect', 'forest plot', 'funnel plot', 'メタ解析', 'メタアナリシス', 'フォレストプロット'] },
       { id: 'meta-regression', terms: ['meta-regression', 'meta regression', 'moderator analysis', 'study-level moderator', 'メタ回帰', 'メタ回帰分析', 'モデレーター'] },
