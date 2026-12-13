@@ -585,7 +585,7 @@ const numericVariables = computed(() => dataset.value.variables.filter((v) => ['
 const cumincStatusLevels = computed(() => {
   const status = dataset.value.variables.find((variable) => variable.id === cumincStatusVariable.value);
   if (!status) return [];
-  return [...new Set(dataset.value.rows.map((row) => row[status.name]).filter((value) => value !== null && value !== undefined && value !== '').map((value) => String(value)))];
+  return [...new Set(dataset.value.rows.map((row) => row[status.name]).filter((value) => value !== null && value !== undefined && value !== '' && !(typeof value === 'number' && Number.isNaN(value))).map((value) => String(value)))];
 });
 watch(cumincStatusLevels, (levels) => {
   if (!levels.includes(String(cumincCencode.value))) cumincCencode.value = levels.includes('0') ? '0' : (levels[0] || '');
@@ -2587,7 +2587,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const grouping = executionDataset.variables.find((variable) => variable.id === getOption('cumincGroupVariable'));
       const strata = executionDataset.variables.find((variable) => variable.id === getOption('cumincStrataVariable'));
       if (!time || !status || !['number', 'integer'].includes(time.type)) throw new Error(t('survivalNeedsTimeStatus'));
-      const invalidTime = executionDataset.rows.some((row) => row[time.name] !== null && row[time.name] !== '' && (!Number.isFinite(Number(row[time.name])) || Number(row[time.name]) < 0));
+      const invalidTime = executionDataset.rows.some((row) => row[time.name] !== null && row[time.name] !== '' && !Number.isNaN(Number(row[time.name])) && (!Number.isFinite(Number(row[time.name])) || Number(row[time.name]) < 0));
       if (invalidTime) throw new Error(t('cumincTimeInvalid'));
       const valid = executionDataset.rows.filter((row) => {
         const timeValue = row[time.name];
