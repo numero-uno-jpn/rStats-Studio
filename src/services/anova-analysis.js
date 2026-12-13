@@ -30,20 +30,14 @@ function compareLabels(a, b) {
   return left < right ? -1 : left > right ? 1 : 0;
 }
 
-function summarize(values) {
-  let n = 0;
-  let mean = 0;
-  let sumSquares = 0;
-  for (const value of values) {
-    n += 1;
-    const delta = value - mean;
-    mean += delta / n;
-    sumSquares += delta * (value - mean);
+function summarize(values, descriptive) {
+  if (typeof descriptive?.mean !== 'function' || typeof descriptive?.sd !== 'function') {
+    throw new TypeError('rStats.js descriptive APIs are unavailable.');
   }
   return {
-    n,
-    mean,
-    sd: Math.sqrt(Math.max(0, sumSquares) / (n - 1)),
+    n: values.length,
+    mean: descriptive.mean(values),
+    sd: descriptive.sd(values),
   };
 }
 
@@ -70,7 +64,7 @@ export function runAnovaAnalysis({
   groups,
   varEqual = false,
   postHoc = 'games-howell',
-}, tests, translate = (key) => key) {
+}, tests, translate = (key) => key, descriptive) {
   if (typeof tests?.onewayTest !== 'function') throw new TypeError(translate('anovaApiUnavailable'));
   if (!Array.isArray(values) || !Array.isArray(groups) || values.length !== groups.length) {
     throw new RangeError(translate('anovaRowsMismatch'));
@@ -120,7 +114,7 @@ export function runAnovaAnalysis({
 
   const groupSummary = labels.map((label) => ({
     group: String(label),
-    ...summarize(groupedValues.get(label)),
+    ...summarize(groupedValues.get(label), descriptive),
   }));
   const valuesResult = tests.onewayTest(cleanValues, cleanGroups, { varEqual: Boolean(varEqual) });
   let postHocResult = null;
