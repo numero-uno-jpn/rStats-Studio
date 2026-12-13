@@ -679,7 +679,7 @@ test('survival analysis fits Kaplan–Meier curves and renders confidence bands 
   await expect(summary.locator('tbody tr')).toHaveCount(2);
   await expect(summary).toContainText('Median');
   await expect(summary).toContainText('Restricted mean');
-  const comparison = plot.locator('.survival-comparison');
+  const comparison = page.locator('.survival-comparison');
   await expect(comparison).toBeVisible();
   await expect(comparison.locator('.survival-comparison-table tbody tr')).toHaveCount(2);
   await expect(comparison).toContainText('Log-rank test');
