@@ -1034,7 +1034,7 @@ function applyDatasetDefaults(imported) {
   multivariateKmeansX.value = numeric[0]?.id ?? '';
   multivariateKmeansY.value = numeric[1]?.id ?? numeric[0]?.id ?? '';
   multivariateResponses.value = numeric.slice(0, 2).map((variable) => variable.id);
-  const predictorDefaults = dataset.variables.filter((variable) => !numeric.some((item) => item.id === variable.id) && variable.role !== 'id');
+  const predictorDefaults = imported.variables.filter((variable) => !numeric.some((item) => item.id === variable.id) && variable.role !== 'id');
   multivariatePredictors.value = predictorDefaults.slice(0, 1).map((variable) => variable.id);
   outcomeVariable.value = numeric[0]?.id ?? '';
   predictorVariable.value = numeric[1]?.id ?? numeric[0]?.id ?? '';
