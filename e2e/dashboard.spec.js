@@ -238,8 +238,8 @@ test('analysis results preserve native localized rStats.js formatter output', as
   const reportInput = page.locator('.analysis-report-input-panel');
   await expect(reportInput).toContainText('Clinical study sample');
   await expect(reportInput).toContainText('24');
-  await expect(reportInput).toContainText('Group');
-  await expect(reportInput).toContainText('Score');
+  await expect(reportInput).toContainText('Treatment group');
+  await expect(reportInput).toContainText('Outcome score');
   await page.evaluate(() => {
     window.__printRequested = false;
     window.print = () => { window.__printRequested = true; };
