@@ -451,7 +451,12 @@ let pendingNotebookRecalculationIds = [];
 let backgroundQueueRunning = false;
 let activeBackgroundRecordId = null;
 const notebookRecalcStateText = ref('');
-function refreshNotebookRecalcState(lastAction = '') {
+const notebookRecalcTrace = ref([]);
+function refreshNotebookRecalcState(lastAction = '', details = {}) {
+  notebookRecalcTrace.value = [
+    ...notebookRecalcTrace.value.slice(-24),
+    { action: lastAction, ...details, sequence: backgroundExecutionSequence },
+  ];
   notebookRecalcStateText.value = JSON.stringify({
     lastAction,
     running: backgroundQueueRunning,
@@ -459,6 +464,7 @@ function refreshNotebookRecalcState(lastAction = '') {
     pendingIds: [...pendingNotebookRecalculationIds],
     analysisStatus: analysisStatus.value,
     backgroundExecutionSequence,
+    events: notebookRecalcTrace.value,
   });
 }
 refreshNotebookRecalcState('initialized');
@@ -601,10 +607,16 @@ function commitDatasetChange(nextDataset, { recordHistory = true, historyGroup =
     backgroundExecutionSequence += 1;
     activeBackgroundRecordId = null;
     pendingNotebookRecalculationIds = [];
+    refreshNotebookRecalcState('dataset-replaced', { previousId: previous.id, nextId: nextDataset.id, previousRevision: previous.revision, nextRevision });
   } else {
     const recalculableIds = invalidated.affectedIds.filter((id) =>
       analysisHistory.value.some((record) => record.id === id && record.datasetId === nextDataset.id && !record.fixed),
     );
+    refreshNotebookRecalcState('dataset-change', {
+      previousId: previous.id, nextId: nextDataset.id, previousRevision: previous.revision, nextRevision,
+      rowSetChanged: rowDiff.rowSetChanged, changedRowIds: rowDiff.changedRowIds || [],
+      affectedIds: invalidated.affectedIds, recalculableIds,
+    });
     enqueueNotebookRecalculations(recalculableIds);
   }
 }
@@ -1354,6 +1366,9 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
     analysisStatus.value = 'running';
     analysisError.value = '';
   }
+  if (background) refreshNotebookRecalcState('run-start', {
+    id: targetRecordId, section: executionSection, datasetId: executionDataset.id, revision: startingDatasetRevision,
+  });
   if (targetRecordId) {
     const previousBlock = analysisHistory.value.find((record) => record.id === targetRecordId);
     const statusBeforeRun = previousBlock?.status === 'running'
@@ -2244,6 +2259,10 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
         ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatCoxphSummary(result.values, code)]))
         : Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(result.values, code)]));
     if (!isCurrentExecution()) {
+      if (background) refreshNotebookRecalcState('run-aborted', {
+        id: targetRecordId, recordStatus: analysisHistory.value.find((record) => record.id === targetRecordId)?.status,
+        datasetRevision: dataset.value.revision, executionId,
+      });
       if (!background && executionId === analysisExecutionSequence) {
         analysisError.value = notebookCopy.value.changedDuringRun;
         analysisStatus.value = 'error';
@@ -2314,6 +2333,9 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
       analysisResult.value = analysisHistory.value.find((item) => item.id === record.id) || record;
     }
     if (!background) analysisStatus.value = 'done';
+    if (background) refreshNotebookRecalcState('run-success', {
+      id: record.id, resultRevision: record.resultRevision, datasetRevision: dataset.value.revision,
+    });
   } catch (error) {
     if (background ? executionId !== backgroundExecutionSequence : executionId !== analysisExecutionSequence) return;
     const currentTarget = targetRecordId ? analysisHistory.value.find((record) => record.id === targetRecordId) : null;
@@ -2323,6 +2345,10 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
     if (!background) {
       analysisError.value = inputsChanged ? notebookCopy.value.changedDuringRun : (error.message || String(error));
     }
+    if (background) refreshNotebookRecalcState('run-error', {
+      id: targetRecordId, error: error.message || String(error), inputsChanged,
+      recordStatus: currentTarget?.status, datasetRevision: dataset.value.revision, startingDatasetRevision,
+    });
     if (targetRecordId && currentTarget) {
       analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
         status: inputsChanged ? 'stale' : 'error',
@@ -2342,7 +2368,7 @@ function interruptBackgroundExecution() {
   backgroundExecutionSequence += 1;
   const id = activeBackgroundRecordId;
   if (!id) {
-    refreshNotebookRecalcState('interrupt-without-active');
+    refreshNotebookRecalcState('interrupt-without-active', { analysisStatus: analysisStatus.value });
     return;
   }
   const block = analysisHistory.value.find((record) => record.id === id);
@@ -2357,12 +2383,12 @@ function interruptBackgroundExecution() {
   }
   pendingNotebookRecalculationIds = mergeRecalculationQueue(pendingNotebookRecalculationIds, [id]);
   activeBackgroundRecordId = null;
-  refreshNotebookRecalcState('interrupt');
+  refreshNotebookRecalcState('interrupt', { id, status: block?.status, analysisStatus: analysisStatus.value });
 }
 function enqueueNotebookRecalculations(ids) {
   if (!ids?.length) return;
   pendingNotebookRecalculationIds = mergeRecalculationQueue(pendingNotebookRecalculationIds, ids);
-  refreshNotebookRecalcState('enqueue');
+  refreshNotebookRecalcState('enqueue', { ids: [...ids], analysisStatus: analysisStatus.value });
   if (!backgroundQueueRunning && analysisStatus.value !== 'running') void drainNotebookRecalculationQueue();
 }
 // Treat persisted or newly invalidated stale blocks as the source of truth for
@@ -2378,19 +2404,19 @@ watch(
 );
 async function drainNotebookRecalculationQueue() {
   if (backgroundQueueRunning || analysisStatus.value === 'running') {
-    refreshNotebookRecalcState('drain-skipped');
+    refreshNotebookRecalcState('drain-skipped', { pendingIds: [...pendingNotebookRecalculationIds], analysisStatus: analysisStatus.value, alreadyRunning: backgroundQueueRunning });
     return;
   }
   backgroundQueueRunning = true;
-  refreshNotebookRecalcState('drain-start');
+  refreshNotebookRecalcState('drain-start', { pendingIds: [...pendingNotebookRecalculationIds], analysisStatus: analysisStatus.value });
   try {
     while (pendingNotebookRecalculationIds.length && analysisStatus.value !== 'running') {
       const id = pendingNotebookRecalculationIds.shift();
       const block = analysisHistory.value.find((record) => record.id === id);
-      refreshNotebookRecalcState('dequeue');
+      refreshNotebookRecalcState('dequeue', { id, blockStatus: block?.status, fixed: block?.fixed, datasetId: block?.datasetId });
       if (!block || block.fixed || block.status !== 'stale') continue;
       activeBackgroundRecordId = id;
-      refreshNotebookRecalcState('active');
+      refreshNotebookRecalcState('active', { id, datasetId: block.datasetId, revision: dataset.value.revision });
       try {
         await runAnalysis({ targetRecordId: id, background: true });
       } catch (error) {
@@ -2402,12 +2428,12 @@ async function drainNotebookRecalculationQueue() {
         }
       } finally {
         if (activeBackgroundRecordId === id) activeBackgroundRecordId = null;
-        refreshNotebookRecalcState('active-finished');
+        refreshNotebookRecalcState('active-finished', { id, status: analysisHistory.value.find((record) => record.id === id)?.status });
       }
     }
   } finally {
     backgroundQueueRunning = false;
-    refreshNotebookRecalcState('drain-finished');
+    refreshNotebookRecalcState('drain-finished', { pendingIds: [...pendingNotebookRecalculationIds], analysisStatus: analysisStatus.value });
     if (pendingNotebookRecalculationIds.length && analysisStatus.value !== 'running') {
       void drainNotebookRecalculationQueue();
     }
