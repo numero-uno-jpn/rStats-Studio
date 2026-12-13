@@ -83,3 +83,33 @@ test('audit log append is immutable and retains only the configured newest entri
   assert.equal(original.length, 1);
   assert.deepEqual(result.map((entry) => entry.id), ['two']);
 });
+
+
+test('precomputed worksheet diffs restrict detailed audit work to changed rows and columns', () => {
+  const after = structuredClone(before);
+  after.rows[0].score = 12;
+  after.rows[1].group = 'C';
+  const entry = createDatasetAuditEntry(before, after, {
+    rowDiff: { unknown: false, changedRowIds: ['r1'], changedColumnIds: ['v1'] },
+    metadataDiff: { unknown: false, changedMetadataIds: [] },
+  });
+  assert.deepEqual(entry.changes.filter((change) => change.type === 'cell'), [{
+    type: 'cell', rowId: 'r1', variableId: 'v1', variableName: 'score', before: 10, after: 12,
+  }]);
+});
+
+test('variable renames do not create false cell edits when audit uses worksheet diffs', () => {
+  const after = structuredClone(before);
+  after.variables[0].name = 'score_total';
+  after.rows = after.rows.map((row) => {
+    const next = { ...row, score_total: row.score };
+    delete next.score;
+    return next;
+  });
+  const entry = createDatasetAuditEntry(before, after, {
+    rowDiff: { unknown: false, changedRowIds: ['r1', 'r2'], changedColumnIds: ['v1'] },
+    metadataDiff: { unknown: false, changedMetadataIds: ['v1'] },
+  });
+  assert.ok(entry.changes.some((change) => change.type === 'variable-metadata' && change.field === 'name'));
+  assert.equal(entry.changes.filter((change) => change.type === 'cell').length, 0);
+});
