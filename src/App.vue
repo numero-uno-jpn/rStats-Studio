@@ -2233,6 +2233,7 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
           dependencies,
           datasetId: executionDataset.id,
           status: 'latest',
+          fixedAtRevision: existing?.fixed ? dataset.value.revision : null,
           staleRevision: null,
           result,
         }
@@ -2243,6 +2244,8 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
           dependencies,
           datasetId: executionDataset.id,
           status: 'latest',
+          fixed: false,
+          fixedAtRevision: null,
           result,
         };
     if (existing) {
@@ -2336,7 +2339,6 @@ function toggleNotebookFixed(record = analysisResult.value) {
   if (!record || record.status === 'running') return;
   const fixed = !record.fixed;
   const current = analysisHistory.value.find((item) => item.id === record.id) || record;
-  const inputRevision = current.inputRevision ?? current.revision;
   const resultRevision = current.resultRevision ?? current.revision;
   const datasetMatches = current.datasetId === dataset.value.id;
   const needsRefresh = !fixed && (!datasetMatches || resultRevision !== dataset.value.revision);
