@@ -2125,3 +2125,11 @@ Next: audit the complete survival API surface in the Studio catalogue and ensure
 2. Audit remaining rStats.js plot-data APIs and integrate high-value ROC/calibration, residual diagnostics, distribution and multivariate charts.
 3. Review Notebook snapshot/replay for all newly added statistical options and ensure data-version provenance is visible.
 4. Run an option-coverage audit against rStats.js API signatures; Studio must not calculate statistics itself.
+
+## 2026-12-13 — エンジン版差分の再確認と次段階の安全策
+
+- 作業再開時にGitHub上のrStats.js公開リポジトリを確認したところ、現行mainのpackage.jsonは `@numero-uno-jpn/rstats@1.44.3`。Studioのpackage.jsonは `1.44.0` に固定されている。
+- これは直ちに更新すべきという意味ではない。StudioのAPIメタデータ生成・実行adapter・統計ワークフローは1.44.0を前提に検証されているため、無検証の依存更新は禁止する。
+- 次のエンジン更新作業では、1.44.0→1.44.3の公開API・型宣言・plot-data API・結果構造の差分を監査し、互換性テストとNotebook再実行テストを通してから更新する。
+- 現行Studioの管理図・Bland–Altman・生存曲線・回帰診断等の描画はrStats.jsの結果/plot-dataを描画レイヤーへ渡す構造を維持する。Studio側に統計計算を追加しない。
+- PR #1はDraft維持、mainへの変更・マージなし。
