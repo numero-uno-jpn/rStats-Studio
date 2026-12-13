@@ -1351,6 +1351,8 @@ test('versioned project export and import preserve the complete dataset and Note
   expect(project.dataset.variables.length).toBeGreaterThan(0);
   expect(project.notebook).toHaveLength(1);
   expect(project.notebook[0].engineVersion).toBe('1.44.0');
+  expect(project.notebook[0].inputSnapshot.schemaVersion).toBe(1);
+  expect(project.notebook[0].inputSnapshot.dataset.rows).toHaveLength(24);
   expect(project.datasetHistory.redo).toHaveLength(1);
 
   await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
