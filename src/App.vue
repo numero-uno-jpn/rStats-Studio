@@ -945,7 +945,7 @@ function loadLocal() {
     if (Array.isArray(project.notebook)) analysisHistory.value = project.notebook;
     if (supportedLocales.some((item) => item.code === project.preferences.locale)) setLocale(project.preferences.locale);
   } catch {
-    try { localStorage.removeItem('rStatsStudioProject'); } catch { /* Storage may be blocked. */ }
+    // Keep the stored file intact: a newer schema may become readable after an app upgrade.
   }
 }
 function formulaAlias(variable) {
