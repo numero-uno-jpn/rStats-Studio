@@ -101,3 +101,33 @@ test('malformed project structures and duplicate stable identifiers are rejected
     format: PROJECT_FORMAT, schemaVersion: PROJECT_SCHEMA_VERSION, dataset: {}, notebook: [],
   }), /variables and rows/);
 });
+
+
+test('project snapshots preserve the append-only dataset audit log independently of Undo/Redo', () => {
+  const datasetAudit = [{
+    id: 'audit-1', action: 'edit', timestamp: 1234, datasetId: dataset.id,
+    fromRevision: 1, toRevision: 2, beforeDataset: { id: dataset.id, rowCount: 1 },
+    afterDataset: { id: dataset.id, rowCount: 1 }, summary: { changedRows: 1 },
+    totalChanges: 1, truncated: false,
+    changes: [{ type: 'cell', rowId: 'row-1', variableId: 'age', before: 41, after: 42 }],
+  }];
+  const snapshot = createProjectSnapshot(dataset, [], { datasetAudit });
+  const restored = parseProjectSnapshot(snapshot);
+  assert.deepEqual(restored.datasetAudit, datasetAudit);
+  restored.datasetAudit[0].changes[0].after = 99;
+  assert.equal(datasetAudit[0].changes[0].after, 42);
+});
+
+test('project snapshots reject malformed dataset audit records and changes', () => {
+  assert.throws(() => createProjectSnapshot(dataset, [], {
+    datasetAudit: [{ id: 'bad', action: 'edit', timestamp: 1, changes: [], totalChanges: -1 }],
+  }), /audit entries are malformed/);
+  assert.throws(() => createProjectSnapshot(dataset, [], {
+    datasetAudit: [{ id: 'bad', action: 'edit', timestamp: 1, changes: [{ before: 1 }], totalChanges: 1 }],
+  }), /audit changes are malformed/);
+});
+
+test('legacy project migration initializes an empty dataset audit log', () => {
+  const restored = parseProjectSnapshot({ ...dataset, notebook: [] });
+  assert.deepEqual(restored.datasetAudit, []);
+});
