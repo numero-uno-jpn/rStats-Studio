@@ -210,6 +210,7 @@ const anovaVarEqual = ref(false);
 const anovaPostHoc = ref('games-howell');
 const correlationMethod = ref('pearson');
 const regressionConfidence = ref(0.95);
+const regressionFormula = ref('');
 const regressionIntercept = ref(true);
 const correlationAlternative = ref('two.sided');
 const correlationConfidence = ref(0.95);
@@ -250,6 +251,7 @@ const analysisOptionRefs = {
   groupVariable,
   predictorVariable,
   regressionConfidence,
+  regressionFormula,
   regressionIntercept,
   survivalTimeVariable,
   survivalStatusVariable,
@@ -1462,8 +1464,12 @@ function formatNumber(value) {
 function regressionCoefficientRows(fit, confidenceInterval, variables) {
   let tableIndex = 0;
   return (fit.coefNames || []).map((term, index) => {
-    const variable = variables?.[Number(term.slice(1)) - 1];
-    const name = term === '(Intercept)' ? term : (variable?.label || variable?.name || term);
+    const match = /^v(\\d+)(.*)$/.exec(term);
+    const variable = match ? variables?.[Number(match[1]) - 1] : null;
+    const suffix = match?.[2] || '';
+    const name = term === '(Intercept)' ? term : variable
+      ? (variable.label || variable.name) + (suffix ? ' (' + suffix + ')' : '')
+      : term;
     if (!Number.isFinite(fit.coefficients?.[index])) {
       return { name, term, aliased: true, estimate: null, stdError: null, tValue: null, pValue: null };
     }
@@ -1673,10 +1679,13 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       } else {
         const confidenceLevel = Number(getOption('regressionConfidence'));
         if (!(confidenceLevel > 0 && confidenceLevel < 1)) throw new Error(t('regressionConfidenceInvalid'));
-        const values = rs.lm(y + ' ~ ' + x, data, { intercept: getOption('regressionIntercept') });
+        const customFormula = String(getOption('regressionFormula') || '').trim();
+        const formula = customFormula || (y + ' ~ ' + x);
+        const lmOptions = customFormula ? {} : { intercept: getOption('regressionIntercept') };
+        const values = rs.lm(formula, data, lmOptions);
         const confidenceInterval = api.tests.confint(values, { level: confidenceLevel });
         const plotApi = await loadRStatsPlot();
-        result = { kind: 'regression', values, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
+        result = { kind: 'regression', values, formula, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
       }
     } else if (executionSection === 'ets') {
       const valueVariable = executionDataset.variables.find((v) => v.id === getOption('etsValueVariable'));
@@ -3440,7 +3449,8 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="regression-confidence">{{ t('regressionConfidence') }}</label><input id="regression-confidence" v-model.number="regressionConfidence" type="number" min="0.001" max="0.999" step="any"></div>
-          <label class="checkbox-field"><input id="regression-intercept" v-model="regressionIntercept" type="checkbox"> {{ t('regressionIntercept') }}</label>
+          <label class="checkbox-field"><input id="regression-intercept" v-model="regressionIntercept" type="checkbox" :disabled="Boolean(regressionFormula.trim())"> {{ t('regressionIntercept') }}</label>
+          <div class="form-field"><label for="regression-formula">{{ t('formula') }}</label><textarea id="regression-formula" v-model="regressionFormula" rows="3" spellcheck="false"></textarea><small>{{ t('regressionFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="(v, index) in dataset.variables" :key="v.id">v{{ index + 1 }} = {{ v.label || v.name }}</span></div></div>
         </template>
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
         <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','stationarity','decomposition','tscv','forecast-comparison','spectral-analysis','ets','arima','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
