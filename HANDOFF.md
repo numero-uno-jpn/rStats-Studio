@@ -1559,3 +1559,26 @@ Branch remains work/vue3-dashboard-foundation. PR #1 remains Draft/open/unmerged
 1. Verify latest CI including Playwright. Fix any failing UI tests or app issues; do not merely weaken assertions.
 2. After nonparametric workflows pass, continue the roadmap with survival or meta-analysis coverage based on the next unfinished plan milestone. Inspect current implementation and the pinned engine's options first.
 3. Keep this handoff and PROGRESS.md current. Do not merge PR #1.
+
+
+## Phase 6 provenance handoff — 2026-12-13
+
+Current branch remains work/vue3-dashboard-foundation; PR #1 is Draft/open/unmerged. Do not merge or write to main.
+
+### Provenance changes
+- src/services/rstats.js exports RSTATS_ENGINE_NAME='rStats.js', RSTATS_ENGINE_VERSION='1.44.0', STUDIO_VERSION='0.2.0'. tests/engine-provenance.test.js verifies both versions against package.json.
+- Each Notebook analysis record stores engineName, engineVersion, studioVersion, execution locale, datasetId, inputRevision, resultRevision, options, dependencies, and createdAt/updatedAt timestamps.
+- Notebook reruns update the provenance fields through replaceNotebookBlock; its allowlist was extended and tests/notebook.test.js verifies preservation.
+- Results panel shows engine, Studio version, dataset revision, timestamp, and execution locale. JSON download contains structured results and metadata; clipboard copy remains formatted localized output.
+- Updated UI_SPECIFICATION.ja.md and DEVELOPMENT_PLAN.md. Remaining Phase 6 work: random seed capture only after a seed contract exists; project-wide portable snapshots/schema migrations; saved result vs current-engine rerun comparisons; richer output exports.
+
+### Latest CI
+- Latest code commit before documentation: d5998dcf03607e9bdc463247fdaead26f01f5c1b. Progress checkpoint: 08a1959b8900356c43f193a4ecf03fb9a9615082.
+- Push run 49068749130 passed npm tests, Vite build, and dist/index.html check; Playwright was running when this note was written. PR run 49068754922 was also in progress.
+- Earlier run 49067912157 had 79 browser tests passing and one failure only because an E2E assertion checked the label text '正確法' instead of the selected option text; this is fixed by asserting the exact option. Latest run must verify this and provenance assertions.
+
+### Next actions
+1. Inspect latest head SHA and both push/pull_request workflows; verify Playwright including provenance, correlation, Wilcoxon, and Kruskal post-hoc E2E tests. Confirm push Pages deployment/artifact.
+2. If green, continue Phase 6: make a portable reproducibility export containing the exact analysis options, provenance, and minimal required input columns/rows; define safe versioned project schema/migration behavior before expanding persistence.
+3. Then implement saved-result/current-engine rerun comparison so engine upgrades cannot silently replace historical outputs.
+4. Keep progress and handoff current; do not merge PR #1.
