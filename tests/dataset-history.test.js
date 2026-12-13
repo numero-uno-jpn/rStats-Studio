@@ -67,3 +67,19 @@ test('separate worksheet edits outside the coalescing window remain distinct', (
   history = recordDatasetChange(history, { revision: 1 }, { revision: 2 }, { group: 'worksheet', now: 1500 });
   assert.equal(history.undo.length, 2);
 });
+
+
+test('coalesced transaction summaries union changed identifiers', () => {
+  let history = recordDatasetChange({}, { revision: 0 }, { revision: 1 }, {
+    group: 'worksheet', now: 1000,
+    summary: { changedRowIds: ['r1'], changedColumnIds: ['x'], changedRows: 1, changedColumns: 1 },
+  });
+  history = recordDatasetChange(history, { revision: 1 }, { revision: 2 }, {
+    group: 'worksheet', now: 1100,
+    summary: { changedRowIds: ['r1', 'r2'], changedColumnIds: ['y'], changedRows: 2, changedColumns: 1 },
+  });
+  assert.deepEqual(history.undo[0].summary.changedRowIds, ['r1', 'r2']);
+  assert.deepEqual(history.undo[0].summary.changedColumnIds, ['x', 'y']);
+  assert.equal(history.undo[0].summary.changedRows, 2);
+  assert.equal(history.undo[0].summary.changedColumns, 2);
+});
