@@ -101,6 +101,13 @@ const glmPredictorVariables = ref(['age']);
 const glmFamily = ref('gaussian');
 const glmLink = ref('identity');
 const glmFormula = ref('v4 ~ v3');
+const glmWeights = ref('');
+const glmOffset = ref('');
+const glmNaAction = ref('omit');
+const glmStart = ref('');
+const glmEpsilon = ref(1e-8);
+const glmMaxit = ref(25);
+const glmFactorContrast = ref('contr.treatment');
 const metaEffectVariable = ref('');
 const metaSeVariable = ref('');
 const metaStudyVariable = ref('');
@@ -327,6 +334,13 @@ const analysisOptionRefs = {
   glmFamily,
   glmLink,
   glmFormula,
+  glmWeights,
+  glmOffset,
+  glmNaAction,
+  glmStart,
+  glmEpsilon,
+  glmMaxit,
+  glmFactorContrast,
   metaEffectVariable,
   metaSeVariable,
   metaStudyVariable,
@@ -2582,8 +2596,30 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       if (['poisson', 'quasipoisson'].includes(getOption('glmFamily')) && observed.some((value) => value < 0 || !Number.isInteger(value))) throw new Error(t('glmCountRequired'));
       if (['Gamma', 'inverse.gaussian'].includes(getOption('glmFamily')) && observed.some((value) => value <= 0)) throw new Error(t('glmPositiveRequired'));
       if (!getOption('glmFormula').trim()) throw new Error(t('glmFormulaRequired'));
-      const { data } = toAnalysisData(executionDataset);
-      const fit = rs.glm(getOption('glmFormula'), data, { family: getOption('glmFamily'), link: getOption('glmLink'), naAction: 'omit' });
+      const { data, keyFor: analysisKeyFor } = toAnalysisData(executionDataset);
+      const startText = String(getOption('glmStart') || '').trim();
+      const start = startText ? startText.split(/[;,\\s]+/).filter(Boolean).map(Number) : undefined;
+      if (start && start.some((value) => !Number.isFinite(value))) throw new Error(t('glmStartInvalid'));
+      const epsilon = Number(getOption('glmEpsilon'));
+      const maxit = Number(getOption('glmMaxit'));
+      if (!(epsilon > 0 && Number.isFinite(epsilon))) throw new Error(t('glmEpsilonInvalid'));
+      if (!(Number.isInteger(maxit) && maxit > 0)) throw new Error(t('glmMaxitInvalid'));
+      const contrasts = {};
+      if (getOption('glmFactorContrast')) {
+        for (const variable of executionDataset.variables) {
+          if (variable.id !== response.id && (['factor', 'text'].includes(variable.type) || ['nominal', 'ordinal'].includes(variable.role))) {
+            const alias = analysisKeyFor(variable.id);
+            if (getOption('glmFormula').includes(alias)) contrasts[alias] = getOption('glmFactorContrast');
+          }
+        }
+      }
+      const glmOptions = {
+        family: getOption('glmFamily'), link: getOption('glmLink'), naAction: getOption('glmNaAction'), epsilon, maxit,
+        ...(getOption('glmWeights') ? { weights: analysisKeyFor(getOption('glmWeights')) } : {}),
+        ...(getOption('glmOffset') ? { offset: analysisKeyFor(getOption('glmOffset')) } : {}),
+        ...(start ? { start } : {}), ...(Object.keys(contrasts).length ? { contrasts } : {}),
+      };
+      const fit = rs.glm(getOption('glmFormula'), data, glmOptions);
       const summary = rs.glmSummary(fit);
       result = { kind: 'glm', values: summary, fit, formatted: formatGlmSummary(fit, summary, locale.value) };
     } else if (executionSection === 'cuminc') {
@@ -3780,6 +3816,15 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <div class="form-field"><label for="glm-link">{{ t('glmLink') }}</label><select id="glm-link" v-model="glmLink"><option v-for="link in glmLinkChoices" :key="link" :value="link">{{ link }}</option></select></div>
           <button type="button" class="secondary-button" @click="buildGlmFormula">{{ t('glmBuildFormula') }}</button>
           <div class="form-field"><label for="glm-formula">{{ t('formula') }}</label><textarea id="glm-formula" v-model="glmFormula" rows="3" spellcheck="false"></textarea><small>{{ t('glmFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="(v, index) in dataset.variables" :key="v.id">v{{ index + 1 }} = {{ v.name }}</span></div></div>
+          <details class="advanced-options"><summary>{{ t('glmAdvanced') }}</summary>
+            <div class="form-field"><label for="glm-weights">{{ t('regressionWeights') }}</label><select id="glm-weights" v-model="glmWeights"><option value="">{{ t('none') }}</option><option v-for="v in numericVariables.filter(v => v.id !== glmResponseVariable)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
+            <div class="form-field"><label for="glm-offset">{{ t('glmOffset') }}</label><select id="glm-offset" v-model="glmOffset"><option value="">{{ t('none') }}</option><option v-for="v in numericVariables.filter(v => v.id !== glmResponseVariable)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
+            <div class="form-field"><label for="glm-na-action">{{ t('regressionNaAction') }}</label><select id="glm-na-action" v-model="glmNaAction"><option value="omit">omit</option><option value="exclude">exclude</option><option value="fail">fail</option></select><small>{{ t('regressionNaActionHint') }}</small></div>
+            <div class="form-field"><label for="glm-contrast">{{ t('glmContrasts') }}</label><select id="glm-contrast" v-model="glmFactorContrast"><option value="contr.treatment">contr.treatment</option><option value="contr.sum">contr.sum</option><option value="contr.helmert">contr.helmert</option></select></div>
+            <div class="form-field"><label for="glm-start">{{ t('glmStart') }}</label><input id="glm-start" v-model="glmStart" type="text" placeholder="0, 0.1, -0.2"></div>
+            <div class="form-field"><label for="glm-epsilon">{{ t('glmEpsilon') }}</label><input id="glm-epsilon" v-model.number="glmEpsilon" type="number" min="0.000000000001" step="any"></div>
+            <div class="form-field"><label for="glm-maxit">{{ t('glmMaxit') }}</label><input id="glm-maxit" v-model.number="glmMaxit" type="number" min="1" step="1"></div>
+          </details>
         </template>
         <template v-else-if="section==='cuminc'">
           <div class="form-field"><label for="cuminc-time-variable">{{ t('survivalTime') }}</label><select id="cuminc-time-variable" v-model="cumincTimeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
