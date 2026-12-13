@@ -970,6 +970,7 @@ test('GLM exposes quasi and negative-binomial families with engine-defined optio
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('generalized linear model');
   await page.locator('.sidebar').getByRole('button', { name: 'Generalized linear model' }).click();
+  await page.locator('details.advanced-options summary').click();
   await page.locator('#glm-show-confint').uncheck();
   await page.locator('#glm-show-anova').uncheck();
   await page.locator('#glm-family').selectOption('quasi');
