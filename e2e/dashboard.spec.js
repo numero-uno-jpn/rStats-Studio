@@ -1354,8 +1354,8 @@ test('versioned project export and import preserve the complete dataset and Note
   expect(project.datasetHistory.redo).toHaveLength(1);
 
   await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
-  await page.getByRole('button', { name: /Add row/ }).click();
-  await expect(page.locator('.workspace-card')).toContainText('25 rows');
+  await page.getByRole('button', { name: /Add variable/ }).click();
+  await expect(page.locator('.workspace-card')).toContainText('7 Variables');
 
   await page.locator('input[accept=".rstatsproj,.json,application/json"]').setInputFiles({
     name: 'roundtrip.rstatsproj',
@@ -1363,6 +1363,7 @@ test('versioned project export and import preserve the complete dataset and Note
     buffer: Buffer.from(JSON.stringify(project)),
   });
   await expect(page.locator('.workspace-card')).toContainText('24 rows');
+  await expect(page.locator('.workspace-card')).toContainText('6 Variables');
   await page.getByRole('searchbox').fill('descriptive');
   await page.locator('.analysis-method').filter({ hasText: 'Descriptives' }).click();
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
