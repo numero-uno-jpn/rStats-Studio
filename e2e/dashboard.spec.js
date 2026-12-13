@@ -741,9 +741,9 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await page.locator('.sidebar').getByRole('button', { name: 'Cox proportional hazards' }).click();
   await page.locator('#cox-ties').selectOption('breslow');
   await page.locator('#cox-confidence').fill('0.9');
-  await page.locator('label.checkbox-field').filter({ hasText: 'Robust variance' }).locator('input').check();
+  await page.locator('label.checkbox-field').filter({ hasText: 'Use robust (sandwich) variance' }).locator('input').check();
   await page.locator('#cox-zph-transform').selectOption('rank');
-  await page.locator('label.checkbox-field').filter({ hasText: 'Global PH test' }).locator('input').uncheck();
+  await page.locator('label.checkbox-field').filter({ hasText: 'Include global proportional-hazards test' }).locator('input').uncheck();
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Cox model summary', { timeout: 15000 });
   await expect.poll(() => page.evaluate(() => {
@@ -759,6 +759,7 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await expect(page.locator('#cox-ties')).toHaveValue('breslow');
   await expect(page.locator('#cox-confidence')).toHaveValue('0.9');
   await expect(page.locator('#cox-zph-transform')).toHaveValue('rank');
+  await expect(page.locator('label.checkbox-field').filter({ hasText: 'Include global proportional-hazards test' })).toBeVisible();
 });
 
 test('generalized linear model builds a formula and renders coefficients and residual diagnostics', async ({ page }) => {
