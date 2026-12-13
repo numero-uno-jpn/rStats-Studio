@@ -3484,6 +3484,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <div class="form-field"><label for="regression-confidence">{{ t('regressionConfidence') }}</label><input id="regression-confidence" v-model.number="regressionConfidence" type="number" min="0.001" max="0.999" step="any"></div>
           <div class="form-field"><label for="regression-weights">{{ t('regressionWeights') }}</label><select id="regression-weights" v-model="regressionWeights"><option value="">{{ t('none') }}</option><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
           <div class="form-field"><label for="regression-na-action">{{ t('regressionNaAction') }}</label><select id="regression-na-action" v-model="regressionNaAction"><option value="omit">omit</option><option value="exclude">exclude</option><option value="fail">fail</option></select></div>
+          <small class="field-hint">{{ t('regressionNaActionHint') }}</small>
           <div v-if="regressionFactorVariables.length" class="form-field regression-factor-options">
             <strong>{{ t('regressionFactorOptions') }}</strong>
             <div v-for="v in regressionFactorVariables" :key="v.id" class="regression-factor-option">
