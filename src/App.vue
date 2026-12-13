@@ -1656,7 +1656,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const plotData = plotApi.forecastPlotData(values, forecast, { start:1, frequency });
       const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
       result = { kind:'ets', values:fit, forecast, plotData, diagnostics, orderName,
-        randomness: { seed, seedProvided: true, simulationUsed: forecast.variance === undefined, generator: 'rStats.js' },
+        randomness: { seed, seedProvided: true, simulationUsed: !Array.isArray(forecast.variance), generator: 'rStats.js' },
         formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, formatEtsSummary(fit, forecast, code, orderName)])) };
     } else if (executionSection === 'stationarity') {
       const valueVariable=executionDataset.variables.find((v)=>v.id===getOption('stationValueVariable'));
@@ -2073,7 +2073,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const etsRun=methods.find((method)=>method.id==='ets');
       const randomness=etsEnabled?{
         seed:etsSeedValue,seedProvided:true,
-        simulationUsed:Boolean(etsRun?.forecast&&etsRun.forecast.variance===undefined),
+        simulationUsed:Boolean(etsRun?.forecast&&!Array.isArray(etsRun.forecast.variance)),
         generator:'rStats.js',
       }:null;
       const orderName=orderVariable?(orderVariable.label||orderVariable.name):t('arimaWorksheetOrder');
