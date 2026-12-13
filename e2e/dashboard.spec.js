@@ -1102,3 +1102,19 @@ test('dataset changes automatically recalculate only dependent Notebook analyses
   await expect(page.locator('.stale-banner')).toHaveCount(0);
   await expect(page.locator('.rstats-formatted-output')).toBeVisible();
 });
+
+
+test('worksheet edits support bounded undo and redo', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await expect(page.locator('.workspace-card')).toContainText('24 rows');
+  await page.getByRole('button', { name: /Add row/ }).click();
+  await expect(page.locator('.workspace-card')).toContainText('25 rows');
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeEnabled();
+
+  await page.keyboard.press('Control+z');
+  await expect(page.locator('.workspace-card')).toContainText('24 rows');
+  await expect(page.getByRole('button', { name: 'Redo' })).toBeEnabled();
+
+  await page.keyboard.press('Control+Shift+z');
+  await expect(page.locator('.workspace-card')).toContainText('25 rows');
+});
