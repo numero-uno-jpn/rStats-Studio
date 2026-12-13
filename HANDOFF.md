@@ -1632,3 +1632,12 @@ Do not merge PR #1 or push to `main`.
 - PR workflow `49073094459` completed successfully: npm tests, Vite build, and Playwright browser suite.
 - Both CSV-import E2E selectors now explicitly target the CSV input, avoiding strict-mode collisions with the project import input.
 - Phase 6.2 is validated. The next planned milestone is saved-result vs current-engine comparison. Important prerequisite: preserve the exact original analysis input snapshot at execution time; do not attempt to reconstruct it from a later edited dataset. Reruns must never overwrite historical results.
+
+## Phase 6.3 handoff — immutable analysis input snapshots
+
+- `src/services/analysis-input-snapshot.js` captures the execution-time dataset needed to reproduce a Notebook result: stable dataset/revision, selected dependency variables and metadata, every row ID/order, and values. Dataset-wide/unproven dependencies conservatively capture all variables.
+- `runAnalysis` snapshots options and input at the start of execution. The resulting Notebook record stores `inputSnapshot`; `replaceNotebookBlock` permits this field.
+- `analysis-export.js` now prefers the saved input snapshot, so stale results can still be exported reproducibly after the live worksheet changes. It does not attach current worksheet data to old records. Legacy records without snapshots retain conservative behavior.
+- Tests added: `tests/analysis-input-snapshot.test.js`, stale-result export coverage, and an E2E test that changes the worksheet after running T-tests and verifies the downloaded input still contains the original 24 rows.
+- Latest code/test commit: `097ef32c441ab2ab5fd6a3e99ffd87f3b8291143`. Verify CI before continuing.
+- Next: verify snapshots survive background recalculation and versioned project round-trip. Then add current-engine rerun comparison as a separate Notebook record; the original saved result must remain untouched.
