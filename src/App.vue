@@ -114,6 +114,12 @@ const glmEpsilon = ref(1e-8);
 const glmMaxit = ref(25);
 const glmFactorContrast = ref('contr.treatment');
 const glmLevels = ref('');
+const glmShowConfint = ref(true);
+const glmConfidence = ref(0.95);
+const glmConfintTest = ref('LRT');
+const glmShowAnova = ref(true);
+const glmAnovaTest = ref('default');
+const glmDispersion = ref('');
 const blandAltmanXVariable = ref('score');
 const blandAltmanYVariable = ref('followup');
 const blandAltmanTwo = ref(1.96);
@@ -370,6 +376,12 @@ const analysisOptionRefs = {
   glmMaxit,
   glmFactorContrast,
   glmLevels,
+  glmShowConfint,
+  glmConfidence,
+  glmConfintTest,
+  glmShowAnova,
+  glmAnovaTest,
+  glmDispersion,
   blandAltmanXVariable,
   blandAltmanYVariable,
   blandAltmanTwo,
@@ -2724,7 +2736,28 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       };
       const fit = rs.glm(getOption('glmFormula'), data, glmOptions);
       const summary = rs.glmSummary(fit);
-      result = { kind: 'glm', values: summary, fit, formatted: formatGlmSummary(fit, summary, locale.value) };
+      const pivots = fit.qr?.pivot?.slice(0, summary.estimate.length) || summary.estimate.map((_, index) => index);
+      const confidence = Number(getOption('glmConfidence'));
+      if (!(confidence > 0 && confidence < 1)) throw new Error(t('glmConfidenceInvalid'));
+      const dispersionText = String(getOption('glmDispersion') ?? '').trim();
+      const dispersion = dispersionText ? Number(dispersionText) : undefined;
+      if (dispersionText && !(dispersion > 0 && Number.isFinite(dispersion))) throw new Error(t('glmDispersionInvalid'));
+      let confint = null, confintError = '';
+      if (getOption('glmShowConfint')) {
+        try { confint = api.tests.glmConfint(fit, { parm: pivots, level: confidence, test: getOption('glmConfintTest') }); }
+        catch (error) { confintError = error.message || String(error); }
+      }
+      let anova = null, anovaError = '';
+      if (getOption('glmShowAnova')) {
+        try {
+          const anovaOptions = {
+            ...(getOption('glmAnovaTest') === 'default' ? {} : { test: getOption('glmAnovaTest') === 'none' ? false : getOption('glmAnovaTest') }),
+            ...(dispersion === undefined ? {} : { dispersion }),
+          };
+          anova = api.tests.glmAnova(fit, anovaOptions);
+        } catch (error) { anovaError = error.message || String(error); }
+      }
+      result = { kind: 'glm', values: summary, fit, confint, confintError, anova, anovaError, formatted: formatGlmSummary(fit, summary, locale.value) };
     } else if (executionSection === 'cuminc') {
       const time = executionDataset.variables.find((variable) => variable.id === getOption('cumincTimeVariable'));
       const status = executionDataset.variables.find((variable) => variable.id === getOption('cumincStatusVariable'));
@@ -3954,11 +3987,17 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <div class="form-field"><label for="glm-formula">{{ t('formula') }}</label><textarea id="glm-formula" v-model="glmFormula" rows="3" spellcheck="false"></textarea><small>{{ t('glmFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="(v, index) in dataset.variables" :key="v.id">v{{ index + 1 }} = {{ v.name }}</span></div></div>
           <details class="advanced-options"><summary>{{ t('glmAdvanced') }}</summary>
             <div class="form-field"><label for="glm-weights">{{ t('regressionWeights') }}</label><select id="glm-weights" v-model="glmWeights"><option value="">{{ t('none') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== glmResponseVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
-            <div class="form-field"><label for="glm-offset">{{ t('glmOffset') }}</label><select id="glm-offset" v-model="glmOffset"><option value="">{{ t('none') }}</option><option v-for="v in numericVariables.filter(v => v.id !== glmResponseVariable)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
+            <div class="form-field"><label for="glm-offset">{{ t('glmOffset') }}</label><select id="glm-offset" v-model="glmOffset"><option value="">{{ t('none') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== glmResponseVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
             <div class="form-field"><label for="glm-na-action">{{ t('regressionNaAction') }}</label><select id="glm-na-action" v-model="glmNaAction"><option value="omit">omit</option><option value="exclude">exclude</option><option value="fail">fail</option></select><small>{{ t('regressionNaActionHint') }}</small></div>
             <div class="form-field"><label for="glm-contrast">{{ t('glmContrasts') }}</label><select id="glm-contrast" v-model="glmFactorContrast"><option value="contr.treatment">contr.treatment</option><option value="contr.sum">contr.sum</option><option value="contr.helmert">contr.helmert</option></select></div>
             <div class="form-field"><label for="glm-start">{{ t('glmStart') }}</label><input id="glm-start" v-model="glmStart" type="text" placeholder="0, 0.1, -0.2"></div>
             <div class="form-field"><label for="glm-levels">{{ t('glmLevels') }}</label><textarea id="glm-levels" v-model="glmLevels" rows="2" spellcheck="false" placeholder='{"v2":["Control","Treatment"]}'></textarea></div>
+            <label class="inline-option"><input id="glm-show-confint" v-model="glmShowConfint" type="checkbox"> {{ t('glmShowConfint') }}</label>
+            <div v-if="glmShowConfint" class="form-field"><label for="glm-confidence">{{ t('glmConfidence') }}</label><input id="glm-confidence" v-model.number="glmConfidence" type="number" min="0.01" max="0.99" step="0.01"></div>
+            <div v-if="glmShowConfint" class="form-field"><label for="glm-confint-test">{{ t('glmConfintTest') }}</label><select id="glm-confint-test" v-model="glmConfintTest"><option value="LRT">LRT</option><option value="Rao">Rao</option></select></div>
+            <label class="inline-option"><input id="glm-show-anova" v-model="glmShowAnova" type="checkbox"> {{ t('glmShowAnova') }}</label>
+            <div v-if="glmShowAnova" class="form-field"><label for="glm-anova-test">{{ t('glmAnovaTest') }}</label><select id="glm-anova-test" v-model="glmAnovaTest"><option value="default">{{ t('default') }}</option><option value="Chisq">Chisq / LRT</option><option value="Rao">Rao</option><option value="F">F</option><option value="Cp">Cp</option><option value="none">{{ t('none') }}</option></select></div>
+            <div v-if="glmShowAnova" class="form-field"><label for="glm-dispersion">{{ t('glmDispersion') }}</label><input id="glm-dispersion" v-model="glmDispersion" type="number" min="0.000000000001" step="any"></div>
             <div class="form-field"><label for="glm-epsilon">{{ t('glmEpsilon') }}</label><input id="glm-epsilon" v-model.number="glmEpsilon" type="number" min="0.000000000001" step="any"></div>
             <div class="form-field"><label for="glm-maxit">{{ t('glmMaxit') }}</label><input id="glm-maxit" v-model.number="glmMaxit" type="number" min="1" step="1"></div>
           </details>
@@ -4270,7 +4309,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <MetaAnalysisResults v-if="analysisResult.result.kind==='meta'" :fit="analysisResult.result.values" :forest-data="analysisResult.result.forestData" :funnel-data="analysisResult.result.funnelData" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <QualityControlResults v-if="analysisResult.result.kind==='quality-control'" :chart-type="analysisResult.result.chartType" :fit="analysisResult.result.values" :plot-data="analysisResult.result.plotData" :locale="locale" />
           <BlandAltmanResults v-if="analysisResult.result.kind==='bland-altman'" :fit="analysisResult.result.values" :plot-data="analysisResult.result.plotData" :locale="locale" />
-          <GlmResults v-if="analysisResult.result.kind==='glm'" :fit="analysisResult.result.fit" :summary="analysisResult.result.values" :locale="locale" />
+          <GlmResults v-if="analysisResult.result.kind==='glm'" :fit="analysisResult.result.fit" :summary="analysisResult.result.values" :confint="analysisResult.result.confint" :confint-error="analysisResult.result.confintError" :anova="analysisResult.result.anova" :anova-error="analysisResult.result.anovaError" :locale="locale" />
           <CoxphForestPlot v-if="analysisResult.result.kind==='coxph' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :conf-level="analysisResult.result.confLevel" :locale="locale" />
           <CoxphZphDiagnostics v-if="analysisResult.result.kind==='coxph'" :diagnostics="analysisResult.result.phDiagnostics" :error="analysisResult.result.phDiagnosticError" :locale="locale" />
           <SurvivalPlot v-else-if="analysisResult.result.kind==='cuminc' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :fit="analysisResult.result.plotFit" :locale="locale" fun="event" title-key="cumincCurve" x-label-key="survivalTime" y-label-key="cumulativeIncidence" summary-title-key="cumincCurves" :show-censor-hint="false" :show-risk-table="false" :show-summary-counts="false" :show-summary-table="false" :show-confidence-band="false" />
