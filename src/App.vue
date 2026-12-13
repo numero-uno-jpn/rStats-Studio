@@ -2859,6 +2859,8 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMetaSummary(result.values, code, result.exponentiate)]))
       : result.kind === 'glm'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatGlmSummary(result.fit, result.values, code)]))
+      : result.kind === 'cuminc'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatCumincSummary(result.curveSummaries, result.tests, result.timepoints, code)]))
       : result.kind === 'survival'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, ([formatSurvivalSummary(result.values, code, result.confLevel), result.comparison ? formatSurvivalComparison(result.comparison, result.rho, code) : null].filter(Boolean).join('\n\n'))]))
       : result.kind === 'coxph'
