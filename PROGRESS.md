@@ -1940,3 +1940,19 @@ Next: finish the survival-analysis API/option/replay audit (including any remain
 - 次のエンジン更新作業では、1.44.0→1.44.3の公開API・型宣言・plot-data API・結果構造の差分を監査し、互換性テストとNotebook再実行テストを通してから更新する。
 - 現行Studioの管理図・Bland–Altman・生存曲線・回帰診断等の描画はrStats.jsの結果/plot-dataを描画レイヤーへ渡す構造を維持する。Studio側に統計計算を追加しない。
 - PR #1はDraft維持、mainへの変更・マージなし。
+
+## 2026-12-13 — rStats.js plot-data公開面の棚卸し
+
+rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを次の群に整理した。Studio側の搭載有無はカタログ・実装・Notebook再実行を照合して確定すること（エクスポートがあるだけで実装済みと判断しない）。
+
+- 生存/診断精度: `survPlotData`, `cumincPlotData`, `rocPlotData`, `survTableData`, `coxphForestData`
+- メタ解析: `forestPlotData`, `funnelPlotData`, `netgraphData`, `labbePlotData`, `baujatPlotData`
+- 分布/探索: `qqPlotData`, `densityPlotData`, `boxplotData`, `ecdfPlotData`, `histPlotData`
+- 回帰/時系列: `lmDiagnosticsData`, `coefPlotData`, `predictionBandData`, `acfPlotData`, `forecastPlotData`
+- 多変量: `dendrogramData`, `biplotData`
+- 推定周辺平均/順序回帰: `emmipData`, `emmPlotData`, `ordinalProbData`
+- 品質管理: `blandAltmanPlotData`, `qccPlotData`, `cusumPlotData`, `ewmaPlotData`
+
+優先監査対象はROC曲線、予測帯、係数プロット、分布図（QQ/density/box/ECDF/hist）、多変量（biplot/dendrogram）、推定周辺平均・順序回帰確率図。描画データはrStats.jsから取得し、Observable Plotは描画のみ担当する。ROC AUC、信頼帯、平滑化、クラスタ距離などをStudioで独自計算しない。
+
+調査時点でrStats.jsのmainとv1.44.0の `src/entries/plot.ts` は同一blob SHAであり、少なくともこの公開エクスポート面では差分を認めなかった。依存全体の互換性が確認できたことを意味しない。
