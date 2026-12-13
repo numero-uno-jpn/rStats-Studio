@@ -2688,18 +2688,23 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
             ...(requestedTimes ? { times: requestedTimes } : {}),
           });
           if (curve.surv.length !== profileLabels.length) throw new Error(t('coxProfileResultMismatch'));
-          const times = curve.time;
+          const displayCurve = requestedTimes ? curve.at : curve;
+          if (!displayCurve || !displayCurve.time.length) throw new Error(t('coxSurvivalTimesNoRows'));
+          const times = displayCurve.time;
           const repeatedTimes = profileLabels.flatMap(() => times);
+          const repeated = (values) => profileLabels.flatMap((_, index) => values[index] || []);
           const curveFit = {
             strata: profileLabels.flatMap((label) => times.map(() => label)),
             time: repeatedTimes,
-            nRisk: Array(repeatedTimes.length).fill(0),
-            nEvent: Array(repeatedTimes.length).fill(0),
+            nRisk: profileLabels.flatMap(() => displayCurve.nRisk),
+            nEvent: profileLabels.flatMap(() => displayCurve.nEvent),
             nCensor: Array(repeatedTimes.length).fill(0),
-            surv: curve.surv.flatMap((values) => values || []),
-            lower: curve.lower.flatMap((values) => values || []),
-            upper: curve.upper.flatMap((values) => values || []),
-            cumhaz: curve.cumhaz.flatMap((values) => values || []),
+            surv: repeated(displayCurve.surv),
+            lower: repeated(displayCurve.lower),
+            upper: repeated(displayCurve.upper),
+            cumhaz: requestedTimes
+              ? Array(repeatedTimes.length).fill(NaN)
+              : repeated(curve.cumhaz),
             medianRows: profileLabels,
             median: curve.median,
             warnings: curve.warnings,
