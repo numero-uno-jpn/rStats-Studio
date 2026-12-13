@@ -2622,7 +2622,7 @@ function compareNotebookBlock(record = analysisResult.value) {
     return;
   }
   openHistory(record);
-  const originalDataset = structuredClone(snapshot.dataset);
+  const originalDataset = structuredClone(toRaw(snapshot.dataset));
   const savedOptions = record.options || {};
   restoreAnalysisOptions(analysisOptionRefs, toRaw(savedOptions));
   section.value = record.section;
