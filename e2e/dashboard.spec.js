@@ -1334,6 +1334,12 @@ test('versioned project export and import preserve the complete dataset and Note
   const notebook = page.locator('.notebook-inspector');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
 
+  await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
+  await page.getByRole('button', { name: /Add row/ }).click();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(page.locator('.workspace-card')).toContainText('24 rows');
+  await expect(page.getByRole('button', { name: 'Redo', exact: true })).toBeEnabled();
+
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export project' }).click();
   const download = await downloadPromise;
@@ -1345,6 +1351,7 @@ test('versioned project export and import preserve the complete dataset and Note
   expect(project.dataset.variables.length).toBeGreaterThan(0);
   expect(project.notebook).toHaveLength(1);
   expect(project.notebook[0].engineVersion).toBe('1.44.0');
+  expect(project.datasetHistory.redo).toHaveLength(1);
 
   await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
   await page.getByRole('button', { name: /Add row/ }).click();
@@ -1358,6 +1365,10 @@ test('versioned project export and import preserve the complete dataset and Note
   await expect(page.locator('.workspace-card')).toContainText('24 rows');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await expect(notebook.locator('.notebook-block-open strong')).toContainText('Descriptives');
+  await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
+  await expect(page.getByRole('button', { name: 'Redo', exact: true })).toBeEnabled();
+  await page.getByRole('button', { name: 'Redo', exact: true }).click();
+  await expect(page.locator('.workspace-card')).toContainText('25 rows');
 });
 
 test('legacy local project data is upgraded to the versioned schema on export', async ({ page }) => {
@@ -1379,4 +1390,24 @@ test('legacy local project data is upgraded to the versioned schema on export', 
   const project = JSON.parse(await readFile(await download.path(), 'utf8'));
   expect(project.schemaVersion).toBe(1);
   expect(project.dataset.rows.map((row) => row.__rowId)).toEqual(['legacy-row-1', 'legacy-row-2']);
+});
+
+
+test('invalid project import is atomic and leaves the current dataset unchanged', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await expect(page.locator('.workspace-card')).toContainText('24 rows');
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.locator('input[accept=".rstatsproj,.json,application/json"]').setInputFiles({
+    name: 'future.rstatsproj',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({
+      format: 'rstats-studio-project',
+      schemaVersion: 999,
+      dataset: { variables: [], rows: [] },
+      notebook: [],
+    })),
+  });
+  await expect(page.locator('.workspace-card')).toContainText('24 rows');
+  const stored = await page.evaluate(() => localStorage.getItem('rStatsStudioProject'));
+  expect(stored).toBeNull();
 });
