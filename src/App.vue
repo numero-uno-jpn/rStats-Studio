@@ -45,9 +45,11 @@ import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-cata
 import { duplicateNotebookBlock as duplicateBlock, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
 import { createAnalysisDependencies, diffVariableMetadata, diffWorksheetRows, markAffectedNotebookBlocksStale, mergeRecalculationQueue } from './services/analysis-dependencies.js';
 import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from './services/dataset-history.js';
+import { appendDatasetAuditEntry, createDatasetAuditEntry } from './services/dataset-audit.js';
 
 const dataset = ref(createSampleDataset());
 const datasetHistory = ref({ undo: [], redo: [] });
+const datasetAudit = ref([]);
 const historyPanelOpen = ref(false);
 const locale = ref(readLocale());
 const section = ref('data');
@@ -578,9 +580,10 @@ function navigate(id) {
   analysisStatus.value = 'idle';
   void drainNotebookRecalculationQueue();
 }
-function commitDatasetChange(nextDataset, { recordHistory = true, historyGroup = null } = {}) {
+function commitDatasetChange(nextDataset, { recordHistory = true, historyGroup = null, auditAction = null } = {}) {
   const previous = dataset.value;
   const nextRevision = previous.revision + 1;
+  const timestamp = Date.now();
   const rowDiff = diffWorksheetRows(previous.rows, nextDataset.rows, previous.variables);
   const metadataDiff = diffVariableMetadata(previous.variables, nextDataset.variables);
   const datasetReplaced = previous.id !== nextDataset.id;
@@ -616,9 +619,13 @@ function commitDatasetChange(nextDataset, { recordHistory = true, historyGroup =
   };
   if (recordHistory) {
     datasetHistory.value = recordDatasetChange(datasetHistory.value, toRaw(previous), toRaw(nextDataset), {
-      group: historyGroup, now: Date.now(), summary: historySummary,
+      group: historyGroup, now: timestamp, summary: historySummary,
     });
   }
+  const auditEntry = createDatasetAuditEntry(toRaw(previous), toRaw({ ...nextDataset, revision: nextRevision }), {
+    action: auditAction || (datasetReplaced ? 'replace' : 'edit'), timestamp, summary: historySummary, rowDiff, metadataDiff,
+  });
+  datasetAudit.value = appendDatasetAuditEntry(datasetAudit.value, auditEntry);
   const change = {
     ...rowDiff,
     ...metadataDiff,
@@ -663,13 +670,13 @@ function undoDatasetEdit() {
   const transition = undoDatasetChange(datasetHistory.value);
   if (!transition.dataset) return;
   datasetHistory.value = transition.history;
-  commitDatasetChange(transition.dataset, { recordHistory: false });
+  commitDatasetChange(transition.dataset, { recordHistory: false, auditAction: 'undo' });
 }
 function redoDatasetEdit() {
   const transition = redoDatasetChange(datasetHistory.value);
   if (!transition.dataset) return;
   datasetHistory.value = transition.history;
-  commitDatasetChange(transition.dataset, { recordHistory: false });
+  commitDatasetChange(transition.dataset, { recordHistory: false, auditAction: 'redo' });
 }
 function handleDatasetHistoryShortcut(event) {
   if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
@@ -798,7 +805,7 @@ async function changeImportSheet(sheet) {
 function confirmImport() {
   if (!pendingDataset.value) return;
   const imported = pendingDataset.value;
-  commitDatasetChange(imported);
+  commitDatasetChange(imported, { auditAction: 'data-import' });
   applyDatasetDefaults(imported);
   pendingDataset.value = null;
   pendingImportFile.value = null;
@@ -888,7 +895,7 @@ function saveLocal() {
   const errors = validateDataset(dataset.value);
   if (errors.length) { window.alert(t('datasetInvalid')); return; }
   try {
-    const project = createProjectSnapshot(dataset.value, analysisHistory.value, { locale: locale.value, studioVersion: STUDIO_VERSION, datasetHistory: datasetHistory.value });
+    const project = createProjectSnapshot(dataset.value, analysisHistory.value, { locale: locale.value, studioVersion: STUDIO_VERSION, datasetHistory: datasetHistory.value, datasetAudit: datasetAudit.value });
     localStorage.setItem('rStatsStudioProject', JSON.stringify(project));
     window.alert(t('saved'));
   } catch {
@@ -898,7 +905,7 @@ function saveLocal() {
 function downloadProject() {
   const errors = validateDataset(dataset.value);
   if (errors.length) { window.alert(t('datasetInvalid')); return; }
-  const project = createProjectSnapshot(dataset.value, analysisHistory.value, { locale: locale.value, studioVersion: STUDIO_VERSION, datasetHistory: datasetHistory.value });
+  const project = createProjectSnapshot(dataset.value, analysisHistory.value, { locale: locale.value, studioVersion: STUDIO_VERSION, datasetHistory: datasetHistory.value, datasetAudit: datasetAudit.value });
   const blob = new Blob([JSON.stringify(project, null, 2)], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
@@ -913,6 +920,7 @@ async function importProjectFile(event) {
   if (!file) return;
   try {
     const project = parseProjectSnapshot(JSON.parse(await file.text()));
+    const previousDataset = toRaw(dataset.value);
     const errors = validateDataset(project.dataset);
     if (errors.length) throw new Error(errors.join(' '));
     dataset.value = {
@@ -921,6 +929,9 @@ async function importProjectFile(event) {
       rows: project.dataset.rows.map((row, index) => ({ ...row, __rowId: row.__rowId || `imported-row-${index + 1}` })),
     };
     datasetHistory.value = project.datasetHistory;
+    datasetAudit.value = appendDatasetAuditEntry(project.datasetAudit || [], createDatasetAuditEntry(previousDataset, toRaw(dataset.value), {
+      action: 'project-import', forceReplace: true, timestamp: Date.now(), summary: { datasetReplaced: true },
+    }));
     analysisHistory.value = project.notebook.map((record) => record.status === 'running'
       ? { ...record, status: record.statusBeforeRun || 'stale', statusBeforeRun: null, errorMessage: null }
       : record);
@@ -947,6 +958,7 @@ function loadLocal() {
     applyDatasetDefaults(dataset.value);
     if (Array.isArray(project.notebook)) analysisHistory.value = project.notebook;
     datasetHistory.value = project.datasetHistory;
+    datasetAudit.value = project.datasetAudit || [];
     if (supportedLocales.some((item) => item.code === project.preferences.locale)) setLocale(project.preferences.locale);
   } catch {
     // Keep the stored file intact: a newer schema may become readable after an app upgrade.
