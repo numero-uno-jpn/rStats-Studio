@@ -1542,3 +1542,16 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - The failure was a CI timing limit on the long-running integration test, not a demonstrated calculation defect. Keep the fixed/auto ARIMA xreg, future-xreg, and row-count assertions intact.
 - Remaining non-blocking CI warnings observed: large generated JS chunk warning and upstream Node/dependency deprecation warnings. Track these separately; do not mix them with the resolved E2E timeout.
 - Next: continue the current planned work from the latest `HANDOFF.md`/Phase 6.5 checkpoint: audit-history enhancements, then CSV/TSV/SVG/PNG/PDF export fidelity and further analysis-catalogue coverage. First re-check branch HEAD and PR state because another session may advance them.
+
+
+## Phase 6.7 — append-only dataset audit history (2026-12-13)
+
+- Integrated the existing dataset audit service into all canonical dataset transitions: worksheet edits, row/column changes, variable metadata/order changes, dataset replacement, data import, Undo, and Redo.
+- Audit records are appended independently of the bounded Undo/Redo stack. Undo/Redo create new audit events and do not rewrite earlier records.
+- Project schema v1 now optionally carries `datasetAudit`; older v1 and legacy projects load with an empty audit log. Export/import validation bounds the log to the service limits and rejects malformed records.
+- The Data workspace history panel shows the latest 20 audit events and bounded change details. The UI explicitly states that this local project history is not tamper-proof and is not a regulated audit system.
+- All eight locales have audit-history translations. Tests cover changed-cell scoping, rename correctness, explicit project replacement, project round-trip, malformed records, locale completeness, Undo/Redo timeline, and project import.
+- Performance: audit detail generation reuses existing worksheet/metadata diffs to restrict detailed value comparison to candidate rows and columns.
+- Code/test head `64c77c9740723231085d3f9d50b6827cedfc5a57`: PR run `49085799521` passed Node tests, API metadata checks, production build, dist check, and all 87 Playwright tests. The new audit timeline and project round-trip E2E tests passed.
+- Push run `49085796648` is pending behind earlier Push run `49085791083`; Pages deployment for this feature is not yet confirmed.
+- Next: confirm Push CI and Pages deployment, then continue CSV/TSV/SVG/PNG/PDF export fidelity checks and analysis-catalogue expansion.

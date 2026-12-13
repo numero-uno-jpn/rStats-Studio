@@ -387,3 +387,15 @@ Rとの一致を無条件に正解としない。rStats.jsが数学的に正し�
 - 全欠損・全無効の要約、分布fit、正規性検定、Grubbs検定の境界をテストする。
 - 8言語翻訳とE2Eを更新。最終コードHEAD 59c1a64e6051558f0bdd5014ba96172ecfd9833dのPush/PR両CI成功（49032211902 / 49032217360）。
 - 次のPhase 2.2はt検定。1標本、独立2群（Welch/等分散）、対応ありを実装し、mu、alternative、信頼区間水準、欠損ペア処理をGUIから指定可能にする。rStats.js tTestの公開APIを使い、SciPy独立参照値で各モードを検証する。
+
+
+## Phase 6.7 — dataset audit history
+
+- Append-only dataset audit events are now integrated with the canonical dataset transition path, separately from Undo/Redo snapshots.
+- Recorded event classes: cell changes, row/column add/remove, variable metadata changes, row/column order changes, dataset replacement, data import, project import, Undo and Redo.
+- The project schema v1 envelope optionally stores `datasetAudit`; older files without it remain compatible and initialize an empty audit log.
+- The Data workspace exposes the latest 20 events and bounded detail rows. This is a local, editable project history, not a tamper-proof or regulated audit system.
+- Audit entries are bounded (5,000 entries; 10,000 detailed changes per entry) and malformed project audit data is rejected.
+- Tests cover scoped diffs, variable rename behavior, project round-trip/validation, all eight locales, Undo/Redo, and project import.
+- PR workflow `49085799521` passed all 87 Playwright tests on code head `64c77c9740723231085d3f9d50b6827cedfc5a57`. Push workflow `49085796648` is still queued; deployment remains pending.
+- Next: verify Push CI and Pages deployment, then implement and validate CSV/TSV/SVG/PNG/PDF export fidelity.

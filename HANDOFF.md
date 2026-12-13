@@ -1712,3 +1712,16 @@ Do not merge PR #1 or push to `main`.
 - Pages reported successful deployment of this exact commit to `https://numero-uno-jpn.github.io/rStats-Studio/`.
 - PR #1 remains open and Draft; no merge was performed.
 - Continue next with audit-history improvements and export fidelity work (CSV/TSV/SVG/PNG/PDF), checking the live branch HEAD before editing.
+
+
+## Phase 6.7 — dataset audit history implementation
+
+- Implementation/test head: `64c77c9740723231085d3f9d50b6827cedfc5a57`.
+- `dataset-audit.js` is now wired into App.vue. Dataset edits, row/column/schema/order changes, replacements, data imports, Undo and Redo append audit events.
+- Project JSON includes optional `datasetAudit` under existing schema v1. Older schema-v1 projects and legacy projects default to an empty log; project import restores the source log and appends a project-import event.
+- The Data > Change history panel shows the latest 20 events, with at most 20 detail rows per event. Audit history is independent of Undo/Redo and survives project export/import.
+- The interface explains that the log is local and not tamper-proof or a regulated audit system. Eight locales are covered.
+- Audit diff generation consumes the existing row/metadata diff summaries so detailed value comparisons are scoped to changed rows/columns.
+- PR run `49085799521` passed all Node tests, build checks and 87 Playwright tests, including audit timeline and project round-trip assertions.
+- Push run `49085796648` remains pending behind older Push run `49085791083`; verify the latest Push workflow and Pages deploy before calling this milestone fully CI-verified.
+- Next: complete Push CI/deployment, then CSV/TSV/SVG/PNG/PDF export fidelity work. Re-check the branch head before editing.
