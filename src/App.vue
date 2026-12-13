@@ -3798,7 +3798,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <div class="form-field"><label for="cuminc-group-variable">{{ t('survivalGroup') }}</label><select id="cuminc-group-variable" v-model="cumincGroupVariable"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables.filter(v => v.id !== cumincStatusVariable && v.id !== cumincTimeVariable)" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="cuminc-strata-variable">{{ t('cumincStrata') }}</label><select id="cuminc-strata-variable" v-model="cumincStrataVariable"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables.filter(v => v.id !== cumincStatusVariable && v.id !== cumincTimeVariable && v.id !== cumincGroupVariable)" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div v-if="cumincGroupVariable" class="form-field"><label for="cuminc-rho">{{ t('survivalRho') }}</label><input id="cuminc-rho" v-model.number="cumincRho" type="number" step="any"><small>{{ t('cumincRhoHint') }}</small></div>
-          <div class="form-field"><label for="cuminc-times">{{ t('cumincTimes') }}</label><input id="cuminc-times" v-model="cumincTimes" type="text" :placeholder="t('coxSurvivalTimesPlaceholder')"><small>{{ t('coxSurvivalTimesHint') }}</small></div>
+          <div class="form-field"><label for="cuminc-times">{{ t('cumincTimes') }}</label><input id="cuminc-times" v-model="cumincTimes" type="text" :placeholder="t('coxSurvivalTimesPlaceholder')"><small>{{ t('cumincTimesHint') }}</small></div>
           <p class="form-hint">{{ t('cumincStatusHint') }}</p>
         </template>
         <template v-else-if="section==='coxph'">
