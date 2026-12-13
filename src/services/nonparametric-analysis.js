@@ -147,7 +147,8 @@ export function runNonparametricAnalysis({
     pairwise: pairwiseRows(postHocResult),
     postHoc: postHocResult ? {
       method: postHoc,
-      pAdjustMethod: postHocResult.pAdjustMethod ?? postHocResult.dist ?? null,
+      pAdjustMethod: postHocResult.pAdjustMethod ?? null,
+      distribution: postHocResult.dist ?? null,
       warnings: postHocResult.warnings ?? [],
     } : null,
   };
