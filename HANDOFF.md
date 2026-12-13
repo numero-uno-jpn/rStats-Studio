@@ -1837,3 +1837,17 @@ Do not merge PR #1 or push to `main`.
 - Pull Request workflow 49095731153: npm tests, production build and Playwright browser tests succeeded.
 - PR #1 remains Draft/open/unmerged; main was not modified.
 - Next: add a formula editor to regression so multiple predictors and formula terms can be specified directly; preserve selector-based quick setup, clearly expose the v1…vN variable aliases, and ensure the formula and options are captured in Notebook snapshots. Then continue structured-output audit for nonparametric results and option coverage.
+
+
+## Phase 2.4 — regression formula workflow (2026-12-13)
+
+- Added a direct rStats.js formula editor to the regression form. Blank formula retains the selector-based quick path; a supplied formula takes precedence and supports multiple predictors and factor terms.
+- Added an eight-language formula hint and an on-screen `v1…vN` alias map to the current worksheet labels.
+- Formula and confidence/intercept settings are included in the saved Notebook options; the actual formula is also stored on the result. The intercept checkbox is disabled for a custom formula so the formula controls intercept semantics.
+- Coefficient row labels now map plain and `factor(vN)` coefficient names back to worksheet variable labels, retaining factor level suffixes.
+- Playwright test covers selector-based simple regression, confidence intervals, intercept toggle, Japanese result labels, and multi-predictor formula `v4 ~ v3 + factor(v2)` including human-readable coefficient names.
+- Final code head: b072e8cd2964894309acc293fcb925cc9803f14f.
+- Push workflow 49096691295: Node tests, production build, Playwright browser suite, Pages artifact and GitHub Pages deployment succeeded.
+- Pull Request workflow 49096695378: Node tests, production build and Playwright browser suite succeeded.
+- PR #1 remains Draft/open/unmerged; main remains untouched.
+- Next: inspect and improve structured nonparametric results (Wilcoxon rank-sum and Kruskal–Wallis), including sample accounting, post-hoc rows, confidence intervals when available, and GUI option validation. Then audit regression GUI exposure of lm options (weights, naAction, contrasts and levels) without hiding formula capabilities.
