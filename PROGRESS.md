@@ -2072,3 +2072,25 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 4. 回帰/GLMの較正図、順序ロジスティック回帰の予測確率図など、既存plot-data APIの未統合箇所を調査。
 5. 統計計算のStudio独自実装監査を継続。計算が必要な場合はrStats.jsへAPI追加し、Studioでは再実装しない。
 
+
+
+## 2026-12-14 — LDA専用ワークフロー、判別スコア図、Notebook再現性
+
+### 実装
+- 多変量解析GUIに線形判別分析（LDA）を追加。群変数、数値説明変数、ランク許容値、事前確率、欠損値処理、判別スコア次元、leave-one-out交差検証を指定できる。
+- 推定は rStats.js の `multivariate.lda()`、学習標本の判別スコアと事後確率は `multivariate.ldaPredict()`、交差検証予測も `multivariate.lda()` の CV オプションへ委譲。Studio独自の判別関数・確率計算・統計推定は実装していない。
+- 判別スコア散布図（1次元の場合はLD1と群のドット図）、群別平均・事前確率・判別係数・事後確率・交差検証予測表を追加。図表の座標はエンジンが返すスコアを表示用に整形したもの。
+- LDAのUI、要約、結果ラベルを英語、日本語、中国語、韓国語、スペイン語、ドイツ語、フランス語、ポルトガル語（ブラジル）に追加。
+- NotebookへLDAの解析条件を保存し、再実行で判別スコアと交差検証予測が一致するE2E検証を追加。
+
+### 検証と修正
+- Node unit tests（`npm test`）成功。LDAのfit、欠損値処理、予測スコア、事後確率のエンジン委譲を確認。
+- Production build成功。
+- 最初のPlaywright E2Eで、LDAだけが多変量要約のローカライズ分岐から漏れ、内部fitオブジェクトがそのまま表示される不具合を検出。LDAを `formattedByLocale` の多変量要約分岐に追加（commit `e39c263b80dabe2be6225d33d1a3dfd0762345cc`）。
+- 修正後のPush/PR CIでNode testsとbuildは再度成功。Playwright smoke testsの最終結果はこの記録時点で実行中のため、完了後に確認すること。
+
+### 残作業
+- LDAの新規観測値（newdata）による予測入力、`naAction: exclude` のGUI選択を追加し、学習と外部予測を分離した検証を行う。
+- 対応分析（CA）と多次元尺度構成法（MDS）を専用GUI・チャートへ統合。座標・固有値・寄与率などの計算はrStats.js APIを使用する。
+- 回帰/GLMの較正図、順序ロジスティック回帰の予測確率図など、既存plot-data APIの未統合箇所を調査する。
+- Studio側に残る統計計算を継続監査し、必要な計算はrStats.jsへ委譲する。
