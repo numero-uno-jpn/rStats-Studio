@@ -28,6 +28,14 @@ export const analysisCatalogue = [
     ],
   },
   {
+    id: 'multivariate',
+    labelKey: 'categoryMultivariate',
+    icon: '◫',
+    methods: [
+      { id: 'multivariate', terms: ['principal component analysis', 'PCA', 'hierarchical clustering', 'cluster analysis', 'dendrogram', 'biplot', '主成分分析', '階層的クラスター分析', 'クラスタリング', '樹形図', 'バイプロット'] },
+    ],
+  },
+  {
     id: 'quality',
     labelKey: 'categoryQuality',
     icon: '◉',
