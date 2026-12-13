@@ -1901,7 +1901,29 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
     } else if (executionSection === 'multivariate') {
       const multivariateApi = await loadRStatsArea('multivariate');
       const plotApi = await loadRStatsPlot();
-      const multivariateResult = await runMultivariateAnalysis(executionDataset, executionOptions, { core: rs, multivariate: multivariateApi, plot: plotApi });
+      const multivariateOptions = {
+        method: getOption('multivariateMethod'),
+        variables: getOption('multivariateVariables'),
+        center: getOption('multivariateCenter'),
+        scale: getOption('multivariateScale'),
+        rank: getOption('multivariateRank'),
+        tol: getOption('multivariateTol'),
+        pc1: getOption('multivariatePC1'),
+        pc2: getOption('multivariatePC2'),
+        plotScale: getOption('multivariatePlotScale'),
+        pcBiplot: getOption('multivariatePcBiplot'),
+        distance: getOption('multivariateDistance'),
+        minkowskiP: getOption('multivariateMinkowskiP'),
+        linkage: getOption('multivariateLinkage'),
+        clusters: getOption('multivariateClusters'),
+        height: getOption('multivariateHeight'),
+        members: getOption('multivariateMembers'),
+        labelVariable: getOption('multivariateLabelVariable'),
+        hang: getOption('multivariateHang'),
+        diag: getOption('multivariateDiag'),
+        upper: getOption('multivariateUpper'),
+      };
+      const multivariateResult = await runMultivariateAnalysis(executionDataset, multivariateOptions, { core: rs, multivariate: multivariateApi, plot: plotApi });
       result = { ...multivariateResult, values: multivariateResult.fit, formatted: formatMultivariateSummary(multivariateResult, executionLocale) };
     } else if (executionSection === 'frequencies') {
       const variable = executionDataset.variables.find((v) => v.id === getOption('frequencyVariable'));
