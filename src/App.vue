@@ -538,8 +538,20 @@ function commitDatasetChange(nextDataset, { recordHistory = true, historyGroup =
     && !metadataDiff.unknown && !metadataDiff.schemaChanged && !metadataDiff.columnOrderChanged
     && !(metadataDiff.changedMetadataIds || []).length;
   if (hasNoChanges) return;
+  const historySummary = {
+    datasetReplaced,
+    rowSetChanged: rowDiff.rowSetChanged,
+    rowOrderChanged: rowDiff.rowOrderChanged,
+    changedRows: rowDiff.changedRowIds?.length || 0,
+    changedColumns: rowDiff.changedColumnIds?.length || 0,
+    changedMetadata: metadataDiff.changedMetadataIds?.length || 0,
+    schemaChanged: metadataDiff.schemaChanged,
+    columnOrderChanged: metadataDiff.columnOrderChanged,
+  };
   if (recordHistory) {
-    datasetHistory.value = recordDatasetChange(datasetHistory.value, toRaw(previous), toRaw(nextDataset), { group: historyGroup, now: Date.now() });
+    datasetHistory.value = recordDatasetChange(datasetHistory.value, toRaw(previous), toRaw(nextDataset), {
+      group: historyGroup, now: Date.now(), summary: historySummary,
+    });
   }
   const change = {
     ...rowDiff,
