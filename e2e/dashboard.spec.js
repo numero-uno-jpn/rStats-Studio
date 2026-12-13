@@ -2076,3 +2076,40 @@ test('ETS simulation captures an automatic seed and reproduces intervals on reru
   expect(rerun.result.randomness.seed).toBe(seed);
   expect(rerun.result.forecast).toEqual(originalForecast);
 });
+
+test('PCA workflow uses rStats.js and stores its options in the Research Notebook', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('principal component analysis');
+  await page.locator('.sidebar').getByRole('button', { name: 'Multivariate analysis', exact: true }).click();
+  await expect(page.locator('#multivariate-method')).toHaveValue('pca');
+  await page.locator('#multivariate-scale').check();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Principal component analysis', { timeout: 30000 });
+  await expect(page.locator('.multivariate-plot svg')).toBeVisible();
+  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  expect(record.section).toBe('multivariate');
+  expect(record.options.multivariateMethod).toBe('pca');
+  expect(record.options.multivariateScale).toBe(true);
+  expect(record.result.kind).toBe('multivariate-pca');
+  expect(record.result.plotData.layers.observations.length).toBeGreaterThan(1);
+});
+
+test('hierarchical clustering exposes rStats.js linkage and distance options and plots a dendrogram', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('hierarchical clustering');
+  await page.locator('.sidebar').getByRole('button', { name: 'Multivariate analysis', exact: true }).click();
+  await page.locator('#multivariate-method').selectOption('cluster');
+  await page.locator('#multivariate-distance').selectOption('manhattan');
+  await page.locator('#multivariate-linkage').selectOption('average');
+  await page.locator('#multivariate-clusters').fill('3');
+  await page.locator('#multivariate-label-variable').selectOption('group');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Hierarchical clustering', { timeout: 30000 });
+  await expect(page.locator('.multivariate-plot svg')).toBeVisible();
+  await expect(page.locator('.multivariate-cluster-table tbody tr')).toHaveCount(24);
+  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  expect(record.options.multivariateMethod).toBe('cluster');
+  expect(record.options.multivariateDistance).toBe('manhattan');
+  expect(record.options.multivariateLinkage).toBe('average');
+  expect(record.result.kind).toBe('multivariate-cluster');
+});
