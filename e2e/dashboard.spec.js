@@ -2166,6 +2166,36 @@ test('k-means exposes engine options, saves its random seed, and reproduces the 
   expect(replay.result.fit.centers.values).toEqual(record.result.fit.centers.values);
 });
 
+test('LDA exposes class and predictor controls, renders discriminant scores and persists engine options', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('linear discriminant analysis');
+  await page.locator('.sidebar .analysis-method').click();
+  await page.locator('#multivariate-method').selectOption('lda');
+  await page.locator('#multivariate-lda-grouping').selectOption('group');
+  await page.locator('#multivariate-lda-na').selectOption('omit');
+  await page.locator('#multivariate-lda-cv').check();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Linear discriminant analysis (LDA)', { timeout: 30000 });
+  await expect(page.locator('.multivariate-lda-results')).toBeVisible();
+  await expect(page.locator('.multivariate-lda-results .multivariate-plot svg[class^="plot-"]')).toBeVisible();
+  await expect(page.locator('.multivariate-lda-results').getByText('Posterior probabilities')).toBeVisible();
+  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  expect(record.options.multivariateMethod).toBe('lda');
+  expect(record.options.multivariateLdaGrouping).toBe('group');
+  expect(record.options.multivariateLdaPredictors).toEqual(expect.arrayContaining(['age', 'score']));
+  expect(record.options.multivariateLdaCV).toBe(true);
+  expect(record.result.kind).toBe('multivariate-lda');
+  expect(record.result.cv.class.length).toBe(record.result.nObs);
+  const originalScores = record.result.prediction.x.values;
+
+  await page.locator('.notebook-inspector').getByRole('button', { name: 'Rerun this block' }).click();
+  await expectNotebookLatest(page.locator('.notebook-inspector'));
+  const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  expect(replay.result.kind).toBe('multivariate-lda');
+  expect(replay.result.prediction.x.values).toEqual(originalScores);
+  expect(replay.result.cv.class).toEqual(record.result.cv.class);
+});
+
 test('MANOVA exposes response and predictor variables and renders all four engine test tables', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('MANOVA');
