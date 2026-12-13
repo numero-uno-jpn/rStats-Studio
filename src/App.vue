@@ -1708,8 +1708,8 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
           if (contrast) contrasts[alias] = contrast;
           const rawLevels = String(getOption('regressionLevels')?.[variable.id] || '').trim();
           if (rawLevels) {
-            const orderedLevels = rawLevels.split(',').map((value) => value.trim()).filter(Boolean);
-            if (!orderedLevels.length || new Set(orderedLevels).size !== orderedLevels.length) throw new Error(t('regressionLevelOrderInvalid'));
+            const orderedLevels = rawLevels.split(',').map((value) => value.trim());
+            if (!orderedLevels.length || orderedLevels.some((value) => !value) || new Set(orderedLevels).size !== orderedLevels.length) throw new Error(t('regressionLevelOrderInvalid'));
             levels[alias] = orderedLevels;
           }
         }
