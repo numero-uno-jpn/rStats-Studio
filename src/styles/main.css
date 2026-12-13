@@ -225,3 +225,15 @@
 .cuminc-result-details{display:grid;gap:16px;margin-top:18px}
 .cuminc-result-details h3{margin:0 0 8px;font-size:1rem}
 .cuminc-result-details .table-scroll{max-width:100%;overflow-x:auto}
+
+.multivariate-plot-panel { margin-top: 1.25rem; min-width: 0; }
+.multivariate-plot { width: 100%; min-height: 340px; overflow-x: auto; }
+.multivariate-plot svg { display: block; max-width: 100%; height: auto; }
+.multivariate-cluster-table { margin-top: 1rem; }
+.multivariate-cluster-table th:last-child,
+.multivariate-cluster-table td:last-child { text-align: center; }
+.multivariate-plot-panel .plot { color: var(--text-primary, #1f2937); }
+@media (max-width: 640px) {
+  .multivariate-plot { min-height: 280px; }
+  .multivariate-plot svg { min-width: 280px; }
+}
