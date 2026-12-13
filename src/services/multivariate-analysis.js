@@ -413,7 +413,7 @@ export function formatMultivariateSummary(result, locale = 'en') {
     result.fit.lev.forEach((level, index) => lines.push([level, result.fit.counts[index], new Intl.NumberFormat(locale, { maximumFractionDigits: 5 }).format(result.fit.prior[index])].join(' | ')));
     if (result.cv) lines.push(text.cv + ': ' + result.cv.class.length);
     if (result.warnings?.length) lines.push(text.warnings + ': ' + result.warnings.join(' · '));
-    return lines.join('\\n');
+    return lines.join('\n');
   }
   const lines = [
     result.kind === 'multivariate-pca' ? labels[0] : result.kind === 'multivariate-kmeans' ? km.title : labels[1],
