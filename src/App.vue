@@ -2566,6 +2566,8 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const grouping = executionDataset.variables.find((variable) => variable.id === getOption('cumincGroupVariable'));
       const strata = executionDataset.variables.find((variable) => variable.id === getOption('cumincStrataVariable'));
       if (!time || !status || !['number', 'integer'].includes(time.type)) throw new Error(t('survivalNeedsTimeStatus'));
+      const invalidTime = executionDataset.rows.some((row) => row[time.name] !== null && row[time.name] !== '' && (!Number.isFinite(Number(row[time.name])) || Number(row[time.name]) < 0));
+      if (invalidTime) throw new Error(t('cumincTimeInvalid'));
       const valid = executionDataset.rows.filter((row) => {
         const timeValue = row[time.name];
         const statusValue = row[status.name];
