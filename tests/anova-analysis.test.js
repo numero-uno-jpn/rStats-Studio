@@ -143,8 +143,15 @@ test('real rStats.js Tukey HSD matches an independent studentized-range referenc
   assert.deepEqual(tukey.colNames, ['A', 'B']);
   const ac = tukey.pValue[1][0];
   const q = tukey.statistic[1][0];
-  assert.ok(Math.abs(q - 5.65685424949238) < 1e-10, 'Tukey result: ' + JSON.stringify(tukey));
-  assert.ok(Math.abs(ac - 0.055955317895775014) < 1e-8);
+  assert.ok(Math.abs(q - 8) < 1e-10);
+  assert.ok(Math.abs(ac - 0.0221882791202734) < 1e-10);
+
+  const adapted = runAnovaAnalysis({
+    values, groups, varEqual: true, postHoc: 'tukey',
+  }, tests, undefined, await loadRStatsArea('descriptive'));
+  const adaptedAc = adapted.pairwise.find((pair) => pair.group1 === 'A' && pair.group2 === 'C');
+  assert.ok(adaptedAc);
+  assert.ok(Math.abs(adaptedAc.pValue - 0.0221882791202734) < 1e-10);
 });
 
 test('real rStats.js classical ANOVA rejects singleton groups', async () => {
