@@ -1652,9 +1652,20 @@ test('simple regression renders coefficient inference and fit statistics', async
   await expect(panel.locator('.regression-coefficients-table tbody tr')).toHaveCount(3, { timeout: 15000 });
   await expect(panel).toContainText('Age (years)');
   await expect(panel).toContainText('Treatment group (Treatment)');
+  await page.locator('#regression-weights').selectOption('followup');
+  await page.locator('#regression-na-action').selectOption('exclude');
+  await page.locator('#regression-contrast-group').selectOption('contr.sum');
+  await page.locator('#regression-levels-group').fill('Treatment,Control');
+  await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
+  await expect(panel.locator('.regression-coefficients-table tbody tr')).toHaveCount(3, { timeout: 15000 });
   const formulaRecord = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
   expect(formulaRecord.options.regressionFormula).toBe('v4 ~ v3 + factor(v2)');
+  expect(formulaRecord.options.regressionWeights).toBe('followup');
+  expect(formulaRecord.options.regressionNaAction).toBe('exclude');
+  expect(formulaRecord.options.regressionContrasts.group).toBe('contr.sum');
+  expect(formulaRecord.options.regressionLevels.group).toBe('Treatment,Control');
   expect(formulaRecord.result.formula).toBe('v4 ~ v3 + factor(v2)');
+  expect(formulaRecord.result.values.weights).toHaveLength(24);
 });
 
 test('ETS simulation captures an automatic seed and reproduces intervals on rerun', async ({ page }) => {
