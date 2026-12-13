@@ -1416,7 +1416,7 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 ## Phase 6.2 — versioned project snapshots — 2026-12-13
 
 - [x] Added `src/services/project-file.js` with a versioned `rstats-studio-project` JSON envelope (schema v1), software provenance, locale preference, canonical dataset, and complete ordered Notebook.
-- [x] Preserved dataset revision, variable/row stable IDs, typed values, missing values, analysis options/results/notes/order, and analysis provenance.
+- [x] Preserved dataset revision, variable/row stable IDs, typed values, missing values, analysis options/results/notes/order, analysis provenance, and bounded (30-transition) Undo/Redo history states.
 - [x] Added deterministic migration from the legacy unversioned local project object, including stable IDs for older rows/variables that lacked them.
 - [x] Future schema versions are rejected explicitly; local project data is no longer deleted when the app cannot read it.
 - [x] Updated local save/load to use the versioned envelope. Added `.rstatsproj` export and validated import with atomic state replacement after parsing and dataset validation.
