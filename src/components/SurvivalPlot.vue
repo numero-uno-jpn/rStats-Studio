@@ -9,6 +9,7 @@ const props = defineProps({
   fun: { type: String, default: 'surv' },
   titleKey: { type: String, default: 'survivalCurve' },
   summaryTitleKey: { type: String, default: 'survivalSummary' },
+  summaryLabelKey: { type: String, default: 'stratum' },
   showCensorHint: { type: Boolean, default: true },
   confLevel: { type: Number, default: null },
   showRiskTable: { type: Boolean, default: true },
@@ -97,7 +98,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
       <h4 id="survival-summary-title">{{ t(summaryTitleKey) }}</h4>
       <div class="survival-summary-table-wrap">
         <table class="survival-summary-table">
-          <thead><tr><th scope="col">{{ t('stratum') }}</th><th v-if="showSummaryCounts" scope="col">{{ t('records') }}</th><th v-if="showSummaryCounts" scope="col">{{ t('events') }}</th><th scope="col">{{ t('median') }}</th><th scope="col">{{ t('medianLower') }}<span v-if="confLevel !== null"> ({{ fmt(confLevel * 100) }}%)</span></th><th scope="col">{{ t('medianUpper') }}<span v-if="confLevel !== null"> ({{ fmt(confLevel * 100) }}%)</span></th><th v-if="hasRestrictedMean" scope="col">{{ t('restrictedMean') }}</th></tr></thead>
+          <thead><tr><th scope="col">{{ t(summaryLabelKey) }}</th><th v-if="showSummaryCounts" scope="col">{{ t('records') }}</th><th v-if="showSummaryCounts" scope="col">{{ t('events') }}</th><th scope="col">{{ t('median') }}</th><th scope="col">{{ t('medianLower') }}<span v-if="confLevel !== null"> ({{ fmt(confLevel * 100) }}%)</span></th><th scope="col">{{ t('medianUpper') }}<span v-if="confLevel !== null"> ({{ fmt(confLevel * 100) }}%)</span></th><th v-if="hasRestrictedMean" scope="col">{{ t('restrictedMean') }}</th></tr></thead>
           <tbody>
             <tr v-for="row in summaryRows" :key="row.stratum">
               <th scope="row">{{ row.stratum }}</th><td v-if="showSummaryCounts">{{ row.records }}</td><td v-if="showSummaryCounts">{{ row.events }}</td><td>{{ fmt(row.median) }}</td><td>{{ fmt(row.lower) }}</td><td>{{ fmt(row.upper) }}</td><td v-if="hasRestrictedMean">{{ fmt(row.restrictedMean) }}</td>
