@@ -1902,3 +1902,18 @@ Next: finish the survival-analysis API/option/replay audit (including any remain
 2. Add Notebook snapshot/replay checks for qcc phase-II and process-capability options.
 3. Audit remaining rStats.js plot-data APIs for ROC/calibration, residual diagnostics, distribution and multivariate plots.
 4. Review all statistical workflows for option completeness and confirm Studio contains no statistical calculation beyond simple data preparation.
+
+
+## 2026-12-13 — Control-chart coverage completed
+
+- Expanded Playwright coverage to all exposed Shewhart qcc types: individuals, X-bar, R, S, p, np, c, u and g.
+- Added phase-II checks for both individual and grouped X-bar data; added process-capability assertions for LSL/USL/target and capability-index output.
+- E2E now also exercises individual CUSUM and EWMA after subgroup mode is cleared, verifying the UI resets subgroup-only state.
+- Latest commit `18c7732617b9c52c0d82ab79c69ac88b6a340bba`: 96 Playwright tests passed; npm tests, production build, Push CI, PR CI and GitHub Pages deployment all succeeded.
+- Remaining planned verification: Notebook snapshot/replay of qcc subgroup, phase-II and capability options; additional missing-data and invalid-size edge cases.
+
+### Next
+
+1. Add a Notebook persistence/replay E2E test for grouped X-bar with phase-II data and process capability.
+2. Test missing subgroup labels, missing measurement/counts, invalid subgroup sizes, invalid binary p/np input and manual/probability limits.
+3. Audit remaining rStats.js plot-data APIs for ROC/calibration, residual diagnostics, distribution and multivariate charts.
