@@ -1389,3 +1389,16 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Correlation implementation commits: adapter 1f6e6be7, tests 5d5452c7, App integration f1e3fa60, locale translations 53ce6f1e, browser E2E 8ca36b57, boundary correction a391059e, confidence input 29508f27, specification 423199b7.
 - CI for the intermediate correlation head 8ca36b57 failed because the new adapter test incorrectly expected a two-pair Kendall input to be rejected; rStats.js correctly accepts two pairs. The test now uses one pair to verify the lower bound. The latest head still needs full CI verification.
 - Next: verify Node tests/build/Playwright/Pages for the latest head. Fix any integration failures, then proceed to nonparametric workflow validation (Wilcoxon/Kruskal–Wallis), including ties, exact-vs-approximate behavior, missingness, and group-size boundaries.
+
+## Phase 2.5 — Wilcoxon and Kruskal–Wallis workflows — 2026-12-13
+
+- [x] Added a nonparametric adapter for two-group Wilcoxon rank-sum and 3+ group Kruskal–Wallis analysis.
+- [x] Wilcoxon GUI now exposes alternative, null location shift, automatic/exact/approximate p-value calculation, continuity correction and Edgeworth terms, Hodges–Lehmann interval, confidence level, and root tolerance.
+- [x] Kruskal–Wallis GUI now exposes Dunn, Conover, Nemenyi, or no post-hoc comparison. Dunn defaults to Holm; Conover defaults to single-step; Nemenyi defaults to Tukey distribution. Available p.adjust methods and Nemenyi's tie-corrected chi-square distribution are exposed.
+- [x] Added complete-row, missing-row, invalid-row, group-count, and per-group sample-size reporting; pairwise result table maps rStats.js lower-triangle rowNames/colNames correctly.
+- [x] Added independent reference tests: Wilcoxon exact p=0.1 and one-sided p=0.05; Kruskal H=7.2 and p=0.027323722447292555; Dunn-Holm A/C p=0.021871074274606914; Conover single-step and Nemenyi Tukey checked against published rStats.js reference fixtures.
+- [x] Added Playwright coverage for two-group Wilcoxon controls and three-group Dunn/Conover/Nemenyi/none workflows, including Japanese labels.
+- [x] Added full method and option behavior to docs/UI_SPECIFICATION.ja.md.
+- Latest unit-test/build run 49067727292: npm test passed; Vite build and static output check passed; Playwright browser tests were running at the time of this note.
+- Earlier unit-test run 49067247218 found an incorrect Conover expected p-value in the test fixture; the fixture was replaced with the documented rStats.js reference data. The current run passes Node tests.
+- Next: inspect Playwright results for the new correlation and nonparametric tests; fix any navigation or DOM selector issues. Then decide the next roadmap item after nonparametric workflows are green.
