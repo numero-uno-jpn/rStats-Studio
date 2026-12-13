@@ -674,8 +674,13 @@ test('survival analysis fits Kaplan–Meier curves and renders confidence bands 
   await expect.poll(async () => (await plotHost.getAttribute('data-rendered')) || (await plotHost.getAttribute('data-render-error'))).toBe('true');
   await expect(plotHost.locator('svg').last()).toHaveAttribute('role', 'img');
   await expect(plot.locator('.survival-risk-table tbody tr')).toHaveCount(2);
+  const summary = plot.locator('.survival-summary-table');
+  await expect(summary.locator('tbody tr')).toHaveCount(2);
+  await expect(summary).toContainText('Median');
+  await expect(summary).toContainText('Restricted mean');
   await page.locator('#locale-select').selectOption('ja');
   await expect(plot).toContainText('リスク集合');
+  await expect(plot.locator('.survival-summary-table tbody tr')).toHaveCount(2);
 });
 
 
