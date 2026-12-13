@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { aov, aovSummary, lm, tTest } from '@numero-uno-jpn/rstats';
-import { corTest, kruskalTest, wilcoxTest } from '@numero-uno-jpn/rstats/tests';
+import { confint, corTest, kruskalTest, wilcoxTest } from '@numero-uno-jpn/rstats/tests';
 
 const threeGroups = {
   score: [1, 2, 3, 4, 5, 6, 7, 8, 9],
@@ -55,6 +55,11 @@ test('linear regression summary matches an independent least-squares reference f
   assert.ok(Math.abs(fit.coefTable.stdError[1] - 0.251661147) < 1e-8);
   assert.ok(Math.abs(fit.fStatistic.value - 57) < 1e-10);
   assert.ok(Math.abs(fit.fPValue - 0.00481823046819854) < 1e-12);
+  const interval = confint(fit, { level: 0.95 });
+  assert.ok(Math.abs(interval.lower[0] - (-1.356278460287947)) < 1e-10);
+  assert.ok(Math.abs(interval.upper[0] - 3.956278460287945) < 1e-10);
+  assert.ok(Math.abs(interval.lower[1] - 1.09910190986563) < 1e-10);
+  assert.ok(Math.abs(interval.upper[1] - 2.70089809013437) < 1e-10);
 });
 
 test('independent Student t-test matches a hand-calculated reference fixture', () => {
