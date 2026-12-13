@@ -2080,7 +2080,7 @@ test('ETS simulation captures an automatic seed and reproduces intervals on reru
 test('PCA workflow uses rStats.js and stores its options in the Research Notebook', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('principal component analysis');
-  await page.locator('.sidebar').getByRole('button', { name: 'Multivariate analysis', exact: true }).click();
+  await page.locator('.sidebar .analysis-method').getByRole('button', { name: 'Multivariate analysis', exact: true }).click();
   await expect(page.locator('#multivariate-method')).toHaveValue('pca');
   await page.locator('#multivariate-scale').check();
   await page.getByRole('button', { name: /Run analysis/ }).click();
