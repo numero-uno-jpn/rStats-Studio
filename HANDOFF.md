@@ -1981,3 +1981,17 @@ Next:
 3. Expose the remaining supported `survfit` options in the GUI: estimator type, cumulative-hazard estimator, robust variance, restricted-mean limit, confidence transformation/level, and time scale. Ensure all values are saved/restored in Notebook.
 4. Do not add stratified log-rank controls unless the rStats.js `survdiff` API supports them; current `SurvdiffOptions` contains only `rho`.
 5. Continue GLM result/option/replay audit after survival coverage is complete.
+
+
+## Handoff — 2026-12-13: survfit options and replay
+
+- Full supported `survfit` options are now exposed: `stype`, `ctype`, `robust`, `rmean`, `confType`, `confInt`, and `scale`.
+- Advanced settings are in a collapsible UI panel.
+- Optional start-time, subject-ID and case-weight columns are selectable. Validation: ID requires start; start is numeric and earlier than stop; weights are numeric/non-negative.
+- Because current `survdiff` accepts only `rho` beyond its time/status/group arguments, grouped comparisons are suppressed when start times or weights are used. The UI explains this instead of silently performing an incompatible unweighted comparison.
+- All new option state is in `analysisOptionRefs` and is saved/restored in Notebook.
+- Confidence-bound labels reflect the selected `confInt`; restricted mean is hidden if the fit returns no finite value.
+- E2E coverage added for non-default option persistence, 90% confidence labels, and weighted comparison suppression.
+- Latest code/test checkpoint before documentation commits: `a1bf86962803ca3a560b8d2a8bdb6f3230c76a50`; CI pending.
+
+Next: verify CI; add user-editable `newdata` profiles for Cox adjusted survival; audit all survival APIs and Notebook replay. Only then move to GLM. Keep statistical calculations in rStats.js; Studio may validate inputs and reshape engine output for display, but must not compute estimates/tests/intervals.
