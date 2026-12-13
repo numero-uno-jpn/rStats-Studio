@@ -330,6 +330,24 @@ const regressionNaAction = ref('omit');
 const regressionContrasts = ref({});
 const regressionLevels = ref({});
 const regressionIntercept = ref(true);
+const regressionModelType = ref('linear');
+const ordinalResponseVariable = ref('group');
+const ordinalPredictorVariables = ref(['age']);
+const ordinalMethod = ref('logistic');
+const ordinalNaAction = ref('omit');
+const ordinalWeights = ref('');
+const ordinalOffset = ref('');
+const ordinalStart = ref('');
+const ordinalMaxit = ref(2000);
+const ordinalReltol = ref(1e-15);
+const ordinalContrasts = ref('{}');
+const ordinalLevels = ref('{}');
+const ordinalFormula = ref('');
+const ordinalPlotVariable = ref('age');
+const ordinalPlotType = ref('prob');
+const ordinalPlotN = ref(101);
+const ordinalPlotAt = ref('{}');
+
 const correlationAlternative = ref('two.sided');
 const correlationConfidence = ref(0.95);
 const correlationExact = ref('auto');
@@ -375,6 +393,23 @@ const analysisOptionRefs = {
   regressionContrasts,
   regressionLevels,
   regressionIntercept,
+  regressionModelType,
+  ordinalResponseVariable,
+  ordinalPredictorVariables,
+  ordinalMethod,
+  ordinalNaAction,
+  ordinalWeights,
+  ordinalOffset,
+  ordinalStart,
+  ordinalMaxit,
+  ordinalReltol,
+  ordinalContrasts,
+  ordinalLevels,
+  ordinalFormula,
+  ordinalPlotVariable,
+  ordinalPlotType,
+  ordinalPlotN,
+  ordinalPlotAt,
   cumincTimeVariable,
   cumincStatusVariable,
   cumincGroupVariable,
