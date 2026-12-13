@@ -90,8 +90,7 @@ export function summarize(values, rs) {
   const q3 = quartiles[1];
   const iqr = rs.IQR(clean);
   const finiteOrNull = (value) => Number.isFinite(value) ? value : null;
-  const lowerFence = q1 - 1.5 * iqr;
-  const upperFence = q3 + 1.5 * iqr;
+  const outlierCount = rs.boxplotStats(clean, { doConf: false }).out.length;
 
   let min = clean[0];
   let max = clean[0];
@@ -115,7 +114,7 @@ export function summarize(values, rs) {
     mad: finiteOrNull(rs.mad(clean)),
     skewness: finiteOrNull(rs.skewness(clean)),
     kurtosis: finiteOrNull(rs.kurtosis(clean)),
-    outlierCount: clean.filter((value) => value < lowerFence || value > upperFence).length,
+    outlierCount,
   };
 }
 
