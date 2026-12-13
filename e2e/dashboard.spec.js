@@ -892,13 +892,32 @@ test('quality-control workflows render Shewhart, CUSUM and EWMA charts from rSta
   await page.locator('#quality-new-data').selectOption('');
   await page.locator('#quality-subgroup').selectOption('group');
   await expect(page.locator('#quality-qcc-type')).toHaveValue('xbar');
+  await page.locator('#quality-new-data').selectOption('age');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(results.locator('.quality-control-meta').first()).toContainText('Phase-II observations: 2');
+  await page.locator('#quality-new-data').selectOption('');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(results.locator('h3')).toContainText('X-bar');
+  for (const type of ['R', 'S']) {
+    await page.locator('#quality-qcc-type').selectOption(type);
+    await page.getByRole('button', { name: /Run analysis/ }).click();
+    await expect(results.locator('h3')).toContainText(type === 'R' ? 'R chart' : 'S chart');
+  }
   await page.locator('#quality-value-variable').selectOption('event');
-  await page.locator('#quality-qcc-type').selectOption('p');
+  for (const type of ['p', 'np', 'c']) {
+    await page.locator('#quality-qcc-type').selectOption(type);
+    await page.getByRole('button', { name: /Run analysis/ }).click();
+    await expect(results.locator('h3')).toContainText(type + ' chart');
+  }
+  await page.locator('#quality-qcc-type').selectOption('u');
+  await page.locator('#quality-size-variable').selectOption('age');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(results.locator('h3')).toContainText('p chart');
+  await expect(results.locator('h3')).toContainText('u chart');
   await page.locator('#quality-subgroup').selectOption('');
+  await page.locator('#quality-value-variable').selectOption('age');
+  await page.locator('#quality-qcc-type').selectOption('g');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(results.locator('h3')).toContainText('g chart');
   await page.locator('#quality-chart-type').selectOption('cusum');
   await page.locator('#quality-head-start').fill('0.5');
   await page.getByRole('button', { name: /Run analysis/ }).click();
