@@ -61,6 +61,38 @@ test('additional explicitly mapped analysis families capture all selected input 
   assert.deepEqual(unorderedTimeSeries.columnIds, ['x-id']);
 });
 
+test('every explicitly supported section resolves a complete dependency set', () => {
+  const cases = [
+    ['descriptives', { analysisVariable: 'x-id' }],
+    ['frequencies', { frequencyVariable: 'group-id' }],
+    ['ttests', { outcomeVariable: 'x-id', groupVariable: 'group-id', ttestMode: 'independent' }],
+    ['anova', { outcomeVariable: 'x-id', groupVariable: 'group-id' }],
+    ['nonparametric', { outcomeVariable: 'x-id', groupVariable: 'group-id' }],
+    ['correlation', { outcomeVariable: 'x-id', predictorVariable: 'z-id' }],
+    ['regression', { outcomeVariable: 'x-id', predictorVariable: 'z-id' }],
+    ['meta', { metaEffectVariable: 'x-id', metaSeVariable: 'z-id' }],
+    ['meta-regression', { metaEffectVariable: 'x-id', metaSeVariable: 'z-id', metaModeratorVariable: 'group-id' }],
+    ['meta-subgroup', { metaEffectVariable: 'x-id', metaSeVariable: 'z-id', metaSubgroupVariable: 'group-id' }],
+    ['publication-bias', { metaEffectVariable: 'x-id', metaSeVariable: 'z-id' }],
+    ['meta-influence', { metaEffectVariable: 'x-id', metaSeVariable: 'z-id' }],
+    ['meta-cumulative', { metaEffectVariable: 'x-id', metaSeVariable: 'z-id' }],
+    ['network-meta', { metaEffectVariable: 'x-id', metaSeVariable: 'z-id', networkTreatment1Variable: 'group-id', networkTreatment2Variable: 'x-id' }],
+    ['survival', { survivalTimeVariable: 'x-id', survivalStatusVariable: 'z-id' }],
+    ['stationarity', { stationValueVariable: 'x-id' }],
+    ['decomposition', { decompValueVariable: 'x-id' }],
+    ['spectral-analysis', { spectrumSeriesVariables: ['x-id', 'z-id'] }],
+    ['arima', { arimaValueVariable: 'x-id' }],
+    ['ets', { etsValueVariable: 'x-id' }],
+    ['tscv', { tscvValueVariable: 'x-id' }],
+    ['forecast-comparison', { forecastCompareValueVariable: 'x-id', forecastCompareXregVariables: ['z-id'] }],
+  ];
+  for (const [section, options] of cases) {
+    const dependencies = createAnalysisDependencies({ section, options, dataset });
+    assert.equal(dependencies.datasetWide, false, section);
+    assert.ok(dependencies.columnIds.length > 0, section);
+  }
+});
+
 test('dependency inference fails closed when the dataset has no stable identity', () => {
   const dependencies = createAnalysisDependencies({
     section: 'descriptives', options: { analysisVariable: 'x-id' }, dataset: { ...dataset, id: null },
