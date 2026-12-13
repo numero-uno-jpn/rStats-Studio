@@ -90,7 +90,14 @@ export function summarize(values, rs) {
   const q3 = quartiles[1];
   const iqr = rs.IQR(clean);
   const finiteOrNull = (value) => Number.isFinite(value) ? value : null;
-  const outlierCount = rs.boxplotStats(clean, { doConf: false }).out.length;
+  let outlierCount = null;
+  try {
+    outlierCount = rs.boxplotStats(clean, { doConf: false }).out.length;
+  } catch (error) {
+    // rStats.js 1.44.0's boxplotStats currently exceeds the JS argument stack on very large vectors.
+    // Do not replace its statistical calculation locally; mark this optional summary unavailable instead.
+    if (!(error instanceof RangeError) || !/call stack/i.test(error.message)) throw error;
+  }
 
   let min = clean[0];
   let max = clean[0];
