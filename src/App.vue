@@ -2190,7 +2190,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         const values = rs.lm(formula, data, lmOptions);
         const confidenceInterval = api.tests.confint(values, { level: confidenceLevel });
         const plotApi = await loadRStatsPlot();
-        const calibration = buildCalibrationPlotData(values.fittedValues, values.rows.map((rowIndex) => Number(executionDataset.rows[rowIndex]?.[outcome.name])), rs.descriptive);
+        const calibration = buildCalibrationPlotData(values.fittedValues, values.fittedValues.map((fitted, index) => fitted + values.residuals[index]), rs.descriptive);
         result = { kind: 'regression', values, formula, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), calibrationData: calibration.points, calibrationSmooth: calibration.smooth, detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
       }
       }
