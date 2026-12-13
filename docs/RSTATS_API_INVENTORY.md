@@ -295,3 +295,10 @@ Remaining JSON shapes: union 58; array/tuple 87; record/map 58; named/opaque 48;
 - Dedicated hierarchical clustering workflow: rStats.js dist() + hclust() + cutree() + dendrogramData(); GUI exposes distance method, Minkowski p, linkage, members, k/h, labels, and leaf hang.
 - Observable Plot renders only engine-provided plot-data. Complete-case filtering and labels are input preparation, not locally computed statistics.
 - MANOVA, LDA, correspondence analysis, MDS, k-means and other exports remain available in the engine/API Workbench but are not yet dedicated Studio workflows.
+
+
+#### 2026-12-13 validation update
+
+- PCA: linalg prcomp() + plot biplotData(); Studio exposes center/scale/rank/tol, component choices and biplot scaling.
+- Hierarchical clustering: multivariate dist()/hclust()/cutree(), plot dendrogramData(), and multivariate silhouette(). The silhouette bar chart maps engine-returned widths to marks without recomputing widths.
+- The result and options are Notebook-persisted and replayable. Node tests, production build, and full Playwright smoke suite passed on code HEAD a8637aff.

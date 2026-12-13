@@ -66,3 +66,13 @@ Phase A establishes that rStats.js supports a much broader import surface than t
 | MANOVA / LDA / correspondence / MDS / k-means | APIs exist in the multivariate entry point | Some have plot-data support or can be displayed as tables | API Workbench access only; dedicated workflows remain future work |
 
 Statistical calculations and coordinates are never reimplemented in Studio. The current Push CI has passed Node tests and production build; browser tests and Pages deployment remain pending at this note's creation time.
+
+
+## Validation update — 2026-12-13
+
+| Workflow | Engine-owned calculations | Visualization | Validation |
+|---|---|---|---|
+| PCA | prcomp() | biplotData() | Notebook replay and plot E2E passed |
+| Hierarchical clustering | dist(), hclust(), cutree(), silhouette() | dendrogramData() plus silhouette-width bars from returned values | Notebook persistence and plot E2E passed |
+
+The silhouette bar chart does not calculate silhouette values; it only visualizes the engine output. Push CI passed including Pages artifact upload, and PR CI passed including Playwright.

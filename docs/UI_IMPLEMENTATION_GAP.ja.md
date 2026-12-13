@@ -105,3 +105,8 @@ Next: implement background recalculation through an execution path that does not
 ## Update — 2026-12-13: multivariate workflows
 
 The current branch now has dedicated PCA and hierarchical-clustering analysis pages, superseding the earlier baseline statement that multivariate results had no specialist view. Both workflows save their options, engine results, plot data, locale, and selected input dependencies in the Research Notebook. PCA uses prcomp() + biplotData(); clustering uses dist() + hclust() + cutree() + dendrogramData(). Observable Plot only renders engine-provided coordinates. All eight UI locales are covered. Remaining dedicated multivariate work includes MANOVA, LDA, correspondence analysis, MDS, k-means, and silhouette workflows. Node tests and production build passed on HEAD 3b7e99f4; Playwright/Pages were still running.
+
+
+## Validation update — 2026-12-13
+
+PCA and hierarchical clustering now have dedicated result views. Hierarchical clustering includes a dendrogram, cluster membership table, and optional silhouette-width chart. All statistical calculations are delegated to rStats.js. The lazy multivariate API import issue and the control-chart positive-integer sample-size validation issue found by E2E were corrected. Push and PR workflows passed Node tests, production build, and full Playwright smoke tests on code HEAD a8637aff.

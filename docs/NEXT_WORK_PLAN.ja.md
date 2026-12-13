@@ -718,3 +718,33 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 3. 多変量APIの残り（MANOVA、LDA、対応する予測・要約、対応分析、MDS、k-means、silhouette等）を個別の専用ワークフロー候補として優先順位付け。API exportだけで完成と判定しない。
 4. rStats.jsの公開plot-data API（EMM/ordinal probability、calibrationの有無）とStudio統合状態を照合。
 5. 統計計算の独自実装監査を継続。単純な入力整形・表示用計算以外の推定、検定、距離、分散、信頼区間、尤度をStudioに実装しない。
+
+
+## 2026-12-13 — 多変量解析の図表拡張とCI完了記録
+
+### 追加実装・修正
+
+- 階層クラスタリングにrStats.jsの silhouette() を追加。シルエット幅の値と平均幅はエンジンの返却値をそのまま利用し、StudioはPlot.barYで描画するだけ。
+- クラスター所属表、デンドログラム、シルエット幅グラフを同一結果ビューに表示。シルエット分析はGUIで有効/無効を指定可能。
+- PCA・階層クラスタリングともにNotebook再実行をE2Eで検証。PCAの再実行で主成分スコアが再現され、クラスタリングでは距離尺度・結合法・シルエット設定が保存される。
+- runAnalysisで使用するloadRStatsAreaのimport漏れを修正。
+- 管理図のp/np/u chartにおけるサンプルサイズについて、欠損を除外したサブグループサイズが正の整数であることを実行前に検証。ゼロや非整数をrStats.jsに渡す前にエラー表示する。8言語のメッセージを追加。
+- 以前の分布適合度MLE/AIC/BICの独自実装は削除済み。外れ値数もrStats.js boxplotStats()へ委譲済み。大規模ベクトルで同APIがRangeErrorを返す場合は、Studioで代替計算せず値を利用不可として表示。
+
+### CI結果
+
+コードHEAD a8637aff0ac39da7e2fa2bfb52c58e3df0a365fe に対して以下を確認。
+
+- Push workflow 49126651110: 成功。npm test、production build、Playwright browser smoke tests、Pages artifact uploadまで成功。
+- PR workflow 49126657164: 成功。npm test、production build、Playwright browser smoke testsが成功。PRイベントのためPages uploadはスキップ。
+- 先行runの失敗はloadRStatsAreaのimport漏れと管理図のサンプルサイズ検証不足。両方修正し、再実行で全テスト成功を確認。
+- PR #1はDraftのまま維持。mainへのマージは行っていない。
+
+### 次の自律作業
+
+1. k-meansワークフローを追加。rStats.js kmeans()、dist()、silhouette()を使用し、反復回数、nstart、アルゴリズム、中心数、再現可能なseedをGUI/Notebookに統合。クラスタ散布図はエンジンの割当と中心を描画する。
+2. MANOVAの専用UIを追加。複数応答変数と説明変数をGUI/formulaで指定し、Pillai、Wilks、Hotelling-Lawley、Royの結果を表示。統計計算はMANOVA APIに委譲。
+3. LDA、対応分析、MDSなどの多変量APIについて、plot-data APIの有無を確認して専用ワークフローを優先順位付け。
+4. 回帰/GLMの較正図や順序ロジスティック回帰の予測確率図など、既存rStats.js plot-data APIの未統合箇所を調査。
+5. 統計計算のStudio独自実装監査を継続。計算が必要な場合はrStats.jsへAPI追加し、Studioでは再実装しない。
+
