@@ -1454,6 +1454,15 @@ function buildCoxFormula() {
   if (strata) terms.push('strata(' + formulaAlias(strata) + ')');
   coxFormula.value = 'Surv(' + formulaAlias(time) + ', ' + formulaAlias(status) + ') ~ ' + (terms.length ? terms.join(' + ') : '1');
 }
+function formatCoxAdjustedSurvivalSummary(curve, localeCode) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 3 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(value) : '—';
+  const median = curve.median?.[0] || [];
+  const header = [t('median'), t('medianLower'), t('medianUpper')].join('  |  ');
+  const row = [fmt(median[0]), fmt(median[1]), fmt(median[2])].join('  |  ');
+  return [t('coxAdjustedSurvivalSummary'), t('coxMeanCovariates'), header, row].join('\\n');
+}
 function formatCoxphSummary(fit, localeCode, confLevel = 0.95) {
   const t = createTranslator(localeCode);
   const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 3 });
@@ -2505,7 +2514,8 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       if (!(confLevel > 0 && confLevel < 1)) throw new Error(t('coxConfLevelInvalid'));
       const analysisFrame = toAnalysisData(executionDataset);
       const formulaData = Object.fromEntries(executionDataset.variables.map((variable, index) => ['v' + (index + 1), analysisFrame.data[analysisFrame.keyFor(variable.id)]]));
-      const fit = api.tests.coxph(getOption('coxFormula'), formulaData, {
+      const formula = getOption('coxFormula');
+      const fit = api.tests.coxph(formula, formulaData, {
         ties: getOption('coxTies'),
         confLevel,
         robust: getOption('coxRobust'),
@@ -2521,7 +2531,37 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       } catch (error) {
         phDiagnosticError = error.message || String(error);
       }
-      result = { kind: 'coxph', values: fit, plotData, phDiagnostics, phDiagnosticError, confLevel, formatted: formatCoxphSummary(fit, locale.value, confLevel), formula: getOption('coxFormula') };
+      let adjustedSurvival = null;
+      let adjustedSurvivalError = '';
+      if (/\\b(?:strata|cluster)\\s*\\(/i.test(formula) || /\\bSurv\\s*\\([^)]*,[^)]*,/.test(formula)) {
+        adjustedSurvivalError = t('coxAdjustedSurvivalUnsupported');
+      } else {
+        try {
+          const curve = api.tests.survfitCoxph(fit, { confInt: confLevel });
+          const curveLabel = t('coxMeanCovariates');
+          const curveFit = {
+            strata: curve.time.map(() => curveLabel),
+            time: curve.time,
+            nRisk: curve.nRisk,
+            nEvent: curve.nEvent,
+            nCensor: curve.nCensor,
+            surv: curve.surv[0] || [],
+            lower: curve.lower[0] || [],
+            upper: curve.upper[0] || [],
+            cumhaz: curve.cumhaz[0] || [],
+            medianRows: [curveLabel],
+            records: [curve.records],
+            events: [curve.events],
+            median: [curve.median[0] || [NaN, NaN, NaN]],
+            warnings: curve.warnings,
+          };
+          adjustedSurvival = { values: curve, fit: curveFit, plotData: plotApi.survPlotData(curveFit) };
+        } catch (error) {
+          adjustedSurvivalError = t('coxAdjustedSurvivalFailed') + ': ' + (error.message || String(error));
+        }
+      }
+      const formatted = [formatCoxphSummary(fit, locale.value, confLevel), adjustedSurvival ? formatCoxAdjustedSurvivalSummary(adjustedSurvival.values, locale.value) : null].filter(Boolean).join('\\n\\n');
+      result = { kind: 'coxph', values: fit, plotData, phDiagnostics, phDiagnosticError, adjustedSurvival, adjustedSurvivalError, confLevel, formatted, formula };
     } else {
       throw new Error(t('comingSoon'));
     }
@@ -2546,7 +2586,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       : result.kind === 'survival'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, ([formatSurvivalSummary(result.values, code), result.comparison ? formatSurvivalComparison(result.comparison, result.rho, code) : null].filter(Boolean).join('\n\n'))]))
       : result.kind === 'coxph'
-        ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatCoxphSummary(result.values, code, result.confLevel)]))
+        ? Object.fromEntries(supportedLocales.map(({ code }) => [code, [formatCoxphSummary(result.values, code, result.confLevel), result.adjustedSurvival ? formatCoxAdjustedSurvivalSummary(result.adjustedSurvival.values, code) : null].filter(Boolean).join('\\n\\n')]))
         : Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(result.values, code)]));
     if (!isCurrentExecution()) {
       if (!background && executionId === analysisExecutionSequence) {
@@ -3731,9 +3771,11 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <CoxphForestPlot v-if="analysisResult.result.kind==='coxph' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :conf-level="analysisResult.result.confLevel" :locale="locale" />
           <CoxphZphDiagnostics v-if="analysisResult.result.kind==='coxph'" :diagnostics="analysisResult.result.phDiagnostics" :error="analysisResult.result.phDiagnosticError" :locale="locale" />
           <SurvivalPlot v-else-if="analysisResult.result.kind==='survival' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :fit="analysisResult.result.values" :locale="locale" :fun="analysisResult.result.fun" />
-          <SurvivalComparison v-if="analysisResult.result.kind==='survival' && analysisResult.result.comparison" :comparison="analysisResult.result.comparison" :rho="analysisResult.result.rho" :locale="locale" />
-          <p v-else-if="analysisResult.result.kind==='survival' && analysisResult.result.comparisonUnavailable" class="field-hint">{{ t('survivalComparisonUnavailable') }}</p>
           <AnalysisDiagnostics v-else-if="analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" />
+          <SurvivalPlot v-if="analysisResult.result.kind==='coxph' && analysisResult.result.adjustedSurvival" :plot-data="analysisResult.result.adjustedSurvival.plotData" :fit="analysisResult.result.adjustedSurvival.fit" :locale="locale" title-key="coxAdjustedSurvivalCurve" summary-title-key="coxAdjustedSurvivalSummary" :show-censor-hint="false" />
+          <p v-else-if="analysisResult.result.kind==='coxph' && analysisResult.result.adjustedSurvivalError" class="field-hint">{{ analysisResult.result.adjustedSurvivalError }}</p>
+          <SurvivalComparison v-if="analysisResult.result.kind==='survival' && analysisResult.result.comparison" :comparison="analysisResult.result.comparison" :rho="analysisResult.result.rho" :locale="locale" />
+          <p v-if="analysisResult.result.kind==='survival' && analysisResult.result.comparisonUnavailable" class="field-hint">{{ t('survivalComparisonUnavailable') }}</p>
           <div class="result-note">{{ t('resultWarning') }}</div>
         </template>
         <div v-else-if="!analysisError" class="empty-state"><div class="empty-icon">∑</div><strong>{{ t('ready') }}</strong><p>{{ t('noResult') }}</p></div>
