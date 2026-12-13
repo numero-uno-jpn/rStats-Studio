@@ -1666,6 +1666,7 @@ test('simple regression renders coefficient inference and fit statistics', async
   expect(formulaRecord.options.regressionLevels.group).toBe('Treatment,Control');
   expect(formulaRecord.result.formula).toBe('v4 ~ v3 + factor(v2)');
   expect(formulaRecord.result.values.weights).toHaveLength(24);
+  await expect(page.locator('.regression-results-panel')).toContainText('exclude');
 });
 
 test('ETS simulation captures an automatic seed and reproduces intervals on rerun', async ({ page }) => {
