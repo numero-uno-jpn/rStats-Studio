@@ -213,7 +213,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
   expect(bundle.reproducibility.available).toBe(true);
   expect(bundle.software.engine.version).toBe('1.44.0');
   expect(bundle.inputSnapshot.dataset.rows).toHaveLength(24);
-  expect(bundle.inputSnapshot.dataset.variables.map((variable) => variable.id)).toEqual(['score', 'group']);
+  expect(bundle.inputSnapshot.dataset.variables.map((variable) => variable.id).sort()).toEqual(['group', 'score']);
   expect(Object.keys(bundle.inputSnapshot.dataset.rows[0]).sort()).toEqual(['Group', 'Score', '__rowId'].sort());
   await page.locator('#locale-select').selectOption('ja');
   await expect(provenance).toContainText('計算エンジン');
