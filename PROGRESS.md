@@ -1593,3 +1593,11 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Passing browser coverage includes CSV/TSV download and BOM/delimiter assertions, 2× PNG signature and filename, SVG export availability, print action invocation, and print-media visibility isolation.
 - PR #1 remains open and Draft; no merge was performed.
 - Next: inspect multi-page print pagination for long formatted output, wide tables, and diagnostic SVGs; add a clear printed dataset/analysis-configuration summary where the immutable analysis record exposes it. Verify keyboard/screen-reader behavior of print/export controls. Then proceed with analysis catalogue completeness.
+
+
+## Phase 6.11 — printed report input summary (2026-12-13)
+
+- Added a compact input provenance block to the analysis result panel, using the immutable analysis input snapshot rather than the currently edited worksheet.
+- The block reports the captured dataset name, number of rows, and captured variable labels/names. It is omitted when a record has no valid stored input snapshot; it does not imply that missing inputs can be reconstructed.
+- All eight locales are translated. E2E checks the captured demo dataset, row count, and variable names in the rendered report panel.
+- Next: verify the print report on multi-page output, including wide tables and SVG diagnostics; check long names, Unicode, and page-break behavior.

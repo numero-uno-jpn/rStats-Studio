@@ -1759,3 +1759,11 @@ Do not merge PR #1 or push to `main`.
 - Push workflow completed GitHub Pages deployment successfully. PR #1 is still Draft and unmerged.
 - E2E includes UTF-8 CSV/TSV downloads, PNG file signature, and print media visibility / print action.
 - Next: validate pagination for long results and charts/tables; consider adding dataset and analysis configuration to printed reports. Keep browser-generated PDF claims limited to what is tested.
+
+
+## Phase 6.11 — report input provenance
+
+- Added a print-visible input summary sourced from each analysis record's immutable input snapshot: dataset name, included row count, and variable labels/names.
+- The panel is absent when no valid stored input snapshot exists. It does not fall back to the current worksheet and therefore avoids misrepresenting stale analyses.
+- Eight locale strings and a browser assertion cover the captured dataset and selected variables.
+- Next: inspect print pagination for long output, wide tables and diagnostic SVGs.

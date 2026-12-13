@@ -3424,6 +3424,11 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             {{ notebookCopy.randomSeed }}: {{ analysisResult.result.randomness.seed }} ·
             {{ analysisResult.result.randomness.simulationUsed ? notebookCopy.seedUsed : notebookCopy.seedUnused }}
           </p>
+          <section v-if="analysisResult.inputSnapshot?.dataset" class="analysis-provenance-panel analysis-report-input-panel">
+            <strong>{{ t('reportInput') }}</strong>
+            <p>{{ t('reportDataset') }}: {{ analysisResult.inputSnapshot.dataset.name || '—' }} · {{ t('reportRows') }}: {{ analysisResult.inputSnapshot.dataset.rows.length }}</p>
+            <p>{{ t('reportVariables') }}: {{ analysisResult.inputSnapshot.dataset.variables.map((variable) => variable.label || variable.name).join(', ') }}</p>
+          </section>
           <section v-if="analysisResult.engineVersion" class="analysis-provenance-panel">
             <strong>{{ t('analysisProvenance') }}</strong>
             <p>{{ t('analysisEngine') }}: {{ analysisResult.engineName }} {{ analysisResult.engineVersion }} · Studio {{ analysisResult.studioVersion }}</p>
