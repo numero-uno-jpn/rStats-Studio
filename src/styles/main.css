@@ -174,9 +174,11 @@
   html, body { min-width: 0 !important; background: #fff !important; }
   body * { visibility: hidden !important; }
   .results-card, .results-card * { visibility: visible !important; }
+  .main-column { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+  .analysis-layout { display: block !important; grid-template-columns: none !important; }
+  .analysis-layout > aside { display: none !important; }
   .results-card {
-    position: absolute !important;
-    inset: 0 auto auto 0 !important;
+    position: static !important;
     display: block !important;
     width: 100% !important;
     max-width: none !important;
@@ -201,7 +203,11 @@
     font-size: 9pt !important;
     white-space: pre-wrap !important;
     overflow-wrap: anywhere !important;
+    orphans: 3;
+    widows: 3;
   }
+  .results-card thead { display: table-header-group; }
+  .results-card tr { break-inside: avoid; }
   .results-card h2, .results-card h3 { break-after: avoid; }
   .results-card section, .results-card table, .results-card svg { break-inside: avoid; }
   .results-card svg { max-width: 100% !important; height: auto !important; }

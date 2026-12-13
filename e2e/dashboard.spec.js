@@ -249,6 +249,18 @@ test('analysis results preserve native localized rStats.js formatter output', as
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.sidebar')).toHaveCSS('visibility', 'hidden');
   await expect(page.locator('.results-card')).toHaveCSS('visibility', 'visible');
+  await page.locator('.results-card').evaluate((card) => {
+    const fixture = document.createElement('pre');
+    fixture.className = 'rstats-formatted-output print-pagination-fixture';
+    fixture.textContent = Array.from({ length: 180 }, (_, index) =>
+      'Pagination fixture line ' + (index + 1) + ': reproducible statistical report content.',
+    ).join('\n');
+    card.append(fixture);
+  });
+  const pdf = await page.pdf({ format: 'A4', printBackground: true });
+  expect(pdf.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+  const pdfPageCount = (pdf.toString('latin1').match(new RegExp('/Type /Page(?!s)', 'g')) || []).length;
+  expect(pdfPageCount).toBeGreaterThan(1);
   await page.emulateMedia({ media: 'screen' });
   const [download] = await Promise.all([
     page.waitForEvent('download'),

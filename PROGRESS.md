@@ -1610,3 +1610,11 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Browser coverage includes the captured input-summary panel and engine-provenance panel separately; the E2E selector was narrowed to avoid matching both provenance-styled panels.
 - PR #1 remains open and Draft; no merge was performed.
 - Next: add a real headless-browser PDF artifact assertion (not only window.print invocation), inspect multi-page print pagination, then continue analysis-catalogue completeness.
+
+
+## Phase 6.12 — real PDF artifact and multi-page pagination test (2026-12-13)
+
+- Print layout no longer absolutely positions the results card. The analysis grid is converted to a single-column print flow and the options sidebar is removed, allowing long output to paginate instead of risking first-page clipping.
+- Added repeated table-header behavior, row break avoidance, and widow/orphan control for formatted output.
+- E2E now creates a 180-line print fixture, calls Chromium's actual page.pdf() API, validates the PDF signature, and asserts more than one PDF page dictionary. This tests a real multi-page PDF artifact rather than only stubbing window.print.
+- CI result pending.

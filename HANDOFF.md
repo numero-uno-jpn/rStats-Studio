@@ -1776,3 +1776,11 @@ Do not merge PR #1 or push to `main`.
 - The report input snapshot and engine provenance panels are tested separately. The E2E selector excludes the input summary when asserting engine provenance.
 - PR #1 remains Draft and unmerged.
 - Next: assert a real browser-generated PDF artifact and inspect multi-page print pagination, then resume analysis catalogue expansion.
+
+
+## Phase 6.12 — real PDF / pagination validation
+
+- Print results now flow in normal document layout under print media instead of absolute positioning; this is necessary for reliable multi-page pagination.
+- The print stylesheet hides the analysis-options sidebar, repeats table headers, avoids splitting table rows, and applies widow/orphan constraints to formatted output.
+- Browser E2E generates an actual A4 PDF with a 180-line fixture and verifies its PDF signature and multi-page page-tree entries.
+- Await CI before marking the milestone complete.
