@@ -97,3 +97,6 @@ Next: implement background recalculation through an execution path that does not
 - Added a worksheet change-history panel with timestamps and summaries (changed row/column/metadata counts, schema/order changes, dataset replacement) in all eight locales. It lists undoable and redoable changes and does not copy cell values into the summary.
 - The history is still session-local and bounded to 30 undo transitions. A persistent, detailed before/after audit log is not complete.
 - The latest head requires a fresh full CI run, including Playwright and Pages deploy.
+
+
+- The local history panel now identifies changed variable names and rename pairs, not just counts; transaction summaries merge unique identifiers. Cell values are intentionally excluded. Latest CI run on the previous head had not completed.
