@@ -1729,3 +1729,17 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Pull Request workflow 49099106822: Node tests, production build and Playwright suite succeeded.
 - PR #1 remains Draft/open/unmerged; main remains untouched.
 - Next: review whether factor contrast/level controls should include numeric variables explicitly wrapped with `factor()`, and test invalid level orders and missing-data behavior in the browser. Then continue the structured-output audit with GLM and survival analyses, checking result intervals and saved option replay.
+
+
+## Phase 2.8 — factor option coverage and validation (2026-12-13)
+
+- Factor contrast/level controls now cover all non-ID categorical worksheet variables, including numeric nominal/ordinal columns that the user explicitly wraps with `factor(vN)` in the formula.
+- Added localized guidance explaining that contrasts and level ordering apply to factor terms and showing how to use `factor(vN)` for numeric categorical columns.
+- Added pre-fit validation for empty and duplicate factor level entries, with a browser test confirming the localized error is shown.
+- Added localized `naAction` guidance clarifying `omit`, `exclude`, and `fail`; when missing rows are actually removed, the applied action is shown in the structured regression result.
+- Unit tests cover weighted least-squares coefficients against an independent fixture and the distinct `omit`/`exclude`/`fail` behaviors. The `exclude` fit retains omitted-row metadata while raw fitted/residual vectors remain on used rows; padding is a separate extraction behavior.
+- Final code head: e288732cdd008a009ee8ee672de6f2966da5e632.
+- Push workflow 49099634548: Node tests, production build, Playwright browser suite, Pages artifact and GitHub Pages deployment all succeeded.
+- Pull Request workflow 49099639775: Node tests, production build and Playwright browser suite succeeded.
+- PR #1 remains Draft/open/unmerged; main remains untouched.
+- Next: add a structured Kaplan–Meier summary table (stratum, records, events, median survival with confidence bounds, restricted mean, warnings) alongside the curve and risk table. Then audit survival/Cox replay and result options.
