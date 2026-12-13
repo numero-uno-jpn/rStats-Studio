@@ -4,6 +4,7 @@ import Worksheet from './components/Worksheet.vue';
 const ApiWorkbench = defineAsyncComponent(() => import('./components/ApiWorkbench.vue'));
 import ChartBuilder from './components/ChartBuilder.vue';
 import MultivariateResults from './components/MultivariateResults.vue';
+import ManovaResults from './components/ManovaResults.vue';
 import AnalysisDiagnostics from './components/AnalysisDiagnostics.vue';
 import SurvivalPlot from './components/SurvivalPlot.vue';
 import SurvivalComparison from './components/SurvivalComparison.vue';
@@ -300,6 +301,8 @@ const multivariateSilhouette = ref(true);
 const multivariateKmeansCenters = ref(3), multivariateKmeansAlgorithm = ref('Hartigan-Wong');
 const multivariateKmeansIterMax = ref(10), multivariateKmeansNstart = ref(1), multivariateSeed = ref('');
 const multivariateKmeansX = ref('age'), multivariateKmeansY = ref('score');
+const multivariateResponses = ref(['age', 'score']), multivariatePredictors = ref(['group']);
+const multivariateManovaTol = ref('1e-7'), multivariateManovaNaAction = ref('omit'), multivariateManovaIntercept = ref(false);
 const method = ref('welch');
 const ttestMode = ref('independent');
 const pairedVariable = ref('');
@@ -655,6 +658,7 @@ const analysisOptionRefs = {
   multivariatePC1, multivariatePC2, multivariatePlotScale, multivariatePcBiplot, multivariateDistance, multivariateMinkowskiP, multivariateLinkage,
   multivariateClusters, multivariateHeight, multivariateMembers, multivariateLabelVariable, multivariateHang, multivariateDiag, multivariateUpper, multivariateSilhouette,
   multivariateKmeansCenters, multivariateKmeansAlgorithm, multivariateKmeansIterMax, multivariateKmeansNstart, multivariateSeed, multivariateKmeansX, multivariateKmeansY,
+  multivariateResponses, multivariatePredictors, multivariateManovaTol, multivariateManovaNaAction, multivariateManovaIntercept,
   method,
   ttestMode,
   pairedVariable,
@@ -1029,6 +1033,9 @@ function applyDatasetDefaults(imported) {
   multivariateVariables.value = numeric.slice(0, Math.min(4, numeric.length)).map((variable) => variable.id);
   multivariateKmeansX.value = numeric[0]?.id ?? '';
   multivariateKmeansY.value = numeric[1]?.id ?? numeric[0]?.id ?? '';
+  multivariateResponses.value = numeric.slice(0, 2).map((variable) => variable.id);
+  const predictorDefaults = dataset.variables.filter((variable) => !numeric.some((item) => item.id === variable.id) && variable.role !== 'id');
+  multivariatePredictors.value = predictorDefaults.slice(0, 1).map((variable) => variable.id);
   outcomeVariable.value = numeric[0]?.id ?? '';
   predictorVariable.value = numeric[1]?.id ?? numeric[0]?.id ?? '';
   groupVariable.value = categorical?.id ?? '';
@@ -1937,6 +1944,11 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         seed: getOption('multivariateSeed'),
         kmeansX: getOption('multivariateKmeansX'),
         kmeansY: getOption('multivariateKmeansY'),
+        responses: getOption('multivariateResponses'),
+        predictors: getOption('multivariatePredictors'),
+        manovaTol: getOption('multivariateManovaTol'),
+        manovaNaAction: getOption('multivariateManovaNaAction'),
+        manovaIntercept: getOption('multivariateManovaIntercept'),
       };
       const multivariateResult = await runMultivariateAnalysis(executionDataset, multivariateOptions, { core: rs, multivariate: multivariateApi, plot: plotApi });
       if (multivariateResult.randomness) executionOptions.multivariateSeed = String(multivariateResult.randomness.seed);
@@ -3222,7 +3234,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
     } else {
       throw new Error(t('comingSoon'));
     }
-    result.formattedByLocale = ['multivariate-pca','multivariate-cluster','multivariate-kmeans'].includes(result.kind)
+    result.formattedByLocale = ['multivariate-pca','multivariate-cluster','multivariate-kmeans','multivariate-manova'].includes(result.kind)
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMultivariateSummary(result, code)]))
       : result.kind === 'arima'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatArimaSummary(result.values, result.forecast, code, result.orderName, result.mode)]))
@@ -4210,8 +4222,8 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <p class="form-hint">{{ t('blandAltmanHint') }}</p>
         </template>
         <template v-else-if="section==='multivariate'">
-          <div class="form-field"><label for="multivariate-method">{{ t('multivariateMethod') }}</label><select id="multivariate-method" v-model="multivariateMethod"><option value="pca">{{ t('multivariatePca') }}</option><option value="cluster">{{ t('multivariateCluster') }}</option><option value="kmeans">{{ t('multivariateKmeans') }}</option></select></div>
-          <fieldset class="form-field"><legend>{{ t('multivariateVariables') }}</legend><label v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" class="checkbox-field"><input v-model="multivariateVariables" type="checkbox" :value="v.id"> {{ v.label || v.name }}</label></fieldset>
+          <div class="form-field"><label for="multivariate-method">{{ t('multivariateMethod') }}</label><select id="multivariate-method" v-model="multivariateMethod"><option value="pca">{{ t('multivariatePca') }}</option><option value="cluster">{{ t('multivariateCluster') }}</option><option value="kmeans">{{ t('multivariateKmeans') }}</option><option value="manova">{{ t('multivariateManova') }}</option></select></div>
+          <fieldset v-if="multivariateMethod!=='manova'" class="form-field"><legend>{{ t('multivariateVariables') }}</legend><label v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" class="checkbox-field"><input v-model="multivariateVariables" type="checkbox" :value="v.id"> {{ v.label || v.name }}</label></fieldset>
           <p class="form-hint">{{ t('multivariateCompleteCaseHint') }}</p>
           <template v-if="multivariateMethod==='pca'">
             <label class="checkbox-field"><input v-model="multivariateCenter" type="checkbox"> {{ t('multivariateCenter') }}</label>
@@ -4239,6 +4251,14 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <label class="checkbox-field"><input v-model="multivariateSilhouette" type="checkbox"> {{ t('multivariateSilhouette') }}</label>
           </template>
           <template v-else>
+            <fieldset class="form-field"><legend>{{ t('multivariateResponses') }}</legend><label v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" class="checkbox-field"><input v-model="multivariateResponses" type="checkbox" :value="v.id"> {{ v.label || v.name }}</label></fieldset>
+            <fieldset class="form-field"><legend>{{ t('multivariatePredictors') }}</legend><label v-for="v in dataset.variables.filter(v => !multivariateResponses.includes(v.id) && v.role !== 'id')" :key="v.id" class="checkbox-field"><input v-model="multivariatePredictors" type="checkbox" :value="v.id"> {{ v.label || v.name }}</label></fieldset>
+            <div class="form-field"><label for="multivariate-manova-tol">{{ t('multivariateManovaTolerance') }}</label><input id="multivariate-manova-tol" v-model="multivariateManovaTol" type="number" min="0" step="any"></div>
+            <div class="form-field"><label for="multivariate-manova-na">{{ t('multivariateManovaNaAction') }}</label><select id="multivariate-manova-na" v-model="multivariateManovaNaAction"><option value="omit">omit</option><option value="exclude">exclude</option><option value="fail">fail</option></select></div>
+            <label class="checkbox-field"><input v-model="multivariateManovaIntercept" type="checkbox"> {{ t('multivariateManovaIntercept') }}</label>
+            <p class="form-hint">{{ t('multivariateManovaHint') }}</p>
+          </template>
+          <template v-else-if="multivariateMethod==='kmeans'">
             <div class="form-grid two-columns">
               <div class="form-field"><label for="multivariate-kmeans-centers">{{ t('multivariateKmeansCenters') }}</label><input id="multivariate-kmeans-centers" v-model.number="multivariateKmeansCenters" type="number" min="1" step="1"></div>
               <div class="form-field"><label for="multivariate-kmeans-algorithm">{{ t('multivariateKmeansAlgorithm') }}</label><select id="multivariate-kmeans-algorithm" v-model="multivariateKmeansAlgorithm"><option v-for="value in ['Hartigan-Wong','Lloyd','Forgy','MacQueen']" :key="value" :value="value">{{ value }}</option></select></div>
@@ -4392,6 +4412,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div><div v-else-if="analysisResult?.status==='error' && analysisResult.errorMessage" class="error-banner" role="alert">{{ analysisResult.errorMessage }}</div>
         <template v-if="analysisResult">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
+          <ManovaResults v-if="analysisResult.result.kind==='multivariate-manova'" :result="analysisResult.result" :locale="locale" />
           <MultivariateResults v-if="['multivariate-pca','multivariate-cluster','multivariate-kmeans'].includes(analysisResult.result.kind)" :result="analysisResult.result" :locale="locale" />
           <section v-if="analysisResult.result.kind==='regression'" class="distribution-fit-panel regression-results-panel">
             <h3>{{ t('regression') }}</h3>
