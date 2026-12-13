@@ -287,3 +287,11 @@ Counts are generated from the pinned declarations during `npm test`; option-kind
 Option-kind occurrences: number 851; boolean 582; JSON 255; select 435; array 241; nullableBoolean 2; string 257; numberOrArray 65; numberArrayOrString 15; record 16; nullableNumber 90; nullableNumberOrString 10; booleanOrStringArray 2; stringOrArray 43; numberOrString 19; object 18; booleanOrBooleanArray 1; booleanOrNumber 9; booleanOrArray 7; numberStringOrArray 2; nullableStringOrFalse 2; nullableString 4; numberOrBoolean 2; nullableStringOrArray 4.
 
 Remaining JSON shapes: union 58; array/tuple 87; record/map 58; named/opaque 48; indexed-access 4. The generated union audit now lists 54 unique method/option-key fields across 27 declaration types (58 raw union occurrences across overloads). No actual exported option field in the pinned declarations satisfies the strict discriminated-object-union rule. Six overload-kind conflicts are reported; declaration-proven primitive unions are merged, while nullable-item vectors and other ambiguous combinations remain JSON. See `docs/API_UNION_AUDIT.md` and `docs/API_UNION_AUDIT.generated.json` for the full audit.
+
+
+#### Studio integration status — 2026-12-13
+
+- Dedicated PCA workflow: rStats.js prcomp() + biplotData(); GUI exposes center, scale, rank, tolerance, component choices, scale exponent, and principal-component biplot mode.
+- Dedicated hierarchical clustering workflow: rStats.js dist() + hclust() + cutree() + dendrogramData(); GUI exposes distance method, Minkowski p, linkage, members, k/h, labels, and leaf hang.
+- Observable Plot renders only engine-provided plot-data. Complete-case filtering and labels are input preparation, not locally computed statistics.
+- MANOVA, LDA, correspondence analysis, MDS, k-means and other exports remain available in the engine/API Workbench but are not yet dedicated Studio workflows.
