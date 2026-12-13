@@ -2129,7 +2129,7 @@ test('hierarchical clustering exposes rStats.js linkage and distance options and
 
 test('k-means exposes engine options, saves its random seed, and reproduces the cluster scatter plot', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('k-means clustering');
+  await page.getByRole('searchbox').fill('k-means');
   await page.locator('.sidebar .analysis-method').click();
   await page.locator('#multivariate-method').selectOption('kmeans');
   await page.locator('#multivariate-kmeans-centers').fill('3');
