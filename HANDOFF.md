@@ -1582,3 +1582,37 @@ Current branch remains work/vue3-dashboard-foundation; PR #1 is Draft/open/unmer
 2. If green, continue Phase 6: make a portable reproducibility export containing the exact analysis options, provenance, and minimal required input columns/rows; define safe versioned project schema/migration behavior before expanding persistence.
 3. Then implement saved-result/current-engine rerun comparison so engine upgrades cannot silently replace historical outputs.
 4. Keep progress and handoff current; do not merge PR #1.
+
+## Versioned project snapshot handoff — 2026-12-13
+
+Current branch: `work/vue3-dashboard-foundation`. PR #1 remains Draft/open/unmerged. Never merge it or write to `main`.
+
+### Implemented
+- `src/services/project-file.js` defines `PROJECT_FORMAT='rstats-studio-project'`, `PROJECT_SCHEMA_VERSION=1`, `createProjectSnapshot`, `parseProjectSnapshot`, and `serializeProjectSnapshot`.
+- v1 stores software provenance, locale, full canonical dataset, and ordered Notebook records.
+- Legacy unversioned local project objects migrate to v1. Missing legacy variable/row IDs receive deterministic identifiers.
+- Unsupported future schema versions are rejected. Failed local loads preserve the stored bytes so a newer app can read them later.
+- App local save/load uses the schema envelope. Data view exposes full `.rstatsproj` JSON export/import. Import parses and validates before replacing the current dataset and Notebook.
+- Added unit tests in `tests/project-file.test.js` and Playwright tests in `e2e/dashboard.spec.js`.
+- Added all-eight-locale project action/status labels.
+
+### Commits
+- Service: `51ce41c16837ae3b48b65af0cfc978cd544dbed0`
+- Legacy migration hardening: `f5170eec3ab7bca57e74a77ceaffc4270c39ce23`
+- App integration: `8aebf094b844eb1a3307e25917a13e2cf86aede1`
+- i18n: `b6254b0620dd499c4a8875dda7c62e58a9e37e73`
+- E2E: `3cef24a1ffbff4860a5da6ef7afd48da2178b6e2`
+- Preserve unsupported local files: `52967c1f6d46090d67973a4f193fc41afe81bd1c`
+
+### Validation
+- Workflow runs triggered by the E2E commit: push `49072035969`, PR `49072040402`; both were in progress/pending at the time of this checkpoint.
+- Documentation commits will trigger newer workflows. Inspect the exact latest branch head and both push and pull_request runs. Do not call this milestone verified until Node tests, API metadata check, Vite build, Playwright project round-trip and legacy migration tests, and Pages deployment pass.
+- Potential issue to inspect: legacy row-ID migration and dataset validation on import; unsupported future-schema localStorage must remain untouched.
+
+### Next actions
+1. Verify latest full CI and fix any failure without weakening assertions.
+2. Add explicit tests for failed import atomicity and future-schema localStorage preservation if current test coverage is insufficient.
+3. Proceed to saved-result/current-engine comparison. A rerun must create a comparison record and must never silently replace the saved historical result.
+4. Keep schema migrations explicit and add fixture coverage before changing schema version.
+
+Do not merge PR #1 or push to `main`.
