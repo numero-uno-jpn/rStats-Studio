@@ -250,6 +250,7 @@ test('one-way ANOVA defaults to Welch and exposes Games–Howell and Tukey optio
 test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounting', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.locator('#locale-select').selectOption('en');
+  await page.getByRole('searchbox').fill('correlation');
   await page.locator('.sidebar').getByRole('button', { name: 'Correlation' }).click();
 
   const method = page.locator('#correlation-method');
