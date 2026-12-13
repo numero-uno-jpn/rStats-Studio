@@ -1800,3 +1800,11 @@ Next: verify CI, then add explicit `newdata` covariate profiles for `survfitCoxp
 - Latest code/test checkpoint before this documentation update: `a1bf86962803ca3a560b8d2a8bdb6f3230c76a50`; CI pending.
 
 Next: verify CI, then add editable `newdata` profiles to Cox-adjusted survival curves, and complete survival family API-option/replay audit before moving to GLM.
+
+
+### Phase 2.13 verification
+
+- Push workflow `49105233011`: all tests and build passed; Playwright passed; GitHub Pages deployment completed successfully.
+- PR workflow `49105236521`: all tests and build passed; Playwright passed.
+- The first E2E attempt timed out because the test hard-coded a column ID not present in the numeric-weight selector. The test now chooses an available numeric column; implementation behavior is unchanged. The corrected run passed.
+- The custom numeric `rmean` limit and all option values are included in the persisted Notebook snapshot and reload assertions.
