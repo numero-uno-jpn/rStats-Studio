@@ -1021,6 +1021,7 @@ function applyDatasetDefaults(imported) {
   const categorical = imported.variables.find((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type)));
   selectedVariableId.value = imported.variables[0]?.id ?? null;
   analysisVariable.value = numeric[0]?.id ?? '';
+  multivariateVariables.value = numeric.slice(0, Math.min(4, numeric.length)).map((variable) => variable.id);
   outcomeVariable.value = numeric[0]?.id ?? '';
   predictorVariable.value = numeric[1]?.id ?? numeric[0]?.id ?? '';
   groupVariable.value = categorical?.id ?? '';
@@ -4162,6 +4163,35 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <div class="form-field"><label for="bland-altman-confidence">{{ t('blandAltmanConfidence') }}</label><input id="bland-altman-confidence" v-model.number="blandAltmanConfLevel" type="number" min="0.01" max="1" step="0.01"></div>
           <div class="form-field"><label for="bland-altman-ci-method">{{ t('blandAltmanCiMethod') }}</label><select id="bland-altman-ci-method" v-model="blandAltmanCiMethod"><option value="package">{{ t('blandAltmanCiPackage') }}</option><option value="exact">{{ t('blandAltmanCiExact') }}</option></select></div>
           <p class="form-hint">{{ t('blandAltmanHint') }}</p>
+        </template>
+        <template v-else-if="section==='multivariate'">
+          <div class="form-field"><label for="multivariate-method">{{ t('multivariateMethod') }}</label><select id="multivariate-method" v-model="multivariateMethod"><option value="pca">{{ t('multivariatePca') }}</option><option value="cluster">{{ t('multivariateCluster') }}</option></select></div>
+          <fieldset class="form-field"><legend>{{ t('multivariateVariables') }}</legend><label v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" class="checkbox-field"><input v-model="multivariateVariables" type="checkbox" :value="v.id"> {{ v.label || v.name }}</label></fieldset>
+          <p class="form-hint">{{ t('multivariateCompleteCaseHint') }}</p>
+          <template v-if="multivariateMethod==='pca'">
+            <label class="checkbox-field"><input v-model="multivariateCenter" type="checkbox"> {{ t('multivariateCenter') }}</label>
+            <label class="checkbox-field"><input v-model="multivariateScale" type="checkbox"> {{ t('multivariateScale') }}</label>
+            <div class="form-field"><label for="multivariate-rank">{{ t('multivariateRank') }}</label><input id="multivariate-rank" v-model="multivariateRank" type="number" min="1" step="1" :placeholder="t('automatic')"></div>
+            <div class="form-field"><label for="multivariate-tol">{{ t('multivariateTolerance') }}</label><input id="multivariate-tol" v-model="multivariateTol" type="number" min="0" step="any" :placeholder="t('none')"></div>
+            <div class="form-grid two-columns">
+              <div class="form-field"><label for="multivariate-pc1">{{ t('multivariatePC1') }}</label><input id="multivariate-pc1" v-model.number="multivariatePC1" type="number" min="1" step="1"></div>
+              <div class="form-field"><label for="multivariate-pc2">{{ t('multivariatePC2') }}</label><input id="multivariate-pc2" v-model.number="multivariatePC2" type="number" min="1" step="1"></div>
+            </div>
+            <div class="form-field"><label for="multivariate-plot-scale">{{ t('multivariatePlotScale') }}</label><input id="multivariate-plot-scale" v-model.number="multivariatePlotScale" type="number" step="any"></div>
+            <label class="checkbox-field"><input v-model="multivariatePcBiplot" type="checkbox"> {{ t('multivariatePcBiplot') }}</label>
+          </template>
+          <template v-else>
+            <div class="form-field"><label for="multivariate-label-variable">{{ t('multivariateLabelVariable') }}</label><select id="multivariate-label-variable" v-model="multivariateLabelVariable"><option value="">{{ t('automatic') }}</option><option v-for="v in dataset.variables.filter(v => !multivariateVariables.includes(v.id))" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
+            <div class="form-field"><label for="multivariate-distance">{{ t('multivariateDistance') }}</label><select id="multivariate-distance" v-model="multivariateDistance"><option v-for="value in ['euclidean','maximum','manhattan','canberra','binary','minkowski']" :key="value" :value="value">{{ value }}</option></select></div>
+            <div v-if="multivariateDistance==='minkowski'" class="form-field"><label for="multivariate-minkowski-p">{{ t('multivariateMinkowskiP') }}</label><input id="multivariate-minkowski-p" v-model.number="multivariateMinkowskiP" type="number" min="0.0000001" step="any"></div>
+            <div class="form-field"><label for="multivariate-linkage">{{ t('multivariateLinkage') }}</label><select id="multivariate-linkage" v-model="multivariateLinkage"><option v-for="value in ['ward.D','ward.D2','single','complete','average','mcquitty','median','centroid']" :key="value" :value="value">{{ value }}</option></select></div>
+            <div class="form-field"><label for="multivariate-clusters">{{ t('multivariateClusters') }}</label><input id="multivariate-clusters" v-model="multivariateClusters" type="number" min="1" step="1" :placeholder="t('none')"></div>
+            <div class="form-field"><label for="multivariate-height">{{ t('multivariateHeight') }}</label><input id="multivariate-height" v-model="multivariateHeight" type="number" step="any" :placeholder="t('none')"></div>
+            <div class="form-field"><label for="multivariate-members">{{ t('multivariateMembers') }}</label><input id="multivariate-members" v-model="multivariateMembers" type="text" placeholder="e.g. 2,1,3,1"></div>
+            <div class="form-field"><label for="multivariate-hang">{{ t('multivariateHang') }}</label><input id="multivariate-hang" v-model.number="multivariateHang" type="number" step="any"></div>
+            <label class="checkbox-field"><input v-model="multivariateDiag" type="checkbox"> {{ t('multivariateDiag') }}</label>
+            <label class="checkbox-field"><input v-model="multivariateUpper" type="checkbox"> {{ t('multivariateUpper') }}</label>
+          </template>
         </template>
         <template v-else-if="section==='glm'">
           <div class="form-field"><label for="glm-response-variable">{{ t('glmResponse') }}</label><select id="glm-response-variable" v-model="glmResponseVariable"><option v-for="v in numericColumnVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
