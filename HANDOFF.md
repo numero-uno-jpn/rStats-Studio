@@ -2283,7 +2283,41 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 修正後のPush/PR CIでNode testsとbuildは再度成功。Playwright smoke testsの最終結果はこの記録時点で実行中のため、完了後に確認すること。
 
 ### 残作業
-- LDAの新規観測値（newdata）による予測入力、`naAction: exclude` のGUI選択を追加し、学習と外部予測を分離した検証を行う。
-- 対応分析（CA）と多次元尺度構成法（MDS）を専用GUI・チャートへ統合。座標・固有値・寄与率などの計算はrStats.js APIを使用する。
+- LDAのnewdata予測とnaAction: excludeは実装済み。Playwrightでの最終確認を継続する。
+- CAと古典的MDSの専用GUI・図表・Notebook統合は実装済み。CAの補助行/列など残りのAPIオプションを評価する。
 - 回帰/GLMの較正図、順序ロジスティック回帰の予測確率図など、既存plot-data APIの未統合箇所を調査する。
 - Studio側に残る統計計算を継続監査し、必要な計算はrStats.jsへ委譲する。
+
+
+## 2026-12-14 — LDA拡張、対応分析（CA）、古典的MDS
+
+### LDA追加修正
+- 新規観測値を複数行入力し、説明変数の選択順で multivariate.ldaPredict() に渡す外部予測機能を追加。予測クラス・事後確率・判別スコアはrStats.jsの返却値を使用。
+- naAction: exclude のGUI選択と、欠損行を除外した後の予測結果と元データ行IDの対応付けを追加。
+- 外部予測テーブルをLDA結果パネル内へ移し、英語ラベルを補完。E2Eで発見した表示不具合を修正。
+
+### 対応分析（CA）
+- 2つのカテゴリ変数から度数表を構成し、multivariate.ca()、caSummary()、caCoord() に処理を委譲。
+- GUIで行・列変数、欠損値のomit/fail、保持次元数、座標スケーリング方式を指定可能。
+- 行・列カテゴリの対応マップ、主慣性（scree）図、行カテゴリ・列カテゴリの要約表を追加。
+- 結果要約・UI・図表ラベルを8言語対応。解析条件・座標・要約をNotebookに保存し、再実行可能。
+
+### 古典的多次元尺度構成法（MDS）
+- multivariate.dist() で距離を作成し、multivariate.cmdscale() で座標・固有値・GOF・Cailliez加法定数を取得。Studio側で距離計算、固有分解、座標変換を実装していない。
+- 距離尺度（Euclidean、Maximum、Manhattan、Canberra、Binary、Minkowski）、Minkowskiのp、次元数k、Cailliez補正、二重中心化距離行列の返却をGUI化。
+- MDS配置図、固有値表、2種類のGOF、加法定数を表示。8言語対応とNotebook再実行用の条件保存を追加。
+
+### 統計計算の境界
+- CAの度数表集計、MDS/LDAの入力整形・欠損行選択・ラベル付けだけをStudioで実施。推定、距離、座標、固有値、適合度、判別予測はすべてrStats.jsに委譲。
+- rStats.js はread-only。Studio側の独自統計計算は追加していない。
+
+### 検証状況
+- HEAD 686c978154e26a94c1fd618b9733cc096283df0e のPush workflow 49168152790で npm test と npm run build は成功。Playwright browser smoke testsは実行中のため、最終成否は未確定。
+- CA/MDSのunit tests、8言語キー検査、CA/MDS/LDAのNotebook再実行E2Eを追加。E2EはCI完了後に確認し、失敗時は修正する。
+- PRはDraftのまま。mainへのマージは行わない。
+
+### 次の自律作業
+1. CA/MDS/LDAのPlaywright結果をPush/PR両方で確認し、失敗時は根本原因を修正。
+2. CAの補助行・補助列指定、表示軸の選択など、rStats.js CA APIの残りの有用なオプションをGUIに反映。
+3. 回帰/GLMの較正図、順序ロジスティック回帰の予測確率図など、rStats.js plot-data APIとStudio統合状態を照合。
+4. Studio全体の統計計算監査を継続し、推定・検定・距離・座標変換・尤度・信頼区間を独自実装していないことを確認。
