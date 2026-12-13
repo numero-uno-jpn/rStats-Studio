@@ -1436,3 +1436,30 @@ The requested audit is complete. Do not restart the baseline audit.
 - Cleanup commit: `c1769771aba6ad5abef297ccb6ce0375e3bddbfa`. PR run `49052267153` passed. Push run `49052262822` had its build/browser job successful and Pages deploy queued at the checkpoint.
 - t-test adapter fix remains in place: pooled Student accepts total valid n >= 3 (including a singleton group), Welch requires at least two per group. Unit tests cover pooled df, minimum sample sizes, and constant samples.
 - Next implementation stage: Phase 2.3 one-way ANOVA/post-hoc. Use rStats.js v1.44.0 `api.tests.onewayTest` (Welch default, `varEqual:false`) and `api.tests.gamesHowellTest` as the default pairwise follow-up. Preserve an explicit equal-variance path with `varEqual:true` and Tukey post-hoc. Add a dedicated adapter with missing/invalid/group-count reporting, tests against the documented rStats.js values, group-summary and pairwise UI, and all six locales. Do not suppress post-hoc solely because the omnibus p-value is non-significant; make the choice explicit and report what was run.
+
+
+## Phase 2.3 continuation checkpoint — Welch one-way ANOVA — 2026-12-13
+
+Current branch: work/vue3-dashboard-foundation. PR #1 remains Draft/open/unmerged. Never modify or push main.
+
+### Implemented since the previous handoff
+- Added tests for the existing one-way ANOVA adapter: validation, missing/invalid values, group minima, group summaries, Welch default, Games–Howell default, classical equal-variance/Tukey path, and no-post-hoc path.
+- Added an actual pinned rStats.js tests-area integration test against independently calculated Welch ANOVA and Games–Howell reference values.
+- Wired runAnovaAnalysis into App.vue. The ANOVA UI now exposes Welch vs classical equal-variance model and Games–Howell/Tukey/none post-hoc options. Tukey is disabled under Welch; changing from classical to Welch resets Tukey to Games–Howell.
+- Added per-group summaries, exclusion/missing/invalid counts, and pairwise comparisons alongside rStats.js native formatted output.
+- Added translations for all eight locales.
+- Code commits: 17cdd2c5, a296de63, 138f9854, 59934c09, 735bceb2, cb655049, ade4ac65. Documentation checkpoint commit: f02ed660.
+
+### Validation state
+- Latest code head before this documentation commit: ade4ac6570ac9fbc87a03b20389afb7c3baa978b.
+- CI run 49063171842 was in progress at the time of the code checkpoint. npm test had not yet completed; do not claim the ANOVA work is validated.
+- Documentation commit f02ed660 may supersede the in-progress workflow. Inspect the newest branch-head push and pull_request runs and check npm test output first.
+
+### Immediate next actions
+1. Inspect CI for the latest head. Resolve any API integration, translation syntax, Node test, build, or browser failures.
+2. Add Playwright tests for ANOVA defaulting to Welch + Games–Howell, selecting the equal-variance/Tukey path, preventing Tukey under Welch, displaying pairwise/group summaries, and switching locale.
+3. Review src/services/anova-analysis.js: group mean and SD currently use an application-owned Welford summary. Replace these with pinned rStats.js descriptive APIs in production, retaining no duplicate statistical computation in Studio.
+4. Verify pairwise matrix orientation and output formatting using actual rStats.js result shapes.
+5. Continue Phase 2 statistical workflows only after this ANOVA slice is verified. Update PROGRESS.md and HANDOFF.md after each meaningful unit.
+
+Do not merge PR #1 or write to main.
