@@ -1389,6 +1389,18 @@ const multivariateLdaMessages = {
 };
 for (const [code, entries] of Object.entries(multivariateLdaMessages)) Object.assign(translations[code], entries);
 
+const multivariateLdaNewdataMessages = {
+  en: { multivariateLdaNewdata:'Predict new observations', multivariateLdaNewdataPlaceholder:'One observation per line; comma-separated numeric values', multivariateLdaNewdataHint:'Enter values in the selected predictor order. Predictions and posterior probabilities are computed by rStats.js.' },
+  ja: { multivariateLdaNewdata:'新しい観測値を予測', multivariateLdaNewdataPlaceholder:'1行に1観測値。数値をカンマ区切りで入力', multivariateLdaNewdataHint:'選択した説明変数の順に入力してください。予測と事後確率はrStats.jsが計算します。' },
+  zh: { multivariateLdaNewdata:'预测新观测值', multivariateLdaNewdataPlaceholder:'每行一条观测；数值以逗号分隔', multivariateLdaNewdataHint:'请按所选预测变量的顺序输入。预测和后验概率由rStats.js计算。' },
+  ko: { multivariateLdaNewdata:'새 관측값 예측', multivariateLdaNewdataPlaceholder:'한 줄에 한 관측값, 숫자는 쉼표로 구분', multivariateLdaNewdataHint:'선택한 예측 변수 순서대로 입력하세요. 예측과 사후확률은 rStats.js가 계산합니다.' },
+  es: { multivariateLdaNewdata:'Predecir nuevas observaciones', multivariateLdaNewdataPlaceholder:'Una observación por línea; valores numéricos separados por comas', multivariateLdaNewdataHint:'Introduzca los valores en el orden de los predictores seleccionados. rStats.js calcula las predicciones y probabilidades posteriores.' },
+  de: { multivariateLdaNewdata:'Neue Beobachtungen vorhersagen', multivariateLdaNewdataPlaceholder:'Eine Beobachtung pro Zeile; numerische Werte durch Kommas getrennt', multivariateLdaNewdataHint:'Werte in der Reihenfolge der ausgewählten Prädiktoren eingeben. Vorhersagen und Posterior-Wahrscheinlichkeiten berechnet rStats.js.' },
+  fr: { multivariateLdaNewdata:'Prédire de nouvelles observations', multivariateLdaNewdataPlaceholder:'Une observation par ligne ; valeurs numériques séparées par des virgules', multivariateLdaNewdataHint:'Saisissez les valeurs dans l’ordre des prédicteurs sélectionnés. Les prédictions et probabilités a posteriori sont calculées par rStats.js.' },
+  'pt-BR': { multivariateLdaNewdata:'Prever novas observações', multivariateLdaNewdataPlaceholder:'Uma observação por linha; valores numéricos separados por vírgulas', multivariateLdaNewdataHint:'Informe os valores na ordem dos preditores selecionados. As previsões e probabilidades posteriores são calculadas pelo rStats.js.' },
+};
+for (const [code, entries] of Object.entries(multivariateLdaNewdataMessages)) Object.assign(translations[code], entries);
+
 
 export function createTranslator(locale) {
   const dictionary = translations[locale] || en;
