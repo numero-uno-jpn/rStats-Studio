@@ -128,7 +128,7 @@ test('LDA delegates predictions for external newdata to rStats.js and preserves 
     runMultivariateAnalysis(dataset, {
       method: 'lda', grouping: 'group', ldaPredictors: ['x', 'y'], ldaNewdata: '1, 2, 3',
     }, engine),
-    /must contain exactly 2, comma-separated values/,
+    /must contain exactly 2 comma-separated values/,
   );
 });
 
