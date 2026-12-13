@@ -142,7 +142,7 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
 
 export function formatMultivariateSummary(result, locale = 'en') {
   const messages = {
-    en: ['Principal component analysis', 'Hierarchical clustering', 'Complete observations', 'Variables', 'Rows excluded for missing or invalid values', 'Component standard deviations', 'Linkage method', 'Distance method', 'Cluster membership', 'Average silhouette width',
+    en: ['Principal component analysis', 'Hierarchical clustering', 'Complete observations', 'Variables', 'Rows excluded for missing or invalid values', 'Component standard deviations', 'Linkage method', 'Distance method', 'Cluster membership', 'Average silhouette width'],
     ja: ['主成分分析', '階層的クラスター分析', '完全観測数', '変数', '欠損値または無効値により除外された行', '主成分の標準偏差', '結合法', '距離尺度', 'クラスター所属', '平均シルエット幅',
     zh: ['主成分分析', '层次聚类分析', '完整观测数', '变量', '因缺失或无效值而排除的行', '主成分标准差', '连接方法', '距离方法', '聚类归属', '平均轮廓宽度',
     ko: ['주성분 분석', '계층적 군집 분석', '완전 관측치', '변수', '결측 또는 유효하지 않은 값으로 제외된 행', '주성분 표준편차', '연결 방법', '거리 방법', '군집 소속', '평균 실루엣 너비',
@@ -168,5 +168,5 @@ export function formatMultivariateSummary(result, locale = 'en') {
     result.partition.values.forEach((cluster, index) => lines.push('  ' + names[index] + ': ' + cluster));
     if (result.silhouette) lines.push(labels[9] + ': ' + new Intl.NumberFormat(locale, { maximumFractionDigits: 5 }).format(result.silhouette.avgWidth));
   }
-  return lines.join('\\n');
+  return lines.join('\n');
 }
