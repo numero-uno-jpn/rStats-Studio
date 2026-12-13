@@ -3607,6 +3607,25 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <div class="form-field"><label for="cox-strata-variable">{{ t('survivalGroup') }}</label><select id="cox-strata-variable" v-model="coxStrataVariable"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables.filter(v => v.id !== coxStatusVariable)" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <button type="button" class="secondary-button" @click="buildCoxFormula">{{ t('buildFormula') }}</button>
           <div class="form-field"><label for="cox-formula">{{ t('formula') }}</label><textarea id="cox-formula" v-model="coxFormula" rows="3" spellcheck="false"></textarea><small>{{ t('coxFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="(v, index) in dataset.variables" :key="v.id">v{{ index + 1 }} = {{ v.name }}</span></div></div>
+          <details class="analysis-advanced-options">
+            <summary>{{ t('coxAdjustedProfiles') }}</summary>
+            <p class="field-hint">{{ t('coxAdjustedProfilesHint') }}</p>
+            <p v-if="!coxProfileFormulaSupported" class="field-hint">{{ t('coxAdjustedSurvivalUnsupported') }}</p>
+            <template v-else-if="coxProfileVariables.length">
+              <div v-for="(profile, profileIndex) in coxSurvivalProfiles" :key="profile.id" class="cox-survival-profile">
+                <div class="form-field"><label :for="'cox-profile-label-' + profileIndex">{{ t('coxProfileName') }}</label><input :id="'cox-profile-label-' + profileIndex" v-model="profile.label" type="text"></div>
+                <div v-for="variable in coxProfileVariables" :key="variable.id" class="form-field">
+                  <label :for="'cox-profile-' + variable.formulaName">{{ variable.name }}</label>
+                  <select v-if="variable.profileKind === 'categorical'" :id="'cox-profile-' + variable.formulaName" v-model="profile.values[variable.id]"><option value="">{{ t('selectValue') }}</option><option v-for="level in coxProfileLevels(variable)" :key="level" :value="level">{{ level }}</option></select>
+                  <input v-else :id="'cox-profile-' + variable.formulaName" v-model.number="profile.values[variable.id]" type="number" step="any">
+                </div>
+                <button type="button" class="secondary-button" :id="'cox-remove-profile-' + profileIndex" @click="removeCoxSurvivalProfile(profileIndex)">{{ t('removeProfile') }}</button>
+              </div>
+              <button v-if="coxSurvivalProfiles.length < 8" type="button" id="cox-add-profile" class="secondary-button" @click="addCoxSurvivalProfile">{{ t('addProfile') }}</button>
+              <p v-else class="field-hint">{{ t('coxProfileLimitReached') }}</p>
+            </template>
+            <p v-else class="field-hint">{{ t('coxProfileNoCovariates') }}</p>
+          </details>
           <div class="form-field"><label for="cox-ties">{{ t('ties') }}</label><select id="cox-ties" v-model="coxTies"><option value="efron">Efron</option><option value="breslow">Breslow</option></select></div>
           <div class="form-field"><label for="cox-confidence">{{ t('confidenceLevel') }}</label><input id="cox-confidence" v-model.number="coxConfLevel" type="number" min="0.5" max="0.999" step="0.01"></div>
           <label class="checkbox-field"><input v-model="coxRobust" type="checkbox"> {{ t('robustVariance') }}</label>
