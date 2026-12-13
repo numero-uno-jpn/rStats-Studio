@@ -2702,7 +2702,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <div class="form-field"><label for="nonparametric-mu">{{ t('ttestNullDifference') }}</label><input id="nonparametric-mu" v-model.number="nonparametricMu" type="number" step="any"></div>
             <div class="form-field"><label for="nonparametric-exact">{{ t('correlationExact') }}</label><select id="nonparametric-exact" v-model="nonparametricExact"><option value="auto">{{ t('correlationExactAuto') }}</option><option value="exact">{{ t('correlationExactYes') }}</option><option value="approximate">{{ t('correlationExactNo') }}</option></select></div>
             <div class="form-field"><label for="nonparametric-correct">{{ t('nonparametricCorrection') }}</label><select id="nonparametric-correct" v-model="nonparametricCorrect"><option value="true">{{ t('nonparametricCorrectionDefault') }}</option><option value="false">{{ t('nonparametricCorrectionNone') }}</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
-            <label class="checkbox-field"><input v-model="nonparametricConfInt" type="checkbox"> {{ t('nonparametricConfInt') }}</label>
+            <label class="checkbox-field"><input id="nonparametric-conf-int" v-model="nonparametricConfInt" type="checkbox"> {{ t('nonparametricConfInt') }}</label>
             <template v-if="nonparametricConfInt">
               <div class="form-field"><label for="nonparametric-confidence">{{ t('ttestConfidence') }}</label><input id="nonparametric-confidence" v-model.number="nonparametricConfLevel" type="number" min="0.001" max="0.999" step="any"></div>
               <div class="form-field"><label for="nonparametric-tol-root">{{ t('nonparametricTolRoot') }}</label><input id="nonparametric-tol-root" v-model.number="nonparametricTolRoot" type="number" min="0.0000001" step="any"></div>
@@ -3193,7 +3193,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <div v-if="correlationMethod==='pearson'" class="form-field"><label for="correlation-confidence">{{ t('ttestConfidence') }}</label><input id="correlation-confidence" v-model.number="correlationConfidence" type="number" min="0.001" max="0.999" step="any"></div>
           <template v-else>
             <div class="form-field"><label for="correlation-exact">{{ t('correlationExact') }}</label><select id="correlation-exact" v-model="correlationExact"><option value="auto">{{ t('correlationExactAuto') }}</option><option value="exact">{{ t('correlationExactYes') }}</option><option value="approximate">{{ t('correlationExactNo') }}</option></select></div>
-            <label class="checkbox-field"><input v-model="correlationContinuity" type="checkbox"> {{ t('correlationContinuity') }}</label>
+            <label class="checkbox-field"><input id="correlation-continuity" v-model="correlationContinuity" type="checkbox"> {{ t('correlationContinuity') }}</label>
           </template>
           <p class="field-hint">{{ t(correlationMethod==='pearson' ? 'correlationPearsonHint' : correlationMethod==='spearman' ? 'correlationSpearmanHint' : 'correlationKendallHint') }}</p>
         </template>
