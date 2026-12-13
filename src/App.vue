@@ -2155,7 +2155,9 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
             status: 'stale', statusBeforeRun: null, staleRevision: dataset.value.revision, errorMessage: null,
           });
           analysisResult.value = analysisHistory.value.find((record) => record.id === targetRecordId) || analysisResult.value;
+          enqueueNotebookRecalculations([targetRecordId]);
         }
+        void drainNotebookRecalculationQueue();
       }
       return;
     }
@@ -2163,7 +2165,10 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
       ? analysisHistory.value.find((record) => record.id === targetRecordId)
       : null;
     if (targetRecordId && !existing) {
-      if (!background && executionId === analysisExecutionSequence) analysisStatus.value = 'idle';
+      if (!background && executionId === analysisExecutionSequence) {
+        analysisStatus.value = 'idle';
+        void drainNotebookRecalculationQueue();
+      }
       return;
     }
     const timestamp = new Date().toISOString();
@@ -2334,7 +2339,7 @@ function downloadResults() {
   URL.revokeObjectURL(url);
 }
 function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[locale.value] ?? analysisResult.value.result.formatted ?? '');}
-onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();try{const saved=localStorage.getItem('rStatsStudioNotebook');if(saved&&!analysisHistory.value.length){const parsed=JSON.parse(saved);if(Array.isArray(parsed))analysisHistory.value=parsed;}}catch{/* Ignore malformed optional notebook cache. */}if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);refreshSelectedSummary();});
+onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();try{const saved=localStorage.getItem('rStatsStudioNotebook');if(saved&&!analysisHistory.value.length){const parsed=JSON.parse(saved);if(Array.isArray(parsed))analysisHistory.value=parsed;}}catch{/* Ignore malformed optional notebook cache. */}analysisHistory.value=analysisHistory.value.map((record)=>record.status==='running'?{...record,status:record.statusBeforeRun||'stale',statusBeforeRun:null,errorMessage:null}:record);if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);enqueueNotebookRecalculations(analysisHistory.value.filter((record)=>record.status==='stale'&&record.datasetId===dataset.value.id).map((record)=>record.id));refreshSelectedSummary();});
 </script>
 
 <template>
