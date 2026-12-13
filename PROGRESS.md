@@ -1366,3 +1366,14 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Latest code head: fcded003528c265fa0b80c1aeaf95493cf361752.
 - CI run 49063833906: dependency installation, all Node tests, Vite build, and dist/index.html check passed. Chromium installation passed; Playwright browser smoke tests were still running at the checkpoint. The E2E addition is not yet verified until that step and Pages artifact upload finish.
 - Next: inspect the browser smoke result; fix selectors or UI behavior if needed. Then add real-engine Tukey integration coverage, review singleton-group eligibility by model/post-hoc choice, and continue the next roadmap stage only after ANOVA is verified.
+
+## Phase 2.3 — Tukey HSD and ANOVA boundary verification — 2026-12-13
+
+- [x] Added real pinned rStats.js Tukey HSD integration coverage, checking the omnibus classical ANOVA and pairwise Tukey result against an independent studentized-range reference.
+- [x] Verified the actual Tukey result matrix uses rowNames ['B','C'], colNames ['A','B']; the A/C comparison is the lower-triangle cell at row C, column A. The reported Tukey studentized-range statistic is 8 and p=0.0221882791202734 for the balanced reference fixture. The earlier hypothesized q value was incorrect; the independent reference was corrected to the standard Tukey denominator.
+- [x] Confirmed rStats.js 1.44.0 onewayTest rejects a singleton group with RangeError: not enough observations, even in the classical equal-variance path. Retain the adapter's minimum of two valid observations in every group; do not relax it based only on theoretical pooled-variance degrees of freedom.
+- [x] Added a browser E2E step that actually runs the classical/Tukey workflow (not merely selecting the option), then switches back to Welch and confirms Games–Howell is restored.
+- [x] Added the validated ANOVA defaults, method gating, sample-size minimum, missing/invalid accounting, and pairwise output contract to docs/UI_SPECIFICATION.ja.md.
+- Latest code/test commit before documentation: 435644c470bc38fec26fdfe0d13afc9ce2ce8e0b; spec commit: 7e153ac677cc9cad8885c34c68cec05c2e255f8b.
+- CI run 49065094674 passed npm tests and build; browser smoke tests were still running at the time of this note. Earlier failed runs exposed incorrect assumptions in the new test fixture, not an implementation regression; see HANDOFF.md for exact details.
+- Next: verify the latest head's complete push workflow (including the new Tukey E2E) and PR workflow. After ANOVA is fully green, proceed to the next Phase 5 workflow with the same adapter/reference/E2E gates; update plan and handoff as work progresses.
