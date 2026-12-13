@@ -2141,7 +2141,7 @@ test('k-means exposes engine options, saves its random seed, and reproduces the 
   await page.locator('#multivariate-kmeans-y').selectOption('score');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('K-means clustering', { timeout: 30000 });
-  await expect(page.locator('.multivariate-plot svg')).toBeVisible();
+  await expect(page.locator('.multivariate-plot-panel > .multivariate-plot svg[class^="plot-"]')).toBeVisible();
   await expect(page.locator('.multivariate-silhouette-plot svg')).toBeVisible();
   await expect(page.locator('.multivariate-cluster-table tbody tr')).toHaveCount(24);
   const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
