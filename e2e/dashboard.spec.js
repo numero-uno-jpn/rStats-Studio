@@ -882,6 +882,15 @@ test('quality-control workflows render Shewhart, CUSUM and EWMA charts from rSta
   const results = page.locator('.quality-control-results');
   await expect(results).toBeVisible();
   await expect(results.locator('.quality-control-plot-host svg')).toHaveAttribute('role', 'img');
+  await page.locator('#quality-subgroup').selectOption('group');
+  await expect(page.locator('#quality-qcc-type')).toHaveValue('xbar');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(results.locator('h3')).toContainText('X-bar');
+  await page.locator('#quality-value-variable').selectOption('event');
+  await page.locator('#quality-qcc-type').selectOption('p');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(results.locator('h3')).toContainText('p chart');
+  await page.locator('#quality-subgroup').selectOption('');
   await page.locator('#quality-chart-type').selectOption('cusum');
   await page.locator('#quality-head-start').fill('0.5');
   await page.getByRole('button', { name: /Run analysis/ }).click();
