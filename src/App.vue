@@ -85,6 +85,7 @@ const coxConfLevel = ref(0.95);
 const coxRobust = ref(false);
 const coxZphTransform = ref('km');
 const coxZphGlobal = ref(true);
+const coxSurvivalProfiles = ref([]);
 const glmResponseVariable = ref('score');
 const glmPredictorVariables = ref(['age']);
 const glmFamily = ref('gaussian');
@@ -300,6 +301,7 @@ const analysisOptionRefs = {
   coxRobust,
   coxZphTransform,
   coxZphGlobal,
+  coxSurvivalProfiles,
   glmResponseVariable,
   glmPredictorVariables,
   glmFamily,
@@ -563,6 +565,30 @@ const numericVariables = computed(() => dataset.value.variables.filter((v) => ['
 const numericColumnVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type)));
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const regressionFactorVariables = computed(() => categoricalVariables.value);
+const coxProfileFormulaSupported = computed(() => !/\\b(?:strata|cluster)\\s*\\(/i.test(coxFormula.value) && !/\\bSurv\\s*\\([^)]*,[^)]*,/.test(coxFormula.value));
+const coxProfileVariables = computed(() => {
+  const formula = coxFormula.value || '';
+  const response = formula.match(/\\bSurv\\s*\\(\\s*(v\\d+)\\s*,\\s*(v\\d+)/i);
+  const responseNames = new Set(response ? [response[1], response[2]] : []);
+  const referenced = new Set([...formula.matchAll(/\\bv\\d+\\b/g)].map((match) => match[0]));
+  const factorTerms = new Set([...formula.matchAll(/\\bfactor\\s*\\(\\s*(v\\d+)\\s*\\)/gi)].map((match) => match[1]));
+  return dataset.value.variables.map((variable, index) => {
+    const formulaName = 'v' + (index + 1);
+    const isCategorical = categoricalVariables.value.some((candidate) => candidate.id === variable.id) || factorTerms.has(formulaName);
+    return { ...variable, formulaName, profileKind: isCategorical ? 'categorical' : 'numeric' };
+  }).filter((variable) => referenced.has(variable.formulaName) && !responseNames.has(variable.formulaName));
+});
+function coxProfileLevels(variable) {
+  return [...new Set(dataset.value.rows.map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '').map((value) => String(value)))];
+}
+function addCoxSurvivalProfile() {
+  const index = coxSurvivalProfiles.value.length + 1;
+  const values = Object.fromEntries(coxProfileVariables.value.map((variable) => [variable.id, '']));
+  coxSurvivalProfiles.value.push({ id: 'profile-' + Date.now() + '-' + index, label: createTranslator(locale.value)('coxProfile') + ' ' + index, values });
+}
+function removeCoxSurvivalProfile(index) {
+  coxSurvivalProfiles.value.splice(index, 1);
+}
 const nonparametricGroupCount = computed(() => {
   const variable = dataset.value.variables.find((v) => v.id === groupVariable.value);
   if (!variable) return 0;
