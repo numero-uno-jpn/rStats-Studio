@@ -2313,7 +2313,7 @@ async function drainNotebookRecalculationQueue() {
     while (pendingNotebookRecalculationIds.length && analysisStatus.value !== 'running') {
       const id = pendingNotebookRecalculationIds.shift();
       const block = analysisHistory.value.find((record) => record.id === id);
-      if (!block || block.status !== 'stale') continue;
+      if (!block || block.fixed || block.status !== 'stale') continue;
       activeBackgroundRecordId = id;
       try {
         await runAnalysis({ targetRecordId: id, background: true });
@@ -2422,7 +2422,7 @@ function downloadResults() {
   URL.revokeObjectURL(url);
 }
 function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[locale.value] ?? analysisResult.value.result.formatted ?? '');}
-onMounted(()=>{document.documentElement.lang=locale.value;window.addEventListener('keydown',handleDatasetHistoryShortcut);loadLocal();try{const saved=localStorage.getItem('rStatsStudioNotebook');if(saved&&!analysisHistory.value.length){const parsed=JSON.parse(saved);if(Array.isArray(parsed))analysisHistory.value=parsed;}}catch{/* Ignore malformed optional notebook cache. */}analysisHistory.value=analysisHistory.value.map((record)=>record.status==='running'?{...record,status:record.statusBeforeRun||'stale',statusBeforeRun:null,errorMessage:null}:record);if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);enqueueNotebookRecalculations(analysisHistory.value.filter((record)=>record.status==='stale'&&record.datasetId===dataset.value.id).map((record)=>record.id));refreshSelectedSummary();});
+onMounted(()=>{document.documentElement.lang=locale.value;window.addEventListener('keydown',handleDatasetHistoryShortcut);loadLocal();try{const saved=localStorage.getItem('rStatsStudioNotebook');if(saved&&!analysisHistory.value.length){const parsed=JSON.parse(saved);if(Array.isArray(parsed))analysisHistory.value=parsed;}}catch{/* Ignore malformed optional notebook cache. */}analysisHistory.value=analysisHistory.value.map((record)=>record.status==='running'?{...record,status:record.statusBeforeRun||'stale',statusBeforeRun:null,errorMessage:null}:record);if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);enqueueNotebookRecalculations(analysisHistory.value.filter((record)=>record.status==='stale'&&!record.fixed&&record.datasetId===dataset.value.id).map((record)=>record.id));refreshSelectedSummary();});
 onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistoryShortcut));
 </script>
 
