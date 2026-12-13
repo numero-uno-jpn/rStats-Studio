@@ -28,6 +28,14 @@ export const analysisCatalogue = [
     ],
   },
   {
+    id: 'quality',
+    labelKey: 'categoryQuality',
+    icon: '◉',
+    methods: [
+      { id: 'quality-control', terms: ['control chart', 'Shewhart', 'CUSUM', 'EWMA', 'process control', '管理図', 'シューハート', '工程管理', '品質管理'] },
+    ],
+  },
+  {
     id: 'models',
     labelKey: 'categoryModels',
     icon: 'ƒ',
