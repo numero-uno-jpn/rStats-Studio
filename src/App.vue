@@ -131,6 +131,8 @@ const qualityChartType = ref('shewhart');
 const qualitySubgroupVariable = ref('');
 const qualityQccType = ref('xbar.one');
 const qualitySizeVariable = ref('');
+const qualityNewDataVariable = ref('');
+const qualityNewSizeVariable = ref('');
 const qualityStdDev = ref('');
 const qualityStdDevValue = ref('');
 const qualityLimits = ref('');
@@ -411,6 +413,8 @@ const analysisOptionRefs = {
   qualitySubgroupVariable,
   qualityQccType,
   qualitySizeVariable,
+  qualityNewDataVariable,
+  qualityNewSizeVariable,
   qualityStdDev,
   qualityStdDevValue,
   qualityLimits,
