@@ -239,3 +239,21 @@ test('recalculation queue coalesces repeated edits without changing first-seen o
     ['a', 'b', 'c', 'd'],
   );
 });
+
+
+test('fixed Notebook blocks are excluded from automatic invalidation', () => {
+  const deps = createAnalysisDependencies({
+    section: 'descriptives', options: { analysisVariable: 'x-id' }, dataset,
+  });
+  const blocks = [
+    { id: 'fixed', fixed: true, dependencies: deps, result: { value: 1 } },
+    { id: 'live', fixed: false, dependencies: deps, result: { value: 2 } },
+  ];
+  const result = markAffectedNotebookBlocksStale(blocks, {
+    changedColumnIds: ['x-id'], revision: 6,
+  }, dataset.id);
+  assert.equal(result.affectedCount, 1);
+  assert.deepEqual(result.affectedIds, ['live']);
+  assert.equal(result.blocks[0], blocks[0]);
+  assert.equal(result.blocks[1].status, 'stale');
+});
