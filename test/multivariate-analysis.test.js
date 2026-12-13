@@ -91,7 +91,7 @@ test('LDA delegates fitting and posterior/discriminant predictions to rStats.js'
   assert.equal(result.nObs, 4);
   assert.equal(result.nInput, 5);
   assert.equal(result.omittedRows, 1);
-  assert.match(result.formula, /v5 ~ v1 \\+ v2/);
+  assert.match(result.formula, /v5 ~ v1 \+ v2/);
   assert.equal(result.fit.N, 4);
   assert.deepEqual(result.classNames, ['Control', 'Treatment']);
   assert.equal(result.prediction.class.length, 4);
