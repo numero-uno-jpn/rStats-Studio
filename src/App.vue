@@ -2528,6 +2528,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
           && (!subjectId || (idValue !== null && idValue !== ''))
           && (!weight || (weightValue !== null && weightValue !== '' && Number.isFinite(Number(weightValue))));
       });
+      if (start && valid.some((row) => Number(row[start.name]) >= Number(row[time.name]))) throw new Error(t('survivalStartInvalid'));
       if (valid.length < 2) throw new Error(t('chartNeedsTwoObservations'));
       if (weight && valid.some((row) => Number(row[weight.name]) < 0)) throw new Error(t('survivalWeightsInvalid'));
       const times = valid.map((row) => Number(row[time.name]));
