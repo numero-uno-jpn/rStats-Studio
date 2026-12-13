@@ -2115,7 +2115,8 @@ test('hierarchical clustering exposes rStats.js linkage and distance options and
   await page.locator('#multivariate-label-variable').selectOption('group');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Hierarchical clustering', { timeout: 30000 });
-  await expect(page.locator('.multivariate-plot svg')).toBeVisible();
+  await expect(page.locator('.multivariate-plot svg').first()).toBeVisible();
+  await expect(page.locator('.multivariate-silhouette-plot svg')).toBeVisible();
   await expect(page.locator('.multivariate-cluster-table tbody tr')).toHaveCount(24);
   const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
   expect(record.options.multivariateMethod).toBe('cluster');
