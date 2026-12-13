@@ -2476,7 +2476,9 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
     const currentTarget = targetRecordId ? analysisHistory.value.find((record) => record.id === targetRecordId) : null;
     const inputsChanged = background
       ? !currentTarget || currentTarget.status !== 'running'
-      : dataset.value.revision !== startingDatasetRevision || analysisSpecRevision.value !== startingSpecRevision;
+      : isolatedExecution
+        ? analysisSpecRevision.value !== startingSpecRevision
+        : dataset.value.revision !== startingDatasetRevision || analysisSpecRevision.value !== startingSpecRevision;
     if (!background) {
       analysisError.value = inputsChanged ? notebookCopy.value.changedDuringRun : (error.message || String(error));
     }
