@@ -9,9 +9,12 @@ const props = defineProps({
   confintError: { type: String, default: '' },
   anova: { type: Object, default: null },
   anovaError: { type: String, default: '' },
+  calibrationData: { type: Array, default: () => [] },
+  calibrationSmooth: { type: Array, default: () => [] },
   locale: { type: String, default: 'en' },
 });
 const host = ref(null);
+const calibrationHost = ref(null);
 let plotModule = null;
 let renderVersion = 0;
 const t = computed(() => createTranslator(props.locale));
@@ -39,11 +42,31 @@ const points = computed(() => (props.fit.fittedValues || []).map((fitted, i) => 
 
 async function render() {
   const version = ++renderVersion;
-  if (!host.value || !points.value.length) return;
+  if (!host.value && !calibrationHost.value) return;
   try {
     if (!plotModule) plotModule = await import('@observablehq/plot');
     if (version !== renderVersion || !host.value) return;
     const Plot = plotModule;
+    if (calibrationHost.value && props.calibrationData.length) {
+      const values = props.calibrationData.flatMap((point) => [point.x, point.y]).filter(Number.isFinite);
+      const min = Math.min(...values), max = Math.max(...values);
+      const reference = min < max ? [{ x:min, y:min }, { x:max, y:max }] : [];
+      const calibration = Plot.plot({
+        width: Math.max(320, Math.floor(calibrationHost.value.clientWidth || 720)),
+        height: 300, marginLeft:58, marginBottom:48, grid:true,
+        x:{label:t.value('glmFitted')}, y:{label:t.value('glmObserved')},
+        marks:[
+          ...(reference.length ? [Plot.line(reference,{x:'x',y:'y',stroke:'currentColor',strokeDasharray:'4,4',strokeOpacity:.65})] : []),
+          Plot.dot(props.calibrationData,{x:'x',y:'y',title:(d)=>t.value('row')+' '+d.row,r:3.5,opacity:.55}),
+          ...(props.calibrationSmooth.length ? [Plot.line(props.calibrationSmooth,{x:'x',y:'y',strokeWidth:2.5})] : []),
+        ],
+      });
+      calibration.setAttribute('role','img');
+      calibration.setAttribute('aria-label',t.value('glmCalibrationPlot'));
+      calibrationHost.value.replaceChildren(calibration);
+      calibrationHost.value.dataset.rendered='true';
+    }
+    if (!host.value || !points.value.length) return;
     const svg = Plot.plot({
       width: Math.max(320, Math.floor(host.value.clientWidth || 720)),
       height: 300,
@@ -71,7 +94,7 @@ async function render() {
 }
 function handleResize() { render(); }
 onMounted(() => { render(); window.addEventListener('resize', handleResize); });
-watch(() => [props.fit, props.locale], render);
+watch(() => [props.fit, props.locale, props.calibrationData, props.calibrationSmooth], render);
 onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); renderVersion += 1; });
 </script>
 
@@ -100,6 +123,8 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
       <p v-if="anovaError" class="glm-warnings">{{ t('glmAnovaUnavailable') }} {{ anovaError }}</p>
       <ul v-if="anova?.warnings?.length" class="glm-warnings"><li v-for="(warning, index) in anova.warnings" :key="index">{{ warning }}</li></ul>
     </section>
+    <h3 class="glm-plot-title">{{ t('glmCalibrationPlot') }}</h3>
+    <div ref="calibrationHost" class="glm-plot-host glm-calibration-host"></div>
     <h3 class="glm-plot-title">{{ t('glmResidualPlot') }}</h3>
     <p class="glm-hint">{{ t('glmWorkingResidualHint') }}</p>
     <div ref="host" class="glm-plot-host"></div>
