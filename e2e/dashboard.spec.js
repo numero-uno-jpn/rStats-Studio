@@ -2107,7 +2107,7 @@ test('PCA workflow uses rStats.js and stores its options in the Research Noteboo
 test('hierarchical clustering exposes rStats.js linkage and distance options and plots a dendrogram', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('hierarchical clustering');
-  await page.locator('.sidebar').getByRole('button', { name: 'Multivariate analysis', exact: true }).click();
+  await page.locator('.sidebar .analysis-method').click();
   await page.locator('#multivariate-method').selectOption('cluster');
   await page.locator('#multivariate-distance').selectOption('manhattan');
   await page.locator('#multivariate-linkage').selectOption('average');
@@ -2122,5 +2122,7 @@ test('hierarchical clustering exposes rStats.js linkage and distance options and
   expect(record.options.multivariateMethod).toBe('cluster');
   expect(record.options.multivariateDistance).toBe('manhattan');
   expect(record.options.multivariateLinkage).toBe('average');
+  expect(record.options.multivariateSilhouette).toBe(true);
   expect(record.result.kind).toBe('multivariate-cluster');
+  expect(Number.isFinite(record.result.silhouette.avgWidth)).toBe(true);
 });
