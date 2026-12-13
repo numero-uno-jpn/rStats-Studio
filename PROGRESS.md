@@ -1355,3 +1355,14 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - CI run 49063171842 was in progress at this checkpoint; npm test had not yet reported completion. Do not call this slice verified until Node tests, build, Playwright, and Pages artifact/deployment finish successfully.
 - Remaining in this phase: add Playwright coverage for Welch default, post-hoc selection, Tukey gating, and localized output; review ANOVA group summary calculations to ensure all statistical quantities are sourced from rStats.js rather than application-owned arithmetic; verify exact result formatting and pairwise orientation on real API output.
 - Next: inspect the current CI result first. Fix any unit/integration failures, then add the ANOVA E2E flow. Keep PR #1 Draft/open/unmerged; do not write to or merge main.
+
+## Phase 2.3 follow-up — real-engine validation and ANOVA UI — 2026-12-13
+
+- [x] Replaced application-owned Welford mean/SD calculation with rStats.js descriptive APIs (`mean`, `sd`) for production group summaries; the adapter now receives the descriptive API explicitly.
+- [x] Ran the real pinned rStats.js Welch ANOVA and Games–Howell path against independent reference values. Welch F=12 and p=0.07692307692307693; Games–Howell A-vs-C p≈0.0539910002769191.
+- [x] Confirmed Games–Howell returns a lower-triangle matrix with `rowNames` and `colNames`; the adapter maps `group1` from the column and `group2` from the row. Corrected the reference test to match that documented matrix orientation.
+- [x] Added an E2E test covering Welch/Games–Howell defaults, switching to classical/Tukey, automatic reset to Games–Howell when returning to Welch, group summary/pairwise tables, and Japanese labels.
+- [x] Corrected the variance-model label in all eight locales.
+- Latest code head: fcded003528c265fa0b80c1aeaf95493cf361752.
+- CI run 49063833906: dependency installation, all Node tests, Vite build, and dist/index.html check passed. Chromium installation passed; Playwright browser smoke tests were still running at the checkpoint. The E2E addition is not yet verified until that step and Pages artifact upload finish.
+- Next: inspect the browser smoke result; fix selectors or UI behavior if needed. Then add real-engine Tukey integration coverage, review singleton-group eligibility by model/post-hoc choice, and continue the next roadmap stage only after ANOVA is verified.
