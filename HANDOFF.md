@@ -2002,3 +2002,16 @@ Next: verify CI; add user-editable `newdata` profiles for Cox adjusted survival;
 - Code checkpoint `8c4951ff06ab049f8d7653e2a28210f5fae9bbe2` passed Push workflow `49105233011` (including Pages deploy) and PR workflow `49105236521`.
 - The first attempt failed only because an E2E test hard-coded a weight column ID absent from the selector; the test now selects the first available numeric column and both workflows pass.
 - Next feature: allow explicit covariate profiles (`newdata`) for Cox-adjusted survival curves, one curve per row/profile, using `survfitCoxph` returned arrays only. Preserve engine-only inference.
+
+
+## Handoff — 2026-12-13: Cox adjusted profiles complete
+
+- Cox adjusted survival now supports up to eight named `newdata` profiles. Profile fields are derived from the right-hand-side `vN` terms in the formula; numeric fields accept finite numbers and categorical fields select observed data levels.
+- No custom profiles means the rStats.js default mean-covariate curve.
+- The full rStats.js 1.44.0 `SurvfitCoxphFitOptions` surface is exposed: `newdata`, `confType`, `confInt`, and `times`. `times` is parsed as a comma/semicolon/space-separated list and plotted using the engine's `at` result.
+- The display reshapes engine arrays only. Adjusted profile plots hide KM risk tables/censor marks and show per-profile median and confidence limits. Confidence level is independent of the Cox coefficient/forest confidence level.
+- Unsupported formula cases are detected and explained: `strata()`, `cluster()`, `offset()`, and counting-process `Surv(start, stop, event)`.
+- Profile values, labels and curve options persist in Notebook. Eight locales are updated.
+- Code checkpoint `37c2522efcd506e462f22f25ea7ae30979e9dcdc` passed Push workflow `49107121941` and PR workflow `49107126217`; Pages deployment succeeded.
+
+Next: audit the complete survival API surface in the Studio catalogue and ensure every supported function/option has UI, validation, output, and Notebook replay. Specifically inspect competing-risk `cuminc` and any multi-state functions/options before moving to GLM. Do not implement unsupported APIs manually; keep all statistical computation in rStats.js.
