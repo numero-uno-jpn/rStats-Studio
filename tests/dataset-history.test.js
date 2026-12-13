@@ -49,3 +49,21 @@ test('undo and redo on empty stacks are safe no-ops', () => {
   assert.equal(undoDatasetChange(history).dataset, null);
   assert.equal(redoDatasetChange(history).dataset, null);
 });
+
+
+test('rapid worksheet changes coalesce into one undo transaction', () => {
+  const a = { revision: 0 };
+  const b = { revision: 1 };
+  const c = { revision: 2 };
+  let history = recordDatasetChange({}, a, b, { group: 'worksheet', now: 1000 });
+  history = recordDatasetChange(history, b, c, { group: 'worksheet', now: 1200 });
+  assert.equal(history.undo.length, 1);
+  assert.equal(history.undo[0].before, a);
+  assert.equal(history.undo[0].after, c);
+});
+
+test('separate worksheet edits outside the coalescing window remain distinct', () => {
+  let history = recordDatasetChange({}, { revision: 0 }, { revision: 1 }, { group: 'worksheet', now: 1000 });
+  history = recordDatasetChange(history, { revision: 1 }, { revision: 2 }, { group: 'worksheet', now: 1500 });
+  assert.equal(history.undo.length, 2);
+});
