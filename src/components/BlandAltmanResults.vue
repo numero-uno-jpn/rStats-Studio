@@ -20,6 +20,7 @@ const intervalRows = computed(() => props.plotData.layers.intervals.map((interva
 })));
 const lineRows = computed(() => props.plotData.layers.lines.map((line) => ({
   kind: line.kind,
+  kindKey: line.kind === 'lower limit' ? 'blandAltmanLower' : line.kind === 'upper limit' ? 'blandAltmanUpper' : 'blandAltmanMeanDifference',
   value: line.y,
 })));
 
@@ -72,7 +73,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
         <thead><tr><th scope="col">{{ t('blandAltmanMeasure') }}</th><th scope="col">{{ t('estimate') }}</th><th scope="col">{{ t('ciLowerLimit') }}</th><th scope="col">{{ t('ciUpperLimit') }}</th></tr></thead>
         <tbody>
           <tr v-for="row in lineRows" :key="row.kind">
-            <th scope="row">{{ t('blandAltman' + row.kindKey) }}</th>
+            <th scope="row">{{ t(row.kindKey) }}</th>
             <td>{{ fmt(row.value) }}</td>
             <td>{{ fmt(intervalRows.find((item) => item.kind === row.kind)?.lower) }}</td>
             <td>{{ fmt(intervalRows.find((item) => item.kind === row.kind)?.upper) }}</td>
