@@ -2821,12 +2821,19 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
           throw new Error(t('qualityControlGroupedTypeInvalid'));
         };
         const baselineInput = buildQccInput(variable, sizeVariable);
+        const validateSampleSizes = (sizes) => {
+          if (sizes && sizes.some((value) => !Number.isInteger(value) || value <= 0)) {
+            throw new Error(t('qualityControlSizePositiveInteger'));
+          }
+        };
+        if (['p', 'np', 'u'].includes(qccType)) validateSampleSizes(baselineInput.sizes);
         const newDataVariable = executionDataset.variables.find((item) => item.id === getOption('qualityNewDataVariable'));
         const newSizeVariable = executionDataset.variables.find((item) => item.id === getOption('qualityNewSizeVariable'));
         if (newDataVariable && (!['number', 'integer'].includes(newDataVariable.type) || newDataVariable.id === variable.id)) {
           throw new Error(t('qualityControlNewDataInvalid'));
         }
         const newDataInput = newDataVariable ? buildQccInput(newDataVariable, newSizeVariable) : null;
+        if (['p', 'np', 'u'].includes(qccType)) validateSampleSizes(newDataInput?.sizes);
         const usesStdDev = ['xbar.one', 'xbar', 'R', 'S', 'g'].includes(qccType);
         const qccOptions = {
           type: qccType,
