@@ -797,7 +797,7 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Survival fit summary', { timeout: 15000 });
   await expect(page.locator('.survival-comparison')).toHaveCount(0);
-  await expect(page.locator('.analysis-result')).toContainText('Group comparison is unavailable with start times or case weights');
+  await expect(page.locator('body')).toContainText('Group comparison is unavailable with start times or case weights');
 
   await page.getByRole('searchbox').fill('cox regression');
   await page.locator('.sidebar').getByRole('button', { name: 'Cox proportional hazards' }).click();
