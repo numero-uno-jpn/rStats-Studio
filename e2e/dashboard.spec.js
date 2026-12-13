@@ -1666,6 +1666,10 @@ test('simple regression renders coefficient inference and fit statistics', async
   expect(formulaRecord.options.regressionLevels.group).toBe('Treatment,Control');
   expect(formulaRecord.result.formula).toBe('v4 ~ v3 + factor(v2)');
   expect(formulaRecord.result.values.weights).toHaveLength(24);
+
+  await page.locator('#regression-levels-group').fill('Treatment,,Control');
+  await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
+  await expect(page.locator('.error-banner')).toContainText('因子水準は空でなく、重複しない値にしてください。');
 });
 
 test('ETS simulation captures an automatic seed and reproduces intervals on rerun', async ({ page }) => {
