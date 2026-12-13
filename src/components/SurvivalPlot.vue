@@ -10,6 +10,7 @@ const props = defineProps({
   titleKey: { type: String, default: 'survivalCurve' },
   summaryTitleKey: { type: String, default: 'survivalSummary' },
   showCensorHint: { type: Boolean, default: true },
+  confLevel: { type: Number, default: null },
 });
 const host = ref(null);
 let plotModule = null;
@@ -94,7 +95,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
       <h4 id="survival-summary-title">{{ t(summaryTitleKey) }}</h4>
       <div class="survival-summary-table-wrap">
         <table class="survival-summary-table">
-          <thead><tr><th scope="col">{{ t('stratum') }}</th><th scope="col">{{ t('records') }}</th><th scope="col">{{ t('events') }}</th><th scope="col">{{ t('median') }}</th><th scope="col">{{ t('medianLower') }}</th><th scope="col">{{ t('medianUpper') }}</th><th v-if="hasRestrictedMean" scope="col">{{ t('restrictedMean') }}</th></tr></thead>
+          <thead><tr><th scope="col">{{ t('stratum') }}</th><th scope="col">{{ t('records') }}</th><th scope="col">{{ t('events') }}</th><th scope="col">{{ t('median') }}</th><th scope="col">{{ t('medianLower') }}<span v-if="confLevel !== null"> ({{ fmt(confLevel * 100) }}%)</span></th><th scope="col">{{ t('medianUpper') }}<span v-if="confLevel !== null"> ({{ fmt(confLevel * 100) }}%)</span></th><th v-if="hasRestrictedMean" scope="col">{{ t('restrictedMean') }}</th></tr></thead>
           <tbody>
             <tr v-for="row in summaryRows" :key="row.stratum">
               <th scope="row">{{ row.stratum }}</th><td>{{ row.records }}</td><td>{{ row.events }}</td><td>{{ fmt(row.median) }}</td><td>{{ fmt(row.lower) }}</td><td>{{ fmt(row.upper) }}</td><td v-if="fit.rmean?.length">{{ fmt(row.restrictedMean) }}</td>
