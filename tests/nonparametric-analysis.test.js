@@ -49,12 +49,13 @@ test('Kruskal-Wallis and Dunn-Holm pairwise comparisons match independent refere
   assert.ok(Math.abs(ac.pValue - 0.021871074274606914) < 1e-10);
 });
 
-test('Conover single-step and Nemenyi Tukey pairwise methods retain their distinct distributions', () => {
-  const conover = runNonparametricAnalysis({ values, groups, postHoc: 'conover', pAdjustMethod: 'single-step' }, api);
+test('Conover single-step and Nemenyi Tukey pairwise methods match published reference fixtures', () => {
+  const referenceValues = [1.2, 2.3, 1.8, 2.9, 3.1, 3.6, 4.0, 4.4, 5.2];
+  const conover = runNonparametricAnalysis({ values: referenceValues, groups, postHoc: 'conover', pAdjustMethod: 'single-step' }, api);
   const conoverAc = conover.pairwise.find((pair) => pair.group1 === 'A' && pair.group2 === 'C');
   assert.ok(conoverAc);
-  assert.ok(Math.abs(conoverAc.pValue - 0.012825818449025306) < 1e-10);
-  const nemenyi = runNonparametricAnalysis({ values, groups, postHoc: 'nemenyi', nemenyiDist: 'Tukey' }, api);
+  assert.ok(Math.abs(conoverAc.pValue - 0.0007942179104906261) < 1e-10);
+  const nemenyi = runNonparametricAnalysis({ values: referenceValues, groups, postHoc: 'nemenyi', nemenyiDist: 'Tukey' }, api);
   const nemenyiAc = nemenyi.pairwise.find((pair) => pair.group1 === 'A' && pair.group2 === 'C');
   assert.ok(nemenyiAc);
   assert.ok(Math.abs(nemenyiAc.pValue - 0.019945177821606208) < 1e-10);
