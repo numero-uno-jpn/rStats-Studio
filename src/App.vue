@@ -68,6 +68,7 @@ const survivalCtype = ref(1);
 const survivalStype = ref(1);
 const survivalRobust = ref('auto');
 const survivalRmean = ref('common');
+const survivalRmeanLimit = ref(0);
 const survivalConfType = ref('log');
 const survivalConfInt = ref(0.95);
 const survivalScale = ref(1);
@@ -282,6 +283,7 @@ const analysisOptionRefs = {
   survivalStype,
   survivalRobust,
   survivalRmean,
+  survivalRmeanLimit,
   survivalConfType,
   survivalConfInt,
   survivalScale,
@@ -3595,8 +3597,9 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <div class="form-field"><label for="survival-ctype">{{ t('survivalCtype') }}</label><select id="survival-ctype" v-model.number="survivalCtype"><option :value="1">{{ t('survivalCtypeNA') }}</option><option :value="2">{{ t('survivalCtypeFH') }}</option></select></div>
             <div class="form-field"><label for="survival-stype">{{ t('survivalStype') }}</label><select id="survival-stype" v-model.number="survivalStype"><option :value="1">{{ t('survivalStypeKM') }}</option><option :value="2">{{ t('survivalStypeExp') }}</option></select></div>
             <div class="form-field"><label for="survival-robust">{{ t('survivalRobust') }}</label><select id="survival-robust" v-model="survivalRobust"><option value="auto">{{ t('automatic') }}</option><option value="true">{{ t('yes') }}</option><option value="false">{{ t('no') }}</option></select></div>
-            <div class="form-field"><label for="survival-rmean">{{ t('survivalRmean') }}</label><select id="survival-rmean" v-model="survivalRmean"><option value="common">{{ t('survivalRmeanCommon') }}</option><option value="individual">{{ t('survivalRmeanIndividual') }}</option><option value="none">{{ t('survivalRmeanNone') }}</option></select></div>
-            <div class="form-field"><label for="survival-conf-type">{{ t('survivalConfType') }}</label><select id="survival-conf-type" v-model="survivalConfType"><option value="log">log</option><option value="plain">plain</option><option value="log-log">log-log</option><option value="logit">logit</option><option value="arcsin">arcsin</option><option value="none">none</option></select></div>
+            <div class="form-field"><label for="survival-rmean">{{ t('survivalRmean') }}</label><select id="survival-rmean" v-model="survivalRmean"><option value="common">{{ t('survivalRmeanCommon') }}</option><option value="individual">{{ t('survivalRmeanIndividual') }}</option><option value="none">{{ t('survivalRmeanNone') }}</option><option value="custom">{{ t('survivalRmeanCustom') }}</option></select></div>
+            <div v-if="survivalRmean === 'custom'" class="form-field"><label for="survival-rmean-limit">{{ t('survivalRmeanLimit') }}</label><input id="survival-rmean-limit" v-model.number="survivalRmeanLimit" type="number" step="any"></div>
+            <div class="form-field"><label for="survival-conf-type">{{ t('survivalConfType') }}</label><select id="survival-conf-type" v-model="survivalConfType"><option value="log">log</option><option value="plain">plain</option><option value="log-log">log-log</option><option value="logit">logit</option><option value="arcsin">arcsin</option><option value="none">none</option><option value="p">p (plain)</option><option value="a">a (arcsin)</option><option value="n">n (none)</option><option value="log-">log- (log-log)</option><option value="logi">logi (logit)</option></select></div>
             <div class="form-field"><label for="survival-conf-int">{{ t('survivalConfInt') }}</label><input id="survival-conf-int" v-model.number="survivalConfInt" type="number" min="0.001" max="0.999" step="0.01"></div>
             <div class="form-field"><label for="survival-scale">{{ t('survivalScale') }}</label><input id="survival-scale" v-model.number="survivalScale" type="number" min="0.000001" step="any"><small>{{ t('survivalScaleHint') }}</small></div>
           </details>
