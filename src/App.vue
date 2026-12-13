@@ -1082,7 +1082,7 @@ function formatEtsSummary(fit, forecast, localeCode, orderName) {
     t('etsFrequency') + ': ' + fit.spec.m + '  |  ' + t('etsOrderVariable') + ': ' + (orderName || t('arimaWorksheetOrder')),
     'AICc: ' + fmt(fit.aicc) + '  |  AIC: ' + fmt(fit.aic) + '  |  BIC: ' + fmt(fit.bic),
     t('etsForecastHorizon') + ': ' + forecast.mean.length + '  |  ' + t('arimaForecastLevel') + ': ' + forecast.level.join(', ') + '%',
-    ...(fit.warnings?.length || forecast.warnings?.length ? ['', ...new Set([...(fit.warnings || []), ...(forecast.warnings || [])])] : [])].join('\\n');
+    ...(fit.warnings?.length || forecast.warnings?.length ? ['', ...new Set([...(fit.warnings || []), ...(forecast.warnings || [])])] : [])].join('\n');
 }
 function formatMetaCumulativeSummary(overall, cumulative, studyLabels, localeCode, pooled, exponentiate, orderName) {
   const t = createTranslator(localeCode);
@@ -1480,7 +1480,7 @@ function formatSurvivalComparison(comparison, rho, localeCode) {
   const header = [t('group'), t('records'), t('observedEvents'), t('expectedEvents')].join('  |  ');
   const rows = comparison.groups.map((group, index) => [group, comparison.n[index], fmt(comparison.obs[index]), fmt(comparison.exp[index])].join('  |  '));
   const test = [t('chiSquare') + ': ' + fmt(comparison.chisq), t('df') + ': ' + fmt(comparison.df), t('p') + ': ' + fmtP(comparison.pValue)].join('  |  ');
-  return [t('survivalComparison'), t(methodKey) + ' (ρ = ' + fmt(rho) + ')', header, ...rows, test, ...(comparison.warnings?.length ? ['', ...comparison.warnings] : [])].join('\\n');
+  return [t('survivalComparison'), t(methodKey) + ' (ρ = ' + fmt(rho) + ')', header, ...rows, test, ...(comparison.warnings?.length ? ['', ...comparison.warnings] : [])].join('\n');
 }
 function formatNumber(value) {
   return value===null||value===undefined||!Number.isFinite(value)?'—':new Intl.NumberFormat(locale.value,{maximumFractionDigits:4}).format(value);
@@ -2497,7 +2497,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         : null;
       const plotApi = await loadRStatsPlot();
       const plotData = plotApi.survPlotData(fit, { fun: getOption('survivalFun') });
-      const formatted = [formatSurvivalSummary(fit, locale.value), comparison ? formatSurvivalComparison(comparison, rho, locale.value) : null].filter(Boolean).join('\\n\\n');
+      const formatted = [formatSurvivalSummary(fit, locale.value), comparison ? formatSurvivalComparison(comparison, rho, locale.value) : null].filter(Boolean).join('\n\n');
       result = { kind: 'survival', values: fit, plotData, fun: getOption('survivalFun'), comparison, comparisonUnavailable: Boolean(grouping && !comparison), rho, formatted };
     } else if (executionSection === 'coxph') {
       if (!getOption('coxFormula').trim()) throw new Error(t('coxFormulaRequired'));
@@ -2544,7 +2544,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       : result.kind === 'glm'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatGlmSummary(result.fit, result.values, code)]))
       : result.kind === 'survival'
-      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, ([formatSurvivalSummary(result.values, code), result.comparison ? formatSurvivalComparison(result.comparison, result.rho, code) : null].filter(Boolean).join('\\n\\n'))]))
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, ([formatSurvivalSummary(result.values, code), result.comparison ? formatSurvivalComparison(result.comparison, result.rho, code) : null].filter(Boolean).join('\n\n'))]))
       : result.kind === 'coxph'
         ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatCoxphSummary(result.values, code, result.confLevel)]))
         : Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(result.values, code)]));
