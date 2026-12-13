@@ -3654,7 +3654,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
                 <div class="form-field"><label :for="'cox-profile-label-' + profileIndex">{{ t('coxProfileName') }}</label><input :id="'cox-profile-label-' + profileIndex" v-model="profile.label" type="text"></div>
                 <div v-for="variable in coxProfileVariables" :key="variable.id" class="form-field">
                   <label :for="'cox-profile-' + variable.formulaName">{{ variable.name }}</label>
-                  <select v-if="variable.profileKind === 'categorical'" :id="'cox-profile-' + variable.formulaName" v-model="profile.values[variable.id]"><option value="">{{ t('selectValue') }}</option><option v-for="level in coxProfileLevels(variable)" :key="level" :value="level">{{ level }}</option></select>
+                  <select v-if="variable.profileKind === 'categorical'" :id="'cox-profile-' + profileIndex + '-' + variable.formulaName" v-model="profile.values[variable.id]"><option value="">{{ t('selectValue') }}</option><option v-for="level in coxProfileLevels(variable)" :key="level" :value="level">{{ level }}</option></select>
                   <input v-else :id="'cox-profile-' + variable.formulaName" v-model.number="profile.values[variable.id]" type="number" step="any">
                 </div>
                 <button type="button" class="secondary-button" :id="'cox-remove-profile-' + profileIndex" @click="removeCoxSurvivalProfile(profileIndex)">{{ t('removeProfile') }}</button>
