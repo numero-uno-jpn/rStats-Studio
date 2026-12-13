@@ -1455,6 +1455,23 @@ function formatSurvivalSummary(fit, localeCode) {
 function formatNumber(value) {
   return value===null||value===undefined||!Number.isFinite(value)?'—':new Intl.NumberFormat(locale.value,{maximumFractionDigits:4}).format(value);
 }
+function regressionCoefficientRows(fit) {
+  let tableIndex = 0;
+  return (fit.coefNames || []).map((name, index) => {
+    if (!Number.isFinite(fit.coefficients?.[index])) {
+      return { name, aliased: true, estimate: null, stdError: null, tValue: null, pValue: null };
+    }
+    const row = {
+      name, aliased: false,
+      estimate: fit.coefTable.estimate[tableIndex],
+      stdError: fit.coefTable.stdError[tableIndex],
+      tValue: fit.coefTable.tValue[tableIndex],
+      pValue: fit.coefTable.pValue[tableIndex],
+    };
+    tableIndex += 1;
+    return row;
+  });
+}
 function percentageWidth(value, total) {
   return (total > 0 ? (value / total) * 100 : 0) + '%';
 }
@@ -1648,7 +1665,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       } else {
         const values = rs.lm(y + ' ~ ' + x, data);
         const plotApi = await loadRStatsPlot();
-        result = { kind: 'formatted', values, plotData: plotApi.lmDiagnosticsData(values), detail: t('regression'), formatted: api.formatResult(values, locale.value) };
+        result = { kind: 'regression', values, plotData: plotApi.lmDiagnosticsData(values), detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
       }
     } else if (executionSection === 'ets') {
       const valueVariable = executionDataset.variables.find((v) => v.id === getOption('etsValueVariable'));
@@ -3420,6 +3437,31 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div><div v-else-if="analysisResult?.status==='error' && analysisResult.errorMessage" class="error-banner" role="alert">{{ analysisResult.errorMessage }}</div>
         <template v-if="analysisResult">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
+          <section v-if="analysisResult.result.kind==='regression'" class="distribution-fit-panel regression-results-panel">
+            <h3>{{ t('regression') }}</h3>
+            <p>{{ t('n') }} = {{ analysisResult.result.values.nObs }} · {{ t('dfResidual') }} = {{ analysisResult.result.values.dfResidual }}</p>
+            <table class="distribution-fit-table regression-coefficients-table">
+              <thead><tr><th>{{ t('coefficient') }}</th><th>{{ t('estimate') }}</th><th>{{ t('stdError') }}</th><th>{{ t('tValue') }}</th><th>{{ t('pValue') }}</th></tr></thead>
+              <tbody>
+                <tr v-for="row in regressionCoefficientRows(analysisResult.result.values)" :key="row.name">
+                  <th scope="row">{{ row.name }}</th>
+                  <td>{{ row.aliased ? t('notEstimable') : formatNumber(row.estimate) }}</td>
+                  <td>{{ row.aliased ? '—' : formatNumber(row.stdError) }}</td>
+                  <td>{{ row.aliased ? '—' : formatNumber(row.tValue) }}</td>
+                  <td>{{ row.aliased ? '—' : formatPValue(row.pValue, locale) }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <table class="distribution-fit-table regression-fit-statistics">
+              <tbody>
+                <tr><th scope="row">{{ t('residualStandardError') }}</th><td>{{ formatNumber(analysisResult.result.values.sigma) }}</td></tr>
+                <tr><th scope="row">{{ t('rSquared') }}</th><td>{{ formatNumber(analysisResult.result.values.rSquared) }}</td></tr>
+                <tr><th scope="row">{{ t('adjustedRSquared') }}</th><td>{{ formatNumber(analysisResult.result.values.adjRSquared) }}</td></tr>
+                <tr v-if="analysisResult.result.values.fStatistic"><th scope="row">{{ t('fStatistic') }}</th><td>{{ formatNumber(analysisResult.result.values.fStatistic.value) }} ({{ analysisResult.result.values.fStatistic.numdf }}, {{ analysisResult.result.values.fStatistic.dendf }}), {{ t('pValue') }} = {{ formatPValue(analysisResult.result.values.fPValue, locale) }}</td></tr>
+              </tbody>
+            </table>
+            <p v-if="analysisResult.result.values.warnings?.length">{{ analysisResult.result.values.warnings.join(' · ') }}</p>
+          </section>
           <section v-if="analysisResult.result.kind==='frequencies'" class="distribution-fit-panel frequency-results-panel">
             <h3>{{ t('frequencies') }}</h3>
             <p class="frequency-results-summary">{{ t('validObservations') }}: {{ analysisResult.result.values.n }} · {{ t('missing') }}: {{ analysisResult.result.values.missing }}</p>
