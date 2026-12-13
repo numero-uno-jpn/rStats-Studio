@@ -1624,3 +1624,11 @@ Do not merge PR #1 or push to `main`.
 - Browser coverage now verifies schema replacement on import, continued Redo after import, rejection of invalid files without mutating the workspace, and preservation of unsupported future-schema localStorage data.
 - The first Playwright attempt identified two test issues: the existing CSV test used a non-unique generic file-input selector after adding project import, and the project round-trip used a fragile row-count assumption. CSV now targets the first (existing CSV) input; project import test mutates variable schema and verifies restoration plus Redo.
 - Latest code/test commit: `a02af4d911c74675fc20c2880f38fa8a93f1cca1`. Re-check the latest push and PR workflows after the documentation checkpoint.
+
+### Final Phase 6.2 validation — 2026-12-13
+
+- Final code/test head: `fa9a5338fa71f55053d102d9ff63b0b78b102578`.
+- Push workflow `49073090917` completed successfully: npm tests, API metadata check, Vite build, Playwright browser suite, Pages artifact upload, and deployment.
+- PR workflow `49073094459` completed successfully: npm tests, Vite build, and Playwright browser suite.
+- Both CSV-import E2E selectors now explicitly target the CSV input, avoiding strict-mode collisions with the project import input.
+- Phase 6.2 is validated. The next planned milestone is saved-result vs current-engine comparison. Important prerequisite: preserve the exact original analysis input snapshot at execution time; do not attempt to reconstruct it from a later edited dataset. Reruns must never overwrite historical results.
