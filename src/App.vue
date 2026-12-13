@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, toRaw,
 import Worksheet from './components/Worksheet.vue';
 const ApiWorkbench = defineAsyncComponent(() => import('./components/ApiWorkbench.vue'));
 import ChartBuilder from './components/ChartBuilder.vue';
+import MultivariateResults from './components/MultivariateResults.vue';
 import AnalysisDiagnostics from './components/AnalysisDiagnostics.vue';
 import SurvivalPlot from './components/SurvivalPlot.vue';
 import SurvivalComparison from './components/SurvivalComparison.vue';
@@ -38,6 +39,7 @@ import { runTTestAnalysis } from './services/ttest-analysis.js';
 import { runAnovaAnalysis } from './services/anova-analysis.js';
 import { runCorrelationAnalysis } from './services/correlation-analysis.js';
 import { runNonparametricAnalysis } from './services/nonparametric-analysis.js';
+import { runMultivariateAnalysis, formatMultivariateSummary } from './services/multivariate-analysis.js';
 import { createAnalysisExport } from './services/analysis-export.js';
 import { createAnalysisInputSnapshot } from './services/analysis-input-snapshot.js';
 import { compareAnalysisResults } from './services/analysis-comparison.js';
@@ -285,6 +287,15 @@ watch(glmFamily, (family) => {
   if (!choices.includes(glmLink.value)) glmLink.value = choices[0];
 });
 const frequencyVariable = ref('group');
+const multivariateMethod = ref('pca');
+const multivariateVariables = ref(['age', 'score']);
+const multivariateCenter = ref(true), multivariateScale = ref(false);
+const multivariateRank = ref(''), multivariateTol = ref('');
+const multivariatePC1 = ref(1), multivariatePC2 = ref(2), multivariatePlotScale = ref(1), multivariatePcBiplot = ref(false);
+const multivariateDistance = ref('euclidean'), multivariateMinkowskiP = ref(2), multivariateLinkage = ref('complete');
+const multivariateClusters = ref('3'), multivariateHeight = ref(''), multivariateMembers = ref('');
+const multivariateLabelVariable = ref(''), multivariateHang = ref(0.1);
+const multivariateDiag = ref(false), multivariateUpper = ref(false);
 const method = ref('welch');
 const ttestMode = ref('independent');
 const pairedVariable = ref('');
@@ -636,6 +647,9 @@ const analysisOptionRefs = {
   networkSmallValues,
   networkExponentiate,
   frequencyVariable,
+  multivariateMethod, multivariateVariables, multivariateCenter, multivariateScale, multivariateRank, multivariateTol,
+  multivariatePC1, multivariatePC2, multivariatePlotScale, multivariatePcBiplot, multivariateDistance, multivariateMinkowskiP, multivariateLinkage,
+  multivariateClusters, multivariateHeight, multivariateMembers, multivariateLabelVariable, multivariateHang, multivariateDiag, multivariateUpper,
   method,
   ttestMode,
   pairedVariable,
@@ -731,7 +745,7 @@ const nonparametricGroupCount = computed(() => {
 });
 const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
 const stale = computed(() => analysisResult.value && (analysisResult.value.status === 'stale' || (!analysisResult.value.dependencies && !analysisResult.value.status && analysisResult.value.revision !== dataset.value.revision)));
-const analysisIds = ['stationarity','decomposition','tscv','forecast-comparison','spectral-analysis','ets','descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph'];
+const analysisIds = ['stationarity','decomposition','tscv','forecast-comparison','spectral-analysis','ets','descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph','multivariate'];
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'},{id:'api-lab',icon:'ƒ'}] },
 ]);
@@ -1883,6 +1897,11 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
           postHoc: nonparametric.postHoc,
         };
       }
+    } else if (executionSection === 'multivariate') {
+      const multivariateApi = await loadRStatsArea('multivariate');
+      const plotApi = await loadRStatsPlot();
+      const multivariateResult = await runMultivariateAnalysis(executionDataset, executionOptions, { core: rs, multivariate: multivariateApi, plot: plotApi });
+      result = { ...multivariateResult, values: multivariateResult.fit, formatted: formatMultivariateSummary(multivariateResult, executionLocale) };
     } else if (executionSection === 'frequencies') {
       const variable = executionDataset.variables.find((v) => v.id === getOption('frequencyVariable'));
       if (!variable) throw new Error(t('noNumeric'));
@@ -3157,7 +3176,9 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
     } else {
       throw new Error(t('comingSoon'));
     }
-    result.formattedByLocale = result.kind === 'arima'
+    result.formattedByLocale = result.kind === 'multivariate-pca' || result.kind === 'multivariate-cluster'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMultivariateSummary(result, code)]))
+      : result.kind === 'arima'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatArimaSummary(result.values, result.forecast, code, result.orderName, result.mode)]))
       : result.kind === 'meta-cumulative'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMetaCumulativeSummary(result.values, result.cumulative, result.studyLabels, code, result.pooled, result.exponentiate, result.orderName)]))
@@ -4271,13 +4292,14 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <div class="form-field"><label for="regression-formula">{{ t('formula') }}</label><textarea id="regression-formula" v-model="regressionFormula" rows="3" spellcheck="false"></textarea><small>{{ t('regressionFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="(v, index) in dataset.variables" :key="v.id">v{{ index + 1 }} = {{ v.label || v.name }}</span></div></div>
         </template>
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','quality-control','bland-altman','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','stationarity','decomposition','tscv','forecast-comparison','spectral-analysis','ets','arima','network-meta','frequencies','survival','coxph','cuminc'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','multivariate','quality-control','bland-altman','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','stationarity','decomposition','tscv','forecast-comparison','spectral-analysis','ets','arima','network-meta','frequencies','survival','coxph','cuminc'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
       </aside>
       <div class="results-card">
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button><button class="button button-secondary" @click="printResults">{{ t('printResults') }}</button></div></div>
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div><div v-else-if="analysisResult?.status==='error' && analysisResult.errorMessage" class="error-banner" role="alert">{{ analysisResult.errorMessage }}</div>
         <template v-if="analysisResult">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
+          <MultivariateResults v-if="['multivariate-pca','multivariate-cluster'].includes(analysisResult.result.kind)" :result="analysisResult.result" :locale="locale" />
           <section v-if="analysisResult.result.kind==='regression'" class="distribution-fit-panel regression-results-panel">
             <h3>{{ t('regression') }}</h3>
             <p>{{ t('n') }} = {{ analysisResult.result.values.nObs }} · {{ t('dfResidual') }} = {{ analysisResult.result.values.dfResidual }}</p>
