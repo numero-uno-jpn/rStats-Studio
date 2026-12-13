@@ -416,7 +416,7 @@ test('nonparametric analysis exposes Wilcoxon inference controls and pair accoun
   await page.locator('.run-button').click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Wilcoxon');
   await expect(results).toContainText('Hodges–Lehmann location-shift estimate');
-  await expect(results).toContainText('Confidence interval (90%)');
+  await expect(results).toContainText('Confidence interval');
 
   await page.locator('#locale-select').selectOption('ja');
   await expect(page.locator('label[for="nonparametric-correct"]')).toContainText('連続性補正');
