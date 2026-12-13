@@ -1550,18 +1550,18 @@ function formatCumincSummary(curveSummaries, tests, timepoints, localeCode) {
     t('cumincCurves'),
     [t('survivalGroup'), t('cumincCause'), t('lastObservedTime'), t('cumulativeIncidence'), t('standardError')].join('  |  '),
     ...curveSummaries.map((row) => [row.stratum, row.cause, fmt(row.x), fmt(row.y), fmt(row.se)].join('  |  ')),
-  ].join('\\n');
+  ].join('\n');
   const grayText = tests?.length ? [
     t('grayTests'),
     [t('cumincCause'), t('chiSquare'), t('degreesFreedom'), t('pValue')].join('  |  '),
     ...tests.map((test) => [test.cause, fmt(test.stat), test.df, formatPValue(test.pValue, localeCode)].join('  |  ')),
-  ].join('\\n') : null;
+  ].join('\n') : null;
   const timepointText = timepoints ? [
     t('cumincTimepoints'),
     [t('curve'), ...timepoints.times.map(fmt)].join('  |  '),
     ...timepoints.curveNames.map((name, index) => [name, ...(timepoints.est[index] || []).map(fmt)].join('  |  ')),
-  ].join('\\n') : null;
-  return [curveText, grayText, timepointText].filter(Boolean).join('\\n\\n');
+  ].join('\n') : null;
+  return [curveText, grayText, timepointText].filter(Boolean).join('\n\n');
 }
 function formatCoxphSummary(fit, localeCode, confLevel = 0.95) {
   const t = createTranslator(localeCode);
