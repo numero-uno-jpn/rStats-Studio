@@ -18,7 +18,27 @@ export function recordDatasetChange(history, before, after, {
   const previous = current.undo[current.undo.length - 1];
   if (group && previous?.group === group && now - previous.timestamp <= mergeWindow) {
     const undo = current.undo.slice();
-    undo[undo.length - 1] = { ...previous, after, timestamp: now, summary: summary || previous.summary };
+    const priorSummary = previous.summary || {};
+    const nextSummary = summary || {};
+    const changedRowIds = [...new Set([...(priorSummary.changedRowIds || []), ...(nextSummary.changedRowIds || [])])];
+    const changedColumnIds = [...new Set([...(priorSummary.changedColumnIds || []), ...(nextSummary.changedColumnIds || [])])];
+    const changedMetadataIds = [...new Set([...(priorSummary.changedMetadataIds || []), ...(nextSummary.changedMetadataIds || [])])];
+    const mergedSummary = {
+      ...priorSummary,
+      ...nextSummary,
+      datasetReplaced: Boolean(priorSummary.datasetReplaced || nextSummary.datasetReplaced),
+      rowSetChanged: Boolean(priorSummary.rowSetChanged || nextSummary.rowSetChanged),
+      rowOrderChanged: Boolean(priorSummary.rowOrderChanged || nextSummary.rowOrderChanged),
+      schemaChanged: Boolean(priorSummary.schemaChanged || nextSummary.schemaChanged),
+      columnOrderChanged: Boolean(priorSummary.columnOrderChanged || nextSummary.columnOrderChanged),
+      changedRowIds,
+      changedColumnIds,
+      changedMetadataIds,
+      changedRows: changedRowIds.length,
+      changedColumns: changedColumnIds.length,
+      changedMetadata: changedMetadataIds.length,
+    };
+    undo[undo.length - 1] = { ...previous, after, timestamp: now, summary: mergedSummary };
     return { undo, redo: [] };
   }
   return {
