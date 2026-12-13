@@ -237,3 +237,8 @@
   .multivariate-plot { min-height: 280px; }
   .multivariate-plot svg { min-width: 280px; }
 }
+
+.multivariate-silhouette-panel { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border, #d1d5db); }
+.multivariate-silhouette-panel h3 { margin: 0 0 0.4rem; }
+.multivariate-silhouette-panel p { margin: 0 0 0.75rem; color: var(--text-secondary, #4b5563); }
+.multivariate-silhouette-plot { min-height: 220px; }
