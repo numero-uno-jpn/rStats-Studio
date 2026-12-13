@@ -1486,3 +1486,27 @@ Latest implementation before this note: fcded003528c265fa0b80c1aeaf95493cf361752
 4. Verify all locale keys are complete and no English fallback remains in the ANOVA UI.
 5. Update DEVELOPMENT_PLAN.md / UI_SPECIFICATION.ja.md with the confirmed Welch default and post-hoc behavior; then proceed to the next roadmap item.
 6. Keep PROGRESS.md and HANDOFF.md updated at each completed stage. Never merge PR #1 or write to main.
+
+## ANOVA Tukey HSD verification handoff — 2026-12-13
+
+Current branch remains work/vue3-dashboard-foundation; PR #1 is Draft/open/unmerged. Never merge it or write to main.
+
+### Validated facts
+- Real rStats.js 1.44.0 Tukey HSD result for values [1,2], [3,4], [5,6] by groups A/B/C: classical one-way ANOVA F=16, p=0.02509457330439091. Tukey lower-triangle result has rowNames [B,C], colNames [A,B]; A/C statistic=8 and p=0.0221882791202734. The statistic is the studentized-range q, not a raw mean difference.
+- Independent reference: q=(meanC-meanA)/sqrt(MSE/2*(1/nA+1/nC)) = 4/0.5 = 8; studentized-range survival probability with k=3, df=3 is 0.02218827912027277. This corrects an initially mistaken denominator in the first test draft.
+- Direct real-engine check confirms rStats.js 1.44.0 onewayTest rejects any singleton group with RangeError 'not enough observations', even with varEqual:true. Keep the existing minimum n>=2 per group for all ANOVA modes.
+- Added adapter-level real-engine Tukey test, direct singleton rejection test, and E2E execution of the Tukey path. Added the method defaults/constraints to docs/UI_SPECIFICATION.ja.md.
+
+### CI / latest head
+- Code/test E2E commit: 435644c470bc38fec26fdfe0d13afc9ce2ce8e0b.
+- Specification commit: 7e153ac677cc9cad8885c34c68cec05c2e255f8b.
+- Progress checkpoint: 612d7e60edf0a8427ee7a5caf50b2481fdf28c9f.
+- Run 49065094674 passed npm tests and Vite build; its browser E2E step was still running at the time of this note.
+- The latest progress/handoff commits trigger fresh CI. Check PR #1 head SHA and the push + pull_request runs for that exact SHA. Confirm the new E2E test `one-way ANOVA defaults to Welch and exposes Games–Howell and Tukey options` passed and the push deploy succeeded.
+- A failed earlier run (49064821578) was caused by the incorrect expected Tukey q and an incorrect assumption that singleton groups were supported. Both assumptions were corrected using actual pinned-engine behavior; do not restore the failed expectations.
+
+### Continue after CI
+1. Finish verification of latest push/PR workflows and confirm deployed preview.
+2. Inspect Phase 5 coverage and identify the next highest-value unverified analysis (likely rank tests or correlation); do not assume that a UI entry or a passing generic test proves statistical correctness.
+3. For the next method, inspect exact rStats.js 1.44.0 signatures/return shapes, create independent numerical fixtures, add missing/invalid and boundary tests, integrate output and all eight locales, then add Playwright coverage.
+4. Keep documentation and progress records current after each completed stage.
