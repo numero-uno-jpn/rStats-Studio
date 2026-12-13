@@ -948,9 +948,9 @@ test('quality-control Notebook replay preserves subgroup, phase-II and capabilit
   expect(original.options.qualityQccType).toBe('xbar');
   expect(original.options.qualitySubgroupVariable).toBe('group');
   expect(original.options.qualityNewDataVariable).toBe('age');
-  expect(original.options.qualityLSL).toBe('10');
-  expect(original.options.qualityUSL).toBe('40');
-  expect(original.options.qualityTarget).toBe('25');
+  expect(original.options.qualityLSL).toBe(10);
+  expect(original.options.qualityUSL).toBe(40);
+  expect(original.options.qualityTarget).toBe(25);
   expect(original.result.values.newstatistics).toHaveLength(2);
   expect(original.result.capability.indices.names).toContain('Cp');
 
