@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTranslator, supportedLocales } from '../src/i18n/messages.js';
 import { jspreadsheetDictionaries } from '../src/i18n/jspreadsheet.js';
+import { analysisCatalogue, searchAnalysisCatalogue } from '../src/data/analysis-catalogue.js';
 
 const requiredUiKeys = [
   'importPreview', 'variableName', 'deleteVariable', 'deleteVariableConfirm',
@@ -34,5 +35,31 @@ test('Jspreadsheet and jSuites dictionaries exist for all eight locales', () => 
     assert.ok(dictionary['Insert a new column before']);
     assert.ok(dictionary['Delete selected rows']);
     assert.ok(dictionary['Search']);
+  }
+});
+
+
+test('every analysis category and method has a label in all eight locales', () => {
+  const keys = [...new Set(analysisCatalogue.flatMap((group) => [
+    group.labelKey,
+    ...group.methods.map((method) => method.id),
+  ]))];
+  for (const locale of supportedLocales) {
+    const t = createTranslator(locale.code);
+    for (const key of keys) assert.notEqual(t(key), key, locale.code + ' is missing catalogue label ' + key);
+  }
+});
+
+test('every analysis method has unique identity and searchable research terms', () => {
+  const methods = analysisCatalogue.flatMap((group) => group.methods);
+  const ids = methods.map((method) => method.id);
+  assert.equal(new Set(ids).size, ids.length, 'Analysis method IDs must be unique');
+  for (const method of methods) {
+    assert.ok(method.terms.length > 0, method.id + ' needs searchable terms');
+    for (const term of method.terms) {
+      const results = searchAnalysisCatalogue(analysisCatalogue, term, (key) => key);
+      assert.ok(results.some((group) => group.methods.some((candidate) => candidate.id === method.id)),
+        method.id + ' is not searchable by ' + term);
+    }
   }
 });
