@@ -104,7 +104,7 @@ test('worksheet controls add a variable, rename it, and preserve the project loc
   await expect(workspace).toContainText(/8 Variables/);
 
   const variableName = page.locator('.inspector-input');
-  await expect(variableName).toHaveValue('Variable 7');
+  await expect(variableName).toHaveValue('Variable 8');
   await variableName.fill('Notes');
   await variableName.press('Tab');
   await expect(variableName).toHaveValue('Notes');
