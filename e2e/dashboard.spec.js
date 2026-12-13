@@ -43,7 +43,7 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
     'B002,5,Treatment',
     'B003,6,Treatment',
   ].join('\n');
-  await page.locator('input[type="file"]').setInputFiles({
+  await page.locator('input[type="file"]').first().setInputFiles({
     name: 'clinical-fixture.csv',
     mimeType: 'text/csv',
     buffer: Buffer.from(csv),
