@@ -2166,6 +2166,37 @@ test('k-means exposes engine options, saves its random seed, and reproduces the 
   expect(replay.result.fit.centers.values).toEqual(record.result.fit.centers.values);
 });
 
+
+test('correspondence analysis builds a contingency table, renders row/column maps and replays from Notebook', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('correspondence analysis');
+  await page.locator('.sidebar .analysis-method').click();
+  await page.locator('#multivariate-method').selectOption('ca');
+  await page.locator('#multivariate-ca-rows').selectOption('group');
+  await page.locator('#multivariate-ca-columns').selectOption('event');
+  await page.locator('#multivariate-ca-dimensions').fill('1');
+  await page.locator('#multivariate-ca-coordinate-type').selectOption('symmetric');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Correspondence analysis', { timeout: 30000 });
+  const panel = page.locator('.correspondence-analysis-results');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('.multivariate-plot svg[class^="plot-"]')).toHaveCount(2);
+  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  expect(record.options.multivariateMethod).toBe('ca');
+  expect(record.options.multivariateCaRows).toBe('group');
+  expect(record.options.multivariateCaColumns).toBe('event');
+  expect(record.options.multivariateCaDimensions).toBe(1);
+  expect(record.result.kind).toBe('multivariate-ca');
+  expect(record.result.coordinates.rows.values.length).toBe(2);
+  expect(record.result.coordinates.columns.values.length).toBe(2);
+  const originalCoordinates = record.result.coordinates;
+  await page.locator('.notebook-inspector').getByRole('button', { name: 'Rerun this block' }).click();
+  await expectNotebookLatest(page.locator('.notebook-inspector'));
+  const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  expect(replay.result.coordinates.rows.values).toEqual(originalCoordinates.rows.values);
+  expect(replay.result.coordinates.columns.values).toEqual(originalCoordinates.columns.values);
+});
+
 test('LDA exposes class and predictor controls, renders discriminant scores and persists engine options', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('linear discriminant analysis');
