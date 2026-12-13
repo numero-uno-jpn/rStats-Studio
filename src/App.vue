@@ -147,6 +147,14 @@ watch(qualitySubgroupVariable, (value) => {
   if (value && qualityQccType.value === 'xbar.one') qualityQccType.value = 'xbar';
   if (!value && !['xbar.one', 'g'].includes(qualityQccType.value)) qualityQccType.value = 'xbar.one';
 });
+watch(qualityChartType, (value) => {
+  if (value !== 'shewhart') {
+    qualitySubgroupVariable.value = '';
+    qualitySizeVariable.value = '';
+    qualityQccType.value = 'xbar.one';
+    if (['UWAVE-R', 'UWAVE-SD', 'MVLUE-R', 'MVLUE-SD', 'RMSDF'].includes(qualityStdDev.value)) qualityStdDev.value = '';
+  }
+});
 const metaEffectVariable = ref('');
 const metaSeVariable = ref('');
 const metaStudyVariable = ref('');
