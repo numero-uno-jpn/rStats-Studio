@@ -530,6 +530,12 @@ function commitDatasetChange(nextDataset) {
   const rowDiff = diffWorksheetRows(previous.rows, nextDataset.rows, previous.variables);
   const metadataDiff = diffVariableMetadata(previous.variables, nextDataset.variables);
   const datasetReplaced = previous.id !== nextDataset.id;
+  const hasNoChanges = !datasetReplaced
+    && !rowDiff.unknown && !rowDiff.rowSetChanged && !rowDiff.rowOrderChanged
+    && !(rowDiff.changedRowIds || []).length && !(rowDiff.changedColumnIds || []).length
+    && !metadataDiff.unknown && !metadataDiff.schemaChanged && !metadataDiff.columnOrderChanged
+    && !(metadataDiff.changedMetadataIds || []).length;
+  if (hasNoChanges) return;
   const change = {
     ...rowDiff,
     ...metadataDiff,
