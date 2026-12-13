@@ -2279,8 +2279,18 @@ async function drainNotebookRecalculationQueue() {
       const block = analysisHistory.value.find((record) => record.id === id);
       if (!block || block.status !== 'stale') continue;
       activeBackgroundRecordId = id;
-      await runAnalysis({ targetRecordId: id, background: true });
-      if (activeBackgroundRecordId === id) activeBackgroundRecordId = null;
+      try {
+        await runAnalysis({ targetRecordId: id, background: true });
+      } catch (error) {
+        const current = analysisHistory.value.find((record) => record.id === id);
+        if (current?.status === 'running') {
+          analysisHistory.value = replaceNotebookBlock(analysisHistory.value, id, {
+            status: 'error', statusBeforeRun: null, errorMessage: error.message || String(error),
+          });
+        }
+      } finally {
+        if (activeBackgroundRecordId === id) activeBackgroundRecordId = null;
+      }
     }
   } finally {
     backgroundQueueRunning = false;
@@ -2312,7 +2322,11 @@ function deleteNotebookBlock(record = analysisResult.value) {
   if (analysisResult.value?.id === record.id) {
     const next = analysisHistory.value[0] || null;
     if (next) openHistory(next);
-    else { analysisResult.value = null; analysisStatus.value = 'idle'; }
+    else {
+      analysisResult.value = null;
+      analysisStatus.value = 'idle';
+      void drainNotebookRecalculationQueue();
+    }
   }
 }
 function moveNotebookBlock(record, direction) {
