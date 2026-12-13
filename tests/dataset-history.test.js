@@ -83,3 +83,16 @@ test('coalesced transaction summaries union changed identifiers', () => {
   assert.equal(history.undo[0].summary.changedRows, 2);
   assert.equal(history.undo[0].summary.changedColumns, 2);
 });
+
+
+test('coalesced transaction summaries retain unique changed variable names', () => {
+  let history = recordDatasetChange({}, { revision: 0 }, { revision: 1 }, {
+    group: 'worksheet', now: 1000,
+    summary: { changedColumnNames: ['Outcome'] },
+  });
+  history = recordDatasetChange(history, { revision: 1 }, { revision: 2 }, {
+    group: 'worksheet', now: 1100,
+    summary: { changedColumnNames: ['Group', 'Outcome'] },
+  });
+  assert.deepEqual(history.undo[0].summary.changedColumnNames, ['Outcome', 'Group']);
+});
