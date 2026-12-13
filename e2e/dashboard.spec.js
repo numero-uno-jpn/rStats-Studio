@@ -290,7 +290,7 @@ test('nonparametric analysis exposes Wilcoxon inference controls and pair accoun
   await page.locator('.run-button').click();
   await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
   await expect(page.locator('.ttest-info-panel')).toContainText('Wilcoxon');
-  await expect(page.locator('.ttest-info-panel')).toContainText('Excluded');
+  await expect(page.locator('.ttest-info-panel')).toContainText('excluded');
 
   await page.locator('#nonparametric-alternative').selectOption('greater');
   await page.locator('#nonparametric-exact').selectOption('exact');
