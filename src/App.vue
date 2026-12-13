@@ -2727,7 +2727,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const confidenceLevel = confidenceText ? Number(confidenceText) : undefined;
       if (confidenceText && !(confidenceLevel > 0 && confidenceLevel < 1)) throw new Error(t('qualityControlConfidenceInvalid'));
       const plotApi = await loadRStatsPlot();
-      let fit, plotData, qccType = getOption('qualityQccType');
+      let fit, plotData, capability = null, capabilityError = '', qccType = getOption('qualityQccType');
       if (getOption('qualityChartType') === 'shewhart') {
         const groupVariable = executionDataset.variables.find((item) => item.id === getOption('qualitySubgroupVariable'));
         const sizeVariable = executionDataset.variables.find((item) => item.id === getOption('qualitySizeVariable'));
@@ -2807,6 +2807,30 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         const qccData = baselineInput.data;
         fit = rs.qcc(qccData, qccOptions);
         plotData = plotApi.qccPlotData(fit);
+        if (['xbar.one', 'xbar'].includes(qccType)) {
+          const lslText = String(getOption('qualityLSL') ?? '').trim();
+          const uslText = String(getOption('qualityUSL') ?? '').trim();
+          if (lslText || uslText) {
+            const lsl = lslText ? Number(lslText) : Number.NaN;
+            const usl = uslText ? Number(uslText) : Number.NaN;
+            if ((lslText && !Number.isFinite(lsl)) || (uslText && !Number.isFinite(usl)) || (!lslText && !uslText) || (lslText && uslText && !(lsl < usl))) {
+              throw new Error(t('qualityControlSpecLimitsInvalid'));
+            }
+            const targetText = String(getOption('qualityTarget') ?? '').trim();
+            const target = targetText ? Number(targetText) : undefined;
+            if (targetText && !Number.isFinite(target)) throw new Error(t('qualityControlTargetInvalid'));
+            const capabilityConfidence = Number(getOption('qualityCapabilityConfidence'));
+            if (!(capabilityConfidence > 0 && capabilityConfidence < 1)) throw new Error(t('qualityControlConfidenceInvalid'));
+            try {
+              capability = rs.processCapability(fit, [lsl, usl], {
+                confidenceLevel: capabilityConfidence,
+                ...(target === undefined ? {} : { target }),
+              });
+            } catch (error) {
+              capabilityError = error.message || String(error);
+            }
+          }
+        }
       } else if (getOption('qualityChartType') === 'cusum') {
         fit = rs.cusum(values, { ...(stdDev === undefined ? {} : { stdDev }), headStart: Number(getOption('qualityHeadStart')), decisionInterval: Number(getOption('qualityDecisionInterval')), seShift: Number(getOption('qualitySeShift')), ...(center === undefined ? {} : { center }) });
         plotData = plotApi.cusumPlotData(fit);
@@ -2814,7 +2838,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         fit = rs.ewma(values, { ...(stdDev === undefined ? {} : { stdDev }), lambda: Number(getOption('qualityLambda')), nsigmas: Number(getOption('qualityNSigmas')), ...(center === undefined ? {} : { center }) });
         plotData = plotApi.ewmaPlotData(fit);
       } else throw new Error(t('qualityControlChartInvalid'));
-      result = { kind: 'quality-control', chartType: getOption('qualityChartType'), qccType, values: fit, plotData, formatted: api.formatResult(fit, locale.value) };
+      result = { kind: 'quality-control', chartType: getOption('qualityChartType'), qccType, values: fit, plotData, capability, capabilityError, formatted: api.formatResult(fit, locale.value) };
     } else if (executionSection === 'glm') {
       const response = executionDataset.variables.find((v) => v.id === getOption('glmResponseVariable'));
       if (!response || !['number', 'integer'].includes(response.type)) throw new Error(t('noNumeric'));
