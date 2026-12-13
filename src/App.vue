@@ -1534,8 +1534,9 @@ function formatSurvivalSummary(fit, localeCode, confLevel = 0.95) {
   const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 2 });
   const fmt = (value) => Number.isFinite(value) ? nf.format(value) : '—';
   const levelLabel = nf.format(confLevel * 100) + '%';
-  const header = [t('stratum'), t('records'), t('events'), t('median'), t('medianLower') + ' (' + levelLabel + ')', t('medianUpper') + ' (' + levelLabel + ')', t('restrictedMean')].join('  |  ');
-  const rows = (fit.medianRows || []).map((name, i) => [name, fit.records?.[i] ?? '—', fit.events?.[i] ?? '—', fmt(fit.median?.[i]?.[0]), fmt(fit.median?.[i]?.[1]), fmt(fit.median?.[i]?.[2]), fmt(fit.rmean?.[i])].join('  |  '));
+  const hasRmean = Array.isArray(fit.rmean) && fit.rmean.some(Number.isFinite);
+  const header = [t('stratum'), t('records'), t('events'), t('median'), t('medianLower') + ' (' + levelLabel + ')', t('medianUpper') + ' (' + levelLabel + ')', ...(hasRmean ? [t('restrictedMean')] : [])].join('  |  ');
+  const rows = (fit.medianRows || []).map((name, i) => [name, fit.records?.[i] ?? '—', fit.events?.[i] ?? '—', fmt(fit.median?.[i]?.[0]), fmt(fit.median?.[i]?.[1]), fmt(fit.median?.[i]?.[2]), ...(hasRmean ? [fmt(fit.rmean?.[i])] : [])].join('  |  '));
   return [t('survivalSummary'), header, ...rows, ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
 }
 function formatSurvivalComparison(comparison, rho, localeCode) {
