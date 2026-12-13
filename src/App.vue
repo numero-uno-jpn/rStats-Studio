@@ -895,7 +895,7 @@ function saveLocal() {
 function downloadProject() {
   const errors = validateDataset(dataset.value);
   if (errors.length) { window.alert(t('datasetInvalid')); return; }
-  const project = createProjectSnapshot(dataset.value, analysisHistory.value, { locale: locale.value, studioVersion: STUDIO_VERSION });
+  const project = createProjectSnapshot(dataset.value, analysisHistory.value, { locale: locale.value, studioVersion: STUDIO_VERSION, datasetHistory: datasetHistory.value });
   const blob = new Blob([JSON.stringify(project, null, 2)], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
