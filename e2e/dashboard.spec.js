@@ -1,12 +1,20 @@
 import { test, expect } from '@playwright/test';
 
-async function expectNotebookLatest(notebook) {
+async function expectNotebookLatest(page, notebook) {
   await expect.poll(async () => {
     if (await notebook.locator('.notebook-latest').count()) return 'latest';
     const error = notebook.locator('.notebook-error').first();
     if (await error.count()) return 'error: ' + (await error.getAttribute('title') || await error.innerText());
     if (await notebook.locator('.notebook-running').count()) return 'running';
-    if (await notebook.locator('.notebook-stale').count()) return 'stale';
+    const stale = notebook.locator('.notebook-stale').first();
+    if (await stale.count()) {
+      const block = notebook.locator('.notebook-block').first();
+      const recordDatasetId = await block.getAttribute('data-dataset-id');
+      const currentDatasetId = await page.locator('.workspace-card').getAttribute('data-dataset-id');
+      const status = await block.getAttribute('data-record-status');
+      const staleRevision = await block.getAttribute('data-stale-revision');
+      return `stale (recordDatasetId=${recordDatasetId}, currentDatasetId=${currentDatasetId}, status=${status}, staleRevision=${staleRevision})`;
+    }
     return 'no status';
   }, { timeout: 30000 }).toBe('latest');
 }
@@ -1058,7 +1066,7 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
   await page.getByRole('button', { name: /Add row/ }).click();
   await page.getByRole('searchbox').fill('t test');
   await page.locator('.analysis-method').filter({ hasText: 'T-tests' }).click();
-  await expectNotebookLatest(notebook);
+  await expectNotebookLatest(page, notebook);
   await expect(page.locator('#method')).toHaveValue('student');
   await expect(page.locator('#ttest-alternative')).toHaveValue('greater');
 
@@ -1107,7 +1115,7 @@ test('dataset changes automatically recalculate only dependent Notebook analyses
 
   await page.getByRole('searchbox').fill('descriptive');
   await page.locator('.analysis-method').filter({ hasText: 'Descriptives' }).click();
-  await expectNotebookLatest(notebook);
+  await expectNotebookLatest(page, notebook);
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
   await notebook.locator('.notebook-block-open').first().click();
   await expect(page.locator('.stale-banner')).toHaveCount(0);
@@ -1152,5 +1160,5 @@ test('fixed Notebook analyses ignore edits until returned to live mode', async (
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
 
   await notebook.locator('.notebook-block-actions button[aria-label="Resume live updates"]').first().click();
-  await expectNotebookLatest(notebook);
+  await expectNotebookLatest(page, notebook);
 });
