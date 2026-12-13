@@ -3525,6 +3525,21 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
               <tbody><tr v-for="item in analysisResult.result.groupSummary" :key="item.group"><th scope="row">{{ item.group }}</th><td>{{ item.n }}</td><td>{{ formatNumber(item.mean) }}</td><td>{{ formatNumber(item.sd) }}</td></tr></tbody>
             </table>
           </section>
+          <section v-if="analysisResult.result.nonparametricInfo" class="distribution-fit-panel nonparametric-results-panel">
+            <h3>{{ t('nonparametric') }}</h3>
+            <table class="distribution-fit-table">
+              <tbody>
+                <tr><th scope="row">{{ t('nonparametricStatistic') }}</th><td>{{ analysisResult.result.values.statisticName }} = {{ formatNumber(analysisResult.result.values.statistic) }}</td></tr>
+                <tr v-if="analysisResult.result.values.parameter !== undefined"><th scope="row">{{ t('degreesFreedom') }}</th><td>{{ formatNumber(analysisResult.result.values.parameter) }}</td></tr>
+                <tr><th scope="row">{{ t('nonparametricPValue') }}</th><td>{{ formatPValue(analysisResult.result.values.pValue, locale) }}</td></tr>
+                <tr v-if="analysisResult.result.values.estimate !== undefined"><th scope="row">{{ t('nonparametricEstimate') }}</th><td>{{ formatNumber(analysisResult.result.values.estimate) }}</td></tr>
+                <tr v-if="analysisResult.result.values.confInt?.length === 2"><th scope="row">{{ t('correlationConfidenceInterval') }} ({{ formatNumber(analysisResult.result.values.confLevel * 100) }}%)</th><td>[{{ formatNumber(analysisResult.result.values.confInt[0]) }}, {{ formatNumber(analysisResult.result.values.confInt[1]) }}]</td></tr>
+              </tbody>
+            </table>
+            <p>{{ t('ttestAlternative') }}: {{ t(analysisResult.result.values.alternative==='less' ? 'ttestLess' : analysisResult.result.values.alternative==='greater' ? 'ttestGreater' : 'ttestTwoSided') }}</p>
+            <p v-if="analysisResult.result.values.warnings?.length">{{ analysisResult.result.values.warnings.join(' · ') }}</p>
+            <p v-if="analysisResult.result.postHoc?.warnings?.length">{{ analysisResult.result.postHoc.warnings.join(' · ') }}</p>
+          </section>
           <section v-if="analysisResult.result.nonparametricInfo" class="ttest-info-panel">
             <strong>{{ t('anovaSampleInfo') }}</strong>
             <p>{{ t('n') }} = {{ analysisResult.result.nonparametricInfo.completeRows }} / {{ analysisResult.result.nonparametricInfo.totalRows }} · {{ t('anovaGroupCount') }} = {{ analysisResult.result.nonparametricInfo.groupCount }}</p>
