@@ -1995,3 +1995,10 @@ Next:
 - Latest code/test checkpoint before documentation commits: `a1bf86962803ca3a560b8d2a8bdb6f3230c76a50`; CI pending.
 
 Next: verify CI; add user-editable `newdata` profiles for Cox adjusted survival; audit all survival APIs and Notebook replay. Only then move to GLM. Keep statistical calculations in rStats.js; Studio may validate inputs and reshape engine output for display, but must not compute estimates/tests/intervals.
+
+
+### Phase 2.13 CI verification
+
+- Code checkpoint `8c4951ff06ab049f8d7653e2a28210f5fae9bbe2` passed Push workflow `49105233011` (including Pages deploy) and PR workflow `49105236521`.
+- The first attempt failed only because an E2E test hard-coded a weight column ID absent from the selector; the test now selects the first available numeric column and both workflows pass.
+- Next feature: allow explicit covariate profiles (`newdata`) for Cox-adjusted survival curves, one curve per row/profile, using `survfitCoxph` returned arrays only. Preserve engine-only inference.
