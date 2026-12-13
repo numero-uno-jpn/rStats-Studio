@@ -458,14 +458,14 @@ watch(
 const tx = computed(() => createTranslator(locale.value));
 const t = (key) => tx.value(key);
 const notebookCopy = computed(() => ({
-  en: { heading:'Research Notebook', undo:'Undo', redo:'Redo', title:'Block title', comment:'Research notes', placeholder:'Record purpose, interpretation, limitations, or next steps…', duplicate:'Duplicate', remove:'Delete', up:'Move up', down:'Move down', empty:'Run an analysis to add the first Notebook block.', count:'blocks', confirm:'Delete this Notebook block?', copySuffix:'copy', rerun:'Rerun this block', stale:'Outdated', running:'Running', error:'Error', latest:'Up to date', changedDuringRun:'The dataset or analysis settings changed during execution. Run again.' },
-  ja: { heading:'Research Notebook', undo:'元に戻す', redo:'やり直す', title:'ブロックのタイトル', comment:'研究メモ・解釈', placeholder:'目的、結果の解釈、限界、次の手順などを記録します…', duplicate:'複製', remove:'削除', up:'上へ', down:'下へ', empty:'解析を実行すると、ここにNotebookブロックが追加されます。', count:'ブロック', confirm:'このNotebookブロックを削除しますか？', copySuffix:'コピー', rerun:'このブロックを再実行', stale:'要再計算', running:'再計算中', error:'エラー', latest:'最新', changedDuringRun:'実行中にデータまたは解析設定が変更されました。もう一度実行してください。' },
-  zh: { heading:'研究笔记本', undo:'撤销', redo:'重做', title:'区块标题', comment:'研究备注', placeholder:'记录研究目的、结果解释、局限性或后续步骤…', duplicate:'复制', remove:'删除', up:'上移', down:'下移', empty:'运行分析后，结果将添加到研究笔记本。', count:'个区块', confirm:'删除此笔记本区块？', copySuffix:'副本', rerun:'重新运行此区块', stale:'需要重新计算', running:'运行中', error:'错误', latest:'最新', changedDuringRun:'执行期间数据或分析设置发生变化。请重新运行。' },
-  ko: { heading:'Research Notebook', undo:'실행 취소', redo:'다시 실행', title:'블록 제목', comment:'연구 메모', placeholder:'연구 목적, 결과 해석, 한계 또는 다음 단계를 기록하세요…', duplicate:'복제', remove:'삭제', up:'위로', down:'아래로', empty:'분석을 실행하면 Notebook 블록이 추가됩니다.', count:'개 블록', confirm:'이 Notebook 블록을 삭제할까요?', copySuffix:'복사본', rerun:'이 블록 다시 실행', stale:'재계산 필요', running:'실행 중', error:'오류', latest:'최신', changedDuringRun:'실행 중 데이터 또는 분석 설정이 변경되었습니다. 다시 실행하세요.' },
-  es: { heading:'Cuaderno de investigación', undo:'Deshacer', redo:'Rehacer', title:'Título del bloque', comment:'Notas de investigación', placeholder:'Registre el propósito, la interpretación, las limitaciones o los siguientes pasos…', duplicate:'Duplicar', remove:'Eliminar', up:'Subir', down:'Bajar', empty:'Ejecute un análisis para añadir el primer bloque.', count:'bloques', confirm:'¿Eliminar este bloque?', copySuffix:'copia', rerun:'Reejecutar este bloque', stale:'Desactualizado', running:'En ejecución', error:'Error', latest:'Actualizado', changedDuringRun:'Los datos o la configuración cambiaron durante la ejecución. Vuelva a ejecutar.' },
-  de: { heading:'Research-Notizbuch', undo:'Rückgängig', redo:'Wiederholen', title:'Blocktitel', comment:'Forschungsnotizen', placeholder:'Zweck, Interpretation, Einschränkungen oder nächste Schritte festhalten…', duplicate:'Duplizieren', remove:'Löschen', up:'Nach oben', down:'Nach unten', empty:'Führen Sie eine Analyse aus, um den ersten Block hinzuzufügen.', count:'Blöcke', confirm:'Diesen Notizbuchblock löschen?', copySuffix:'Kopie', rerun:'Diesen Block erneut ausführen', stale:'Veraltet', running:'Wird ausgeführt', error:'Fehler', latest:'Aktuell', changedDuringRun:'Daten oder Einstellungen wurden während der Ausführung geändert. Bitte erneut ausführen.' },
-  fr: { heading:'Carnet de recherche', undo:'Annuler', redo:'Rétablir', title:'Titre du bloc', comment:'Notes de recherche', placeholder:'Consignez l’objectif, l’interprétation, les limites ou les prochaines étapes…', duplicate:'Dupliquer', remove:'Supprimer', up:'Monter', down:'Descendre', empty:'Exécutez une analyse pour ajouter le premier bloc.', count:'blocs', confirm:'Supprimer ce bloc du carnet ?', copySuffix:'copie', rerun:'Relancer ce bloc', stale:'Obsolète', running:'En cours', error:'Erreur', latest:'À jour', changedDuringRun:'Les données ou les paramètres ont changé pendant l’exécution. Relancez l’analyse.' },
-  'pt-BR': { heading:'Caderno de pesquisa', undo:'Desfazer', redo:'Refazer', title:'Título do bloco', comment:'Notas de pesquisa', placeholder:'Registre objetivo, interpretação, limitações ou próximas etapas…', duplicate:'Duplicar', remove:'Excluir', up:'Mover para cima', down:'Mover para baixo', empty:'Execute uma análise para adicionar o primeiro bloco.', count:'blocos', confirm:'Excluir este bloco do caderno?', copySuffix:'cópia', rerun:'Executar este bloco novamente', stale:'Desatualizado', running:'Em execução', error:'Erro', latest:'Atualizado', changedDuringRun:'Os dados ou as configurações mudaram durante a execução. Execute novamente.' },
+  en: { heading:'Research Notebook', undo:'Undo', redo:'Redo', title:'Block title', comment:'Research notes', placeholder:'Record purpose, interpretation, limitations, or next steps…', duplicate:'Duplicate', remove:'Delete', up:'Move up', down:'Move down', empty:'Run an analysis to add the first Notebook block.', count:'blocks', confirm:'Delete this Notebook block?', copySuffix:'copy', rerun:'Rerun this block', stale:'Outdated', running:'Running', error:'Error', latest:'Up to date', fixed:'Fixed', fix:'Fix result', unfix:'Resume live updates', changedDuringRun:'The dataset or analysis settings changed during execution. Run again.' },
+  ja: { heading:'Research Notebook', undo:'元に戻す', redo:'やり直す', title:'ブロックのタイトル', comment:'研究メモ・解釈', placeholder:'目的、結果の解釈、限界、次の手順などを記録します…', duplicate:'複製', remove:'削除', up:'上へ', down:'下へ', empty:'解析を実行すると、ここにNotebookブロックが追加されます。', count:'ブロック', confirm:'このNotebookブロックを削除しますか？', copySuffix:'コピー', rerun:'このブロックを再実行', stale:'要再計算', running:'再計算中', error:'エラー', latest:'最新', fixed:'固定', fix:'結果を固定', unfix:'ライブ更新に戻す', changedDuringRun:'実行中にデータまたは解析設定が変更されました。もう一度実行してください。' },
+  zh: { heading:'研究笔记本', undo:'撤销', redo:'重做', title:'区块标题', comment:'研究备注', placeholder:'记录研究目的、结果解释、局限性或后续步骤…', duplicate:'复制', remove:'删除', up:'上移', down:'下移', empty:'运行分析后，结果将添加到研究笔记本。', count:'个区块', confirm:'删除此笔记本区块？', copySuffix:'副本', rerun:'重新运行此区块', stale:'需要重新计算', running:'运行中', error:'错误', latest:'最新', fixed:'已固定', fix:'固定结果', unfix:'恢复实时更新', changedDuringRun:'执行期间数据或分析设置发生变化。请重新运行。' },
+  ko: { heading:'Research Notebook', undo:'실행 취소', redo:'다시 실행', title:'블록 제목', comment:'연구 메모', placeholder:'연구 목적, 결과 해석, 한계 또는 다음 단계를 기록하세요…', duplicate:'복제', remove:'삭제', up:'위로', down:'아래로', empty:'분석을 실행하면 Notebook 블록이 추가됩니다.', count:'개 블록', confirm:'이 Notebook 블록을 삭제할까요?', copySuffix:'복사본', rerun:'이 블록 다시 실행', stale:'재계산 필요', running:'실행 중', error:'오류', latest:'최신', fixed:'고정됨', fix:'결과 고정', unfix:'실시간 업데이트 재개', changedDuringRun:'실행 중 데이터 또는 분석 설정이 변경되었습니다. 다시 실행하세요.' },
+  es: { heading:'Cuaderno de investigación', undo:'Deshacer', redo:'Rehacer', title:'Título del bloque', comment:'Notas de investigación', placeholder:'Registre el propósito, la interpretación, las limitaciones o los siguientes pasos…', duplicate:'Duplicar', remove:'Eliminar', up:'Subir', down:'Bajar', empty:'Ejecute un análisis para añadir el primer bloque.', count:'bloques', confirm:'¿Eliminar este bloque?', copySuffix:'copia', rerun:'Reejecutar este bloque', stale:'Desactualizado', running:'En ejecución', error:'Error', latest:'Actualizado', fixed:'Fijado', fix:'Fijar resultado', unfix:'Reanudar actualizaciones', changedDuringRun:'Los datos o la configuración cambiaron durante la ejecución. Vuelva a ejecutar.' },
+  de: { heading:'Research-Notizbuch', undo:'Rückgängig', redo:'Wiederholen', title:'Blocktitel', comment:'Forschungsnotizen', placeholder:'Zweck, Interpretation, Einschränkungen oder nächste Schritte festhalten…', duplicate:'Duplizieren', remove:'Löschen', up:'Nach oben', down:'Nach unten', empty:'Führen Sie eine Analyse aus, um den ersten Block hinzuzufügen.', count:'Blöcke', confirm:'Diesen Notizbuchblock löschen?', copySuffix:'Kopie', rerun:'Diesen Block erneut ausführen', stale:'Veraltet', running:'Wird ausgeführt', error:'Fehler', latest:'Aktuell', fixed:'Fixiert', fix:'Ergebnis fixieren', unfix:'Live-Aktualisierung fortsetzen', changedDuringRun:'Daten oder Einstellungen wurden während der Ausführung geändert. Bitte erneut ausführen.' },
+  fr: { heading:'Carnet de recherche', undo:'Annuler', redo:'Rétablir', title:'Titre du bloc', comment:'Notes de recherche', placeholder:'Consignez l’objectif, l’interprétation, les limites ou les prochaines étapes…', duplicate:'Dupliquer', remove:'Supprimer', up:'Monter', down:'Descendre', empty:'Exécutez une analyse pour ajouter le premier bloc.', count:'blocs', confirm:'Supprimer ce bloc du carnet ?', copySuffix:'copie', rerun:'Relancer ce bloc', stale:'Obsolète', running:'En cours', error:'Erreur', latest:'À jour', fixed:'Figé', fix:'Figer le résultat', unfix:'Reprendre les mises à jour', changedDuringRun:'Les données ou les paramètres ont changé pendant l’exécution. Relancez l’analyse.' },
+  'pt-BR': { heading:'Caderno de pesquisa', undo:'Desfazer', redo:'Refazer', title:'Título do bloco', comment:'Notas de pesquisa', placeholder:'Registre objetivo, interpretação, limitações ou próximas etapas…', duplicate:'Duplicar', remove:'Excluir', up:'Mover para cima', down:'Mover para baixo', empty:'Execute uma análise para adicionar o primeiro bloco.', count:'blocos', confirm:'Excluir este bloco do caderno?', copySuffix:'cópia', rerun:'Executar este bloco novamente', stale:'Desatualizado', running:'Em execução', error:'Erro', latest:'Atualizado', fixed:'Fixado', fix:'Fixar resultado', unfix:'Retomar atualizações', changedDuringRun:'Os dados ou as configurações mudaram durante a execução. Execute novamente.' },
 })[locale.value] || {});
 watch(analysisHistory, (records) => {
   try { localStorage.setItem('rStatsStudioNotebook', JSON.stringify(records)); } catch { /* Project export remains available when browser storage is full. */ }
@@ -2248,7 +2248,7 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
     if (existing) {
       analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
         revision: record.revision, inputRevision: record.inputRevision, resultRevision: record.resultRevision, updatedAt: record.updatedAt, options: record.options, result: record.result,
-        dependencies: record.dependencies, datasetId: record.datasetId, status: record.status, statusBeforeRun: null, staleRevision: null,
+        dependencies: record.dependencies, datasetId: record.datasetId, status: record.status, statusBeforeRun: null, fixedAtRevision: record.fixedAtRevision, staleRevision: null,
       });
     } else {
       analysisHistory.value = [record, ...analysisHistory.value];
@@ -2332,6 +2332,28 @@ async function drainNotebookRecalculationQueue() {
     }
   }
 }
+function toggleNotebookFixed(record = analysisResult.value) {
+  if (!record || record.status === 'running') return;
+  const fixed = !record.fixed;
+  const current = analysisHistory.value.find((item) => item.id === record.id) || record;
+  const inputRevision = current.inputRevision ?? current.revision;
+  const resultRevision = current.resultRevision ?? current.revision;
+  const datasetMatches = current.datasetId === dataset.value.id;
+  const needsRefresh = !fixed && (!datasetMatches || resultRevision !== dataset.value.revision);
+  const patch = {
+    fixed,
+    fixedAtRevision: fixed ? (resultRevision ?? dataset.value.revision) : null,
+    status: needsRefresh ? 'stale' : 'latest',
+    staleRevision: needsRefresh ? dataset.value.revision : null,
+    statusBeforeRun: null,
+    errorMessage: null,
+  };
+  analysisHistory.value = replaceNotebookBlock(analysisHistory.value, record.id, patch);
+  if (analysisResult.value?.id === record.id) {
+    analysisResult.value = analysisHistory.value.find((item) => item.id === record.id) || analysisResult.value;
+  }
+  if (needsRefresh && datasetMatches) enqueueNotebookRecalculations([record.id]);
+}
 function updateNotebookField(field, value) {
   const id = analysisResult.value?.id;
   if (!id || !['title', 'comment'].includes(field)) return;
@@ -2367,7 +2389,7 @@ function moveNotebookBlock(record, direction) {
   analysisHistory.value = moveBlock(analysisHistory.value, record.id, direction);
 }
 function rerunNotebookBlock(record = analysisResult.value) {
-  if (!record || analysisStatus.value === 'running') return;
+  if (!record || record.fixed || analysisStatus.value === 'running') return;
   openHistory(record);
   runAnalysis({ targetRecordId: record.id });
 }
@@ -3090,11 +3112,13 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <small v-if="record.status==='stale' || (!record.dependencies && !record.status && record.revision!==dataset.revision)" class="notebook-stale" :title="record.errorMessage || notebookCopy.stale">{{ notebookCopy.stale }}</small>
           <small v-else-if="record.status==='running'" class="notebook-running">{{ notebookCopy.running }}</small>
           <small v-else-if="record.status==='error'" class="notebook-error" :title="record.errorMessage || notebookCopy.error">{{ notebookCopy.error }}</small>
+          <small v-else-if="record.fixed" class="notebook-fixed">{{ notebookCopy.fixed }}</small>
           <small v-else-if="record.status==='latest'" class="notebook-latest">{{ notebookCopy.latest }}</small>
         </button>
         <div class="notebook-block-actions">
           <button type="button" :aria-label="notebookCopy.up" :title="notebookCopy.up" :disabled="index===0" @click="moveNotebookBlock(record,-1)">↑</button>
           <button type="button" :aria-label="notebookCopy.down" :title="notebookCopy.down" :disabled="index===analysisHistory.length-1" @click="moveNotebookBlock(record,1)">↓</button>
+          <button type="button" :aria-label="record.fixed ? notebookCopy.unfix : notebookCopy.fix" :title="record.fixed ? notebookCopy.unfix : notebookCopy.fix" :disabled="record.status==='running'" @click="toggleNotebookFixed(record)">{{ record.fixed ? '◆' : '◇' }}</button>
           <button type="button" :aria-label="notebookCopy.duplicate" :title="notebookCopy.duplicate" @click="duplicateNotebookBlock(record)">＋</button>
           <button type="button" :aria-label="notebookCopy.remove" :title="notebookCopy.remove" @click="deleteNotebookBlock(record)">×</button>
         </div>
@@ -3104,7 +3128,8 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
       <label>{{ notebookCopy.title }}<input :value="analysisResult.title || analysisResult.label" maxlength="160" @input="updateNotebookField('title',$event.target.value)"></label>
       <label>{{ notebookCopy.comment }}<textarea :value="analysisResult.comment || ''" rows="6" :placeholder="notebookCopy.placeholder" @input="updateNotebookField('comment',$event.target.value)"></textarea></label>
       <div class="notebook-editor-actions">
-        <button type="button" class="button button-secondary" :disabled="analysisStatus==='running'" @click="rerunNotebookBlock()">{{ notebookCopy.rerun }}</button>
+        <button type="button" class="button button-secondary" :disabled="analysisStatus==='running' || analysisResult.fixed" @click="rerunNotebookBlock()">{{ notebookCopy.rerun }}</button>
+        <button type="button" class="button button-secondary" :disabled="analysisResult.status==='running'" @click="toggleNotebookFixed()">{{ analysisResult.fixed ? notebookCopy.unfix : notebookCopy.fix }}</button>
         <button type="button" class="button button-secondary" @click="duplicateNotebookBlock()">{{ notebookCopy.duplicate }}</button>
         <button type="button" class="button button-secondary" @click="deleteNotebookBlock()">{{ notebookCopy.remove }}</button>
       </div>
