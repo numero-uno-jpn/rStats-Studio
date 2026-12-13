@@ -327,13 +327,13 @@ test('Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures', as
   await expect(page.locator('#nonparametric-posthoc')).toHaveValue('dunn');
   await page.locator('.run-button').click();
   await expect(page.locator('.ttest-info-panel')).toContainText('Kruskal');
-  const pairs = page.locator('.distribution-fit-panel').filter({ has: page.locator('tbody tr') }).last();
-  await expect(pairs.locator('tbody tr')).toHaveCount(3);
+  const pairs = page.locator('.nonparametric-pairwise-table tbody tr');
+  await expect(pairs).toHaveCount(3);
 
   await page.locator('#nonparametric-posthoc').selectOption('conover');
   await page.locator('#nonparametric-adjust').selectOption('single-step');
   await page.locator('.run-button').click();
-  await expect(pairs.locator('tbody tr')).toHaveCount(3);
+  await expect(pairs).toHaveCount(3);
 
   await page.locator('#nonparametric-posthoc').selectOption('nemenyi');
   await page.locator('#nonparametric-nemenyi-dist').selectOption('Chisquare');
@@ -342,7 +342,7 @@ test('Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures', as
 
   await page.locator('#nonparametric-posthoc').selectOption('none');
   await page.locator('.run-button').click();
-  await expect(page.locator('.distribution-fit-panel').filter({ has: page.locator('tbody tr') })).toHaveCount(0);
+  await expect(pairs).toHaveCount(0);
 
   await page.locator('#locale-select').selectOption('ja');
   await expect(page.locator('label[for="nonparametric-posthoc"]')).toContainText('事後比較');
