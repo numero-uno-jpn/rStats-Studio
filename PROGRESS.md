@@ -1772,3 +1772,17 @@ Next: verify the new confidence-level label test in both CI workflows, then cont
 - Previous completed checkpoint `d7f745b3fc713520e3e94b0e65c9875d0d443f76` passed Push workflow `49101999264` (including Pages deployment) and PR workflow `49102003916`.
 
 Next: verify CI for this survival comparison feature; then continue the remaining survival workflow audit (stratified comparison, adjusted curves from Cox, and result/replay completeness) before moving to GLM.
+
+
+## Phase 2.12 — Cox-adjusted survival curve (2026-12-13)
+
+- Integrated rStats.js `survfitCoxph(fit, { confInt })` for formula-based Cox fits that support it.
+- Uses the engine's default mean-covariate profile; the returned survival, confidence limits, risk counts, censor counts, median and warnings are reshaped only for the existing plotting component. No survival estimates, variances, or confidence limits are calculated in Studio.
+- The adjusted curve uses the same confidence level selected for the Cox model.
+- Formulae with `strata()`, `cluster()`, or counting-process `Surv(start, stop, event)` terms are explicitly reported as unsupported by the current rStats.js `survfitCoxph` contract; the Cox model and diagnostics still run normally.
+- The reusable survival plot now supports a Cox-specific title and hides restricted mean time when the engine does not return it.
+- Cox adjusted-survival median and confidence bounds are included in copied/formatted results; all eight locales have labels and unsupported/error explanations.
+- E2E test: default stratified Cox formula displays the unsupported notice; removing `strata()` produces the adjusted curve, plot SVG, and one-row summary; Japanese labels are verified.
+- Latest implementation checkpoint before this documentation update: `4fb2b8d4647cab330aea5face4fc52e1165e7609`; CI is pending.
+
+Next: verify CI, then add explicit `newdata` covariate profiles for `survfitCoxph`, audit all GUI options for `survfit` (including confidence type/level, estimator, robust variance, restricted mean and scale), and document that stratified `survdiff` is not exposed until the engine supports it. Continue with GLM after survival completeness.
