@@ -62,7 +62,7 @@ test('correlation adapter validates method, options, row alignment, and minimum 
   assert.throws(() => runCorrelationAnalysis({ firstValues: [1], secondValues: [1] }, corTest), /at least three complete pairs/);
   assert.throws(() => runCorrelationAnalysis({ firstValues: [1], secondValues: [1], method: 'invalid' }, corTest), /Pearson, Spearman, or Kendall/);
   assert.throws(() => runCorrelationAnalysis({ firstValues: [1, 2], secondValues: [1] }, corTest), /same number of rows/);
-  assert.throws(() => runCorrelationAnalysis({ firstValues: [1, 2], secondValues: [1, 2], method: 'kendall' }, corTest), /at least two complete pairs/);
+  assert.throws(() => runCorrelationAnalysis({ firstValues: [1], secondValues: [1], method: 'kendall' }, corTest), /at least two complete pairs/);
   assert.throws(() => runCorrelationAnalysis({ firstValues: [1, 2, 3], secondValues: [1, 2, 3], confLevel: 1 }, corTest), /confidence level/);
 });
 
