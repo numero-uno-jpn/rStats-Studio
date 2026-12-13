@@ -690,6 +690,8 @@ test('survival analysis fits Kaplan–Meier curves and renders confidence bands 
   await expect(comparison).toContainText('Peto–Peto modified Gehan–Wilcoxon test');
   await page.locator('#locale-select').selectOption('ja');
   await expect(plot).toContainText('リスク集合');
+  await expect(comparison).toContainText('生存曲線の群間比較');
+  await expect(comparison).toContainText('Peto–Peto修正Gehan–Wilcoxon検定');
   await expect(plot.locator('.survival-summary-table tbody tr')).toHaveCount(2);
 });
 
