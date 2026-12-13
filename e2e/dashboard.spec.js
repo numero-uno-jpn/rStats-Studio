@@ -1324,3 +1324,59 @@ test('fixed Notebook analyses ignore edits until returned to live mode', async (
   await notebook.locator('.notebook-block-actions button[aria-label="Resume live updates"]').first().click();
   await expectNotebookLatest(notebook);
 });
+
+
+test('versioned project export and import preserve the complete dataset and Notebook', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('descriptive');
+  await page.locator('.analysis-method').filter({ hasText: 'Descriptives' }).click();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const notebook = page.locator('.notebook-inspector');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export project' }).click();
+  const download = await downloadPromise;
+  const downloadPath = await download.path();
+  const project = JSON.parse(await readFile(downloadPath, 'utf8'));
+  expect(project.format).toBe('rstats-studio-project');
+  expect(project.schemaVersion).toBe(1);
+  expect(project.dataset.rows).toHaveLength(24);
+  expect(project.dataset.variables.length).toBeGreaterThan(0);
+  expect(project.notebook).toHaveLength(1);
+  expect(project.notebook[0].engineVersion).toBe('1.44.0');
+
+  await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
+  await page.getByRole('button', { name: /Add row/ }).click();
+  await expect(page.locator('.workspace-card')).toContainText('25 rows');
+
+  await page.locator('input[accept=".rstatsproj,.json,application/json"]').setInputFiles({
+    name: 'roundtrip.rstatsproj',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(project)),
+  });
+  await expect(page.locator('.workspace-card')).toContainText('24 rows');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await expect(notebook.locator('.notebook-block-open strong')).toContainText('Descriptives');
+});
+
+test('legacy local project data is upgraded to the versioned schema on export', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const legacy = {
+    id: 'legacy-dataset',
+    name: 'Legacy',
+    revision: 1,
+    variables: [{ id: 'legacy-variable', name: 'value', type: 'number', role: 'continuous' }],
+    rows: [{ value: 12 }, { value: 18 }],
+    notebook: [],
+  };
+  await page.evaluate((value) => localStorage.setItem('rStatsStudioProject', JSON.stringify(value)), legacy);
+  await page.reload();
+  await expect(page.locator('.workspace-card')).toContainText('2 rows');
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export project' }).click();
+  const download = await downloadPromise;
+  const project = JSON.parse(await readFile(await download.path(), 'utf8'));
+  expect(project.schemaVersion).toBe(1);
+  expect(project.dataset.rows.map((row) => row.__rowId)).toEqual(['legacy-row-1', 'legacy-row-2']);
+});
