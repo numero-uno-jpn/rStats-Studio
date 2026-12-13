@@ -2110,3 +2110,18 @@ Next: audit the complete survival API surface in the Studio catalogue and ensure
 1. Add a Notebook persistence/replay E2E test for grouped X-bar with phase-II data and process capability.
 2. Test missing subgroup labels, missing measurement/counts, invalid subgroup sizes, invalid binary p/np input and manual/probability limits.
 3. Audit remaining rStats.js plot-data APIs for ROC/calibration, residual diagnostics, distribution and multivariate charts.
+
+
+## 2026-12-13 — Notebook replay verification for quality control
+
+- Added an end-to-end Notebook test that saves and reloads a grouped X-bar analysis with phase-II data and process capability, then re-runs the saved block.
+- Verified that subgroup selection, qcc type, phase-II data column, LSL/USL/target, qcc newstatistics, and process-capability indices survive JSON persistence and re-execution.
+- Latest commit f16867a1ea5ac2d89f01df7a6f5d4d569f21233f: npm tests, production build, all 97 Playwright tests, Push workflow, PR workflow and GitHub Pages deployment succeeded.
+- The Notebook replay exercises the saved input snapshot and option set rather than relying only on live GUI state.
+
+### Next
+
+1. Add edge-case tests for missing subgroup labels, missing measurements/counts, invalid sizes, invalid p/np binary values, and manual/probability control limits.
+2. Audit remaining rStats.js plot-data APIs and integrate high-value ROC/calibration, residual diagnostics, distribution and multivariate charts.
+3. Review Notebook snapshot/replay for all newly added statistical options and ensure data-version provenance is visible.
+4. Run an option-coverage audit against rStats.js API signatures; Studio must not calculate statistics itself.
