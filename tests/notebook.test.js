@@ -113,6 +113,8 @@ test('in-place Notebook result replacement preserves title, notes, identity, and
     result: { value: 10 },
     options: { method: 'welch' },
     revision: 3,
+    inputRevision: 3,
+    resultRevision: 4,
     updatedAt: '2026-12-13T00:00:00.000Z',
     datasetId: 'dataset-1',
     dependencies: { datasetWide: false, columnIds: ['x-id'] },
@@ -129,6 +131,8 @@ test('in-place Notebook result replacement preserves title, notes, identity, and
   assert.deepEqual(updated[0].result, { value: 10 });
   assert.deepEqual(updated[0].options, { method: 'welch' });
   assert.equal(updated[0].revision, 3);
+  assert.equal(updated[0].inputRevision, 3);
+  assert.equal(updated[0].resultRevision, 4);
   assert.equal(updated[0].status, 'error');
   assert.equal(updated[0].statusBeforeRun, 'stale');
   assert.equal(updated[0].errorMessage, 'A diagnostic failure');
