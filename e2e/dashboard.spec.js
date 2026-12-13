@@ -1,22 +1,38 @@
 import { test, expect } from '@playwright/test';
 
 async function expectNotebookLatest(page, notebook) {
-  await expect.poll(async () => {
-    if (await notebook.locator('.notebook-latest').count()) return 'latest';
-    const error = notebook.locator('.notebook-error').first();
-    if (await error.count()) return 'error: ' + (await error.getAttribute('title') || await error.innerText());
-    if (await notebook.locator('.notebook-running').count()) return 'running';
-    const stale = notebook.locator('.notebook-stale').first();
-    if (await stale.count()) {
-      const block = notebook.locator('.notebook-block').first();
-      const recordDatasetId = await block.getAttribute('data-dataset-id');
-      const currentDatasetId = await page.locator('.workspace-card').getAttribute('data-dataset-id');
-      const status = await block.getAttribute('data-record-status');
-      const staleRevision = await block.getAttribute('data-stale-revision');
-      return `stale (recordDatasetId=${recordDatasetId}, currentDatasetId=${currentDatasetId}, status=${status}, staleRevision=${staleRevision})`;
-    }
-    return 'no status';
-  }, { timeout: 30000 }).toBe('latest');
+  let lastState = 'not checked';
+  try {
+    await expect.poll(async () => {
+      if (await notebook.locator('.notebook-latest').count()) {
+        lastState = 'latest';
+        return lastState;
+      }
+      const error = notebook.locator('.notebook-error').first();
+      if (await error.count()) {
+        lastState = 'error: ' + (await error.getAttribute('title') || await error.innerText());
+        return lastState;
+      }
+      if (await notebook.locator('.notebook-running').count()) {
+        lastState = 'running';
+        return lastState;
+      }
+      const stale = notebook.locator('.notebook-stale').first();
+      if (await stale.count()) {
+        const block = notebook.locator('.notebook-block').first();
+        const recordDatasetId = await block.getAttribute('data-dataset-id');
+        const currentDatasetId = await page.locator('.workspace-card').getAttribute('data-dataset-id');
+        const status = await block.getAttribute('data-record-status');
+        const staleRevision = await block.getAttribute('data-stale-revision');
+        lastState = `stale (recordDatasetId=${recordDatasetId}, currentDatasetId=${currentDatasetId}, status=${status}, staleRevision=${staleRevision})`;
+        return lastState;
+      }
+      lastState = 'no status';
+      return lastState;
+    }, { timeout: 30000 }).toBe('latest');
+  } catch (error) {
+    throw new Error(`${error.message}\nLast Notebook state: ${lastState}`);
+  }
 }
 
 test('dashboard renders three panes and initializes the worksheet', async ({ page }) => {
