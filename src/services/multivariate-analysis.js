@@ -117,6 +117,7 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
       ...(members ? { members } : {}),
     });
     const partition = multivariate.cutree(fit, k === undefined ? { h } : { k });
+    const silhouette = options.silhouette === false ? null : multivariate.silhouette(partition.values, dissimilarities);
     const hang = Number(options.hang ?? 0.1);
     if (!Number.isFinite(hang)) throw new RangeError('Dendrogram leaf hang must be finite.');
     const plotData = plot.dendrogramData(fit, { hang });
@@ -125,6 +126,7 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
       kind: 'multivariate-cluster',
       fit,
       partition,
+      silhouette,
       clusterLabels,
       plotData,
       nObs: prepared.rows.length,
