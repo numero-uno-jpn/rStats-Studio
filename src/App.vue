@@ -526,7 +526,7 @@ function navigate(id) {
   analysisStatus.value = 'idle';
   void drainNotebookRecalculationQueue();
 }
-function commitDatasetChange(nextDataset, { recordHistory = true } = {}) {
+function commitDatasetChange(nextDataset, { recordHistory = true, historyGroup = null } = {}) {
   const previous = dataset.value;
   const nextRevision = previous.revision + 1;
   const rowDiff = diffWorksheetRows(previous.rows, nextDataset.rows, previous.variables);
@@ -539,7 +539,7 @@ function commitDatasetChange(nextDataset, { recordHistory = true } = {}) {
     && !(metadataDiff.changedMetadataIds || []).length;
   if (hasNoChanges) return;
   if (recordHistory) {
-    datasetHistory.value = recordDatasetChange(datasetHistory.value, toRaw(previous), toRaw(nextDataset));
+    datasetHistory.value = recordDatasetChange(datasetHistory.value, toRaw(previous), toRaw(nextDataset), { group: historyGroup, now: Date.now() });
   }
   const change = {
     ...rowDiff,
@@ -593,7 +593,7 @@ function handleDatasetHistoryShortcut(event) {
   else undoDatasetEdit();
 }
 function onWorksheetChange(rows) {
-  commitDatasetChange({ ...dataset.value, rows });
+  commitDatasetChange({ ...dataset.value, rows }, { historyGroup: 'worksheet' });
 }
 function onVariableSelect(id) { selectedVariableId.value = id; }
 function onWorksheetRange(range) { selectedRowRange.value = range; }
