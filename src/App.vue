@@ -9,6 +9,7 @@ import SurvivalComparison from './components/SurvivalComparison.vue';
 import CoxphForestPlot from './components/CoxphForestPlot.vue';
 import CoxphZphDiagnostics from './components/CoxphZphDiagnostics.vue';
 import GlmResults from './components/GlmResults.vue';
+import BlandAltmanResults from './components/BlandAltmanResults.vue';
 import MetaAnalysisResults from './components/MetaAnalysisResults.vue';
 import NetworkMetaResults from './components/NetworkMetaResults.vue';
 import MetaRegressionResults from './components/MetaRegressionResults.vue';
@@ -112,6 +113,12 @@ const glmEpsilon = ref(1e-8);
 const glmMaxit = ref(25);
 const glmFactorContrast = ref('contr.treatment');
 const glmLevels = ref('');
+const blandAltmanXVariable = ref('score');
+const blandAltmanYVariable = ref('followup');
+const blandAltmanTwo = ref(1.96);
+const blandAltmanMode = ref(1);
+const blandAltmanConfLevel = ref(0.95);
+const blandAltmanCiMethod = ref('package');
 const metaEffectVariable = ref('');
 const metaSeVariable = ref('');
 const metaStudyVariable = ref('');
@@ -351,6 +358,12 @@ const analysisOptionRefs = {
   glmMaxit,
   glmFactorContrast,
   glmLevels,
+  blandAltmanXVariable,
+  blandAltmanYVariable,
+  blandAltmanTwo,
+  blandAltmanMode,
+  blandAltmanConfLevel,
+  blandAltmanCiMethod,
   metaEffectVariable,
   metaSeVariable,
   metaStudyVariable,
@@ -2597,6 +2610,23 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       });
       const funnelData = plotApi.funnelPlotData(fit, { reference: 'random', level: confidence });
       result = { kind: 'meta', values: fit, forestData, funnelData, exponentiate: getOption('metaExponentiate'), formatted: formatMetaSummary(fit, locale.value, getOption('metaExponentiate')) };
+    } else if (executionSection === 'bland-altman') {
+      const xVariable = executionDataset.variables.find((variable) => variable.id === getOption('blandAltmanXVariable'));
+      const yVariable = executionDataset.variables.find((variable) => variable.id === getOption('blandAltmanYVariable'));
+      if (!xVariable || !yVariable || xVariable.id === yVariable.id
+        || !['number', 'integer'].includes(xVariable.type) || !['number', 'integer'].includes(yVariable.type)) {
+        throw new Error(t('blandAltmanVariablesRequired'));
+      }
+      const { data, keyFor: analysisKeyFor } = toAnalysisData(executionDataset);
+      const fit = api.tests.blandAltman(data[analysisKeyFor(xVariable.id)], data[analysisKeyFor(yVariable.id)], {
+        two: Number(getOption('blandAltmanTwo')),
+        mode: Number(getOption('blandAltmanMode')),
+        confLevel: Number(getOption('blandAltmanConfLevel')),
+        ciMethod: getOption('blandAltmanCiMethod'),
+      });
+      const plotApi = await loadRStatsPlot();
+      const plotData = plotApi.blandAltmanPlotData(fit);
+      result = { kind: 'bland-altman', values: fit, plotData, formatted: api.formatResult(fit, locale.value) };
     } else if (executionSection === 'glm') {
       const response = executionDataset.variables.find((v) => v.id === getOption('glmResponseVariable'));
       if (!response || !['number', 'integer'].includes(response.type)) throw new Error(t('noNumeric'));
@@ -3838,6 +3868,15 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <p class="form-hint">{{ t('metaMissingHint') }}</p>
           <button type="button" class="secondary-button" @click="loadMetaExample">{{ t('metaLoadExample') }}</button>
         </template>
+        <template v-else-if="section==='bland-altman'">
+          <div class="form-field"><label for="bland-altman-x">{{ t('blandAltmanMethodX') }}</label><select id="bland-altman-x" v-model="blandAltmanXVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
+          <div class="form-field"><label for="bland-altman-y">{{ t('blandAltmanMethodY') }}</label><select id="bland-altman-y" v-model="blandAltmanYVariable"><option v-for="v in numericVariables.filter(v => v.id !== blandAltmanXVariable)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
+          <div class="form-field"><label for="bland-altman-two">{{ t('blandAltmanTwo') }}</label><input id="bland-altman-two" v-model.number="blandAltmanTwo" type="number" min="0.000000000001" step="any"></div>
+          <div class="form-field"><label for="bland-altman-mode">{{ t('blandAltmanDirection') }}</label><select id="bland-altman-mode" v-model.number="blandAltmanMode"><option :value="1">X − Y</option><option :value="2">Y − X</option></select></div>
+          <div class="form-field"><label for="bland-altman-confidence">{{ t('blandAltmanConfidence') }}</label><input id="bland-altman-confidence" v-model.number="blandAltmanConfLevel" type="number" min="0.01" max="1" step="0.01"></div>
+          <div class="form-field"><label for="bland-altman-ci-method">{{ t('blandAltmanCiMethod') }}</label><select id="bland-altman-ci-method" v-model="blandAltmanCiMethod"><option value="package">{{ t('blandAltmanCiPackage') }}</option><option value="exact">{{ t('blandAltmanCiExact') }}</option></select></div>
+          <p class="form-hint">{{ t('blandAltmanHint') }}</p>
+        </template>
         <template v-else-if="section==='glm'">
           <div class="form-field"><label for="glm-response-variable">{{ t('glmResponse') }}</label><select id="glm-response-variable" v-model="glmResponseVariable"><option v-for="v in numericColumnVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <fieldset class="form-field"><legend>{{ t('glmPredictors') }}</legend><label v-for="v in dataset.variables.filter(v => v.id !== glmResponseVariable && v.role !== 'id' && v.type !== 'text')" :key="v.id" class="checkbox-field"><input v-model="glmPredictorVariables" type="checkbox" :value="v.id"> {{ v.name }}</label></fieldset>
@@ -3961,7 +4000,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <div class="form-field"><label for="regression-formula">{{ t('formula') }}</label><textarea id="regression-formula" v-model="regressionFormula" rows="3" spellcheck="false"></textarea><small>{{ t('regressionFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="(v, index) in dataset.variables" :key="v.id">v{{ index + 1 }} = {{ v.label || v.name }}</span></div></div>
         </template>
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','stationarity','decomposition','tscv','forecast-comparison','spectral-analysis','ets','arima','network-meta','frequencies','survival','coxph','cuminc'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','bland-altman','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','stationarity','decomposition','tscv','forecast-comparison','spectral-analysis','ets','arima','network-meta','frequencies','survival','coxph','cuminc'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
       </aside>
       <div class="results-card">
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button><button class="button button-secondary" @click="printResults">{{ t('printResults') }}</button></div></div>
@@ -4164,6 +4203,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <MetaRegressionResults v-if="analysisResult.result.kind==='meta-regression'" :fit="analysisResult.result.values" :moderator-name="analysisResult.result.moderatorName" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <NetworkMetaResults v-if="analysisResult.result.kind==='network-meta'" :fit="analysisResult.result.values" :graph-data="analysisResult.result.graphData" :ranking="analysisResult.result.ranking" :split="analysisResult.result.split" :league="analysisResult.result.league" :small-values="analysisResult.result.smallValues" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <MetaAnalysisResults v-if="analysisResult.result.kind==='meta'" :fit="analysisResult.result.values" :forest-data="analysisResult.result.forestData" :funnel-data="analysisResult.result.funnelData" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
+          <BlandAltmanResults v-if="analysisResult.result.kind==='bland-altman'" :fit="analysisResult.result.values" :plot-data="analysisResult.result.plotData" :locale="locale" />
           <GlmResults v-if="analysisResult.result.kind==='glm'" :fit="analysisResult.result.fit" :summary="analysisResult.result.values" :locale="locale" />
           <CoxphForestPlot v-if="analysisResult.result.kind==='coxph' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :conf-level="analysisResult.result.confLevel" :locale="locale" />
           <CoxphZphDiagnostics v-if="analysisResult.result.kind==='coxph'" :diagnostics="analysisResult.result.phDiagnostics" :error="analysisResult.result.phDiagnosticError" :locale="locale" />
