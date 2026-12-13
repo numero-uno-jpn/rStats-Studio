@@ -1295,11 +1295,17 @@ test('worksheet edits support bounded undo and redo', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Change history' }).click();
   await expect(page.locator('.dataset-history-panel')).toContainText('Rows changed: 1');
+  await expect(page.locator('.dataset-history-panel')).toContainText('Dataset change log');
+  await expect(page.locator('.dataset-audit-list')).toContainText('Edit');
+  await expect(page.locator('.dataset-audit-list')).toContainText('Row added');
   await page.getByRole('button', { name: 'Change history' }).click();
 
   await page.keyboard.press('Control+z');
   await expect(page.locator('.workspace-card')).toContainText('24 rows');
   await expect(page.getByRole('button', { name: 'Redo', exact: true })).toBeEnabled();
+  await page.getByRole('button', { name: 'Change history' }).click();
+  await expect(page.locator('.dataset-audit-list')).toContainText('Undo');
+  await page.getByRole('button', { name: 'Change history' }).click();
 
   await page.keyboard.press('Control+Shift+z');
   await expect(page.locator('.workspace-card')).toContainText('25 rows');
@@ -1356,6 +1362,7 @@ test('versioned project export and import preserve the complete dataset and Note
   expect(project.notebook[0].inputSnapshot.schemaVersion).toBe(1);
   expect(project.notebook[0].inputSnapshot.dataset.rows).toHaveLength(24);
   expect(project.datasetHistory.redo).toHaveLength(1);
+  expect(project.datasetAudit.map((entry) => entry.action)).toEqual(['edit', 'undo']);
 
   await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
   await page.getByRole('button', { name: /Add variable/ }).click();
@@ -1368,6 +1375,10 @@ test('versioned project export and import preserve the complete dataset and Note
   });
   await expect(page.locator('.workspace-card')).toContainText('24 rows');
   await expect(page.locator('.workspace-card')).toContainText('6 Variables');
+  await page.getByRole('button', { name: 'Change history' }).click();
+  await expect(page.locator('.dataset-audit-list')).toContainText('Import project');
+  await expect(page.locator('.dataset-audit-list')).toContainText('Edit');
+  await page.getByRole('button', { name: 'Change history' }).click();
   await page.getByRole('searchbox').fill('descriptive');
   await page.locator('.analysis-method').filter({ hasText: 'Descriptives' }).click();
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
