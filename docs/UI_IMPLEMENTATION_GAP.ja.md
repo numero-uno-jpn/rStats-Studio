@@ -110,3 +110,8 @@ The current branch now has dedicated PCA and hierarchical-clustering analysis pa
 ## Validation update — 2026-12-13
 
 PCA and hierarchical clustering now have dedicated result views. Hierarchical clustering includes a dendrogram, cluster membership table, and optional silhouette-width chart. All statistical calculations are delegated to rStats.js. The lazy multivariate API import issue and the control-chart positive-integer sample-size validation issue found by E2E were corrected. Push and PR workflows passed Node tests, production build, and full Playwright smoke tests on code HEAD a8637aff.
+
+
+## K-means update — 2026-12-13
+
+K-means now has a dedicated workflow with center count, algorithm, maximum iterations, nstart and reproducible seed controls. The seed is persisted and replayed by Notebook. Cluster scatter plots use engine-returned assignments and centers; silhouette widths are computed by rStats.js and only visualized by Studio. Full Push and PR Playwright workflows passed on code HEAD f4447889.

@@ -302,3 +302,10 @@ Remaining JSON shapes: union 58; array/tuple 87; record/map 58; named/opaque 48;
 - PCA: linalg prcomp() + plot biplotData(); Studio exposes center/scale/rank/tol, component choices and biplot scaling.
 - Hierarchical clustering: multivariate dist()/hclust()/cutree(), plot dendrogramData(), and multivariate silhouette(). The silhouette bar chart maps engine-returned widths to marks without recomputing widths.
 - The result and options are Notebook-persisted and replayable. Node tests, production build, and full Playwright smoke suite passed on code HEAD a8637aff.
+
+
+#### 2026-12-13 — k-means integration
+
+- K-means uses multivariate kmeans(), dist(), silhouette(), and the engine's setSeed(). UI exposes centers, algorithm, iterMax, nstart and seed. Blank seeds are generated once, persisted to Notebook options, and reused on replay.
+- The cluster scatter chart draws raw selected-variable coordinates, engine-returned cluster labels and engine-returned centroids; the silhouette chart visualizes engine-returned silhouette widths.
+- Push and PR CI both passed full Playwright smoke tests on code HEAD f4447889.

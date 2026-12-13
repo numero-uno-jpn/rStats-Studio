@@ -76,3 +76,12 @@ Statistical calculations and coordinates are never reimplemented in Studio. The 
 | Hierarchical clustering | dist(), hclust(), cutree(), silhouette() | dendrogramData() plus silhouette-width bars from returned values | Notebook persistence and plot E2E passed |
 
 The silhouette bar chart does not calculate silhouette values; it only visualizes the engine output. Push CI passed including Pages artifact upload, and PR CI passed including Playwright.
+
+
+## K-means workflow — 2026-12-13
+
+| Workflow | rStats.js computation | Visualization | Validation |
+|---|---|---|---|
+| K-means | kmeans(), dist(), silhouette(), setSeed() | Cluster scatter with engine centroids; silhouette-width bars | Saved seed and exact cluster/center replay E2E passed |
+
+The Studio does not implement the clustering objective, distance, random-number generator, or silhouette statistic.

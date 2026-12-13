@@ -748,3 +748,30 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 4. 回帰/GLMの較正図や順序ロジスティック回帰の予測確率図など、既存rStats.js plot-data APIの未統合箇所を調査。
 5. 統計計算のStudio独自実装監査を継続。計算が必要な場合はrStats.jsへAPI追加し、Studioでは再実装しない。
 
+
+## 2026-12-13 — k-means専用ワークフローと再現性検証
+
+### 実装
+
+- 多変量解析GUIにk-meansを追加。中心数、Hartigan-Wong/Lloyd/Forgy/MacQueen、最大反復回数、初期値の試行回数、乱数seedを指定可能。
+- seedを空欄にした場合はStudioが再現可能なseedを生成し、Notebookの解析optionsとrandomness metadataへ保存。Notebook再実行では同じseedをrStats.js setSeed()へ渡し、cluster assignmentとcentersの再現をE2Eで確認。
+- kmeans()のcluster assignment/centersを使用して、2変数のクラスタ散布図と中心マーカーを表示。距離行列とsilhouette()もrStats.jsで計算し、シルエット幅チャートと平均幅を表示。
+- Studio側の計算はcomplete-case行選択、軸変数の割当、表示用ラベルに限定。k-means、距離、silhouette、乱数生成はrStats.jsへ委譲。
+- k-meansのUI・Notebook・図表ラベルを8言語化。解析カタログ検索語にk-meansを追加。
+
+### CI
+
+- コードHEAD 055a966001741d3763983f1cb291d5af5bb092e9では、k-means散布図のE2E locatorがPlotのlegend swatchesも拾うstrict-mode問題を検出。
+- locatorをPlot本体SVG（class prefix plot-）に限定。
+- HEAD f4447889fb5acb29e7905efd6b4d0770da9898a8 のPush workflow 49128670428が成功。Node tests、production build、全Playwright smoke tests、Pages artifact uploadまで成功。
+- 同HEADのPR workflow 49128676895も成功。Node tests、production build、全Playwright smoke testsが成功。PRイベントのためPages uploadはスキップ。
+- PR #1はDraftのまま。mainへのマージは行っていない。
+
+### 次の作業
+
+1. MANOVA専用ワークフローを追加。複数の応答変数と因子/共変量をGUIとformula editorから指定し、Pillai、Wilks、Hotelling-Lawley、Royの検定結果をrStats.js manova()/manovaSummary()で取得する。
+2. LDA専用ワークフロー。学習/予測、事前確率、判別スコア、混同行列などをエンジンAPIで表示し、利用可能なplot-data APIを調査。
+3. 対応分析、MDSなどの多変量可視化を専用GUIへ統合。
+4. 回帰/GLMの較正図、順序ロジスティック回帰の予測確率図など、既存plot-data APIの未統合箇所を調査。
+5. 統計計算のStudio独自実装監査を継続。計算が必要な場合はrStats.jsへAPI追加し、Studioでは再実装しない。
+
