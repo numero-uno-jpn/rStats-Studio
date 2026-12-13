@@ -2587,15 +2587,17 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const grouping = executionDataset.variables.find((variable) => variable.id === getOption('cumincGroupVariable'));
       const strata = executionDataset.variables.find((variable) => variable.id === getOption('cumincStrataVariable'));
       if (!time || !status || !['number', 'integer'].includes(time.type)) throw new Error(t('survivalNeedsTimeStatus'));
+      if (time.id === status.id || (grouping && [time.id, status.id].includes(grouping.id)) || (strata && [time.id, status.id, grouping?.id].includes(strata.id))) throw new Error(t('cumincVariableConflict'));
+      const isMissing = (value) => value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value));
       const invalidTime = executionDataset.rows.some((row) => row[time.name] !== null && row[time.name] !== '' && !Number.isNaN(Number(row[time.name])) && (!Number.isFinite(Number(row[time.name])) || Number(row[time.name]) < 0));
       if (invalidTime) throw new Error(t('cumincTimeInvalid'));
       const valid = executionDataset.rows.filter((row) => {
         const timeValue = row[time.name];
         const statusValue = row[status.name];
         return timeValue !== null && timeValue !== '' && Number.isFinite(Number(timeValue)) && Number(timeValue) >= 0
-          && statusValue !== null && statusValue !== ''
-          && (!grouping || (row[grouping.name] !== null && row[grouping.name] !== ''))
-          && (!strata || (row[strata.name] !== null && row[strata.name] !== ''));
+          && !isMissing(statusValue)
+          && (!grouping || !isMissing(row[grouping.name]))
+          && (!strata || !isMissing(row[strata.name]));
       });
       if (valid.length < 2) throw new Error(t('chartNeedsTwoObservations'));
       const times = valid.map((row) => Number(row[time.name]));
@@ -2604,6 +2606,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const cencodeOption = String(getOption('cumincCencode'));
       const cencode = statusLevels.find((value) => String(value) === cencodeOption) ?? statusLevels[0];
       if (cencode === undefined) throw new Error(t('cumincCencodeRequired'));
+      if (!statusLevels.some((value) => String(value) !== String(cencode))) throw new Error(t('cumincNeedsEventCause'));
       const groups = grouping ? valid.map((row) => row[grouping.name]) : undefined;
       const strataValues = strata ? valid.map((row) => row[strata.name]) : undefined;
       const rho = Number(getOption('cumincRho'));
