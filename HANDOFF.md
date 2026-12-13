@@ -2043,3 +2043,20 @@ Next: audit the complete survival API surface in the Studio catalogue and ensure
 2. Extend quality control beyond individual observations: grouped X-bar/R/S charts and attribute p/np/c/u charts, with subgroup and size selection. Use rStats.js `qcc` and `qccPlotData` exclusively for statistics and limits.
 3. Audit remaining rStats.js plot-data APIs for ROC/calibration, diagnostic, distribution and multivariate plots; prioritize charts with direct statistical interpretation and expose all relevant options.
 4. Add E2E tests for Notebook snapshot/replay of the new chart and GLM options, then complete the full eight-locale UI audit.
+
+
+## 2026-12-13 — GLM inference output completed
+
+- Added optional profile-likelihood coefficient confidence intervals via rStats.js `glmConfint`, with selectable confidence level and LRT/Rao profile test.
+- Added sequential analysis-of-deviance tables via rStats.js `glmAnova`, including default/Chisq/Rao/F/Cp/no-test selection and optional known dispersion.
+- Added the CI bounds to the coefficient table and a separate analysis-of-deviance table. Failures in optional inference output are surfaced without discarding the fitted GLM result.
+- Added eight-locale translations and E2E coverage for confidence-interval columns, the deviance table, advanced fit options and family variants.
+- Latest code/test commit `32d8fe324816e6dedbb80230fcf9dc73581d848b`: npm tests, production build, Playwright smoke tests, Push workflow, PR workflow and GitHub Pages deployment all succeeded. One E2E selector was narrowed to the coefficient table after the ANOVA table introduced a second table with the shared base class.
+- PR #1 remains open and unmerged.
+
+### Next
+
+1. Extend Shewhart control charts to subgroup data: X-bar, R, S and attribute p/np/c/u charts, with subgroup and size selection. All estimates and limits must remain in rStats.js.
+2. Expose the remaining relevant qcc options (known sigma, manual limits, probability limits, and new-data monitoring where the dataset model supports it).
+3. Audit remaining plot-data APIs for ROC/calibration, residual diagnostics, distributions and multivariate charts.
+4. Test Notebook snapshots/replay for GLM inference and chart options in all eight locales.
