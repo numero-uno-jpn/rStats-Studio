@@ -1363,6 +1363,8 @@ test('versioned project export and import preserve the complete dataset and Note
     buffer: Buffer.from(JSON.stringify(project)),
   });
   await expect(page.locator('.workspace-card')).toContainText('24 rows');
+  await page.getByRole('searchbox').fill('descriptive');
+  await page.locator('.analysis-method').filter({ hasText: 'Descriptives' }).click();
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await expect(notebook.locator('.notebook-block-open strong')).toContainText('Descriptives');
   await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
@@ -1410,4 +1412,19 @@ test('invalid project import is atomic and leaves the current dataset unchanged'
   await expect(page.locator('.workspace-card')).toContainText('24 rows');
   const stored = await page.evaluate(() => localStorage.getItem('rStatsStudioProject'));
   expect(stored).toBeNull();
+});
+
+
+test('unsupported future local project schema is preserved without replacing the workspace', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const future = JSON.stringify({
+    format: 'rstats-studio-project',
+    schemaVersion: 999,
+    dataset: { variables: [], rows: [] },
+    notebook: [],
+  });
+  await page.evaluate((value) => localStorage.setItem('rStatsStudioProject', value), future);
+  await page.reload();
+  await expect(page.locator('.workspace-card')).toContainText('24 rows');
+  expect(await page.evaluate(() => localStorage.getItem('rStatsStudioProject'))).toBe(future);
 });
