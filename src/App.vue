@@ -2615,10 +2615,9 @@ function rerunNotebookBlock(record = analysisResult.value) {
 function compareNotebookBlock(record = analysisResult.value) {
   const snapshot = record?.inputSnapshot;
   if (analysisStatus.value === 'running' || !record?.fixed || !record?.result || !snapshot
-    || snapshot.schemaVersion !== 1 || snapshot.dataset?.id !== record.datasetId
-    || snapshot.dataset?.revision !== record.inputRevision
-    || !Array.isArray(snapshot.dataset.variables) || !snapshot.dataset.variables.length
-    || !Array.isArray(snapshot.dataset.rows) || !record.options) return;
+    || snapshot.schemaVersion !== 1
+    || !Array.isArray(snapshot.dataset?.variables) || !snapshot.dataset.variables.length
+    || !Array.isArray(snapshot.dataset?.rows) || !record.options) return;
   openHistory(record);
   const originalDataset = structuredClone(snapshot.dataset);
   restoreAnalysisOptions(analysisOptionRefs, toRaw(record.options));
