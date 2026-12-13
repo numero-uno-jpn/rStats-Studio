@@ -2078,3 +2078,20 @@ Next: audit the complete survival API surface in the Studio catalogue and ensure
 2. Audit and expose process-capability outputs if available in rStats.js; do not implement Cp/Cpk calculations in Studio.
 3. Add E2E coverage for R/S/np/c/u/g charts, manual limits, custom sigma and probability limits; verify saved/replayed options.
 4. Continue plot API audit for ROC/calibration, diagnostic, distribution and multivariate charts.
+
+
+## 2026-12-13 — Phase-II monitoring and process capability
+
+- Added phase-II monitoring data to Shewhart qcc workflows using rStats.js `newdata`, `newsizes` and `newlabels`. A separate numeric column can be selected as the new monitoring series; grouped charts reuse subgroup labels. The result view distinguishes phase-II points and reports their count.
+- Added optional process-capability output for X-bar and individuals charts using rStats.js `processCapability`. GUI supports LSL, USL, target and confidence level; result view shows Cp/Cpl/Cpu/Cpk/Cpm estimates, confidence limits, expected and observed out-of-spec fractions.
+- No process-capability index, expected defect fraction, or phase-II control limit is calculated in Studio; all remain in rStats.js.
+- E2E coverage includes process capability, phase-II monitoring, subgroup X-bar and p charts, individual Shewhart, CUSUM and EWMA.
+- Latest commit `5496d4f09c0b1f27521bb3225d8e000cb3c2328d`: npm tests, production build, Playwright smoke tests, Push and PR workflows, and GitHub Pages deployment all succeeded.
+- Remaining qcc coverage: explicit E2E tests for R/S/np/c/u/g, phase-II subgroup attribute charts and Notebook replay of all qcc options.
+
+### Next
+
+1. Add E2E coverage for all supported qcc types and phase-II grouped monitoring, including missing subgroup/value/size cases.
+2. Add Notebook snapshot/replay checks for qcc phase-II and process-capability options.
+3. Audit remaining rStats.js plot-data APIs for ROC/calibration, residual diagnostics, distribution and multivariate plots.
+4. Review all statistical workflows for option completeness and confirm Studio contains no statistical calculation beyond simple data preparation.
