@@ -222,3 +222,6 @@
 .analysis-advanced-options .form-field{margin-top:8px}
 .cox-survival-profile{margin:10px 0;padding:12px;border:1px solid var(--border,#d8dee8);border-radius:8px;background:var(--surface,#fff)}
 .cox-survival-profile .form-field{margin-top:8px}
+.cuminc-result-details{display:grid;gap:16px;margin-top:18px}
+.cuminc-result-details h3{margin:0 0 8px;font-size:1rem}
+.cuminc-result-details .table-scroll{max-width:100%;overflow-x:auto}
