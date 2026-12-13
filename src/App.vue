@@ -100,6 +100,9 @@ const glmResponseVariable = ref('score');
 const glmPredictorVariables = ref(['age']);
 const glmFamily = ref('gaussian');
 const glmLink = ref('identity');
+const glmQuasiVariance = ref('constant');
+const glmTheta = ref(1);
+const glmPower = ref(0.5);
 const glmFormula = ref('v4 ~ v3');
 const glmWeights = ref('');
 const glmOffset = ref('');
@@ -219,6 +222,8 @@ watch(networkTreatments, (treatments) => {
 });
 const glmLinkChoicesByFamily = {
   gaussian: ['identity', 'log', 'inverse'],
+  quasi: ['identity', 'logit', 'probit', 'cloglog', 'inverse', 'log', '1/mu^2', 'sqrt', 'power'],
+  'negative.binomial': ['log', 'sqrt', 'identity', 'power'], 
   binomial: ['logit', 'probit', 'cauchit', 'log', 'cloglog'],
   quasibinomial: ['logit', 'probit', 'cauchit', 'log', 'cloglog'],
   poisson: ['log', 'identity', 'sqrt'],
@@ -334,6 +339,9 @@ const analysisOptionRefs = {
   glmPredictorVariables,
   glmFamily,
   glmLink,
+  glmQuasiVariance,
+  glmTheta,
+  glmPower,
   glmFormula,
   glmWeights,
   glmOffset,
@@ -2594,8 +2602,12 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       if (!response || !['number', 'integer'].includes(response.type)) throw new Error(t('noNumeric'));
       const observed = executionDataset.rows.map((row) => row[response.name]).filter((value) => value !== null && value !== '' && Number.isFinite(Number(value))).map(Number);
       if (!observed.length) throw new Error(t('noNumeric'));
-      if (['binomial', 'quasibinomial'].includes(getOption('glmFamily')) && (observed.some((value) => value !== 0 && value !== 1) || new Set(observed).size !== 2)) throw new Error(t('glmBinaryRequired'));
-      if (['poisson', 'quasipoisson'].includes(getOption('glmFamily')) && observed.some((value) => value < 0 || !Number.isInteger(value))) throw new Error(t('glmCountRequired'));
+      if (['binomial', 'quasibinomial'].includes(getOption('glmFamily')) && !/\\bcbind\\s*\\(/i.test(getOption('glmFormula')) && (observed.some((value) => value !== 0 && value !== 1) || new Set(observed).size !== 2)) throw new Error(t('glmBinaryRequired'));
+      if (['poisson', 'quasipoisson', 'negative.binomial'].includes(getOption('glmFamily')) && observed.some((value) => value < 0 || !Number.isInteger(value))) throw new Error(t('glmCountRequired'));
+      const theta = Number(getOption('glmTheta'));
+      if (getOption('glmFamily') === 'negative.binomial' && !(theta > 0 && Number.isFinite(theta))) throw new Error(t('glmThetaInvalid'));
+      const power = Number(getOption('glmPower'));
+      if (getOption('glmLink') === 'power' && !Number.isFinite(power)) throw new Error(t('glmPowerInvalid'));
       if (['Gamma', 'inverse.gaussian'].includes(getOption('glmFamily')) && observed.some((value) => value <= 0)) throw new Error(t('glmPositiveRequired'));
       if (!getOption('glmFormula').trim()) throw new Error(t('glmFormulaRequired'));
       const { data, keyFor: analysisKeyFor } = toAnalysisData(executionDataset);
@@ -2624,8 +2636,14 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
           }
         }
       }
+      const family = getOption('glmFamily') === 'quasi'
+        ? { family: 'quasi', variance: getOption('glmQuasiVariance') }
+        : getOption('glmFamily') === 'negative.binomial'
+          ? { family: 'negative.binomial', theta }
+          : getOption('glmFamily');
+      const link = getOption('glmLink') === 'power' ? { power } : getOption('glmLink');
       const glmOptions = {
-        family: getOption('glmFamily'), link: getOption('glmLink'), naAction: getOption('glmNaAction'), epsilon, maxit,
+        family, link, naAction: getOption('glmNaAction'), epsilon, maxit,
         ...(getOption('glmWeights') ? { weights: analysisKeyFor(getOption('glmWeights')) } : {}),
         ...(getOption('glmOffset') ? { offset: analysisKeyFor(getOption('glmOffset')) } : {}),
         ...(start ? { start } : {}), ...(Object.keys(contrasts).length ? { contrasts } : {}), ...(levels ? { levels } : {}),
@@ -3825,6 +3843,9 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <fieldset class="form-field"><legend>{{ t('glmPredictors') }}</legend><label v-for="v in dataset.variables.filter(v => v.id !== glmResponseVariable && v.role !== 'id' && v.type !== 'text')" :key="v.id" class="checkbox-field"><input v-model="glmPredictorVariables" type="checkbox" :value="v.id"> {{ v.name }}</label></fieldset>
           <div class="form-field"><label for="glm-family">{{ t('glmFamily') }}</label><select id="glm-family" v-model="glmFamily"><option v-for="family in Object.keys(glmLinkChoicesByFamily)" :key="family" :value="family">{{ family }}</option></select></div>
           <div class="form-field"><label for="glm-link">{{ t('glmLink') }}</label><select id="glm-link" v-model="glmLink"><option v-for="link in glmLinkChoices" :key="link" :value="link">{{ link }}</option></select></div>
+          <div v-if="glmFamily === 'quasi'" class="form-field"><label for="glm-quasi-variance">{{ t('glmQuasiVariance') }}</label><select id="glm-quasi-variance" v-model="glmQuasiVariance"><option v-for="value in ['constant','mu(1-mu)','mu','mu^2','mu^3']" :key="value" :value="value">{{ value }}</option></select></div>
+          <div v-if="glmFamily === 'negative.binomial'" class="form-field"><label for="glm-theta">{{ t('glmTheta') }}</label><input id="glm-theta" v-model.number="glmTheta" type="number" min="0.000000000001" step="any"></div>
+          <div v-if="glmLink === 'power'" class="form-field"><label for="glm-power">{{ t('glmPower') }}</label><input id="glm-power" v-model.number="glmPower" type="number" step="any"></div>
           <button type="button" class="secondary-button" @click="buildGlmFormula">{{ t('glmBuildFormula') }}</button>
           <div class="form-field"><label for="glm-formula">{{ t('formula') }}</label><textarea id="glm-formula" v-model="glmFormula" rows="3" spellcheck="false"></textarea><small>{{ t('glmFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="(v, index) in dataset.variables" :key="v.id">v{{ index + 1 }} = {{ v.name }}</span></div></div>
           <details class="advanced-options"><summary>{{ t('glmAdvanced') }}</summary>
