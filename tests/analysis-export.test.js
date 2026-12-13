@@ -120,6 +120,31 @@ test('stale analysis exports use its immutable original input snapshot, not the 
   assert.equal(bundle.analysis.inputSnapshot, undefined);
 });
 
+
+test('comparison exports retain source reference, structured differences, and engine provenance', () => {
+  const comparison = {
+    equivalent: false,
+    differenceCount: 1,
+    differences: [{ path: 'result.statistic', kind: 'number', before: 2, after: 2.5, absoluteDifference: 0.5, relativeDifference: 0.25 }],
+    truncated: false,
+    comparedAt: '2026-12-13T00:00:00.000Z',
+    sourceEngineName: 'rStats.js',
+    sourceEngineVersion: '1.43.0',
+    currentEngineName: 'rStats.js',
+    currentEngineVersion: '1.44.0',
+    sourceStudioVersion: '0.1.0',
+    currentStudioVersion: '0.2.0',
+  };
+  const bundle = createAnalysisExport(record({
+    fixed: true,
+    comparisonOf: 'historical-analysis',
+    comparison,
+  }), dataset);
+  assert.equal(bundle.analysis.comparisonOf, 'historical-analysis');
+  assert.deepEqual(bundle.analysis.comparison, comparison);
+  assert.equal(bundle.analysis.engineVersion, '1.44.0');
+});
+
 test('dataset mismatch and missing dependency metadata do not attach current user data', () => {
   const mismatch = createAnalysisExport(record({ datasetId: 'another-dataset' }), dataset);
   assert.equal(mismatch.reproducibility.reason, 'dataset-mismatch');
