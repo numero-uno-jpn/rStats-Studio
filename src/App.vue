@@ -444,6 +444,9 @@ const analysisOptionRefs = {
 let summaryRequest = 0;
 let analysisExecutionSequence = 0;
 let backgroundExecutionSequence = 0;
+let pendingNotebookRecalculationIds = [];
+let backgroundQueueRunning = false;
+let activeBackgroundRecordId = null;
 const analysisSpecRevision = ref(0);
 watch(
   () => Object.values(analysisOptionRefs).map((control) => control.value),
@@ -518,6 +521,7 @@ function navigate(id) {
   analysisResult.value = null;
   analysisError.value = '';
   analysisStatus.value = 'idle';
+  void drainNotebookRecalculationQueue();
 }
 function commitDatasetChange(nextDataset) {
   const previous = dataset.value;
@@ -542,6 +546,7 @@ function commitDatasetChange(nextDataset) {
     }
   }
   dataset.value = { ...nextDataset, revision: nextRevision };
+  if (!datasetReplaced) enqueueNotebookRecalculations(invalidated.affectedIds);
 }
 function onWorksheetChange(rows) {
   commitDatasetChange({ ...dataset.value, rows });
@@ -2157,7 +2162,7 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
       ? analysisHistory.value.find((record) => record.id === targetRecordId)
       : null;
     if (targetRecordId && !existing) {
-      if (executionId === analysisExecutionSequence) analysisStatus.value = 'idle';
+      if (!background && executionId === analysisExecutionSequence) analysisStatus.value = 'idle';
       return;
     }
     const timestamp = new Date().toISOString();
@@ -2223,6 +2228,48 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
     }
     if (!background) analysisStatus.value = 'error';
   }
+  if (!background) void drainNotebookRecalculationQueue();
+}
+function interruptBackgroundExecution() {
+  backgroundExecutionSequence += 1;
+  const id = activeBackgroundRecordId;
+  if (!id) return;
+  const block = analysisHistory.value.find((record) => record.id === id);
+  if (block?.status === 'running') {
+    const status = block.statusBeforeRun || 'stale';
+    analysisHistory.value = replaceNotebookBlock(analysisHistory.value, id, {
+      status, statusBeforeRun: null, errorMessage: null,
+    });
+    if (analysisResult.value?.id === id) {
+      analysisResult.value = analysisHistory.value.find((record) => record.id === id) || analysisResult.value;
+    }
+  }
+  pendingNotebookRecalculationIds = mergeRecalculationQueue(pendingNotebookRecalculationIds, [id]);
+  activeBackgroundRecordId = null;
+}
+function enqueueNotebookRecalculations(ids) {
+  if (!ids?.length) return;
+  pendingNotebookRecalculationIds = mergeRecalculationQueue(pendingNotebookRecalculationIds, ids);
+  if (!backgroundQueueRunning && analysisStatus.value !== 'running') void drainNotebookRecalculationQueue();
+}
+async function drainNotebookRecalculationQueue() {
+  if (backgroundQueueRunning || analysisStatus.value === 'running') return;
+  backgroundQueueRunning = true;
+  try {
+    while (pendingNotebookRecalculationIds.length && analysisStatus.value !== 'running') {
+      const id = pendingNotebookRecalculationIds.shift();
+      const block = analysisHistory.value.find((record) => record.id === id);
+      if (!block || block.status !== 'stale') continue;
+      activeBackgroundRecordId = id;
+      await runAnalysis({ targetRecordId: id, background: true });
+      if (activeBackgroundRecordId === id) activeBackgroundRecordId = null;
+    }
+  } finally {
+    backgroundQueueRunning = false;
+    if (pendingNotebookRecalculationIds.length && analysisStatus.value !== 'running') {
+      void drainNotebookRecalculationQueue();
+    }
+  }
 }
 function updateNotebookField(field, value) {
   const id = analysisResult.value?.id;
@@ -2270,6 +2317,7 @@ function openHistory(record) {
   analysisStatus.value = 'done';
   mobileNavOpen.value = false;
   notebookOpen.value = false;
+  void drainNotebookRecalculationQueue();
 }
 function formatDate(value) {
   return new Intl.DateTimeFormat(locale.value, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value));
