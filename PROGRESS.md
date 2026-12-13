@@ -1715,3 +1715,17 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Pull Request workflow 49098139890: Node tests, production build and Playwright suite succeeded.
 - PR #1 remains Draft/open/unmerged; main remains untouched.
 - Next: add targeted regression tests for weights and `naAction` with real missing observations, then review whether factor level/contrast settings are validated against formula terms. Continue auditing other analysis families for structured result presentation and replay completeness.
+
+
+## Phase 2.7 — regression option verification and missing-data semantics (2026-12-13)
+
+- Added independent weighted least-squares reference coverage for formula-based `lm(weights: 'w')`.
+- Added `naAction` reference coverage for `omit`, `exclude`, and `fail`, checking fitted row indices and the recorded `naAction` metadata.
+- Important API behavior verified: `na.exclude` records the omitted row positions on the fit; the fit's raw residual/fitted arrays remain restricted to rows used. Row-wise padding is performed by the engine's extraction helpers, not by mutating those fit arrays.
+- Added eight-language help text explaining the distinction among missing-value actions. When a fit actually drops rows, the structured regression result also shows the applied action metadata.
+- Weighted factor-regression E2E continues to cover selected weights, `exclude`, `contr.sum`, and explicit level order; Notebook snapshots retain these options.
+- Final code head: aefad21a2e0f6f4a448738459b2eaf9f2efec77b.
+- Push workflow 49099102603: Node tests, production build, Playwright suite, Pages artifact and GitHub Pages deployment succeeded.
+- Pull Request workflow 49099106822: Node tests, production build and Playwright suite succeeded.
+- PR #1 remains Draft/open/unmerged; main remains untouched.
+- Next: review whether factor contrast/level controls should include numeric variables explicitly wrapped with `factor()`, and test invalid level orders and missing-data behavior in the browser. Then continue the structured-output audit with GLM and survival analyses, checking result intervals and saved option replay.
