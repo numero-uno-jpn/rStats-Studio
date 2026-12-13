@@ -967,6 +967,72 @@ test('quality-control Notebook replay preserves subgroup, phase-II and capabilit
   expect(replay.result.capability.indices.names).toContain('Cp');
 });
 
+test('quality-control handles missing subgroups, missing measurements, invalid binary data and limits', async ({ page }) => {
+  const rows = [
+    { __rowId: 'qc-1', Subject: 'S1', Group: null, Score: 10, Count: 1, Size: 10, Event: 0 },
+    { __rowId: 'qc-2', Subject: 'S2', Group: 'A', Score: 11, Count: 2, Size: 10, Event: 1 },
+    { __rowId: 'qc-3', Subject: 'S3', Group: 'A', Score: null, Count: 1, Size: 10, Event: 0 },
+    { __rowId: 'qc-4', Subject: 'S4', Group: 'A', Score: 13, Count: 0, Size: 10, Event: 2 },
+    { __rowId: 'qc-5', Subject: 'S5', Group: 'A', Score: 14, Count: 3, Size: 10, Event: 1 },
+    { __rowId: 'qc-6', Subject: 'S6', Group: 'A', Score: 15, Count: 1, Size: 10, Event: 0 },
+    { __rowId: 'qc-7', Subject: 'S7', Group: 'B', Score: 20, Count: 1, Size: 0, Event: 0 },
+    { __rowId: 'qc-8', Subject: 'S8', Group: 'B', Score: 21, Count: 2, Size: 0, Event: 1 },
+    { __rowId: 'qc-9', Subject: 'S9', Group: 'B', Score: 22, Count: 1, Size: 0, Event: 0 },
+    { __rowId: 'qc-10', Subject: 'S10', Group: 'B', Score: 23, Count: 2, Size: 0, Event: 1 },
+    { __rowId: 'qc-11', Subject: 'S11', Group: 'B', Score: 24, Count: 1, Size: 0, Event: 0 },
+    { __rowId: 'qc-12', Subject: 'S12', Group: 'B', Score: 25, Count: 2, Size: 0, Event: 1 },
+  ];
+  const project = {
+    format: 'rstats-studio-project',
+    schemaVersion: 1,
+    exportedAt: new Date().toISOString(),
+    software: { name: 'rStats Studio', version: 'test' },
+    preferences: { locale: 'en' },
+    dataset: {
+      id: 'quality-control-edge-cases',
+      name: 'Quality control edge cases',
+      variables: [
+        { id: 'subject', name: 'Subject', type: 'text', role: 'id' },
+        { id: 'group', name: 'Group', type: 'factor', role: 'nominal' },
+        { id: 'score', name: 'Score', type: 'number', role: 'continuous' },
+        { id: 'count', name: 'Count', type: 'integer', role: 'continuous' },
+        { id: 'size', name: 'Size', type: 'integer', role: 'continuous' },
+        { id: 'event', name: 'Event', type: 'integer', role: 'nominal' },
+      ],
+      rows,
+    },
+    notebook: [],
+    datasetHistory: { undo: [], redo: [] },
+    datasetAudit: [],
+  };
+  await page.addInitScript((snapshot) => {
+    localStorage.setItem('rStatsStudioProject', JSON.stringify(snapshot));
+  }, project);
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('control chart');
+  await page.locator('.sidebar').getByRole('button', { name: 'Control charts' }).click();
+  await page.locator('#quality-subgroup').selectOption('group');
+  await page.locator('#quality-limits').fill('[0, 100]');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const results = page.locator('.quality-control-results');
+  await expect(results.locator('.quality-control-plot-host svg')).toHaveAttribute('role', 'img');
+  await page.locator('#quality-limits').fill('');
+  await page.locator('#quality-confidence').fill('0.9');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(results.locator('.quality-control-plot-host svg')).toHaveAttribute('role', 'img');
+
+  await page.locator('#quality-value-variable').selectOption('event');
+  await page.locator('#quality-qcc-type').selectOption('p');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.getByRole('alert')).toContainText('only 0 and 1');
+
+  await page.locator('#quality-value-variable').selectOption('count');
+  await page.locator('#quality-qcc-type').selectOption('u');
+  await page.locator('#quality-size-variable').selectOption('size');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+});
+
 test('Bland-Altman agreement analysis uses rStats.js and renders plot data', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('Bland-Altman');
