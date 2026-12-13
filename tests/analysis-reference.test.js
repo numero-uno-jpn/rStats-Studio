@@ -62,6 +62,39 @@ test('linear regression summary matches an independent least-squares reference f
   assert.ok(Math.abs(interval.upper[1] - 2.70089809013437) < 1e-10);
 });
 
+test('weighted linear regression matches an independent weighted least-squares fixture', () => {
+  const fit = lm('y ~ x', {
+    x: [1, 2, 3, 4],
+    y: [1, 2, 2, 5],
+    w: [1, 2, 3, 4],
+  }, { weights: 'w' });
+  assert.ok(Math.abs(fit.coefficients[0] - (-1.1)) < 1e-12);
+  assert.ok(Math.abs(fit.coefficients[1] - 1.4) < 1e-12);
+  assert.deepEqual(fit.weights, [1, 2, 3, 4]);
+  assert.equal(fit.nObs, 4);
+  assert.equal(fit.dfResidual, 2);
+});
+
+test('linear regression distinguishes omit, exclude, and fail missing-value actions', () => {
+  const data = { x: [1, 2, null, 4], y: [3, 5, 7, 9] };
+  const omitted = lm('y ~ x', data, { naAction: 'omit' });
+  assert.equal(omitted.nObs, 3);
+  assert.deepEqual(omitted.rows, [0, 1, 3]);
+  assert.equal(omitted.residuals.length, 3);
+  assert.deepEqual(omitted.naAction, { type: 'omit', omitted: [2], nInput: 4 });
+
+  const excluded = lm('y ~ x', data, { naAction: 'exclude' });
+  assert.equal(excluded.nObs, 3);
+  assert.deepEqual(excluded.rows, [0, 1, 3]);
+  assert.equal(excluded.residuals.length, 4);
+  assert.equal(excluded.fittedValues.length, 4);
+  assert.ok(Number.isNaN(excluded.residuals[2]));
+  assert.ok(Number.isNaN(excluded.fittedValues[2]));
+  assert.deepEqual(excluded.naAction, { type: 'exclude', omitted: [2], nInput: 4 });
+
+  assert.throws(() => lm('y ~ x', data, { naAction: 'fail' }), /missing values in object/);
+});
+
 test('independent Student t-test matches a hand-calculated reference fixture', () => {
   const result = tTest([1, 2, 3], [4, 5, 6], { varEqual: true });
   assert.ok(Math.abs(result.statistic - (-3.6742346141747673)) < 1e-10);
