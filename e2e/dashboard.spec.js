@@ -2085,7 +2085,7 @@ test('PCA workflow uses rStats.js and stores its options in the Research Noteboo
   await page.locator('#multivariate-scale').check();
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Principal component analysis', { timeout: 30000 });
-  await expect(page.locator('.multivariate-plot svg')).toBeVisible();
+  await expect(page.locator('.multivariate-plot-panel > .multivariate-plot svg[class^="plot-"]')).toBeVisible();
   const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
   expect(record.section).toBe('multivariate');
   expect(record.options.multivariateMethod).toBe('pca');
