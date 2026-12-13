@@ -1433,28 +1433,30 @@ test('unsupported future local project schema is preserved without replacing the
 });
 
 
-test('stale Notebook results retain their exact original input snapshot for reproducible export', async ({ page }) => {
+test('fixed Notebook results retain their exact original input snapshot after worksheet edits', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.locator('.sidebar').getByRole('button', { name: 'T-tests' }).click();
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
   const notebook = page.locator('.notebook-inspector');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await notebook.locator('.notebook-block-actions button[aria-label="Fix result"]').first().click();
+  await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
 
   await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
   await page.getByRole('button', { name: /Add row/ }).click();
   await expect(page.locator('.workspace-card')).toContainText('25 rows');
 
   await page.locator('.sidebar').getByRole('button', { name: 'T-tests' }).click();
-  await expect(notebook.locator('.notebook-stale')).toHaveCount(1);
+  await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
   await notebook.locator('.notebook-block-open').first().click();
-  await expect(page.locator('.stale-banner')).toBeVisible();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Download' }).click(),
   ]);
   const bundle = JSON.parse(await readFile(await download.path(), 'utf8'));
   expect(bundle.reproducibility.available).toBe(true);
+  expect(bundle.analysis.fixed).toBe(true);
   expect(bundle.inputSnapshot.dataset.rows).toHaveLength(24);
   expect(bundle.inputSnapshot.dataset.rows.some((row) => row.__rowId === undefined)).toBe(false);
   expect(bundle.inputSnapshot.dataset.revision).toBe(bundle.analysis.inputRevision);
