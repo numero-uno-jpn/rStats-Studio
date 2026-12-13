@@ -731,17 +731,19 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   await expect(plot.locator('svg').last()).toHaveAttribute('role', 'img');
   await expect(page.locator('.cox-adjusted-survival-unavailable')).toContainText('Adjusted survival curves are unavailable');
   await page.locator('#cox-formula').fill('Surv(v5, v6) ~ v3');
+  await page.locator('details.analysis-advanced-options summary').click();
+  await page.locator('#cox-survival-conf-type').selectOption('plain');
+  await page.locator('#cox-survival-conf-int').fill('0.9');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Cox model summary', { timeout: 15000 });
   const adjusted = page.locator('.survival-plot');
   await expect(adjusted).toBeVisible();
   await expect(adjusted).toContainText('Cox-adjusted survival curves');
-  await expect(adjusted.locator('.survival-summary-table')).toContainText('Median lower CI (95%)');
+  await expect(adjusted.locator('.survival-summary-table')).toContainText('Median lower CI (90%)');
   const adjustedHost = adjusted.locator('.survival-plot-host');
   await expect.poll(async () => (await adjustedHost.getAttribute('data-rendered')) || (await adjustedHost.getAttribute('data-render-error'))).toBe('true');
   await expect(adjustedHost.locator('svg').last()).toHaveAttribute('role', 'img');
   await expect(adjusted.locator('.survival-summary-table tbody tr')).toHaveCount(1);
-  await page.locator('details.analysis-advanced-options summary').click();
   await page.locator('#cox-add-profile').click();
   await page.locator('#cox-profile-label-0').fill('Younger');
   await page.locator('#cox-profile-0-v3').fill('55');
@@ -753,6 +755,11 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   await expect(adjusted).toContainText('Younger');
   await expect(adjusted).toContainText('Older');
   await expect(adjusted.locator('.survival-summary-table tbody tr')).toHaveCount(2);
+  const savedProfiles = await page.evaluate(() => {
+    const records = JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]');
+    return records.find((record) => record.options?.coxSurvivalProfiles?.length === 2)?.options?.coxSurvivalProfiles || [];
+  });
+  expect(savedProfiles).toHaveLength(2);
   await page.locator('#locale-select').selectOption('ja');
   await expect(adjusted).toContainText('Cox回帰による調整生存曲線');
   await expect(diagnostics).toContainText('比例ハザード性の診断');
