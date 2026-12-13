@@ -1548,7 +1548,7 @@ function formatCumincSummary(curveSummaries, tests, timepoints, localeCode) {
   const fmt = (value) => Number.isFinite(value) ? nf.format(value) : '—';
   const curveText = [
     t('cumincCurves'),
-    [t('survivalGroup'), t('cumincCause'), t('lastObservedTime'), t('cumulativeIncidence'), t('standardError')].join('  |  '),
+    [t('cumincGroup'), t('cumincCause'), t('lastObservedTime'), t('cumulativeIncidence'), t('standardError')].join('  |  '),
     ...curveSummaries.map((row) => [row.stratum, row.cause, fmt(row.x), fmt(row.y), fmt(row.se)].join('  |  ')),
   ].join('\n');
   const grayText = tests?.length ? [
@@ -3783,9 +3783,9 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
         </template>
         <template v-else-if="section==='cuminc'">
           <div class="form-field"><label for="cuminc-time-variable">{{ t('survivalTime') }}</label><select id="cuminc-time-variable" v-model="cumincTimeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-          <div class="form-field"><label for="cuminc-status-variable">{{ t('survivalStatus') }}</label><select id="cuminc-status-variable" v-model="cumincStatusVariable"><option v-for="v in dataset.variables.filter(v => v.id !== cumincTimeVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="cuminc-status-variable">{{ t('cumincStatus') }}</label><select id="cuminc-status-variable" v-model="cumincStatusVariable"><option v-for="v in dataset.variables.filter(v => v.id !== cumincTimeVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="cuminc-cencode">{{ t('cumincCencode') }}</label><select id="cuminc-cencode" v-model="cumincCencode"><option v-for="level in cumincStatusLevels" :key="level" :value="level">{{ level }}</option></select></div>
-          <div class="form-field"><label for="cuminc-group-variable">{{ t('survivalGroup') }}</label><select id="cuminc-group-variable" v-model="cumincGroupVariable"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables.filter(v => v.id !== cumincStatusVariable && v.id !== cumincTimeVariable)" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="cuminc-group-variable">{{ t('cumincGroup') }}</label><select id="cuminc-group-variable" v-model="cumincGroupVariable"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables.filter(v => v.id !== cumincStatusVariable && v.id !== cumincTimeVariable)" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="cuminc-strata-variable">{{ t('cumincStrata') }}</label><select id="cuminc-strata-variable" v-model="cumincStrataVariable"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables.filter(v => v.id !== cumincStatusVariable && v.id !== cumincTimeVariable && v.id !== cumincGroupVariable)" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div v-if="cumincGroupVariable" class="form-field"><label for="cuminc-rho">{{ t('survivalRho') }}</label><input id="cuminc-rho" v-model.number="cumincRho" type="number" step="any"><small>{{ t('cumincRhoHint') }}</small></div>
           <div class="form-field"><label for="cuminc-times">{{ t('cumincTimes') }}</label><input id="cuminc-times" v-model="cumincTimes" type="text" :placeholder="t('coxSurvivalTimesPlaceholder')"><small>{{ t('cumincTimesHint') }}</small></div>
@@ -4097,7 +4097,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <div v-if="analysisResult.result.kind==='cuminc'" class="cuminc-result-details">
             <section>
               <h3>{{ t('cumincCurves') }}</h3>
-              <div class="table-scroll"><table class="result-table"><thead><tr><th>{{ t('survivalGroup') }}</th><th>{{ t('cumincCause') }}</th><th>{{ t('lastObservedTime') }}</th><th>{{ t('cumulativeIncidence') }}</th><th>{{ t('standardError') }}</th></tr></thead><tbody><tr v-for="row in analysisResult.result.curveSummaries" :key="row.group"><td>{{ row.stratum }}</td><td>{{ row.cause }}</td><td>{{ formatNumber(row.x) }}</td><td>{{ formatNumber(row.y) }}</td><td>{{ formatNumber(row.se) }}</td></tr></tbody></table></div>
+              <div class="table-scroll"><table class="result-table"><thead><tr><th>{{ t('cumincGroup') }}</th><th>{{ t('cumincCause') }}</th><th>{{ t('lastObservedTime') }}</th><th>{{ t('cumulativeIncidence') }}</th><th>{{ t('standardError') }}</th></tr></thead><tbody><tr v-for="row in analysisResult.result.curveSummaries" :key="row.group"><td>{{ row.stratum }}</td><td>{{ row.cause }}</td><td>{{ formatNumber(row.x) }}</td><td>{{ formatNumber(row.y) }}</td><td>{{ formatNumber(row.se) }}</td></tr></tbody></table></div>
             </section>
             <section v-if="analysisResult.result.tests.length">
               <h3>{{ t('grayTests') }}</h3>
