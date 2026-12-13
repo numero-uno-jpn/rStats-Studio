@@ -1486,6 +1486,15 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - [x] Reruns use a structured clone of the source record's execution-time `inputSnapshot.dataset`, saved options, and saved locale. They do not use the current worksheet.
 - [x] Each comparison is a new fixed Notebook record with `comparisonOf`, comparison details, current engine/software provenance, and its own immutable input snapshot. The source record is not updated.
 - [x] Added all-eight-locale comparison labels and explanatory text, responsive comparison table styling, unit tests, Notebook metadata preservation tests, and a Playwright test asserting the entire original record remains unchanged.
-- Implementation head before this documentation commit: `01573f0776d0b49c4ef53f86262717775980721a`.
+- Implementation head: `a17cf439a311098aa1b203045544a79292eebe65`.
 - CI on earlier head `2d7e357a3a7a7dc68c9a31268ece63e30544c0dc` passed npm tests, API metadata validation, production build, and dist check; browser tests were cancelled by subsequent pushes. A fresh complete run is still required on the final head.
 - Next: inspect final CI results and repair any E2E failures. Then add export/navigation support for comparison records and extend engine-version migration coverage.
+
+## Phase 6.4 — final validation — 2026-12-13
+
+- [x] Fixed the browser comparison action to unwrap Vue's reactive input snapshot with `toRaw` before `structuredClone`; this prevents a DataCloneError before the rerun starts.
+- [x] Push workflow `49078451418` passed dependency audit, Node tests, API metadata check, Vite production build, dist check, all 86 Playwright tests, Pages artifact upload, and Pages deployment.
+- [x] PR workflow `49078454927` passed dependency audit, Node tests, API metadata check, Vite production build, dist check, and all 86 Playwright tests. Pages deployment is correctly skipped for pull-request events.
+- [x] Comparison E2E verifies a new fixed record is created from the original input snapshot and the complete source Notebook record remains unchanged.
+- Verified implementation head: `a17cf439a311098aa1b203045544a79292eebe65`.
+- Next: comparison-record navigation/export and explicit engine-version comparison display; add project-file and JSON export round-trip tests for comparison metadata. Then continue deterministic seed capture and output export formats.

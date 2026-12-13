@@ -939,3 +939,19 @@ A user may compare a historical analysis only after explicitly fixing its Notebo
 8. Localize the action, prerequisite explanation, and comparison summary in all currently supported locales.
 
 The comparison engine must remain deterministic and must not apply a tolerance unless a future feature explicitly exposes and records that tolerance. The original and comparison records must both survive local Notebook persistence and versioned project-file round trips.
+
+## Phase 6.4 — verified current-engine comparison
+
+The current-engine comparison workflow is implemented and CI-verified. Source results must be explicitly fixed. Comparison reruns are performed against a clone of the saved execution-time dataset, saved options, and saved locale; they are isolated from current worksheet revisions. A comparison becomes a separate fixed Notebook record with `comparisonOf`, structured differences, current engine provenance, and its own input snapshot. The source record is not patched.
+
+The comparison UI reports equivalence, total difference count, bounded path-level differences, before/after values, and absolute/relative numeric deltas. Labels and the fixed-result prerequisite are localized across all eight supported locales. The browser E2E test verifies that the source record is unchanged.
+
+Validation:
+- Push workflow `49078451418`: full tests/build/Playwright/Pages deployment passed.
+- PR workflow `49078454927`: full tests/build/Playwright passed; deployment skipped as expected.
+
+Next phase:
+- Show source and current engine/studio versions in the comparison summary.
+- Add direct navigation from a comparison to its source Notebook record.
+- Add JSON reproducibility export and project-file round-trip tests for comparison metadata.
+- Add deterministic seed capture where supported, then implement CSV/TSV/SVG/PNG/PDF result exports with fidelity tests.

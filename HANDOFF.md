@@ -1679,3 +1679,12 @@ Do not merge PR #1 or push to `main`.
 - Implementation head before documentation commit: `01573f0776d0b49c4ef53f86262717775980721a`.
 - CI on earlier head `2d7e357a3a7a7dc68c9a31268ece63e30544c0dc` passed npm tests, API metadata checks, Vite build, and dist check. Browser tests were cancelled when later commits superseded the run; final-head Playwright validation remains outstanding.
 - Next: complete final-head CI, fix browser failures, then improve comparison exports/navigation and test cross-version project migration.
+
+## Phase 6.4 — final validation and next handoff
+
+- Verified code head: `a17cf439a311098aa1b203045544a79292eebe65`.
+- Push run `49078451418`: dependency audit, Node tests, API metadata checks, production build, dist check, all Playwright tests, Pages artifact upload, and Pages deployment passed.
+- PR run `49078454927`: dependency audit, Node tests, API metadata checks, production build, dist check, and all Playwright tests passed. Deployment was skipped as expected for PR events.
+- The first comparison E2E attempt exposed a Vue proxy cloning issue. The handler now calls `structuredClone(toRaw(snapshot.dataset))`; the final E2E suite passed.
+- Comparison requires the source result to be explicitly fixed. The rerun uses the saved input snapshot/options/locale and creates a new fixed record. The complete original record remains unchanged.
+- Next: add explicit source/current engine-version labels, source navigation from a comparison record, and tests that project-file and JSON export round-trip comparison metadata. Then implement deterministic seed capture where supported and continue the planned output export formats.
