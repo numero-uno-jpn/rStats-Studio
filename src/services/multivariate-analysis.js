@@ -1,3 +1,5 @@
+import { createAnalysisSeed, isValidAnalysisSeed } from './analysis-seed.js';
+
 function selectedVariables(dataset, ids) {
   const wanted = new Set(Array.isArray(ids) ? ids : []);
   return dataset.variables.filter((variable) => wanted.has(variable.id));
@@ -117,7 +119,10 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
       ...(members ? { members } : {}),
     });
     const partition = multivariate.cutree(fit, k === undefined ? { h } : { k });
-    const silhouette = options.silhouette === false ? null : multivariate.silhouette(partition.values, dissimilarities);
+    const clusterCount = new Set(partition.values).size;
+    const silhouette = options.silhouette === false || clusterCount < 2 || clusterCount >= prepared.rows.length
+      ? null
+      : multivariate.silhouette(partition.values, dissimilarities);
     const hang = Number(options.hang ?? 0.1);
     if (!Number.isFinite(hang)) throw new RangeError('Dendrogram leaf hang must be finite.');
     const plotData = plot.dendrogramData(fit, { hang });
@@ -134,6 +139,78 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
       excludedRows: prepared.excludedRows,
       variableNames: variables.map((variable) => variable.label || variable.name),
       options: { ...distanceOptions, linkage: options.linkage || 'complete', members, clusters: k, height: h, hang },
+    };
+  }
+
+
+  if (options.method === 'kmeans') {
+    const centers = Number(options.centers);
+    const iterMax = Number(options.iterMax ?? 10);
+    const nstart = Number(options.nstart ?? 1);
+    if (!Number.isInteger(centers) || centers < 1 || centers > prepared.rows.length) {
+      throw new RangeError('The number of centers must be an integer between 1 and the number of complete observations.');
+    }
+    if (!Number.isInteger(iterMax) || iterMax < 1 || !Number.isInteger(nstart) || nstart < 1) {
+      throw new RangeError('Maximum iterations and random starts must be positive integers.');
+    }
+    const seedProvided = options.seed !== '' && options.seed !== null && options.seed !== undefined;
+    const seed = seedProvided ? Number(options.seed) : createAnalysisSeed();
+    if (!isValidAnalysisSeed(seed)) throw new RangeError('The random seed must be a valid non-negative 32-bit integer.');
+    if (typeof core.setSeed !== 'function') throw new TypeError('rStats.js setSeed() is unavailable.');
+    core.setSeed(seed);
+    const fit = multivariate.kmeans({
+      rows: prepared.labels,
+      cols: variables.map((variable) => variable.label || variable.name),
+      values: prepared.rows,
+    }, centers, {
+      algorithm: options.algorithm || 'Hartigan-Wong',
+      iterMax,
+      nstart,
+    });
+    const xVariable = variables.find((variable) => variable.id === options.kmeansX) || variables[0];
+    const yVariable = variables.find((variable) => variable.id === options.kmeansY) || variables[1];
+    if (!xVariable || !yVariable || xVariable.id === yVariable.id) {
+      throw new RangeError('Choose two different variables for the cluster scatter plot.');
+    }
+    const xIndex = variables.findIndex((variable) => variable.id === xVariable.id);
+    const yIndex = variables.findIndex((variable) => variable.id === yVariable.id);
+    const plotData = {
+      layers: {
+        observations: prepared.rows.map((row, index) => ({
+          x: row[xIndex],
+          y: row[yIndex],
+          cluster: fit.cluster[index],
+          label: prepared.labels[index],
+        })),
+        centers: fit.centers.values.map((row, index) => ({
+          x: row[xIndex],
+          y: row[yIndex],
+          cluster: index + 1,
+        })),
+      },
+      meta: {
+        xLabel: xVariable.label || xVariable.name,
+        yLabel: yVariable.label || yVariable.name,
+      },
+    };
+    const dissimilarities = multivariate.dist(prepared.rows, { method: 'euclidean', labels: prepared.labels });
+    const clusterCount = new Set(fit.cluster).size;
+    const silhouette = options.silhouette === false || clusterCount < 2 || clusterCount >= prepared.rows.length
+      ? null
+      : multivariate.silhouette(fit.cluster, dissimilarities);
+    return {
+      kind: 'multivariate-kmeans',
+      fit,
+      partition: { names: fit.names || prepared.labels, values: fit.cluster },
+      clusterLabels: fit.cluster,
+      silhouette,
+      plotData,
+      nObs: prepared.rows.length,
+      nVariables: variables.length,
+      excludedRows: prepared.excludedRows,
+      variableNames: variables.map((variable) => variable.label || variable.name),
+      options: { centers, algorithm: options.algorithm || 'Hartigan-Wong', iterMax, nstart, seed, kmeansX: xVariable.id, kmeansY: yVariable.id },
+      randomness: { seed, seedProvided: true, generator: 'rStats.js' },
     };
   }
 
