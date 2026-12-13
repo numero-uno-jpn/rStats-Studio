@@ -1512,3 +1512,13 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Latest code/test head: `6dbe698f5ce66934532a1181247662b821a655ad`.
 - Note: the current TSCV workflow retains only ETS point forecasts (`forecast.mean`), not simulation intervals; its reported accuracy values are deterministic and do not depend on the forecast simulation seed. Add a seed only if a future TSCV output retains stochastic quantities.
 - Next: add seed provenance to the export/project tests (already partly covered by generic result/option round-trip), then continue robust audit history and output export formats.
+
+
+## 2026-12-13 — ARIMA external-regressor E2E timing investigation
+
+- Investigated the red Push workflow on the previous head `4843a7ecf0acb05537feb061776820b11d4bcc67`.
+- The same commit's PR workflow passed all 87 browser tests; the ARIMA external-regressor integration test completed in 50.2 seconds there. The Push workflow failed while waiting up to 60 seconds for the comparison results to appear. Its test-level timeout was 90 seconds.
+- The test intentionally performs rolling-origin fits for both fixed and automatic ARIMA with two external regressors, then validates future regressor handling and result-table row counts. This is a computationally expensive browser integration test; the evidence points to CI timing sensitivity under parallel load, not a demonstrated xreg calculation defect.
+- Increased only the Playwright test/visibility-wait budgets to 180/150 seconds. No statistical workload, expected output, row-count assertion, validation step, or production code was weakened.
+- Change: `255d4f7c18492e543bad36875e652cee5a926370`.
+- Pending: inspect the new Push and PR workflow runs. A green run must still include all browser tests; if this test remains slow or fails, profile the rolling-origin workload rather than relaxing its assertions.
