@@ -758,7 +758,8 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await page.locator('#survival-ctype').selectOption('2');
   await page.locator('#survival-stype').selectOption('2');
   await page.locator('#survival-robust').selectOption('true');
-  await page.locator('#survival-rmean').selectOption('none');
+  await page.locator('#survival-rmean').selectOption('custom');
+  await page.locator('#survival-rmean-limit').fill('12.5');
   await page.locator('#survival-conf-type').selectOption('plain');
   await page.locator('#survival-conf-int').fill('0.9');
   await page.locator('#survival-scale').fill('365.25');
@@ -773,7 +774,8 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   expect(savedSurvival.survivalCtype).toBe(2);
   expect(savedSurvival.survivalStype).toBe(2);
   expect(savedSurvival.survivalRobust).toBe('true');
-  expect(savedSurvival.survivalRmean).toBe('none');
+  expect(savedSurvival.survivalRmean).toBe('custom');
+  expect(savedSurvival.survivalRmeanLimit).toBe(12.5);
   expect(savedSurvival.survivalConfType).toBe('plain');
   expect(savedSurvival.survivalConfInt).toBe(0.9);
   expect(savedSurvival.survivalScale).toBe(365.25);
@@ -784,7 +786,8 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await expect(page.locator('#survival-ctype')).toHaveValue('2');
   await expect(page.locator('#survival-stype')).toHaveValue('2');
   await expect(page.locator('#survival-robust')).toHaveValue('true');
-  await expect(page.locator('#survival-rmean')).toHaveValue('none');
+  await expect(page.locator('#survival-rmean')).toHaveValue('custom');
+  await expect(page.locator('#survival-rmean-limit')).toHaveValue('12.5');
   await expect(page.locator('#survival-conf-type')).toHaveValue('plain');
   await expect(page.locator('#survival-conf-int')).toHaveValue('0.9');
   await expect(page.locator('#survival-scale')).toHaveValue('365.25');
