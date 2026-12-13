@@ -148,8 +148,15 @@ test('metadata diff identifies levels, names, type, and schema changes', () => {
     { id: 'new-id', name: 'new', type: 'text', role: 'nominal' },
   ]);
   assert.equal(changed.schemaChanged, true);
+  assert.equal(changed.columnOrderChanged, false);
   assert.deepEqual(changed.changedMetadataIds, ['group-id', 'new-id', 'x-id']);
   assert.deepEqual(changed.changedColumnIds, ['new-id', 'x-id']);
+});
+
+test('metadata diff identifies column order changes without treating them as schema changes', () => {
+  const reordered = diffVariableMetadata(dataset.variables, [...dataset.variables].reverse());
+  assert.equal(reordered.schemaChanged, false);
+  assert.equal(reordered.columnOrderChanged, true);
 });
 
 test('dependency intersection prevents unrelated cell edits from invalidating analyses', () => {
