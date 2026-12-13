@@ -1650,3 +1650,12 @@ Do not merge PR #1 or push to `main`.
 - E2E refinement: Notebook inspector is not mounted in Data view, so the status assertion occurs after returning to T-tests. The record is fixed before adding a row to prevent the automatic recalculation queue from replacing the old input snapshot; then the export must still contain the original 24 rows while the worksheet has 25.
 - Project round-trip tests also assert Notebook input snapshots are retained.
 - Next: after CI is green, update this handoff with final run IDs, then continue with current-engine comparison. Implement comparison as a separate Notebook record using `inputSnapshot.dataset`; never overwrite the saved original result.
+
+### Phase 6.3 final verification
+
+- Code/test commit: `49fe36d88d050ea49063dc68e4eed45c0b684dbf`.
+- Push run `49074183567`: npm tests, API metadata check, production build, dist check, Playwright browser suite, and Pages artifact upload all passed. The deploy job was cancelled after a documentation-only commit; this does not affect code validation. Previous Pages deployment on the project-file milestone passed.
+- PR run `49074186746`: npm tests, API metadata check, production build, and Playwright browser suite all passed.
+- The project-file round-trip preserves Notebook input snapshots. The fixed-result E2E test confirms the saved input remains 24 rows after the live worksheet is changed to 25 rows.
+- Latest docs-only branch head: `c29dca95deaee58c69f2e000706f69aafd0bf2d4`.
+- Next: implement current-engine rerun comparison from `record.inputSnapshot.dataset`. Create a separate Notebook record, preserve the source record byte-for-byte, compare structured result values, and show version/difference metadata. Do not run the comparison against the current live dataset.
