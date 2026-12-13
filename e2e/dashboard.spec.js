@@ -44,7 +44,7 @@ test('data workspace exports UTF-8 CSV and TSV downloads', async ({ page }) => {
   expect(csvDownload.suggestedFilename()).toBe('rstats-studio-data.csv');
   const csvText = await readFile(await csvDownload.path(), 'utf8');
   expect(csvText.charCodeAt(0)).toBe(0xfeff);
-  expect(csvText).toContain('Group,Score');
+  expect(csvText).toContain('Subject,Group,Age,Score');
 
   const [tsvDownload] = await Promise.all([
     page.waitForEvent('download'),
@@ -53,7 +53,7 @@ test('data workspace exports UTF-8 CSV and TSV downloads', async ({ page }) => {
   expect(tsvDownload.suggestedFilename()).toBe('rstats-studio-data.tsv');
   const tsvText = await readFile(await tsvDownload.path(), 'utf8');
   expect(tsvText.charCodeAt(0)).toBe(0xfeff);
-  expect(tsvText).toContain('Group\tScore');
+  expect(tsvText).toContain('Subject\tGroup\tAge\tScore');
 });
 
 test('CSV import opens a preview and replaces the worksheet only after confirmation', async ({ page }) => {
