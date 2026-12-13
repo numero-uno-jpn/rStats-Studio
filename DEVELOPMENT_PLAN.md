@@ -914,3 +914,5 @@ Implemented the first portable project-file format:
 - Unit tests cover round-trip fidelity, legacy migration, malformed structures, duplicate stable IDs, and future-version rejection. Playwright covers export/import with a Notebook and legacy migration.
 
 Remaining work: verify the latest CI and browser tests; add explicit v1 migration fixtures before any schema evolution; consider persistence of the bounded Undo/Redo history only after its storage and memory implications are specified; then implement saved-result/current-engine comparison and richer exports.
+
+The initial project-file milestone now also persists the existing bounded Undo/Redo stack (up to 30 before/after dataset transitions). This allows a reopened project to continue undoing and redoing edits rather than restoring only the current worksheet. Detailed long-term audit history remains separate from this bounded operational history.
