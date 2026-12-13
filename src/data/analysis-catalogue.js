@@ -56,7 +56,7 @@ export const analysisCatalogue = [
     methods: [
       { id: 'survival', terms: ['kaplan meier', 'survival curve', 'censored', 'time to event', '生存時間', 'カプランマイヤー', '打ち切り', 'イベント'] },
       { id: 'coxph', terms: ['cox regression', 'cox proportional hazards', 'hazard ratio', 'coxph', 'Cox回帰', 'ハザード比', '比例ハザード'] },
-      { id: 'cuminc', terms: ['competing risks', 'cumulative incidence', 'Gray test', 'Fine-Gray', '競合リスク', '累積発生率', 'Gray検定'] },
+      { id: 'cuminc', terms: ['competing risks', 'cumulative incidence', 'Gray test', '競合リスク', '累積発生率', 'Gray検定'] },
     ],
   },
 ];
