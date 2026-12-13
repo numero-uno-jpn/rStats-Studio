@@ -1699,3 +1699,16 @@ Do not merge PR #1 or push to `main`.
 - PR workflow `49081279588`: all tests/build/87 Playwright tests passed; deployment skipped for PR event.
 - TSCV currently uses only forecast means, not stochastic intervals, so its reported accuracy metrics do not depend on random simulation. Do not add seed plumbing unless the result starts retaining stochastic interval quantities.
 - Next: add richer before/after audit history, then implement CSV/TSV/SVG/PNG/PDF exports with fidelity checks and expand the analysis catalogue.
+
+
+## Phase 6.6 — ARIMA external-regressor E2E timing fix — verified
+
+- Final head: `6309db73b2cee46f19a712b57672cc9282e2d488`.
+- Fixed a CI timing-sensitive Playwright assertion without reducing statistical workload or weakening expected-result assertions:
+  - test timeout: 180 seconds;
+  - forecast-comparison result visibility timeout: 150 seconds.
+- Push workflow `49085149514`: all Node tests, API metadata checks, production build, dist check, all 87 Playwright tests, Pages artifact upload, and Pages deployment passed. The ARIMA xreg integration test took 1.1 minutes.
+- PR workflow `49085154526`: all Node tests, API metadata checks, production build, dist check, and all 87 Playwright tests passed. The ARIMA xreg integration test took 55.7 seconds. Deployment skipped as expected for PR.
+- Pages reported successful deployment of this exact commit to `https://numero-uno-jpn.github.io/rStats-Studio/`.
+- PR #1 remains open and Draft; no merge was performed.
+- Continue next with audit-history improvements and export fidelity work (CSV/TSV/SVG/PNG/PDF), checking the live branch HEAD before editing.
