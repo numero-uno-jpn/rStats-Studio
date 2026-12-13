@@ -1513,7 +1513,7 @@ function formatCoxAdjustedSurvivalSummary(curve, profileLabels, localeCode, conf
   const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 3 });
   const fmt = (value) => Number.isFinite(value) ? nf.format(value) : '—';
   const levelLabel = nf.format(confLevel * 100) + '%';
-  const header = [t('stratum'), t('median'), t('medianLower') + ' (' + levelLabel + ')', t('medianUpper') + ' (' + levelLabel + ')'].join('  |  ');
+  const header = [t('coxProfileName'), t('median'), t('medianLower') + ' (' + levelLabel + ')', t('medianUpper') + ' (' + levelLabel + ')'].join('  |  ');
   const rows = profileLabels.map((label, index) => {
     const median = curve.median?.[index] || [];
     return [label, fmt(median[0]), fmt(median[1]), fmt(median[2])].join('  |  ');
