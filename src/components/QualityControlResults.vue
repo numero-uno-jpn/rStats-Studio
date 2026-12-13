@@ -87,6 +87,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
   <section class="quality-control-results" aria-labelledby="quality-control-title">
     <h3 id="quality-control-title">{{ t(titleKey) }}</h3>
     <p class="quality-control-meta">
+      <span v-if="fit.newstatistics?.length">{{ t('qualityControlNewDataCount') }}: {{ fit.newstatistics.length }} · </span>
       {{ t('qualityControlCenter') }}: {{ fmt(fit.center) }}
       · {{ t('qualityControlStdDev') }}: {{ fmt(fit.stdDev) }}
       · {{ t('qualityControlViolations') }}: {{ violationCount }}
