@@ -120,7 +120,7 @@ test('real rStats.js Welch ANOVA and Games–Howell agree with independent refer
   const result = runAnovaAnalysis({
     values: [1, 2, 3, 4, 5, 6],
     groups: ['A', 'A', 'B', 'B', 'C', 'C'],
-  }, tests, undefined, summaryApi);
+  }, tests, undefined, descriptive);
 
   assert.ok(Math.abs(result.values.statistic - 12) < 1e-12);
   assert.ok(Math.abs(result.values.pValue - 0.07692307692307693) < 1e-12);
