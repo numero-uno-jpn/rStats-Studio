@@ -1451,11 +1451,12 @@ function buildCoxFormula() {
   if (strata) terms.push('strata(' + formulaAlias(strata) + ')');
   coxFormula.value = 'Surv(' + formulaAlias(time) + ', ' + formulaAlias(status) + ') ~ ' + (terms.length ? terms.join(' + ') : '1');
 }
-function formatCoxphSummary(fit, localeCode) {
+function formatCoxphSummary(fit, localeCode, confLevel = 0.95) {
   const t = createTranslator(localeCode);
   const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 3 });
   const fmt = (value) => Number.isFinite(value) ? nf.format(value) : '—';
-  const header = [t('variable'), t('coefficient'), t('hazardRatio'), t('lowerCI'), t('upperCI'), t('p')].join('  |  ');
+  const levelLabel = nf.format(confLevel * 100) + '%';
+  const header = [t('variable'), t('coefficient'), t('hazardRatio'), t('lowerCI') + ' (' + levelLabel + ')', t('upperCI') + ' (' + levelLabel + ')', t('p')].join('  |  ');
   const rows = (fit.coefNames || []).map((name, i) => [name, fmt(fit.coefficients[i]), fmt(Math.exp(fit.coefficients[i])), fmt(fit.lower[i]), fmt(fit.upper[i]), fmt(fit.pValue[i])].join('  |  '));
   return [t('coxSummary'), t('records') + ': ' + fit.n + '  |  ' + t('events') + ': ' + fit.nevent, header, ...rows, ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
 }
@@ -2498,7 +2499,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       } catch (error) {
         phDiagnosticError = error.message || String(error);
       }
-      result = { kind: 'coxph', values: fit, plotData, phDiagnostics, phDiagnosticError, formatted: formatCoxphSummary(fit, locale.value), formula: getOption('coxFormula') };
+      result = { kind: 'coxph', values: fit, plotData, phDiagnostics, phDiagnosticError, confLevel, formatted: formatCoxphSummary(fit, locale.value, confLevel), formula: getOption('coxFormula') };
     } else {
       throw new Error(t('comingSoon'));
     }
@@ -2523,7 +2524,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       : result.kind === 'survival'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatSurvivalSummary(result.values, code)]))
       : result.kind === 'coxph'
-        ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatCoxphSummary(result.values, code)]))
+        ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatCoxphSummary(result.values, code, result.confLevel)]))
         : Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(result.values, code)]));
     if (!isCurrentExecution()) {
       if (!background && executionId === analysisExecutionSequence) {
@@ -3704,7 +3705,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <NetworkMetaResults v-if="analysisResult.result.kind==='network-meta'" :fit="analysisResult.result.values" :graph-data="analysisResult.result.graphData" :ranking="analysisResult.result.ranking" :split="analysisResult.result.split" :league="analysisResult.result.league" :small-values="analysisResult.result.smallValues" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <MetaAnalysisResults v-if="analysisResult.result.kind==='meta'" :fit="analysisResult.result.values" :forest-data="analysisResult.result.forestData" :funnel-data="analysisResult.result.funnelData" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <GlmResults v-if="analysisResult.result.kind==='glm'" :fit="analysisResult.result.fit" :summary="analysisResult.result.values" :locale="locale" />
-          <CoxphForestPlot v-if="analysisResult.result.kind==='coxph' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" />
+          <CoxphForestPlot v-if="analysisResult.result.kind==='coxph' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :conf-level="analysisResult.result.confLevel" :locale="locale" />
           <CoxphZphDiagnostics v-if="analysisResult.result.kind==='coxph'" :diagnostics="analysisResult.result.phDiagnostics" :error="analysisResult.result.phDiagnosticError" :locale="locale" />
           <SurvivalPlot v-else-if="analysisResult.result.kind==='survival' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :fit="analysisResult.result.values" :locale="locale" :fun="analysisResult.result.fun" />
           <AnalysisDiagnostics v-else-if="analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" />
