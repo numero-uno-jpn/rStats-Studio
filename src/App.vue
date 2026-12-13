@@ -1910,7 +1910,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         ...(selectedMethods.includes('auto-arima')&&getOption('arimaSeasonal')&&frequency>1&&(getOption('arimaMaxSeasonalP')+getOption('arimaMaxSeasonalQ')+getOption('arimaMaxSeasonalD')>0)?[2*frequency+1]:[]));
       if (initialWindow<minimumWindow || (selectedMethods.includes('stlf')&&frequency<=1) || (selectedMethods.includes('hw')&&frequency<=1) ||
         (selectedMethods.includes('tslm')&&getOption('forecastCompareTslmSeason')&&frequency<=1)) throw new Error(t('forecastCompareInvalidOptions'));
-      const etsSeedValue=getOption('etsSeed')===''?undefined:Number(getOption('etsSeed'));
+      let etsSeedValue=getOption('etsSeed')===''?undefined:Number(getOption('etsSeed'));
       const etsEnabled=selectedMethods.includes('ets');
       if (etsEnabled && etsSeedValue === undefined) {
         etsSeedValue = createAnalysisSeed();
