@@ -5,6 +5,10 @@ import { createTranslator } from '../i18n/messages.js';
 const props = defineProps({
   fit: { type: Object, required: true },
   summary: { type: Object, required: true },
+  confint: { type: Object, default: null },
+  confintError: { type: String, default: '' },
+  anova: { type: Object, default: null },
+  anovaError: { type: String, default: '' },
   locale: { type: String, default: 'en' },
 });
 const host = ref(null);
@@ -23,6 +27,8 @@ const coefficientRows = computed(() => {
     stdError: summary.stdError[i],
     statistic: summary.statistic[i],
     pValue: summary.pValue[i],
+    lower: props.confint?.lower?.[i],
+    upper: props.confint?.upper?.[i],
   }));
 });
 const points = computed(() => (props.fit.fittedValues || []).map((fitted, i) => ({
@@ -74,14 +80,26 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
     <h3 id="glm-results-title">{{ t('glmCoefficients') }}</h3>
     <div class="glm-table-wrap">
       <table class="glm-table">
-        <thead><tr><th scope="col">{{ t('term') }}</th><th scope="col">{{ t('estimate') }}</th><th scope="col">{{ t('stdError') }}</th><th scope="col">{{ summary.statisticName }}</th><th scope="col">{{ t('p') }}</th></tr></thead>
+        <thead><tr><th scope="col">{{ t('term') }}</th><th scope="col">{{ t('estimate') }}</th><th scope="col">{{ t('stdError') }}</th><th scope="col">{{ summary.statisticName }}</th><th scope="col">{{ t('p') }}</th><th v-if="confint" scope="col">{{ t('ciLowerLimit') }}</th><th v-if="confint" scope="col">{{ t('ciUpperLimit') }}</th></tr></thead>
         <tbody>
           <tr v-for="row in coefficientRows" :key="row.name">
-            <th scope="row">{{ row.name }}</th><td>{{ fmt(row.estimate) }}</td><td>{{ fmt(row.stdError) }}</td><td>{{ fmt(row.statistic) }}</td><td>{{ fmtP(row.pValue) }}</td>
+            <th scope="row">{{ row.name }}</th><td>{{ fmt(row.estimate) }}</td><td>{{ fmt(row.stdError) }}</td><td>{{ fmt(row.statistic) }}</td><td>{{ fmtP(row.pValue) }}</td><td v-if="confint">{{ fmt(row.lower) }}</td><td v-if="confint">{{ fmt(row.upper) }}</td>
           </tr>
         </tbody>
       </table>
     </div>
+    <p v-if="confintError" class="glm-warnings">{{ t('glmConfintUnavailable') }} {{ confintError }}</p>
+    <section v-if="anova || anovaError" class="glm-anova-section">
+      <h3>{{ t('glmAnova') }}</h3>
+      <div v-if="anova" class="glm-table-wrap">
+        <table class="glm-table glm-anova-table">
+          <thead><tr><th scope="col">{{ t('term') }}</th><th v-for="name in anova.colNames" :key="name" scope="col">{{ name }}</th></tr></thead>
+          <tbody><tr v-for="(row, index) in anova.table" :key="index"><th scope="row">{{ anova.rowNames[index] }}</th><td v-for="(value, col) in row" :key="col">{{ fmt(value) }}</td></tr></tbody>
+        </table>
+      </div>
+      <p v-if="anovaError" class="glm-warnings">{{ t('glmAnovaUnavailable') }} {{ anovaError }}</p>
+      <ul v-if="anova?.warnings?.length" class="glm-warnings"><li v-for="(warning, index) in anova.warnings" :key="index">{{ warning }}</li></ul>
+    </section>
     <h3 class="glm-plot-title">{{ t('glmResidualPlot') }}</h3>
     <p class="glm-hint">{{ t('glmWorkingResidualHint') }}</p>
     <div ref="host" class="glm-plot-host"></div>
@@ -110,6 +128,8 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
 .glm-table th, .glm-table td { padding: .5rem .65rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }
 .glm-table th:first-child { text-align: left; }
 .glm-plot-title { margin-top: 1.4rem !important; }
+.glm-anova-section { margin-top: 1.25rem; }
+.glm-anova-table th, .glm-anova-table td { white-space: nowrap; }
 .glm-hint { color: var(--muted, #586579); font-size: .82rem; }
 .glm-plot-host { width: 100%; min-height: 280px; margin-top: .5rem; }
 .glm-plot-host :deep(svg) { display: block; max-width: 100%; height: auto; }
