@@ -758,9 +758,12 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   await expect(adjusted.locator('.survival-summary-table tbody tr')).toHaveCount(2);
   const savedProfiles = await page.evaluate(() => {
     const records = JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]');
-    return records.find((record) => record.options?.coxSurvivalProfiles?.length === 2)?.options?.coxSurvivalProfiles || [];
+    return records.find((record) => record.options?.coxSurvivalProfiles?.length === 2)?.options || {};
   });
-  expect(savedProfiles).toHaveLength(2);
+  expect(savedProfiles.coxSurvivalProfiles).toHaveLength(2);
+  expect(savedProfiles.coxSurvivalConfType).toBe('plain');
+  expect(savedProfiles.coxSurvivalConfInt).toBe(0.9);
+  expect(savedProfiles.coxSurvivalTimes).toBe('0, 1');
   await page.locator('#locale-select').selectOption('ja');
   await expect(adjusted).toContainText('Cox回帰による調整生存曲線');
   await expect(diagnostics).toContainText('比例ハザード性の診断');
