@@ -11,14 +11,14 @@ let version = 0;
 
 function labels() {
   const map = {
-    en: { observations: 'Observations', variables: 'Variables', height: 'Height', score: 'Component score', loading: 'Variable loading' },
-    ja: { observations: '観測値', variables: '変数', height: '結合高さ', score: '主成分スコア', loading: '変数負荷量' },
-    zh: { observations: '观测值', variables: '变量', height: '聚类高度', score: '主成分得分', loading: '变量载荷' },
-    ko: { observations: '관측값', variables: '변수', height: '결합 높이', score: '주성분 점수', loading: '변수 적재량' },
-    es: { observations: 'Observaciones', variables: 'Variables', height: 'Altura', score: 'Puntuación del componente', loading: 'Carga de la variable' },
-    de: { observations: 'Beobachtungen', variables: 'Variablen', height: 'Höhe', score: 'Komponentenwert', loading: 'Variablenladung' },
-    fr: { observations: 'Observations', variables: 'Variables', height: 'Hauteur', score: 'Score de composante', loading: 'Contribution de variable' },
-    'pt-BR': { observations: 'Observações', variables: 'Variáveis', height: 'Altura', score: 'Escore do componente', loading: 'Carga da variável' },
+    en: { observations: 'Observations', variables: 'Variables', height: 'Height', score: 'Component score', loading: 'Variable loading', cluster: 'Cluster', plot: 'Multivariate plot' },
+    ja: { observations: '観測値', variables: '変数', height: '結合高さ', score: '主成分スコア', loading: '変数負荷量', cluster: 'クラスター', plot: '多変量解析の図' },
+    zh: { observations: '观测值', variables: '变量', height: '聚类高度', score: '主成分得分', loading: '变量载荷', cluster: '聚类', plot: '多变量分析图' },
+    ko: { observations: '관측값', variables: '변수', height: '결합 높이', score: '주성분 점수', loading: '변수 적재량', cluster: '군집', plot: '다변량 분석 그림' },
+    es: { observations: 'Observaciones', variables: 'Variables', height: 'Altura', score: 'Puntuación del componente', loading: 'Carga de la variable', cluster: 'Grupo', plot: 'Gráfico multivariante' },
+    de: { observations: 'Beobachtungen', variables: 'Variablen', height: 'Höhe', score: 'Komponentenwert', loading: 'Variablenladung', cluster: 'Cluster', plot: 'Multivariates Diagramm' },
+    fr: { observations: 'Observations', variables: 'Variables', height: 'Hauteur', score: 'Score de composante', loading: 'Contribution de variable', cluster: 'Groupe', plot: 'Graphique multivarié' },
+    'pt-BR': { observations: 'Observações', variables: 'Variáveis', height: 'Altura', score: 'Escore do componente', loading: 'Carga da variável', cluster: 'Grupo', plot: 'Gráfico multivariado' },
   };
   return map[props.locale] || map.en;
 }
@@ -84,10 +84,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="multivariate-plot-panel" aria-label="Multivariate plot">
+  <section class="multivariate-plot-panel"  :aria-label="labels().plot">
     <div ref="host" class="multivariate-plot"></div>
     <table v-if="result.kind === 'multivariate-cluster'" class="distribution-fit-table multivariate-cluster-table">
-      <thead><tr><th>{{ labels().observations }}</th><th>Cluster</th></tr></thead>
+      <thead><tr><th>{{ labels().observations }}</th><th>{{ labels().cluster }}</th></tr></thead>
       <tbody>
         <tr v-for="(cluster, index) in result.clusterLabels" :key="index">
           <td>{{ result.partition.names?.[index] || index + 1 }}</td>
