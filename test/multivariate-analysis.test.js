@@ -117,7 +117,7 @@ test('LDA delegates predictions for external newdata to rStats.js and preserves 
   const result = await runMultivariateAnalysis(dataset, {
     method: 'lda', grouping: 'group', ldaPredictors: ['x', 'y'],
     ldaTol: '1e-4', ldaNaAction: 'omit', ldaCV: false, ldaDimen: '2',
-    ldaNewdata: '1.5, 2.5\\n3.5, 6',
+    ldaNewdata: '1.5, 2.5\n3.5, 6',
   }, engine);
   assert.equal(result.externalPrediction.class.length, 2);
   assert.equal(result.externalPrediction.posterior.values.length, 2);
