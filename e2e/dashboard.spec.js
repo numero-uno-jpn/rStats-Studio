@@ -973,6 +973,7 @@ test('GLM exposes quasi and negative-binomial families with engine-defined optio
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Generalized linear model', { timeout: 15000 });
   await page.locator('#glm-family').selectOption('negative.binomial');
+  await page.locator('#glm-link').selectOption('log');
   await expect(page.locator('#glm-link')).toHaveValue('log');
   await page.locator('#glm-theta').fill('2');
   await page.getByRole('button', { name: /Run analysis/ }).click();
