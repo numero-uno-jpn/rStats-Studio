@@ -1329,14 +1329,14 @@ const multivariateMessages = {
 };
 for (const [code, entries] of Object.entries(multivariateMessages)) Object.assign(translations[code], entries);
 const multivariateResultMessages = {
-  en: { multivariateClusterLabel:'Cluster', multivariatePlotLabel:'Multivariate plot' },
-  ja: { multivariateClusterLabel:'クラスター', multivariatePlotLabel:'多変量解析の図' },
-  zh: { multivariateClusterLabel:'聚类', multivariatePlotLabel:'多变量分析图' },
-  ko: { multivariateClusterLabel:'군집', multivariatePlotLabel:'다변량 분석 그림' },
-  es: { multivariateClusterLabel:'Grupo', multivariatePlotLabel:'Gráfico multivariante' },
-  de: { multivariateClusterLabel:'Cluster', multivariatePlotLabel:'Multivariates Diagramm' },
-  fr: { multivariateClusterLabel:'Groupe', multivariatePlotLabel:'Graphique multivarié' },
-  'pt-BR': { multivariateClusterLabel:'Grupo', multivariatePlotLabel:'Gráfico multivariado' },
+  en: { multivariateClusterLabel:'Cluster', multivariatePlotLabel:'Multivariate plot', multivariateSilhouette:'Calculate silhouette analysis', multivariateSilhouetteLabel:'Silhouette width', multivariateSilhouetteSummary:'Silhouette analysis' },
+  ja: { multivariateClusterLabel:'クラスター', multivariatePlotLabel:'多変量解析の図', multivariateSilhouette:'シルエット分析を計算する', multivariateSilhouetteLabel:'シルエット幅', multivariateSilhouetteSummary:'シルエット分析' },
+  zh: { multivariateClusterLabel:'聚类', multivariatePlotLabel:'多变量分析图', multivariateSilhouette:'计算轮廓分析', multivariateSilhouetteLabel:'轮廓宽度', multivariateSilhouetteSummary:'轮廓分析' },
+  ko: { multivariateClusterLabel:'군집', multivariatePlotLabel:'다변량 분석 그림', multivariateSilhouette:'실루엣 분석 계산', multivariateSilhouetteLabel:'실루엣 너비', multivariateSilhouetteSummary:'실루엣 분석' },
+  es: { multivariateClusterLabel:'Grupo', multivariatePlotLabel:'Gráfico multivariante', multivariateSilhouette:'Calcular análisis de silueta', multivariateSilhouetteLabel:'Anchura de silueta', multivariateSilhouetteSummary:'Análisis de silueta' },
+  de: { multivariateClusterLabel:'Cluster', multivariatePlotLabel:'Multivariates Diagramm', multivariateSilhouette:'Silhouettenanalyse berechnen', multivariateSilhouetteLabel:'Silhouettenbreite', multivariateSilhouetteSummary:'Silhouettenanalyse' },
+  fr: { multivariateClusterLabel:'Groupe', multivariatePlotLabel:'Graphique multivarié', multivariateSilhouette:'Calculer l’analyse de silhouette', multivariateSilhouetteLabel:'Largeur de silhouette', multivariateSilhouetteSummary:'Analyse de silhouette' },
+  'pt-BR': { multivariateClusterLabel:'Grupo', multivariatePlotLabel:'Gráfico multivariado', multivariateSilhouette:'Calcular análise de silhueta', multivariateSilhouetteLabel:'Largura da silhueta', multivariateSilhouetteSummary:'Análise de silhueta' },
 };
 for (const [code, entries] of Object.entries(multivariateResultMessages)) Object.assign(translations[code], entries);
 
