@@ -1822,3 +1822,18 @@ Do not merge PR #1 or push to `main`.
 - Code head before this checkpoint: a3de885d3d994b8cdba28e0898fbfb8df2a16950.
 - Push run 49092707215 and PR run 49092710415: dependency install, Node tests, and production build passed; Playwright browser tests were still running when this checkpoint was written. Pages deployment is not yet confirmed.
 - Next: confirm both workflows and Pages deployment. If browser tests fail, inspect the failing test and logs; do not weaken assertions. Then continue the catalogue audit, prioritizing regression's generic-only result output and verifying option/guard coverage.
+
+
+## Phase 2.3 — structured linear regression results (2026-12-13)
+
+- Regression now returns a dedicated `kind: 'regression'` result while preserving the engine's formatted output and diagnostic plot data.
+- Added a structured coefficient table: worksheet variable name, estimate, standard error, confidence interval bounds, t statistic, and p-value. Coefficient intervals are calculated by rStats.js `confint` using the user-selected confidence level; aliased coefficients are explicitly marked not estimable.
+- Added residual standard error, R-squared, adjusted R-squared, overall F statistic/p-value, observation count, and residual degrees of freedom.
+- Exposed the intercept option and confidence-level control in the GUI; both are captured in notebook option snapshots for reproducibility.
+- Added translations for all new regression controls/results in all eight supported locales.
+- Added an independent numerical reference fixture for coefficients, standard errors, sigma, R-squared, adjusted R-squared, F test and 95% coefficient intervals. Added Playwright coverage for the structured table, translated labels, confidence-level default, and intercept toggle.
+- Final code head: eb1e04045e3c54516d74426937bf95725fd13f4e.
+- Push workflow 49095725449: npm tests, production build, Playwright browser tests, Pages artifact and GitHub Pages deployment all succeeded.
+- Pull Request workflow 49095731153: npm tests, production build and Playwright browser tests succeeded.
+- PR #1 remains Draft/open/unmerged; main was not modified.
+- Next: add a formula editor to regression so multiple predictors and formula terms can be specified directly; preserve selector-based quick setup, clearly expose the v1…vN variable aliases, and ensure the formula and options are captured in Notebook snapshots. Then continue structured-output audit for nonparametric results and option coverage.
