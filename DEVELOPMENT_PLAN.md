@@ -900,3 +900,17 @@ CI run `48923848603` passed Node tests, production build, all 32 Playwright test
 - Added a portable JSON analysis export: it includes the saved result/provenance and, only when dependency freshness can be proven, the minimum required input columns and rows. Stale/fixed-after-edit/unknown-dependency records do not receive a misleading snapshot and carry an explicit reason.
 - Remaining Phase 6 work: project-level schema/versioned persistence and complete project snapshots; deterministic seed capture where stochastic APIs are used; compare saved result with current-engine rerun; richer result comparison/navigation; CSV/TSV/SVG/PNG/PDF exports and output fidelity checks.
 - The provenance checkpoint is a first slice, not completion of Phase 6 or a release claim.
+
+## Phase 6.2 — Versioned project snapshots
+
+Implemented the first portable project-file format:
+
+- Stable format identifier: `rstats-studio-project`; current `schemaVersion: 1`.
+- Snapshot envelope stores software provenance, locale preference, the complete canonical dataset, and the ordered Notebook records.
+- Dataset variable IDs, row IDs, types, values, revision, Notebook analysis options/results/notes/order, and provenance are preserved.
+- Legacy unversioned local project objects are migrated to v1; missing legacy variable and row IDs receive deterministic IDs.
+- Future schema versions are rejected explicitly. Failed/unsupported loads leave the existing project intact.
+- Data-view controls export a complete `.rstatsproj` JSON file and import it after structural and dataset validation. Local browser save/load uses the same versioned format.
+- Unit tests cover round-trip fidelity, legacy migration, malformed structures, duplicate stable IDs, and future-version rejection. Playwright covers export/import with a Notebook and legacy migration.
+
+Remaining work: verify the latest CI and browser tests; add explicit v1 migration fixtures before any schema evolution; consider persistence of the bounded Undo/Redo history only after its storage and memory implications are specified; then implement saved-result/current-engine comparison and richer exports.
