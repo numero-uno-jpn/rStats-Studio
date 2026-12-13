@@ -14,13 +14,14 @@ const dataset = {
     { id: 'z', name: 'z', label: 'Measure Z', type: 'number', role: 'continuous' },
     { id: 'id', name: 'subject', label: 'Subject', type: 'text', role: 'id' },
     { id: 'group', name: 'group', label: 'Group', type: 'factor', role: 'nominal' },
+    { id: 'site', name: 'site', label: 'Site', type: 'factor', role: 'nominal' },
   ],
   rows: [
-    { __rowId: 'r1', x: 1, y: 2, z: 5, subject: 'A', group: 'Control' },
-    { __rowId: 'r2', x: 2, y: 4, z: 4, subject: 'B', group: 'Control' },
-    { __rowId: 'r3', x: 3, y: 3, z: 2, subject: 'C', group: 'Treatment' },
-    { __rowId: 'r4', x: 4, y: 7, z: 1, subject: 'D', group: 'Treatment' },
-    { __rowId: 'r5', x: null, y: 5, z: 3, subject: 'E', group: 'Control' },
+    { __rowId: 'r1', x: 1, y: 2, z: 5, subject: 'A', group: 'Control', site: 'North' },
+    { __rowId: 'r2', x: 2, y: 4, z: 4, subject: 'B', group: 'Control', site: 'North' },
+    { __rowId: 'r3', x: 3, y: 3, z: 2, subject: 'C', group: 'Treatment', site: 'South' },
+    { __rowId: 'r4', x: 4, y: 7, z: 1, subject: 'D', group: 'Treatment', site: 'South' },
+    { __rowId: 'r5', x: null, y: 5, z: 3, subject: 'E', group: 'Control', site: 'North' },
   ],
 };
 const engine = { core: { ...core, ...distributions }, multivariate, plot };
@@ -81,6 +82,48 @@ test('k-means delegates clustering and silhouette to rStats.js and replays from 
   assert.match(formatMultivariateSummary(first, 'en'), /K-means clustering/);
 });
 
+
+
+test('correspondence analysis delegates fit, summary and map coordinates to rStats.js', async () => {
+  const caDataset = {
+    ...dataset,
+    rows: [
+      { __rowId:'c1', x:1, y:1, z:1, subject:'1', group:'A', site:'X' },
+      { __rowId:'c2', x:2, y:2, z:2, subject:'2', group:'A', site:'Y' },
+      { __rowId:'c3', x:3, y:3, z:3, subject:'3', group:'A', site:'Z' },
+      { __rowId:'c4', x:4, y:4, z:4, subject:'4', group:'B', site:'X' },
+      { __rowId:'c5', x:5, y:5, z:5, subject:'5', group:'B', site:'Y' },
+      { __rowId:'c6', x:6, y:6, z:6, subject:'6', group:'B', site:'Z' },
+      { __rowId:'c7', x:7, y:7, z:7, subject:'7', group:'C', site:'X' },
+      { __rowId:'c8', x:8, y:8, z:8, subject:'8', group:'C', site:'Y' },
+      { __rowId:'c9', x:9, y:9, z:9, subject:'9', group:'C', site:'Z' },
+    ],
+  };
+  const result = await runMultivariateAnalysis(caDataset, {
+    method:'ca', caRows:'group', caColumns:'site', caNaAction:'omit',
+    caDimensions:2, caCoordinateType:'symmetric',
+  }, engine);
+  assert.equal(result.kind,'multivariate-ca');
+  assert.equal(result.nObs,9);
+  assert.equal(result.fit.N.values.length,3);
+  assert.equal(result.summary.scree.values.length,2);
+  assert.equal(result.coordinates.rows.values.length,3);
+  assert.equal(result.coordinates.columns.values.length,3);
+  assert.equal(result.plotData.rows.length,3);
+  assert.equal(result.plotData.columns.length,3);
+  assert.match(formatMultivariateSummary(result,'ja'),/対応分析/);
+});
+
+test('correspondence analysis handles missing categories by omission or explicit failure', async () => {
+  const result = await runMultivariateAnalysis(dataset, {
+    method:'ca', caRows:'group', caColumns:'site', caNaAction:'omit',
+    caDimensions:1, caCoordinateType:'principal',
+  }, engine);
+  assert.equal(result.omittedRows,0);
+  await assert.rejects(runMultivariateAnalysis({
+    ...dataset, rows:dataset.rows.map((row,index)=>index===0?{...row,site:null}:row),
+  }, {method:'ca',caRows:'group',caColumns:'site',caNaAction:'fail'}, engine), /Missing values/);
+});
 
 test('LDA delegates fitting and posterior/discriminant predictions to rStats.js', async () => {
   const result = await runMultivariateAnalysis(dataset, {
