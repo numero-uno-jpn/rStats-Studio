@@ -3526,7 +3526,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             </table>
           </section>
           <section v-if="analysisResult.result.nonparametricInfo" class="distribution-fit-panel nonparametric-results-panel">
-            <h3>{{ t('nonparametric') }}</h3>
+            <h3>{{ t(analysisResult.result.nonparametricInfo.kind==='wilcoxon' ? 'wilcoxonRankSum' : 'kruskalWallis') }}</h3>
             <table class="distribution-fit-table">
               <tbody>
                 <tr><th scope="row">{{ t('nonparametricStatistic') }}</th><td>{{ analysisResult.result.values.statisticName }} = {{ formatNumber(analysisResult.result.values.statistic) }}</td></tr>
