@@ -1463,3 +1463,26 @@ Current branch: work/vue3-dashboard-foundation. PR #1 remains Draft/open/unmerge
 5. Continue Phase 2 statistical workflows only after this ANOVA slice is verified. Update PROGRESS.md and HANDOFF.md after each meaningful unit.
 
 Do not merge PR #1 or write to main.
+
+## ANOVA follow-up checkpoint — 2026-12-13
+
+Latest implementation before this note: fcded003528c265fa0b80c1aeaf95493cf361752. This work remains on work/vue3-dashboard-foundation; PR #1 must remain Draft/open/unmerged. Do not push or merge main.
+
+### Additional work
+- Production group means and sample SDs now come from rStats.js `/descriptive` (`mean`, `sd`) rather than app-owned arithmetic. `runAnovaAnalysis` accepts the descriptive API as its fourth argument; App.vue passes the loaded core API.
+- Real-engine integration test confirms Welch one-way ANOVA for groups [1,2], [3,4], [5,6]: F=12, p=0.07692307692307693. Games–Howell A-vs-C p=0.0539910002769191, checked against an independent studentized-range reference.
+- Actual Games–Howell result is a lower-triangle matrix with rowNames [B,C] and colNames [A,B]. `buildPairwise` maps group1 from colNames and group2 from rowNames. Test assertions now follow that orientation.
+- Added Playwright E2E coverage for the default Welch/Games–Howell workflow, classical/Tukey selection, reset to Games–Howell when switching back to Welch, group and pairwise tables, and Japanese translations.
+- Improved all eight variance-model label translations (including localized Spanish, German, French, and Brazilian Portuguese labels).
+
+### CI
+- Run 49063833906 on code head fcded003: npm install passed, all Node tests passed, Vite build passed, dist/index.html existence check passed, Chromium installation passed. Browser smoke tests were still in progress when this note was written.
+- This documentation commit is 2b29cb197777fc65226d63db14e58df3dc1570c9 and will trigger/supersede a new CI run. Inspect the latest branch-head push and pull_request runs before assuming the browser tests passed.
+
+### Next actions
+1. Inspect the latest Playwright run and fix any failures. Ensure the new ANOVA E2E test itself is reported as passed, not just the pre-existing smoke tests.
+2. Add a real-engine Tukey integration test to validate the classical/equal-variance post-hoc output shape and matrix orientation.
+3. Review singleton-group rules. Welch and Games–Howell need group variance estimates; classical ANOVA/Tukey may have different minimum group-size requirements. Confirm against the actual pinned API and reference tests before relaxing validation.
+4. Verify all locale keys are complete and no English fallback remains in the ANOVA UI.
+5. Update DEVELOPMENT_PLAN.md / UI_SPECIFICATION.ja.md with the confirmed Welch default and post-hoc behavior; then proceed to the next roadmap item.
+6. Keep PROGRESS.md and HANDOFF.md updated at each completed stage. Never merge PR #1 or write to main.
