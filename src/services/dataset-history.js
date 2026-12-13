@@ -12,16 +12,17 @@ export function recordDatasetChange(history, before, after, {
   group = null,
   now = Date.now(),
   mergeWindow = 400,
+  summary = null,
 } = {}) {
   const current = normalizeHistory(history);
   const previous = current.undo[current.undo.length - 1];
   if (group && previous?.group === group && now - previous.timestamp <= mergeWindow) {
     const undo = current.undo.slice();
-    undo[undo.length - 1] = { ...previous, after, timestamp: now };
+    undo[undo.length - 1] = { ...previous, after, timestamp: now, summary: summary || previous.summary };
     return { undo, redo: [] };
   }
   return {
-    undo: [...current.undo, { before, after, group, timestamp: now }].slice(-Math.max(1, limit)),
+    undo: [...current.undo, { before, after, group, timestamp: now, summary }].slice(-Math.max(1, limit)),
     redo: [],
   };
 }
