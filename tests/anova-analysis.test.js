@@ -88,11 +88,11 @@ test('numeric group labels and string labels are normalized consistently', () =>
 
 test('ANOVA rejects mismatched inputs, invalid options, and Tukey with unequal variances', () => {
   const tests = makeTests();
-  assert.throws(() => runAnovaAnalysis({ values: [1], groups: [] }, tests), /same length/);
-  assert.throws(() => runAnovaAnalysis({ values: [1, 2], groups: ['A', 'B'], postHoc: 'invalid' }, tests), /post-hoc/);
-  assert.throws(() => runAnovaAnalysis({ values: [1, 2, 3, 4], groups: ['A', 'A', 'B', 'B'], postHoc: 'tukey' }, tests), /equal variances/);
-  assert.throws(() => runAnovaAnalysis({ values: [1, 2], groups: ['A', 'A'] }, tests), /at least two groups/);
-  assert.throws(() => runAnovaAnalysis({ values: [1, 2, 3], groups: ['A', 'B', 'B'] }, tests), /at least two observations/);
+  assert.throws(() => runAnovaAnalysis({ values: [1], groups: [] }, tests), /anovaRowsMismatch/);
+  assert.throws(() => runAnovaAnalysis({ values: [1, 2], groups: ['A', 'B'], postHoc: 'invalid' }, tests), /anovaInvalidPostHoc/);
+  assert.throws(() => runAnovaAnalysis({ values: [1, 2, 3, 4], groups: ['A', 'A', 'B', 'B'], postHoc: 'tukey' }, tests), /anovaTukeyEqualVariances/);
+  assert.throws(() => runAnovaAnalysis({ values: [1, 2], groups: ['A', 'A'] }, tests), /anovaNeedsTwoGroups/);
+  assert.throws(() => runAnovaAnalysis({ values: [1, 2, 3], groups: ['A', 'B', 'B'] }, tests), /anovaGroupMinimum/);
 });
 
 test('ANOVA distinguishes missing and invalid outcomes and group labels', () => {
