@@ -209,6 +209,7 @@ const ttestConfidence = ref(0.95);
 const anovaVarEqual = ref(false);
 const anovaPostHoc = ref('games-howell');
 const correlationMethod = ref('pearson');
+const regressionConfidence = ref(0.95);
 const correlationAlternative = ref('two.sided');
 const correlationConfidence = ref(0.95);
 const correlationExact = ref('auto');
@@ -247,6 +248,7 @@ const analysisOptionRefs = {
   outcomeVariable,
   groupVariable,
   predictorVariable,
+  regressionConfidence,
   survivalTimeVariable,
   survivalStatusVariable,
   survivalGroupVariable,
@@ -1465,6 +1467,8 @@ function regressionCoefficientRows(fit) {
       name, aliased: false,
       estimate: fit.coefTable.estimate[tableIndex],
       stdError: fit.coefTable.stdError[tableIndex],
+      lowerCI: fit.confidenceInterval?.lower?.[index] ?? null,
+      upperCI: fit.confidenceInterval?.upper?.[index] ?? null,
       tValue: fit.coefTable.tValue[tableIndex],
       pValue: fit.coefTable.pValue[tableIndex],
     };
@@ -1663,9 +1667,12 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
           },
         };
       } else {
+        const confidenceLevel = Number(getOption('regressionConfidence'));
+        if (!(confidenceLevel > 0 && confidenceLevel < 1)) throw new Error(t('regressionConfidenceInvalid'));
         const values = rs.lm(y + ' ~ ' + x, data);
+        const confidenceInterval = api.tests.confint(values, { level: confidenceLevel });
         const plotApi = await loadRStatsPlot();
-        result = { kind: 'regression', values, plotData: plotApi.lmDiagnosticsData(values), detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
+        result = { kind: 'regression', values, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
       }
     } else if (executionSection === 'ets') {
       const valueVariable = executionDataset.variables.find((v) => v.id === getOption('etsValueVariable'));
@@ -3428,6 +3435,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
         <template v-else-if="section==='regression'">
           <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="regression-confidence">{{ t('regressionConfidence') }}</label><input id="regression-confidence" v-model.number="regressionConfidence" type="number" min="0.001" max="0.999" step="any"></div>
         </template>
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
         <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','stationarity','decomposition','tscv','forecast-comparison','spectral-analysis','ets','arima','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
@@ -3441,12 +3449,14 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <h3>{{ t('regression') }}</h3>
             <p>{{ t('n') }} = {{ analysisResult.result.values.nObs }} · {{ t('dfResidual') }} = {{ analysisResult.result.values.dfResidual }}</p>
             <table class="distribution-fit-table regression-coefficients-table">
-              <thead><tr><th>{{ t('coefficient') }}</th><th>{{ t('estimate') }}</th><th>{{ t('stdError') }}</th><th>{{ t('tValue') }}</th><th>{{ t('pValue') }}</th></tr></thead>
+              <thead><tr><th>{{ t('coefficient') }}</th><th>{{ t('estimate') }}</th><th>{{ t('stdError') }}</th><th>{{ t('lowerCI') }} ({{ formatNumber(analysisResult.result.confidenceLevel * 100) }}%)</th><th>{{ t('upperCI') }}</th><th>{{ t('tValue') }}</th><th>{{ t('pValue') }}</th></tr></thead>
               <tbody>
                 <tr v-for="row in regressionCoefficientRows(analysisResult.result.values)" :key="row.name">
                   <th scope="row">{{ row.name }}</th>
                   <td>{{ row.aliased ? t('notEstimable') : formatNumber(row.estimate) }}</td>
                   <td>{{ row.aliased ? '—' : formatNumber(row.stdError) }}</td>
+                  <td>{{ row.aliased ? '—' : formatNumber(row.lowerCI) }}</td>
+                  <td>{{ row.aliased ? '—' : formatNumber(row.upperCI) }}</td>
                   <td>{{ row.aliased ? '—' : formatNumber(row.tValue) }}</td>
                   <td>{{ row.aliased ? '—' : formatPValue(row.pValue, locale) }}</td>
                 </tr>
