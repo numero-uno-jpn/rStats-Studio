@@ -216,3 +216,7 @@
 }
 
 .regression-fit-statistics{margin-top:12px}.regression-fit-statistics th{width:42%}.regression-coefficients-table td,.regression-fit-statistics td{font-variant-numeric:tabular-nums}
+.analysis-advanced-options{margin-top:12px;padding:10px 12px;border:1px solid var(--border,#d8dee8);border-radius:8px;background:var(--surface-subtle,#f8fafc)}
+.analysis-advanced-options>summary{cursor:pointer;font-weight:600;color:var(--text,#1f2937);padding:2px 0}
+.analysis-advanced-options[open]>summary{margin-bottom:10px}
+.analysis-advanced-options .form-field{margin-top:8px}
