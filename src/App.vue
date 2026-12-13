@@ -33,6 +33,7 @@ import { loadRStats, loadRStatsPlot, loadRStatsTimeSeries, runGrubbsOutlierTest,
 import { formatPValue } from './services/statistical-format.js';
 import { fitCommonDistributions } from './services/distribution-fit.js';
 import { runTTestAnalysis } from './services/ttest-analysis.js';
+import { runAnovaAnalysis } from './services/anova-analysis.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 import { duplicateNotebookBlock as duplicateBlock, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
 import { createAnalysisDependencies, diffVariableMetadata, diffWorksheetRows, markAffectedNotebookBlocksStale, mergeRecalculationQueue } from './services/analysis-dependencies.js';
@@ -196,6 +197,8 @@ const pairedVariable = ref('');
 const ttestMu = ref(0);
 const ttestAlternative = ref('two.sided');
 const ttestConfidence = ref(0.95);
+const anovaVarEqual = ref(false);
+const anovaPostHoc = ref('games-howell');
 const analysisResult = ref(null);
 const analysisHistory = ref([]);
 const analysisError = ref('');
@@ -443,6 +446,8 @@ const analysisOptionRefs = {
   ttestMu,
   ttestAlternative,
   ttestConfidence,
+  anovaVarEqual,
+  anovaPostHoc,
 };
 let summaryRequest = 0;
 let analysisExecutionSequence = 0;
@@ -1410,19 +1415,27 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
       const outcome = executionDataset.variables.find((v) => v.id === getOption('outcomeVariable'));
       const grouping = executionDataset.variables.find((v) => v.id === getOption('groupVariable'));
       if (!outcome || !grouping || !['number', 'integer'].includes(outcome.type)) throw new Error(t('noNumeric'));
-      const levels = [...new Set(executionDataset.rows.map((r) => r[grouping.name]).filter((v) => v !== null && v !== ''))];
+      const levels = [...new Set(executionDataset.rows.map((r) => r[grouping.name]).filter((v) => v !== null && v !== undefined && v !== ''))];
       if (levels.length < 2) throw new Error(t('needTwoGroups'));
-      const { data, keyFor } = toAnalysisData(executionDataset);
-      const formula = keyFor(outcome.id) + ' ~ factor(' + keyFor(grouping.id) + ')';
       if (executionSection === 'anova') {
-        const values = rs.aovSummary(rs.aov(formula, data));
-        result = { kind: 'formatted', values, detail: t('oneWayAnova'), formatted: api.formatResult(values, locale.value) };
-      } else if (levels.length === 2) {
-        const values = api.tests.wilcoxTest(formula, data, { exact: false });
-        result = { kind: 'formatted', values, detail: t('wilcoxonRankSum'), formatted: api.formatResult(values, locale.value) };
+        const anova = runAnovaAnalysis({
+          values: executionDataset.rows.map((row) => row[outcome.name]),
+          groups: executionDataset.rows.map((row) => row[grouping.name]),
+          varEqual: getOption('anovaVarEqual'),
+          postHoc: getOption('anovaPostHoc'),
+        }, api.tests, t);
+        result = { kind: 'anova', values: anova.values, groupSummary: anova.groupSummary, pairwise: anova.pairwise,
+          sampleInfo: anova.sampleInfo, postHocChoice: anova.postHocChoice, varEqual: anova.varEqual };
       } else {
-        const values = api.tests.kruskalTest(formula, data);
-        result = { kind: 'formatted', values, detail: t('kruskalWallis'), formatted: api.formatResult(values, locale.value) };
+        const { data, keyFor } = toAnalysisData(executionDataset);
+        const formula = keyFor(outcome.id) + ' ~ factor(' + keyFor(grouping.id) + ')';
+        if (levels.length === 2) {
+          const values = api.tests.wilcoxTest(formula, data, { exact: false });
+          result = { kind: 'formatted', values, detail: t('wilcoxonRankSum'), formatted: api.formatResult(values, locale.value) };
+        } else {
+          const values = api.tests.kruskalTest(formula, data);
+          result = { kind: 'formatted', values, detail: t('kruskalWallis'), formatted: api.formatResult(values, locale.value) };
+        }
       }
     } else if (executionSection === 'frequencies') {
       const variable = executionDataset.variables.find((v) => v.id === getOption('frequencyVariable'));
@@ -2600,7 +2613,14 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <div class="form-field"><label for="ttest-alternative">{{ t('ttestAlternative') }}</label><select id="ttest-alternative" v-model="ttestAlternative"><option value="two.sided">{{ t('ttestTwoSided') }}</option><option value="less">{{ t('ttestLess') }}</option><option value="greater">{{ t('ttestGreater') }}</option></select></div>
           <div class="form-field"><label for="ttest-confidence">{{ t('confidenceLevel') }}</label><input id="ttest-confidence" type="number" min="0.5" max="0.9999" step="0.01" v-model.number="ttestConfidence"></div>
         </template>
-        <template v-else-if="['anova','nonparametric'].includes(section)">
+        <template v-else-if="section==='anova'">
+          <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="group-variable">{{ t('group') }}</label><select id="group-variable" v-model="groupVariable"><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="anova-variance">{{ t('anovaVarianceMethod') }}</label><select id="anova-variance" v-model="anovaVarEqual"><option :value="false">{{ t('anovaWelch') }}</option><option :value="true">{{ t('anovaClassical') }}</option></select></div>
+          <div class="form-field"><label for="anova-posthoc">{{ t('anovaPostHoc') }}</label><select id="anova-posthoc" v-model="anovaPostHoc"><option value="games-howell">{{ t('anovaGamesHowell') }}</option><option value="tukey" :disabled="!anovaVarEqual">{{ t('anovaTukey') }}</option><option value="none">{{ t('none') }}</option></select></div>
+          <p class="field-hint">{{ t(anovaVarEqual ? 'anovaClassicalHint' : 'anovaWelchHint') }}</p>
+        </template>
+        <template v-else-if="section==='nonparametric'">
           <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="group-variable">{{ t('group') }}</label><select id="group-variable" v-model="groupVariable"><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
@@ -3085,6 +3105,24 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div><div v-else-if="analysisResult?.status==='error' && analysisResult.errorMessage" class="error-banner" role="alert">{{ analysisResult.errorMessage }}</div>
         <template v-if="analysisResult">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
+          <section v-if="analysisResult.result.kind==='anova'" class="ttest-info-panel">
+            <strong>{{ t('anovaSampleInfo') }}</strong>
+            <p>{{ t('n') }} = {{ analysisResult.result.sampleInfo.includedRows }} · {{ t('anovaExcludedRows') }} = {{ analysisResult.result.sampleInfo.excludedRows }} · {{ t('anovaGroupCount') }} = {{ analysisResult.result.sampleInfo.groupCount }}</p>
+            <p>{{ t('missing') }}: {{ t('dependent') }} {{ analysisResult.result.sampleInfo.missingOutcome }}, {{ t('group') }} {{ analysisResult.result.sampleInfo.missingGroup }} · {{ t('invalid') }}: {{ t('dependent') }} {{ analysisResult.result.sampleInfo.invalidOutcome }}, {{ t('group') }} {{ analysisResult.result.sampleInfo.invalidGroup }}</p>
+            <p>{{ t(analysisResult.result.varEqual ? 'anovaClassical' : 'anovaWelch') }} · {{ t('anovaPostHoc') }}: {{ t(analysisResult.result.postHocChoice === 'games-howell' ? 'anovaGamesHowell' : analysisResult.result.postHocChoice === 'tukey' ? 'anovaTukey' : 'none') }}</p>
+          </section>
+          <section v-if="analysisResult.result.kind==='anova'" class="distribution-fit-panel">
+            <h3>{{ t('anovaGroupSummary') }}</h3>
+            <table class="distribution-fit-table"><thead><tr><th>{{ t('group') }}</th><th>{{ t('n') }}</th><th>{{ t('mean') }}</th><th>{{ t('sd') }}</th></tr></thead>
+              <tbody><tr v-for="item in analysisResult.result.groupSummary" :key="item.group"><th scope="row">{{ item.group }}</th><td>{{ item.n }}</td><td>{{ formatNumber(item.mean) }}</td><td>{{ formatNumber(item.sd) }}</td></tr></tbody>
+            </table>
+          </section>
+          <section v-if="analysisResult.result.kind==='anova' && analysisResult.result.pairwise.length" class="distribution-fit-panel">
+            <h3>{{ t('anovaPairwise') }}</h3>
+            <table class="distribution-fit-table"><thead><tr><th>{{ t('group') }} 1</th><th>{{ t('group') }} 2</th><th>{{ t('statistic') }}</th><th>{{ t('p') }}</th></tr></thead>
+              <tbody><tr v-for="(pair,index) in analysisResult.result.pairwise" :key="index"><td>{{ pair.group1 }}</td><td>{{ pair.group2 }}</td><td>{{ formatNumber(pair.statistic) }}</td><td>{{ formatPValue(pair.pValue, locale) }}</td></tr></tbody>
+            </table>
+          </section>
           <section v-if="analysisResult.result.kind==='test' && analysisResult.result.testInfo" class="ttest-info-panel">
             <strong>{{ t('ttestSampleInfo') }}</strong>
             <p v-if="analysisResult.result.testInfo.mode==='oneSample'">{{ t('n') }} = {{ analysisResult.result.testInfo.sampleSizes[0] }} · {{ t('missing') }} = {{ analysisResult.result.testInfo.missing }} · {{ t('invalid') }} = {{ analysisResult.result.testInfo.invalid }}</p>
