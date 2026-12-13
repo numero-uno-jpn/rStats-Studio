@@ -593,10 +593,6 @@ function commitDatasetChange(nextDataset, { recordHistory = true, historyGroup =
     const recalculableIds = invalidated.affectedIds.filter((id) =>
       analysisHistory.value.some((record) => record.id === id && record.datasetId === nextDataset.id && !record.fixed),
     );
-      previousId: previous.id, nextId: nextDataset.id, previousRevision: previous.revision, nextRevision,
-      rowSetChanged: rowDiff.rowSetChanged, changedRowIds: rowDiff.changedRowIds || [],
-      affectedIds: invalidated.affectedIds, recalculableIds,
-    });
     enqueueNotebookRecalculations(recalculableIds);
   }
 }
@@ -1322,8 +1318,6 @@ function formatDistributionParameters(parameters) {
   return Object.entries(parameters || {}).map(([key, value]) => (symbols[key] || key) + ' = ' + formatNumber(value)).join(' · ');
 }
 async function runAnalysis({ targetRecordId = null, background = false } = {}) {
-    targetRecordId, background, historyIds: analysisHistory.value.map((record) => record.id),
-  });
   const initialTarget = targetRecordId
     ? analysisHistory.value.find((record) => record.id === targetRecordId)
     : null;
@@ -1352,8 +1346,6 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
     analysisStatus.value = 'running';
     analysisError.value = '';
   }
-    id: targetRecordId, section: executionSection, datasetId: executionDataset.id, revision: startingDatasetRevision,
-  });
   if (targetRecordId) {
     const previousBlock = analysisHistory.value.find((record) => record.id === targetRecordId);
     const statusBeforeRun = previousBlock?.status === 'running'
@@ -2244,9 +2236,6 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
         ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatCoxphSummary(result.values, code)]))
         : Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(result.values, code)]));
     if (!isCurrentExecution()) {
-        id: targetRecordId, recordStatus: analysisHistory.value.find((record) => record.id === targetRecordId)?.status,
-        datasetRevision: dataset.value.revision, executionId,
-      });
       if (!background && executionId === analysisExecutionSequence) {
         analysisError.value = notebookCopy.value.changedDuringRun;
         analysisStatus.value = 'error';
@@ -2317,12 +2306,8 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
       analysisResult.value = analysisHistory.value.find((item) => item.id === record.id) || record;
     }
     if (!background) analysisStatus.value = 'done';
-      id: record.id, resultRevision: record.resultRevision, datasetRevision: dataset.value.revision,
-    });
   } catch (error) {
     if (background ? executionId !== backgroundExecutionSequence : executionId !== analysisExecutionSequence) {
-        id: targetRecordId, executionId, currentSequence: backgroundExecutionSequence, error: error.message || String(error),
-      });
       return;
     }
     const currentTarget = targetRecordId ? analysisHistory.value.find((record) => record.id === targetRecordId) : null;
@@ -2332,9 +2317,6 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
     if (!background) {
       analysisError.value = inputsChanged ? notebookCopy.value.changedDuringRun : (error.message || String(error));
     }
-      id: targetRecordId, error: error.message || String(error), inputsChanged,
-      recordStatus: currentTarget?.status, datasetRevision: dataset.value.revision, startingDatasetRevision,
-    });
     if (targetRecordId && currentTarget) {
       analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
         status: inputsChanged ? 'stale' : 'error',
