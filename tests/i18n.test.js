@@ -26,7 +26,7 @@ const requiredUiKeys = [
   'multivariateClusterLabel', 'multivariatePlotLabel', 'multivariateSilhouette', 'multivariateSilhouetteLabel', 'multivariateSilhouetteSummary', 'multivariateSilhouetteUnavailable',
   'multivariateKmeans', 'multivariateKmeansCenters', 'multivariateKmeansAlgorithm', 'multivariateKmeansIterMax', 'multivariateKmeansNstart', 'multivariateSeed', 'multivariateSeedHint',
   'multivariateManova', 'multivariateResponses', 'multivariatePredictors', 'multivariateManovaTolerance', 'multivariateManovaNaAction', 'multivariateManovaIntercept', 'multivariateManovaHint',
-  'multivariateLdaNewdata', 'multivariateLdaNewdataPlaceholder', 'multivariateLdaNewdataHint',
+  'multivariateLdaNewdata', 'multivariateLdaNewdataPlaceholder', 'multivariateLdaNewdataHint',\n  'multivariateCa', 'multivariateCaRows', 'multivariateCaColumns', 'multivariateCaNaAction', 'multivariateCaDimensions', 'multivariateCaCoordinateType', 'multivariateCaHint',
   'qualityControlSizePositiveInteger',
 ];
 
