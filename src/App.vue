@@ -10,6 +10,7 @@ import CoxphForestPlot from './components/CoxphForestPlot.vue';
 import CoxphZphDiagnostics from './components/CoxphZphDiagnostics.vue';
 import GlmResults from './components/GlmResults.vue';
 import BlandAltmanResults from './components/BlandAltmanResults.vue';
+import QualityControlResults from './components/QualityControlResults.vue';
 import MetaAnalysisResults from './components/MetaAnalysisResults.vue';
 import NetworkMetaResults from './components/NetworkMetaResults.vue';
 import MetaRegressionResults from './components/MetaRegressionResults.vue';
@@ -119,6 +120,17 @@ const blandAltmanTwo = ref(1.96);
 const blandAltmanMode = ref(1);
 const blandAltmanConfLevel = ref(0.95);
 const blandAltmanCiMethod = ref('package');
+const qualityValueVariable = ref('score');
+const qualityChartType = ref('shewhart');
+const qualityStdDev = ref('MR');
+const qualityCenter = ref('');
+const qualityNSigmas = ref(3);
+const qualityRunLength = ref(7);
+const qualityK = ref(2);
+const qualityHeadStart = ref(0);
+const qualityDecisionInterval = ref(5);
+const qualitySeShift = ref(1);
+const qualityLambda = ref(0.2);
 const metaEffectVariable = ref('');
 const metaSeVariable = ref('');
 const metaStudyVariable = ref('');
@@ -364,6 +376,17 @@ const analysisOptionRefs = {
   blandAltmanMode,
   blandAltmanConfLevel,
   blandAltmanCiMethod,
+  qualityValueVariable,
+  qualityChartType,
+  qualityStdDev,
+  qualityCenter,
+  qualityNSigmas,
+  qualityRunLength,
+  qualityK,
+  qualityHeadStart,
+  qualityDecisionInterval,
+  qualitySeShift,
+  qualityLambda,
   metaEffectVariable,
   metaSeVariable,
   metaStudyVariable,
@@ -2627,6 +2650,27 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const plotApi = await loadRStatsPlot();
       const plotData = plotApi.blandAltmanPlotData(fit);
       result = { kind: 'bland-altman', values: fit, plotData, formatted: api.formatResult(fit, locale.value) };
+    } else if (executionSection === 'quality-control') {
+      const variable = executionDataset.variables.find((item) => item.id === getOption('qualityValueVariable'));
+      if (!variable || !['number', 'integer'].includes(variable.type)) throw new Error(t('qualityControlNumericRequired'));
+      const values = executionDataset.rows.map((row) => row[variable.name] === null || row[variable.name] === undefined || row[variable.name] === '' ? null : Number(row[variable.name]));
+      const centerText = String(getOption('qualityCenter') ?? '').trim();
+      const center = centerText ? Number(centerText) : undefined;
+      if (centerText && !Number.isFinite(center)) throw new Error(t('qualityControlCenterInvalid'));
+      const stdDev = getOption('qualityStdDev');
+      const plotApi = await loadRStatsPlot();
+      let fit, plotData;
+      if (getOption('qualityChartType') === 'shewhart') {
+        fit = rs.qcc(values, { type: 'xbar.one', stdDev, nsigmas: Number(getOption('qualityNSigmas')), runLength: Number(getOption('qualityRunLength')), k: Number(getOption('qualityK')), ...(center === undefined ? {} : { center }) });
+        plotData = plotApi.qccPlotData(fit);
+      } else if (getOption('qualityChartType') === 'cusum') {
+        fit = rs.cusum(values, { stdDev, headStart: Number(getOption('qualityHeadStart')), decisionInterval: Number(getOption('qualityDecisionInterval')), seShift: Number(getOption('qualitySeShift')), ...(center === undefined ? {} : { center }) });
+        plotData = plotApi.cusumPlotData(fit);
+      } else if (getOption('qualityChartType') === 'ewma') {
+        fit = rs.ewma(values, { stdDev, lambda: Number(getOption('qualityLambda')), nsigmas: Number(getOption('qualityNSigmas')), ...(center === undefined ? {} : { center }) });
+        plotData = plotApi.ewmaPlotData(fit);
+      } else throw new Error(t('qualityControlChartInvalid'));
+      result = { kind: 'quality-control', chartType: getOption('qualityChartType'), values: fit, plotData, formatted: api.formatResult(fit, locale.value) };
     } else if (executionSection === 'glm') {
       const response = executionDataset.variables.find((v) => v.id === getOption('glmResponseVariable'));
       if (!response || !['number', 'integer'].includes(response.type)) throw new Error(t('noNumeric'));
@@ -3868,6 +3912,27 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <p class="form-hint">{{ t('metaMissingHint') }}</p>
           <button type="button" class="secondary-button" @click="loadMetaExample">{{ t('metaLoadExample') }}</button>
         </template>
+        <template v-else-if="section==='quality-control'">
+          <div class="form-field"><label for="quality-value-variable">{{ t('qualityControlValue') }}</label><select id="quality-value-variable" v-model="qualityValueVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
+          <div class="form-field"><label for="quality-chart-type">{{ t('qualityControlChartType') }}</label><select id="quality-chart-type" v-model="qualityChartType"><option value="shewhart">{{ t('qualityControlShewhart') }}</option><option value="cusum">{{ t('qualityControlCusum') }}</option><option value="ewma">{{ t('qualityControlEwma') }}</option></select></div>
+          <div class="form-field"><label for="quality-stddev">{{ t('qualityControlStdDevMethod') }}</label><select id="quality-stddev" v-model="qualityStdDev"><option value="MR">MR</option><option value="SD">SD</option></select></div>
+          <div class="form-field"><label for="quality-center">{{ t('qualityControlCenter') }}</label><input id="quality-center" v-model="qualityCenter" type="number" step="any" :placeholder="t('automatic')"></div>
+          <template v-if="qualityChartType==='shewhart'">
+            <div class="form-field"><label for="quality-nsigmas">{{ t('qualityControlNSigmas') }}</label><input id="quality-nsigmas" v-model.number="qualityNSigmas" type="number" min="0.0000001" step="any"></div>
+            <div class="form-field"><label for="quality-run-length">{{ t('qualityControlRunLength') }}</label><input id="quality-run-length" v-model.number="qualityRunLength" type="number" min="1" step="1"></div>
+            <div class="form-field"><label for="quality-k">{{ t('qualityControlMovingRangeK') }}</label><input id="quality-k" v-model.number="qualityK" type="number" min="2" step="1"></div>
+          </template>
+          <template v-else-if="qualityChartType==='cusum'">
+            <div class="form-field"><label for="quality-head-start">{{ t('qualityControlHeadStart') }}</label><input id="quality-head-start" v-model.number="qualityHeadStart" type="number" min="0" step="any"></div>
+            <div class="form-field"><label for="quality-decision">{{ t('qualityControlDecisionInterval') }}</label><input id="quality-decision" v-model.number="qualityDecisionInterval" type="number" min="0.0000001" step="any"></div>
+            <div class="form-field"><label for="quality-shift">{{ t('qualityControlShift') }}</label><input id="quality-shift" v-model.number="qualitySeShift" type="number" min="0" step="any"></div>
+          </template>
+          <template v-else>
+            <div class="form-field"><label for="quality-lambda">{{ t('qualityControlLambda') }}</label><input id="quality-lambda" v-model.number="qualityLambda" type="number" min="0" max="1" step="0.01"></div>
+            <div class="form-field"><label for="quality-ewma-nsigmas">{{ t('qualityControlNSigmas') }}</label><input id="quality-ewma-nsigmas" v-model.number="qualityNSigmas" type="number" min="0.0000001" step="any"></div>
+          </template>
+          <p class="form-hint">{{ t('qualityControlHint') }}</p>
+        </template>
         <template v-else-if="section==='bland-altman'">
           <div class="form-field"><label for="bland-altman-x">{{ t('blandAltmanMethodX') }}</label><select id="bland-altman-x" v-model="blandAltmanXVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
           <div class="form-field"><label for="bland-altman-y">{{ t('blandAltmanMethodY') }}</label><select id="bland-altman-y" v-model="blandAltmanYVariable"><option v-for="v in numericVariables.filter(v => v.id !== blandAltmanXVariable)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
@@ -4000,7 +4065,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <div class="form-field"><label for="regression-formula">{{ t('formula') }}</label><textarea id="regression-formula" v-model="regressionFormula" rows="3" spellcheck="false"></textarea><small>{{ t('regressionFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="(v, index) in dataset.variables" :key="v.id">v{{ index + 1 }} = {{ v.label || v.name }}</span></div></div>
         </template>
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','bland-altman','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','stationarity','decomposition','tscv','forecast-comparison','spectral-analysis','ets','arima','network-meta','frequencies','survival','coxph','cuminc'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','quality-control','bland-altman','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','stationarity','decomposition','tscv','forecast-comparison','spectral-analysis','ets','arima','network-meta','frequencies','survival','coxph','cuminc'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
       </aside>
       <div class="results-card">
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button><button class="button button-secondary" @click="printResults">{{ t('printResults') }}</button></div></div>
@@ -4203,6 +4268,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <MetaRegressionResults v-if="analysisResult.result.kind==='meta-regression'" :fit="analysisResult.result.values" :moderator-name="analysisResult.result.moderatorName" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <NetworkMetaResults v-if="analysisResult.result.kind==='network-meta'" :fit="analysisResult.result.values" :graph-data="analysisResult.result.graphData" :ranking="analysisResult.result.ranking" :split="analysisResult.result.split" :league="analysisResult.result.league" :small-values="analysisResult.result.smallValues" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <MetaAnalysisResults v-if="analysisResult.result.kind==='meta'" :fit="analysisResult.result.values" :forest-data="analysisResult.result.forestData" :funnel-data="analysisResult.result.funnelData" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
+          <QualityControlResults v-if="analysisResult.result.kind==='quality-control'" :chart-type="analysisResult.result.chartType" :fit="analysisResult.result.values" :plot-data="analysisResult.result.plotData" :locale="locale" />
           <BlandAltmanResults v-if="analysisResult.result.kind==='bland-altman'" :fit="analysisResult.result.values" :plot-data="analysisResult.result.plotData" :locale="locale" />
           <GlmResults v-if="analysisResult.result.kind==='glm'" :fit="analysisResult.result.fit" :summary="analysisResult.result.values" :locale="locale" />
           <CoxphForestPlot v-if="analysisResult.result.kind==='coxph' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :conf-level="analysisResult.result.confLevel" :locale="locale" />
