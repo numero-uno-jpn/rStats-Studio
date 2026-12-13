@@ -49,6 +49,14 @@ function parseLdaNewdata(value, predictors) {
   });
 }
 
+function parseIndexList(value, label) {
+  if (!String(value ?? '').trim()) return undefined;
+  const values = String(value).split(/[,;\\s]+/).filter(Boolean).map(Number);
+  if (!values.length || values.some((item) => !Number.isInteger(item) || item < 1) || new Set(values).size !== values.length) {
+    throw new RangeError(label + ' must contain unique positive integer indexes.');
+  }
+  return values;
+}
 function parseMembers(value) {
   if (!String(value || '').trim()) return undefined;
   const values = String(value).split(/[,;\s]+/).filter(Boolean).map(Number);
@@ -117,20 +125,33 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
     const values = Array.from({ length: rowLevels.length }, () => new Array(columnLevels.length).fill(0));
     for (const [rowLevel, columnLevel] of validRows) values[rowIndex.get(rowLevel)][columnIndex.get(columnLevel)] += 1;
     const table = { rows: rowLevels, cols: columnLevels, values };
+    const supRows = parseIndexList(options.caSupRows, 'Supplementary row indexes');
+    const supColumns = parseIndexList(options.caSupColumns, 'Supplementary column indexes');
+    const activeRowCount = rowLevels.length - (supRows?.length || 0);
+    const activeColumnCount = columnLevels.length - (supColumns?.length || 0);
     const dimensions = parseOptionalNumber(options.caDimensions, 'CA dimensions') ?? 2;
-    if (!Number.isInteger(dimensions) || dimensions < 1 || dimensions > Math.min(rowLevels.length - 1, columnLevels.length - 1)) throw new RangeError('The number of CA dimensions must be between 1 and the maximum available dimension.');
-    const fit = multivariate.ca(table, { nd: dimensions });
+    if (activeRowCount < 2 || activeColumnCount < 2 || !Number.isInteger(dimensions) || dimensions < 1 || dimensions > Math.min(activeRowCount - 1, activeColumnCount - 1)) {
+      throw new RangeError('The number of CA dimensions must be between 1 and the maximum available active dimension.');
+    }
+    const fit = multivariate.ca(table, { nd: dimensions, ...(supRows ? { suprow: supRows } : {}), ...(supColumns ? { supcol: supColumns } : {}) });
     const summary = multivariate.caSummary(fit);
     const coordinateType = options.caCoordinateType || 'symmetric';
-    const coordinateDimensions = fit.sv.length > 1 ? [1, 2] : [1];
+    const axis1 = parseOptionalNumber(options.caAxis1, 'CA horizontal axis') ?? 1;
+    const requestedAxis2 = parseOptionalNumber(options.caAxis2, 'CA vertical axis');
+    const axis2 = requestedAxis2 ?? (fit.sv.length > 1 ? 2 : undefined);
+    if (!Number.isInteger(axis1) || axis1 < 1 || axis1 > fit.sv.length
+      || (axis2 !== undefined && (!Number.isInteger(axis2) || axis2 < 1 || axis2 > fit.sv.length || axis2 === axis1))) {
+      throw new RangeError('Choose available, distinct CA coordinate dimensions.');
+    }
+    const coordinateDimensions = axis2 === undefined ? [axis1] : [axis1, axis2];
     const coordinates = multivariate.caCoord(fit, { type: coordinateType, dim: coordinateDimensions });
     const rows = coordinates.rows.values.map((values, index) => ({ label: coordinates.rows.rows?.[index] ?? rowLevels[index] ?? String(index + 1), x: values[0] ?? 0, y: values[1] ?? 0, side: 'row' }));
     const columns = coordinates.columns.values.map((values, index) => ({ label: coordinates.columns.rows?.[index] ?? columnLevels[index] ?? String(index + 1), x: values[0] ?? 0, y: values[1] ?? 0, side: 'column' }));
     return { kind: 'multivariate-ca', fit, summary, coordinates, plotData: { rows, columns, meta: { xLabel: coordinates.rows.cols?.[0] || 'Dim1', yLabel: coordinates.rows.cols?.[1] || '' } },
       displayFormula: (rowVariable.label || rowVariable.name) + ' × ' + (columnVariable.label || columnVariable.name),
       nObs: validRows.length, nInput: dataset.rows.length, omittedRows, rowVariableName: rowVariable.label || rowVariable.name, columnVariableName: columnVariable.label || columnVariable.name,
-      options: { caRows: rowVariable.id, caColumns: columnVariable.id, caNaAction: options.caNaAction || 'omit', caDimensions: dimensions, caCoordinateType: coordinateType },
-      warnings: [...(fit.warnings || []), ...(summary.warnings || [])] };
+      options: { caRows: rowVariable.id, caColumns: columnVariable.id, caNaAction: options.caNaAction || 'omit', caDimensions: dimensions, caCoordinateType: coordinateType, caSupRows: options.caSupRows || '', caSupColumns: options.caSupColumns || '', caAxis1: axis1, caAxis2: requestedAxis2 ?? '' },
+      warnings: [...(summary.warnings || fit.warnings || [])] };
   }
 
   if (options.method === 'lda') {
