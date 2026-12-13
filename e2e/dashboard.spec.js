@@ -1607,6 +1607,7 @@ test('current-engine comparison creates a new block and leaves the saved result 
 
 test('simple regression renders coefficient inference and fit statistics', async ({ page }) => {
   await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('linear model');
   await page.locator('.sidebar').getByRole('button', { name: 'Regression', exact: true }).click();
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const panel = page.locator('.regression-results-panel');
