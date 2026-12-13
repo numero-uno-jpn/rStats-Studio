@@ -2000,6 +2000,8 @@ test('ordinal logistic regression renders rStats.js category probability curves 
   await page.locator('#ordinal-method').selectOption('logistic');
   await page.locator('#ordinal-plot-variable').selectOption('age');
   await page.locator('#ordinal-plot-n').fill('21');
+  await page.locator('#ordinal-plot-from').fill('35');
+  await page.locator('#ordinal-plot-to').fill('60');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const panel = page.locator('.ordinal-regression-results');
   await expect(panel).toBeVisible({ timeout: 30000 });
@@ -2009,9 +2011,13 @@ test('ordinal logistic regression renders rStats.js category probability curves 
   expect(record.options.regressionModelType).toBe('ordinal');
   expect(record.options.ordinalResponseVariable).toBe('severity');
   expect(record.options.ordinalMethod).toBe('logistic');
+  expect(Number(record.options.ordinalPlotFrom)).toBe(35);
+  expect(Number(record.options.ordinalPlotTo)).toBe(60);
   expect(record.result.kind).toBe('ordinal-regression');
   expect(record.result.fit.model.responseLevels.length).toBeGreaterThanOrEqual(3);
   expect(record.result.plotData.layers.curves.length).toBeGreaterThan(0);
+  expect(Math.min(...record.result.plotData.layers.curves.map((row) => row.x))).toBe(35);
+  expect(Math.max(...record.result.plotData.layers.curves.map((row) => row.x))).toBe(60);
   const original = record.result.plotData.layers.curves;
   await page.locator('.notebook-inspector').getByRole('button', { name: 'Rerun this block' }).click();
   await expectNotebookLatest(page.locator('.notebook-inspector'));
