@@ -2543,6 +2543,10 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const comparisonUnsupported = Boolean(start || weight);
       if (groups && !comparisonUnsupported && (rhoOption === '' || !Number.isFinite(rho))) throw new Error(t('survivalRhoInvalid'));
       const robustOption = getOption('survivalRobust');
+      const rmeanOption = getOption('survivalRmean');
+      const rmeanLimitOption = getOption('survivalRmeanLimit');
+      const rmean = rmeanOption === 'custom' ? Number(rmeanLimitOption) : rmeanOption;
+      if (rmeanOption === 'custom' && (rmeanLimitOption === '' || !Number.isFinite(rmean))) throw new Error(t('survivalRmeanLimitInvalid'));
       const options = {
         ...(groups ? { group: groups } : {}),
         ...(start ? { start: valid.map((row) => Number(row[start.name])) } : {}),
@@ -2551,7 +2555,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         ctype: Number(getOption('survivalCtype')),
         stype: Number(getOption('survivalStype')),
         ...(robustOption === 'auto' ? {} : { robust: robustOption === 'true' }),
-        rmean: getOption('survivalRmean'),
+        rmean,
         confType: getOption('survivalConfType'),
         confInt,
         scale,
