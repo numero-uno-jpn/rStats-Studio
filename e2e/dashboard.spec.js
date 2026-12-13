@@ -280,6 +280,30 @@ test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounti
   await expect(page.locator('label[for="correlation-exact"]')).toContainText('p値');
 });
 
+test('nonparametric analysis exposes Wilcoxon inference controls and pair accounting', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('#locale-select').selectOption('en');
+  await page.getByRole('searchbox').fill('nonparametric');
+  await page.locator('.sidebar').getByRole('button', { name: 'Nonparametric' }).click();
+
+  await expect(page.locator('#nonparametric-exact')).toHaveValue('auto');
+  await page.locator('.run-button').click();
+  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.ttest-info-panel')).toContainText('Wilcoxon');
+  await expect(page.locator('.ttest-info-panel')).toContainText('Excluded');
+
+  await page.locator('#nonparametric-alternative').selectOption('greater');
+  await page.locator('#nonparametric-exact').selectOption('exact');
+  await page.locator('.checkbox-field input[type="checkbox"]').check();
+  await expect(page.locator('#nonparametric-confidence')).toBeVisible();
+  await page.locator('.run-button').click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Wilcoxon');
+
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(page.locator('label[for="nonparametric-correct"]')).toContainText('連続性補正');
+  await expect(page.locator('label[for="nonparametric-exact"]')).toContainText('正確法');
+});
+
 test('linear regression renders rStats.js diagnostic plot-data panels', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('linear model');
