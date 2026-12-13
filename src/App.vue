@@ -38,6 +38,7 @@ import { runCorrelationAnalysis } from './services/correlation-analysis.js';
 import { runNonparametricAnalysis } from './services/nonparametric-analysis.js';
 import { createAnalysisExport } from './services/analysis-export.js';
 import { createAnalysisInputSnapshot } from './services/analysis-input-snapshot.js';
+import { compareAnalysisResults } from './services/analysis-comparison.js';
 import { createProjectSnapshot, parseProjectSnapshot } from './services/project-file.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 import { duplicateNotebookBlock as duplicateBlock, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
@@ -503,14 +504,14 @@ watch(
 const tx = computed(() => createTranslator(locale.value));
 const t = (key) => tx.value(key);
 const notebookCopy = computed(() => ({
-  en: { heading:'Research Notebook', undo:'Undo', redo:'Redo', history:'Change history', noHistory:'No changes recorded', changedRows:'Rows changed', changedColumns:'Columns changed', changedMetadata:'Metadata changed', datasetReplaced:'Dataset replaced', schemaChanged:'Schema changed', rowOrderChanged:'Row order changed', columnOrderChanged:'Column order changed', dataChanged:'Data changed', close:'Close', title:'Block title', comment:'Research notes', placeholder:'Record purpose, interpretation, limitations, or next steps…', duplicate:'Duplicate', remove:'Delete', up:'Move up', down:'Move down', empty:'Run an analysis to add the first Notebook block.', count:'blocks', confirm:'Delete this Notebook block?', copySuffix:'copy', rerun:'Rerun this block', stale:'Outdated', running:'Running', error:'Error', latest:'Up to date', fixed:'Fixed', fix:'Fix result', unfix:'Resume live updates', changedDuringRun:'The dataset or analysis settings changed during execution. Run again.' },
-  ja: { heading:'Research Notebook', undo:'元に戻す', redo:'やり直す', history:'変更履歴', noHistory:'変更履歴はありません', changedRows:'変更行', changedColumns:'変更列', changedMetadata:'変更メタデータ', datasetReplaced:'データセットを置換', schemaChanged:'スキーマ変更', rowOrderChanged:'行順変更', columnOrderChanged:'列順変更', dataChanged:'データ変更', close:'閉じる', title:'ブロックのタイトル', comment:'研究メモ・解釈', placeholder:'目的、結果の解釈、限界、次の手順などを記録します…', duplicate:'複製', remove:'削除', up:'上へ', down:'下へ', empty:'解析を実行すると、ここにNotebookブロックが追加されます。', count:'ブロック', confirm:'このNotebookブロックを削除しますか？', copySuffix:'コピー', rerun:'このブロックを再実行', stale:'要再計算', running:'再計算中', error:'エラー', latest:'最新', fixed:'固定', fix:'結果を固定', unfix:'ライブ更新に戻す', changedDuringRun:'実行中にデータまたは解析設定が変更されました。もう一度実行してください。' },
-  zh: { heading:'研究笔记本', undo:'撤销', redo:'重做', history:'更改历史', noHistory:'暂无更改记录', changedRows:'更改行', changedColumns:'更改列', changedMetadata:'更改元数据', datasetReplaced:'替换数据集', schemaChanged:'架构更改', rowOrderChanged:'行顺序更改', columnOrderChanged:'列顺序更改', dataChanged:'数据更改', close:'关闭', title:'区块标题', comment:'研究备注', placeholder:'记录研究目的、结果解释、局限性或后续步骤…', duplicate:'复制', remove:'删除', up:'上移', down:'下移', empty:'运行分析后，结果将添加到研究笔记本。', count:'个区块', confirm:'删除此笔记本区块？', copySuffix:'副本', rerun:'重新运行此区块', stale:'需要重新计算', running:'运行中', error:'错误', latest:'最新', fixed:'已固定', fix:'固定结果', unfix:'恢复实时更新', changedDuringRun:'执行期间数据或分析设置发生变化。请重新运行。' },
-  ko: { heading:'Research Notebook', undo:'실행 취소', redo:'다시 실행', history:'변경 기록', noHistory:'기록된 변경 사항이 없습니다', changedRows:'변경된 행', changedColumns:'변경된 열', changedMetadata:'변경된 메타데이터', datasetReplaced:'데이터셋 교체', schemaChanged:'스키마 변경', rowOrderChanged:'행 순서 변경', columnOrderChanged:'열 순서 변경', dataChanged:'데이터 변경', close:'닫기', title:'블록 제목', comment:'연구 메모', placeholder:'연구 목적, 결과 해석, 한계 또는 다음 단계를 기록하세요…', duplicate:'복제', remove:'삭제', up:'위로', down:'아래로', empty:'분석을 실행하면 Notebook 블록이 추가됩니다.', count:'개 블록', confirm:'이 Notebook 블록을 삭제할까요?', copySuffix:'복사본', rerun:'이 블록 다시 실행', stale:'재계산 필요', running:'실행 중', error:'오류', latest:'최신', fixed:'고정됨', fix:'결과 고정', unfix:'실시간 업데이트 재개', changedDuringRun:'실행 중 데이터 또는 분석 설정이 변경되었습니다. 다시 실행하세요.' },
-  es: { heading:'Cuaderno de investigación', undo:'Deshacer', redo:'Rehacer', history:'Historial de cambios', noHistory:'No hay cambios registrados', changedRows:'Filas modificadas', changedColumns:'Columnas modificadas', changedMetadata:'Metadatos modificados', datasetReplaced:'Conjunto de datos reemplazado', schemaChanged:'Esquema modificado', rowOrderChanged:'Orden de filas modificado', columnOrderChanged:'Orden de columnas modificado', dataChanged:'Datos modificados', close:'Cerrar', title:'Título del bloque', comment:'Notas de investigación', placeholder:'Registre el propósito, la interpretación, las limitaciones o los siguientes pasos…', duplicate:'Duplicar', remove:'Eliminar', up:'Subir', down:'Bajar', empty:'Ejecute un análisis para añadir el primer bloque.', count:'bloques', confirm:'¿Eliminar este bloque?', copySuffix:'copia', rerun:'Reejecutar este bloque', stale:'Desactualizado', running:'En ejecución', error:'Error', latest:'Actualizado', fixed:'Fijado', fix:'Fijar resultado', unfix:'Reanudar actualizaciones', changedDuringRun:'Los datos o la configuración cambiaron durante la ejecución. Vuelva a ejecutar.' },
-  de: { heading:'Research-Notizbuch', undo:'Rückgängig', redo:'Wiederholen', history:'Änderungsverlauf', noHistory:'Keine Änderungen gespeichert', changedRows:'Geänderte Zeilen', changedColumns:'Geänderte Spalten', changedMetadata:'Geänderte Metadaten', datasetReplaced:'Datensatz ersetzt', schemaChanged:'Schema geändert', rowOrderChanged:'Zeilenreihenfolge geändert', columnOrderChanged:'Spaltenreihenfolge geändert', dataChanged:'Daten geändert', close:'Schließen', title:'Blocktitel', comment:'Forschungsnotizen', placeholder:'Zweck, Interpretation, Einschränkungen oder nächste Schritte festhalten…', duplicate:'Duplizieren', remove:'Löschen', up:'Nach oben', down:'Nach unten', empty:'Führen Sie eine Analyse aus, um den ersten Block hinzuzufügen.', count:'Blöcke', confirm:'Diesen Notizbuchblock löschen?', copySuffix:'Kopie', rerun:'Diesen Block erneut ausführen', stale:'Veraltet', running:'Wird ausgeführt', error:'Fehler', latest:'Aktuell', fixed:'Fixiert', fix:'Ergebnis fixieren', unfix:'Live-Aktualisierung fortsetzen', changedDuringRun:'Daten oder Einstellungen wurden während der Ausführung geändert. Bitte erneut ausführen.' },
-  fr: { heading:'Carnet de recherche', undo:'Annuler', redo:'Rétablir', history:'Historique des modifications', noHistory:'Aucune modification enregistrée', changedRows:'Lignes modifiées', changedColumns:'Colonnes modifiées', changedMetadata:'Métadonnées modifiées', datasetReplaced:'Jeu de données remplacé', schemaChanged:'Schéma modifié', rowOrderChanged:'Ordre des lignes modifié', columnOrderChanged:'Ordre des colonnes modifié', dataChanged:'Données modifiées', close:'Fermer', title:'Titre du bloc', comment:'Notes de recherche', placeholder:'Consignez l’objectif, l’interprétation, les limites ou les prochaines étapes…', duplicate:'Dupliquer', remove:'Supprimer', up:'Monter', down:'Descendre', empty:'Exécutez une analyse pour ajouter le premier bloc.', count:'blocs', confirm:'Supprimer ce bloc du carnet ?', copySuffix:'copie', rerun:'Relancer ce bloc', stale:'Obsolète', running:'En cours', error:'Erreur', latest:'À jour', fixed:'Figé', fix:'Figer le résultat', unfix:'Reprendre les mises à jour', changedDuringRun:'Les données ou les paramètres ont changé pendant l’exécution. Relancez l’analyse.' },
-  'pt-BR': { heading:'Caderno de pesquisa', undo:'Desfazer', redo:'Refazer', history:'Histórico de alterações', noHistory:'Nenhuma alteração registrada', changedRows:'Linhas alteradas', changedColumns:'Colunas alteradas', changedMetadata:'Metadados alterados', datasetReplaced:'Conjunto de dados substituído', schemaChanged:'Esquema alterado', rowOrderChanged:'Ordem das linhas alterada', columnOrderChanged:'Ordem das colunas alterada', dataChanged:'Dados alterados', close:'Fechar', title:'Título do bloco', comment:'Notas de pesquisa', placeholder:'Registre objetivo, interpretação, limitações ou próximas etapas…', duplicate:'Duplicar', remove:'Excluir', up:'Mover para cima', down:'Mover para baixo', empty:'Execute uma análise para adicionar o primeiro bloco.', count:'blocos', confirm:'Excluir este bloco do caderno?', copySuffix:'cópia', rerun:'Executar este bloco novamente', stale:'Desatualizado', running:'Em execução', error:'Erro', latest:'Atualizado', fixed:'Fixado', fix:'Fixar resultado', unfix:'Retomar atualizações', changedDuringRun:'Os dados ou as configurações mudaram durante a execução. Execute novamente.' },
+  en: { heading:'Research Notebook', undo:'Undo', redo:'Redo', history:'Change history', noHistory:'No changes recorded', changedRows:'Rows changed', changedColumns:'Columns changed', changedMetadata:'Metadata changed', datasetReplaced:'Dataset replaced', schemaChanged:'Schema changed', rowOrderChanged:'Row order changed', columnOrderChanged:'Column order changed', dataChanged:'Data changed', close:'Close', title:'Block title', comment:'Research notes', placeholder:'Record purpose, interpretation, limitations, or next steps…', duplicate:'Duplicate', remove:'Delete', up:'Move up', down:'Move down', empty:'Run an analysis to add the first Notebook block.', count:'blocks', confirm:'Delete this Notebook block?', copySuffix:'copy', rerun:'Rerun this block', stale:'Outdated', running:'Running', error:'Error', latest:'Up to date', fixed:'Fixed', fix:'Fix result', unfix:'Resume live updates', compare:'Compare with current engine', comparison:'Engine comparison', equivalent:'No differences detected', different:'Differences detected', differences:'Differences', path:'Result path', before:'Saved result', after:'Current engine', changedDuringRun:'The dataset or analysis settings changed during execution. Run again.' },
+  ja: { heading:'Research Notebook', undo:'元に戻す', redo:'やり直す', history:'変更履歴', noHistory:'変更履歴はありません', changedRows:'変更行', changedColumns:'変更列', changedMetadata:'変更メタデータ', datasetReplaced:'データセットを置換', schemaChanged:'スキーマ変更', rowOrderChanged:'行順変更', columnOrderChanged:'列順変更', dataChanged:'データ変更', close:'閉じる', title:'ブロックのタイトル', comment:'研究メモ・解釈', placeholder:'目的、結果の解釈、限界、次の手順などを記録します…', duplicate:'複製', remove:'削除', up:'上へ', down:'下へ', empty:'解析を実行すると、ここにNotebookブロックが追加されます。', count:'ブロック', confirm:'このNotebookブロックを削除しますか？', copySuffix:'コピー', rerun:'このブロックを再実行', stale:'要再計算', running:'再計算中', error:'エラー', latest:'最新', fixed:'固定', fix:'結果を固定', unfix:'ライブ更新に戻す', compare:'現行エンジンと比較', comparison:'エンジン比較', equivalent:'差は検出されませんでした', different:'差が検出されました', differences:'差分', path:'結果の項目', before:'保存済み結果', after:'現行エンジン', changedDuringRun:'実行中にデータまたは解析設定が変更されました。もう一度実行してください。' },
+  zh: { heading:'研究笔记本', undo:'撤销', redo:'重做', history:'更改历史', noHistory:'暂无更改记录', changedRows:'更改行', changedColumns:'更改列', changedMetadata:'更改元数据', datasetReplaced:'替换数据集', schemaChanged:'架构更改', rowOrderChanged:'行顺序更改', columnOrderChanged:'列顺序更改', dataChanged:'数据更改', close:'关闭', title:'区块标题', comment:'研究备注', placeholder:'记录研究目的、结果解释、局限性或后续步骤…', duplicate:'复制', remove:'删除', up:'上移', down:'下移', empty:'运行分析后，结果将添加到研究笔记本。', count:'个区块', confirm:'删除此笔记本区块？', copySuffix:'副本', rerun:'重新运行此区块', stale:'需要重新计算', running:'运行中', error:'错误', latest:'最新', fixed:'已固定', fix:'固定结果', unfix:'恢复实时更新', compare:'与当前引擎比较', comparison:'引擎比较', equivalent:'未检测到差异', different:'检测到差异', differences:'差异', path:'结果路径', before:'已保存结果', after:'当前引擎', changedDuringRun:'执行期间数据或分析设置发生变化。请重新运行。' },
+  ko: { heading:'Research Notebook', undo:'실행 취소', redo:'다시 실행', history:'변경 기록', noHistory:'기록된 변경 사항이 없습니다', changedRows:'변경된 행', changedColumns:'변경된 열', changedMetadata:'변경된 메타데이터', datasetReplaced:'데이터셋 교체', schemaChanged:'스키마 변경', rowOrderChanged:'행 순서 변경', columnOrderChanged:'열 순서 변경', dataChanged:'데이터 변경', close:'닫기', title:'블록 제목', comment:'연구 메모', placeholder:'연구 목적, 결과 해석, 한계 또는 다음 단계를 기록하세요…', duplicate:'복제', remove:'삭제', up:'위로', down:'아래로', empty:'분석을 실행하면 Notebook 블록이 추가됩니다.', count:'개 블록', confirm:'이 Notebook 블록을 삭제할까요?', copySuffix:'복사본', rerun:'이 블록 다시 실행', stale:'재계산 필요', running:'실행 중', error:'오류', latest:'최신', fixed:'고정됨', fix:'결과 고정', unfix:'실시간 업데이트 재개', compare:'현재 엔진과 비교', comparison:'엔진 비교', equivalent:'차이가 없습니다', different:'차이가 감지되었습니다', differences:'차이', path:'결과 경로', before:'저장된 결과', after:'현재 엔진', changedDuringRun:'실행 중 데이터 또는 분석 설정이 변경되었습니다. 다시 실행하세요.' },
+  es: { heading:'Cuaderno de investigación', undo:'Deshacer', redo:'Rehacer', history:'Historial de cambios', noHistory:'No hay cambios registrados', changedRows:'Filas modificadas', changedColumns:'Columnas modificadas', changedMetadata:'Metadatos modificados', datasetReplaced:'Conjunto de datos reemplazado', schemaChanged:'Esquema modificado', rowOrderChanged:'Orden de filas modificado', columnOrderChanged:'Orden de columnas modificado', dataChanged:'Datos modificados', close:'Cerrar', title:'Título del bloque', comment:'Notas de investigación', placeholder:'Registre el propósito, la interpretación, las limitaciones o los siguientes pasos…', duplicate:'Duplicar', remove:'Eliminar', up:'Subir', down:'Bajar', empty:'Ejecute un análisis para añadir el primer bloque.', count:'bloques', confirm:'¿Eliminar este bloque?', copySuffix:'copia', rerun:'Reejecutar este bloque', stale:'Desactualizado', running:'En ejecución', error:'Error', latest:'Actualizado', fixed:'Fijado', fix:'Fijar resultado', unfix:'Reanudar actualizaciones', compare:'Comparar con el motor actual', comparison:'Comparación del motor', equivalent:'No se detectaron diferencias', different:'Se detectaron diferencias', differences:'Diferencias', path:'Ruta del resultado', before:'Resultado guardado', after:'Motor actual', changedDuringRun:'Los datos o la configuración cambiaron durante la ejecución. Vuelva a ejecutar.' },
+  de: { heading:'Research-Notizbuch', undo:'Rückgängig', redo:'Wiederholen', history:'Änderungsverlauf', noHistory:'Keine Änderungen gespeichert', changedRows:'Geänderte Zeilen', changedColumns:'Geänderte Spalten', changedMetadata:'Geänderte Metadaten', datasetReplaced:'Datensatz ersetzt', schemaChanged:'Schema geändert', rowOrderChanged:'Zeilenreihenfolge geändert', columnOrderChanged:'Spaltenreihenfolge geändert', dataChanged:'Daten geändert', close:'Schließen', title:'Blocktitel', comment:'Forschungsnotizen', placeholder:'Zweck, Interpretation, Einschränkungen oder nächste Schritte festhalten…', duplicate:'Duplizieren', remove:'Löschen', up:'Nach oben', down:'Nach unten', empty:'Führen Sie eine Analyse aus, um den ersten Block hinzuzufügen.', count:'Blöcke', confirm:'Diesen Notizbuchblock löschen?', copySuffix:'Kopie', rerun:'Diesen Block erneut ausführen', stale:'Veraltet', running:'Wird ausgeführt', error:'Fehler', latest:'Aktuell', fixed:'Fixiert', fix:'Ergebnis fixieren', unfix:'Live-Aktualisierung fortsetzen', compare:'Mit aktueller Engine vergleichen', comparison:'Engine-Vergleich', equivalent:'Keine Unterschiede erkannt', different:'Unterschiede erkannt', differences:'Unterschiede', path:'Ergebnispfad', before:'Gespeichertes Ergebnis', after:'Aktuelle Engine', changedDuringRun:'Daten oder Einstellungen wurden während der Ausführung geändert. Bitte erneut ausführen.' },
+  fr: { heading:'Carnet de recherche', undo:'Annuler', redo:'Rétablir', history:'Historique des modifications', noHistory:'Aucune modification enregistrée', changedRows:'Lignes modifiées', changedColumns:'Colonnes modifiées', changedMetadata:'Métadonnées modifiées', datasetReplaced:'Jeu de données remplacé', schemaChanged:'Schéma modifié', rowOrderChanged:'Ordre des lignes modifié', columnOrderChanged:'Ordre des colonnes modifié', dataChanged:'Données modifiées', close:'Fermer', title:'Titre du bloc', comment:'Notes de recherche', placeholder:'Consignez l’objectif, l’interprétation, les limites ou les prochaines étapes…', duplicate:'Dupliquer', remove:'Supprimer', up:'Monter', down:'Descendre', empty:'Exécutez une analyse pour ajouter le premier bloc.', count:'blocs', confirm:'Supprimer ce bloc du carnet ?', copySuffix:'copie', rerun:'Relancer ce bloc', stale:'Obsolète', running:'En cours', error:'Erreur', latest:'À jour', fixed:'Figé', fix:'Figer le résultat', unfix:'Reprendre les mises à jour', compare:'Comparer avec le moteur actuel', comparison:'Comparaison du moteur', equivalent:'Aucune différence détectée', different:'Des différences ont été détectées', differences:'Différences', path:'Chemin du résultat', before:'Résultat enregistré', after:'Moteur actuel', changedDuringRun:'Les données ou les paramètres ont changé pendant l’exécution. Relancez l’analyse.' },
+  'pt-BR': { heading:'Caderno de pesquisa', undo:'Desfazer', redo:'Refazer', history:'Histórico de alterações', noHistory:'Nenhuma alteração registrada', changedRows:'Linhas alteradas', changedColumns:'Colunas alteradas', changedMetadata:'Metadados alterados', datasetReplaced:'Conjunto de dados substituído', schemaChanged:'Esquema alterado', rowOrderChanged:'Ordem das linhas alterada', columnOrderChanged:'Ordem das colunas alterada', dataChanged:'Dados alterados', close:'Fechar', title:'Título do bloco', comment:'Notas de pesquisa', placeholder:'Registre objetivo, interpretação, limitações ou próximas etapas…', duplicate:'Duplicar', remove:'Excluir', up:'Mover para cima', down:'Mover para baixo', empty:'Execute uma análise para adicionar o primeiro bloco.', count:'blocos', confirm:'Excluir este bloco do caderno?', copySuffix:'cópia', rerun:'Executar este bloco novamente', stale:'Desatualizado', running:'Em execução', error:'Erro', latest:'Atualizado', fixed:'Fixado', fix:'Fixar resultado', unfix:'Retomar atualizações', compare:'Comparar com o mecanismo atual', comparison:'Comparação do mecanismo', equivalent:'Nenhuma diferença detectada', different:'Diferenças detectadas', differences:'Diferenças', path:'Caminho do resultado', before:'Resultado salvo', after:'Mecanismo atual', changedDuringRun:'Os dados ou as configurações mudaram durante a execução. Execute novamente.' },
 })[locale.value] || {});
 watch(analysisHistory, (records) => {
   try { localStorage.setItem('rStatsStudioNotebook', JSON.stringify(records)); } catch { /* Project export remains available when browser storage is full. */ }
@@ -1409,7 +1410,7 @@ function formatDistributionParameters(parameters) {
   const symbols = { mean: 'μ', sd: 'σ', rate: 'λ', meanlog: 'μlog', sdlog: 'σlog' };
   return Object.entries(parameters || {}).map(([key, value]) => (symbols[key] || key) + ' = ' + formatNumber(value)).join(' · ');
 }
-async function runAnalysis({ targetRecordId = null, background = false } = {}) {
+async function runAnalysis({ targetRecordId = null, background = false, datasetOverride = null, comparisonSourceId = null, localeOverride = null } = {}) {
   const initialTarget = targetRecordId
     ? analysisHistory.value.find((record) => record.id === targetRecordId)
     : null;
@@ -1421,7 +1422,10 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
   }
   if (!background) interruptBackgroundExecution();
   const executionId = background ? ++backgroundExecutionSequence : ++analysisExecutionSequence;
-  const executionDataset = dataset.value;
+  const isolatedExecution = Boolean(datasetOverride);
+  const comparisonSource = comparisonSourceId ? analysisHistory.value.find((record) => record.id === comparisonSourceId) : null;
+  if (comparisonSourceId && (!comparisonSource?.result || !isolatedExecution)) return;
+  const executionDataset = datasetOverride || dataset.value;
   const executionSection = background ? initialTarget.section : section.value;
   const executionOptions = background
     ? structuredClone(toRaw(initialTarget.options || {}))
@@ -1438,10 +1442,12 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
   const isCurrentExecution = () => background
     ? executionId === backgroundExecutionSequence
       && analysisHistory.value.some((record) => record.id === targetRecordId && record.status === 'running')
-    : isNotebookExecutionCurrent(
-      { executionId, datasetRevision: startingDatasetRevision, specRevision: startingSpecRevision },
-      { executionId: analysisExecutionSequence, datasetRevision: dataset.value.revision, specRevision: analysisSpecRevision.value },
-    );
+    : isolatedExecution
+      ? executionId === analysisExecutionSequence && analysisSpecRevision.value === startingSpecRevision
+      : isNotebookExecutionCurrent(
+        { executionId, datasetRevision: startingDatasetRevision, specRevision: startingSpecRevision },
+        { executionId: analysisExecutionSequence, datasetRevision: dataset.value.revision, specRevision: analysisSpecRevision.value },
+      );
   if (!background) {
     analysisStatus.value = 'running';
     analysisError.value = '';
@@ -1467,7 +1473,7 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
     const engineName = RSTATS_ENGINE_NAME;
     const engineVersion = RSTATS_ENGINE_VERSION;
     const studioVersion = STUDIO_VERSION;
-    const executionLocale = locale.value;
+    const executionLocale = localeOverride || locale.value;
     const rs = api.core;
     let result;
     if (executionSection === 'descriptives') {
@@ -2432,8 +2438,10 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
           result,
         }
       : {
-          id: crypto.randomUUID(), section: executionSection, label: t(executionSection), title: t(executionSection), comment: '',
-          revision: startingDatasetRevision, inputRevision: startingDatasetRevision, resultRevision: dataset.value.revision, createdAt: timestamp,
+          id: crypto.randomUUID(), section: executionSection, label: t(executionSection),
+          title: comparisonSource ? (notebookCopy.value.comparison + ': ' + (comparisonSource.title || comparisonSource.label)) : t(executionSection),
+          comment: comparisonSource ? (notebookCopy.value.before + ': ' + (comparisonSource.title || comparisonSource.label)) : '',
+          revision: startingDatasetRevision, inputRevision: startingDatasetRevision, resultRevision: startingDatasetRevision, createdAt: timestamp,
           engineName,
           engineVersion,
           studioVersion,
@@ -2443,8 +2451,10 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
           inputSnapshot: executionInputSnapshot,
           datasetId: executionDataset.id,
           status: 'latest',
-          fixed: false,
-          fixedAtRevision: null,
+          fixed: Boolean(comparisonSource),
+          fixedAtRevision: comparisonSource ? startingDatasetRevision : null,
+          comparisonOf: comparisonSource?.id || null,
+          comparison: comparisonSource ? compareAnalysisResults(comparisonSource.result, result) : null,
           result,
         };
     if (existing) {
@@ -2599,6 +2609,31 @@ function rerunNotebookBlock(record = analysisResult.value) {
   if (!record || record.fixed || analysisStatus.value === 'running') return;
   openHistory(record);
   runAnalysis({ targetRecordId: record.id });
+}
+function compareNotebookBlock(record = analysisResult.value) {
+  const snapshot = record?.inputSnapshot;
+  if (analysisStatus.value === 'running' || !record?.result || !snapshot
+    || snapshot.schemaVersion !== 1 || snapshot.dataset?.id !== record.datasetId
+    || snapshot.dataset?.revision !== record.inputRevision
+    || !Array.isArray(snapshot.dataset.variables) || !snapshot.dataset.variables.length
+    || !Array.isArray(snapshot.dataset.rows) || !record.options) return;
+  openHistory(record);
+  const originalDataset = structuredClone(snapshot.dataset);
+  restoreAnalysisOptions(analysisOptionRefs, toRaw(record.options));
+  section.value = record.section;
+  runAnalysis({ datasetOverride: originalDataset, comparisonSourceId: record.id, localeOverride: record.locale || locale.value });
+}
+function formatComparisonValue(value) {
+  if (value === undefined) return '∅';
+  if (value === null) return 'null';
+  if (typeof value === 'string') return value;
+  if (typeof value !== 'object') return String(value);
+  try {
+    const text = JSON.stringify(value);
+    return text.length > 240 ? text.slice(0, 237) + '…' : text;
+  } catch {
+    return '[unavailable]';
+  }
 }
 function openHistory(record) {
   settleInterruptedNotebookExecution();
@@ -3442,11 +3477,28 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
       <label>{{ notebookCopy.comment }}<textarea :value="analysisResult.comment || ''" rows="6" :placeholder="notebookCopy.placeholder" @input="updateNotebookField('comment',$event.target.value)"></textarea></label>
       <div class="notebook-editor-actions">
         <button type="button" class="button button-secondary" :disabled="analysisStatus==='running' || analysisResult.fixed" @click="rerunNotebookBlock()">{{ notebookCopy.rerun }}</button>
+        <button v-if="analysisResult.inputSnapshot && analysisResult.result" type="button" class="button button-secondary" :disabled="analysisStatus==='running'" @click="compareNotebookBlock()">{{ notebookCopy.compare }}</button>
         <button type="button" class="button button-secondary" :disabled="analysisResult.status==='running' || !analysisResult.result" @click="toggleNotebookFixed()">{{ analysisResult.fixed ? notebookCopy.unfix : notebookCopy.fix }}</button>
         <button type="button" class="button button-secondary" @click="duplicateNotebookBlock()">{{ notebookCopy.duplicate }}</button>
         <button type="button" class="button button-secondary" @click="deleteNotebookBlock()">{{ notebookCopy.remove }}</button>
       </div>
     </div>
+    <section v-if="analysisResult?.comparison" class="analysis-comparison" aria-live="polite">
+      <h3>{{ notebookCopy.comparison }}</h3>
+      <p>{{ analysisResult.comparison.equivalent ? notebookCopy.equivalent : notebookCopy.different }}</p>
+      <p>{{ notebookCopy.differences }}: {{ analysisResult.comparison.differenceCount }}</p>
+      <div v-if="analysisResult.comparison.differences.length" class="comparison-table-wrap">
+        <table class="comparison-table">
+          <thead><tr><th>{{ notebookCopy.path }}</th><th>{{ notebookCopy.before }}</th><th>{{ notebookCopy.after }}</th></tr></thead>
+          <tbody><tr v-for="difference in analysisResult.comparison.differences" :key="difference.path">
+            <td><code>{{ difference.path }}</code></td>
+            <td>{{ formatComparisonValue(difference.before) }}</td>
+            <td>{{ formatComparisonValue(difference.after) }}</td>
+          </tr></tbody>
+        </table>
+      </div>
+      <p v-if="analysisResult.comparison.truncated">{{ analysisResult.comparison.differences.length }} shown; list truncated.</p>
+    </section>
     <div class="inspector-bottom"><div class="privacy-dot"></div><p>{{ t('privacy') }}</p></div>
   </aside>
   <aside v-if="isDataView" class="inspector">
