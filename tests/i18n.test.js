@@ -28,6 +28,7 @@ const requiredUiKeys = [
   'multivariateManova', 'multivariateResponses', 'multivariatePredictors', 'multivariateManovaTolerance', 'multivariateManovaNaAction', 'multivariateManovaIntercept', 'multivariateManovaHint',
   'multivariateLdaNewdata', 'multivariateLdaNewdataPlaceholder', 'multivariateLdaNewdataHint',
   'multivariateCa', 'multivariateCaRows', 'multivariateCaColumns', 'multivariateCaNaAction', 'multivariateCaDimensions', 'multivariateCaCoordinateType', 'multivariateCaHint',
+  'multivariateMds', 'multivariateMdsDistance', 'multivariateMdsMinkowskiP', 'multivariateMdsDimensions', 'multivariateMdsAdd', 'multivariateMdsXRet', 'multivariateMdsHint',
   'qualityControlSizePositiveInteger',
 ];
 
