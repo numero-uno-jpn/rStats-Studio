@@ -922,7 +922,7 @@ test('generalized linear model builds a formula and renders coefficients and res
   await expect(page.locator('.rstats-formatted-output')).toContainText('Generalized linear model', { timeout: 15000 });
   const results = page.locator('.glm-results');
   await expect(results).toBeVisible();
-  await expect(results.locator('.glm-table tbody tr')).toHaveCount(2);
+  await expect(results.locator('.glm-table').first().locator('tbody tr')).toHaveCount(2);
   const plot = results.locator('.glm-plot-host');
   await expect.poll(async () => (await plot.getAttribute('data-rendered')) || (await plot.getAttribute('data-render-error'))).toBe('true');
   await expect(plot.locator('svg')).toHaveAttribute('role', 'img');
