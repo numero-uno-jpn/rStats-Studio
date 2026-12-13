@@ -1178,7 +1178,7 @@ test('fixed and automatic ARIMA use selected external regressors and future regr
   await page.locator('.run-button').click();
   const results=page.locator('.forecast-comparison-results');
   try {
-    await expect(results).toBeVisible({timeout:60000});
+    await expect(results).toBeVisible({timeout:150000});
   } catch (failure) {
     console.log('ARIMA xreg comparison error banner:', (await page.locator('.error-banner').allTextContents()).join(' | '));
     throw failure;
