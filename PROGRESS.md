@@ -1529,3 +1529,16 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Review of the live branch after the first CI rerun showed that the test-level timeout had changed to 180 seconds, but the result locator still retained its original 60-second visibility timeout. The initial edit therefore did not fully implement the intended wait-budget change.
 - Corrected the locator timeout to 150 seconds in `7255b1afe7dc01a3e510e002e3b63d8f74ae5c74`. The test-level timeout remains 180 seconds.
 - The previous CI runs for `de9809d` are superseded by this test-only correction; verify the newest Push and PR runs on the current branch head before considering this issue resolved.
+
+
+### ARIMA xreg E2E timing fix — final verification (2026-12-13)
+
+- Final tested head: `6309db73b2cee46f19a712b57672cc9282e2d488`.
+- E2E test timeout is 180 seconds; forecast comparison result visibility wait is 150 seconds. The workload and assertions remain unchanged.
+- Push run `49085149514`: dependency audit, `npm test`, production build, dist check, Chromium install, all 87 Playwright tests, Pages artifact upload, and Pages deployment succeeded. The ARIMA xreg test passed in 1.1 minutes.
+- PR run `49085154526`: dependency audit, `npm test`, production build, dist check, Chromium install, and all 87 Playwright tests succeeded. The ARIMA xreg test passed in 55.7 seconds. Pages deploy was skipped as expected for pull_request.
+- Pages deployment reported success for version `6309db73b2cee46f19a712b57672cc9282e2d488`; environment URL: `https://numero-uno-jpn.github.io/rStats-Studio/`.
+- PR #1 remains open and Draft; no merge or main-branch change was made.
+- The failure was a CI timing limit on the long-running integration test, not a demonstrated calculation defect. Keep the fixed/auto ARIMA xreg, future-xreg, and row-count assertions intact.
+- Remaining non-blocking CI warnings observed: large generated JS chunk warning and upstream Node/dependency deprecation warnings. Track these separately; do not mix them with the resolved E2E timeout.
+- Next: continue the current planned work from the latest `HANDOFF.md`/Phase 6.5 checkpoint: audit-history enhancements, then CSV/TSV/SVG/PNG/PDF export fidelity and further analysis-catalogue coverage. First re-check branch HEAD and PR state because another session may advance them.
