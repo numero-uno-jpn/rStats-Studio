@@ -196,7 +196,14 @@ test('analysis results preserve native localized rStats.js formatter output', as
   await expect(results).toBeVisible({ timeout: 15000 });
   await expect(results).toContainText(/Welch|t-test/i);
   await expect(results).toContainText(/p-value/i);
+  const provenance = page.locator('.analysis-provenance');
+  await expect(provenance).toContainText('rStats.js 1.44.0');
+  await expect(provenance).toContainText('Dataset revision');
+  await expect(provenance).toContainText('Run timestamp');
   await page.locator('#locale-select').selectOption('ja');
+  await expect(provenance).toContainText('計算エンジン');
+  await expect(provenance).toContainText('データセットの版');
+  await expect(provenance).toContainText('実行日時');
   await expect(results).toContainText(/検定/);
   await expect(page.locator('.result-note')).toBeVisible();
   await page.locator('#ttest-mode').selectOption('oneSample');
