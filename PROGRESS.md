@@ -1325,3 +1325,10 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Latest diagnostic snapshot: record and current dataset IDs match; record is non-fixed and stale at the current dataset revision. Queue ends idle with no pending IDs, so identity mismatch is not the cause.
 - Added a bounded 24-event trace to the main-column diagnostic attribute, capturing dataset replacement/change, invalidated/recalculable IDs, enqueue/dequeue, queue guards, background run start/success/abort/error, and interruption. Code commit: `5a8a5ba6707a27ab0422234d603c8bcb1339426e`.
 - CI run `49050982110` for that commit was queued/in progress. Inspect its Playwright failure JSON before further edits.
+
+
+## Notebook queue root cause fixed — 2026-12-13
+
+- Queue trace exposed a synchronous failure before background execution started: `structuredClone(initialTarget.options)` was receiving a Vue reactive Proxy and throwing. The queue caught the rejection, cleared its active state, and left the block stale.
+- Fixed the clone input to `toRaw(initialTarget.options || {})` before `structuredClone`. Commit: `447bf77cbe0aa6d860c6f39dd5b049c904d0981b`.
+- CI run `49051811928` was queued for this commit. Verify all three previously failing Notebook recalculation E2E cases. Then remove temporary queue diagnostics and rerun CI.
