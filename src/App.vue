@@ -4235,8 +4235,8 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
         </template>
         <template v-else-if="section==='multivariate'">
           <div class="form-field"><label for="multivariate-method">{{ t('multivariateMethod') }}</label><select id="multivariate-method" v-model="multivariateMethod"><option value="pca">{{ t('multivariatePca') }}</option><option value="cluster">{{ t('multivariateCluster') }}</option><option value="kmeans">{{ t('multivariateKmeans') }}</option><option value="manova">{{ t('multivariateManova') }}</option><option value="lda">{{ t('multivariateLda') }}</option></select></div>
-          <fieldset v-if="multivariateMethod!=='manova'" class="form-field"><legend>{{ t('multivariateVariables') }}</legend><label v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" class="checkbox-field"><input v-model="multivariateVariables" type="checkbox" :value="v.id"> {{ v.label || v.name }}</label></fieldset>
-          <p class="form-hint">{{ t('multivariateCompleteCaseHint') }}</p>
+          <fieldset v-if="!['manova','lda'].includes(multivariateMethod)" class="form-field"><legend>{{ t('multivariateVariables') }}</legend><label v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" class="checkbox-field"><input v-model="multivariateVariables" type="checkbox" :value="v.id"> {{ v.label || v.name }}</label></fieldset>
+          <p v-if="multivariateMethod!=='lda'" class="form-hint">{{ t('multivariateCompleteCaseHint') }}</p>
           <template v-if="multivariateMethod==='pca'">
             <label class="checkbox-field"><input v-model="multivariateCenter" type="checkbox"> {{ t('multivariateCenter') }}</label>
             <label class="checkbox-field"><input id="multivariate-scale" v-model="multivariateScale" type="checkbox"> {{ t('multivariateScale') }}</label>
