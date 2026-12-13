@@ -1075,7 +1075,7 @@ test('dataset changes automatically recalculate only dependent Notebook analyses
   await page.goto('/rStats-Studio/');
   await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
   await page.getByRole('searchbox').fill('descriptive');
-  await page.locator('.analysis-method').filter({ hasText: 'Descriptive statistics' }).click();
+  await page.locator('.analysis-method').filter({ hasText: 'Descriptives' }).click();
   await page.getByRole('button', { name: /Run analysis/ }).click();
 
   const notebook = page.locator('.notebook-inspector');
@@ -1087,7 +1087,7 @@ test('dataset changes automatically recalculate only dependent Notebook analyses
   await expect(page.locator('.workspace-card')).toContainText('7 Variables');
 
   await page.getByRole('searchbox').fill('descriptive');
-  await page.locator('.analysis-method').filter({ hasText: 'Descriptive statistics' }).click();
+  await page.locator('.analysis-method').filter({ hasText: 'Descriptives' }).click();
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
 
   await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
@@ -1095,7 +1095,7 @@ test('dataset changes automatically recalculate only dependent Notebook analyses
   await expect(page.locator('.workspace-card')).toContainText('25 rows');
 
   await page.getByRole('searchbox').fill('descriptive');
-  await page.locator('.analysis-method').filter({ hasText: 'Descriptive statistics' }).click();
+  await page.locator('.analysis-method').filter({ hasText: 'Descriptives' }).click();
   await expect(notebook.locator('.notebook-latest')).toHaveCount(1, { timeout: 30000 });
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
   await notebook.locator('.notebook-block-open').first().click();
@@ -1109,7 +1109,7 @@ test('worksheet edits support bounded undo and redo', async ({ page }) => {
   await expect(page.locator('.workspace-card')).toContainText('24 rows');
   await page.getByRole('button', { name: /Add row/ }).click();
   await expect(page.locator('.workspace-card')).toContainText('25 rows');
-  await expect(page.getByRole('button', { name: 'Undo' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Change history' }).click();
   await expect(page.locator('.dataset-history-panel')).toContainText('Rows changed: 1');
   await page.getByRole('button', { name: 'Change history' }).click();
@@ -1126,7 +1126,7 @@ test('worksheet edits support bounded undo and redo', async ({ page }) => {
 test('fixed Notebook analyses ignore edits until returned to live mode', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('descriptive');
-  await page.locator('.analysis-method').filter({ hasText: 'Descriptive statistics' }).click();
+  await page.locator('.analysis-method').filter({ hasText: 'Descriptives' }).click();
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const notebook = page.locator('.notebook-inspector');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
@@ -1136,7 +1136,7 @@ test('fixed Notebook analyses ignore edits until returned to live mode', async (
   await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
   await page.getByRole('button', { name: /Add row/ }).click();
   await page.getByRole('searchbox').fill('descriptive');
-  await page.locator('.analysis-method').filter({ hasText: 'Descriptive statistics' }).click();
+  await page.locator('.analysis-method').filter({ hasText: 'Descriptives' }).click();
   await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
 
