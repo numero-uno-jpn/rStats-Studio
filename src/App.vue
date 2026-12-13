@@ -311,6 +311,7 @@ const multivariateLdaTol = ref('1e-4'), multivariateLdaPrior = ref(''), multivar
 const multivariateLdaDimen = ref(''), multivariateLdaCV = ref(false), multivariateLdaNewdata = ref('');
 const multivariateCaRows = ref('group'), multivariateCaColumns = ref('event');
 const multivariateCaNaAction = ref('omit'), multivariateCaDimensions = ref(1), multivariateCaCoordinateType = ref('symmetric');
+const multivariateCaSupRows = ref(''), multivariateCaSupColumns = ref(''), multivariateCaAxis1 = ref(1), multivariateCaAxis2 = ref('');
 const multivariateMdsDimensions = ref(2), multivariateMdsDistance = ref('euclidean'), multivariateMdsMinkowskiP = ref(2), multivariateMdsAdd = ref(false), multivariateMdsXRet = ref(false);
 const method = ref('welch');
 const ttestMode = ref('independent');
@@ -669,7 +670,7 @@ const analysisOptionRefs = {
   multivariateKmeansCenters, multivariateKmeansAlgorithm, multivariateKmeansIterMax, multivariateKmeansNstart, multivariateSeed, multivariateKmeansX, multivariateKmeansY,
   multivariateResponses, multivariatePredictors, multivariateManovaTol, multivariateManovaNaAction, multivariateManovaIntercept,
   multivariateLdaGrouping, multivariateLdaPredictors, multivariateLdaTol, multivariateLdaPrior, multivariateLdaNaAction, multivariateLdaDimen, multivariateLdaCV, multivariateLdaNewdata,
-  multivariateCaRows, multivariateCaColumns, multivariateCaNaAction, multivariateCaDimensions, multivariateCaCoordinateType,
+  multivariateCaRows, multivariateCaColumns, multivariateCaNaAction, multivariateCaDimensions, multivariateCaCoordinateType, multivariateCaSupRows, multivariateCaSupColumns, multivariateCaAxis1, multivariateCaAxis2,
   multivariateMdsDimensions, multivariateMdsDistance, multivariateMdsMinkowskiP, multivariateMdsAdd, multivariateMdsXRet,
   method,
   ttestMode,
@@ -1974,6 +1975,10 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         caNaAction: getOption('multivariateCaNaAction'),
         caDimensions: getOption('multivariateCaDimensions'),
         caCoordinateType: getOption('multivariateCaCoordinateType'),
+        caSupRows: getOption('multivariateCaSupRows'),
+        caSupColumns: getOption('multivariateCaSupColumns'),
+        caAxis1: getOption('multivariateCaAxis1'),
+        caAxis2: getOption('multivariateCaAxis2'),
         mdsDimensions: getOption('multivariateMdsDimensions'),
         mdsDistance: getOption('multivariateMdsDistance'),
         mdsMinkowskiP: getOption('multivariateMdsMinkowskiP'),
@@ -4312,6 +4317,8 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <div class="form-field"><label for="multivariate-ca-na">{{ t('multivariateCaNaAction') }}</label><select id="multivariate-ca-na" v-model="multivariateCaNaAction"><option value="omit">omit</option><option value="fail">fail</option></select></div>
             <div class="form-field"><label for="multivariate-ca-dimensions">{{ t('multivariateCaDimensions') }}</label><input id="multivariate-ca-dimensions" v-model.number="multivariateCaDimensions" type="number" min="1" step="1"></div>
             <div class="form-field"><label for="multivariate-ca-coordinate-type">{{ t('multivariateCaCoordinateType') }}</label><select id="multivariate-ca-coordinate-type" v-model="multivariateCaCoordinateType"><option v-for="value in ['standard','principal','symmetric','rowprincipal','colprincipal','symbiplot','rowgab','colgab','rowgreen','colgreen']" :key="value" :value="value">{{ value }}</option></select></div>
+            <div class="form-grid two-columns"><div class="form-field"><label for="multivariate-ca-axis1">{{ t('multivariateCaAxis1') }}</label><input id="multivariate-ca-axis1" v-model.number="multivariateCaAxis1" type="number" min="1" step="1"></div><div class="form-field"><label for="multivariate-ca-axis2">{{ t('multivariateCaAxis2') }}</label><input id="multivariate-ca-axis2" v-model="multivariateCaAxis2" type="number" min="1" step="1" :placeholder="t('automatic')"></div></div>
+            <details class="advanced-options"><summary>{{ t('advancedOptions') }}</summary><div class="form-field"><label for="multivariate-ca-sup-rows">{{ t('multivariateCaSupRows') }}</label><input id="multivariate-ca-sup-rows" v-model="multivariateCaSupRows" type="text" placeholder="e.g. 3, 5"></div><div class="form-field"><label for="multivariate-ca-sup-columns">{{ t('multivariateCaSupColumns') }}</label><input id="multivariate-ca-sup-columns" v-model="multivariateCaSupColumns" type="text" placeholder="e.g. 2, 4"></div><small>{{ t('multivariateCaAdvancedHint') }}</small></details>
             <p class="form-hint">{{ t('multivariateCaHint') }}</p>
           </template>
           <template v-else-if="multivariateMethod==='lda'">
