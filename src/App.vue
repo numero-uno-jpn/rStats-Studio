@@ -2561,7 +2561,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         : t('survivalComparisonUnavailable');
       const plotApi = await loadRStatsPlot();
       const plotData = plotApi.survPlotData(fit, { fun: getOption('survivalFun') });
-      const formatted = [formatSurvivalSummary(fit, locale.value), comparison ? formatSurvivalComparison(comparison, rho, locale.value) : null].filter(Boolean).join('\\n\\n');
+      const formatted = [formatSurvivalSummary(fit, locale.value), comparison ? formatSurvivalComparison(comparison, rho, locale.value) : null].filter(Boolean).join('\n\n');
       result = { kind: 'survival', values: fit, plotData, fun: getOption('survivalFun'), comparison, comparisonUnavailable, comparisonUnavailableReason, rho, formatted };
     } else if (executionSection === 'coxph') {
       if (!getOption('coxFormula').trim()) throw new Error(t('coxFormulaRequired'));
