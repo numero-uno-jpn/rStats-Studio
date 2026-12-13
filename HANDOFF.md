@@ -1659,3 +1659,11 @@ Do not merge PR #1 or push to `main`.
 - The project-file round-trip preserves Notebook input snapshots. The fixed-result E2E test confirms the saved input remains 24 rows after the live worksheet is changed to 25 rows.
 - Latest docs-only branch head: `c29dca95deaee58c69f2e000706f69aafd0bf2d4`.
 - Next: implement current-engine rerun comparison from `record.inputSnapshot.dataset`. Create a separate Notebook record, preserve the source record byte-for-byte, compare structured result values, and show version/difference metadata. Do not run the comparison against the current live dataset.
+
+## Phase 6.4 handoff — comparison core only
+
+- Added `src/services/analysis-comparison.js` and `tests/analysis-comparison.test.js`.
+- The helper recursively compares nested result objects/arrays, reports exact numeric absolute/relative differences, type/value changes, missing fields and array-length differences, and caps displayed detail while retaining the full count.
+- This is only the comparison engine; no Notebook UI integration or rerun flow exists yet.
+- Latest service commit: `f0ea75b82d4de25bef437d146e49cdf0b5648a71`; test commit: `0778ae69056cbd154ee41ca6555773cf00704800`. CI has not yet been run on these commits.
+- Next implementation: extend `runAnalysis` with an immutable `executionDatasetOverride` and saved-record options/locale. Add `compareNotebookBlock(record)`: require `record.inputSnapshot.dataset`, duplicate the original as a fixed comparison record with `comparisonOf: record.id`, open its section/options, and rerun against a structured clone of the snapshot. The source record must remain unchanged. Store comparison output on the duplicate and render a localized summary/difference table. Add E2E proving the original record's result/timestamp do not change.
