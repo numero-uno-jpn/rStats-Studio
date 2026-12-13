@@ -443,6 +443,26 @@ export function formatMultivariateSummary(result, locale = 'en') {
     'pt-BR': { title: 'Agrupamento k-means', sizes: 'Tamanhos dos grupos', within: 'Soma total de quadrados intragrupo', between: 'Soma de quadrados entre grupos', iterations: 'Iterações', seed: 'Semente aleatória', warnings: 'Avisos' },
   };
   const km = kmeansLabels[locale] || kmeansLabels.en;
+
+  if (result.kind === 'multivariate-ca') {
+    const caText = {
+      en: { title:'Correspondence analysis', observations:'Observations used', omitted:'Rows omitted', rows:'Row categories', columns:'Column categories', inertia:'Principal inertias', warnings:'Warnings' },
+      ja: { title:'対応分析', observations:'解析に使用した観測数', omitted:'除外行数', rows:'行カテゴリ', columns:'列カテゴリ', inertia:'主慣性', warnings:'警告' },
+      zh: { title:'对应分析', observations:'使用的观测数', omitted:'排除行数', rows:'行类别', columns:'列类别', inertia:'主惯量', warnings:'警告' },
+      ko: { title:'대응 분석', observations:'분석에 사용된 관측치', omitted:'제외된 행', rows:'행 범주', columns:'열 범주', inertia:'주 관성', warnings:'경고' },
+      es: { title:'Análisis de correspondencias', observations:'Observaciones utilizadas', omitted:'Filas excluidas', rows:'Categorías de fila', columns:'Categorías de columna', inertia:'Inercias principales', warnings:'Advertencias' },
+      de: { title:'Korrespondenzanalyse', observations:'Verwendete Beobachtungen', omitted:'Ausgeschlossene Zeilen', rows:'Zeilenkategorien', columns:'Spaltenkategorien', inertia:'Hauptträgheiten', warnings:'Warnungen' },
+      fr: { title:'Analyse des correspondances', observations:'Observations utilisées', omitted:'Lignes exclues', rows:'Catégories de lignes', columns:'Catégories de colonnes', inertia:'Inerties principales', warnings:'Avertissements' },
+      'pt-BR': { title:'Análise de correspondência', observations:'Observações utilizadas', omitted:'Linhas excluídas', rows:'Categorias de linha', columns:'Categorias de coluna', inertia:'Inércias principais', warnings:'Avisos' },
+    };
+    const text = caText[locale] || caText.en;
+    const lines = [text.title, result.displayFormula, text.observations + ': ' + result.nObs + ' / ' + result.nInput, text.omitted + ': ' + result.omittedRows, text.inertia + ':'];
+    result.summary.scree.values.forEach((row) => lines.push('  Dim ' + row[0] + ': ' + new Intl.NumberFormat(locale, { maximumFractionDigits: 5 }).format(row[1]) + ' · ' + new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(row[2]) + '%'));
+    lines.push(text.rows + ': ' + result.fit.rownames.join(', '));
+    lines.push(text.columns + ': ' + result.fit.colnames.join(', '));
+    if (result.warnings.length) lines.push(text.warnings + ': ' + result.warnings.join(' · '));
+    return lines.join('\\n');
+  }
   if (result.kind === 'multivariate-manova') {
     const lines = [
       ml.title,
