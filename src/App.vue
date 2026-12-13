@@ -1471,6 +1471,17 @@ function formatSurvivalSummary(fit, localeCode) {
   const rows = (fit.medianRows || []).map((name, i) => [name, fit.records?.[i] ?? '—', fit.events?.[i] ?? '—', fmt(fit.median?.[i]?.[0]), fmt(fit.median?.[i]?.[1]), fmt(fit.median?.[i]?.[2]), fmt(fit.rmean?.[i])].join('  |  '));
   return [t('survivalSummary'), header, ...rows, ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
 }
+function formatSurvivalComparison(comparison, rho, localeCode) {
+  const t = createTranslator(localeCode);
+  const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 3 });
+  const fmt = (value) => Number.isFinite(value) ? nf.format(value) : '—';
+  const fmtP = (value) => !Number.isFinite(value) ? '—' : value < 0.001 ? '<0.001' : nf.format(value);
+  const methodKey = rho === 0 ? 'survivalLogRank' : rho === 1 ? 'survivalPetoPeto' : 'survivalGRho';
+  const header = [t('group'), t('records'), t('observedEvents'), t('expectedEvents')].join('  |  ');
+  const rows = comparison.groups.map((group, index) => [group, comparison.n[index], fmt(comparison.obs[index]), fmt(comparison.exp[index])].join('  |  '));
+  const test = [t('chiSquare') + ': ' + fmt(comparison.chisq), t('df') + ': ' + fmt(comparison.df), t('p') + ': ' + fmtP(comparison.pValue)].join('  |  ');
+  return [t('survivalComparison'), t(methodKey) + ' (ρ = ' + fmt(rho) + ')', header, ...rows, test, ...(comparison.warnings?.length ? ['', ...comparison.warnings] : [])].join('\\n');
+}
 function formatNumber(value) {
   return value===null||value===undefined||!Number.isFinite(value)?'—':new Intl.NumberFormat(locale.value,{maximumFractionDigits:4}).format(value);
 }
@@ -2476,8 +2487,9 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const times = valid.map((row) => Number(row[time.name]));
       const events = valid.map((row) => Number(row[status.name]));
       const groups = grouping ? valid.map((row) => String(row[grouping.name])) : null;
-      const rho = Number(getOption('survivalRho'));
-      if (!Number.isFinite(rho)) throw new Error(t('survivalRhoInvalid'));
+      const rhoOption = getOption('survivalRho');
+      const rho = Number(rhoOption);
+      if (rhoOption === '' || rhoOption === null || rhoOption === undefined || !Number.isFinite(rho)) throw new Error(t('survivalRhoInvalid'));
       const options = groups ? { group: groups } : {};
       const fit = api.tests.survfit(times, events, options);
       const comparison = groups && new Set(groups).size >= 2
@@ -2485,7 +2497,8 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         : null;
       const plotApi = await loadRStatsPlot();
       const plotData = plotApi.survPlotData(fit, { fun: getOption('survivalFun') });
-      result = { kind: 'survival', values: fit, plotData, fun: getOption('survivalFun'), comparison, comparisonUnavailable: Boolean(grouping && !comparison), rho, formatted: formatSurvivalSummary(fit, locale.value) };
+      const formatted = [formatSurvivalSummary(fit, locale.value), comparison ? formatSurvivalComparison(comparison, rho, locale.value) : null].filter(Boolean).join('\\n\\n');
+      result = { kind: 'survival', values: fit, plotData, fun: getOption('survivalFun'), comparison, comparisonUnavailable: Boolean(grouping && !comparison), rho, formatted };
     } else if (executionSection === 'coxph') {
       if (!getOption('coxFormula').trim()) throw new Error(t('coxFormulaRequired'));
       const confLevel = Number(getOption('coxConfLevel'));
@@ -2531,7 +2544,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       : result.kind === 'glm'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatGlmSummary(result.fit, result.values, code)]))
       : result.kind === 'survival'
-      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatSurvivalSummary(result.values, code)]))
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, ([formatSurvivalSummary(result.values, code), result.comparison ? formatSurvivalComparison(result.comparison, result.rho, code) : null].filter(Boolean).join('\\n\\n'))]))
       : result.kind === 'coxph'
         ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatCoxphSummary(result.values, code, result.confLevel)]))
         : Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(result.values, code)]));
