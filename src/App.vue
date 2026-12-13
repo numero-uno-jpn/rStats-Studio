@@ -37,6 +37,7 @@ import { runAnovaAnalysis } from './services/anova-analysis.js';
 import { runCorrelationAnalysis } from './services/correlation-analysis.js';
 import { runNonparametricAnalysis } from './services/nonparametric-analysis.js';
 import { createAnalysisExport } from './services/analysis-export.js';
+import { createProjectSnapshot, parseProjectSnapshot } from './services/project-file.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 import { duplicateNotebookBlock as duplicateBlock, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
 import { createAnalysisDependencies, diffVariableMetadata, diffWorksheetRows, markAffectedNotebookBlocksStale, mergeRecalculationQueue } from './services/analysis-dependencies.js';
@@ -884,23 +885,65 @@ function saveLocal() {
   const errors = validateDataset(dataset.value);
   if (errors.length) { window.alert(t('datasetInvalid')); return; }
   try {
-    localStorage.setItem('rStatsStudioProject', JSON.stringify({ ...dataset.value, notebook: analysisHistory.value }));
+    const project = createProjectSnapshot(dataset.value, analysisHistory.value, { locale: locale.value, studioVersion: STUDIO_VERSION });
+    localStorage.setItem('rStatsStudioProject', JSON.stringify(project));
     window.alert(t('saved'));
   } catch {
     window.alert('Local storage is full or unavailable.');
+  }
+}
+function downloadProject() {
+  const errors = validateDataset(dataset.value);
+  if (errors.length) { window.alert(t('datasetInvalid')); return; }
+  const project = createProjectSnapshot(dataset.value, analysisHistory.value, { locale: locale.value, studioVersion: STUDIO_VERSION });
+  const blob = new Blob([JSON.stringify(project, null, 2)], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = 'rstats-studio-project.rstatsproj';
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+async function importProjectFile(event) {
+  const file = event.target.files?.[0];
+  event.target.value = '';
+  if (!file) return;
+  try {
+    const project = parseProjectSnapshot(JSON.parse(await file.text()));
+    const errors = validateDataset(project.dataset);
+    if (errors.length) throw new Error(errors.join(' '));
+    dataset.value = {
+      ...project.dataset,
+      id: project.dataset.id || crypto.randomUUID(),
+      rows: project.dataset.rows.map((row, index) => ({ ...row, __rowId: row.__rowId || `imported-row-${index + 1}` })),
+    };
+    datasetHistory.value = { undo: [], redo: [] };
+    analysisHistory.value = project.notebook.map((record) => record.status === 'running'
+      ? { ...record, status: record.statusBeforeRun || 'stale', statusBeforeRun: null, errorMessage: null }
+      : record);
+    if (supportedLocales.some((item) => item.code === project.preferences.locale)) setLocale(project.preferences.locale);
+    applyDatasetDefaults(dataset.value);
+    analysisResult.value = null;
+    analysisError.value = '';
+    analysisStatus.value = 'idle';
+    enqueueNotebookRecalculations(analysisHistory.value.filter((record) => record.status === 'stale' && !record.fixed && record.datasetId === dataset.value.id).map((record) => record.id));
+    refreshSelectedSummary();
+    window.alert(t('projectLoaded'));
+  } catch {
+    window.alert(t('projectInvalid'));
   }
 }
 function loadLocal() {
   try {
     const raw = localStorage.getItem('rStatsStudioProject');
     if (!raw) return;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed.variables) && Array.isArray(parsed.rows)) {
-      const { notebook: savedNotebook, ...savedDataset } = parsed;
-      dataset.value = { ...savedDataset, id: savedDataset.id || crypto.randomUUID(), rows: savedDataset.rows.map((row) => ({ ...row, __rowId: row.__rowId || crypto.randomUUID() })) };
-      applyDatasetDefaults(savedDataset);
-      if (Array.isArray(savedNotebook)) analysisHistory.value = savedNotebook;
-    }
+    const project = parseProjectSnapshot(JSON.parse(raw));
+    const errors = validateDataset(project.dataset);
+    if (errors.length) throw new Error(errors.join(' '));
+    dataset.value = { ...project.dataset, id: project.dataset.id || crypto.randomUUID() };
+    applyDatasetDefaults(dataset.value);
+    if (Array.isArray(project.notebook)) analysisHistory.value = project.notebook;
+    if (supportedLocales.some((item) => item.code === project.preferences.locale)) setLocale(project.preferences.locale);
   } catch {
     try { localStorage.removeItem('rStatsStudioProject'); } catch { /* Storage may be blocked. */ }
   }
@@ -2650,6 +2693,8 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
         <label v-if="section==='data'" class="button button-secondary file-button">{{ t('importData') }}<input type="file" accept=".csv,.csv2,.tsv,.tab,.txt,.xlsx,.sas7bdat,.xpt,.sav,.zsav,.por,.dta" @change="importDataFile"></label>
         <button v-if="section==='data'" class="button button-secondary" @click="exportCsv">{{ t('exportCsv') }}</button>
         <button v-if="section==='data'" class="button button-secondary" @click="saveLocal">{{ t('saveLocal') }}</button>
+        <button v-if="section==='data'" class="button button-secondary" @click="downloadProject">{{ t('exportProject') }}</button>
+        <label v-if="section==='data'" class="button button-secondary file-button">{{ t('importProject') }}<input type="file" accept=".rstatsproj,.json,application/json" @change="importProjectFile"></label>
         <button v-if="section==='data'" class="button button-primary" @click="addRow">＋ {{ t('addRow') }}</button>
       </div>
     </div>
