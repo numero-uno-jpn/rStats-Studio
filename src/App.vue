@@ -450,6 +450,18 @@ let backgroundExecutionSequence = 0;
 let pendingNotebookRecalculationIds = [];
 let backgroundQueueRunning = false;
 let activeBackgroundRecordId = null;
+const notebookRecalcStateText = ref('');
+function refreshNotebookRecalcState(lastAction = '') {
+  notebookRecalcStateText.value = JSON.stringify({
+    lastAction,
+    running: backgroundQueueRunning,
+    activeRecordId: activeBackgroundRecordId,
+    pendingIds: [...pendingNotebookRecalculationIds],
+    analysisStatus: analysisStatus.value,
+    backgroundExecutionSequence,
+  });
+}
+refreshNotebookRecalcState('initialized');
 const analysisSpecRevision = ref(0);
 watch(
   () => Object.values(analysisOptionRefs).map((control) => control.value),
@@ -2329,7 +2341,10 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
 function interruptBackgroundExecution() {
   backgroundExecutionSequence += 1;
   const id = activeBackgroundRecordId;
-  if (!id) return;
+  if (!id) {
+    refreshNotebookRecalcState('interrupt-without-active');
+    return;
+  }
   const block = analysisHistory.value.find((record) => record.id === id);
   if (block?.status === 'running') {
     const status = block.statusBeforeRun || 'stale';
@@ -2342,10 +2357,12 @@ function interruptBackgroundExecution() {
   }
   pendingNotebookRecalculationIds = mergeRecalculationQueue(pendingNotebookRecalculationIds, [id]);
   activeBackgroundRecordId = null;
+  refreshNotebookRecalcState('interrupt');
 }
 function enqueueNotebookRecalculations(ids) {
   if (!ids?.length) return;
   pendingNotebookRecalculationIds = mergeRecalculationQueue(pendingNotebookRecalculationIds, ids);
+  refreshNotebookRecalcState('enqueue');
   if (!backgroundQueueRunning && analysisStatus.value !== 'running') void drainNotebookRecalculationQueue();
 }
 // Treat persisted or newly invalidated stale blocks as the source of truth for
@@ -2360,14 +2377,20 @@ watch(
   { immediate: true, flush: 'post' },
 );
 async function drainNotebookRecalculationQueue() {
-  if (backgroundQueueRunning || analysisStatus.value === 'running') return;
+  if (backgroundQueueRunning || analysisStatus.value === 'running') {
+    refreshNotebookRecalcState('drain-skipped');
+    return;
+  }
   backgroundQueueRunning = true;
+  refreshNotebookRecalcState('drain-start');
   try {
     while (pendingNotebookRecalculationIds.length && analysisStatus.value !== 'running') {
       const id = pendingNotebookRecalculationIds.shift();
       const block = analysisHistory.value.find((record) => record.id === id);
+      refreshNotebookRecalcState('dequeue');
       if (!block || block.fixed || block.status !== 'stale') continue;
       activeBackgroundRecordId = id;
+      refreshNotebookRecalcState('active');
       try {
         await runAnalysis({ targetRecordId: id, background: true });
       } catch (error) {
@@ -2379,10 +2402,12 @@ async function drainNotebookRecalculationQueue() {
         }
       } finally {
         if (activeBackgroundRecordId === id) activeBackgroundRecordId = null;
+        refreshNotebookRecalcState('active-finished');
       }
     }
   } finally {
     backgroundQueueRunning = false;
+    refreshNotebookRecalcState('drain-finished');
     if (pendingNotebookRecalculationIds.length && analysisStatus.value !== 'running') {
       void drainNotebookRecalculationQueue();
     }
@@ -2510,7 +2535,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
     <div class="sidebar-bottom"><div class="privacy-icon">◈</div><p>{{ t('privacy') }}</p><small>rStats.js · MIT</small></div>
   </aside>
   <div v-if="mobileNavOpen" class="mobile-scrim" @click="mobileNavOpen=false"></div>
-  <main id="main-content" class="main-column">
+  <main id="main-content" class="main-column" :data-dataset-id="dataset.id" :data-revision="dataset.revision" :data-notebook-recalc-state="notebookRecalcStateText">
     <header class="topbar">
       <div class="topbar-left"><button class="mobile-menu" :aria-label="t('menu')" @click="mobileNavOpen=!mobileNavOpen">☰</button><span class="breadcrumb">rStats Studio <span>/</span>{{ section==='api-lab' ? t('apiLab') : t(section) }}</span></div>
       <div class="topbar-right">
