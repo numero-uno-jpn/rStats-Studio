@@ -16,7 +16,6 @@ import SurvivalComparison from './components/SurvivalComparison.vue';
 import CoxphForestPlot from './components/CoxphForestPlot.vue';
 import CoxphZphDiagnostics from './components/CoxphZphDiagnostics.vue';
 import GlmResults from './components/GlmResults.vue';
-import OrdinalResults from './components/OrdinalResults.vue';
 import BlandAltmanResults from './components/BlandAltmanResults.vue';
 import QualityControlResults from './components/QualityControlResults.vue';
 import MetaAnalysisResults from './components/MetaAnalysisResults.vue';
@@ -4689,7 +4688,6 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           </section>
           <LinearRegressionResults v-if="analysisResult.result.kind==='regression'" :result="analysisResult.result" :locale="locale" />
           <OrdinalRegressionResults v-if="analysisResult.result.kind==='ordinal-regression'" :result="analysisResult.result" :locale="locale" />
-          <OrdinalResults v-if="analysisResult.result.kind==='ordinal-regression'" :result="analysisResult.result" :locale="locale" />
           <section v-if="analysisResult.result.kind==='frequencies'" class="distribution-fit-panel frequency-results-panel">
             <h3>{{ t('frequencies') }}</h3>
             <p class="frequency-results-summary">{{ t('validObservations') }}: {{ analysisResult.result.values.n }} · {{ t('missing') }}: {{ analysisResult.result.values.missing }}</p>
