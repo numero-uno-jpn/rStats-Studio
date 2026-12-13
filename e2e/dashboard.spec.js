@@ -734,6 +734,7 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   await page.locator('details.analysis-advanced-options summary').click();
   await page.locator('#cox-survival-conf-type').selectOption('plain');
   await page.locator('#cox-survival-conf-int').fill('0.9');
+  await page.locator('#cox-survival-times').fill('0, 1');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Cox model summary', { timeout: 15000 });
   const adjusted = page.locator('.survival-plot');
