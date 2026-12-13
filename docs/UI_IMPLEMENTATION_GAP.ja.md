@@ -100,3 +100,8 @@ Next: implement background recalculation through an execution path that does not
 
 
 - The local history panel now identifies changed variable names and rename pairs, not just counts; transaction summaries merge unique identifiers. Cell values are intentionally excluded. Latest CI run on the previous head had not completed.
+
+
+## Update — 2026-12-13: multivariate workflows
+
+The current branch now has dedicated PCA and hierarchical-clustering analysis pages, superseding the earlier baseline statement that multivariate results had no specialist view. Both workflows save their options, engine results, plot data, locale, and selected input dependencies in the Research Notebook. PCA uses prcomp() + biplotData(); clustering uses dist() + hclust() + cutree() + dendrogramData(). Observable Plot only renders engine-provided coordinates. All eight UI locales are covered. Remaining dedicated multivariate work includes MANOVA, LDA, correspondence analysis, MDS, k-means, and silhouette workflows. Node tests and production build passed on HEAD 3b7e99f4; Playwright/Pages were still running.
