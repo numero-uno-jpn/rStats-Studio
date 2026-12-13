@@ -11,7 +11,9 @@ const knownSections = new Map([
   ['ttests', (options) => requiredColumns(options,
     ['outcomeVariable', options.ttestMode === 'independent' ? 'groupVariable' : 'pairedVariable'])],
   ['correlation', (options) => requiredColumns(options, ['outcomeVariable', 'predictorVariable'])],
-  ['regression', (options) => requiredColumns(options, ['outcomeVariable', 'predictorVariable'])],
+  ['regression', (options) => options.regressionModelType === 'ordinal'
+    ? [options.ordinalResponseVariable, ...(options.ordinalPredictorVariables || []), ...(options.ordinalWeights ? [options.ordinalWeights] : []), ...(options.ordinalOffset ? [options.ordinalOffset] : []), ...(options.ordinalPlotVariable ? [options.ordinalPlotVariable] : [])]
+    : requiredColumns(options, ['outcomeVariable', 'predictorVariable'])],
   ['multivariate', (options) => options.multivariateMethod === 'manova'
     ? [...(options.multivariateResponses || []), ...(options.multivariatePredictors || [])]
     : Array.isArray(options.multivariateVariables) && options.multivariateVariables.length
