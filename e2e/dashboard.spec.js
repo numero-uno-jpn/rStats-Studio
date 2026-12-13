@@ -334,7 +334,7 @@ test('Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures', as
     '4,B', '5,B', '6,B',
     '7,C', '8,C', '9,C',
   ].join('\n');
-  await page.locator('input[type="file"]').setInputFiles({
+  await page.locator('input[type="file"]').first().setInputFiles({
     name: 'three-group-rank-fixture.csv',
     mimeType: 'text/csv',
     buffer: Buffer.from(csv),
