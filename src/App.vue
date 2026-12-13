@@ -2389,7 +2389,7 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
         };
     if (existing) {
       analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
-        revision: record.revision, inputRevision: record.inputRevision, resultRevision: record.resultRevision, updatedAt: record.updatedAt, options: record.options, result: record.result,
+        revision: record.revision, inputRevision: record.inputRevision, resultRevision: record.resultRevision, updatedAt: record.updatedAt, engineName: record.engineName, engineVersion: record.engineVersion, options: record.options, result: record.result,
         dependencies: record.dependencies, datasetId: record.datasetId, status: record.status, statusBeforeRun: null, fixedAtRevision: record.fixedAtRevision, staleRevision: null,
       });
     } else {
