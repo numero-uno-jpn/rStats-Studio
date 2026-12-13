@@ -1,0 +1,166 @@
+function selectedVariables(dataset, ids) {
+  const wanted = new Set(Array.isArray(ids) ? ids : []);
+  return dataset.variables.filter((variable) => wanted.has(variable.id));
+}
+
+function completeNumericRows(dataset, variables, labelVariable) {
+  const rows = [];
+  const labels = [];
+  let excludedRows = 0;
+  for (const row of dataset.rows) {
+    const values = variables.map((variable) => {
+      const value = row[variable.name];
+      return value === null || value === undefined || value === '' ? NaN : Number(value);
+    });
+    if (values.some((value) => !Number.isFinite(value))) {
+      excludedRows += 1;
+      continue;
+    }
+    rows.push(values);
+    labels.push(labelVariable ? String(row[labelVariable.name] ?? '') : String(rows.length));
+  }
+  return { rows, labels, excludedRows };
+}
+
+function parseOptionalNumber(value, label) {
+  if (value === '' || value === null || value === undefined) return undefined;
+  const number = Number(value);
+  if (!Number.isFinite(number)) throw new RangeError(label + ' must be finite.');
+  return number;
+}
+
+function parseMembers(value) {
+  if (!String(value || '').trim()) return undefined;
+  const values = String(value).split(/[,;\\s]+/).filter(Boolean).map(Number);
+  if (!values.length || values.some((item) => !Number.isFinite(item) || item <= 0)) {
+    throw new RangeError('Cluster members must be positive finite numbers.');
+  }
+  return values;
+}
+
+/**
+ * Data preparation is limited to complete-case filtering and type coercion.
+ * Every multivariate statistical operation is delegated to rStats.js.
+ */
+export async function runMultivariateAnalysis(dataset, options, { core, multivariate, plot }) {
+  if (!dataset || !Array.isArray(dataset.variables) || !Array.isArray(dataset.rows)) {
+    throw new TypeError('A valid dataset is required.');
+  }
+  const variables = selectedVariables(dataset, options.variables);
+  if (variables.length < 2) throw new RangeError('Select at least two numeric variables.');
+  if (variables.some((variable) => !['number', 'integer'].includes(variable.type))) {
+    throw new TypeError('All selected variables must be numeric.');
+  }
+  const labelVariable = dataset.variables.find((variable) => variable.id === options.labelVariable);
+  if (labelVariable && variables.some((variable) => variable.id === labelVariable.id)) {
+    throw new RangeError('The label variable must not be one of the numeric analysis variables.');
+  }
+  const prepared = completeNumericRows(dataset, variables, labelVariable);
+  if (prepared.rows.length < 2) throw new RangeError('At least two complete observations are required.');
+
+  if (options.method === 'pca') {
+    const rank = parseOptionalNumber(options.rank, 'Rank');
+    const tol = parseOptionalNumber(options.tol, 'Tolerance');
+    const pc1 = Number(options.pc1 || 1);
+    const pc2 = Number(options.pc2 || 2);
+    const scale = Number(options.plotScale ?? 1);
+    if (!Number.isInteger(pc1) || !Number.isInteger(pc2) || pc1 < 1 || pc2 < 1 || pc1 === pc2) {
+      throw new RangeError('Choose two different positive principal components.');
+    }
+    const fitOptions = {
+      center: options.center !== false,
+      scale: options.scale === true,
+      ...(rank === undefined ? {} : { rank }),
+      ...(tol === undefined ? {} : { tol }),
+    };
+    const fit = core.prcomp(prepared.rows, fitOptions);
+    if (Math.max(pc1, pc2) > fit.rotation[0]?.length) {
+      throw new RangeError('The selected principal component is not available; increase the retained rank.');
+    }
+    const plotData = plot.biplotData(fit, {
+      choices: [pc1, pc2],
+      scale,
+      pcBiplot: options.pcBiplot === true,
+      variableNames: variables.map((variable) => variable.label || variable.name),
+    });
+    return {
+      kind: 'multivariate-pca',
+      fit,
+      plotData,
+      nObs: prepared.rows.length,
+      nVariables: variables.length,
+      excludedRows: prepared.excludedRows,
+      variableNames: variables.map((variable) => variable.label || variable.name),
+      options: { ...fitOptions, pc1, pc2, plotScale: scale, pcBiplot: options.pcBiplot === true },
+    };
+  }
+
+  if (options.method === 'cluster') {
+    const p = parseOptionalNumber(options.minkowskiP, 'Minkowski p');
+    const members = parseMembers(options.members);
+    const k = parseOptionalNumber(options.clusters, 'Number of clusters');
+    const h = parseOptionalNumber(options.height, 'Cut height');
+    if ((k === undefined) === (h === undefined)) {
+      throw new RangeError('Specify either a cluster count or a cut height, but not both.');
+    }
+    const distanceOptions = {
+      method: options.distance || 'euclidean',
+      diag: options.diag === true,
+      upper: options.upper === true,
+      labels: prepared.labels,
+      ...(p === undefined ? {} : { p }),
+    };
+    const dissimilarities = multivariate.dist(prepared.rows, distanceOptions);
+    const fit = multivariate.hclust(dissimilarities, {
+      method: options.linkage || 'complete',
+      ...(members ? { members } : {}),
+    });
+    const partition = multivariate.cutree(fit, k === undefined ? { h } : { k });
+    const plotData = plot.dendrogramData(fit, { hang: Number(options.hang ?? 0.1) });
+    const clusterLabels = partition.values;
+    return {
+      kind: 'multivariate-cluster',
+      fit,
+      partition,
+      clusterLabels,
+      plotData,
+      nObs: prepared.rows.length,
+      nVariables: variables.length,
+      excludedRows: prepared.excludedRows,
+      variableNames: variables.map((variable) => variable.label || variable.name),
+      options: { ...distanceOptions, linkage: options.linkage || 'complete', members, clusters: k, height: h, hang: Number(options.hang ?? 0.1) },
+    };
+  }
+
+  throw new RangeError('Select a supported multivariate method.');
+}
+
+export function formatMultivariateSummary(result, locale = 'en') {
+  const messages = {
+    en: ['Principal component analysis', 'Hierarchical clustering', 'Complete observations', 'Variables', 'Rows excluded for missing or invalid values', 'Component standard deviations', 'Linkage method', 'Distance method', 'Cluster membership'],
+    ja: ['主成分分析', '階層的クラスター分析', '完全観測数', '変数', '欠損値または無効値により除外された行', '主成分の標準偏差', '結合法', '距離尺度', 'クラスター所属'],
+    zh: ['主成分分析', '层次聚类分析', '完整观测数', '变量', '因缺失或无效值而排除的行', '主成分标准差', '连接方法', '距离方法', '聚类归属'],
+    ko: ['주성분 분석', '계층적 군집 분석', '완전 관측치', '변수', '결측 또는 유효하지 않은 값으로 제외된 행', '주성분 표준편차', '연결 방법', '거리 방법', '군집 소속'],
+    es: ['Análisis de componentes principales', 'Agrupamiento jerárquico', 'Observaciones completas', 'Variables', 'Filas excluidas por valores ausentes o no válidos', 'Desviaciones estándar de componentes', 'Método de enlace', 'Método de distancia', 'Pertenencia al grupo'],
+    de: ['Hauptkomponentenanalyse', 'Hierarchische Clusteranalyse', 'Vollständige Beobachtungen', 'Variablen', 'Wegen fehlender oder ungültiger Werte ausgeschlossene Zeilen', 'Standardabweichungen der Komponenten', 'Verknüpfungsmethode', 'Distanzmethode', 'Clusterzugehörigkeit'],
+    fr: ['Analyse en composantes principales', 'Classification hiérarchique', 'Observations complètes', 'Variables', 'Lignes exclues pour valeurs manquantes ou invalides', 'Écarts-types des composantes', 'Méthode de liaison', 'Méthode de distance', 'Appartenance aux groupes'],
+    'pt-BR': ['Análise de componentes principais', 'Agrupamento hierárquico', 'Observações completas', 'Variáveis', 'Linhas excluídas por valores ausentes ou inválidos', 'Desvios-padrão dos componentes', 'Método de ligação', 'Método de distância', 'Atribuição de cluster'],
+  };
+  const labels = messages[locale] || messages.en;
+  const lines = [
+    result.kind === 'multivariate-pca' ? labels[0] : labels[1],
+    labels[2] + ': ' + result.nObs,
+    labels[3] + ': ' + result.nVariables,
+    labels[4] + ': ' + result.excludedRows,
+  ];
+  if (result.kind === 'multivariate-pca') {
+    lines.push(labels[5] + ': ' + result.fit.sdev.map((value) => Number.isFinite(value) ? new Intl.NumberFormat(locale, { maximumFractionDigits: 5 }).format(value) : '—').join(', '));
+  } else {
+    lines.push(labels[6] + ': ' + result.fit.method);
+    lines.push(labels[7] + ': ' + result.fit.distMethod);
+    lines.push(labels[8] + ':');
+    const names = result.partition.names || result.partition.values.map((_, index) => String(index + 1));
+    result.partition.values.forEach((cluster, index) => lines.push('  ' + names[index] + ': ' + cluster));
+  }
+  return lines.join('\\n');
+}
