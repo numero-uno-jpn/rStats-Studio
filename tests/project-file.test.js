@@ -21,6 +21,15 @@ test('project snapshot stores complete dataset, notebook, locale, and schema pro
     id: 'analysis-1',
     options: { method: 'welch' },
     result: { statistic: 2 },
+    fixed: true,
+    comparisonOf: 'analysis-source',
+    comparison: {
+      equivalent: false,
+      differenceCount: 1,
+      differences: [{ path: 'result.statistic', before: 2, after: 3 }],
+      sourceEngineVersion: '1.43.0',
+      currentEngineVersion: '1.44.0',
+    },
     inputSnapshot: {
       schemaVersion: 1,
       dataset: { id: 'dataset-1', revision: 7, variables: dataset.variables, rows: dataset.rows },
@@ -36,6 +45,8 @@ test('project snapshot stores complete dataset, notebook, locale, and schema pro
   assert.equal(snapshot.software.version, '0.2.0');
   assert.deepEqual(snapshot.dataset, dataset);
   assert.deepEqual(snapshot.notebook, notebook);
+  assert.equal(snapshot.notebook[0].comparisonOf, 'analysis-source');
+  assert.equal(snapshot.notebook[0].comparison.currentEngineVersion, '1.44.0');
   snapshot.dataset.rows[0].age = 99;
   assert.equal(dataset.rows[0].age, 42);
 });
