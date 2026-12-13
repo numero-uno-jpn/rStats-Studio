@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runAnovaAnalysis } from '../src/services/anova-analysis.js';
+import { loadRStatsArea } from '../src/services/rstats-areas.js';
 
 function makeTests() {
   const calls = [];
@@ -104,4 +105,18 @@ test('ANOVA distinguishes missing and invalid outcomes and group labels', () => 
   assert.equal(result.sampleInfo.missingGroup, 2);
   assert.equal(result.sampleInfo.invalidGroup, 1);
   assert.equal(result.sampleInfo.excludedRows, 3);
+});
+
+test('real rStats.js Welch ANOVA and Games–Howell agree with independent reference values', async () => {
+  const tests = await loadRStatsArea('tests');
+  const result = runAnovaAnalysis({
+    values: [1, 2, 3, 4, 5, 6],
+    groups: ['A', 'A', 'B', 'B', 'C', 'C'],
+  }, tests);
+
+  assert.ok(Math.abs(result.values.statistic - 12) < 1e-12);
+  assert.ok(Math.abs(result.values.pValue - 0.07692307692307693) < 1e-12);
+  const ac = result.pairwise.find((pair) => pair.group1 === 'C' && pair.group2 === 'A');
+  assert.ok(ac, 'Games–Howell must include the A/C comparison');
+  assert.ok(Math.abs(ac.pValue - 0.053991000276919054) < 1e-10);
 });
