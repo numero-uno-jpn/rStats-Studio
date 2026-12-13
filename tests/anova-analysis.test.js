@@ -125,6 +125,6 @@ test('real rStats.js Welch ANOVA and Games–Howell agree with independent refer
   assert.ok(Math.abs(result.values.statistic - 12) < 1e-12);
   assert.ok(Math.abs(result.values.pValue - 0.07692307692307693) < 1e-12);
   const ac = result.pairwise.find((pair) => pair.group1 === 'C' && pair.group2 === 'A');
-  assert.ok(ac, 'Games–Howell must include the A/C comparison');
+  assert.ok(ac, 'Games–Howell must include the A/C comparison; raw result: ' + JSON.stringify(result.postHoc));
   assert.ok(Math.abs(ac.pValue - 0.053991000276919054) < 1e-10);
 });
