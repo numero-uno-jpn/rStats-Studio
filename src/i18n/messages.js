@@ -1353,6 +1353,18 @@ const qualityControlValidationMessages = {
 };
 for (const [code, entries] of Object.entries(qualityControlValidationMessages)) Object.assign(translations[code], entries);
 
+const multivariateKmeansMessages = {
+  en: { multivariateKmeans:'K-means clustering', multivariateKmeansCenters:'Number of clusters', multivariateKmeansAlgorithm:'Algorithm', multivariateKmeansIterMax:'Maximum iterations', multivariateKmeansNstart:'Random starts', multivariateSeed:'Random seed', multivariateSeedHint:'Leave blank to generate and save a reproducible seed automatically. Re-running a Notebook block reuses its saved seed.' },
+  ja: { multivariateKmeans:'k-means法', multivariateKmeansCenters:'クラスター数', multivariateKmeansAlgorithm:'アルゴリズム', multivariateKmeansIterMax:'最大反復回数', multivariateKmeansNstart:'初期値の試行回数', multivariateSeed:'乱数シード', multivariateSeedHint:'空欄の場合は再現可能なシードを自動生成して保存します。Notebookの再実行では保存済みシードを再利用します。' },
+  zh: { multivariateKmeans:'K均值聚类', multivariateKmeansCenters:'聚类数', multivariateKmeansAlgorithm:'算法', multivariateKmeansIterMax:'最大迭代次数', multivariateKmeansNstart:'随机初始次数', multivariateSeed:'随机种子', multivariateSeedHint:'留空时会自动生成并保存可复现的种子。重新运行Notebook区块时会复用已保存的种子。' },
+  ko: { multivariateKmeans:'K-평균 군집 분석', multivariateKmeansCenters:'군집 수', multivariateKmeansAlgorithm:'알고리즘', multivariateKmeansIterMax:'최대 반복 횟수', multivariateKmeansNstart:'무작위 시작 횟수', multivariateSeed:'난수 시드', multivariateSeedHint:'비워 두면 재현 가능한 시드를 자동 생성해 저장합니다. Notebook 블록을 다시 실행하면 저장된 시드를 재사용합니다.' },
+  es: { multivariateKmeans:'Agrupamiento k-means', multivariateKmeansCenters:'Número de grupos', multivariateKmeansAlgorithm:'Algoritmo', multivariateKmeansIterMax:'Iteraciones máximas', multivariateKmeansNstart:'Inicios aleatorios', multivariateSeed:'Semilla aleatoria', multivariateSeedHint:'Déjelo vacío para generar y guardar una semilla reproducible automáticamente. Al repetir un bloque del Notebook se reutiliza la semilla guardada.' },
+  de: { multivariateKmeans:'K-Means-Clustering', multivariateKmeansCenters:'Anzahl der Cluster', multivariateKmeansAlgorithm:'Algorithmus', multivariateKmeansIterMax:'Maximale Iterationen', multivariateKmeansNstart:'Zufällige Starts', multivariateSeed:'Zufallsstartwert', multivariateSeedHint:'Leer lassen, um automatisch einen reproduzierbaren Startwert zu erzeugen und zu speichern. Beim erneuten Ausführen eines Notebook-Blocks wird der gespeicherte Startwert wiederverwendet.' },
+  fr: { multivariateKmeans:'Classification k-means', multivariateKmeansCenters:'Nombre de groupes', multivariateKmeansAlgorithm:'Algorithme', multivariateKmeansIterMax:'Itérations maximales', multivariateKmeansNstart:'Initialisations aléatoires', multivariateSeed:'Graine aléatoire', multivariateSeedHint:'Laissez vide pour générer et enregistrer automatiquement une graine reproductible. La réexécution d’un bloc du Notebook réutilise la graine enregistrée.' },
+  'pt-BR': { multivariateKmeans:'Agrupamento k-means', multivariateKmeansCenters:'Número de grupos', multivariateKmeansAlgorithm:'Algoritmo', multivariateKmeansIterMax:'Máximo de iterações', multivariateKmeansNstart:'Inicializações aleatórias', multivariateSeed:'Semente aleatória', multivariateSeedHint:'Deixe em branco para gerar e salvar automaticamente uma semente reproduzível. Ao executar novamente um bloco do Notebook, a semente salva será reutilizada.' },
+};
+for (const [code, entries] of Object.entries(multivariateKmeansMessages)) Object.assign(translations[code], entries);
+
 export function createTranslator(locale) {
   const dictionary = translations[locale] || en;
   return (key) => dictionary[key] ?? en[key] ?? key;
