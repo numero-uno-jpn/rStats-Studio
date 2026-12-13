@@ -64,6 +64,16 @@ const survivalStatusVariable = ref('event');
 const survivalGroupVariable = ref('group');
 const survivalFun = ref('surv');
 const survivalRho = ref(0);
+const survivalCtype = ref(1);
+const survivalStype = ref(1);
+const survivalRobust = ref('auto');
+const survivalRmean = ref('common');
+const survivalConfType = ref('log');
+const survivalConfInt = ref(0.95);
+const survivalScale = ref(1);
+const survivalStartVariable = ref('');
+const survivalIdVariable = ref('');
+const survivalWeightsVariable = ref('');
 const coxTimeVariable = ref('followup');
 const coxStatusVariable = ref('event');
 const coxPredictorVariables = ref(['age']);
@@ -268,6 +278,16 @@ const analysisOptionRefs = {
   survivalGroupVariable,
   survivalFun,
   survivalRho,
+  survivalCtype,
+  survivalStype,
+  survivalRobust,
+  survivalRmean,
+  survivalConfType,
+  survivalConfInt,
+  survivalScale,
+  survivalStartVariable,
+  survivalIdVariable,
+  survivalWeightsVariable,
   coxTimeVariable,
   coxStatusVariable,
   coxPredictorVariables,
