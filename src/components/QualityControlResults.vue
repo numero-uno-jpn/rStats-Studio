@@ -7,6 +7,8 @@ const props = defineProps({
   qccType: { type: String, default: 'xbar.one' }, 
   fit: { type: Object, required: true },
   plotData: { type: Object, required: true },
+  capability: { type: Object, default: null },
+  capabilityError: { type: String, default: '' },
   locale: { type: String, default: 'en' },
 });
 const host = ref(null);
@@ -93,6 +95,25 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
       · {{ t('qualityControlViolations') }}: {{ violationCount }}
     </p>
     <div ref="host" class="quality-control-plot-host"></div>
+    <section v-if="capability || capabilityError" class="process-capability-section">
+      <h4>{{ t('qualityControlCapability') }}</h4>
+      <p v-if="capability" class="quality-control-meta">
+        {{ t('qualityControlCapabilityN') }}: {{ capability.nobs }} · {{ t('qualityControlCapabilityTarget') }}: {{ fmt(capability.target) }} · {{ t('qualityControlCapabilitySpecs') }}: {{ fmt(capability.specLimits) }}
+      </p>
+      <div v-if="capability" class="quality-control-table-wrap">
+        <table class="process-capability-table">
+          <thead><tr><th scope="col">{{ t('qualityControlCapabilityIndex') }}</th><th scope="col">{{ t('estimate') }}</th><th scope="col">{{ t('ciLowerLimit') }}</th><th scope="col">{{ t('ciUpperLimit') }}</th></tr></thead>
+          <tbody><tr v-for="(name, index) in capability.indices.names" :key="name"><th scope="row">{{ name }}</th><td>{{ fmt(capability.indices.value[index]) }}</td><td>{{ fmt(capability.indices.lower[index]) }}</td><td>{{ fmt(capability.indices.upper[index]) }}</td></tr></tbody>
+        </table>
+      </div>
+      <p v-if="capability" class="quality-control-meta">
+        {{ t('qualityControlExpectedBelow') }}: {{ fmt(capability.exp[0]) }} · {{ t('qualityControlExpectedAbove') }}: {{ fmt(capability.exp[1]) }}
+        <br>
+        {{ t('qualityControlObservedBelow') }}: {{ fmt(capability.obs[0]) }} · {{ t('qualityControlObservedAbove') }}: {{ fmt(capability.obs[1]) }}
+      </p>
+      <p v-if="capabilityError" class="quality-control-warnings">{{ t('qualityControlCapabilityUnavailable') }} {{ capabilityError }}</p>
+      <ul v-if="capability?.warnings?.length" class="quality-control-warnings"><li v-for="(warning, index) in capability.warnings" :key="index">{{ warning }}</li></ul>
+    </section>
     <ul v-if="fit.warnings?.length" class="quality-control-warnings"><li v-for="(warning, index) in fit.warnings" :key="index">{{ warning }}</li></ul>
   </section>
 </template>
@@ -104,4 +125,10 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
 .quality-control-plot-host { width: 100%; min-height: 340px; margin: .75rem 0 1.25rem; }
 .quality-control-plot-host :deep(svg) { display: block; max-width: 100%; height: auto; }
 .quality-control-warnings { color: var(--muted, #586579); font-size: .82rem; }
+.process-capability-section { margin-top: 1rem; }
+.process-capability-section h4 { margin: 0 0 .5rem; font-size: .92rem; }
+.quality-control-table-wrap { overflow-x: auto; }
+.process-capability-table { border-collapse: collapse; width: 100%; font-size: .84rem; font-variant-numeric: tabular-nums; }
+.process-capability-table th, .process-capability-table td { border-bottom: 1px solid var(--border, #d8dee8); padding: .4rem .55rem; text-align: right; white-space: nowrap; }
+.process-capability-table th:first-child { text-align: left; }
 </style>
