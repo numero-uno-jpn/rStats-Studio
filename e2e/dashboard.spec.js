@@ -1,55 +1,18 @@
 import { test, expect } from '@playwright/test';
 
-async function expectNotebookLatest(page, notebook) {
+async function expectNotebookLatest(notebook) {
   let lastState = 'not checked';
   try {
     await expect.poll(async () => {
-      if (await notebook.locator('.notebook-latest').count()) {
-        lastState = 'latest';
-        return lastState;
-      }
+      if (await notebook.locator('.notebook-latest').count()) return (lastState = 'latest');
       const error = notebook.locator('.notebook-error').first();
-      if (await error.count()) {
-        lastState = 'error: ' + (await error.getAttribute('title') || await error.innerText());
-        return lastState;
-      }
-      if (await notebook.locator('.notebook-running').count()) {
-        lastState = 'running';
-        return lastState;
-      }
-      const stale = notebook.locator('.notebook-stale').first();
-      if (await stale.count()) {
-        const block = notebook.locator('.notebook-block').first();
-        const recordDatasetId = await block.getAttribute('data-dataset-id');
-        const currentDatasetId = await page.locator('.main-column').getAttribute('data-dataset-id');
-        const status = await block.getAttribute('data-record-status');
-        const staleRevision = await block.getAttribute('data-stale-revision');
-        lastState = `stale (recordDatasetId=${recordDatasetId}, currentDatasetId=${currentDatasetId}, status=${status}, staleRevision=${staleRevision})`;
-        return lastState;
-      }
-      lastState = 'no status';
-      return lastState;
+      if (await error.count()) return (lastState = 'error: ' + (await error.getAttribute('title') || await error.innerText()));
+      if (await notebook.locator('.notebook-running').count()) return (lastState = 'running');
+      if (await notebook.locator('.notebook-stale').count()) return (lastState = 'stale');
+      return (lastState = 'no status');
     }, { timeout: 10000 }).toBe('latest');
   } catch (error) {
-    const diagnostics = await page.evaluate(() => {
-      const main = document.querySelector('.main-column');
-      const block = document.querySelector('.notebook-block');
-      let stored = [];
-      try {
-        stored = JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]')
-          .map(({ id, datasetId, status, staleRevision, section, fixed }) => ({ id, datasetId, status, staleRevision, section, fixed }));
-      } catch { /* Ignore malformed optional cache. */ }
-      return {
-        currentDatasetId: main?.getAttribute('data-dataset-id') ?? null,
-        datasetRevision: main?.getAttribute('data-revision') ?? null,
-        queueState: main?.getAttribute('data-notebook-recalc-state') ?? null,
-        recordDatasetId: block?.getAttribute('data-dataset-id') ?? null,
-        recordStatus: block?.getAttribute('data-record-status') ?? null,
-        staleRevision: block?.getAttribute('data-stale-revision') ?? null,
-        stored,
-      };
-    });
-    throw new Error(`${error.message}\nLast Notebook state: ${lastState}\nNotebook diagnostics: ${JSON.stringify(diagnostics)}`);
+    throw new Error(`${error.message}\nLast Notebook state: ${lastState}`);
   }
 }
 
@@ -1100,7 +1063,7 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
   await page.getByRole('button', { name: /Add row/ }).click();
   await page.getByRole('searchbox').fill('t test');
   await page.locator('.analysis-method').filter({ hasText: 'T-tests' }).click();
-  await expectNotebookLatest(page, notebook);
+  await expectNotebookLatest(notebook);
   await expect(page.locator('#method')).toHaveValue('student');
   await expect(page.locator('#ttest-alternative')).toHaveValue('greater');
 
@@ -1149,7 +1112,7 @@ test('dataset changes automatically recalculate only dependent Notebook analyses
 
   await page.getByRole('searchbox').fill('descriptive');
   await page.locator('.analysis-method').filter({ hasText: 'Descriptives' }).click();
-  await expectNotebookLatest(page, notebook);
+  await expectNotebookLatest(notebook);
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
   await notebook.locator('.notebook-block-open').first().click();
   await expect(page.locator('.stale-banner')).toHaveCount(0);
@@ -1194,5 +1157,5 @@ test('fixed Notebook analyses ignore edits until returned to live mode', async (
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
 
   await notebook.locator('.notebook-block-actions button[aria-label="Resume live updates"]').first().click();
-  await expectNotebookLatest(page, notebook);
+  await expectNotebookLatest(notebook);
 });
