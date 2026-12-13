@@ -253,7 +253,7 @@ const glmLinkChoicesByFamily = {
 const glmLinkChoices = computed(() => glmLinkChoicesByFamily[glmFamily.value] || ['identity']);
 watch(glmFamily, (family) => {
   const choices = glmLinkChoicesByFamily[family] || ['identity'];
-  if (!choices.includes(glmLink.value)) glmLink.value = choices[0];
+  glmLink.value = choices[0];
 });
 const frequencyVariable = ref('group');
 const method = ref('welch');
@@ -3953,7 +3953,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <button type="button" class="secondary-button" @click="buildGlmFormula">{{ t('glmBuildFormula') }}</button>
           <div class="form-field"><label for="glm-formula">{{ t('formula') }}</label><textarea id="glm-formula" v-model="glmFormula" rows="3" spellcheck="false"></textarea><small>{{ t('glmFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="(v, index) in dataset.variables" :key="v.id">v{{ index + 1 }} = {{ v.name }}</span></div></div>
           <details class="advanced-options"><summary>{{ t('glmAdvanced') }}</summary>
-            <div class="form-field"><label for="glm-weights">{{ t('regressionWeights') }}</label><select id="glm-weights" v-model="glmWeights"><option value="">{{ t('none') }}</option><option v-for="v in numericVariables.filter(v => v.id !== glmResponseVariable)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
+            <div class="form-field"><label for="glm-weights">{{ t('regressionWeights') }}</label><select id="glm-weights" v-model="glmWeights"><option value="">{{ t('none') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== glmResponseVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
             <div class="form-field"><label for="glm-offset">{{ t('glmOffset') }}</label><select id="glm-offset" v-model="glmOffset"><option value="">{{ t('none') }}</option><option v-for="v in numericVariables.filter(v => v.id !== glmResponseVariable)" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
             <div class="form-field"><label for="glm-na-action">{{ t('regressionNaAction') }}</label><select id="glm-na-action" v-model="glmNaAction"><option value="omit">omit</option><option value="exclude">exclude</option><option value="fail">fail</option></select><small>{{ t('regressionNaActionHint') }}</small></div>
             <div class="form-field"><label for="glm-contrast">{{ t('glmContrasts') }}</label><select id="glm-contrast" v-model="glmFactorContrast"><option value="contr.treatment">contr.treatment</option><option value="contr.sum">contr.sum</option><option value="contr.helmert">contr.helmert</option></select></div>
@@ -4275,7 +4275,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <CoxphZphDiagnostics v-if="analysisResult.result.kind==='coxph'" :diagnostics="analysisResult.result.phDiagnostics" :error="analysisResult.result.phDiagnosticError" :locale="locale" />
           <SurvivalPlot v-else-if="analysisResult.result.kind==='cuminc' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :fit="analysisResult.result.plotFit" :locale="locale" fun="event" title-key="cumincCurve" x-label-key="survivalTime" y-label-key="cumulativeIncidence" summary-title-key="cumincCurves" :show-censor-hint="false" :show-risk-table="false" :show-summary-counts="false" :show-summary-table="false" :show-confidence-band="false" />
           <SurvivalPlot v-else-if="analysisResult.result.kind==='survival' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :fit="analysisResult.result.values" :locale="locale" :fun="analysisResult.result.fun" :conf-level="analysisResult.result.confLevel" />
-          <AnalysisDiagnostics v-else-if="analysisResult.result.plotData && analysisResult.result.kind!=='bland-altman'" :plot-data="analysisResult.result.plotData" :locale="locale" />
+          <AnalysisDiagnostics v-else-if="analysisResult.result.plotData && !['bland-altman','quality-control'].includes(analysisResult.result.kind)" :plot-data="analysisResult.result.plotData" :locale="locale" />
           <SurvivalPlot v-if="analysisResult.result.kind==='coxph' && analysisResult.result.adjustedSurvival" :plot-data="analysisResult.result.adjustedSurvival.plotData" :fit="analysisResult.result.adjustedSurvival.fit" :locale="locale" :conf-level="analysisResult.result.adjustedSurvival.confLevel" title-key="coxAdjustedSurvivalCurve" summary-title-key="coxAdjustedSurvivalSummary" summary-label-key="coxProfileName" :show-censor-hint="false" :show-risk-table="false" :show-summary-counts="false" />
           <p v-else-if="analysisResult.result.kind==='coxph' && analysisResult.result.adjustedSurvivalError" class="field-hint cox-adjusted-survival-unavailable">{{ analysisResult.result.adjustedSurvivalError }}</p>
           <div v-if="analysisResult.result.kind==='cuminc'" class="cuminc-result-details">
