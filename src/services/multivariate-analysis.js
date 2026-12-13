@@ -310,7 +310,7 @@ export function formatMultivariateSummary(result, locale = 'en') {
       });
     }
     if (result.summary.warnings?.length) lines.push(ml.warnings + ': ' + result.summary.warnings.join(' · '));
-    return lines.join('\\n');
+    return lines.join('\n');
   }
   const lines = [
     result.kind === 'multivariate-pca' ? labels[0] : result.kind === 'multivariate-kmeans' ? km.title : labels[1],
