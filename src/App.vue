@@ -1561,7 +1561,12 @@ function formatCumincSummary(curveSummaries, tests, timepoints, localeCode) {
     [t('curve'), ...timepoints.times.map(fmt)].join('  |  '),
     ...timepoints.curveNames.map((name, index) => [name, ...(timepoints.est[index] || []).map(fmt)].join('  |  ')),
   ].join('\n') : null;
-  return [curveText, grayText, timepointText].filter(Boolean).join('\n\n');
+  const varianceText = timepoints ? [
+    t('cumincVariance'),
+    [t('curve'), ...timepoints.times.map(fmt)].join('  |  '),
+    ...timepoints.curveNames.map((name, index) => [name, ...(timepoints.var[index] || []).map(fmt)].join('  |  ')),
+  ].join('\n') : null;
+  return [curveText, grayText, timepointText, varianceText].filter(Boolean).join('\n\n');
 }
 function formatCoxphSummary(fit, localeCode, confLevel = 0.95) {
   const t = createTranslator(localeCode);
