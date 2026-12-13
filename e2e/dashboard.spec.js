@@ -1507,6 +1507,7 @@ test('ETS simulation captures an automatic seed and reproduces intervals on reru
   await page.locator('.sidebar').getByRole('button', { name: 'ETS forecasting', exact: true }).click();
   await page.getByRole('button', { name: 'Load synthetic monthly ETS example' }).click();
   await page.locator('#ets-model').selectOption('AAM');
+  await page.locator('.checkbox-field').filter({ hasText: 'Exclude inadmissible model combinations' }).locator('input').uncheck();
   await expect(page.locator('#ets-seed')).toHaveValue('');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('ETS(A,A,M)', { timeout: 30000 });
