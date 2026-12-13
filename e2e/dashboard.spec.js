@@ -232,6 +232,9 @@ test('one-way ANOVA defaults to Welch and exposes Games–Howell and Tukey optio
   await variance.selectOption('true');
   await postHoc.selectOption('tukey');
   await expect(postHoc).toHaveValue('tukey');
+  await page.locator('.run-button').click();
+  await expect(page.locator('.ttest-info-panel')).toContainText('Tukey');
+  await expect(panels.nth(1).locator('tbody tr')).toHaveCount(1);
   await variance.selectOption('false');
   await expect(postHoc).toHaveValue('games-howell');
 
