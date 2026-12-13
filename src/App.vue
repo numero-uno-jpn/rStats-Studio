@@ -2041,6 +2041,84 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const values = executionDataset.rows.map((row) => row[variable.name]);
       result = { kind: 'frequencies', variable: variable.name, values: buildFrequencyTable(values) };
     } else if (['correlation', 'regression'].includes(executionSection)) {
+      if (executionSection === 'regression' && getOption('regressionModelType') === 'ordinal') {
+        const ordinalApi = await loadRStatsArea('regression');
+        const response = executionDataset.variables.find((variable) => variable.id === getOption('ordinalResponseVariable'));
+        const predictors = (getOption('ordinalPredictorVariables') || []).map((id) => executionDataset.variables.find((variable) => variable.id === id)).filter(Boolean);
+        if (!response || (!['nominal','ordinal'].includes(response.role) && !['factor','text'].includes(response.type))) throw new Error(t('ordinalResponseVariable'));
+        if (!predictors.length || predictors.some((variable) => variable.id === response.id || variable.role === 'id')) throw new Error(t('ordinalPredictorVariables'));
+        const { data, keyFor } = toAnalysisData(executionDataset);
+        const responseAlias = keyFor(response.id);
+        const terms = predictors.map((variable) => {
+          const alias = keyFor(variable.id);
+          return ['number','integer'].includes(variable.type) ? alias : 'factor(' + alias + ')';
+        });
+        const customFormula = String(getOption('ordinalFormula') || '').trim();
+        const formula = customFormula || responseAlias + ' ~ ' + terms.join(' + ');
+        const maxit = Number(getOption('ordinalMaxit'));
+        const reltol = Number(getOption('ordinalReltol'));
+        const plotN = Number(getOption('ordinalPlotN'));
+        if (!Number.isInteger(maxit) || maxit < 1 || !(Number.isFinite(reltol) && reltol > 0) || !Number.isInteger(plotN) || plotN < 2) throw new Error(t('ordinalHint'));
+        const parseJsonObject = (value, labelKey) => {
+          if (!String(value || '').trim()) return {};
+          let parsed;
+          try { parsed = JSON.parse(value); } catch { throw new Error(t(labelKey)); }
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error(t(labelKey));
+          return parsed;
+        };
+        const levels = parseJsonObject(getOption('ordinalLevels'), 'ordinalLevelsInvalid');
+        if (!levels[responseAlias]) {
+          const declared = Array.isArray(response.levels) ? response.levels.map(String) : [];
+          const observed = [...new Set(executionDataset.rows.map((row) => row[response.name]).filter((value) => value !== null && value !== undefined && value !== '').map(String))];
+          levels[responseAlias] = declared.length ? declared : observed;
+        }
+        if (Object.values(levels).some((values) => !Array.isArray(values) || values.some((value) => typeof value !== 'string' || !value) || new Set(values).size !== values.length)) throw new Error(t('ordinalLevelsInvalid'));
+        const contrasts = parseJsonObject(getOption('ordinalContrasts'), 'ordinalContrastsInvalid');
+        if (Object.values(contrasts).some((value) => !['contr.treatment','contr.sum','contr.helmert'].includes(value))) throw new Error(t('ordinalContrastsInvalid'));
+        const polrOptions = { method:getOption('ordinalMethod'), naAction:getOption('ordinalNaAction'), maxit, reltol, levels,
+          ...(Object.keys(contrasts).length ? { contrasts } : {}) };
+        const weightId = getOption('ordinalWeights');
+        if (weightId) {
+          const variable = executionDataset.variables.find((item) => item.id === weightId);
+          if (!variable || !['number','integer'].includes(variable.type)) throw new Error(t('ordinalWeightsInvalid'));
+          polrOptions.weights = keyFor(weightId);
+        }
+        const offsetId = getOption('ordinalOffset');
+        if (offsetId) {
+          const variable = executionDataset.variables.find((item) => item.id === offsetId);
+          if (!variable || !['number','integer'].includes(variable.type)) throw new Error(t('ordinalOffsetInvalid'));
+          polrOptions.offset = executionDataset.rows.map((row) => {
+            const value = row[variable.name];
+            return value === null || value === '' || value === undefined ? NaN : Number(value);
+          });
+        }
+        const startText = String(getOption('ordinalStart') || '').trim();
+        if (startText) {
+          const startValues = startText.split(/[;,\\s]+/).filter(Boolean).map(Number);
+          if (startValues.some((value) => !Number.isFinite(value))) throw new Error(t('ordinalStartInvalid'));
+          polrOptions.start = startValues;
+        }
+        const fit = ordinalApi.polr(formula, data, polrOptions);
+        const summary = ordinalApi.polrSummary(fit);
+        const plotVariableId = getOption('ordinalPlotVariable') || predictors[0].id;
+        const plotVariable = predictors.find((variable) => variable.id === plotVariableId);
+        if (!plotVariable || !formula.includes(keyFor(plotVariable.id))) throw new Error(t('ordinalPlotVariableRequired'));
+        const plotAt = parseJsonObject(getOption('ordinalPlotAt'), 'ordinalPlotAtInvalid');
+        const plotApi = await loadRStatsPlot();
+        const probabilityPlot = plotApi.ordinalProbData(fit, keyFor(plotVariable.id), { n:plotN, type:getOption('ordinalPlotType'), at:plotAt });
+        result = {
+          kind:'ordinal-regression', fit, values:summary, summary, formula, plotData:probabilityPlot,
+          displayFormula:formula, plotVariableName:plotVariable.label || plotVariable.name, nObs:fit.nobs,
+          options:{
+            regressionModelType:'ordinal', ordinalResponseVariable:response.id, ordinalPredictorVariables:predictors.map((variable)=>variable.id),
+            ordinalMethod:polrOptions.method, ordinalNaAction:polrOptions.naAction, ordinalWeights:weightId, ordinalOffset:offsetId,
+            ordinalStart:startText, ordinalMaxit:maxit, ordinalReltol:reltol, ordinalContrasts:getOption('ordinalContrasts'),
+            ordinalLevels:JSON.stringify(levels), ordinalFormula:customFormula, ordinalPlotVariable:plotVariable.id,
+            ordinalPlotType:getOption('ordinalPlotType'), ordinalPlotN:plotN, ordinalPlotAt:getOption('ordinalPlotAt'),
+          },
+          warnings:[...(fit.warnings||[]),...(summary.warnings||[])], formatted:api.formatResult(summary,executionLocale),
+        };
+      } else {
       const outcome = executionDataset.variables.find((v) => v.id === getOption('outcomeVariable'));
       const predictor = executionDataset.variables.find((v) => v.id === getOption('predictorVariable'));
       if (!outcome || !predictor || outcome.id === predictor.id || !['number', 'integer'].includes(outcome.type) || !['number', 'integer'].includes(predictor.type)) throw new Error(t('noNumeric'));
@@ -2106,6 +2184,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         const plotApi = await loadRStatsPlot();
         const calibration = buildCalibrationPlotData(values.fittedValues, values.rows.map((rowIndex) => Number(executionDataset.rows[rowIndex]?.[outcome.name])), rs.descriptive);
         result = { kind: 'regression', values, formula, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), calibrationData: calibration.points, calibrationSmooth: calibration.smooth, detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
+      }
       }
     } else if (executionSection === 'ets') {
       const valueVariable = executionDataset.variables.find((v) => v.id === getOption('etsValueVariable'));
