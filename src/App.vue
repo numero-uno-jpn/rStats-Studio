@@ -133,6 +133,10 @@ const qualityQccType = ref('xbar.one');
 const qualitySizeVariable = ref('');
 const qualityNewDataVariable = ref('');
 const qualityNewSizeVariable = ref('');
+const qualityLSL = ref('');
+const qualityUSL = ref('');
+const qualityTarget = ref('');
+const qualityCapabilityConfidence = ref(0.95);
 const qualityStdDev = ref('');
 const qualityStdDevValue = ref('');
 const qualityLimits = ref('');
@@ -415,6 +419,10 @@ const analysisOptionRefs = {
   qualitySizeVariable,
   qualityNewDataVariable,
   qualityNewSizeVariable,
+  qualityLSL,
+  qualityUSL,
+  qualityTarget,
+  qualityCapabilityConfidence,
   qualityStdDev,
   qualityStdDevValue,
   qualityLimits,
