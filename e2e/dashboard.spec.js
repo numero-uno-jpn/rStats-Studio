@@ -1492,6 +1492,7 @@ test('current-engine comparison creates a new block and leaves the saved result 
   expect(comparison.comparison).toBeTruthy();
   expect(comparison.comparison.sourceEngineVersion).toBe(original.engineVersion);
   expect(comparison.comparison.currentEngineVersion).toBe(comparison.engineVersion);
+  await expect(notebook.locator('.notebook-editor-actions').getByRole('button', { name: 'Resume live updates' })).toHaveCount(0);
 
   await notebook.getByRole('button', { name: 'Open source result' }).click();
   await expect(notebook.locator('.notebook-block.active .notebook-block-open strong')).toHaveText('T-tests');
