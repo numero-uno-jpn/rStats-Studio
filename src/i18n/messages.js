@@ -1328,6 +1328,18 @@ const multivariateMessages = {
   'pt-BR': { categoryMultivariate:'Análise multivariada', multivariate:'Análise multivariada', multivariateMethod:'Método', multivariatePca:'Análise de componentes principais (PCA)', multivariateCluster:'Agrupamento hierárquico', multivariateVariables:'Variáveis numéricas', multivariateCenter:'Centralizar variáveis', multivariateScale:'Padronizar variáveis para variância unitária', multivariateRank:'Número máximo de componentes retidos', multivariateTolerance:'Tolerância para retenção de componentes', multivariatePC1:'Componente horizontal', multivariatePC2:'Componente vertical', multivariatePlotScale:'Expoente de escala do biplot', multivariatePcBiplot:'Usar escala de biplot de componentes principais', multivariateDistance:'Método de distância', multivariateMinkowskiP:'Potência de Minkowski (p)', multivariateLinkage:'Método de ligação', multivariateClusters:'Número de grupos (k)', multivariateHeight:'Altura de corte (h)', multivariateMembers:'Tamanhos iniciais dos grupos (separados por vírgula)', multivariateLabelVariable:'Rótulos das observações', multivariateHang:'Suspensão das folhas do dendrograma', multivariateDiag:'Incluir metadados da diagonal', multivariateUpper:'Incluir metadados do triângulo superior', multivariateCompleteCaseHint:'Linhas com valores ausentes ou não numéricos nas variáveis selecionadas são excluídas. Todos os cálculos estatísticos e coordenadas são fornecidos pelo rStats.js.' },
 };
 for (const [code, entries] of Object.entries(multivariateMessages)) Object.assign(translations[code], entries);
+const multivariateResultMessages = {
+  en: { multivariateClusterLabel:'Cluster', multivariatePlotLabel:'Multivariate plot' },
+  ja: { multivariateClusterLabel:'クラスター', multivariatePlotLabel:'多変量解析の図' },
+  zh: { multivariateClusterLabel:'聚类', multivariatePlotLabel:'多变量分析图' },
+  ko: { multivariateClusterLabel:'군집', multivariatePlotLabel:'다변량 분석 그림' },
+  es: { multivariateClusterLabel:'Grupo', multivariatePlotLabel:'Gráfico multivariante' },
+  de: { multivariateClusterLabel:'Cluster', multivariatePlotLabel:'Multivariates Diagramm' },
+  fr: { multivariateClusterLabel:'Groupe', multivariatePlotLabel:'Graphique multivarié' },
+  'pt-BR': { multivariateClusterLabel:'Grupo', multivariatePlotLabel:'Gráfico multivariado' },
+};
+for (const [code, entries] of Object.entries(multivariateResultMessages)) Object.assign(translations[code], entries);
+
 
 export function createTranslator(locale) {
   const dictionary = translations[locale] || en;
