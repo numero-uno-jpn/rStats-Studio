@@ -39,6 +39,20 @@ test('project JSON round-trips without changing stable ids, types, missing value
   assert.equal(restored.dataset.rows[1].age, null);
 });
 
+test('project snapshots preserve bounded Undo/Redo transitions as full dataset states', () => {
+  const before = { ...dataset, revision: 6, rows: [{ __rowId: 'row-1', age: 41 }] };
+  const after = { ...dataset, revision: 7, rows: [{ __rowId: 'row-1', age: 42 }] };
+  const history = {
+    undo: [{ before, after, group: 'worksheet', timestamp: 123, summary: { changedRows: 1 } }],
+    redo: [],
+  };
+  const snapshot = createProjectSnapshot(dataset, [], { datasetHistory: history });
+  const restored = parseProjectSnapshot(snapshot);
+  assert.deepEqual(restored.datasetHistory, history);
+  restored.datasetHistory.undo[0].before.rows[0].age = 0;
+  assert.equal(before.rows[0].age, 41);
+});
+
 test('legacy local project data migrates to the current versioned envelope', () => {
   const restored = parseProjectSnapshot({ ...dataset, notebook: [{ id: 'old-analysis' }] });
   assert.equal(restored.schemaVersion, PROJECT_SCHEMA_VERSION);
