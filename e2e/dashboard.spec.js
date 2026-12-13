@@ -1118,3 +1118,25 @@ test('worksheet edits support bounded undo and redo', async ({ page }) => {
   await page.keyboard.press('Control+Shift+z');
   await expect(page.locator('.workspace-card')).toContainText('25 rows');
 });
+
+
+test('fixed Notebook analyses ignore edits until returned to live mode', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('descriptive');
+  await page.locator('.analysis-method').filter({ hasText: 'Descriptive statistics' }).click();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const notebook = page.locator('.notebook-inspector');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await notebook.locator('.notebook-block-actions button[aria-label="Fix result"]').first().click();
+  await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
+
+  await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
+  await page.getByRole('button', { name: /Add row/ }).click();
+  await page.getByRole('searchbox').fill('descriptive');
+  await page.locator('.analysis-method').filter({ hasText: 'Descriptive statistics' }).click();
+  await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
+  await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
+
+  await notebook.locator('.notebook-block-actions button[aria-label="Resume live updates"]').first().click();
+  await expect(notebook.locator('.notebook-latest')).toHaveCount(1, { timeout: 30000 });
+});
