@@ -18,6 +18,7 @@ const intervalRows = computed(() => props.plotData.layers.intervals.map((interva
   lower: interval.lower,
   upper: interval.upper,
 })));
+const points = computed(() => props.plotData.layers.points.map((point, index) => ({ ...point, index: index + 1 })));
 const lineRows = computed(() => props.plotData.layers.lines.map((line) => ({
   kind: line.kind,
   kindKey: line.kind === 'lower limit' ? 'blandAltmanLower' : line.kind === 'upper limit' ? 'blandAltmanUpper' : 'blandAltmanMeanDifference',
@@ -26,7 +27,7 @@ const lineRows = computed(() => props.plotData.layers.lines.map((line) => ({
 
 async function render() {
   const version = ++renderVersion;
-  if (!host.value || !props.plotData.layers.points.length) return;
+  if (!host.value || !points.value.length) return;
   try {
     if (!plotModule) plotModule = await import('@observablehq/plot');
     if (version !== renderVersion || !host.value) return;
@@ -41,7 +42,7 @@ async function render() {
       y: { label: t.value('blandAltmanDifference') },
       marks: [
         Plot.ruleY(lineRows.value, { y: 'value', stroke: 'kind', strokeDasharray: (d) => d.kind === 'mean difference' ? null : '5,4', strokeWidth: 1.6 }),
-        Plot.dot(props.plotData.layers.points, { x: 'x', y: 'y', r: 3.5, opacity: 0.75, title: (d) => t.value('blandAltmanPair') + ' ' + (d.index ?? '') }),
+        Plot.dot(points.value, { x: 'x', y: 'y', r: 3.5, opacity: 0.75, title: (d) => t.value('blandAltmanPair') + ' ' + (d.index ?? '') }),
       ],
     });
     svg.setAttribute('role', 'img');
