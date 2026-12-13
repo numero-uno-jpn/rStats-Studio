@@ -122,6 +122,8 @@ test('in-place Notebook result replacement preserves title, notes, identity, and
     locale: 'ja',
     datasetId: 'dataset-1',
     dependencies: { datasetWide: false, columnIds: ['x-id'] },
+    comparisonOf: 'source-record',
+    comparison: { equivalent: false, differenceCount: 1, differences: [{ path: 'result.statistic', before: 2, after: 3 }] },
     status: 'error',
     statusBeforeRun: 'stale',
     errorMessage: 'A diagnostic failure',
@@ -141,6 +143,8 @@ test('in-place Notebook result replacement preserves title, notes, identity, and
   assert.equal(updated[0].studioVersion, '0.2.0');
   assert.equal(updated[0].locale, 'ja');
   assert.equal(updated[0].resultRevision, 4);
+  assert.equal(updated[0].comparisonOf, 'source-record');
+  assert.deepEqual(updated[0].comparison, { equivalent: false, differenceCount: 1, differences: [{ path: 'result.statistic', before: 2, after: 3 }] });
   assert.equal(updated[0].status, 'error');
   assert.equal(updated[0].statusBeforeRun, 'stale');
   assert.equal(updated[0].errorMessage, 'A diagnostic failure');
