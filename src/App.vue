@@ -1464,7 +1464,7 @@ function formatNumber(value) {
 function regressionCoefficientRows(fit, confidenceInterval, variables) {
   let tableIndex = 0;
   return (fit.coefNames || []).map((term, index) => {
-    const match = /^v(\\d+)(.*)$/.exec(term);
+    const match = /^v(\d+)(.*)$/.exec(term);
     const variable = match ? variables?.[Number(match[1]) - 1] : null;
     const suffix = match?.[2] || '';
     const name = term === '(Intercept)' ? term : variable
