@@ -8,6 +8,7 @@ import ManovaResults from './components/ManovaResults.vue';
 import LdaResults from './components/LdaResults.vue';
 import CorrespondenceAnalysisResults from './components/CorrespondenceAnalysisResults.vue';
 import MdsResults from './components/MdsResults.vue';
+import LinearRegressionResults from './components/LinearRegressionResults.vue';
 import AnalysisDiagnostics from './components/AnalysisDiagnostics.vue';
 import SurvivalPlot from './components/SurvivalPlot.vue';
 import SurvivalComparison from './components/SurvivalComparison.vue';
@@ -4523,6 +4524,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <p v-if="analysisResult.result.values.naAction">{{ t('regressionNaAction') }}: {{ analysisResult.result.values.naAction.type }}</p>
             <p v-if="analysisResult.result.values.warnings?.length">{{ analysisResult.result.values.warnings.join(' · ') }}</p>
           </section>
+          <LinearRegressionResults v-if="analysisResult.result.kind==='regression'" :result="analysisResult.result" :locale="locale" />
           <section v-if="analysisResult.result.kind==='frequencies'" class="distribution-fit-panel frequency-results-panel">
             <h3>{{ t('frequencies') }}</h3>
             <p class="frequency-results-summary">{{ t('validObservations') }}: {{ analysisResult.result.values.n }} · {{ t('missing') }}: {{ analysisResult.result.values.missing }}</p>
