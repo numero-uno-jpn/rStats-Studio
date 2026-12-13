@@ -1461,7 +1461,7 @@ function formatCoxAdjustedSurvivalSummary(curve, localeCode) {
   const median = curve.median?.[0] || [];
   const header = [t('median'), t('medianLower'), t('medianUpper')].join('  |  ');
   const row = [fmt(median[0]), fmt(median[1]), fmt(median[2])].join('  |  ');
-  return [t('coxAdjustedSurvivalSummary'), t('coxMeanCovariates'), header, row].join('\\n');
+  return [t('coxAdjustedSurvivalSummary'), t('coxMeanCovariates'), header, row].join('\n');
 }
 function formatCoxphSummary(fit, localeCode, confLevel = 0.95) {
   const t = createTranslator(localeCode);
@@ -2533,7 +2533,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       }
       let adjustedSurvival = null;
       let adjustedSurvivalError = '';
-      if (/\\b(?:strata|cluster)\\s*\\(/i.test(formula) || /\\bSurv\\s*\\([^)]*,[^)]*,/.test(formula)) {
+      if (/\b(?:strata|cluster)\s*\(/i.test(formula) || /\bSurv\s*\([^)]*,[^)]*,/.test(formula)) {
         adjustedSurvivalError = t('coxAdjustedSurvivalUnsupported');
       } else {
         try {
@@ -2560,7 +2560,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
           adjustedSurvivalError = t('coxAdjustedSurvivalFailed') + ': ' + (error.message || String(error));
         }
       }
-      const formatted = [formatCoxphSummary(fit, locale.value, confLevel), adjustedSurvival ? formatCoxAdjustedSurvivalSummary(adjustedSurvival.values, locale.value) : null].filter(Boolean).join('\\n\\n');
+      const formatted = [formatCoxphSummary(fit, locale.value, confLevel), adjustedSurvival ? formatCoxAdjustedSurvivalSummary(adjustedSurvival.values, locale.value) : null].filter(Boolean).join('\n\n');
       result = { kind: 'coxph', values: fit, plotData, phDiagnostics, phDiagnosticError, adjustedSurvival, adjustedSurvivalError, confLevel, formatted, formula };
     } else {
       throw new Error(t('comingSoon'));
@@ -2586,7 +2586,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       : result.kind === 'survival'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, ([formatSurvivalSummary(result.values, code), result.comparison ? formatSurvivalComparison(result.comparison, result.rho, code) : null].filter(Boolean).join('\n\n'))]))
       : result.kind === 'coxph'
-        ? Object.fromEntries(supportedLocales.map(({ code }) => [code, [formatCoxphSummary(result.values, code, result.confLevel), result.adjustedSurvival ? formatCoxAdjustedSurvivalSummary(result.adjustedSurvival.values, code) : null].filter(Boolean).join('\\n\\n')]))
+        ? Object.fromEntries(supportedLocales.map(({ code }) => [code, [formatCoxphSummary(result.values, code, result.confLevel), result.adjustedSurvival ? formatCoxAdjustedSurvivalSummary(result.adjustedSurvival.values, code) : null].filter(Boolean).join('\n\n')]))
         : Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(result.values, code)]));
     if (!isCurrentExecution()) {
       if (!background && executionId === analysisExecutionSequence) {
