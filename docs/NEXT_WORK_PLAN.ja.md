@@ -543,3 +543,21 @@ Rとの一致を無条件に正解としない。rStats.jsが数学的に正し�
 - `strata()`、`cluster()`、`offset()`、計数過程Surv式はrStats.jsの非対応条件として説明し、Studioで代替計算しない。
 - E2Eで複数プロファイル、90%信頼区間、評価時刻、Notebook保存、8言語を確認。Push/PR CIとPagesデプロイ成功。
 - 次: 生存時間解析APIカタログを全件監査し、特に `cuminc` 等の競合リスク機能と多状態機能を調査。対応APIがあればUI・検証・結果表示・Notebook再現性を実装。その後GLMへ。
+
+
+## 追加実装記録（2026-12-13）
+
+GLMの詳細オプションと統計チャートを拡張した。詳細は `PROGRESS.md` と `HANDOFF.md` を参照。
+
+- GLM：weights / offset / naAction / contrasts / levels / start / epsilon / maxit、quasi、negative.binomial、power link。
+- 測定法比較：Bland–Altman（rStats.jsの統計APIとplot-data APIを使用）。
+- 品質管理：個別値Shewhart、CUSUM、EWMA（rStats.jsの計算APIとplot-data APIを使用）。
+- 8言語のUIラベルとE2Eテストを追加。
+- 親コミット `cf726ab9` のPush CI・PR CI・Pages deployは成功。GLM linkのユーザー選択を保持する小修正後の最新コミットは再CI中。
+
+### 次の実装
+
+1. `glmConfint` による係数のプロファイル尤度信頼区間、`glmAnova` による逸脱度分析表を追加。
+2. サブグループ対応のX-bar/R/S管理図とp/np/c/u属性管理図を追加。
+3. ROC・較正・分布・多変量など、残るrStats.jsのplot-data APIを監査して統計的価値の高いものから統合。
+4. Notebookのスナップショット／再実行と8言語表示を新機能について検証する。
