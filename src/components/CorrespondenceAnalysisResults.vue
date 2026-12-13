@@ -7,7 +7,7 @@ let PlotModule = null;
 let version = 0;
 const copy = {
   en:{title:'Correspondence analysis',map:'Row and column map',scree:'Principal inertia',observations:'Observations used',omitted:'Rows omitted',warnings:'Warnings',row:'Row',column:'Column',rowSummary:'Row category summary',columnSummary:'Column category summary'},
-  ja:{title:'対応分析',map:'行・列カテゴリのマップ',scree:'主慣性',observations:'解析に使用した観測数',omitted:'除外行数',warnings:'警告',row:'行',column:'列',rowSummary:'行类别摘要',columnSummary:'列类别摘要',rowSummary:'行カテゴリの要約',columnSummary:'列カテゴリの要約'},
+  ja:{title:'対応分析',map:'行・列カテゴリのマップ',scree:'主慣性',observations:'解析に使用した観測数',omitted:'除外行数',warnings:'警告',row:'行',column:'列',rowSummary:'行カテゴリの要約',columnSummary:'列カテゴリの要約'},
   zh:{title:'对应分析',map:'行与列类别图',scree:'主惯量',observations:'使用的观测数',omitted:'排除行数',warnings:'警告',row:'行',column:'列'},
   ko:{title:'대응 분석',map:'행 및 열 범주 지도',scree:'주 관성',observations:'분석에 사용된 관측치',omitted:'제외된 행',warnings:'경고',row:'행',column:'열',rowSummary:'행 범주 요약',columnSummary:'열 범주 요약'},
   es:{title:'Análisis de correspondencias',map:'Mapa de filas y columnas',scree:'Inercia principal',observations:'Observaciones utilizadas',omitted:'Filas excluidas',warnings:'Advertencias',row:'Fila',column:'Columna',rowSummary:'Resumen de categorías de fila',columnSummary:'Resumen de categorías de columna'},
