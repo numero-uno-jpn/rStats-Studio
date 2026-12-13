@@ -77,4 +77,5 @@ test('descriptive summary handles large vectors without spread-argument limits',
   assert.equal(result.n, 150000);
   assert.equal(result.min, 0);
   assert.equal(result.max, 149999);
+  assert.equal(result.outlierCount, null);
 });
