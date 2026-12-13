@@ -67,6 +67,32 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
     throw new TypeError('A valid dataset is required.');
   }
 
+  if (options.method === 'mds') {
+    const variables = selectedVariables(dataset, options.variables);
+    if (variables.length < 2) throw new RangeError('Select at least two numeric variables for multidimensional scaling.');
+    if (variables.some((variable) => !['number', 'integer'].includes(variable.type))) throw new TypeError('All MDS variables must be numeric.');
+    const labelVariable = dataset.variables.find((variable) => variable.id === options.labelVariable);
+    if (labelVariable && variables.some((variable) => variable.id === labelVariable.id)) throw new RangeError('The MDS label variable must not be one of the numeric analysis variables.');
+    const prepared = completeNumericRows(dataset, variables, labelVariable);
+    if (prepared.rows.length < 2) throw new RangeError('At least two complete observations are required for MDS.');
+    const dimensions = Number(options.mdsDimensions ?? 2);
+    if (!Number.isInteger(dimensions) || dimensions < 1 || dimensions >= prepared.rows.length) throw new RangeError('MDS dimensions must be an integer between 1 and the number of complete observations minus one.');
+    const distanceMethod = options.mdsDistance || 'euclidean';
+    const p = distanceMethod === 'minkowski' ? parseOptionalNumber(options.mdsMinkowskiP, 'Minkowski p') : undefined;
+    if (distanceMethod === 'minkowski' && !(p > 0)) throw new RangeError('Minkowski p must be greater than zero.');
+    const distanceOptions = { method: distanceMethod, labels: prepared.labels, ...(p === undefined ? {} : { p }) };
+    const dissimilarities = multivariate.dist(prepared.rows, distanceOptions);
+    const add = options.mdsAdd === true, xRet = options.mdsXRet === true;
+    const fit = multivariate.cmdscale(dissimilarities, { k: dimensions, add, xRet });
+    const observations = fit.points.values.map((values, index) => ({ label: fit.points.rows?.[index] ?? String(index + 1), x: values[0] ?? 0, y: values[1] ?? 0, coordinates: values }));
+    return { kind: 'multivariate-mds', fit, dissimilarities, plotData: { observations, meta: { xLabel: fit.points.cols?.[0] || 'Dim1', yLabel: fit.points.cols?.[1] || '' } },
+      displayFormula: variables.map((variable) => variable.label || variable.name).join(' · '),
+      nObs: prepared.rows.length, nInput: dataset.rows.length, nVariables: variables.length, excludedRows: prepared.excludedRows,
+      variableNames: variables.map((variable) => variable.label || variable.name),
+      options: { variables: options.variables, labelVariable: options.labelVariable || '', mdsDimensions: dimensions, mdsDistance: distanceMethod, mdsMinkowskiP: p, mdsAdd: add, mdsXRet: xRet },
+      warnings: [...(dissimilarities.warnings || []), ...(fit.warnings || [])] };
+  }
+
   if (options.method === 'ca') {
     const rowVariable = dataset.variables.find((variable) => variable.id === options.caRows);
     const columnVariable = dataset.variables.find((variable) => variable.id === options.caColumns);
