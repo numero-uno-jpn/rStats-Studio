@@ -1601,3 +1601,12 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - The block reports the captured dataset name, number of rows, and captured variable labels/names. It is omitted when a record has no valid stored input snapshot; it does not imply that missing inputs can be reconstructed.
 - All eight locales are translated. E2E checks the captured demo dataset, row count, and variable names in the rendered report panel.
 - Next: verify the print report on multi-page output, including wide tables and SVG diagnostics; check long names, Unicode, and page-break behavior.
+
+
+## Phase 6.11 CI checkpoint (2026-12-13)
+
+- Final code head 8fa3b19141141d071157b2b67dfe4ee57f809781 passed PR workflow 49088940112 and Push workflow 49088935583.
+- Node tests, API metadata checks, production build, browser E2E, Pages artifact upload, and deploy-pages all succeeded.
+- Browser coverage includes the captured input-summary panel and engine-provenance panel separately; the E2E selector was narrowed to avoid matching both provenance-styled panels.
+- PR #1 remains open and Draft; no merge was performed.
+- Next: add a real headless-browser PDF artifact assertion (not only window.print invocation), inspect multi-page print pagination, then continue analysis-catalogue completeness.

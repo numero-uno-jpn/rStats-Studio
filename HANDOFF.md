@@ -1767,3 +1767,12 @@ Do not merge PR #1 or push to `main`.
 - The panel is absent when no valid stored input snapshot exists. It does not fall back to the current worksheet and therefore avoids misrepresenting stale analyses.
 - Eight locale strings and a browser assertion cover the captured dataset and selected variables.
 - Next: inspect print pagination for long output, wide tables and diagnostic SVGs.
+
+
+## Phase 6.11 CI confirmation
+
+- Code head 8fa3b19141141d071157b2b67dfe4ee57f809781: PR run 49088940112 and Push run 49088935583 both succeeded.
+- All Node/API/build/browser E2E checks passed; GitHub Pages artifact upload and deployment also succeeded.
+- The report input snapshot and engine provenance panels are tested separately. The E2E selector excludes the input summary when asserting engine provenance.
+- PR #1 remains Draft and unmerged.
+- Next: assert a real browser-generated PDF artifact and inspect multi-page print pagination, then resume analysis catalogue expansion.
