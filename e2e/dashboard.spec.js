@@ -2092,6 +2092,16 @@ test('PCA workflow uses rStats.js and stores its options in the Research Noteboo
   expect(record.options.multivariateScale).toBe(true);
   expect(record.result.kind).toBe('multivariate-pca');
   expect(record.result.plotData.layers.observations.length).toBeGreaterThan(1);
+
+  await page.locator('.notebook-inspector').getByRole('button', { name: 'Rerun this block' }).click();
+  await expect.poll(async () => {
+    const records = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook')));
+    return records[0]?.updatedAt || null;
+  }, { timeout: 30000 }).not.toBeNull();
+  const rerun = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  expect(rerun.options.multivariateMethod).toBe('pca');
+  expect(rerun.options.multivariateScale).toBe(true);
+  expect(rerun.result.plotData.layers.observations).toEqual(record.result.plotData.layers.observations);
 });
 
 test('hierarchical clustering exposes rStats.js linkage and distance options and plots a dendrogram', async ({ page }) => {
