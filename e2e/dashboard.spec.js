@@ -2165,3 +2165,29 @@ test('k-means exposes engine options, saves its random seed, and reproduces the 
   expect(replay.result.fit.cluster).toEqual(record.result.fit.cluster);
   expect(replay.result.fit.centers.values).toEqual(record.result.fit.centers.values);
 });
+
+test('MANOVA exposes response and predictor variables and renders all four engine test tables', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('MANOVA');
+  await page.locator('.sidebar .analysis-method').click();
+  await page.locator('#multivariate-method').selectOption('manova');
+  await page.locator('#manova-response-age').check();
+  await page.locator('#manova-response-score').check();
+  await page.locator('#manova-predictor-group').check();
+  await page.locator('#multivariate-manova-na').selectOption('omit');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Multivariate analysis of variance (MANOVA)', { timeout: 30000 });
+  await expect(page.locator('.manova-results')).toBeVisible();
+  await expect(page.locator('.manova-test')).toHaveCount(4);
+  await expect(page.locator('.manova-test').nth(0)).toContainText('Pillai');
+  await expect(page.locator('.manova-test').nth(1)).toContainText('Wilks');
+  await expect(page.locator('.manova-test').nth(2)).toContainText('Hotelling-Lawley');
+  await expect(page.locator('.manova-test').nth(3)).toContainText('Roy');
+  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  expect(record.options.multivariateMethod).toBe('manova');
+  expect(record.options.multivariateResponses).toEqual(expect.arrayContaining(['age', 'score']));
+  expect(record.options.multivariatePredictors).toContain('group');
+  expect(record.result.kind).toBe('multivariate-manova');
+  expect(record.result.summary.Pillai).toBeTruthy();
+  expect(record.result.summary.Wilks).toBeTruthy();
+});
