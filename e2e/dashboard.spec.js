@@ -1499,3 +1499,39 @@ test('current-engine comparison creates a new block and leaves the saved result 
   const afterNavigation = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook')));
   expect(afterNavigation.find((record) => record.id === original.id)).toEqual(original);
 });
+
+
+test('ETS simulation captures an automatic seed and reproduces intervals on rerun', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('exponential smoothing');
+  await page.locator('.sidebar').getByRole('button', { name: 'ETS forecasting', exact: true }).click();
+  await page.getByRole('button', { name: 'Load synthetic monthly ETS example' }).click();
+  await page.locator('#ets-model').selectOption('AAM');
+  await expect(page.locator('#ets-seed')).toHaveValue('');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('ETS(A,A,M)', { timeout: 30000 });
+
+  const notebook = page.locator('.notebook-inspector');
+  const original = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const seed = Number(original.options.etsSeed);
+  expect(Number.isInteger(seed)).toBe(true);
+  expect(seed).toBeGreaterThanOrEqual(0);
+  expect(seed).toBeLessThanOrEqual(2147483647);
+  expect(original.result.randomness).toEqual({
+    seed,
+    seedProvided: true,
+    simulationUsed: true,
+    generator: 'rStats.js',
+  });
+  const originalForecast = original.result.forecast;
+
+  await notebook.getByRole('button', { name: 'Rerun this block' }).click();
+  await expect.poll(async () => {
+    const records = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook')));
+    return records[0]?.updatedAt || null;
+  }, { timeout: 30000 }).not.toBeNull();
+  const rerun = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  expect(rerun.options.etsSeed).toBe(String(seed));
+  expect(rerun.result.randomness.seed).toBe(seed);
+  expect(rerun.result.forecast).toEqual(originalForecast);
+});
