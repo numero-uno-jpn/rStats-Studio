@@ -1686,3 +1686,17 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Pull Request workflow 49096695378: Node tests, production build and Playwright browser suite succeeded.
 - PR #1 remains Draft/open/unmerged; main remains untouched.
 - Next: inspect and improve structured nonparametric results (Wilcoxon rank-sum and Kruskal–Wallis), including sample accounting, post-hoc rows, confidence intervals when available, and GUI option validation. Then audit regression GUI exposure of lm options (weights, naAction, contrasts and levels) without hiding formula capabilities.
+
+
+## Phase 2.5 — structured nonparametric test results (2026-12-13)
+
+- Added a dedicated results panel for Wilcoxon rank-sum and Kruskal–Wallis analyses.
+- Both methods now show the named test statistic, statistic value, p-value and alternative hypothesis; Kruskal–Wallis also shows degrees of freedom.
+- When requested, Wilcoxon shows the Hodges–Lehmann location-shift estimate and the engine-reported confidence interval/achieved confidence level. No interval or estimate is shown when the engine did not return one.
+- Existing complete/missing/invalid row accounting, group counts, and post-hoc comparison tables remain intact; post-hoc warnings are surfaced.
+- Added the Hodges–Lehmann estimate label in all eight locales and browser assertions for both Wilcoxon and Kruskal–Wallis panels.
+- Code head: b05712a8c6b876ca0d6aa1c00301271493346c3d.
+- Push workflow 49097284184: Node tests, production build, Playwright suite, Pages artifact and GitHub Pages deployment succeeded.
+- Pull Request workflow 49097288353: Node tests, production build and Playwright suite succeeded.
+- PR #1 remains Draft/open/unmerged; main remains untouched.
+- Next: audit the remaining nonparametric GUI options against the rStats.js API, then expose the remaining linear-model options (weights, naAction, factor contrasts/levels) through GUI controls or formula syntax and test their notebook replay.
