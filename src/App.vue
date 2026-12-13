@@ -210,6 +210,7 @@ const anovaVarEqual = ref(false);
 const anovaPostHoc = ref('games-howell');
 const correlationMethod = ref('pearson');
 const regressionConfidence = ref(0.95);
+const regressionIntercept = ref(true);
 const correlationAlternative = ref('two.sided');
 const correlationConfidence = ref(0.95);
 const correlationExact = ref('auto');
@@ -249,6 +250,7 @@ const analysisOptionRefs = {
   groupVariable,
   predictorVariable,
   regressionConfidence,
+  regressionIntercept,
   survivalTimeVariable,
   survivalStatusVariable,
   survivalGroupVariable,
@@ -1669,7 +1671,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       } else {
         const confidenceLevel = Number(getOption('regressionConfidence'));
         if (!(confidenceLevel > 0 && confidenceLevel < 1)) throw new Error(t('regressionConfidenceInvalid'));
-        const values = rs.lm(y + ' ~ ' + x, data);
+        const values = rs.lm(y + ' ~ ' + x, data, { intercept: getOption('regressionIntercept') });
         const confidenceInterval = api.tests.confint(values, { level: confidenceLevel });
         const plotApi = await loadRStatsPlot();
         result = { kind: 'regression', values, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
@@ -3436,6 +3438,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="regression-confidence">{{ t('regressionConfidence') }}</label><input id="regression-confidence" v-model.number="regressionConfidence" type="number" min="0.001" max="0.999" step="any"></div>
+          <label class="checkbox-field"><input id="regression-intercept" v-model="regressionIntercept" type="checkbox"> {{ t('regressionIntercept') }}</label>
         </template>
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
         <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','stationarity','decomposition','tscv','forecast-comparison','spectral-analysis','ets','arima','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
