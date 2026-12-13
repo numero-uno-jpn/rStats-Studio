@@ -1786,3 +1786,17 @@ Next: verify CI for this survival comparison feature; then continue the remainin
 - Latest implementation checkpoint before this documentation update: `4fb2b8d4647cab330aea5face4fc52e1165e7609`; CI is pending.
 
 Next: verify CI, then add explicit `newdata` covariate profiles for `survfitCoxph`, audit all GUI options for `survfit` (including confidence type/level, estimator, robust variance, restricted mean and scale), and document that stratified `survdiff` is not exposed until the engine supports it. Continue with GLM after survival completeness.
+
+
+## Phase 2.13 — Full survfit option GUI and replay (2026-12-13)
+
+- Exposed the supported `survfit` estimator options: `stype`, `ctype`, `robust` (auto/true/false), `rmean`, `confType`, `confInt`, and `scale`.
+- Exposed optional start-time, subject-ID and case-weight variable selection; validates numeric start/weight variables, requires ID only with start time, rejects negative weights, and requires start < stop.
+- Group comparison is suppressed when start times or case weights are selected because the current `survdiff` API does not accept those options; the UI explains why rather than displaying a misleading unweighted test.
+- Advanced estimator/confidence controls are in a collapsible panel. All options are included in Notebook snapshots and restored on reload.
+- Survival median confidence-bound labels now show the selected confidence level; Cox-adjusted survival bounds do likewise.
+- Restricted-mean column is hidden when the selected fit does not return a finite restricted mean.
+- E2E coverage verifies non-default survfit options persist/reload, selected confidence level appears in labels, and weighted grouped analyses suppress the unsupported comparison.
+- Latest code/test checkpoint before this documentation update: `a1bf86962803ca3a560b8d2a8bdb6f3230c76a50`; CI pending.
+
+Next: verify CI, then add editable `newdata` profiles to Cox-adjusted survival curves, and complete survival family API-option/replay audit before moving to GLM.
