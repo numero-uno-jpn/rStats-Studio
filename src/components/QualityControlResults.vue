@@ -38,7 +38,7 @@ async function render() {
         Plot.line(limits, { x: 'x', y: 'ucl', stroke: 'currentColor', strokeDasharray: '4,4' }),
         Plot.line(limits, { x: 'x', y: 'center', stroke: 'currentColor' }),
         Plot.line(limits, { x: 'x', y: 'lcl', stroke: 'currentColor', strokeDasharray: '4,4' }),
-        Plot.dot(props.plotData.layers.points, { x: 'x', y: 'y', fill: 'status', r: 4, title: 'label' }),
+        Plot.dot(props.plotData.layers.points, { x: 'x', y: 'y', fill: 'status', stroke: 'phase', r: 4, title: 'label' }),
       ];
     } else if (props.chartType === 'cusum') {
       marks = [
