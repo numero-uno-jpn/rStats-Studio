@@ -50,6 +50,84 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
     throw new TypeError('A valid dataset is required.');
   }
 
+  if (options.method === 'lda') {
+    const grouping = dataset.variables.find((variable) => variable.id === options.grouping);
+    const predictors = (options.ldaPredictors || []).map((id) => dataset.variables.find((variable) => variable.id === id)).filter(Boolean);
+    if (!grouping) throw new RangeError('Select a class/grouping variable for LDA.');
+    if (!['factor', 'text', 'boolean', 'integer', 'number'].includes(grouping.type)) {
+      throw new TypeError('The LDA grouping variable must be categorical.');
+    }
+    if (!predictors.length) throw new RangeError('Select at least one numeric LDA predictor.');
+    if (predictors.some((variable) => !['number', 'integer'].includes(variable.type))) {
+      throw new TypeError('All LDA predictors must be numeric.');
+    }
+    if (predictors.some((variable) => variable.id === grouping.id)) {
+      throw new RangeError('The grouping variable cannot also be an LDA predictor.');
+    }
+    const data = toAnalysisData(dataset);
+    const groupingKey = data.keyFor(grouping.id);
+    const predictorKeys = predictors.map((variable) => data.keyFor(variable.id));
+    const formula = groupingKey + ' ~ ' + predictorKeys.join(' + ');
+    const tol = parseOptionalNumber(options.ldaTol, 'LDA tolerance');
+    if (tol !== undefined && !(tol > 0)) throw new RangeError('LDA tolerance must be greater than zero.');
+    const prior = parseMembers(options.ldaPrior);
+    const fitOptions = {
+      naAction: options.ldaNaAction || 'omit',
+      ...(tol === undefined ? {} : { tol }),
+      ...(prior === undefined ? {} : { prior }),
+    };
+    const fit = multivariate.lda(formula, data.data, fitOptions);
+    const dimen = options.ldaDimen === '' || options.ldaDimen === null || options.ldaDimen === undefined
+      ? undefined : Number(options.ldaDimen);
+    if (dimen !== undefined && (!Number.isInteger(dimen) || dimen < 1)) {
+      throw new RangeError('LDA score dimensions must be a positive integer.');
+    }
+    const prediction = multivariate.ldaPredict(fit, dimen === undefined ? {} : { dimen });
+    const cv = options.ldaCV === true
+      ? multivariate.lda(formula, data.data, { ...fitOptions, CV: true })
+      : null;
+    const omittedRows = fit.naAction?.omitted?.length || 0;
+    const classColumn = dataset.rows.map((row) => row[grouping.name] == null ? null : String(row[grouping.name]));
+    const retainedIndices = fit.naAction?.omitted
+      ? dataset.rows.map((_, index) => index).filter((index) => !fit.naAction.omitted.includes(index))
+      : dataset.rows.map((_, index) => index);
+    const scoreColumns = prediction.x.cols || [];
+    const scoreRows = prediction.x.values.map((values, index) => ({
+      observation: index + 1,
+      label: String(dataset.rows[retainedIndices[index]]?.__rowId ?? index + 1),
+      group: classColumn[retainedIndices[index]] ?? '',
+      predicted: prediction.class[index] ?? '',
+      scores: values,
+      x: values[0] ?? 0,
+      y: values[1] ?? 0,
+    }));
+    const posteriorRows = prediction.posterior.values.map((values, index) => ({
+      observation: index + 1,
+      label: scoreRows[index]?.label ?? String(index + 1),
+      predicted: prediction.class[index] ?? '',
+      probabilities: values,
+      ...Object.fromEntries((prediction.posterior.cols || []).map((name, column) => [name, values[column]])),
+    }));
+    return {
+      kind: 'multivariate-lda',
+      fit,
+      prediction,
+      cv,
+      formula,
+      displayFormula: (grouping.label || grouping.name) + ' ~ ' + predictors.map((variable) => variable.label || variable.name).join(' + '),
+      nObs: fit.N,
+      nInput: dataset.rows.length,
+      omittedRows,
+      groupingName: grouping.label || grouping.name,
+      predictorNames: predictors.map((variable) => variable.label || variable.name),
+      classNames: fit.lev,
+      scoreColumns,
+      plotData: { scores: scoreRows, posterior: posteriorRows, meta: { xLabel: scoreColumns[0] || 'LD1', yLabel: scoreColumns[1] || '' } },
+      options: { grouping: options.grouping, ldaPredictors: options.ldaPredictors, tol, prior, naAction: fitOptions.naAction, dimen, CV: options.ldaCV === true },
+      warnings: [...(fit.warnings || []), ...(cv?.warnings || [])],
+    };
+  }
+
   if (options.method === 'manova') {
     const responses = (options.responses || []).map((id) => dataset.variables.find((variable) => variable.id === id)).filter(Boolean);
     const predictors = (options.predictors || []).map((id) => dataset.variables.find((variable) => variable.id === id)).filter(Boolean);
