@@ -922,7 +922,7 @@ AnalysisBlock {
 ## 18. バージョン付きプロジェクトファイル
 
 - プロジェクトの完全なJSONスナップショットは、固定のformat識別子 `rstats-studio-project` と整数の `schemaVersion` を持つ。
-- schema v1 は `software`、`preferences`、`dataset`、`notebook`、`exportedAt` を含む。データセットのrevision、変数ID、行ID、型・尺度・値、Notebookの解析設定・結果・注記・順序・provenanceを保持する。
+- schema v1 は `software`、`preferences`、`dataset`、`notebook`、`datasetHistory`、`exportedAt` を含む。データセットのrevision、変数ID、行ID、型・尺度・値、Notebookの解析設定・結果・注記・順序・provenance、最大30段階のUndo/Redo用データ状態を保持する。
 - `dataset` と `notebook` は独立した完全コピーとして保存する。プロジェクトファイルの読み込みで、CSVのように型・ID・解析結果を再推定してはならない。
 - 旧形式（schema envelope のない従来のローカル保存データ）は v1 に移行する。旧データに行ID・変数IDがない場合は、決定的なlegacy IDを付与する。
 - 未知の将来schemaは明示的に拒否する。読み込み失敗時に既存のプロジェクトやlocalStorageデータを破棄してはならない。
