@@ -14,6 +14,8 @@ const props = defineProps({
   confLevel: { type: Number, default: null },
   showRiskTable: { type: Boolean, default: true },
   showSummaryCounts: { type: Boolean, default: true },
+  showSummaryTable: { type: Boolean, default: true },
+  showConfidenceBand: { type: Boolean, default: true },
 });
 const host = ref(null);
 let plotModule = null;
@@ -50,12 +52,12 @@ async function render() {
     const Plot = plotModule;
     const layers = props.plotData.layers;
     const marks = [];
-    if (props.fun !== 'cumhaz') {
+    if (props.showConfidenceBand && props.fun !== 'cumhaz') {
       marks.push(Plot.areaY(layers.steps, { x: 'x', y1: 'ymin', y2: 'ymax', z: 'group', fill: 'group', fillOpacity: 0.14, curve: 'step-after' }));
     }
     marks.push(
       Plot.line(layers.steps, { x: 'x', y: 'y', stroke: 'group', curve: 'step-after' }),
-      Plot.dot(layers.censor, { x: 'x', y: 'y', stroke: 'group', symbol: 'cross', title: (d) => d.group + ': ' + d.n + ' censored' }),
+      Plot.dot(layers.censor || [], { x: 'x', y: 'y', stroke: 'group', symbol: 'cross', title: (d) => d.group + ': ' + d.n + ' censored' }),
     );
     const svg = Plot.plot({
       width: Math.max(280, Math.floor(host.value.clientWidth || 720)),
@@ -94,7 +96,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
       <span v-if="showCensorHint">{{ t('censorMarksHint') }}</span>
     </div>
     <div ref="host" class="survival-plot-host"></div>
-    <section class="survival-summary-section" aria-labelledby="survival-summary-title">
+    <section v-if="showSummaryTable" class="survival-summary-section" aria-labelledby="survival-summary-title">
       <h4 id="survival-summary-title">{{ t(summaryTitleKey) }}</h4>
       <div class="survival-summary-table-wrap">
         <table class="survival-summary-table">
