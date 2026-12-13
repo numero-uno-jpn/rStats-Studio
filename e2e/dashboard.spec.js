@@ -1442,9 +1442,9 @@ test('stale Notebook results retain their exact original input snapshot for repr
   await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
   await page.getByRole('button', { name: /Add row/ }).click();
   await expect(page.locator('.workspace-card')).toContainText('25 rows');
-  await expect(notebook.locator('.notebook-stale')).toHaveCount(1);
 
   await page.locator('.sidebar').getByRole('button', { name: 'T-tests' }).click();
+  await expect(notebook.locator('.notebook-stale')).toHaveCount(1);
   await notebook.locator('.notebook-block-open').first().click();
   await expect(page.locator('.stale-banner')).toBeVisible();
   const [download] = await Promise.all([
