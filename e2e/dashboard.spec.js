@@ -1995,7 +1995,7 @@ test('ordinal logistic regression renders rStats.js category probability curves 
   await page.getByRole('searchbox').fill('linear model');
   await page.locator('.sidebar').getByRole('button', { name: 'Regression', exact: true }).click();
   await page.locator('#regression-model-type').selectOption('ordinal');
-  await page.locator('#ordinal-response').selectOption('group');
+  await page.locator('#ordinal-response').selectOption('severity');
   await page.locator('#ordinal-predictors').selectOption(['age','score']);
   await page.locator('#ordinal-method').selectOption('logistic');
   await page.locator('#ordinal-plot-variable').selectOption('age');
@@ -2007,10 +2007,10 @@ test('ordinal logistic regression renders rStats.js category probability curves 
   await expect(panel.locator('.manova-table tbody tr').first()).toBeVisible();
   const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
   expect(record.options.regressionModelType).toBe('ordinal');
-  expect(record.options.ordinalResponseVariable).toBe('group');
+  expect(record.options.ordinalResponseVariable).toBe('severity');
   expect(record.options.ordinalMethod).toBe('logistic');
   expect(record.result.kind).toBe('ordinal-regression');
-  expect(record.result.fit.model.responseLevels.length).toBeGreaterThanOrEqual(2);
+  expect(record.result.fit.model.responseLevels.length).toBeGreaterThanOrEqual(3);
   expect(record.result.plotData.layers.curves.length).toBeGreaterThan(0);
   const original = record.result.plotData.layers.curves;
   await page.locator('.notebook-inspector').getByRole('button', { name: 'Rerun this block' }).click();
