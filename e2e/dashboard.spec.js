@@ -1636,6 +1636,14 @@ test('simple regression renders coefficient inference and fit statistics', async
   await page.locator('#locale-select').selectOption('ja');
   await expect(panel).toContainText('決定係数（R²）');
   await expect(panel).toContainText('残差標準誤差');
+
+  await page.locator('#regression-formula').fill('v4 ~ v3 + factor(v2)');
+  await expect(page.locator('#regression-intercept')).toBeDisabled();
+  await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
+  await expect(panel.locator('.regression-coefficients-table tbody tr')).toHaveCount(3, { timeout: 15000 });
+  const formulaRecord = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  expect(formulaRecord.options.regressionFormula).toBe('v4 ~ v3 + factor(v2)');
+  expect(formulaRecord.result.formula).toBe('v4 ~ v3 + factor(v2)');
 });
 
 test('ETS simulation captures an automatic seed and reproduces intervals on rerun', async ({ page }) => {
