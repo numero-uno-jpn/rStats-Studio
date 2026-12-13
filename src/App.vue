@@ -34,6 +34,7 @@ import { formatPValue } from './services/statistical-format.js';
 import { fitCommonDistributions } from './services/distribution-fit.js';
 import { runTTestAnalysis } from './services/ttest-analysis.js';
 import { runAnovaAnalysis } from './services/anova-analysis.js';
+import { runCorrelationAnalysis } from './services/correlation-analysis.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 import { duplicateNotebookBlock as duplicateBlock, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
 import { createAnalysisDependencies, diffVariableMetadata, diffWorksheetRows, markAffectedNotebookBlocksStale, mergeRecalculationQueue } from './services/analysis-dependencies.js';
@@ -199,6 +200,11 @@ const ttestAlternative = ref('two.sided');
 const ttestConfidence = ref(0.95);
 const anovaVarEqual = ref(false);
 const anovaPostHoc = ref('games-howell');
+const correlationMethod = ref('pearson');
+const correlationAlternative = ref('two.sided');
+const correlationConfidence = ref(0.95);
+const correlationExact = ref('auto');
+const correlationContinuity = ref(false);
 watch(anovaVarEqual, (equal) => { if (!equal && anovaPostHoc.value === 'tukey') anovaPostHoc.value = 'games-howell'; });
 const analysisResult = ref(null);
 const analysisHistory = ref([]);
@@ -449,6 +455,11 @@ const analysisOptionRefs = {
   ttestConfidence,
   anovaVarEqual,
   anovaPostHoc,
+  correlationMethod,
+  correlationAlternative,
+  correlationConfidence,
+  correlationExact,
+  correlationContinuity,
 };
 let summaryRequest = 0;
 let analysisExecutionSequence = 0;
@@ -1451,8 +1462,29 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
       const y = keyFor(outcome.id);
       const x = keyFor(predictor.id);
       if (executionSection === 'correlation') {
-        const values = api.tests.corTest('~ ' + x + ' + ' + y, data);
-        result = { kind: 'formatted', values, detail: t('correlation'), formatted: api.formatResult(values, locale.value) };
+        const correlation = runCorrelationAnalysis({
+          firstValues: executionDataset.rows.map((row) => row[outcome.name]),
+          secondValues: executionDataset.rows.map((row) => row[predictor.name]),
+          method: getOption('correlationMethod'),
+          alternative: getOption('correlationAlternative'),
+          confLevel: getOption('correlationConfidence'),
+          exact: getOption('correlationExact') === 'auto' ? undefined : getOption('correlationExact') === 'exact',
+          continuity: getOption('correlationContinuity'),
+        }, api.tests.corTest);
+        result = {
+          kind: 'formatted',
+          values: correlation.values,
+          detail: t('correlation'),
+          formatted: api.formatResult(correlation.values, locale.value),
+          correlationInfo: {
+            method: correlation.method,
+            alternative: correlation.alternative,
+            exact: correlation.exact,
+            continuity: correlation.continuity,
+            confLevel: correlation.confLevel,
+            ...correlation.sampleInfo,
+          },
+        };
       } else {
         const values = rs.lm(y + ' ~ ' + x, data);
         const plotApi = await loadRStatsPlot();
@@ -3094,7 +3126,19 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <div class="form-field"><label for="survival-group-variable">{{ t('survivalGroup') }}</label><select id="survival-group-variable" v-model="survivalGroupVariable"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="survival-function">{{ t('survivalFunction') }}</label><select id="survival-function" v-model="survivalFun"><option value="surv">{{ t('survivalProbability') }}</option><option value="event">{{ t('cumulativeIncidence') }}</option><option value="cumhaz">{{ t('cumulativeHazard') }}</option><option value="cloglog">{{ t('cloglog') }}</option></select></div>
         </template>
-        <template v-else-if="['correlation','regression'].includes(section)">
+        <template v-else-if="section==='correlation'">
+          <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="correlation-method">{{ t('correlationMethod') }}</label><select id="correlation-method" v-model="correlationMethod"><option value="pearson">{{ t('correlationPearson') }}</option><option value="spearman">{{ t('correlationSpearman') }}</option><option value="kendall">{{ t('correlationKendall') }}</option></select></div>
+          <div class="form-field"><label for="correlation-alternative">{{ t('ttestAlternative') }}</label><select id="correlation-alternative" v-model="correlationAlternative"><option value="two.sided">{{ t('ttestTwoSided') }}</option><option value="less">{{ t('ttestLess') }}</option><option value="greater">{{ t('ttestGreater') }}</option></select></div>
+          <div v-if="correlationMethod==='pearson'" class="form-field"><label for="correlation-confidence">{{ t('ttestConfidence') }}</label><select id="correlation-confidence" v-model.number="correlationConfidence"><option :value="0.90">90%</option><option :value="0.95">95%</option><option :value="0.99">99%</option></select></div>
+          <template v-else>
+            <div class="form-field"><label for="correlation-exact">{{ t('correlationExact') }}</label><select id="correlation-exact" v-model="correlationExact"><option value="auto">{{ t('correlationExactAuto') }}</option><option value="exact">{{ t('correlationExactYes') }}</option><option value="approximate">{{ t('correlationExactNo') }}</option></select></div>
+            <label class="checkbox-field"><input v-model="correlationContinuity" type="checkbox"> {{ t('correlationContinuity') }}</label>
+          </template>
+          <p class="field-hint">{{ t(correlationMethod==='pearson' ? 'correlationPearsonHint' : correlationMethod==='spearman' ? 'correlationSpearmanHint' : 'correlationKendallHint') }}</p>
+        </template>
+        <template v-else-if="section==='regression'">
           <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
         </template>
@@ -3117,6 +3161,11 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <table class="distribution-fit-table"><thead><tr><th>{{ t('group') }}</th><th>{{ t('n') }}</th><th>{{ t('mean') }}</th><th>{{ t('sd') }}</th></tr></thead>
               <tbody><tr v-for="item in analysisResult.result.groupSummary" :key="item.group"><th scope="row">{{ item.group }}</th><td>{{ item.n }}</td><td>{{ formatNumber(item.mean) }}</td><td>{{ formatNumber(item.sd) }}</td></tr></tbody>
             </table>
+          </section>
+          <section v-if="analysisResult.result.correlationInfo" class="ttest-info-panel">
+            <strong>{{ t('correlationSampleInfo') }}</strong>
+            <p>{{ t('correlationMethod') }}: {{ t(analysisResult.result.correlationInfo.method==='pearson' ? 'correlationPearson' : analysisResult.result.correlationInfo.method==='spearman' ? 'correlationSpearman' : 'correlationKendall') }} · {{ t('correlationCompletePairs') }}: {{ analysisResult.result.correlationInfo.completePairs }} / {{ analysisResult.result.correlationInfo.totalPairs }}</p>
+            <p>{{ t('correlationMissingPairs') }}: {{ analysisResult.result.correlationInfo.missingPairs }} · {{ t('correlationInvalidPairs') }}: {{ analysisResult.result.correlationInfo.invalidPairs }}</p>
           </section>
           <section v-if="analysisResult.result.kind==='anova' && analysisResult.result.pairwise.length" class="distribution-fit-panel">
             <h3>{{ t('anovaPairwise') }}</h3>
