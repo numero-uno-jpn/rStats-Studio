@@ -1574,3 +1574,12 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Added localized SVG/PNG export labels and a localized PNG conversion error across all eight supported locales.
 - E2E checks the PNG download name and PNG file signature after generating a chart. The existing SVG download remains available.
 - Next: verify the full CI on the export branch, then implement a print-friendly analysis report and browser Save as PDF workflow. PDF generation should not claim tagged-PDF accessibility unless actually verified.
+
+
+## Phase 6.10 — print-ready analysis report (2026-12-13)
+
+- Added a Print / Save PDF action to the current analysis result. It invokes the browser print dialog; users can select Save as PDF in the browser. No server-side or proprietary PDF generator is introduced.
+- Print stylesheet isolates the results panel, hides navigation and interactive controls, removes screen-only card chrome, preserves readable preformatted output and provenance, and applies print margins and table/chart break rules.
+- Eight locales have localized action labels. E2E mocks window.print and verifies the print media visibility contract.
+- This is a browser-generated PDF workflow; tagged-PDF, PDF/UA, and accessibility conformance are not claimed.
+- Next: verify all latest CI jobs and Pages deployment, then inspect multi-page chart/table pagination and add print preview refinements if needed.

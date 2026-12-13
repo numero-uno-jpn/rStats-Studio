@@ -2752,6 +2752,7 @@ function downloadResults() {
   URL.revokeObjectURL(url);
 }
 function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[locale.value] ?? analysisResult.value.result.formatted ?? '');}
+function printResults(){window.print();}
 onMounted(()=>{document.documentElement.lang=locale.value;window.addEventListener('keydown',handleDatasetHistoryShortcut);loadLocal();try{const saved=localStorage.getItem('rStatsStudioNotebook');if(saved&&!analysisHistory.value.length){const parsed=JSON.parse(saved);if(Array.isArray(parsed))analysisHistory.value=parsed;}}catch{/* Ignore malformed optional notebook cache. */}analysisHistory.value=analysisHistory.value.map((record)=>record.status==='running'?{...record,status:record.statusBeforeRun||'stale',statusBeforeRun:null,errorMessage:null}:record);if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);enqueueNotebookRecalculations(analysisHistory.value.filter((record)=>record.status==='stale'&&!record.fixed&&record.datasetId===dataset.value.id).map((record)=>record.id));refreshSelectedSummary();});
 onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistoryShortcut));
 </script>
@@ -3415,7 +3416,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
         <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!['descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','stationarity','decomposition','tscv','forecast-comparison','spectral-analysis','ets','arima','network-meta','frequencies','survival','coxph'].includes(section)" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
       </aside>
       <div class="results-card">
-        <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button></div></div>
+        <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button><button class="button button-secondary" @click="printResults">{{ t('printResults') }}</button></div></div>
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div><div v-else-if="analysisResult?.status==='error' && analysisResult.errorMessage" class="error-banner" role="alert">{{ analysisResult.errorMessage }}</div>
         <template v-if="analysisResult">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>

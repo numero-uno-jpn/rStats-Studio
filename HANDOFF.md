@@ -1743,3 +1743,11 @@ Do not merge PR #1 or push to `main`.
 - Eight locales have both export labels and the PNG fallback error message.
 - Browser test verifies PNG signature and suggested filename. CI confirmation is required after commit.
 - Next: print-oriented report layout and browser Print / Save as PDF workflow; do not claim PDF/UA or tagged-PDF compliance without a separate validation.
+
+
+## Phase 6.10 — print / Save as PDF
+
+- Added a localized Print / Save PDF button to the current analysis result panel. It opens the browser print dialog; PDF output uses the browser's Save as PDF destination.
+- Print CSS hides application chrome and controls and prints only the current results card, including result text, provenance, tables and inline SVG charts.
+- E2E checks the print action and print-media visibility. The browser-generated PDF is not claimed to be tagged, PDF/UA, or otherwise certified accessible.
+- Next: validate latest Push/PR CI and Pages deployment; then inspect page breaks with long results and multi-page tables/charts.

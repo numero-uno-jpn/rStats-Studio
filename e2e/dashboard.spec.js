@@ -235,6 +235,16 @@ test('analysis results preserve native localized rStats.js formatter output', as
   await expect(provenance).toContainText('Locale: en');
   await expect(provenance).toContainText('Dataset revision');
   await expect(provenance).toContainText('Run timestamp');
+  await page.evaluate(() => {
+    window.__printRequested = false;
+    window.print = () => { window.__printRequested = true; };
+  });
+  await page.getByRole('button', { name: 'Print / Save PDF' }).click();
+  expect(await page.evaluate(() => window.__printRequested)).toBe(true);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.sidebar')).toHaveCSS('visibility', 'hidden');
+  await expect(page.locator('.results-card')).toHaveCSS('visibility', 'visible');
+  await page.emulateMedia({ media: 'screen' });
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Download' }).click(),
