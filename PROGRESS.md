@@ -1462,3 +1462,11 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Added project round-trip assertions that Notebook input snapshots survive `.rstatsproj` serialization and import.
 - Latest code/test commit: `49fe36d88d050ea49063dc68e4eed45c0b684dbf`.
 - On this commit, Node tests, API metadata checks, Vite build and dist check passed in push workflow `49074183567`; Playwright browser tests are still running. PR workflow `49074186746` is also running. Check these exact runs before proceeding.
+
+### Phase 6.3 — validation completed
+
+- Push workflow `49074183567`: npm tests, API metadata check, Vite build, dist check, all Playwright browser tests, and Pages artifact upload passed. The deploy job was cancelled after the subsequent documentation-only push; no application-code failure occurred.
+- PR workflow `49074186746`: npm tests, API metadata check, Vite build, and all Playwright browser tests passed.
+- Project round-trip tests verify Notebook input snapshots survive; fixed-result E2E confirms the original 24-row input snapshot is exported after the live worksheet is expanded to 25 rows.
+- Latest code/test head remains `49fe36d88d050ea49063dc68e4eed45c0b684dbf`; latest documentation head is `c29dca95deaee58c69f2e000706f69aafd0bf2d4`.
+- Phase 6.3 immutable input snapshot capture is verified. Continue with current-engine rerun comparison.
