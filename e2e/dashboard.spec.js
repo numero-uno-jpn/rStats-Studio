@@ -736,6 +736,7 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   const adjusted = page.locator('.survival-plot');
   await expect(adjusted).toBeVisible();
   await expect(adjusted).toContainText('Adjusted survival curve at mean covariates');
+  await expect(adjusted.locator('.survival-summary-table')).toContainText('Median lower CI (95%)');
   const adjustedHost = adjusted.locator('.survival-plot-host');
   await expect.poll(async () => (await adjustedHost.getAttribute('data-rendered')) || (await adjustedHost.getAttribute('data-render-error'))).toBe('true');
   await expect(adjustedHost.locator('svg').last()).toHaveAttribute('role', 'img');
@@ -763,6 +764,7 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await page.locator('#survival-scale').fill('365.25');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Survival fit summary', { timeout: 15000 });
+  await expect(page.locator('.survival-summary-table')).toContainText('Median lower CI (90%)');
   await expect.poll(() => page.evaluate(() => {
     const records = JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]');
     return records[0]?.options?.survivalFun + ':' + records[0]?.options?.survivalRho;
