@@ -1312,3 +1312,9 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Next: inspect diagnostic last-state output. Compare Notebook record dataset ID with current dataset ID. If unequal, trace accidental dataset identity replacement; if equal, instrument queue pending/running/active/analysisStatus values and fix the queue. Do not weaken the cross-dataset replay protection.
 - After queue E2E passes, finish t-test validation and implement one-way ANOVA using rStats.js v1.44.0 `onewayTest` (Welch default) with `gamesHowellTest` (Games–Howell default post-hoc), retaining an explicit classical equal-variance path.
 - PR #1 remains Draft/open/unmerged. No `main` push or merge.
+
+
+## Notebook diagnostic capture refinement — 2026-12-13
+
+- The previous diagnostic helper did not capture the last state because the Playwright test timeout and inner poll timeout were both 30 seconds. Reduced the inner poll to 10 seconds and added a post-timeout DOM/localStorage snapshot (dataset ID, record ID/status/stale revision, stored Notebook records).
+- Code commit: `25b5a4bdfc217453c60375610d5c4e6a25243fa1`. Latest push CI run `49049953403` was still in progress. Check for `Notebook diagnostics:` in the final log before the next code change.
