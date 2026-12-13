@@ -94,8 +94,12 @@ export function runTTestAnalysis({
     if (first.clean.length < 1 || second.clean.length < 1) {
       throw new RangeError('An independent t-test requires valid observations in both groups.');
     }
-    if (first.clean.length < 2 || second.clean.length < 2) {
-      throw new RangeError('The selected independent t-test requires more observations in each group.');
+    if (varEqual) {
+      if (first.clean.length + second.clean.length < 3) {
+        throw new RangeError('A pooled Student t-test requires at least three valid observations in total.');
+      }
+    } else if (first.clean.length < 2 || second.clean.length < 2) {
+      throw new RangeError('A Welch t-test requires at least two valid observations in each group.');
     }
     const values = tTest(first.clean, second.clean, {
       varEqual: Boolean(varEqual),
