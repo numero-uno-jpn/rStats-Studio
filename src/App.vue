@@ -666,6 +666,37 @@ function describeDatasetChange(entry) {
   if (summary.columnOrderChanged) parts.push(notebookCopy.value.columnOrderChanged);
   return parts.join(' · ') || notebookCopy.value.dataChanged;
 }
+function describeAuditAction(entry) {
+  const keys = {
+    edit: 'auditActionEdit', replace: 'auditActionReplace', 'data-import': 'auditActionImport',
+    undo: 'auditActionUndo', redo: 'auditActionRedo', 'project-import': 'auditActionProjectImport',
+  };
+  return t(keys[entry.action] || 'auditActionEdit');
+}
+function formatAuditValue(value) {
+  if (value && typeof value === 'object' && value.__auditType === 'undefined') return t('missing');
+  if (value && typeof value === 'object' && value.__auditType === 'number') return value.value;
+  if (typeof value === 'string') return value;
+  const serialized = JSON.stringify(value);
+  if (serialized === undefined) return '—';
+  return serialized.length > 120 ? serialized.slice(0, 117) + '…' : serialized;
+}
+function describeAuditChange(change) {
+  const keys = {
+    cell: 'auditChangeCell', 'row-added': 'auditChangeRowAdded', 'row-removed': 'auditChangeRowRemoved',
+    'column-added': 'auditChangeColumnAdded', 'column-removed': 'auditChangeColumnRemoved',
+    'variable-metadata': 'auditChangeVariableMetadata', 'row-order': 'auditChangeRowOrder',
+    'column-order': 'auditChangeColumnOrder', 'dataset-replaced': 'auditChangeDatasetReplaced',
+    unclassified: 'auditChangeUnclassified',
+  };
+  const label = t(keys[change.type] || 'auditChangeUnclassified');
+  if (change.type === 'cell') return `${label} · ${change.variableName} (${change.rowId}): ${formatAuditValue(change.before)} → ${formatAuditValue(change.after)}`;
+  if (change.type === 'variable-metadata') return `${label} · ${change.variableName} / ${change.field}: ${formatAuditValue(change.before)} → ${formatAuditValue(change.after)}`;
+  if (change.type === 'row-added' || change.type === 'row-removed') return `${label} · ${change.rowId}`;
+  if (change.type === 'column-added' || change.type === 'column-removed') return `${label} · ${change.variableName} · ${change.valueCount} ${t('rows')}`;
+  if (change.type === 'dataset-replaced') return `${label} · ${change.before?.name || '—'} → ${change.after?.name || '—'}`;
+  return label;
+}
 function undoDatasetEdit() {
   const transition = undoDatasetChange(datasetHistory.value);
   if (!transition.dataset) return;
@@ -2777,6 +2808,22 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
         <ol><li v-for="(entry,index) in datasetHistory.redo.slice().reverse().slice(0,10)" :key="'r-'+index">
           <time>{{ formatDate(entry.timestamp) }}</time><span>{{ describeDatasetChange(entry) }}</span>
         </li></ol>
+      </div>
+      <div class="dataset-audit-section">
+        <h4>{{ t('datasetAuditTitle') }}</h4>
+        <p class="dataset-audit-disclaimer">{{ t('datasetAuditDescription') }}</p>
+        <p v-if="!datasetAudit.length" class="empty-state">{{ t('noDatasetAudit') }}</p>
+        <ol v-else class="dataset-audit-list">
+          <li v-for="entry in datasetAudit.slice().reverse().slice(0,20)" :key="entry.id">
+            <div class="dataset-audit-meta"><time>{{ formatDate(entry.timestamp) }}</time><strong>{{ describeAuditAction(entry) }}</strong><span>{{ entry.totalChanges }} {{ t('auditChanges') }}</span></div>
+            <p>{{ describeDatasetChange({ summary: entry.summary }) }}</p>
+            <details v-if="entry.changes.length">
+              <summary>{{ t('auditViewDetails') }}</summary>
+              <ul><li v-for="(change,index) in entry.changes.slice(0,20)" :key="entry.id+'-'+index">{{ describeAuditChange(change) }}</li></ul>
+              <p v-if="entry.truncated" class="dataset-audit-truncated">{{ t('auditTruncated') }}</p>
+            </details>
+          </li>
+        </ol>
       </div>
     </section>
     <div class="page-heading">
