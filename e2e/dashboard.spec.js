@@ -746,6 +746,8 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await page.locator('label.checkbox-field').filter({ hasText: 'Include global proportional-hazards test' }).locator('input').uncheck();
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Cox model summary', { timeout: 15000 });
+  await expect(page.locator('.cox-forest-table')).toContainText('Lower CI (90%)');
+  await expect(page.locator('.cox-forest-table')).toContainText('Upper CI (90%)');
   await expect.poll(() => page.evaluate(() => {
     const records = JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]');
     return records[0]?.options?.coxTies;
