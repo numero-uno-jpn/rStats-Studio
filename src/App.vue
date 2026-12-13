@@ -4250,14 +4250,6 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <label class="checkbox-field"><input v-model="multivariateUpper" type="checkbox"> {{ t('multivariateUpper') }}</label>
             <label class="checkbox-field"><input v-model="multivariateSilhouette" type="checkbox"> {{ t('multivariateSilhouette') }}</label>
           </template>
-          <template v-else>
-            <fieldset class="form-field"><legend>{{ t('multivariateResponses') }}</legend><label v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :for="'manova-response-' + v.id" class="checkbox-field"><input :id="'manova-response-' + v.id" v-model="multivariateResponses" type="checkbox" :value="v.id"> {{ v.label || v.name }}</label></fieldset>
-            <fieldset class="form-field"><legend>{{ t('multivariatePredictors') }}</legend><label v-for="v in dataset.variables.filter(v => !multivariateResponses.includes(v.id) && v.role !== 'id')" :key="v.id" :for="'manova-predictor-' + v.id" class="checkbox-field"><input :id="'manova-predictor-' + v.id" v-model="multivariatePredictors" type="checkbox" :value="v.id"> {{ v.label || v.name }}</label></fieldset>
-            <div class="form-field"><label for="multivariate-manova-tol">{{ t('multivariateManovaTolerance') }}</label><input id="multivariate-manova-tol" v-model="multivariateManovaTol" type="number" min="0" step="any"></div>
-            <div class="form-field"><label for="multivariate-manova-na">{{ t('multivariateManovaNaAction') }}</label><select id="multivariate-manova-na" v-model="multivariateManovaNaAction"><option value="omit">omit</option><option value="exclude">exclude</option><option value="fail">fail</option></select></div>
-            <label class="checkbox-field"><input v-model="multivariateManovaIntercept" type="checkbox"> {{ t('multivariateManovaIntercept') }}</label>
-            <p class="form-hint">{{ t('multivariateManovaHint') }}</p>
-          </template>
           <template v-else-if="multivariateMethod==='kmeans'">
             <div class="form-grid two-columns">
               <div class="form-field"><label for="multivariate-kmeans-centers">{{ t('multivariateKmeansCenters') }}</label><input id="multivariate-kmeans-centers" v-model.number="multivariateKmeansCenters" type="number" min="1" step="1"></div>
@@ -4275,6 +4267,15 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <div class="form-field"><label for="multivariate-label-variable">{{ t('multivariateLabelVariable') }}</label><select id="multivariate-label-variable" v-model="multivariateLabelVariable"><option value="">{{ t('automatic') }}</option><option v-for="v in dataset.variables.filter(v => !multivariateVariables.includes(v.id))" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
             <label class="checkbox-field"><input v-model="multivariateSilhouette" type="checkbox"> {{ t('multivariateSilhouette') }}</label>
           </template>
+<template v-else>
+            <fieldset class="form-field"><legend>{{ t('multivariateResponses') }}</legend><label v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :for="'manova-response-' + v.id" class="checkbox-field"><input :id="'manova-response-' + v.id" v-model="multivariateResponses" type="checkbox" :value="v.id"> {{ v.label || v.name }}</label></fieldset>
+            <fieldset class="form-field"><legend>{{ t('multivariatePredictors') }}</legend><label v-for="v in dataset.variables.filter(v => !multivariateResponses.includes(v.id) && v.role !== 'id')" :key="v.id" :for="'manova-predictor-' + v.id" class="checkbox-field"><input :id="'manova-predictor-' + v.id" v-model="multivariatePredictors" type="checkbox" :value="v.id"> {{ v.label || v.name }}</label></fieldset>
+            <div class="form-field"><label for="multivariate-manova-tol">{{ t('multivariateManovaTolerance') }}</label><input id="multivariate-manova-tol" v-model="multivariateManovaTol" type="number" min="0" step="any"></div>
+            <div class="form-field"><label for="multivariate-manova-na">{{ t('multivariateManovaNaAction') }}</label><select id="multivariate-manova-na" v-model="multivariateManovaNaAction"><option value="omit">omit</option><option value="exclude">exclude</option><option value="fail">fail</option></select></div>
+            <label class="checkbox-field"><input v-model="multivariateManovaIntercept" type="checkbox"> {{ t('multivariateManovaIntercept') }}</label>
+            <p class="form-hint">{{ t('multivariateManovaHint') }}</p>
+          </template>
+
         </template>
         <template v-else-if="section==='glm'">
           <div class="form-field"><label for="glm-response-variable">{{ t('glmResponse') }}</label><select id="glm-response-variable" v-model="glmResponseVariable"><option v-for="v in numericColumnVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
