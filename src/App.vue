@@ -1910,6 +1910,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         ...(selectedMethods.includes('auto-arima')&&getOption('arimaSeasonal')&&frequency>1&&(getOption('arimaMaxSeasonalP')+getOption('arimaMaxSeasonalQ')+getOption('arimaMaxSeasonalD')>0)?[2*frequency+1]:[]));
       if (initialWindow<minimumWindow || (selectedMethods.includes('stlf')&&frequency<=1) || (selectedMethods.includes('hw')&&frequency<=1) ||
         (selectedMethods.includes('tslm')&&getOption('forecastCompareTslmSeason')&&frequency<=1)) throw new Error(t('forecastCompareInvalidOptions'));
+      const etsSeedValue=getOption('etsSeed')===''?undefined:Number(getOption('etsSeed'));
       const etsEnabled=selectedMethods.includes('ets');
       if (etsEnabled && etsSeedValue === undefined) {
         etsSeedValue = createAnalysisSeed();
@@ -1921,7 +1922,6 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const etsFixed={alpha:getOption('etsAlpha')===''?undefined:Number(getOption('etsAlpha')),beta:getOption('etsBeta')===''?undefined:Number(getOption('etsBeta')),
         gamma:getOption('etsGamma')===''?undefined:Number(getOption('etsGamma')),phi:getOption('etsPhi')===''?undefined:Number(getOption('etsPhi'))};
       const etsNpathsValue=getOption('etsNpaths')===''?undefined:Number(getOption('etsNpaths'));
-      let etsSeedValue=getOption('etsSeed')===''?undefined:Number(getOption('etsSeed'));
       const usesArima=selectedMethods.some(id=>id==='arima'||id==='auto-arima');
       const fixedArimaOrders=[getOption('arimaP'),getOption('arimaD'),getOption('arimaQ'),getOption('arimaSeasonalP'),getOption('arimaSeasonalD'),getOption('arimaSeasonalQ')].map(Number);
       const autoArimaNumbers=[getOption('arimaNmodels'),getOption('arimaMaxP'),getOption('arimaMaxQ'),getOption('arimaMaxSeasonalP'),getOption('arimaMaxSeasonalQ'),getOption('arimaMaxOrder'),getOption('arimaMaxD'),getOption('arimaMaxSeasonalD'),
