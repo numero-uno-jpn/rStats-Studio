@@ -5,6 +5,7 @@ const ApiWorkbench = defineAsyncComponent(() => import('./components/ApiWorkbenc
 import ChartBuilder from './components/ChartBuilder.vue';
 import AnalysisDiagnostics from './components/AnalysisDiagnostics.vue';
 import SurvivalPlot from './components/SurvivalPlot.vue';
+import SurvivalComparison from './components/SurvivalComparison.vue';
 import CoxphForestPlot from './components/CoxphForestPlot.vue';
 import CoxphZphDiagnostics from './components/CoxphZphDiagnostics.vue';
 import GlmResults from './components/GlmResults.vue';
@@ -62,6 +63,7 @@ const survivalTimeVariable = ref('followup');
 const survivalStatusVariable = ref('event');
 const survivalGroupVariable = ref('group');
 const survivalFun = ref('surv');
+const survivalRho = ref(0);
 const coxTimeVariable = ref('followup');
 const coxStatusVariable = ref('event');
 const coxPredictorVariables = ref(['age']);
@@ -265,6 +267,7 @@ const analysisOptionRefs = {
   survivalStatusVariable,
   survivalGroupVariable,
   survivalFun,
+  survivalRho,
   coxTimeVariable,
   coxStatusVariable,
   coxPredictorVariables,
@@ -2472,11 +2475,17 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       if (valid.length < 2) throw new Error(t('chartNeedsTwoObservations'));
       const times = valid.map((row) => Number(row[time.name]));
       const events = valid.map((row) => Number(row[status.name]));
-      const options = grouping ? { group: valid.map((row) => String(row[grouping.name])) } : {};
+      const groups = grouping ? valid.map((row) => String(row[grouping.name])) : null;
+      const rho = Number(getOption('survivalRho'));
+      if (!Number.isFinite(rho)) throw new Error(t('survivalRhoInvalid'));
+      const options = groups ? { group: groups } : {};
       const fit = api.tests.survfit(times, events, options);
+      const comparison = groups && new Set(groups).size >= 2
+        ? api.tests.survdiff(times, events, groups, { rho })
+        : null;
       const plotApi = await loadRStatsPlot();
       const plotData = plotApi.survPlotData(fit, { fun: getOption('survivalFun') });
-      result = { kind: 'survival', values: fit, plotData, fun: getOption('survivalFun'), formatted: formatSurvivalSummary(fit, locale.value) };
+      result = { kind: 'survival', values: fit, plotData, fun: getOption('survivalFun'), comparison, comparisonUnavailable: Boolean(grouping && !comparison), rho, formatted: formatSurvivalSummary(fit, locale.value) };
     } else if (executionSection === 'coxph') {
       if (!getOption('coxFormula').trim()) throw new Error(t('coxFormulaRequired'));
       const confLevel = Number(getOption('coxConfLevel'));
@@ -3466,6 +3475,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <div class="form-field"><label for="survival-status-variable">{{ t('survivalStatus') }}</label><select id="survival-status-variable" v-model="survivalStatusVariable"><option v-for="v in numericColumnVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="survival-group-variable">{{ t('survivalGroup') }}</label><select id="survival-group-variable" v-model="survivalGroupVariable"><option value="">{{ t('none') }}</option><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="survival-function">{{ t('survivalFunction') }}</label><select id="survival-function" v-model="survivalFun"><option value="surv">{{ t('survivalProbability') }}</option><option value="event">{{ t('cumulativeIncidence') }}</option><option value="cumhaz">{{ t('cumulativeHazard') }}</option><option value="cloglog">{{ t('cloglog') }}</option></select></div>
+          <div v-if="survivalGroupVariable" class="form-field"><label for="survival-rho">{{ t('survivalRho') }}</label><input id="survival-rho" v-model.number="survivalRho" type="number" step="any"><small>{{ t('survivalRhoHint') }}</small></div>
         </template>
         <template v-else-if="section==='correlation'">
           <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
@@ -3708,6 +3718,8 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <CoxphForestPlot v-if="analysisResult.result.kind==='coxph' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :conf-level="analysisResult.result.confLevel" :locale="locale" />
           <CoxphZphDiagnostics v-if="analysisResult.result.kind==='coxph'" :diagnostics="analysisResult.result.phDiagnostics" :error="analysisResult.result.phDiagnosticError" :locale="locale" />
           <SurvivalPlot v-else-if="analysisResult.result.kind==='survival' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :fit="analysisResult.result.values" :locale="locale" :fun="analysisResult.result.fun" />
+          <SurvivalComparison v-if="analysisResult.result.kind==='survival' && analysisResult.result.comparison" :comparison="analysisResult.result.comparison" :rho="analysisResult.result.rho" :locale="locale" />
+          <p v-else-if="analysisResult.result.kind==='survival' && analysisResult.result.comparisonUnavailable" class="field-hint">{{ t('survivalComparisonUnavailable') }}</p>
           <AnalysisDiagnostics v-else-if="analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" />
           <div class="result-note">{{ t('resultWarning') }}</div>
         </template>
