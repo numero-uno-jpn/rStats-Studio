@@ -59,6 +59,13 @@ const analysisVariable = ref('score');
 const outcomeVariable = ref('score');
 const groupVariable = ref('group');
 const predictorVariable = ref('age');
+const cumincTimeVariable = ref('followup');
+const cumincStatusVariable = ref('event');
+const cumincGroupVariable = ref('');
+const cumincStrataVariable = ref('');
+const cumincCencode = ref('0');
+const cumincRho = ref(0);
+const cumincTimes = ref('');
 const survivalTimeVariable = ref('followup');
 const survivalStatusVariable = ref('event');
 const survivalGroupVariable = ref('group');
@@ -278,6 +285,13 @@ const analysisOptionRefs = {
   regressionContrasts,
   regressionLevels,
   regressionIntercept,
+  cumincTimeVariable,
+  cumincStatusVariable,
+  cumincGroupVariable,
+  cumincStrataVariable,
+  cumincCencode,
+  cumincRho,
+  cumincTimes,
   survivalTimeVariable,
   survivalStatusVariable,
   survivalGroupVariable,
@@ -568,6 +582,14 @@ watch(analysisHistory, (records) => {
 }, { deep: true });
 const selectedVariable = computed(() => dataset.value.variables.find((v) => v.id === selectedVariableId.value));
 const numericVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
+const cumincStatusLevels = computed(() => {
+  const status = dataset.value.variables.find((variable) => variable.id === cumincStatusVariable.value);
+  if (!status) return [];
+  return [...new Set(dataset.value.rows.map((row) => row[status.name]).filter((value) => value !== null && value !== undefined && value !== '').map((value) => String(value)))];
+});
+watch(cumincStatusLevels, (levels) => {
+  if (!levels.includes(String(cumincCencode.value))) cumincCencode.value = levels.includes('0') ? '0' : (levels[0] || '');
+}, { immediate: true });
 const numericColumnVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type)));
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const regressionFactorVariables = computed(() => categoricalVariables.value);
