@@ -2488,8 +2488,8 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const events = valid.map((row) => Number(row[status.name]));
       const groups = grouping ? valid.map((row) => String(row[grouping.name])) : null;
       const rhoOption = getOption('survivalRho');
-      const rho = Number(rhoOption);
-      if (rhoOption === '' || rhoOption === null || rhoOption === undefined || !Number.isFinite(rho)) throw new Error(t('survivalRhoInvalid'));
+      const rho = rhoOption === null || rhoOption === undefined ? 0 : Number(rhoOption);
+      if (rhoOption === '' || !Number.isFinite(rho)) throw new Error(t('survivalRhoInvalid'));
       const options = groups ? { group: groups } : {};
       const fit = api.tests.survfit(times, events, options);
       const comparison = groups && new Set(groups).size >= 2
