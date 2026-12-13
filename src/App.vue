@@ -2647,22 +2647,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         if (!requestedTimes.length || requestedTimes.some((value) => !Number.isFinite(value) || value < 0)) throw new Error(t('coxSurvivalTimesInvalid'));
         timepoints = api.tests.timepoints(fit, requestedTimes);
       }
-      const curveSummaryText = [
-        t('cumincCurves'),
-        [t('survivalGroup'), t('cumincCause'), t('lastObservedTime'), t('cumulativeIncidence'), t('standardError')].join('  |  '),
-        ...curveSummaries.map((row) => [row.stratum, row.cause, formatNumber(row.x), formatNumber(row.y), formatNumber(row.se)].join('  |  ')),
-      ].join('\n');
-      const graySummaryText = fit.tests?.length ? [
-        t('grayTests'),
-        [t('cumincCause'), t('chiSquare'), t('degreesFreedom'), t('pValue')].join('  |  '),
-        ...fit.tests.map((test) => [test.cause, formatNumber(test.stat), test.df, formatPValue(test.pValue, locale.value)].join('  |  ')),
-      ].join('\n') : null;
-      const timepointSummaryText = timepoints ? [
-        t('cumincTimepoints'),
-        [t('curve'), ...timepoints.times.map(formatNumber)].join('  |  '),
-        ...timepoints.curveNames.map((name, index) => [name, ...(timepoints.est[index] || []).map(formatNumber)].join('  |  ')),
-      ].join('\n') : null;
-      const formatted = [curveSummaryText, graySummaryText, timepointSummaryText].filter(Boolean).join('\n\n');
+      const formatted = formatCumincSummary(curveSummaries, fit.tests || [], timepoints, locale.value);
       result = { kind: 'cuminc', values: fit, plotData, plotFit: { warnings: fit.warnings, medianRows: [] }, curveSummaries, tests: fit.tests || [], timepoints, formatted };
     } else if (executionSection === 'survival') {
       const time = executionDataset.variables.find((v) => v.id === getOption('survivalTimeVariable'));
