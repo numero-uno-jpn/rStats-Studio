@@ -1301,3 +1301,14 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Change-history summaries now include the names of changed variables (including old → new on rename), while still omitting cell values. Rapid edit groups merge unique row IDs, column IDs, metadata IDs, and variable names rather than simply adding per-event counts.
 - Added tests for merging unique changed variable names across coalesced transactions.
 - Latest code commit for this refinement: 0a473e8ba2dd76416047f34d28ced6d2ce587398. The associated CI run 49046186307 had only just started at the last check; it is not yet a completed validation.
+
+
+## Notebook recalculation and t-test validation — 2026-12-13
+
+- Fixed stale Playwright selectors for current UI labels and exact Undo/Redo controls.
+- Corrected pooled Student minimum sample size to match rStats.js v1.44.0: one observation in one group is allowed if total valid n >= 3; Welch requires at least two in each group. Added tests for singleton-group reference statistics, pooled df, minimum sample sizes, and zero-variance samples. Node tests/build pass on the current code.
+- Three Notebook recalculation E2E cases remain unresolved (background re-run after worksheet edit; selective dependent re-run; unfix then re-run). A stale-record watcher did not fix them. Added dataset identity/status attributes and a Playwright diagnostic helper; CI workflow prints DOM error contexts.
+- Current diagnostic CI at this checkpoint: push run 49049555915 and PR run 49049560525 on head 55e227459a84f833e13725d3e2833e8420f1e045. Both were in progress; check final logs before further changes.
+- Next: inspect diagnostic last-state output. Compare Notebook record dataset ID with current dataset ID. If unequal, trace accidental dataset identity replacement; if equal, instrument queue pending/running/active/analysisStatus values and fix the queue. Do not weaken the cross-dataset replay protection.
+- After queue E2E passes, finish t-test validation and implement one-way ANOVA using rStats.js v1.44.0 `onewayTest` (Welch default) with `gamesHowellTest` (Games–Howell default post-hoc), retaining an explicit classical equal-variance path.
+- PR #1 remains Draft/open/unmerged. No `main` push or merge.
