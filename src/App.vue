@@ -2738,10 +2738,10 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const summary = rs.glmSummary(fit);
       const pivots = fit.qr?.pivot?.slice(0, summary.estimate.length) || summary.estimate.map((_, index) => index);
       const confidence = Number(getOption('glmConfidence'));
-      if (!(confidence > 0 && confidence < 1)) throw new Error(t('glmConfidenceInvalid'));
+      if (getOption('glmShowConfint') && !(confidence > 0 && confidence < 1)) throw new Error(t('glmConfidenceInvalid'));
       const dispersionText = String(getOption('glmDispersion') ?? '').trim();
       const dispersion = dispersionText ? Number(dispersionText) : undefined;
-      if (dispersionText && !(dispersion > 0 && Number.isFinite(dispersion))) throw new Error(t('glmDispersionInvalid'));
+      if (dispersionText && getOption('glmShowAnova') && !(dispersion > 0 && Number.isFinite(dispersion))) throw new Error(t('glmDispersionInvalid'));
       let confint = null, confintError = '';
       if (getOption('glmShowConfint')) {
         try { confint = api.tests.glmConfint(fit, { parm: pivots, level: confidence, test: getOption('glmConfintTest') }); }
