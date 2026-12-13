@@ -5,6 +5,7 @@ import { createTranslator } from '../i18n/messages.js';
 const props = defineProps({
   plotData: { type: Object, required: true },
   locale: { type: String, default: 'en' },
+  confLevel: { type: Number, default: 0.95 },
 });
 const host = ref(null);
 let plotModule = null;
@@ -67,7 +68,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
     <div ref="host" class="cox-forest-plot-host"></div>
     <div class="cox-forest-table-wrap">
       <table class="cox-forest-table">
-        <thead><tr><th>{{ t('variable') }}</th><th>{{ t('hazardRatio') }}</th><th>{{ t('lowerCI') }}</th><th>{{ t('upperCI') }}</th><th>{{ t('p') }}</th></tr></thead>
+        <thead><tr><th>{{ t('variable') }}</th><th>{{ t('hazardRatio') }}</th><th>{{ t('lowerCI') }} ({{ fmt(confLevel * 100) }}%)</th><th>{{ t('upperCI') }} ({{ fmt(confLevel * 100) }}%)</th><th>{{ t('p') }}</th></tr></thead>
         <tbody>
           <tr v-for="row in rows" :key="row.coef || row.label">
             <th scope="row">{{ row.label }}<span v-if="row.reference" class="cox-reference"> ({{ t('referenceLevel') }})</span></th>
