@@ -2122,7 +2122,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
             ordinalMethod:polrOptions.method, ordinalNaAction:polrOptions.naAction, ordinalWeights:weightId, ordinalOffset:offsetId,
             ordinalStart:startText, ordinalMaxit:maxit, ordinalReltol:reltol, ordinalContrasts:getOption('ordinalContrasts'),
             ordinalLevels:JSON.stringify(levels), ordinalFormula:customFormula, ordinalPlotVariable:plotVariable.id,
-            ordinalPlotType:getOption('ordinalPlotType'), ordinalPlotN:plotN, ordinalPlotAt:getOption('ordinalPlotAt'),
+            ordinalPlotType:getOption('ordinalPlotType'), ordinalPlotN:plotN, ordinalPlotFrom:getOption('ordinalPlotFrom'), ordinalPlotTo:getOption('ordinalPlotTo'), ordinalPlotAt:getOption('ordinalPlotAt'),
           },
           warnings:[...(fit.warnings||[]),...(summary.warnings||[])], formatted:api.formatResult(summary,executionLocale),
         };
