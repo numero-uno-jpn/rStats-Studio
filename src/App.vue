@@ -565,13 +565,13 @@ const numericVariables = computed(() => dataset.value.variables.filter((v) => ['
 const numericColumnVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type)));
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const regressionFactorVariables = computed(() => categoricalVariables.value);
-const coxProfileFormulaSupported = computed(() => !/\\b(?:strata|cluster)\\s*\\(/i.test(coxFormula.value) && !/\\bSurv\\s*\\([^)]*,[^)]*,/.test(coxFormula.value));
+const coxProfileFormulaSupported = computed(() => !/\b(?:strata|cluster)\s*\(/i.test(coxFormula.value) && !/\bSurv\s*\([^)]*,[^)]*,/.test(coxFormula.value));
 const coxProfileVariables = computed(() => {
   const formula = coxFormula.value || '';
-  const response = formula.match(/\\bSurv\\s*\\(\\s*(v\\d+)\\s*,\\s*(v\\d+)/i);
+  const response = formula.match(/\bSurv\s*\(\s*(v\d+)\s*,\s*(v\d+)/i);
   const responseNames = new Set(response ? [response[1], response[2]] : []);
-  const referenced = new Set([...formula.matchAll(/\\bv\\d+\\b/g)].map((match) => match[0]));
-  const factorTerms = new Set([...formula.matchAll(/\\bfactor\\s*\\(\\s*(v\\d+)\\s*\\)/gi)].map((match) => match[1]));
+  const referenced = new Set([...formula.matchAll(/\bv\d+\b/g)].map((match) => match[0]));
+  const factorTerms = new Set([...formula.matchAll(/\bfactor\s*\(\s*(v\d+)\s*\)/gi)].map((match) => match[1]));
   return dataset.value.variables.map((variable, index) => {
     const formulaName = 'v' + (index + 1);
     const isCategorical = categoricalVariables.value.some((candidate) => candidate.id === variable.id) || factorTerms.has(formulaName);
