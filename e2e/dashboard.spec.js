@@ -483,6 +483,9 @@ test('linear regression renders rStats.js diagnostic plot-data panels', async ({
   await expect(diagnostics.locator('[data-panel="qq"] svg')).toBeVisible();
   await expect(diagnostics.locator('[data-panel="scaleLocation"] svg')).toBeVisible();
   await expect(diagnostics.locator('[data-panel="leverage"] svg')).toBeVisible();
+  const calibration = page.locator('.linear-regression-calibration .glm-plot-host');
+  await expect.poll(async () => (await calibration.getAttribute('data-rendered')) || (await calibration.getAttribute('data-render-error'))).toBe('true');
+  await expect(calibration.locator('svg')).toHaveAttribute('role','img');
   await page.locator('#locale-select').selectOption('ja');
   await expect(diagnostics).toContainText('回帰モデルの診断');
 });
