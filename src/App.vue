@@ -29,7 +29,7 @@ import { readDataFile } from './services/rstats-io.js';
 import { validateDataset } from './data/validation.js';
 import { toAnalysisData } from './services/analysisData.js';
 import { buildFrequencyTable } from './services/frequencies.js';
-import { loadRStats, loadRStatsPlot, loadRStatsTimeSeries, runGrubbsOutlierTest, runNormalitySuite, summarize } from './services/rstats.js';
+import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, loadRStats, loadRStatsPlot, loadRStatsTimeSeries, runGrubbsOutlierTest, runNormalitySuite, summarize } from './services/rstats.js';
 import { formatPValue } from './services/statistical-format.js';
 import { fitCommonDistributions } from './services/distribution-fit.js';
 import { runTTestAnalysis } from './services/ttest-analysis.js';
@@ -1407,6 +1407,8 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
     const validationErrors = validateDataset(executionDataset);
     if (validationErrors.length) throw new Error(t('datasetInvalid'));
     const api = await loadRStats();
+    const engineName = RSTATS_ENGINE_NAME;
+    const engineVersion = RSTATS_ENGINE_VERSION;
     const rs = api.core;
     let result;
     if (executionSection === 'descriptives') {
@@ -2362,6 +2364,8 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
           inputRevision: startingDatasetRevision,
           resultRevision: dataset.value.revision,
           updatedAt: timestamp,
+          engineName,
+          engineVersion,
           options: savedOptions,
           dependencies,
           datasetId: executionDataset.id,
@@ -2373,6 +2377,8 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
       : {
           id: crypto.randomUUID(), section: executionSection, label: t(executionSection), title: t(executionSection), comment: '',
           revision: startingDatasetRevision, inputRevision: startingDatasetRevision, resultRevision: dataset.value.revision, createdAt: timestamp,
+          engineName,
+          engineVersion,
           options: savedOptions,
           dependencies,
           datasetId: executionDataset.id,
@@ -3209,6 +3215,11 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div><div v-else-if="analysisResult?.status==='error' && analysisResult.errorMessage" class="error-banner" role="alert">{{ analysisResult.errorMessage }}</div>
         <template v-if="analysisResult">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
+          <section v-if="analysisResult.engineVersion" class="ttest-info-panel analysis-provenance">
+            <strong>{{ t('analysisProvenance') }}</strong>
+            <p>{{ t('analysisEngine') }}: {{ analysisResult.engineName }} {{ analysisResult.engineVersion }}</p>
+            <p>{{ t('analysisDatasetRevision') }}: {{ analysisResult.inputRevision ?? analysisResult.revision }} · {{ t('analysisTimestamp') }}: {{ formatDate(analysisResult.updatedAt || analysisResult.createdAt) }}</p>
+          </section>
           <section v-if="analysisResult.result.kind==='anova'" class="ttest-info-panel">
             <strong>{{ t('anovaSampleInfo') }}</strong>
             <p>{{ t('n') }} = {{ analysisResult.result.sampleInfo.includedRows }} · {{ t('anovaExcludedRows') }} = {{ analysisResult.result.sampleInfo.excludedRows }} · {{ t('anovaGroupCount') }} = {{ analysisResult.result.sampleInfo.groupCount }}</p>
