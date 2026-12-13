@@ -885,7 +885,7 @@ function saveLocal() {
   const errors = validateDataset(dataset.value);
   if (errors.length) { window.alert(t('datasetInvalid')); return; }
   try {
-    const project = createProjectSnapshot(dataset.value, analysisHistory.value, { locale: locale.value, studioVersion: STUDIO_VERSION });
+    const project = createProjectSnapshot(dataset.value, analysisHistory.value, { locale: locale.value, studioVersion: STUDIO_VERSION, datasetHistory: datasetHistory.value });
     localStorage.setItem('rStatsStudioProject', JSON.stringify(project));
     window.alert(t('saved'));
   } catch {
@@ -917,7 +917,7 @@ async function importProjectFile(event) {
       id: project.dataset.id || crypto.randomUUID(),
       rows: project.dataset.rows.map((row, index) => ({ ...row, __rowId: row.__rowId || `imported-row-${index + 1}` })),
     };
-    datasetHistory.value = { undo: [], redo: [] };
+    datasetHistory.value = project.datasetHistory;
     analysisHistory.value = project.notebook.map((record) => record.status === 'running'
       ? { ...record, status: record.statusBeforeRun || 'stale', statusBeforeRun: null, errorMessage: null }
       : record);
@@ -943,6 +943,7 @@ function loadLocal() {
     dataset.value = { ...project.dataset, id: project.dataset.id || crypto.randomUUID() };
     applyDatasetDefaults(dataset.value);
     if (Array.isArray(project.notebook)) analysisHistory.value = project.notebook;
+    datasetHistory.value = project.datasetHistory;
     if (supportedLocales.some((item) => item.code === project.preferences.locale)) setLocale(project.preferences.locale);
   } catch {
     // Keep the stored file intact: a newer schema may become readable after an app upgrade.
