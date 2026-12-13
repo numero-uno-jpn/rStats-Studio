@@ -3264,7 +3264,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
     } else {
       throw new Error(t('comingSoon'));
     }
-    result.formattedByLocale = ['multivariate-pca','multivariate-cluster','multivariate-kmeans','multivariate-manova','multivariate-lda','multivariate-ca'].includes(result.kind)
+    result.formattedByLocale = ['multivariate-pca','multivariate-cluster','multivariate-kmeans','multivariate-manova','multivariate-lda','multivariate-ca','multivariate-mds'].includes(result.kind)
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMultivariateSummary(result, code)]))
       : result.kind === 'arima'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatArimaSummary(result.values, result.forecast, code, result.orderName, result.mode)]))
