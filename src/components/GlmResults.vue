@@ -86,9 +86,12 @@ async function render() {
     host.value.dataset.rendered = 'true';
     delete host.value.dataset.renderError;
   } catch (error) {
-    if (version === renderVersion && host.value) {
-      host.value.dataset.renderError = error.message || String(error);
-      host.value.textContent = error.message || String(error);
+    if (version === renderVersion) {
+      for (const target of [calibrationHost.value, host.value]) {
+        if (!target) continue;
+        target.dataset.renderError = error.message || String(error);
+        target.textContent = error.message || String(error);
+      }
     }
   }
 }
