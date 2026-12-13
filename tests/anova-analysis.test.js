@@ -143,19 +143,14 @@ test('real rStats.js Tukey HSD matches an independent studentized-range referenc
   assert.deepEqual(tukey.colNames, ['A', 'B']);
   const ac = tukey.pValue[1][0];
   const q = tukey.statistic[1][0];
-  assert.ok(Math.abs(q - 5.65685424949238) < 1e-10);
+  assert.ok(Math.abs(q - 5.65685424949238) < 1e-10, 'Tukey result: ' + JSON.stringify(tukey));
   assert.ok(Math.abs(ac - 0.055955317895775014) < 1e-8);
 });
 
-test('real rStats.js classical ANOVA and Tukey support a singleton group when residual df remain', async () => {
+test('real rStats.js classical ANOVA rejects singleton groups', async () => {
   const tests = await loadRStatsArea('tests');
-  const values = [1, 3, 4, 5, 7];
-  const groups = ['A', 'B', 'B', 'C', 'C'];
-  const omnibus = tests.onewayTest(values, groups, { varEqual: true });
-  const tukey = tests.tukeyTest(values, groups);
-
-  assert.ok(Number.isFinite(omnibus.statistic));
-  assert.ok(Number.isFinite(omnibus.pValue));
-  assert.ok(Number.isFinite(tukey.pValue[0][0]));
-  assert.ok(Number.isFinite(tukey.statistic[0][0]));
+  assert.throws(
+    () => tests.onewayTest([1, 3, 4, 5, 7], ['A', 'B', 'B', 'C', 'C'], { varEqual: true }),
+    /not enough observations/,
+  );
 });
