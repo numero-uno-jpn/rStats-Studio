@@ -211,6 +211,10 @@ const anovaPostHoc = ref('games-howell');
 const correlationMethod = ref('pearson');
 const regressionConfidence = ref(0.95);
 const regressionFormula = ref('');
+const regressionWeights = ref('');
+const regressionNaAction = ref('omit');
+const regressionContrasts = ref({});
+const regressionLevels = ref({});
 const regressionIntercept = ref(true);
 const correlationAlternative = ref('two.sided');
 const correlationConfidence = ref(0.95);
@@ -252,6 +256,10 @@ const analysisOptionRefs = {
   predictorVariable,
   regressionConfidence,
   regressionFormula,
+  regressionWeights,
+  regressionNaAction,
+  regressionContrasts,
+  regressionLevels,
   regressionIntercept,
   survivalTimeVariable,
   survivalStatusVariable,
@@ -1681,7 +1689,31 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         if (!(confidenceLevel > 0 && confidenceLevel < 1)) throw new Error(t('regressionConfidenceInvalid'));
         const customFormula = String(getOption('regressionFormula') || '').trim();
         const formula = customFormula || (y + ' ~ ' + x);
-        const lmOptions = customFormula ? {} : { intercept: getOption('regressionIntercept') };
+        const lmOptions = {
+          ...(customFormula ? {} : { intercept: getOption('regressionIntercept') }),
+          naAction: getOption('regressionNaAction'),
+        };
+        const weightId = getOption('regressionWeights');
+        if (weightId) {
+          const weightVariable = executionDataset.variables.find((variable) => variable.id === weightId);
+          if (!weightVariable || !['number', 'integer'].includes(weightVariable.type)) throw new Error(t('noNumeric'));
+          lmOptions.weights = keyFor(weightId);
+        }
+        const contrasts = {};
+        const levels = {};
+        for (const variable of executionDataset.variables.filter((item) => ['factor', 'text'].includes(item.type))) {
+          const alias = keyFor(variable.id);
+          const contrast = getOption('regressionContrasts')?.[variable.id];
+          if (contrast) contrasts[alias] = contrast;
+          const rawLevels = String(getOption('regressionLevels')?.[variable.id] || '').trim();
+          if (rawLevels) {
+            const orderedLevels = rawLevels.split(',').map((value) => value.trim()).filter(Boolean);
+            if (!orderedLevels.length || new Set(orderedLevels).size !== orderedLevels.length) throw new Error(t('regressionLevelOrderInvalid'));
+            levels[alias] = orderedLevels;
+          }
+        }
+        if (Object.keys(contrasts).length) lmOptions.contrasts = contrasts;
+        if (Object.keys(levels).length) lmOptions.levels = levels;
         const values = rs.lm(formula, data, lmOptions);
         const confidenceInterval = api.tests.confint(values, { level: confidenceLevel });
         const plotApi = await loadRStatsPlot();
@@ -3449,6 +3481,18 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="regression-confidence">{{ t('regressionConfidence') }}</label><input id="regression-confidence" v-model.number="regressionConfidence" type="number" min="0.001" max="0.999" step="any"></div>
+          <div class="form-field"><label for="regression-weights">{{ t('regressionWeights') }}</label><select id="regression-weights" v-model="regressionWeights"><option value="">{{ t('none') }}</option><option v-for="v in numericColumnVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
+          <div class="form-field"><label for="regression-na-action">{{ t('regressionNaAction') }}</label><select id="regression-na-action" v-model="regressionNaAction"><option value="omit">omit</option><option value="exclude">exclude</option><option value="fail">fail</option></select></div>
+          <div v-if="regressionFactorVariables.length" class="form-field regression-factor-options">
+            <strong>{{ t('regressionFactorOptions') }}</strong>
+            <div v-for="v in regressionFactorVariables" :key="v.id" class="regression-factor-option">
+              <label :for="'regression-contrast-' + v.id">{{ v.label || v.name }} (v{{ dataset.variables.indexOf(v) + 1 }})</label>
+              <select :id="'regression-contrast-' + v.id" v-model="regressionContrasts[v.id]"><option value="">{{ t('regressionDefaultContrast') }}</option><option value="contr.treatment">contr.treatment</option><option value="contr.sum">contr.sum</option><option value="contr.helmert">contr.helmert</option></select>
+              <label :for="'regression-levels-' + v.id">{{ t('regressionLevels') }}</label>
+              <input :id="'regression-levels-' + v.id" v-model="regressionLevels[v.id]" type="text" :placeholder="v.levels?.join(',') || ''">
+              <small>{{ t('regressionLevelOrderHint') }}</small>
+            </div>
+          </div>
           <label class="checkbox-field"><input id="regression-intercept" v-model="regressionIntercept" type="checkbox" :disabled="Boolean(regressionFormula.trim())"> {{ t('regressionIntercept') }}</label>
           <div class="form-field"><label for="regression-formula">{{ t('formula') }}</label><textarea id="regression-formula" v-model="regressionFormula" rows="3" spellcheck="false"></textarea><small>{{ t('regressionFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="(v, index) in dataset.variables" :key="v.id">v{{ index + 1 }} = {{ v.label || v.name }}</span></div></div>
         </template>
