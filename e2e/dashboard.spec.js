@@ -304,6 +304,50 @@ test('nonparametric analysis exposes Wilcoxon inference controls and pair accoun
   await expect(page.locator('label[for="nonparametric-exact"]')).toContainText('正確法');
 });
 
+test('Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const csv = [
+    'score,group',
+    '1,A', '2,A', '3,A',
+    '4,B', '5,B', '6,B',
+    '7,C', '8,C', '9,C',
+  ].join('\n');
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'three-group-rank-fixture.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(csv),
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Import data' }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.getByRole('searchbox').fill('nonparametric');
+  await page.locator('.sidebar').getByRole('button', { name: 'Nonparametric' }).click();
+  await expect(page.locator('#nonparametric-posthoc')).toHaveValue('dunn');
+  await page.locator('.run-button').click();
+  await expect(page.locator('.ttest-info-panel')).toContainText('Kruskal');
+  const pairs = page.locator('.distribution-fit-panel').filter({ has: page.locator('tbody tr') }).last();
+  await expect(pairs.locator('tbody tr')).toHaveCount(3);
+
+  await page.locator('#nonparametric-posthoc').selectOption('conover');
+  await page.locator('#nonparametric-adjust').selectOption('single-step');
+  await page.locator('.run-button').click();
+  await expect(pairs.locator('tbody tr')).toHaveCount(3);
+
+  await page.locator('#nonparametric-posthoc').selectOption('nemenyi');
+  await page.locator('#nonparametric-nemenyi-dist').selectOption('Chisquare');
+  await page.locator('.run-button').click();
+  await expect(pairs.locator('tbody tr')).toHaveCount(3);
+
+  await page.locator('#nonparametric-posthoc').selectOption('none');
+  await page.locator('.run-button').click();
+  await expect(page.locator('.distribution-fit-panel').filter({ has: page.locator('tbody tr') })).toHaveCount(0);
+
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(page.locator('label[for="nonparametric-posthoc"]')).toContainText('事後比較');
+});
+
 test('linear regression renders rStats.js diagnostic plot-data panels', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('linear model');
