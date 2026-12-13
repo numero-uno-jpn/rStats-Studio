@@ -82,3 +82,11 @@ Next: implement background recalculation through an execution path that does not
 - Per-block stale/running/error/latest states and last-successful-result retention are implemented. Interrupted runs and page reloads normalize running states safely.
 - Worksheet data changes support bounded (30 transition) Undo/Redo via toolbar and keyboard shortcuts. Undo/redo use normal dataset revision and dependency invalidation. The history is session-local.
 - Remaining gaps: persisted undo history, a visible data-change audit log, full dependency inference for formula-driven/unknown analyses, and further E2E validation of queue races and failures. Do not mark the whole product complete.
+
+
+## 2026-12-13 — fixed/live results and undo transaction grouping
+
+- Notebook blocks can be fixed to preserve a result across dataset edits; fixed blocks are not automatically invalidated. Returning to live mode detects a newer revision and recalculates only when the original dataset identity still matches.
+- Results record both `inputRevision` and `resultRevision`, while retaining the legacy `revision` field.
+- Worksheet Undo/Redo is bounded to 30 transitions and coalesces rapid worksheet changes within 400 ms. It is session-local; persisted audit history remains outstanding.
+- Latest CI run 49045534270 must finish Playwright and Pages deployment before this checkpoint is considered fully green.
