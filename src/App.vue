@@ -1443,7 +1443,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
     ? executionId === backgroundExecutionSequence
       && analysisHistory.value.some((record) => record.id === targetRecordId && record.status === 'running')
     : isolatedExecution
-      ? executionId === analysisExecutionSequence && analysisSpecRevision.value === startingSpecRevision
+      ? executionId === analysisExecutionSequence
       : isNotebookExecutionCurrent(
         { executionId, datasetRevision: startingDatasetRevision, specRevision: startingSpecRevision },
         { executionId: analysisExecutionSequence, datasetRevision: dataset.value.revision, specRevision: analysisSpecRevision.value },
@@ -2477,7 +2477,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
     const inputsChanged = background
       ? !currentTarget || currentTarget.status !== 'running'
       : isolatedExecution
-        ? analysisSpecRevision.value !== startingSpecRevision
+        ? false
         : dataset.value.revision !== startingDatasetRevision || analysisSpecRevision.value !== startingSpecRevision;
     if (!background) {
       analysisError.value = inputsChanged ? notebookCopy.value.changedDuringRun : (error.message || String(error));
