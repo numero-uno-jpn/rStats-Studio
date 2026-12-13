@@ -1498,3 +1498,17 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - [x] Comparison E2E verifies a new fixed record is created from the original input snapshot and the complete source Notebook record remains unchanged.
 - Verified implementation head: `a17cf439a311098aa1b203045544a79292eebe65`.
 - Next: comparison-record navigation/export and explicit engine-version comparison display; add project-file and JSON export round-trip tests for comparison metadata. Then continue deterministic seed capture and output export formats.
+
+## Phase 6.5 — deterministic ETS forecast seed capture — verified 2026-12-13
+
+- [x] Added `analysis-seed.js`: cryptographically generated 31-bit seeds compatible with rStats.js `setSeed`, plus explicit seed-range validation.
+- [x] Direct ETS forecasting generates a seed when the field is blank, passes it to `forecastEts`, and stores it in Notebook options and result randomness metadata. Explicit seeds are preserved and validated.
+- [x] Rolling-origin forecast comparison generates/persists a seed whenever ETS is selected and passes the same seed to each ETS forecast call.
+- [x] Result UI shows the seed and whether it was used for simulation or only recorded for analytic intervals. Seed fields expose the engine-supported range.
+- [x] Added a direct rStats.js integration test proving seeded AAM simulation intervals reproduce exactly, plus a Playwright test proving an automatically generated seed is persisted and the same forecast intervals are reproduced on rerun.
+- [x] Corrected the ETS restriction label key so the UI and test can explicitly disable restriction for a valid AAM simulation case.
+- [x] Push workflow `49081275226`: dependency audit, Node tests, API metadata checks, production build, dist check, all 87 Playwright tests, Pages artifact upload, and Pages deployment passed.
+- [x] PR workflow `49081279588`: dependency audit, Node tests, API metadata checks, production build, dist check, and all 87 Playwright tests passed; deployment skipped as expected.
+- Latest code/test head: `6dbe698f5ce66934532a1181247662b821a655ad`.
+- Note: the current TSCV workflow retains only ETS point forecasts (`forecast.mean`), not simulation intervals; its reported accuracy values are deterministic and do not depend on the forecast simulation seed. Add a seed only if a future TSCV output retains stochastic quantities.
+- Next: add seed provenance to the export/project tests (already partly covered by generic result/option round-trip), then continue robust audit history and output export formats.

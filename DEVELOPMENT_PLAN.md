@@ -955,3 +955,16 @@ Next phase:
 - Add direct navigation from a comparison to its source Notebook record.
 - Add JSON reproducibility export and project-file round-trip tests for comparison metadata.
 - Add deterministic seed capture where supported, then implement CSV/TSV/SVG/PNG/PDF result exports with fidelity tests.
+
+## Phase 6.5 — deterministic random seed provenance
+
+For currently supported ETS forecast workflows, the app must capture the random seed whenever forecast simulation can affect reported prediction intervals.
+
+- Use a cryptographically generated 31-bit seed when the user leaves the seed field blank; preserve explicit valid seeds.
+- Validate the range accepted by rStats.js `setSeed` (absolute value no greater than 2,147,483,647).
+- Pass the effective seed into `forecastEts`, persist it in the execution options, and include it in result randomness metadata.
+- Reruns and current-engine comparisons must restore the saved seed rather than generate a new one.
+- Distinguish a seed that was actually used by simulation from one recorded but unnecessary for analytic intervals.
+- Seeded ETS simulation reproducibility is verified by both a direct rStats.js integration test and a browser rerun test.
+
+TSCV currently uses only `forecast.mean`; it discards stochastic interval output, so its reported accuracy values are deterministic and do not depend on simulation. Add seed capture only if TSCV begins retaining stochastic forecast quantities.

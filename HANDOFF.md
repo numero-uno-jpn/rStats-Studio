@@ -1688,3 +1688,14 @@ Do not merge PR #1 or push to `main`.
 - The first comparison E2E attempt exposed a Vue proxy cloning issue. The handler now calls `structuredClone(toRaw(snapshot.dataset))`; the final E2E suite passed.
 - Comparison requires the source result to be explicitly fixed. The rerun uses the saved input snapshot/options/locale and creates a new fixed record. The complete original record remains unchanged.
 - Next: add explicit source/current engine-version labels, source navigation from a comparison record, and tests that project-file and JSON export round-trip comparison metadata. Then implement deterministic seed capture where supported and continue the planned output export formats.
+
+## Phase 6.5 — deterministic ETS seeds — final verification
+
+- Code/test head: `6dbe698f5ce66934532a1181247662b821a655ad`.
+- Direct ETS and rolling-origin forecast-comparison workflows now generate a secure 31-bit seed when none is supplied, persist it in Notebook options and result metadata, and reuse it for reruns/comparisons. Explicit values are range-validated against rStats.js.
+- `tests/ets-seed.integration.test.js` verifies that rStats.js AAM simulation intervals are exactly reproducible with the same seed.
+- Playwright test verifies the auto-generated seed is stored and that rerunning the ETS block reproduces the same forecast intervals.
+- Push workflow `49081275226`: all tests/build/87 Playwright tests/Pages deployment passed.
+- PR workflow `49081279588`: all tests/build/87 Playwright tests passed; deployment skipped for PR event.
+- TSCV currently uses only forecast means, not stochastic intervals, so its reported accuracy metrics do not depend on random simulation. Do not add seed plumbing unless the result starts retaining stochastic interval quantities.
+- Next: add richer before/after audit history, then implement CSV/TSV/SVG/PNG/PDF exports with fidelity checks and expand the analysis catalogue.
