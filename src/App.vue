@@ -15,6 +15,7 @@ import SurvivalComparison from './components/SurvivalComparison.vue';
 import CoxphForestPlot from './components/CoxphForestPlot.vue';
 import CoxphZphDiagnostics from './components/CoxphZphDiagnostics.vue';
 import GlmResults from './components/GlmResults.vue';
+import OrdinalResults from './components/OrdinalResults.vue';
 import BlandAltmanResults from './components/BlandAltmanResults.vue';
 import QualityControlResults from './components/QualityControlResults.vue';
 import MetaAnalysisResults from './components/MetaAnalysisResults.vue';
@@ -2039,6 +2040,72 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       if (!variable) throw new Error(t('noNumeric'));
       const values = executionDataset.rows.map((row) => row[variable.name]);
       result = { kind: 'frequencies', variable: variable.name, values: buildFrequencyTable(values) };
+    } else if (executionSection === 'regression' && getOption('regressionModelType') === 'ordinal') {
+      const ordinalApi = await loadRStatsArea('regression');
+      const plotApi = await loadRStatsPlot();
+      const response = executionDataset.variables.find((v) => v.id === getOption('ordinalResponseVariable'));
+      const predictors = (getOption('ordinalPredictorVariables') || []).map((id) => executionDataset.variables.find((v) => v.id === id)).filter(Boolean);
+      if (!response || response.id === getOption('ordinalOffset') || !(['factor','text'].includes(response.type) || ['nominal','ordinal'].includes(response.role))) throw new Error(t('ordinalResponseRequired'));
+      if (!predictors.length || predictors.some((v) => v.id === response.id || v.role === 'id')) throw new Error(t('ordinalPredictorsRequired'));
+      const { data, keyFor: ordinalKeyFor } = toAnalysisData(executionDataset);
+      const responseKey = ordinalKeyFor(response.id);
+      const predictorKeys = predictors.map((variable) => ordinalKeyFor(variable.id));
+      const customFormula = String(getOption('ordinalFormula') || '').trim();
+      const formula = customFormula || responseKey + ' ~ ' + predictorKeys.join(' + ');
+      const parseJsonObject = (value, errorKey) => {
+        const raw = String(value || '').trim();
+        if (!raw) return {};
+        let parsed;
+        try { parsed = JSON.parse(raw); } catch { throw new Error(t(errorKey)); }
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error(t(errorKey));
+        return parsed;
+      };
+      const levels = parseJsonObject(getOption('ordinalLevels'), 'ordinalLevelsInvalid');
+      if (Object.values(levels).some((items) => !Array.isArray(items) || items.some((item) => typeof item !== 'string' || !item) || new Set(items).size !== items.length)) throw new Error(t('ordinalLevelsInvalid'));
+      const contrasts = parseJsonObject(getOption('ordinalContrasts'), 'ordinalContrastsInvalid');
+      if (Object.values(contrasts).some((value) => !['contr.treatment','contr.sum','contr.helmert'].includes(value))) throw new Error(t('ordinalContrastsInvalid'));
+      const startText = String(getOption('ordinalStart') || '').trim();
+      const start = startText ? startText.split(/[;,\\s]+/).filter(Boolean).map(Number) : undefined;
+      if (start && start.some((value) => !Number.isFinite(value))) throw new Error(t('ordinalStartInvalid'));
+      const maxit = Number(getOption('ordinalMaxit')), reltol = Number(getOption('ordinalReltol'));
+      if (!Number.isInteger(maxit) || maxit < 1 || !(reltol > 0 && Number.isFinite(reltol))) throw new Error(t('ordinalControlInvalid'));
+      const weightsId = getOption('ordinalWeights'), offsetId = getOption('ordinalOffset');
+      if (weightsId && !['number','integer'].includes(executionDataset.variables.find((v) => v.id === weightsId)?.type)) throw new Error(t('ordinalWeightsInvalid'));
+      if (offsetId && !['number','integer'].includes(executionDataset.variables.find((v) => v.id === offsetId)?.type)) throw new Error(t('ordinalOffsetInvalid'));
+      const fitOptions = {
+        method: getOption('ordinalMethod'), naAction: getOption('ordinalNaAction'), maxit, reltol,
+        ...(start ? { start } : {}),
+        ...(weightsId ? { weights: ordinalKeyFor(weightsId) } : {}),
+        ...(offsetId ? { offset: executionDataset.rows.map((row) => {
+          const value = row[executionDataset.variables.find((v) => v.id === offsetId).name];
+          return value === null || value === undefined || value === '' ? NaN : Number(value);
+        }) } : {}),
+        ...(Object.keys(contrasts).length ? { contrasts } : {}),
+        ...(Object.keys(levels).length ? { levels } : {}),
+      };
+      const fit = ordinalApi.polr(formula, data, fitOptions);
+      const summary = ordinalApi.polrSummary(fit);
+      const plotVariableId = getOption('ordinalPlotVariable') || predictors[0].id;
+      const plotVariable = executionDataset.variables.find((v) => v.id === plotVariableId);
+      if (!plotVariable || !predictors.some((v) => v.id === plotVariable.id)) throw new Error(t('ordinalPlotVariableRequired'));
+      const plotN = Number(getOption('ordinalPlotN'));
+      if (!Number.isInteger(plotN) || plotN < 2) throw new Error(t('ordinalPlotNInvalid'));
+      const at = parseJsonObject(getOption('ordinalPlotAt'), 'ordinalPlotAtInvalid');
+      const plotData = plotApi.ordinalProbData(fit, ordinalKeyFor(plotVariable.id), { n: plotN, type: getOption('ordinalPlotType'), at });
+      result = {
+        kind: 'ordinal-regression', fit, summary, formula, plotData,
+        plotVariableName: plotVariable.label || plotVariable.name,
+        options: {
+          regressionModelType: 'ordinal', ordinalResponseVariable: response.id,
+          ordinalPredictorVariables: predictors.map((v) => v.id), ordinalMethod: getOption('ordinalMethod'),
+          ordinalNaAction: getOption('ordinalNaAction'), ordinalWeights: weightsId, ordinalOffset: offsetId,
+          ordinalStart: getOption('ordinalStart'), ordinalMaxit: maxit, ordinalReltol: reltol,
+          ordinalContrasts: getOption('ordinalContrasts'), ordinalLevels: getOption('ordinalLevels'),
+          ordinalFormula: formula, ordinalPlotVariable: plotVariable.id, ordinalPlotType: getOption('ordinalPlotType'),
+          ordinalPlotN: plotN, ordinalPlotAt: getOption('ordinalPlotAt'),
+        },
+        formatted: api.formatResult(summary, executionLocale),
+      };
     } else if (['correlation', 'regression'].includes(executionSection)) {
       if (executionSection === 'regression' && getOption('regressionModelType') === 'ordinal') {
         const response = executionDataset.variables.find((variable) => variable.id === getOption('ordinalResponseVariable'));
@@ -3438,6 +3505,8 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatMetaSummary(result.values, code, result.exponentiate)]))
       : result.kind === 'glm'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatGlmSummary(result.fit, result.values, code)]))
+      : result.kind === 'ordinal-regression'
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(result.summary, code)]))
       : result.kind === 'cuminc'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatCumincSummary(result.curveSummaries, result.tests, result.timepoints, code)]))
       : result.kind === 'survival'
@@ -4684,6 +4753,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <p v-if="analysisResult.result.values.warnings?.length">{{ analysisResult.result.values.warnings.join(' · ') }}</p>
           </section>
           <LinearRegressionResults v-if="analysisResult.result.kind==='regression'" :result="analysisResult.result" :locale="locale" />
+          <OrdinalResults v-if="analysisResult.result.kind==='ordinal-regression'" :result="analysisResult.result" :locale="locale" />
           <section v-if="analysisResult.result.kind==='frequencies'" class="distribution-fit-panel frequency-results-panel">
             <h3>{{ t('frequencies') }}</h3>
             <p class="frequency-results-summary">{{ t('validObservations') }}: {{ analysisResult.result.values.n }} · {{ t('missing') }}: {{ analysisResult.result.values.missing }}</p>
