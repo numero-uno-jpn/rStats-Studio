@@ -1424,7 +1424,7 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
           groups: executionDataset.rows.map((row) => row[grouping.name]),
           varEqual: getOption('anovaVarEqual'),
           postHoc: getOption('anovaPostHoc'),
-        }, api.tests, t);
+        }, api.tests, t, rs);
         result = { kind: 'anova', values: anova.values, groupSummary: anova.groupSummary, pairwise: anova.pairwise,
           sampleInfo: anova.sampleInfo, postHocChoice: anova.postHocChoice, varEqual: anova.varEqual };
       } else {
