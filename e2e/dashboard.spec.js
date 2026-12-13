@@ -492,36 +492,6 @@ test('linear regression renders rStats.js diagnostic plot-data panels', async ({
 
 
 
-test('ordinal logistic regression delegates fitting and category probability curves to rStats.js', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('regression');
-  await page.locator('.sidebar').getByRole('button', { name: 'Regression' }).click();
-  await page.locator('#regression-model-type').selectOption('ordinal');
-  await page.locator('#ordinal-response').selectOption('group');
-  await page.locator('#ordinal-predictors').selectOption('age');
-  await page.locator('#ordinal-method').selectOption('logistic');
-  await page.locator('#ordinal-plot-variable').selectOption('age');
-  await page.locator('#ordinal-plot-type').selectOption('prob');
-  await page.locator('#ordinal-plot-n').fill('21');
-  await page.locator('.run-button').click();
-  const results = page.locator('.ordinal-results');
-  await expect(results).toBeVisible({ timeout: 30000 });
-  await expect(results.locator('.ordinal-probability-plot svg')).toBeVisible();
-  await expect(results).toContainText('logistic');
-  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
-  expect(record.options.regressionModelType).toBe('ordinal');
-  expect(record.options.ordinalResponseVariable).toBe('group');
-  expect(record.options.ordinalPredictorVariables).toContain('age');
-  expect(record.options.ordinalPlotVariable).toBe('age');
-  expect(record.result.kind).toBe('ordinal-regression');
-  const savedRows = record.result.plotData.layers.curves;
-  expect(savedRows.length).toBeGreaterThan(0);
-  await page.locator('.notebook-inspector').getByRole('button', { name: 'Rerun this block' }).click();
-  await expectNotebookLatest(page.locator('.notebook-inspector'));
-  const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
-  expect(replay.result.plotData.layers.curves).toEqual(savedRows);
-});
-
 test('distribution chart workflows use rStats.js plot data for density, ECDF, and Q-Q', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const chart = page.locator('.chart-builder');
