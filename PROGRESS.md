@@ -1377,3 +1377,15 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Latest code/test commit before documentation: 435644c470bc38fec26fdfe0d13afc9ce2ce8e0b; spec commit: 7e153ac677cc9cad8885c34c68cec05c2e255f8b.
 - CI run 49065094674 passed npm tests and build; browser smoke tests were still running at the time of this note. Earlier failed runs exposed incorrect assumptions in the new test fixture, not an implementation regression; see HANDOFF.md for exact details.
 - Next: verify the latest head's complete push workflow (including the new Tukey E2E) and PR workflow. After ANOVA is fully green, proceed to the next Phase 5 workflow with the same adapter/reference/E2E gates; update plan and handoff as work progresses.
+
+## Phase 2.4 — Correlation analysis workflow — 2026-12-13
+
+- [x] Added a correlation adapter around the pinned rStats.js 1.44.0 corTest API, supporting Pearson, Spearman, Kendall, alternative hypotheses, Pearson confidence levels, rank-test exact/approximate selection, and continuity correction.
+- [x] Added complete-pair filtering with separate missing/invalid pair counts, method-specific minimum sample sizes, and preservation of engine warnings for constant data and tied ranks.
+- [x] Added independent numerical fixtures for Pearson coefficient/t/p/Fisher-z interval and exact Spearman/Kendall permutation p-values; added tie, missingness, invalid-value, and option-boundary tests.
+- [x] Added GUI controls and result sample accounting, with eight-language translations. Pearson confidence level accepts any valid value rather than only preset percentages.
+- [x] Added Playwright coverage for Pearson, exact Spearman, approximate Kendall with continuity correction, and Japanese labels.
+- [x] Documented method defaults, inference options, pairwise deletion, sample-size requirements, and warnings in docs/UI_SPECIFICATION.ja.md.
+- Correlation implementation commits: adapter 1f6e6be7, tests 5d5452c7, App integration f1e3fa60, locale translations 53ce6f1e, browser E2E 8ca36b57, boundary correction a391059e, confidence input 29508f27, specification 423199b7.
+- CI for the intermediate correlation head 8ca36b57 failed because the new adapter test incorrectly expected a two-pair Kendall input to be rejected; rStats.js correctly accepts two pairs. The test now uses one pair to verify the lower bound. The latest head still needs full CI verification.
+- Next: verify Node tests/build/Playwright/Pages for the latest head. Fix any integration failures, then proceed to nonparametric workflow validation (Wilcoxon/Kruskal–Wallis), including ties, exact-vs-approximate behavior, missingness, and group-size boundaries.
