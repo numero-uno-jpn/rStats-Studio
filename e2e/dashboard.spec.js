@@ -888,7 +888,7 @@ test('quality-control workflows render Shewhart, CUSUM and EWMA charts from rSta
   await expect(results.locator('.process-capability-table tbody tr')).toHaveCount(5);
   await page.locator('#quality-new-data').selectOption('age');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(results.locator('.quality-control-meta')).toContainText('Phase-II observations: 24');
+  await expect(results.locator('.quality-control-meta').first()).toContainText('Phase-II observations: 24');
   await page.locator('#quality-new-data').selectOption('');
   await page.locator('#quality-subgroup').selectOption('group');
   await expect(page.locator('#quality-qcc-type')).toHaveValue('xbar');
