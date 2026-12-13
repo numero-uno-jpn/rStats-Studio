@@ -2060,3 +2060,21 @@ Next: audit the complete survival API surface in the Studio catalogue and ensure
 2. Expose the remaining relevant qcc options (known sigma, manual limits, probability limits, and new-data monitoring where the dataset model supports it).
 3. Audit remaining plot-data APIs for ROC/calibration, residual diagnostics, distributions and multivariate charts.
 4. Test Notebook snapshots/replay for GLM inference and chart options in all eight locales.
+
+
+## 2026-12-13 — Subgroup and attribute control charts
+
+- Extended the Shewhart workflow from individual observations to grouped subgroups using the dataset's categorical subgroup column.
+- Added grouped X-bar, R, S, p, np, c and u chart types; added g chart for individual event-interval data. For p/np, binary observations are counted per subgroup or pre-aggregated counts can be paired with a size variable. For u, subgroup defect counts can use an optional exposure/size variable.
+- Added selectable qcc standard-deviation estimators, known custom process standard deviation, manual [LCL,UCL] limits, probability-limit confidence level, subgroup labels, run-length rule and moving-range width. Engine validates the chart-specific options.
+- All subgroup statistics, estimates, control limits, and signal rules are calculated by rStats.js `qcc`; Studio only groups rows and prepares counts/sizes as data inputs. CUSUM and EWMA remain individual-observation workflows and are kept separate from subgroup mode.
+- Updated the quality chart renderer for all qcc chart types and translated the controls/errors/titles in all eight locales.
+- E2E coverage now verifies individual Shewhart, grouped X-bar, grouped p, CUSUM and EWMA. Latest commit `c1423160b18ec71ecce263e06100a20bc51f26d4`: npm tests, production build, Playwright smoke tests, Push workflow, PR workflow and GitHub Pages deployment all succeeded.
+- Not yet exposed from qcc: phase-II `newdata/newsizes/newlabels` monitoring. Additional qcc type coverage (R/S/np/c/u/g) and Notebook replay verification remain.
+
+### Next
+
+1. Add phase-II new-data monitoring to Shewhart charts, with a distinct new-data variable/subgroup mapping and rStats.js `newdata/newsizes/newlabels`.
+2. Audit and expose process-capability outputs if available in rStats.js; do not implement Cp/Cpk calculations in Studio.
+3. Add E2E coverage for R/S/np/c/u/g charts, manual limits, custom sigma and probability limits; verify saved/replayed options.
+4. Continue plot API audit for ROC/calibration, diagnostic, distribution and multivariate charts.
