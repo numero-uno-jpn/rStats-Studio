@@ -2072,8 +2072,8 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         const ordinalApi = await loadRStatsArea('regression');
         const response = executionDataset.variables.find((variable) => variable.id === getOption('ordinalResponseVariable'));
         const predictors = (getOption('ordinalPredictorVariables') || []).map((id) => executionDataset.variables.find((variable) => variable.id === id)).filter(Boolean);
-        if (!response || (!['nominal','ordinal'].includes(response.role) && !['factor','text'].includes(response.type))) throw new Error(t('ordinalResponseVariable'));
-        if (!predictors.length || predictors.some((variable) => variable.id === response.id || variable.role === 'id')) throw new Error(t('ordinalPredictorVariables'));
+        if (!response || (!['nominal','ordinal'].includes(response.role) && !['factor','text'].includes(response.type))) throw new Error(t('ordinalResponseRequired'));
+        if (!predictors.length || predictors.some((variable) => variable.id === response.id || variable.role === 'id')) throw new Error(t('ordinalPredictorsRequired'));
         const { data, keyFor } = toAnalysisData(executionDataset);
         const responseAlias = keyFor(response.id);
         const terms = predictors.map((variable) => {
@@ -2086,7 +2086,8 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         const maxit = Number(getOption('ordinalMaxit'));
         const reltol = Number(getOption('ordinalReltol'));
         const plotN = Number(getOption('ordinalPlotN'));
-        if (!Number.isInteger(maxit) || maxit < 1 || !(Number.isFinite(reltol) && reltol > 0) || !Number.isInteger(plotN) || plotN < 2) throw new Error(t('ordinalHint'));
+        if (!Number.isInteger(maxit) || maxit < 1 || !(Number.isFinite(reltol) && reltol > 0)) throw new Error(t('ordinalControlInvalid'));
+        if (!Number.isInteger(plotN) || plotN < 2) throw new Error(t('ordinalPlotNInvalid'));
         const parseJsonObject = (value, labelKey) => {
           if (!String(value || '').trim()) return {};
           let parsed;
@@ -4621,15 +4622,15 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <div class="form-field"><label for="ordinal-offset">{{ t('ordinalOffset') }}</label><select id="ordinal-offset" v-model="ordinalOffset"><option value="">{{ t('none') }}</option><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
             <div class="form-grid two-columns"><div class="form-field"><label for="ordinal-maxit">{{ t('ordinalMaxit') }}</label><input id="ordinal-maxit" v-model.number="ordinalMaxit" type="number" min="1" step="1"></div><div class="form-field"><label for="ordinal-reltol">{{ t('ordinalReltol') }}</label><input id="ordinal-reltol" v-model.number="ordinalReltol" type="number" min="0.000000000000001" step="any"></div></div>
             <div class="form-field"><label for="ordinal-start">{{ t('ordinalStart') }}</label><input id="ordinal-start" v-model="ordinalStart" type="text" placeholder="comma-separated numbers"></div>
-            <div class="form-field"><label for="ordinal-formula">{{ t('ordinalFormula') }}</label><textarea id="ordinal-formula" v-model="ordinalFormula" rows="2" spellcheck="false"></textarea><small>{{ t('ordinalFormulaHint') }}</small></div>
+            <div class="form-field"><label for="ordinal-formula">{{ t('ordinalFormula') }}</label><textarea id="ordinal-formula" v-model="ordinalFormula" rows="2" spellcheck="false"></textarea><small>{{ t('ordinalFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="(v, index) in dataset.variables" :key="v.id">v{{ index + 1 }} = {{ v.label || v.name }}</span></div></div>
             <details class="advanced-options"><summary>{{ t('advancedOptions') }}</summary>
-              <div class="form-field"><label for="ordinal-levels">{{ t('ordinalLevels') }}</label><textarea id="ordinal-levels" v-model="ordinalLevels" rows="2" spellcheck="false"></textarea></div>
+              <div class="form-field"><label for="ordinal-levels">{{ t('ordinalLevels') }}</label><textarea id="ordinal-levels" v-model="ordinalLevels" rows="2" spellcheck="false"></textarea><small>{{ t('ordinalLevelsHint') }}</small></div>
               <div class="form-field"><label for="ordinal-contrasts">{{ t('ordinalContrasts') }}</label><textarea id="ordinal-contrasts" v-model="ordinalContrasts" rows="2" spellcheck="false"></textarea></div>
             </details>
             <h4>{{ t('ordinalProbabilityPlot') }}</h4>
             <div class="form-field"><label for="ordinal-plot-variable">{{ t('ordinalPlotVariable') }}</label><select id="ordinal-plot-variable" v-model="ordinalPlotVariable"><option v-for="v in dataset.variables.filter(v => ordinalPredictorVariables.includes(v.id))" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
             <div class="form-grid two-columns"><div class="form-field"><label for="ordinal-plot-type">{{ t('ordinalPlotType') }}</label><select id="ordinal-plot-type" v-model="ordinalPlotType"><option value="prob">probability</option><option value="cum.prob">cumulative probability</option></select></div><div class="form-field"><label for="ordinal-plot-n">{{ t('ordinalPlotN') }}</label><input id="ordinal-plot-n" v-model.number="ordinalPlotN" type="number" min="2" step="1"></div></div>
-            <div class="form-grid two-columns"><div class="form-field"><label for="ordinal-plot-from">{{ t('ordinalPlotFrom') }}</label><input id="ordinal-plot-from" v-model="ordinalPlotFrom" type="number" step="any" :placeholder="t('automatic')"></div><div class="form-field"><label for="ordinal-plot-to">{{ t('ordinalPlotTo') }}</label><input id="ordinal-plot-to" v-model="ordinalPlotTo" type="number" step="any" :placeholder="t('automatic')"></div></div>
+            <div v-if="['number','integer'].includes(dataset.variables.find(v => v.id === ordinalPlotVariable)?.type)" class="form-grid two-columns"><div class="form-field"><label for="ordinal-plot-from">{{ t('ordinalPlotFrom') }}</label><input id="ordinal-plot-from" v-model="ordinalPlotFrom" type="number" step="any" :placeholder="t('automatic')"></div><div class="form-field"><label for="ordinal-plot-to">{{ t('ordinalPlotTo') }}</label><input id="ordinal-plot-to" v-model="ordinalPlotTo" type="number" step="any" :placeholder="t('automatic')"></div></div>
             <div class="form-field"><label for="ordinal-plot-at">{{ t('ordinalPlotAt') }}</label><textarea id="ordinal-plot-at" v-model="ordinalPlotAt" rows="2" spellcheck="false"></textarea><small>{{ t('ordinalPlotAtHint') }}</small></div>
             <p class="form-hint">{{ t('ordinalHint') }}</p>
           </template>
