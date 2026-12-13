@@ -270,7 +270,7 @@ test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounti
 
   await method.selectOption('kendall');
   await page.locator('#correlation-exact').selectOption('approximate');
-  await page.locator('.checkbox-field input[type="checkbox"]').check();
+  await page.locator('#correlation-continuity').check();
   await page.locator('.run-button').click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Kendall');
   await expect(page.locator('.ttest-info-panel')).toContainText('Kendall');
@@ -294,7 +294,7 @@ test('nonparametric analysis exposes Wilcoxon inference controls and pair accoun
 
   await page.locator('#nonparametric-alternative').selectOption('greater');
   await page.locator('#nonparametric-exact').selectOption('exact');
-  await page.locator('.checkbox-field input[type="checkbox"]').check();
+  await page.locator('#nonparametric-conf-int').check();
   await expect(page.locator('#nonparametric-confidence')).toBeVisible();
   await page.locator('.run-button').click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Wilcoxon');
