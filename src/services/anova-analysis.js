@@ -1,0 +1,153 @@
+function classifyOutcome(value) {
+  if (value === null || value === undefined || (typeof value === 'string' && value.trim() === '')) {
+    return { kind: 'missing' };
+  }
+  if (typeof value !== 'number' && typeof value !== 'string') return { kind: 'invalid' };
+  const number = Number(value);
+  return Number.isFinite(number) ? { kind: 'valid', value: number } : { kind: 'invalid' };
+}
+
+function classifyGroup(value) {
+  if (value === null || value === undefined || (typeof value === 'string' && value.trim() === '') || Number.isNaN(value)) {
+    return { kind: 'missing' };
+  }
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? { kind: 'valid', value } : { kind: 'invalid' };
+  }
+  if (typeof value === 'string') return { kind: 'valid', value };
+  return { kind: 'invalid' };
+}
+
+function normalizeLabels(labels) {
+  const hasString = labels.some((label) => typeof label === 'string');
+  return labels.map((label) => (hasString ? String(label) : Number(label)));
+}
+
+function compareLabels(a, b) {
+  if (typeof a === 'number' && typeof b === 'number') return a - b;
+  const left = String(a);
+  const right = String(b);
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
+function summarize(values) {
+  let n = 0;
+  let mean = 0;
+  let sumSquares = 0;
+  for (const value of values) {
+    n += 1;
+    const delta = value - mean;
+    mean += delta / n;
+    sumSquares += delta * (value - mean);
+  }
+  return {
+    n,
+    mean,
+    sd: Math.sqrt(Math.max(0, sumSquares) / (n - 1)),
+  };
+}
+
+function buildPairwise(postHoc) {
+  if (!postHoc) return [];
+  const pairs = [];
+  for (let row = 0; row < postHoc.rowNames.length; row += 1) {
+    for (let column = 0; column < postHoc.colNames.length; column += 1) {
+      const pValue = postHoc.pValue[row]?.[column];
+      if (!Number.isFinite(pValue)) continue;
+      pairs.push({
+        group1: postHoc.colNames[column],
+        group2: postHoc.rowNames[row],
+        statistic: postHoc.statistic[row]?.[column],
+        pValue,
+      });
+    }
+  }
+  return pairs;
+}
+
+export function runAnovaAnalysis({
+  values,
+  groups,
+  varEqual = false,
+  postHoc = 'games-howell',
+}, tests, translate = (key) => key) {
+  if (typeof tests?.onewayTest !== 'function') throw new TypeError(translate('anovaApiUnavailable'));
+  if (!Array.isArray(values) || !Array.isArray(groups) || values.length !== groups.length) {
+    throw new RangeError(translate('anovaRowsMismatch'));
+  }
+  if (!['games-howell', 'tukey', 'none'].includes(postHoc)) {
+    throw new RangeError(translate('anovaInvalidPostHoc'));
+  }
+  if (postHoc === 'tukey' && !varEqual) {
+    throw new RangeError(translate('anovaTukeyEqualVariances'));
+  }
+
+  const cleanValues = [];
+  const rawGroups = [];
+  let missingOutcome = 0;
+  let invalidOutcome = 0;
+  let missingGroup = 0;
+  let invalidGroup = 0;
+  let excludedRows = 0;
+
+  for (let index = 0; index < values.length; index += 1) {
+    const outcome = classifyOutcome(values[index]);
+    const group = classifyGroup(groups[index]);
+    if (outcome.kind === 'missing') missingOutcome += 1;
+    else if (outcome.kind === 'invalid') invalidOutcome += 1;
+    if (group.kind === 'missing') missingGroup += 1;
+    else if (group.kind === 'invalid') invalidGroup += 1;
+
+    if (outcome.kind !== 'valid' || group.kind !== 'valid') {
+      excludedRows += 1;
+      continue;
+    }
+    cleanValues.push(outcome.value);
+    rawGroups.push(group.value);
+  }
+
+  const cleanGroups = normalizeLabels(rawGroups);
+  const groupedValues = new Map();
+  cleanGroups.forEach((label, index) => {
+    if (!groupedValues.has(label)) groupedValues.set(label, []);
+    groupedValues.get(label).push(cleanValues[index]);
+  });
+  const labels = [...groupedValues.keys()].sort(compareLabels);
+  if (labels.length < 2) throw new RangeError(translate('anovaNeedsTwoGroups'));
+  if (labels.some((label) => groupedValues.get(label).length < 2)) {
+    throw new RangeError(translate('anovaGroupMinimum'));
+  }
+
+  const groupSummary = labels.map((label) => ({
+    group: String(label),
+    ...summarize(groupedValues.get(label)),
+  }));
+  const valuesResult = tests.onewayTest(cleanValues, cleanGroups, { varEqual: Boolean(varEqual) });
+  let postHocResult = null;
+  if (postHoc === 'games-howell') {
+    if (typeof tests.gamesHowellTest !== 'function') throw new TypeError(translate('anovaApiUnavailable'));
+    postHocResult = tests.gamesHowellTest(cleanValues, cleanGroups);
+  } else if (postHoc === 'tukey') {
+    if (typeof tests.tukeyTest !== 'function') throw new TypeError(translate('anovaApiUnavailable'));
+    postHocResult = tests.tukeyTest(cleanValues, cleanGroups);
+  }
+
+  return {
+    values: valuesResult,
+    groupSummary,
+    postHoc: postHocResult,
+    pairwise: buildPairwise(postHocResult),
+    postHocChoice: postHoc,
+    varEqual: Boolean(varEqual),
+    sampleInfo: {
+      totalRows: values.length,
+      includedRows: cleanValues.length,
+      excludedRows,
+      missingOutcome,
+      invalidOutcome,
+      missingGroup,
+      invalidGroup,
+      groupCount: groupSummary.length,
+    },
+  };
+}
