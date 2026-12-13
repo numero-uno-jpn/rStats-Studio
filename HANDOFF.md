@@ -2149,3 +2149,27 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 優先監査対象はROC曲線、予測帯、係数プロット、分布図（QQ/density/box/ECDF/hist）、多変量（biplot/dendrogram）、推定周辺平均・順序回帰確率図。描画データはrStats.jsから取得し、Observable Plotは描画のみ担当する。ROC AUC、信頼帯、平滑化、クラスタ距離などをStudioで独自計算しない。
 
 調査時点でrStats.jsのmainとv1.44.0の `src/entries/plot.ts` は同一blob SHAであり、少なくともこの公開エクスポート面では差分を認めなかった。依存全体の互換性が確認できたことを意味しない。
+
+## 2026-12-13 — 統計計算のStudio内実装を是正
+
+### 監査で判明した問題と修正
+
+- `src/services/distribution-fit.js` が正規・指数・対数正規分布のMLEパラメータ推定、対数尤度、AIC/BICをStudio側で独自計算していた。rStats.js 1.44.0の公開APIには、この3分布の適合度推定を行う関数が存在しないことを宣言エントリーポイントで確認。
+- 統計計算をStudioで代替実装しない方針に従い、上記の独自推定機能と結果テーブルを削除し、未対応の適合度推定を実装済みと誤認させないようにした。将来rStats.jsに適切な推定APIが追加された場合に再検討する。
+- `summarize()` のTukey外れ値件数は、Studio独自の四分位範囲フェンス計算を廃止し、rStats.jsの `boxplotStats()` の返却値 `out` の件数を利用するよう変更。
+- `test/rstats-service.test.js` を追加し、欠損・不正値の集計と外れ値件数がrStats.jsのboxplotStatsと一致することを検証。
+
+### チャートAPI監査
+
+- ChartBuilderにはヒストグラム、密度、ECDF、QQ、棒、箱ひげ、散布、折れ線、ROC、ACF、PACF、CCFが既にあり、ROCは `roc()` と `rocPlotData()`、分布図は各plot-data API、回帰トレンド帯は `predictionBandData()` を使用している。
+- 回帰診断、生存曲線、Cox forest plot、Bland–Altman、品質管理、時系列/メタ解析チャートも専用結果コンポーネントに実装済み。
+- 今回は重複するチャートを追加しない。次のチャート拡張候補は多変量解析ワークフローと `biplotData()` / `dendrogramData()` の専用UI統合。API Workbenchからの汎用呼び出しだけで、完成した分析ワークフローと見なさない。
+
+### 次の作業
+
+1. 最新HEADのNode tests/API metadata check、production build、Playwright、Push/PR CIを確認。新規rStats service testが成功すること。
+2. Studio全体の統計演算監査を継続し、単純なデータ整形以外の推定・検定・分散・尤度・信頼区間・管理限界計算が残っていないか調べる。
+3. `prcomp()` + `biplotData()`、`dist()` + `hclust()` + `dendrogramData()` を使う多変量ワークフローを追加する場合、入力変数選択、欠損行処理、オプション、Notebook保存/再実行、8言語、E2Eを一体で実装する。
+4. ROC/較正についてはrStats.jsに較正曲線用の統計APIがあるか確認し、なければStudioで自作しない。
+
+統計計算はrStats.jsへ委譲し、Studioはデータ整形・入力検証・描画・返却結果表示に限定する。
