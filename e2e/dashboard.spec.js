@@ -783,6 +783,10 @@ test('competing risks displays cumulative incidence and Gray tests', async ({ pa
   await expect(page.locator('.survival-plot-host svg')).toBeVisible();
   await expect(page.locator('.cuminc-result-details')).toContainText('Gray tests');
   await expect(page.locator('.cuminc-result-details')).toContainText('Cumulative incidence at requested times');
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(page.locator('.survival-plot')).toContainText('累積発生率曲線');
+  await expect(page.locator('.cuminc-result-details')).toContainText('Gray検定');
+  await expect(page.locator('.rstats-formatted-output')).toContainText('累積発生率');
 });
 
 test('survival and Cox options survive Notebook persistence and reload', async ({ page }) => {
