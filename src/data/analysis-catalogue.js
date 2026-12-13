@@ -24,6 +24,7 @@ export const analysisCatalogue = [
     icon: '↗',
     methods: [
       { id: 'correlation', terms: ['pearson', 'spearman', 'association', 'relationship', '相関', '関連', '関係'] },
+      { id: 'bland-altman', terms: ['Bland-Altman', 'method comparison', 'agreement analysis', 'limits of agreement', '測定法比較', '一致性', '一致限界', '測定法の一致'] },
     ],
   },
   {
