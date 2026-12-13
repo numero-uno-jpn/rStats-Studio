@@ -1502,15 +1502,17 @@ function buildCoxFormula() {
   if (strata) terms.push('strata(' + formulaAlias(strata) + ')');
   coxFormula.value = 'Surv(' + formulaAlias(time) + ', ' + formulaAlias(status) + ') ~ ' + (terms.length ? terms.join(' + ') : '1');
 }
-function formatCoxAdjustedSurvivalSummary(curve, localeCode, confLevel = 0.95) {
+function formatCoxAdjustedSurvivalSummary(curve, profileLabels, localeCode, confLevel = 0.95) {
   const t = createTranslator(localeCode);
   const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 3 });
   const fmt = (value) => Number.isFinite(value) ? nf.format(value) : '—';
-  const median = curve.median?.[0] || [];
   const levelLabel = nf.format(confLevel * 100) + '%';
-  const header = [t('median'), t('medianLower') + ' (' + levelLabel + ')', t('medianUpper') + ' (' + levelLabel + ')'].join('  |  ');
-  const row = [fmt(median[0]), fmt(median[1]), fmt(median[2])].join('  |  ');
-  return [t('coxAdjustedSurvivalSummary'), t('coxMeanCovariates'), header, row].join('\n');
+  const header = [t('stratum'), t('median'), t('medianLower') + ' (' + levelLabel + ')', t('medianUpper') + ' (' + levelLabel + ')'].join('  |  ');
+  const rows = profileLabels.map((label, index) => {
+    const median = curve.median?.[index] || [];
+    return [label, fmt(median[0]), fmt(median[1]), fmt(median[2])].join('  |  ');
+  });
+  return [t('coxAdjustedSurvivalSummary'), header, ...rows].join('\\n');
 }
 function formatCoxphSummary(fit, localeCode, confLevel = 0.95) {
   const t = createTranslator(localeCode);
