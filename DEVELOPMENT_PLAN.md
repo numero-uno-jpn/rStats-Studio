@@ -906,7 +906,7 @@ CI run `48923848603` passed Node tests, production build, all 32 Playwright test
 Implemented the first portable project-file format:
 
 - Stable format identifier: `rstats-studio-project`; current `schemaVersion: 1`.
-- Snapshot envelope stores software provenance, locale preference, the complete canonical dataset, and the ordered Notebook records.
+- Snapshot envelope stores software provenance, locale preference, the complete canonical dataset, ordered Notebook records, and bounded Undo/Redo transition snapshots.
 - Dataset variable IDs, row IDs, types, values, revision, Notebook analysis options/results/notes/order, and provenance are preserved.
 - Legacy unversioned local project objects are migrated to v1; missing legacy variable and row IDs receive deterministic IDs.
 - Future schema versions are rejected explicitly. Failed/unsupported loads leave the existing project intact.
