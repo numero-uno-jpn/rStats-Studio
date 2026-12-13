@@ -26,7 +26,7 @@ watch(()=>[props.result,props.locale],render,{flush:'post'});onMounted(render);o
 <template><section class="ordinal-results"><h3>{{t('title')}}</h3><dl class="ordinal-meta">
 <div><dt>{{t('formula')}}</dt><dd><code>{{result.formula}}</code></dd></div><div><dt>{{t('link')}}</dt><dd>{{result.fit.method}}</dd></div>
 <div><dt>{{t('response')}}</dt><dd>{{result.fit.model.responseLevels.join(' · ')}}</dd></div><div><dt>{{t('variable')}}</dt><dd>{{result.plotVariableName}}</dd></div>
-<div><dt>{{t('observations')}}</dt><dd>{{result.fit.n}}</dd></div></dl>
+<div><dt>{{t('observations')}}</dt><dd>{{result.fit.nobs}}</dd></div></dl>
 <div ref="host" class="ordinal-probability-plot" role="img" :aria-label="t('title')"></div>
 <ul v-if="result.fit.warnings?.length" class="ordinal-warnings"><li v-for="warning in result.fit.warnings" :key="warning">{{warning}}</li></ul></section></template>
 <style scoped>
