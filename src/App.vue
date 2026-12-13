@@ -306,7 +306,7 @@ const multivariateResponses = ref(['age', 'score']), multivariatePredictors = re
 const multivariateManovaTol = ref('1e-7'), multivariateManovaNaAction = ref('omit'), multivariateManovaIntercept = ref(false);
 const multivariateLdaGrouping = ref('group'), multivariateLdaPredictors = ref(['age', 'score']);
 const multivariateLdaTol = ref('1e-4'), multivariateLdaPrior = ref(''), multivariateLdaNaAction = ref('omit');
-const multivariateLdaDimen = ref(''), multivariateLdaCV = ref(false);
+const multivariateLdaDimen = ref(''), multivariateLdaCV = ref(false), multivariateLdaNewdata = ref('');
 const method = ref('welch');
 const ttestMode = ref('independent');
 const pairedVariable = ref('');
@@ -663,7 +663,7 @@ const analysisOptionRefs = {
   multivariateClusters, multivariateHeight, multivariateMembers, multivariateLabelVariable, multivariateHang, multivariateDiag, multivariateUpper, multivariateSilhouette,
   multivariateKmeansCenters, multivariateKmeansAlgorithm, multivariateKmeansIterMax, multivariateKmeansNstart, multivariateSeed, multivariateKmeansX, multivariateKmeansY,
   multivariateResponses, multivariatePredictors, multivariateManovaTol, multivariateManovaNaAction, multivariateManovaIntercept,
-  multivariateLdaGrouping, multivariateLdaPredictors, multivariateLdaTol, multivariateLdaPrior, multivariateLdaNaAction, multivariateLdaDimen, multivariateLdaCV,
+  multivariateLdaGrouping, multivariateLdaPredictors, multivariateLdaTol, multivariateLdaPrior, multivariateLdaNaAction, multivariateLdaDimen, multivariateLdaCV, multivariateLdaNewdata,
   method,
   ttestMode,
   pairedVariable,
@@ -1961,6 +1961,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         ldaNaAction: getOption('multivariateLdaNaAction'),
         ldaDimen: getOption('multivariateLdaDimen'),
         ldaCV: getOption('multivariateLdaCV'),
+        ldaNewdata: getOption('multivariateLdaNewdata'),
       };
       const multivariateResult = await runMultivariateAnalysis(executionDataset, multivariateOptions, { core: rs, multivariate: multivariateApi, plot: plotApi });
       if (multivariateResult.randomness) executionOptions.multivariateSeed = String(multivariateResult.randomness.seed);
@@ -4287,6 +4288,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <div class="form-field"><label for="multivariate-lda-na">{{ t('multivariateLdaNaAction') }}</label><select id="multivariate-lda-na" v-model="multivariateLdaNaAction"><option value="omit">omit</option><option value="fail">fail</option></select></div>
             <div class="form-field"><label for="multivariate-lda-dimen">{{ t('multivariateLdaDimen') }}</label><input id="multivariate-lda-dimen" v-model="multivariateLdaDimen" type="number" min="1" step="1" :placeholder="t('automatic')"></div>
             <label class="checkbox-field"><input id="multivariate-lda-cv" v-model="multivariateLdaCV" type="checkbox"> {{ t('multivariateLdaCV') }}</label>
+            <div class="form-field"><label for="multivariate-lda-newdata">{{ t('multivariateLdaNewdata') }}</label><textarea id="multivariate-lda-newdata" v-model="multivariateLdaNewdata" rows="4" spellcheck="false" :placeholder="t('multivariateLdaNewdataPlaceholder')"></textarea><small>{{ t('multivariateLdaNewdataHint') }} · {{ dataset.variables.filter(v => multivariateLdaPredictors.includes(v.id)).map(v => v.label || v.name).join(', ') }}</small></div>
             <p class="form-hint">{{ t('multivariateLdaHint') }}</p>
           </template>
           <template v-else>

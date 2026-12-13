@@ -101,6 +101,25 @@ test('LDA delegates fitting and posterior/discriminant predictions to rStats.js'
   assert.match(formatMultivariateSummary(result, 'ja'), /線形判別分析/);
 });
 
+test('LDA delegates predictions for external newdata to rStats.js and preserves predictor order', async () => {
+  const result = await runMultivariateAnalysis(dataset, {
+    method: 'lda', grouping: 'group', ldaPredictors: ['x', 'y'],
+    ldaTol: '1e-4', ldaNaAction: 'omit', ldaCV: false, ldaDimen: '2',
+    ldaNewdata: '1.5, 2.5\\n3.5, 6',
+  }, engine);
+  assert.equal(result.externalPrediction.class.length, 2);
+  assert.equal(result.externalPrediction.posterior.values.length, 2);
+  assert.equal(result.externalPredictionRows.length, 2);
+  assert.deepEqual(result.externalPredictionRows.map((row) => row.observation), [1, 2]);
+  assert.ok(result.externalPredictionRows.every((row) => row.probabilities.length === result.classNames.length));
+  await assert.rejects(
+    runMultivariateAnalysis(dataset, {
+      method: 'lda', grouping: 'group', ldaPredictors: ['x', 'y'], ldaNewdata: '1, 2, 3',
+    }, engine),
+    /exactly 2, comma-separated values/,
+  );
+});
+
 test('MANOVA delegates multivariate tests and missing-value handling to rStats.js', async () => {
   const result = await runMultivariateAnalysis(dataset, {
     method: 'manova', responses: ['x', 'y'], predictors: ['group'],
