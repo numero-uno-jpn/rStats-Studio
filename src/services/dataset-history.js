@@ -7,10 +7,21 @@ function normalizeHistory(history = {}) {
   };
 }
 
-export function recordDatasetChange(history, before, after, limit = DATA_HISTORY_LIMIT) {
+export function recordDatasetChange(history, before, after, {
+  limit = DATA_HISTORY_LIMIT,
+  group = null,
+  now = Date.now(),
+  mergeWindow = 400,
+} = {}) {
   const current = normalizeHistory(history);
+  const previous = current.undo[current.undo.length - 1];
+  if (group && previous?.group === group && now - previous.timestamp <= mergeWindow) {
+    const undo = current.undo.slice();
+    undo[undo.length - 1] = { ...previous, after, timestamp: now };
+    return { undo, redo: [] };
+  }
   return {
-    undo: [...current.undo, { before, after }].slice(-Math.max(1, limit)),
+    undo: [...current.undo, { before, after, group, timestamp: now }].slice(-Math.max(1, limit)),
     redo: [],
   };
 }
