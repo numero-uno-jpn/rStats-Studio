@@ -52,17 +52,37 @@ test('pooled Student t-test matches an independent SciPy reference', () => {
     varEqual: true,
   }, tTest);
   assert.deepEqual(result.sampleSizes, [4, 4]);
+  assert.equal(result.values.parameter, 6);
   assert.ok(Math.abs(result.values.statistic - (-2.1908902300206643)) < 1e-12);
   assert.ok(Math.abs(result.values.pValue - 0.07098765432098762) < 1e-12);
 });
 
-test('pooled Student t-test requires at least two valid observations in each group', () => {
-  assert.throws(() => runTTestAnalysis({
+test('pooled Student t-test accepts a singleton group when there are at least three observations total', () => {
+  const result = runTTestAnalysis({
     mode: 'independent',
     firstValues: [1],
     secondValues: [2, 3],
     varEqual: true,
-  }, tTest), /requires more observations/);
+  }, tTest);
+  assert.deepEqual(result.sampleSizes, [1, 2]);
+  assert.equal(result.values.parameter, 1);
+  assert.ok(Math.abs(result.values.statistic - (-Math.sqrt(3))) < 1e-12);
+  assert.ok(Math.abs(result.values.pValue - (1 / 3)) < 1e-12);
+});
+
+test('pooled Student requires three observations total while Welch requires two per group', () => {
+  assert.throws(() => runTTestAnalysis({
+    mode: 'independent',
+    firstValues: [1],
+    secondValues: [2],
+    varEqual: true,
+  }, tTest), /at least three valid observations in total/);
+  assert.throws(() => runTTestAnalysis({
+    mode: 'independent',
+    firstValues: [1],
+    secondValues: [2, 3],
+    varEqual: false,
+  }, tTest), /Welch t-test requires at least two/);
 });
 
 test('whitespace-only observations are missing rather than numeric zero', () => {
@@ -140,6 +160,18 @@ test('t-test adapter rejects unsupported alternative hypotheses', () => {
     firstValues: [1, 2, 3],
     alternative: 'two-sided',
   }, tTest), /alternative hypothesis must be/);
+});
+
+test('one-sample, independent, and paired t-tests reject zero-variance samples', () => {
+  assert.throws(() => runTTestAnalysis({
+    mode: 'oneSample', firstValues: [0, 0],
+  }, tTest), /essentially constant/);
+  assert.throws(() => runTTestAnalysis({
+    mode: 'independent', firstValues: [1, 1], secondValues: [2, 2],
+  }, tTest), /essentially constant/);
+  assert.throws(() => runTTestAnalysis({
+    mode: 'paired', firstValues: [1, 2, 3], secondValues: [1, 2, 3],
+  }, tTest), /essentially constant/);
 });
 
 test('t-test adapter rejects insufficient samples and invalid options', () => {
