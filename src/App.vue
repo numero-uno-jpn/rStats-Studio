@@ -505,6 +505,7 @@ function setLocale(value) {
 function settleInterruptedNotebookExecution() {
   const id = analysisResult.value?.id;
   if (!id) return;
+  if (activeBackgroundRecordId === id) return;
   const block = analysisHistory.value.find((record) => record.id === id);
   if (!block || block.status !== 'running') return;
   const status = block.statusBeforeRun || (block.revision === dataset.value.revision ? 'latest' : 'stale');
@@ -3019,9 +3020,9 @@ onMounted(()=>{document.documentElement.lang=locale.value;loadLocal();try{const 
           <strong>{{ record.title || record.label }}</strong>
           <small>{{ t(record.section) }} · {{ formatDate(record.createdAt) }}</small>
           <small v-if="record.status==='stale' || (!record.dependencies && record.revision!==dataset.revision)" class="notebook-stale" :title="record.errorMessage || notebookCopy.stale">{{ notebookCopy.stale }}</small>
-          <small v-else-if="record.status==='running'">{{ notebookCopy.running }}</small>
-          <small v-else-if="record.status==='error'" :title="record.errorMessage || notebookCopy.error">{{ notebookCopy.error }}</small>
-          <small v-else-if="record.status==='latest'">{{ notebookCopy.latest }}</small>
+          <small v-else-if="record.status==='running'" class="notebook-running">{{ notebookCopy.running }}</small>
+          <small v-else-if="record.status==='error'" class="notebook-error" :title="record.errorMessage || notebookCopy.error">{{ notebookCopy.error }}</small>
+          <small v-else-if="record.status==='latest'" class="notebook-latest">{{ notebookCopy.latest }}</small>
         </button>
         <div class="notebook-block-actions">
           <button type="button" :aria-label="notebookCopy.up" :title="notebookCopy.up" :disabled="index===0" @click="moveNotebookBlock(record,-1)">↑</button>
