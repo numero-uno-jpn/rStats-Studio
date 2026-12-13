@@ -1954,3 +1954,13 @@ Object.assign(translations['pt-BR'], {
   ordinalPlotNInvalid:'A grade do gráfico precisa de pelo menos dois pontos.',
   ordinalPlotAtInvalid:'Os valores fixos devem ser um objeto JSON válido.',
 });
+
+
+Object.assign(translations.en, { ordinalLevelsHint:'For ordinal responses, order matters. If the dataset has no declared order, specify it here using the variable alias and an ordered JSON array, for example {"v1":["Low","Medium","High"]}.' });
+Object.assign(translations.ja, { ordinalLevelsHint:'順序応答では水準の順序が重要です。データに水準順が定義されていない場合、変数エイリアスと順序付きJSON配列で指定してください（例 {"v1":["Low","Medium","High"]}）。' });
+Object.assign(translations.zh, { ordinalLevelsHint:'有序响应的水平顺序很重要。如果数据未定义顺序，请使用变量别名和有序JSON数组指定，例如 {"v1":["Low","Medium","High"]}。' });
+Object.assign(translations.ko, { ordinalLevelsHint:'순서형 반응에서는 수준 순서가 중요합니다. 데이터에 순서가 정의되지 않았다면 변수 별칭과 순서가 있는 JSON 배열로 지정하세요. 예: {"v1":["Low","Medium","High"]}.' });
+Object.assign(translations.es, { ordinalLevelsHint:'El orden de los niveles de la respuesta ordinal es importante. Si el conjunto de datos no lo define, especifíquelo con el alias de variable y un arreglo JSON ordenado, por ejemplo {"v1":["Low","Medium","High"]}.' });
+Object.assign(translations.de, { ordinalLevelsHint:'Bei ordinalen Antworten ist die Reihenfolge der Stufen wichtig. Falls sie im Datensatz nicht festgelegt ist, geben Sie sie mit Variablenalias und geordnetem JSON-Array an, z. B. {"v1":["Low","Medium","High"]}.' });
+Object.assign(translations.fr, { ordinalLevelsHint:'L’ordre des niveaux de la réponse ordinale est important. S’il n’est pas défini dans les données, indiquez-le avec l’alias de variable et un tableau JSON ordonné, par exemple {"v1":["Low","Medium","High"]}.' });
+Object.assign(translations['pt-BR'], { ordinalLevelsHint:'A ordem dos níveis da resposta ordinal é importante. Se o conjunto de dados não a definir, especifique-a com o alias da variável e um array JSON ordenado, por exemplo {"v1":["Low","Medium","High"]}.' });
