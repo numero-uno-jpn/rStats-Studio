@@ -1471,8 +1471,11 @@ test('current-engine comparison creates a new block and leaves the saved result 
 
   const notebook = page.locator('.notebook-inspector');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await notebook.locator('.notebook-block-actions button[aria-label="Fix result"]').first().click();
+  await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
   const original = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
   expect(original.inputSnapshot.schemaVersion).toBe(1);
+  expect(original.fixed).toBe(true);
 
   await notebook.getByRole('button', { name: 'Compare with current engine' }).click();
   await expect(notebook.locator('.notebook-block')).toHaveCount(2);
