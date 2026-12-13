@@ -42,6 +42,21 @@ test('simple linear regression recovers hand-calculated coefficients', () => {
   assert.equal(fit.rSquared, 1);
 });
 
+test('linear regression summary matches an independent least-squares reference fixture', () => {
+  const fit = lm('y ~ x', { x: [1, 2, 3, 4, 5], y: [3, 5, 8, 8, 11] });
+  assert.ok(Math.abs(fit.coefficients[0] - 1.3) < 1e-12);
+  assert.ok(Math.abs(fit.coefficients[1] - 1.9) < 1e-12);
+  assert.equal(fit.nObs, 5);
+  assert.equal(fit.dfResidual, 3);
+  assert.ok(Math.abs(fit.sigma - 0.7958224257542214) < 1e-12);
+  assert.ok(Math.abs(fit.rSquared - 0.95) < 1e-12);
+  assert.ok(Math.abs(fit.adjRSquared - (14 / 15)) < 1e-12);
+  assert.ok(Math.abs(fit.coefTable.stdError[0] - 0.834665599) < 1e-8);
+  assert.ok(Math.abs(fit.coefTable.stdError[1] - 0.251661147) < 1e-8);
+  assert.ok(Math.abs(fit.fStatistic.value - 57) < 1e-10);
+  assert.ok(Math.abs(fit.fPValue - 0.00481823046819854) < 1e-12);
+});
+
 test('independent Student t-test matches a hand-calculated reference fixture', () => {
   const result = tTest([1, 2, 3], [4, 5, 6], { varEqual: true });
   assert.ok(Math.abs(result.statistic - (-3.6742346141747673)) < 1e-10);
