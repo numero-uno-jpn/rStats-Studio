@@ -1426,3 +1426,13 @@ The requested audit is complete. Do not restart the baseline audit.
 - Once the recalculation E2E cases pass, remove temporary diagnostic state/attributes/event tracing from `src/App.vue` and simplify the Playwright helper to assert latest/error without dumping queue internals. Keep the failure-context workflow step if useful. Then rerun all CI.
 - Retain the stale-block watcher only if its reload/recovery behavior is covered by a test; otherwise avoid redundant queue triggers. Do not remove the dataset identity guard.
 - After this queue fix is green, complete t-test validation and proceed to Phase 2.3 one-way ANOVA (Welch default + Games–Howell default post-hoc).
+
+
+## Notebook queue fix verified and diagnostics cleaned — 2026-12-13
+
+- Root cause: background Notebook replay passed a Vue reactive Proxy to `structuredClone`, which throws before the run enters its try block. The queue swallowed the rejection and left the block stale. Fixed with `structuredClone(toRaw(initialTarget.options || {}))` in commit `447bf77cbe0aa6d860c6f39dd5b049c904d0981b`.
+- Verification: push run `49051811928` completed successfully; PR run `49051815040` completed successfully. All unit tests, production build, and all browser smoke tests passed, including the three previously failing Notebook recalculation cases.
+- Temporary queue event tracing, dataset/status DOM attributes, and the experimental stale-record watcher have been removed. The concise Playwright latest/error/running/stale helper remains. The workflow's failure-context print step remains useful.
+- Cleanup commit: `c1769771aba6ad5abef297ccb6ce0375e3bddbfa`. PR run `49052267153` passed. Push run `49052262822` had its build/browser job successful and Pages deploy queued at the checkpoint.
+- t-test adapter fix remains in place: pooled Student accepts total valid n >= 3 (including a singleton group), Welch requires at least two per group. Unit tests cover pooled df, minimum sample sizes, and constant samples.
+- Next implementation stage: Phase 2.3 one-way ANOVA/post-hoc. Use rStats.js v1.44.0 `api.tests.onewayTest` (Welch default, `varEqual:false`) and `api.tests.gamesHowellTest` as the default pairwise follow-up. Preserve an explicit equal-variance path with `varEqual:true` and Tukey post-hoc. Add a dedicated adapter with missing/invalid/group-count reporting, tests against the documented rStats.js values, group-summary and pairwise UI, and all six locales. Do not suppress post-hoc solely because the omnibus p-value is non-significant; make the choice explicit and report what was run.
