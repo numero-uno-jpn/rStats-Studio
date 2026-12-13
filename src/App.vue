@@ -108,6 +108,7 @@ const glmStart = ref('');
 const glmEpsilon = ref(1e-8);
 const glmMaxit = ref(25);
 const glmFactorContrast = ref('contr.treatment');
+const glmLevels = ref('');
 const metaEffectVariable = ref('');
 const metaSeVariable = ref('');
 const metaStudyVariable = ref('');
@@ -341,6 +342,7 @@ const analysisOptionRefs = {
   glmEpsilon,
   glmMaxit,
   glmFactorContrast,
+  glmLevels,
   metaEffectVariable,
   metaSeVariable,
   metaStudyVariable,
@@ -2604,6 +2606,15 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const maxit = Number(getOption('glmMaxit'));
       if (!(epsilon > 0 && Number.isFinite(epsilon))) throw new Error(t('glmEpsilonInvalid'));
       if (!(Number.isInteger(maxit) && maxit > 0)) throw new Error(t('glmMaxitInvalid'));
+      const levelsText = String(getOption('glmLevels') || '').trim();
+      let levels;
+      if (levelsText) {
+        try { levels = JSON.parse(levelsText); } catch { throw new Error(t('glmLevelsInvalid')); }
+        if (!levels || typeof levels !== 'object' || Array.isArray(levels)
+          || Object.values(levels).some((values) => !Array.isArray(values) || values.some((value) => typeof value !== 'string'))) {
+          throw new Error(t('glmLevelsInvalid'));
+        }
+      }
       const contrasts = {};
       if (getOption('glmFactorContrast')) {
         for (const variable of executionDataset.variables) {
@@ -2617,7 +2628,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         family: getOption('glmFamily'), link: getOption('glmLink'), naAction: getOption('glmNaAction'), epsilon, maxit,
         ...(getOption('glmWeights') ? { weights: analysisKeyFor(getOption('glmWeights')) } : {}),
         ...(getOption('glmOffset') ? { offset: analysisKeyFor(getOption('glmOffset')) } : {}),
-        ...(start ? { start } : {}), ...(Object.keys(contrasts).length ? { contrasts } : {}),
+        ...(start ? { start } : {}), ...(Object.keys(contrasts).length ? { contrasts } : {}), ...(levels ? { levels } : {}),
       };
       const fit = rs.glm(getOption('glmFormula'), data, glmOptions);
       const summary = rs.glmSummary(fit);
@@ -3822,6 +3833,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <div class="form-field"><label for="glm-na-action">{{ t('regressionNaAction') }}</label><select id="glm-na-action" v-model="glmNaAction"><option value="omit">omit</option><option value="exclude">exclude</option><option value="fail">fail</option></select><small>{{ t('regressionNaActionHint') }}</small></div>
             <div class="form-field"><label for="glm-contrast">{{ t('glmContrasts') }}</label><select id="glm-contrast" v-model="glmFactorContrast"><option value="contr.treatment">contr.treatment</option><option value="contr.sum">contr.sum</option><option value="contr.helmert">contr.helmert</option></select></div>
             <div class="form-field"><label for="glm-start">{{ t('glmStart') }}</label><input id="glm-start" v-model="glmStart" type="text" placeholder="0, 0.1, -0.2"></div>
+            <div class="form-field"><label for="glm-levels">{{ t('glmLevels') }}</label><textarea id="glm-levels" v-model="glmLevels" rows="2" spellcheck="false" placeholder='{"v2":["Control","Treatment"]}'></textarea></div>
             <div class="form-field"><label for="glm-epsilon">{{ t('glmEpsilon') }}</label><input id="glm-epsilon" v-model.number="glmEpsilon" type="number" min="0.000000000001" step="any"></div>
             <div class="form-field"><label for="glm-maxit">{{ t('glmMaxit') }}</label><input id="glm-maxit" v-model.number="glmMaxit" type="number" min="1" step="1"></div>
           </details>
