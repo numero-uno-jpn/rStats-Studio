@@ -1,3 +1,5 @@
+import { AUDIT_CHANGE_LIMIT, AUDIT_LOG_LIMIT } from './dataset-audit.js';
+
 export const PROJECT_SCHEMA_VERSION = 1;
 export const PROJECT_FORMAT = 'rstats-studio-project';
 
@@ -37,11 +39,31 @@ function assertDataset(dataset) {
   }
 }
 
+
+function assertDatasetAudit(entries) {
+  if (!Array.isArray(entries) || entries.length > AUDIT_LOG_LIMIT) {
+    throw new TypeError('Project dataset audit must be a bounded array.');
+  }
+  for (const entry of entries) {
+    if (!entry || typeof entry !== 'object' || typeof entry.id !== 'string' || !entry.id
+      || typeof entry.action !== 'string' || !entry.action
+      || !Number.isFinite(entry.timestamp)
+      || !Array.isArray(entry.changes) || entry.changes.length > AUDIT_CHANGE_LIMIT
+      || !Number.isInteger(entry.totalChanges) || entry.totalChanges < entry.changes.length) {
+      throw new TypeError('Project dataset audit entries are malformed.');
+    }
+    if (entry.changes.some((change) => !change || typeof change !== 'object' || typeof change.type !== 'string' || !change.type)) {
+      throw new TypeError('Project dataset audit changes are malformed.');
+    }
+  }
+}
+
 export function createProjectSnapshot(dataset, notebook = [], {
   locale = 'en',
   exportedAt = new Date().toISOString(),
   studioVersion = null,
   datasetHistory = { undo: [], redo: [] },
+  datasetAudit = [],
 } = {}) {
   assertDataset(dataset);
   if (!Array.isArray(notebook)) throw new TypeError('Project notebook must be an array.');
@@ -53,6 +75,7 @@ export function createProjectSnapshot(dataset, notebook = [], {
     assertDataset(entry.before);
     assertDataset(entry.after);
   }
+  assertDatasetAudit(datasetAudit);
   if (typeof locale !== 'string' || !locale) throw new TypeError('Project locale must be a non-empty string.');
   return {
     format: PROJECT_FORMAT,
@@ -63,6 +86,7 @@ export function createProjectSnapshot(dataset, notebook = [], {
     dataset: cloneJson(dataset),
     notebook: cloneJson(notebook),
     datasetHistory: cloneJson(datasetHistory),
+    datasetAudit: cloneJson(datasetAudit),
   };
 }
 
@@ -85,6 +109,7 @@ function migrateLegacyProject(value) {
     dataset,
     notebook: Array.isArray(notebook) ? notebook : [],
     datasetHistory: { undo: [], redo: [] },
+    datasetAudit: [],
   };
 }
 
@@ -110,6 +135,7 @@ export function parseProjectSnapshot(value) {
   assertDataset(project.dataset);
   if (!Array.isArray(project.notebook)) throw new TypeError('Project notebook must be an array.');
   if (!project.datasetHistory) project.datasetHistory = { undo: [], redo: [] };
+  if (!project.datasetAudit) project.datasetAudit = [];
   if (!Array.isArray(project.datasetHistory.undo) || !Array.isArray(project.datasetHistory.redo)) {
     throw new TypeError('Project dataset history must contain undo and redo arrays.');
   }
@@ -118,6 +144,7 @@ export function parseProjectSnapshot(value) {
     assertDataset(entry.before);
     assertDataset(entry.after);
   }
+  assertDatasetAudit(project.datasetAudit);
   if (!project.preferences || typeof project.preferences !== 'object') project.preferences = { locale: 'en' };
   if (typeof project.preferences.locale !== 'string' || !project.preferences.locale) project.preferences.locale = 'en';
   return project;
