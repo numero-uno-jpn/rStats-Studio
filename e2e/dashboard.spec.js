@@ -1058,7 +1058,10 @@ test('generalized linear model builds a formula and renders coefficients and res
   const results = page.locator('.glm-results');
   await expect(results).toBeVisible();
   await expect(results.locator('.glm-table').first().locator('tbody tr')).toHaveCount(2);
-  const plot = results.locator('.glm-plot-host');
+  const calibration = results.locator('.glm-calibration-host');
+  await expect.poll(async () => (await calibration.getAttribute('data-rendered')) || (await calibration.getAttribute('data-render-error'))).toBe('true');
+  await expect(calibration.locator('svg')).toHaveAttribute('role', 'img');
+  const plot = results.locator('.glm-plot-host:not(.glm-calibration-host)');
   await expect.poll(async () => (await plot.getAttribute('data-rendered')) || (await plot.getAttribute('data-render-error'))).toBe('true');
   await expect(plot.locator('svg')).toHaveAttribute('role', 'img');
   await page.locator('#glm-family').selectOption('binomial');
