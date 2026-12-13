@@ -498,3 +498,13 @@ Rとの一致を無条件に正解としない。rStats.jsが数学的に正し�
 - Coxの信頼区間ラベルはユーザー指定の信頼水準を表示する。meta-regressionの既存ラベルを変えないよう、Cox専用翻訳キーを用いる。
 - rStats.jsが推定・検定・信頼区間を計算し、Studioは返却値を表示するだけとする。
 - 次の実施順: 最新HEADのPush/PR CIを確認 → Cox信頼水準ラベルの90% E2Eを確認 → GLM等の構造化結果とNotebook再現性の監査。
+
+
+## 2026-12-13 追加 — 生存曲線の群間比較
+
+- 群変数が選択されている場合、rStats.js の `survdiff(time, status, group, { rho })` を呼び出す。
+- `rho=0` をログランク検定、`rho=1` を Peto–Peto 修正 Gehan–Wilcoxon 検定、その他の有限値を Harrington–Fleming G-rho 検定として表示する。
+- 群別の対象数・観測イベント数・期待イベント数、カイ二乗統計量、自由度、p値、警告はすべて rStats.js の返却値を使う。
+- Notebook の旧記録に `survivalRho` がない場合は 0 として再実行する。
+- 結果テキストのコピーにも群間比較を含め、8言語で表示する。
+- 次の順序: CI確認 → 層別G-rho比較の実装可否確認 → Cox調整生存曲線のGUI → 生存解析の保存・再実行監査 → GLM監査。
