@@ -1474,12 +1474,13 @@ function buildCoxFormula() {
   if (strata) terms.push('strata(' + formulaAlias(strata) + ')');
   coxFormula.value = 'Surv(' + formulaAlias(time) + ', ' + formulaAlias(status) + ') ~ ' + (terms.length ? terms.join(' + ') : '1');
 }
-function formatCoxAdjustedSurvivalSummary(curve, localeCode) {
+function formatCoxAdjustedSurvivalSummary(curve, localeCode, confLevel = 0.95) {
   const t = createTranslator(localeCode);
   const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 3 });
   const fmt = (value) => Number.isFinite(value) ? nf.format(value) : '—';
   const median = curve.median?.[0] || [];
-  const header = [t('median'), t('medianLower'), t('medianUpper')].join('  |  ');
+  const levelLabel = nf.format(confLevel * 100) + '%';
+  const header = [t('median'), t('medianLower') + ' (' + levelLabel + ')', t('medianUpper') + ' (' + levelLabel + ')'].join('  |  ');
   const row = [fmt(median[0]), fmt(median[1]), fmt(median[2])].join('  |  ');
   return [t('coxAdjustedSurvivalSummary'), t('coxMeanCovariates'), header, row].join('\n');
 }
@@ -1492,11 +1493,12 @@ function formatCoxphSummary(fit, localeCode, confLevel = 0.95) {
   const rows = (fit.coefNames || []).map((name, i) => [name, fmt(fit.coefficients[i]), fmt(Math.exp(fit.coefficients[i])), fmt(fit.lower[i]), fmt(fit.upper[i]), fmt(fit.pValue[i])].join('  |  '));
   return [t('coxSummary'), t('records') + ': ' + fit.n + '  |  ' + t('events') + ': ' + fit.nevent, header, ...rows, ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
 }
-function formatSurvivalSummary(fit, localeCode) {
+function formatSurvivalSummary(fit, localeCode, confLevel = 0.95) {
   const t = createTranslator(localeCode);
   const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 2 });
   const fmt = (value) => Number.isFinite(value) ? nf.format(value) : '—';
-  const header = [t('stratum'), t('records'), t('events'), t('median'), t('medianLower'), t('medianUpper'), t('restrictedMean')].join('  |  ');
+  const levelLabel = nf.format(confLevel * 100) + '%';
+  const header = [t('stratum'), t('records'), t('events'), t('median'), t('medianLower') + ' (' + levelLabel + ')', t('medianUpper') + ' (' + levelLabel + ')', t('restrictedMean')].join('  |  ');
   const rows = (fit.medianRows || []).map((name, i) => [name, fit.records?.[i] ?? '—', fit.events?.[i] ?? '—', fmt(fit.median?.[i]?.[0]), fmt(fit.median?.[i]?.[1]), fmt(fit.median?.[i]?.[2]), fmt(fit.rmean?.[i])].join('  |  '));
   return [t('survivalSummary'), header, ...rows, ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
 }
@@ -2562,8 +2564,8 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         : t('survivalComparisonUnavailable');
       const plotApi = await loadRStatsPlot();
       const plotData = plotApi.survPlotData(fit, { fun: getOption('survivalFun') });
-      const formatted = [formatSurvivalSummary(fit, locale.value), comparison ? formatSurvivalComparison(comparison, rho, locale.value) : null].filter(Boolean).join('\n\n');
-      result = { kind: 'survival', values: fit, plotData, fun: getOption('survivalFun'), comparison, comparisonUnavailable, comparisonUnavailableReason, rho, formatted };
+      const formatted = [formatSurvivalSummary(fit, locale.value, confInt), comparison ? formatSurvivalComparison(comparison, rho, locale.value) : null].filter(Boolean).join('\n\n');
+      result = { kind: 'survival', values: fit, plotData, fun: getOption('survivalFun'), comparison, comparisonUnavailable, comparisonUnavailableReason, rho, confLevel: confInt, formatted };
     } else if (executionSection === 'coxph') {
       if (!getOption('coxFormula').trim()) throw new Error(t('coxFormulaRequired'));
       const confLevel = Number(getOption('coxConfLevel'));
@@ -2616,7 +2618,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
           adjustedSurvivalError = t('coxAdjustedSurvivalFailed') + ': ' + (error.message || String(error));
         }
       }
-      const formatted = [formatCoxphSummary(fit, locale.value, confLevel), adjustedSurvival ? formatCoxAdjustedSurvivalSummary(adjustedSurvival.values, locale.value) : null].filter(Boolean).join('\n\n');
+      const formatted = [formatCoxphSummary(fit, locale.value, confLevel), adjustedSurvival ? formatCoxAdjustedSurvivalSummary(adjustedSurvival.values, locale.value, confLevel) : null].filter(Boolean).join('\n\n');
       result = { kind: 'coxph', values: fit, plotData, phDiagnostics, phDiagnosticError, adjustedSurvival, adjustedSurvivalError, confLevel, formatted, formula };
     } else {
       throw new Error(t('comingSoon'));
@@ -2640,9 +2642,9 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       : result.kind === 'glm'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatGlmSummary(result.fit, result.values, code)]))
       : result.kind === 'survival'
-      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, ([formatSurvivalSummary(result.values, code), result.comparison ? formatSurvivalComparison(result.comparison, result.rho, code) : null].filter(Boolean).join('\n\n'))]))
+      ? Object.fromEntries(supportedLocales.map(({ code }) => [code, ([formatSurvivalSummary(result.values, code, result.confLevel), result.comparison ? formatSurvivalComparison(result.comparison, result.rho, code) : null].filter(Boolean).join('\n\n'))]))
       : result.kind === 'coxph'
-        ? Object.fromEntries(supportedLocales.map(({ code }) => [code, [formatCoxphSummary(result.values, code, result.confLevel), result.adjustedSurvival ? formatCoxAdjustedSurvivalSummary(result.adjustedSurvival.values, code) : null].filter(Boolean).join('\n\n')]))
+        ? Object.fromEntries(supportedLocales.map(({ code }) => [code, [formatCoxphSummary(result.values, code, result.confLevel), result.adjustedSurvival ? formatCoxAdjustedSurvivalSummary(result.adjustedSurvival.values, code, result.confLevel) : null].filter(Boolean).join('\n\n')]))
         : Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(result.values, code)]));
     if (!isCurrentExecution()) {
       if (!background && executionId === analysisExecutionSequence) {
@@ -3839,9 +3841,9 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <GlmResults v-if="analysisResult.result.kind==='glm'" :fit="analysisResult.result.fit" :summary="analysisResult.result.values" :locale="locale" />
           <CoxphForestPlot v-if="analysisResult.result.kind==='coxph' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :conf-level="analysisResult.result.confLevel" :locale="locale" />
           <CoxphZphDiagnostics v-if="analysisResult.result.kind==='coxph'" :diagnostics="analysisResult.result.phDiagnostics" :error="analysisResult.result.phDiagnosticError" :locale="locale" />
-          <SurvivalPlot v-else-if="analysisResult.result.kind==='survival' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :fit="analysisResult.result.values" :locale="locale" :fun="analysisResult.result.fun" />
+          <SurvivalPlot v-else-if="analysisResult.result.kind==='survival' && analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :fit="analysisResult.result.values" :locale="locale" :fun="analysisResult.result.fun" :conf-level="analysisResult.result.confLevel" />
           <AnalysisDiagnostics v-else-if="analysisResult.result.plotData" :plot-data="analysisResult.result.plotData" :locale="locale" />
-          <SurvivalPlot v-if="analysisResult.result.kind==='coxph' && analysisResult.result.adjustedSurvival" :plot-data="analysisResult.result.adjustedSurvival.plotData" :fit="analysisResult.result.adjustedSurvival.fit" :locale="locale" title-key="coxAdjustedSurvivalCurve" summary-title-key="coxAdjustedSurvivalSummary" :show-censor-hint="false" />
+          <SurvivalPlot v-if="analysisResult.result.kind==='coxph' && analysisResult.result.adjustedSurvival" :plot-data="analysisResult.result.adjustedSurvival.plotData" :fit="analysisResult.result.adjustedSurvival.fit" :locale="locale" :conf-level="analysisResult.result.confLevel" title-key="coxAdjustedSurvivalCurve" summary-title-key="coxAdjustedSurvivalSummary" :show-censor-hint="false" />
           <p v-else-if="analysisResult.result.kind==='coxph' && analysisResult.result.adjustedSurvivalError" class="field-hint cox-adjusted-survival-unavailable">{{ analysisResult.result.adjustedSurvivalError }}</p>
           <SurvivalComparison v-if="analysisResult.result.kind==='survival' && analysisResult.result.comparison" :comparison="analysisResult.result.comparison" :rho="analysisResult.result.rho" :locale="locale" />
           <p v-if="analysisResult.result.kind==='survival' && analysisResult.result.comparisonUnavailable" class="field-hint">{{ analysisResult.result.comparisonUnavailableReason }}</p>
