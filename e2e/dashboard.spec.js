@@ -774,6 +774,7 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
 test('competing risks displays cumulative incidence and Gray tests', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('competing risks');
+  await page.locator('.sidebar').getByRole('button', { name: 'Survival analysis' }).click();
   await page.locator('.sidebar').getByRole('button', { name: 'Competing risks' }).click();
   await expect(page.locator('#cuminc-time-variable')).toBeVisible();
   await page.locator('#cuminc-group-variable').selectOption({ index: 1 });
