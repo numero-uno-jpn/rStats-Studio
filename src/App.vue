@@ -253,7 +253,7 @@ const glmLinkChoicesByFamily = {
 const glmLinkChoices = computed(() => glmLinkChoicesByFamily[glmFamily.value] || ['identity']);
 watch(glmFamily, (family) => {
   const choices = glmLinkChoicesByFamily[family] || ['identity'];
-  glmLink.value = choices[0];
+  if (!choices.includes(glmLink.value)) glmLink.value = choices[0];
 });
 const frequencyVariable = ref('group');
 const method = ref('welch');
