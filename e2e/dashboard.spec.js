@@ -873,6 +873,24 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await expect(page.locator('label.checkbox-field').filter({ hasText: 'Include global proportional-hazards test' })).toBeVisible();
 });
 
+test('Bland-Altman agreement analysis uses rStats.js and renders plot data', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('Bland-Altman');
+  await page.locator('.sidebar').getByRole('button', { name: 'Bland–Altman agreement analysis' }).click();
+  await expect(page.locator('#bland-altman-x')).toHaveValue('score');
+  await expect(page.locator('#bland-altman-y')).toHaveValue('followup');
+  await page.locator('#bland-altman-ci-method').selectOption('exact');
+  await page.locator('#bland-altman-confidence').fill('0.9');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('blandAltman', { timeout: 15000 });
+  const results = page.locator('.bland-altman-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.bland-altman-table tbody tr')).toHaveCount(3);
+  const plot = results.locator('.bland-altman-plot-host');
+  await expect.poll(async () => (await plot.getAttribute('data-rendered')) || (await plot.getAttribute('data-render-error'))).toBe('true');
+  await expect(plot.locator('svg')).toHaveAttribute('role', 'img');
+});
+
 test('generalized linear model builds a formula and renders coefficients and residual diagnostics', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const sidebar = page.locator('.sidebar');
