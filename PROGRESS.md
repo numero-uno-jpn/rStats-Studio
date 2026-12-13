@@ -1522,3 +1522,10 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Increased only the Playwright test/visibility-wait budgets to 180/150 seconds. No statistical workload, expected output, row-count assertion, validation step, or production code was weakened.
 - Change: `255d4f7c18492e543bad36875e652cee5a926370`.
 - Pending: inspect the new Push and PR workflow runs. A green run must still include all browser tests; if this test remains slow or fails, profile the rolling-origin workload rather than relaxing its assertions.
+
+
+### Follow-up correction — result visibility wait
+
+- Review of the live branch after the first CI rerun showed that the test-level timeout had changed to 180 seconds, but the result locator still retained its original 60-second visibility timeout. The initial edit therefore did not fully implement the intended wait-budget change.
+- Corrected the locator timeout to 150 seconds in `7255b1afe7dc01a3e510e002e3b63d8f74ae5c74`. The test-level timeout remains 180 seconds.
+- The previous CI runs for `de9809d` are superseded by this test-only correction; verify the newest Push and PR runs on the current branch head before considering this issue resolved.
