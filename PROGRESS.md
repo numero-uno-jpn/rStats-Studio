@@ -1565,3 +1565,12 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Added unit coverage for TSV delimiters, embedded tabs/newlines/quotes, nulls, zero, numeric values and whitespace-preserving CSV/TSV round trips. Added browser download checks for both formats.
 - CSV/TSV are data interchange formats and do not preserve worksheet metadata such as variable roles, labels, or declared types; use the versioned project export for full-fidelity project restoration.
 - Next: run Node/API/build/Playwright checks, then add SVG/PNG chart export and print/PDF report workflow.
+
+
+## Phase 6.9 — self-contained SVG and 2× PNG chart export (2026-12-13)
+
+- Chart export now serializes a cloned SVG with explicit namespace, dimensions, and computed presentation styles inlined for independent viewing outside the app.
+- Added 2× PNG export using an offscreen canvas with an opaque white background; SVG remains the vector option with transparent background.
+- Added localized SVG/PNG export labels and a localized PNG conversion error across all eight supported locales.
+- E2E checks the PNG download name and PNG file signature after generating a chart. The existing SVG download remains available.
+- Next: verify the full CI on the export branch, then implement a print-friendly analysis report and browser Save as PDF workflow. PDF generation should not claim tagged-PDF accessibility unless actually verified.

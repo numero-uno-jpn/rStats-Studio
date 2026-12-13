@@ -310,16 +310,79 @@ async function renderChart() {
   }
 }
 
+function serializeChartSvg(svg) {
+  const clone = svg.cloneNode(true);
+  const bounds = svg.getBoundingClientRect();
+  const width = Math.max(1, Math.ceil(bounds.width || Number(svg.getAttribute('width')) || 640));
+  const height = Math.max(1, Math.ceil(bounds.height || Number(svg.getAttribute('height')) || 330));
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  clone.setAttribute('width', String(width));
+  clone.setAttribute('height', String(height));
+  const styleProperties = [
+    'color', 'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing',
+    'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin',
+    'opacity', 'text-anchor', 'dominant-baseline', 'shape-rendering',
+  ];
+  const sourceNodes = [svg, ...svg.querySelectorAll('*')];
+  const cloneNodes = [clone, ...clone.querySelectorAll('*')];
+  sourceNodes.forEach((node, index) => {
+    const computed = window.getComputedStyle(node);
+    styleProperties.forEach((property) => {
+      const value = computed.getPropertyValue(property);
+      if (value) cloneNodes[index].style.setProperty(property, value);
+    });
+  });
+  return { source: new XMLSerializer().serializeToString(clone), width, height };
+}
+
+function triggerChartDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function downloadChart() {
   const svg = host.value?.querySelector('svg');
   if (!svg) return;
-  const source = new XMLSerializer().serializeToString(svg);
-  const url = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }));
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = 'rstats-studio-chart.svg';
-  anchor.click();
-  URL.revokeObjectURL(url);
+  const { source } = serializeChartSvg(svg);
+  triggerChartDownload(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }), 'rstats-studio-chart.svg');
+}
+
+async function downloadChartPng() {
+  const svg = host.value?.querySelector('svg');
+  if (!svg) return;
+  let svgUrl = '';
+  try {
+    const { source, width, height } = serializeChartSvg(svg);
+    svgUrl = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }));
+    const image = new Image();
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error(t.value('chartPngExportError')));
+      image.src = svgUrl;
+    });
+    const scale = 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error(t.value('chartPngExportError'));
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const png = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!png) throw new Error(t.value('chartPngExportError'));
+    triggerChartDownload(png, 'rstats-studio-chart.png');
+  } catch (error) {
+    chartError.value = error.message || t.value('chartPngExportError');
+  } finally {
+    if (svgUrl) URL.revokeObjectURL(svgUrl);
+  }
 }
 
 watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, xScale.value, yScale.value, showTrend.value, showNormalReference.value, positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale], renderChart);
@@ -332,7 +395,10 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
   <section class="chart-builder" aria-labelledby="chart-builder-title" :data-chart-status="chartStatus">
     <div class="chart-builder-heading">
       <div><span class="eyebrow">{{ t('workspace') }}</span><h2 id="chart-builder-title">{{ t('chartTitle') }}</h2></div>
-      <button class="button button-secondary" :disabled="chartStatus !== 'ready'" @click="downloadChart">{{ t('downloadChart') }}</button>
+      <div class="chart-export-actions">
+        <button class="button button-secondary" :disabled="chartStatus !== 'ready'" @click="downloadChart">{{ t('downloadChart') }}</button>
+        <button class="button button-secondary" :disabled="chartStatus !== 'ready'" @click="downloadChartPng">{{ t('downloadChartPng') }}</button>
+      </div>
     </div>
     <div class="chart-controls">
       <label><span>{{ t('chartType') }}</span><select v-model="chartType"><option value="histogram">{{ t('histogram') }}</option><option value="density">{{ t('densityPlot') }}</option><option value="ecdf">{{ t('ecdfPlot') }}</option><option value="qq">{{ t('qqPlot') }}</option><option value="bar">{{ t('barChart') }}</option><option value="box">{{ t('boxplot') }}</option><option value="scatter">{{ t('scatterplot') }}</option><option value="line">{{ t('lineChart') }}</option><option value="roc">{{ t('rocPlot') }}</option><option value="acf">{{ t('acfPlot') }}</option><option value="pacf">{{ t('pacfPlot') }}</option><option value="ccf">{{ t('ccfPlot') }}</option></select></label>

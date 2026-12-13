@@ -1734,3 +1734,12 @@ Do not merge PR #1 or push to `main`.
 - Unit tests cover CSV/TSV round-trip edge cases; E2E verifies both download names, UTF-8 BOM, and delimiter headers.
 - CSV/TSV preserve cell data but not Studio variable metadata. Use the rstatsproj project export for full project fidelity.
 - Code changes are based on 852e46641d778add91e9b8d6cf435d9f5416c7df; CI must be run and verified after the commit.
+
+
+## Phase 6.9 — chart export
+
+- SVG downloads now include explicit dimensions and inline computed styles so charts remain styled outside the application.
+- Added high-resolution 2× PNG downloads rendered on a white canvas. SVG is retained for scalable/vector use.
+- Eight locales have both export labels and the PNG fallback error message.
+- Browser test verifies PNG signature and suggested filename. CI confirmation is required after commit.
+- Next: print-oriented report layout and browser Print / Save as PDF workflow; do not claim PDF/UA or tagged-PDF compliance without a separate validation.

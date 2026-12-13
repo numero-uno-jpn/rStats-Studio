@@ -209,6 +209,14 @@ test('Observable Plot builds a histogram and scatter plot from worksheet data', 
     await expect(plot).toHaveAttribute('aria-label', label);
   }
   await expect(chart.getByRole('button', { name: 'Download SVG' })).toBeEnabled();
+  await expect(chart.getByRole('button', { name: 'Download PNG' })).toBeEnabled();
+  const [pngDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    chart.getByRole('button', { name: 'Download PNG' }).click(),
+  ]);
+  expect(pngDownload.suggestedFilename()).toBe('rstats-studio-chart.png');
+  const pngBytes = await readFile(await pngDownload.path());
+  expect(pngBytes.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
 });
 
 
