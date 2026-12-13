@@ -450,24 +450,6 @@ let backgroundExecutionSequence = 0;
 let pendingNotebookRecalculationIds = [];
 let backgroundQueueRunning = false;
 let activeBackgroundRecordId = null;
-const notebookRecalcStateText = ref('');
-const notebookRecalcTrace = ref([]);
-function refreshNotebookRecalcState(lastAction = '', details = {}) {
-  notebookRecalcTrace.value = [
-    ...notebookRecalcTrace.value.slice(-24),
-    { action: lastAction, ...details, sequence: backgroundExecutionSequence },
-  ];
-  notebookRecalcStateText.value = JSON.stringify({
-    lastAction,
-    running: backgroundQueueRunning,
-    activeRecordId: activeBackgroundRecordId,
-    pendingIds: [...pendingNotebookRecalculationIds],
-    analysisStatus: analysisStatus.value,
-    backgroundExecutionSequence,
-    events: notebookRecalcTrace.value,
-  });
-}
-refreshNotebookRecalcState('initialized');
 const analysisSpecRevision = ref(0);
 watch(
   () => Object.values(analysisOptionRefs).map((control) => control.value),
@@ -607,12 +589,10 @@ function commitDatasetChange(nextDataset, { recordHistory = true, historyGroup =
     backgroundExecutionSequence += 1;
     activeBackgroundRecordId = null;
     pendingNotebookRecalculationIds = [];
-    refreshNotebookRecalcState('dataset-replaced', { previousId: previous.id, nextId: nextDataset.id, previousRevision: previous.revision, nextRevision });
   } else {
     const recalculableIds = invalidated.affectedIds.filter((id) =>
       analysisHistory.value.some((record) => record.id === id && record.datasetId === nextDataset.id && !record.fixed),
     );
-    refreshNotebookRecalcState('dataset-change', {
       previousId: previous.id, nextId: nextDataset.id, previousRevision: previous.revision, nextRevision,
       rowSetChanged: rowDiff.rowSetChanged, changedRowIds: rowDiff.changedRowIds || [],
       affectedIds: invalidated.affectedIds, recalculableIds,
@@ -1342,23 +1322,19 @@ function formatDistributionParameters(parameters) {
   return Object.entries(parameters || {}).map(([key, value]) => (symbols[key] || key) + ' = ' + formatNumber(value)).join(' · ');
 }
 async function runAnalysis({ targetRecordId = null, background = false } = {}) {
-  refreshNotebookRecalcState('run-call', {
     targetRecordId, background, historyIds: analysisHistory.value.map((record) => record.id),
   });
   const initialTarget = targetRecordId
     ? analysisHistory.value.find((record) => record.id === targetRecordId)
     : null;
   if (targetRecordId && !initialTarget) {
-    refreshNotebookRecalcState('run-target-missing', { targetRecordId, background });
     return;
   }
   if (background && !initialTarget) {
-    refreshNotebookRecalcState('run-background-target-missing', { targetRecordId, background });
     return;
   }
   if (!background) interruptBackgroundExecution();
   const executionId = background ? ++backgroundExecutionSequence : ++analysisExecutionSequence;
-  refreshNotebookRecalcState('run-execution-id', { targetRecordId, background, executionId });
   const executionDataset = dataset.value;
   const executionSection = background ? initialTarget.section : section.value;
   const executionOptions = background ? structuredClone(toRaw(initialTarget.options || {})) : null;
@@ -1376,7 +1352,6 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
     analysisStatus.value = 'running';
     analysisError.value = '';
   }
-  if (background) refreshNotebookRecalcState('run-start', {
     id: targetRecordId, section: executionSection, datasetId: executionDataset.id, revision: startingDatasetRevision,
   });
   if (targetRecordId) {
@@ -2269,7 +2244,6 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
         ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatCoxphSummary(result.values, code)]))
         : Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(result.values, code)]));
     if (!isCurrentExecution()) {
-      if (background) refreshNotebookRecalcState('run-aborted', {
         id: targetRecordId, recordStatus: analysisHistory.value.find((record) => record.id === targetRecordId)?.status,
         datasetRevision: dataset.value.revision, executionId,
       });
@@ -2343,12 +2317,10 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
       analysisResult.value = analysisHistory.value.find((item) => item.id === record.id) || record;
     }
     if (!background) analysisStatus.value = 'done';
-    if (background) refreshNotebookRecalcState('run-success', {
       id: record.id, resultRevision: record.resultRevision, datasetRevision: dataset.value.revision,
     });
   } catch (error) {
     if (background ? executionId !== backgroundExecutionSequence : executionId !== analysisExecutionSequence) {
-      if (background) refreshNotebookRecalcState('run-catch-superseded', {
         id: targetRecordId, executionId, currentSequence: backgroundExecutionSequence, error: error.message || String(error),
       });
       return;
@@ -2360,7 +2332,6 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
     if (!background) {
       analysisError.value = inputsChanged ? notebookCopy.value.changedDuringRun : (error.message || String(error));
     }
-    if (background) refreshNotebookRecalcState('run-error', {
       id: targetRecordId, error: error.message || String(error), inputsChanged,
       recordStatus: currentTarget?.status, datasetRevision: dataset.value.revision, startingDatasetRevision,
     });
@@ -2383,7 +2354,6 @@ function interruptBackgroundExecution() {
   backgroundExecutionSequence += 1;
   const id = activeBackgroundRecordId;
   if (!id) {
-    refreshNotebookRecalcState('interrupt-without-active', { analysisStatus: analysisStatus.value });
     return;
   }
   const block = analysisHistory.value.find((record) => record.id === id);
@@ -2398,40 +2368,23 @@ function interruptBackgroundExecution() {
   }
   pendingNotebookRecalculationIds = mergeRecalculationQueue(pendingNotebookRecalculationIds, [id]);
   activeBackgroundRecordId = null;
-  refreshNotebookRecalcState('interrupt', { id, status: block?.status, analysisStatus: analysisStatus.value });
 }
 function enqueueNotebookRecalculations(ids) {
   if (!ids?.length) return;
   pendingNotebookRecalculationIds = mergeRecalculationQueue(pendingNotebookRecalculationIds, ids);
-  refreshNotebookRecalcState('enqueue', { ids: [...ids], analysisStatus: analysisStatus.value });
   if (!backgroundQueueRunning && analysisStatus.value !== 'running') void drainNotebookRecalculationQueue();
 }
-// Treat persisted or newly invalidated stale blocks as the source of truth for
-// the executor. This also recovers queued work after navigation or reload.
-watch(
-  () => analysisHistory.value
-    .filter((record) => record.status === 'stale' && !record.fixed && record.datasetId === dataset.value.id)
-    .map((record) => record.id),
-  (ids) => {
-    if (ids.length) enqueueNotebookRecalculations(ids);
-  },
-  { immediate: true, flush: 'post' },
-);
 async function drainNotebookRecalculationQueue() {
   if (backgroundQueueRunning || analysisStatus.value === 'running') {
-    refreshNotebookRecalcState('drain-skipped', { pendingIds: [...pendingNotebookRecalculationIds], analysisStatus: analysisStatus.value, alreadyRunning: backgroundQueueRunning });
     return;
   }
   backgroundQueueRunning = true;
-  refreshNotebookRecalcState('drain-start', { pendingIds: [...pendingNotebookRecalculationIds], analysisStatus: analysisStatus.value });
   try {
     while (pendingNotebookRecalculationIds.length && analysisStatus.value !== 'running') {
       const id = pendingNotebookRecalculationIds.shift();
       const block = analysisHistory.value.find((record) => record.id === id);
-      refreshNotebookRecalcState('dequeue', { id, blockStatus: block?.status, fixed: block?.fixed, datasetId: block?.datasetId });
       if (!block || block.fixed || block.status !== 'stale') continue;
       activeBackgroundRecordId = id;
-      refreshNotebookRecalcState('active', { id, datasetId: block.datasetId, revision: dataset.value.revision });
       try {
         await runAnalysis({ targetRecordId: id, background: true });
       } catch (error) {
@@ -2443,12 +2396,10 @@ async function drainNotebookRecalculationQueue() {
         }
       } finally {
         if (activeBackgroundRecordId === id) activeBackgroundRecordId = null;
-        refreshNotebookRecalcState('active-finished', { id, status: analysisHistory.value.find((record) => record.id === id)?.status });
       }
     }
   } finally {
     backgroundQueueRunning = false;
-    refreshNotebookRecalcState('drain-finished', { pendingIds: [...pendingNotebookRecalculationIds], analysisStatus: analysisStatus.value });
     if (pendingNotebookRecalculationIds.length && analysisStatus.value !== 'running') {
       void drainNotebookRecalculationQueue();
     }
@@ -2576,7 +2527,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
     <div class="sidebar-bottom"><div class="privacy-icon">◈</div><p>{{ t('privacy') }}</p><small>rStats.js · MIT</small></div>
   </aside>
   <div v-if="mobileNavOpen" class="mobile-scrim" @click="mobileNavOpen=false"></div>
-  <main id="main-content" class="main-column" :data-dataset-id="dataset.id" :data-revision="dataset.revision" :data-notebook-recalc-state="notebookRecalcStateText">
+  <main id="main-content" class="main-column">
     <header class="topbar">
       <div class="topbar-left"><button class="mobile-menu" :aria-label="t('menu')" @click="mobileNavOpen=!mobileNavOpen">☰</button><span class="breadcrumb">rStats Studio <span>/</span>{{ section==='api-lab' ? t('apiLab') : t(section) }}</span></div>
       <div class="topbar-right">
@@ -2617,7 +2568,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
       </div>
     </div>
     <section v-if="isDataView" class="content-grid">
-      <div class="workspace-card" :data-dataset-id="dataset.id" :data-revision="dataset.revision">
+      <div class="workspace-card">
         <div class="card-toolbar"><div><strong>{{ dataset.name }}</strong><span>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</span></div><button class="text-button" @click="addVariable">＋ {{ t('addColumn') }}</button></div>
         <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder"/>
         <div v-if="selectedVariable" class="worksheet-stat-summary">
@@ -3246,7 +3197,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
     <div class="notebook-count">{{ analysisHistory.length }} {{ notebookCopy.count }}</div>
     <div v-if="!analysisHistory.length" class="notebook-empty">{{ notebookCopy.empty }}</div>
     <div v-else class="notebook-block-list" aria-label="Research Notebook blocks">
-      <div v-for="(record,index) in analysisHistory" :key="record.id" class="notebook-block" :class="{active:analysisResult?.id===record.id}" :data-dataset-id="record.datasetId" :data-record-status="record.status" :data-stale-revision="record.staleRevision">
+      <div v-for="(record,index) in analysisHistory" :key="record.id" class="notebook-block" :class="{active:analysisResult?.id===record.id}">
         <button class="notebook-block-open" @click="openHistory(record)">
           <strong>{{ record.title || record.label }}</strong>
           <small>{{ t(record.section) }} · {{ formatDate(record.createdAt) }}</small>
