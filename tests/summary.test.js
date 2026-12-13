@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mean, sd, median, quantile, IQR, mad, skewness, kurtosis } from '@numero-uno-jpn/rstats';
+import { mean, sd, median, quantile, IQR, mad, skewness, kurtosis, boxplotStats } from '@numero-uno-jpn/rstats';
 import { summarize } from '../src/services/rstats.js';
 
-const descriptiveApi = { mean, sd, median, quantile, IQR, mad, skewness, kurtosis };
+const descriptiveApi = { mean, sd, median, quantile, IQR, mad, skewness, kurtosis, boxplotStats };
 
 test('descriptive summary includes quantiles and robust distribution measures', () => {
   const result = summarize([1, 2, 3, 4, 5], descriptiveApi);
