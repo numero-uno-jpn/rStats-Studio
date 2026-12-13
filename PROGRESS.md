@@ -1636,3 +1636,12 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Catalogue audit found that Frequencies had a calculation path and unit tests but no dedicated structured result table in the UI. Added a table with category, count, percentage, valid n, and missing count; percentages remain based on non-missing observations.
 - Added E2E coverage for the two-level clinical sample, exact row counts, and 50% proportions.
 - Next: continue end-to-end review of every catalogue method's result rendering and option visibility, prioritizing methods with only generic formatter output.
+
+
+## Phase 2.2 catalogue audit checkpoint (2026-12-13)
+
+- Final code head 708d78c21c17b9ea7b0b98575da87eb709619ec9 passed PR workflow 49090976940 and Push workflow 49090972328, including GitHub Pages deployment.
+- The new catalogue tests passed: every category/method label resolves in all eight locales, method IDs are unique, and every declared search term returns its method.
+- Frequency results now render a structured table (category, count, percentage) with valid and missing counts. Browser E2E verifies Control/Treatment, n=24, and 50% per group.
+- PR #1 remains open and Draft; no merge was performed.
+- Next: audit the remaining result panels for methods that rely only on generic formatting; then check option exposure and validation for each method.

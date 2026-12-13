@@ -1801,3 +1801,12 @@ Do not merge PR #1 or push to `main`.
 - Frequencies now has a structured result table showing level, count, percent, valid n, and missing n; previously only the generic formatter was displayed despite unit coverage of the counting function.
 - E2E validates the sample's two categories and 50% counts.
 - Next: inspect remaining methods for generic-only output and GUI option coverage.
+
+
+## Phase 2.2 catalogue checkpoint
+
+- Code head 708d78c21c17b9ea7b0b98575da87eb709619ec9 passed PR 49090976940 and Push 49090972328; Pages deployment succeeded.
+- Catalogue label completeness, unique IDs and search-term discoverability are now tested across all eight locales.
+- Frequencies now has a dedicated structured result table and browser coverage for category counts and percentages.
+- PR #1 remains Draft and unmerged.
+- Next: inspect remaining result renderers and GUI option/validation coverage method by method.
