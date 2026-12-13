@@ -1510,3 +1510,27 @@ Current branch remains work/vue3-dashboard-foundation; PR #1 is Draft/open/unmer
 2. Inspect Phase 5 coverage and identify the next highest-value unverified analysis (likely rank tests or correlation); do not assume that a UI entry or a passing generic test proves statistical correctness.
 3. For the next method, inspect exact rStats.js 1.44.0 signatures/return shapes, create independent numerical fixtures, add missing/invalid and boundary tests, integrate output and all eight locales, then add Playwright coverage.
 4. Keep documentation and progress records current after each completed stage.
+
+
+## Correlation analysis continuation — 2026-12-13
+
+Current work remains on work/vue3-dashboard-foundation. PR #1 must stay Draft/open/unmerged. Do not push or merge main.
+
+### Correlation implementation
+- Added src/services/correlation-analysis.js and tests/correlation-analysis.test.js.
+- Pinned rStats.js 1.44.0 corTest supports Pearson, Spearman, Kendall; alternative two.sided/less/greater; Pearson confLevel; rank exact and continuity options. Source tag used for API behavior: v1.44.0 src/htest/cor.ts.
+- Adapter cleans complete numeric pairs; counts missing and invalid pairs separately; Pearson requires >=3 complete pairs, rank methods >=2. Constant variables preserve NaN and engine warning. Spearman with n=2 can return NaN p-value/warning; this is documented rather than hidden.
+- Independent reference fixture x=[1,2,3,4,5,6], y=[1,2,4,3,5,7]: Pearson r=0.9402561526802476, t=5.523318047471203, p=0.005247368266448161, Fisher 95% CI [0.5431893545746324,0.9936145364738324]; Spearman rho=0.942857142857143, exact p=1/60; Kendall tau=13/15, exact p=1/60.
+- GUI exposes method, alternative, arbitrary valid Pearson confidence level, automatic/exact/approximate rank p-value calculation, and rank continuity correction. Result records complete, missing, and invalid pair counts. All eight locales have new translations.
+- Playwright test covers Pearson, Spearman exact, Kendall approximate + continuity, and Japanese labels.
+
+### Current validation caveats
+- An intermediate head (8ca36b57) failed npm test because a boundary test incorrectly expected Kendall to reject n=2; actual rStats.js accepts two pairs. The test was corrected to use n=1.
+- The latest code/spec/progress commits are newer than the failed run. Check PR #1 head SHA and its push + pull_request workflows; do not assume the current code is green until both have passed.
+- A prior ANOVA E2E test itself passed on run 49065416151, but the overall Playwright job failed in the unrelated ARIMA external-regressor workflow after a 60-second timeout with an empty error banner. That rerun was cancelled by subsequent commits. Treat as a possible existing flaky test; verify latest full run.
+
+### Next actions
+1. Verify latest head full Node tests, Vite build, browser E2E (including new correlation test), and push Pages deployment. Fix failures at their source; don't suppress tests.
+2. Once correlation is green, inspect exact rStats.js 1.44.0 Wilcoxon and Kruskal–Wallis signatures and behavior. Add reference fixtures for tie corrections, exact/approximate behavior, alternative hypotheses if exposed, missingness, and sample-size limits.
+3. Add explicit sample accounting and appropriate controls to nonparametric UI, then E2E and all-eight-locale coverage.
+4. Keep PROGRESS.md and this handoff current after each completed stage.
