@@ -1934,3 +1934,27 @@ Next actions:
 3. Continue the structured result / GUI option / Notebook replay audit with GLM and other model families.
 4. Keep all statistical calculations in rStats.js; do not add custom fitting, test statistics, confidence intervals, or distribution calculations.
 5. Never modify `main` or merge PR #1 without explicit authorization.
+
+
+## Handoff — 2026-12-13: Survival group comparison
+
+Current branch: `work/vue3-dashboard-foundation`; PR #1 remains Draft/open/unmerged; do not touch `main`.
+
+New implementation after the Cox confidence-level milestone:
+- Grouped Kaplan–Meier analyses now call rStats.js `api.tests.survdiff(time, status, group, { rho })`.
+- `rho=0` is log-rank; `rho=1` is Peto–Peto modified Gehan–Wilcoxon; any other finite rho is labelled Harrington–Fleming G-rho.
+- The new `SurvivalComparison.vue` displays engine-provided group n, observed/expected events, chi-square, df, p-value and warnings.
+- The group comparison is included in copied/formatted result text and localized across all eight app locales.
+- Old Notebook records without `survivalRho` default to 0 on replay; empty or non-finite input is rejected.
+- E2E coverage includes default log-rank, rho=1, reload persistence, and Japanese rendering.
+
+Engine contract was verified from rStats.js 1.44.3 `src/models/survival.ts` and its API reference: `survdiff(time, status, group, options)`, result fields `groups`, `n`, `obs`, `exp`, `chisq`, `df`, `pValue`, `warnings`. Studio does not implement survival inference.
+
+Current head before this handoff commit: `660cc039203d684a58acf171f1ec30d6e9be4dad`; the current CI for this feature is pending. Previous checkpoint `d7f745b3fc713520e3e94b0e65c9875d0d443f76` passed Push and PR CI, and Push Pages deployment.
+
+Next:
+1. Verify current Push and PR CI.
+2. Audit stratified log-rank / G-rho comparison, ensuring the app only exposes options supported by rStats.js.
+3. Implement adjusted survival curves from Cox fits if the existing UI does not yet expose `survfitCoxph`.
+4. Verify result export, Notebook replay, stale/fixed behavior and all eight locales for the survival family.
+5. Then continue GLM structured-result and option/replay audit.
