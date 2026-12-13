@@ -1110,6 +1110,9 @@ test('worksheet edits support bounded undo and redo', async ({ page }) => {
   await page.getByRole('button', { name: /Add row/ }).click();
   await expect(page.locator('.workspace-card')).toContainText('25 rows');
   await expect(page.getByRole('button', { name: 'Undo' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Change history' }).click();
+  await expect(page.locator('.dataset-history-panel')).toContainText('Rows changed: 1');
+  await page.getByRole('button', { name: 'Change history' }).click();
 
   await page.keyboard.press('Control+z');
   await expect(page.locator('.workspace-card')).toContainText('24 rows');
