@@ -134,6 +134,29 @@ test('correspondence analysis delegates fit, summary and map coordinates to rSta
   assert.match(formatMultivariateSummary(result,'ja'),/対応分析/);
 });
 
+
+test('correspondence analysis delegates supplementary rows, columns and selected axes to rStats.js', async () => {
+  const levels = ['A','B','C','D'];
+  const counts = [[4,1,2,1],[1,4,1,2],[2,1,4,1],[1,2,1,4]];
+  const rows = [];
+  for (let i=0;i<levels.length;i++) for (let j=0;j<levels.length;j++) {
+    for (let n=0;n<counts[i][j];n++) rows.push({__rowId:'s'+rows.length,subject:String(rows.length),group:levels[i],site:levels[j],x:rows.length+1,y:rows.length+2,z:rows.length+3});
+  }
+  const result = await runMultivariateAnalysis({...dataset,rows}, {
+    method:'ca',caRows:'group',caColumns:'site',caNaAction:'omit',caDimensions:2,
+    caCoordinateType:'principal',caSupRows:'4',caSupColumns:'4',caAxis1:2,caAxis2:1,
+  }, engine);
+  assert.equal(result.kind,'multivariate-ca');
+  assert.equal(result.plotData.rows.length,4);
+  assert.equal(result.plotData.columns.length,4);
+  assert.deepEqual(result.coordinates.rows.cols,['Dim2','Dim1']);
+  assert.deepEqual(result.coordinates.columns.cols,['Dim2','Dim1']);
+  assert.equal(result.options.caSupRows,'4');
+  assert.equal(result.options.caSupColumns,'4');
+  assert.equal(result.options.caAxis1,2);
+  assert.equal(result.options.caAxis2,1);
+});
+
 test('correspondence analysis handles missing categories by omission or explicit failure', async () => {
   const result = await runMultivariateAnalysis(dataset, {
     method:'ca', caRows:'group', caColumns:'site', caNaAction:'omit',
