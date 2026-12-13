@@ -1822,3 +1822,12 @@ Next: verify CI, then add editable `newdata` profiles to Cox-adjusted survival c
 - CI: Push workflow `49107121941` and PR workflow `49107126217` passed unit tests, build and Playwright; GitHub Pages deployment succeeded.
 
 Next: finish the survival-analysis API/option/replay audit (including any remaining competing-risk or multi-state surfaces supported by rStats.js), then proceed to GLM completeness and replay. Continue to use rStats.js for every statistical calculation.
+
+
+## CI recovery — competing-risk chart selector (2026-12-13)
+
+- Branch-head CI for `fe3999804d4cefd30c24f12f31fd720f48568620` passed npm tests, API metadata checks, production build and dist validation, but both Push run `49110315166` and PR run `49110319266` failed in the same Playwright assertion.
+- Failure diagnosis from the job log: `.survival-plot-host svg` matched three SVG elements because the selector also matched nested SVG descendants; the chart itself rendered. No statistical calculation, plot-data adapter, or production UI change was needed.
+- Corrected the E2E selector to target the direct SVG root (`.survival-plot-host > svg`) and explicitly select the first chart host. Commit: `eff9ccd6d79465e40b77c764b62a27786339513a`.
+- New Push and PR workflows for this correction must be checked before marking the recovery complete. Do not weaken the assertion or change survival/cuminc calculations.
+- Next: verify both workflows; then continue GLM option/result/replay audit and broaden plot/API workflows using rStats.js-native fit and plot-data APIs.
