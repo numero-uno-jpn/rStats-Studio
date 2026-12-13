@@ -962,7 +962,7 @@ test('GLM advanced options pass through to rStats.js and execute a weighted offs
   await expect(page.locator('.rstats-formatted-output')).toContainText('Generalized linear model', { timeout: 15000 });
   await expect(page.locator('.glm-results')).toBeVisible();
   await expect(page.locator('.glm-table').first().locator('thead th')).toHaveCount(7);
-  await expect(page.locator('.glm-anova-table tbody tr').count()).resolves.toBeGreaterThan(1);
+  expect(await page.locator('.glm-anova-table tbody tr').count()).toBeGreaterThan(1);
   await expect(page.locator('.glm-results')).not.toContainText('Profile-likelihood intervals could not be calculated');
 });
 
