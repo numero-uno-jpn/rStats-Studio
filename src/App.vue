@@ -1342,13 +1342,23 @@ function formatDistributionParameters(parameters) {
   return Object.entries(parameters || {}).map(([key, value]) => (symbols[key] || key) + ' = ' + formatNumber(value)).join(' · ');
 }
 async function runAnalysis({ targetRecordId = null, background = false } = {}) {
+  refreshNotebookRecalcState('run-call', {
+    targetRecordId, background, historyIds: analysisHistory.value.map((record) => record.id),
+  });
   const initialTarget = targetRecordId
     ? analysisHistory.value.find((record) => record.id === targetRecordId)
     : null;
-  if (targetRecordId && !initialTarget) return;
-  if (background && !initialTarget) return;
+  if (targetRecordId && !initialTarget) {
+    refreshNotebookRecalcState('run-target-missing', { targetRecordId, background });
+    return;
+  }
+  if (background && !initialTarget) {
+    refreshNotebookRecalcState('run-background-target-missing', { targetRecordId, background });
+    return;
+  }
   if (!background) interruptBackgroundExecution();
   const executionId = background ? ++backgroundExecutionSequence : ++analysisExecutionSequence;
+  refreshNotebookRecalcState('run-execution-id', { targetRecordId, background, executionId });
   const executionDataset = dataset.value;
   const executionSection = background ? initialTarget.section : section.value;
   const executionOptions = background ? structuredClone(initialTarget.options || {}) : null;
@@ -2337,7 +2347,12 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
       id: record.id, resultRevision: record.resultRevision, datasetRevision: dataset.value.revision,
     });
   } catch (error) {
-    if (background ? executionId !== backgroundExecutionSequence : executionId !== analysisExecutionSequence) return;
+    if (background ? executionId !== backgroundExecutionSequence : executionId !== analysisExecutionSequence) {
+      if (background) refreshNotebookRecalcState('run-catch-superseded', {
+        id: targetRecordId, executionId, currentSequence: backgroundExecutionSequence, error: error.message || String(error),
+      });
+      return;
+    }
     const currentTarget = targetRecordId ? analysisHistory.value.find((record) => record.id === targetRecordId) : null;
     const inputsChanged = background
       ? !currentTarget || currentTarget.status !== 'running'
