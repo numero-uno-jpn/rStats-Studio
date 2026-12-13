@@ -2180,3 +2180,31 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Studioでは代替の外れ値計算を実装せず、この特定のRangeErrorに限り外れ値件数を `null`（UIでは「—」）として扱う。その他のエンジン例外は握りつぶさず再送出する。
 - 削除した独自分布適合度機能を参照していた `tests/distribution-fit.test.js` も削除。rStats.js APIのない機能をStudio側で検証・提供しない。
 - 次のCIでは、全Node tests/API metadata、build、Playwright、Push/PR両workflowを確認する。CIが通るまで次フェーズのコード変更を重ねない。
+
+
+## 2026-12-13 — 多変量解析ワークフロー（PCA・階層的クラスタリング）
+
+### 実装
+
+- 解析カタログに多変量解析を追加。数値変数を複数選択し、PCAまたは階層的クラスタリングを実行できる専用GUIを実装。
+- PCAはrStats.js prcomp() と biplotData() を使用。中心化、単位分散へのスケーリング、保持ランク、許容値、表示する主成分、biplot scaling、principal-component biplotを指定可能。
+- 階層的クラスタリングはrStats.js dist() → hclust() → cutree() と dendrogramData() を使用。距離尺度、Minkowski p、linkage、members、kまたはh、hang、観測ラベルを指定可能。
+- 欠損・非数値行のcomplete-case除外と行ラベル準備のみStudioで実施。距離、主成分、クラスタ、切断、プロット座標はStudioで再計算しない。
+- Observable PlotはrStats.jsが返すplot-dataの描画だけを担当。PCA biplotと階層クラスタのdendrogramを専用結果コンポーネントに実装。
+- 8言語（en/ja/zh/ko/es/de/fr/pt-BR）の解析UI、結果サマリー、図表ラベルを追加。
+- Notebookには全GUIオプション、rStats.jsのfit/plot data、入力スナップショット、依存列を保存。行順も依存として扱い、変更時はstaleにする。
+- NodeテストでrStats.js実APIへの委譲、complete-case除外、PCA biplot、cluster partition、dendrogramを検証。E2EでNotebook保存を含むPCA・クラスタの実行を追加。
+
+### CI
+
+- HEAD 3b7e99f4b359834d12cd9051da11223848dd3091 のPush workflow 49125289251では npm test と npm run build が成功。PlaywrightとPages処理は実行中。
+- 同HEADのPR workflow 49125295546はNode tests実行中。Push/PR両方のPlaywright結果とPages deploy完了を確認してから次の段階へ進む。
+- PR #1はDraftのまま。mainへのマージは禁止。
+
+### 次の作業
+
+1. Push/PR両workflowのPlaywrightを確認し、失敗時はerror-contextとログに基づいて修正。
+2. PCA・階層クラスタのNotebook再実行、入力データ変更時のstale/自動再計算、プロジェクト保存・復元のE2Eを追加。
+3. 多変量APIの残り（MANOVA、LDA、対応する予測・要約、対応分析、MDS、k-means、silhouette等）を個別の専用ワークフロー候補として優先順位付け。API exportだけで完成と判定しない。
+4. rStats.jsの公開plot-data API（EMM/ordinal probability、calibrationの有無）とStudio統合状態を照合。
+5. 統計計算の独自実装監査を継続。単純な入力整形・表示用計算以外の推定、検定、距離、分散、信頼区間、尤度をStudioに実装しない。
