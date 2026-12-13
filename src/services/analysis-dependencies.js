@@ -12,7 +12,9 @@ const knownSections = new Map([
     ['outcomeVariable', options.ttestMode === 'independent' ? 'groupVariable' : 'pairedVariable'])],
   ['correlation', (options) => requiredColumns(options, ['outcomeVariable', 'predictorVariable'])],
   ['regression', (options) => requiredColumns(options, ['outcomeVariable', 'predictorVariable'])],
-  ['multivariate', (options) => Array.isArray(options.multivariateVariables) && options.multivariateVariables.length ? options.multivariateVariables : null],
+  ['multivariate', (options) => Array.isArray(options.multivariateVariables) && options.multivariateVariables.length
+    ? [...options.multivariateVariables, ...(options.multivariateLabelVariable ? [options.multivariateLabelVariable] : [])]
+    : null],
   ['meta', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'], ['metaStudyVariable'])],
   ['meta-regression', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable', 'metaModeratorVariable'], ['metaStudyVariable'])],
   ['meta-subgroup', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable', 'metaSubgroupVariable'], ['metaStudyVariable'])],
@@ -35,7 +37,7 @@ const knownSections = new Map([
 ]);
 
 const rowOrderSensitiveSections = new Set([
-  'stationarity', 'decomposition', 'spectral-analysis', 'arima', 'ets', 'tscv', 'meta-cumulative', 'forecast-comparison',
+  'stationarity', 'decomposition', 'spectral-analysis', 'arima', 'ets', 'tscv', 'meta-cumulative', 'forecast-comparison', 'multivariate',
 ]);
 
 function uniqueIds(values) {
