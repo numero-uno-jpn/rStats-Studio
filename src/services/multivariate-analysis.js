@@ -118,7 +118,7 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
     const omittedRows = fit.naAction?.omitted?.length || 0;
     const classColumn = dataset.rows.map((row) => row[grouping.name] == null ? null : String(row[grouping.name]));
     const allInputIndices = dataset.rows.map((_, index) => index);
-    const retainedIndices = fit.naAction?.type === 'omit'
+    const retainedIndices = fit.naAction?.omitted
       ? allInputIndices.filter((index) => !fit.naAction.omitted.includes(index))
       : allInputIndices;
     const scoreColumns = prediction.x.cols || [];
