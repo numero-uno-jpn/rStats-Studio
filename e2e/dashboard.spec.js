@@ -1107,7 +1107,7 @@ test('dataset changes automatically recalculate only dependent Notebook analyses
 
   await page.getByRole('searchbox').fill('descriptive');
   await page.locator('.analysis-method').filter({ hasText: 'Descriptives' }).click();
-  await expect(notebook.locator('.notebook-latest')).toHaveCount(1, { timeout: 30000 });
+  await expectNotebookLatest(notebook);
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
   await notebook.locator('.notebook-block-open').first().click();
   await expect(page.locator('.stale-banner')).toHaveCount(0);
@@ -1152,5 +1152,5 @@ test('fixed Notebook analyses ignore edits until returned to live mode', async (
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
 
   await notebook.locator('.notebook-block-actions button[aria-label="Resume live updates"]').first().click();
-  await expect(notebook.locator('.notebook-latest')).toHaveCount(1, { timeout: 30000 });
+  await expectNotebookLatest(notebook);
 });
