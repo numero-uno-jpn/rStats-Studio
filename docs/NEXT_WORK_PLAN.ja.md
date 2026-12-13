@@ -828,6 +828,17 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 ### 次の自律作業
 1. CA/MDS/LDAのPlaywright結果をPush/PR両方で確認し、失敗時は根本原因を修正。
-2. CAの補助行・補助列指定、表示軸の選択など、rStats.js CA APIの残りの有用なオプションをGUIに反映。
+2. rStats.jsの回帰/GLM APIとStudioの表示を照合し、較正図・予測確率図などの不足を補う。
 3. 回帰/GLMの較正図、順序ロジスティック回帰の予測確率図など、rStats.js plot-data APIとStudio統合状態を照合。
 4. Studio全体の統計計算監査を継続し、推定・検定・距離・座標変換・尤度・信頼区間を独自実装していないことを確認。
+
+
+### CA APIオプション拡張（追加実装）
+- 補助行・補助列を1始まりのカテゴリ番号で指定できるようにし、rStats.jsのca()へ suprow / supcol として渡す。
+- 横軸・縦軸に表示する次元を選択可能にした。縦軸を空欄にした場合は、利用可能な第2次元を自動選択し、1次元しかない場合は1次元マップにする。
+- 選択次元・補助カテゴリをNotebookへ保存。入力検証は重複しない正の整数かどうか等に限定し、CAの計算はすべてrStats.js。
+- 補助行・列、次元選択のunit testを追加。8言語のラベルと説明も追加。
+
+### 最新CI結果（2026-12-14）
+- Push workflow 49169024396：Node tests、production build、Playwright browser smoke tests、GitHub Pages artifact uploadまで成功。
+- PR workflow 49169028640：初回のChromium依存インストールでMicrosoft package feedが403を返したため、失敗したjobを再実行。再実行では依存インストール、Node tests、buildが成功し、Playwright実行中（job 151255837039）。コード由来の失敗ではないことを確認するため、再実行の完了まで追跡する。
