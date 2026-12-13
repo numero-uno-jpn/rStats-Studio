@@ -1400,3 +1400,10 @@ The requested audit is complete. Do not restart the baseline audit.
 - CI now prints Playwright failure contexts from `test-results/**/error-context.md` on failure.
 - Next after Notebook queue is green: finish t-test validation; then Phase 2.3 one-way ANOVA/post-hoc. rStats.js v1.44.0 exposes `api.tests.onewayTest` (Welch by default) and `api.tests.gamesHowellTest`; implement Welch as the default and Games–Howell as the default pairwise follow-up, while retaining a classical equal-variance path. Verify the exact result shapes/formatting and add independent reference tests before UI wiring.
 - Preserve all existing data identity protections: never automatically replay an analysis from a different dataset against the current dataset. Keep the PR Draft/open/unmerged.
+
+
+## Notebook diagnostic follow-up — 2026-12-13
+
+- Head `55e227459a84f833e13725d3e2833e8420f1e045` still failed the three Notebook recalculation E2E cases. The first helper's outer Playwright test timeout equaled the inner poll timeout, so its catch ran before the diagnostic state was captured (`Last Notebook state: not checked`).
+- Updated the helper to poll for 10 seconds, then query the live DOM and localStorage and include current dataset ID, Notebook record dataset ID/status/stale revision, and stored record metadata in the thrown failure. This is committed at `25b5a4bdfc217453c60375610d5c4e6a25243fa1`.
+- Latest push CI run `49049953403` was in progress at this checkpoint. Inspect its final logs for the `Notebook diagnostics:` JSON before changing the queue. The current branch may have an additional documentation-only `[skip ci]` commit; always verify HEAD before editing.
