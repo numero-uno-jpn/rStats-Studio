@@ -1758,3 +1758,17 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - PR #1 remains Draft/open/unmerged; `main` remains untouched.
 
 Next: verify the new confidence-level label test in both CI workflows, then continue the structured-result and option/replay audit with GLM and other model families.
+
+
+## Phase 2.11 — Survival curve group comparison (2026-12-13)
+
+- Added a GUI control for the rStats.js `survdiff` G-rho weight exponent `rho` whenever a grouping variable is selected.
+- The default `rho = 0` runs the log-rank test; `rho = 1` selects the Peto–Peto modified Gehan–Wilcoxon test; other finite values use the Harrington–Fleming G-rho family.
+- Calls the engine directly as `api.tests.survdiff(time, status, group, { rho })`. The displayed table uses engine-returned group sizes, observed and expected events, chi-square, degrees of freedom, p-value and warnings. No test statistic, variance, degrees of freedom or p-value is calculated by Studio.
+- Added a dedicated responsive comparison table, eight-language labels, and inclusion of the group comparison in copied/formatted Notebook results.
+- Preserves backward compatibility: older Notebook records without the new `survivalRho` option replay as `rho = 0`; a blank/non-finite user entry is rejected.
+- E2E coverage now checks the two-group log-rank result, the rho=1 test name, Notebook persistence/reload, and Japanese labels.
+- Latest implementation/test checkpoint: `660cc039203d684a58acf171f1ec30d6e9be4dad`. CI is pending for this checkpoint.
+- Previous completed checkpoint `d7f745b3fc713520e3e94b0e65c9875d0d443f76` passed Push workflow `49101999264` (including Pages deployment) and PR workflow `49102003916`.
+
+Next: verify CI for this survival comparison feature; then continue the remaining survival workflow audit (stratified comparison, adjusted curves from Cox, and result/replay completeness) before moving to GLM.
