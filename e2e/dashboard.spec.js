@@ -1617,6 +1617,9 @@ test('simple regression renders coefficient inference and fit statistics', async
   await expect(panel).toContainText('R-squared');
   await expect(panel).toContainText('Adjusted R-squared');
   await expect(panel).toContainText('F-statistic');
+  await expect(panel).toContainText('Lower limit (95%)');
+  await expect(panel).toContainText('Upper limit (95%)');
+  await expect(page.locator('#regression-confidence')).toHaveValue('0.95');
   const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
   expect(record.result.kind).toBe('regression');
   expect(record.result.values.coefTable.estimate).toHaveLength(2);
