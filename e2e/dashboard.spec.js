@@ -338,7 +338,7 @@ test('Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures', as
   await page.locator('#nonparametric-posthoc').selectOption('nemenyi');
   await page.locator('#nonparametric-nemenyi-dist').selectOption('Chisquare');
   await page.locator('.run-button').click();
-  await expect(pairs.locator('tbody tr')).toHaveCount(3);
+  await expect(pairs).toHaveCount(3);
 
   await page.locator('#nonparametric-posthoc').selectOption('none');
   await page.locator('.run-button').click();
