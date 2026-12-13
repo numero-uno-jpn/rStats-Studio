@@ -1361,7 +1361,7 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
   refreshNotebookRecalcState('run-execution-id', { targetRecordId, background, executionId });
   const executionDataset = dataset.value;
   const executionSection = background ? initialTarget.section : section.value;
-  const executionOptions = background ? structuredClone(initialTarget.options || {}) : null;
+  const executionOptions = background ? structuredClone(toRaw(initialTarget.options || {})) : null;
   const getOption = (name) => background ? executionOptions[name] : analysisOptionRefs[name]?.value;
   const startingDatasetRevision = executionDataset.revision;
   const startingSpecRevision = analysisSpecRevision.value;
