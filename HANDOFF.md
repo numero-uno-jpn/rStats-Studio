@@ -1534,3 +1534,28 @@ Current work remains on work/vue3-dashboard-foundation. PR #1 must stay Draft/op
 2. Once correlation is green, inspect exact rStats.js 1.44.0 Wilcoxon and Kruskal–Wallis signatures and behavior. Add reference fixtures for tie corrections, exact/approximate behavior, alternative hypotheses if exposed, missingness, and sample-size limits.
 3. Add explicit sample accounting and appropriate controls to nonparametric UI, then E2E and all-eight-locale coverage.
 4. Keep PROGRESS.md and this handoff current after each completed stage.
+
+
+## Wilcoxon / Kruskal–Wallis implementation handoff — 2026-12-13
+
+Branch remains work/vue3-dashboard-foundation. PR #1 remains Draft/open/unmerged; do not merge or touch main.
+
+### Implementation
+- Added src/services/nonparametric-analysis.js and tests/nonparametric-analysis.test.js.
+- Two groups: Wilcoxon rank-sum supports alternative, null location shift, exact auto/true/false, correct true/false/0..3, Hodges–Lehmann confidence interval, confidence level, and root tolerance.
+- Three or more groups: Kruskal–Wallis supports Dunn, Conover, Nemenyi, or no post-hoc. Defaults: Dunn-Holm, Conover single-step, Nemenyi Tukey. Dunn/Conover expose p.adjust methods; Nemenyi exposes Tukey or tie-corrected chi-square.
+- Pairwise result matrix is a lower triangle: pairwiseRows maps group1 from colNames and group2 from rowNames. Per-group n and complete/missing/invalid row counts are shown.
+- Verified references: Wilcoxon exact p=0.1, one-sided p=0.05; Kruskal H=7.2, p=0.027323722447292555; Dunn-Holm A/C p=0.021871074274606914. Conover and Nemenyi use the package's published reference fixture and expected p-values 0.0007942179104906261 and 0.019945177821606208 respectively.
+- rStats.js v1.44.0 sources reviewed: src/htest/wilcoxTest.ts, src/htest/rankTests.ts, src/htest/conoverNemenyi.ts, src/htest/multipleComparisons.ts, src/htest/pAdjust.ts.
+- Updated docs/UI_SPECIFICATION.ja.md and eight locale dictionaries.
+
+### Latest validation
+- Run 49067727292 on code head 8bf0b34abcf273cc29f8c3ad6e62fc3f1c00fbcd passed npm tests and build; browser tests were in progress at checkpoint.
+- The latest implementation includes further E2E additions, stable table selectors, and documentation/progress commits. Check PR #1 current head SHA and its exact push + pull_request workflows. Verify new tests `correlation exposes Pearson, Spearman, Kendall, and complete-pair accounting`, `nonparametric analysis exposes Wilcoxon inference controls and pair accounting`, and `Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures`.
+- The earlier correlation E2E failure was a navigation issue: analysis catalogue group was collapsed, so the test now searches the catalogue before clicking Correlation.
+- The latest three-group E2E uses CSV import, then exercises Dunn, Conover, Nemenyi with Chi-square distribution, and no post-hoc.
+
+### Next actions
+1. Verify latest CI including Playwright. Fix any failing UI tests or app issues; do not merely weaken assertions.
+2. After nonparametric workflows pass, continue the roadmap with survival or meta-analysis coverage based on the next unfinished plan milestone. Inspect current implementation and the pinned engine's options first.
+3. Keep this handoff and PROGRESS.md current. Do not merge PR #1.
