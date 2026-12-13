@@ -67,6 +67,46 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
     throw new TypeError('A valid dataset is required.');
   }
 
+  if (options.method === 'ca') {
+    const rowVariable = dataset.variables.find((variable) => variable.id === options.caRows);
+    const columnVariable = dataset.variables.find((variable) => variable.id === options.caColumns);
+    if (!rowVariable || !columnVariable || rowVariable.id === columnVariable.id) throw new RangeError('Select two different categorical variables for correspondence analysis.');
+    const categorical = (variable) => ['factor', 'text', 'boolean'].includes(variable.type) || ['nominal', 'ordinal'].includes(variable.role);
+    if (!categorical(rowVariable) || !categorical(columnVariable) || rowVariable.role === 'id' || columnVariable.role === 'id') throw new TypeError('Correspondence analysis requires two categorical variables.');
+    const rowLevels = [], columnLevels = [], rowIndex = new Map(), columnIndex = new Map(), validRows = [];
+    let omittedRows = 0;
+    for (const row of dataset.rows) {
+      const rawRow = row[rowVariable.name], rawColumn = row[columnVariable.name];
+      if (rawRow === null || rawRow === undefined || rawRow === '' || rawColumn === null || rawColumn === undefined || rawColumn === '') {
+        omittedRows += 1;
+        if ((options.caNaAction || 'omit') === 'fail') throw new RangeError('Missing values are not allowed for correspondence analysis.');
+        continue;
+      }
+      const rowLevel = String(rawRow), columnLevel = String(rawColumn);
+      if (!rowIndex.has(rowLevel)) { rowIndex.set(rowLevel, rowLevels.length); rowLevels.push(rowLevel); }
+      if (!columnIndex.has(columnLevel)) { columnIndex.set(columnLevel, columnLevels.length); columnLevels.push(columnLevel); }
+      validRows.push([rowLevel, columnLevel]);
+    }
+    if (rowLevels.length < 2 || columnLevels.length < 2) throw new RangeError('Each correspondence-analysis variable must have at least two observed categories.');
+    const values = Array.from({ length: rowLevels.length }, () => new Array(columnLevels.length).fill(0));
+    for (const [rowLevel, columnLevel] of validRows) values[rowIndex.get(rowLevel)][columnIndex.get(columnLevel)] += 1;
+    const table = { rows: rowLevels, cols: columnLevels, values };
+    const dimensions = parseOptionalNumber(options.caDimensions, 'CA dimensions') ?? 2;
+    if (!Number.isInteger(dimensions) || dimensions < 1 || dimensions > Math.min(rowLevels.length - 1, columnLevels.length - 1)) throw new RangeError('The number of CA dimensions must be between 1 and the maximum available dimension.');
+    const fit = multivariate.ca(table, { nd: dimensions });
+    const summary = multivariate.caSummary(fit);
+    const coordinateType = options.caCoordinateType || 'symmetric';
+    const coordinateDimensions = fit.sv.length > 1 ? [1, 2] : [1];
+    const coordinates = multivariate.caCoord(fit, { type: coordinateType, dim: coordinateDimensions });
+    const rows = coordinates.rows.values.map((values, index) => ({ label: coordinates.rows.rows?.[index] ?? rowLevels[index] ?? String(index + 1), x: values[0] ?? 0, y: values[1] ?? 0, side: 'row' }));
+    const columns = coordinates.columns.values.map((values, index) => ({ label: coordinates.columns.rows?.[index] ?? columnLevels[index] ?? String(index + 1), x: values[0] ?? 0, y: values[1] ?? 0, side: 'column' }));
+    return { kind: 'multivariate-ca', fit, summary, coordinates, plotData: { rows, columns, meta: { xLabel: coordinates.rows.cols?.[0] || 'Dim1', yLabel: coordinates.rows.cols?.[1] || '' } },
+      displayFormula: (rowVariable.label || rowVariable.name) + ' × ' + (columnVariable.label || columnVariable.name),
+      nObs: validRows.length, nInput: dataset.rows.length, omittedRows, rowVariableName: rowVariable.label || rowVariable.name, columnVariableName: columnVariable.label || columnVariable.name,
+      options: { caRows: rowVariable.id, caColumns: columnVariable.id, caNaAction: options.caNaAction || 'omit', caDimensions: dimensions, caCoordinateType: coordinateType },
+      warnings: [...(fit.warnings || []), ...(summary.warnings || [])] };
+  }
+
   if (options.method === 'lda') {
     const grouping = dataset.variables.find((variable) => variable.id === options.grouping);
     const predictors = (options.ldaPredictors || []).map((id) => dataset.variables.find((variable) => variable.id === id)).filter(Boolean);
