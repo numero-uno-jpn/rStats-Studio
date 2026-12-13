@@ -4286,7 +4286,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <div class="form-field"><label for="multivariate-lda-prior">{{ t('multivariateLdaPrior') }}</label><input id="multivariate-lda-prior" v-model="multivariateLdaPrior" type="text" placeholder="e.g. 0.5, 0.5"></div>
             <div class="form-field"><label for="multivariate-lda-na">{{ t('multivariateLdaNaAction') }}</label><select id="multivariate-lda-na" v-model="multivariateLdaNaAction"><option value="omit">omit</option><option value="fail">fail</option></select></div>
             <div class="form-field"><label for="multivariate-lda-dimen">{{ t('multivariateLdaDimen') }}</label><input id="multivariate-lda-dimen" v-model="multivariateLdaDimen" type="number" min="1" step="1" :placeholder="t('automatic')"></div>
-            <label class="checkbox-field"><input v-model="multivariateLdaCV" type="checkbox"> {{ t('multivariateLdaCV') }}</label>
+            <label class="checkbox-field"><input id="multivariate-lda-cv" v-model="multivariateLdaCV" type="checkbox"> {{ t('multivariateLdaCV') }}</label>
             <p class="form-hint">{{ t('multivariateLdaHint') }}</p>
           </template>
           <template v-else>
