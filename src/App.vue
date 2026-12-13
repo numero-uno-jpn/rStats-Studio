@@ -2723,8 +2723,11 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       if (getOption('qualityChartType') === 'shewhart') {
         const groupVariable = executionDataset.variables.find((item) => item.id === getOption('qualitySubgroupVariable'));
         const sizeVariable = executionDataset.variables.find((item) => item.id === getOption('qualitySizeVariable'));
-        let qccData = values, sizes, labels;
-        if (groupVariable) {
+        const buildQccInput = (valueColumn, sizeColumn) => {
+          if (!groupVariable) {
+            if (!['xbar.one', 'g'].includes(qccType)) throw new Error(t('qualityControlSubgroupRequired'));
+            return { data: executionDataset.rows.map((row) => numericValue(row, valueColumn.name)) };
+          }
           const grouped = new Map();
           for (const row of executionDataset.rows) {
             const rawLabel = row[groupVariable.name];
@@ -2733,31 +2736,50 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
             if (!grouped.has(label)) grouped.set(label, []);
             grouped.get(label).push(row);
           }
-          labels = [...grouped.keys()];
+          const labels = [...grouped.keys()];
           const groupedRows = [...grouped.values()];
           if (!groupedRows.length) throw new Error(t('qualityControlGroupsRequired'));
           if (['xbar', 'R', 'S'].includes(qccType)) {
-            qccData = groupedRows.map((rows) => rows.map((row) => numericValue(row, variable.name)));
-          } else if (['p', 'np'].includes(qccType)) {
-            if (sizeVariable) {
-              const counts = groupedRows.map((rows) => rows.reduce((sum, row) => sum + (numericValue(row, variable.name) ?? 0), 0));
-              sizes = groupedRows.map((rows) => rows.reduce((sum, row) => sum + (numericValue(row, sizeVariable.name) ?? 0), 0));
-              qccData = counts;
-            } else {
-              const groupedValues = groupedRows.map((rows) => rows.map((row) => numericValue(row, variable.name)).filter((value) => value !== null));
-              if (groupedValues.some((group) => group.some((value) => value !== 0 && value !== 1))) throw new Error(t('qualityControlBinaryRequired'));
-              qccData = groupedValues.map((group) => group.reduce((sum, value) => sum + value, 0));
-              sizes = groupedValues.map((group) => group.length);
+            return { data: groupedRows.map((rows) => rows.map((row) => numericValue(row, valueColumn.name))), labels };
+          }
+          if (['p', 'np'].includes(qccType)) {
+            if (sizeColumn) {
+              const validGroups = groupedRows.map((rows) => rows.filter((row) => numericValue(row, valueColumn.name) !== null && numericValue(row, sizeColumn.name) !== null));
+              return {
+                data: validGroups.map((rows) => rows.reduce((sum, row) => sum + numericValue(row, valueColumn.name), 0)),
+                sizes: validGroups.map((rows) => rows.reduce((sum, row) => sum + numericValue(row, sizeColumn.name), 0)),
+                labels,
+              };
             }
-          } else if (['c', 'u'].includes(qccType)) {
-            qccData = groupedRows.map((rows) => rows.reduce((sum, row) => sum + (numericValue(row, variable.name) ?? 0), 0));
-            if (qccType === 'u') sizes = sizeVariable
-              ? groupedRows.map((rows) => rows.reduce((sum, row) => sum + (numericValue(row, sizeVariable.name) ?? 0), 0))
-              : groupedRows.map((rows) => rows.length);
-          } else throw new Error(t('qualityControlGroupedTypeInvalid'));
-        } else if (!['xbar.one', 'g'].includes(qccType)) {
-          throw new Error(t('qualityControlSubgroupRequired'));
+            const groupedValues = groupedRows.map((rows) => rows.map((row) => numericValue(row, valueColumn.name)).filter((value) => value !== null));
+            if (groupedValues.some((group) => group.some((value) => value !== 0 && value !== 1))) throw new Error(t('qualityControlBinaryRequired'));
+            return {
+              data: groupedValues.map((group) => group.reduce((sum, value) => sum + value, 0)),
+              sizes: groupedValues.map((group) => group.length),
+              labels,
+            };
+          }
+          if (['c', 'u'].includes(qccType)) {
+            const validGroups = groupedRows.map((rows) => rows.filter((row) => numericValue(row, valueColumn.name) !== null));
+            return {
+              data: validGroups.map((rows) => rows.reduce((sum, row) => sum + numericValue(row, valueColumn.name), 0)),
+              ...(qccType === 'u' ? {
+                sizes: sizeColumn
+                  ? groupedRows.map((rows) => rows.filter((row) => numericValue(row, valueColumn.name) !== null && numericValue(row, sizeColumn.name) !== null).reduce((sum, row) => sum + numericValue(row, sizeColumn.name), 0))
+                  : validGroups.map((rows) => rows.length),
+              } : {}),
+              labels,
+            };
+          }
+          throw new Error(t('qualityControlGroupedTypeInvalid'));
+        };
+        const baselineInput = buildQccInput(variable, sizeVariable);
+        const newDataVariable = executionDataset.variables.find((item) => item.id === getOption('qualityNewDataVariable'));
+        const newSizeVariable = executionDataset.variables.find((item) => item.id === getOption('qualityNewSizeVariable'));
+        if (newDataVariable && (!['number', 'integer'].includes(newDataVariable.type) || newDataVariable.id === variable.id)) {
+          throw new Error(t('qualityControlNewDataInvalid'));
         }
+        const newDataInput = newDataVariable ? buildQccInput(newDataVariable, newSizeVariable) : null;
         const usesStdDev = ['xbar.one', 'xbar', 'R', 'S', 'g'].includes(qccType);
         const qccOptions = {
           type: qccType,
@@ -2768,9 +2790,13 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
           ...(usesStdDev && stdDev !== undefined ? { stdDev } : {}),
           ...(limits ? { limits } : {}),
           ...(confidenceLevel === undefined ? {} : { confidenceLevel }),
-          ...(labels ? { labels } : {}),
-          ...(sizes ? { sizes } : {}),
+          ...(baselineInput.labels ? { labels: baselineInput.labels } : {}),
+          ...(baselineInput.sizes ? { sizes: baselineInput.sizes } : {}),
+          ...(newDataInput ? { newdata: newDataInput.data } : {}),
+          ...(newDataInput?.sizes ? { newsizes: newDataInput.sizes } : {}),
+          ...(newDataInput?.labels ? { newlabels: newDataInput.labels } : {}),
         };
+        const qccData = baselineInput.data;
         fit = rs.qcc(qccData, qccOptions);
         plotData = plotApi.qccPlotData(fit);
       } else if (getOption('qualityChartType') === 'cusum') {
