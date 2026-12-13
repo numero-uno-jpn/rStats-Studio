@@ -1908,3 +1908,29 @@ Do not merge PR #1 or push to `main`.
 - Pull Request workflow 49099639775: Node tests, production build and Playwright browser suite succeeded.
 - PR #1 remains Draft/open/unmerged; main remains untouched.
 - Next: add a structured Kaplan–Meier summary table (stratum, records, events, median survival with confidence bounds, restricted mean, warnings) alongside the curve and risk table. Then audit survival/Cox replay and result options.
+
+
+## Handoff — 2026-12-13: Survival / Cox checkpoint
+
+Working branch: `work/vue3-dashboard-foundation`  
+PR: #1 Draft/open; do not merge.  
+`main`: unchanged.  
+Statistical engine: rStats.js 1.44.0; all statistical fitting and inferential calculations must remain in rStats.js.
+
+Completed in this work unit:
+- Kaplan–Meier structured summary table displays strata, records, events, median and engine confidence bounds, restricted mean, and warnings.
+- Survival curve transformation and Cox model options are verified through Notebook persistence and browser reload.
+- Added missing eight-locale `globalPhTest` strings; the Cox global PH test control no longer shows a raw translation key.
+- Cox confidence-interval table and native summary headings now show the user-selected confidence level, not a hard-coded 95%.
+- Added dedicated Cox interval label keys so meta-regression's separate fixed-level labels remain unchanged.
+- An initial E2E attempt failed only because the robust-variance label selector did not match the actual label. The test now targets the exact visible text; no statistical checks were weakened.
+
+Last fully verified code checkpoint: `52bc63832d5adb37db5decbda9f010560b33ff2d`; Push run `49101437448` and PR run `49101443595` both passed Node tests, build, Playwright, and Pages deployment (Push).
+Current work after that checkpoint: dynamic Cox confidence-level labels, eight-locale generic Cox interval labels, and a 90% E2E assertion. Current code/test head before the progress/handoff commits: `ad10e6cd1712c0beb53cee5abd68102eede6113e`. CI for this refinement is pending.
+
+Next actions:
+1. Verify Push and PR CI for the latest branch head, including the 90% confidence-level label assertions.
+2. Record the final CI and Pages result here and in `PROGRESS.md`.
+3. Continue the structured result / GUI option / Notebook replay audit with GLM and other model families.
+4. Keep all statistical calculations in rStats.js; do not add custom fitting, test statistics, confidence intervals, or distribution calculations.
+5. Never modify `main` or merge PR #1 without explicit authorization.
