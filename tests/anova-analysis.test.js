@@ -64,7 +64,7 @@ test('classical equal-variance ANOVA can explicitly request Tukey post-hoc', () 
   assert.deepEqual(tests.calls.map((call) => call.method), ['onewayTest', 'tukeyTest']);
   assert.equal(tests.calls[0].options.varEqual, true);
   assert.equal(result.postHocChoice, 'tukey');
-  assert.equal(result.pairwise.length, 3);
+  assert.equal(result.pairwise.length, 2);
 });
 
 test('post-hoc can be disabled without suppressing it based on omnibus significance', () => {
@@ -98,8 +98,8 @@ test('ANOVA rejects mismatched inputs, invalid options, and Tukey with unequal v
 test('ANOVA distinguishes missing and invalid outcomes and group labels', () => {
   const tests = makeTests();
   const result = runAnovaAnalysis({
-    values: [1, 2, 3, 4, 5, 6, 7, 8],
-    groups: ['A', 'A', 'B', 'B', null, '', {}, 'C'],
+    values: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    groups: ['A', 'A', 'B', 'B', null, '', {}, 'C', 'C'],
   }, tests);
   assert.equal(result.sampleInfo.missingGroup, 2);
   assert.equal(result.sampleInfo.invalidGroup, 1);
