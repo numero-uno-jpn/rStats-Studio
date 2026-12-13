@@ -3420,6 +3420,18 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div><div v-else-if="analysisResult?.status==='error' && analysisResult.errorMessage" class="error-banner" role="alert">{{ analysisResult.errorMessage }}</div>
         <template v-if="analysisResult">
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
+          <section v-if="analysisResult.result.kind==='frequencies'" class="distribution-fit-panel frequency-results-panel">
+            <h3>{{ t('frequencies') }}</h3>
+            <p class="frequency-results-summary">{{ t('validObservations') }}: {{ analysisResult.result.values.n }} · {{ t('missing') }}: {{ analysisResult.result.values.missing }}</p>
+            <table class="distribution-fit-table frequency-results-table">
+              <thead><tr><th>{{ t('category') }}</th><th>{{ t('count') }}</th><th>{{ t('percent') }}</th></tr></thead>
+              <tbody>
+                <tr v-for="item in analysisResult.result.values.rows" :key="String(item.level)">
+                  <th scope="row">{{ item.level }}</th><td>{{ item.count }}</td><td>{{ formatNumber(item.percent) }}%</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
           <p v-if="analysisResult.result.randomness?.seed !== undefined" class="result-note">
             {{ notebookCopy.randomSeed }}: {{ analysisResult.result.randomness.seed }} ·
             {{ analysisResult.result.randomness.simulationUsed ? notebookCopy.seedUsed : notebookCopy.seedUnused }}

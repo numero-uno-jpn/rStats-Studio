@@ -1628,3 +1628,11 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Print layout uses normal document flow (not absolute positioning), hides the options sidebar, repeats table headers, and applies row / widow / orphan break controls.
 - PR #1 remains open and Draft; no merge was performed.
 - Next: return to analysis-catalogue completeness, starting with checking every advertised method's availability, option coverage, sample-size/edge guards, result rendering, and localization.
+
+
+## Phase 2.2 catalogue audit — locale/search contracts and frequency table (2026-12-13)
+
+- Added tests that every analysis category and method label resolves in all eight locales, all method IDs are unique, and every advertised search term finds its method.
+- Catalogue audit found that Frequencies had a calculation path and unit tests but no dedicated structured result table in the UI. Added a table with category, count, percentage, valid n, and missing count; percentages remain based on non-missing observations.
+- Added E2E coverage for the two-level clinical sample, exact row counts, and 50% proportions.
+- Next: continue end-to-end review of every catalogue method's result rendering and option visibility, prioritizing methods with only generic formatter output.

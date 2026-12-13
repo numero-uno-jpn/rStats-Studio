@@ -142,6 +142,28 @@ test('analysis catalogue is hierarchical and searchable by research intent', asy
   await expect(sidebar.getByRole('button', { name: 'Correlation' })).toBeVisible();
 });
 
+
+test('frequency analysis renders a structured table with valid and missing counts', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('#locale-select').selectOption('en');
+  await page.getByRole('searchbox').fill('frequency table');
+  const sidebar = page.locator('.sidebar');
+  await sidebar.getByRole('button', { name: 'Frequencies' }).click();
+  await page.locator('#frequency-variable').selectOption('group');
+  await page.locator('.run-button').click();
+
+  const table = page.locator('.frequency-results-table');
+  await expect(table).toBeVisible();
+  await expect(table.locator('tbody tr')).toHaveCount(2);
+  await expect(table).toContainText('Control');
+  await expect(table).toContainText('Treatment');
+  await expect(table).toContainText('12');
+  await expect(table).toContainText('50');
+  const summary = page.locator('.frequency-results-summary');
+  await expect(summary).toContainText('24');
+  await expect(summary).toContainText('0');
+});
+
 test('worksheet displays the complete descriptive summary and localizes its measures', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.locator('#locale-select').selectOption('en');

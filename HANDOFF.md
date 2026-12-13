@@ -1793,3 +1793,11 @@ Do not merge PR #1 or push to `main`.
 - Print uses normal flow to permit pagination, hides analysis options, repeats table headers, and constrains row / widow / orphan breaks.
 - PR #1 remains Draft and unmerged.
 - Next: audit analysis catalogue coverage end-to-end (method availability, all options, guards, results, and eight locales).
+
+
+## Phase 2.2 — catalogue coverage
+
+- Added all-eight-locale label checks for category/method IDs and unique/searchable-term checks for the complete analysis catalogue.
+- Frequencies now has a structured result table showing level, count, percent, valid n, and missing n; previously only the generic formatter was displayed despite unit coverage of the counting function.
+- E2E validates the sample's two categories and 50% counts.
+- Next: inspect remaining methods for generic-only output and GUI option coverage.
