@@ -1,0 +1,99 @@
+<script setup>
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+
+const props = defineProps({
+  result: { type: Object, required: true },
+  locale: { type: String, default: 'en' },
+});
+const host = ref(null);
+let plotModule = null;
+let version = 0;
+
+function labels() {
+  const map = {
+    en: { observations: 'Observations', variables: 'Variables', height: 'Height', score: 'Component score', loading: 'Variable loading' },
+    ja: { observations: '観測値', variables: '変数', height: '結合高さ', score: '主成分スコア', loading: '変数負荷量' },
+    zh: { observations: '观测值', variables: '变量', height: '聚类高度', score: '主成分得分', loading: '变量载荷' },
+    ko: { observations: '관측값', variables: '변수', height: '결합 높이', score: '주성분 점수', loading: '변수 적재량' },
+    es: { observations: 'Observaciones', variables: 'Variables', height: 'Altura', score: 'Puntuación del componente', loading: 'Carga de la variable' },
+    de: { observations: 'Beobachtungen', variables: 'Variablen', height: 'Höhe', score: 'Komponentenwert', loading: 'Variablenladung' },
+    fr: { observations: 'Observations', variables: 'Variables', height: 'Hauteur', score: 'Score de composante', loading: 'Contribution de variable' },
+    'pt-BR': { observations: 'Observações', variables: 'Variáveis', height: 'Altura', score: 'Escore do componente', loading: 'Carga da variável' },
+  };
+  return map[props.locale] || map.en;
+}
+
+async function render() {
+  const current = ++version;
+  if (!host.value) return;
+  try {
+    if (!plotModule) plotModule = await import('@observablehq/plot');
+    if (current !== version || !host.value) return;
+    const Plot = plotModule;
+    const data = props.result.plotData;
+    const width = Math.max(280, host.value.clientWidth || 640);
+    let chart;
+    if (props.result.kind === 'multivariate-pca') {
+      const observations = data.layers.observations;
+      const variables = data.layers.variables;
+      chart = Plot.plot({
+        width,
+        height: 430,
+        marginLeft: 58,
+        marginBottom: 48,
+        x: { label: data.meta.xLabel, grid: true },
+        y: { label: data.meta.yLabel, grid: true },
+        marks: [
+          Plot.ruleX([0], { strokeOpacity: 0.35 }),
+          Plot.ruleY([0], { strokeOpacity: 0.35 }),
+          Plot.dot(observations, { x: 'x', y: 'y', r: 3.2, fill: '#2563eb', fillOpacity: 0.68, title: d => labels().observations + ' ' + d.index }),
+          Plot.link(variables, { x1: 0, y1: 0, x2: 'x', y2: 'y', stroke: '#dc6b22', strokeWidth: 1.8 }),
+          Plot.text(variables, { x: 'x', y: 'y', text: 'variable', dy: -8, fill: '#b45309', fontSize: 11 }),
+        ],
+      });
+    } else {
+      chart = Plot.plot({
+        width,
+        height: Math.max(360, Math.min(640, data.layers.leaves.length * 24 + 100)),
+        marginLeft: 52,
+        marginBottom: 105,
+        x: { label: labels().observations, tickFormat: () => '', tickSize: 0 },
+        y: { label: labels().height, grid: true },
+        marks: [
+          Plot.link(data.layers.segments, { x1: 'x1', y1: 'y1', x2: 'x2', y2: 'y2', stroke: '#2563eb', strokeWidth: 1.5 }),
+          Plot.text(data.layers.leaves, { x: 'x', y: 'y', text: 'label', rotate: -55, textAnchor: 'end', dy: 8, fontSize: 10 }),
+        ],
+      });
+    }
+    if (current !== version || !host.value) {
+      chart.remove();
+      return;
+    }
+    host.value.replaceChildren(chart);
+  } catch (error) {
+    if (current === version && host.value) host.value.textContent = error.message;
+  }
+}
+
+watch(() => [props.result, props.locale], render);
+onMounted(render);
+onBeforeUnmount(() => {
+  version += 1;
+  host.value?.replaceChildren();
+});
+</script>
+
+<template>
+  <section class="multivariate-plot-panel" aria-label="Multivariate plot">
+    <div ref="host" class="multivariate-plot"></div>
+    <table v-if="result.kind === 'multivariate-cluster'" class="distribution-fit-table multivariate-cluster-table">
+      <thead><tr><th>{{ labels().observations }}</th><th>Cluster</th></tr></thead>
+      <tbody>
+        <tr v-for="(cluster, index) in result.clusterLabels" :key="index">
+          <td>{{ result.partition.names?.[index] || index + 1 }}</td>
+          <td>{{ cluster }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</template>
