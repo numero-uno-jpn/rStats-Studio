@@ -133,6 +133,10 @@ export function diffVariableMetadata(beforeVariables, afterVariables) {
   if (!Array.isArray(beforeVariables) || !Array.isArray(afterVariables)) {
     return { unknown: true, schemaChanged: true, changedMetadataIds: [], changedColumnIds: [] };
   }
+  const beforeOrder = beforeVariables.map((variable) => variable.id);
+  const afterOrder = afterVariables.map((variable) => variable.id);
+  const columnOrderChanged = beforeOrder.length === afterOrder.length
+    && beforeOrder.some((id, index) => id !== afterOrder[index]);
   const before = new Map(beforeVariables.map((variable) => [variable.id, variable]));
   const after = new Map(afterVariables.map((variable) => [variable.id, variable]));
   const changedMetadataIds = new Set();
@@ -156,6 +160,7 @@ export function diffVariableMetadata(beforeVariables, afterVariables) {
   return {
     unknown: false,
     schemaChanged,
+    columnOrderChanged,
     changedMetadataIds: uniqueIds([...changedMetadataIds]),
     changedColumnIds: uniqueIds([...changedColumnIds]),
   };
@@ -166,6 +171,7 @@ export function isAnalysisAffected(dependencies, change, datasetId = null) {
   if (datasetId && dependencies.datasetId && datasetId !== dependencies.datasetId) return true;
   if (dependencies.datasetWide || dependencies.dependencyVersion !== 1) return true;
   if (change.schemaChanged && dependencies.schemaSensitive) return true;
+  if (change.columnOrderChanged && dependencies.schemaSensitive) return true;
   if (change.rowSetChanged && dependencies.rowSetSensitive) return true;
   if (change.rowOrderChanged && dependencies.rowOrderSensitive) return true;
   const columns = new Set(dependencies.columnIds || []);
