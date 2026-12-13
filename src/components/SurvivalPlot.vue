@@ -7,6 +7,9 @@ const props = defineProps({
   fit: { type: Object, required: true },
   locale: { type: String, default: 'en' },
   fun: { type: String, default: 'surv' },
+  titleKey: { type: String, default: 'survivalCurve' },
+  summaryTitleKey: { type: String, default: 'survivalSummary' },
+  showCensorHint: { type: Boolean, default: true },
 });
 const host = ref(null);
 let plotModule = null;
@@ -82,18 +85,18 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
 <template>
   <section class="survival-plot" aria-labelledby="survival-plot-title">
     <div class="survival-plot-heading">
-      <h3 id="survival-plot-title">{{ t('survivalCurve') }}</h3>
-      <span>{{ t('censorMarksHint') }}</span>
+      <h3 id="survival-plot-title">{{ t(titleKey) }}</h3>
+      <span v-if="showCensorHint">{{ t('censorMarksHint') }}</span>
     </div>
     <div ref="host" class="survival-plot-host"></div>
     <section class="survival-summary-section" aria-labelledby="survival-summary-title">
-      <h4 id="survival-summary-title">{{ t('survivalSummary') }}</h4>
+      <h4 id="survival-summary-title">{{ t(summaryTitleKey) }}</h4>
       <div class="survival-summary-table-wrap">
         <table class="survival-summary-table">
-          <thead><tr><th scope="col">{{ t('stratum') }}</th><th scope="col">{{ t('records') }}</th><th scope="col">{{ t('events') }}</th><th scope="col">{{ t('median') }}</th><th scope="col">{{ t('medianLower') }}</th><th scope="col">{{ t('medianUpper') }}</th><th scope="col">{{ t('restrictedMean') }}</th></tr></thead>
+          <thead><tr><th scope="col">{{ t('stratum') }}</th><th scope="col">{{ t('records') }}</th><th scope="col">{{ t('events') }}</th><th scope="col">{{ t('median') }}</th><th scope="col">{{ t('medianLower') }}</th><th scope="col">{{ t('medianUpper') }}</th><th v-if="fit.rmean?.length" scope="col">{{ t('restrictedMean') }}</th></tr></thead>
           <tbody>
             <tr v-for="row in summaryRows" :key="row.stratum">
-              <th scope="row">{{ row.stratum }}</th><td>{{ row.records }}</td><td>{{ row.events }}</td><td>{{ fmt(row.median) }}</td><td>{{ fmt(row.lower) }}</td><td>{{ fmt(row.upper) }}</td><td>{{ fmt(row.restrictedMean) }}</td>
+              <th scope="row">{{ row.stratum }}</th><td>{{ row.records }}</td><td>{{ row.events }}</td><td>{{ fmt(row.median) }}</td><td>{{ fmt(row.lower) }}</td><td>{{ fmt(row.upper) }}</td><td v-if="fit.rmean?.length">{{ fmt(row.restrictedMean) }}</td>
             </tr>
           </tbody>
         </table>
