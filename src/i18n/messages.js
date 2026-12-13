@@ -1341,6 +1341,18 @@ const multivariateResultMessages = {
 for (const [code, entries] of Object.entries(multivariateResultMessages)) Object.assign(translations[code], entries);
 
 
+const qualityControlValidationMessages = {
+  en: { qualityControlSizePositiveInteger: 'Sample sizes must be positive integers.' },
+  ja: { qualityControlSizePositiveInteger: 'サンプルサイズは正の整数でなければなりません。' },
+  zh: { qualityControlSizePositiveInteger: '样本量必须为正整数。' },
+  ko: { qualityControlSizePositiveInteger: '표본 크기는 양의 정수여야 합니다.' },
+  es: { qualityControlSizePositiveInteger: 'Los tamaños de muestra deben ser enteros positivos.' },
+  de: { qualityControlSizePositiveInteger: 'Stichprobenumfänge müssen positive ganze Zahlen sein.' },
+  fr: { qualityControlSizePositiveInteger: 'Les tailles d’échantillon doivent être des entiers positifs.' },
+  'pt-BR': { qualityControlSizePositiveInteger: 'Os tamanhos das amostras devem ser números inteiros positivos.' },
+};
+for (const [code, entries] of Object.entries(qualityControlValidationMessages)) Object.assign(translations[code], entries);
+
 export function createTranslator(locale) {
   const dictionary = translations[locale] || en;
   return (key) => dictionary[key] ?? en[key] ?? key;
