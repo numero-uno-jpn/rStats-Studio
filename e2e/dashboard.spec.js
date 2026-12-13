@@ -363,6 +363,10 @@ test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounti
   await page.locator('.run-button').click();
   await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
   await expect(page.locator('.ttest-info-panel')).toContainText('Complete pairs');
+  const correlationResults = page.locator('.correlation-results-panel');
+  await expect(correlationResults).toContainText('Correlation coefficient');
+  await expect(correlationResults).toContainText('Confidence interval');
+  await expect(correlationResults.locator('tbody tr')).toHaveCount(4);
 
   await method.selectOption('spearman');
   await expect(page.locator('#correlation-exact')).toBeVisible();
@@ -371,6 +375,8 @@ test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounti
   await page.locator('.run-button').click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Spearman');
   await expect(page.locator('.ttest-info-panel')).toContainText('Spearman');
+  await expect(correlationResults.locator('tbody tr')).toHaveCount(3);
+  await expect(correlationResults).not.toContainText('Confidence interval');
 
   await method.selectOption('kendall');
   await page.locator('#correlation-exact').selectOption('approximate');
@@ -378,10 +384,13 @@ test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounti
   await page.locator('.run-button').click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Kendall');
   await expect(page.locator('.ttest-info-panel')).toContainText('Kendall');
+  await expect(correlationResults.locator('tbody tr')).toHaveCount(3);
 
   await page.locator('#locale-select').selectOption('ja');
   await expect(page.locator('label[for="correlation-method"]')).toContainText('相関係数');
   await expect(page.locator('label[for="correlation-exact"]')).toContainText('p値');
+  await expect(correlationResults).toContainText('相関分析結果');
+  await expect(correlationResults).toContainText('相関係数');
 });
 
 test('nonparametric analysis exposes Wilcoxon inference controls and pair accounting', async ({ page }) => {
