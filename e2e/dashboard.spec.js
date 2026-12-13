@@ -1,5 +1,16 @@
 import { test, expect } from '@playwright/test';
 
+async function expectNotebookLatest(notebook) {
+  await expect.poll(async () => {
+    if (await notebook.locator('.notebook-latest').count()) return 'latest';
+    const error = notebook.locator('.notebook-error').first();
+    if (await error.count()) return 'error: ' + (await error.getAttribute('title') || await error.innerText());
+    if (await notebook.locator('.notebook-running').count()) return 'running';
+    if (await notebook.locator('.notebook-stale').count()) return 'stale';
+    return 'no status';
+  }, { timeout: 30000 }).toBe('latest');
+}
+
 test('dashboard renders three panes and initializes the worksheet', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -1047,7 +1058,7 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
   await page.getByRole('button', { name: /Add row/ }).click();
   await page.getByRole('searchbox').fill('t test');
   await page.locator('.analysis-method').filter({ hasText: 'T-tests' }).click();
-  await expect(notebook.locator('.notebook-latest')).toHaveCount(1, { timeout: 30000 });
+  await expectNotebookLatest(notebook);
   await expect(page.locator('#method')).toHaveValue('student');
   await expect(page.locator('#ttest-alternative')).toHaveValue('greater');
 
@@ -1083,7 +1094,7 @@ test('dataset changes automatically recalculate only dependent Notebook analyses
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
 
   await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
-  await page.getByRole('button', { name: /Add column/ }).click();
+  await page.getByRole('button', { name: /Add variable/ }).click();
   await expect(page.locator('.workspace-card')).toContainText('7 Variables');
 
   await page.getByRole('searchbox').fill('descriptive');
@@ -1116,7 +1127,7 @@ test('worksheet edits support bounded undo and redo', async ({ page }) => {
 
   await page.keyboard.press('Control+z');
   await expect(page.locator('.workspace-card')).toContainText('24 rows');
-  await expect(page.getByRole('button', { name: 'Redo' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Redo', exact: true })).toBeEnabled();
 
   await page.keyboard.press('Control+Shift+z');
   await expect(page.locator('.workspace-card')).toContainText('25 rows');
