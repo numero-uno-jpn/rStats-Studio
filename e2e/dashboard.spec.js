@@ -2126,3 +2126,42 @@ test('hierarchical clustering exposes rStats.js linkage and distance options and
   expect(record.result.kind).toBe('multivariate-cluster');
   expect(Number.isFinite(record.result.silhouette.avgWidth)).toBe(true);
 });
+
+test('k-means exposes engine options, saves its random seed, and reproduces the cluster scatter plot', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('k-means clustering');
+  await page.locator('.sidebar .analysis-method').click();
+  await page.locator('#multivariate-method').selectOption('kmeans');
+  await page.locator('#multivariate-kmeans-centers').fill('3');
+  await page.locator('#multivariate-kmeans-algorithm').selectOption('Lloyd');
+  await page.locator('#multivariate-kmeans-iter').fill('50');
+  await page.locator('#multivariate-kmeans-nstart').fill('3');
+  await page.locator('#multivariate-seed').fill('');
+  await page.locator('#multivariate-kmeans-x').selectOption('age');
+  await page.locator('#multivariate-kmeans-y').selectOption('score');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('K-means clustering', { timeout: 30000 });
+  await expect(page.locator('.multivariate-plot svg')).toBeVisible();
+  await expect(page.locator('.multivariate-silhouette-plot svg')).toBeVisible();
+  await expect(page.locator('.multivariate-cluster-table tbody tr')).toHaveCount(24);
+  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const seed = Number(record.options.multivariateSeed);
+  expect(record.section).toBe('multivariate');
+  expect(record.options.multivariateMethod).toBe('kmeans');
+  expect(record.options.multivariateKmeansCenters).toBe(3);
+  expect(record.options.multivariateKmeansAlgorithm).toBe('Lloyd');
+  expect(Number.isInteger(seed)).toBe(true);
+  expect(record.result.randomness.seed).toBe(seed);
+  expect(record.result.plotData.layers.observations).toHaveLength(24);
+  expect(record.result.plotData.layers.centers).toHaveLength(3);
+
+  await page.locator('.notebook-inspector').getByRole('button', { name: 'Rerun this block' }).click();
+  await expect.poll(async () => {
+    const records = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook')));
+    return records[0]?.updatedAt || null;
+  }, { timeout: 30000 }).not.toBeNull();
+  const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  expect(replay.options.multivariateSeed).toBe(String(seed));
+  expect(replay.result.fit.cluster).toEqual(record.result.fit.cluster);
+  expect(replay.result.fit.centers.values).toEqual(record.result.fit.centers.values);
+});
