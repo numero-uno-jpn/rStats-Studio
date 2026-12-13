@@ -930,6 +930,43 @@ test('quality-control workflows render Shewhart, CUSUM and EWMA charts from rSta
   await expect(results.locator('.quality-control-plot-host svg')).toHaveAttribute('role', 'img');
 });
 
+test('quality-control Notebook replay preserves subgroup, phase-II and capability options', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('control chart');
+  await page.locator('.sidebar').getByRole('button', { name: 'Control charts' }).click();
+  await page.locator('#quality-subgroup').selectOption('group');
+  await page.locator('#quality-new-data').selectOption('age');
+  await page.locator('#quality-lsl').fill('10');
+  await page.locator('#quality-usl').fill('40');
+  await page.locator('#quality-target').fill('25');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.quality-control-results')).toBeVisible();
+
+  const notebook = page.locator('.notebook-inspector');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  const original = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]')[0]);
+  expect(original.options.qualityQccType).toBe('xbar');
+  expect(original.options.qualitySubgroupVariable).toBe('group');
+  expect(original.options.qualityNewDataVariable).toBe('age');
+  expect(original.options.qualityLSL).toBe('10');
+  expect(original.options.qualityUSL).toBe('40');
+  expect(original.options.qualityTarget).toBe('25');
+  expect(original.result.values.newstatistics).toHaveLength(2);
+  expect(original.result.capability.indices.names).toContain('Cp');
+
+  await page.reload();
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await notebook.locator('.notebook-block-open').first().click();
+  const rerun = notebook.getByRole('button', { name: 'Rerun this block' });
+  await rerun.click();
+  await expectNotebookLatest(notebook);
+  const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]')[0]);
+  expect(replay.options.qualitySubgroupVariable).toBe('group');
+  expect(replay.options.qualityNewDataVariable).toBe('age');
+  expect(replay.result.values.newstatistics).toHaveLength(2);
+  expect(replay.result.capability.indices.names).toContain('Cp');
+});
+
 test('Bland-Altman agreement analysis uses rStats.js and renders plot data', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('Bland-Altman');
