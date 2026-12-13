@@ -1,0 +1,107 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { runAnovaAnalysis } from '../src/services/anova-analysis.js';
+
+function makeTests() {
+  const calls = [];
+  return {
+    calls,
+    onewayTest(values, groups, options) {
+      calls.push({ method: 'onewayTest', values: [...values], groups: [...groups], options });
+      return { statistic: 4.25, pValue: 0.031 };
+    },
+    gamesHowellTest(values, groups) {
+      calls.push({ method: 'gamesHowellTest', values: [...values], groups: [...groups] });
+      return {
+        rowNames: ['A', 'B', 'C'],
+        colNames: ['A', 'B', 'C'],
+        statistic: [[NaN, 1.2, 2.1], [-1.2, NaN, 0.9], [-2.1, -0.9, NaN]],
+        pValue: [[NaN, 0.31, 0.04], [0.31, NaN, 0.62], [0.04, 0.62, NaN]],
+      };
+    },
+    tukeyTest(values, groups) {
+      calls.push({ method: 'tukeyTest', values: [...values], groups: [...groups] });
+      return {
+        rowNames: ['A', 'B'], colNames: ['A', 'B'],
+        statistic: [[NaN, 1.5], [-1.5, NaN]],
+        pValue: [[NaN, 0.2], [0.2, NaN]],
+      };
+    },
+  };
+}
+
+test('Welch one-way ANOVA defaults to Games–Howell and reports group/sample summaries', () => {
+  const tests = makeTests();
+  const result = runAnovaAnalysis({
+    values: [1, 2, 3, 4, 5, 6, null, 'bad', 8],
+    groups: ['A', 'A', 'B', 'B', 'C', 'C', 'A', 'B', 'C'],
+  }, tests);
+
+  assert.deepEqual(tests.calls.map((call) => call.method), ['onewayTest', 'gamesHowellTest']);
+  assert.equal(tests.calls[0].options.varEqual, false);
+  assert.deepEqual(tests.calls[0].values, [1, 2, 3, 4, 5, 6, 8]);
+  assert.deepEqual(tests.calls[0].groups, ['A', 'A', 'B', 'B', 'C', 'C', 'C']);
+  assert.equal(result.values.pValue, 0.031);
+  assert.deepEqual(result.groupSummary.map(({ group, n }) => [group, n]), [['A', 2], ['B', 2], ['C', 3]]);
+  assert.deepEqual(result.sampleInfo, {
+    totalRows: 9, includedRows: 7, excludedRows: 2,
+    missingOutcome: 1, invalidOutcome: 1, missingGroup: 0, invalidGroup: 0, groupCount: 3,
+  });
+  assert.equal(result.postHocChoice, 'games-howell');
+  assert.equal(result.pairwise.length, 6);
+  assert.equal(result.pairwise.find((pair) => pair.group1 === 'C' && pair.group2 === 'A').pValue, 0.04);
+});
+
+test('classical equal-variance ANOVA can explicitly request Tukey post-hoc', () => {
+  const tests = makeTests();
+  const result = runAnovaAnalysis({
+    values: [1, 2, 3, 4, 5, 6],
+    groups: ['A', 'A', 'B', 'B', 'C', 'C'],
+    varEqual: true,
+    postHoc: 'tukey',
+  }, tests);
+
+  assert.deepEqual(tests.calls.map((call) => call.method), ['onewayTest', 'tukeyTest']);
+  assert.equal(tests.calls[0].options.varEqual, true);
+  assert.equal(result.postHocChoice, 'tukey');
+  assert.equal(result.pairwise.length, 3);
+});
+
+test('post-hoc can be disabled without suppressing it based on omnibus significance', () => {
+  const tests = makeTests();
+  const result = runAnovaAnalysis({
+    values: [1, 2, 3, 4], groups: ['A', 'A', 'B', 'B'], postHoc: 'none',
+  }, tests);
+  assert.deepEqual(tests.calls.map((call) => call.method), ['onewayTest']);
+  assert.equal(result.postHoc, null);
+  assert.deepEqual(result.pairwise, []);
+});
+
+test('numeric group labels and string labels are normalized consistently', () => {
+  const tests = makeTests();
+  runAnovaAnalysis({
+    values: [1, 2, 3, 4],
+    groups: [2, 2, 10, 10],
+  }, tests);
+  assert.deepEqual(tests.calls[0].groups, [2, 2, 10, 10]);
+});
+
+test('ANOVA rejects mismatched inputs, invalid options, and Tukey with unequal variances', () => {
+  const tests = makeTests();
+  assert.throws(() => runAnovaAnalysis({ values: [1], groups: [] }, tests), /same length/);
+  assert.throws(() => runAnovaAnalysis({ values: [1, 2], groups: ['A', 'B'], postHoc: 'invalid' }, tests), /post-hoc/);
+  assert.throws(() => runAnovaAnalysis({ values: [1, 2, 3, 4], groups: ['A', 'A', 'B', 'B'], postHoc: 'tukey' }, tests), /equal variances/);
+  assert.throws(() => runAnovaAnalysis({ values: [1, 2], groups: ['A', 'A'] }, tests), /at least two groups/);
+  assert.throws(() => runAnovaAnalysis({ values: [1, 2, 3], groups: ['A', 'B', 'B'] }, tests), /at least two observations/);
+});
+
+test('ANOVA distinguishes missing and invalid outcomes and group labels', () => {
+  const tests = makeTests();
+  const result = runAnovaAnalysis({
+    values: [1, 2, 3, 4, 5, 6, 7, 8],
+    groups: ['A', 'A', 'B', 'B', null, '', {}, 'C'],
+  }, tests);
+  assert.equal(result.sampleInfo.missingGroup, 2);
+  assert.equal(result.sampleInfo.invalidGroup, 1);
+  assert.equal(result.sampleInfo.excludedRows, 3);
+});
