@@ -296,6 +296,7 @@ const multivariateDistance = ref('euclidean'), multivariateMinkowskiP = ref(2), 
 const multivariateClusters = ref('3'), multivariateHeight = ref(''), multivariateMembers = ref('');
 const multivariateLabelVariable = ref(''), multivariateHang = ref(0.1);
 const multivariateDiag = ref(false), multivariateUpper = ref(false);
+const multivariateSilhouette = ref(true);
 const method = ref('welch');
 const ttestMode = ref('independent');
 const pairedVariable = ref('');
@@ -649,7 +650,7 @@ const analysisOptionRefs = {
   frequencyVariable,
   multivariateMethod, multivariateVariables, multivariateCenter, multivariateScale, multivariateRank, multivariateTol,
   multivariatePC1, multivariatePC2, multivariatePlotScale, multivariatePcBiplot, multivariateDistance, multivariateMinkowskiP, multivariateLinkage,
-  multivariateClusters, multivariateHeight, multivariateMembers, multivariateLabelVariable, multivariateHang, multivariateDiag, multivariateUpper,
+  multivariateClusters, multivariateHeight, multivariateMembers, multivariateLabelVariable, multivariateHang, multivariateDiag, multivariateUpper, multivariateSilhouette,
   method,
   ttestMode,
   pairedVariable,
@@ -1922,6 +1923,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         hang: getOption('multivariateHang'),
         diag: getOption('multivariateDiag'),
         upper: getOption('multivariateUpper'),
+        silhouette: getOption('multivariateSilhouette'),
       };
       const multivariateResult = await runMultivariateAnalysis(executionDataset, multivariateOptions, { core: rs, multivariate: multivariateApi, plot: plotApi });
       result = { ...multivariateResult, values: multivariateResult.fit, formatted: formatMultivariateSummary(multivariateResult, executionLocale) };
@@ -4213,6 +4215,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <div class="form-field"><label for="multivariate-hang">{{ t('multivariateHang') }}</label><input id="multivariate-hang" v-model.number="multivariateHang" type="number" step="any"></div>
             <label class="checkbox-field"><input v-model="multivariateDiag" type="checkbox"> {{ t('multivariateDiag') }}</label>
             <label class="checkbox-field"><input v-model="multivariateUpper" type="checkbox"> {{ t('multivariateUpper') }}</label>
+            <label class="checkbox-field"><input v-model="multivariateSilhouette" type="checkbox"> {{ t('multivariateSilhouette') }}</label>
           </template>
         </template>
         <template v-else-if="section==='glm'">
