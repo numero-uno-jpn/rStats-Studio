@@ -537,7 +537,7 @@ const selectedVariable = computed(() => dataset.value.variables.find((v) => v.id
 const numericVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
 const numericColumnVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type)));
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
-const regressionFactorVariables = computed(() => dataset.value.variables.filter((v) => ['factor', 'text'].includes(v.type)));
+const regressionFactorVariables = computed(() => categoricalVariables.value);
 const nonparametricGroupCount = computed(() => {
   const variable = dataset.value.variables.find((v) => v.id === groupVariable.value);
   if (!variable) return 0;
@@ -1702,7 +1702,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         }
         const contrasts = {};
         const levels = {};
-        for (const variable of executionDataset.variables.filter((item) => ['factor', 'text'].includes(item.type))) {
+        for (const variable of executionDataset.variables.filter((item) => item.role !== 'id' && (['nominal', 'ordinal'].includes(item.role) || ['factor', 'text'].includes(item.type)))) {
           const alias = keyFor(variable.id);
           const contrast = getOption('regressionContrasts')?.[variable.id];
           if (contrast) contrasts[alias] = contrast;
@@ -3487,6 +3487,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <small class="field-hint">{{ t('regressionNaActionHint') }}</small>
           <div v-if="regressionFactorVariables.length" class="form-field regression-factor-options">
             <strong>{{ t('regressionFactorOptions') }}</strong>
+            <small>{{ t('regressionFactorOptionsHint') }}</small>
             <div v-for="v in regressionFactorVariables" :key="v.id" class="regression-factor-option">
               <label :for="'regression-contrast-' + v.id">{{ v.label || v.name }} (v{{ dataset.variables.indexOf(v) + 1 }})</label>
               <select :id="'regression-contrast-' + v.id" v-model="regressionContrasts[v.id]"><option value="">{{ t('regressionDefaultContrast') }}</option><option value="contr.treatment">contr.treatment</option><option value="contr.sum">contr.sum</option><option value="contr.helmert">contr.helmert</option></select>
