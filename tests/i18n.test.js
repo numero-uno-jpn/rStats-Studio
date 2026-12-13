@@ -13,6 +13,10 @@ const requiredUiKeys = [
   'normalReferenceCurve', 'normalReferenceDescription', 'normalReferenceUnavailable',
   'distribution', 'parameters', 'logLik', 'fitNormal', 'fitExponential', 'fitLognormal',
   'distributionFitTitle', 'distributionFitHint', 'fitReasonSupport', 'fitReasonDegenerate', 'fitReasonLikelihood', 'fitReasonSampleSize',
+  'datasetAuditTitle', 'datasetAuditDescription', 'noDatasetAudit', 'auditChanges', 'auditViewDetails', 'auditTruncated',
+  'auditActionEdit', 'auditActionReplace', 'auditActionImport', 'auditActionUndo', 'auditActionRedo', 'auditActionProjectImport',
+  'auditChangeCell', 'auditChangeRowAdded', 'auditChangeRowRemoved', 'auditChangeColumnAdded', 'auditChangeColumnRemoved',
+  'auditChangeVariableMetadata', 'auditChangeRowOrder', 'auditChangeColumnOrder', 'auditChangeDatasetReplaced', 'auditChangeUnclassified',
 ];
 
 test('all eight rStats.js locales have the required Studio UI translations', () => {
