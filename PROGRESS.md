@@ -1274,3 +1274,14 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - CI run 49044493329 was the last observed run for the preceding head; npm test was in progress at checkpoint. A documentation commit will supersede it. Verify the newest head's full sequence (npm test, production build, Playwright, Pages deploy) before calling this checkpoint validated. Earlier runs on intermediate heads repeatedly passed npm test/build but were cancelled during browser setup/smoke due continued pushes.
 - Remaining: data-edit audit log/undo labels and persisted undo history are not implemented. Dependency inference deliberately remains dataset-wide for formula-driven or unproven analyses. Review the new background E2E results before expanding inference.
 - Keep PR #1 Draft/open/unmerged. No main push or merge.
+
+
+## Fixed/live results and revision-aware data history — 2026-12-13
+
+- Added fixed/live mode for Notebook blocks. Fixed blocks retain their last successful result and are excluded from automatic invalidation/recalculation. Unfixing a block with a newer dataset revision marks it stale and queues a recalculation only when it still belongs to the current dataset. A different dataset identity is never auto-replayed.
+- Notebook records now distinguish `inputRevision` from `resultRevision`; the legacy `revision` field remains as a compatibility alias for input revision. Background runs can therefore report the snapshot they used and the current revision at which their dependency-equivalent result was accepted.
+- Added bounded worksheet Undo/Redo (30 dataset snapshots) and coalescing for rapid worksheet edits within 400 ms so paste-like bursts can be undone as one transaction. New edits clear the redo branch. Undo/redo use the same revision-aware invalidation and automatic recalculation path.
+- Added tests for all explicitly mapped analysis dependency families, fixed-block invalidation exclusion, dataset history branching/limits/transaction grouping, and E2E flows for fixed/live behavior and worksheet shortcuts.
+- Latest CI run 49045534270 is in progress on head `6f15be09f37200acf866ce255e97f1d86941d8a9`; npm test/build/browser/Pages results must be checked before considering the implementation fully validated.
+- PR #1 body was refreshed to describe the implemented Notebook, dependency-aware recalculation, fixed/live mode, and undo/redo. PR remains Draft/open/unmerged.
+- Remaining: visible data-change audit log; decide on persistence of undo history; additional race/failure/reload tests; more exhaustive dependency metadata for weights/strata/clusters/transforms. Unknown/formula-driven sections remain dataset-wide by design.
