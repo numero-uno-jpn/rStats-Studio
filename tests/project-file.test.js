@@ -17,7 +17,16 @@ const dataset = {
 };
 
 test('project snapshot stores complete dataset, notebook, locale, and schema provenance', () => {
-  const notebook = [{ id: 'analysis-1', options: { method: 'welch' }, result: { statistic: 2 } }];
+  const notebook = [{
+    id: 'analysis-1',
+    options: { method: 'welch' },
+    result: { statistic: 2 },
+    inputSnapshot: {
+      schemaVersion: 1,
+      dataset: { id: 'dataset-1', revision: 7, variables: dataset.variables, rows: dataset.rows },
+      dependencies: { dependencyVersion: 1, datasetWide: false, columnIds: ['var-1'] },
+    },
+  }];
   const snapshot = createProjectSnapshot(dataset, notebook, {
     locale: 'ja', exportedAt: '2026-12-13T00:00:00.000Z', studioVersion: '0.2.0',
   });
