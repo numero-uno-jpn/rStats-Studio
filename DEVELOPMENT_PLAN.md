@@ -918,3 +918,9 @@ Remaining work: verify the latest CI and browser tests; add explicit v1 migratio
 The initial project-file milestone now also persists the existing bounded Undo/Redo stack (up to 30 before/after dataset transitions). This allows a reopened project to continue undoing and redoing edits rather than restoring only the current worksheet. Detailed long-term audit history remains separate from this bounded operational history.
 
 Phase 6.2 validation completed on 2026-12-13: push run `49073090917` passed unit/API metadata tests, production build, all browser E2E tests, Pages artifact upload, and deployment; PR run `49073094459` passed unit/API metadata tests, build, and browser E2E. The next workstream is saved-result/current-engine comparison, beginning with immutable original input snapshots captured at analysis execution time.
+
+## Phase 6.3 — immutable execution input snapshots
+
+Every new Notebook result must retain the exact data used to produce it. Capture the minimum dependency columns when dependency metadata is proven; capture the entire dataset for dataset-wide or uncertain analyses. Snapshot the selected options at execution start as well. Preserve row IDs/order, variable metadata, dataset ID/revision, and values. Never reconstruct a historical result's inputs from a later edited worksheet.
+
+Analysis JSON export should prefer this stored snapshot even when a block is stale. Project snapshots already serialize Notebook records, so the same data must survive project save/load. Current-engine comparison will use this immutable snapshot and create a separate comparison record; it must never overwrite the historical record.
