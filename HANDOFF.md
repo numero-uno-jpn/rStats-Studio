@@ -1616,3 +1616,11 @@ Current branch: `work/vue3-dashboard-foundation`. PR #1 remains Draft/open/unmer
 4. Keep schema migrations explicit and add fixture coverage before changing schema version.
 
 Do not merge PR #1 or push to `main`.
+
+### Project workflow test refinement
+
+- Project snapshots now include the bounded dataset Undo/Redo history. Both local save/load and downloaded project files pass `datasetHistory`.
+- Unit coverage checks the before/after dataset snapshots survive round-trip without aliasing the original state.
+- Browser coverage now verifies schema replacement on import, continued Redo after import, rejection of invalid files without mutating the workspace, and preservation of unsupported future-schema localStorage data.
+- The first Playwright attempt identified two test issues: the existing CSV test used a non-unique generic file-input selector after adding project import, and the project round-trip used a fragile row-count assumption. CSV now targets the first (existing CSV) input; project import test mutates variable schema and verifies restoration plus Redo.
+- Latest code/test commit: `a02af4d911c74675fc20c2880f38fa8a93f1cca1`. Re-check the latest push and PR workflows after the documentation checkpoint.
