@@ -563,7 +563,10 @@ function commitDatasetChange(nextDataset, { recordHistory = true, historyGroup =
     activeBackgroundRecordId = null;
     pendingNotebookRecalculationIds = [];
   } else {
-    enqueueNotebookRecalculations(invalidated.affectedIds);
+    const recalculableIds = invalidated.affectedIds.filter((id) =>
+      analysisHistory.value.some((record) => record.id === id && record.datasetId === nextDataset.id && !record.fixed),
+    );
+    enqueueNotebookRecalculations(recalculableIds);
   }
 }
 function undoDatasetEdit() {
