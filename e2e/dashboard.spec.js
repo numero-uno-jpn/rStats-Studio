@@ -2167,6 +2167,37 @@ test('k-means exposes engine options, saves its random seed, and reproduces the 
 });
 
 
+
+test('classical MDS exposes distance and scaling options and replays its coordinates', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('multidimensional scaling');
+  await page.locator('.sidebar .analysis-method').click();
+  await page.locator('#multivariate-method').selectOption('mds');
+  await page.locator('#multivariate-mds-distance').selectOption('manhattan');
+  await page.locator('#multivariate-mds-dimensions').fill('2');
+  await page.locator('#multivariate-label-variable').selectOption('subject');
+  await page.locator('#multivariate-mds-add').check();
+  await page.locator('#multivariate-mds-xret').check();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Classical multidimensional scaling', { timeout: 30000 });
+  const panel = page.locator('.multidimensional-scaling-results');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('.multivariate-plot svg[class^="plot-"]')).toBeVisible();
+  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  expect(record.options.multivariateMethod).toBe('mds');
+  expect(record.options.multivariateMdsDistance).toBe('manhattan');
+  expect(record.options.multivariateMdsDimensions).toBe(2);
+  expect(record.options.multivariateMdsAdd).toBe(true);
+  expect(record.options.multivariateMdsXRet).toBe(true);
+  expect(record.result.kind).toBe('multivariate-mds');
+  expect(record.result.fit.points.values.length).toBe(record.result.nObs);
+  const original = record.result.fit.points.values;
+  await page.locator('.notebook-inspector').getByRole('button', { name: 'Rerun this block' }).click();
+  await expectNotebookLatest(page.locator('.notebook-inspector'));
+  const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  expect(replay.result.fit.points.values).toEqual(original);
+});
+
 test('correspondence analysis builds a contingency table, renders row/column maps and replays from Notebook', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('correspondence analysis');
