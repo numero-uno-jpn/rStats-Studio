@@ -3,6 +3,14 @@ import assert from 'node:assert/strict';
 import { runAnovaAnalysis } from '../src/services/anova-analysis.js';
 import { loadRStatsArea } from '../src/services/rstats-areas.js';
 
+const summaryApi = {
+  mean: (values) => values.reduce((sum, value) => sum + value, 0) / values.length,
+  sd: (values) => {
+    const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+    return Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (values.length - 1));
+  },
+};
+
 function makeTests() {
   const calls = [];
   return {
@@ -36,7 +44,7 @@ test('Welch one-way ANOVA defaults to Games–Howell and reports group/sample su
   const result = runAnovaAnalysis({
     values: [1, 2, 3, 4, 5, 6, null, 'bad', 8],
     groups: ['A', 'A', 'B', 'B', 'C', 'C', 'A', 'B', 'C'],
-  }, tests);
+  }, tests, undefined, summaryApi);
 
   assert.deepEqual(tests.calls.map((call) => call.method), ['onewayTest', 'gamesHowellTest']);
   assert.equal(tests.calls[0].options.varEqual, false);
@@ -60,7 +68,7 @@ test('classical equal-variance ANOVA can explicitly request Tukey post-hoc', () 
     groups: ['A', 'A', 'B', 'B', 'C', 'C'],
     varEqual: true,
     postHoc: 'tukey',
-  }, tests);
+  }, tests, undefined, summaryApi);
 
   assert.deepEqual(tests.calls.map((call) => call.method), ['onewayTest', 'tukeyTest']);
   assert.equal(tests.calls[0].options.varEqual, true);
@@ -72,7 +80,7 @@ test('post-hoc can be disabled without suppressing it based on omnibus significa
   const tests = makeTests();
   const result = runAnovaAnalysis({
     values: [1, 2, 3, 4], groups: ['A', 'A', 'B', 'B'], postHoc: 'none',
-  }, tests);
+  }, tests, undefined, summaryApi);
   assert.deepEqual(tests.calls.map((call) => call.method), ['onewayTest']);
   assert.equal(result.postHoc, null);
   assert.deepEqual(result.pairwise, []);
@@ -83,7 +91,7 @@ test('numeric group labels and string labels are normalized consistently', () =>
   runAnovaAnalysis({
     values: [1, 2, 3, 4],
     groups: [2, 2, 10, 10],
-  }, tests);
+  }, tests, undefined, summaryApi);
   assert.deepEqual(tests.calls[0].groups, [2, 2, 10, 10]);
 });
 
@@ -101,18 +109,18 @@ test('ANOVA distinguishes missing and invalid outcomes and group labels', () => 
   const result = runAnovaAnalysis({
     values: [1, 2, 3, 4, 5, 6, 7, 8, 9],
     groups: ['A', 'A', 'B', 'B', null, '', {}, 'C', 'C'],
-  }, tests);
+  }, tests, undefined, summaryApi);
   assert.equal(result.sampleInfo.missingGroup, 2);
   assert.equal(result.sampleInfo.invalidGroup, 1);
   assert.equal(result.sampleInfo.excludedRows, 3);
 });
 
 test('real rStats.js Welch ANOVA and Games–Howell agree with independent reference values', async () => {
-  const tests = await loadRStatsArea('tests');
+  const [tests, descriptive] = await Promise.all([loadRStatsArea('tests'), loadRStatsArea('descriptive')]);
   const result = runAnovaAnalysis({
     values: [1, 2, 3, 4, 5, 6],
     groups: ['A', 'A', 'B', 'B', 'C', 'C'],
-  }, tests);
+  }, tests, undefined, summaryApi);
 
   assert.ok(Math.abs(result.values.statistic - 12) < 1e-12);
   assert.ok(Math.abs(result.values.pValue - 0.07692307692307693) < 1e-12);
