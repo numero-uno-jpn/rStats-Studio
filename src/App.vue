@@ -2560,6 +2560,79 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const fit = rs.glm(getOption('glmFormula'), data, { family: getOption('glmFamily'), link: getOption('glmLink'), naAction: 'omit' });
       const summary = rs.glmSummary(fit);
       result = { kind: 'glm', values: summary, fit, formatted: formatGlmSummary(fit, summary, locale.value) };
+    } else if (executionSection === 'cuminc') {
+      const time = executionDataset.variables.find((variable) => variable.id === getOption('cumincTimeVariable'));
+      const status = executionDataset.variables.find((variable) => variable.id === getOption('cumincStatusVariable'));
+      const grouping = executionDataset.variables.find((variable) => variable.id === getOption('cumincGroupVariable'));
+      const strata = executionDataset.variables.find((variable) => variable.id === getOption('cumincStrataVariable'));
+      if (!time || !status || !['number', 'integer'].includes(time.type)) throw new Error(t('survivalNeedsTimeStatus'));
+      const valid = executionDataset.rows.filter((row) => {
+        const timeValue = row[time.name];
+        const statusValue = row[status.name];
+        return timeValue !== null && timeValue !== '' && Number.isFinite(Number(timeValue)) && Number(timeValue) >= 0
+          && statusValue !== null && statusValue !== ''
+          && (!grouping || (row[grouping.name] !== null && row[grouping.name] !== ''))
+          && (!strata || (row[strata.name] !== null && row[strata.name] !== ''));
+      });
+      if (valid.length < 2) throw new Error(t('chartNeedsTwoObservations'));
+      const times = valid.map((row) => Number(row[time.name]));
+      const statusValues = valid.map((row) => row[status.name]);
+      const statusLevels = [...new Map(statusValues.map((value) => [String(value), value])).values()];
+      const cencodeOption = String(getOption('cumincCencode'));
+      const cencode = statusLevels.find((value) => String(value) === cencodeOption) ?? statusLevels[0];
+      if (cencode === undefined) throw new Error(t('cumincCencodeRequired'));
+      const groups = grouping ? valid.map((row) => row[grouping.name]) : undefined;
+      const strataValues = strata ? valid.map((row) => row[strata.name]) : undefined;
+      const rho = Number(getOption('cumincRho'));
+      if (!Number.isFinite(rho)) throw new Error(t('survivalRhoInvalid'));
+      const fit = api.tests.cuminc(times, statusValues, {
+        ...(groups ? { group: groups } : {}),
+        ...(strataValues ? { strata: strataValues } : {}),
+        rho,
+        cencode,
+      });
+      const plotApi = await loadRStatsPlot();
+      const basePlotData = plotApi.cumincPlotData(fit);
+      const plotData = {
+        ...basePlotData,
+        layers: { ...basePlotData.layers, censor: [], riskTable: [] },
+        meta: {
+          ...basePlotData.meta,
+          xLabel: t('survivalTime'),
+          yLabel: t('cumulativeIncidence'),
+          groups: [...new Set(basePlotData.layers.steps.map((row) => row.group))],
+        },
+      };
+      const summaryMap = new Map();
+      for (const row of plotData.layers.steps) {
+        const previous = summaryMap.get(row.group);
+        if (!previous || row.x >= previous.x) summaryMap.set(row.group, row);
+      }
+      const curveSummaries = [...summaryMap.values()];
+      const requestedTimesText = String(getOption('cumincTimes') || '').trim();
+      let timepoints = null;
+      if (requestedTimesText) {
+        const requestedTimes = requestedTimesText.split(/[,;\s]+/).filter(Boolean).map(Number);
+        if (!requestedTimes.length || requestedTimes.some((value) => !Number.isFinite(value) || value < 0)) throw new Error(t('coxSurvivalTimesInvalid'));
+        timepoints = api.tests.timepoints(fit, requestedTimes);
+      }
+      const curveSummaryText = [
+        t('cumincCurves'),
+        [t('survivalGroup'), t('cumincCause'), t('lastObservedTime'), t('cumulativeIncidence'), t('standardError')].join('  |  '),
+        ...curveSummaries.map((row) => [row.stratum, row.cause, formatNumber(row.x), formatNumber(row.y), formatNumber(row.se)].join('  |  ')),
+      ].join('\\n');
+      const graySummaryText = fit.tests?.length ? [
+        t('grayTests'),
+        [t('cumincCause'), t('chiSquare'), t('degreesFreedom'), t('pValue')].join('  |  '),
+        ...fit.tests.map((test) => [test.cause, formatNumber(test.stat), test.df, formatPValue(test.pValue, locale.value)].join('  |  ')),
+      ].join('\\n') : null;
+      const timepointSummaryText = timepoints ? [
+        t('cumincTimepoints'),
+        [t('curve'), ...timepoints.times.map(formatNumber)].join('  |  '),
+        ...timepoints.curveNames.map((name, index) => [name, ...(timepoints.est[index] || []).map(formatNumber)].join('  |  ')),
+      ].join('\\n') : null;
+      const formatted = [curveSummaryText, graySummaryText, timepointSummaryText].filter(Boolean).join('\\n\\n');
+      result = { kind: 'cuminc', values: fit, plotData, plotFit: { warnings: fit.warnings, medianRows: [] }, curveSummaries, tests: fit.tests || [], timepoints, formatted };
     } else if (executionSection === 'survival') {
       const time = executionDataset.variables.find((v) => v.id === getOption('survivalTimeVariable'));
       const status = executionDataset.variables.find((v) => v.id === getOption('survivalStatusVariable'));
