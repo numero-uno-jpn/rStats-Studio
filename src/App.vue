@@ -2578,6 +2578,9 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const comparisonUnsupported = Boolean(start || weight);
       if (groups && !comparisonUnsupported && (rhoOption === '' || !Number.isFinite(rho))) throw new Error(t('survivalRhoInvalid'));
       const robustOption = getOption('survivalRobust');
+      const stype = Number(getOption('survivalStype'));
+      const hasNonIntegerWeights = weight && valid.some((row) => !Number.isInteger(Number(row[weight.name])));
+      if (weight && stype === 2 && (robustOption === 'true' || (robustOption === 'auto' && hasNonIntegerWeights))) throw new Error(t('survivalWeightsEstimatorConflict'));
       const rmeanOption = getOption('survivalRmean');
       const rmeanLimitOption = getOption('survivalRmeanLimit');
       const rmean = rmeanOption === 'custom' ? Number(rmeanLimitOption) : rmeanOption;
@@ -2588,7 +2591,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         ...(subjectId ? { id: valid.map((row) => row[subjectId.name]) } : {}),
         ...(weight ? { weights: valid.map((row) => Number(row[weight.name])) } : {}),
         ctype: Number(getOption('survivalCtype')),
-        stype: Number(getOption('survivalStype')),
+        stype,
         ...(robustOption === 'auto' ? {} : { robust: robustOption === 'true' }),
         rmean,
         confType: getOption('survivalConfType'),
