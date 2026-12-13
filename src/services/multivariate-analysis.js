@@ -272,6 +272,17 @@ export function formatMultivariateSummary(result, locale = 'en') {
     'pt-BR': ['Análise de componentes principais', 'Agrupamento hierárquico', 'Observações completas', 'Variáveis', 'Linhas excluídas por valores ausentes ou inválidos', 'Desvios-padrão dos componentes', 'Método de ligação', 'Método de distância', 'Atribuição de cluster', 'Largura média da silhueta'],
   };
   const labels = messages[locale] || messages.en;
+  const manovaLabels = {
+    en: { title: 'Multivariate analysis of variance (MANOVA)', formula: 'Formula', observations: 'Observations used', omitted: 'Rows omitted by missing-value action', term: 'Term', warnings: 'Warnings' },
+    ja: { title: '多変量分散分析（MANOVA）', formula: '式', observations: '解析に使用した観測数', omitted: '欠損値処理で除外された行', term: '項', warnings: '警告' },
+    zh: { title: '多元方差分析（MANOVA）', formula: '公式', observations: '使用的观测数', omitted: '因缺失值处理而排除的行', term: '项', warnings: '警告' },
+    ko: { title: '다변량 분산 분석(MANOVA)', formula: '공식', observations: '분석에 사용된 관측치', omitted: '결측값 처리로 제외된 행', term: '항', warnings: '경고' },
+    es: { title: 'Análisis multivariante de la varianza (MANOVA)', formula: 'Fórmula', observations: 'Observaciones utilizadas', omitted: 'Filas excluidas por valores ausentes', term: 'Término', warnings: 'Advertencias' },
+    de: { title: 'Multivariate Varianzanalyse (MANOVA)', formula: 'Formel', observations: 'Verwendete Beobachtungen', omitted: 'Wegen fehlender Werte ausgeschlossene Zeilen', term: 'Term', warnings: 'Warnungen' },
+    fr: { title: 'Analyse multivariée de la variance (MANOVA)', formula: 'Formule', observations: 'Observations utilisées', omitted: 'Lignes exclues pour valeurs manquantes', term: 'Terme', warnings: 'Avertissements' },
+    'pt-BR': { title: 'Análise multivariada de variância (MANOVA)', formula: 'Fórmula', observations: 'Observações utilizadas', omitted: 'Linhas excluídas por valores ausentes', term: 'Termo', warnings: 'Avisos' },
+  };
+  const ml = manovaLabels[locale] || manovaLabels.en;
   const kmeansLabels = {
     en: { title: 'K-means clustering', sizes: 'Cluster sizes', within: 'Total within-cluster sum of squares', between: 'Between-cluster sum of squares', iterations: 'Iterations', seed: 'Random seed', warnings: 'Warnings' },
     ja: { title: 'k-means法', sizes: 'クラスターごとの観測数', within: 'クラスター内平方和', between: 'クラスター間平方和', iterations: '反復回数', seed: '乱数シード', warnings: '警告' },
@@ -283,6 +294,24 @@ export function formatMultivariateSummary(result, locale = 'en') {
     'pt-BR': { title: 'Agrupamento k-means', sizes: 'Tamanhos dos grupos', within: 'Soma total de quadrados intragrupo', between: 'Soma de quadrados entre grupos', iterations: 'Iterações', seed: 'Semente aleatória', warnings: 'Avisos' },
   };
   const km = kmeansLabels[locale] || kmeansLabels.en;
+  if (result.kind === 'multivariate-manova') {
+    const lines = [
+      ml.title,
+      ml.formula + ': ' + result.displayFormula,
+      ml.observations + ': ' + result.nObs + ' / ' + result.nInput,
+      ml.omitted + ': ' + result.omittedRows,
+    ];
+    for (const testName of ['Pillai', 'Wilks', 'Hotelling-Lawley', 'Roy']) {
+      const table = result.summary[testName];
+      lines.push(testName);
+      lines.push([ml.term, ...(table.cols || [])].join(' | '));
+      table.rows.forEach((row, index) => {
+        lines.push([row, ...(table.values[index] || []).map((value) => Number.isFinite(value) ? new Intl.NumberFormat(locale, { maximumFractionDigits: 5 }).format(value) : '—')].join(' | '));
+      });
+    }
+    if (result.summary.warnings?.length) lines.push(ml.warnings + ': ' + result.summary.warnings.join(' · '));
+    return lines.join('\\n');
+  }
   const lines = [
     result.kind === 'multivariate-pca' ? labels[0] : result.kind === 'multivariate-kmeans' ? km.title : labels[1],
     labels[2] + ': ' + result.nObs,
