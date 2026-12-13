@@ -52,6 +52,23 @@ async function render() {
           Plot.text(variables, { x: 'x', y: 'y', text: 'variable', dy: -8, fill: '#b45309', fontSize: 11 }),
         ],
       });
+    } else if (props.result.kind === 'multivariate-kmeans') {
+      const observations = data.layers.observations.map((row) => ({ ...row, cluster: String(row.cluster) }));
+      const centers = data.layers.centers.map((row) => ({ ...row, cluster: String(row.cluster) }));
+      chart = Plot.plot({
+        width,
+        height: 430,
+        marginLeft: 58,
+        marginBottom: 48,
+        color: { legend: true, label: labels().cluster },
+        x: { label: data.meta.xLabel, grid: true },
+        y: { label: data.meta.yLabel, grid: true },
+        marks: [
+          Plot.dot(observations, { x: 'x', y: 'y', fill: 'cluster', r: 3.5, fillOpacity: 0.72, title: d => d.label + ' · ' + labels().cluster + ' ' + d.cluster }),
+          Plot.dot(centers, { x: 'x', y: 'y', symbol: 'cross', stroke: '#111827', strokeWidth: 2.2, r: 8, title: d => labels().cluster + ' ' + d.cluster + ' center' }),
+          Plot.text(centers, { x: 'x', y: 'y', text: d => 'C' + d.cluster, dx: 9, dy: -8, fill: '#111827', fontWeight: 'bold' }),
+        ],
+      });
     } else {
       chart = Plot.plot({
         width,
@@ -71,7 +88,7 @@ async function render() {
       return;
     }
     host.value.replaceChildren(chart);
-    if (props.result.kind === 'multivariate-cluster' && props.result.silhouette && silhouetteHost.value) {
+    if (['multivariate-cluster', 'multivariate-kmeans'].includes(props.result.kind) && props.result.silhouette && silhouetteHost.value) {
       const silhouette = props.result.silhouette;
       const widths = silhouette.silWidth.map((width, index) => ({
         observation: index + 1,
@@ -110,13 +127,13 @@ onBeforeUnmount(() => {
 <template>
   <section class="multivariate-plot-panel"  :aria-label="labels().plot">
     <div ref="host" class="multivariate-plot"></div>
-    <div v-if="result.kind === 'multivariate-cluster' && result.silhouette" class="multivariate-silhouette-panel">
+    <div v-if="['multivariate-cluster', 'multivariate-kmeans'].includes(result.kind) && result.silhouette" class="multivariate-silhouette-panel">
       <h3>{{ labels().silhouetteSummary }}</h3>
       <p>{{ labels().silhouette }} · {{ result.silhouette.avgWidth.toLocaleString(locale, { maximumFractionDigits: 4 }) }}</p>
       <div ref="silhouetteHost" class="multivariate-plot multivariate-silhouette-plot"></div>
     </div>
-    <p v-else-if="result.kind === 'multivariate-cluster'" class="field-hint">{{ labels().silhouetteUnavailable }}</p>
-    <table v-if="result.kind === 'multivariate-cluster'" class="distribution-fit-table multivariate-cluster-table">
+    <p v-else-if="['multivariate-cluster', 'multivariate-kmeans'].includes(result.kind)" class="field-hint">{{ labels().silhouetteUnavailable }}</p>
+    <table v-if="['multivariate-cluster', 'multivariate-kmeans'].includes(result.kind)" class="distribution-fit-table multivariate-cluster-table">
       <thead><tr><th>{{ labels().observations }}</th><th>{{ labels().cluster }}</th></tr></thead>
       <tbody>
         <tr v-for="(cluster, index) in result.clusterLabels" :key="index">
