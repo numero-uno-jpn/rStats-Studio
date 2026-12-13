@@ -4194,7 +4194,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <p class="form-hint">{{ t('multivariateCompleteCaseHint') }}</p>
           <template v-if="multivariateMethod==='pca'">
             <label class="checkbox-field"><input v-model="multivariateCenter" type="checkbox"> {{ t('multivariateCenter') }}</label>
-            <label class="checkbox-field"><input v-model="multivariateScale" type="checkbox"> {{ t('multivariateScale') }}</label>
+            <label class="checkbox-field"><input id="multivariate-scale" v-model="multivariateScale" type="checkbox"> {{ t('multivariateScale') }}</label>
             <div class="form-field"><label for="multivariate-rank">{{ t('multivariateRank') }}</label><input id="multivariate-rank" v-model="multivariateRank" type="number" min="1" step="1" :placeholder="t('automatic')"></div>
             <div class="form-field"><label for="multivariate-tol">{{ t('multivariateTolerance') }}</label><input id="multivariate-tol" v-model="multivariateTol" type="number" min="0" step="any" :placeholder="t('none')"></div>
             <div class="form-grid two-columns">
