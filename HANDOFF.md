@@ -1416,3 +1416,13 @@ The requested audit is complete. Do not restart the baseline audit.
 - Added a 24-event Notebook queue trace to the persistent main-column diagnostic attribute. It records dataset changes/replacements, affected/recalculable IDs, enqueue/drain skip/start/dequeue, active record, background run start/success/abort/error, and interrupt. Commit: `5a8a5ba6707a27ab0422234d603c8bcb1339426e`.
 - Latest CI for the trace is run `49050982110` on head `5a8a5ba6707a27ab0422234d603c8bcb1339426e`; it was queued/in progress when this checkpoint was written. Inspect the `Notebook diagnostics` JSON in its logs. The test helper now reads diagnostics from `.main-column` (always rendered) rather than `.workspace-card` (absent outside the Data section).
 - Use the trace to identify the exact lost-queue transition. Do not change cross-dataset safeguards or weaken stale/fixed semantics to make the test pass.
+
+
+## Background recalculation root cause and fix — 2026-12-13
+
+- The queue trace identified the failure: `runAnalysis({ background: true })` incremented the background sequence, then returned through the queue catch/finally before its `run-start` event. The failure occurred while cloning `initialTarget.options`: it is a Vue reactive Proxy, and `structuredClone(proxy)` throws `DataCloneError`. The queue therefore consumed the item but left the Notebook block stale.
+- Fixed by cloning the raw object: `structuredClone(toRaw(initialTarget.options || {}))`. Commit `447bf77cbe0aa6d860c6f39dd5b049c904d0981b`. This should allow background analysis to enter the normal execution path; verify via E2E.
+- Latest push CI run: `49051811928` on head `447bf77cbe0aa6d860c6f39dd5b049c904d0981b`, queued at checkpoint. Inspect both push and PR results.
+- Once the recalculation E2E cases pass, remove temporary diagnostic state/attributes/event tracing from `src/App.vue` and simplify the Playwright helper to assert latest/error without dumping queue internals. Keep the failure-context workflow step if useful. Then rerun all CI.
+- Retain the stale-block watcher only if its reload/recovery behavior is covered by a test; otherwise avoid redundant queue triggers. Do not remove the dataset identity guard.
+- After this queue fix is green, complete t-test validation and proceed to Phase 2.3 one-way ANOVA (Welch default + Games–Howell default post-hoc).
