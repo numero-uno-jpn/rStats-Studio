@@ -518,3 +518,12 @@ Rとの一致を無条件に正解としない。rStats.jsが数学的に正し�
 - 未対応の式ではCox回帰自体は成功させ、調整曲線が未対応である理由を表示する。
 - 次: CI確認 → `newdata` 複数プロファイル指定 → `survfit` 全オプションGUIとNotebook保存/復元 → GLM監査。
 - `survdiff` は現時点で `rho` のみ対応し、層別比較オプションはない。未対応機能をGUIで擬似実装しない。
+
+
+## 2026-12-13 追加 — survfit全オプションGUI
+
+- `stype`、`ctype`、`robust`、`rmean`、`confType`、`confInt`、`scale` をGUIから指定可能にする。
+- start時刻、subject ID、case weight の各列を任意指定できるようにし、型・欠損・start < stop・weight >= 0 を検証する。
+- 旧Notebook記録に新しい設定がない場合は初期値で再実行できること。
+- start/weights使用時は現行survdiff APIでは群間比較できないため、比較を抑止して理由を表示する。
+- 次: CI確認 → Cox調整曲線のnewdataプロファイル指定 → 生存時間解析の全API/再現性監査 → GLM。
