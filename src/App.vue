@@ -35,7 +35,7 @@ import { fitCommonDistributions } from './services/distribution-fit.js';
 import { runTTestAnalysis } from './services/ttest-analysis.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 import { duplicateNotebookBlock as duplicateBlock, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
-import { createAnalysisDependencies, diffVariableMetadata, diffWorksheetRows, markAffectedNotebookBlocksStale } from './services/analysis-dependencies.js';
+import { createAnalysisDependencies, diffVariableMetadata, diffWorksheetRows, markAffectedNotebookBlocksStale, mergeRecalculationQueue } from './services/analysis-dependencies.js';
 
 const dataset = ref(createSampleDataset());
 const locale = ref(readLocale());
@@ -443,6 +443,7 @@ const analysisOptionRefs = {
 };
 let summaryRequest = 0;
 let analysisExecutionSequence = 0;
+let backgroundExecutionSequence = 0;
 const analysisSpecRevision = ref(0);
 watch(
   () => Object.values(analysisOptionRefs).map((control) => control.value),
@@ -1225,17 +1226,31 @@ function formatDistributionParameters(parameters) {
   const symbols = { mean: 'μ', sd: 'σ', rate: 'λ', meanlog: 'μlog', sdlog: 'σlog' };
   return Object.entries(parameters || {}).map(([key, value]) => (symbols[key] || key) + ' = ' + formatNumber(value)).join(' · ');
 }
-async function runAnalysis({ targetRecordId = null } = {}) {
-  const executionId = ++analysisExecutionSequence;
-  const startingDatasetRevision = dataset.value.revision;
+async function runAnalysis({ targetRecordId = null, background = false } = {}) {
+  const initialTarget = targetRecordId
+    ? analysisHistory.value.find((record) => record.id === targetRecordId)
+    : null;
+  if (targetRecordId && !initialTarget) return;
+  if (background && !initialTarget) return;
+  if (!background) interruptBackgroundExecution();
+  const executionId = background ? ++backgroundExecutionSequence : ++analysisExecutionSequence;
+  const executionDataset = dataset.value;
+  const executionSection = background ? initialTarget.section : section.value;
+  const executionOptions = background ? structuredClone(initialTarget.options || {}) : null;
+  const getOption = (name) => background ? executionOptions[name] : analysisOptionRefs[name]?.value;
+  const startingDatasetRevision = executionDataset.revision;
   const startingSpecRevision = analysisSpecRevision.value;
-  const isCurrentExecution = () => isNotebookExecutionCurrent(
-    { executionId, datasetRevision: startingDatasetRevision, specRevision: startingSpecRevision },
-    { executionId: analysisExecutionSequence, datasetRevision: dataset.value.revision, specRevision: analysisSpecRevision.value },
-  );
-  if (targetRecordId && !analysisHistory.value.some((record) => record.id === targetRecordId)) return;
-  analysisStatus.value = 'running';
-  analysisError.value = '';
+  const isCurrentExecution = () => background
+    ? executionId === backgroundExecutionSequence
+      && analysisHistory.value.some((record) => record.id === targetRecordId && record.status === 'running')
+    : isNotebookExecutionCurrent(
+      { executionId, datasetRevision: startingDatasetRevision, specRevision: startingSpecRevision },
+      { executionId: analysisExecutionSequence, datasetRevision: dataset.value.revision, specRevision: analysisSpecRevision.value },
+    );
+  if (!background) {
+    analysisStatus.value = 'running';
+    analysisError.value = '';
+  }
   if (targetRecordId) {
     const previousBlock = analysisHistory.value.find((record) => record.id === targetRecordId);
     const statusBeforeRun = previousBlock?.status === 'running'
@@ -1244,65 +1259,67 @@ async function runAnalysis({ targetRecordId = null } = {}) {
     analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
       status: 'running', statusBeforeRun, errorMessage: null,
     });
-    analysisResult.value = analysisHistory.value.find((record) => record.id === targetRecordId) || analysisResult.value;
-  } else {
+    if (!background || analysisResult.value?.id === targetRecordId) {
+      analysisResult.value = analysisHistory.value.find((record) => record.id === targetRecordId) || analysisResult.value;
+    }
+  } else if (!background) {
     analysisResult.value = null;
   }
   try {
-    const validationErrors = validateDataset(dataset.value);
+    const validationErrors = validateDataset(executionDataset);
     if (validationErrors.length) throw new Error(t('datasetInvalid'));
     const api = await loadRStats();
     const rs = api.core;
     let result;
-    if (section.value === 'descriptives') {
-      const variable = dataset.value.variables.find((v) => v.id === analysisVariable.value);
+    if (executionSection === 'descriptives') {
+      const variable = executionDataset.variables.find((v) => v.id === getOption('analysisVariable'));
       if (!variable || !['number', 'integer'].includes(variable.type)) throw new Error(t('noNumeric'));
-      const rawValues = dataset.value.rows.map((row) => row[variable.name]);
+      const rawValues = executionDataset.rows.map((row) => row[variable.name]);
       result = { kind: 'descriptives', values: summarize(rawValues, rs), normality: runNormalitySuite(rawValues, api.tests), outlierTest: runGrubbsOutlierTest(rawValues, api.tests, rs), distributionFits: fitCommonDistributions(rawValues, rs) };
-    } else if (section.value === 'ttests') {
-      const outcome = dataset.value.variables.find((v) => v.id === outcomeVariable.value);
+    } else if (executionSection === 'ttests') {
+      const outcome = executionDataset.variables.find((v) => v.id === getOption('outcomeVariable'));
       if (!outcome || !['number', 'integer'].includes(outcome.type)) throw new Error(t('noNumeric'));
-      const firstValues = dataset.value.rows.map((row) => row[outcome.name]);
+      const firstValues = executionDataset.rows.map((row) => row[outcome.name]);
       let testInfo;
       let groups = [];
-      if (ttestMode.value === 'independent') {
-        const grouping = dataset.value.variables.find((v) => v.id === groupVariable.value);
+      if (getOption('ttestMode') === 'independent') {
+        const grouping = executionDataset.variables.find((v) => v.id === getOption('groupVariable'));
         if (!grouping) throw new Error(t('needTwoGroups'));
-        const groupValues = dataset.value.rows.map((r) => r[grouping.name]);
+        const groupValues = executionDataset.rows.map((r) => r[grouping.name]);
         const missingGroupRows = groupValues.filter((v) => v === null || v === undefined || v === '').length;
         groups = [...new Set(groupValues.filter((v) => v !== null && v !== undefined && v !== ''))];
         if (groups.length !== 2) throw new Error(t('needTwoGroups'));
-        const vectors = groups.map((level) => dataset.value.rows.filter((r) => r[grouping.name] === level).map((r) => r[outcome.name]));
+        const vectors = groups.map((level) => executionDataset.rows.filter((r) => r[grouping.name] === level).map((r) => r[outcome.name]));
         testInfo = runTTestAnalysis({
           mode: 'independent', firstValues: vectors[0], secondValues: vectors[1],
-          mu: ttestMu.value, alternative: ttestAlternative.value, confLevel: ttestConfidence.value,
-          varEqual: method.value === 'student',
+          mu: getOption('ttestMu'), alternative: getOption('ttestAlternative'), confLevel: getOption('ttestConfidence'),
+          varEqual: getOption('method') === 'student',
         }, rs.tTest);
         testInfo.missingGroupRows = missingGroupRows;
-      } else if (ttestMode.value === 'oneSample') {
+      } else if (getOption('ttestMode') === 'oneSample') {
         testInfo = runTTestAnalysis({
           mode: 'oneSample', firstValues,
-          mu: ttestMu.value, alternative: ttestAlternative.value, confLevel: ttestConfidence.value,
+          mu: getOption('ttestMu'), alternative: getOption('ttestAlternative'), confLevel: getOption('ttestConfidence'),
         }, rs.tTest);
       } else {
-        const paired = dataset.value.variables.find((v) => v.id === pairedVariable.value);
+        const paired = executionDataset.variables.find((v) => v.id === getOption('pairedVariable'));
         if (!paired || !['number', 'integer'].includes(paired.type) || paired.id === outcome.id) throw new Error(t('noNumeric'));
-        const secondValues = dataset.value.rows.map((row) => row[paired.name]);
+        const secondValues = executionDataset.rows.map((row) => row[paired.name]);
         testInfo = runTTestAnalysis({
           mode: 'paired', firstValues, secondValues,
-          mu: ttestMu.value, alternative: ttestAlternative.value, confLevel: ttestConfidence.value,
+          mu: getOption('ttestMu'), alternative: getOption('ttestAlternative'), confLevel: getOption('ttestConfidence'),
         }, rs.tTest);
       }
       result = { kind: 'test', groups, values: testInfo.values, testInfo };
-    } else if (['anova', 'nonparametric'].includes(section.value)) {
-      const outcome = dataset.value.variables.find((v) => v.id === outcomeVariable.value);
-      const grouping = dataset.value.variables.find((v) => v.id === groupVariable.value);
+    } else if (['anova', 'nonparametric'].includes(executionSection)) {
+      const outcome = executionDataset.variables.find((v) => v.id === getOption('outcomeVariable'));
+      const grouping = executionDataset.variables.find((v) => v.id === getOption('groupVariable'));
       if (!outcome || !grouping || !['number', 'integer'].includes(outcome.type)) throw new Error(t('noNumeric'));
-      const levels = [...new Set(dataset.value.rows.map((r) => r[grouping.name]).filter((v) => v !== null && v !== ''))];
+      const levels = [...new Set(executionDataset.rows.map((r) => r[grouping.name]).filter((v) => v !== null && v !== ''))];
       if (levels.length < 2) throw new Error(t('needTwoGroups'));
-      const { data, keyFor } = toAnalysisData(dataset.value);
+      const { data, keyFor } = toAnalysisData(executionDataset);
       const formula = keyFor(outcome.id) + ' ~ factor(' + keyFor(grouping.id) + ')';
-      if (section.value === 'anova') {
+      if (executionSection === 'anova') {
         const values = rs.aovSummary(rs.aov(formula, data));
         result = { kind: 'formatted', values, detail: t('oneWayAnova'), formatted: api.formatResult(values, locale.value) };
       } else if (levels.length === 2) {
@@ -1312,19 +1329,19 @@ async function runAnalysis({ targetRecordId = null } = {}) {
         const values = api.tests.kruskalTest(formula, data);
         result = { kind: 'formatted', values, detail: t('kruskalWallis'), formatted: api.formatResult(values, locale.value) };
       }
-    } else if (section.value === 'frequencies') {
-      const variable = dataset.value.variables.find((v) => v.id === frequencyVariable.value);
+    } else if (executionSection === 'frequencies') {
+      const variable = executionDataset.variables.find((v) => v.id === getOption('frequencyVariable'));
       if (!variable) throw new Error(t('noNumeric'));
-      const values = dataset.value.rows.map((row) => row[variable.name]);
+      const values = executionDataset.rows.map((row) => row[variable.name]);
       result = { kind: 'frequencies', variable: variable.name, values: buildFrequencyTable(values) };
-    } else if (['correlation', 'regression'].includes(section.value)) {
-      const outcome = dataset.value.variables.find((v) => v.id === outcomeVariable.value);
-      const predictor = dataset.value.variables.find((v) => v.id === predictorVariable.value);
+    } else if (['correlation', 'regression'].includes(executionSection)) {
+      const outcome = executionDataset.variables.find((v) => v.id === getOption('outcomeVariable'));
+      const predictor = executionDataset.variables.find((v) => v.id === getOption('predictorVariable'));
       if (!outcome || !predictor || outcome.id === predictor.id || !['number', 'integer'].includes(outcome.type) || !['number', 'integer'].includes(predictor.type)) throw new Error(t('noNumeric'));
-      const { data, keyFor } = toAnalysisData(dataset.value);
+      const { data, keyFor } = toAnalysisData(executionDataset);
       const y = keyFor(outcome.id);
       const x = keyFor(predictor.id);
-      if (section.value === 'correlation') {
+      if (executionSection === 'correlation') {
         const values = api.tests.corTest('~ ' + x + ' + ' + y, data);
         result = { kind: 'formatted', values, detail: t('correlation'), formatted: api.formatResult(values, locale.value) };
       } else {
@@ -1332,11 +1349,11 @@ async function runAnalysis({ targetRecordId = null } = {}) {
         const plotApi = await loadRStatsPlot();
         result = { kind: 'formatted', values, plotData: plotApi.lmDiagnosticsData(values), detail: t('regression'), formatted: api.formatResult(values, locale.value) };
       }
-    } else if (section.value === 'ets') {
-      const valueVariable = dataset.value.variables.find((v) => v.id === etsValueVariable.value);
-      const orderVariable = dataset.value.variables.find((v) => v.id === etsOrderVariable.value);
+    } else if (executionSection === 'ets') {
+      const valueVariable = executionDataset.variables.find((v) => v.id === getOption('etsValueVariable'));
+      const orderVariable = executionDataset.variables.find((v) => v.id === getOption('etsOrderVariable'));
       if (!valueVariable || !['number', 'integer'].includes(valueVariable.type) || (orderVariable && orderVariable.id === valueVariable.id)) throw new Error(t('etsNumericSeriesRequired'));
-      let orderedRows = dataset.value.rows.map((row, index) => ({ row, index, order: orderVariable ? row[orderVariable.name] : null }));
+      let orderedRows = executionDataset.rows.map((row, index) => ({ row, index, order: orderVariable ? row[orderVariable.name] : null }));
       if (orderVariable) orderedRows.sort((a, b) => {
         const av = a.order, bv = b.order;
         if (av === null || av === undefined || av === '') return bv === null || bv === undefined || bv === '' ? a.index - b.index : 1;
@@ -1348,31 +1365,31 @@ async function runAnalysis({ targetRecordId = null } = {}) {
       if (rawValues.some((v) => v !== null && v !== undefined && v !== '' && !Number.isFinite(Number(v)))) throw new Error(t('etsNumericSeriesRequired'));
       const values = rawValues.map((v) => v === null || v === undefined || v === '' ? NaN : Number(v));
       if (values.filter(Number.isFinite).length < 2) throw new Error(t('etsNeedsTwoObservations'));
-      const frequency = Number(etsFrequency.value), horizon = Number(etsHorizon.value), level = Number(etsLevel.value);
+      const frequency = Number(getOption('etsFrequency')), horizon = Number(getOption('etsHorizon')), level = Number(getOption('etsLevel'));
       if (!Number.isInteger(frequency) || frequency < 1 || !Number.isInteger(horizon) || horizon < 1 || !(level > 0 && level < 100)) throw new Error(t('etsInvalidForecastOptions'));
-      const model = String(etsModel.value).toUpperCase();
+      const model = String(getOption('etsModel')).toUpperCase();
       if (!/^[AMZ][ANMZ][ANMZ]$/.test(model)) throw new Error(t('etsInvalidModel'));
-      if (etsDamped.value === 'yes' && model[1] === 'N') throw new Error(t('etsDampedTrendRequired'));
+      if (getOption('etsDamped') === 'yes' && model[1] === 'N') throw new Error(t('etsDampedTrendRequired'));
       if (model.includes('M') && values.some((v) => Number.isFinite(v) && v <= 0)) throw new Error(t('etsMultiplicativeNeedsPositive'));
-      const lambda = etsLambda.value === '' ? undefined : Number(etsLambda.value);
+      const lambda = getOption('etsLambda') === '' ? undefined : Number(getOption('etsLambda'));
       if (lambda !== undefined && (!Number.isFinite(lambda) || values.some((v) => Number.isFinite(v) && v <= 0))) throw new Error(t('etsLambdaNeedsPositive'));
-      const nmse = Number(etsNmse.value);
+      const nmse = Number(getOption('etsNmse'));
       if (!Number.isInteger(nmse) || nmse < 1 || nmse > 30) throw new Error(t('etsInvalidNmse'));
       const optionalNumber = (value) => value === '' || value === null || value === undefined ? undefined : Number(value);
-      const fixed = { alpha:optionalNumber(etsAlpha.value), beta:optionalNumber(etsBeta.value), gamma:optionalNumber(etsGamma.value), phi:optionalNumber(etsPhi.value) };
+      const fixed = { alpha:optionalNumber(getOption('etsAlpha')), beta:optionalNumber(getOption('etsBeta')), gamma:optionalNumber(getOption('etsGamma')), phi:optionalNumber(getOption('etsPhi')) };
       if (Object.values(fixed).some((v) => v !== undefined && !Number.isFinite(v))) throw new Error(t('etsInvalidSmoothingParameter'));
       const timeSeriesApi = await loadRStatsTimeSeries();
-      const options = { frequency, model, ic:etsIc.value, nmse, optCrit:etsOptCrit.value,
-        additiveOnly:etsAdditiveOnly.value, allowMultiplicativeTrend:etsAllowMultiplicativeTrend.value, restrict:etsRestrict.value,
-        ...(etsDamped.value === 'auto' ? {} : { damped:etsDamped.value === 'yes' }),
+      const options = { frequency, model, ic:getOption('etsIc'), nmse, optCrit:getOption('etsOptCrit'),
+        additiveOnly:getOption('etsAdditiveOnly'), allowMultiplicativeTrend:getOption('etsAllowMultiplicativeTrend'), restrict:getOption('etsRestrict'),
+        ...(getOption('etsDamped') === 'auto' ? {} : { damped:getOption('etsDamped') === 'yes' }),
         ...(lambda === undefined ? {} : { lambda }),
         ...(fixed.alpha === undefined ? {} : { alpha:fixed.alpha }), ...(fixed.beta === undefined ? {} : { beta:fixed.beta }),
         ...(fixed.gamma === undefined ? {} : { gamma:fixed.gamma }), ...(fixed.phi === undefined ? {} : { phi:fixed.phi }) };
       const fit = timeSeriesApi.ets(values, options);
-      const npaths = etsNpaths.value === '' ? undefined : Number(etsNpaths.value);
-      const seed = etsSeed.value === '' ? undefined : Number(etsSeed.value);
+      const npaths = getOption('etsNpaths') === '' ? undefined : Number(getOption('etsNpaths'));
+      const seed = getOption('etsSeed') === '' ? undefined : Number(getOption('etsSeed'));
       if ((npaths !== undefined && (!Number.isInteger(npaths) || npaths < 1)) || (seed !== undefined && !Number.isInteger(seed))) throw new Error(t('etsInvalidSimulationOptions'));
-      const forecastOptions = { h:horizon, level:[level], biasadj:etsForecastBiasAdj.value,
+      const forecastOptions = { h:horizon, level:[level], biasadj:getOption('etsForecastBiasAdj'),
         ...(npaths === undefined ? {} : { npaths }), ...(seed === undefined ? {} : { seed }) };
       const forecast = timeSeriesApi.forecastEts(fit, forecastOptions);
       const diagnosticLag = Math.min(24, values.length - 1);
@@ -1387,11 +1404,11 @@ async function runAnalysis({ targetRecordId = null } = {}) {
       const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
       result = { kind:'ets', values:fit, forecast, plotData, diagnostics, orderName,
         formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, formatEtsSummary(fit, forecast, code, orderName)])) };
-    } else if (section.value === 'stationarity') {
-      const valueVariable=dataset.value.variables.find((v)=>v.id===stationValueVariable.value);
-      const orderVariable=dataset.value.variables.find((v)=>v.id===stationOrderVariable.value);
+    } else if (executionSection === 'stationarity') {
+      const valueVariable=executionDataset.variables.find((v)=>v.id===getOption('stationValueVariable'));
+      const orderVariable=executionDataset.variables.find((v)=>v.id===getOption('stationOrderVariable'));
       if(!valueVariable||!['number','integer'].includes(valueVariable.type)||(orderVariable&&orderVariable.id===valueVariable.id)) throw new Error(t('stationNumericSeriesRequired'));
-      let orderedRows=dataset.value.rows.map((row,index)=>({row,index,order:orderVariable?row[orderVariable.name]:null}));
+      let orderedRows=executionDataset.rows.map((row,index)=>({row,index,order:orderVariable?row[orderVariable.name]:null}));
       if(orderVariable) orderedRows.sort((a,b)=>{
         const av=a.order,bv=b.order;
         if(av===null||av===undefined||av==='') return bv===null||bv===undefined||bv===''?a.index-b.index:1;
@@ -1402,27 +1419,27 @@ async function runAnalysis({ targetRecordId = null } = {}) {
       const rawValues=orderedRows.map(({row})=>row[valueVariable.name]);
       if(rawValues.some((v)=>v!==null&&v!==undefined&&v!==''&&!Number.isFinite(Number(v)))) throw new Error(t('stationNumericSeriesRequired'));
       const values=rawValues.map((v)=>v===null||v===undefined||v===''?NaN:Number(v));
-      const observed=values.filter(Number.isFinite), frequency=Number(stationFrequency.value);
-      const maxD=Number(stationDMax.value), maxSeasonalD=Number(stationDSeasonalMax.value), alpha=Number(stationAlpha.value);
+      const observed=values.filter(Number.isFinite), frequency=Number(getOption('stationFrequency'));
+      const maxD=Number(getOption('stationDMax')), maxSeasonalD=Number(getOption('stationDSeasonalMax')), alpha=Number(getOption('stationAlpha'));
       if(!Number.isInteger(frequency)||frequency<1||!Number.isInteger(maxD)||maxD<0||!Number.isInteger(maxSeasonalD)||maxSeasonalD<0||!(alpha>=0.01&&alpha<=0.1)) throw new Error(t('stationInvalidOptions'));
       if(observed.length<10) throw new Error(t('stationInsufficientData'));
       const timeSeriesApi=await loadRStatsTimeSeries();
-      const d=timeSeriesApi.ndiffs(values,{test:stationDTest.value,alpha,type:stationDType.value,maxD});
+      const d=timeSeriesApi.ndiffs(values,{test:getOption('stationDTest'),alpha,type:getOption('stationDType'),maxD});
       let D=0;
       if(frequency>1){
-        if(stationDSeasonalTest.value==='seas'&&observed.length<=2*frequency) throw new Error(t('stationSeasonalNeedsTwoPeriods'));
-        if(stationDSeasonalTest.value==='ocsb'&&observed.length<=frequency+5) throw new Error(t('stationOcsbNeedsMoreData'));
-        D=timeSeriesApi.nsdiffs(values,{frequency,test:stationDSeasonalTest.value,maxD:maxSeasonalD});
+        if(getOption('stationDSeasonalTest')==='seas'&&observed.length<=2*frequency) throw new Error(t('stationSeasonalNeedsTwoPeriods'));
+        if(getOption('stationDSeasonalTest')==='ocsb'&&observed.length<=frequency+5) throw new Error(t('stationOcsbNeedsMoreData'));
+        D=timeSeriesApi.nsdiffs(values,{frequency,test:getOption('stationDSeasonalTest'),maxD:maxSeasonalD});
       }
       const orderName=orderVariable?(orderVariable.label||orderVariable.name):t('arimaWorksheetOrder');
       result={kind:'stationarity',values:{d,D},d,D,frequency,observed:observed.length,missing:values.length-observed.length,
-        tests:{d:stationDTest.value,type:stationDType.value,alpha,maxD,seasonal:frequency>1?stationDSeasonalTest.value:'none',maxSeasonalD},
+        tests:{d:getOption('stationDTest'),type:getOption('stationDType'),alpha,maxD,seasonal:frequency>1?getOption('stationDSeasonalTest'):'none',maxSeasonalD},
         orderName,formattedByLocale:Object.fromEntries(supportedLocales.map(({code})=>[code,api.formatResult({d,D},code)]))};
-    } else if (section.value === 'decomposition') {
-      const valueVariable = dataset.value.variables.find((v) => v.id === decompValueVariable.value);
-      const orderVariable = dataset.value.variables.find((v) => v.id === decompOrderVariable.value);
+    } else if (executionSection === 'decomposition') {
+      const valueVariable = executionDataset.variables.find((v) => v.id === getOption('decompValueVariable'));
+      const orderVariable = executionDataset.variables.find((v) => v.id === getOption('decompOrderVariable'));
       if (!valueVariable || !['number','integer'].includes(valueVariable.type) || (orderVariable && orderVariable.id === valueVariable.id)) throw new Error(t('decompNumericSeriesRequired'));
-      let orderedRows = dataset.value.rows.map((row, index) => ({ row, index, order:orderVariable ? row[orderVariable.name] : null }));
+      let orderedRows = executionDataset.rows.map((row, index) => ({ row, index, order:orderVariable ? row[orderVariable.name] : null }));
       if (orderVariable) orderedRows.sort((a,b) => {
         const av=a.order,bv=b.order;
         if (av===null||av===undefined||av==='') return bv===null||bv===undefined||bv==='' ? a.index-b.index : 1;
@@ -1433,36 +1450,36 @@ async function runAnalysis({ targetRecordId = null } = {}) {
       const rawValues=orderedRows.map(({row})=>row[valueVariable.name]);
       if (rawValues.some((v)=>v!==null&&v!==undefined&&v!==''&&!Number.isFinite(Number(v)))) throw new Error(t('decompNumericSeriesRequired'));
       const values=rawValues.map((v)=>v===null||v===undefined||v===''?NaN:Number(v));
-      const frequency=Number(decompFrequency.value);
+      const frequency=Number(getOption('decompFrequency'));
       if (!Number.isInteger(frequency)||frequency<1) throw new Error(t('decompInvalidFrequency'));
-      const sWindowText=String(decompSWindow.value).trim().toLowerCase();
+      const sWindowText=String(getOption('decompSWindow')).trim().toLowerCase();
       const sWindow=sWindowText==='periodic'?'periodic':Number(sWindowText);
       if (sWindow!=='periodic'&&(!Number.isFinite(sWindow)||sWindow<1)) throw new Error(t('decompInvalidSWindow'));
       const timeSeriesApi=await loadRStatsTimeSeries();
       const orderName=orderVariable?(orderVariable.label||orderVariable.name):t('arimaWorksheetOrder');
       let decomposition;
-      if (decompMethod.value==='stl') {
+      if (getOption('decompMethod')==='stl') {
         if (frequency<2||values.length<=2*frequency) throw new Error(t('decompNeedsTwoPeriods'));
         if (values.some(Number.isNaN)) throw new Error(t('decompStlNoMissing'));
         const optionalNumber=(v)=>v===''||v===null||v===undefined?undefined:Number(v);
-        const optional={ tWindow:optionalNumber(decompTWindow.value), lWindow:optionalNumber(decompLWindow.value),
-          sJump:optionalNumber(decompSJump.value), tJump:optionalNumber(decompTJump.value), lJump:optionalNumber(decompLJump.value),
-          inner:optionalNumber(decompInner.value), outer:optionalNumber(decompOuter.value) };
+        const optional={ tWindow:optionalNumber(getOption('decompTWindow')), lWindow:optionalNumber(getOption('decompLWindow')),
+          sJump:optionalNumber(getOption('decompSJump')), tJump:optionalNumber(getOption('decompTJump')), lJump:optionalNumber(getOption('decompLJump')),
+          inner:optionalNumber(getOption('decompInner')), outer:optionalNumber(getOption('decompOuter')) };
         if (Object.values(optional).some((v)=>v!==undefined&&!Number.isFinite(v))) throw new Error(t('decompInvalidOptions'));
-        decomposition=timeSeriesApi.stl(values,{frequency,sWindow,sDegree:Number(decompSDegree.value),tDegree:Number(decompTDegree.value),
-          ...(decompLDegree.value==='auto'?{}:{lDegree:Number(decompLDegree.value)}),robust:decompRobust.value,
+        decomposition=timeSeriesApi.stl(values,{frequency,sWindow,sDegree:Number(getOption('decompSDegree')),tDegree:Number(getOption('decompTDegree')),
+          ...(getOption('decompLDegree')==='auto'?{}:{lDegree:Number(getOption('decompLDegree'))}),robust:getOption('decompRobust'),
           ...Object.fromEntries(Object.entries(optional).filter(([,v])=>v!==undefined))});
       } else {
         if (frequency>1&&values.length<=2*frequency) throw new Error(t('decompNeedsTwoPeriods'));
         if (values.filter(Number.isFinite).length<2) throw new Error(t('decompNeedsTwoObservations'));
-        decomposition=timeSeriesApi.mstl(values,{frequency,sWindow,robust:decompRobust.value});
+        decomposition=timeSeriesApi.mstl(values,{frequency,sWindow,robust:getOption('decompRobust')});
       }
-      result={kind:'decomposition',values:decomposition,series:values,method:decompMethod.value,frequency,orderName};
-    } else if (section.value === 'tscv') {
-      const valueVariable = dataset.value.variables.find((v) => v.id === tscvValueVariable.value);
-      const orderVariable = dataset.value.variables.find((v) => v.id === tscvOrderVariable.value);
+      result={kind:'decomposition',values:decomposition,series:values,method:getOption('decompMethod'),frequency,orderName};
+    } else if (executionSection === 'tscv') {
+      const valueVariable = executionDataset.variables.find((v) => v.id === getOption('tscvValueVariable'));
+      const orderVariable = executionDataset.variables.find((v) => v.id === getOption('tscvOrderVariable'));
       if (!valueVariable || !['number', 'integer'].includes(valueVariable.type) || (orderVariable && orderVariable.id === valueVariable.id)) throw new Error(t('tscvNumericSeriesRequired'));
-      let orderedRows = dataset.value.rows.map((row, index) => ({ row, index, order: orderVariable ? row[orderVariable.name] : null }));
+      let orderedRows = executionDataset.rows.map((row, index) => ({ row, index, order: orderVariable ? row[orderVariable.name] : null }));
       if (orderVariable) orderedRows.sort((a, b) => {
         const av = a.order, bv = b.order;
         if (av === null || av === undefined || av === '') return bv === null || bv === undefined || bv === '' ? a.index - b.index : 1;
@@ -1473,45 +1490,45 @@ async function runAnalysis({ targetRecordId = null } = {}) {
       const rawValues = orderedRows.map(({ row }) => row[valueVariable.name]);
       if (rawValues.some((v) => v !== null && v !== undefined && v !== '' && !Number.isFinite(Number(v)))) throw new Error(t('tscvNumericSeriesRequired'));
       const values = rawValues.map((v) => v === null || v === undefined || v === '' ? NaN : Number(v));
-      const frequency = Number(tscvFrequency.value), horizon = Number(tscvHorizon.value), initialWindow = Number(tscvInitialWindow.value);
+      const frequency = Number(getOption('tscvFrequency')), horizon = Number(getOption('tscvHorizon')), initialWindow = Number(getOption('tscvInitialWindow'));
       if (!Number.isInteger(frequency) || frequency < 1 || !Number.isInteger(horizon) || horizon < 1 || !Number.isInteger(initialWindow) || initialWindow < 2 || initialWindow >= values.length) throw new Error(t('tscvInvalidOptions'));
       if (values.filter(Number.isFinite).length < initialWindow + horizon) throw new Error(t('tscvInsufficientData'));
-      if (tscvFamily.value==='arima' && values.some((v)=>!Number.isFinite(v))) throw new Error(t('tscvArimaMissingNotSupported'));
-      const arimaOrders=[tscvArimaP.value,tscvArimaD.value,tscvArimaQ.value,tscvArimaSeasonalP.value,tscvArimaSeasonalD.value,tscvArimaSeasonalQ.value].map(Number);
-      if(tscvFamily.value==='arima'&&tscvArimaMode.value==='manual'&&arimaOrders.some((v)=>!Number.isInteger(v)||v<0)) throw new Error(t('arimaInvalidOrders'));
-      if(tscvFamily.value==='arima'&&tscvArimaMode.value==='manual'&&frequency===1&&arimaOrders.slice(3).some((v)=>v>0)) throw new Error(t('arimaSeasonalityNeedsFrequency'));
-      const autoNumbers=[tscvAutoNmodels.value,tscvAutoMaxP.value,tscvAutoMaxQ.value,tscvAutoMaxSeasonalP.value,tscvAutoMaxSeasonalQ.value,tscvAutoMaxOrder.value,tscvAutoMaxD.value,tscvAutoMaxSeasonalD.value].map(Number);
-      if(tscvFamily.value==='arima'&&tscvArimaMode.value==='auto'&&(autoNumbers.some((v)=>!Number.isInteger(v)||v<0)||autoNumbers[0]<4||!(tscvAutoAlpha.value>=0.01&&tscvAutoAlpha.value<=0.1))) throw new Error(t('tscvInvalidAutoOptions'));
+      if (getOption('tscvFamily')==='arima' && values.some((v)=>!Number.isFinite(v))) throw new Error(t('tscvArimaMissingNotSupported'));
+      const arimaOrders=[getOption('tscvArimaP'),getOption('tscvArimaD'),getOption('tscvArimaQ'),getOption('tscvArimaSeasonalP'),getOption('tscvArimaSeasonalD'),getOption('tscvArimaSeasonalQ')].map(Number);
+      if(getOption('tscvFamily')==='arima'&&getOption('tscvArimaMode')==='manual'&&arimaOrders.some((v)=>!Number.isInteger(v)||v<0)) throw new Error(t('arimaInvalidOrders'));
+      if(getOption('tscvFamily')==='arima'&&getOption('tscvArimaMode')==='manual'&&frequency===1&&arimaOrders.slice(3).some((v)=>v>0)) throw new Error(t('arimaSeasonalityNeedsFrequency'));
+      const autoNumbers=[getOption('tscvAutoNmodels'),getOption('tscvAutoMaxP'),getOption('tscvAutoMaxQ'),getOption('tscvAutoMaxSeasonalP'),getOption('tscvAutoMaxSeasonalQ'),getOption('tscvAutoMaxOrder'),getOption('tscvAutoMaxD'),getOption('tscvAutoMaxSeasonalD')].map(Number);
+      if(getOption('tscvFamily')==='arima'&&getOption('tscvArimaMode')==='auto'&&(autoNumbers.some((v)=>!Number.isInteger(v)||v<0)||autoNumbers[0]<4||!(getOption('tscvAutoAlpha')>=0.01&&getOption('tscvAutoAlpha')<=0.1))) throw new Error(t('tscvInvalidAutoOptions'));
       const timeSeriesApi = await loadRStatsTimeSeries();
-      const lambdaText=String(tscvLambda.value).trim();
+      const lambdaText=String(getOption('tscvLambda')).trim();
       const lambda=lambdaText===''?undefined:(lambdaText.toLowerCase()==='auto'?'auto':Number(lambdaText));
       if(lambda!==undefined&&lambda!=='auto'&&!Number.isFinite(lambda)) throw new Error(t('etsLambdaNeedsPositive'));
       if(lambda!==undefined&&values.some((v)=>Number.isFinite(v)&&v<=0)) throw new Error(t('etsLambdaNeedsPositive'));
       let initialFit=null, modelName='';
       const errors = timeSeriesApi.tsCV(values, (training, h) => {
         if (training.length < initialWindow) return Array.from({ length:h }, () => NaN);
-        if (tscvFamily.value==='ets') {
-          const model = String(tscvModel.value).toUpperCase();
+        if (getOption('tscvFamily')==='ets') {
+          const model = String(getOption('tscvModel')).toUpperCase();
           if (!/^[AMZ][ANMZ][ANMZ]$/.test(model)) throw new Error(t('etsInvalidModel'));
-          if (tscvDamped.value === 'yes' && model[1] === 'N') throw new Error(t('etsDampedTrendRequired'));
+          if (getOption('tscvDamped') === 'yes' && model[1] === 'N') throw new Error(t('etsDampedTrendRequired'));
           if (model.includes('M') && training.some((v) => Number.isFinite(v) && v <= 0)) throw new Error(t('etsMultiplicativeNeedsPositive'));
           if (lambda==='auto') throw new Error(t('tscvAutoLambdaArimaOnly'));
-          const fitOptions = { frequency, model, ic:tscvIc.value, additiveOnly:tscvAdditiveOnly.value, restrict:tscvRestrict.value,
-            ...(tscvDamped.value === 'auto' ? {} : { damped:tscvDamped.value === 'yes' }), ...(lambda === undefined ? {} : { lambda }) };
+          const fitOptions = { frequency, model, ic:getOption('tscvIc'), additiveOnly:getOption('tscvAdditiveOnly'), restrict:getOption('tscvRestrict'),
+            ...(getOption('tscvDamped') === 'auto' ? {} : { damped:getOption('tscvDamped') === 'yes' }), ...(lambda === undefined ? {} : { lambda }) };
           const fit = timeSeriesApi.ets(training, fitOptions);
           const forecast=timeSeriesApi.forecastEts(fit, { h });
           if (training.length === initialWindow) { initialFit=fit; modelName=fit.method; }
           return forecast.mean;
         }
-        const fit=tscvArimaMode.value==='auto'
-          ? timeSeriesApi.autoArima(training,{frequency,ic:tscvAutoIc.value,stepwise:tscvAutoStepwise.value,nmodels:Number(tscvAutoNmodels.value),
-              approximation:tscvAutoApproximation.value,maxP:Number(tscvAutoMaxP.value),maxQ:Number(tscvAutoMaxQ.value),
-              maxSeasonalP:Number(tscvAutoMaxSeasonalP.value),maxSeasonalQ:Number(tscvAutoMaxSeasonalQ.value),maxOrder:Number(tscvAutoMaxOrder.value),
-              maxD:Number(tscvAutoMaxD.value),maxSeasonalD:Number(tscvAutoMaxSeasonalD.value),test:tscvAutoTest.value,seasonalTest:tscvAutoSeasonalTest.value,
-              alpha:Number(tscvAutoAlpha.value),stationary:tscvAutoStationary.value,allowmean:tscvAutoAllowMean.value,allowdrift:tscvAutoAllowDrift.value,
+        const fit=getOption('tscvArimaMode')==='auto'
+          ? timeSeriesApi.autoArima(training,{frequency,ic:getOption('tscvAutoIc'),stepwise:getOption('tscvAutoStepwise'),nmodels:Number(getOption('tscvAutoNmodels')),
+              approximation:getOption('tscvAutoApproximation'),maxP:Number(getOption('tscvAutoMaxP')),maxQ:Number(getOption('tscvAutoMaxQ')),
+              maxSeasonalP:Number(getOption('tscvAutoMaxSeasonalP')),maxSeasonalQ:Number(getOption('tscvAutoMaxSeasonalQ')),maxOrder:Number(getOption('tscvAutoMaxOrder')),
+              maxD:Number(getOption('tscvAutoMaxD')),maxSeasonalD:Number(getOption('tscvAutoMaxSeasonalD')),test:getOption('tscvAutoTest'),seasonalTest:getOption('tscvAutoSeasonalTest'),
+              alpha:Number(getOption('tscvAutoAlpha')),stationary:getOption('tscvAutoStationary'),allowmean:getOption('tscvAutoAllowMean'),allowdrift:getOption('tscvAutoAllowDrift'),
               ...(lambda===undefined?{}:{lambda})})
-          : timeSeriesApi.forecastArima(training,{frequency,order:arimaOrders.slice(0,3),seasonal:arimaOrders.slice(3),method:tscvArimaMethod.value,
-              includeMean:tscvIncludeMean.value,includeDrift:tscvIncludeDrift.value,...(lambda===undefined?{}:{lambda})});
+          : timeSeriesApi.forecastArima(training,{frequency,order:arimaOrders.slice(0,3),seasonal:arimaOrders.slice(3),method:getOption('tscvArimaMethod'),
+              includeMean:getOption('tscvIncludeMean'),includeDrift:getOption('tscvIncludeDrift'),...(lambda===undefined?{}:{lambda})});
         const forecast=timeSeriesApi.forecastFromArima(fit,{h});
         if(training.length===initialWindow){initialFit=fit;modelName=forecast.method;}
         return forecast.mean;
@@ -1530,48 +1547,48 @@ async function runAnalysis({ targetRecordId = null } = {}) {
       });
       const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
       result = { kind:'tscv', values:accuracyByHorizon, errors, accuracyByHorizon, initialWindow, horizon, frequency,
-        model:modelName, family:tscvFamily.value, arimaMode:tscvArimaMode.value, orderName, formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(accuracyByHorizon, code)])) };
-    } else if (section.value === 'spectral-analysis') {
-      const selected=spectrumSeriesVariables.value.map((id)=>dataset.value.variables.find((v)=>v.id===id)).filter(Boolean);
+        model:modelName, family:getOption('tscvFamily'), arimaMode:getOption('tscvArimaMode'), orderName, formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(accuracyByHorizon, code)])) };
+    } else if (executionSection === 'spectral-analysis') {
+      const selected=getOption('spectrumSeriesVariables').map((id)=>executionDataset.variables.find((v)=>v.id===id)).filter(Boolean);
       if(!selected.length)throw new Error(t('spectrumNoSeries'));
-      if(spectrumMethod.value==='ar'&&selected.length!==1)throw new Error(t('spectrumOnlyOneAr'));
-      const frequency=Number(spectrumFrequency.value),taper=Number(spectrumTaper.value),pad=Number(spectrumPad.value);
+      if(getOption('spectrumMethod')==='ar'&&selected.length!==1)throw new Error(t('spectrumOnlyOneAr'));
+      const frequency=Number(getOption('spectrumFrequency')),taper=Number(getOption('spectrumTaper')),pad=Number(getOption('spectrumPad'));
       if(!Number.isFinite(frequency)||frequency<=0||!Number.isFinite(taper)||taper<0||taper>0.5||!Number.isFinite(pad)||pad<0)throw new Error(t('spectrumInvalidOptions'));
-      const columns=selected.map((variable)=>dataset.value.rows.map((row)=>row[variable.name]===null||row[variable.name]===undefined||row[variable.name]===''?NaN:Number(row[variable.name])));
+      const columns=selected.map((variable)=>executionDataset.rows.map((row)=>row[variable.name]===null||row[variable.name]===undefined||row[variable.name]===''?NaN:Number(row[variable.name])));
       if(columns.some((values)=>values.some((v)=>!Number.isFinite(v)&&!Number.isNaN(v))))throw new Error(t('spectrumInvalidOptions'));
       const timeSeriesApi=await loadRStatsTimeSeries();
       let spectralResult,methodName;
-      if(spectrumMethod.value==='ar'){
-        const nFreq=Number(spectrumNFreq.value),orderText=String(spectrumArOrder.value).trim(),order=orderText===''?undefined:Number(orderText);
+      if(getOption('spectrumMethod')==='ar'){
+        const nFreq=Number(getOption('spectrumNFreq')),orderText=String(getOption('spectrumArOrder')).trim(),order=orderText===''?undefined:Number(orderText);
         if(!Number.isInteger(nFreq)||nFreq<1||(order!==undefined&&(!Number.isInteger(order)||order<0)))throw new Error(t('spectrumInvalidOptions'));
-        spectralResult=timeSeriesApi.spectrum(columns[0],{method:'ar',frequency,nFreq,arMethod:spectrumArMethod.value,naAction:spectrumNaAction.value,...(order===undefined?{}:{order})});
+        spectralResult=timeSeriesApi.spectrum(columns[0],{method:'ar',frequency,nFreq,arMethod:getOption('spectrumArMethod'),naAction:getOption('spectrumNaAction'),...(order===undefined?{}:{order})});
         methodName='spectrum(method: "ar")';
       }else{
-        const options={frequency,taper,pad,fast:spectrumFast.value,demean:spectrumDemean.value,detrend:spectrumDetrend.value,naAction:spectrumNaAction.value};
-        if(spectrumSmoothingMode.value==='spans'){
-          const spans=String(spectrumSpans.value).split(',').map((x)=>Number(x.trim()));
+        const options={frequency,taper,pad,fast:getOption('spectrumFast'),demean:getOption('spectrumDemean'),detrend:getOption('spectrumDetrend'),naAction:getOption('spectrumNaAction')};
+        if(getOption('spectrumSmoothingMode')==='spans'){
+          const spans=String(getOption('spectrumSpans')).split(',').map((x)=>Number(x.trim()));
           if(!spans.length||spans.some((x)=>!Number.isFinite(x)||x<=0))throw new Error(t('spectrumInvalidOptions'));
           options.spans=spans.length===1?spans[0]:spans;
-        }else if(spectrumSmoothingMode.value==='kernel'){
-          if(spectrumKernelType.value==='custom'){
-            const coefficients=String(spectrumKernelCoefficients.value).split(',').map((x)=>Number(x.trim()));
+        }else if(getOption('spectrumSmoothingMode')==='kernel'){
+          if(getOption('spectrumKernelType')==='custom'){
+            const coefficients=String(getOption('spectrumKernelCoefficients')).split(',').map((x)=>Number(x.trim()));
             if(coefficients.length<1||coefficients.some((x)=>!Number.isFinite(x)))throw new Error(t('spectrumInvalidOptions'));
             options.kernel=timeSeriesApi.kernel(coefficients);
-          }else if(['daniell','modified.daniell'].includes(spectrumKernelType.value)){
-            const m=String(spectrumKernelM.value).split(',').map((x)=>Number(x.trim()));
+          }else if(['daniell','modified.daniell'].includes(getOption('spectrumKernelType'))){
+            const m=String(getOption('spectrumKernelM')).split(',').map((x)=>Number(x.trim()));
             if(!m.length||m.some((x)=>!Number.isInteger(x)||x<0))throw new Error(t('spectrumInvalidOptions'));
-            options.kernel=timeSeriesApi.kernel(spectrumKernelType.value,{m:m.length===1?m[0]:m});
+            options.kernel=timeSeriesApi.kernel(getOption('spectrumKernelType'),{m:m.length===1?m[0]:m});
           }else{
-            const r=Number(spectrumKernelR.value);
+            const r=Number(getOption('spectrumKernelR'));
             if(!Number.isInteger(r)||r<1)throw new Error(t('spectrumInvalidOptions'));
-            options.kernel=timeSeriesApi.kernel(spectrumKernelType.value,{r});
+            options.kernel=timeSeriesApi.kernel(getOption('spectrumKernelType'),{r});
           }
         }
         spectralResult=timeSeriesApi.specPgram(columns.length===1?columns[0]:columns,options);
         methodName='spec.pgram()';
       }
       const freq=spectralResult.freq||[];
-      const spectra=spectrumMethod.value==='ar'?[spectralResult.spec||[]]:(spectralResult.spec||[]);
+      const spectra=getOption('spectrumMethod')==='ar'?[spectralResult.spec||[]]:(spectralResult.spec||[]);
       const series=selected.map((variable,index)=>{
         const spec=spectra[index]||[],finite=spec.map((value,i)=>({value,index:i})).filter((x)=>Number.isFinite(x.value)&&Number.isFinite(freq[x.index]));
         const peak=finite.reduce((best,item)=>!best||item.value>best.value?item:best,null);
@@ -1579,7 +1596,7 @@ async function runAnalysis({ targetRecordId = null } = {}) {
         return {id:variable.id,name:variable.label||variable.name,freq,spec,dominantFrequency,dominantPeriod:dominantFrequency>0?1/dominantFrequency:dominantFrequency===0?Infinity:NaN};
       });
       const pairs=[];
-      if(spectrumMethod.value==='pgram'&&selected.length>1){
+      if(getOption('spectrumMethod')==='pgram'&&selected.length>1){
         let pairIndex=0;
         for(let j=1;j<selected.length;j++)for(let i=0;i<j;i++){
           pairs.push({name:selected[i].name+' / '+selected[j].name,coherency:spectralResult.coh?.[pairIndex]||[],phase:spectralResult.phase?.[pairIndex]||[]});
@@ -1587,7 +1604,7 @@ async function runAnalysis({ targetRecordId = null } = {}) {
         }
       }
       const cumulative=[];
-      if(spectrumCpgramEnabled.value){
+      if(getOption('spectrumCpgramEnabled')){
         for(let i=0;i<selected.length;i++){
           try{cumulative.push({id:selected[i].id,name:selected[i].name,result:timeSeriesApi.cpgram(columns[i],{frequency,taper})});}
           catch(error){cumulative.push({id:selected[i].id,name:selected[i].name,error:error.message||String(error)});}
@@ -1599,12 +1616,12 @@ async function runAnalysis({ targetRecordId = null } = {}) {
         const tr=createTranslator(code),nf=new Intl.NumberFormat(code,{maximumFractionDigits:4});
         return [code,[tr('spectral-analysis'),methodName,...series.map((s)=>s.name+': '+tr('spectrumDominant')+' '+nf.format(s.dominantFrequency)+'; '+tr('spectrumPeriod')+' '+nf.format(s.dominantPeriod))].join('\n')];
       }));
-      result={kind:'spectral-analysis',values:series,series,pairs,cumulative,frequency,methodName,metadata,logY:spectrumLogY.value,warnings,formattedByLocale};
-    } else if (section.value === 'forecast-comparison') {
-      const valueVariable = dataset.value.variables.find((v) => v.id === forecastCompareValueVariable.value);
-      const orderVariable = dataset.value.variables.find((v) => v.id === forecastCompareOrderVariable.value);
+      result={kind:'spectral-analysis',values:series,series,pairs,cumulative,frequency,methodName,metadata,logY:getOption('spectrumLogY'),warnings,formattedByLocale};
+    } else if (executionSection === 'forecast-comparison') {
+      const valueVariable = executionDataset.variables.find((v) => v.id === getOption('forecastCompareValueVariable'));
+      const orderVariable = executionDataset.variables.find((v) => v.id === getOption('forecastCompareOrderVariable'));
       if (!valueVariable || !['number','integer'].includes(valueVariable.type) || (orderVariable && orderVariable.id === valueVariable.id)) throw new Error(t('etsNumericSeriesRequired'));
-      const orderedRows = dataset.value.rows.map((row,index) => ({ row,index,order:orderVariable ? row[orderVariable.name] : index })).sort((a,b) => {
+      const orderedRows = executionDataset.rows.map((row,index) => ({ row,index,order:orderVariable ? row[orderVariable.name] : index })).sort((a,b) => {
         const av=a.order,bv=b.order;
         if (av===null || av===undefined || av==='') return bv===null || bv===undefined || bv==='' ? a.index-b.index : 1;
         if (bv===null || bv===undefined || bv==='') return -1;
@@ -1614,16 +1631,16 @@ async function runAnalysis({ targetRecordId = null } = {}) {
       const rawValues = orderedRows.map(({row}) => row[valueVariable.name]);
       if (rawValues.some((v) => v!==null && v!==undefined && v!=='' && !Number.isFinite(Number(v)))) throw new Error(t('etsNumericSeriesRequired'));
       const values = rawValues.map((v) => v===null || v===undefined || v==='' ? NaN : Number(v));
-      const frequency=Number(forecastCompareFrequency.value), horizon=Number(forecastCompareHorizon.value);
-      const initialWindow=Number(forecastCompareInitialWindow.value), level=Number(forecastCompareLevel.value);
-      const power=Number(forecastComparePower.value), alternative=forecastCompareAlternative.value;
-      const selectedMethods=[...new Set(forecastCompareModels.value)];
+      const frequency=Number(getOption('forecastCompareFrequency')), horizon=Number(getOption('forecastCompareHorizon'));
+      const initialWindow=Number(getOption('forecastCompareInitialWindow')), level=Number(getOption('forecastCompareLevel'));
+      const power=Number(getOption('forecastComparePower')), alternative=getOption('forecastCompareAlternative');
+      const selectedMethods=[...new Set(getOption('forecastCompareModels'))];
       if (!Number.isInteger(frequency)||frequency<1||!Number.isInteger(horizon)||horizon<1||!Number.isInteger(initialWindow)||initialWindow<2||
           initialWindow+horizon>values.length||values.filter(Number.isFinite).length<initialWindow+1||!(level>0&&level<100)||
           !Number.isFinite(power)||power<=0||!['two.sided','less','greater'].includes(alternative)) throw new Error(t('forecastCompareInvalidOptions'));
-      if (selectedMethods.length<2||selectedMethods.some((id)=>!forecastCompareAvailableMethods.includes(id))||!selectedMethods.includes(forecastCompareReference.value)) throw new Error(t('forecastCompareNeedsTwoModels'));
+      if (selectedMethods.length<2||selectedMethods.some((id)=>!forecastCompareAvailableMethods.includes(id))||!selectedMethods.includes(getOption('forecastCompareReference'))) throw new Error(t('forecastCompareNeedsTwoModels'));
       const usesCroston=selectedMethods.some((id)=>id.startsWith('croston'));
-      const crostonAlpha=Number(forecastCompareCrostonAlpha.value);
+      const crostonAlpha=Number(getOption('forecastCompareCrostonAlpha'));
       if(usesCroston&&(!Number.isFinite(crostonAlpha)||crostonAlpha<0||crostonAlpha>1||
         values.some((value)=>!Number.isFinite(value)||value<0)||values.filter((value)=>value>0).length<2||
         values.slice(0,initialWindow).filter((value)=>value>0).length<2)) throw new Error(t('forecastCompareCrostonInvalid'));
@@ -1631,38 +1648,38 @@ async function runAnalysis({ targetRecordId = null } = {}) {
         ...(selectedMethods.includes('snaive')?[frequency+1]:[]),
         ...(selectedMethods.includes('hw')?[frequency+3]:[]),
         ...(selectedMethods.includes('stlf')?[2*frequency+1]:[]),
-        ...(selectedMethods.includes('tslm')&&forecastCompareTslmSeason.value?[frequency+2]:[]),
-        ...(selectedMethods.includes('tslm')&&!forecastCompareTslmSeason.value&&forecastCompareTslmTrend.value?[3]:[]),
-        ...(selectedMethods.includes('tslm')&&!forecastCompareTslmSeason.value&&!forecastCompareTslmTrend.value?[2]:[]),
-        ...(selectedMethods.includes('ets')&&String(etsModel.value).toUpperCase()[2]!=='N'&&frequency>1?[2*frequency]:[]),
-        ...(selectedMethods.includes('arima')&&arimaSeasonalP.value+arimaSeasonalD.value+arimaSeasonalQ.value>0&&frequency>1?[2*frequency+1]:[]),
-        ...(selectedMethods.includes('auto-arima')&&arimaSeasonal.value&&frequency>1&&(arimaMaxSeasonalP.value+arimaMaxSeasonalQ.value+arimaMaxSeasonalD.value>0)?[2*frequency+1]:[]));
+        ...(selectedMethods.includes('tslm')&&getOption('forecastCompareTslmSeason')?[frequency+2]:[]),
+        ...(selectedMethods.includes('tslm')&&!getOption('forecastCompareTslmSeason')&&getOption('forecastCompareTslmTrend')?[3]:[]),
+        ...(selectedMethods.includes('tslm')&&!getOption('forecastCompareTslmSeason')&&!getOption('forecastCompareTslmTrend')?[2]:[]),
+        ...(selectedMethods.includes('ets')&&String(getOption('etsModel')).toUpperCase()[2]!=='N'&&frequency>1?[2*frequency]:[]),
+        ...(selectedMethods.includes('arima')&&getOption('arimaSeasonalP')+getOption('arimaSeasonalD')+getOption('arimaSeasonalQ')>0&&frequency>1?[2*frequency+1]:[]),
+        ...(selectedMethods.includes('auto-arima')&&getOption('arimaSeasonal')&&frequency>1&&(getOption('arimaMaxSeasonalP')+getOption('arimaMaxSeasonalQ')+getOption('arimaMaxSeasonalD')>0)?[2*frequency+1]:[]));
       if (initialWindow<minimumWindow || (selectedMethods.includes('stlf')&&frequency<=1) || (selectedMethods.includes('hw')&&frequency<=1) ||
-        (selectedMethods.includes('tslm')&&forecastCompareTslmSeason.value&&frequency<=1)) throw new Error(t('forecastCompareInvalidOptions'));
+        (selectedMethods.includes('tslm')&&getOption('forecastCompareTslmSeason')&&frequency<=1)) throw new Error(t('forecastCompareInvalidOptions'));
       const etsEnabled=selectedMethods.includes('ets');
-      const etsModelCode=String(etsModel.value).toUpperCase();
-      const etsLambdaValue=etsLambda.value===''?undefined:Number(etsLambda.value);
-      const etsNmseValue=Number(etsNmse.value);
-      const etsFixed={alpha:etsAlpha.value===''?undefined:Number(etsAlpha.value),beta:etsBeta.value===''?undefined:Number(etsBeta.value),
-        gamma:etsGamma.value===''?undefined:Number(etsGamma.value),phi:etsPhi.value===''?undefined:Number(etsPhi.value)};
-      const etsNpathsValue=etsNpaths.value===''?undefined:Number(etsNpaths.value);
-      const etsSeedValue=etsSeed.value===''?undefined:Number(etsSeed.value);
+      const etsModelCode=String(getOption('etsModel')).toUpperCase();
+      const etsLambdaValue=getOption('etsLambda')===''?undefined:Number(getOption('etsLambda'));
+      const etsNmseValue=Number(getOption('etsNmse'));
+      const etsFixed={alpha:getOption('etsAlpha')===''?undefined:Number(getOption('etsAlpha')),beta:getOption('etsBeta')===''?undefined:Number(getOption('etsBeta')),
+        gamma:getOption('etsGamma')===''?undefined:Number(getOption('etsGamma')),phi:getOption('etsPhi')===''?undefined:Number(getOption('etsPhi'))};
+      const etsNpathsValue=getOption('etsNpaths')===''?undefined:Number(getOption('etsNpaths'));
+      const etsSeedValue=getOption('etsSeed')===''?undefined:Number(getOption('etsSeed'));
       const usesArima=selectedMethods.some(id=>id==='arima'||id==='auto-arima');
-      const fixedArimaOrders=[arimaP.value,arimaD.value,arimaQ.value,arimaSeasonalP.value,arimaSeasonalD.value,arimaSeasonalQ.value].map(Number);
-      const autoArimaNumbers=[arimaNmodels.value,arimaMaxP.value,arimaMaxQ.value,arimaMaxSeasonalP.value,arimaMaxSeasonalQ.value,arimaMaxOrder.value,arimaMaxD.value,arimaMaxSeasonalD.value,
-        arimaStartP.value,arimaStartQ.value,arimaStartSeasonalP.value,arimaStartSeasonalQ.value].map(Number);
-      const autoD=String(arimaAutoD.value).trim()===''?undefined:Number(arimaAutoD.value);
-      const autoSeasonalD=String(arimaAutoSeasonalD.value).trim()===''?undefined:Number(arimaAutoSeasonalD.value);
+      const fixedArimaOrders=[getOption('arimaP'),getOption('arimaD'),getOption('arimaQ'),getOption('arimaSeasonalP'),getOption('arimaSeasonalD'),getOption('arimaSeasonalQ')].map(Number);
+      const autoArimaNumbers=[getOption('arimaNmodels'),getOption('arimaMaxP'),getOption('arimaMaxQ'),getOption('arimaMaxSeasonalP'),getOption('arimaMaxSeasonalQ'),getOption('arimaMaxOrder'),getOption('arimaMaxD'),getOption('arimaMaxSeasonalD'),
+        getOption('arimaStartP'),getOption('arimaStartQ'),getOption('arimaStartSeasonalP'),getOption('arimaStartSeasonalQ')].map(Number);
+      const autoD=String(getOption('arimaAutoD')).trim()===''?undefined:Number(getOption('arimaAutoD'));
+      const autoSeasonalD=String(getOption('arimaAutoSeasonalD')).trim()===''?undefined:Number(getOption('arimaAutoSeasonalD'));
       if(usesArima&&values.some(v=>!Number.isFinite(v))) throw new Error(t('tscvArimaMissingNotSupported'));
       if(selectedMethods.includes('arima')&&(fixedArimaOrders.some(v=>!Number.isInteger(v)||v<0)||
         (frequency===1&&fixedArimaOrders.slice(3).some(v=>v>0)))) throw new Error(t('arimaInvalidOrders'));
       if(selectedMethods.includes('auto-arima')&&(autoArimaNumbers.some(v=>!Number.isInteger(v)||v<0)||autoArimaNumbers[0]<1||
-        !(Number(arimaAlpha.value)>=0.01&&Number(arimaAlpha.value)<=0.1)||
+        !(Number(getOption('arimaAlpha'))>=0.01&&Number(getOption('arimaAlpha'))<=0.1)||
         (autoD!==undefined&&(!Number.isInteger(autoD)||autoD<0))||
         (autoSeasonalD!==undefined&&(!Number.isInteger(autoSeasonalD)||autoSeasonalD<0))||
-        (arimaSeasonal.value&&frequency===1))) throw new Error(t('tscvInvalidAutoOptions'));
-      const xregIds=usesArima?[...new Set(forecastCompareXregVariables.value)]:[];
-      const xregVariables=xregIds.map(id=>dataset.value.variables.find(variable=>variable.id===id));
+        (getOption('arimaSeasonal')&&frequency===1))) throw new Error(t('tscvInvalidAutoOptions'));
+      const xregIds=usesArima?[...new Set(getOption('forecastCompareXregVariables'))]:[];
+      const xregVariables=xregIds.map(id=>executionDataset.variables.find(variable=>variable.id===id));
       if(usesArima&&xregIds.some((id,i)=>!xregVariables[i]||id===valueVariable.id||xregVariables[i].role==='id'||
         !numericColumnVariables.value?.some(variable=>variable.id===id))) throw new Error(t('forecastCompareXregInvalid'));
       const xregNames=xregVariables.map(variable=>variable.name);
@@ -1675,56 +1692,56 @@ async function runAnalysis({ targetRecordId = null } = {}) {
         if(!text)return [];
         return text.split(/\r?\n/).map(line=>line.trim()===''?[]:line.trim().split(/[,;\t ]+/).map(Number));
       };
-      const futureXregRows=xregIds.length?parseFutureXreg(forecastCompareFutureXreg.value):[];
+      const futureXregRows=xregIds.length?parseFutureXreg(getOption('forecastCompareFutureXreg')):[];
       if(xregIds.length&&(futureXregRows.length!==horizon||futureXregRows.some(row=>row.length!==xregIds.length||row.some(value=>!Number.isFinite(value))))) throw new Error(t('forecastCompareXregInvalid'));
       const futureXregColumns=xregIds.map((id,column)=>futureXregRows.map(row=>row[column]));
       const xregForOrigin=(start,h)=>xregIds.length?xregColumns.map(column=>column.slice(start,start+h)):[];
-      if(usesArima&&arimaLambda.value==='auto'&&values.some(v=>v<=0)) throw new Error(t('etsLambdaNeedsPositive'));
-      if(usesArima&&arimaIncludeConstant.value!=='auto'&&!['yes','no'].includes(arimaIncludeConstant.value)) throw new Error(t('forecastCompareInvalidOptions'));
+      if(usesArima&&getOption('arimaLambda')==='auto'&&values.some(v=>v<=0)) throw new Error(t('etsLambdaNeedsPositive'));
+      if(usesArima&&getOption('arimaIncludeConstant')!=='auto'&&!['yes','no'].includes(getOption('arimaIncludeConstant'))) throw new Error(t('forecastCompareInvalidOptions'));
       if(etsEnabled&&(!/^[AMZ][ANMZ][ANMZ]$/.test(etsModelCode)||
-        (etsDamped.value==='yes'&&etsModelCode[1]==='N')||
+        (getOption('etsDamped')==='yes'&&etsModelCode[1]==='N')||
         (etsModelCode.includes('M')&&values.some(v=>Number.isFinite(v)&&v<=0))||
         (etsLambdaValue!==undefined&&(!Number.isFinite(etsLambdaValue)||values.some(v=>Number.isFinite(v)&&v<=0)))||
         !Number.isInteger(etsNmseValue)||etsNmseValue<1||etsNmseValue>30||
         Object.values(etsFixed).some(v=>v!==undefined&&!Number.isFinite(v))||
         (etsNpathsValue!==undefined&&(!Number.isInteger(etsNpathsValue)||etsNpathsValue<1))||
         (etsSeedValue!==undefined&&!Number.isInteger(etsSeedValue)))) throw new Error(t('etsInvalidForecastOptions'));
-      const sesAlphaText=String(forecastCompareSesAlpha.value).trim();
+      const sesAlphaText=String(getOption('forecastCompareSesAlpha')).trim();
       const sesAlpha=sesAlphaText===''?undefined:Number(sesAlphaText);
       if (sesAlpha!==undefined&&(!Number.isFinite(sesAlpha)||sesAlpha<0||sesAlpha>1)) throw new Error(t('forecastCompareInvalidOptions'));
       const timeSeriesApi=await loadRStatsTimeSeries();
       const methodOptions=(id,h,trainingLength=values.length) => {
-        if(id==='tslm') return {frequency,trend:forecastCompareTslmTrend.value,season:forecastCompareTslmSeason.value};
+        if(id==='tslm') return {frequency,trend:getOption('forecastCompareTslmTrend'),season:getOption('forecastCompareTslmSeason')};
         if(id==='arima') return {frequency,order:fixedArimaOrders.slice(0,3),seasonal:fixedArimaOrders.slice(3),
-          method:arimaMethod.value,includeMean:arimaIncludeMean.value,includeDrift:arimaIncludeDrift.value,
-          ...(arimaIncludeConstant.value==='auto'?{}:{includeConstant:arimaIncludeConstant.value==='yes'}),
-          ...(arimaLambda.value==='auto'?{lambda:'auto'}:{}),biasadj:arimaBiasAdj.value,
+          method:getOption('arimaMethod'),includeMean:getOption('arimaIncludeMean'),includeDrift:getOption('arimaIncludeDrift'),
+          ...(getOption('arimaIncludeConstant')==='auto'?{}:{includeConstant:getOption('arimaIncludeConstant')==='yes'}),
+          ...(getOption('arimaLambda')==='auto'?{lambda:'auto'}:{}),biasadj:getOption('arimaBiasAdj'),
           ...(xregIds.length?{xreg:xregColumns.map(column=>column.slice(0,trainingLength)),xregNames}: {})};
-        if(id==='auto-arima') return {frequency,ic:arimaIc.value,stepwise:arimaStepwise.value,nmodels:Number(arimaNmodels.value),
-          approximation:arimaApproximation.value,seasonal:arimaSeasonal.value,maxP:Number(arimaMaxP.value),maxQ:Number(arimaMaxQ.value),
-          maxSeasonalP:Number(arimaMaxSeasonalP.value),maxSeasonalQ:Number(arimaMaxSeasonalQ.value),maxOrder:Number(arimaMaxOrder.value),
-          maxD:Number(arimaMaxD.value),maxSeasonalD:Number(arimaMaxSeasonalD.value),startP:Number(arimaStartP.value),startQ:Number(arimaStartQ.value),
-          startSeasonalP:Number(arimaStartSeasonalP.value),startSeasonalQ:Number(arimaStartSeasonalQ.value),test:arimaTest.value,
-          seasonalTest:arimaSeasonalTest.value,alpha:Number(arimaAlpha.value),stationary:arimaStationary.value,
-          allowmean:arimaAllowMean.value,allowdrift:arimaAllowDrift.value,
+        if(id==='auto-arima') return {frequency,ic:getOption('arimaIc'),stepwise:getOption('arimaStepwise'),nmodels:Number(getOption('arimaNmodels')),
+          approximation:getOption('arimaApproximation'),seasonal:getOption('arimaSeasonal'),maxP:Number(getOption('arimaMaxP')),maxQ:Number(getOption('arimaMaxQ')),
+          maxSeasonalP:Number(getOption('arimaMaxSeasonalP')),maxSeasonalQ:Number(getOption('arimaMaxSeasonalQ')),maxOrder:Number(getOption('arimaMaxOrder')),
+          maxD:Number(getOption('arimaMaxD')),maxSeasonalD:Number(getOption('arimaMaxSeasonalD')),startP:Number(getOption('arimaStartP')),startQ:Number(getOption('arimaStartQ')),
+          startSeasonalP:Number(getOption('arimaStartSeasonalP')),startSeasonalQ:Number(getOption('arimaStartSeasonalQ')),test:getOption('arimaTest'),
+          seasonalTest:getOption('arimaSeasonalTest'),alpha:Number(getOption('arimaAlpha')),stationary:getOption('arimaStationary'),
+          allowmean:getOption('arimaAllowMean'),allowdrift:getOption('arimaAllowDrift'),
           ...(autoD===undefined?{}:{d:autoD}),...(autoSeasonalD===undefined?{}:{D:autoSeasonalD}),
-          ...(arimaLambda.value==='auto'?{lambda:'auto'}:{}),biasadj:arimaBiasAdj.value,
+          ...(getOption('arimaLambda')==='auto'?{lambda:'auto'}:{}),biasadj:getOption('arimaBiasAdj'),
           ...(xregIds.length?{xreg:xregColumns.map(column=>column.slice(0,trainingLength)),xregNames}: {})};
-        if(id==='ets') return {frequency,model:etsModelCode,ic:etsIc.value,nmse:etsNmseValue,optCrit:etsOptCrit.value,
-          additiveOnly:etsAdditiveOnly.value,allowMultiplicativeTrend:etsAllowMultiplicativeTrend.value,restrict:etsRestrict.value,biasadj:etsForecastBiasAdj.value,
-          ...(etsDamped.value==='auto'?{}:{damped:etsDamped.value==='yes'}),...(etsLambdaValue===undefined?{}:{lambda:etsLambdaValue}),
+        if(id==='ets') return {frequency,model:etsModelCode,ic:getOption('etsIc'),nmse:etsNmseValue,optCrit:getOption('etsOptCrit'),
+          additiveOnly:getOption('etsAdditiveOnly'),allowMultiplicativeTrend:getOption('etsAllowMultiplicativeTrend'),restrict:getOption('etsRestrict'),biasadj:getOption('etsForecastBiasAdj'),
+          ...(getOption('etsDamped')==='auto'?{}:{damped:getOption('etsDamped')==='yes'}),...(etsLambdaValue===undefined?{}:{lambda:etsLambdaValue}),
           ...(etsFixed.alpha===undefined?{}:{alpha:etsFixed.alpha}),...(etsFixed.beta===undefined?{}:{beta:etsFixed.beta}),
           ...(etsFixed.gamma===undefined?{}:{gamma:etsFixed.gamma}),...(etsFixed.phi===undefined?{}:{phi:etsFixed.phi})};
         if(id.startsWith('croston')) return {h,alpha:crostonAlpha,type:id==='croston'?'croston':id==='croston-sba'?'sba':'sbj'};
         const options={h,level:[level]};
-        if (id==='rwf') options.drift=forecastCompareDrift.value;
+        if (id==='rwf') options.drift=getOption('forecastCompareDrift');
         if (['snaive','hw','thetaf','stlf'].includes(id)) options.frequency=frequency;
-        if (id==='ses') { options.initial=forecastCompareSesInitial.value; if(sesAlpha!==undefined) options.alpha=sesAlpha; }
-        if (id==='holt') { options.initial=forecastCompareHoltInitial.value; options.damped=forecastCompareHoltDamped.value; options.exponential=forecastCompareHoltExponential.value; }
-        if (id==='hw') { options.initial=forecastCompareHwInitial.value; options.seasonal=forecastCompareHwSeasonal.value; options.damped=forecastCompareHwDamped.value; }
+        if (id==='ses') { options.initial=getOption('forecastCompareSesInitial'); if(sesAlpha!==undefined) options.alpha=sesAlpha; }
+        if (id==='holt') { options.initial=getOption('forecastCompareHoltInitial'); options.damped=getOption('forecastCompareHoltDamped'); options.exponential=getOption('forecastCompareHoltExponential'); }
+        if (id==='hw') { options.initial=getOption('forecastCompareHwInitial'); options.seasonal=getOption('forecastCompareHwSeasonal'); options.damped=getOption('forecastCompareHwDamped'); }
         return options;
       };
-      const etsForecastOptions=(h)=>({h,level:[level],biasadj:etsForecastBiasAdj.value,
+      const etsForecastOptions=(h)=>({h,level:[level],biasadj:getOption('etsForecastBiasAdj'),
         ...(etsNpathsValue===undefined?{}:{npaths:etsNpathsValue}),...(etsSeedValue===undefined?{}:{seed:etsSeedValue})});
       const longestSegment=(isValid) => {
         let best={start:-1,length:0},start=-1;
@@ -1748,7 +1765,7 @@ async function runAnalysis({ targetRecordId = null } = {}) {
           if(training.length===initialWindow)initialFit=fit;
           return id==='tslm'?fit.forecast(h,[level]).mean:
             id==='ets'?timeSeriesApi.forecastEts(fit,etsForecastOptions(h)).mean:
-            (id==='arima'||id==='auto-arima')?timeSeriesApi.forecastFromArima(fit,{h,level:[level],biasadj:arimaBiasAdj.value,
+            (id==='arima'||id==='auto-arima')?timeSeriesApi.forecastFromArima(fit,{h,level:[level],biasadj:getOption('arimaBiasAdj'),
               ...(xregIds.length?{xreg:xregForOrigin(training.length,h)}:{})}).mean:fit.mean;
         },{h:horizon});
         let forecast=null,forecastError='';
@@ -1761,7 +1778,7 @@ async function runAnalysis({ targetRecordId = null } = {}) {
             forecast=timeSeriesApi.forecastEts(fit,etsForecastOptions(horizon));
           }else if(id==='arima'||id==='auto-arima'){
             const fit=id==='arima'?timeSeriesApi.forecastArima(values,methodOptions(id,horizon)):timeSeriesApi.autoArima(values,methodOptions(id,horizon,values.length));
-            forecast=timeSeriesApi.forecastFromArima(fit,{h:horizon,level:[level],biasadj:arimaBiasAdj.value,
+            forecast=timeSeriesApi.forecastFromArima(fit,{h:horizon,level:[level],biasadj:getOption('arimaBiasAdj'),
               ...(xregIds.length?{xreg:futureXregColumns}:{})});
           }else forecast=forecastFunction(values,methodOptions(id,horizon));
         }catch(error){forecastError=error.message||String(error);}
@@ -1781,10 +1798,10 @@ async function runAnalysis({ targetRecordId = null } = {}) {
         methodRuns.push({id,name:id==='tslm'?'TSLM':(initialFit?.method||forecast?.method||id),errors,initialFit,forecast,intervalsAvailable:Boolean(forecast?.lower?.length&&forecast?.upper?.length),accuracyByHorizon,
           status:initialFit&&forecast?'ok':'partial',error:[!initialFit?t('forecastCompareInitialFitFailed'):'',forecastError].filter(Boolean).join(' '),warnings:[...new Set(warnings)]});
       }
-      const referenceRun=methodRuns.find((method)=>method.id===forecastCompareReference.value);
+      const referenceRun=methodRuns.find((method)=>method.id===getOption('forecastCompareReference'));
       for(const method of methodRuns){
         method.accuracyByHorizon=method.accuracyByHorizon.map((row,k)=>{
-          if(method.id===forecastCompareReference.value)return {...row,dm:null,dmError:''};
+          if(method.id===getOption('forecastCompareReference'))return {...row,dm:null,dmError:''};
           if(!referenceRun)return {...row,dm:null,dmError:t('forecastCompareInsufficientDm')};
           const segment=longestSegment((origin)=>Number.isFinite(method.errors[origin]?.[k])&&Number.isFinite(referenceRun.errors[origin]?.[k]));
           if(segment.length<k+1)return {...row,dm:null,dmError:t('forecastCompareInsufficientDm')};
@@ -1799,7 +1816,7 @@ async function runAnalysis({ targetRecordId = null } = {}) {
       const formattedByLocale=Object.fromEntries(supportedLocales.map(({code})=>{
         const tr=createTranslator(code),nf=new Intl.NumberFormat(code,{maximumFractionDigits:4});
         const lines=[tr('forecast-comparison'),tr('tscvInitialWindow')+': '+initialWindow,tr('etsForecastHorizon')+': '+horizon,
-          tr('etsFrequency')+': '+frequency,tr('arimaForecastLevel')+': '+level+'%',tr('forecastCompareReference')+': '+forecastCompareReference.value];
+          tr('etsFrequency')+': '+frequency,tr('arimaForecastLevel')+': '+level+'%',tr('forecastCompareReference')+': '+getOption('forecastCompareReference')];
         if(methods.some((method)=>method.forecast&&!method.intervalsAvailable))lines.push(tr('forecastCompareCrostonIntervals'));
         for(const method of methods){
           lines.push(method.id+' ('+method.name+'): '+(method.error||tr('yes')));
@@ -1808,13 +1825,13 @@ async function runAnalysis({ targetRecordId = null } = {}) {
         }
         return [code,lines.join('\n')];
       }));
-      result={kind:'forecast-comparison',values:methods,methods,frequency,horizon,initialWindow,level,reference:forecastCompareReference.value,
+      result={kind:'forecast-comparison',values:methods,methods,frequency,horizon,initialWindow,level,reference:getOption('forecastCompareReference'),
         alternative,power,orderName,formattedByLocale};
-    } else if (section.value === 'arima') {
-      const valueVariable = dataset.value.variables.find((v) => v.id === arimaValueVariable.value);
-      const orderVariable = dataset.value.variables.find((v) => v.id === arimaOrderVariable.value);
+    } else if (executionSection === 'arima') {
+      const valueVariable = executionDataset.variables.find((v) => v.id === getOption('arimaValueVariable'));
+      const orderVariable = executionDataset.variables.find((v) => v.id === getOption('arimaOrderVariable'));
       if (!valueVariable || !['number', 'integer'].includes(valueVariable.type) || (orderVariable && orderVariable.id === valueVariable.id)) throw new Error(t('arimaNumericSeriesRequired'));
-      let orderedRows = dataset.value.rows.map((row, index) => ({ row, index, order: orderVariable ? row[orderVariable.name] : null }));
+      let orderedRows = executionDataset.rows.map((row, index) => ({ row, index, order: orderVariable ? row[orderVariable.name] : null }));
       if (orderVariable) orderedRows.sort((a, b) => {
         const av = a.order, bv = b.order;
         if (av === null || av === undefined || av === '') return bv === null || bv === undefined || bv === '' ? a.index - b.index : 1;
@@ -1824,33 +1841,33 @@ async function runAnalysis({ targetRecordId = null } = {}) {
       });
       const values = orderedRows.map(({ row }) => row[valueVariable.name] === null || row[valueVariable.name] === undefined || row[valueVariable.name] === '' ? NaN : Number(row[valueVariable.name]));
       if (values.filter(Number.isFinite).length < 10) throw new Error(t('arimaNeedsTenObservations'));
-      const frequency = Number(arimaFrequency.value);
-      const orders = [arimaP.value, arimaD.value, arimaQ.value, arimaSeasonalP.value, arimaSeasonalD.value, arimaSeasonalQ.value].map(Number);
+      const frequency = Number(getOption('arimaFrequency'));
+      const orders = [getOption('arimaP'), getOption('arimaD'), getOption('arimaQ'), getOption('arimaSeasonalP'), getOption('arimaSeasonalD'), getOption('arimaSeasonalQ')].map(Number);
       if (!Number.isInteger(frequency) || frequency < 1 || orders.some((v) => !Number.isInteger(v) || v < 0)) throw new Error(t('arimaInvalidOrders'));
       if (frequency === 1 && orders.slice(3).some((v) => v > 0)) throw new Error(t('arimaSeasonalityNeedsFrequency'));
-      if (Number(arimaHorizon.value) < 1 || !Number.isInteger(Number(arimaHorizon.value))) throw new Error(t('arimaInvalidHorizon'));
-      if (arimaLambda.value === 'auto' && values.some((v) => Number.isFinite(v) && v <= 0)) throw new Error(t('arimaLambdaNeedsPositive'));
+      if (Number(getOption('arimaHorizon')) < 1 || !Number.isInteger(Number(getOption('arimaHorizon')))) throw new Error(t('arimaInvalidHorizon'));
+      if (getOption('arimaLambda') === 'auto' && values.some((v) => Number.isFinite(v) && v <= 0)) throw new Error(t('arimaLambdaNeedsPositive'));
       const timeSeriesApi = await loadRStatsTimeSeries();
       let fit;
-      if (arimaMode.value === 'auto') {
-        const autoOptions = { frequency, ic: arimaIc.value, stepwise: arimaStepwise.value,
-          nmodels: Number(arimaNmodels.value), maxP: Number(arimaMaxP.value), maxQ: Number(arimaMaxQ.value),
-          maxSeasonalP: Number(arimaMaxSeasonalP.value), maxSeasonalQ: Number(arimaMaxSeasonalQ.value),
-          maxOrder: Number(arimaMaxOrder.value), maxD: Number(arimaMaxD.value), maxSeasonalD: Number(arimaMaxSeasonalD.value),
-          test: arimaTest.value, seasonalTest: arimaSeasonalTest.value, stationary: arimaStationary.value,
-          allowmean: arimaAllowMean.value, allowdrift: arimaAllowDrift.value,
-          ...(arimaLambda.value === 'auto' ? { lambda: 'auto' } : {}), biasadj: arimaBiasAdj.value };
-        if (!arimaStepwise.value && Number(autoOptions.maxOrder) < 0) throw new Error(t('arimaInvalidOrders'));
-        if (arimaStepwise.value && (!Number.isInteger(autoOptions.nmodels) || autoOptions.nmodels < 1)) throw new Error(t('arimaInvalidSearchLimit'));
+      if (getOption('arimaMode') === 'auto') {
+        const autoOptions = { frequency, ic: getOption('arimaIc'), stepwise: getOption('arimaStepwise'),
+          nmodels: Number(getOption('arimaNmodels')), maxP: Number(getOption('arimaMaxP')), maxQ: Number(getOption('arimaMaxQ')),
+          maxSeasonalP: Number(getOption('arimaMaxSeasonalP')), maxSeasonalQ: Number(getOption('arimaMaxSeasonalQ')),
+          maxOrder: Number(getOption('arimaMaxOrder')), maxD: Number(getOption('arimaMaxD')), maxSeasonalD: Number(getOption('arimaMaxSeasonalD')),
+          test: getOption('arimaTest'), seasonalTest: getOption('arimaSeasonalTest'), stationary: getOption('arimaStationary'),
+          allowmean: getOption('arimaAllowMean'), allowdrift: getOption('arimaAllowDrift'),
+          ...(getOption('arimaLambda') === 'auto' ? { lambda: 'auto' } : {}), biasadj: getOption('arimaBiasAdj') };
+        if (!getOption('arimaStepwise') && Number(autoOptions.maxOrder) < 0) throw new Error(t('arimaInvalidOrders'));
+        if (getOption('arimaStepwise') && (!Number.isInteger(autoOptions.nmodels) || autoOptions.nmodels < 1)) throw new Error(t('arimaInvalidSearchLimit'));
         if ([autoOptions.maxP, autoOptions.maxQ, autoOptions.maxSeasonalP, autoOptions.maxSeasonalQ, autoOptions.maxOrder, autoOptions.maxD, autoOptions.maxSeasonalD].some((v) => !Number.isInteger(v) || v < 0)) throw new Error(t('arimaInvalidOrders'));
         fit = timeSeriesApi.autoArima(values, autoOptions);
       } else {
-        const options = { order: orders.slice(0, 3), seasonal: orders.slice(3), frequency, method: arimaMethod.value,
-          includeMean: arimaIncludeMean.value, includeDrift: arimaIncludeDrift.value,
-          ...(arimaLambda.value === 'auto' ? { lambda: 'auto' } : {}), biasadj: arimaBiasAdj.value };
+        const options = { order: orders.slice(0, 3), seasonal: orders.slice(3), frequency, method: getOption('arimaMethod'),
+          includeMean: getOption('arimaIncludeMean'), includeDrift: getOption('arimaIncludeDrift'),
+          ...(getOption('arimaLambda') === 'auto' ? { lambda: 'auto' } : {}), biasadj: getOption('arimaBiasAdj') };
         fit = timeSeriesApi.forecastArima(values, options);
       }
-      const forecast = timeSeriesApi.forecastFromArima(fit, { h: Number(arimaHorizon.value), level: [Number(arimaLevel.value)] });
+      const forecast = timeSeriesApi.forecastFromArima(fit, { h: Number(getOption('arimaHorizon')), level: [Number(getOption('arimaLevel'))] });
       const diagnosticResult = (calculate) => {
         try { return { value:calculate(), error:'' }; }
         catch (error) { return { value:null, error:error.message || String(error) }; }
@@ -1865,15 +1882,15 @@ async function runAnalysis({ targetRecordId = null } = {}) {
       const plotApi = await loadRStatsPlot();
       const plotData = plotApi.forecastPlotData(values, forecast, { start: 1, frequency });
       const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
-      result = { kind: 'arima', values: fit, forecast, diagnostics, plotData, orderName, frequency, mode: arimaMode.value,
-        formatted: formatArimaSummary(fit, forecast, locale.value, orderName, arimaMode.value) };
-    } else if (section.value === 'meta-cumulative') {
-      const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
-      const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
-      const study = dataset.value.variables.find((v) => v.id === metaStudyVariable.value);
-      const order = dataset.value.variables.find((v) => v.id === metaCumulativeOrderVariable.value);
+      result = { kind: 'arima', values: fit, forecast, diagnostics, plotData, orderName, frequency, mode: getOption('arimaMode'),
+        formatted: formatArimaSummary(fit, forecast, locale.value, orderName, getOption('arimaMode')) };
+    } else if (executionSection === 'meta-cumulative') {
+      const effect = executionDataset.variables.find((v) => v.id === getOption('metaEffectVariable'));
+      const se = executionDataset.variables.find((v) => v.id === getOption('metaSeVariable'));
+      const study = executionDataset.variables.find((v) => v.id === getOption('metaStudyVariable'));
+      const order = executionDataset.variables.find((v) => v.id === getOption('metaCumulativeOrderVariable'));
       if (!effect || !se || effect.id === se.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type) || (order && [effect.id, se.id].includes(order.id))) throw new Error(t('noNumeric'));
-      let paired = dataset.value.rows.map((row) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]), order: order ? row[order.name] : null }))
+      let paired = executionDataset.rows.map((row) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]), order: order ? row[order.name] : null }))
         .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]));
       if (paired.length < 2) throw new Error(t('metaCumulativeNeedsTwoStudies'));
       if (paired.some((item) => item.se <= 0)) throw new Error(t('metaRegressionPositiveSe'));
@@ -1884,54 +1901,54 @@ async function runAnalysis({ targetRecordId = null } = {}) {
         if (typeof av === 'number' && typeof bv === 'number') return av - bv;
         return String(av).localeCompare(String(bv), locale.value, { numeric: true });
       });
-      const metaOptions = { methodTau: metaTauMethod.value, methodTauCi: metaTauCiMethod.value, methodRandomCi: metaRandomCiMethod.value };
+      const metaOptions = { methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod') };
       const overall = api.tests.metagen(paired.map((item) => item.effect), paired.map((item) => item.se), metaOptions);
-      const cumulative = api.tests.metacum(overall, { pooled: metaCumulativePooled.value });
+      const cumulative = api.tests.metacum(overall, { pooled: getOption('metaCumulativePooled') });
       const studyLabels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== '' ? String(item.row[study.name]) : 'Study ' + (i + 1));
       const orderName = order ? (order.label || order.name) : '';
-      result = { kind: 'meta-cumulative', values: overall, cumulative, studyLabels, pooled: metaCumulativePooled.value, exponentiate: metaCumulativeExponentiate.value, orderName,
-        formatted: formatMetaCumulativeSummary(overall, cumulative, studyLabels, locale.value, metaCumulativePooled.value, metaCumulativeExponentiate.value, orderName) };
-    } else if (section.value === 'meta-influence') {
-      const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
-      const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
-      const study = dataset.value.variables.find((v) => v.id === metaStudyVariable.value);
+      result = { kind: 'meta-cumulative', values: overall, cumulative, studyLabels, pooled: getOption('metaCumulativePooled'), exponentiate: getOption('metaCumulativeExponentiate'), orderName,
+        formatted: formatMetaCumulativeSummary(overall, cumulative, studyLabels, locale.value, getOption('metaCumulativePooled'), getOption('metaCumulativeExponentiate'), orderName) };
+    } else if (executionSection === 'meta-influence') {
+      const effect = executionDataset.variables.find((v) => v.id === getOption('metaEffectVariable'));
+      const se = executionDataset.variables.find((v) => v.id === getOption('metaSeVariable'));
+      const study = executionDataset.variables.find((v) => v.id === getOption('metaStudyVariable'));
       if (!effect || !se || effect.id === se.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type)) throw new Error(t('noNumeric'));
-      const paired = dataset.value.rows.map((row) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]) }))
+      const paired = executionDataset.rows.map((row) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]) }))
         .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]));
       if (paired.length < 3) throw new Error(t('metaInfluenceNeedsThreeStudies'));
       if (paired.some((item) => item.se <= 0)) throw new Error(t('metaRegressionPositiveSe'));
-      const metaOptions = { methodTau: metaTauMethod.value, methodTauCi: metaTauCiMethod.value, methodRandomCi: metaRandomCiMethod.value };
+      const metaOptions = { methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod') };
       const overall = api.tests.metagen(paired.map((item) => item.effect), paired.map((item) => item.se), metaOptions);
-      const influence = api.tests.metainf(overall, { pooled: metaInfluencePooled.value });
+      const influence = api.tests.metainf(overall, { pooled: getOption('metaInfluencePooled') });
       const baujat = api.tests.baujat(overall);
       const studyLabels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== '' ? String(item.row[study.name]) : 'Study ' + (i + 1));
-      result = { kind: 'meta-influence', values: overall, influence, baujat, studyLabels, pooled: metaInfluencePooled.value, exponentiate: metaInfluenceExponentiate.value,
-        formatted: formatMetaInfluenceSummary(overall, influence, baujat, studyLabels, locale.value, metaInfluencePooled.value, metaInfluenceExponentiate.value) };
-    } else if (section.value === 'publication-bias') {
-      const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
-      const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
+      result = { kind: 'meta-influence', values: overall, influence, baujat, studyLabels, pooled: getOption('metaInfluencePooled'), exponentiate: getOption('metaInfluenceExponentiate'),
+        formatted: formatMetaInfluenceSummary(overall, influence, baujat, studyLabels, locale.value, getOption('metaInfluencePooled'), getOption('metaInfluenceExponentiate')) };
+    } else if (executionSection === 'publication-bias') {
+      const effect = executionDataset.variables.find((v) => v.id === getOption('metaEffectVariable'));
+      const se = executionDataset.variables.find((v) => v.id === getOption('metaSeVariable'));
       if (!effect || !se || effect.id === se.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type)) throw new Error(t('noNumeric'));
-      const paired = dataset.value.rows.map((row) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]) }))
+      const paired = executionDataset.rows.map((row) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]) }))
         .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]));
       if (paired.length < 3) throw new Error(t('metaBiasNeedsThreeStudies'));
       if (paired.some((item) => item.se <= 0)) throw new Error(t('metaRegressionPositiveSe'));
-      const metaOptions = { methodTau: metaTauMethod.value, methodTauCi: metaTauCiMethod.value, methodRandomCi: metaRandomCiMethod.value };
+      const metaOptions = { methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod') };
       const overall = api.tests.metagen(paired.map((item) => item.effect), paired.map((item) => item.se), metaOptions);
-      const biasTest = api.tests.metabias(overall, { method: metaBiasMethod.value });
+      const biasTest = api.tests.metabias(overall, { method: getOption('metaBiasMethod') });
       let trimfill = null;
-      if (metaBiasTrimfill.value) {
-        const maxiter = Number(metaBiasMaxiter.value);
+      if (getOption('metaBiasTrimfill')) {
+        const maxiter = Number(getOption('metaBiasMaxiter'));
         if (!Number.isInteger(maxiter) || maxiter < 1) throw new Error(t('metaBiasMaxiterInvalid'));
-        trimfill = api.tests.trimfill(overall, { ...metaOptions, maxiter, ...(metaBiasSide.value === 'auto' ? {} : { side: metaBiasSide.value }) });
+        trimfill = api.tests.trimfill(overall, { ...metaOptions, maxiter, ...(getOption('metaBiasSide') === 'auto' ? {} : { side: getOption('metaBiasSide') }) });
       }
-      result = { kind: 'publication-bias', values: biasTest, trimfill, method: metaBiasMethod.value, exponentiate: metaBiasExponentiate.value,
-        formatted: formatPublicationBiasSummary(biasTest, trimfill, locale.value, metaBiasExponentiate.value, metaBiasMethod.value) };
-    } else if (section.value === 'meta-subgroup') {
-      const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
-      const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
-      const subgroup = dataset.value.variables.find((v) => v.id === metaSubgroupVariable.value);
+      result = { kind: 'publication-bias', values: biasTest, trimfill, method: getOption('metaBiasMethod'), exponentiate: getOption('metaBiasExponentiate'),
+        formatted: formatPublicationBiasSummary(biasTest, trimfill, locale.value, getOption('metaBiasExponentiate'), getOption('metaBiasMethod')) };
+    } else if (executionSection === 'meta-subgroup') {
+      const effect = executionDataset.variables.find((v) => v.id === getOption('metaEffectVariable'));
+      const se = executionDataset.variables.find((v) => v.id === getOption('metaSeVariable'));
+      const subgroup = executionDataset.variables.find((v) => v.id === getOption('metaSubgroupVariable'));
       if (!effect || !se || !subgroup || effect.id === se.id || effect.id === subgroup.id || se.id === subgroup.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type) || !['nominal', 'ordinal'].includes(subgroup.role)) throw new Error(t('metaSubgroupVariablesRequired'));
-      const paired = dataset.value.rows.map((row) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]), group: row[subgroup.name] }))
+      const paired = executionDataset.rows.map((row) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]), group: row[subgroup.name] }))
         .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]) && item.group !== null && item.group !== undefined && item.group !== '');
       if (paired.length < 2) throw new Error(t('metaNeedsTwoStudies'));
       if (paired.some((item) => item.se <= 0)) throw new Error(t('metaRegressionPositiveSe'));
@@ -1939,37 +1956,37 @@ async function runAnalysis({ targetRecordId = null } = {}) {
       if (new Set(groups).size < 2) throw new Error(t('metaSubgroupNeedsTwoGroups'));
       const estimates = paired.map((item) => item.effect);
       const standardErrors = paired.map((item) => item.se);
-      const metaOptions = { methodTau: metaTauMethod.value, methodTauCi: metaTauCiMethod.value, methodRandomCi: metaRandomCiMethod.value };
+      const metaOptions = { methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod') };
       const overall = api.tests.metagen(estimates, standardErrors, metaOptions);
       const fit = api.tests.metaSubgroup(overall, groups, (indices) => api.tests.metagen(indices.map((i) => estimates[i]), indices.map((i) => standardErrors[i]), metaOptions), {
-        ...metaOptions, tauCommon: metaSubgroupTauCommon.value,
+        ...metaOptions, tauCommon: getOption('metaSubgroupTauCommon'),
       });
-      result = { kind: 'meta-subgroup', values: fit, subgroupName: subgroup.label || subgroup.name, exponentiate: metaSubgroupExponentiate.value,
-        formatted: formatMetaSubgroupSummary(fit, locale.value, metaSubgroupExponentiate.value, subgroup.label || subgroup.name) };
-    } else if (section.value === 'meta-regression') {
-      const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
-      const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
-      const moderator = dataset.value.variables.find((v) => v.id === metaModeratorVariable.value);
+      result = { kind: 'meta-subgroup', values: fit, subgroupName: subgroup.label || subgroup.name, exponentiate: getOption('metaSubgroupExponentiate'),
+        formatted: formatMetaSubgroupSummary(fit, locale.value, getOption('metaSubgroupExponentiate'), subgroup.label || subgroup.name) };
+    } else if (executionSection === 'meta-regression') {
+      const effect = executionDataset.variables.find((v) => v.id === getOption('metaEffectVariable'));
+      const se = executionDataset.variables.find((v) => v.id === getOption('metaSeVariable'));
+      const moderator = executionDataset.variables.find((v) => v.id === getOption('metaModeratorVariable'));
       if (!effect || !se || !moderator || effect.id === se.id || effect.id === moderator.id || se.id === moderator.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type) || !['number', 'integer'].includes(moderator.type)) throw new Error(t('metaRegressionNumericRequired'));
-      const paired = dataset.value.rows.map((row) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]), moderator: Number(row[moderator.name]) }))
+      const paired = executionDataset.rows.map((row) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]), moderator: Number(row[moderator.name]) }))
         .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]) && rowHasNumber(item.row[moderator.name]));
       if (paired.length < 3) throw new Error(t('metaRegressionNeedsThreeStudies'));
       if (paired.some((item) => item.se <= 0)) throw new Error(t('metaRegressionPositiveSe'));
       if (new Set(paired.map((item) => item.moderator)).size < 2) throw new Error(t('metaRegressionModeratorVaries'));
       const baseFit = api.tests.metagen(paired.map((item) => item.effect), paired.map((item) => item.se), {
-        methodTau: metaTauMethod.value, methodTauCi: metaTauCiMethod.value, methodRandomCi: metaRandomCiMethod.value,
+        methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod'),
       });
       const fit = api.tests.metareg(baseFit, paired.map((item) => [item.moderator]));
-      result = { kind: 'meta-regression', values: fit, moderatorName: moderator.label || moderator.name, exponentiate: metaRegExponentiate.value, omitted: dataset.value.rows.length - paired.length,
-        formatted: formatMetaRegressionSummary(fit, locale.value, metaRegExponentiate.value, moderator.label || moderator.name) };
-    } else if (section.value === 'network-meta') {
-      const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
-      const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
-      const treat1 = dataset.value.variables.find((v) => v.id === networkTreatment1Variable.value);
-      const treat2 = dataset.value.variables.find((v) => v.id === networkTreatment2Variable.value);
-      const study = dataset.value.variables.find((v) => v.id === metaStudyVariable.value);
+      result = { kind: 'meta-regression', values: fit, moderatorName: moderator.label || moderator.name, exponentiate: getOption('metaRegExponentiate'), omitted: executionDataset.rows.length - paired.length,
+        formatted: formatMetaRegressionSummary(fit, locale.value, getOption('metaRegExponentiate'), moderator.label || moderator.name) };
+    } else if (executionSection === 'network-meta') {
+      const effect = executionDataset.variables.find((v) => v.id === getOption('metaEffectVariable'));
+      const se = executionDataset.variables.find((v) => v.id === getOption('metaSeVariable'));
+      const treat1 = executionDataset.variables.find((v) => v.id === getOption('networkTreatment1Variable'));
+      const treat2 = executionDataset.variables.find((v) => v.id === getOption('networkTreatment2Variable'));
+      const study = executionDataset.variables.find((v) => v.id === getOption('metaStudyVariable'));
       if (!effect || !se || !treat1 || !treat2 || effect.id === se.id || treat1.id === treat2.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type)) throw new Error(t('noNumeric'));
-      const paired = dataset.value.rows.map((row, index) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]), t1: row[treat1.name], t2: row[treat2.name], index }))
+      const paired = executionDataset.rows.map((row, index) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]), t1: row[treat1.name], t2: row[treat2.name], index }))
         .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]));
       if (paired.length < 2) throw new Error(t('networkNeedsTwoContrasts'));
       if (paired.some((item) => item.se <= 0)) throw new Error(t('networkPositiveSe'));
@@ -1978,10 +1995,10 @@ async function runAnalysis({ targetRecordId = null } = {}) {
       if (study && paired.some((item) => item.row[study.name] === null || item.row[study.name] === undefined || item.row[study.name] === '')) throw new Error(t('networkStudyMissing'));
       const treatmentNames = [...new Set(paired.flatMap((item) => [String(item.t1), String(item.t2)]))].sort();
       if (treatmentNames.length < 3) throw new Error(t('networkNeedsThreeTreatments'));
-      if (!treatmentNames.includes(networkReferenceGroup.value)) throw new Error(t('networkReferenceInvalid'));
+      if (!treatmentNames.includes(getOption('networkReferenceGroup'))) throw new Error(t('networkReferenceInvalid'));
       const labels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== ''
         ? String(item.row[study.name]) : 'Study ' + (i + 1));
-      const confidence = Number(networkConfidence.value);
+      const confidence = Number(getOption('networkConfidence'));
       if (!(confidence > 0 && confidence < 1)) throw new Error(t('metaConfidenceInvalid'));
       let fit;
       try {
@@ -1991,7 +2008,7 @@ async function runAnalysis({ targetRecordId = null } = {}) {
           paired.map((item) => String(item.t1)),
           paired.map((item) => String(item.t2)),
           labels,
-          { referenceGroup: networkReferenceGroup.value, level: confidence, levelMa: confidence, levelPredict: confidence },
+          { referenceGroup: getOption('networkReferenceGroup'), level: confidence, levelMa: confidence, levelPredict: confidence },
         );
       } catch (error) {
         if (/network is not connected/i.test(error.message || '')) throw new Error(t('networkDisconnected'));
@@ -1999,16 +2016,16 @@ async function runAnalysis({ targetRecordId = null } = {}) {
       }
       const plotApi = await loadRStatsPlot();
       const graphData = plotApi.netgraphData({ trts: fit.trts, studlab: fit.studlab, treat1: fit.treat1, treat2: fit.treat2 });
-      const ranking = api.tests.netrank(fit, { random: true, smallValues: networkSmallValues.value });
+      const ranking = api.tests.netrank(fit, { random: true, smallValues: getOption('networkSmallValues') });
       const split = api.tests.netsplit(fit);
       const league = api.tests.netleague(fit, { random: true, digits: 3 });
-      result = { kind: 'network-meta', values: fit, graphData, ranking, split, league, smallValues: networkSmallValues.value, exponentiate: networkExponentiate.value, formatted: formatNetworkMetaSummary(fit, locale.value, networkExponentiate.value) };
-    } else if (section.value === 'meta') {
-      const effect = dataset.value.variables.find((v) => v.id === metaEffectVariable.value);
-      const se = dataset.value.variables.find((v) => v.id === metaSeVariable.value);
-      const study = dataset.value.variables.find((v) => v.id === metaStudyVariable.value);
+      result = { kind: 'network-meta', values: fit, graphData, ranking, split, league, smallValues: getOption('networkSmallValues'), exponentiate: getOption('networkExponentiate'), formatted: formatNetworkMetaSummary(fit, locale.value, getOption('networkExponentiate')) };
+    } else if (executionSection === 'meta') {
+      const effect = executionDataset.variables.find((v) => v.id === getOption('metaEffectVariable'));
+      const se = executionDataset.variables.find((v) => v.id === getOption('metaSeVariable'));
+      const study = executionDataset.variables.find((v) => v.id === getOption('metaStudyVariable'));
       if (!effect || !se || effect.id === se.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type)) throw new Error(t('noNumeric'));
-      const paired = dataset.value.rows.map((row, index) => ({ row, index, effect: Number(row[effect.name]), se: Number(row[se.name]) }))
+      const paired = executionDataset.rows.map((row, index) => ({ row, index, effect: Number(row[effect.name]), se: Number(row[se.name]) }))
         .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]));
       if (paired.some((item) => item.se < 0)) throw new Error(t('metaNegativeSe'));
       if (paired.length < 2) throw new Error(t('metaNeedsTwoStudies'));
@@ -2018,12 +2035,12 @@ async function runAnalysis({ targetRecordId = null } = {}) {
       const standardErrors = paired.map((item) => item.se);
       const labels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== ''
         ? String(item.row[study.name]) : 'Study ' + (i + 1));
-      const confidence = Number(metaConfidence.value);
+      const confidence = Number(getOption('metaConfidence'));
       if (!(confidence > 0 && confidence < 1)) throw new Error(t('metaConfidenceInvalid'));
       const fit = api.tests.metagen(estimates, standardErrors, {
-        methodTau: metaTauMethod.value,
-        methodTauCi: metaTauCiMethod.value,
-        methodRandomCi: metaRandomCiMethod.value,
+        methodTau: getOption('metaTauMethod'),
+        methodTauCi: getOption('metaTauCiMethod'),
+        methodRandomCi: getOption('metaRandomCiMethod'),
         level: confidence,
         levelMa: confidence,
         levelPredict: confidence,
@@ -2035,32 +2052,32 @@ async function runAnalysis({ targetRecordId = null } = {}) {
         level: confidence,
         common: true,
         random: true,
-        prediction: metaPrediction.value,
-        ...(metaExponentiate.value ? { transform: Math.exp } : {}),
+        prediction: getOption('metaPrediction'),
+        ...(getOption('metaExponentiate') ? { transform: Math.exp } : {}),
       });
       const funnelData = plotApi.funnelPlotData(fit, { reference: 'random', level: confidence });
-      result = { kind: 'meta', values: fit, forestData, funnelData, exponentiate: metaExponentiate.value, formatted: formatMetaSummary(fit, locale.value, metaExponentiate.value) };
-    } else if (section.value === 'glm') {
-      const response = dataset.value.variables.find((v) => v.id === glmResponseVariable.value);
+      result = { kind: 'meta', values: fit, forestData, funnelData, exponentiate: getOption('metaExponentiate'), formatted: formatMetaSummary(fit, locale.value, getOption('metaExponentiate')) };
+    } else if (executionSection === 'glm') {
+      const response = executionDataset.variables.find((v) => v.id === getOption('glmResponseVariable'));
       if (!response || !['number', 'integer'].includes(response.type)) throw new Error(t('noNumeric'));
-      const observed = dataset.value.rows.map((row) => row[response.name]).filter((value) => value !== null && value !== '' && Number.isFinite(Number(value))).map(Number);
+      const observed = executionDataset.rows.map((row) => row[response.name]).filter((value) => value !== null && value !== '' && Number.isFinite(Number(value))).map(Number);
       if (!observed.length) throw new Error(t('noNumeric'));
-      if (['binomial', 'quasibinomial'].includes(glmFamily.value) && (observed.some((value) => value !== 0 && value !== 1) || new Set(observed).size !== 2)) throw new Error(t('glmBinaryRequired'));
-      if (['poisson', 'quasipoisson'].includes(glmFamily.value) && observed.some((value) => value < 0 || !Number.isInteger(value))) throw new Error(t('glmCountRequired'));
-      if (['Gamma', 'inverse.gaussian'].includes(glmFamily.value) && observed.some((value) => value <= 0)) throw new Error(t('glmPositiveRequired'));
-      if (!glmFormula.value.trim()) throw new Error(t('glmFormulaRequired'));
-      const { data } = toAnalysisData(dataset.value);
-      const fit = rs.glm(glmFormula.value, data, { family: glmFamily.value, link: glmLink.value, naAction: 'omit' });
+      if (['binomial', 'quasibinomial'].includes(getOption('glmFamily')) && (observed.some((value) => value !== 0 && value !== 1) || new Set(observed).size !== 2)) throw new Error(t('glmBinaryRequired'));
+      if (['poisson', 'quasipoisson'].includes(getOption('glmFamily')) && observed.some((value) => value < 0 || !Number.isInteger(value))) throw new Error(t('glmCountRequired'));
+      if (['Gamma', 'inverse.gaussian'].includes(getOption('glmFamily')) && observed.some((value) => value <= 0)) throw new Error(t('glmPositiveRequired'));
+      if (!getOption('glmFormula').trim()) throw new Error(t('glmFormulaRequired'));
+      const { data } = toAnalysisData(executionDataset);
+      const fit = rs.glm(getOption('glmFormula'), data, { family: getOption('glmFamily'), link: getOption('glmLink'), naAction: 'omit' });
       const summary = rs.glmSummary(fit);
       result = { kind: 'glm', values: summary, fit, formatted: formatGlmSummary(fit, summary, locale.value) };
-    } else if (section.value === 'survival') {
-      const time = dataset.value.variables.find((v) => v.id === survivalTimeVariable.value);
-      const status = dataset.value.variables.find((v) => v.id === survivalStatusVariable.value);
-      const grouping = dataset.value.variables.find((v) => v.id === survivalGroupVariable.value);
+    } else if (executionSection === 'survival') {
+      const time = executionDataset.variables.find((v) => v.id === getOption('survivalTimeVariable'));
+      const status = executionDataset.variables.find((v) => v.id === getOption('survivalStatusVariable'));
+      const grouping = executionDataset.variables.find((v) => v.id === getOption('survivalGroupVariable'));
       if (!time || !status || !['number', 'integer'].includes(time.type) || !['number', 'integer'].includes(status.type)) throw new Error(t('survivalNeedsTimeStatus'));
-      const invalidStatus = dataset.value.rows.some((row) => row[status.name] !== null && row[status.name] !== '' && ![0, 1].includes(Number(row[status.name])));
+      const invalidStatus = executionDataset.rows.some((row) => row[status.name] !== null && row[status.name] !== '' && ![0, 1].includes(Number(row[status.name])));
       if (invalidStatus) throw new Error(t('survivalStatusBinary'));
-      const valid = dataset.value.rows.filter((row) => {
+      const valid = executionDataset.rows.filter((row) => {
         const timeValue = row[time.name], statusValue = row[status.name];
         return timeValue !== null && timeValue !== '' && Number.isFinite(Number(timeValue)) && Number(timeValue) >= 0
           && statusValue !== null && statusValue !== '' && Number.isFinite(Number(statusValue))
@@ -2072,18 +2089,18 @@ async function runAnalysis({ targetRecordId = null } = {}) {
       const options = grouping ? { group: valid.map((row) => String(row[grouping.name])) } : {};
       const fit = api.tests.survfit(times, events, options);
       const plotApi = await loadRStatsPlot();
-      const plotData = plotApi.survPlotData(fit, { fun: survivalFun.value });
-      result = { kind: 'survival', values: fit, plotData, fun: survivalFun.value, formatted: formatSurvivalSummary(fit, locale.value) };
-    } else if (section.value === 'coxph') {
-      if (!coxFormula.value.trim()) throw new Error(t('coxFormulaRequired'));
-      const confLevel = Number(coxConfLevel.value);
+      const plotData = plotApi.survPlotData(fit, { fun: getOption('survivalFun') });
+      result = { kind: 'survival', values: fit, plotData, fun: getOption('survivalFun'), formatted: formatSurvivalSummary(fit, locale.value) };
+    } else if (executionSection === 'coxph') {
+      if (!getOption('coxFormula').trim()) throw new Error(t('coxFormulaRequired'));
+      const confLevel = Number(getOption('coxConfLevel'));
       if (!(confLevel > 0 && confLevel < 1)) throw new Error(t('coxConfLevelInvalid'));
-      const analysisFrame = toAnalysisData(dataset.value);
-      const formulaData = Object.fromEntries(dataset.value.variables.map((variable, index) => ['v' + (index + 1), analysisFrame.data[analysisFrame.keyFor(variable.id)]]));
-      const fit = api.tests.coxph(coxFormula.value, formulaData, {
-        ties: coxTies.value,
+      const analysisFrame = toAnalysisData(executionDataset);
+      const formulaData = Object.fromEntries(executionDataset.variables.map((variable, index) => ['v' + (index + 1), analysisFrame.data[analysisFrame.keyFor(variable.id)]]));
+      const fit = api.tests.coxph(getOption('coxFormula'), formulaData, {
+        ties: getOption('coxTies'),
         confLevel,
-        robust: coxRobust.value,
+        robust: getOption('coxRobust'),
         naAction: 'omit',
       });
       const plotApi = await loadRStatsPlot();
@@ -2092,11 +2109,11 @@ async function runAnalysis({ targetRecordId = null } = {}) {
       let phDiagnostics = null;
       let phDiagnosticError = '';
       try {
-        phDiagnostics = api.tests.coxZph(fit, { transform: coxZphTransform.value, global: coxZphGlobal.value });
+        phDiagnostics = api.tests.coxZph(fit, { transform: getOption('coxZphTransform'), global: getOption('coxZphGlobal') });
       } catch (error) {
         phDiagnosticError = error.message || String(error);
       }
-      result = { kind: 'coxph', values: fit, plotData, phDiagnostics, phDiagnosticError, formatted: formatCoxphSummary(fit, locale.value), formula: coxFormula.value };
+      result = { kind: 'coxph', values: fit, plotData, phDiagnostics, phDiagnosticError, formatted: formatCoxphSummary(fit, locale.value), formula: getOption('coxFormula') };
     } else {
       throw new Error(t('comingSoon'));
     }
@@ -2124,7 +2141,7 @@ async function runAnalysis({ targetRecordId = null } = {}) {
         ? Object.fromEntries(supportedLocales.map(({ code }) => [code, formatCoxphSummary(result.values, code)]))
         : Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(result.values, code)]));
     if (!isCurrentExecution()) {
-      if (executionId === analysisExecutionSequence) {
+      if (!background && executionId === analysisExecutionSequence) {
         analysisError.value = notebookCopy.value.changedDuringRun;
         analysisStatus.value = 'error';
         if (targetRecordId) {
@@ -2144,12 +2161,12 @@ async function runAnalysis({ targetRecordId = null } = {}) {
       return;
     }
     const timestamp = new Date().toISOString();
-    const savedOptions = snapshotAnalysisOptions(analysisOptionRefs, toRaw);
-    const recordSection = existing?.section || section.value;
+    const savedOptions = background ? structuredClone(executionOptions) : snapshotAnalysisOptions(analysisOptionRefs, toRaw);
+    const recordSection = existing?.section || executionSection;
     const dependencies = createAnalysisDependencies({
       section: recordSection,
       options: savedOptions,
-      dataset: dataset.value,
+      dataset: executionDataset,
     });
     const record = existing
       ? {
@@ -2158,17 +2175,17 @@ async function runAnalysis({ targetRecordId = null } = {}) {
           updatedAt: timestamp,
           options: savedOptions,
           dependencies,
-          datasetId: dataset.value.id,
+          datasetId: executionDataset.id,
           status: 'latest',
           staleRevision: null,
           result,
         }
       : {
-          id: crypto.randomUUID(), section: section.value, label: t(section.value), title: t(section.value), comment: '',
+          id: crypto.randomUUID(), section: executionSection, label: t(executionSection), title: t(executionSection), comment: '',
           revision: startingDatasetRevision, createdAt: timestamp,
           options: savedOptions,
           dependencies,
-          datasetId: dataset.value.id,
+          datasetId: executionDataset.id,
           status: 'latest',
           result,
         };
@@ -2180,26 +2197,31 @@ async function runAnalysis({ targetRecordId = null } = {}) {
     } else {
       analysisHistory.value = [record, ...analysisHistory.value];
     }
-    analysisResult.value = analysisHistory.value.find((item) => item.id === record.id) || record;
-    analysisStatus.value = 'done';
-  } catch (error) {
-    if (executionId !== analysisExecutionSequence) return;
-    const inputsChanged = dataset.value.revision !== startingDatasetRevision || analysisSpecRevision.value !== startingSpecRevision;
-    if (inputsChanged) {
-      analysisError.value = notebookCopy.value.changedDuringRun;
-    } else {
-      analysisError.value = error.message || String(error);
+    if (!background || analysisResult.value?.id === record.id) {
+      analysisResult.value = analysisHistory.value.find((item) => item.id === record.id) || record;
     }
-    if (targetRecordId) {
+    if (!background) analysisStatus.value = 'done';
+  } catch (error) {
+    if (background ? executionId !== backgroundExecutionSequence : executionId !== analysisExecutionSequence) return;
+    const currentTarget = targetRecordId ? analysisHistory.value.find((record) => record.id === targetRecordId) : null;
+    const inputsChanged = background
+      ? !currentTarget || currentTarget.status !== 'running'
+      : dataset.value.revision !== startingDatasetRevision || analysisSpecRevision.value !== startingSpecRevision;
+    if (!background) {
+      analysisError.value = inputsChanged ? notebookCopy.value.changedDuringRun : (error.message || String(error));
+    }
+    if (targetRecordId && currentTarget) {
       analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
         status: inputsChanged ? 'stale' : 'error',
         statusBeforeRun: null,
         staleRevision: inputsChanged ? dataset.value.revision : null,
         errorMessage: inputsChanged ? null : (error.message || String(error)),
       });
-      analysisResult.value = analysisHistory.value.find((record) => record.id === targetRecordId) || analysisResult.value;
+      if (!background || analysisResult.value?.id === targetRecordId) {
+        analysisResult.value = analysisHistory.value.find((record) => record.id === targetRecordId) || analysisResult.value;
+      }
     }
-    analysisStatus.value = 'error';
+    if (!background) analysisStatus.value = 'error';
   }
 }
 function updateNotebookField(field, value) {
