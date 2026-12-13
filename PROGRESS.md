@@ -1412,3 +1412,17 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Latest code head before docs: d5998dcf03607e9bdc463247fdaead26f01f5c1b; current plan checkpoint commit: 683d3e440b80f3e19e5aaf39a91312bc14364f09.
 - CI run 49068749130 passed npm tests, Vite build, and dist output check; Playwright was still running at the checkpoint. Verify the provenance E2E and all prior analysis E2E tests on the final head before treating this slice as complete.
 - Next: complete latest CI; then continue Phase 6 with portable project/provenance export and saved-result vs current-engine rerun comparison. Keep seed capture explicitly out of scope until a seed-setting contract exists.
+
+## Phase 6.2 — versioned project snapshots — 2026-12-13
+
+- [x] Added `src/services/project-file.js` with a versioned `rstats-studio-project` JSON envelope (schema v1), software provenance, locale preference, canonical dataset, and complete ordered Notebook.
+- [x] Preserved dataset revision, variable/row stable IDs, typed values, missing values, analysis options/results/notes/order, and analysis provenance.
+- [x] Added deterministic migration from the legacy unversioned local project object, including stable IDs for older rows/variables that lacked them.
+- [x] Future schema versions are rejected explicitly; local project data is no longer deleted when the app cannot read it.
+- [x] Updated local save/load to use the versioned envelope. Added `.rstatsproj` export and validated import with atomic state replacement after parsing and dataset validation.
+- [x] Added unit tests for round-trip fidelity, legacy migration, invalid structure, duplicate identifiers, and future-version rejection.
+- [x] Added Playwright coverage for complete project + Notebook export/import and legacy local-project migration.
+- Added eight-locale labels for project import/export/success/failure.
+- Latest implementation commit before docs: `52967c1f6d46090d67973a4f193fc41afe81bd1c`; E2E commit: `3cef24a1ffbff4860a5da6ef7afd48da2178b6e2`.
+- Validation must be checked on the final documentation commit, not inferred from earlier CI. Confirm Node tests, API metadata check, Vite build, all Playwright tests, and push Pages deployment.
+- Next: fix any CI/browser failures at source. Then specify and implement saved-result vs current-engine rerun comparison without overwriting historical results; keep schema migration explicit and versioned.
