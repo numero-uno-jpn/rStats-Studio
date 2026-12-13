@@ -90,3 +90,10 @@ Next: implement background recalculation through an execution path that does not
 - Results record both `inputRevision` and `resultRevision`, while retaining the legacy `revision` field.
 - Worksheet Undo/Redo is bounded to 30 transitions and coalesces rapid worksheet changes within 400 ms. It is session-local; persisted audit history remains outstanding.
 - Latest CI run 49045534270 must finish Playwright and Pages deployment before this checkpoint is considered fully green.
+
+
+## 2026-12-13 — local data-change history panel
+
+- Added a worksheet change-history panel with timestamps and summaries (changed row/column/metadata counts, schema/order changes, dataset replacement) in all eight locales. It lists undoable and redoable changes and does not copy cell values into the summary.
+- The history is still session-local and bounded to 30 undo transitions. A persistent, detailed before/after audit log is not complete.
+- The latest head requires a fresh full CI run, including Playwright and Pages deploy.
