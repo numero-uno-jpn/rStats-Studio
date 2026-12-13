@@ -1456,7 +1456,7 @@ function formatCoxphSummary(fit, localeCode, confLevel = 0.95) {
   const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 3 });
   const fmt = (value) => Number.isFinite(value) ? nf.format(value) : '—';
   const levelLabel = nf.format(confLevel * 100) + '%';
-  const header = [t('variable'), t('coefficient'), t('hazardRatio'), t('lowerCI') + ' (' + levelLabel + ')', t('upperCI') + ' (' + levelLabel + ')', t('p')].join('  |  ');
+  const header = [t('variable'), t('coefficient'), t('hazardRatio'), t('coxLowerCI') + ' (' + levelLabel + ')', t('coxUpperCI') + ' (' + levelLabel + ')', t('p')].join('  |  ');
   const rows = (fit.coefNames || []).map((name, i) => [name, fmt(fit.coefficients[i]), fmt(Math.exp(fit.coefficients[i])), fmt(fit.lower[i]), fmt(fit.upper[i]), fmt(fit.pValue[i])].join('  |  '));
   return [t('coxSummary'), t('records') + ': ' + fit.n + '  |  ' + t('events') + ': ' + fit.nevent, header, ...rows, ...(fit.warnings?.length ? ['', ...fit.warnings] : [])].join('\n');
 }
