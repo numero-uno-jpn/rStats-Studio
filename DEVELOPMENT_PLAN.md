@@ -890,3 +890,12 @@ The fit uses rStats.js `coxph()` and forest data uses `coxphForestData()`. A ded
 CI run `48923848603` passed Node tests, production build, all 32 Playwright tests, Pages artifact upload, and deployment (build job `150469384010`, deploy job `150469770203`).
 
 **Next:** add proportional-hazards assumption diagnostics with `cox.zph()` and residual plots from the same fitted model.
+
+
+## Phase 6 first slice — analysis provenance — 2026-12-13
+
+- Implemented persistent provenance on each Notebook analysis record: dataset ID, input revision, result revision, options, dependencies, execution timestamp, rStats.js name/version, Studio version, and execution locale.
+- Results panel now shows the engine and Studio versions, input dataset revision, execution timestamp, and saved locale. JSON download includes the structured record and provenance; copy continues to copy localized formatted output.
+- Added a dependency-version synchronization test so the displayed rStats.js version cannot silently drift from package.json.
+- Remaining Phase 6 work: project-level schema/versioned persistence and complete portable snapshots; deterministic seed capture where stochastic APIs are used; compare saved result with current-engine rerun; richer result comparison/navigation; CSV/TSV/SVG/PNG/PDF exports and output fidelity checks.
+- The provenance checkpoint is a first slice, not completion of Phase 6 or a release claim.
