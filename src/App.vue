@@ -39,6 +39,7 @@ import { runNonparametricAnalysis } from './services/nonparametric-analysis.js';
 import { createAnalysisExport } from './services/analysis-export.js';
 import { createAnalysisInputSnapshot } from './services/analysis-input-snapshot.js';
 import { compareAnalysisResults } from './services/analysis-comparison.js';
+import { createAnalysisSeed, isValidAnalysisSeed } from './services/analysis-seed.js';
 import { createProjectSnapshot, parseProjectSnapshot } from './services/project-file.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 import { duplicateNotebookBlock as duplicateBlock, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
@@ -1636,10 +1637,13 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         ...(fixed.gamma === undefined ? {} : { gamma:fixed.gamma }), ...(fixed.phi === undefined ? {} : { phi:fixed.phi }) };
       const fit = timeSeriesApi.ets(values, options);
       const npaths = getOption('etsNpaths') === '' ? undefined : Number(getOption('etsNpaths'));
-      const seed = getOption('etsSeed') === '' ? undefined : Number(getOption('etsSeed'));
-      if ((npaths !== undefined && (!Number.isInteger(npaths) || npaths < 1)) || (seed !== undefined && !Number.isInteger(seed))) throw new Error(t('etsInvalidSimulationOptions'));
-      const forecastOptions = { h:horizon, level:[level], biasadj:getOption('etsForecastBiasAdj'),
-        ...(npaths === undefined ? {} : { npaths }), ...(seed === undefined ? {} : { seed }) };
+      const requestedSeed = getOption('etsSeed') === '' ? undefined : Number(getOption('etsSeed'));
+      if ((npaths !== undefined && (!Number.isInteger(npaths) || npaths < 1))
+        || (requestedSeed !== undefined && !isValidAnalysisSeed(requestedSeed))) throw new Error(t('etsInvalidSimulationOptions'));
+      const seed = requestedSeed ?? createAnalysisSeed();
+      executionOptions.etsSeed = String(seed);
+      const forecastOptions = { h:horizon, level:[level], biasadj:getOption('etsForecastBiasAdj'), seed,
+        ...(npaths === undefined ? {} : { npaths }) };
       const forecast = timeSeriesApi.forecastEts(fit, forecastOptions);
       const diagnosticLag = Math.min(24, values.length - 1);
       const diagnostics = {
@@ -1652,6 +1656,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const plotData = plotApi.forecastPlotData(values, forecast, { start:1, frequency });
       const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
       result = { kind:'ets', values:fit, forecast, plotData, diagnostics, orderName,
+        randomness: { seed, seedProvided: true, simulationUsed: forecast.variance === undefined, generator: 'rStats.js' },
         formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, formatEtsSummary(fit, forecast, code, orderName)])) };
     } else if (executionSection === 'stationarity') {
       const valueVariable=executionDataset.variables.find((v)=>v.id===getOption('stationValueVariable'));
@@ -1906,13 +1911,17 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       if (initialWindow<minimumWindow || (selectedMethods.includes('stlf')&&frequency<=1) || (selectedMethods.includes('hw')&&frequency<=1) ||
         (selectedMethods.includes('tslm')&&getOption('forecastCompareTslmSeason')&&frequency<=1)) throw new Error(t('forecastCompareInvalidOptions'));
       const etsEnabled=selectedMethods.includes('ets');
+      if (etsEnabled && etsSeedValue === undefined) {
+        etsSeedValue = createAnalysisSeed();
+        executionOptions.etsSeed = String(etsSeedValue);
+      }
       const etsModelCode=String(getOption('etsModel')).toUpperCase();
       const etsLambdaValue=getOption('etsLambda')===''?undefined:Number(getOption('etsLambda'));
       const etsNmseValue=Number(getOption('etsNmse'));
       const etsFixed={alpha:getOption('etsAlpha')===''?undefined:Number(getOption('etsAlpha')),beta:getOption('etsBeta')===''?undefined:Number(getOption('etsBeta')),
         gamma:getOption('etsGamma')===''?undefined:Number(getOption('etsGamma')),phi:getOption('etsPhi')===''?undefined:Number(getOption('etsPhi'))};
       const etsNpathsValue=getOption('etsNpaths')===''?undefined:Number(getOption('etsNpaths'));
-      const etsSeedValue=getOption('etsSeed')===''?undefined:Number(getOption('etsSeed'));
+      let etsSeedValue=getOption('etsSeed')===''?undefined:Number(getOption('etsSeed'));
       const usesArima=selectedMethods.some(id=>id==='arima'||id==='auto-arima');
       const fixedArimaOrders=[getOption('arimaP'),getOption('arimaD'),getOption('arimaQ'),getOption('arimaSeasonalP'),getOption('arimaSeasonalD'),getOption('arimaSeasonalQ')].map(Number);
       const autoArimaNumbers=[getOption('arimaNmodels'),getOption('arimaMaxP'),getOption('arimaMaxQ'),getOption('arimaMaxSeasonalP'),getOption('arimaMaxSeasonalQ'),getOption('arimaMaxOrder'),getOption('arimaMaxD'),getOption('arimaMaxSeasonalD'),
@@ -1954,7 +1963,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         !Number.isInteger(etsNmseValue)||etsNmseValue<1||etsNmseValue>30||
         Object.values(etsFixed).some(v=>v!==undefined&&!Number.isFinite(v))||
         (etsNpathsValue!==undefined&&(!Number.isInteger(etsNpathsValue)||etsNpathsValue<1))||
-        (etsSeedValue!==undefined&&!Number.isInteger(etsSeedValue)))) throw new Error(t('etsInvalidForecastOptions'));
+        (etsSeedValue!==undefined&&!isValidAnalysisSeed(etsSeedValue)))) throw new Error(t('etsInvalidForecastOptions'));
       const sesAlphaText=String(getOption('forecastCompareSesAlpha')).trim();
       const sesAlpha=sesAlphaText===''?undefined:Number(sesAlphaText);
       if (sesAlpha!==undefined&&(!Number.isFinite(sesAlpha)||sesAlpha<0||sesAlpha>1)) throw new Error(t('forecastCompareInvalidOptions'));
@@ -2061,6 +2070,12 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         });
       }
       const methods=methodRuns.map(({errors,initialFit,...method})=>method);
+      const etsRun=methods.find((method)=>method.id==='ets');
+      const randomness=etsEnabled?{
+        seed:etsSeedValue,seedProvided:true,
+        simulationUsed:Boolean(etsRun?.forecast&&etsRun.forecast.variance===undefined),
+        generator:'rStats.js',
+      }:null;
       const orderName=orderVariable?(orderVariable.label||orderVariable.name):t('arimaWorksheetOrder');
       const formattedByLocale=Object.fromEntries(supportedLocales.map(({code})=>{
         const tr=createTranslator(code),nf=new Intl.NumberFormat(code,{maximumFractionDigits:4});
@@ -2075,7 +2090,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         return [code,lines.join('\n')];
       }));
       result={kind:'forecast-comparison',values:methods,methods,frequency,horizon,initialWindow,level,reference:getOption('forecastCompareReference'),
-        alternative,power,orderName,formattedByLocale};
+        alternative,power,orderName,randomness,formattedByLocale};
     } else if (executionSection === 'arima') {
       const valueVariable = executionDataset.variables.find((v) => v.id === getOption('arimaValueVariable'));
       const orderVariable = executionDataset.variables.find((v) => v.id === getOption('arimaOrderVariable'));
@@ -3091,7 +3106,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
               <div class="form-field"><label for="fc-ets-gamma">gamma ({{ t('etsOptionalFixed') }})</label><input id="fc-ets-gamma" v-model="etsGamma" type="number" min="0" max="1" step="any"></div>
               <div class="form-field"><label for="fc-ets-phi">phi ({{ t('etsOptionalFixed') }})</label><input id="fc-ets-phi" v-model="etsPhi" type="number" min="0" max="1" step="any"></div>
               <div class="form-field"><label for="fc-ets-npaths">{{ t('etsSimulationPaths') }}</label><input id="fc-ets-npaths" v-model="etsNpaths" type="number" min="1" step="1"></div>
-              <div class="form-field"><label for="fc-ets-seed">{{ t('etsRandomSeed') }}</label><input id="fc-ets-seed" v-model="etsSeed" type="number" step="1"></div>
+              <div class="form-field"><label for="fc-ets-seed">{{ t('etsRandomSeed') }}</label><input id="fc-ets-seed" v-model="etsSeed" type="number" step="1" min="-2147483647" max="2147483647"></div>
             </div>
             <label class="checkbox-field"><input v-model="etsAdditiveOnly" type="checkbox"> {{ t('etsAdditiveOnly') }}</label>
             <label class="checkbox-field"><input v-model="etsAllowMultiplicativeTrend" type="checkbox"> {{ t('etsAllowMultiplicativeTrend') }}</label>
@@ -3148,7 +3163,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <label class="checkbox-field"><input v-model="etsAllowMultiplicativeTrend" type="checkbox"> {{ t('etsAllowMultiplicativeTrend') }}</label>
           <label class="checkbox-field"><input v-model="etsRestrict" type="checkbox"> {{ t('etsRestrictModels') }}</label>
           <div class="form-field"><label for="ets-npaths">{{ t('etsSimulationPaths') }}</label><input id="ets-npaths" v-model="etsNpaths" type="number" min="1" step="1" :placeholder="t('etsEngineDefault')"></div>
-          <div class="form-field"><label for="ets-seed">{{ t('etsRandomSeed') }}</label><input id="ets-seed" v-model="etsSeed" type="number" step="1" :placeholder="t('etsOptional')"></div>
+          <div class="form-field"><label for="ets-seed">{{ t('etsRandomSeed') }}</label><input id="ets-seed" v-model="etsSeed" type="number" step="1" min="-2147483647" max="2147483647" :placeholder="t('etsOptional')"></div>
           <label class="checkbox-field"><input v-model="etsForecastBiasAdj" type="checkbox"> {{ t('etsForecastBiasAdj') }}</label>
           <p class="form-hint">{{ t('etsHint') }}</p>
           <button type="button" class="secondary-button" @click="loadEtsExample">{{ t('etsLoadExample') }}</button>
