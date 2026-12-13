@@ -1660,6 +1660,16 @@ function buildGlmFormula() {
     }).filter(Boolean);
   glmFormula.value = keyFor(response.id) + ' ~ ' + (terms.length ? terms.join(' + ') : '1');
 }
+function buildCalibrationPlotData(predicted, observed, descriptiveApi) {
+  const points = predicted.map((x, index) => ({ x, y: observed[index], row: index + 1 }))
+    .filter((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
+  let smooth = [];
+  if (points.length >= 2 && new Set(points.map((point) => point.x)).size >= 2) {
+    const fitted = descriptiveApi.lowess(points.map((point) => point.x), points.map((point) => point.y), { f: 2 / 3 });
+    smooth = fitted.x.map((x, index) => ({ x, y: fitted.y[index] }));
+  }
+  return { points, smooth };
+}
 function formatGlmSummary(fit, summary, localeCode) {
   const t = createTranslator(localeCode);
   const nf = new Intl.NumberFormat(localeCode, { maximumFractionDigits: 4 });
@@ -2057,7 +2067,8 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         const values = rs.lm(formula, data, lmOptions);
         const confidenceInterval = api.tests.confint(values, { level: confidenceLevel });
         const plotApi = await loadRStatsPlot();
-        result = { kind: 'regression', values, formula, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
+        const calibration = buildCalibrationPlotData(values.fittedValues, values.rows.map((rowIndex) => Number(executionDataset.rows[rowIndex]?.[outcome.name])), rs.descriptive);
+        result = { kind: 'regression', values, formula, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), calibrationData: calibration.points, calibrationSmooth: calibration.smooth, detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
       }
     } else if (executionSection === 'ets') {
       const valueVariable = executionDataset.variables.find((v) => v.id === getOption('etsValueVariable'));
@@ -3020,7 +3031,8 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
           anova = api.tests.glmAnova(fit, anovaOptions);
         } catch (error) { anovaError = error.message || String(error); }
       }
-      result = { kind: 'glm', values: summary, fit, confint, confintError, anova, anovaError, formatted: formatGlmSummary(fit, summary, locale.value) };
+      const calibration = buildCalibrationPlotData(fit.fittedValues, fit.y, rs.descriptive);
+      result = { kind: 'glm', values: summary, fit, confint, confintError, anova, anovaError, calibrationData: calibration.points, calibrationSmooth: calibration.smooth, formatted: formatGlmSummary(fit, summary, locale.value) };
     } else if (executionSection === 'cuminc') {
       const time = executionDataset.variables.find((variable) => variable.id === getOption('cumincTimeVariable'));
       const status = executionDataset.variables.find((variable) => variable.id === getOption('cumincStatusVariable'));
