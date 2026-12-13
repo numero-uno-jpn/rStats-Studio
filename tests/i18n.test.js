@@ -24,6 +24,7 @@ const requiredUiKeys = [
   'multivariateMinkowskiP', 'multivariateLinkage', 'multivariateClusters', 'multivariateHeight', 'multivariateMembers',
   'multivariateLabelVariable', 'multivariateHang', 'multivariateDiag', 'multivariateUpper', 'multivariateCompleteCaseHint',
   'multivariateClusterLabel', 'multivariatePlotLabel', 'multivariateSilhouette', 'multivariateSilhouetteLabel', 'multivariateSilhouetteSummary', 'multivariateSilhouetteUnavailable',
+  'multivariateKmeans', 'multivariateKmeansCenters', 'multivariateKmeansAlgorithm', 'multivariateKmeansIterMax', 'multivariateKmeansNstart', 'multivariateSeed', 'multivariateSeedHint',
   'qualityControlSizePositiveInteger',
 ];
 
