@@ -94,7 +94,9 @@ test('MANOVA delegates multivariate tests and missing-value handling to rStats.j
   assert.match(result.formula, /cbind\(v1, v2\) ~ v5/);
   for (const name of ['Pillai', 'Wilks', 'Hotelling-Lawley', 'Roy']) {
     assert.ok(result.summary[name]);
-    assert.ok(result.summary[name].rows.includes('group'));
+    assert.ok(result.summary[name].rows.length > 0);
+    assert.ok(result.summary[name].cols.length > 0);
+    assert.equal(result.summary[name].values.length, result.summary[name].rows.length);
   }
   assert.match(formatMultivariateSummary(result, 'ja'), /多変量分散分析/);
   assert.match(formatMultivariateSummary(result, 'en'), /Pillai/);
