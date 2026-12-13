@@ -210,6 +210,40 @@ test('analysis results preserve native localized rStats.js formatter output', as
 });
 
 
+test('one-way ANOVA defaults to Welch and exposes Games–Howell and Tukey options', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('#locale-select').selectOption('en');
+  await page.locator('.sidebar').getByRole('button', { name: 'ANOVA' }).click();
+
+  const variance = page.locator('#anova-variance');
+  const postHoc = page.locator('#anova-posthoc');
+  await expect(variance).toHaveValue('false');
+  await expect(postHoc).toHaveValue('games-howell');
+  await expect(page.locator('.options-card')).toContainText('Welch ANOVA does not assume equal variances');
+
+  await page.locator('.run-button').click();
+  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.ttest-info-panel')).toContainText('Games–Howell');
+  const panels = page.locator('.distribution-fit-panel');
+  await expect(panels).toHaveCount(2);
+  await expect(panels.nth(0).locator('tbody tr')).toHaveCount(2);
+  await expect(panels.nth(1).locator('tbody tr')).toHaveCount(1);
+
+  await variance.selectOption('true');
+  await postHoc.selectOption('tukey');
+  await expect(postHoc).toHaveValue('tukey');
+  await variance.selectOption('false');
+  await expect(postHoc).toHaveValue('games-howell');
+
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(page.locator('label[for="anova-variance"]')).toContainText('分散モデル');
+  await expect(page.locator('label[for="anova-posthoc"]')).toContainText('多重比較');
+  await page.locator('.run-button').click();
+  await expect(page.locator('.ttest-info-panel')).toContainText('Games–Howell法');
+  await expect(page.locator('.distribution-fit-panel').first()).toContainText('群別要約');
+  await expect(page.locator('.distribution-fit-panel').nth(1)).toContainText('群間の多重比較');
+});
+
 test('linear regression renders rStats.js diagnostic plot-data panels', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('linear model');
