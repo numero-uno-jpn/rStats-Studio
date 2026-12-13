@@ -1988,6 +1988,36 @@ test('current-engine comparison creates a new block and leaves the saved result 
 });
 
 
+
+test('ordinal logistic regression renders rStats.js category probability curves and replays', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('linear model');
+  await page.locator('.sidebar').getByRole('button', { name: 'Regression', exact: true }).click();
+  await page.locator('#regression-model-type').selectOption('ordinal');
+  await page.locator('#ordinal-response').selectOption('group');
+  await page.locator('#ordinal-predictors').selectOption(['age','score']);
+  await page.locator('#ordinal-method').selectOption('logistic');
+  await page.locator('#ordinal-plot-variable').selectOption('age');
+  await page.locator('#ordinal-plot-n').fill('21');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const panel = page.locator('.ordinal-regression-results');
+  await expect(panel).toBeVisible({ timeout: 30000 });
+  await expect(panel.locator('.multivariate-plot svg')).toBeVisible();
+  await expect(panel.locator('.manova-table tbody tr').first()).toBeVisible();
+  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  expect(record.options.regressionModelType).toBe('ordinal');
+  expect(record.options.ordinalResponseVariable).toBe('group');
+  expect(record.options.ordinalMethod).toBe('logistic');
+  expect(record.result.kind).toBe('ordinal-regression');
+  expect(record.result.fit.model.responseLevels.length).toBeGreaterThanOrEqual(2);
+  expect(record.result.plotData.layers.curves.length).toBeGreaterThan(0);
+  const original = record.result.plotData.layers.curves;
+  await page.locator('.notebook-inspector').getByRole('button', { name: 'Rerun this block' }).click();
+  await expectNotebookLatest(page.locator('.notebook-inspector'));
+  const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  expect(replay.result.plotData.layers.curves).toEqual(original);
+});
+
 test('simple regression renders coefficient inference and fit statistics', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('linear model');
