@@ -665,6 +665,7 @@ test('survival analysis fits Kaplan–Meier curves and renders confidence bands 
   await expect(page.locator('#survival-time-variable')).toHaveValue('followup');
   await expect(page.locator('#survival-status-variable')).toHaveValue('event');
   await expect(page.locator('#survival-group-variable')).toHaveValue('group');
+  await expect(page.locator('#survival-rho')).toHaveValue('0');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const results = page.locator('.rstats-formatted-output');
   await expect(results).toContainText('Survival fit summary', { timeout: 15000 });
@@ -678,6 +679,15 @@ test('survival analysis fits Kaplan–Meier curves and renders confidence bands 
   await expect(summary.locator('tbody tr')).toHaveCount(2);
   await expect(summary).toContainText('Median');
   await expect(summary).toContainText('Restricted mean');
+  const comparison = plot.locator('.survival-comparison');
+  await expect(comparison).toBeVisible();
+  await expect(comparison.locator('.survival-comparison-table tbody tr')).toHaveCount(2);
+  await expect(comparison).toContainText('Log-rank test');
+  await expect(comparison).toContainText('Chi-square');
+  await page.locator('#survival-rho').fill('1');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Survival fit summary', { timeout: 15000 });
+  await expect(comparison).toContainText('Peto–Peto modified Gehan–Wilcoxon test');
   await page.locator('#locale-select').selectOption('ja');
   await expect(plot).toContainText('リスク集合');
   await expect(plot.locator('.survival-summary-table tbody tr')).toHaveCount(2);
@@ -728,14 +738,16 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await page.getByRole('searchbox').fill('kaplan meier');
   await page.locator('.sidebar').getByRole('button', { name: 'Survival analysis' }).click();
   await page.locator('#survival-function').selectOption('event');
+  await page.locator('#survival-rho').fill('1');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Survival fit summary', { timeout: 15000 });
   await expect.poll(() => page.evaluate(() => {
     const records = JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]');
-    return records[0]?.options?.survivalFun;
-  })).toBe('event');
+    return records[0]?.options?.survivalFun + ':' + records[0]?.options?.survivalRho;
+  })).toBe('event:1');
   await page.reload();
   await expect(page.locator('#survival-function')).toHaveValue('event');
+  await expect(page.locator('#survival-rho')).toHaveValue('1');
 
   await page.getByRole('searchbox').fill('cox regression');
   await page.locator('.sidebar').getByRole('button', { name: 'Cox proportional hazards' }).click();
