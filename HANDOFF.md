@@ -1958,3 +1958,26 @@ Next:
 3. Implement adjusted survival curves from Cox fits if the existing UI does not yet expose `survfitCoxph`.
 4. Verify result export, Notebook replay, stale/fixed behavior and all eight locales for the survival family.
 5. Then continue GLM structured-result and option/replay audit.
+
+
+## Handoff — 2026-12-13: Cox-adjusted survival curves
+
+The grouped Kaplan–Meier comparison feature is in place. Current additional work integrates Cox-adjusted survival curves.
+
+- For Cox formula fits supported by rStats.js, Studio calls `api.tests.survfitCoxph(fit, { confInt: confLevel })`.
+- The current first iteration uses the engine's default covariate-mean profile (one adjusted curve).
+- Engine-returned survival, lower/upper confidence limits, event/censor/risk counts, median and warnings are reshaped into the existing survival plotting contract. This is presentation mapping only; no statistical values are computed by Studio.
+- Cox formulas with `strata()`, `cluster()`, or counting-process `Surv(start, stop, event)` terms show an explicit unsupported notice; the Cox fit, forest plot and PH diagnostics remain available.
+- The adjusted curve inherits the Cox confidence level; its median and limits are included in copied/formatted result text.
+- All new labels/errors are translated in eight locales. E2E coverage checks unsupported default stratified formula, then removes `strata()` and verifies the adjusted curve and Japanese label.
+
+Engine contract was checked in rStats.js `src/models/survfitCoxph.ts`: formula fit form supports right-censored Cox fits without strata/clusters/counting-process data; `newdata` can be added later for multiple profiles. The plot adapter in Studio only reshapes returned arrays.
+
+Current code checkpoint before the progress/handoff updates: `4fb2b8d4647cab330aea5face4fc52e1165e7609`; CI is pending. The previous group-comparison checkpoint passed Push and PR workflows (including Playwright).
+
+Next:
+1. Verify CI for Cox-adjusted curves.
+2. Add user-editable `newdata` profiles for `survfitCoxph` (one curve per profile).
+3. Expose the remaining supported `survfit` options in the GUI: estimator type, cumulative-hazard estimator, robust variance, restricted-mean limit, confidence transformation/level, and time scale. Ensure all values are saved/restored in Notebook.
+4. Do not add stratified log-rank controls unless the rStats.js `survdiff` API supports them; current `SurvdiffOptions` contains only `rho`.
+5. Continue GLM result/option/replay audit after survival coverage is complete.
