@@ -113,3 +113,14 @@ test('variable renames do not create false cell edits when audit uses worksheet 
   assert.ok(entry.changes.some((change) => change.type === 'variable-metadata' && change.field === 'name'));
   assert.equal(entry.changes.filter((change) => change.type === 'cell').length, 0);
 });
+
+
+test('explicit project replacement records descriptors without copying dataset rows', () => {
+  const replacement = { ...structuredClone(before), name: 'Imported project' };
+  const entry = createDatasetAuditEntry(before, replacement, { forceReplace: true, action: 'project-import' });
+  assert.deepEqual(entry.changes, [{
+    type: 'dataset-replaced',
+    before: { id: 'dataset-1', name: 'Study', revision: 4, rowCount: 2, columnCount: 2 },
+    after: { id: 'dataset-1', name: 'Imported project', revision: 4, rowCount: 2, columnCount: 2 },
+  }]);
+});
