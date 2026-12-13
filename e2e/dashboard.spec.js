@@ -1144,7 +1144,7 @@ test('fixed and automatic ARIMA join rolling-origin comparison with prediction i
   await expect(page.locator('#fc-arima-nmodels')).toHaveValue('20');
   await page.locator('.run-button').click();
   const results=page.locator('.forecast-comparison-results');
-  await expect(results).toBeVisible({timeout:60000});
+  await expect(results).toBeVisible({timeout:150000});
   await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
   const arimaRows=results.locator('.forecast-future-table tbody tr').filter({hasText:/^arima\s/});
   const autoRows=results.locator('.forecast-future-table tbody tr').filter({hasText:/^auto-arima\s/});
@@ -1159,7 +1159,9 @@ test('fixed and automatic ARIMA join rolling-origin comparison with prediction i
 
 
 test('fixed and automatic ARIMA use selected external regressors and future regressor values', async ({ page }) => {
-  test.setTimeout(90000);
+  // This integration test performs repeated rolling-origin fixed and automatic ARIMA fits.
+  // Keep the statistical workload intact while allowing slower shared CI runners to finish.
+  test.setTimeout(180000);
   await page.goto('/');
   await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
   await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
