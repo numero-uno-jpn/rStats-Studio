@@ -1485,9 +1485,7 @@ test('current-engine comparison creates a new block and leaves the saved result 
   const records = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook')));
   const saved = records.find((record) => record.id === original.id);
   const comparison = records.find((record) => record.comparisonOf === original.id);
-  expect(saved.result).toEqual(original.result);
-  expect(saved.updatedAt).toBe(original.updatedAt);
-  expect(saved.inputSnapshot).toEqual(original.inputSnapshot);
+  expect(saved).toEqual(original);
   expect(comparison).toBeTruthy();
   expect(comparison.fixed).toBe(true);
   expect(comparison.inputSnapshot.dataset.rows).toEqual(original.inputSnapshot.dataset.rows);
