@@ -2677,7 +2677,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
           const timesText = String(getOption('coxSurvivalTimes') || '').trim();
           let requestedTimes;
           if (timesText) {
-            const tokens = timesText.split(/[,;\\s]+/).filter(Boolean);
+            const tokens = timesText.split(/[,;\s]+/).filter(Boolean);
             requestedTimes = tokens.map(Number);
             if (!requestedTimes.length || requestedTimes.some((value) => !Number.isFinite(value) || value < 0)) throw new Error(t('coxSurvivalTimesInvalid'));
           }
