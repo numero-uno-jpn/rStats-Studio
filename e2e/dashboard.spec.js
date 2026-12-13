@@ -780,7 +780,7 @@ test('competing risks displays cumulative incidence and Gray tests', async ({ pa
   await page.locator('#cuminc-times').fill('0, 1');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Cumulative incidence by cause and group', { timeout: 15000 });
-  await expect(page.locator('.survival-plot-host svg')).toBeVisible();
+  await expect(page.locator('.survival-plot-host > svg').first()).toBeVisible();
   await expect(page.locator('.cuminc-result-details')).toContainText('Gray tests');
   await expect(page.locator('.cuminc-result-details')).toContainText('Cumulative incidence at requested times');
   await expect(page.locator('.cuminc-result-details')).toContainText('Variance at requested times');
