@@ -24,6 +24,7 @@ const requiredUiKeys = [
   'multivariateMinkowskiP', 'multivariateLinkage', 'multivariateClusters', 'multivariateHeight', 'multivariateMembers',
   'multivariateLabelVariable', 'multivariateHang', 'multivariateDiag', 'multivariateUpper', 'multivariateCompleteCaseHint',
   'multivariateClusterLabel', 'multivariatePlotLabel', 'multivariateSilhouette', 'multivariateSilhouetteLabel', 'multivariateSilhouetteSummary', 'multivariateSilhouetteUnavailable',
+  'qualityControlSizePositiveInteger',
 ];
 
 test('all eight rStats.js locales have the required Studio UI translations', () => {
