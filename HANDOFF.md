@@ -1370,3 +1370,12 @@ The requested audit is complete. Do not restart the baseline audit.
 - Latest CI run 49045534270 is in progress on head `6f15be09f37200acf866ce255e97f1d86941d8a9`; npm test/build/browser/Pages results must be checked before considering the implementation fully validated.
 - PR #1 body was refreshed to describe the implemented Notebook, dependency-aware recalculation, fixed/live mode, and undo/redo. PR remains Draft/open/unmerged.
 - Remaining: visible data-change audit log; decide on persistence of undo history; additional race/failure/reload tests; more exhaustive dependency metadata for weights/strata/clusters/transforms. Unknown/formula-driven sections remain dataset-wide by design.
+
+
+## Local data-change history panel — 2026-12-13
+
+- Added a visible local change-history panel to the worksheet workspace. It shows timestamps and non-sensitive summaries for the most recent undoable and redoable changes: changed row/column/metadata counts, schema/order changes, and dataset replacement. It deliberately does not duplicate cell values into the audit summary.
+- Rapid worksheet edit transactions merge changed row/column/metadata identifiers into one summary; the panel is localized in all eight supported languages.
+- The audit summary is session-local and bounded by the 30-transition undo history. It is not yet a persistent, full before/after audit log; project-level persistence and detailed value diffs remain open.
+- Latest code commits for this slice: history summary capture 75ef5f134347b276e2e859064d6dc1de1d627f68; summary union 5b3aec48eb98872023f0ff5d2f680e71ac60c266; panel UI a536b2a2768181371b0de3b1a28567c93bcdeee8; audit-panel E2E 1952db417b3102325f1983bc9dfabb802069ecf5; accessible close control 4af5039c42da2525998e788333e3f0733182bb1e.
+- CI run 49045979493 was in progress on the panel implementation head before subsequent changes. Verify a full new-head run including Playwright and Pages deploy; do not infer full success from earlier npm/build steps.
