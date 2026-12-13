@@ -1865,3 +1865,18 @@ Do not merge PR #1 or push to `main`.
 - Pull Request workflow 49097288353: Node tests, production build and Playwright suite succeeded.
 - PR #1 remains Draft/open/unmerged; main remains untouched.
 - Next: audit the remaining nonparametric GUI options against the rStats.js API, then expose the remaining linear-model options (weights, naAction, factor contrasts/levels) through GUI controls or formula syntax and test their notebook replay.
+
+
+## Phase 2.6 — advanced linear-model options (2026-12-13)
+
+- Exposed the `lm` weights option through a numeric continuous-variable selector; the selected worksheet variable is translated to the internal `vN` alias expected by the formula data frame.
+- Exposed `naAction` choices `omit`, `exclude`, and `fail`.
+- Added per-factor contrast selection for `contr.treatment`, `contr.sum`, and `contr.helmert`, plus comma-separated factor-level ordering. Empty and duplicate level entries are rejected before fitting.
+- Advanced settings are captured in the Notebook option snapshot and passed to rStats.js `lm` without reimplementing model fitting.
+- Added eight-language labels/help for the new controls and browser coverage for weighted multi-predictor factor regression, missing-value action, contrast and level order.
+- Fixed an i18n parse issue caused by apostrophes in single-quoted locale strings; all locale files now parse in CI.
+- Final code head: a1e734302006f5a445178fbe7b09bdbceda6a817.
+- Push workflow 49098135754: Node tests, production build, Playwright suite, Pages artifact and GitHub Pages deployment succeeded.
+- Pull Request workflow 49098139890: Node tests, production build and Playwright suite succeeded.
+- PR #1 remains Draft/open/unmerged; main remains untouched.
+- Next: add targeted regression tests for weights and `naAction` with real missing observations, then review whether factor level/contrast settings are validated against formula terms. Continue auditing other analysis families for structured result presentation and replay completeness.
