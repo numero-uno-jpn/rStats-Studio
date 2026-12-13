@@ -142,14 +142,14 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
 
 export function formatMultivariateSummary(result, locale = 'en') {
   const messages = {
-    en: ['Principal component analysis', 'Hierarchical clustering', 'Complete observations', 'Variables', 'Rows excluded for missing or invalid values', 'Component standard deviations', 'Linkage method', 'Distance method', 'Cluster membership'],
-    ja: ['主成分分析', '階層的クラスター分析', '完全観測数', '変数', '欠損値または無効値により除外された行', '主成分の標準偏差', '結合法', '距離尺度', 'クラスター所属'],
-    zh: ['主成分分析', '层次聚类分析', '完整观测数', '变量', '因缺失或无效值而排除的行', '主成分标准差', '连接方法', '距离方法', '聚类归属'],
-    ko: ['주성분 분석', '계층적 군집 분석', '완전 관측치', '변수', '결측 또는 유효하지 않은 값으로 제외된 행', '주성분 표준편차', '연결 방법', '거리 방법', '군집 소속'],
-    es: ['Análisis de componentes principales', 'Agrupamiento jerárquico', 'Observaciones completas', 'Variables', 'Filas excluidas por valores ausentes o no válidos', 'Desviaciones estándar de componentes', 'Método de enlace', 'Método de distancia', 'Pertenencia al grupo'],
-    de: ['Hauptkomponentenanalyse', 'Hierarchische Clusteranalyse', 'Vollständige Beobachtungen', 'Variablen', 'Wegen fehlender oder ungültiger Werte ausgeschlossene Zeilen', 'Standardabweichungen der Komponenten', 'Verknüpfungsmethode', 'Distanzmethode', 'Clusterzugehörigkeit'],
-    fr: ['Analyse en composantes principales', 'Classification hiérarchique', 'Observations complètes', 'Variables', 'Lignes exclues pour valeurs manquantes ou invalides', 'Écarts-types des composantes', 'Méthode de liaison', 'Méthode de distance', 'Appartenance aux groupes'],
-    'pt-BR': ['Análise de componentes principais', 'Agrupamento hierárquico', 'Observações completas', 'Variáveis', 'Linhas excluídas por valores ausentes ou inválidos', 'Desvios-padrão dos componentes', 'Método de ligação', 'Método de distância', 'Atribuição de cluster'],
+    en: ['Principal component analysis', 'Hierarchical clustering', 'Complete observations', 'Variables', 'Rows excluded for missing or invalid values', 'Component standard deviations', 'Linkage method', 'Distance method', 'Cluster membership', 'Average silhouette width',
+    ja: ['主成分分析', '階層的クラスター分析', '完全観測数', '変数', '欠損値または無効値により除外された行', '主成分の標準偏差', '結合法', '距離尺度', 'クラスター所属', '平均シルエット幅',
+    zh: ['主成分分析', '层次聚类分析', '完整观测数', '变量', '因缺失或无效值而排除的行', '主成分标准差', '连接方法', '距离方法', '聚类归属', '平均轮廓宽度',
+    ko: ['주성분 분석', '계층적 군집 분석', '완전 관측치', '변수', '결측 또는 유효하지 않은 값으로 제외된 행', '주성분 표준편차', '연결 방법', '거리 방법', '군집 소속', '평균 실루엣 너비',
+    es: ['Análisis de componentes principales', 'Agrupamiento jerárquico', 'Observaciones completas', 'Variables', 'Filas excluidas por valores ausentes o no válidos', 'Desviaciones estándar de componentes', 'Método de enlace', 'Método de distancia', 'Pertenencia al grupo', 'Ancho medio de silueta',
+    de: ['Hauptkomponentenanalyse', 'Hierarchische Clusteranalyse', 'Vollständige Beobachtungen', 'Variablen', 'Wegen fehlender oder ungültiger Werte ausgeschlossene Zeilen', 'Standardabweichungen der Komponenten', 'Verknüpfungsmethode', 'Distanzmethode', 'Clusterzugehörigkeit', 'Mittlere Silhouettenbreite',
+    fr: ['Analyse en composantes principales', 'Classification hiérarchique', 'Observations complètes', 'Variables', 'Lignes exclues pour valeurs manquantes ou invalides', 'Écarts-types des composantes', 'Méthode de liaison', 'Méthode de distance', 'Appartenance aux groupes', 'Largeur moyenne de silhouette',
+    'pt-BR': ['Análise de componentes principais', 'Agrupamento hierárquico', 'Observações completas', 'Variáveis', 'Linhas excluídas por valores ausentes ou inválidos', 'Desvios-padrão dos componentes', 'Método de ligação', 'Método de distância', 'Atribuição de cluster', 'Largura média da silhueta',
   };
   const labels = messages[locale] || messages.en;
   const lines = [
@@ -166,6 +166,7 @@ export function formatMultivariateSummary(result, locale = 'en') {
     lines.push(labels[8] + ':');
     const names = result.partition.names || result.partition.values.map((_, index) => String(index + 1));
     result.partition.values.forEach((cluster, index) => lines.push('  ' + names[index] + ': ' + cluster));
+    if (result.silhouette) lines.push(labels[9] + ': ' + new Intl.NumberFormat(locale, { maximumFractionDigits: 5 }).format(result.silhouette.avgWidth));
   }
   return lines.join('\\n');
 }
