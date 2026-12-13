@@ -1341,3 +1341,17 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Removed temporary queue tracing/DOM attributes and the experimental stale watcher. Kept the compact Notebook status assertion and CI failure-context output.
 - Cleanup commit `c1769771aba6ad5abef297ccb6ce0375e3bddbfa`; PR CI `49052267153` passed, push build/browser job succeeded (Pages deploy was queued).
 - Next: Phase 2.3 one-way ANOVA using Welch `onewayTest` + Games–Howell by default; add equal-variance classical ANOVA + Tukey path, input-quality counts, group summaries, pairwise result table, reference tests, and translations for all six supported locales.
+
+## Phase 2.3 — Welch one-way ANOVA implementation slice — 2026-12-13
+
+- [x] Added focused adapter tests for one-way ANOVA input validation, missing/invalid outcomes and groups, per-group minimums, group summaries, and pairwise result extraction.
+- [x] Covered Welch as the default (varEqual:false) with Games–Howell post-hoc, explicit classical equal-variance mode with Tukey, and explicit no-post-hoc mode. Post-hoc is not silently suppressed based on the omnibus p-value.
+- [x] Added an integration test invoking the pinned rStats.js tests area and checking Welch F/p and Games–Howell p-values against independent reference calculations.
+- [x] Wired the ANOVA adapter into the analysis execution path and added GUI controls for variance model and post-hoc method. Tukey is only selectable for the equal-variance model; switching back to Welch automatically restores Games–Howell if Tukey had been selected.
+- [x] Added group-level n/mean/SD summaries, missing/invalid/excluded-row accounting, and pairwise comparison output alongside native rStats.js formatted output.
+- [x] Added Japanese, English, Simplified Chinese, Korean, Spanish, German, French, and Brazilian Portuguese translations for the new controls, explanations, sample information, and validation errors.
+- Implementation commits: adapter tests 17cdd2c5, fixture corrections a296de63, validation assertions 138f9854, independent reference test 59934c09, UI integration 735bceb2, eight-locale translations cb655049, Tukey/Welch transition guard ade4ac65.
+- Latest head: ade4ac6570ac9fbc87a03b20389afb7c3baa978b.
+- CI run 49063171842 was in progress at this checkpoint; npm test had not yet reported completion. Do not call this slice verified until Node tests, build, Playwright, and Pages artifact/deployment finish successfully.
+- Remaining in this phase: add Playwright coverage for Welch default, post-hoc selection, Tukey gating, and localized output; review ANOVA group summary calculations to ensure all statistical quantities are sourced from rStats.js rather than application-owned arithmetic; verify exact result formatting and pairwise orientation on real API output.
+- Next: inspect the current CI result first. Fix any unit/integration failures, then add the ANOVA E2E flow. Keep PR #1 Draft/open/unmerged; do not write to or merge main.
