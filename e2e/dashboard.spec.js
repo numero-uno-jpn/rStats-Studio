@@ -29,9 +29,26 @@ async function expectNotebookLatest(page, notebook) {
       }
       lastState = 'no status';
       return lastState;
-    }, { timeout: 30000 }).toBe('latest');
+    }, { timeout: 10000 }).toBe('latest');
   } catch (error) {
-    throw new Error(`${error.message}\nLast Notebook state: ${lastState}`);
+    const diagnostics = await page.evaluate(() => {
+      const workspace = document.querySelector('.workspace-card');
+      const block = document.querySelector('.notebook-block');
+      let stored = [];
+      try {
+        stored = JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]')
+          .map(({ id, datasetId, status, staleRevision, section, fixed }) => ({ id, datasetId, status, staleRevision, section, fixed }));
+      } catch { /* Ignore malformed optional cache. */ }
+      return {
+        currentDatasetId: workspace?.getAttribute('data-dataset-id') ?? null,
+        datasetRevision: workspace?.getAttribute('data-revision') ?? null,
+        recordDatasetId: block?.getAttribute('data-dataset-id') ?? null,
+        recordStatus: block?.getAttribute('data-record-status') ?? null,
+        staleRevision: block?.getAttribute('data-stale-revision') ?? null,
+        stored,
+      };
+    });
+    throw new Error(`${error.message}\nLast Notebook state: ${lastState}\nNotebook diagnostics: ${JSON.stringify(diagnostics)}`);
   }
 }
 
