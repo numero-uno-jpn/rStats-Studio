@@ -1478,3 +1478,14 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Not yet integrated into the Notebook UI or `runAnalysis`; no CI has run on these two new commits yet.
 - Latest service commit: `f0ea75b82d4de25bef437d146e49cdf0b5648a71`; comparison test commit: `0778ae69056cbd154ee41ca6555773cf00704800`.
 - Next: add immutable dataset override to `runAnalysis`, create a separate fixed comparison block from the source record's `inputSnapshot.dataset`, store `comparisonOf` and comparison metadata, and show localized differences. Never modify the original record.
+
+## Phase 6.4 — immutable current-engine comparison — implementation complete, CI pending
+
+- [x] Added recursive structured result comparison with exact numeric, absolute, relative, type, presence, and array-length differences. The UI displays a bounded difference table and total count.
+- [x] Added a comparison action for explicitly fixed Notebook results. Requiring a fixed source prevents the automatic recalculation queue from changing the historical source while it is being compared.
+- [x] Reruns use a structured clone of the source record's execution-time `inputSnapshot.dataset`, saved options, and saved locale. They do not use the current worksheet.
+- [x] Each comparison is a new fixed Notebook record with `comparisonOf`, comparison details, current engine/software provenance, and its own immutable input snapshot. The source record is not updated.
+- [x] Added all-eight-locale comparison labels and explanatory text, responsive comparison table styling, unit tests, Notebook metadata preservation tests, and a Playwright test asserting the entire original record remains unchanged.
+- Implementation head before this documentation commit: `01573f0776d0b49c4ef53f86262717775980721a`.
+- CI on earlier head `2d7e357a3a7a7dc68c9a31268ece63e30544c0dc` passed npm tests, API metadata validation, production build, and dist check; browser tests were cancelled by subsequent pushes. A fresh complete run is still required on the final head.
+- Next: inspect final CI results and repair any E2E failures. Then add export/navigation support for comparison records and extend engine-version migration coverage.

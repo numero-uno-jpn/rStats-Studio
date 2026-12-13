@@ -1667,3 +1667,15 @@ Do not merge PR #1 or push to `main`.
 - This is only the comparison engine; no Notebook UI integration or rerun flow exists yet.
 - Latest service commit: `f0ea75b82d4de25bef437d146e49cdf0b5648a71`; test commit: `0778ae69056cbd154ee41ca6555773cf00704800`. CI has not yet been run on these commits.
 - Next implementation: extend `runAnalysis` with an immutable `executionDatasetOverride` and saved-record options/locale. Add `compareNotebookBlock(record)`: require `record.inputSnapshot.dataset`, duplicate the original as a fixed comparison record with `comparisonOf: record.id`, open its section/options, and rerun against a structured clone of the snapshot. The source record must remain unchanged. Store comparison output on the duplicate and render a localized summary/difference table. Add E2E proving the original record's result/timestamp do not change.
+
+## Phase 6.4 — current-engine comparison — implementation checkpoint
+
+- Implemented `src/services/analysis-comparison.js` and its tests. It compares nested result objects/arrays and reports numeric absolute/relative differences, type/value changes, missing fields, and array-length changes. Difference detail is capped while the full count is retained.
+- Added a localized Notebook action to compare a fixed historical result against the currently installed rStats.js engine. The source must be fixed first so the background recalculation queue cannot overwrite it during comparison.
+- The rerun uses a structured clone of the source `inputSnapshot.dataset`, restores its saved options, and uses the saved locale. It is isolated from the live worksheet revision.
+- The comparison is stored as a separate fixed Notebook record. It includes `comparisonOf`, the structured comparison, current engine/software provenance, and a new input snapshot. The original record is not patched.
+- UI shows equivalence/difference status, total difference count, bounded paths, before/after values, absolute and relative numeric differences. Comparison labels and the prerequisite explanation cover all eight locales.
+- Tests added/updated: comparison service unit tests, Notebook comparison metadata allowlist test, and Playwright verification that the full original record remains unchanged and the comparison record contains the original input rows.
+- Implementation head before documentation commit: `01573f0776d0b49c4ef53f86262717775980721a`.
+- CI on earlier head `2d7e357a3a7a7dc68c9a31268ece63e30544c0dc` passed npm tests, API metadata checks, Vite build, and dist check. Browser tests were cancelled when later commits superseded the run; final-head Playwright validation remains outstanding.
+- Next: complete final-head CI, fix browser failures, then improve comparison exports/navigation and test cross-version project migration.

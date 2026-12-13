@@ -924,3 +924,18 @@ Phase 6.2 validation completed on 2026-12-13: push run `49073090917` passed unit
 Every new Notebook result must retain the exact data used to produce it. Capture the minimum dependency columns when dependency metadata is proven; capture the entire dataset for dataset-wide or uncertain analyses. Snapshot the selected options at execution start as well. Preserve row IDs/order, variable metadata, dataset ID/revision, and values. Never reconstruct a historical result's inputs from a later edited worksheet.
 
 Analysis JSON export should prefer this stored snapshot even when a block is stale. Project snapshots already serialize Notebook records, so the same data must survive project save/load. Current-engine comparison will use this immutable snapshot and create a separate comparison record; it must never overwrite the historical record.
+
+## Phase 6.4 — saved-result/current-engine comparison
+
+A user may compare a historical analysis only after explicitly fixing its Notebook result. This protects the source from the automatic recalculation queue and avoids silently changing the historical result. The comparison must:
+
+1. Validate that the source has a versioned execution-time input snapshot whose dataset ID/revision match the source record.
+2. Clone the snapshot dataset; never read the current worksheet for the rerun.
+3. Restore the exact saved analysis options and saved locale before execution.
+4. Run with an isolated dataset revision guard so unrelated live worksheet edits do not invalidate the comparison.
+5. Create a separate fixed Notebook record containing the source record ID, structured comparison, current engine/studio versions, and the exact input snapshot used for the rerun.
+6. Never patch the source record's result, options, provenance, or input snapshot.
+7. Compare structured result fields recursively and show total difference count, bounded detail, numeric absolute/relative deltas, missing fields, type changes, and array length changes.
+8. Localize the action, prerequisite explanation, and comparison summary in all currently supported locales.
+
+The comparison engine must remain deterministic and must not apply a tolerance unless a future feature explicitly exposes and records that tolerance. The original and comparison records must both survive local Notebook persistence and versioned project-file round trips.
