@@ -2598,7 +2598,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       if (!getOption('glmFormula').trim()) throw new Error(t('glmFormulaRequired'));
       const { data, keyFor: analysisKeyFor } = toAnalysisData(executionDataset);
       const startText = String(getOption('glmStart') || '').trim();
-      const start = startText ? startText.split(/[;,\\s]+/).filter(Boolean).map(Number) : undefined;
+      const start = startText ? startText.split(/[;,\s]+/).filter(Boolean).map(Number) : undefined;
       if (start && start.some((value) => !Number.isFinite(value))) throw new Error(t('glmStartInvalid'));
       const epsilon = Number(getOption('glmEpsilon'));
       const maxit = Number(getOption('glmMaxit'));
