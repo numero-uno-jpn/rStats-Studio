@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as core from '@numero-uno-jpn/rstats/linalg';
+import * as distributions from '@numero-uno-jpn/rstats/distributions';
 import * as multivariate from '@numero-uno-jpn/rstats/multivariate';
 import * as plot from '@numero-uno-jpn/rstats/plot';
 import { formatMultivariateSummary, runMultivariateAnalysis } from '../src/services/multivariate-analysis.js';
@@ -21,7 +22,7 @@ const dataset = {
     { __rowId: 'r5', x: null, y: 5, z: 3, subject: 'E' },
   ],
 };
-const engine = { core, multivariate, plot };
+const engine = { core: { ...core, ...distributions }, multivariate, plot };
 
 test('PCA delegates fit and biplot coordinates to rStats.js', async () => {
   const result = await runMultivariateAnalysis(dataset, {
@@ -54,6 +55,29 @@ test('hierarchical clustering delegates distances, linkage, partition and dendro
   assert.deepEqual(result.partition.names, ['A', 'B', 'C', 'D']);
   assert.equal(result.plotData.layers.segments.length, 9);
   assert.match(formatMultivariateSummary(result, 'de'), /Hierarchische Clusteranalyse/);
+});
+
+
+test('k-means delegates clustering and silhouette to rStats.js and replays from its saved seed', async () => {
+  const options = {
+    method: 'kmeans', variables: ['x', 'y'], labelVariable: 'id',
+    centers: 2, algorithm: 'Lloyd', iterMax: 50, nstart: 5,
+    seed: '12345', kmeansX: 'x', kmeansY: 'y', silhouette: true,
+  };
+  const first = await runMultivariateAnalysis(dataset, options, engine);
+  const replay = await runMultivariateAnalysis(dataset, options, engine);
+  assert.equal(first.kind, 'multivariate-kmeans');
+  assert.equal(first.nObs, 4);
+  assert.equal(first.excludedRows, 1);
+  assert.equal(first.fit.cluster.length, 4);
+  assert.equal(first.fit.centers.values.length, 2);
+  assert.equal(first.plotData.layers.observations.length, 4);
+  assert.equal(first.plotData.layers.centers.length, 2);
+  assert.ok(first.silhouette);
+  assert.equal(first.randomness.seed, 12345);
+  assert.deepEqual(replay.fit.cluster, first.fit.cluster);
+  assert.deepEqual(replay.fit.centers.values, first.fit.centers.values);
+  assert.match(formatMultivariateSummary(first, 'en'), /K-means clustering/);
 });
 
 test('multivariate analysis rejects invalid selections rather than computing locally', async () => {
