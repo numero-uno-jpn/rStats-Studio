@@ -58,7 +58,7 @@ test('Welch one-way ANOVA defaults to Games–Howell and reports group/sample su
   });
   assert.equal(result.postHocChoice, 'games-howell');
   assert.equal(result.pairwise.length, 6);
-  assert.equal(result.pairwise.find((pair) => pair.group1 === 'C' && pair.group2 === 'A').pValue, 0.04);
+  assert.equal(result.pairwise.find((pair) => pair.group1 === 'A' && pair.group2 === 'C').pValue, 0.04);
 });
 
 test('classical equal-variance ANOVA can explicitly request Tukey post-hoc', () => {
@@ -125,6 +125,6 @@ test('real rStats.js Welch ANOVA and Games–Howell agree with independent refer
   assert.ok(Math.abs(result.values.statistic - 12) < 1e-12);
   assert.ok(Math.abs(result.values.pValue - 0.07692307692307693) < 1e-12);
   const ac = result.pairwise.find((pair) => pair.group1 === 'C' && pair.group2 === 'A');
-  assert.ok(ac, 'Games–Howell must include the A/C comparison; raw result: ' + JSON.stringify(result.postHoc));
+  assert.ok(ac, 'Games–Howell must include the A/C comparison');
   assert.ok(Math.abs(ac.pValue - 0.053991000276919054) < 1e-10);
 });
