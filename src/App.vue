@@ -2348,6 +2348,17 @@ function enqueueNotebookRecalculations(ids) {
   pendingNotebookRecalculationIds = mergeRecalculationQueue(pendingNotebookRecalculationIds, ids);
   if (!backgroundQueueRunning && analysisStatus.value !== 'running') void drainNotebookRecalculationQueue();
 }
+// Treat persisted or newly invalidated stale blocks as the source of truth for
+// the executor. This also recovers queued work after navigation or reload.
+watch(
+  () => analysisHistory.value
+    .filter((record) => record.status === 'stale' && !record.fixed && record.datasetId === dataset.value.id)
+    .map((record) => record.id),
+  (ids) => {
+    if (ids.length) enqueueNotebookRecalculations(ids);
+  },
+  { immediate: true, flush: 'post' },
+);
 async function drainNotebookRecalculationQueue() {
   if (backgroundQueueRunning || analysisStatus.value === 'running') return;
   backgroundQueueRunning = true;
