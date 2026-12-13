@@ -2051,7 +2051,8 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         const responseAlias = keyFor(response.id);
         const terms = predictors.map((variable) => {
           const alias = keyFor(variable.id);
-          return ['number','integer'].includes(variable.type) ? alias : 'factor(' + alias + ')';
+          const categorical = ['nominal','ordinal'].includes(variable.role) || ['factor','text'].includes(variable.type);
+          return categorical ? 'factor(' + alias + ')' : alias;
         });
         const customFormula = String(getOption('ordinalFormula') || '').trim();
         const formula = customFormula || responseAlias + ' ~ ' + terms.join(' + ');
