@@ -834,7 +834,35 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - CA/MDS/LDAのNotebook再実行E2E、CA補助行・列と次元選択のunit test、8言語キー検査を通過。
 - PRはDraftのまま。mainへのマージは行わない。
 
-### 次の自律作業
-1. 回帰・GLMのrStats.js APIとStudioの表示を照合し、較正図・予測確率図などの未統合plot-dataを補う。
-2. Studio全体の統計計算監査を継続し、推定・検定・距離・座標変換・尤度・信頼区間を独自実装していないことを確認する。
-3. 各解析でrStats.jsの有用なオプションがGUIまたはformulaで指定できるか確認し、Notebook再実行・データ版管理を含めて検証する。
+### 当初計画の残項目（2026-12-14 完了）
+- [x] 回帰・GLMの診断/較正図と順序ロジスティック回帰の予測確率図を統合。
+- [x] Studio側の統計計算境界を監査し、推定・検定・距離・座標変換・尤度・信頼区間・平滑化をrStats.jsへ委譲。
+- [x] 解析オプションをGUI/formula/汎用API Workbenchから指定できること、Notebook再実行とデータ版管理を検証。
+- 本計画に記載した実装項目に未完了はない。新しい機能追加は、別の計画を作成してから着手する。
+
+### 2026-12-14 完了記録：回帰診断・較正図・順序ロジスティック回帰
+
+#### 回帰・GLMの図表
+- 線形回帰の診断図はrStats.jsの `lmDiagnosticsData()` を使用。残差、レバレッジ、Cook距離、Q-Qなどの統計量をStudio側で再計算しない。
+- 線形回帰の較正図は、rStats.jsの `fittedValues` と `residuals` から観測値を復元し、較正平滑化はrStats.jsの `lowess()` に委譲する。欠損除外後もfitの行対応を維持する。
+- GLMの較正図はfitが返す `y` と `fittedValues` を使用し、平滑化は同じくrStats.jsの `lowess()` に委譲する。
+- 重要な修正：Studioの `loadRStats()` は各領域APIを `api.core` にフラット結合するため、`rs.descriptive.lowess` ではなく `rs.lowess` を呼び出す。これにより線形回帰・GLMの較正図で発生していた未定義参照を解消。
+
+#### 順序ロジスティック回帰
+- 推定・要約はrStats.jsの `polr()` / `polrSummary()`、カテゴリ別・累積予測確率の図データは `ordinalProbData()` に委譲。Studio側で尤度、係数、閾値、予測確率を計算しない。
+- GUIでリンク関数（logistic / probit / cloglog / loglog / cauchit）、応答・説明変数、欠損処理、重み、offset、初期値、反復上限、相対許容誤差、factor levels、contrasts、formula、図の変数・確率種別・点数・数値範囲・固定値を指定可能。
+- 順序応答の水準順がデータに定義されていない場合に備え、8言語の順序指定ガイドを追加。データセット切替時は応答・説明変数・図の変数・関連オプションを再初期化し、無効な変数IDを残さない。
+- 3水準のSeverityサンプルを追加。カテゴリ説明変数はformula内でfactorとして扱い、数値説明変数は連続値として扱う。
+- 結果パネルは係数・閾値、収束、対数尤度、AIC/BIC、カテゴリ予測確率を表示。数値説明変数は線、カテゴリ説明変数は点で描画し、累積確率軸もローカライズ。
+- Notebookに解析条件とplot範囲を保存し、再実行後の確率曲線が一致するE2Eを追加。
+
+#### 統計計算の監査
+- 推定・検定・回帰係数・分散・標準誤差・信頼区間・尤度・距離・固有値・座標・予測確率・平滑化はrStats.js APIから取得する。
+- Studio内の残る計算は、欠損・型の検証、行/列の整列、カテゴリ度数表の単純集計、QC入力用のサブグループ集計、頻度表の件数/割合、表示用の指数変換・差分・座標レイアウトに限定。これらは入力準備または表示のための単純処理で、推定・検定の独自実装ではない。
+- `ApiWorkbench` は生成済みAPIシグネチャ/オプションスキーマを参照し、ネストしたoptionsを含むJSON指定とformula実行を提供。専用画面に個別コントロールがないAPIオプションも汎用ワークベンチから指定可能。
+
+#### 最終検証
+- Push workflow **49173213286**：npm test **240 passed / 0 failed**、production build成功、Playwright **106 passed**、GitHub Pages artifact upload成功。
+- PR workflow **49173220435**：Node tests、production build、Playwright browser smoke tests成功。
+- 中間E2Eで見つかった較正API参照、デモ変数数、追加変数名、ordinal図SVGのstrict locatorを修正し、最終runで全106件成功。
+- PRはDraftのまま維持。mainへのマージは行っていない。
