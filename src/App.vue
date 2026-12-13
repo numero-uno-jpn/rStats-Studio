@@ -34,7 +34,6 @@ import { toAnalysisData } from './services/analysisData.js';
 import { buildFrequencyTable } from './services/frequencies.js';
 import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION, loadRStats, loadRStatsPlot, loadRStatsTimeSeries, runGrubbsOutlierTest, runNormalitySuite, summarize } from './services/rstats.js';
 import { formatPValue } from './services/statistical-format.js';
-import { fitCommonDistributions } from './services/distribution-fit.js';
 import { runTTestAnalysis } from './services/ttest-analysis.js';
 import { runAnovaAnalysis } from './services/anova-analysis.js';
 import { runCorrelationAnalysis } from './services/correlation-analysis.js';
@@ -1737,10 +1736,6 @@ function regressionCoefficientRows(fit, confidenceInterval, variables) {
 function percentageWidth(value, total) {
   return (total > 0 ? (value / total) * 100 : 0) + '%';
 }
-function formatDistributionParameters(parameters) {
-  const symbols = { mean: 'μ', sd: 'σ', rate: 'λ', meanlog: 'μlog', sdlog: 'σlog' };
-  return Object.entries(parameters || {}).map(([key, value]) => (symbols[key] || key) + ' = ' + formatNumber(value)).join(' · ');
-}
 async function runAnalysis({ targetRecordId = null, background = false, datasetOverride = null, comparisonSourceId = null, comparisonSourceRecord = null, localeOverride = null } = {}) {
   const initialTarget = targetRecordId
     ? analysisHistory.value.find((record) => record.id === targetRecordId)
@@ -1811,7 +1806,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const variable = executionDataset.variables.find((v) => v.id === getOption('analysisVariable'));
       if (!variable || !['number', 'integer'].includes(variable.type)) throw new Error(t('noNumeric'));
       const rawValues = executionDataset.rows.map((row) => row[variable.name]);
-      result = { kind: 'descriptives', values: summarize(rawValues, rs), normality: runNormalitySuite(rawValues, api.tests), outlierTest: runGrubbsOutlierTest(rawValues, api.tests, rs), distributionFits: fitCommonDistributions(rawValues, rs) };
+      result = { kind: 'descriptives', values: summarize(rawValues, rs), normality: runNormalitySuite(rawValues, api.tests), outlierTest: runGrubbsOutlierTest(rawValues, api.tests, rs) };
     } else if (executionSection === 'ttests') {
       const outcome = executionDataset.variables.find((v) => v.id === getOption('outcomeVariable'));
       if (!outcome || !['number', 'integer'].includes(outcome.type)) throw new Error(t('noNumeric'));
@@ -4435,26 +4430,6 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             </div>
             <p>{{ t('normalitySuiteHint') }}</p>
           </div>
-          <section v-if="analysisResult.result.kind==='descriptives' && analysisResult.result.distributionFits" class="distribution-fit-panel">
-            <h3>{{ t('distributionFitTitle') }}</h3>
-            <table v-if="analysisResult.result.distributionFits.fits.length" class="distribution-fit-table">
-              <thead><tr><th>{{ t('distribution') }}</th><th>{{ t('parameters') }}</th><th>{{ t('logLik') }}</th><th>AIC</th><th>BIC</th></tr></thead>
-              <tbody>
-                <tr v-for="fit in analysisResult.result.distributionFits.fits" :key="fit.name">
-                  <td>{{ t(fit.name === 'normal' ? 'fitNormal' : fit.name === 'exponential' ? 'fitExponential' : 'fitLognormal') }}</td>
-                  <template v-if="fit.available">
-                    <td>{{ formatDistributionParameters(fit.parameters) }}</td>
-                    <td>{{ formatNumber(fit.logLik) }}</td>
-                    <td>{{ formatNumber(fit.aic) }}</td>
-                    <td>{{ formatNumber(fit.bic) }}</td>
-                  </template>
-                  <td v-else colspan="4">{{ t(fit.reason === 'support' ? 'fitReasonSupport' : fit.reason === 'degenerate' ? 'fitReasonDegenerate' : 'fitReasonLikelihood') }}</td>
-                </tr>
-              </tbody>
-            </table>
-            <p v-if="analysisResult.result.distributionFits.fits.length">{{ t('distributionFitHint') }}</p>
-            <p v-else>{{ t('fitReasonSampleSize') }}</p>
-          </section>
           <section v-if="analysisResult.result.kind==='descriptives' && analysisResult.result.outlierTest" class="outlier-test-panel">
             <h3>{{ t('grubbsTitle') }}</h3>
             <p>{{ t('n') }} = {{ analysisResult.result.outlierTest.n }} · {{ t('missing') }} = {{ analysisResult.result.outlierTest.missing }} · {{ t('invalid') }} = {{ analysisResult.result.outlierTest.invalid }}</p>
