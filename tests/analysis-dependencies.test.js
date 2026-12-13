@@ -70,6 +70,7 @@ test('every explicitly supported section resolves a complete dependency set', ()
     ['nonparametric', { outcomeVariable: 'x-id', groupVariable: 'group-id' }],
     ['correlation', { outcomeVariable: 'x-id', predictorVariable: 'z-id' }],
     ['regression', { outcomeVariable: 'x-id', predictorVariable: 'z-id' }],
+    ['multivariate', { multivariateVariables: ['x-id', 'z-id'], multivariateLabelVariable: 'group-id' }],
     ['meta', { metaEffectVariable: 'x-id', metaSeVariable: 'z-id' }],
     ['meta-regression', { metaEffectVariable: 'x-id', metaSeVariable: 'z-id', metaModeratorVariable: 'group-id' }],
     ['meta-subgroup', { metaEffectVariable: 'x-id', metaSeVariable: 'z-id', metaSubgroupVariable: 'group-id' }],
@@ -256,4 +257,14 @@ test('fixed Notebook blocks are excluded from automatic invalidation', () => {
   assert.deepEqual(result.affectedIds, ['live']);
   assert.equal(result.blocks[0], blocks[0]);
   assert.equal(result.blocks[1].status, 'stale');
+});
+test('multivariate analyses track all selected numeric and label columns and row order', () => {
+  const dependencies = createAnalysisDependencies({
+    section: 'multivariate',
+    options: { multivariateVariables: ['x-id', 'z-id'], multivariateLabelVariable: 'group-id' },
+    dataset,
+  });
+  assert.deepEqual(dependencies.columnIds, ['group-id', 'x-id', 'z-id']);
+  assert.equal(dependencies.rowOrderSensitive, true);
+  assert.equal(dependencies.datasetWide, false);
 });
