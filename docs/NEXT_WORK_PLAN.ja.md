@@ -592,3 +592,19 @@ GLMの詳細オプションと統計チャートを拡張した。詳細は `PRO
 2. rStats.jsにプロセス能力指数APIがあれば統合し、StudioでCp/Cpk等を独自計算しない。
 3. R/S/np/c/u/g、手動限界、既知σ、確率限界のE2EテストとNotebook再実行テスト。
 4. ROC/較正、診断、分布、多変量チャートのplot-data API監査。
+
+
+## 追加実装記録（2026-12-13・phase-II監視と工程能力）
+
+- Shewhart管理図にrStats.jsの `newdata/newsizes/newlabels` を使ったphase-II監視を追加。別の数値列を新データとして指定でき、サブグループ管理図ではラベルを再利用。
+- X-bar／個別値管理図にrStats.jsの `processCapability` を統合。LSL/USL/目標値/信頼水準をGUI指定し、Cp/Cpl/Cpu/Cpk/Cpmと信頼区間、規格外割合を表示。
+- 工程能力指数、規格外割合、phase-II統計量はStudioで計算せず、すべてrStats.jsに委譲。
+- E2Eでは工程能力、phase-II、サブグループX-bar/p、個別値Shewhart、CUSUM、EWMAを検証。
+- コミット `5496d4f0` のnpm test・本番ビルド・Playwright・Push/PR CI・Pages deployはすべて成功。
+
+### 次の実装
+
+1. R/S/np/c/u/g管理図、phase-IIサブグループ属性管理図、欠損値処理のE2E追加。
+2. qcc phase-IIと工程能力のNotebookスナップショット／再実行検証。
+3. ROC/較正、残差診断、分布、多変量チャートのplot-data API監査。
+4. 全統計ワークフローのオプション網羅性と、Studioに統計計算が残っていないことを監査。
