@@ -271,10 +271,10 @@ test('multivariate analyses track all selected numeric and label columns and row
 test('MANOVA tracks selected response and predictor columns', () => {
   const dependencies = createAnalysisDependencies({
     section: 'multivariate',
-    options: { multivariateMethod: 'manova', multivariateResponses: ['age-id', 'score-id'], multivariatePredictors: ['group-id'] },
+    options: { multivariateMethod: 'manova', multivariateResponses: ['x-id', 'z-id'], multivariatePredictors: ['group-id'] },
     dataset,
   });
-  assert.deepEqual(dependencies.columnIds, ['age-id', 'group-id', 'score-id']);
+  assert.deepEqual(dependencies.columnIds, ['group-id', 'x-id', 'z-id']);
   assert.equal(dependencies.rowOrderSensitive, true);
   assert.equal(dependencies.datasetWide, false);
 });
