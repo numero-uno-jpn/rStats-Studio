@@ -85,6 +85,41 @@ test('stale, fixed-after-edit, and unprovable row-set analyses never receive a m
   assert.equal(rowInsensitive.reproducibility.reason, 'row-set-equivalence-not-proven');
 });
 
+test('stale analysis exports use its immutable original input snapshot, not the edited worksheet', () => {
+  const originalSnapshot = {
+    schemaVersion: 1,
+    dataset: {
+      id: 'dataset-1',
+      name: 'Study data',
+      revision: 2,
+      variables: dataset.variables.slice(0, 2),
+      rows: [
+        { __rowId: 'r1', score: 8, group: 'A' },
+        { __rowId: 'r2', score: 14, group: 'B' },
+      ],
+    },
+    dependencies: record().dependencies,
+  };
+  const editedDataset = {
+    ...dataset,
+    id: 'replacement-dataset',
+    revision: 10,
+    rows: [{ __rowId: 'new-row', score: 999, group: 'X', note: 'new private data' }],
+  };
+  const bundle = createAnalysisExport(record({
+    status: 'stale',
+    inputRevision: 2,
+    datasetId: 'dataset-1',
+    inputSnapshot: originalSnapshot,
+  }), editedDataset);
+  assert.equal(bundle.reproducibility.available, true);
+  assert.equal(bundle.reproducibility.reason, null);
+  assert.deepEqual(bundle.inputSnapshot.dataset.rows, originalSnapshot.dataset.rows);
+  assert.equal(bundle.inputSnapshot.dataset.capturedFromRevision, 2);
+  assert.equal(bundle.inputSnapshot.dataset.rows[0].score, 8);
+  assert.equal(bundle.analysis.inputSnapshot, undefined);
+});
+
 test('dataset mismatch and missing dependency metadata do not attach current user data', () => {
   const mismatch = createAnalysisExport(record({ datasetId: 'another-dataset' }), dataset);
   assert.equal(mismatch.reproducibility.reason, 'dataset-mismatch');
