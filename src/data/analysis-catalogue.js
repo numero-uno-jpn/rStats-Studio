@@ -32,7 +32,7 @@ export const analysisCatalogue = [
     labelKey: 'categoryMultivariate',
     icon: '◫',
     methods: [
-      { id: 'multivariate', terms: ['principal component analysis', 'PCA', 'hierarchical clustering', 'cluster analysis', 'k-means', 'kmeans', 'k-means clustering', 'kmeans clustering', 'dendrogram', 'biplot', '主成分分析', '階層的クラスター分析', 'クラスタリング', 'k-means法', '樹形図', 'バイプロット'] },
+      { id: 'multivariate', terms: ['principal component analysis', 'PCA', 'hierarchical clustering', 'cluster analysis', 'k-means', 'kmeans', 'k-means clustering', 'kmeans clustering', 'MANOVA', 'multivariate analysis of variance', '多変量分散分析', 'dendrogram', 'biplot', '主成分分析', '階層的クラスター分析', 'クラスタリング', 'k-means法', '樹形図', 'バイプロット'] },
     ],
   },
   {
