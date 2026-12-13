@@ -1490,4 +1490,11 @@ test('current-engine comparison creates a new block and leaves the saved result 
   expect(comparison.fixed).toBe(true);
   expect(comparison.inputSnapshot.dataset.rows).toEqual(original.inputSnapshot.dataset.rows);
   expect(comparison.comparison).toBeTruthy();
+  expect(comparison.comparison.sourceEngineVersion).toBe(original.engineVersion);
+  expect(comparison.comparison.currentEngineVersion).toBe(comparison.engineVersion);
+
+  await notebook.getByRole('button', { name: 'Open source result' }).click();
+  await expect(notebook.locator('.notebook-block.active .notebook-block-open strong')).toHaveText('T-tests');
+  const afterNavigation = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook')));
+  expect(afterNavigation.find((record) => record.id === original.id)).toEqual(original);
 });
