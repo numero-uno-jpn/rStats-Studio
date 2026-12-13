@@ -7,6 +7,7 @@ import MultivariateResults from './components/MultivariateResults.vue';
 import ManovaResults from './components/ManovaResults.vue';
 import LdaResults from './components/LdaResults.vue';
 import CorrespondenceAnalysisResults from './components/CorrespondenceAnalysisResults.vue';
+import MdsResults from './components/MdsResults.vue';
 import AnalysisDiagnostics from './components/AnalysisDiagnostics.vue';
 import SurvivalPlot from './components/SurvivalPlot.vue';
 import SurvivalComparison from './components/SurvivalComparison.vue';
@@ -310,6 +311,7 @@ const multivariateLdaTol = ref('1e-4'), multivariateLdaPrior = ref(''), multivar
 const multivariateLdaDimen = ref(''), multivariateLdaCV = ref(false), multivariateLdaNewdata = ref('');
 const multivariateCaRows = ref('group'), multivariateCaColumns = ref('event');
 const multivariateCaNaAction = ref('omit'), multivariateCaDimensions = ref(1), multivariateCaCoordinateType = ref('symmetric');
+const multivariateMdsDimensions = ref(2), multivariateMdsDistance = ref('euclidean'), multivariateMdsMinkowskiP = ref(2), multivariateMdsAdd = ref(false), multivariateMdsXRet = ref(false);
 const method = ref('welch');
 const ttestMode = ref('independent');
 const pairedVariable = ref('');
@@ -668,6 +670,7 @@ const analysisOptionRefs = {
   multivariateResponses, multivariatePredictors, multivariateManovaTol, multivariateManovaNaAction, multivariateManovaIntercept,
   multivariateLdaGrouping, multivariateLdaPredictors, multivariateLdaTol, multivariateLdaPrior, multivariateLdaNaAction, multivariateLdaDimen, multivariateLdaCV, multivariateLdaNewdata,
   multivariateCaRows, multivariateCaColumns, multivariateCaNaAction, multivariateCaDimensions, multivariateCaCoordinateType,
+  multivariateMdsDimensions, multivariateMdsDistance, multivariateMdsMinkowskiP, multivariateMdsAdd, multivariateMdsXRet,
   method,
   ttestMode,
   pairedVariable,
@@ -1971,6 +1974,11 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         caNaAction: getOption('multivariateCaNaAction'),
         caDimensions: getOption('multivariateCaDimensions'),
         caCoordinateType: getOption('multivariateCaCoordinateType'),
+        mdsDimensions: getOption('multivariateMdsDimensions'),
+        mdsDistance: getOption('multivariateMdsDistance'),
+        mdsMinkowskiP: getOption('multivariateMdsMinkowskiP'),
+        mdsAdd: getOption('multivariateMdsAdd'),
+        mdsXRet: getOption('multivariateMdsXRet'),
       };
       const multivariateResult = await runMultivariateAnalysis(executionDataset, multivariateOptions, { core: rs, multivariate: multivariateApi, plot: plotApi });
       if (multivariateResult.randomness) executionOptions.multivariateSeed = String(multivariateResult.randomness.seed);
@@ -4244,7 +4252,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <p class="form-hint">{{ t('blandAltmanHint') }}</p>
         </template>
         <template v-else-if="section==='multivariate'">
-          <div class="form-field"><label for="multivariate-method">{{ t('multivariateMethod') }}</label><select id="multivariate-method" v-model="multivariateMethod"><option value="pca">{{ t('multivariatePca') }}</option><option value="cluster">{{ t('multivariateCluster') }}</option><option value="kmeans">{{ t('multivariateKmeans') }}</option><option value="manova">{{ t('multivariateManova') }}</option><option value="lda">{{ t('multivariateLda') }}</option><option value="ca">{{ t('multivariateCa') }}</option></select></div>
+          <div class="form-field"><label for="multivariate-method">{{ t('multivariateMethod') }}</label><select id="multivariate-method" v-model="multivariateMethod"><option value="pca">{{ t('multivariatePca') }}</option><option value="cluster">{{ t('multivariateCluster') }}</option><option value="kmeans">{{ t('multivariateKmeans') }}</option><option value="manova">{{ t('multivariateManova') }}</option><option value="lda">{{ t('multivariateLda') }}</option><option value="ca">{{ t('multivariateCa') }}</option><option value="mds">{{ t('multivariateMds') }}</option></select></div>
           <fieldset v-if="!['manova','lda','ca'].includes(multivariateMethod)" class="form-field"><legend>{{ t('multivariateVariables') }}</legend><label v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" class="checkbox-field"><input v-model="multivariateVariables" type="checkbox" :value="v.id"> {{ v.label || v.name }}</label></fieldset>
           <p v-if="multivariateMethod!=='lda'" class="form-hint">{{ t('multivariateCompleteCaseHint') }}</p>
           <template v-if="multivariateMethod==='pca'">
@@ -4289,7 +4297,16 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <div class="form-field"><label for="multivariate-label-variable">{{ t('multivariateLabelVariable') }}</label><select id="multivariate-label-variable" v-model="multivariateLabelVariable"><option value="">{{ t('automatic') }}</option><option v-for="v in dataset.variables.filter(v => !multivariateVariables.includes(v.id))" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
             <label class="checkbox-field"><input v-model="multivariateSilhouette" type="checkbox"> {{ t('multivariateSilhouette') }}</label>
           </template>
-<template v-else-if="multivariateMethod==='ca'">
+<template v-else-if="multivariateMethod==='mds'">
+            <div class="form-field"><label for="multivariate-mds-distance">{{ t('multivariateMdsDistance') }}</label><select id="multivariate-mds-distance" v-model="multivariateMdsDistance"><option v-for="value in ['euclidean','maximum','manhattan','canberra','binary','minkowski']" :key="value" :value="value">{{ value }}</option></select></div>
+            <div v-if="multivariateMdsDistance==='minkowski'" class="form-field"><label for="multivariate-mds-p">{{ t('multivariateMdsMinkowskiP') }}</label><input id="multivariate-mds-p" v-model.number="multivariateMdsMinkowskiP" type="number" min="0.0000001" step="any"></div>
+            <div class="form-field"><label for="multivariate-mds-dimensions">{{ t('multivariateMdsDimensions') }}</label><input id="multivariate-mds-dimensions" v-model.number="multivariateMdsDimensions" type="number" min="1" step="1"></div>
+            <div class="form-field"><label for="multivariate-label-variable">{{ t('multivariateLabelVariable') }}</label><select id="multivariate-label-variable" v-model="multivariateLabelVariable"><option value="">{{ t('automatic') }}</option><option v-for="v in dataset.variables.filter(v => !multivariateVariables.includes(v.id))" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
+            <label class="checkbox-field"><input id="multivariate-mds-add" v-model="multivariateMdsAdd" type="checkbox"> {{ t('multivariateMdsAdd') }}</label>
+            <label class="checkbox-field"><input id="multivariate-mds-xret" v-model="multivariateMdsXRet" type="checkbox"> {{ t('multivariateMdsXRet') }}</label>
+            <p class="form-hint">{{ t('multivariateMdsHint') }}</p>
+          </template>
+          <template v-else-if="multivariateMethod==='ca'">
             <div class="form-field"><label for="multivariate-ca-rows">{{ t('multivariateCaRows') }}</label><select id="multivariate-ca-rows" v-model="multivariateCaRows"><option v-for="v in dataset.variables.filter(v => v.role !== 'id' && (v.role === 'nominal' || v.role === 'ordinal' || ['factor','text','boolean'].includes(v.type)))" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
             <div class="form-field"><label for="multivariate-ca-columns">{{ t('multivariateCaColumns') }}</label><select id="multivariate-ca-columns" v-model="multivariateCaColumns"><option v-for="v in dataset.variables.filter(v => v.id !== multivariateCaRows && v.role !== 'id' && (v.role === 'nominal' || v.role === 'ordinal' || ['factor','text','boolean'].includes(v.type)))" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
             <div class="form-field"><label for="multivariate-ca-na">{{ t('multivariateCaNaAction') }}</label><select id="multivariate-ca-na" v-model="multivariateCaNaAction"><option value="omit">omit</option><option value="fail">fail</option></select></div>
@@ -4457,6 +4474,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <ManovaResults v-if="analysisResult.result.kind==='multivariate-manova'" :result="analysisResult.result" :locale="locale" />
           <LdaResults v-if="analysisResult.result.kind==='multivariate-lda'" :result="analysisResult.result" :locale="locale" />
           <CorrespondenceAnalysisResults v-if="analysisResult.result.kind==='multivariate-ca'" :result="analysisResult.result" :locale="locale" />
+          <MdsResults v-if="analysisResult.result.kind==='multivariate-mds'" :result="analysisResult.result" :locale="locale" />
           <MultivariateResults v-if="['multivariate-pca','multivariate-cluster','multivariate-kmeans'].includes(analysisResult.result.kind)" :result="analysisResult.result" :locale="locale" />
           <section v-if="analysisResult.result.kind==='regression'" class="distribution-fit-panel regression-results-panel">
             <h3>{{ t('regression') }}</h3>
