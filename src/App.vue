@@ -2551,7 +2551,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
       </div>
     </div>
     <section v-if="isDataView" class="content-grid">
-      <div class="workspace-card">
+      <div class="workspace-card" :data-dataset-id="dataset.id" :data-revision="dataset.revision">
         <div class="card-toolbar"><div><strong>{{ dataset.name }}</strong><span>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</span></div><button class="text-button" @click="addVariable">＋ {{ t('addColumn') }}</button></div>
         <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder"/>
         <div v-if="selectedVariable" class="worksheet-stat-summary">
@@ -3180,7 +3180,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
     <div class="notebook-count">{{ analysisHistory.length }} {{ notebookCopy.count }}</div>
     <div v-if="!analysisHistory.length" class="notebook-empty">{{ notebookCopy.empty }}</div>
     <div v-else class="notebook-block-list" aria-label="Research Notebook blocks">
-      <div v-for="(record,index) in analysisHistory" :key="record.id" class="notebook-block" :class="{active:analysisResult?.id===record.id}">
+      <div v-for="(record,index) in analysisHistory" :key="record.id" class="notebook-block" :class="{active:analysisResult?.id===record.id}" :data-dataset-id="record.datasetId" :data-record-status="record.status" :data-stale-revision="record.staleRevision">
         <button class="notebook-block-open" @click="openHistory(record)">
           <strong>{{ record.title || record.label }}</strong>
           <small>{{ t(record.section) }} · {{ formatDate(record.createdAt) }}</small>
