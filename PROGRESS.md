@@ -1470,3 +1470,11 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Project round-trip tests verify Notebook input snapshots survive; fixed-result E2E confirms the original 24-row input snapshot is exported after the live worksheet is expanded to 25 rows.
 - Latest code/test head remains `49fe36d88d050ea49063dc68e4eed45c0b684dbf`; latest documentation head is `c29dca95deaee58c69f2e000706f69aafd0bf2d4`.
 - Phase 6.3 immutable input snapshot capture is verified. Continue with current-engine rerun comparison.
+
+## Phase 6.4 — current-engine comparison core — started 2026-12-13
+
+- [x] Added `src/services/analysis-comparison.js` for recursive structured comparison of saved and rerun results: exact numeric differences, field presence/type changes, array-length changes, full difference count, bounded displayed detail.
+- [x] Added unit tests for equivalent results, numeric deltas, structural differences, truncation, and argument validation.
+- Not yet integrated into the Notebook UI or `runAnalysis`; no CI has run on these two new commits yet.
+- Latest service commit: `f0ea75b82d4de25bef437d146e49cdf0b5648a71`; comparison test commit: `0778ae69056cbd154ee41ca6555773cf00704800`.
+- Next: add immutable dataset override to `runAnalysis`, create a separate fixed comparison block from the source record's `inputSnapshot.dataset`, store `comparisonOf` and comparison metadata, and show localized differences. Never modify the original record.
