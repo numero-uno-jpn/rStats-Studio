@@ -44,6 +44,7 @@ export function createDatasetAuditEntry(before, after, {
   maxChanges = AUDIT_CHANGE_LIMIT,
   rowDiff = null,
   metadataDiff = null,
+  forceReplace = false,
 } = {}) {
   if (!before || !after || !Array.isArray(before.rows) || !Array.isArray(after.rows)
     || !Array.isArray(before.variables) || !Array.isArray(after.variables)) {
@@ -59,7 +60,7 @@ export function createDatasetAuditEntry(before, after, {
   };
   const beforeDescriptor = descriptor(before);
   const afterDescriptor = descriptor(after);
-  const datasetReplaced = before.id !== after.id;
+  const datasetReplaced = forceReplace || before.id !== after.id;
 
   if (datasetReplaced) {
     push({ type: 'dataset-replaced', before: beforeDescriptor, after: afterDescriptor });
