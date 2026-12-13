@@ -214,3 +214,5 @@
   .results-card table { width: 100%; border-collapse: collapse; }
   .results-card th, .results-card td { border: 1px solid #777 !important; padding: 4px !important; }
 }
+
+.regression-fit-statistics{margin-top:12px}.regression-fit-statistics th{width:42%}.regression-coefficients-table td,.regression-fit-statistics td{font-variant-numeric:tabular-nums}
