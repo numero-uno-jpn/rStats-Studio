@@ -2671,7 +2671,22 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
           } else {
             profileLabels = [t('coxMeanCovariates')];
           }
-          const curve = api.tests.survfitCoxph(fit, { confInt: confLevel, ...(newdata ? { newdata } : {}) });
+          const curveConfInt = Number(getOption('coxSurvivalConfInt'));
+          if (!(curveConfInt > 0 && curveConfInt < 1)) throw new Error(t('coxSurvivalConfIntInvalid'));
+          const curveConfType = getOption('coxSurvivalConfType');
+          const timesText = String(getOption('coxSurvivalTimes') || '').trim();
+          let requestedTimes;
+          if (timesText) {
+            const tokens = timesText.split(/[,;\\s]+/).filter(Boolean);
+            requestedTimes = tokens.map(Number);
+            if (!requestedTimes.length || requestedTimes.some((value) => !Number.isFinite(value) || value < 0)) throw new Error(t('coxSurvivalTimesInvalid'));
+          }
+          const curve = api.tests.survfitCoxph(fit, {
+            confInt: curveConfInt,
+            confType: curveConfType,
+            ...(newdata ? { newdata } : {}),
+            ...(requestedTimes ? { times: requestedTimes } : {}),
+          });
           if (curve.surv.length !== profileLabels.length) throw new Error(t('coxProfileResultMismatch'));
           const times = curve.time;
           const repeatedTimes = profileLabels.flatMap(() => times);
@@ -2689,12 +2704,12 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
             median: curve.median,
             warnings: curve.warnings,
           };
-          adjustedSurvival = { values: curve, profileLabels, fit: curveFit, plotData: plotApi.survPlotData(curveFit) };
+          adjustedSurvival = { values: curve, profileLabels, confLevel: curveConfInt, fit: curveFit, plotData: plotApi.survPlotData(curveFit) };
         } catch (error) {
           adjustedSurvivalError = t('coxAdjustedSurvivalFailed') + ': ' + (error.message || String(error));
         }
       }
-      const formatted = [formatCoxphSummary(fit, locale.value, confLevel), adjustedSurvival ? formatCoxAdjustedSurvivalSummary(adjustedSurvival.values, adjustedSurvival.profileLabels, locale.value, confLevel) : null].filter(Boolean).join('\n\n');
+      const formatted = [formatCoxphSummary(fit, locale.value, confLevel), adjustedSurvival ? formatCoxAdjustedSurvivalSummary(adjustedSurvival.values, adjustedSurvival.profileLabels, locale.value, adjustedSurvival.confLevel) : null].filter(Boolean).join('\n\n');
       result = { kind: 'coxph', values: fit, plotData, phDiagnostics, phDiagnosticError, adjustedSurvival, adjustedSurvivalError, confLevel, formatted, formula };
     } else {
       throw new Error(t('comingSoon'));
@@ -2720,7 +2735,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       : result.kind === 'survival'
       ? Object.fromEntries(supportedLocales.map(({ code }) => [code, ([formatSurvivalSummary(result.values, code, result.confLevel), result.comparison ? formatSurvivalComparison(result.comparison, result.rho, code) : null].filter(Boolean).join('\n\n'))]))
       : result.kind === 'coxph'
-        ? Object.fromEntries(supportedLocales.map(({ code }) => [code, [formatCoxphSummary(result.values, code, result.confLevel), result.adjustedSurvival ? formatCoxAdjustedSurvivalSummary(result.adjustedSurvival.values, result.adjustedSurvival.profileLabels, code, result.confLevel) : null].filter(Boolean).join('\n\n')]))
+        ? Object.fromEntries(supportedLocales.map(({ code }) => [code, [formatCoxphSummary(result.values, code, result.confLevel), result.adjustedSurvival ? formatCoxAdjustedSurvivalSummary(result.adjustedSurvival.values, result.adjustedSurvival.profileLabels, code, result.adjustedSurvival.confLevel) : null].filter(Boolean).join('\n\n')]))
         : Object.fromEntries(supportedLocales.map(({ code }) => [code, api.formatResult(result.values, code)]));
     if (!isCurrentExecution()) {
       if (!background && executionId === analysisExecutionSequence) {
