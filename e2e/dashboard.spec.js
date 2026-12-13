@@ -907,6 +907,24 @@ test('GLM family controls update links and validate binomial response values', a
 });
 
 
+test('GLM advanced options pass through to rStats.js and execute a weighted offset model', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('generalized linear model');
+  await page.locator('.sidebar').getByRole('button', { name: 'Generalized linear model' }).click();
+  await page.locator('#glm-formula').fill('v4 ~ v3 + factor(v2)');
+  await page.locator('details.advanced-options summary').click();
+  await page.locator('#glm-weights').selectOption('age');
+  await page.locator('#glm-offset').selectOption('followup');
+  await page.locator('#glm-na-action').selectOption('exclude');
+  await page.locator('#glm-contrast').selectOption('contr.sum');
+  await page.locator('#glm-epsilon').fill('0.000001');
+  await page.locator('#glm-maxit').fill('80');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Generalized linear model', { timeout: 15000 });
+  await expect(page.locator('.glm-results')).toBeVisible();
+  await expect(page.locator('.glm-table tbody tr')).toHaveCount(3);
+});
+
 test('meta-analysis fits study effects and renders forest and funnel plots', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('meta-analysis');
