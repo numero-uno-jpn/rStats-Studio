@@ -4,6 +4,7 @@ import { createTranslator } from '../i18n/messages.js';
 
 const props = defineProps({
   chartType: { type: String, required: true },
+  qccType: { type: String, default: 'xbar.one' }, 
   fit: { type: Object, required: true },
   plotData: { type: Object, required: true },
   locale: { type: String, default: 'en' },
@@ -13,13 +14,15 @@ let plotModule = null;
 let renderVersion = 0;
 const t = computed(() => createTranslator(props.locale));
 const nf = computed(() => new Intl.NumberFormat(props.locale, { maximumFractionDigits: 4 }));
-const fmt = (value) => Number.isFinite(value) ? nf.value.format(value) : '—';
+const fmt = (value) => Array.isArray(value) ? value.map((item) => fmt(item)).join(', ') : Number.isFinite(value) ? nf.value.format(value) : '—';
 const violationCount = computed(() => {
   if (props.chartType === 'shewhart') return (props.fit.violations?.beyondLimits?.length || 0) + (props.fit.violations?.violatingRuns?.length || 0);
   if (props.chartType === 'cusum') return (props.fit.violations?.lower?.length || 0) + (props.fit.violations?.upper?.length || 0);
   return props.fit.violations?.length || 0;
 });
-const titleKey = computed(() => props.chartType === 'shewhart' ? 'qualityControlShewhart' : props.chartType === 'cusum' ? 'qualityControlCusum' : 'qualityControlEwma');
+const titleKey = computed(() => props.chartType === 'shewhart'
+  ? ({ 'xbar.one': 'qualityControlQccIndividuals', xbar: 'qualityControlQccXbar', R: 'qualityControlQccR', S: 'qualityControlQccS', p: 'qualityControlQccP', np: 'qualityControlQccNp', c: 'qualityControlQccC', u: 'qualityControlQccU', g: 'qualityControlQccG' }[props.qccType] || 'qualityControlShewhart')
+  : props.chartType === 'cusum' ? 'qualityControlCusum' : 'qualityControlEwma');
 
 async function render() {
   const version = ++renderVersion;
@@ -76,7 +79,7 @@ async function render() {
 }
 function handleResize() { render(); }
 onMounted(() => { render(); window.addEventListener('resize', handleResize); });
-watch(() => [props.chartType, props.plotData, props.locale], render);
+watch(() => [props.chartType, props.qccType, props.plotData, props.locale], render);
 onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); renderVersion += 1; });
 </script>
 
