@@ -2190,4 +2190,24 @@ test('MANOVA exposes response and predictor variables and renders all four engin
   expect(record.result.kind).toBe('multivariate-manova');
   expect(record.result.summary.Pillai).toBeTruthy();
   expect(record.result.summary.Wilks).toBeTruthy();
+  const originalSummary = record.result.summary;
+
+  // Reload from persisted Notebook state and replay the exact MANOVA input snapshot/options.
+  await page.reload();
+  const notebook = page.locator('.notebook-inspector');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await notebook.locator('.notebook-block-open').first().click();
+  await notebook.getByRole('button', { name: 'Rerun this block' }).click();
+  await expectNotebookLatest(notebook);
+
+  const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]')[0]);
+  expect(replay.options.multivariateMethod).toBe('manova');
+  expect(replay.options.multivariateResponses).toEqual(expect.arrayContaining(['age', 'score']));
+  expect(replay.options.multivariatePredictors).toContain('group');
+  expect(replay.result.kind).toBe('multivariate-manova');
+  for (const testName of ['Pillai', 'Wilks', 'Hotelling-Lawley', 'Roy']) {
+    expect(replay.result.summary[testName].rows).toEqual(originalSummary[testName].rows);
+    expect(replay.result.summary[testName].cols).toEqual(originalSummary[testName].cols);
+    expect(replay.result.summary[testName].values).toEqual(originalSummary[testName].values);
+  }
 });
