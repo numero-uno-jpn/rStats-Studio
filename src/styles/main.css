@@ -134,3 +134,10 @@
   overflow-wrap: anywhere;
 }
 .comparison-table code { white-space: normal; }
+
+.comparison-requires-fixed {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--muted, #596579);
+  line-height: 1.5;
+}
