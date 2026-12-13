@@ -229,14 +229,33 @@ export function formatMultivariateSummary(result, locale = 'en') {
     'pt-BR': ['Análise de componentes principais', 'Agrupamento hierárquico', 'Observações completas', 'Variáveis', 'Linhas excluídas por valores ausentes ou inválidos', 'Desvios-padrão dos componentes', 'Método de ligação', 'Método de distância', 'Atribuição de cluster', 'Largura média da silhueta'],
   };
   const labels = messages[locale] || messages.en;
+  const kmeansLabels = {
+    en: { title: 'K-means clustering', sizes: 'Cluster sizes', within: 'Total within-cluster sum of squares', between: 'Between-cluster sum of squares', iterations: 'Iterations', seed: 'Random seed', warnings: 'Warnings' },
+    ja: { title: 'k-means法', sizes: 'クラスターごとの観測数', within: 'クラスター内平方和', between: 'クラスター間平方和', iterations: '反復回数', seed: '乱数シード', warnings: '警告' },
+    zh: { title: 'K均值聚类', sizes: '各聚类样本数', within: '簇内平方和总计', between: '簇间平方和', iterations: '迭代次数', seed: '随机种子', warnings: '警告' },
+    ko: { title: 'K-평균 군집 분석', sizes: '군집별 관측치 수', within: '군집 내 제곱합', between: '군집 간 제곱합', iterations: '반복 횟수', seed: '난수 시드', warnings: '경고' },
+    es: { title: 'Agrupamiento k-means', sizes: 'Tamaños de los grupos', within: 'Suma total de cuadrados intragrupo', between: 'Suma de cuadrados entre grupos', iterations: 'Iteraciones', seed: 'Semilla aleatoria', warnings: 'Advertencias' },
+    de: { title: 'K-Means-Clustering', sizes: 'Clustergrößen', within: 'Gesamte Quadratsumme innerhalb der Cluster', between: 'Quadratsumme zwischen Clustern', iterations: 'Iterationen', seed: 'Zufallsstartwert', warnings: 'Warnungen' },
+    fr: { title: 'Classification k-means', sizes: 'Tailles des groupes', within: 'Somme totale des carrés intra-groupes', between: 'Somme des carrés inter-groupes', iterations: 'Itérations', seed: 'Graine aléatoire', warnings: 'Avertissements' },
+    'pt-BR': { title: 'Agrupamento k-means', sizes: 'Tamanhos dos grupos', within: 'Soma total de quadrados intragrupo', between: 'Soma de quadrados entre grupos', iterations: 'Iterações', seed: 'Semente aleatória', warnings: 'Avisos' },
+  };
+  const km = kmeansLabels[locale] || kmeansLabels.en;
   const lines = [
-    result.kind === 'multivariate-pca' ? labels[0] : labels[1],
+    result.kind === 'multivariate-pca' ? labels[0] : result.kind === 'multivariate-kmeans' ? km.title : labels[1],
     labels[2] + ': ' + result.nObs,
     labels[3] + ': ' + result.nVariables,
     labels[4] + ': ' + result.excludedRows,
   ];
   if (result.kind === 'multivariate-pca') {
     lines.push(labels[5] + ': ' + result.fit.sdev.map((value) => Number.isFinite(value) ? new Intl.NumberFormat(locale, { maximumFractionDigits: 5 }).format(value) : '—').join(', '));
+  } else if (result.kind === 'multivariate-kmeans') {
+    lines.push(km.sizes + ': ' + result.fit.size.join(', '));
+    lines.push(km.within + ': ' + new Intl.NumberFormat(locale, { maximumFractionDigits: 5 }).format(result.fit.totWithinss));
+    lines.push(km.between + ': ' + new Intl.NumberFormat(locale, { maximumFractionDigits: 5 }).format(result.fit.betweenss));
+    lines.push(km.iterations + ': ' + result.fit.iter);
+    lines.push(km.seed + ': ' + result.randomness.seed);
+    if (result.silhouette) lines.push(labels[9] + ': ' + new Intl.NumberFormat(locale, { maximumFractionDigits: 5 }).format(result.silhouette.avgWidth));
+    if (result.fit.warnings?.length) lines.push(km.warnings + ': ' + result.fit.warnings.join(' · '));
   } else {
     lines.push(labels[6] + ': ' + result.fit.method);
     lines.push(labels[7] + ': ' + result.fit.distMethod);
