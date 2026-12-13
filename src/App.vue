@@ -571,7 +571,7 @@ const numericVariables = computed(() => dataset.value.variables.filter((v) => ['
 const numericColumnVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type)));
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
 const regressionFactorVariables = computed(() => categoricalVariables.value);
-const coxProfileFormulaSupported = computed(() => !/\b(?:strata|cluster)\s*\(/i.test(coxFormula.value) && !/\bSurv\s*\([^)]*,[^)]*,/.test(coxFormula.value));
+const coxProfileFormulaSupported = computed(() => !/\b(?:strata|cluster|offset)\s*\(/i.test(coxFormula.value) && !/\bSurv\s*\([^)]*,[^)]*,/.test(coxFormula.value));
 const coxProfileVariables = computed(() => {
   const formula = coxFormula.value || '';
   const response = formula.match(/\bSurv\s*\(\s*(v\d+)\s*,\s*(v\d+)/i);
@@ -2631,7 +2631,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       }
       let adjustedSurvival = null;
       let adjustedSurvivalError = '';
-      if (/\b(?:strata|cluster)\s*\(/i.test(formula) || /\bSurv\s*\([^)]*,[^)]*,/.test(formula)) {
+      if (/\b(?:strata|cluster|offset)\s*\(/i.test(formula) || /\bSurv\s*\([^)]*,[^)]*,/.test(formula)) {
         adjustedSurvivalError = t('coxAdjustedSurvivalUnsupported');
       } else {
         try {
