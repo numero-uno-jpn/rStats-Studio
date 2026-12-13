@@ -1641,6 +1641,8 @@ test('simple regression renders coefficient inference and fit statistics', async
   await expect(page.locator('#regression-intercept')).toBeDisabled();
   await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
   await expect(panel.locator('.regression-coefficients-table tbody tr')).toHaveCount(3, { timeout: 15000 });
+  await expect(panel).toContainText('Age (years)');
+  await expect(panel).toContainText('Treatment group (Treatment)');
   const formulaRecord = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
   expect(formulaRecord.options.regressionFormula).toBe('v4 ~ v3 + factor(v2)');
   expect(formulaRecord.result.formula).toBe('v4 ~ v3 + factor(v2)');
