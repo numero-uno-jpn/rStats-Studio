@@ -225,7 +225,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
   const sidebar = page.locator('.sidebar');
   await sidebar.getByRole('button', { name: 'T-tests' }).click();
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  const results = page.locator('.rstats-formatted-output');
+  const results = page.locator('.results-card .rstats-formatted-output').first();
   await expect(results).toBeVisible({ timeout: 15000 });
   await expect(results).toContainText(/Welch|t-test/i);
   await expect(results).toContainText(/p-value/i);
@@ -261,6 +261,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
   expect(pdf.subarray(0, 5).toString('ascii')).toBe('%PDF-');
   const pdfPageCount = (pdf.toString('latin1').match(new RegExp('/Type /Page(?!s)', 'g')) || []).length;
   expect(pdfPageCount).toBeGreaterThan(1);
+  await page.locator('.print-pagination-fixture').evaluate((element) => element.remove());
   await page.emulateMedia({ media: 'screen' });
   const [download] = await Promise.all([
     page.waitForEvent('download'),
