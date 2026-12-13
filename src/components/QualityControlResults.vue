@@ -47,7 +47,7 @@ async function render() {
       marks = [
         Plot.line(props.plotData.layers.smooth, { x: 'x', y: 'ucl', stroke: 'currentColor', strokeDasharray: '4,4' }),
         Plot.line(props.plotData.layers.smooth, { x: 'x', y: 'lcl', stroke: 'currentColor', strokeDasharray: '4,4' }),
-        Plot.line(props.plotData.layers.center, { y: 'y', stroke: 'currentColor' }),
+        Plot.ruleY(props.plotData.layers.center, { y: 'y', stroke: 'currentColor' }),
         Plot.line(props.plotData.layers.smooth, { x: 'x', y: 'y', stroke: 'currentColor' }),
         Plot.dot(props.plotData.layers.points, { x: 'x', y: 'y', fill: 'phase', r: 3 }),
       ];
