@@ -1810,3 +1810,15 @@ Do not merge PR #1 or push to `main`.
 - Frequencies now has a dedicated structured result table and browser coverage for category counts and percentages.
 - PR #1 remains Draft and unmerged.
 - Next: inspect remaining result renderers and GUI option/validation coverage method by method.
+
+
+## Phase 2.2 — correlation result panel (2026-12-13)
+
+- Added a structured correlation result panel alongside the native rStats.js formatted output.
+- Pearson displays the coefficient, test statistic, p-value, and the engine-provided confidence interval. Spearman and Kendall display only the estimate, statistic, and p-value; no confidence interval is fabricated.
+- Complete, missing, and invalid pair counts remain visible in the sample-information panel.
+- Added all five new labels to all eight locales (en, ja, zh, ko, es, de, fr, pt-BR).
+- Playwright coverage checks Pearson's four rows, rank methods' three rows, absence of rank-method confidence intervals, and Japanese labels.
+- Code head before this checkpoint: a3de885d3d994b8cdba28e0898fbfb8df2a16950.
+- Push run 49092707215 and PR run 49092710415: dependency install, Node tests, and production build passed; Playwright browser tests were still running when this checkpoint was written. Pages deployment is not yet confirmed.
+- Next: confirm both workflows and Pages deployment. If browser tests fail, inspect the failing test and logs; do not weaken assertions. Then continue the catalogue audit, prioritizing regression's generic-only result output and verifying option/guard coverage.
