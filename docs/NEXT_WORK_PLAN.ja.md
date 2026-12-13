@@ -821,24 +821,20 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - CAの度数表集計、MDS/LDAの入力整形・欠損行選択・ラベル付けだけをStudioで実施。推定、距離、座標、固有値、適合度、判別予測はすべてrStats.jsに委譲。
 - rStats.js はread-only。Studio側の独自統計計算は追加していない。
 
+
+### CA APIオプション拡張
+- 補助行・補助列を1始まりのカテゴリ番号で指定し、rStats.jsのca()へ suprow / supcol として渡す。
+- 横軸・縦軸に表示する次元を選択可能。縦軸を空欄にした場合は、第2次元があれば自動選択し、1次元しかない場合は1次元マップにする。
+- 選択次元・補助カテゴリをNotebookへ保存。入力検証は番号・重複・範囲などの検証に限定し、CA計算はすべてrStats.js。
+- 補助行・列、次元選択のunit testを追加。8言語のラベルと説明も追加。
+
 ### 検証状況
-- HEAD 686c978154e26a94c1fd618b9733cc096283df0e のPush workflow 49168152790で npm test と npm run build は成功。Playwright browser smoke testsは実行中のため、最終成否は未確定。
-- CA/MDSのunit tests、8言語キー検査、CA/MDS/LDAのNotebook再実行E2Eを追加。E2EはCI完了後に確認し、失敗時は修正する。
+- Push workflow 49169024396：Node tests、production build、Playwright browser smoke tests、GitHub Pages artifact uploadまで成功。
+- PR workflow 49169028640：初回のChromium依存インストールでMicrosoft package feedが403を返したため、失敗jobを再実行。再実行ではNode tests、production build、Playwright browser smoke testsがすべて成功。
+- CA/MDS/LDAのNotebook再実行E2E、CA補助行・列と次元選択のunit test、8言語キー検査を通過。
 - PRはDraftのまま。mainへのマージは行わない。
 
 ### 次の自律作業
-1. CA/MDS/LDAのPlaywright結果をPush/PR両方で確認し、失敗時は根本原因を修正。
-2. rStats.jsの回帰/GLM APIとStudioの表示を照合し、較正図・予測確率図などの不足を補う。
-3. 回帰/GLMの較正図、順序ロジスティック回帰の予測確率図など、rStats.js plot-data APIとStudio統合状態を照合。
-4. Studio全体の統計計算監査を継続し、推定・検定・距離・座標変換・尤度・信頼区間を独自実装していないことを確認。
-
-
-### CA APIオプション拡張（追加実装）
-- 補助行・補助列を1始まりのカテゴリ番号で指定できるようにし、rStats.jsのca()へ suprow / supcol として渡す。
-- 横軸・縦軸に表示する次元を選択可能にした。縦軸を空欄にした場合は、利用可能な第2次元を自動選択し、1次元しかない場合は1次元マップにする。
-- 選択次元・補助カテゴリをNotebookへ保存。入力検証は重複しない正の整数かどうか等に限定し、CAの計算はすべてrStats.js。
-- 補助行・列、次元選択のunit testを追加。8言語のラベルと説明も追加。
-
-### 最新CI結果（2026-12-14）
-- Push workflow 49169024396：Node tests、production build、Playwright browser smoke tests、GitHub Pages artifact uploadまで成功。
-- PR workflow 49169028640：初回のChromium依存インストールでMicrosoft package feedが403を返したため、失敗したjobを再実行。再実行では依存インストール、Node tests、buildが成功し、Playwright実行中（job 151255837039）。コード由来の失敗ではないことを確認するため、再実行の完了まで追跡する。
+1. 回帰・GLMのrStats.js APIとStudioの表示を照合し、較正図・予測確率図などの未統合plot-dataを補う。
+2. Studio全体の統計計算監査を継続し、推定・検定・距離・座標変換・尤度・信頼区間を独自実装していないことを確認する。
+3. 各解析でrStats.jsの有用なオプションがGUIまたはformulaで指定できるか確認し、Notebook再実行・データ版管理を含めて検証する。
