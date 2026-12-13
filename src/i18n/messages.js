@@ -1402,6 +1402,19 @@ const multivariateLdaNewdataMessages = {
 for (const [code, entries] of Object.entries(multivariateLdaNewdataMessages)) Object.assign(translations[code], entries);
 
 
+const multivariateCaMessages = {
+  en: { multivariateCa:'Correspondence analysis (CA)', multivariateCaRows:'Row variable', multivariateCaColumns:'Column variable', multivariateCaNaAction:'Missing-value action', multivariateCaDimensions:'Dimensions to retain', multivariateCaCoordinateType:'Map scaling', multivariateCaHint:'Category counts are prepared from the selected variables; CA, inertia, summary statistics and map coordinates are computed by rStats.js.' },
+  ja: { multivariateCa:'対応分析（CA）', multivariateCaRows:'行変数', multivariateCaColumns:'列変数', multivariateCaNaAction:'欠損値の処理', multivariateCaDimensions:'保持する次元数', multivariateCaCoordinateType:'マップの座標尺度', multivariateCaHint:'選択した変数から度数表を作成し、対応分析・慣性・要約統計量・マップ座標はrStats.jsが計算します。' },
+  zh: { multivariateCa:'对应分析（CA）', multivariateCaRows:'行变量', multivariateCaColumns:'列变量', multivariateCaNaAction:'缺失值处理', multivariateCaDimensions:'保留维度数', multivariateCaCoordinateType:'地图缩放方式', multivariateCaHint:'根据所选变量构建列联表；对应分析、惯量、摘要统计和地图坐标均由rStats.js计算。' },
+  ko: { multivariateCa:'대응 분석(CA)', multivariateCaRows:'행 변수', multivariateCaColumns:'열 변수', multivariateCaNaAction:'결측값 처리', multivariateCaDimensions:'유지할 차원 수', multivariateCaCoordinateType:'지도 좌표 스케일', multivariateCaHint:'선택한 변수에서 도수표를 만들고 대응 분석, 관성, 요약 통계 및 지도 좌표는 rStats.js가 계산합니다.' },
+  es: { multivariateCa:'Análisis de correspondencias (CA)', multivariateCaRows:'Variable de fila', multivariateCaColumns:'Variable de columna', multivariateCaNaAction:'Tratamiento de valores ausentes', multivariateCaDimensions:'Dimensiones que se conservarán', multivariateCaCoordinateType:'Escala del mapa', multivariateCaHint:'Se prepara una tabla de frecuencias con las variables seleccionadas; rStats.js calcula el análisis, la inercia, el resumen y las coordenadas.' },
+  de: { multivariateCa:'Korrespondenzanalyse (CA)', multivariateCaRows:'Zeilenvariable', multivariateCaColumns:'Spaltenvariable', multivariateCaNaAction:'Behandlung fehlender Werte', multivariateCaDimensions:'Beizubehaltende Dimensionen', multivariateCaCoordinateType:'Kartenskalierung', multivariateCaHint:'Die Kontingenztabelle wird aus den ausgewählten Variablen erstellt; Analyse, Trägheit, Zusammenfassung und Kartenkoordinaten berechnet rStats.js.' },
+  fr: { multivariateCa:'Analyse des correspondances (CA)', multivariateCaRows:'Variable de ligne', multivariateCaColumns:'Variable de colonne', multivariateCaNaAction:'Traitement des valeurs manquantes', multivariateCaDimensions:'Dimensions à conserver', multivariateCaCoordinateType:'Échelle de la carte', multivariateCaHint:'Le tableau de contingence est préparé à partir des variables sélectionnées ; rStats.js calcule l’analyse, l’inertie, le résumé et les coordonnées.' },
+  'pt-BR': { multivariateCa:'Análise de correspondência (CA)', multivariateCaRows:'Variável de linha', multivariateCaColumns:'Variável de coluna', multivariateCaNaAction:'Tratamento de valores ausentes', multivariateCaDimensions:'Dimensões a manter', multivariateCaCoordinateType:'Escala do mapa', multivariateCaHint:'A tabela de contingência é preparada a partir das variáveis selecionadas; o rStats.js calcula a análise, a inércia, o resumo e as coordenadas.' },
+};
+for (const [code, entries] of Object.entries(multivariateCaMessages)) Object.assign(translations[code], entries);
+
+
 export function createTranslator(locale) {
   const dictionary = translations[locale] || en;
   return (key) => dictionary[key] ?? en[key] ?? key;
