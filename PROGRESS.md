@@ -1332,3 +1332,12 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Queue trace exposed a synchronous failure before background execution started: `structuredClone(initialTarget.options)` was receiving a Vue reactive Proxy and throwing. The queue caught the rejection, cleared its active state, and left the block stale.
 - Fixed the clone input to `toRaw(initialTarget.options || {})` before `structuredClone`. Commit: `447bf77cbe0aa6d860c6f39dd5b049c904d0981b`.
 - CI run `49051811928` was queued for this commit. Verify all three previously failing Notebook recalculation E2E cases. Then remove temporary queue diagnostics and rerun CI.
+
+
+## Notebook queue verified; begin ANOVA — 2026-12-13
+
+- Fixed the reactive Proxy clone failure with `structuredClone(toRaw(initialTarget.options || {}))`.
+- Push CI `49051811928` and PR CI `49051815040` passed, including the previously failing three background recalculation E2E cases.
+- Removed temporary queue tracing/DOM attributes and the experimental stale watcher. Kept the compact Notebook status assertion and CI failure-context output.
+- Cleanup commit `c1769771aba6ad5abef297ccb6ce0375e3bddbfa`; PR CI `49052267153` passed, push build/browser job succeeded (Pages deploy was queued).
+- Next: Phase 2.3 one-way ANOVA using Welch `onewayTest` + Games–Howell by default; add equal-variance classical ANOVA + Tukey path, input-quality counts, group summaries, pairwise result table, reference tests, and translations for all six supported locales.
