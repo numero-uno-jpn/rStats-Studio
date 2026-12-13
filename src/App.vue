@@ -2614,7 +2614,7 @@ function rerunNotebookBlock(record = analysisResult.value) {
 }
 function compareNotebookBlock(record = analysisResult.value) {
   const snapshot = record?.inputSnapshot;
-  if (analysisStatus.value === 'running' || !record?.result || !snapshot
+  if (analysisStatus.value === 'running' || !record?.fixed || !record?.result || !snapshot
     || snapshot.schemaVersion !== 1 || snapshot.dataset?.id !== record.datasetId
     || snapshot.dataset?.revision !== record.inputRevision
     || !Array.isArray(snapshot.dataset.variables) || !snapshot.dataset.variables.length
@@ -3479,7 +3479,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
       <label>{{ notebookCopy.comment }}<textarea :value="analysisResult.comment || ''" rows="6" :placeholder="notebookCopy.placeholder" @input="updateNotebookField('comment',$event.target.value)"></textarea></label>
       <div class="notebook-editor-actions">
         <button type="button" class="button button-secondary" :disabled="analysisStatus==='running' || analysisResult.fixed" @click="rerunNotebookBlock()">{{ notebookCopy.rerun }}</button>
-        <button v-if="analysisResult.inputSnapshot && analysisResult.result" type="button" class="button button-secondary" :disabled="analysisStatus==='running'" @click="compareNotebookBlock()">{{ notebookCopy.compare }}</button>
+        <button v-if="analysisResult.fixed && analysisResult.inputSnapshot && analysisResult.result" type="button" class="button button-secondary" :disabled="analysisStatus==='running'" @click="compareNotebookBlock()">{{ notebookCopy.compare }}</button>
         <button type="button" class="button button-secondary" :disabled="analysisResult.status==='running' || !analysisResult.result" @click="toggleNotebookFixed()">{{ analysisResult.fixed ? notebookCopy.unfix : notebookCopy.fix }}</button>
         <button type="button" class="button button-secondary" @click="duplicateNotebookBlock()">{{ notebookCopy.duplicate }}</button>
         <button type="button" class="button button-secondary" @click="deleteNotebookBlock()">{{ notebookCopy.remove }}</button>
