@@ -24,7 +24,7 @@ import DecompositionResults from './components/DecompositionResults.vue';
 import StationarityResults from './components/StationarityResults.vue';
 import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createArimaXregSampleDataset, createArimaXregFutureValues, createEtsSampleDataset, createSpectrumSampleDataset, createCrostonSampleDataset, createTslmSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
-import { serializeCsv } from './data/csv.js';
+import { serializeCsv, serializeTsv } from './data/csv.js';
 import { readDataFile } from './services/rstats-io.js';
 import { validateDataset } from './data/validation.js';
 import { toAnalysisData } from './services/analysisData.js';
@@ -776,11 +776,19 @@ function addVariable() {
   commitDatasetChange({ ...dataset.value, variables:[...dataset.value.variables,variable], rows:dataset.value.rows.map((r)=>({...r,[name]:null})) });
   selectedVariableId.value = variable.id;
 }
-function exportCsv() {
-  const lines = serializeCsv(dataset.value);
-  const url = URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
-  const anchor = document.createElement('a'); anchor.href=url; anchor.download='rstats-studio-data.csv'; anchor.click(); URL.revokeObjectURL(url);
+function downloadDelimitedData(lines, filename, mimeType) {
+  const blob = new Blob(['\ufeff', lines.join('\r\n')], { type: mimeType + ';charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+function exportCsv() { downloadDelimitedData(serializeCsv(dataset.value), 'rstats-studio-data.csv', 'text/csv'); }
+function exportTsv() { downloadDelimitedData(serializeTsv(dataset.value), 'rstats-studio-data.tsv', 'text/tab-separated-values'); }
 async function importDataFile(event) {
   const file = event.target.files?.[0];
   if (!file) return;
@@ -2831,6 +2839,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
       <div class="heading-actions">
         <label v-if="section==='data'" class="button button-secondary file-button">{{ t('importData') }}<input type="file" accept=".csv,.csv2,.tsv,.tab,.txt,.xlsx,.sas7bdat,.xpt,.sav,.zsav,.por,.dta" @change="importDataFile"></label>
         <button v-if="section==='data'" class="button button-secondary" @click="exportCsv">{{ t('exportCsv') }}</button>
+        <button v-if="section==='data'" class="button button-secondary" @click="exportTsv">{{ t('exportTsv') }}</button>
         <button v-if="section==='data'" class="button button-secondary" @click="saveLocal">{{ t('saveLocal') }}</button>
         <button v-if="section==='data'" class="button button-secondary" @click="downloadProject">{{ t('exportProject') }}</button>
         <label v-if="section==='data'" class="button button-secondary file-button">{{ t('importProject') }}<input type="file" accept=".rstatsproj,.json,application/json" @change="importProjectFile"></label>

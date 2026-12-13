@@ -399,3 +399,13 @@ Rとの一致を無条件に正解としない。rStats.jsが数学的に正し�
 - Tests cover scoped diffs, variable rename behavior, project round-trip/validation, all eight locales, Undo/Redo, and project import.
 - PR workflow `49085799521` passed all 87 Playwright tests on code head `64c77c9740723231085d3f9d50b6827cedfc5a57`. Push workflow `49085796648` is still queued; deployment remains pending.
 - Next: verify Push CI and Pages deployment, then implement and validate CSV/TSV/SVG/PNG/PDF export fidelity.
+
+
+## Phase 6.8 — CSV/TSV書き出し
+
+- データ画面からUTF-8 BOM付きCSVおよびTSVを書き出せるようにする。改行はCRLFとする。
+- 区切り文字、二重引用符、CR/LFを正しくエスケープし、NULLは空セル、数値はロケール依存の桁区切りを加えずに出力する。
+- 文字列セルの前後空白を読み込み時に保持する。数値セルのみ前後空白を除去して数値変換する。
+- CSV/TSVはセル値の交換形式であり、変数ラベル・尺度水準・宣言型などのStudioメタデータは保持しない。完全なプロジェクト復元にはバージョン付きプロジェクト形式を使う。
+- 単体テストでタブ・カンマ・引用符・改行・NULL・0・数値・前後空白を検証し、E2EでCSV/TSVのダウンロードを検証する。
+- 次はCIを確定後、SVG/PNGグラフ出力と印刷/PDFレポートへ進む。

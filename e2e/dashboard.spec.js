@@ -32,6 +32,30 @@ test('dashboard renders three panes and initializes the worksheet', async ({ pag
   expect(pageErrors).toEqual([]);
 });
 
+
+test('data workspace exports UTF-8 CSV and TSV downloads', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
+
+  const [csvDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Export CSV' }).click(),
+  ]);
+  expect(csvDownload.suggestedFilename()).toBe('rstats-studio-data.csv');
+  const csvText = await readFile(await csvDownload.path(), 'utf8');
+  expect(csvText.charCodeAt(0)).toBe(0xfeff);
+  expect(csvText).toContain('Group,Score');
+
+  const [tsvDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Export TSV' }).click(),
+  ]);
+  expect(tsvDownload.suggestedFilename()).toBe('rstats-studio-data.tsv');
+  const tsvText = await readFile(await tsvDownload.path(), 'utf8');
+  expect(tsvText.charCodeAt(0)).toBe(0xfeff);
+  expect(tsvText).toContain('Group\tScore');
+});
+
 test('CSV import opens a preview and replaces the worksheet only after confirmation', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const csv = [

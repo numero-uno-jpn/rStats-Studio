@@ -1725,3 +1725,12 @@ Do not merge PR #1 or push to `main`.
 - PR run `49085799521` passed all Node tests, build checks and 87 Playwright tests, including audit timeline and project round-trip assertions.
 - Push run `49085796648` remains pending behind older Push run `49085791083`; verify the latest Push workflow and Pages deploy before calling this milestone fully CI-verified.
 - Next: complete Push CI/deployment, then CSV/TSV/SVG/PNG/PDF export fidelity work. Re-check the branch head before editing.
+
+
+## Phase 6.8 — CSV/TSV export
+
+- Added Data workspace buttons for UTF-8 CSV and TSV download; both use BOM + CRLF and delayed object-URL revocation after download initiation.
+- Shared serializer quotes delimiters, quotes and embedded line breaks. Text-cell whitespace is preserved on import; numeric whitespace is normalized before numeric parsing.
+- Unit tests cover CSV/TSV round-trip edge cases; E2E verifies both download names, UTF-8 BOM, and delimiter headers.
+- CSV/TSV preserve cell data but not Studio variable metadata. Use the rstatsproj project export for full project fidelity.
+- Code changes are based on 852e46641d778add91e9b8d6cf435d9f5416c7df; CI must be run and verified after the commit.

@@ -55,20 +55,35 @@ export function parseCsv(input, delimiter) {
   const data = rows.map((cells, index) => {
     const record = { __rowId: String(index + 1) };
     variables.forEach((variable, column) => {
-      const value = (cells[column] ?? '').trim();
-      record[variable.name] = value === '' ? null : variable.type === 'number' ? Number(value) : value;
+      const rawValue = cells[column] ?? '';
+      const trimmedValue = rawValue.trim();
+      record[variable.name] = rawValue === '' || (variable.type === 'number' && trimmedValue === '')
+        ? null
+        : variable.type === 'number' ? Number(trimmedValue) : rawValue;
     });
     return record;
   });
   return { id: 'import-' + Date.now(), name: 'Imported dataset', revision: 0, variables, rows: data };
 }
 
-function escapeCsv(value) {
+function escapeDelimited(value, delimiter) {
   const text = value === null || value === undefined ? '' : String(value);
-  return /[",\r\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
+  return text.includes(delimiter) || /["\r\n]/.test(text)
+    ? '"' + text.replaceAll('"', '""') + '"'
+    : text;
 }
 
-export function serializeCsv(dataset) {
+export function serializeDelimited(dataset, delimiter = ',') {
+  if (!dataset || !Array.isArray(dataset.variables) || !Array.isArray(dataset.rows)) {
+    throw new TypeError('A valid dataset is required.');
+  }
+  if (delimiter !== ',' && delimiter !== '\t') throw new Error('Only comma and tab delimiters are supported for export.');
   const names = dataset.variables.map((variable) => variable.name);
-  return [names.map(escapeCsv).join(','), ...dataset.rows.map((row) => names.map((name) => escapeCsv(row[name])).join(','))];
+  return [
+    names.map((name) => escapeDelimited(name, delimiter)).join(delimiter),
+    ...dataset.rows.map((row) => names.map((name) => escapeDelimited(row[name], delimiter)).join(delimiter)),
+  ];
 }
+
+export function serializeCsv(dataset) { return serializeDelimited(dataset, ','); }
+export function serializeTsv(dataset) { return serializeDelimited(dataset, '\t'); }

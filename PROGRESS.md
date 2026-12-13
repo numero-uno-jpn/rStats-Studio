@@ -1555,3 +1555,13 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Code/test head `64c77c9740723231085d3f9d50b6827cedfc5a57`: PR run `49085799521` passed Node tests, API metadata checks, production build, dist check, and all 87 Playwright tests. The new audit timeline and project round-trip E2E tests passed.
 - Push run `49085796648` is pending behind earlier Push run `49085791083`; Pages deployment for this feature is not yet confirmed.
 - Next: confirm Push CI and Pages deployment, then continue CSV/TSV/SVG/PNG/PDF export fidelity checks and analysis-catalogue expansion.
+
+
+## Phase 6.8 — UTF-8 CSV/TSV export fidelity (2026-12-13)
+
+- Added explicit UTF-8 CSV and tab-separated TSV downloads from the Data workspace. Both include a UTF-8 BOM for common spreadsheet compatibility and CRLF record separators.
+- Export quoting now escapes the selected delimiter, double quotes, CR and LF for both formats. Null/undefined cells remain empty; numeric values are serialized without locale formatting.
+- Text import now preserves leading/trailing whitespace rather than trimming user-entered text. Numeric parsing still trims surrounding whitespace and treats whitespace-only numeric cells as missing.
+- Added unit coverage for TSV delimiters, embedded tabs/newlines/quotes, nulls, zero, numeric values and whitespace-preserving CSV/TSV round trips. Added browser download checks for both formats.
+- CSV/TSV are data interchange formats and do not preserve worksheet metadata such as variable roles, labels, or declared types; use the versioned project export for full-fidelity project restoration.
+- Next: run Node/API/build/Playwright checks, then add SVG/PNG chart export and print/PDF report workflow.
