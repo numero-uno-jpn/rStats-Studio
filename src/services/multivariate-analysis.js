@@ -1,4 +1,5 @@
 import { createAnalysisSeed, isValidAnalysisSeed } from './analysis-seed.js';
+import { toAnalysisData } from './analysisData.js';
 
 function selectedVariables(dataset, ids) {
   const wanted = new Set(Array.isArray(ids) ? ids : []);
@@ -48,6 +49,48 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
   if (!dataset || !Array.isArray(dataset.variables) || !Array.isArray(dataset.rows)) {
     throw new TypeError('A valid dataset is required.');
   }
+
+  if (options.method === 'manova') {
+    const responses = (options.responses || []).map((id) => dataset.variables.find((variable) => variable.id === id)).filter(Boolean);
+    const predictors = (options.predictors || []).map((id) => dataset.variables.find((variable) => variable.id === id)).filter(Boolean);
+    if (responses.length < 2) throw new RangeError('Select at least two numeric response variables.');
+    if (responses.some((variable) => !['number', 'integer'].includes(variable.type))) {
+      throw new TypeError('All MANOVA response variables must be numeric.');
+    }
+    if (!predictors.length) throw new RangeError('Select at least one explanatory variable.');
+    if (predictors.some((variable) => responses.some((response) => response.id === variable.id))) {
+      throw new RangeError('Response variables cannot also be explanatory variables.');
+    }
+    const data = toAnalysisData(dataset);
+    const responseKeys = responses.map((variable) => data.keyFor(variable.id));
+    const predictorKeys = predictors.map((variable) => data.keyFor(variable.id));
+    const formula = 'cbind(' + responseKeys.join(', ') + ') ~ ' + predictorKeys.join(' + ');
+    const tol = parseOptionalNumber(options.manovaTol, 'MANOVA tolerance');
+    const manovaOptions = {
+      naAction: options.manovaNaAction || 'omit',
+      ...(tol === undefined ? {} : { tol }),
+    };
+    const fit = multivariate.manova(formula, data.data, manovaOptions);
+    const summary = multivariate.manovaSummary(fit, {
+      ...(tol === undefined ? {} : { tol }),
+      intercept: options.manovaIntercept === true,
+    });
+    const omittedRows = fit.naAction?.omitted?.length || 0;
+    return {
+      kind: 'multivariate-manova',
+      fit,
+      summary,
+      formula,
+      displayFormula: 'cbind(' + responses.map((variable) => variable.label || variable.name).join(', ') + ') ~ ' + predictors.map((variable) => variable.label || variable.name).join(' + '),
+      nObs: dataset.rows.length - omittedRows,
+      nInput: dataset.rows.length,
+      omittedRows,
+      responseNames: responses.map((variable) => variable.label || variable.name),
+      predictorNames: predictors.map((variable) => variable.label || variable.name),
+      options: { responses: options.responses, predictors: options.predictors, naAction: manovaOptions.naAction, tol, intercept: options.manovaIntercept === true },
+    };
+  }
+
   const variables = selectedVariables(dataset, options.variables);
   if (variables.length < 2) throw new RangeError('Select at least two numeric variables.');
   if (variables.some((variable) => !['number', 'integer'].includes(variable.type))) {
