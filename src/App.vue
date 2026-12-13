@@ -29,7 +29,7 @@ import { readDataFile } from './services/rstats-io.js';
 import { validateDataset } from './data/validation.js';
 import { toAnalysisData } from './services/analysisData.js';
 import { buildFrequencyTable } from './services/frequencies.js';
-import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, loadRStats, loadRStatsPlot, loadRStatsTimeSeries, runGrubbsOutlierTest, runNormalitySuite, summarize } from './services/rstats.js';
+import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION, loadRStats, loadRStatsPlot, loadRStatsTimeSeries, runGrubbsOutlierTest, runNormalitySuite, summarize } from './services/rstats.js';
 import { formatPValue } from './services/statistical-format.js';
 import { fitCommonDistributions } from './services/distribution-fit.js';
 import { runTTestAnalysis } from './services/ttest-analysis.js';
@@ -1409,6 +1409,8 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
     const api = await loadRStats();
     const engineName = RSTATS_ENGINE_NAME;
     const engineVersion = RSTATS_ENGINE_VERSION;
+    const studioVersion = STUDIO_VERSION;
+    const executionLocale = locale.value;
     const rs = api.core;
     let result;
     if (executionSection === 'descriptives') {
@@ -2366,6 +2368,8 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
           updatedAt: timestamp,
           engineName,
           engineVersion,
+          studioVersion,
+          locale: executionLocale,
           options: savedOptions,
           dependencies,
           datasetId: executionDataset.id,
@@ -2379,6 +2383,8 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
           revision: startingDatasetRevision, inputRevision: startingDatasetRevision, resultRevision: dataset.value.revision, createdAt: timestamp,
           engineName,
           engineVersion,
+          studioVersion,
+          locale: executionLocale,
           options: savedOptions,
           dependencies,
           datasetId: executionDataset.id,
@@ -3217,8 +3223,8 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <pre class="rstats-formatted-output">{{ analysisResult.result.formattedByLocale?.[locale] ?? analysisResult.result.formatted ?? '' }}</pre>
           <section v-if="analysisResult.engineVersion" class="ttest-info-panel analysis-provenance">
             <strong>{{ t('analysisProvenance') }}</strong>
-            <p>{{ t('analysisEngine') }}: {{ analysisResult.engineName }} {{ analysisResult.engineVersion }}</p>
-            <p>{{ t('analysisDatasetRevision') }}: {{ analysisResult.inputRevision ?? analysisResult.revision }} · {{ t('analysisTimestamp') }}: {{ formatDate(analysisResult.updatedAt || analysisResult.createdAt) }}</p>
+            <p>{{ t('analysisEngine') }}: {{ analysisResult.engineName }} {{ analysisResult.engineVersion }} · Studio {{ analysisResult.studioVersion }}</p>
+            <p>{{ t('analysisDatasetRevision') }}: {{ analysisResult.inputRevision ?? analysisResult.revision }} · {{ t('analysisTimestamp') }}: {{ formatDate(analysisResult.updatedAt || analysisResult.createdAt) }} · {{ t('analysisLocale') }}: {{ analysisResult.locale }}</p>
           </section>
           <section v-if="analysisResult.result.kind==='anova'" class="ttest-info-panel">
             <strong>{{ t('anovaSampleInfo') }}</strong>
