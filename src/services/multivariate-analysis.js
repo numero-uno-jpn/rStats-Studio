@@ -486,7 +486,7 @@ export function formatMultivariateSummary(result, locale = 'en') {
     const fmt = (value) => Number.isFinite(value) ? new Intl.NumberFormat(locale, { maximumFractionDigits: 5 }).format(value) : '—';
     const lines = [text.title, result.displayFormula, text.observations + ': ' + result.nObs + ' / ' + result.nInput, text.dimensions + ': ' + result.fit.points.values[0]?.length, text.distance + ': ' + result.dissimilarities.method, text.gof1 + ': ' + fmt(result.fit.GOF[0] * 100) + '%', text.gof2 + ': ' + fmt(result.fit.GOF[1] * 100) + '%', text.constant + ': ' + fmt(result.fit.ac), text.eigenvalues + ': ' + result.fit.eig.map(fmt).join(', ')];
     if (result.warnings.length) lines.push(text.warnings + ': ' + result.warnings.join(' · '));
-    return lines.join('\\n');
+    return lines.join('\n');
   }
   if (result.kind === 'multivariate-ca') {
     const caText = {
