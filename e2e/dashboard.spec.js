@@ -925,6 +925,21 @@ test('GLM advanced options pass through to rStats.js and execute a weighted offs
   await expect(page.locator('.glm-table tbody tr')).toHaveCount(3);
 });
 
+test('GLM exposes quasi and negative-binomial families with engine-defined options', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('generalized linear model');
+  await page.locator('.sidebar').getByRole('button', { name: 'Generalized linear model' }).click();
+  await page.locator('#glm-family').selectOption('quasi');
+  await page.locator('#glm-quasi-variance').selectOption('mu^2');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Generalized linear model', { timeout: 15000 });
+  await page.locator('#glm-family').selectOption('negative.binomial');
+  await expect(page.locator('#glm-link')).toHaveValue('log');
+  await page.locator('#glm-theta').fill('2');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('negative.binomial', { timeout: 15000 });
+});
+
 test('meta-analysis fits study effects and renders forest and funnel plots', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('meta-analysis');
