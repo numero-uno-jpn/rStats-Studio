@@ -55,3 +55,14 @@ The rStats.js package manifest has `@observablehq/plot@0.6.19` as a development 
 ## Decision
 
 Phase A establishes that rStats.js supports a much broader import surface than the current CSV-only app. The next implementation unit is a lazy-loaded `rstats/io` adapter covering all readers above, with source metadata preserved and format-specific preview warnings. Export remains a distinct workstream. The output layer should display `format` output natively and keep result objects separate for data operations. Never treat formatted text as machine-readable.
+
+
+## Multivariate workflow integration — 2026-12-13
+
+| Workflow | rStats.js computation | Plot data | Studio state |
+|---|---|---|---|
+| Principal component analysis | prcomp() | biplotData() | Dedicated GUI, all primary PCA/biplot options, 8 locales, Notebook persistence, tests and E2E added |
+| Hierarchical clustering | dist(), hclust(), cutree() | dendrogramData() | Dedicated GUI, distance/linkage/cut options, observation labels, cluster assignment table, 8 locales, Notebook persistence, tests and E2E added |
+| MANOVA / LDA / correspondence / MDS / k-means | APIs exist in the multivariate entry point | Some have plot-data support or can be displayed as tables | API Workbench access only; dedicated workflows remain future work |
+
+Statistical calculations and coordinates are never reimplemented in Studio. The current Push CI has passed Node tests and production build; browser tests and Pages deployment remain pending at this note's creation time.
