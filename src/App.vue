@@ -35,6 +35,7 @@ import { fitCommonDistributions } from './services/distribution-fit.js';
 import { runTTestAnalysis } from './services/ttest-analysis.js';
 import { runAnovaAnalysis } from './services/anova-analysis.js';
 import { runCorrelationAnalysis } from './services/correlation-analysis.js';
+import { runNonparametricAnalysis } from './services/nonparametric-analysis.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 import { duplicateNotebookBlock as duplicateBlock, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
 import { createAnalysisDependencies, diffVariableMetadata, diffWorksheetRows, markAffectedNotebookBlocksStale, mergeRecalculationQueue } from './services/analysis-dependencies.js';
@@ -205,6 +206,16 @@ const correlationAlternative = ref('two.sided');
 const correlationConfidence = ref(0.95);
 const correlationExact = ref('auto');
 const correlationContinuity = ref(false);
+const nonparametricAlternative = ref('two.sided');
+const nonparametricMu = ref(0);
+const nonparametricExact = ref('auto');
+const nonparametricCorrect = ref('true');
+const nonparametricConfInt = ref(false);
+const nonparametricConfLevel = ref(0.95);
+const nonparametricTolRoot = ref(1e-4);
+const nonparametricPostHoc = ref('dunn');
+const nonparametricAdjust = ref('auto');
+const nonparametricNemenyiDist = ref('Tukey');
 watch(anovaVarEqual, (equal) => { if (!equal && anovaPostHoc.value === 'tukey') anovaPostHoc.value = 'games-howell'; });
 const analysisResult = ref(null);
 const analysisHistory = ref([]);
@@ -460,6 +471,16 @@ const analysisOptionRefs = {
   correlationConfidence,
   correlationExact,
   correlationContinuity,
+  nonparametricAlternative,
+  nonparametricMu,
+  nonparametricExact,
+  nonparametricCorrect,
+  nonparametricConfInt,
+  nonparametricConfLevel,
+  nonparametricTolRoot,
+  nonparametricPostHoc,
+  nonparametricAdjust,
+  nonparametricNemenyiDist,
 };
 let summaryRequest = 0;
 let analysisExecutionSequence = 0;
@@ -492,6 +513,11 @@ const selectedVariable = computed(() => dataset.value.variables.find((v) => v.id
 const numericVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
 const numericColumnVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type)));
 const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
+const nonparametricGroupCount = computed(() => {
+  const variable = dataset.value.variables.find((v) => v.id === groupVariable.value);
+  if (!variable) return 0;
+  return new Set(dataset.value.rows.map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '')).size;
+});
 const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
 const stale = computed(() => analysisResult.value && (analysisResult.value.status === 'stale' || (!analysisResult.value.dependencies && !analysisResult.value.status && analysisResult.value.revision !== dataset.value.revision)));
 const analysisIds = ['stationarity','decomposition','tscv','forecast-comparison','spectral-analysis','ets','descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph'];
@@ -1439,15 +1465,30 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
         result = { kind: 'anova', values: anova.values, groupSummary: anova.groupSummary, pairwise: anova.pairwise,
           sampleInfo: anova.sampleInfo, postHocChoice: anova.postHocChoice, varEqual: anova.varEqual };
       } else {
-        const { data, keyFor } = toAnalysisData(executionDataset);
-        const formula = keyFor(outcome.id) + ' ~ factor(' + keyFor(grouping.id) + ')';
-        if (levels.length === 2) {
-          const values = api.tests.wilcoxTest(formula, data, { exact: false });
-          result = { kind: 'formatted', values, detail: t('wilcoxonRankSum'), formatted: api.formatResult(values, locale.value) };
-        } else {
-          const values = api.tests.kruskalTest(formula, data);
-          result = { kind: 'formatted', values, detail: t('kruskalWallis'), formatted: api.formatResult(values, locale.value) };
-        }
+        const nonparametric = runNonparametricAnalysis({
+          values: executionDataset.rows.map((row) => row[outcome.name]),
+          groups: executionDataset.rows.map((row) => row[grouping.name]),
+          alternative: getOption('nonparametricAlternative'),
+          mu: getOption('nonparametricMu'),
+          exact: getOption('nonparametricExact') === 'auto' ? null : getOption('nonparametricExact') === 'exact',
+          correct: getOption('nonparametricCorrect') === 'true' ? true : getOption('nonparametricCorrect') === 'false' ? false : Number(getOption('nonparametricCorrect')),
+          confInt: getOption('nonparametricConfInt'),
+          confLevel: getOption('nonparametricConfLevel'),
+          tolRoot: getOption('nonparametricTolRoot'),
+          postHoc: getOption('nonparametricPostHoc'),
+          pAdjustMethod: getOption('nonparametricAdjust'),
+          nemenyiDist: getOption('nonparametricNemenyiDist'),
+        }, api.tests);
+        result = {
+          kind: 'formatted',
+          values: nonparametric.values,
+          detail: t(nonparametric.kind === 'wilcoxon' ? 'wilcoxonRankSum' : 'kruskalWallis'),
+          formatted: api.formatResult(nonparametric.values, locale.value),
+          nonparametricInfo: { ...nonparametric.sampleInfo, kind: nonparametric.kind, alternative: nonparametric.alternative },
+          groupSummary: nonparametric.groupSummary,
+          pairwise: nonparametric.pairwise,
+          postHoc: nonparametric.postHoc,
+        };
       }
     } else if (executionSection === 'frequencies') {
       const variable = executionDataset.variables.find((v) => v.id === getOption('frequencyVariable'));
@@ -2656,6 +2697,24 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
         <template v-else-if="section==='nonparametric'">
           <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="group-variable">{{ t('group') }}</label><select id="group-variable" v-model="groupVariable"><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <template v-if="nonparametricGroupCount===2">
+            <div class="form-field"><label for="nonparametric-alternative">{{ t('ttestAlternative') }}</label><select id="nonparametric-alternative" v-model="nonparametricAlternative"><option value="two.sided">{{ t('ttestTwoSided') }}</option><option value="less">{{ t('ttestLess') }}</option><option value="greater">{{ t('ttestGreater') }}</option></select></div>
+            <div class="form-field"><label for="nonparametric-mu">{{ t('ttestNullDifference') }}</label><input id="nonparametric-mu" v-model.number="nonparametricMu" type="number" step="any"></div>
+            <div class="form-field"><label for="nonparametric-exact">{{ t('correlationExact') }}</label><select id="nonparametric-exact" v-model="nonparametricExact"><option value="auto">{{ t('correlationExactAuto') }}</option><option value="exact">{{ t('correlationExactYes') }}</option><option value="approximate">{{ t('correlationExactNo') }}</option></select></div>
+            <div class="form-field"><label for="nonparametric-correct">{{ t('nonparametricCorrection') }}</label><select id="nonparametric-correct" v-model="nonparametricCorrect"><option value="true">{{ t('nonparametricCorrectionDefault') }}</option><option value="false">{{ t('nonparametricCorrectionNone') }}</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+            <label class="checkbox-field"><input v-model="nonparametricConfInt" type="checkbox"> {{ t('nonparametricConfInt') }}</label>
+            <template v-if="nonparametricConfInt">
+              <div class="form-field"><label for="nonparametric-confidence">{{ t('ttestConfidence') }}</label><input id="nonparametric-confidence" v-model.number="nonparametricConfLevel" type="number" min="0.001" max="0.999" step="any"></div>
+              <div class="form-field"><label for="nonparametric-tol-root">{{ t('nonparametricTolRoot') }}</label><input id="nonparametric-tol-root" v-model.number="nonparametricTolRoot" type="number" min="0.0000001" step="any"></div>
+            </template>
+            <p class="field-hint">{{ t('nonparametricWilcoxonHint') }}</p>
+          </template>
+          <template v-else-if="nonparametricGroupCount>2">
+            <div class="form-field"><label for="nonparametric-posthoc">{{ t('nonparametricPostHoc') }}</label><select id="nonparametric-posthoc" v-model="nonparametricPostHoc"><option value="dunn">{{ t('nonparametricDunn') }}</option><option value="conover">{{ t('nonparametricConover') }}</option><option value="nemenyi">{{ t('nonparametricNemenyi') }}</option><option value="none">{{ t('none') }}</option></select></div>
+            <div v-if="['dunn','conover'].includes(nonparametricPostHoc)" class="form-field"><label for="nonparametric-adjust">{{ t('nonparametricAdjust') }}</label><select id="nonparametric-adjust" v-model="nonparametricAdjust"><option value="auto">{{ t('correlationExactAuto') }}</option><option value="single-step">single-step</option><option value="holm">Holm</option><option value="hochberg">Hochberg</option><option value="hommel">Hommel</option><option value="bonferroni">Bonferroni</option><option value="BH">Benjamini–Hochberg</option><option value="BY">Benjamini–Yekutieli</option><option value="fdr">FDR</option><option value="none">{{ t('none') }}</option></select></div>
+            <div v-if="nonparametricPostHoc==='nemenyi'" class="form-field"><label for="nonparametric-nemenyi-dist">{{ t('nonparametricNemenyiDist') }}</label><select id="nonparametric-nemenyi-dist" v-model="nonparametricNemenyiDist"><option value="Tukey">{{ t('nonparametricNemenyiTukey') }}</option><option value="Chisquare">{{ t('nonparametricNemenyiChisq') }}</option></select></div>
+            <p class="field-hint">{{ t('nonparametricKruskalHint') }}</p>
+          </template>
         </template>
         <template v-else-if="section==='frequencies'">
           <div class="form-field"><label for="frequency-variable">{{ t('variable') }}</label><select id="frequency-variable" v-model="frequencyVariable"><option v-for="v in dataset.variables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
@@ -3160,6 +3219,24 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <h3>{{ t('anovaGroupSummary') }}</h3>
             <table class="distribution-fit-table"><thead><tr><th>{{ t('group') }}</th><th>{{ t('n') }}</th><th>{{ t('mean') }}</th><th>{{ t('sd') }}</th></tr></thead>
               <tbody><tr v-for="item in analysisResult.result.groupSummary" :key="item.group"><th scope="row">{{ item.group }}</th><td>{{ item.n }}</td><td>{{ formatNumber(item.mean) }}</td><td>{{ formatNumber(item.sd) }}</td></tr></tbody>
+            </table>
+          </section>
+          <section v-if="analysisResult.result.nonparametricInfo" class="ttest-info-panel">
+            <strong>{{ t('anovaSampleInfo') }}</strong>
+            <p>{{ t('n') }} = {{ analysisResult.result.nonparametricInfo.completeRows }} / {{ analysisResult.result.nonparametricInfo.totalRows }} · {{ t('anovaGroupCount') }} = {{ analysisResult.result.nonparametricInfo.groupCount }}</p>
+            <p>{{ t('nonparametricMissingRows') }} = {{ analysisResult.result.nonparametricInfo.missingRows }} · {{ t('nonparametricInvalidRows') }} = {{ analysisResult.result.nonparametricInfo.invalidRows }}</p>
+            <p>{{ t(analysisResult.result.nonparametricInfo.kind==='wilcoxon' ? 'wilcoxonRankSum' : 'kruskalWallis') }}<span v-if="analysisResult.result.postHoc"> · {{ t('nonparametricPostHoc') }}: {{ t(analysisResult.result.postHoc.method==='dunn' ? 'nonparametricDunn' : analysisResult.result.postHoc.method==='conover' ? 'nonparametricConover' : 'nonparametricNemenyi') }}</span></p>
+          </section>
+          <section v-if="analysisResult.result.nonparametricInfo && analysisResult.result.groupSummary?.length" class="distribution-fit-panel">
+            <h3>{{ t('anovaGroupSummary') }}</h3>
+            <table class="distribution-fit-table"><thead><tr><th>{{ t('group') }}</th><th>{{ t('n') }}</th></tr></thead>
+              <tbody><tr v-for="item in analysisResult.result.groupSummary" :key="item.group"><th scope="row">{{ item.group }}</th><td>{{ item.n }}</td></tr></tbody>
+            </table>
+          </section>
+          <section v-if="analysisResult.result.nonparametricInfo && analysisResult.result.pairwise?.length" class="distribution-fit-panel">
+            <h3>{{ t('anovaPairwise') }}</h3>
+            <table class="distribution-fit-table"><thead><tr><th>{{ t('group') }} 1</th><th>{{ t('group') }} 2</th><th>{{ t('nonparametricStatistic') }}</th><th>{{ t('nonparametricPValue') }}</th></tr></thead>
+              <tbody><tr v-for="(pair,index) in analysisResult.result.pairwise" :key="index"><td>{{ pair.group1 }}</td><td>{{ pair.group2 }}</td><td>{{ formatNumber(pair.statistic) }}</td><td>{{ formatPValue(pair.pValue, locale) }}</td></tr></tbody>
             </table>
           </section>
           <section v-if="analysisResult.result.correlationInfo" class="ttest-info-panel">
