@@ -1039,6 +1039,18 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
   await expect(page.locator('#method')).toHaveValue('welch');
   await expect(page.locator('#ttest-alternative')).toHaveValue('two.sided');
 
+  // Background recalculation must use the saved block options without
+  // overwriting the user's currently edited controls.
+  await page.locator('#method').selectOption('student');
+  await page.locator('#ttest-alternative').selectOption('greater');
+  await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
+  await page.getByRole('button', { name: /Add row/ }).click();
+  await page.getByRole('searchbox').fill('t test');
+  await page.locator('.analysis-method').filter({ hasText: 'T-tests' }).click();
+  await expect(notebook.locator('.notebook-latest')).toHaveCount(1, { timeout: 30000 });
+  await expect(page.locator('#method')).toHaveValue('student');
+  await expect(page.locator('#ttest-alternative')).toHaveValue('greater');
+
   await notebook.locator('.notebook-block-actions button[aria-label="Duplicate"]').first().click();
   await expect(notebook.locator('.notebook-block')).toHaveCount(2);
   await expect(title).toHaveValue(/copy/);
