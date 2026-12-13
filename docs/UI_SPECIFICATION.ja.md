@@ -918,3 +918,14 @@ AnalysisBlock {
 10. NotebookをPDFとデータ・図表の個別形式で出力し、第三者が結果と解析条件を読み取れることを確認する。
 
 この一連の操作が完了して初めて、Studioを単なる関数デモではなく、研究に使える統計ソフトとしての中核体験が成立したと判断する。個々のAPIの統合状況や統計的検証状況は別途明示し、全APIがGUIに並んだだけで「完成」と判定してはならない。
+
+## 18. バージョン付きプロジェクトファイル
+
+- プロジェクトの完全なJSONスナップショットは、固定のformat識別子 `rstats-studio-project` と整数の `schemaVersion` を持つ。
+- schema v1 は `software`、`preferences`、`dataset`、`notebook`、`exportedAt` を含む。データセットのrevision、変数ID、行ID、型・尺度・値、Notebookの解析設定・結果・注記・順序・provenanceを保持する。
+- `dataset` と `notebook` は独立した完全コピーとして保存する。プロジェクトファイルの読み込みで、CSVのように型・ID・解析結果を再推定してはならない。
+- 旧形式（schema envelope のない従来のローカル保存データ）は v1 に移行する。旧データに行ID・変数IDがない場合は、決定的なlegacy IDを付与する。
+- 未知の将来schemaは明示的に拒否する。読み込み失敗時に既存のプロジェクトやlocalStorageデータを破棄してはならない。
+- 読み込みは検証後に一括反映し、失敗時は現在のデータセット・Notebook・履歴を変更しない。
+- 現段階ではv1のみをサポートし、未定義の旧schema間移行を推測で行わない。schemaを変更するときはversionを上げ、明示的なmigration関数とfixtureを追加する。
+- プロジェクトJSONは研究データと解析結果を含み得るため、ダウンロード先・保管・共有に関する注意を将来のヘルプに明記する。外部送信は行わない。
