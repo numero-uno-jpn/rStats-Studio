@@ -2602,7 +2602,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       if (!response || !['number', 'integer'].includes(response.type)) throw new Error(t('noNumeric'));
       const observed = executionDataset.rows.map((row) => row[response.name]).filter((value) => value !== null && value !== '' && Number.isFinite(Number(value))).map(Number);
       if (!observed.length) throw new Error(t('noNumeric'));
-      if (['binomial', 'quasibinomial'].includes(getOption('glmFamily')) && !/\\bcbind\\s*\\(/i.test(getOption('glmFormula')) && (observed.some((value) => value !== 0 && value !== 1) || new Set(observed).size !== 2)) throw new Error(t('glmBinaryRequired'));
+      if (['binomial', 'quasibinomial'].includes(getOption('glmFamily')) && !/\bcbind\s*\(/i.test(getOption('glmFormula')) && (observed.some((value) => value !== 0 && value !== 1) || new Set(observed).size !== 2)) throw new Error(t('glmBinaryRequired'));
       if (['poisson', 'quasipoisson', 'negative.binomial'].includes(getOption('glmFamily')) && observed.some((value) => value < 0 || !Number.isInteger(value))) throw new Error(t('glmCountRequired'));
       const theta = Number(getOption('glmTheta'));
       if (getOption('glmFamily') === 'negative.binomial' && !(theta > 0 && Number.isFinite(theta))) throw new Error(t('glmThetaInvalid'));
