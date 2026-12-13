@@ -1641,3 +1641,12 @@ Do not merge PR #1 or push to `main`.
 - Tests added: `tests/analysis-input-snapshot.test.js`, stale-result export coverage, and an E2E test that changes the worksheet after running T-tests and verifies the downloaded input still contains the original 24 rows.
 - Latest code/test commit: `097ef32c441ab2ab5fd6a3e99ffd87f3b8291143`. Verify CI before continuing.
 - Next: verify snapshots survive background recalculation and versioned project round-trip. Then add current-engine rerun comparison as a separate Notebook record; the original saved result must remain untouched.
+
+### Latest Phase 6.3 checkpoint
+
+- Code/test head: `49fe36d88d050ea49063dc68e4eed45c0b684dbf`.
+- Node tests, API metadata check, Vite build, and `dist/index.html` check passed in push workflow `49074183567`.
+- Playwright is still running in push workflow `49074183567` and PR workflow `49074186746`. Inspect their final outcomes and failure logs before continuing.
+- E2E refinement: Notebook inspector is not mounted in Data view, so the status assertion occurs after returning to T-tests. The record is fixed before adding a row to prevent the automatic recalculation queue from replacing the old input snapshot; then the export must still contain the original 24 rows while the worksheet has 25.
+- Project round-trip tests also assert Notebook input snapshots are retained.
+- Next: after CI is green, update this handoff with final run IDs, then continue with current-engine comparison. Implement comparison as a separate Notebook record using `inputSnapshot.dataset`; never overwrite the saved original result.
