@@ -1407,3 +1407,12 @@ The requested audit is complete. Do not restart the baseline audit.
 - Head `55e227459a84f833e13725d3e2833e8420f1e045` still failed the three Notebook recalculation E2E cases. The first helper's outer Playwright test timeout equaled the inner poll timeout, so its catch ran before the diagnostic state was captured (`Last Notebook state: not checked`).
 - Updated the helper to poll for 10 seconds, then query the live DOM and localStorage and include current dataset ID, Notebook record dataset ID/status/stale revision, and stored record metadata in the thrown failure. This is committed at `25b5a4bdfc217453c60375610d5c4e6a25243fa1`.
 - Latest push CI run `49049953403` was in progress at this checkpoint. Inspect its final logs for the `Notebook diagnostics:` JSON before changing the queue. The current branch may have an additional documentation-only `[skip ci]` commit; always verify HEAD before editing.
+
+
+## Notebook queue event-trace checkpoint — 2026-12-13
+
+- Diagnostic run 49050345929 confirmed record/current dataset IDs match in all three failing flows; the record is non-fixed, status `stale`, and `staleRevision` equals the current dataset revision. Therefore cross-dataset identity mismatch is ruled out.
+- Queue snapshot ended with `running:false`, `activeRecordId:null`, `pendingIds:[]`, `analysisStatus:"idle"`, while the record remained stale. This indicates the work was either never enqueued or was consumed/aborted without returning the block to latest. `backgroundExecutionSequence` ended at 3 or 4; inspect increments and aborts.
+- Added a 24-event Notebook queue trace to the persistent main-column diagnostic attribute. It records dataset changes/replacements, affected/recalculable IDs, enqueue/drain skip/start/dequeue, active record, background run start/success/abort/error, and interrupt. Commit: `5a8a5ba6707a27ab0422234d603c8bcb1339426e`.
+- Latest CI for the trace is run `49050982110` on head `5a8a5ba6707a27ab0422234d603c8bcb1339426e`; it was queued/in progress when this checkpoint was written. Inspect the `Notebook diagnostics` JSON in its logs. The test helper now reads diagnostics from `.main-column` (always rendered) rather than `.workspace-card` (absent outside the Data section).
+- Use the trace to identify the exact lost-queue transition. Do not change cross-dataset safeguards or weaken stale/fixed semantics to make the test pass.
