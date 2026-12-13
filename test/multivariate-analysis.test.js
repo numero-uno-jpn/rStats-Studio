@@ -48,6 +48,9 @@ test('hierarchical clustering delegates distances, linkage, partition and dendro
   assert.equal(result.excludedRows, 1);
   assert.equal(result.fit.merge.length, 3);
   assert.equal(result.partition.values.length, 4);
+  assert.ok(result.silhouette);
+  assert.equal(result.silhouette.silWidth.length, 4);
+  assert.ok(Number.isFinite(result.silhouette.avgWidth));
   assert.deepEqual(result.partition.names, ['A', 'B', 'C', 'D']);
   assert.equal(result.plotData.layers.segments.length, 9);
   assert.match(formatMultivariateSummary(result, 'de'), /Hierarchische Clusteranalyse/);
