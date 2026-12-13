@@ -189,7 +189,7 @@ export function markAffectedNotebookBlocksStale(blocks, change, datasetId) {
   let affectedCount = 0;
   const affectedIds = [];
   const next = blocks.map((block) => {
-    if (!isAnalysisAffected(block.dependencies, change, datasetId)) return block;
+    if (block.fixed || !isAnalysisAffected(block.dependencies, change, datasetId)) return block;
     if (block.status === 'stale' && block.staleRevision === change.revision) return block;
     affectedCount += 1;
     affectedIds.push(block.id);
