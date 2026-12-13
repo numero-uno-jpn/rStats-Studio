@@ -128,3 +128,34 @@ test('real rStats.js Welch ANOVA and Games–Howell agree with independent refer
   assert.ok(ac, 'Games–Howell must include the A/C comparison');
   assert.ok(Math.abs(ac.pValue - 0.053991000276919054) < 1e-10);
 });
+
+
+test('real rStats.js Tukey HSD matches an independent studentized-range reference', async () => {
+  const tests = await loadRStatsArea('tests');
+  const values = [1, 2, 3, 4, 5, 6];
+  const groups = ['A', 'A', 'B', 'B', 'C', 'C'];
+  const omnibus = tests.onewayTest(values, groups, { varEqual: true });
+  const tukey = tests.tukeyTest(values, groups);
+
+  assert.ok(Math.abs(omnibus.statistic - 16) < 1e-12);
+  assert.ok(Math.abs(omnibus.pValue - 0.02509457330439091) < 1e-10);
+  assert.deepEqual(tukey.rowNames, ['B', 'C']);
+  assert.deepEqual(tukey.colNames, ['A', 'B']);
+  const ac = tukey.pValue[1][0];
+  const q = tukey.statistic[1][0];
+  assert.ok(Math.abs(q - 5.65685424949238) < 1e-10);
+  assert.ok(Math.abs(ac - 0.055955317895775014) < 1e-8);
+});
+
+test('real rStats.js classical ANOVA and Tukey support a singleton group when residual df remain', async () => {
+  const tests = await loadRStatsArea('tests');
+  const values = [1, 3, 4, 5, 7];
+  const groups = ['A', 'B', 'B', 'C', 'C'];
+  const omnibus = tests.onewayTest(values, groups, { varEqual: true });
+  const tukey = tests.tukeyTest(values, groups);
+
+  assert.ok(Number.isFinite(omnibus.statistic));
+  assert.ok(Number.isFinite(omnibus.pValue));
+  assert.ok(Number.isFinite(tukey.pValue[0][0]));
+  assert.ok(Number.isFinite(tukey.statistic[0][0]));
+});
