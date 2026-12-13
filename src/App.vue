@@ -128,7 +128,13 @@ const blandAltmanConfLevel = ref(0.95);
 const blandAltmanCiMethod = ref('package');
 const qualityValueVariable = ref('score');
 const qualityChartType = ref('shewhart');
-const qualityStdDev = ref('MR');
+const qualitySubgroupVariable = ref('');
+const qualityQccType = ref('xbar.one');
+const qualitySizeVariable = ref('');
+const qualityStdDev = ref('');
+const qualityStdDevValue = ref('');
+const qualityLimits = ref('');
+const qualityConfidenceLevel = ref('');
 const qualityCenter = ref('');
 const qualityNSigmas = ref(3);
 const qualityRunLength = ref(7);
@@ -137,6 +143,10 @@ const qualityHeadStart = ref(0);
 const qualityDecisionInterval = ref(5);
 const qualitySeShift = ref(1);
 const qualityLambda = ref(0.2);
+watch(qualitySubgroupVariable, (value) => {
+  if (value && qualityQccType.value === 'xbar.one') qualityQccType.value = 'xbar';
+  if (!value && !['xbar.one', 'g'].includes(qualityQccType.value)) qualityQccType.value = 'xbar.one';
+});
 const metaEffectVariable = ref('');
 const metaSeVariable = ref('');
 const metaStudyVariable = ref('');
@@ -390,7 +400,13 @@ const analysisOptionRefs = {
   blandAltmanCiMethod,
   qualityValueVariable,
   qualityChartType,
+  qualitySubgroupVariable,
+  qualityQccType,
+  qualitySizeVariable,
   qualityStdDev,
+  qualityStdDevValue,
+  qualityLimits,
+  qualityConfidenceLevel,
   qualityCenter,
   qualityNSigmas,
   qualityRunLength,
