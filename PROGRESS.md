@@ -1443,3 +1443,14 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - PR workflow `49073094459`: npm install, npm test, Vite build, and all Playwright browser tests passed.
 - This verifies schema v1 project import/export, legacy local-project migration, dataset/Notebook fidelity, persisted Undo/Redo history, invalid-import atomicity, future-schema preservation, and the existing app regression suite.
 - Phase 6.2 is complete for the current scope. Remaining Phase 6 items are deterministic seed capture where supported, saved-result/current-engine comparison, and richer output formats. Detailed long-term audit history remains separate from the bounded 30-transition Undo/Redo stack.
+
+## Phase 6.3 — immutable analysis input snapshots — 2026-12-13
+
+- [x] Added `createAnalysisInputSnapshot`: captures the exact dataset revision, selected dependency columns (or the full dataset for conservative/dataset-wide dependencies), row identities/order, variable metadata, and dependency metadata.
+- [x] Analysis options are now snapshotted at execution start and used consistently for execution and provenance.
+- [x] Every new Notebook result stores its execution-time input snapshot. Notebook updates preserve this field.
+- [x] Analysis JSON export prefers the saved execution-time snapshot, even when the Notebook block is stale or the current worksheet has changed; legacy records without snapshots retain the previous conservative reconstruction behavior.
+- [x] Added unit tests for minimal-column capture, dataset-wide capture, immutability, invalid dependency metadata, and stale-analysis export.
+- [x] Added Playwright coverage for exporting a stale analysis against its original 24-row input after the worksheet has been changed.
+- Latest code/test commit: `097ef32c441ab2ab5fd6a3e99ffd87f3b8291143`. CI pending.
+- Next: validate snapshots through background recalculation and project save/load, then implement current-engine rerun comparisons that create a new record and never overwrite the original.
