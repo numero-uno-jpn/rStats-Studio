@@ -404,6 +404,10 @@ test('nonparametric analysis exposes Wilcoxon inference controls and pair accoun
   await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
   await expect(page.locator('.ttest-info-panel')).toContainText('Wilcoxon');
   await expect(page.locator('.ttest-info-panel')).toContainText('excluded');
+  const results = page.locator('.nonparametric-results-panel');
+  await expect(results).toBeVisible();
+  await expect(results).toContainText('Wilcoxon');
+  await expect(results).toContainText('p-value');
 
   await page.locator('#nonparametric-alternative').selectOption('greater');
   await page.locator('#nonparametric-exact').selectOption('exact');
@@ -411,6 +415,8 @@ test('nonparametric analysis exposes Wilcoxon inference controls and pair accoun
   await expect(page.locator('#nonparametric-confidence')).toBeVisible();
   await page.locator('.run-button').click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Wilcoxon');
+  await expect(results).toContainText('Hodges–Lehmann location-shift estimate');
+  await expect(results).toContainText('Confidence interval (90%)');
 
   await page.locator('#locale-select').selectOption('ja');
   await expect(page.locator('label[for="nonparametric-correct"]')).toContainText('連続性補正');
@@ -440,6 +446,9 @@ test('Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures', as
   await expect(page.locator('#nonparametric-posthoc')).toHaveValue('dunn');
   await page.locator('.run-button').click();
   await expect(page.locator('.ttest-info-panel')).toContainText('Kruskal');
+  const results = page.locator('.nonparametric-results-panel');
+  await expect(results).toContainText('Kruskal-Wallis chi-squared');
+  await expect(results).toContainText('Degrees of freedom');
   const pairs = page.locator('.nonparametric-pairwise-table tbody tr');
   await expect(pairs).toHaveCount(3);
 
