@@ -771,6 +771,20 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
 });
 
 
+test('competing risks displays cumulative incidence and Gray tests', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('competing risks');
+  await page.locator('.sidebar').getByRole('button', { name: 'Competing risks' }).click();
+  await expect(page.locator('#cuminc-time-variable')).toBeVisible();
+  await page.locator('#cuminc-group-variable').selectOption({ index: 1 });
+  await page.locator('#cuminc-times').fill('0, 1');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Cumulative incidence by cause and group', { timeout: 15000 });
+  await expect(page.locator('.survival-plot-host svg')).toBeVisible();
+  await expect(page.locator('.cuminc-result-details')).toContainText('Gray tests');
+  await expect(page.locator('.cuminc-result-details')).toContainText('Cumulative incidence at requested times');
+});
+
 test('survival and Cox options survive Notebook persistence and reload', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('kaplan meier');
