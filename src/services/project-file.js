@@ -58,6 +58,14 @@ export function createProjectSnapshot(dataset, notebook = [], {
 
 function migrateLegacyProject(value) {
   const { notebook = [], ...dataset } = value;
+  dataset.variables = Array.isArray(dataset.variables) ? dataset.variables.map((variable, index) => ({
+    ...variable,
+    id: variable.id || `legacy-variable-${index + 1}`,
+  })) : dataset.variables;
+  dataset.rows = Array.isArray(dataset.rows) ? dataset.rows.map((row, index) => ({
+    ...row,
+    __rowId: row.__rowId || `legacy-row-${index + 1}`,
+  })) : dataset.rows;
   return {
     format: PROJECT_FORMAT,
     schemaVersion: PROJECT_SCHEMA_VERSION,
