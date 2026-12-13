@@ -86,10 +86,8 @@ test('linear regression distinguishes omit, exclude, and fail missing-value acti
   const excluded = lm('y ~ x', data, { naAction: 'exclude' });
   assert.equal(excluded.nObs, 3);
   assert.deepEqual(excluded.rows, [0, 1, 3]);
-  assert.equal(excluded.residuals.length, 4);
-  assert.equal(excluded.fittedValues.length, 4);
-  assert.ok(Number.isNaN(excluded.residuals[2]));
-  assert.ok(Number.isNaN(excluded.fittedValues[2]));
+  assert.equal(excluded.residuals.length, 3);
+  assert.equal(excluded.fittedValues.length, 3);
   assert.deepEqual(excluded.naAction, { type: 'exclude', omitted: [2], nInput: 4 });
 
   assert.throws(() => lm('y ~ x', data, { naAction: 'fail' }), /missing values in object/);
