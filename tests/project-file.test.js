@@ -19,8 +19,8 @@ const dataset = {
 test('project snapshot stores complete dataset, notebook, locale, and schema provenance', () => {
   const notebook = [{
     id: 'analysis-1',
-    options: { method: 'welch' },
-    result: { statistic: 2 },
+    options: { method: 'welch', etsSeed: '1234' },
+    result: { statistic: 2, randomness: { seed: 1234, seedProvided: true, simulationUsed: true, generator: 'rStats.js' } },
     fixed: true,
     comparisonOf: 'analysis-source',
     comparison: {
@@ -47,6 +47,8 @@ test('project snapshot stores complete dataset, notebook, locale, and schema pro
   assert.deepEqual(snapshot.notebook, notebook);
   assert.equal(snapshot.notebook[0].comparisonOf, 'analysis-source');
   assert.equal(snapshot.notebook[0].comparison.currentEngineVersion, '1.44.0');
+  assert.equal(snapshot.notebook[0].options.etsSeed, '1234');
+  assert.equal(snapshot.notebook[0].result.randomness.seed, 1234);
   snapshot.dataset.rows[0].age = 99;
   assert.equal(dataset.rows[0].age, 42);
 });
