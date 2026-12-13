@@ -1454,3 +1454,11 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - [x] Added Playwright coverage for exporting a stale analysis against its original 24-row input after the worksheet has been changed.
 - Latest code/test commit: `097ef32c441ab2ab5fd6a3e99ffd87f3b8291143`. CI pending.
 - Next: validate snapshots through background recalculation and project save/load, then implement current-engine rerun comparisons that create a new record and never overwrite the original.
+
+### Phase 6.3 — E2E refinement and current checkpoint
+
+- The first browser run found the Notebook inspector is unmounted while the Data view is active; the assertion was moved until after returning to the analysis view.
+- Automatic recalculation can complete quickly, so the E2E test now fixes the saved analysis before editing the worksheet. It verifies the fixed record continues to export its original 24-row execution snapshot after the live worksheet has 25 rows. The unit test separately covers stale records with stored snapshots.
+- Added project round-trip assertions that Notebook input snapshots survive `.rstatsproj` serialization and import.
+- Latest code/test commit: `49fe36d88d050ea49063dc68e4eed45c0b684dbf`.
+- On this commit, Node tests, API metadata checks, Vite build and dist check passed in push workflow `49074183567`; Playwright browser tests are still running. PR workflow `49074186746` is also running. Check these exact runs before proceeding.
