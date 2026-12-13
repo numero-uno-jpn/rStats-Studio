@@ -1980,3 +1980,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 4. ROC/較正についてはrStats.jsに較正曲線用の統計APIがあるか確認し、なければStudioで自作しない。
 
 統計計算はrStats.jsへ委譲し、Studioはデータ整形・入力検証・描画・返却結果表示に限定する。
+
+### 追加修正 — 大規模データでのrStats.js制約とテスト整理
+
+- 150,000件の記述統計テストで、rStats.js 1.44.0の `boxplotStats()` が内部の大規模配列展開により `Maximum call stack size exceeded` を返すことを確認。
+- Studioでは代替の外れ値計算を実装せず、この特定のRangeErrorに限り外れ値件数を `null`（UIでは「—」）として扱う。その他のエンジン例外は握りつぶさず再送出する。
+- 削除した独自分布適合度機能を参照していた `tests/distribution-fit.test.js` も削除。rStats.js APIのない機能をStudio側で検証・提供しない。
+- 次のCIでは、全Node tests/API metadata、build、Playwright、Push/PR両workflowを確認する。CIが通るまで次フェーズのコード変更を重ねない。
