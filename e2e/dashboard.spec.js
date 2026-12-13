@@ -1461,3 +1461,32 @@ test('fixed Notebook results retain their exact original input snapshot after wo
   expect(bundle.inputSnapshot.dataset.rows.some((row) => row.__rowId === undefined)).toBe(false);
   expect(bundle.inputSnapshot.dataset.revision).toBe(bundle.analysis.inputRevision);
 });
+
+
+test('current-engine comparison creates a new block and leaves the saved result unchanged', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('.sidebar').getByRole('button', { name: 'T-tests' }).click();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+
+  const notebook = page.locator('.notebook-inspector');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  const original = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  expect(original.inputSnapshot.schemaVersion).toBe(1);
+
+  await notebook.getByRole('button', { name: 'Compare with current engine' }).click();
+  await expect(notebook.locator('.notebook-block')).toHaveCount(2);
+  await expect(notebook.locator('.analysis-comparison')).toBeVisible({ timeout: 15000 });
+  await expect(notebook.locator('.analysis-comparison')).toContainText(/differences|no differences/i);
+
+  const records = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook')));
+  const saved = records.find((record) => record.id === original.id);
+  const comparison = records.find((record) => record.comparisonOf === original.id);
+  expect(saved.result).toEqual(original.result);
+  expect(saved.updatedAt).toBe(original.updatedAt);
+  expect(saved.inputSnapshot).toEqual(original.inputSnapshot);
+  expect(comparison).toBeTruthy();
+  expect(comparison.fixed).toBe(true);
+  expect(comparison.inputSnapshot.dataset.rows).toEqual(original.inputSnapshot.dataset.rows);
+  expect(comparison.comparison).toBeTruthy();
+});
