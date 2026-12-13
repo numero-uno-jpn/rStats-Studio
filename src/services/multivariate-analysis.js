@@ -470,6 +470,24 @@ export function formatMultivariateSummary(result, locale = 'en') {
   };
   const km = kmeansLabels[locale] || kmeansLabels.en;
 
+
+  if (result.kind === 'multivariate-mds') {
+    const labels = {
+      en:{title:'Classical multidimensional scaling',observations:'Observations',dimensions:'Dimensions',distance:'Distance method',gof1:'GOF (absolute eigenvalue sum)',gof2:'GOF (positive eigenvalue sum)',constant:'Cailliez additive constant',eigenvalues:'Eigenvalues',warnings:'Warnings'},
+      ja:{title:'古典的多次元尺度構成法（MDS）',observations:'観測数',dimensions:'次元数',distance:'距離尺度',gof1:'適合度（固有値絶対値和）',gof2:'適合度（正の固有値和）',constant:'Cailliez加法定数',eigenvalues:'固有値',warnings:'警告'},
+      zh:{title:'经典多维尺度分析',observations:'观测数',dimensions:'维度数',distance:'距离方法',gof1:'拟合优度（特征值绝对值和）',gof2:'拟合优度（正特征值和）',constant:'Cailliez加性常数',eigenvalues:'特征值',warnings:'警告'},
+      ko:{title:'고전적 다차원 척도법(MDS)',observations:'관측치 수',dimensions:'차원 수',distance:'거리 방법',gof1:'적합도(고유값 절대합)',gof2:'적합도(양의 고유값 합)',constant:'Cailliez 가산 상수',eigenvalues:'고유값',warnings:'경고'},
+      es:{title:'Escalamiento multidimensional clásico',observations:'Observaciones',dimensions:'Dimensiones',distance:'Método de distancia',gof1:'Bondad de ajuste (suma absoluta de autovalores)',gof2:'Bondad de ajuste (suma de autovalores positivos)',constant:'Constante aditiva de Cailliez',eigenvalues:'Autovalores',warnings:'Advertencias'},
+      de:{title:'Klassische multidimensionale Skalierung',observations:'Beobachtungen',dimensions:'Dimensionen',distance:'Distanzmethode',gof1:'Güte (Summe absoluter Eigenwerte)',gof2:'Güte (Summe positiver Eigenwerte)',constant:'Additive Cailliez-Konstante',eigenvalues:'Eigenwerte',warnings:'Warnungen'},
+      fr:{title:'Échelonnement multidimensionnel classique',observations:'Observations',dimensions:'Dimensions',distance:'Méthode de distance',gof1:'Qualité (somme des valeurs propres absolues)',gof2:'Qualité (somme des valeurs propres positives)',constant:'Constante additive de Cailliez',eigenvalues:'Valeurs propres',warnings:'Avertissements'},
+      'pt-BR':{title:'Escalonamento multidimensional clássico',observations:'Observações',dimensions:'Dimensões',distance:'Método de distância',gof1:'Qualidade (soma absoluta dos autovalores)',gof2:'Qualidade (soma dos autovalores positivos)',constant:'Constante aditiva de Cailliez',eigenvalues:'Autovalores',warnings:'Avisos'},
+    };
+    const text = labels[locale] || labels.en;
+    const fmt = (value) => Number.isFinite(value) ? new Intl.NumberFormat(locale, { maximumFractionDigits: 5 }).format(value) : '—';
+    const lines = [text.title, result.displayFormula, text.observations + ': ' + result.nObs + ' / ' + result.nInput, text.dimensions + ': ' + result.fit.points.values[0]?.length, text.distance + ': ' + result.dissimilarities.method, text.gof1 + ': ' + fmt(result.fit.GOF[0] * 100) + '%', text.gof2 + ': ' + fmt(result.fit.GOF[1] * 100) + '%', text.constant + ': ' + fmt(result.fit.ac), text.eigenvalues + ': ' + result.fit.eig.map(fmt).join(', ')];
+    if (result.warnings.length) lines.push(text.warnings + ': ' + result.warnings.join(' · '));
+    return lines.join('\\n');
+  }
   if (result.kind === 'multivariate-ca') {
     const caText = {
       en: { title:'Correspondence analysis', observations:'Observations used', omitted:'Rows omitted', rows:'Row categories', columns:'Column categories', inertia:'Principal inertias', warnings:'Warnings' },
