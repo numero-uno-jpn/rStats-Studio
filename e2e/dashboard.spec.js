@@ -229,7 +229,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
   await expect(results).toBeVisible({ timeout: 15000 });
   await expect(results).toContainText(/Welch|t-test/i);
   await expect(results).toContainText(/p-value/i);
-  const provenance = page.locator('.analysis-provenance-panel');
+  const provenance = page.locator('.analysis-provenance-panel:not(.analysis-report-input-panel)');
   await expect(provenance).toContainText('rStats.js 1.44.0');
   await expect(provenance).toContainText('Studio 0.2.0');
   await expect(provenance).toContainText('Locale: en');
