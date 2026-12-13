@@ -1459,14 +1459,16 @@ function formatSurvivalSummary(fit, localeCode) {
 function formatNumber(value) {
   return value===null||value===undefined||!Number.isFinite(value)?'—':new Intl.NumberFormat(locale.value,{maximumFractionDigits:4}).format(value);
 }
-function regressionCoefficientRows(fit, confidenceInterval) {
+function regressionCoefficientRows(fit, confidenceInterval, variables) {
   let tableIndex = 0;
-  return (fit.coefNames || []).map((name, index) => {
+  return (fit.coefNames || []).map((term, index) => {
+    const variable = variables?.[Number(term.slice(1)) - 1];
+    const name = term === '(Intercept)' ? term : (variable?.label || variable?.name || term);
     if (!Number.isFinite(fit.coefficients?.[index])) {
-      return { name, aliased: true, estimate: null, stdError: null, tValue: null, pValue: null };
+      return { name, term, aliased: true, estimate: null, stdError: null, tValue: null, pValue: null };
     }
     const row = {
-      name, aliased: false,
+      name, term, aliased: false,
       estimate: fit.coefTable.estimate[tableIndex],
       stdError: fit.coefTable.stdError[tableIndex],
       lowerCI: confidenceInterval?.lower?.[index] ?? null,
@@ -3454,7 +3456,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <table class="distribution-fit-table regression-coefficients-table">
               <thead><tr><th>{{ t('coefficient') }}</th><th>{{ t('estimate') }}</th><th>{{ t('stdError') }}</th><th>{{ t('ciLowerLimit') }} ({{ formatNumber(analysisResult.result.confidenceLevel * 100) }}%)</th><th>{{ t('ciUpperLimit') }} ({{ formatNumber(analysisResult.result.confidenceLevel * 100) }}%)</th><th>{{ t('tValue') }}</th><th>{{ t('pValue') }}</th></tr></thead>
               <tbody>
-                <tr v-for="row in regressionCoefficientRows(analysisResult.result.values, analysisResult.result.confidenceInterval)" :key="row.name">
+                <tr v-for="row in regressionCoefficientRows(analysisResult.result.values, analysisResult.result.confidenceInterval, dataset.variables)" :key="row.term">
                   <th scope="row">{{ row.name }}</th>
                   <td>{{ row.aliased ? t('notEstimable') : formatNumber(row.estimate) }}</td>
                   <td>{{ row.aliased ? '—' : formatNumber(row.stdError) }}</td>
