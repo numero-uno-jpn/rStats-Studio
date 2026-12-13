@@ -199,13 +199,9 @@ test('worksheet displays the complete descriptive summary and localizes its meas
   const analysisNormality = page.locator('.results-card .worksheet-normality');
   await expect(analysisNormality).toContainText('Shapiro–Wilk正規性検定');
   await expect(analysisNormality).toContainText('p値');
-  const fitTable = page.locator('.distribution-fit-table');
-  await expect(fitTable).toBeVisible();
-  await expect(fitTable.locator('tbody tr')).toHaveCount(3);
-  await expect(fitTable).toContainText('正規分布');
-  await expect(fitTable).toContainText('対数正規分布');
+  // Distribution fitting is intentionally not offered until rStats.js exposes an estimation API.
+  await expect(page.locator('.distribution-fit-table')).toHaveCount(0);
   const missingness = page.locator('.missingness-panel');
-  await expect(page.locator('.distribution-fit-panel')).toContainText('AIC/BICが小さいほど相対的に良好');
   const grubbs = page.locator('.outlier-test-panel');
   await expect(grubbs).toBeVisible();
   await expect(grubbs).toContainText('Grubbsの単一外れ値検定');
