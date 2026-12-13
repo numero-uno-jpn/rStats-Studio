@@ -1059,7 +1059,7 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
 });
 
 
-test('dataset row changes mark only dependent Notebook analyses stale', async ({ page }) => {
+test('dataset changes automatically recalculate only dependent Notebook analyses', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
   await page.getByRole('searchbox').fill('descriptive');
@@ -1084,8 +1084,9 @@ test('dataset row changes mark only dependent Notebook analyses stale', async ({
 
   await page.getByRole('searchbox').fill('descriptive');
   await page.locator('.analysis-method').filter({ hasText: 'Descriptive statistics' }).click();
-  await expect(notebook.locator('.notebook-stale')).toHaveCount(1);
+  await expect(notebook.locator('.notebook-latest')).toHaveCount(1, { timeout: 30000 });
+  await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
   await notebook.locator('.notebook-block-open').first().click();
-  await expect(page.locator('.stale-banner')).toBeVisible();
+  await expect(page.locator('.stale-banner')).toHaveCount(0);
   await expect(page.locator('.rstats-formatted-output')).toBeVisible();
 });
