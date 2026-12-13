@@ -1457,7 +1457,7 @@ function formatSurvivalSummary(fit, localeCode) {
 function formatNumber(value) {
   return value===null||value===undefined||!Number.isFinite(value)?'—':new Intl.NumberFormat(locale.value,{maximumFractionDigits:4}).format(value);
 }
-function regressionCoefficientRows(fit) {
+function regressionCoefficientRows(fit, confidenceInterval) {
   let tableIndex = 0;
   return (fit.coefNames || []).map((name, index) => {
     if (!Number.isFinite(fit.coefficients?.[index])) {
@@ -1467,8 +1467,8 @@ function regressionCoefficientRows(fit) {
       name, aliased: false,
       estimate: fit.coefTable.estimate[tableIndex],
       stdError: fit.coefTable.stdError[tableIndex],
-      lowerCI: fit.confidenceInterval?.lower?.[index] ?? null,
-      upperCI: fit.confidenceInterval?.upper?.[index] ?? null,
+      lowerCI: confidenceInterval?.lower?.[index] ?? null,
+      upperCI: confidenceInterval?.upper?.[index] ?? null,
       tValue: fit.coefTable.tValue[tableIndex],
       pValue: fit.coefTable.pValue[tableIndex],
     };
@@ -3449,9 +3449,9 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <h3>{{ t('regression') }}</h3>
             <p>{{ t('n') }} = {{ analysisResult.result.values.nObs }} · {{ t('dfResidual') }} = {{ analysisResult.result.values.dfResidual }}</p>
             <table class="distribution-fit-table regression-coefficients-table">
-              <thead><tr><th>{{ t('coefficient') }}</th><th>{{ t('estimate') }}</th><th>{{ t('stdError') }}</th><th>{{ t('lowerCI') }} ({{ formatNumber(analysisResult.result.confidenceLevel * 100) }}%)</th><th>{{ t('upperCI') }}</th><th>{{ t('tValue') }}</th><th>{{ t('pValue') }}</th></tr></thead>
+              <thead><tr><th>{{ t('coefficient') }}</th><th>{{ t('estimate') }}</th><th>{{ t('stdError') }}</th><th>{{ t('ciLowerLimit') }} ({{ formatNumber(analysisResult.result.confidenceLevel * 100) }}%)</th><th>{{ t('ciUpperLimit') }} ({{ formatNumber(analysisResult.result.confidenceLevel * 100) }}%)</th><th>{{ t('tValue') }}</th><th>{{ t('pValue') }}</th></tr></thead>
               <tbody>
-                <tr v-for="row in regressionCoefficientRows(analysisResult.result.values)" :key="row.name">
+                <tr v-for="row in regressionCoefficientRows(analysisResult.result.values, analysisResult.result.confidenceInterval)" :key="row.name">
                   <th scope="row">{{ row.name }}</th>
                   <td>{{ row.aliased ? t('notEstimable') : formatNumber(row.estimate) }}</td>
                   <td>{{ row.aliased ? '—' : formatNumber(row.stdError) }}</td>
