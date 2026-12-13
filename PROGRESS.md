@@ -1434,3 +1434,12 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Fixed the existing CSV import E2E selector to target the CSV input explicitly now that the page also contains a project-file input.
 - PR workflow run `49072434275` exposed the selector collision and a brittle row-count assertion in the new project test. The test now changes the variable schema before import, then verifies the original schema and persisted Redo state after import.
 - Latest code/test commit: `a02af4d911c74675fc20c2880f38fa8a93f1cca1`. Re-run all checks on the final documentation head; do not treat the earlier failed browser run as validation.
+
+### Phase 6.2 — final verification — 2026-12-13
+
+- Fixed the second remaining generic file-input selector in the Kruskal–Wallis CSV fixture; both CSV import E2E tests now explicitly target the CSV file input, not the new project input.
+- Final code/test head: `fa9a5338fa71f55053d102d9ff63b0b78b102578`.
+- Push workflow `49073090917`: npm install, npm test (including API metadata check), Vite production build, static dist check, all Playwright browser tests, Pages artifact upload, and Pages deployment all passed.
+- PR workflow `49073094459`: npm install, npm test, Vite build, and all Playwright browser tests passed.
+- This verifies schema v1 project import/export, legacy local-project migration, dataset/Notebook fidelity, persisted Undo/Redo history, invalid-import atomicity, future-schema preservation, and the existing app regression suite.
+- Phase 6.2 is complete for the current scope. Remaining Phase 6 items are deterministic seed capture where supported, saved-result/current-engine comparison, and richer output formats. Detailed long-term audit history remains separate from the bounded 30-transition Undo/Redo stack.
