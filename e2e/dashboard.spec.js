@@ -1605,6 +1605,27 @@ test('current-engine comparison creates a new block and leaves the saved result 
 });
 
 
+test('simple regression renders coefficient inference and fit statistics', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('.sidebar').getByRole('button', { name: 'Regression', exact: true }).click();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const panel = page.locator('.regression-results-panel');
+  await expect(panel).toBeVisible({ timeout: 15000 });
+  await expect(panel.locator('.regression-coefficients-table tbody tr')).toHaveCount(2);
+  await expect(panel).toContainText('Residual standard error');
+  await expect(panel).toContainText('R-squared');
+  await expect(panel).toContainText('Adjusted R-squared');
+  await expect(panel).toContainText('F-statistic');
+  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  expect(record.result.kind).toBe('regression');
+  expect(record.result.values.coefTable.estimate).toHaveLength(2);
+  expect(Number.isFinite(record.result.values.rSquared)).toBe(true);
+
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(panel).toContainText('決定係数（R²）');
+  await expect(panel).toContainText('残差標準誤差');
+});
+
 test('ETS simulation captures an automatic seed and reproduces intervals on rerun', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('exponential smoothing');
