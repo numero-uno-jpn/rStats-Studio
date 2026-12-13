@@ -4,6 +4,7 @@ import { createTranslator } from '../i18n/messages.js';
 
 const props = defineProps({
   plotData: { type: Object, required: true },
+  fit: { type: Object, required: true },
   locale: { type: String, default: 'en' },
   fun: { type: String, default: 'surv' },
 });
@@ -14,6 +15,17 @@ const t = computed(() => createTranslator(props.locale));
 const groups = computed(() => props.plotData.meta?.groups || [...new Set(props.plotData.layers.steps.map((row) => row.group))]);
 const riskTimes = computed(() => [...new Set(props.plotData.layers.riskTable.map((row) => row.x))]);
 const riskRows = computed(() => groups.value.map((group) => ({ group, values: riskTimes.value.map((time) => riskValue(group, time)) })));
+const summaryRows = computed(() => (props.fit.medianRows || []).map((stratum, index) => ({
+  stratum,
+  records: props.fit.records?.[index] ?? '—',
+  events: props.fit.events?.[index] ?? '—',
+  median: props.fit.median?.[index]?.[0],
+  lower: props.fit.median?.[index]?.[1],
+  upper: props.fit.median?.[index]?.[2],
+  restrictedMean: props.fit.rmean?.[index],
+})));
+const numberFormat = computed(() => new Intl.NumberFormat(props.locale, { maximumFractionDigits: 2 }));
+function fmt(value) { return Number.isFinite(value) ? numberFormat.value.format(value) : '—'; }
 
 function riskValue(group, time) {
   return props.plotData.layers.riskTable.find((row) => row.group === group && row.x === time)?.nRisk ?? '—';
@@ -74,6 +86,20 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
       <span>{{ t('censorMarksHint') }}</span>
     </div>
     <div ref="host" class="survival-plot-host"></div>
+    <section class="survival-summary-section" aria-labelledby="survival-summary-title">
+      <h4 id="survival-summary-title">{{ t('survivalSummary') }}</h4>
+      <div class="survival-summary-table-wrap">
+        <table class="survival-summary-table">
+          <thead><tr><th scope="col">{{ t('stratum') }}</th><th scope="col">{{ t('records') }}</th><th scope="col">{{ t('events') }}</th><th scope="col">{{ t('median') }}</th><th scope="col">{{ t('medianLower') }}</th><th scope="col">{{ t('medianUpper') }}</th><th scope="col">{{ t('restrictedMean') }}</th></tr></thead>
+          <tbody>
+            <tr v-for="row in summaryRows" :key="row.stratum">
+              <th scope="row">{{ row.stratum }}</th><td>{{ row.records }}</td><td>{{ row.events }}</td><td>{{ fmt(row.median) }}</td><td>{{ fmt(row.lower) }}</td><td>{{ fmt(row.upper) }}</td><td>{{ fmt(row.restrictedMean) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul v-if="fit.warnings?.length" class="survival-summary-warnings"><li v-for="(warning, index) in fit.warnings" :key="index">{{ warning }}</li></ul>
+    </section>
     <section class="survival-risk-section" aria-labelledby="survival-risk-title">
       <h4 id="survival-risk-title">{{ t('riskTable') }}</h4>
       <div class="survival-risk-table-wrap">
@@ -98,7 +124,13 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
 .survival-plot-heading span { color: var(--muted, #586579); font-size: .82rem; }
 .survival-plot-host { min-height: 280px; width: 100%; margin-top: .75rem; }
 .survival-plot-host :deep(svg) { display: block; max-width: 100%; height: auto; }
-.survival-risk-section { margin-top: 1rem; }
+.survival-summary-section, .survival-risk-section { margin-top: 1rem; }
+.survival-summary-section h4, .survival-risk-section h4 { margin: 0; font-size: .95rem; }
+.survival-summary-table-wrap { overflow-x: auto; margin-top: .5rem; }
+.survival-summary-table { border-collapse: collapse; width: 100%; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.survival-summary-table th, .survival-summary-table td { border-bottom: 1px solid var(--border, #d8dee8); padding: .45rem .6rem; text-align: right; white-space: nowrap; }
+.survival-summary-table th:first-child { text-align: left; }
+.survival-summary-warnings { color: var(--muted, #586579); font-size: .82rem; }
 .survival-risk-table-wrap { overflow-x: auto; margin-top: .5rem; }
 .survival-risk-table { border-collapse: collapse; width: 100%; font-size: .82rem; font-variant-numeric: tabular-nums; }
 .survival-risk-table th, .survival-risk-table td { border-bottom: 1px solid var(--border, #d8dee8); padding: .45rem .6rem; text-align: right; white-space: nowrap; }
