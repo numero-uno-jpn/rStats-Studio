@@ -301,7 +301,7 @@ test('nonparametric analysis exposes Wilcoxon inference controls and pair accoun
 
   await page.locator('#locale-select').selectOption('ja');
   await expect(page.locator('label[for="nonparametric-correct"]')).toContainText('連続性補正');
-  await expect(page.locator('label[for="nonparametric-exact"]')).toContainText('正確法');
+  await expect(page.locator('#nonparametric-exact option[value="exact"]')).toContainText('正確法');
 });
 
 test('Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures', async ({ page }) => {
