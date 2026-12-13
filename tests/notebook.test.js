@@ -116,6 +116,8 @@ test('in-place Notebook result replacement preserves title, notes, identity, and
     inputRevision: 3,
     resultRevision: 4,
     updatedAt: '2026-12-13T00:00:00.000Z',
+    engineName: 'rStats.js',
+    engineVersion: '1.44.0',
     datasetId: 'dataset-1',
     dependencies: { datasetWide: false, columnIds: ['x-id'] },
     status: 'error',
@@ -132,6 +134,8 @@ test('in-place Notebook result replacement preserves title, notes, identity, and
   assert.deepEqual(updated[0].options, { method: 'welch' });
   assert.equal(updated[0].revision, 3);
   assert.equal(updated[0].inputRevision, 3);
+  assert.equal(updated[0].engineName, 'rStats.js');
+  assert.equal(updated[0].engineVersion, '1.44.0');
   assert.equal(updated[0].resultRevision, 4);
   assert.equal(updated[0].status, 'error');
   assert.equal(updated[0].statusBeforeRun, 'stale');
