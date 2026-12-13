@@ -42,6 +42,8 @@ export function createDatasetAuditEntry(before, after, {
   id = randomId(timestamp),
   summary = {},
   maxChanges = AUDIT_CHANGE_LIMIT,
+  rowDiff = null,
+  metadataDiff = null,
 } = {}) {
   if (!before || !after || !Array.isArray(before.rows) || !Array.isArray(after.rows)
     || !Array.isArray(before.variables) || !Array.isArray(after.variables)) {
@@ -78,10 +80,16 @@ export function createDatasetAuditEntry(before, after, {
       push({ type: 'column-order', before: cloneAuditValue(beforeVariableIds), after: cloneAuditValue(afterVariableIds) });
     }
 
+    const candidateRowIds = rowDiff && !rowDiff.unknown ? new Set(rowDiff.changedRowIds || []) : null;
+    const candidateColumnIds = rowDiff && !rowDiff.unknown ? new Set(rowDiff.changedColumnIds || []) : null;
+    const candidateMetadataIds = metadataDiff && !metadataDiff.unknown ? new Set(metadataDiff.changedMetadataIds || []) : null;
+
     for (const [rowId, row] of beforeRows) {
+      if (candidateRowIds && !candidateRowIds.has(rowId)) continue;
       if (!afterRows.has(rowId)) push({ type: 'row-removed', rowId, before: cloneAuditValue(row), after: { __auditType: 'undefined' } });
     }
     for (const [rowId, row] of afterRows) {
+      if (candidateRowIds && !candidateRowIds.has(rowId)) continue;
       if (!beforeRows.has(rowId)) push({ type: 'row-added', rowId, before: { __auditType: 'undefined' }, after: cloneAuditValue(row) });
     }
 
@@ -128,6 +136,7 @@ export function createDatasetAuditEntry(before, after, {
       const fields = [...new Set([...Object.keys(beforeVariable), ...Object.keys(afterVariable)])]
         .filter((field) => field !== 'id')
         .sort();
+      if (candidateMetadataIds && !candidateMetadataIds.has(variableId)) continue;
       for (const field of fields) {
         const oldValue = beforeVariable[field];
         const newValue = afterVariable[field];
@@ -145,9 +154,11 @@ export function createDatasetAuditEntry(before, after, {
     }
 
     for (const [rowId, beforeRow] of beforeRows) {
+      if (candidateRowIds && !candidateRowIds.has(rowId)) continue;
       const afterRow = afterRows.get(rowId);
       if (!afterRow) continue;
       for (const [variableId, beforeVariable] of beforeVariables) {
+        if (candidateColumnIds && !candidateColumnIds.has(variableId)) continue;
         const afterVariable = afterVariables.get(variableId);
         if (!afterVariable) continue;
         const oldValue = beforeRow[beforeVariable.name];
