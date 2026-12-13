@@ -1402,3 +1402,13 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Latest unit-test/build run 49067727292: npm test passed; Vite build and static output check passed; Playwright browser tests were running at the time of this note.
 - Earlier unit-test run 49067247218 found an incorrect Conover expected p-value in the test fixture; the fixture was replaced with the documented rStats.js reference data. The current run passes Node tests.
 - Next: inspect Playwright results for the new correlation and nonparametric tests; fix any navigation or DOM selector issues. Then decide the next roadmap item after nonparametric workflows are green.
+
+## Phase 6.1 — reproducibility metadata — 2026-12-13
+
+- [x] Analysis records now persist rStats.js name/version, Studio version, execution locale, dataset ID, input revision, result revision, analysis options, dependencies, and created/updated timestamp.
+- [x] Result screen displays engine and Studio versions, input dataset revision, execution timestamp, and saved locale. JSON export contains the full structured analysis record and provenance; copy remains localized formatted text.
+- [x] Added tests tying the displayed rStats.js and Studio versions to the exact package.json dependency/version, and notebook update tests for preserving provenance fields.
+- [x] Updated docs/UI_SPECIFICATION.ja.md and DEVELOPMENT_PLAN.md to distinguish implemented provenance from remaining seed capture, portable project snapshots, rerun comparisons, and richer export formats.
+- Latest code head before docs: d5998dcf03607e9bdc463247fdaead26f01f5c1b; current plan checkpoint commit: 683d3e440b80f3e19e5aaf39a91312bc14364f09.
+- CI run 49068749130 passed npm tests, Vite build, and dist output check; Playwright was still running at the checkpoint. Verify the provenance E2E and all prior analysis E2E tests on the final head before treating this slice as complete.
+- Next: complete latest CI; then continue Phase 6 with portable project/provenance export and saved-result vs current-engine rerun comparison. Keep seed capture explicitly out of scope until a seed-setting contract exists.
