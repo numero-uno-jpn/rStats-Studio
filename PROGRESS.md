@@ -1426,3 +1426,11 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Latest implementation commit before docs: `52967c1f6d46090d67973a4f193fc41afe81bd1c`; E2E commit: `3cef24a1ffbff4860a5da6ef7afd48da2178b6e2`.
 - Validation must be checked on the final documentation commit, not inferred from earlier CI. Confirm Node tests, API metadata check, Vite build, all Playwright tests, and push Pages deployment.
 - Next: fix any CI/browser failures at source. Then specify and implement saved-result vs current-engine rerun comparison without overwriting historical results; keep schema migration explicit and versioned.
+
+### Phase 6.2 verification refinements
+
+- Added project-history round-trip assertions: an Undo/Redo transition is serialized and restored with the complete before/after datasets.
+- Added browser checks that imported project data replaces an edited variable schema, restored Redo remains usable, invalid imports are atomic, and future local schema data is preserved.
+- Fixed the existing CSV import E2E selector to target the CSV input explicitly now that the page also contains a project-file input.
+- PR workflow run `49072434275` exposed the selector collision and a brittle row-count assertion in the new project test. The test now changes the variable schema before import, then verifies the original schema and persisted Redo state after import.
+- Latest code/test commit: `a02af4d911c74675fc20c2880f38fa8a93f1cca1`. Re-run all checks on the final documentation head; do not treat the earlier failed browser run as validation.
