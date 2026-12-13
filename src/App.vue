@@ -3235,7 +3235,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           </section>
           <section v-if="analysisResult.result.nonparametricInfo && analysisResult.result.pairwise?.length" class="distribution-fit-panel">
             <h3>{{ t('anovaPairwise') }}</h3>
-            <table class="distribution-fit-table"><thead><tr><th>{{ t('group') }} 1</th><th>{{ t('group') }} 2</th><th>{{ t('nonparametricStatistic') }}</th><th>{{ t('nonparametricPValue') }}</th></tr></thead>
+            <table class="distribution-fit-table nonparametric-pairwise-table"><thead><tr><th>{{ t('group') }} 1</th><th>{{ t('group') }} 2</th><th>{{ t('nonparametricStatistic') }}</th><th>{{ t('nonparametricPValue') }}</th></tr></thead>
               <tbody><tr v-for="(pair,index) in analysisResult.result.pairwise" :key="index"><td>{{ pair.group1 }}</td><td>{{ pair.group2 }}</td><td>{{ formatNumber(pair.statistic) }}</td><td>{{ formatPValue(pair.pValue, locale) }}</td></tr></tbody>
             </table>
           </section>
