@@ -6,19 +6,20 @@ const props = defineProps({
   locale: { type: String, default: 'en' },
 });
 const host = ref(null);
+const silhouetteHost = ref(null);
 let plotModule = null;
 let version = 0;
 
 function labels() {
   const map = {
-    en: { observations: 'Observations', variables: 'Variables', height: 'Height', score: 'Component score', loading: 'Variable loading', cluster: 'Cluster', plot: 'Multivariate plot' },
-    ja: { observations: '観測値', variables: '変数', height: '結合高さ', score: '主成分スコア', loading: '変数負荷量', cluster: 'クラスター', plot: '多変量解析の図' },
-    zh: { observations: '观测值', variables: '变量', height: '聚类高度', score: '主成分得分', loading: '变量载荷', cluster: '聚类', plot: '多变量分析图' },
-    ko: { observations: '관측값', variables: '변수', height: '결합 높이', score: '주성분 점수', loading: '변수 적재량', cluster: '군집', plot: '다변량 분석 그림' },
-    es: { observations: 'Observaciones', variables: 'Variables', height: 'Altura', score: 'Puntuación del componente', loading: 'Carga de la variable', cluster: 'Grupo', plot: 'Gráfico multivariante' },
-    de: { observations: 'Beobachtungen', variables: 'Variablen', height: 'Höhe', score: 'Komponentenwert', loading: 'Variablenladung', cluster: 'Cluster', plot: 'Multivariates Diagramm' },
-    fr: { observations: 'Observations', variables: 'Variables', height: 'Hauteur', score: 'Score de composante', loading: 'Contribution de variable', cluster: 'Groupe', plot: 'Graphique multivarié' },
-    'pt-BR': { observations: 'Observações', variables: 'Variáveis', height: 'Altura', score: 'Escore do componente', loading: 'Carga da variável', cluster: 'Grupo', plot: 'Gráfico multivariado' },
+    en: { observations: 'Observations', variables: 'Variables', height: 'Height', score: 'Component score', loading: 'Variable loading', cluster: 'Cluster', plot: 'Multivariate plot', silhouette: 'Silhouette width', silhouetteSummary: 'Silhouette analysis' },
+    ja: { observations: '観測値', variables: '変数', height: '結合高さ', score: '主成分スコア', loading: '変数負荷量', cluster: 'クラスター', plot: '多変量解析の図', silhouette: 'シルエット幅', silhouetteSummary: 'シルエット分析' },
+    zh: { observations: '观测值', variables: '变量', height: '聚类高度', score: '主成分得分', loading: '变量载荷', cluster: '聚类', plot: '多变量分析图', silhouette: '轮廓宽度', silhouetteSummary: '轮廓分析' },
+    ko: { observations: '관측값', variables: '변수', height: '결합 높이', score: '주성분 점수', loading: '변수 적재량', cluster: '군집', plot: '다변량 분석 그림', silhouette: '실루엣 너비', silhouetteSummary: '실루엣 분석' },
+    es: { observations: 'Observaciones', variables: 'Variables', height: 'Altura', score: 'Puntuación del componente', loading: 'Carga de la variable', cluster: 'Grupo', plot: 'Gráfico multivariante', silhouette: 'Anchura de silueta', silhouetteSummary: 'Análisis de silueta' },
+    de: { observations: 'Beobachtungen', variables: 'Variablen', height: 'Höhe', score: 'Komponentenwert', loading: 'Variablenladung', cluster: 'Cluster', plot: 'Multivariates Diagramm', silhouette: 'Silhouettenbreite', silhouetteSummary: 'Silhouettenanalyse' },
+    fr: { observations: 'Observations', variables: 'Variables', height: 'Hauteur', score: 'Score de composante', loading: 'Contribution de variable', cluster: 'Groupe', plot: 'Graphique multivarié', silhouette: 'Largeur de silhouette', silhouetteSummary: 'Analyse de silhouette' },
+    'pt-BR': { observations: 'Observações', variables: 'Variáveis', height: 'Altura', score: 'Escore do componente', loading: 'Carga da variável', cluster: 'Grupo', plot: 'Gráfico multivariado', silhouette: 'Largura da silhueta', silhouetteSummary: 'Análise de silhueta' },
   };
   return map[props.locale] || map.en;
 }
@@ -70,6 +71,29 @@ async function render() {
       return;
     }
     host.value.replaceChildren(chart);
+    if (props.result.kind === 'multivariate-cluster' && props.result.silhouette && silhouetteHost.value) {
+      const silhouette = props.result.silhouette;
+      const widths = silhouette.silWidth.map((width, index) => ({
+        observation: index + 1,
+        width,
+        cluster: silhouette.cluster[index],
+      }));
+      const silhouetteChart = Plot.plot({
+        width,
+        height: 260,
+        marginLeft: 58,
+        marginBottom: 48,
+        x: { label: labels().observations },
+        y: { label: labels().silhouette, domain: [-1, 1], grid: true },
+        marks: [
+          Plot.ruleY([0], { strokeOpacity: 0.55 }),
+          Plot.barY(widths, { x: 'observation', y: 'width', fill: 'cluster', title: d => labels().observations + ' ' + d.observation + ': ' + d.width.toFixed(3) }),
+        ],
+      });
+      silhouetteHost.value.replaceChildren(silhouetteChart);
+    } else if (silhouetteHost.value) {
+      silhouetteHost.value.replaceChildren();
+    }
   } catch (error) {
     if (current === version && host.value) host.value.textContent = error.message;
   }
@@ -86,6 +110,12 @@ onBeforeUnmount(() => {
 <template>
   <section class="multivariate-plot-panel"  :aria-label="labels().plot">
     <div ref="host" class="multivariate-plot"></div>
+    <div v-if="result.kind === 'multivariate-cluster' && result.silhouette" class="multivariate-silhouette-panel">
+      <h3>{{ labels().silhouetteSummary }}</h3>
+      <p>{{ labels().silhouette }} · {{ result.silhouette.avgWidth.toLocaleString(locale, { maximumFractionDigits: 4 }) }}</p>
+      <div ref="silhouetteHost" class="multivariate-plot multivariate-silhouette-plot"></div>
+    </div>
+    <p v-else-if="result.kind === 'multivariate-cluster'" class="field-hint">Silhouette analysis is unavailable for this partition.</p>
     <table v-if="result.kind === 'multivariate-cluster'" class="distribution-fit-table multivariate-cluster-table">
       <thead><tr><th>{{ labels().observations }}</th><th>{{ labels().cluster }}</th></tr></thead>
       <tbody>
