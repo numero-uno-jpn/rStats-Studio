@@ -1512,7 +1512,7 @@ function formatCoxAdjustedSurvivalSummary(curve, profileLabels, localeCode, conf
     const median = curve.median?.[index] || [];
     return [label, fmt(median[0]), fmt(median[1]), fmt(median[2])].join('  |  ');
   });
-  return [t('coxAdjustedSurvivalSummary'), header, ...rows].join('\\n');
+  return [t('coxAdjustedSurvivalSummary'), header, ...rows].join('\n');
 }
 function formatCoxphSummary(fit, localeCode, confLevel = 0.95) {
   const t = createTranslator(localeCode);
