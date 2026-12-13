@@ -82,6 +82,25 @@ test('k-means delegates clustering and silhouette to rStats.js and replays from 
 });
 
 
+test('LDA delegates fitting and posterior/discriminant predictions to rStats.js', async () => {
+  const result = await runMultivariateAnalysis(dataset, {
+    method: 'lda', grouping: 'group', ldaPredictors: ['x', 'y'],
+    ldaTol: '1e-4', ldaNaAction: 'omit', ldaCV: false, ldaDimen: '2',
+  }, engine);
+  assert.equal(result.kind, 'multivariate-lda');
+  assert.equal(result.nObs, 4);
+  assert.equal(result.nInput, 5);
+  assert.equal(result.omittedRows, 1);
+  assert.match(result.formula, /v5 ~ v1 \\+ v2/);
+  assert.equal(result.fit.N, 4);
+  assert.deepEqual(result.classNames, ['Control', 'Treatment']);
+  assert.equal(result.prediction.class.length, 4);
+  assert.equal(result.prediction.posterior.values.length, 4);
+  assert.equal(result.prediction.x.values.length, 4);
+  assert.ok(result.plotData.scores.every((row) => Number.isFinite(row.x)));
+  assert.match(formatMultivariateSummary(result, 'ja'), /線形判別分析/);
+});
+
 test('MANOVA delegates multivariate tests and missing-value handling to rStats.js', async () => {
   const result = await runMultivariateAnalysis(dataset, {
     method: 'manova', responses: ['x', 'y'], predictors: ['group'],
