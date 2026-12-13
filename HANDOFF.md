@@ -1379,3 +1379,10 @@ The requested audit is complete. Do not restart the baseline audit.
 - The audit summary is session-local and bounded by the 30-transition undo history. It is not yet a persistent, full before/after audit log; project-level persistence and detailed value diffs remain open.
 - Latest code commits for this slice: history summary capture 75ef5f134347b276e2e859064d6dc1de1d627f68; summary union 5b3aec48eb98872023f0ff5d2f680e71ac60c266; panel UI a536b2a2768181371b0de3b1a28567c93bcdeee8; audit-panel E2E 1952db417b3102325f1983bc9dfabb802069ecf5; accessible close control 4af5039c42da2525998e788333e3f0733182bb1e.
 - CI run 49045979493 was in progress on the panel implementation head before subsequent changes. Verify a full new-head run including Playwright and Pages deploy; do not infer full success from earlier npm/build steps.
+
+
+## Audit summary detail — 2026-12-13
+
+- Change-history summaries now include the names of changed variables (including old → new on rename), while still omitting cell values. Rapid edit groups merge unique row IDs, column IDs, metadata IDs, and variable names rather than simply adding per-event counts.
+- Added tests for merging unique changed variable names across coalesced transactions.
+- Latest code commit for this refinement: 0a473e8ba2dd76416047f34d28ced6d2ce587398. The associated CI run 49046186307 had only just started at the last check; it is not yet a completed validation.
