@@ -390,6 +390,31 @@ export function formatMultivariateSummary(result, locale = 'en') {
     if (result.summary.warnings?.length) lines.push(ml.warnings + ': ' + result.summary.warnings.join(' · '));
     return lines.join('\n');
   }
+  if (result.kind === 'multivariate-lda') {
+    const ldaText = {
+      en: { title: 'Linear discriminant analysis (LDA)', formula: 'Formula', observations: 'Observations used', omitted: 'Rows omitted', class: 'Class', count: 'Count', prior: 'Prior probability', dimensions: 'Discriminant dimensions', cv: 'Leave-one-out predictions', warnings: 'Warnings' },
+      ja: { title: '線形判別分析（LDA）', formula: '式', observations: '解析に使用した観測数', omitted: '除外行数', class: '群', count: '観測数', prior: '事前確率', dimensions: '判別軸', cv: '1個抜き交差検証の予測', warnings: '警告' },
+      zh: { title: '线性判别分析（LDA）', formula: '公式', observations: '使用的观测数', omitted: '排除行数', class: '类别', count: '数量', prior: '先验概率', dimensions: '判别维度', cv: '留一法预测', warnings: '警告' },
+      ko: { title: '선형 판별 분석(LDA)', formula: '공식', observations: '사용된 관측치', omitted: '제외된 행', class: '그룹', count: '개수', prior: '사전 확률', dimensions: '판별 차원', cv: 'Leave-one-out 예측', warnings: '경고' },
+      es: { title: 'Análisis discriminante lineal (LDA)', formula: 'Fórmula', observations: 'Observaciones utilizadas', omitted: 'Filas excluidas', class: 'Clase', count: 'Recuento', prior: 'Probabilidad previa', dimensions: 'Dimensiones discriminantes', cv: 'Predicciones leave-one-out', warnings: 'Advertencias' },
+      de: { title: 'Lineare Diskriminanzanalyse (LDA)', formula: 'Formel', observations: 'Verwendete Beobachtungen', omitted: 'Ausgeschlossene Zeilen', class: 'Gruppe', count: 'Anzahl', prior: 'Prior-Wahrscheinlichkeit', dimensions: 'Diskriminanzdimensionen', cv: 'Leave-one-out-Vorhersagen', warnings: 'Warnungen' },
+      fr: { title: 'Analyse discriminante linéaire (LDA)', formula: 'Formule', observations: 'Observations utilisées', omitted: 'Lignes exclues', class: 'Classe', count: 'Effectif', prior: 'Probabilité a priori', dimensions: 'Dimensions discriminantes', cv: 'Prédictions leave-one-out', warnings: 'Avertissements' },
+      'pt-BR': { title: 'Análise discriminante linear (LDA)', formula: 'Fórmula', observations: 'Observações utilizadas', omitted: 'Linhas excluídas', class: 'Classe', count: 'Contagem', prior: 'Probabilidade prévia', dimensions: 'Dimensões discriminantes', cv: 'Previsões leave-one-out', warnings: 'Avisos' },
+    };
+    const text = ldaText[locale] || ldaText.en;
+    const lines = [
+      text.title,
+      text.formula + ': ' + result.displayFormula,
+      text.observations + ': ' + result.nObs + ' / ' + result.nInput,
+      text.omitted + ': ' + result.omittedRows,
+      text.dimensions + ': ' + result.fit.svd.length,
+      [text.class, text.count, text.prior].join(' | '),
+    ];
+    result.fit.lev.forEach((level, index) => lines.push([level, result.fit.counts[index], new Intl.NumberFormat(locale, { maximumFractionDigits: 5 }).format(result.fit.prior[index])].join(' | ')));
+    if (result.cv) lines.push(text.cv + ': ' + result.cv.class.length);
+    if (result.warnings?.length) lines.push(text.warnings + ': ' + result.warnings.join(' · '));
+    return lines.join('\\n');
+  }
   const lines = [
     result.kind === 'multivariate-pca' ? labels[0] : result.kind === 'multivariate-kmeans' ? km.title : labels[1],
     labels[2] + ': ' + result.nObs,
