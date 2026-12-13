@@ -37,6 +37,7 @@ import { runAnovaAnalysis } from './services/anova-analysis.js';
 import { runCorrelationAnalysis } from './services/correlation-analysis.js';
 import { runNonparametricAnalysis } from './services/nonparametric-analysis.js';
 import { createAnalysisExport } from './services/analysis-export.js';
+import { createAnalysisInputSnapshot } from './services/analysis-input-snapshot.js';
 import { createProjectSnapshot, parseProjectSnapshot } from './services/project-file.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 import { duplicateNotebookBlock as duplicateBlock, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
@@ -1422,9 +1423,17 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
   const executionId = background ? ++backgroundExecutionSequence : ++analysisExecutionSequence;
   const executionDataset = dataset.value;
   const executionSection = background ? initialTarget.section : section.value;
-  const executionOptions = background ? structuredClone(toRaw(initialTarget.options || {})) : null;
-  const getOption = (name) => background ? executionOptions[name] : analysisOptionRefs[name]?.value;
+  const executionOptions = background
+    ? structuredClone(toRaw(initialTarget.options || {}))
+    : snapshotAnalysisOptions(analysisOptionRefs, toRaw);
+  const getOption = (name) => executionOptions[name];
   const startingDatasetRevision = executionDataset.revision;
+  const executionDependencies = createAnalysisDependencies({
+    section: executionSection,
+    options: executionOptions,
+    dataset: executionDataset,
+  });
+  const executionInputSnapshot = createAnalysisInputSnapshot(executionDataset, executionDependencies);
   const startingSpecRevision = analysisSpecRevision.value;
   const isCurrentExecution = () => background
     ? executionId === backgroundExecutionSequence
@@ -2400,13 +2409,8 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
       return;
     }
     const timestamp = new Date().toISOString();
-    const savedOptions = background ? structuredClone(executionOptions) : snapshotAnalysisOptions(analysisOptionRefs, toRaw);
-    const recordSection = existing?.section || executionSection;
-    const dependencies = createAnalysisDependencies({
-      section: recordSection,
-      options: savedOptions,
-      dataset: executionDataset,
-    });
+    const savedOptions = structuredClone(executionOptions);
+    const dependencies = executionDependencies;
     const record = existing
       ? {
           ...existing,
@@ -2420,6 +2424,7 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
           locale: executionLocale,
           options: savedOptions,
           dependencies,
+          inputSnapshot: executionInputSnapshot,
           datasetId: executionDataset.id,
           status: 'latest',
           fixedAtRevision: existing?.fixed ? dataset.value.revision : null,
@@ -2435,6 +2440,7 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
           locale: executionLocale,
           options: savedOptions,
           dependencies,
+          inputSnapshot: executionInputSnapshot,
           datasetId: executionDataset.id,
           status: 'latest',
           fixed: false,
@@ -2444,7 +2450,7 @@ async function runAnalysis({ targetRecordId = null, background = false } = {}) {
     if (existing) {
       analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
         revision: record.revision, inputRevision: record.inputRevision, resultRevision: record.resultRevision, updatedAt: record.updatedAt, engineName: record.engineName, engineVersion: record.engineVersion, studioVersion: record.studioVersion, locale: record.locale, options: record.options, result: record.result,
-        dependencies: record.dependencies, datasetId: record.datasetId, status: record.status, statusBeforeRun: null, fixedAtRevision: record.fixedAtRevision, staleRevision: null,
+        dependencies: record.dependencies, inputSnapshot: record.inputSnapshot, datasetId: record.datasetId, status: record.status, statusBeforeRun: null, fixedAtRevision: record.fixedAtRevision, staleRevision: null,
       });
     } else {
       analysisHistory.value = [record, ...analysisHistory.value];
