@@ -139,8 +139,10 @@ test('comparison exports retain source reference, structured differences, and en
     fixed: true,
     comparisonOf: 'historical-analysis',
     comparison,
+    result: { formatted: 'example', randomness: { seed: 1234, seedProvided: true, simulationUsed: true, generator: 'rStats.js' } },
   }), dataset);
   assert.equal(bundle.analysis.comparisonOf, 'historical-analysis');
+  assert.deepEqual(bundle.analysis.result.randomness, { seed: 1234, seedProvided: true, simulationUsed: true, generator: 'rStats.js' });
   assert.deepEqual(bundle.analysis.comparison, comparison);
   assert.equal(bundle.analysis.engineVersion, '1.44.0');
 });
