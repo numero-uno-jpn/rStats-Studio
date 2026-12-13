@@ -18,6 +18,12 @@ const requiredUiKeys = [
   'auditActionEdit', 'auditActionReplace', 'auditActionImport', 'auditActionUndo', 'auditActionRedo', 'auditActionProjectImport',
   'auditChangeCell', 'auditChangeRowAdded', 'auditChangeRowRemoved', 'auditChangeColumnAdded', 'auditChangeColumnRemoved',
   'auditChangeVariableMetadata', 'auditChangeRowOrder', 'auditChangeColumnOrder', 'auditChangeDatasetReplaced', 'auditChangeUnclassified',
+  'categoryMultivariate', 'multivariate', 'multivariateMethod', 'multivariatePca', 'multivariateCluster',
+  'multivariateVariables', 'multivariateCenter', 'multivariateScale', 'multivariateRank', 'multivariateTolerance',
+  'multivariatePC1', 'multivariatePC2', 'multivariatePlotScale', 'multivariatePcBiplot', 'multivariateDistance',
+  'multivariateMinkowskiP', 'multivariateLinkage', 'multivariateClusters', 'multivariateHeight', 'multivariateMembers',
+  'multivariateLabelVariable', 'multivariateHang', 'multivariateDiag', 'multivariateUpper', 'multivariateCompleteCaseHint',
+  'multivariateClusterLabel', 'multivariatePlotLabel',
 ];
 
 test('all eight rStats.js locales have the required Studio UI translations', () => {
