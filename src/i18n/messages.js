@@ -1415,6 +1415,19 @@ const multivariateCaMessages = {
 for (const [code, entries] of Object.entries(multivariateCaMessages)) Object.assign(translations[code], entries);
 
 
+const multivariateMdsMessages = {
+  en:{multivariateMds:'Multidimensional scaling (MDS)',multivariateMdsDistance:'Distance method',multivariateMdsMinkowskiP:'Minkowski power (p)',multivariateMdsDimensions:'Coordinate dimensions',multivariateMdsAdd:'Apply Cailliez additive constant',multivariateMdsXRet:'Return centered squared-distance matrix',multivariateMdsHint:'Pairwise distances and classical scaling, eigenvalues and goodness-of-fit are computed by rStats.js.'},
+  ja:{multivariateMds:'多次元尺度構成法（MDS）',multivariateMdsDistance:'距離尺度',multivariateMdsMinkowskiP:'Minkowskiの次数（p）',multivariateMdsDimensions:'座標の次元数',multivariateMdsAdd:'Cailliez加法定数を適用',multivariateMdsXRet:'二重中心化した距離行列を返す',multivariateMdsHint:'距離行列、古典的尺度構成、固有値、適合度はすべてrStats.jsが計算します。'},
+  zh:{multivariateMds:'多维尺度分析（MDS）',multivariateMdsDistance:'距离方法',multivariateMdsMinkowskiP:'Minkowski幂（p）',multivariateMdsDimensions:'坐标维度',multivariateMdsAdd:'应用Cailliez加性常数',multivariateMdsXRet:'返回双重中心化平方距离矩阵',multivariateMdsHint:'成对距离、经典尺度分析、特征值和拟合优度均由rStats.js计算。'},
+  ko:{multivariateMds:'다차원 척도법(MDS)',multivariateMdsDistance:'거리 방법',multivariateMdsMinkowskiP:'Minkowski 차수(p)',multivariateMdsDimensions:'좌표 차원',multivariateMdsAdd:'Cailliez 가산 상수 적용',multivariateMdsXRet:'이중 중심화된 제곱 거리 행렬 반환',multivariateMdsHint:'쌍별 거리, 고전적 척도화, 고유값 및 적합도는 모두 rStats.js가 계산합니다.'},
+  es:{multivariateMds:'Escalamiento multidimensional (MDS)',multivariateMdsDistance:'Método de distancia',multivariateMdsMinkowskiP:'Potencia de Minkowski (p)',multivariateMdsDimensions:'Dimensiones de coordenadas',multivariateMdsAdd:'Aplicar constante aditiva de Cailliez',multivariateMdsXRet:'Devolver matriz de distancias cuadradas centrada',multivariateMdsHint:'rStats.js calcula las distancias por pares, el escalamiento clásico, los autovalores y la bondad de ajuste.'},
+  de:{multivariateMds:'Multidimensionale Skalierung (MDS)',multivariateMdsDistance:'Distanzmethode',multivariateMdsMinkowskiP:'Minkowski-Exponent (p)',multivariateMdsDimensions:'Koordinatendimensionen',multivariateMdsAdd:'Additive Cailliez-Konstante anwenden',multivariateMdsXRet:'Doppelt zentrierte quadrierte Distanzmatrix zurückgeben',multivariateMdsHint:'Paarweise Distanzen, klassische Skalierung, Eigenwerte und Güte werden von rStats.js berechnet.'},
+  fr:{multivariateMds:'Échelonnement multidimensionnel (MDS)',multivariateMdsDistance:'Méthode de distance',multivariateMdsMinkowskiP:'Puissance de Minkowski (p)',multivariateMdsDimensions:'Dimensions des coordonnées',multivariateMdsAdd:'Appliquer la constante additive de Cailliez',multivariateMdsXRet:'Renvoyer la matrice des distances carrées doublement centrée',multivariateMdsHint:'Les distances par paires, l’échelonnement classique, les valeurs propres et la qualité d’ajustement sont calculés par rStats.js.'},
+  'pt-BR':{multivariateMds:'Escalonamento multidimensional (MDS)',multivariateMdsDistance:'Método de distância',multivariateMdsMinkowskiP:'Potência de Minkowski (p)',multivariateMdsDimensions:'Dimensões das coordenadas',multivariateMdsAdd:'Aplicar constante aditiva de Cailliez',multivariateMdsXRet:'Retornar matriz de distâncias quadradas duplamente centralizada',multivariateMdsHint:'As distâncias par a par, o escalonamento clássico, os autovalores e a qualidade do ajuste são calculados pelo rStats.js.'},
+};
+for (const [code, entries] of Object.entries(multivariateMdsMessages)) Object.assign(translations[code], entries);
+
+
 export function createTranslator(locale) {
   const dictionary = translations[locale] || en;
   return (key) => dictionary[key] ?? en[key] ?? key;
