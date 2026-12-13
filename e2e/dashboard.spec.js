@@ -21,7 +21,7 @@ async function expectNotebookLatest(page, notebook) {
       if (await stale.count()) {
         const block = notebook.locator('.notebook-block').first();
         const recordDatasetId = await block.getAttribute('data-dataset-id');
-        const currentDatasetId = await page.locator('.workspace-card').getAttribute('data-dataset-id');
+        const currentDatasetId = await page.locator('.main-column').getAttribute('data-dataset-id');
         const status = await block.getAttribute('data-record-status');
         const staleRevision = await block.getAttribute('data-stale-revision');
         lastState = `stale (recordDatasetId=${recordDatasetId}, currentDatasetId=${currentDatasetId}, status=${status}, staleRevision=${staleRevision})`;
@@ -32,7 +32,7 @@ async function expectNotebookLatest(page, notebook) {
     }, { timeout: 10000 }).toBe('latest');
   } catch (error) {
     const diagnostics = await page.evaluate(() => {
-      const workspace = document.querySelector('.workspace-card');
+      const main = document.querySelector('.main-column');
       const block = document.querySelector('.notebook-block');
       let stored = [];
       try {
@@ -40,8 +40,9 @@ async function expectNotebookLatest(page, notebook) {
           .map(({ id, datasetId, status, staleRevision, section, fixed }) => ({ id, datasetId, status, staleRevision, section, fixed }));
       } catch { /* Ignore malformed optional cache. */ }
       return {
-        currentDatasetId: workspace?.getAttribute('data-dataset-id') ?? null,
-        datasetRevision: workspace?.getAttribute('data-revision') ?? null,
+        currentDatasetId: main?.getAttribute('data-dataset-id') ?? null,
+        datasetRevision: main?.getAttribute('data-revision') ?? null,
+        queueState: main?.getAttribute('data-notebook-recalc-state') ?? null,
         recordDatasetId: block?.getAttribute('data-dataset-id') ?? null,
         recordStatus: block?.getAttribute('data-record-status') ?? null,
         staleRevision: block?.getAttribute('data-stale-revision') ?? null,
