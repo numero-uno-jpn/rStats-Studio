@@ -13,13 +13,14 @@ const dataset = {
     { id: 'y', name: 'y', label: 'Measure Y', type: 'number', role: 'continuous' },
     { id: 'z', name: 'z', label: 'Measure Z', type: 'number', role: 'continuous' },
     { id: 'id', name: 'subject', label: 'Subject', type: 'text', role: 'id' },
+    { id: 'group', name: 'group', label: 'Group', type: 'factor', role: 'nominal' },
   ],
   rows: [
-    { __rowId: 'r1', x: 1, y: 2, z: 5, subject: 'A' },
-    { __rowId: 'r2', x: 2, y: 1, z: 4, subject: 'B' },
-    { __rowId: 'r3', x: 3, y: 4, z: 2, subject: 'C' },
-    { __rowId: 'r4', x: 4, y: 3, z: 1, subject: 'D' },
-    { __rowId: 'r5', x: null, y: 5, z: 3, subject: 'E' },
+    { __rowId: 'r1', x: 1, y: 2, z: 5, subject: 'A', group: 'Control' },
+    { __rowId: 'r2', x: 2, y: 4, z: 4, subject: 'B', group: 'Control' },
+    { __rowId: 'r3', x: 3, y: 3, z: 2, subject: 'C', group: 'Treatment' },
+    { __rowId: 'r4', x: 4, y: 7, z: 1, subject: 'D', group: 'Treatment' },
+    { __rowId: 'r5', x: null, y: 5, z: 3, subject: 'E', group: 'Control' },
   ],
 };
 const engine = { core: { ...core, ...distributions }, multivariate, plot };
@@ -78,6 +79,25 @@ test('k-means delegates clustering and silhouette to rStats.js and replays from 
   assert.deepEqual(replay.fit.cluster, first.fit.cluster);
   assert.deepEqual(replay.fit.centers.values, first.fit.centers.values);
   assert.match(formatMultivariateSummary(first, 'en'), /K-means clustering/);
+});
+
+
+test('MANOVA delegates multivariate tests and missing-value handling to rStats.js', async () => {
+  const result = await runMultivariateAnalysis(dataset, {
+    method: 'manova', responses: ['x', 'y'], predictors: ['group'],
+    manovaTol: '1e-7', manovaNaAction: 'omit', manovaIntercept: false,
+  }, engine);
+  assert.equal(result.kind, 'multivariate-manova');
+  assert.equal(result.nObs, 4);
+  assert.equal(result.nInput, 5);
+  assert.equal(result.omittedRows, 1);
+  assert.match(result.formula, /cbind\(v1, v2\) ~ v5/);
+  for (const name of ['Pillai', 'Wilks', 'Hotelling-Lawley', 'Roy']) {
+    assert.ok(result.summary[name]);
+    assert.ok(result.summary[name].rows.includes('group'));
+  }
+  assert.match(formatMultivariateSummary(result, 'ja'), /多変量分散分析/);
+  assert.match(formatMultivariateSummary(result, 'en'), /Pillai/);
 });
 
 test('multivariate analysis rejects invalid selections rather than computing locally', async () => {
