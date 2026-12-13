@@ -873,6 +873,27 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await expect(page.locator('label.checkbox-field').filter({ hasText: 'Include global proportional-hazards test' })).toBeVisible();
 });
 
+test('quality-control workflows render Shewhart, CUSUM and EWMA charts from rStats.js', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('control chart');
+  await page.locator('.sidebar').getByRole('button', { name: 'Control charts' }).click();
+  await expect(page.locator('#quality-value-variable')).toHaveValue('score');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const results = page.locator('.quality-control-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.quality-control-plot-host svg')).toHaveAttribute('role', 'img');
+  await page.locator('#quality-chart-type').selectOption('cusum');
+  await page.locator('#quality-head-start').fill('0.5');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(results.locator('h3')).toContainText('CUSUM');
+  await expect(results.locator('.quality-control-plot-host svg')).toHaveAttribute('role', 'img');
+  await page.locator('#quality-chart-type').selectOption('ewma');
+  await page.locator('#quality-lambda').fill('0.3');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(results.locator('h3')).toContainText('EWMA');
+  await expect(results.locator('.quality-control-plot-host svg')).toHaveAttribute('role', 'img');
+});
+
 test('Bland-Altman agreement analysis uses rStats.js and renders plot data', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('Bland-Altman');
