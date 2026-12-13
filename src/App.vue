@@ -369,6 +369,14 @@ watch(nonparametricPostHoc, (value) => {
   if (value === 'dunn' && nonparametricAdjust.value === 'single-step') nonparametricAdjust.value = 'auto';
 });
 watch(anovaVarEqual, (equal) => { if (!equal && anovaPostHoc.value === 'tukey') anovaPostHoc.value = 'games-howell'; });
+watch(ordinalPredictorVariables, (ids) => {
+  if (!ids.includes(ordinalPlotVariable.value)) ordinalPlotVariable.value = ids[0] || '';
+}, { deep: true });
+watch(ordinalResponseVariable, (responseId) => {
+  if (ordinalPredictorVariables.value.includes(responseId)) {
+    ordinalPredictorVariables.value = ordinalPredictorVariables.value.filter((id) => id !== responseId);
+  }
+});
 const analysisResult = ref(null);
 const analysisHistory = ref([]);
 const analysisError = ref('');
@@ -1093,6 +1101,21 @@ function applyDatasetDefaults(imported) {
   outcomeVariable.value = numeric[0]?.id ?? '';
   predictorVariable.value = numeric[1]?.id ?? numeric[0]?.id ?? '';
   groupVariable.value = categorical?.id ?? '';
+  const ordinalResponse = imported.variables.find((v) => v.role === 'ordinal' && v.id !== undefined) ?? categorical;
+  ordinalResponseVariable.value = ordinalResponse?.id ?? '';
+  const ordinalPredictors = numeric.filter((v) => v.id !== ordinalResponseVariable.value);
+  const ordinalFallbackPredictors = imported.variables.filter((v) => v.id !== ordinalResponseVariable.value && v.role !== 'id');
+  ordinalPredictorVariables.value = (ordinalPredictors.length ? ordinalPredictors : ordinalFallbackPredictors).slice(0, 2).map((v) => v.id);
+  ordinalPlotVariable.value = ordinalPredictorVariables.value[0] ?? '';
+  ordinalWeights.value = '';
+  ordinalOffset.value = '';
+  ordinalStart.value = '';
+  ordinalContrasts.value = '{}';
+  ordinalLevels.value = '{}';
+  ordinalFormula.value = '';
+  ordinalPlotFrom.value = '';
+  ordinalPlotTo.value = '';
+  ordinalPlotAt.value = '{}';
   frequencyVariable.value = categorical?.id ?? imported.variables[0]?.id ?? '';
   const metaEffect = numeric.find((v) => /effect|estimate|log.?or|log.?hr|^TE$|^yi$/i.test(v.name));
   metaEffectVariable.value = metaEffect?.id ?? '';
