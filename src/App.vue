@@ -539,12 +539,23 @@ function commitDatasetChange(nextDataset, { recordHistory = true, historyGroup =
     && !metadataDiff.unknown && !metadataDiff.schemaChanged && !metadataDiff.columnOrderChanged
     && !(metadataDiff.changedMetadataIds || []).length;
   if (hasNoChanges) return;
+  const changedColumnIds = [...new Set([
+    ...(rowDiff.changedColumnIds || []),
+    ...(metadataDiff.changedMetadataIds || []),
+  ])];
+  const changedColumnNames = [...new Set(changedColumnIds.map((id) => {
+    const before = previous.variables.find((variable) => variable.id === id);
+    const after = nextDataset.variables.find((variable) => variable.id === id);
+    if (before && after && before.name !== after.name) return `${before.name} → ${after.name}`;
+    return after?.name || before?.name || id;
+  }))];
   const historySummary = {
     datasetReplaced,
     rowSetChanged: rowDiff.rowSetChanged,
     rowOrderChanged: rowDiff.rowOrderChanged,
     changedRowIds: rowDiff.changedRowIds || [],
-    changedColumnIds: rowDiff.changedColumnIds || [],
+    changedColumnIds,
+    changedColumnNames,
     changedMetadataIds: metadataDiff.changedMetadataIds || [],
     changedRows: rowDiff.changedRowIds?.length || 0,
     changedColumns: rowDiff.changedColumnIds?.length || 0,
@@ -590,7 +601,7 @@ function describeDatasetChange(entry) {
   const parts = [];
   if (summary.datasetReplaced) parts.push(notebookCopy.value.datasetReplaced);
   if (summary.changedRows) parts.push(`${notebookCopy.value.changedRows}: ${summary.changedRows}`);
-  if (summary.changedColumns) parts.push(`${notebookCopy.value.changedColumns}: ${summary.changedColumns}`);
+  if (summary.changedColumns) parts.push(`${notebookCopy.value.changedColumns}: ${(summary.changedColumnNames || []).join(', ') || summary.changedColumns}`);
   if (summary.changedMetadata) parts.push(`${notebookCopy.value.changedMetadata}: ${summary.changedMetadata}`);
   if (summary.schemaChanged) parts.push(notebookCopy.value.schemaChanged);
   if (summary.rowOrderChanged) parts.push(notebookCopy.value.rowOrderChanged);
