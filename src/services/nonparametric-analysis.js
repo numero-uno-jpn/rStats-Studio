@@ -49,7 +49,7 @@ export function runNonparametricAnalysis({
   confLevel = 0.95,
   tolRoot = 1e-4,
   postHoc = 'dunn',
-  pAdjustMethod = 'holm',
+  pAdjustMethod = 'auto',
   nemenyiDist = 'Tukey',
 }, api) {
   if (!api || typeof api.wilcoxTest !== 'function' || typeof api.kruskalTest !== 'function') {
@@ -129,11 +129,11 @@ export function runNonparametricAnalysis({
   let postHocResult = null;
   if (postHoc === 'dunn') {
     if (typeof api.kwAllPairsDunnTest !== 'function') throw new TypeError('The Dunn post-hoc API is not available.');
-    postHocResult = api.kwAllPairsDunnTest(cleanValues, cleanGroups, { pAdjustMethod });
+    postHocResult = api.kwAllPairsDunnTest(cleanValues, cleanGroups, { pAdjustMethod: pAdjustMethod === 'auto' ? 'holm' : pAdjustMethod });
   } else if (postHoc === 'conover') {
     if (typeof api.kwAllPairsConoverTest !== 'function') throw new TypeError('The Conover post-hoc API is not available.');
     if (cleanValues.length <= levels.length) throw new RangeError('Conover comparisons require positive within-group degrees of freedom; add observations or choose Dunn/Nemenyi.');
-    postHocResult = api.kwAllPairsConoverTest(cleanValues, cleanGroups, { pAdjustMethod });
+    postHocResult = api.kwAllPairsConoverTest(cleanValues, cleanGroups, { pAdjustMethod: pAdjustMethod === 'auto' ? 'single-step' : pAdjustMethod });
   } else if (postHoc === 'nemenyi') {
     if (typeof api.kwAllPairsNemenyiTest !== 'function') throw new TypeError('The Nemenyi post-hoc API is not available.');
     postHocResult = api.kwAllPairsNemenyiTest(cleanValues, cleanGroups, { dist: nemenyiDist });
