@@ -1618,3 +1618,13 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 - Added repeated table-header behavior, row break avoidance, and widow/orphan control for formatted output.
 - E2E now creates a 180-line print fixture, calls Chromium's actual page.pdf() API, validates the PDF signature, and asserts more than one PDF page dictionary. This tests a real multi-page PDF artifact rather than only stubbing window.print.
 - CI result pending.
+
+
+## Phase 6.12 CI checkpoint — real multi-page PDF (2026-12-13)
+
+- Final code head 7014910c5fdda6121e23989f466a45ed2fda195e passed PR workflow 49089914664 and Push workflow 49089911548.
+- Node/API tests, production build, all Playwright E2E, Pages artifact upload, and deploy-pages succeeded.
+- The E2E created an actual A4 PDF using Chromium page.pdf() with a 180-line fixture, verified the PDF signature, and confirmed more than one page. The fixture is removed before subsequent analysis assertions.
+- Print layout uses normal document flow (not absolute positioning), hides the options sidebar, repeats table headers, and applies row / widow / orphan break controls.
+- PR #1 remains open and Draft; no merge was performed.
+- Next: return to analysis-catalogue completeness, starting with checking every advertised method's availability, option coverage, sample-size/edge guards, result rendering, and localization.

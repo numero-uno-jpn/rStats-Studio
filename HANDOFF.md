@@ -1784,3 +1784,12 @@ Do not merge PR #1 or push to `main`.
 - The print stylesheet hides the analysis-options sidebar, repeats table headers, avoids splitting table rows, and applies widow/orphan constraints to formatted output.
 - Browser E2E generates an actual A4 PDF with a 180-line fixture and verifies its PDF signature and multi-page page-tree entries.
 - Await CI before marking the milestone complete.
+
+
+## Phase 6.12 — multi-page PDF validation passed
+
+- Code head 7014910c5fdda6121e23989f466a45ed2fda195e passed PR run 49089914664 and Push run 49089911548, including Pages deployment.
+- Browser E2E generated a real A4 PDF with a 180-line fixture, validated the PDF signature and multiple page objects, then removed the fixture before continuing assertions.
+- Print uses normal flow to permit pagination, hides analysis options, repeats table headers, and constrains row / widow / orphan breaks.
+- PR #1 remains Draft and unmerged.
+- Next: audit analysis catalogue coverage end-to-end (method availability, all options, guards, results, and eight locales).
