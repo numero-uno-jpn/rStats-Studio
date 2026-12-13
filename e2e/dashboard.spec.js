@@ -723,6 +723,44 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
 });
 
 
+test('survival and Cox options survive Notebook persistence and reload', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('kaplan meier');
+  await page.locator('.sidebar').getByRole('button', { name: 'Survival analysis' }).click();
+  await page.locator('#survival-function').selectOption('event');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Survival fit summary', { timeout: 15000 });
+  await expect.poll(() => page.evaluate(() => {
+    const records = JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]');
+    return records[0]?.options?.survivalFun;
+  })).toBe('event');
+  await page.reload();
+  await expect(page.locator('#survival-function')).toHaveValue('event');
+
+  await page.getByRole('searchbox').fill('cox regression');
+  await page.locator('.sidebar').getByRole('button', { name: 'Cox proportional hazards' }).click();
+  await page.locator('#cox-ties').selectOption('breslow');
+  await page.locator('#cox-confidence').fill('0.9');
+  await page.locator('input[type="checkbox"]').nth(2).check();
+  await page.locator('#cox-zph-transform').selectOption('rank');
+  await page.locator('input[type="checkbox"]').nth(3).uncheck();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Cox model summary', { timeout: 15000 });
+  await expect.poll(() => page.evaluate(() => {
+    const records = JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]');
+    return records[0]?.options?.coxTies;
+  })).toBe('breslow');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]')[0]?.options || {});
+  expect(saved.coxConfLevel).toBe(0.9);
+  expect(saved.coxRobust).toBe(true);
+  expect(saved.coxZphTransform).toBe('rank');
+  expect(saved.coxZphGlobal).toBe(false);
+  await page.reload();
+  await expect(page.locator('#cox-ties')).toHaveValue('breslow');
+  await expect(page.locator('#cox-confidence')).toHaveValue('0.9');
+  await expect(page.locator('#cox-zph-transform')).toHaveValue('rank');
+});
+
 test('generalized linear model builds a formula and renders coefficients and residual diagnostics', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const sidebar = page.locator('.sidebar');
