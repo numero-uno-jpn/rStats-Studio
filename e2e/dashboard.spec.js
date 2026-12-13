@@ -786,6 +786,18 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await expect(page.locator('#survival-conf-type')).toHaveValue('plain');
   await expect(page.locator('#survival-conf-int')).toHaveValue('0.9');
   await expect(page.locator('#survival-scale')).toHaveValue('365.25');
+  await page.locator('#survival-stype').selectOption('1');
+  await page.locator('#survival-ctype').selectOption('1');
+  await page.locator('#survival-robust').selectOption('auto');
+  await page.locator('#survival-rmean').selectOption('common');
+  await page.locator('#survival-conf-type').selectOption('log');
+  await page.locator('#survival-conf-int').fill('0.95');
+  await page.locator('#survival-scale').fill('1');
+  await page.locator('#survival-weights-variable').selectOption('v3');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Survival fit summary', { timeout: 15000 });
+  await expect(page.locator('.survival-comparison')).toHaveCount(0);
+  await expect(page.locator('.analysis-result')).toContainText('Group comparison is unavailable with start times or case weights');
 
   await page.getByRole('searchbox').fill('cox regression');
   await page.locator('.sidebar').getByRole('button', { name: 'Cox proportional hazards' }).click();
