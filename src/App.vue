@@ -309,7 +309,7 @@ const multivariateLdaGrouping = ref('group'), multivariateLdaPredictors = ref(['
 const multivariateLdaTol = ref('1e-4'), multivariateLdaPrior = ref(''), multivariateLdaNaAction = ref('omit');
 const multivariateLdaDimen = ref(''), multivariateLdaCV = ref(false), multivariateLdaNewdata = ref('');
 const multivariateCaRows = ref('group'), multivariateCaColumns = ref('event');
-const multivariateCaNaAction = ref('omit'), multivariateCaDimensions = ref(2), multivariateCaCoordinateType = ref('symmetric');
+const multivariateCaNaAction = ref('omit'), multivariateCaDimensions = ref(1), multivariateCaCoordinateType = ref('symmetric');
 const method = ref('welch');
 const ttestMode = ref('independent');
 const pairedVariable = ref('');
