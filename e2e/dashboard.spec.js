@@ -247,6 +247,38 @@ test('one-way ANOVA defaults to Welch and exposes Games–Howell and Tukey optio
   await expect(page.locator('.distribution-fit-panel').nth(1)).toContainText('群間の多重比較');
 });
 
+test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounting', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('#locale-select').selectOption('en');
+  await page.locator('.sidebar').getByRole('button', { name: 'Correlation' }).click();
+
+  const method = page.locator('#correlation-method');
+  await expect(method).toHaveValue('pearson');
+  await expect(page.locator('#correlation-confidence')).toBeVisible();
+  await page.locator('.run-button').click();
+  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.ttest-info-panel')).toContainText('Complete pairs');
+
+  await method.selectOption('spearman');
+  await expect(page.locator('#correlation-exact')).toBeVisible();
+  await expect(page.locator('#correlation-confidence')).toHaveCount(0);
+  await page.locator('#correlation-exact').selectOption('exact');
+  await page.locator('.run-button').click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Spearman');
+  await expect(page.locator('.ttest-info-panel')).toContainText('Spearman');
+
+  await method.selectOption('kendall');
+  await page.locator('#correlation-exact').selectOption('approximate');
+  await page.locator('.checkbox-field input[type="checkbox"]').check();
+  await page.locator('.run-button').click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Kendall');
+  await expect(page.locator('.ttest-info-panel')).toContainText('Kendall');
+
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(page.locator('label[for="correlation-method"]')).toContainText('相関係数');
+  await expect(page.locator('label[for="correlation-exact"]')).toContainText('p値');
+});
+
 test('linear regression renders rStats.js diagnostic plot-data panels', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('linear model');
