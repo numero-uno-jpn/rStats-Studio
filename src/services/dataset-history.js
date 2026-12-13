@@ -23,6 +23,7 @@ export function recordDatasetChange(history, before, after, {
     const changedRowIds = [...new Set([...(priorSummary.changedRowIds || []), ...(nextSummary.changedRowIds || [])])];
     const changedColumnIds = [...new Set([...(priorSummary.changedColumnIds || []), ...(nextSummary.changedColumnIds || [])])];
     const changedMetadataIds = [...new Set([...(priorSummary.changedMetadataIds || []), ...(nextSummary.changedMetadataIds || [])])];
+    const changedColumnNames = [...new Set([...(priorSummary.changedColumnNames || []), ...(nextSummary.changedColumnNames || [])])];
     const mergedSummary = {
       ...priorSummary,
       ...nextSummary,
@@ -34,6 +35,7 @@ export function recordDatasetChange(history, before, after, {
       changedRowIds,
       changedColumnIds,
       changedMetadataIds,
+      changedColumnNames,
       changedRows: changedRowIds.length,
       changedColumns: changedColumnIds.length,
       changedMetadata: changedMetadataIds.length,
