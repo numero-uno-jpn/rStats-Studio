@@ -98,7 +98,7 @@ test('locale selector changes the interface language and mobile navigation opens
 test('worksheet controls add a variable, rename it, and preserve the project locally', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const workspace = page.locator('.workspace-card');
-  await expect(workspace).toContainText(/6 Variables/);
+  await expect(workspace).toContainText(/8 Variables/);
 
   await page.getByRole('button', { name: /Add variable/ }).click();
   await expect(workspace).toContainText(/7 Variables/);
@@ -1742,7 +1742,7 @@ test('dataset changes automatically recalculate only dependent Notebook analyses
 
   await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
   await page.getByRole('button', { name: /Add variable/ }).click();
-  await expect(page.locator('.workspace-card')).toContainText('7 Variables');
+  await expect(page.locator('.workspace-card')).toContainText('8 Variables');
 
   await page.getByRole('searchbox').fill('descriptive');
   await page.locator('.analysis-method').filter({ hasText: 'Descriptives' }).click();
@@ -1849,7 +1849,7 @@ test('versioned project export and import preserve the complete dataset and Note
     buffer: Buffer.from(JSON.stringify(project)),
   });
   await expect(page.locator('.workspace-card')).toContainText('24 rows');
-  await expect(page.locator('.workspace-card')).toContainText('6 Variables');
+  await expect(page.locator('.workspace-card')).toContainText('7 Variables');
   await page.getByRole('button', { name: 'Change history' }).click();
   await expect(page.locator('.dataset-audit-list')).toContainText('Import project');
   await expect(page.locator('.dataset-audit-list')).toContainText('Edit');
@@ -2003,7 +2003,7 @@ test('ordinal logistic regression renders rStats.js category probability curves 
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const panel = page.locator('.ordinal-regression-results');
   await expect(panel).toBeVisible({ timeout: 30000 });
-  await expect(panel.locator('.multivariate-plot svg')).toBeVisible();
+  await expect(panel.locator('.multivariate-plot svg[viewBox]')).toBeVisible();
   await expect(panel.locator('.manova-table tbody tr').first()).toBeVisible();
   const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
   expect(record.options.regressionModelType).toBe('ordinal');
