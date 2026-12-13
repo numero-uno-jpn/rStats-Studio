@@ -1318,3 +1318,10 @@ The 104-field audit is complete. Do not force the remaining 54 fields into homog
 
 - The previous diagnostic helper did not capture the last state because the Playwright test timeout and inner poll timeout were both 30 seconds. Reduced the inner poll to 10 seconds and added a post-timeout DOM/localStorage snapshot (dataset ID, record ID/status/stale revision, stored Notebook records).
 - Code commit: `25b5a4bdfc217453c60375610d5c4e6a25243fa1`. Latest push CI run `49049953403` was still in progress. Check for `Notebook diagnostics:` in the final log before the next code change.
+
+
+## Notebook queue event trace — 2026-12-13
+
+- Latest diagnostic snapshot: record and current dataset IDs match; record is non-fixed and stale at the current dataset revision. Queue ends idle with no pending IDs, so identity mismatch is not the cause.
+- Added a bounded 24-event trace to the main-column diagnostic attribute, capturing dataset replacement/change, invalidated/recalculable IDs, enqueue/dequeue, queue guards, background run start/success/abort/error, and interruption. Code commit: `5a8a5ba6707a27ab0422234d603c8bcb1339426e`.
+- CI run `49050982110` for that commit was queued/in progress. Inspect its Playwright failure JSON before further edits.
