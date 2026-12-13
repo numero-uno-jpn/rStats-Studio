@@ -1808,3 +1808,17 @@ Next: verify CI, then add editable `newdata` profiles to Cox-adjusted survival c
 - PR workflow `49105236521`: all tests and build passed; Playwright passed.
 - The first E2E attempt timed out because the test hard-coded a column ID not present in the numeric-weight selector. The test now chooses an available numeric column; implementation behavior is unchanged. The corrected run passed.
 - The custom numeric `rmean` limit and all option values are included in the persisted Notebook snapshot and reload assertions.
+
+
+## Phase 2.14 — Cox adjusted survival profiles and complete survfitCoxph options (2026-12-13)
+
+- Added an editable covariate-profile builder based on variables referenced on the right-hand side of the Cox formula. Numeric predictors use numeric inputs; categorical predictors use observed levels. Up to eight named profiles can be supplied; no profiles retains the engine's default mean-covariate curve.
+- Profiles are converted to the formula's `v1...` DataFrame columns and passed to rStats.js `survfitCoxph` as `newdata`. The returned per-profile survival curves, confidence limits and median summaries are displayed; Studio performs no model prediction or survival calculation.
+- Exposed all `SurvfitCoxphFitOptions`: `newdata` profiles, `confType`, `confInt`, and `times`. Requested evaluation times use the engine's `at` result; medians remain the engine's full-curve medians.
+- Adjusted-curve plots intentionally omit censor marks and risk tables (they are profile predictions, not Kaplan–Meier strata); summary rows show profile, median and confidence limits.
+- Explicitly disables adjusted curves for formula terms unsupported by rStats.js 1.44.0: `strata()`, `cluster()`, `offset()`, and counting-process `Surv(start, stop, event)`.
+- Profile definitions and Cox-survival options are saved/restored in Notebook. All labels, validation messages and limitations are translated in eight locales.
+- E2E covers default mean profile, two custom profiles, 90% confidence limits, evaluation times, Japanese labels, and Notebook persistence.
+- CI: Push workflow `49107121941` and PR workflow `49107126217` passed unit tests, build and Playwright; GitHub Pages deployment succeeded.
+
+Next: finish the survival-analysis API/option/replay audit (including any remaining competing-risk or multi-state surfaces supported by rStats.js), then proceed to GLM completeness and replay. Continue to use rStats.js for every statistical calculation.
