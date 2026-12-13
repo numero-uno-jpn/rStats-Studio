@@ -1030,7 +1030,7 @@ test('quality-control handles missing subgroups, missing measurements, invalid b
   await page.locator('#quality-qcc-type').selectOption('u');
   await page.locator('#quality-size-variable').selectOption('size');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('positive integers');
 });
 
 test('Bland-Altman agreement analysis uses rStats.js and renders plot data', async ({ page }) => {
