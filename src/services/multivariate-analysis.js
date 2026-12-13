@@ -51,7 +51,7 @@ function parseLdaNewdata(value, predictors) {
 
 function parseIndexList(value, label) {
   if (!String(value ?? '').trim()) return undefined;
-  const values = String(value).split(/[,;\\s]+/).filter(Boolean).map(Number);
+  const values = String(value).split(/[,;\s]+/).filter(Boolean).map(Number);
   if (!values.length || values.some((item) => !Number.isInteger(item) || item < 1) || new Set(values).size !== values.length) {
     throw new RangeError(label + ' must contain unique positive integer indexes.');
   }
