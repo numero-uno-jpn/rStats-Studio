@@ -101,19 +101,16 @@ test('LDA delegates fitting and posterior/discriminant predictions to rStats.js'
   assert.match(formatMultivariateSummary(result, 'ja'), /線形判別分析/);
 });
 
-test('LDA naAction exclude keeps padded predictions aligned with original row IDs', async () => {
+test('LDA naAction exclude maps compact predictions to the retained original row IDs', async () => {
   const result = await runMultivariateAnalysis(dataset, {
     method: 'lda', grouping: 'group', ldaPredictors: ['x', 'y'],
     ldaNaAction: 'exclude', ldaCV: false,
   }, engine);
   assert.equal(result.fit.naAction.type, 'exclude');
   assert.deepEqual(result.fit.naAction.omitted, [4]);
-  assert.equal(result.prediction.class.length, dataset.rows.length);
-  assert.equal(result.plotData.scores.length, dataset.rows.length);
-  assert.equal(result.plotData.scores[4].label, 'r5');
-  assert.equal(result.plotData.scores[4].group, 'Control');
-  assert.equal(result.plotData.scores[4].predicted, '');
-  assert.ok(Number.isNaN(result.plotData.scores[4].x));
+  assert.equal(result.prediction.class.length, 4);
+  assert.deepEqual(result.plotData.scores.map((row) => row.label), ['r1', 'r2', 'r3', 'r4']);
+  assert.deepEqual(result.plotData.scores.map((row) => row.group), ['Control', 'Control', 'Treatment', 'Treatment']);
 });
 
 test('LDA delegates predictions for external newdata to rStats.js and preserves predictor order', async () => {
