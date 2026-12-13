@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 
 async function expectNotebookLatest(notebook) {
   let lastState = 'not checked';
@@ -202,6 +203,17 @@ test('analysis results preserve native localized rStats.js formatter output', as
   await expect(provenance).toContainText('Locale: en');
   await expect(provenance).toContainText('Dataset revision');
   await expect(provenance).toContainText('Run timestamp');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download' }).click(),
+  ]);
+  const bundlePath = await download.path();
+  const bundle = JSON.parse(await readFile(bundlePath, 'utf8'));
+  expect(bundle.exportSchemaVersion).toBe(1);
+  expect(bundle.reproducibility.available).toBe(true);
+  expect(bundle.software.engine.version).toBe('1.44.0');
+  expect(bundle.inputSnapshot.dataset.rows).toHaveLength(24);
+  expect(bundle.inputSnapshot.dataset.variables.map((variable) => variable.name)).toEqual(['score', 'group']);
   await page.locator('#locale-select').selectOption('ja');
   await expect(provenance).toContainText('計算エンジン');
   await expect(provenance).toContainText('データセットの版');
