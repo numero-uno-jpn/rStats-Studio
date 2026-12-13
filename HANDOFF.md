@@ -2024,3 +2024,22 @@ Next: audit the complete survival API surface in the Studio catalogue and ensure
 - Corrected the E2E selector to target the direct SVG root (`.survival-plot-host > svg`) and explicitly select the first chart host. Commit: `eff9ccd6d79465e40b77c764b62a27786339513a`.
 - New Push and PR workflows for this correction must be checked before marking the recovery complete. Do not weaken the assertion or change survival/cuminc calculations.
 - Next: verify both workflows; then continue GLM option/result/replay audit and broaden plot/API workflows using rStats.js-native fit and plot-data APIs.
+
+
+## 2026-12-13 — GLM completion and chart expansion
+
+- Extended the GLM GUI to expose formula-fit options supported by rStats.js: prior weights, offset, NA action, factor contrasts, explicit factor-level order, starting coefficients, convergence epsilon and maximum iterations. Added quasi and negative-binomial families, quasi variance choices, negative-binomial theta and power links. The formula editor continues to support intercept control and custom terms.
+- All GLM fitting, model-matrix construction, link/family handling and convergence remain in rStats.js. Studio only maps selected columns to the rStats.js DataFrame and validates option syntax/ranges.
+- Added a dedicated Bland–Altman agreement workflow using `api.tests.blandAltman` and `plotApi.blandAltmanPlotData`, including method selection, difference direction, confidence level and package/exact agreement-limit intervals. Added plot and confidence-interval table.
+- Added individual-observation Shewhart, CUSUM and EWMA workflows using rStats.js `qcc`, `cusum`, `ewma` and their plot-data APIs. No control limits, process sigma, CUSUM or EWMA statistics are calculated in Studio.
+- Added localized labels for these workflows in all eight supported locales and Playwright coverage for the GLM options, Bland–Altman, and all three individual control charts.
+- Verification on parent commit `cf726ab9b8d1287785a2c12d1dbe74e76a33edf0`: Push build + npm tests + production build + Playwright smoke tests + GitHub Pages deploy all succeeded; PR build + Playwright smoke tests succeeded. The suite had previously exposed two E2E assertions (Observable Plot figure's accessible SVG selector and a GLM test's assumed default link); both were corrected.
+- Follow-up preservation fix: restored GLM's behavior of retaining a currently valid user-selected link when changing family; the negative-binomial E2E test now explicitly selects its log link. Latest commit `5acf954136b227a088c0ece8eb837a57fb30daee`; its fresh Push/PR workflows are pending at the time of this note. Do not treat the latest commit as fully verified until those workflows finish.
+- PR #1 remains open and unmerged.
+
+### Next implementation steps
+
+1. Add optional profile-likelihood coefficient intervals via rStats.js `glmConfint` and sequential analysis-of-deviance tables via `glmAnova`; expose their supported tests and confidence/dispersion options in the GUI.
+2. Extend quality control beyond individual observations: grouped X-bar/R/S charts and attribute p/np/c/u charts, with subgroup and size selection. Use rStats.js `qcc` and `qccPlotData` exclusively for statistics and limits.
+3. Audit remaining rStats.js plot-data APIs for ROC/calibration, diagnostic, distribution and multivariate plots; prioritize charts with direct statistical interpretation and expose all relevant options.
+4. Add E2E tests for Notebook snapshot/replay of the new chart and GLM options, then complete the full eight-locale UI audit.
