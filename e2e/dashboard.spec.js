@@ -1621,16 +1621,17 @@ test('simple regression renders coefficient inference and fit statistics', async
   await expect(panel).toContainText('Upper limit (95%)');
   await expect(page.locator('#regression-confidence')).toHaveValue('0.95');
   await expect(page.locator('#regression-intercept')).toBeChecked();
+  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  expect(record.result.kind).toBe('regression');
+  expect(record.result.values.coefTable.estimate).toHaveLength(2);
+  expect(Number.isFinite(record.result.values.rSquared)).toBe(true);
+
   await page.locator('#regression-intercept').uncheck();
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(panel.locator('.regression-coefficients-table tbody tr')).toHaveCount(1, { timeout: 15000 });
   const noIntercept = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
   expect(noIntercept.options.regressionIntercept).toBe(false);
   expect(noIntercept.result.values.intercept).toBe(false);
-  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
-  expect(record.result.kind).toBe('regression');
-  expect(record.result.values.coefTable.estimate).toHaveLength(2);
-  expect(Number.isFinite(record.result.values.rSquared)).toBe(true);
 
   await page.locator('#locale-select').selectOption('ja');
   await expect(panel).toContainText('決定係数（R²）');
