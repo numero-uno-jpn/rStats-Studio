@@ -84,6 +84,26 @@ test('k-means delegates clustering and silhouette to rStats.js and replays from 
 
 
 
+
+test('classical MDS delegates distances and coordinates to rStats.js', async () => {
+  const result = await runMultivariateAnalysis(dataset, {
+    method:'mds', variables:['x','y'], labelVariable:'id',
+    mdsDimensions:2, mdsDistance:'euclidean', mdsAdd:false, mdsXRet:true,
+  }, engine);
+  assert.equal(result.kind,'multivariate-mds');
+  assert.equal(result.nObs,4);
+  assert.equal(result.excludedRows,1);
+  assert.equal(result.dissimilarities.method,'euclidean');
+  assert.equal(result.fit.points.values.length,4);
+  assert.deepEqual(result.fit.points.rows,['A','B','C','D']);
+  assert.equal(result.fit.points.values[0].length,2);
+  assert.ok(result.fit.eig.length>=2);
+  assert.equal(result.fit.GOF.length,2);
+  assert.equal(result.fit.ac,0);
+  assert.ok(result.fit.x);
+  assert.match(formatMultivariateSummary(result,'ja'),/古典的多次元尺度構成法/);
+});
+
 test('correspondence analysis delegates fit, summary and map coordinates to rStats.js', async () => {
   const caDataset = {
     ...dataset,
