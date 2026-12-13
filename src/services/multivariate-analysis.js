@@ -461,7 +461,7 @@ export function formatMultivariateSummary(result, locale = 'en') {
     lines.push(text.rows + ': ' + result.fit.rownames.join(', '));
     lines.push(text.columns + ': ' + result.fit.colnames.join(', '));
     if (result.warnings.length) lines.push(text.warnings + ': ' + result.warnings.join(' · '));
-    return lines.join('\\n');
+    return lines.join('\n');
   }
   if (result.kind === 'multivariate-manova') {
     const lines = [
