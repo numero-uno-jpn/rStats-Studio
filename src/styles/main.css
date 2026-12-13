@@ -114,3 +114,23 @@
   .notebook-inspector.notebook-open{width:min(360px,92vw)}
   .notebook-editor textarea{min-height:120px}
 }
+
+
+.analysis-comparison {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--border, #d8dee8);
+  border-radius: 0.75rem;
+  min-width: 0;
+}
+.analysis-comparison h3 { margin: 0 0 0.5rem; }
+.comparison-table-wrap { max-width: 100%; overflow-x: auto; }
+.comparison-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.comparison-table th, .comparison-table td {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border, #d8dee8);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.comparison-table code { white-space: normal; }
