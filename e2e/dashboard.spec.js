@@ -798,7 +798,7 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await page.locator('#survival-conf-type').selectOption('log');
   await page.locator('#survival-conf-int').fill('0.95');
   await page.locator('#survival-scale').fill('1');
-  await page.locator('#survival-weights-variable').selectOption('v3');
+  await page.locator('#survival-weights-variable').selectOption({ index: 1 });
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Survival fit summary', { timeout: 15000 });
   await expect(page.locator('.survival-comparison')).toHaveCount(0);
