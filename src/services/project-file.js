@@ -41,9 +41,18 @@ export function createProjectSnapshot(dataset, notebook = [], {
   locale = 'en',
   exportedAt = new Date().toISOString(),
   studioVersion = null,
+  datasetHistory = { undo: [], redo: [] },
 } = {}) {
   assertDataset(dataset);
   if (!Array.isArray(notebook)) throw new TypeError('Project notebook must be an array.');
+  if (!datasetHistory || !Array.isArray(datasetHistory.undo) || !Array.isArray(datasetHistory.redo)) {
+    throw new TypeError('Project dataset history must contain undo and redo arrays.');
+  }
+  for (const entry of [...datasetHistory.undo, ...datasetHistory.redo]) {
+    if (!entry || typeof entry !== 'object') throw new TypeError('Project history entries must be objects.');
+    assertDataset(entry.before);
+    assertDataset(entry.after);
+  }
   if (typeof locale !== 'string' || !locale) throw new TypeError('Project locale must be a non-empty string.');
   return {
     format: PROJECT_FORMAT,
@@ -53,6 +62,7 @@ export function createProjectSnapshot(dataset, notebook = [], {
     preferences: { locale },
     dataset: cloneJson(dataset),
     notebook: cloneJson(notebook),
+    datasetHistory: cloneJson(datasetHistory),
   };
 }
 
@@ -74,6 +84,7 @@ function migrateLegacyProject(value) {
     preferences: { locale: 'en' },
     dataset,
     notebook: Array.isArray(notebook) ? notebook : [],
+    datasetHistory: { undo: [], redo: [] },
   };
 }
 
@@ -98,6 +109,15 @@ export function parseProjectSnapshot(value) {
   }
   assertDataset(project.dataset);
   if (!Array.isArray(project.notebook)) throw new TypeError('Project notebook must be an array.');
+  if (!project.datasetHistory) project.datasetHistory = { undo: [], redo: [] };
+  if (!Array.isArray(project.datasetHistory.undo) || !Array.isArray(project.datasetHistory.redo)) {
+    throw new TypeError('Project dataset history must contain undo and redo arrays.');
+  }
+  for (const entry of [...project.datasetHistory.undo, ...project.datasetHistory.redo]) {
+    if (!entry || typeof entry !== 'object') throw new TypeError('Project history entries must be objects.');
+    assertDataset(entry.before);
+    assertDataset(entry.after);
+  }
   if (!project.preferences || typeof project.preferences !== 'object') project.preferences = { locale: 'en' };
   if (typeof project.preferences.locale !== 'string' || !project.preferences.locale) project.preferences.locale = 'en';
   return project;
