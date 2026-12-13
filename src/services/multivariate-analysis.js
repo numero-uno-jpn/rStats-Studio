@@ -31,7 +31,7 @@ function parseOptionalNumber(value, label) {
 
 function parseMembers(value) {
   if (!String(value || '').trim()) return undefined;
-  const values = String(value).split(/[,;\\s]+/).filter(Boolean).map(Number);
+  const values = String(value).split(/[,;\s]+/).filter(Boolean).map(Number);
   if (!values.length || values.some((item) => !Number.isFinite(item) || item <= 0)) {
     throw new RangeError('Cluster members must be positive finite numbers.');
   }
@@ -64,6 +64,7 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
     const pc1 = Number(options.pc1 || 1);
     const pc2 = Number(options.pc2 || 2);
     const scale = Number(options.plotScale ?? 1);
+    if (!Number.isFinite(scale)) throw new RangeError('Biplot scaling exponent must be finite.');
     if (!Number.isInteger(pc1) || !Number.isInteger(pc2) || pc1 < 1 || pc2 < 1 || pc1 === pc2) {
       throw new RangeError('Choose two different positive principal components.');
     }
@@ -116,7 +117,9 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
       ...(members ? { members } : {}),
     });
     const partition = multivariate.cutree(fit, k === undefined ? { h } : { k });
-    const plotData = plot.dendrogramData(fit, { hang: Number(options.hang ?? 0.1) });
+    const hang = Number(options.hang ?? 0.1);
+    if (!Number.isFinite(hang)) throw new RangeError('Dendrogram leaf hang must be finite.');
+    const plotData = plot.dendrogramData(fit, { hang });
     const clusterLabels = partition.values;
     return {
       kind: 'multivariate-cluster',
@@ -128,7 +131,7 @@ export async function runMultivariateAnalysis(dataset, options, { core, multivar
       nVariables: variables.length,
       excludedRows: prepared.excludedRows,
       variableNames: variables.map((variable) => variable.label || variable.name),
-      options: { ...distanceOptions, linkage: options.linkage || 'complete', members, clusters: k, height: h, hang: Number(options.hang ?? 0.1) },
+      options: { ...distanceOptions, linkage: options.linkage || 'complete', members, clusters: k, height: h, hang },
     };
   }
 
