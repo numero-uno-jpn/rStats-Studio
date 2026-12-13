@@ -86,6 +86,9 @@ const coxRobust = ref(false);
 const coxZphTransform = ref('km');
 const coxZphGlobal = ref(true);
 const coxSurvivalProfiles = ref([]);
+const coxSurvivalConfType = ref('log');
+const coxSurvivalConfInt = ref(0.95);
+const coxSurvivalTimes = ref('');
 const glmResponseVariable = ref('score');
 const glmPredictorVariables = ref(['age']);
 const glmFamily = ref('gaussian');
@@ -302,6 +305,9 @@ const analysisOptionRefs = {
   coxZphTransform,
   coxZphGlobal,
   coxSurvivalProfiles,
+  coxSurvivalConfType,
+  coxSurvivalConfInt,
+  coxSurvivalTimes,
   glmResponseVariable,
   glmPredictorVariables,
   glmFamily,
