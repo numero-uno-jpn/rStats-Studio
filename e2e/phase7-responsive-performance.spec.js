@@ -70,10 +70,10 @@ test('Phase 7 sustained worksheet edits, chart refresh and responsive Notebook e
   await page.locator('.sidebar .analysis-method').first().click();
   await page.locator('.run-button').click();
   const notebook = page.locator('#research-notebook');
-  await expect(notebook.locator('.notebook-block').first()).toBeVisible({ timeout: 30000 });
   const notebookToggle = page.locator('.notebook-mobile-toggle');
   await notebookToggle.click();
   await expect(notebook).toHaveClass(/notebook-open/);
+  await expect(notebook.locator('.notebook-block').first()).toBeVisible({ timeout: 30000 });
   const comment = notebook.locator('.notebook-editor textarea');
   await expect(comment).toBeVisible();
   await comment.fill('Phase 7 responsive Notebook editing smoke test.');
