@@ -23,6 +23,7 @@ const warnings=computed(()=>[...(props.result?.summary?.warnings??[]),...(props.
 const messages=computed(()=>props.result?.summary?.messages??[]);
 let PlotModule=null, renderVersion=0;
 function number(value){
+  if(value===null||value===undefined||value==='')return '—';
   const n=Number(value);
   return Number.isFinite(n)?new Intl.NumberFormat(props.locale,{maximumFractionDigits:4}).format(n):'—';
 }
