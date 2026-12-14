@@ -288,6 +288,7 @@ test('regression dependencies include weights and fail closed for custom formula
   });
   assert.deepEqual(weighted.columnIds, ['group-id', 'x-id', 'z-id']);
   assert.equal(weighted.datasetWide, false);
+  assert.equal(isAnalysisAffected(weighted, { datasetId: dataset.id, changedColumnIds: ['group-id'] }), true);
   const formula = createAnalysisDependencies({
     section: 'regression',
     options: { outcomeVariable: 'x-id', predictorVariable: 'z-id', regressionFormula: 'score ~ age + group' },
@@ -348,4 +349,28 @@ test('dependency version mismatch invalidates old or unknown dependency snapshot
   assert.equal(current.dependencyVersion, 2);
   const old = { ...current, dependencyVersion: 1 };
   assert.equal(isAnalysisAffected(old, { datasetId: dataset.id, changedColumnIds: [] }), true);
+});
+
+
+test('a dependency edit interrupts an in-flight notebook block without discarding its last result', () => {
+  const dependencies = createAnalysisDependencies({
+    section: 'descriptives', options: { analysisVariable: 'x-id' }, dataset,
+  });
+  const block = {
+    id: 'running-block',
+    datasetId: dataset.id,
+    status: 'running',
+    statusBeforeRun: 'latest',
+    result: { mean: 4 },
+    dependencies,
+  };
+  const [updated] = markAffectedNotebookBlocksStale([block], {
+    datasetId: dataset.id,
+    changedColumnIds: ['x-id'],
+    revision: 8,
+  }, dataset.id);
+  assert.equal(updated.status, 'stale');
+  assert.equal(updated.statusBeforeRun, null);
+  assert.equal(updated.staleRevision, 8);
+  assert.deepEqual(updated.result, { mean: 4 });
 });
