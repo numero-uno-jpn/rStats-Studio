@@ -66,7 +66,7 @@ test('Phase 7 sustained worksheet edits, chart refresh and responsive Notebook e
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('.mobile-menu').click();
-  await page.getByRole('searchbox').fill('descriptive statistics');
+  await page.getByRole('searchbox').fill('summary');
   await page.locator('.sidebar .analysis-method').first().click();
   await page.locator('.run-button').click();
   const notebook = page.locator('#research-notebook');
