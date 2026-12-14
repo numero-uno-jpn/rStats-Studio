@@ -614,3 +614,11 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - 変数インスペクターに、value labelsは元ファイル由来の不変provenance metadataであり、セル編集では対応表を書き換えない旨を8言語で明示。
 - 将来のrecode機能はStudio独自の統計処理として実装せず、rStats.js公開変換APIを使う方針を記録。
 - CSV/TSVテストに「元行名なし」と「明示的空文字行名」の区別を追加。
+
+
+## セッション終了時点の状態（2026-12-14）
+
+- 最新HEAD: `1627720106ae859b43ee26d74040f72af4259858`。
+- PR #1はDraft・未マージ。mainは未変更。GitHubはmergeable=falseを返しているが、merge操作はしていない。
+- 最新HEADのActions runとcombined statusは取得できず、CI未検証。ローカル環境からgithub.comへ接続できず、clone/build/testも実行不能。
+- Phase 5は未完了。次回はCIを実行・確認し、失敗修正後に残る統計形式のbinary fixtureとtemporal presentationを完了してPhase 6へ進む。
