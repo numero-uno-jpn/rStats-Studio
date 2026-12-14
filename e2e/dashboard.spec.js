@@ -78,7 +78,7 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
   await page.locator('.import-settings summary').click();
   await page.locator('#import-options-json').fill('{"delimited":{"sep":";","rowNames":1,"encoding":"UTF-8"}}');
   await dialog.getByRole('button', { name: 'Apply settings and refresh preview' }).click();
-  await expect(dialog.locator('.preview-summary').first()).toContainText('3 variables');
+  await expect(dialog.locator('.preview-summary').first()).toContainText(/3 variables/i);
   await expect(dialog).toContainText('patient_code');
   await dialog.getByRole('button', { name: 'Import data' }).click();
   await expect(dialog).toBeHidden();
