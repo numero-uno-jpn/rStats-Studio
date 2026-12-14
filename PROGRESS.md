@@ -2441,3 +2441,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 - Initial CI caught row-name values not being escaped for CSV delimiters. The serializer now applies `escapeDelimited` to the row-name field.
 - Initial run: 308/309 Node tests passed; only the new row-name test failed. Later intermediate workflows were cancelled. Corrected-head CI remains unverified.
+
+
+## 2026-12-14 — Phase 5 common reader controls
+
+- [x] Added eight-locale delimited separator, encoding and row-name column controls.
+- [x] Added XLSX/statistical date-mode and SPSS user-missing controls.
+- [x] Kept advanced JSON synchronized and lossless for unrelated reader options.
+- [x] Added Playwright coverage for delimiter and row-name control synchronization.
+- [ ] Latest CI remains unverified.
