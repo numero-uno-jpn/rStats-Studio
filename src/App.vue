@@ -434,6 +434,9 @@ const primaryNavigationRef = ref(null);
 const importDialogRef = ref(null);
 const importDialogOpener = ref(null);
 const notebookOpen = ref(false);
+const notebookDrawerViewport = ref(false);
+const notebookMobileToggleRef = ref(null);
+const notebookInspectorRef = ref(null);
 const analysisSearch = ref('');
 const expandedAnalysisGroups = ref(['describe', 'compare']);
 const worksheetRef = ref(null);
@@ -1172,7 +1175,21 @@ function closeMobileNavigation(restoreFocus = true) {
 }
 function updateMobileViewport() {
   mobileViewport.value = window.matchMedia('(max-width: 720px)').matches;
+  notebookDrawerViewport.value = window.matchMedia('(max-width: 1180px)').matches;
   if (!mobileViewport.value) mobileNavOpen.value = false;
+  if (!notebookDrawerViewport.value) notebookOpen.value = false;
+}
+function openNotebookPanel() {
+  notebookOpen.value = true;
+  void nextTick(() => {
+    const first = getFocusableElements(notebookInspectorRef.value)[0];
+    (first || notebookInspectorRef.value)?.focus();
+  });
+}
+function closeNotebookPanel(restoreFocus = true) {
+  const wasOpen = notebookOpen.value;
+  notebookOpen.value = false;
+  if (wasOpen && restoreFocus) void nextTick(() => notebookMobileToggleRef.value?.focus());
 }
 function handleImportDialogKeydown(event) {
   if (event.key === 'Escape') {
@@ -1210,6 +1227,28 @@ watch(pendingDataset, async (next, previous) => {
   }
 });
 function handleGlobalKeydown(event) {
+  if (notebookOpen.value && notebookDrawerViewport.value) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeNotebookPanel(true);
+      return;
+    }
+    if (event.key === 'Tab') {
+      const focusable = getFocusableElements(notebookInspectorRef.value);
+      if (focusable.length) {
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !notebookInspectorRef.value?.contains(document.activeElement))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+      return;
+    }
+  }
   if (mobileNavOpen.value) {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -4182,8 +4221,9 @@ function openHistory(record) {
   analysisResult.value = currentRecord;
   analysisError.value = '';
   analysisStatus.value = 'done';
-  mobileNavOpen.value = false;
-  notebookOpen.value = false;
+  closeMobileNavigation(false);
+  closeNotebookPanel(false);
+  void nextTick(() => document.querySelector('#main-content h1')?.focus());
   void drainNotebookRecalculationQueue();
 }
 function formatDate(value) {
@@ -4248,7 +4288,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <button v-if="isDataView" type="button" class="button button-secondary history-action" :aria-expanded="historyPanelOpen" :title="notebookCopy.history" @click="historyPanelOpen = !historyPanelOpen">{{ notebookCopy.history }}</button>
         <span class="privacy-state" :title="t('privacy')" :aria-label="t('privacy')"><i></i></span><label class="sr-only" for="locale-select">{{ t('language') }}</label>
         <select id="locale-select" class="locale-select" :value="locale" @change="setLocale($event.target.value)"><option v-for="item in supportedLocales" :key="item.code" :value="item.code">{{ item.label }}</option></select>
-        <button v-if="!isDataView && section!=='api-lab'" type="button" class="notebook-mobile-toggle" :aria-expanded="notebookOpen" @click="notebookOpen=!notebookOpen">{{ notebookCopy.heading }}</button>
+        <button v-if="!isDataView && section!=='api-lab'" ref="notebookMobileToggleRef" type="button" class="notebook-mobile-toggle" aria-controls="research-notebook" :aria-expanded="notebookOpen" @click="notebookOpen ? closeNotebookPanel(true) : openNotebookPanel()">{{ notebookCopy.heading }}</button>
       </div>
     </header>
     <section v-if="isDataView && historyPanelOpen" class="workspace-card dataset-history-panel" :aria-label="notebookCopy.history">
@@ -5404,8 +5444,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <div v-if="isDataView" class="mobile-inspector"><strong>{{ t('inspector') }}</strong><span v-if="selectedVariable">{{ selectedVariable.name }} · {{ t(selectedVariable.type) }}</span></div>
     <footer class="app-footer"><span>rStats Studio · 0.2.0</span><span>MIT License · <a href="https://github.com/numero-uno-jpn/rStats-Studio">Source</a></span></footer>
   </main>
-  <div v-if="notebookOpen" class="notebook-mobile-scrim" @click="notebookOpen=false"></div>
-  <aside v-if="!isDataView && section!=='api-lab'" class="inspector notebook-inspector" :class="{'notebook-open':notebookOpen}">
+  <div v-if="notebookOpen" class="notebook-mobile-scrim" @click="closeNotebookPanel(true)"></div>
+  <aside v-if="!isDataView && section!=='api-lab'" id="research-notebook" ref="notebookInspectorRef" tabindex="-1" class="inspector notebook-inspector" :aria-hidden="notebookDrawerViewport && !notebookOpen ? 'true' : undefined" :inert="notebookDrawerViewport && !notebookOpen" :aria-label="notebookCopy.heading" :class="{'notebook-open':notebookOpen}">
     <div class="inspector-heading"><span class="eyebrow">rStats Studio</span><h2>{{ notebookCopy.heading }}</h2></div>
     <div class="notebook-count">{{ analysisHistory.length }} {{ notebookCopy.count }}</div>
     <div v-if="!analysisHistory.length" class="notebook-empty">{{ notebookCopy.empty }}</div>
