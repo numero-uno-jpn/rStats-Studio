@@ -95,3 +95,10 @@ Analysis input snapshots include source row names and only the per-cell import m
 
 - The first CSV/TSV row-name unit test exposed that row-name fields were not passed through the delimiter escaping function. The serializer now applies the same quoting/escaping rules to row names as to ordinary cells (fix commit `ca046d5`).
 - Earlier run `49315155752` failed only the newly added row-name round-trip test (308/309 passed); its paired PR run `49315166306` failed at the same test. Subsequent runs were cancelled when newer commits superseded them. The corrected latest head still requires a complete CI run; no validation claim is made.
+
+
+## Common reader controls
+
+- The import preview now provides eight-locale controls for delimited reader separator, encoding and row-name column, plus ISO/numeric date handling for XLSX/statistical readers and SPSS user-missing retention.
+- These controls are synchronized bidirectionally with the advanced JSON options. JSON remains the lossless escape hatch for the complete pinned rStats.js reader option surface; the controls only edit their own keys and preserve unrelated options.
+- A Playwright assertion checks JSON-to-control hydration and control-to-JSON synchronization for the delimiter and row-name column. Latest-head CI must still confirm the interaction.
