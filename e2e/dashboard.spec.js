@@ -183,7 +183,8 @@ test('ISO date cells are localized for display while the stored data stays uncha
   expect(project.dataset.rows[0].visit_date).toBe('2024-01-02T00:00:00Z');
 
   await page.locator('#locale-select').selectOption('ja');
-  await expect(worksheet).toContainText(/2024(?:年1月2日|\\/01\\/02)/);
+  const localizedWorksheetText = await worksheet.innerText();
+  expect(localizedWorksheetText.includes('2024年1月2日') || localizedWorksheetText.includes('2024/01/02')).toBe(true);
   const savedAgain = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
   expect(savedAgain.dataset.rows[0].visit_date).toBe('2024-01-02T00:00:00Z');
 });
