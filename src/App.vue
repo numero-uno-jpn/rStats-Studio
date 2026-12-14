@@ -2840,11 +2840,15 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]));
       if (paired.length < 3) throw new Error(t('metaInfluenceNeedsThreeStudies'));
       if (paired.some((item) => item.se <= 0)) throw new Error(t('metaRegressionPositiveSe'));
+      const yi = paired.map((item) => item.effect);
+      const seValues = paired.map((item) => item.se);
       const metaOptions = { methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod') };
-      const overall = api.tests.metagen(paired.map((item) => item.effect), paired.map((item) => item.se), metaOptions);
+      const overall = api.tests.metagen(yi, seValues, metaOptions);
       const influence = api.tests.metainf(overall, { pooled: getOption('metaInfluencePooled') });
       const plotApi = await loadRStatsPlot();
-      const baujatPlotData = plotApi.baujatPlotData(overall);
+      // metagen returns MetaResult; baujatPlotData accepts RmaResult. The FE rma fit uses the same yi/vi inputs.
+      const baujatFit = api.tests.rma(yi, seValues.map((value) => value * value), { method: 'FE', test: 'z' });
+      const baujatPlotData = plotApi.baujatPlotData(baujatFit);
       const baujat = {
         x: baujatPlotData.layers.studies.map((point) => point.x),
         y: baujatPlotData.layers.studies.map((point) => point.y),

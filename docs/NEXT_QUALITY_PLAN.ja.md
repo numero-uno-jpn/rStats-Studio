@@ -148,6 +148,6 @@ Phase B は最新コミットでの CI 成功を確認後に完了とする。
 
 ## 2026-12-14 — Phase D: Baujat plot-data integration
 
-- The meta-influence workflow now uses the rStats.js plot entry point `baujatPlotData` for its Baujat coordinates and visual/table rows. The Studio no longer calls `tests.baujat` in this workflow; it only maps returned layer fields to study labels and display coordinates.
-- Added a direct fixture for `baujatPlotData` accepting the generic `RmaResult` produced by `metagen`, in addition to the existing `RmaMhResult` fixture. Browser test checks all study points render.
+- The meta-influence workflow uses `baujatPlotData` on an FE `RmaResult` created by rStats.js from the same yi/vi inputs. The source `metagen` result is a `MetaResult` and is not accepted by the plot API. A direct fixture verifies parity against `tests.baujat(metagen(...))`; the Studio only converts SE to variance and maps returned layer fields to study labels.
+- Added a direct parity fixture: `baujatPlotData(rma(yi, se², {method:'FE'}))` must reproduce the x/y coordinates from `tests.baujat(metagen(yi, se))`, in addition to the existing `RmaMhResult` fixture. Browser test checks all study points render.
 - Remaining dedicated workflow gaps after this step: `labbePlotData`, `emmipData`, `emmPlotData` (pending CI confirmation before updating the coverage ledger count).

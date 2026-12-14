@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { survfit, rmaMh, lm, metagen } from '@numero-uno-jpn/rstats/tests';
+import { survfit, rmaMh, lm, metagen, rma, baujat } from '@numero-uno-jpn/rstats/tests';
 import { emmeans } from '@numero-uno-jpn/rstats/emmeans';
 import { survTableData, labbePlotData, baujatPlotData, emmipData, emmPlotData } from '@numero-uno-jpn/rstats/plot';
 
@@ -21,15 +21,19 @@ test('labbePlotData and baujatPlotData accept a Mantel-Haenszel meta-analysis fi
   assert.ok(baujat.layers.studies.every((row) => Number.isFinite(row.x) && Number.isFinite(row.y)));
 });
 
-test('baujatPlotData accepts the generic RmaResult returned by metagen', () => {
-  const fit = metagen([0.2, 0.4, -0.1, 0.35], [0.1, 0.15, 0.12, 0.18], {
-    methodTau:'DL',
-    methodTauCi:'Q',
-    methodRandomCi:'classic',
-  });
+test('FE RmaResult plot data reproduces metagen Baujat coordinates', () => {
+  const yi = [0.2, 0.4, -0.1, 0.35];
+  const se = [0.1, 0.15, 0.12, 0.18];
+  const meta = metagen(yi, se, { methodTau:'DL', methodTauCi:'Q', methodRandomCi:'classic' });
+  const expected = baujat(meta);
+  const fit = rma(yi, se.map((value) => value * value), { method:'FE', test:'z' });
   const plot = baujatPlotData(fit);
-  assert.equal(plot.layers.studies.length, 4);
-  assert.ok(plot.layers.studies.every((row) => Number.isInteger(row.id) && Number.isFinite(row.x) && Number.isFinite(row.y)));
+  assert.equal(plot.layers.studies.length, expected.x.length);
+  assert.deepEqual(plot.layers.studies.map((row) => row.id), [1, 2, 3, 4]);
+  for (let i = 0; i < expected.x.length; i++) {
+    assert.ok(Math.abs(plot.layers.studies[i].x - expected.x[i]) < 1e-10);
+    assert.ok(Math.abs(plot.layers.studies[i].y - expected.y[i]) < 1e-10);
+  }
 });
 
 test('emmipData accepts a fitted model and produces interaction means with intervals', () => {

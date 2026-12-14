@@ -2549,5 +2549,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Branch: `work/vue3-dashboard-foundation`; previous validated head cb736bec2554cdcb54754d726e651303c34bfd9d.
 - Phase 2 API Workbench gate: verified input semantics (omitted/null/false/zero/empty string), vectors/matrices, rest args, callbacks, previous model chaining, file-byte conversion and browser upload into `io.readCsv`; duplicate exports resolve to the selected entry point. pt-BR dictionary completed and Spanish duplicate translations corrected.
 - API Workbench raw declaration JSDoc is not emitted for the tested `readCsv` declaration in the pinned package metadata; an empty details panel was removed. Keep the existing API-reference link and GUI-generated Formula call as the supported guidance. Do not claim raw JSDoc examples are embedded.
-- Phase 4 Baujat integration is in the current unvalidated commit: `App.vue` calls `loadRStatsPlot().baujatPlotData(overall)` for the `metagen` RmaResult; `MetaInfluenceResults.vue` consumes `layers.studies`; fixture test adds the RmaResult path; E2E expects the chart points. Wait for Node/build/Playwright/Pages CI, fix any failures, then continue with EMM and L’Abbé plot APIs.
+- Phase 4 Baujat integration is in the current unvalidated commit: `App.vue` calls `api.tests.rma(yi, se², {method:'FE'})` to obtain an `RmaResult` from the same inputs; `loadRStatsPlot().baujatPlotData(rmaFit)` supplies `layers.studies`; a parity fixture checks the layer against `tests.baujat(metagen(...))`. Do not pass `metagen()`'s `MetaResult` directly. Wait for Node/build/Playwright/Pages CI, fix any failures, then continue with EMM and L’Abbé plot APIs.
 - rStats.js remains pinned 1.44.0 and read-only. PR #1 remains Draft/unmerged; no push to main.
+
+
+## Baujat contract correction — 2026-12-14
+
+- The first Phase D implementation incorrectly passed `MetaResult` from `metagen` to `baujatPlotData`; the pinned API accepts only `RmaResult | RmaMhResult`. That commit's Node test failed as expected.
+- The current correction builds a fixed-effect `RmaResult` with rStats.js `rma(yi, se², {method:'FE'})` from the same inputs. The direct fixture checks x/y parity against `tests.baujat(metagen(...))` within 1e-10. Continue only after CI confirms this parity on the pinned 1.44.0 package.
