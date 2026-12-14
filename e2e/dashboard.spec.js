@@ -59,13 +59,13 @@ test('data workspace exports UTF-8 CSV and TSV downloads', async ({ page }) => {
 test('CSV import opens a preview and replaces the worksheet only after confirmation', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const csv = [
-    'patient_code,score,group',
-    'A001,1,Control',
-    'A002,2,Control',
-    'A003,3,Control',
-    'B001,4,Treatment',
-    'B002,5,Treatment',
-    'B003,6,Treatment',
+    'row_name;patient_code;score;group',
+    'case-A;A001;1;Control',
+    'case-B;A002;2;Control',
+    'case-C;A003;3;Control',
+    'case-D;B001;4;Treatment',
+    'case-E;B002;5;Treatment',
+    'case-F;B003;6;Treatment',
   ].join('\n');
   await page.locator('input[type="file"]').first().setInputFiles({
     name: 'clinical-fixture.csv',
@@ -75,6 +75,10 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('6 rows');
+  await page.locator('.import-settings summary').click();
+  await page.locator('#import-options-json').fill('{"delimited":{"sep":";","rowNames":1,"encoding":"UTF-8"}}');
+  await dialog.getByRole('button', { name: 'Apply settings and refresh preview' }).click();
+  await expect(dialog.locator('.preview-summary').first()).toContainText('3 variables');
   await expect(dialog).toContainText('patient_code');
   await dialog.getByRole('button', { name: 'Import data' }).click();
   await expect(dialog).toBeHidden();
@@ -83,6 +87,10 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
     const host = document.querySelector('.worksheet-host');
     return !!host && host.textContent.includes('score');
   });
+  const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
+  expect(project.dataset.importMetadata.options.delimited.sep).toBe(';');
+  expect(project.dataset.importMetadata.options.delimited.rowNames).toBe(1);
+  expect(project.dataset.rows.map((row) => row.__sourceRowName)).toEqual(['case-A','case-B','case-C','case-D','case-E','case-F']);
 });
 
 test('locale selector changes the interface language and mobile navigation opens', async ({ page }) => {
