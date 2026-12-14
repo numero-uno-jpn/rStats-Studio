@@ -2316,3 +2316,15 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Implementation commits: `6c5f112`, `893376d`, `d16b8f3`, `f5e3198`, `7fdfdf1`, `2dfa393`.
 - CI is pending for the latest branch head. Do not mark Phase B complete until Node tests, build, Playwright and Pages deployment are confirmed.
 - Next: inspect CI; then add audit search/action filtering and explicit export/retention controls, followed by Phase C recalculation race/failure/reload tests.
+
+
+## 2026-12-14 — Phase B audit history completed in code; latest CI pending
+
+- New dataset audit events are schema v2 / metadata-only; legacy entries are retained and warned.
+- Added metadata-only search and action filtering. Search intentionally excludes row IDs and before/after/cell values, even from legacy records.
+- Added JSON export of filtered audit entries with retention limit (5,000) and explicit legacy-value caveat metadata.
+- All 8 locales updated; responsive search/filter/export controls added.
+- Tests: privacy-safe search service unit tests; project round-trip preservation; E2E audit search/filter/download flow.
+- API Workbench E2E follow-up: preserve GUI-selected overload across an unchanged formula round-trip; formula edits trigger overload inference. Overload select test now specifies the option value explicitly (the prior string matched the first option's label).
+- Push run for commit `5bb0248`: unit tests/build/E2E passed. Latest feature commit `9aa26f8` and documentation commits are pending final CI verification.
+- Next after CI: inspect remaining quality-plan phases, then run latest push + PR checks; do not merge PR #1.
