@@ -2625,3 +2625,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Added `test/fixtures/reader/clinical.xlsx.base64`, a small real XLSX ZIP fixture encoded as base64 text. It has one clinical sheet with text IDs/groups, numeric scores, and Excel date-formatted cells. Independently validated with openpyxl; dates decode to 2024-01-02..2024-01-04.
 - Added Playwright coverage to import it, switch XLSX dates from ISO to numeric through the new GUI control, and verify the saved dataset values and effective options.
 - The fixture's rStats.js browser parsing and E2E result are not yet validated; latest CI remains unavailable. Other statistical binary formats still need fixtures.
+
+
+## Latest continuation state — 2026-12-14
+
+- Source row-name export now escapes row names and preserves absent-vs-explicit-empty semantics (`src/data/csv.js`, latest follow-up commit after `7ddbe79`). Unit test covers both CSV and TSV, quoted commas and missing row names.
+- Import provenance inspector and common format-specific controls are implemented in `src/App.vue` with eight locales. The advanced JSON editor remains available and synchronized.
+- XLSX fixture is present as base64 text; E2E test imports it and switches dates to numeric mode. The XLSX fixture itself was validated with openpyxl, but the rStats.js browser integration test has not run.
+- The earlier workflow on the pre-fix row-name test failed only that test (308/309 pass); the serializer escaping and missing-field semantics were corrected afterward. No Actions run or combined status is visible for current HEAD; do not claim validation.
+- Continue Phase 5 with real SAV/ZSAV/POR/DTA/SAS7BDAT/XPT fixtures, native temporal cell presentation, round-trip validation, and then proceed to Phases 6–8. Do not modify rStats.js, push main, or merge PR #1. Statistical computations remain delegated to rStats.js 1.44.0.
