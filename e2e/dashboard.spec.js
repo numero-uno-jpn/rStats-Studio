@@ -2495,6 +2495,7 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   await page.locator('#regression-emm-enabled').check();
   await page.locator('#regression-emm-variables').selectOption(['group']);
   await page.locator('#regression-emm-comparisons').check();
+  await page.locator('.regression-emm-options details summary').click();
   await page.locator('#regression-emm-advanced-options').fill('{"at":{"v3":45}}');
   await page.getByRole('button', { name:/Run analysis/ }).click();
 
