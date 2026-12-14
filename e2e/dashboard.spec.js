@@ -2618,7 +2618,7 @@ test('supported statistical binary formats import real survey fixtures with sour
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText('12 rows');
-    await expect(dialog).toContainText('6 variables');
+    await expect(dialog).toContainText(/6 variables/i);
     await expect(dialog).toContainText('Respondent');
     await dialog.getByRole('button', { name: 'Import data' }).click();
     await expect(dialog).toBeHidden();
