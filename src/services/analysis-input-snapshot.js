@@ -19,12 +19,21 @@ export function createAnalysisInputSnapshot(dataset, dependencies) {
 
   const variableNames = new Set(variables.map((variable) => variable.name));
   if (variableNames.size !== variables.length) return null;
+  const selectedVariableIds = new Set(variables.map((variable) => variable.id));
   const rows = dataset.rows.map((row) => {
     if (!row || typeof row !== 'object' || typeof row.__rowId !== 'string' || !row.__rowId) return null;
-    return {
+    const snapshotRow = {
       __rowId: row.__rowId,
       ...Object.fromEntries(variables.map((variable) => [variable.name, cloneValue(row[variable.name])])),
     };
+    if (Object.prototype.hasOwnProperty.call(row, '__sourceRowName')) snapshotRow.__sourceRowName = cloneValue(row.__sourceRowName);
+    if (row.__importMeta && typeof row.__importMeta === 'object') {
+      const selectedMeta = Object.fromEntries(Object.entries(row.__importMeta)
+        .filter(([variableId]) => selectedVariableIds.has(variableId))
+        .map(([variableId, metadata]) => [variableId, cloneValue(metadata)]));
+      if (Object.keys(selectedMeta).length) snapshotRow.__importMeta = selectedMeta;
+    }
+    return snapshotRow;
   });
   if (rows.some((row) => row === null)) return null;
   return {
