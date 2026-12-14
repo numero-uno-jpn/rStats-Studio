@@ -538,7 +538,7 @@ test('API Workbench uploads file bytes, displays declaration examples, and trans
 
   await page.locator('.api-area-select select').selectOption('io');
   await page.locator('.api-search input').fill('readCsv');
-  await page.locator('.api-method').filter({ hasText: /^readCsv/ }).click();
+  await page.locator('.api-method').filter({ hasText: /^readCsv(?:\\s|$)/ }).click();
 
   const documentation = page.locator('.api-declaration-doc');
   await expect(documentation).toBeVisible();
