@@ -2251,3 +2251,13 @@ Object.assign(translations['pt-BR'], {
   applyImportSettings:'Aplicar configurações e atualizar prévia',
   importOptionsInvalid:'As opções do leitor devem ser um objeto JSON; as seções delimited, xlsx e statistical também devem ser objetos.',
 });
+
+
+Object.assign(translations.en, { sourceRowNames:'Source row names preserved' });
+Object.assign(translations.ja, { sourceRowNames:'元の行名を保持' });
+Object.assign(translations.zh, { sourceRowNames:'已保留源行名' });
+Object.assign(translations.ko, { sourceRowNames:'원본 행 이름 보존됨' });
+Object.assign(translations.es, { sourceRowNames:'Nombres de fila originales conservados' });
+Object.assign(translations.de, { sourceRowNames:'Ursprüngliche Zeilennamen erhalten' });
+Object.assign(translations.fr, { sourceRowNames:'Noms de lignes source conservés' });
+Object.assign(translations['pt-BR'], { sourceRowNames:'Nomes de linha de origem preservados' });
