@@ -2393,3 +2393,15 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Baujat integration is now verified against the supported rStats.js `RmaResult` input contract. A direct fixture confirms study IDs and x/y parity with `tests.baujat(metagen(...))` within 1e-10.
 - Plot API dedicated integrations: 26/29. Remaining: L’Abbé (`labbePlotData`), EMM interaction (`emmipData`), and EMM intervals (`emmPlotData`). Next implementation target: binary 2×2 meta-analysis / L’Abbé, then EMM.
 - Statistical computation remains exclusively in rStats.js; PR #1 stays Draft and unmerged.
+
+
+## 2026-12-14 — Phase 4 plot API coverage complete
+
+- Dedicated integrations now cover all 29 plot-data exports. Final code head `c70b866258a23b796be73968cf17c9320a35616a`.
+- Added the binary meta-analysis L’Abbé workflow using supported `rmaMh`/`rmaPeto` fit objects and `labbePlotData`; chart, study table, flip and point-size controls are covered by E2E.
+- Added estimated marginal means to linear regression using rStats.js `emmeans`, `emmSummary`, `emmipData` and `emmPlotData`. GUI options, advanced reference-grid JSON, Notebook snapshots, factor/by dependencies, interval and interaction plots, summary table, and Notebook rerun are covered.
+- EMM fixture verifies group means 6, 7.5 and 10.5 against independent arithmetic means. The advanced `at` option uses an array of values, per rStats.js `RefGridOptions`.
+- Push run `49304016826`: 292 Node tests, production build, 113 Playwright tests, Pages artifact and deployment all passed. PR run `49304028168`: Node tests, build and 113 Playwright tests passed; deploy skipped as expected.
+- Plot coverage ledger: **29/29 dedicated integrations**. Phase 4 gate closed. Statistical computation remains entirely in rStats.js.
+- Next: Phase 5 import / worksheet / data fidelity audit. Current import UI exposes XLSX sheet selection only; reader options for delimited and statistical formats are not yet exposed. Inspect metadata fidelity for dates, labels, missing tags/user-missing values, row names, factor levels and numeric non-finite values before implementing import settings.
+- Keep PR #1 Draft/unmerged; rStats.js 1.44.0 pinned/read-only.

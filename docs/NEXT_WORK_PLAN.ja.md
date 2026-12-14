@@ -530,3 +530,17 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 5. その監査結果をもとに、Phase 2/3/4の実装順を確定し、1機能ずつ実装・検証・記録して自律的に継続する。
 
 この計画は一度作って終わりではない。実装の実態に合わせて、根拠と変更履歴を残しながら更新する。ただし、完成基準を下げて未対応機能を完成扱いにする変更は禁止する。
+
+
+---
+
+## 2026-12-14 進捗更新 — Phase 4 完了、Phase 5 へ
+
+- 検証対象コードHEAD: `c70b866258a23b796be73968cf17c9320a35616a`
+- plot-data API 29件すべてに専用Studio統合があることを確認し、Phase 4のGateを閉じた。
+- `labbePlotData`: 二値メタ解析の2×2表／イベント率ワークフローに統合。`rmaMh`/`rmaPeto` が返す対応fit objectをrStats.js内で生成し、L’Abbé図と研究ごとの表を表示する。flipと点サイズ範囲を指定できる。
+- `emmipData` / `emmPlotData`: 線形回帰に推定周辺平均ワークフローを追加。因子、by因子、平均化重み、信頼水準、link/response、区間調整、ペア比較を指定でき、詳細なreference-grid optionsはJSONでrStats.jsへ渡す。Notebookへの設定保存、因子列依存、再実行を検証した。なお `at` 等のgrid値は配列で指定する（例: `{"at":{"v3":[45]}}`）。
+- EMMの数値fixtureは、3群の平均値6、7.5、10.5を独立に求めた値と照合。L’AbbéとEMMのPlaywright E2E、Notebook再実行E2Eを追加。
+- Push run `49304016826`: Node 292件、本番build、Playwright 113件、Pages artifact/deployすべて成功。PR run `49304028168`: Node、build、Playwright 113件成功（deployはPRのためskip）。
+- 次はPhase 5。まずimport/worksheet/data fidelityを監査する。現状の `rstats-io.js` はdelimited/XLSX/Haven reader optionsを受け取れるが、import UIで指定できるのはXLSXのsheetだけ。日付・日時・時刻型、value labels、user-missing、tagged missing、row names、factor levels、非有限数値の正規化をfixtureで調べ、情報を失わない形式別Import Settingsとpreviewを実装する。
+- rStats.js 1.44.0はread-only、PR #1はDraftのまま未マージ。mainへpushしない。
