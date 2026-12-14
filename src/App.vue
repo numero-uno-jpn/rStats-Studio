@@ -2380,7 +2380,8 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
             comparisonAdjust:getOption('regressionEmmComparisonAdjust'), alpha:emmAlpha,
           });
           const interactionFormula = specs.length > 1 ? specs.slice(1).join(' * ') + ' ~ ' + specs[0] : '~ ' + specs[0];
-          const { adjust:ignoredAdjust, ...interactionOptions } = emmOptions;
+          const interactionOptions = { ...emmOptions };
+          delete interactionOptions.adjust;
           const interactionData = plotApi.emmipData(values, interactionFormula, {
             ...interactionOptions, CIs:true, level:emmLevel, type:getOption('regressionEmmType'),
           });
@@ -2389,7 +2390,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
             options:{ variables:selectedIds, byVariable:byId, weights:getOption('regressionEmmWeights'), level:emmLevel,
               type:getOption('regressionEmmType'), adjust:getOption('regressionEmmAdjust'),
               comparisons:Boolean(getOption('regressionEmmComparisons')),
-              comparisonAdjust:getOption('regressionEmmComparisonAdjust'), alpha:emmAlpha } };
+              comparisonAdjust:getOption('regressionEmmComparisonAdjust'), alpha:emmAlpha, advancedOptionsJson:getOption('regressionEmmAdvancedOptionsJson') } };
         }
         result = { kind: 'regression', values, formula, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), coefficientPlotData: plotApi.coefPlotData(values, { level: confidenceLevel }), calibrationData: calibration.points, calibrationSmooth: calibration.smooth, emm, detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
       }
