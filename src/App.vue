@@ -52,7 +52,7 @@ import { compareAnalysisResults } from './services/analysis-comparison.js';
 import { createAnalysisSeed, isValidAnalysisSeed } from './services/analysis-seed.js';
 import { createProjectSnapshot, parseProjectSnapshot } from './services/project-file.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
-import { duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, normalizeNotebookBlocksOnLoad, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
+import { createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, normalizeNotebookBlocksOnLoad, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
 import { createAnalysisDependencies, diffVariableMetadata, diffWorksheetRows, markAffectedNotebookBlocksStale, mergeRecalculationQueue } from './services/analysis-dependencies.js';
 import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from './services/dataset-history.js';
 import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEntries } from './services/dataset-audit.js';
@@ -3602,12 +3602,11 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       analysisError.value = inputsChanged ? notebookCopy.value.changedDuringRun : (error.message || String(error));
     }
     if (targetRecordId && currentTarget) {
-      analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
-        status: inputsChanged ? 'stale' : 'error',
-        statusBeforeRun: null,
-        staleRevision: inputsChanged ? dataset.value.revision : null,
-        errorMessage: inputsChanged ? null : (error.message || String(error)),
+      const failurePatch = createNotebookFailurePatch(error.message || String(error), {
+        inputsChanged,
+        currentRevision: dataset.value.revision,
       });
+      analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, failurePatch);
       if (!background || analysisResult.value?.id === targetRecordId) {
         analysisResult.value = analysisHistory.value.find((record) => record.id === targetRecordId) || analysisResult.value;
       }
