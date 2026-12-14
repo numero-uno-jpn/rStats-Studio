@@ -137,3 +137,10 @@ Phase B は最新コミットでの CI 成功を確認後に完了とする。
 - Existing E2E coverage for CSV/TSV BOM and print/PDF pagination was verified by inspection.
 - Final CI is pending; intermediate runs were cancelled by newer commits and are not accepted as evidence.
 - Phase A remains IN PROGRESS until the final head passes Node tests, API metadata check, build, all Playwright tests, and Pages deployment.
+
+
+## 2026-12-14 — Supplementary Phase A completed
+
+- Final push run 49290816308 passed Node tests, build, all 77 Playwright tests, Pages artifact upload and deployment. Final PR run 49290827906 passed Node tests, build and all Playwright tests; deployment was skipped for the PR event as expected.
+- Negative-zero CSV/TSV round-trip, IEEE-754/BOM/LF/CRLF tests, actual SVG download assertions and JSON download object-URL lifecycle hardening are validated.
+- This supplementary output-hardening unit is complete. It does not replace or reorder the canonical docs/NEXT_WORK_PLAN.ja.md phases.

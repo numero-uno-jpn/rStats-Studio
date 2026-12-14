@@ -17,7 +17,7 @@ The division of responsibility is strict: rStats.js creates statistical plot dat
 | `survPlotData` | Kaplan–Meier and adjusted survival result views (`App.vue`) | Integrated |
 | `cumincPlotData` | Competing-risk cumulative-incidence result view (`App.vue`) | Integrated |
 | `rocPlotData` | ROC chart in Chart Builder | Integrated |
-| `survTableData` | No extended event/censor/survival table yet; survival chart currently uses the basic risk-table layer from `survPlotData` | No dedicated workflow; direct fixture test |
+| `survTableData` | Detailed at-risk/event/censor/survival table in the Kaplan–Meier workflow (`App.vue`, `SurvivalPlot.vue`) | Integrated |
 | `coxphForestData` | Cox model coefficient/HR forest view (`App.vue`) | Integrated |
 | `forestPlotData` | Pairwise/general meta-analysis forest view (`App.vue`) | Integrated |
 | `funnelPlotData` | Meta-analysis funnel view (`App.vue`) | Integrated |
@@ -47,14 +47,15 @@ The division of responsibility is strict: rStats.js creates statistical plot dat
 ## Coverage result
 
 - Plot-data exports: **29 / 29** inventoried and present in the API Workbench.
-- Dedicated chart integrations confirmed by direct call sites: **24 / 29**.
-- API Workbench only, pending workflow integration: **5 / 29** — `survTableData`, `labbePlotData`, `baujatPlotData`, `emmipData`, `emmPlotData`.
+- Dedicated chart integrations confirmed by direct call sites: **25 / 29**.
+- API Workbench only, pending workflow integration: **4 / 29** — `labbePlotData`, `baujatPlotData`, `emmipData`, `emmPlotData`.
 
-The five outstanding items are not interchangeable. Direct rStats.js fixture tests now exercise each API and confirm representative accepted input/result classes. Dedicated UI integration remains outstanding. In particular:
+The four outstanding items are not interchangeable. Direct rStats.js fixture tests exercise each API and confirm representative accepted input/result classes. Dedicated UI integration remains outstanding. In particular:
 
-1. `survTableData`: evaluate a compact, accessible number-at-risk table for survival and competing-risk views without duplicating the engine's risk-set calculation.
-2. `labbePlotData`: accepts `RmaMhResult` (including the Mantel–Haenszel result); keep it paired with binary 2×2 table workflows and do not pass a generic `metagen` fit.
-3. `baujatPlotData`: accepts `RmaMhResult` or `RmaResult`; compare its layer schema with the existing `tests.baujat`-based influence view before replacing any display data.
-4. `emmipData` accepts a fitted model or grid plus a trace/x formula; `emmPlotData` accepts an `EmmGrid`. Build a dedicated estimated-marginal-means workflow with uncertainty options wired through Notebook replay.
+1. `labbePlotData`: accepts `RmaMhResult` (including the Mantel–Haenszel result); keep it paired with binary 2×2 table workflows and do not pass a generic `metagen` fit.
+2. `baujatPlotData`: accepts `RmaMhResult` or `RmaResult`; compare its layer schema with the existing `tests.baujat`-based influence view before replacing any display data.
+3. `emmipData` accepts a fitted model or grid plus a trace/x formula; `emmPlotData` accepts an `EmmGrid`. Build a dedicated estimated-marginal-means workflow with uncertainty options wired through Notebook replay.
+
+`survTableData` is already integrated: the survival workflow passes times from `survPlotData` to rStats.js and `SurvivalPlot.vue` renders the returned detailed rows. Do not duplicate its risk-set calculations.
 
 Runtime fixture coverage for the five outstanding APIs is in `test/rstats-plot-api.test.js`. No statistical calculation should be added to Studio to close these gaps. If a required statistic or plot layer is absent, use the corresponding rStats.js API or leave the feature explicitly unsupported.

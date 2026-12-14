@@ -2360,3 +2360,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Commits: aa765e5 (negative-zero round-trip), ebb2049 (SVG artifact E2E), 30592c7 (reproducibility download lifecycle).
 - Intermediate CI attempts were cancelled by workflow concurrency when later commits arrived. These are not passes or failures. Full push + PR CI must be confirmed on the final documentation head.
 - Remaining: inspect final CI, verify SVG artifact test on Chromium, inspect schema/type expectations and browser download failure behavior, then close Phase A only after Node tests, build, Playwright, and Pages deployment pass.
+
+
+## 2026-12-14 — Output fidelity hardening completed (supplementary Phase A)
+
+- Final validation on commit cb95c71: push workflow 49290816308 passed Node tests, production build, all 77 Playwright tests, Pages artifact upload and Pages deployment. PR workflow 49290827906 passed Node tests, build and all Playwright tests; deployment was correctly skipped for the PR event.
+- CSV/TSV exact numeric round-trip now preserves negative zero; tests cover BOM, LF/CRLF and IEEE-754 extremes/precision. ChartBuilder E2E inspects the downloaded SVG structure, namespace, accessible label, dimensions and text. Reproducibility JSON download now attaches/removes its anchor and defers object-URL revocation.
+- This output-hardening work was performed ahead of the canonical NEXT_WORK_PLAN Phase 5 as a safe supplementary unit. It does not change the canonical phase order. The canonical plan remains docs/NEXT_WORK_PLAN.ja.md.
+- Plot API coverage audit corrected: survTableData is already integrated in Kaplan–Meier via App.vue and displayed by SurvivalPlot.vue. The remaining dedicated-workflow gaps are labbePlotData, baujatPlotData, emmipData and emmPlotData (25/29 integrated).
+- Next canonical work: complete the remaining Phase 2 API Workbench losslessness audit; then continue Phase 3 specialist workflow gaps and Phase 4 plot API integrations. Keep rStats.js 1.44.0 read-only and PR #1 Draft/unmerged.

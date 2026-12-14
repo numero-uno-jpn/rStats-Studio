@@ -2533,3 +2533,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Intermediate workflow runs 49290533158 and 49290547253 were cancelled by later pushes; they are not validation results. Final push + PR runs are required.
 - Next: inspect final CI jobs/logs, repair failures, and only then mark Phase A complete. Then proceed to Phase D plot coverage/integration; reconcile the five API gaps in the coverage table against current code (survTableData was integrated after the original table was written).
 - Never merge PR #1, push to main, or modify rStats.js.
+
+
+## Continuation checkpoint — output fidelity validated (2026-12-14)
+
+- Current branch head at this checkpoint: cb95c71a786c5aca17f659d4a214296875969104. Push workflow 49290816308: Node tests, build, all Playwright tests, Pages artifact and deploy succeeded. PR workflow 49290827906: Node tests, build and all Playwright tests succeeded; deploy skipped as expected.
+- Supplementary export hardening: CSV/TSV preserve -0 and exact IEEE-754 round trips; BOM/LF/CRLF tests; SVG artifact assertions; JSON object URL lifecycle fix.
+- Canonical plan is docs/NEXT_WORK_PLAN.ja.md. This supplementary work is not a reason to reorder its Phase 1–8 gates. Next: finish Phase 2 API Workbench input fidelity (null/omitted, false/zero/empty string, matrices, rest args, callbacks, file bytes, duplicate exports, model chaining), then Phase 3/4 as recorded in the canonical plan.
+- Plot API table is corrected to 25/29 integrated: survTableData is already in the Kaplan–Meier view; four remaining gaps are labbePlotData, baujatPlotData, emmipData, emmPlotData.
+- Keep rStats.js 1.44.0 pinned/read-only; do not merge PR #1 or push to main.
