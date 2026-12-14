@@ -2267,3 +2267,5 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 
 - Corrected the default-overload test's named import before accepting CI results.
+
+- Corrected option-kind conflict expectations: retain a lossless typed union when one exists; use JSON fallback only when no safe union is available.

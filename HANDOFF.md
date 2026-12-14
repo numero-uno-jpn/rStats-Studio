@@ -2449,3 +2449,5 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 
 - Preflight review caught a missing named import in the new default-overload unit assertion before the test job completed; added the explicit import in a follow-up commit.
+
+- Refined the conflicting-option regression test: compatible primitive branches (such as `numberArrayOrString`) remain a typed union; only incompatible/opaque combinations fall back to JSON. Documentation now reflects that distinction.

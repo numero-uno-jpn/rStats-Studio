@@ -502,8 +502,10 @@ test('default overload selection preserves the most flexible valid positional fo
   assert.equal(getDefaultOverloadIndex('tests','tTest'), 0);
 });
 
-test('conflicting option kinds fall back to lossless JSON editing', () => {
-  for (const name of ['lm','glm','survfit','coxph','survreg']) {
+test('conflicting option kinds merge only to a lossless primitive union or JSON fallback', () => {
+  const lm = getGeneratedOptionSchema('tests','lm');
+  assert.equal(lm?.fields.find((field) => field.key === 'weights')?.type, 'numberArrayOrString');
+  for (const name of ['glm','survfit','coxph','survreg']) {
     const schema = getGeneratedOptionSchema('tests', name);
     assert.equal(schema?.fields.find((field) => field.key === 'weights')?.type, 'json', name + '.weights');
   }
