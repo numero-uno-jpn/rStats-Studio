@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import { loadRStats, loadRStatsArea, loadRStatsPlot } from '../services/rstats.js';
+import { getPngExportDimensions } from '../services/chart-export.js';
 
 const props = defineProps({
   dataset: { type: Object, required: true },
@@ -366,10 +367,10 @@ async function downloadChartPng() {
       image.onerror = () => reject(new Error(t.value('chartPngExportError')));
       image.src = svgUrl;
     });
-    const scale = 2;
+    const dimensions = getPngExportDimensions(width, height);
     const canvas = document.createElement('canvas');
-    canvas.width = width * scale;
-    canvas.height = height * scale;
+    canvas.width = dimensions.width;
+    canvas.height = dimensions.height;
     const context = canvas.getContext('2d');
     if (!context) throw new Error(t.value('chartPngExportError'));
     context.fillStyle = '#ffffff';
