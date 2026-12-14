@@ -28,7 +28,7 @@ export function parseCsv(input, delimiter) {
     } else if ((char === '\n' || char === '\r') && !quoted) {
       if (char === '\r' && text[i + 1] === '\n') i += 1;
       row.push(cell);
-      if (row.some((value) => value !== '')) rows.push(row);
+      if (row.length > 1 || row[0] !== '') rows.push(row);
       row = []; cell = '';
     } else cell += char;
   }
