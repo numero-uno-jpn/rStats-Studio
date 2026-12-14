@@ -1448,15 +1448,6 @@ export function createTranslator(locale) {
 
 const localeInvariantKeys = new Set(["nonparametricConover","nonparametricNemenyi","correlationPearson","correlationSpearman","correlationKendall","survivalCtypeNA","survivalCtypeFH","survivalStypeKM","auc","anovaGamesHowell","anovaTukey","variables","predictor","anova","reportVariables","lillieforsTest","cvmTest","sfTest","fitNormal","regression","correlationExactNo","correlationExactYes","distribution","cumincCause","coefficient","autocovariance","rocDirection","scaleLinear","variable","inspector","nominal","ordinal","n","q1","q3","min","max","median","stratum","lag"]);
 
-// Explicit Chinese labels for statistical terms whose standard abbreviations are
-// otherwise identical to English and therefore fail translation-coverage checks.
-Object.assign(translations.zh, {
-  aic: '赤池信息准则（AIC）',
-  iSquared: 'I²异质性统计量',
-  networkPScore: '网络P评分',
-  metaBinaryMethodMH: 'Mantel–Haenszel合并法',
-  metaBinaryMethodPeto: 'Peto合并法',
-});
 
 export function getLocaleTranslationCoverage(locale) {
   const dictionary = translations[locale] || en;
@@ -2281,3 +2272,13 @@ Object.assign(translations.es, { sourceRowNames:'Nombres de fila originales cons
 Object.assign(translations.de, { sourceRowNames:'Ursprüngliche Zeilennamen erhalten' });
 Object.assign(translations.fr, { sourceRowNames:'Noms de lignes source conservés' });
 Object.assign(translations['pt-BR'], { sourceRowNames:'Nomes de linha de origem preservados' });
+
+
+// Apply after every module dictionary extension so generic English labels cannot overwrite these Chinese translations.
+Object.assign(translations.zh, {
+  aic: '赤池信息准则（AIC）',
+  iSquared: 'I²异质性统计量',
+  networkPScore: '网络P评分',
+  metaBinaryMethodMH: 'Mantel–Haenszel合并法',
+  metaBinaryMethodPeto: 'Peto合并法',
+});

@@ -717,3 +717,10 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - `src/i18n/messages.js` に赤池信息准则、I²异质性统计量、网络P评分、Mantel–Haenszel合并法、Peto合并法を追加。表示文言のみの修正で統計計算には影響しない。
 - 修正commit: `84e29db21db4bb1b2205f2b0d2b7089f33a5cf29`。このHEADのpush/PR両CIでNode tests、API metadata、build、Playwrightを確認してからPhase 7のkeyboard/screen reader、focus/contrast、responsive、performance監査へ進む。
 - rStats.js 1.44.0 read-only。統計計算はすべてrStats.jsに委譲。
+
+
+## 2026-12-15 進捗更新 — 中国語翻訳の上書き順序を修正
+
+- HEAD `e657ddd8574685ea0e99acabd0529d5678ef52b2` のCIでは中国語未翻訳keyが2件（`metaBinaryMethodMH`、`metaBinaryMethodPeto`）残存。
+- 原因は、先に追加した翻訳が後続のmodule dictionary `Object.assign(translations.zh, ...)` によって英語表記へ上書きされていたこと。5 keyの中国語翻訳を `src/i18n/messages.js` の全辞書拡張後、ファイル末尾へ移動。
+- 同runの他のNode testsは成功。翻訳テスト失敗のためbuild/Playwrightはskip。新しい統合commitでpush/PR CIを再検証する。

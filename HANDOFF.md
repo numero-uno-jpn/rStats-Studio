@@ -2735,3 +2735,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Added explicit Chinese translations in `src/i18n/messages.js` (AIC = 赤池信息准则, I²异质性统计量, 网络P评分, Mantel–Haenszel合并法, Peto合并法). This is presentation-only; no statistical computation changed.
 - Fix commit: `84e29db21db4bb1b2205f2b0d2b7089f33a5cf29`. Both push and PR CI must be checked on this exact HEAD; only proceed to accessibility/responsive/performance audit after tests, build and Playwright pass.
 - rStats.js remains pinned to 1.44.0 and read-only. All statistical calculations remain delegated to rStats.js.
+
+
+## 2026-12-15 — Phase 7 locale override-order correction
+
+- The first Chinese translation patch fixed three keys, but CI on documentation checkpoint `e657ddd8574685ea0e99acabd0529d5678ef52b2` still found `metaBinaryMethodMH` and `metaBinaryMethodPeto` untranslated.
+- Root cause: a later module-level `Object.assign(translations.zh, ...)` overwrote the early patch with English-equivalent method names. Moved the five Chinese labels to the end of `src/i18n/messages.js`, after all dictionary extensions, so they cannot be overwritten.
+- The same run confirmed all other Node tests pass; production build and Playwright were skipped due to the locale test failure. Revalidate the new combined commit through push and PR CI.
