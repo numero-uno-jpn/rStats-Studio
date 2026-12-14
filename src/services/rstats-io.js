@@ -17,7 +17,7 @@ function extensionOf(name) {
   return match ? match[1].toLowerCase() : '';
 }
 
-function readByExtension(io, bytes, extension, options = {}) {
+export function readByExtension(io, bytes, extension, options = {}) {
   switch (extension) {
     case 'csv': return { result: io.readCsv(bytes, options.delimited), format: 'CSV', kind: 'table' };
     case 'csv2': return { result: io.readCsv2(bytes, options.delimited), format: 'CSV (decimal comma)', kind: 'table' };
