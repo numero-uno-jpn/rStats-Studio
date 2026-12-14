@@ -579,3 +579,10 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - 行名・セル注釈は表示件数を制限し、大量metadataによる画面負荷を抑制。読み取り専用であり、データの再符号化や統計計算は行わない。
 - Playwrightのimportシナリオにprovenance panelとCSV/TSV行名exportの確認を追加。最新CIは未確認。
 - Phase 5は未完了。binary fixtures、native date/time表示、頻用reader controls、labelled/missing round-tripを継続する。
+
+
+## 2026-12-14 進捗更新 — CSV行名escape修正とCI確認
+
+- 最初のCSV/TSV行名round-tripテストで、行名をdelimiter escape処理に通していない欠陥を検出。通常セルと同じ `escapeDelimited` を適用する修正を `ca046d5` に追加。
+- 旧HEADのpush run `49315155752` とPR run `49315166306` はこの新規テストのみ失敗（308/309 pass）。後続runは新しいcommitによりcancelled。修正後HEADのCIはまだ取得できていないため、成功扱いにしない。
+- 次回は最新HEADのCIを再確認し、Node/build/Playwrightを完走させる。
