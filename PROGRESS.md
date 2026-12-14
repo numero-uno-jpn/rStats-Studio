@@ -2514,3 +2514,15 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Added a dedicated SPSS `userNa:true` UI flow: enable the common reader option, refresh preview, import and save; verify code 99 is retained and the original user-missing provenance remains.
 - Strengthened project serialization tests to retain the `userMissing` flag as well as the original value and missing tag.
 - [ ] These labelled/missing fidelity additions require a fresh full CI run. Phase 5 remains open until they pass.
+
+
+## 2026-12-15 — Phase 5 gate passed
+
+- [x] All advertised reader families have fixtures or routing coverage: CSV/CSV2/TSV/TXT, XLSX, SAS7BDAT, XPT, SAV, ZSAV, POR and DTA.
+- [x] Real binary fixtures validate 12 rows, six variables, names/labels, value-label provenance, source format and temporal metadata.
+- [x] SPSS user-missing default normalization, original code retention, `userNa:true` retention, and Stata extended missing `.a` provenance are E2E-verified.
+- [x] Temporal date/datetime/time display is localized without mutating underlying values; locale-switch persistence is E2E-verified.
+- [x] Delimited reader controls/advanced options, source row-name provenance/export, empty-vs-missing semantics, and worksheet metadata synchronization are covered.
+- [x] Push run `49329084652` and PR run `49329107421`: each passed 313 Node tests, production build and 117 Playwright E2E tests; push run also deployed GitHub Pages successfully.
+- Phase 5 gate passed. Proceed to Phase 6 — Notebook / project / reproducibility.
+- rStats.js remains pinned at 1.44.0 and read-only; all statistical calculations remain delegated to it.

@@ -2680,3 +2680,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Temporal display implementation passed push run `49327926738`: 313 Node tests, build, 116 Playwright tests and Pages deployment.
 - New tests now verify default SPSS user-missing normalization with original code provenance, DTA tagged missing `.a`, and the SPSS `userNa:true` GUI flow retaining code 99. Project serialization regression now includes the boolean `userMissing` flag.
 - New test head is pending CI. Confirm both push and PR runs; fix any failures before marking Phase 5 complete.
+
+
+## Phase 5 completion checkpoint — 2026-12-15
+
+- Current branch head before this documentation checkpoint: `b7af4b9498cb101c9ba209ea7678532562376b8f`; branch `work/vue3-dashboard-foundation`; PR #1 remains Draft/open/unmerged. Main untouched.
+- Phase 5 gate is passed. Push run `49329084652` and PR run `49329107421` both succeeded: 313 Node tests, production build and 117 Playwright E2E tests. Push run also completed GitHub Pages deployment.
+- Coverage includes CSV/CSV2/TSV/TXT, XLSX and real SAV/ZSAV/POR/DTA/SAS7BDAT/XPT fixtures; row names, value labels, user-missing codes, DTA tagged missing `.a`, ISO temporal display, import settings, provenance and project metadata persistence.
+- Next phase: audit Phase 6 Notebook/project/reproducibility against the plan. Prioritize save/reload/edit/replay, dependency and revision guards, data-history/undo/redo/audit separation, project schema/migration/integrity/quota/error handling, and preservation of fixed results/engine-version comparisons.
+- Do not modify rStats.js, push main, or merge PR #1. Statistical calculations remain exclusively in rStats.js 1.44.0.

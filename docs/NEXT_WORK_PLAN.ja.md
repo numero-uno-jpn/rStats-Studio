@@ -658,3 +658,15 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - SPSSの`userNa:true` GUI操作を追加。設定変更→preview更新→import→Project保存後も99とprovenanceが保持されることを確認する。
 - Project serialization unit testに`userMissing` booleanの保持を追加。
 - 新しいE2E/serializationテストはCI未検証。push/PR双方の成功を確認するまでPhase 5を閉じない。
+
+
+## 2026-12-15 進捗更新 — Phase 5 Gate通過、Phase 6開始
+
+- Phase 5のGateを通過。全reader系（CSV/CSV2/TSV/TXT/XLSX/SAS7BDAT/XPT/SAV/ZSAV/POR/DTA）についてfixtureまたはrouting coverageを確認。
+- 実binary fixtureで12行・6変数、元変数名/label/value labels/source format/temporal metadataを確認。
+- SPSS user-missing既定null化と元コード保持、`userNa:true`でコード保持、Stata extended missing `.a`の保持をE2E検証。
+- temporal表示はlocale化しつつdatasetの元ISO値を変更しないことをE2E検証。
+- row names、CSV/TSV export、空文字とmissingの区別、worksheet metadata同期、advanced reader optionsを検証。
+- Push run `49329084652` とPR run `49329107421` は両方成功。各313 Node tests、production build、117 Playwright E2E tests。push runはGitHub Pages deployも成功。
+- 次はPhase 6 Notebook / project / reproducibility。保存→再読込→編集→再実行、依存関係/revision guard、Undo/Redo/履歴/監査ログの分離、project schema/migration/integrity/quota/error handlingを監査する。
+- rStats.js 1.44.0 read-only。統計計算はすべてrStats.jsに委譲。mainへのpush、PR mergeは禁止。
