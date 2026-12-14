@@ -118,3 +118,16 @@ export function normalizeNotebookBlocksOnLoad(blocks, {
     };
   });
 }
+
+
+export function createNotebookFailurePatch(errorMessage, {
+  inputsChanged = false,
+  currentRevision = null,
+} = {}) {
+  return {
+    status: inputsChanged ? 'stale' : 'error',
+    statusBeforeRun: null,
+    staleRevision: inputsChanged ? currentRevision : null,
+    errorMessage: inputsChanged ? null : String(errorMessage || 'Analysis failed'),
+  };
+}
