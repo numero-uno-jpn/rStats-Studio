@@ -2375,3 +2375,30 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Statistical calculations remain exclusively in rStats.js. Observable Plot is rendering only. Keep rStats.js read-only, eight locales, MIT/browser-local architecture, CE-only spreadsheet.
 - Last action in prior session: created `docs/NEXT_QUALITY_PLAN.ja.md` on the work branch (commit `8f573bf142f518aace7f95afa34e50381a7d2f1a`). Subsequent docs must be updated from current branch content and current blob SHA, not assumed to remain at the older HEAD.
 - Immediate next task: inspect existing CSV/JSON/SVG export paths and tests; implement CSV/TSV round-trip edge-case tests before changing export behavior.
+
+
+## Continuation checkpoint — 2026-12-14 (CSV fidelity + regression coefficient chart)
+
+- Current branch HEAD: `759df02c6237b1d0bb41cca8fe018ace35b3b21f`.
+- PR #1 remains open/Draft; not merged. Do not modify main.
+- Push workflow `49203461533`: build, 251 Node tests, production build, Playwright browser tests, Pages artifact and Pages deployment all succeeded.
+- PR workflow `49203467555`: Node tests, production build and Playwright browser tests succeeded; deploy correctly skipped for PR event.
+- CSV parser now enforces quoted-field syntax, handles delimiters within quoted multiline headers, preserves whitespace and Unicode, preserves delimiter-only records, and distinguishes unquoted missing values from explicitly quoted empty strings. One-column CSV missing rows are preserved as well. Round-trip and malformed-input tests were added.
+- Linear regression results now include a coefficient forest plot using `rStats.js/plot` `coefPlotData`; the calculation and confidence limits are from rStats.js, not Studio. Plot labels cover all eight locales. A direct API contract test was added.
+- The Studio remains pinned to rStats.js 1.44.0; do not silently upgrade it. rStats.js is read-only.
+
+### Plot API coverage audit (preliminary, pinned Studio API)
+
+- Integrated: `histPlotData`, `densityPlotData`, `ecdfPlotData`, `qqPlotData`, `boxplotData`, `rocPlotData`; `lmDiagnosticsData` and now `coefPlotData`; `survPlotData`, `cumincPlotData`, `coxphForestData`; `forestPlotData`, `funnelPlotData`, `netgraphData`; `forecastPlotData`, `acfPlotData` (ACF/PACF/CCF); `dendrogramData`, `biplotData`; `ordinalProbData`; `blandAltmanPlotData`, `qccPlotData`, `cusumPlotData`, `ewmaPlotData`.
+- Further integration candidates: `predictionBandData`, `survTableData`, `labbePlotData`, `baujatPlotData`, `emmipData`, `emmPlotData`. Some have restricted fit types; verify the actual Studio result type before wiring them.
+- `MetaInfluenceResults.vue` currently draws a Baujat-style chart from `api.tests.baujat` output using display-coordinate normalization. Investigate whether `baujatPlotData` accepts the exact `metagen` fit returned by the current workflow; if so, replace the hand-shaped chart data with rStats.js plot-data.
+- `labbePlotData` is not automatically applicable to the current generic `metagen` flow; inspect supported binary fit inputs first.
+- Chart API mapping is preliminary; complete the formal API-by-API table in Phase D of `docs/NEXT_QUALITY_PLAN.ja.md`.
+
+### Next autonomous steps
+
+1. Continue Phase A: bound PNG canvas dimensions/pixel area for large charts and test SVG/PNG export fidelity. Existing print CSS supports browser PDF/print; verify it with browser coverage rather than introducing a PDF library.
+2. Then Phase B: resolve the audit-log privacy mismatch. `src/services/dataset-audit.js` currently stores before/after cell values, contrary to the intended data-minimizing default. Design migration/compatibility before changing persisted records; do not silently erase existing history.
+3. Phase C: add race/failure/reload tests for Notebook dependency invalidation.
+4. Phase D: complete the plot API mapping and add only charts backed by a confirmed rStats.js API. Do not implement statistical calculations in Studio.
+5. After each coherent unit, update `PROGRESS.md`, this handoff, and the quality plan. Keep all eight locales, MIT/browser-local architecture, CE-only spreadsheet and rStats.js read-only.
