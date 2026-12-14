@@ -2480,3 +2480,14 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - PR #1 remains Draft/unmerged; main untouched. GitHub reports mergeable=false.
 - No current-head Actions runs or combined statuses are visible. The corrected code has not been CI-verified; local clone was unavailable because the environment could not resolve github.com.
 - Phase 5 is not complete. See HANDOFF.md and docs/NEXT_WORK_PLAN.ja.md for the exact continuation steps.
+
+
+## 2026-12-15 — Phase 5 binary fixture validation and temporal presentation
+
+- [x] Added real upstream survey fixtures for SAV, ZSAV, POR, DTA, SAS7BDAT and XPT; source revision and MIT copyright are recorded in `test/fixtures/reader/README.md`. The focused XLSX date fixture remains in place.
+- [x] Added one E2E import pass across all six statistical binary formats, checking 12 rows, six variables, source names, variable labels/value-label provenance, ISO dates and source format metadata.
+- [x] Fixed two existing E2E assertion defects found during the expanded run: TSV expectations now use actual tab characters; import preview count matching is case-insensitive.
+- [x] Corrected the textarea assertions to inspect `value` rather than element text. The validated head completed Node tests, build and 115 Playwright tests successfully (PR run `49325410449`).
+- [ ] Native temporal display is now implemented as a presentation-only Jspreadsheet renderer using rStats.js source metadata. It formats date/datetime/time strings with `Intl.DateTimeFormat` and leaves worksheet data unchanged; new unit/E2E validation is pending.
+- [ ] Phase 5 remains open pending the temporal-render validation, labelled/missing round-trip checks, and final review of the common reader controls.
+- Statistical computation continues to be delegated exclusively to rStats.js 1.44.0.

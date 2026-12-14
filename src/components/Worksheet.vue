@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { jspreadsheetDictionaries } from '../i18n/jspreadsheet.js';
 import { mergeWorksheetRows } from '../services/worksheet-sync.js';
+import { formatTemporalValue } from '../services/temporal-display.js';
 import 'jsuites/dist/jsuites.css';
 import 'jspreadsheet-ce/dist/jspreadsheet.css';
 
@@ -15,6 +16,11 @@ let workbook = null;
 let worksheetInstance = null;
 let writingRowIds = false;
 
+function renderTemporalCell(cell, value, x, y, instance, options) {
+  const formatted = formatTemporalValue(value, options.temporalType, options.temporalLocale);
+  if (formatted !== value) cell.textContent = formatted;
+}
+
 function configData() {
   const names = props.dataset.variables.map((v) => v.name);
   return {
@@ -22,11 +28,21 @@ function configData() {
     data: props.dataset.rows.map((row) => [row.__rowId, ...names.map((name) => row[name] ?? '')]),
     columns: [
       { type: 'text', title: '__row_id', width: 1, readOnly: true },
-      ...props.dataset.variables.map((v) => ({
-        type: ['number', 'integer'].includes(v.type) ? 'numeric' : 'text',
-        title: v.name,
-        width: Math.max(112, Math.min(220, v.name.length * 12 + 64)),
-      })),
+      ...props.dataset.variables.map((v) => {
+        const numeric = ['number', 'integer'].includes(v.type);
+        const temporalType = v.source?.type;
+        const renderTemporal = !numeric && ['date', 'datetime', 'time'].includes(temporalType);
+        return {
+          type: numeric ? 'numeric' : 'text',
+          title: v.name,
+          width: Math.max(112, Math.min(220, v.name.length * 12 + 64)),
+          ...(renderTemporal ? {
+            render: renderTemporalCell,
+            temporalType,
+            temporalLocale: props.locale,
+          } : {}),
+        };
+      }),
     ],
   };
 }

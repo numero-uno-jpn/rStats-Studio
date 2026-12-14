@@ -2648,3 +2648,14 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - PR #1 is still open/Draft/unmerged. GitHub currently reports `mergeable:false`; no merge was attempted. Main is unchanged.
 - Current-head push/PR workflow queries and combined commit status returned no runs/statuses. The earlier pre-fix row-name test run failed 1/309 tests; that defect was corrected and later code added. Current changes are therefore **not CI-verified**. The local environment cannot resolve github.com, so local clone/build/test execution is unavailable in this session.
 - Phase 5 remains open. Immediate next actions: obtain a current CI run; fix any failures; add remaining SAV/ZSAV/POR/DTA/SAS7BDAT/XPT binary fixtures; complete temporal presentation and import/export fidelity; then proceed to Phases 6–8.
+
+
+## Continuation checkpoint — 2026-12-15 (Phase 5)
+
+- Branch: `work/vue3-dashboard-foundation`; PR #1 remains Draft/open/unmerged; main remains untouched.
+- Validated head before the temporal renderer: `fb48b9a35d13a872cf383956f4d0aed819422f73`. PR workflow run `49325410449` completed successfully: Node tests, production build and 115 Playwright tests passed. The new six-format binary import scenario passed.
+- Added unchanged upstream demo survey fixtures for SAV, ZSAV, POR, DTA, SAS7BDAT and XPT from rStats.js revision `02ee630b15466973c336437bdde12b79e2bcffa9`; source/copyright is recorded in the fixture README. The existing XLSX date fixture remains the focused date-mode fixture.
+- Fixed the TSV row-name assertion to compare actual tab characters and made the import-preview variable count assertion case-insensitive. The earlier 115-test run is green.
+- Current in-progress change: a display-only temporal renderer for date/datetime/time columns, based on `variable.source.type`. It formats cells with `Intl.DateTimeFormat` while leaving raw ISO strings in the worksheet data/project. New unit and E2E tests cover localization and unchanged persisted values. Re-run Node/build/Playwright and repair any failures before closing this item.
+- Keep all statistical calculations in rStats.js 1.44.0; no independent statistical implementations. Do not modify rStats.js, merge PR #1, or write to main.
+- After temporal tests pass, finish Phase 5 labelled/missing round-trip audit, update this handoff and the Japanese work plan, then proceed to the next planned phase without waiting for user instructions.

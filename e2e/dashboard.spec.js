@@ -160,6 +160,34 @@ test('XLSX fixture preserves date metadata and exposes numeric date reader mode'
   expect(project.dataset.importMetadata.options.xlsx.dates).toBe('number');
 });
 
+test('ISO date cells are localized for display while the stored data stays unchanged', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const base64 = await readFile(new URL('../test/fixtures/reader/clinical.xlsx.base64', import.meta.url), 'utf8');
+  await page.locator('input[type="file"]').first().setInputFiles({
+    name: 'clinical-fixture.xlsx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: Buffer.from(base64.trim(), 'base64'),
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Import data' }).click();
+  await expect(dialog).toBeHidden();
+
+  const worksheet = page.locator('.worksheet-host');
+  await expect(worksheet).toContainText('Jan 2, 2024');
+  page.once('dialog', (alert) => alert.accept());
+  await page.getByRole('button', { name: 'Save locally' }).click();
+  const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
+  const dateVariable = project.dataset.variables.find((variable) => variable.name === 'visit_date');
+  expect(dateVariable.source.type).toBe('date');
+  expect(project.dataset.rows[0].visit_date).toBe('2024-01-02');
+
+  await page.locator('#locale-select').selectOption('ja');
+  await expect(worksheet).toContainText('2024年1月2日');
+  const savedAgain = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
+  expect(savedAgain.dataset.rows[0].visit_date).toBe('2024-01-02');
+});
+
 test('locale selector changes the interface language and mobile navigation opens', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.locator('#locale-select').selectOption('ja');

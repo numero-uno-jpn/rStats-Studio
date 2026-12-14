@@ -622,3 +622,14 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - PR #1はDraft・未マージ。mainは未変更。GitHubはmergeable=falseを返しているが、merge操作はしていない。
 - 最新HEADのActions runとcombined statusは取得できず、CI未検証。ローカル環境からgithub.comへ接続できず、clone/build/testも実行不能。
 - Phase 5は未完了。次回はCIを実行・確認し、失敗修正後に残る統計形式のbinary fixtureとtemporal presentationを完了してPhase 6へ進む。
+
+
+## 2026-12-15 進捗更新 — Phase 5 binary fixtureとtemporal presentation
+
+- rStats.jsのdemo sampleからSAV/ZSAV/POR/DTA/SAS7BDAT/XPTの実ファイルを追加。出典revisionとMIT copyrightをfixture READMEに明記。既存のXLSX日付fixtureも維持。
+- 6形式を一括importするE2Eを追加し、12行・6変数・元変数名・ラベル/value-label provenance・ISO日付・source formatを確認。
+- TSVの行名exportテストが実タブではなく文字列\tを期待していた点と、previewの「6 Variables」の大文字小文字差を修正。
+- 修正後のPR run `49325410449` でNode tests/build/Playwright 115件が成功。
+- date/datetime/timeはrStats.jsのsource metadataに基づく表示専用rendererを実装中。Intl.DateTimeFormatで表示のみをlocale化し、datasetのISO文字列は変更しない。unit/E2E検証は次のCIで確認する。
+- Phase 5は未完了。temporal表示のCI検証とlabelled/missing round-trip監査を終えてから次Phaseへ進む。
+- 統計計算はrStats.js 1.44.0に限定。rStats.js変更、mainへのpush、PR mergeは禁止。
