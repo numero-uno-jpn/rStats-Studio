@@ -11,8 +11,8 @@ const before = {
 test('new audit events record cell-change counts but never copy cell contents or row identifiers', () => {
   const after = structuredClone(before);
   after.revision = 5;
-  after.rows[0].score = 12;
-  const entry = createDatasetAuditEntry(before, after, { timestamp: 100, id: 'audit-1' });
+  after.rows[0].score = 987654321;
+  const entry = createDatasetAuditEntry(before, after, { timestamp: 7, id: 'audit-1' });
   assert.equal(entry.schemaVersion, 2);
   assert.equal(entry.valuePolicy, 'metadata-only');
   assert.deepEqual(entry.changes, [{
@@ -22,7 +22,7 @@ test('new audit events record cell-change counts but never copy cell contents or
   assert.equal(entry.toRevision, 5);
   assert.equal(entry.totalChanges, 1);
   assert.equal(JSON.stringify(entry).includes('10'), false);
-  assert.equal(JSON.stringify(entry).includes('12'), false);
+  assert.equal(JSON.stringify(entry).includes('987654321'), false);
   assert.equal(JSON.stringify(entry).includes('r1'), false);
 });
 
