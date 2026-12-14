@@ -121,6 +121,7 @@ export function buildImportedRows(result, variables, kind, options = {}) {
   const rowCount = result.nrow ?? Math.max(0, ...Object.values(result.data || {}).map((column) => column.length));
   const keepUserMissing = options.statistical?.userNa === true;
   let nonFiniteCount = 0;
+  let userMissingCount = 0;
   const rows = Array.from({ length: rowCount }, (_, index) => {
     const row = { __rowId: crypto.randomUUID() };
     const rowImportMeta = {};
@@ -134,10 +135,13 @@ export function buildImportedRows(result, variables, kind, options = {}) {
       const userMissing = matchesUserMissing(rawValue, sourceMeta?.userMissing);
       if (userMissing) {
         cellMeta.userMissing = true;
-        cellMeta.userMissingValue = rawValue;
+        cellMeta.userMissingValue = jsonSafeMetadata(rawValue);
       }
       let value = rawValue;
-      if (userMissing && !keepUserMissing) value = null;
+      if (userMissing && !keepUserMissing) {
+        value = null;
+        userMissingCount += 1;
+      }
       if (typeof rawValue === 'number' && !Number.isFinite(rawValue) && ['number', 'integer'].includes(variable.type)) {
         cellMeta.nonFiniteValue = Number.isNaN(rawValue) ? 'NaN' : rawValue > 0 ? 'Infinity' : '-Infinity';
         value = null;
@@ -152,10 +156,22 @@ export function buildImportedRows(result, variables, kind, options = {}) {
     if (Object.keys(rowImportMeta).length) row.__importMeta = rowImportMeta;
     return row;
   });
-  const warnings = nonFiniteCount
-    ? [nonFiniteCount + ' non-finite numeric value(s) were converted to missing; original values are retained in row import metadata.']
-    : [];
+  const warnings = [];
+  if (userMissingCount) warnings.push(userMissingCount + ' user-missing value(s) were normalized to missing; original codes are retained in row import metadata.');
+  if (nonFiniteCount) warnings.push(nonFiniteCount + ' non-finite numeric value(s) were converted to missing; original values are retained in row import metadata.');
   return { rows, warnings };
+}
+
+export function effectiveImportOptions(extension, options = {}) {
+  const effective = { ...options };
+  if (extension === 'xlsx') effective.xlsx = { dates: 'iso', ...(options.xlsx || {}) };
+  if (['sas7bdat', 'xpt', 'sav', 'zsav', 'por', 'dta'].includes(extension)) {
+    effective.statistical = { dates: 'iso', ...(options.statistical || {}) };
+    if (['sav', 'zsav', 'por'].includes(extension)) {
+      effective.statistical.userNa = options.statistical?.userNa === true;
+    }
+  }
+  return jsonSafeMetadata(effective);
 }
 
 export async function readDataFile(file, options = {}) {
@@ -180,7 +196,7 @@ export async function readDataFile(file, options = {}) {
     rowNames: result.rowNames ?? null,
     factorLevels: jsonSafeMetadata(result.levels ?? null),
     fileLabel: result.label ?? null,
-    options: jsonSafeMetadata(readOptions),
+    options: effectiveImportOptions(extension, readOptions),
     warnings: [...(result.warnings || []), ...imported.warnings],
   };
   return {
