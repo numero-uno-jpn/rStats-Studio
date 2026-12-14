@@ -514,6 +514,7 @@ test('API Workbench selects an overload-specific argument schema', async ({ page
   await expect(overload.locator('option')).toHaveCount(2);
   await expect(page.locator('.api-argument-row').first()).toContainText('x');
   await overload.selectOption('1');
+  await expect(overload).toHaveValue('1');
   await expect(page.locator('.api-argument-row').nth(0)).toContainText('formula');
   await expect(page.locator('.api-argument-row').nth(1)).toContainText('data');
   await expect(page.locator('.api-argument-row').nth(1).locator('input[type="checkbox"]')).toHaveCount(0);

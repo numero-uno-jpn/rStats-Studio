@@ -2255,3 +2255,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - CI caught a mixed union parameter (`Sample | TTestOptions`) being mistaken for a pure options-object slot. This had hidden the second sample argument of `tTest`.
 - Added a top-level TypeScript union splitter and now exclude only parameters whose every union branch is an options/control type (plus null/undefined/void). Mixed value/options unions remain positional.
 - Regression assertion retained for the sample and formula overloads. Previous commit `bd9424ce10c423070b44034b4789de794a1c2325` had 1 failing unit test; no build/E2E ran for that commit.
+
+
+## 2026-12-14 — CI correction for overload defaults and option fidelity
+
+- CI showed that always choosing overload 0 broke the existing optional-probability UX for `quantile`. Added a deterministic default-overload selector based on optional/required positional parameter counts.
+- Controlled the overload picker with `v-model.number` and retained explicit argument regeneration.
+- Six option keys have conflicting types across overloads; merged schemas intentionally use JSON fallback. Added regression assertions for weights and offset.
+- Added the empty-string select sentinel and duplicate option-key guard, preserving empty string, null, false, and zero.
+- Pending full push/PR CI.

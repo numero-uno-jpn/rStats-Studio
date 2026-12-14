@@ -85,6 +85,24 @@ function isOptionsParameter(parameter) {
   return parts.length > 0 && parts.every((part) => /(?:Options|Control)\b/.test(part) || /^(?:null|undefined|void)$/.test(part));
 }
 
+export function getDefaultOverloadIndex(area, name) {
+  const signatures = getApiSignature(area, name)?.signatures || [];
+  if (signatures.length < 2) return 0;
+  let bestIndex = 0;
+  let bestScore = -Infinity;
+  signatures.forEach((signature, index) => {
+    const parameters = signature.params.filter((parameter) => !isOptionsParameter(parameter));
+    const optionalCount = parameters.filter((parameter) => parameter.optional && !parameter.rest).length;
+    const requiredCount = parameters.filter((parameter) => !parameter.optional && !parameter.rest).length;
+    const score = optionalCount * 100 - requiredCount * 10;
+    if (score > bestScore) {
+      bestScore = score;
+      bestIndex = index;
+    }
+  });
+  return bestIndex;
+}
+
 export function getGeneratedArgumentSchema(area, name, signatureIndex = null) {
   const allSignatures = getApiSignature(area, name)?.signatures || [];
   const signatures = Number.isInteger(signatureIndex)
@@ -119,11 +137,15 @@ export function getGeneratedArgumentSchema(area, name, signatureIndex = null) {
     }));
 }
 
-export function getGeneratedOptionSchema(area, name) {
+export function getGeneratedOptionSchema(area, name, signatureIndex = null) {
   const record = getApiSignature(area, name);
   if (!record) return null;
+  const allSignatures = record.signatures || [];
+  const signatures = Number.isInteger(signatureIndex)
+    ? (allSignatures[signatureIndex] ? [allSignatures[signatureIndex]] : [])
+    : allSignatures;
   const candidates = new Map();
-  for (const signature of record.signatures || []) {
+  for (const signature of signatures) {
     for (const field of signature.optionFields || []) {
       if (!candidates.has(field.key)) candidates.set(field.key, []);
       candidates.get(field.key).push(field);

@@ -2438,3 +2438,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - The first CI run for the overload selector exposed an additional declaration-classification edge case: `tTest`'s second sample-form argument is `Sample | TTestOptions`. The old filter removed any parameter whose type contained the word `Options`, incorrectly hiding the valid `y` sample argument.
 - Changed argument-schema filtering to remove a parameter only when every top-level union member is an options/control type (or null/undefined), while preserving mixed positional/options unions and rest parameters.
 - The failing unit test was retained as a regression test. Re-run CI before continuing.
+
+
+## CI diagnosis — overload selector defaults and event binding
+
+- CI for `905f12bc1ce87f67470762ee7187c49a5a4bfe27`: all 264 Node tests passed, but Playwright had two failures. One was a compatibility regression: `quantile` defaulted to overload 0 (scalar probability required), whereas its vector-probability overload has optional probabilities. The other showed the overload selector's displayed value and argument rows were not being asserted after the event.
+- Added a deterministic default-overload heuristic that prefers more optional positional parameters and fewer required ones. This selects vector-probability `quantile` by default while retaining sample-form `tTest`.
+- Changed the selector to controlled `v-model.number` plus explicit argument-row regeneration and strengthened the browser assertion of the selected index.
+- The pinned metadata contains 2,932 option-field occurrences, 2,541 unique method/option keys, 391 repeated overload occurrences, and six keys with conflicting types. Conflicting keys intentionally use raw JSON editing rather than coercion.

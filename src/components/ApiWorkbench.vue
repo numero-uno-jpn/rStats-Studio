@@ -4,10 +4,11 @@ import { apiAreas, apiFunctionIndex, apiFunctionCandidates, resolveApiFunction }
 import { getOptionSchema } from '../data/rstats-option-schemas.js';
 import { getArgumentSchema } from '../data/rstats-argument-schemas.js';
 import { getApiMethodStatus } from '../data/rstats-api-status.js';
-import { getApiSignature, getGeneratedArgumentSchema, getGeneratedOptionSchema } from '../data/rstats-api-signatures.js';
+import { getApiSignature, getDefaultOverloadIndex, getGeneratedArgumentSchema, getGeneratedOptionSchema } from '../data/rstats-api-signatures.js';
 import { executeApiExpression, executeApiFormula, formulaHelpExamples, parseApiCall } from '../services/formula.js';
 import { loadRStats, loadRStatsArea } from '../services/rstats.js';
 import { filterApiAreas } from '../services/api-search.js';
+import { defineUniqueOption, isLibraryDefaultOptionToken } from '../services/api-option-values.js';
 import { toAnalysisData } from '../services/analysisData.js';
 import ApiOptionFields from './ApiOptionFields.vue';
 import { readFileBytes } from '../services/fileBytes.js';
@@ -52,7 +53,7 @@ const selectedSignature = computed(() => getApiSignature(selectedArea.value, sel
 const selectedOverload = computed(() => selectedSignature.value?.signatures?.[selectedOverloadIndex.value] || selectedSignature.value?.signatures?.[0] || null);
 const selectedSchema = computed(() => {
   const curated = getOptionSchema(selectedMethod.value);
-  const generated = getGeneratedOptionSchema(selectedArea.value, selectedMethod.value);
+  const generated = getGeneratedOptionSchema(selectedArea.value, selectedMethod.value, selectedOverloadIndex.value);
   const fields = new Map((generated?.fields || []).map((field) => [field.key, field]));
   for (const field of curated?.fields || []) {
     const previous = fields.get(field.key);
@@ -137,13 +138,14 @@ function createRestArgumentRow(item, nodes = []) {
 
 function chooseArea(id) {
   selectedArea.value = id;
-  const area = apiAreas.find((item) => item.id === id);
-  if (area?.names.length && !area.names.includes(selectedMethod.value)) chooseMethod(area.names[0]);
+  const area = filteredAreas.value.find((item) => item.id === id) || apiAreas.find((item) => item.id === id);
+  const method = area?.names.find((name) => name === selectedMethod.value) || area?.names[0];
+  if (method) chooseMethod(method);
 }
 function chooseMethod(name) {
   selectedMethod.value = name;
-  selectedOverloadIndex.value = 0;
-  argumentRows.value = createArgumentRows(name, 0);
+  selectedOverloadIndex.value = getDefaultOverloadIndex(selectedArea.value, name);
+  argumentRows.value = createArgumentRows(name, selectedOverloadIndex.value);
   optionsText.value = '{}';
   optionRows.value = [];
   formulaText.value = name + '()';
@@ -266,7 +268,7 @@ function setOptionValueAt(path, field, raw) {
     target = target[key];
   }
   const key = path[path.length - 1];
-  if (raw === '' && field.type !== 'string') {
+  if (isLibraryDefaultOptionToken(raw) || (raw === '' && !['string','select'].includes(field.type))) {
     delete target[key];
     if (path.length > 1 && Object.keys(target).length === 0) {
       let parent = options;
@@ -372,7 +374,7 @@ function syncOptionsFromRows() {
       } else if (row.type === 'boolean') value = row.value === 'true';
       else if (row.type === 'json') value = JSON.parse(row.value || 'null');
       else value = row.value;
-      Object.defineProperty(options, key, { value, enumerable:true, writable:true, configurable:true });
+      defineUniqueOption(options, key, value);
     }
     optionsText.value = JSON.stringify(options, null, 2);
     error.value = '';
@@ -701,7 +703,7 @@ watch(() => props.locale, async () => {
         <div class="api-method-heading"><div><span class="api-eyebrow">{{ currentArea.label }}</span><h3>{{ selectedMethod }}</h3></div><span class="api-state">{{ text.ready }}</span></div>
         <p v-if="selectedOverload?.signature" class="api-signature">{{ selectedOverload.signature }}</p>
         <p v-if="selectedOverload?.description" class="api-description"><span>{{ text.libraryDescription }} · </span>{{ selectedOverload.description }}</p>
-        <label v-if="selectedSignature?.signatures?.length > 1" class="api-overload-picker"><span>{{ text.overloads }}</span><select :value="selectedOverloadIndex" @change="selectOverload(Number($event.target.value))"><option v-for="(signature,index) in selectedSignature.signatures" :key="index" :value="index">{{ index + 1 }}</option></select></label>
+        <label v-if="selectedSignature?.signatures?.length > 1" class="api-overload-picker"><span>{{ text.overloads }}</span><select v-model.number="selectedOverloadIndex" @change="selectOverload(Number($event.target.value))"><option v-for="(signature,index) in selectedSignature.signatures" :key="index" :value="index">{{ index + 1 }}</option></select></label>
         <details v-if="selectedSignature?.signatures?.length > 1" class="api-overloads"><summary>{{ selectedSignature.signatures.length }} {{ text.overloads }}</summary><pre v-for="(signature,index) in selectedSignature.signatures" :key="index">{{ signature.signature }}</pre></details>
         <div class="api-mode-tabs" role="tablist">
           <button type="button" role="tab" :aria-selected="mode==='gui'" :class="{active:mode==='gui'}" @click="setMode('gui')">{{ text.gui }}</button>

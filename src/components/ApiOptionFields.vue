@@ -233,8 +233,8 @@ function forwardChange(change) {
           <small v-if="field.default!==undefined">· default: {{ field.default===null?'automatic':field.default }}</small>
           <small v-if="field.sourceType">· {{ field.sourceType }}</small>
         </span>
-        <select v-if="field.type==='select'" :value="valueAt(field.key)===undefined?'':String(valueAt(field.key))" @change="update(field,$event.target.value)">
-          <option value="">Use library default</option>
+        <select v-if="field.type==='select'" :value="optionControlValue(valueAt(field.key))" @change="update(field,$event.target.value)">
+          <option :value="API_OPTION_DEFAULT_TOKEN">Use library default</option>
           <option v-for="option in field.options" :key="optionToken(option)" :value="optionToken(option)">{{ optionLabel(option) }}</option>
         </select>
         <select v-else-if="field.type==='boolean'" :value="valueAt(field.key)===undefined?'':String(valueAt(field.key))" @change="update(field,$event.target.value)">

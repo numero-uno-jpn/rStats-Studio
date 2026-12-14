@@ -495,3 +495,18 @@ test('generated argument schemas can be selected per overload without mixing par
   assert.equal(formulaOverload[1].kind, 'data');
   assert.equal(formulaOverload[1].optional, false, 'the data frame is required in the formula overload');
 });
+
+
+test('default overload selection preserves the most flexible valid positional form', () => {
+  assert.equal(getDefaultOverloadIndex('descriptive','quantile'), 1);
+  assert.equal(getDefaultOverloadIndex('tests','tTest'), 0);
+});
+
+test('conflicting option kinds fall back to lossless JSON editing', () => {
+  for (const name of ['lm','glm','survfit','coxph','survreg']) {
+    const schema = getGeneratedOptionSchema('tests', name);
+    assert.equal(schema?.fields.find((field) => field.key === 'weights')?.type, 'json', name + '.weights');
+  }
+  const glm = getGeneratedOptionSchema('tests','glm');
+  assert.equal(glm?.fields.find((field) => field.key === 'offset')?.type, 'json');
+});
