@@ -2590,3 +2590,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - The run on `86d216fca571d80e7c81c409c510305dfaad99b6` still failed the all-locale coverage test: after the Simplified Chinese fix, Korean reported the same five shared statistical labels (`aic`, `iSquared`, `networkPScore`, `metaBinaryMethodMH`, `metaBinaryMethodPeto`). Build and Playwright remained skipped.
 - Added explicit localized terminology for these five labels in Korean, Spanish, German, French and Brazilian Portuguese, at the end of `src/i18n/messages.js` after all module-level dictionary extensions. The Chinese override remains there too; Japanese already had localized labels.
 - Rerun full push and PR workflows. Do not treat accessibility code as validated until Playwright runs.
+
+
+## 2026-12-15 — Phase 7 statistical notation allowlist refinement
+
+- CI on `f1f08b1ef271892ebef0514b958cb01bda477d81` advanced past zh/ko and found five Spanish labels with intentionally shared notation/terminology: `p`, `global`, `no`, `zStatistic`, and `multivariateManova`.
+- These are correctly shared Spanish labels (`p`, Global, No, z, MANOVA), not missing prose translations. Added them to the explicit locale-invariant key allowlist; descriptive labels remain translated. Re-run all CI gates and continue resolving any further locale coverage findings.
+- Build and Playwright were skipped because the translation coverage unit test failed first.

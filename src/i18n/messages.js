@@ -1446,7 +1446,7 @@ export function createTranslator(locale) {
   return (key) => dictionary[key] ?? en[key] ?? key;
 }
 
-const localeInvariantKeys = new Set(["nonparametricConover","nonparametricNemenyi","correlationPearson","correlationSpearman","correlationKendall","survivalCtypeNA","survivalCtypeFH","survivalStypeKM","auc","anovaGamesHowell","anovaTukey","variables","predictor","anova","reportVariables","lillieforsTest","cvmTest","sfTest","fitNormal","regression","correlationExactNo","correlationExactYes","distribution","cumincCause","coefficient","autocovariance","rocDirection","scaleLinear","variable","inspector","nominal","ordinal","n","q1","q3","min","max","median","stratum","lag"]);
+const localeInvariantKeys = new Set(["nonparametricConover","nonparametricNemenyi","correlationPearson","correlationSpearman","correlationKendall","survivalCtypeNA","survivalCtypeFH","survivalStypeKM","auc","anovaGamesHowell","anovaTukey","variables","predictor","anova","reportVariables","lillieforsTest","cvmTest","sfTest","fitNormal","regression","correlationExactNo","correlationExactYes","distribution","cumincCause","coefficient","autocovariance","rocDirection","scaleLinear","variable","inspector","nominal","ordinal","n","q1","q3","min","max","median","stratum","lag","p","global","no","zStatistic","multivariateManova"]);
 
 
 export function getLocaleTranslationCoverage(locale) {

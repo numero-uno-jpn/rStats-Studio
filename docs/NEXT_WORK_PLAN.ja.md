@@ -731,3 +731,10 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - `86d216fca571d80e7c81c409c510305dfaad99b6` のCIでは、簡体字中国語を修正した後、韓国語でも同じ5 key（`aic`、`iSquared`、`networkPScore`、`metaBinaryMethodMH`、`metaBinaryMethodPeto`）が未翻訳と判明。build/Playwrightは未実行。
 - 韓国語・スペイン語・ドイツ語・フランス語・ブラジルポルトガル語の5 keyを明示的に翻訳し、すべてのmodule dictionary拡張より後の `src/i18n/messages.js` 末尾で適用。中国語のoverrideも維持。日本語は既に翻訳済み。
 - push/PR両CIを再実行し、Playwrightが実際に実行されるまでアクセシビリティ変更を検証済みとしない。
+
+
+## 2026-12-15 進捗更新 — 統計表記のlocale-invariant keyを明示
+
+- `f1f08b1ef271892ebef0514b958cb01bda477d81` のCIはzh/koを通過し、スペイン語で5 key（`p`、`global`、`no`、`zStatistic`、`multivariateManova`）を検出。
+- これらはスペイン語でも妥当な共通表記（p、Global、No、z、MANOVA）であり、説明文の翻訳漏れではないため、locale-invariant key allowlistへ明示。説明ラベルは引き続き翻訳する。次のCIで全localeを再確認する。
+- unit test失敗によりbuild/Playwrightはskip。
