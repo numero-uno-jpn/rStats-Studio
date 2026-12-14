@@ -2491,3 +2491,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - [ ] Native temporal display is now implemented as a presentation-only Jspreadsheet renderer using rStats.js source metadata. It formats date/datetime/time strings with `Intl.DateTimeFormat` and leaves worksheet data unchanged; new unit/E2E validation is pending.
 - [ ] Phase 5 remains open pending the temporal-render validation, labelled/missing round-trip checks, and final review of the common reader controls.
 - Statistical computation continues to be delegated exclusively to rStats.js 1.44.0.
+
+
+## 2026-12-15 — temporal renderer validation correction
+
+- CI on `b97c23246217bb4992d24f4a1b25f307e8dfff18` caught two unit failures: the date/time regular expressions had one excess escape level, so ISO dates and clock strings were returned unchanged.
+- Corrected the regex literals in `src/services/temporal-display.js`. The datetime and invalid-value preservation tests already passed; date/time parsing is now corrected but requires a fresh full CI run.
+- This was a presentation-only defect; no dataset values or statistical calculations were modified.

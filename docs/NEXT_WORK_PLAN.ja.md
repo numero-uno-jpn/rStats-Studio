@@ -633,3 +633,10 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - date/datetime/timeはrStats.jsのsource metadataに基づく表示専用rendererを実装中。Intl.DateTimeFormatで表示のみをlocale化し、datasetのISO文字列は変更しない。unit/E2E検証は次のCIで確認する。
 - Phase 5は未完了。temporal表示のCI検証とlabelled/missing round-trip監査を終えてから次Phaseへ進む。
 - 統計計算はrStats.js 1.44.0に限定。rStats.js変更、mainへのpush、PR mergeは禁止。
+
+
+## 2026-12-15 進捗更新 — temporal renderer regex修正
+
+- b97c232のCIでdate/timeのunit test 2件が失敗。regex literalのescapeが二重になり、日付/時刻文字列を認識できていなかった。
+- `src/services/temporal-display.js` のregexを修正。datetime表示とinvalid/numeric値保持のテストは先行runで成功済み。修正後の全CIは再実行待ち。
+- 表示のみの処理であり、datasetのISO文字列や統計計算は変更しない。E2Eで保存値不変を確認するまで完了扱いにしない。

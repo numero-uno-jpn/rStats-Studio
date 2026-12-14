@@ -1,5 +1,5 @@
-const DATE_ONLY = /^(\\d{4})-(\\d{2})-(\\d{2})$/;
-const TIME_ONLY = /^(\\d{1,2}):(\\d{2})(?::(\\d{2})(?:\\.\\d+)?)?$/;
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+const TIME_ONLY = /^(\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/;
 
 function parseDateOnly(value) {
   const match = DATE_ONLY.exec(value);

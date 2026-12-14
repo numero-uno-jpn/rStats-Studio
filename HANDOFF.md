@@ -2659,3 +2659,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Current in-progress change: a display-only temporal renderer for date/datetime/time columns, based on `variable.source.type`. It formats cells with `Intl.DateTimeFormat` while leaving raw ISO strings in the worksheet data/project. New unit and E2E tests cover localization and unchanged persisted values. Re-run Node/build/Playwright and repair any failures before closing this item.
 - Keep all statistical calculations in rStats.js 1.44.0; no independent statistical implementations. Do not modify rStats.js, merge PR #1, or write to main.
 - After temporal tests pass, finish Phase 5 labelled/missing round-trip audit, update this handoff and the Japanese work plan, then proceed to the next planned phase without waiting for user instructions.
+
+
+## Temporal renderer CI correction — 2026-12-15
+
+- The first temporal renderer CI run failed two of four new unit tests. Root cause: date/time regex literals were double-escaped, matching literal backslashes rather than digits.
+- Corrected the regex source. The remaining new tests (datetime formatting and invalid/numeric preservation) passed in the failed run. Full Node/build/Playwright validation must be rerun on the corrected head.
+- The display renderer still operates only on the Jspreadsheet cell DOM; underlying rows retain original ISO/time strings. Do not treat this item as complete until the E2E verifies this invariant.
