@@ -593,3 +593,11 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - GUIとadvanced JSONを双方向同期し、変更対象以外のoptionを保持。全optionを扱うJSON fallbackは維持。
 - PlaywrightでJSONからGUIへの反映、GUI変更からJSONへの反映を確認するテストを追加。最新HEADのCIは未確認。
 - Phase 5未完了項目：binary fixtures、native date/time presentation、labelled/missing round-trip、各形式の実データfixture。
+
+
+## 2026-12-14 進捗更新 — Phase 5 XLSX fixture
+
+- 最小XLSX fixtureを追加（`test/fixtures/reader/clinical.xlsx.base64`）。識別子・群・数値・Excel日付形式の列を含む。base64テキストで保持し、PlaywrightでBufferへ復号して実ファイルとしてreaderへ渡す。
+- openpyxlでfixtureを開き、日付セルが2024-01-02〜2024-01-04として解釈されることを確認。
+- E2EでXLSX import、ISO→numeric date mode切替、Project保存後の数値日付とeffective optionsを検証するケースを追加。rStats.js browser integration CIは未確認。
+- 他のbinary形式（SAV/ZSAV/POR/DTA/SAS7BDAT/XPT）のfixturesは未着手。
