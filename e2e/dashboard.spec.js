@@ -76,6 +76,12 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('6 rows');
   await page.locator('.import-settings summary').click();
+  await page.locator('#import-options-json').fill('{invalid');
+  await dialog.getByRole('button', { name: 'Apply settings and refresh preview' }).click();
+  await expect(dialog.locator('.import-settings-error')).toBeVisible();
+  await page.locator('#import-options-json').fill('{}');
+  await dialog.getByRole('button', { name: 'Apply settings and refresh preview' }).click();
+  await expect(dialog.locator('.import-settings-error')).toHaveCount(0);
   await page.locator('#import-options-json').fill('{"delimited":{"sep":";","rowNames":1,"encoding":"UTF-8"}}');
   await dialog.getByRole('button', { name: 'Apply settings and refresh preview' }).click();
   await expect(dialog.locator('.preview-summary').first()).toContainText(/3 variables/i);
