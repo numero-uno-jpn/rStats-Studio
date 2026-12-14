@@ -297,6 +297,23 @@ test('regression dependencies include weights and fail closed for custom formula
   assert.equal(formula.datasetWide, true);
 });
 
+test('ordinal regression tracks response, predictors, weights and offset', () => {
+  const dependencies = createAnalysisDependencies({
+    section: 'regression',
+    options: {
+      regressionModelType: 'ordinal',
+      ordinalResponseVariable: 'group-id',
+      ordinalPredictorVariables: ['x-id'],
+      ordinalWeights: 'z-id',
+      ordinalOffset: 'z-id',
+      ordinalPlotVariable: 'x-id',
+    },
+    dataset,
+  });
+  assert.deepEqual(dependencies.columnIds, ['group-id', 'x-id', 'z-id']);
+  assert.equal(dependencies.datasetWide, false);
+});
+
 test('survival dependencies include delayed entry, subject ID and weights', () => {
   const dependencies = createAnalysisDependencies({
     section: 'survival',
@@ -312,6 +329,7 @@ test('survival dependencies include delayed entry, subject ID and weights', () =
   });
   assert.deepEqual(dependencies.columnIds, ['group-id', 'x-id', 'z-id']);
   assert.equal(dependencies.datasetWide, false);
+  assert.equal(isAnalysisAffected(dependencies, { datasetId: dataset.id, changedColumnIds: ['z-id'] }), true);
 });
 
 test('multivariate dependencies follow the selected method-specific columns', () => {
