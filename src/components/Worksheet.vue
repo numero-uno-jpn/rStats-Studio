@@ -1,6 +1,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { jspreadsheetDictionaries } from '../i18n/jspreadsheet.js';
+import { mergeWorksheetRows } from '../services/worksheet-sync.js';
 import 'jsuites/dist/jsuites.css';
 import 'jspreadsheet-ce/dist/jspreadsheet.css';
 
@@ -32,21 +33,20 @@ function configData() {
 
 function syncFromInstance(instance) {
   if (writingRowIds) return;
-  const names = props.dataset.variables.map((v) => v.name);
   let rows;
   writingRowIds = true;
   try {
-    rows = instance.getData().map((cells, index) => {
-      const rowId = cells[0] || crypto.randomUUID();
-      if (!cells[0] && instance.setValueFromCoords) instance.setValueFromCoords(0, index, rowId, true);
-      const row = { __rowId: rowId };
-      names.forEach((name, column) => {
-        const value = cells[column + 1] ?? '';
-        const variable = props.dataset.variables[column];
-        row[name] = value === '' ? null : (['number', 'integer'].includes(variable.type) ? (Number.isFinite(Number(value)) ? Number(value) : String(value)) : String(value));
-      });
-      return row;
+    const usedRowIds = new Set();
+    const cells = instance.getData().map((values, index) => {
+      let rowId = values[0];
+      if (!rowId || usedRowIds.has(rowId)) {
+        rowId = crypto.randomUUID();
+        if (instance.setValueFromCoords) instance.setValueFromCoords(0, index, rowId, true);
+      }
+      usedRowIds.add(rowId);
+      return [rowId, ...values.slice(1)];
     });
+    rows = mergeWorksheetRows(cells, props.dataset.variables, props.dataset.rows);
   } finally {
     writingRowIds = false;
   }
