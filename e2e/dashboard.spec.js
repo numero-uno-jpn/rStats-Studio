@@ -129,6 +129,37 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
   expect(rowNameTsv).toContain('case-A\\tA001\\t1\\tControl');
 });
 
+
+test('XLSX fixture preserves date metadata and exposes numeric date reader mode', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const base64 = await readFile(new URL('../test/fixtures/reader/clinical.xlsx.base64', import.meta.url), 'utf8');
+  await page.locator('input[type="file"]').first().setInputFiles({
+    name: 'clinical-fixture.xlsx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: Buffer.from(base64.trim(), 'base64'),
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('3 rows');
+  await expect(dialog).toContainText('visit_date');
+  await dialog.locator('.import-settings summary').click();
+  const dateMode = dialog.locator('.import-reader-controls select').first();
+  await expect(dateMode).toHaveValue('iso');
+  await dateMode.selectOption('number');
+  await expect(page.locator('#import-options-json')).toContainText('"dates": "number"');
+  await dialog.getByRole('button', { name: 'Apply settings and refresh preview' }).click();
+  await dialog.getByRole('button', { name: 'Import data' }).click();
+  await expect(dialog).toBeHidden();
+  page.once('dialog', (alert) => alert.accept());
+  await page.getByRole('button', { name: 'Save locally' }).click();
+  const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
+  const dateVariable = project.dataset.variables.find((variable) => variable.name === 'visit_date');
+  expect(dateVariable).toBeTruthy();
+  expect(['number', 'integer']).toContain(dateVariable.type);
+  expect(project.dataset.rows.every((row) => typeof row.visit_date === 'number')).toBe(true);
+  expect(project.dataset.importMetadata.options.xlsx.dates).toBe('number');
+});
+
 test('locale selector changes the interface language and mobile navigation opens', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.locator('#locale-select').selectOption('ja');
