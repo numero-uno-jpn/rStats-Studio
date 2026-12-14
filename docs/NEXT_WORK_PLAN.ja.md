@@ -586,3 +586,10 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - 最初のCSV/TSV行名round-tripテストで、行名をdelimiter escape処理に通していない欠陥を検出。通常セルと同じ `escapeDelimited` を適用する修正を `ca046d5` に追加。
 - 旧HEADのpush run `49315155752` とPR run `49315166306` はこの新規テストのみ失敗（308/309 pass）。後続runは新しいcommitによりcancelled。修正後HEADのCIはまだ取得できていないため、成功扱いにしない。
 - 次回は最新HEADのCIを再確認し、Node/build/Playwrightを完走させる。
+
+## 2026-12-14 進捗更新 — Phase 5 reader settings GUI
+
+- Import previewに8言語対応の基本reader controlsを追加。Delimitedはseparator / encoding / rowNames、XLSXおよび統計形式はdates（ISO/number）、SPSSはuserNaを操作できる。
+- GUIとadvanced JSONを双方向同期し、変更対象以外のoptionを保持。全optionを扱うJSON fallbackは維持。
+- PlaywrightでJSONからGUIへの反映、GUI変更からJSONへの反映を確認するテストを追加。最新HEADのCIは未確認。
+- Phase 5未完了項目：binary fixtures、native date/time presentation、labelled/missing round-trip、各形式の実データfixture。
