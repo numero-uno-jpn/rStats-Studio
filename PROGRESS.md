@@ -2305,3 +2305,14 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - The overload picker referenced an undefined change handler. Restored v-model.number and retained the selected-index watcher to regenerate argument rows.
 - Added unit coverage for preferred-area resolution and explicit namespaced resolution.
 - Pending CI verification.
+
+
+## 2026-12-14 — Phase B: privacy-preserving audit events
+
+- New audit events use schema v2 / `metadata-only`: cell edits are aggregated as counts; row add/remove events contain counts only; row/cell payloads and row IDs are not copied. Variable metadata records field names, not before/after values.
+- The history panel understands the new event shapes and retains support for older value-bearing events. A localized warning appears when legacy audit entries are present.
+- Updated all eight locales to explain the new storage policy and legacy-project caveat.
+- Added regression coverage for cell-value/row-ID exclusion, structural changes, precomputed worksheet diffs, and project round-trip of v2 records alongside untouched legacy entries.
+- Implementation commits: `6c5f112`, `893376d`, `d16b8f3`, `f5e3198`, `7fdfdf1`, `2dfa393`.
+- CI is pending for the latest branch head. Do not mark Phase B complete until Node tests, build, Playwright and Pages deployment are confirmed.
+- Next: inspect CI; then add audit search/action filtering and explicit export/retention controls, followed by Phase C recalculation race/failure/reload tests.
