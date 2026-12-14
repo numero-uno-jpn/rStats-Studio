@@ -2159,3 +2159,37 @@ Object.assign(translations['pt-BR'], {
   regressionEmmByInvalid:'Escolha um fator de condicionamento válido diferente dos fatores estimados.',
   regressionEmmOptionsInvalid:'Verifique o nível de confiança EMM e o alfa da comparação.',
 });
+
+
+Object.assign(translations.en, {
+  regressionEmmAdvancedOptions:'Advanced rStats.js emmeans options (JSON)',
+  regressionEmmAdvancedOptionsHint:'Forwarded to rStats.js emmeans and emmipData. Use the pinned API option names and JSON value types.',
+});
+Object.assign(translations.ja, {
+  regressionEmmAdvancedOptions:'rStats.js emmeans 詳細オプション（JSON）',
+  regressionEmmAdvancedOptionsHint:'rStats.js の emmeans と emmipData に渡します。固定バージョンのAPIに定義されたオプション名とJSON型を使用してください。',
+});
+Object.assign(translations.zh, {
+  regressionEmmAdvancedOptions:'rStats.js emmeans 高级选项（JSON）',
+  regressionEmmAdvancedOptionsHint:'传递给 rStats.js emmeans 和 emmipData。请使用固定版本 API 中定义的选项名称和 JSON 类型。',
+});
+Object.assign(translations.ko, {
+  regressionEmmAdvancedOptions:'rStats.js emmeans 고급 옵션(JSON)',
+  regressionEmmAdvancedOptionsHint:'rStats.js emmeans 및 emmipData로 전달됩니다. 고정 버전 API에 정의된 옵션 이름과 JSON 유형을 사용하세요.',
+});
+Object.assign(translations.es, {
+  regressionEmmAdvancedOptions:'Opciones avanzadas de emmeans de rStats.js (JSON)',
+  regressionEmmAdvancedOptionsHint:'Se reenvían a emmeans y emmipData de rStats.js. Use los nombres de opción y tipos JSON definidos por la API fijada.',
+});
+Object.assign(translations.de, {
+  regressionEmmAdvancedOptions:'Erweiterte rStats.js-emmeans-Optionen (JSON)',
+  regressionEmmAdvancedOptionsHint:'Wird an rStats.js emmeans und emmipData weitergegeben. Verwenden Sie die Optionsnamen und JSON-Typen der festgelegten API-Version.',
+});
+Object.assign(translations.fr, {
+  regressionEmmAdvancedOptions:'Options avancées emmeans de rStats.js (JSON)',
+  regressionEmmAdvancedOptionsHint:'Transmis à emmeans et emmipData de rStats.js. Utilisez les noms d’options et les types JSON définis par la version d’API verrouillée.',
+});
+Object.assign(translations['pt-BR'], {
+  regressionEmmAdvancedOptions:'Opções avançadas de emmeans do rStats.js (JSON)',
+  regressionEmmAdvancedOptionsHint:'Encaminhadas para emmeans e emmipData do rStats.js. Use os nomes de opção e tipos JSON definidos pela versão fixa da API.',
+});
