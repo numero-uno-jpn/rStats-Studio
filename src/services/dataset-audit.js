@@ -36,6 +36,15 @@ function randomId(timestamp) {
   return globalThis.crypto?.randomUUID?.() || `audit-${timestamp}-${Math.random().toString(36).slice(2)}`;
 }
 
+/**
+ * Create a privacy-preserving audit event. New events intentionally record
+ * structural metadata and change counts only; cell contents, row objects,
+ * before/after values, and value-label payloads are never copied.
+ *
+ * Older project files may still contain value-bearing audit events. They are
+ * retained as imported historical records; this function does not rewrite or
+ * silently delete them.
+ */
 export function createDatasetAuditEntry(before, after, {
   action = 'edit',
   timestamp = Date.now(),
@@ -54,8 +63,8 @@ export function createDatasetAuditEntry(before, after, {
 
   const changes = [];
   let totalChanges = 0;
-  const push = (change) => {
-    totalChanges += 1;
+  const push = (change, count = 1) => {
+    totalChanges += count;
     if (changes.length < maxChanges) changes.push(change);
   };
   const beforeDescriptor = descriptor(before);
@@ -75,85 +84,56 @@ export function createDatasetAuditEntry(before, after, {
     const afterVariableIds = after.variables.map((variable) => variable.id);
 
     if (!sameValue(beforeRowIds, afterRowIds)) {
-      push({ type: 'row-order', before: cloneAuditValue(beforeRowIds), after: cloneAuditValue(afterRowIds) });
+      push({ type: 'row-order', beforeCount: beforeRowIds.length, afterCount: afterRowIds.length });
     }
     if (!sameValue(beforeVariableIds, afterVariableIds)) {
-      push({ type: 'column-order', before: cloneAuditValue(beforeVariableIds), after: cloneAuditValue(afterVariableIds) });
+      push({ type: 'column-order', beforeCount: beforeVariableIds.length, afterCount: afterVariableIds.length });
     }
 
     const candidateRowIds = rowDiff && !rowDiff.unknown ? new Set(rowDiff.changedRowIds || []) : null;
     const candidateColumnIds = rowDiff && !rowDiff.unknown ? new Set(rowDiff.changedColumnIds || []) : null;
     const candidateMetadataIds = metadataDiff && !metadataDiff.unknown ? new Set(metadataDiff.changedMetadataIds || []) : null;
 
-    for (const [rowId, row] of beforeRows) {
-      if (candidateRowIds && !candidateRowIds.has(rowId)) continue;
-      if (!afterRows.has(rowId)) push({ type: 'row-removed', rowId, before: cloneAuditValue(row), after: { __auditType: 'undefined' } });
+    let removedRows = 0;
+    let addedRows = 0;
+    for (const rowId of beforeRows.keys()) {
+      if ((!candidateRowIds || candidateRowIds.has(rowId)) && !afterRows.has(rowId)) removedRows += 1;
     }
-    for (const [rowId, row] of afterRows) {
-      if (candidateRowIds && !candidateRowIds.has(rowId)) continue;
-      if (!beforeRows.has(rowId)) push({ type: 'row-added', rowId, before: { __auditType: 'undefined' }, after: cloneAuditValue(row) });
+    for (const rowId of afterRows.keys()) {
+      if ((!candidateRowIds || candidateRowIds.has(rowId)) && !beforeRows.has(rowId)) addedRows += 1;
     }
+    if (removedRows) push({ type: 'row-removed', count: removedRows }, removedRows);
+    if (addedRows) push({ type: 'row-added', count: addedRows }, addedRows);
 
-    for (const [variableId, variable] of beforeVariables) {
-      if (!afterVariables.has(variableId)) {
-        const values = before.rows.slice(0, maxChanges).map((row) => ({
-          rowId: row.__rowId,
-          value: cloneAuditValue(row[variable.name]),
-        }));
-        push({
-          type: 'column-removed',
-          variableId,
-          variableName: variable.name,
-          before: cloneAuditValue(variable),
-          after: { __auditType: 'undefined' },
-          values,
-          valueCount: before.rows.length,
-          valuesTruncated: before.rows.length > values.length,
-        });
-      }
-    }
-    for (const [variableId, variable] of afterVariables) {
-      if (!beforeVariables.has(variableId)) {
-        const values = after.rows.slice(0, maxChanges).map((row) => ({
-          rowId: row.__rowId,
-          value: cloneAuditValue(row[variable.name]),
-        }));
-        push({
-          type: 'column-added',
-          variableId,
-          variableName: variable.name,
-          before: { __auditType: 'undefined' },
-          after: cloneAuditValue(variable),
-          values,
-          valueCount: after.rows.length,
-          valuesTruncated: after.rows.length > values.length,
-        });
-      }
-    }
+    const removedColumns = [...beforeVariables].filter(([id]) => !afterVariables.has(id)).map(([, variable]) => ({
+      id: variable.id, name: variable.name, type: variable.type ?? null, role: variable.role ?? null,
+    }));
+    const addedColumns = [...afterVariables].filter(([id]) => !beforeVariables.has(id)).map(([, variable]) => ({
+      id: variable.id, name: variable.name, type: variable.type ?? null, role: variable.role ?? null,
+    }));
+    if (removedColumns.length) push({ type: 'column-removed', columns: removedColumns }, removedColumns.length);
+    if (addedColumns.length) push({ type: 'column-added', columns: addedColumns }, addedColumns.length);
 
     for (const [variableId, beforeVariable] of beforeVariables) {
       const afterVariable = afterVariables.get(variableId);
-      if (!afterVariable) continue;
+      if (!afterVariable || (candidateMetadataIds && !candidateMetadataIds.has(variableId))) continue;
       const fields = [...new Set([...Object.keys(beforeVariable), ...Object.keys(afterVariable)])]
         .filter((field) => field !== 'id')
-        .sort();
-      if (candidateMetadataIds && !candidateMetadataIds.has(variableId)) continue;
-      for (const field of fields) {
-        const oldValue = beforeVariable[field];
-        const newValue = afterVariable[field];
-        if (!sameValue(oldValue, newValue)) {
-          push({
-            type: 'variable-metadata',
-            variableId,
-            variableName: afterVariable.name || beforeVariable.name,
-            field,
-            before: cloneAuditValue(oldValue),
-            after: cloneAuditValue(newValue),
-          });
-        }
+        .sort()
+        .filter((field) => !sameValue(beforeVariable[field], afterVariable[field]));
+      if (fields.length) {
+        push({
+          type: 'variable-metadata',
+          variableId,
+          variableName: afterVariable.name || beforeVariable.name,
+          fields,
+        }, fields.length);
       }
     }
 
+    let changedCells = 0;
+    const affectedRows = new Set();
+    const affectedColumns = new Set();
     for (const [rowId, beforeRow] of beforeRows) {
       if (candidateRowIds && !candidateRowIds.has(rowId)) continue;
       const afterRow = afterRows.get(rowId);
@@ -162,26 +142,27 @@ export function createDatasetAuditEntry(before, after, {
         if (candidateColumnIds && !candidateColumnIds.has(variableId)) continue;
         const afterVariable = afterVariables.get(variableId);
         if (!afterVariable) continue;
-        const oldValue = beforeRow[beforeVariable.name];
-        const newValue = afterRow[afterVariable.name];
-        if (!sameValue(oldValue, newValue)) {
-          push({
-            type: 'cell',
-            rowId,
-            variableId,
-            variableName: afterVariable.name,
-            before: cloneAuditValue(oldValue),
-            after: cloneAuditValue(newValue),
-          });
+        if (!sameValue(beforeRow[beforeVariable.name], afterRow[afterVariable.name])) {
+          changedCells += 1;
+          affectedRows.add(rowId);
+          affectedColumns.add(variableId);
         }
       }
     }
+    if (changedCells) {
+      push({
+        type: 'cell-changes',
+        count: changedCells,
+        affectedRowCount: affectedRows.size,
+        affectedColumnCount: affectedColumns.size,
+      }, changedCells);
+    }
   }
 
-  if (!totalChanges) {
-    push({ type: 'unclassified', before: beforeDescriptor, after: afterDescriptor });
-  }
+  if (!totalChanges) push({ type: 'unclassified', before: beforeDescriptor, after: afterDescriptor });
   return {
+    schemaVersion: 2,
+    valuePolicy: 'metadata-only',
     id,
     action,
     timestamp,
@@ -192,7 +173,7 @@ export function createDatasetAuditEntry(before, after, {
     afterDataset: afterDescriptor,
     summary: cloneAuditValue(summary),
     totalChanges,
-    truncated: totalChanges > changes.length,
+    truncated: totalChanges > changes.reduce((count, change) => count + (change.count || change.fields?.length || change.columns?.length || 1), 0),
     changes,
   };
 }
