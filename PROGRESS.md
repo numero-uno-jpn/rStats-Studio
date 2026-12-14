@@ -2624,3 +2624,25 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Full CI on `187f808c8824413a86d44db3189d5755c4f39d37`: all Node tests and production build passed; Playwright failed only in the new mobile-navigation test. After opening the sidebar, the overlay covers the menu trigger, so clicking the trigger again cannot close it.
 - Added global Escape handling to close the mobile navigation while preserving Ctrl/Cmd+Z/Y dataset history shortcuts. Updated E2E to close with Escape and verify aria-expanded, hidden state and focus retention on the trigger.
 - Re-run push and PR workflows; then address remaining dialog focus management and responsive/performance audit items.
+
+
+## 2026-12-15 — Phase 7 keyboard, responsive and chart-performance follow-through
+
+- Added keyboard focus management for the import-preview dialog: focus moves into the dialog, Tab/Shift+Tab remain within it, Escape cancels, and closing restores focus to the file-import trigger. The dialog now exposes an accessible description and the page behind the modal is inert.
+- Completed mobile navigation and Notebook drawer keyboard behavior: opening moves focus into the panel, Tab/Shift+Tab are contained, Escape closes the panel, and focus returns to the opener. Inactive background regions are hidden from assistive technology and made inert while an overlay is active.
+- Added a 320 CSS-pixel responsive regression test and contained the worksheet's wide grid in its own horizontal scroll region. The test initially identified a document-width overflow (1037 px at a 320 px viewport); the corrected layout now passes.
+- Gave the worksheet host a named region landmark with localized labels for en, ja, zh, ko, es, de, fr and pt-BR.
+- Optimized ChartBuilder row projection: chart rendering now copies only the selected X, Y and grouping columns instead of allocating a full object for every dataset column on every render.
+- Added a large-data browser smoke test with 1,200 rows and 10 numeric columns. It imports the dataset and renders histogram and scatter charts in 1.7 seconds in CI.
+- The first focus-management run on `53ea8ef45736c8610e3e26b11825fe02854d68ad` exposed three E2E issues: the closed navigation was correctly aria-hidden but the test still queried it by role; the 320 px page overflowed; and the Notebook test attempted to use a search box in the closed mobile navigation. All were corrected and covered by regression tests.
+- Final validated HEAD: `0562e8a5e23ec7613a4cfafc75e69ec45b0d9458`.
+- CI on this HEAD: 330 Node tests passed; production build passed; 122 Playwright E2E tests passed. Push workflow `49407280036` and PR workflow `49407291279` both succeeded. GitHub Pages deployment in the push workflow succeeded.
+- The UI redesign request was recorded separately in `docs/UI_SPECIFICATION.ja.md` at commit `171663e191b69e95f604386cef6a48af1b1bc0dc`; this Phase 7 batch did not implement that redesign.
+
+### Phase 7 remaining work — do not close the gate yet
+
+- Complete a broader responsive audit at 360, 390, 768, 1024 and desktop widths, including analysis forms, wide result tables, chart controls and Notebook editing.
+- Perform a manual screen-reader review of the principal workflows and verify dialog/drawer announcements and focus order with assistive technology, not only DOM-level assertions.
+- Extend performance validation beyond the 1,200 × 10 fixture: larger row/column counts, repeated dataset edits, multiple analysis/plot histories, Notebook switching and memory behavior.
+- Revisit novice/expert navigation and the discoverability of analysis options/tooltips across all eight locales.
+- Keep Phase 7 open until its complete gate is evidenced. Do not begin Phase 8 or merge PR #1 as part of this work.
