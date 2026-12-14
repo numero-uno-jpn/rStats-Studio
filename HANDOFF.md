@@ -2465,3 +2465,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 - CI for `d649546badcc88860c11e83cf5cebde72eba8a85`: all 266 Node tests passed; two Playwright failures remained. The root cause was confirmed in API search results: a method button from a filtered entry-point group called `chooseMethod(name)` without passing the group ID, so the selected area could remain the previous entry point. This caused the wrong overload default and stale selector state.
 - Method selection now passes `area.id`; `chooseMethod` updates the selected entry point before resolving overloads. The overload picker uses an explicit change handler that updates the selected index and regenerates argument rows. Browser assertions now verify the selected area as well as the overload.
+
+
+## Autonomous continuation — 2026-12-14 (survival table integration and CI guardrails)
+
+- Integrated the pinned rStats.js `survTableData` API into the Kaplan–Meier workflow. The existing plot's engine-provided risk-table times are passed to the API; the results view now displays per-stratum/time at-risk counts, interval events, interval censoring, and survival probability. Studio does not calculate any of these values.
+- Added all eight locale labels and updated the survival E2E assertions.
+- A separate Playwright workflow run (`49209400324`) remained stuck in the browser-test step for several hours. Added explicit Playwright test/global timeouts and GitHub Actions job timeouts; the next push uses the existing concurrency policy to supersede the stuck run.

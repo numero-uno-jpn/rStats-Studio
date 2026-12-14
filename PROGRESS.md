@@ -2286,3 +2286,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Method buttons now pass their owning area ID; selecting a search result synchronizes the area before selecting the overload.
 - Overload selection now uses an explicit change handler that updates the index and argument rows; E2E asserts area and overload values.
 - Pending CI verification.
+
+
+## 2026-12-14 — Survival plot API integration and CI guardrails
+
+- Completed the `survTableData` plot API integration in the Kaplan–Meier workflow. It is called directly from rStats.js using the times selected by `survPlotData`; the table displays group, time, at-risk count, events, censored count, and survival probability.
+- Added translations for the new table labels in en, ja, zh, ko, es, de, and pt-BR, and added browser assertions.
+- Added 45-second Playwright test timeout, 15-minute global timeout, 20-minute build-job timeout, and 5-minute deploy-job timeout. A previous browser-test run remained in progress for hours; the next push will replace it under the existing concurrency policy.
+- Pending CI verification.

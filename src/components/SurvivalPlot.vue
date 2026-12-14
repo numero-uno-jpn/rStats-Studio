@@ -4,6 +4,7 @@ import { createTranslator } from '../i18n/messages.js';
 
 const props = defineProps({
   plotData: { type: Object, required: true },
+  tableData: { type: Object, default: null },
   fit: { type: Object, required: true },
   locale: { type: String, default: 'en' },
   fun: { type: String, default: 'surv' },
@@ -26,6 +27,7 @@ const t = computed(() => createTranslator(props.locale));
 const groups = computed(() => props.plotData.meta?.groups || [...new Set(props.plotData.layers.steps.map((row) => row.group))]);
 const riskTimes = computed(() => [...new Set(props.plotData.layers.riskTable.map((row) => row.x))]);
 const riskRows = computed(() => groups.value.map((group) => ({ group, values: riskTimes.value.map((time) => riskValue(group, time)) })));
+const detailedRows = computed(() => Array.isArray(props.tableData?.layers?.rows) ? props.tableData.layers.rows : []);
 const hasRestrictedMean = computed(() => Array.isArray(props.fit.rmean) && props.fit.rmean.some(Number.isFinite));
 const summaryRows = computed(() => (props.fit.medianRows || []).map((stratum, index) => ({
   stratum,
@@ -115,7 +117,15 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
     <section v-if="showRiskTable" class="survival-risk-section" aria-labelledby="survival-risk-title">
       <h4 id="survival-risk-title">{{ t('riskTable') }}</h4>
       <div class="survival-risk-table-wrap">
-        <table class="survival-risk-table">
+        <table v-if="detailedRows.length" class="survival-risk-table">
+          <thead><tr><th scope="col">{{ t('group') }}</th><th scope="col">{{ t('time') }}</th><th scope="col">{{ t('atRisk') }}</th><th scope="col">{{ t('events') }}</th><th scope="col">{{ t('censored') }}</th><th scope="col">{{ t('survivalProbability') }}</th></tr></thead>
+          <tbody>
+            <tr v-for="(row, index) in detailedRows" :key="index">
+              <th scope="row">{{ row.group }}</th><td>{{ formatTime(row.x) }}</td><td>{{ row.nRisk }}</td><td>{{ row.nEvent }}</td><td>{{ row.nCensor }}</td><td>{{ fmt(row.surv) }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <table v-else class="survival-risk-table">
           <thead><tr><th>{{ t('group') }}</th><th v-for="time in riskTimes" :key="time">{{ formatTime(time) }}</th></tr></thead>
           <tbody>
             <tr v-for="row in riskRows" :key="row.group">

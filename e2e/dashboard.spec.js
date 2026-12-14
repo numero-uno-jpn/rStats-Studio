@@ -674,7 +674,11 @@ test('survival analysis fits Kaplan–Meier curves and renders confidence bands 
   const plotHost = plot.locator('.survival-plot-host');
   await expect.poll(async () => (await plotHost.getAttribute('data-rendered')) || (await plotHost.getAttribute('data-render-error'))).toBe('true');
   await expect(plotHost.locator('svg').last()).toHaveAttribute('role', 'img');
-  await expect(plot.locator('.survival-risk-table tbody tr')).toHaveCount(2);
+  const riskTable = plot.locator('.survival-risk-table');
+  await expect(riskTable.locator('tbody tr').first()).toBeVisible();
+  await expect(riskTable).toContainText('At risk');
+  await expect(riskTable).toContainText('Censored');
+  await expect(riskTable).toContainText('Survival probability');
   const summary = plot.locator('.survival-summary-table');
   await expect(summary.locator('tbody tr')).toHaveCount(2);
   await expect(summary).toContainText('Median');
@@ -690,6 +694,8 @@ test('survival analysis fits Kaplan–Meier curves and renders confidence bands 
   await expect(comparison).toContainText('Peto–Peto modified Gehan–Wilcoxon test');
   await page.locator('#locale-select').selectOption('ja');
   await expect(plot).toContainText('リスク集合');
+  await expect(riskTable).toContainText('リスク数');
+  await expect(riskTable).toContainText('打ち切り');
   await expect(comparison).toContainText('生存曲線の群間比較');
   await expect(comparison).toContainText('Peto–Peto修正Gehan–Wilcoxon検定');
   await expect(plot.locator('.survival-summary-table tbody tr')).toHaveCount(2);

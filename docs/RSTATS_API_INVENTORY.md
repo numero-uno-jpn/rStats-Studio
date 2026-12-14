@@ -345,3 +345,8 @@ The default overload is selected by preferring the signature with more optional 
 
 
 When searching across entry points, selecting a method result also selects that result's owning entry point. This prevents a same-named export in another area from supplying the wrong signature, default overload, or runtime function.
+
+
+## Survival table integration
+
+The Kaplan–Meier results workflow now consumes `plotApi.survTableData(fit, { times })` and renders its engine-produced per-stratum rows. Displayed columns are group, time, number at risk, interval events, interval censoring, and survival probability. The times are taken from `survPlotData` output; no survival, risk, event, or censoring calculations are performed in Studio.
