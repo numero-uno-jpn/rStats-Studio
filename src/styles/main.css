@@ -296,3 +296,9 @@
   .worksheet-host .jss_container { max-width: 100%; }
   .worksheet-host .jss_content { max-width: 100%; }
 }
+
+
+/* Keep analysis configuration and results readable between phone and desktop widths. */
+@media (max-width: 820px) {
+  .analysis-layout { grid-template-columns: minmax(0, 1fr); }
+}
