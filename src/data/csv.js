@@ -33,10 +33,12 @@ export function parseCsv(input, delimiter) {
   };
 
   const finishRow = () => {
+    const physicallyBlank = row.length === 0 && cell === '' && !cellWasQuoted && !afterQuote;
     pushCell();
-    // Ignore physically blank lines, but preserve records containing delimiters
-    // or quoted empty fields (both represent actual observations).
-    if (row.length > 1 || row[0].value !== '' || afterQuote) rows.push(row);
+    // Keep physical blank records until the header width is known: in a
+    // one-column file they represent missing observations, not empty lines.
+    row.physicallyBlank = physicallyBlank;
+    rows.push(row);
     row = [];
     cell = '';
     afterQuote = false;
@@ -89,6 +91,7 @@ export function parseCsv(input, delimiter) {
 
   if (quoted) throw new Error('CSV contains an unclosed quoted field.');
   if (cell !== '' || row.length > 0 || afterQuote) finishRow();
+  while (rows[0]?.physicallyBlank) rows.shift();
   if (rows.length < 2) throw new Error('CSV requires a header and at least one data row.');
 
   const names = rows.shift().map((field, index) => {
@@ -96,10 +99,11 @@ export function parseCsv(input, delimiter) {
     return cleaned === '__rowId' ? '__rowId (data)' : cleaned;
   });
   if (new Set(names).size !== names.length) throw new Error('Column names must be unique.');
+  const dataRows = names.length === 1 ? rows : rows.filter((record) => !record.physicallyBlank);
 
   const variables = names.map((name, column) => {
-    const values = rows.map((cells) => cells[column] ?? { value: '', quoted: false });
-    if (rows.some((cells) => cells.length > names.length)) {
+    const values = dataRows.map((cells) => cells[column] ?? { value: '', quoted: false });
+    if (dataRows.some((cells) => cells.length > names.length)) {
       throw new Error('A data row contains more fields than the header.');
     }
     const protectedText = /(^|[^a-z])(id|identifier|code|zip|postal|subject|patient|record|mrn)([^a-z]|$)/i.test(name);
@@ -116,7 +120,7 @@ export function parseCsv(input, delimiter) {
     };
   });
 
-  const data = rows.map((cells, index) => {
+  const data = dataRows.map((cells, index) => {
     const record = { __rowId: String(index + 1) };
     variables.forEach((variable, column) => {
       const field = cells[column] ?? { value: '', quoted: false };
