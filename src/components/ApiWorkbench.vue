@@ -123,9 +123,14 @@ function createArgumentRows(methodName, overloadIndex = selectedOverloadIndex.va
   return getArgumentRowsSchema(methodName, selectedArea.value, overloadIndex).map(createArgumentRow);
 }
 
-watch(selectedOverloadIndex, (index) => {
-  if (selectedMethod.value) argumentRows.value = createArgumentRows(selectedMethod.value, index);
-});
+function changeOverload(value) {
+  const index = Number(value);
+  const signatureCount = selectedSignature.value?.signatures?.length || 0;
+  if (!Number.isInteger(index) || index < 0 || index >= signatureCount) return;
+  selectedOverloadIndex.value = index;
+  argumentRows.value = createArgumentRows(selectedMethod.value, index);
+}
+
 function createRestArgumentRow(item, nodes = []) {
   const plain = nodes.every(isPlainValueNode);
   return {
@@ -703,7 +708,7 @@ watch(() => props.locale, async () => {
         <div class="api-method-heading"><div><span class="api-eyebrow">{{ currentArea.label }}</span><h3>{{ selectedMethod }}</h3></div><span class="api-state">{{ text.ready }}</span></div>
         <p v-if="selectedOverload?.signature" class="api-signature">{{ selectedOverload.signature }}</p>
         <p v-if="selectedOverload?.description" class="api-description"><span>{{ text.libraryDescription }} · </span>{{ selectedOverload.description }}</p>
-        <label v-if="selectedSignature?.signatures?.length > 1" class="api-overload-picker"><span>{{ text.overloads }}</span><select v-model.number="selectedOverloadIndex"><option v-for="(signature,index) in selectedSignature.signatures" :key="index" :value="index">{{ index + 1 }}</option></select></label>
+        <label v-if="selectedSignature?.signatures?.length > 1" class="api-overload-picker"><span>{{ text.overloads }}</span><select :value="selectedOverloadIndex" @change="changeOverload($event.target.value)"><option v-for="(signature,index) in selectedSignature.signatures" :key="index" :value="index">{{ index + 1 }}</option></select></label>
         <details v-if="selectedSignature?.signatures?.length > 1" class="api-overloads"><summary>{{ selectedSignature.signatures.length }} {{ text.overloads }}</summary><pre v-for="(signature,index) in selectedSignature.signatures" :key="index">{{ signature.signature }}</pre></details>
         <div class="api-mode-tabs" role="tablist">
           <button type="button" role="tab" :aria-selected="mode==='gui'" :class="{active:mode==='gui'}" @click="setMode('gui')">{{ text.gui }}</button>
