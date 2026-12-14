@@ -148,7 +148,7 @@ function escapeDelimited(value, delimiter) {
     : text;
 }
 
-export function serializeDelimited(dataset, delimiter = ',') {
+export function serializeDelimited(dataset, delimiter = ',', { includeRowNames = false } = {}) {
   if (!dataset || !Array.isArray(dataset.variables) || !Array.isArray(dataset.rows)) {
     throw new TypeError('A valid dataset is required.');
   }
@@ -156,11 +156,15 @@ export function serializeDelimited(dataset, delimiter = ',') {
     throw new Error('Only comma and tab delimiters are supported for export.');
   }
   const names = dataset.variables.map((variable) => variable.name);
+  const headers = includeRowNames ? ['', ...names] : names;
   return [
-    names.map((name) => escapeDelimited(name, delimiter)).join(delimiter),
-    ...dataset.rows.map((row) => names.map((name) => escapeDelimited(row[name], delimiter)).join(delimiter)),
+    headers.map((name) => escapeDelimited(name, delimiter)).join(delimiter),
+    ...dataset.rows.map((row) => [
+      ...(includeRowNames ? [row.__sourceRowName ?? ''] : []),
+      ...names.map((name) => escapeDelimited(row[name], delimiter)),
+    ].join(delimiter)),
   ];
 }
 
-export function serializeCsv(dataset) { return serializeDelimited(dataset, ','); }
-export function serializeTsv(dataset) { return serializeDelimited(dataset, '\t'); }
+export function serializeCsv(dataset, options) { return serializeDelimited(dataset, ',', options); }
+export function serializeTsv(dataset, options) { return serializeDelimited(dataset, '\t', options); }
