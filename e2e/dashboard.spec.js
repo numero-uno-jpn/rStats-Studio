@@ -2511,4 +2511,12 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   expect(record.options.regressionEmmAdvancedOptionsJson).toBe('{"at":{"v3":[45]}}');
   expect(record.result.emm.plotData.layers.means).toHaveLength(2);
   expect(record.result.emm.interactionData.layers.lines).toHaveLength(2);
+  const originalMeans = record.result.emm.plotData.layers.means;
+  await page.locator('.notebook-inspector').getByRole('button', { name:'Rerun this block' }).click();
+  await expectNotebookLatest(page.locator('.notebook-inspector'));
+  const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]')[0]);
+  expect(replay.options.regressionEmmEnabled).toBe(true);
+  expect(replay.options.regressionEmmVariables).toEqual(['group']);
+  expect(replay.options.regressionEmmAdvancedOptionsJson).toBe('{"at":{"v3":[45]}}');
+  expect(replay.result.emm.plotData.layers.means).toEqual(originalMeans);
 });
