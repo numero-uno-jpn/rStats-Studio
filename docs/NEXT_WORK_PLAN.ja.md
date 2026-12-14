@@ -702,3 +702,9 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - zh/ko/es/de/fr/pt-BRで16個のbase UI keyに明示的翻訳がないことを検出。選択概要、選択行数、Welch/Student、結果警告、回帰診断plot関連の翻訳を追加。
 - `getLocaleTranslationCoverage` と全base keyを対象にしたi18n testを追加。統計手法名・略語など同一表記が妥当なkeyは明示的allowlistで管理。
 - 次のCIで検証後、keyboard/screen reader/focus/contrast/viewportの監査へ進む。
+
+
+## 2026-12-15 進捗更新 — 日本語module翻訳coverage修正
+
+- coverage testで日本語のmodule key 4件（AIC、I²、network P-score、reader options）が英語のままと判明。
+- GLM、meta-analysis、network meta-analysis、import settingsの各日本語dictionaryを修正。全moduleを含むcoverage testを再実行する。

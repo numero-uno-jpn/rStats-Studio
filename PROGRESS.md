@@ -2561,3 +2561,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Static audit found 16 base UI keys missing explicit translations in zh, ko, es, de, fr and pt-BR (selection summary, selected rows, Welch/Student labels, result warnings and regression diagnostics).
 - Added translations for all 16 keys in the six locales and a coverage API/test that compares every base UI message against English, with an explicit allowlist for shared statistical names and abbreviations.
 - [ ] Translation coverage tests and full CI pending.
+
+
+## 2026-12-15 — Phase 7 Japanese coverage correction
+
+- The full-coverage test found four Japanese module-specific labels still using English: AIC, I², network P-score and reader options. Updated their actual module dictionaries (GLM, meta-analysis, network meta-analysis and import settings) to Japanese.
+- Re-run full CI to verify all base and module messages.
