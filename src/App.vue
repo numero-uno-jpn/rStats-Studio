@@ -20,6 +20,7 @@ import BlandAltmanResults from './components/BlandAltmanResults.vue';
 import QualityControlResults from './components/QualityControlResults.vue';
 import MetaAnalysisResults from './components/MetaAnalysisResults.vue';
 import LabbePlotResults from './components/LabbePlotResults.vue';
+import EmmResults from './components/EmmResults.vue';
 import NetworkMetaResults from './components/NetworkMetaResults.vue';
 import MetaRegressionResults from './components/MetaRegressionResults.vue';
 import MetaSubgroupResults from './components/MetaSubgroupResults.vue';
@@ -361,6 +362,16 @@ const regressionWeights = ref('');
 const regressionNaAction = ref('omit');
 const regressionContrasts = ref({});
 const regressionLevels = ref({});
+const regressionEmmEnabled = ref(false);
+const regressionEmmVariables = ref([]);
+const regressionEmmByVariable = ref('');
+const regressionEmmWeights = ref('equal');
+const regressionEmmLevel = ref(0.95);
+const regressionEmmType = ref('link');
+const regressionEmmAdjust = ref('none');
+const regressionEmmComparisons = ref(false);
+const regressionEmmComparisonAdjust = ref('tukey');
+const regressionEmmAlpha = ref(0.05);
 const regressionIntercept = ref(true);
 const regressionModelType = ref('linear');
 const ordinalResponseVariable = ref('severity');
@@ -434,6 +445,16 @@ const analysisOptionRefs = {
   regressionNaAction,
   regressionContrasts,
   regressionLevels,
+  regressionEmmEnabled,
+  regressionEmmVariables,
+  regressionEmmByVariable,
+  regressionEmmWeights,
+  regressionEmmLevel,
+  regressionEmmType,
+  regressionEmmAdjust,
+  regressionEmmComparisons,
+  regressionEmmComparisonAdjust,
+  regressionEmmAlpha,
   regressionIntercept,
   regressionModelType,
   ordinalResponseVariable,
@@ -2330,7 +2351,42 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
         const confidenceInterval = api.tests.confint(values, { level: confidenceLevel });
         const plotApi = await loadRStatsPlot();
         const calibration = buildCalibrationPlotData(values.fittedValues, values.fittedValues.map((fitted, index) => fitted + values.residuals[index]), rs);
-        result = { kind: 'regression', values, formula, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), coefficientPlotData: plotApi.coefPlotData(values, { level: confidenceLevel }), calibrationData: calibration.points, calibrationSmooth: calibration.smooth, detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
+        let emm = null;
+        if (getOption('regressionEmmEnabled')) {
+          const selectedIds = getOption('regressionEmmVariables');
+          if (!Array.isArray(selectedIds) || selectedIds.length === 0 || new Set(selectedIds).size !== selectedIds.length) throw new Error(t('regressionEmmVariablesRequired'));
+          const selectedVariables = selectedIds.map((id) => executionDataset.variables.find((variable) => variable.id === id));
+          if (selectedVariables.some((variable) => !variable || !(['nominal','ordinal'].includes(variable.role) || ['factor','text'].includes(variable.type)))) throw new Error(t('regressionEmmVariablesRequired'));
+          const byId = getOption('regressionEmmByVariable');
+          if (byId && selectedIds.includes(byId)) throw new Error(t('regressionEmmByInvalid'));
+          const byVariable = byId ? executionDataset.variables.find((variable) => variable.id === byId) : null;
+          if (byId && (!byVariable || !(['nominal','ordinal'].includes(byVariable.role) || ['factor','text'].includes(byVariable.type)))) throw new Error(t('regressionEmmByInvalid'));
+          const emmLevel = Number(getOption('regressionEmmLevel'));
+          const emmAlpha = Number(getOption('regressionEmmAlpha'));
+          if (!(emmLevel > 0 && emmLevel < 1) || !(emmAlpha > 0 && emmAlpha < 1)) throw new Error(t('regressionEmmOptionsInvalid'));
+          const emmeansApi = await loadRStatsArea('emmeans');
+          const specs = selectedVariables.map((variable) => keyFor(variable.id));
+          const emmOptions = { weights:getOption('regressionEmmWeights'), ...(byVariable ? { by:keyFor(byVariable.id) } : {}) };
+          const grid = emmeansApi.emmeans(values, specs, emmOptions);
+          const summary = emmeansApi.emmSummary(grid, { level:emmLevel, type:getOption('regressionEmmType'), infer:[true,false] });
+          const emmPlotData = plotApi.emmPlotData(grid, {
+            level:emmLevel, type:getOption('regressionEmmType'), adjust:getOption('regressionEmmAdjust'),
+            comparisons:Boolean(getOption('regressionEmmComparisons')),
+            comparisonAdjust:getOption('regressionEmmComparisonAdjust'), alpha:emmAlpha,
+          });
+          const interactionFormula = specs.length > 1 ? specs.slice(1).join(' * ') + ' ~ ' + specs[0] : '~ ' + specs[0];
+          const interactionData = plotApi.emmipData(values, interactionFormula, {
+            CIs:true, level:emmLevel, type:getOption('regressionEmmType'),
+            weights:getOption('regressionEmmWeights'), ...(byVariable ? { by:keyFor(byVariable.id) } : {}),
+          });
+          emm = { grid, summary, plotData:emmPlotData, interactionData,
+            variableNames:selectedVariables.map((variable) => variable.label || variable.name),
+            options:{ variables:selectedIds, byVariable:byId, weights:getOption('regressionEmmWeights'), level:emmLevel,
+              type:getOption('regressionEmmType'), adjust:getOption('regressionEmmAdjust'),
+              comparisons:Boolean(getOption('regressionEmmComparisons')),
+              comparisonAdjust:getOption('regressionEmmComparisonAdjust'), alpha:emmAlpha } };
+        }
+        result = { kind: 'regression', values, formula, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), coefficientPlotData: plotApi.coefPlotData(values, { level: confidenceLevel }), calibrationData: calibration.points, calibrationSmooth: calibration.smooth, emm, detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
       }
       }
     } else if (executionSection === 'ets') {
@@ -4877,6 +4933,24 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           </div>
           <label class="checkbox-field"><input id="regression-intercept" v-model="regressionIntercept" type="checkbox" :disabled="Boolean(regressionFormula.trim())"> {{ t('regressionIntercept') }}</label>
           <div class="form-field"><label for="regression-formula">{{ t('formula') }}</label><textarea id="regression-formula" v-model="regressionFormula" rows="3" spellcheck="false"></textarea><small>{{ t('regressionFormulaHint') }}</small><div class="formula-aliases"><strong>{{ t('formulaAliases') }}</strong><span v-for="(v, index) in dataset.variables" :key="v.id">v{{ index + 1 }} = {{ v.label || v.name }}</span></div></div>
+          <section class="regression-emm-options">
+            <label class="checkbox-field"><input id="regression-emm-enabled" v-model="regressionEmmEnabled" type="checkbox"> {{ t('regressionEmmEnabled') }}</label>
+            <template v-if="regressionEmmEnabled">
+              <div class="form-field"><label for="regression-emm-variables">{{ t('regressionEmmVariables') }}</label><select id="regression-emm-variables" v-model="regressionEmmVariables" multiple :size="Math.min(4, Math.max(2, regressionFactorVariables.length))"><option v-for="v in regressionFactorVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select><small>{{ t('regressionEmmVariablesHint') }}</small></div>
+              <div class="form-field"><label for="regression-emm-by">{{ t('regressionEmmBy') }}</label><select id="regression-emm-by" v-model="regressionEmmByVariable"><option value="">{{ t('none') }}</option><option v-for="v in regressionFactorVariables.filter(v => !regressionEmmVariables.includes(v.id))" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
+              <div class="form-grid two-columns">
+                <div class="form-field"><label for="regression-emm-weights">{{ t('regressionEmmWeights') }}</label><select id="regression-emm-weights" v-model="regressionEmmWeights"><option v-for="value in ['equal','proportional','outer','cells','flat']" :key="value" :value="value">{{ value }}</option></select></div>
+                <div class="form-field"><label for="regression-emm-level">{{ t('regressionEmmLevel') }}</label><input id="regression-emm-level" v-model.number="regressionEmmLevel" type="number" min="0.001" max="0.999" step="0.01"></div>
+                <div class="form-field"><label for="regression-emm-type">{{ t('regressionEmmType') }}</label><select id="regression-emm-type" v-model="regressionEmmType"><option value="link">link</option><option value="response">response</option></select></div>
+                <div class="form-field"><label for="regression-emm-adjust">{{ t('regressionEmmAdjust') }}</label><select id="regression-emm-adjust" v-model="regressionEmmAdjust"><option v-for="value in ['none','tukey','scheffe','sidak','bonferroni']" :key="value" :value="value">{{ value }}</option></select></div>
+              </div>
+              <label class="checkbox-field"><input id="regression-emm-comparisons" v-model="regressionEmmComparisons" type="checkbox"> {{ t('regressionEmmComparisons') }}</label>
+              <div v-if="regressionEmmComparisons" class="form-grid two-columns">
+                <div class="form-field"><label for="regression-emm-comparison-adjust">{{ t('regressionEmmComparisonAdjust') }}</label><select id="regression-emm-comparison-adjust" v-model="regressionEmmComparisonAdjust"><option v-for="value in ['tukey','scheffe','sidak','bonferroni','holm','none']" :key="value" :value="value">{{ value }}</option></select></div>
+                <div class="form-field"><label for="regression-emm-alpha">{{ t('regressionEmmAlpha') }}</label><input id="regression-emm-alpha" v-model.number="regressionEmmAlpha" type="number" min="0.001" max="0.999" step="0.01"></div>
+              </div>
+            </template>
+          </section>
           </template>
         </template>
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
@@ -4921,6 +4995,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <p v-if="analysisResult.result.values.warnings?.length">{{ analysisResult.result.values.warnings.join(' · ') }}</p>
           </section>
           <LinearRegressionResults v-if="analysisResult.result.kind==='regression'" :result="analysisResult.result" :locale="locale" />
+           <EmmResults v-if="analysisResult.result.kind==='regression' && analysisResult.result.emm" :result="analysisResult.result.emm" :locale="locale" />
           <OrdinalRegressionResults v-if="analysisResult.result.kind==='ordinal-regression'" :result="analysisResult.result" :locale="locale" />
           <section v-if="analysisResult.result.kind==='frequencies'" class="distribution-fit-panel frequency-results-panel">
             <h3>{{ t('frequencies') }}</h3>
