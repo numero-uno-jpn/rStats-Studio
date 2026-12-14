@@ -2466,3 +2466,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - [x] Source row names are escaped using the selected delimiter.
 - [x] Missing row names export as missing fields; explicit empty row names remain quoted empty values.
 - [ ] Latest GitHub Actions and combined commit status are unavailable for current HEAD. The corrected code is not CI-verified.
+
+
+## 2026-12-14 — provenance semantics
+
+- [x] Added localized explanation that source value-label mappings remain provenance metadata and are not rewritten by cell edits.
+- [x] Added CSV/TSV regression coverage for missing vs explicitly empty row names.
