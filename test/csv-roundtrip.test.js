@@ -70,7 +70,7 @@ test('CSV parser preserves quoted empty observations and whitespace-only text va
 });
 
 test('CSV delimiter detection handles a quoted multiline header', () => {
-  const restored = parseCsv('"subject,\\nidentifier";score\\n"001";4.5', ';');
+  const restored = parseCsv('"subject,\\nidentifier";score\\n"001";4.5');
   assert.equal(restored.rows.length, 1);
   assert.equal(restored.variables[0].name, 'subject,\\nidentifier');
   assert.equal(restored.rows[0].score, 4.5);
