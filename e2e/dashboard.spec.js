@@ -2391,12 +2391,14 @@ test('dataset audit supports metadata search, action filtering and JSON export',
 
 test('reload recovers interrupted notebook work and records a failed recalculation', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  const seeded = await page.evaluate(() => {
-    const project = JSON.parse(localStorage.getItem('rStatsStudioProject'));
-    project.dataset.id = project.dataset.id || 'e2e-recovery-dataset';
-    project.dataset.revision = project.dataset.revision || 1;
-    project.notebook = [];
-    localStorage.setItem('rStatsStudioProject', JSON.stringify(project));
+  const projectDownloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export project' }).click();
+  const projectDownload = await projectDownloadPromise;
+  const project = JSON.parse(await readFile(await projectDownload.path(), 'utf8'));
+  project.dataset.id = project.dataset.id || 'e2e-recovery-dataset';
+  project.dataset.revision = project.dataset.revision || 1;
+  project.notebook = [];
+  const seeded = await page.evaluate((project) => {
     const numeric = project.dataset.variables.find((variable) => ['number', 'integer'].includes(variable.type));
     const common = {
       section: 'descriptives',
@@ -2432,9 +2434,10 @@ test('reload recovers interrupted notebook work and records a failed recalculati
       { ...common, id: 'e2e-recover-valid', options: { analysisVariable: numeric.id } },
       { ...common, id: 'e2e-recover-invalid', options: { analysisVariable: 'missing-variable-id' } },
     ];
+    localStorage.setItem('rStatsStudioProject', JSON.stringify(project));
     localStorage.setItem('rStatsStudioNotebook', JSON.stringify(blocks));
     return { goodId: blocks[0].id, badId: blocks[1].id };
-  });
+  }, project);
 
   await page.reload();
   await page.waitForFunction(({ goodId, badId }) => {
