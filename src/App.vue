@@ -1348,6 +1348,12 @@ function deleteVariable() {
   const rows = dataset.value.rows.map((row) => {
     const updated = { ...row };
     delete updated[variable.name];
+    if (updated.__importMeta) {
+      const importMeta = { ...updated.__importMeta };
+      delete importMeta[variable.id];
+      if (Object.keys(importMeta).length) updated.__importMeta = importMeta;
+      else delete updated.__importMeta;
+    }
     return updated;
   });
   commitDatasetChange({ ...dataset.value, variables, rows });
@@ -1370,7 +1376,14 @@ function updateVariableType(nextType) {
     const value = row[variable.name];
     const converted = value === null || value === '' ? null :
       ['number', 'integer'].includes(nextType) ? Number(value) : String(value);
-    return { ...row, [variable.name]: converted };
+    const updated = { ...row, [variable.name]: converted };
+    if (updated.__importMeta) {
+      const importMeta = { ...updated.__importMeta };
+      delete importMeta[variable.id];
+      if (Object.keys(importMeta).length) updated.__importMeta = importMeta;
+      else delete updated.__importMeta;
+    }
+    return updated;
   });
   commitDatasetChange({
     ...dataset.value,
