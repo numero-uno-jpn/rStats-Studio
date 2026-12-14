@@ -38,7 +38,7 @@ function record(overrides = {}) {
       rowOrderSensitive: false,
       schemaSensitive: false,
       datasetWide: false,
-      dependencyVersion: 1,
+      dependencyVersion: 2,
     },
     result: { formatted: 'example' },
     ...overrides,
@@ -65,7 +65,7 @@ test('portable export includes only the columns required by a current analysis',
 
 test('portable export includes all columns for dataset-wide analyses', () => {
   const bundle = createAnalysisExport(record({
-    dependencies: { datasetWide: true, dependencyVersion: 1, rowSetSensitive: true },
+    dependencies: { datasetWide: true, dependencyVersion: 2, rowSetSensitive: true },
   }), dataset);
   assert.deepEqual(bundle.inputSnapshot.dataset.variables.map((v) => v.name), ['score', 'group', 'note']);
 });
