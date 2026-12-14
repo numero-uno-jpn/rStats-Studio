@@ -528,3 +528,45 @@ test('API Workbench selects an overload-specific argument schema', async ({ page
   await expect(page.locator('.api-argument-row').nth(0)).toContainText('formula');
   await expect(page.locator('.api-argument-row').nth(1)).toContainText('data');
 });
+
+
+test('API Workbench uploads file bytes, displays declaration examples, and translates Portuguese', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('#locale-select').selectOption('pt-BR');
+  await expect(page.getByRole('heading', { name: 'Área de trabalho da API rStats.js' })).toBeVisible();
+  await expect(page.locator('.api-search span')).toHaveText('Buscar funções');
+
+  await page.locator('.api-area-select select').selectOption('io');
+  await page.locator('.api-search input').fill('readCsv');
+  await page.locator('.api-method').filter({ hasText: /^readCsv/ }).click();
+
+  const documentation = page.locator('.api-declaration-doc');
+  await expect(documentation).toBeVisible();
+  await expect(documentation.locator('summary')).toHaveText('Documentação da declaração');
+  await documentation.locator('summary').click();
+  await expect(documentation.locator('pre')).toContainText('@example');
+
+  const fileInput = page.locator('.api-argument-row').first().locator('input[type="file"]');
+  await expect(fileInput).toBeVisible();
+  await fileInput.setInputFiles({
+    name: 'api-workbench-fixture.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('subject,score\\nS01,12.5\\nS02,42\\n', 'utf8'),
+  });
+  await page.locator('.api-run').click();
+  await expect(page.locator('.api-error')).toHaveCount(0);
+  const rawResult = page.locator('.api-result details');
+  await rawResult.locator('summary').click();
+  await expect(rawResult.locator('pre')).toContainText('42');
+});
+
+test('API Workbench keeps duplicate export names bound to the selected entry point', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('.api-search input').fill('setWarningHandler');
+  const area = page.locator('.api-area-select select');
+  await expect(area.locator('option')).toHaveCount(3);
+  await area.selectOption('mixed');
+  await expect(page.locator('.api-method')).toHaveCount(1);
+  await page.locator('.api-method').filter({ hasText: /^setWarningHandler/ }).click();
+  await expect(page.locator('.api-method-heading .api-eyebrow')).toHaveText('Mixed and ordinal models');
+});

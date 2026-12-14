@@ -18,7 +18,7 @@ test('the generated catalogue has every expected rStats.js entry point', () => {
   assert.ok(apiFunctionIndex.has('coxph'));
   assert.ok(apiFunctionIndex.has('rma'));
   assert.ok(apiFunctionIndex.has('survPlotData'));
-  assert.ok((apiFunctionCandidates.get('setWarningHandler') || []).length > 1);
+  assert.deepEqual(apiFunctionCandidates.get('setWarningHandler'), ['distributions', 'tests', 'mixed']);
   assert.deepEqual(resolveApiFunction('mixed.setWarningHandler'), { area:'mixed', functionName:'setWarningHandler' });
 });
 
