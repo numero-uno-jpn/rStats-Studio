@@ -93,6 +93,8 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
     const host = document.querySelector('.worksheet-host');
     return !!host && host.textContent.includes('score');
   });
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name:'Save locally' }).click();
   const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
   expect(project.dataset.importMetadata.options.delimited.sep).toBe(';');
   expect(project.dataset.importMetadata.options.delimited.rowNames).toBe(1);
