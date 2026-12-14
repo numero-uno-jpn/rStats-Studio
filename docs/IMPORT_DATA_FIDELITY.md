@@ -40,7 +40,7 @@ Supported extensions and reader routes:
 | POR | `readPor` | `statistical` |
 | DTA | `readDta` | `statistical` |
 
-The complete reader option surface is available through advanced JSON. The common options do not yet all have dedicated GUI controls.
+The complete reader option surface is available through advanced JSON. The common options do not yet all have dedicated GUI controls. CSV and TSV export can optionally include preserved source row names as a leading column; the default export remains unchanged.
 
 ## Provenance model
 
@@ -72,5 +72,12 @@ Analysis input snapshots include source row names and only the per-cell import m
 1. Add real binary fixtures for SAV, ZSAV, POR, DTA, SAS7BDAT, XPT and XLSX to validate reader output and metadata end-to-end.
 2. Expose value labels, tagged missing values and source row names in an accessible provenance inspector and decide how edits affect labels.
 3. Add native date/time presentation and verify numeric date conversions against rStats.js reader metadata.
-4. Add an optional row-name export path and verify import/export round trips for row names, empty text, value labels and missing codes.
+4. [x] Add an optional row-name export path for CSV/TSV and verify quoted row-name round trips, including commas and absent names. Value-label and missing-code round trips remain open.
 5. Add dedicated GUI controls for high-frequency reader options while retaining advanced JSON for the complete rStats.js option surface.
+
+
+## Source row-name export checkpoint
+
+- CSV and TSV serializers accept `{ includeRowNames: true }` and emit a leading, empty-header column containing each row's preserved `__sourceRowName`. Rows without a source name emit an empty field. The default remains backward-compatible and omits the extra column.
+- The data toolbar exposes a localized checkbox only when imported source row names exist. Both CSV and TSV exports use the same selection.
+- Unit coverage verifies commas/quoting, missing row names, both delimiters, and default output compatibility. Native date/time cells, visible value-label/missing-tag inspector, binary reader fixtures and format-specific settings remain outstanding.
