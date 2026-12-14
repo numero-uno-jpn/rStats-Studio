@@ -195,6 +195,13 @@ test('reload recovery restores only an unchanged current-version result and stal
       revision: 7, dependencies: { dependencyVersion: 1 }, result: { value: 3 },
     },
     {
+      id: 'malformed-deps', status: 'latest', datasetId: 'dataset-1',
+      revision: 7, dependencies: {
+        dependencyVersion: 2, datasetId: 'dataset-1', columnIds: [], metadataColumnIds: [],
+        rowSetSensitive: true, rowOrderSensitive: false, schemaSensitive: false, datasetWide: false,
+      },
+    },
+    {
       id: 'fixed', status: 'latest', fixed: true, datasetId: 'dataset-1',
       revision: 7, dependencies: { dependencyVersion: 1 }, result: { value: 4 },
     },
@@ -210,9 +217,10 @@ test('reload recovery restores only an unchanged current-version result and stal
   assert.equal(recovered[1].status, 'stale');
   assert.equal(recovered[1].staleRevision, 7);
   assert.equal(recovered[2].status, 'stale');
-  assert.equal(recovered[3], blocks[3]);
-  assert.equal(recovered[4].status, 'stale');
-  assert.equal(recovered[4].staleRevision, null);
+  assert.equal(recovered[3].status, 'stale');
+  assert.equal(recovered[4], blocks[4]);
+  assert.equal(recovered[5].status, 'stale');
+  assert.equal(recovered[5].staleRevision, null);
 });
 
 
