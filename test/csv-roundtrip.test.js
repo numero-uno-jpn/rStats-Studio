@@ -103,7 +103,7 @@ test('CSV round trip distinguishes missing values from explicit empty strings', 
       { __rowId: 'r2', value: '' },
     ],
   };
-  const restored = parseCsv(serializeCsv(dataset).join('\\n'));
+  const restored = parseCsv(serializeCsv(dataset).join('\n'));
   assert.equal(restored.rows.length, 2);
   assert.equal(restored.rows[0].value, null);
   assert.equal(restored.rows[1].value, '');
