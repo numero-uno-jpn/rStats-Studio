@@ -5326,7 +5326,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <textarea id="import-options-json" v-model="importOptionsJson" rows="5" spellcheck="false" :aria-invalid="Boolean(importSettingsError)"></textarea>
           <small>{{ t('importOptionsHint') }}</small>
           <p v-if="importSettingsError" class="import-settings-error" role="alert">{{ importSettingsError }}</p>
-          <button class="button button-secondary" :disabled="importSettingsBusy || !importOptionsDirty" @click="applyImportSettings">{{ importSettingsBusy ? t('loading') : t('applyImportSettings') }}</button>
+          <button class="button button-secondary" :disabled="importSettingsBusy || (!importOptionsDirty && !importSettingsError)" @click="applyImportSettings">{{ importSettingsBusy ? t('loading') : t('applyImportSettings') }}</button>
         </div>
       </details>
       <p v-if="pendingDataset.importMetadata" class="preview-summary">{{ pendingDataset.importMetadata.sourceFormat }}<span v-if="pendingDataset.importMetadata.encoding"> · {{ pendingDataset.importMetadata.encoding }}</span><span v-if="pendingDataset.importMetadata.sheet"> · {{ pendingDataset.importMetadata.sheet }}</span></p>
