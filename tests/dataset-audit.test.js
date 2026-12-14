@@ -65,14 +65,16 @@ test('audit entry captures row and column order changes using counts only', () =
 });
 
 test('dataset replacement is recorded as descriptors without copying dataset rows', () => {
-  const replacement = { ...structuredClone(before), id: 'dataset-2', name: 'Replacement' };
-  const entry = createDatasetAuditEntry(before, replacement);
+  const source = structuredClone(before);
+  source.rows[0].score = 987654321;
+  const replacement = { ...source, id: 'dataset-2', name: 'Replacement' };
+  const entry = createDatasetAuditEntry(source, replacement);
   assert.equal(entry.changes.length, 1);
   assert.equal(entry.changes[0].type, 'dataset-replaced');
   assert.equal(entry.changes[0].before.rowCount, 2);
   assert.equal(entry.changes[0].after.id, 'dataset-2');
   assert.equal(JSON.stringify(entry).includes('score'), false);
-  assert.equal(JSON.stringify(entry).includes('10'), false);
+  assert.equal(JSON.stringify(entry).includes('987654321'), false);
 });
 
 test('large change counts are represented without copying cell values', () => {
