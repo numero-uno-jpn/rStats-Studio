@@ -196,10 +196,12 @@ test('locale selector changes the interface language and mobile navigation opens
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.mobile-menu')).toBeVisible();
   const menuButton = page.locator('.mobile-menu');
-  const navigation = page.getByRole('navigation', { name: 'Open navigation' });
+  const navigation = page.getByRole('navigation');
   await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
   await expect(menuButton).toHaveAttribute('aria-controls', 'primary-navigation');
   await expect(navigation).toBeVisible();
+  await expect(navigation).toHaveAttribute('aria-label', 'ナビゲーションを開く');
+  await expect(page.locator('.skip-link')).toHaveText('メインコンテンツへスキップ');
   await menuButton.click();
   await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('.sidebar')).toHaveClass(/sidebar-open/);
