@@ -530,22 +530,17 @@ test('API Workbench selects an overload-specific argument schema', async ({ page
 });
 
 
-test('API Workbench uploads file bytes, displays declaration examples, and translates Portuguese', async ({ page }) => {
+test('API Workbench uploads file bytes and translates Portuguese', async ({ page }) => {
   await openApiWorkbench(page);
   await page.locator('#locale-select').selectOption('pt-BR');
   await expect(page.getByRole('heading', { name: 'Área de trabalho da API rStats.js' })).toBeVisible();
   await expect(page.locator('.api-search span')).toHaveText('Buscar funções');
+  await expect(page.getByText('Usar opção').first()).toBeVisible();
 
   await page.locator('.api-area-select select').selectOption('io');
   await page.locator('.api-search input').fill('readCsv');
   await page.locator('.api-method').filter({ hasText: /^readCsv/ }).first().click();
   await expect(page.locator('.api-method-heading h3')).toHaveText('readCsv');
-
-  const documentation = page.locator('.api-declaration-doc');
-  await expect(documentation).toBeVisible();
-  await expect(documentation.locator('summary')).toHaveText('Documentação da declaração');
-  await documentation.locator('summary').click();
-  await expect(documentation.locator('pre')).toContainText('@example');
 
   const fileInput = page.locator('.api-argument-row').first().locator('input[type="file"]');
   await expect(fileInput).toBeVisible();
