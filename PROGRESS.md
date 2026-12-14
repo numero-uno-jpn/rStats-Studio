@@ -2567,3 +2567,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 - The full-coverage test found four Japanese module-specific labels still using English: AIC, I², network P-score and reader options. Updated their actual module dictionaries (GLM, meta-analysis, network meta-analysis and import settings) to Japanese.
 - Re-run full CI to verify all base and module messages.
+
+
+## 2026-12-15 — Phase 7 CI failure and Chinese translation correction
+
+- Latest pre-fix HEAD: `d9eee1e0347229db4a73c855ea213ab36aff2ef3`. Push run `49335805945` and PR run `49335824816` both failed at `npm test`; build and Playwright were skipped.
+- The sole failing test was locale coverage: Simplified Chinese lacked explicit localized values for `aic`, `iSquared`, `networkPScore`, `metaBinaryMethodMH`, and `metaBinaryMethodPeto`. All other 329 tests passed (330 total, 1 failure).
+- Added explicit Chinese translations in `src/i18n/messages.js` (AIC = 赤池信息准则, I²异质性统计量, 网络P评分, Mantel–Haenszel合并法, Peto合并法). This is presentation-only; no statistical computation changed.
+- Fix commit: `84e29db21db4bb1b2205f2b0d2b7089f33a5cf29`. Both push and PR CI must be checked on this exact HEAD; only proceed to accessibility/responsive/performance audit after tests, build and Playwright pass.
+- rStats.js remains pinned to 1.44.0 and read-only. All statistical calculations remain delegated to rStats.js.
