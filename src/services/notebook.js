@@ -1,3 +1,5 @@
+import { isValidAnalysisDependencies } from './analysis-dependencies.js';
+
 const editableFields = new Set(['title', 'comment']);
 
 export function updateNotebookBlock(blocks, id, field, value) {
@@ -97,7 +99,7 @@ export function normalizeNotebookBlocksOnLoad(blocks, {
   return blocks.map((block) => {
     const sameDataset = block.datasetId === datasetId;
     const interrupted = block.status === 'running';
-    const currentDependencies = block.dependencies?.dependencyVersion === dependencyVersion;
+    const currentDependencies = isValidAnalysisDependencies(block.dependencies, dependencyVersion);
     const outdatedDependencies = !block.fixed && !currentDependencies;
     if (!interrupted && !outdatedDependencies) return block;
 
