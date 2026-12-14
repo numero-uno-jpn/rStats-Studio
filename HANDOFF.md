@@ -2361,3 +2361,17 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - ブランチ: `work/vue3-dashboard-foundation`
 - 最終コード/検証対象コミット: `25fcc13b71d199fda58993a129559ddd011b1491`
 - 予定済み実装は完了。Draft PRを維持し、mainへはマージしない。
+
+
+## Continuation checkpoint — 2026-12-14 (quality plan)
+
+- Verified implementation HEAD: `25fcc13b71d199fda58993a129559ddd011b1491`.
+- Push workflow `49173213286`: success, including Node tests, build, 106 Playwright tests, Pages artifact and deployment.
+- PR workflow `49173220435`: success, including Node tests, build and Playwright browser smoke tests.
+- PR #1 remains open and Draft. Never merge or modify main without explicit authorization.
+- The prior feature plan's implementation items are complete. The earlier "Remaining work" in the PR description is now addressed by a new staged plan, not assumed complete.
+- New execution plan: `docs/NEXT_QUALITY_PLAN.ja.md`. Start at Phase A (export fidelity), then Phase B (durable append-only audit), Phase C (recalculation race/failure/reload coverage), Phase D (complete rStats.js plot-data coverage audit and missing charts).
+- Existing chart integration includes regression diagnostics/calibration, ordinal probability, PCA, hierarchical clustering/dendrogram/silhouette, k-means, LDA, CA and MDS. Do not duplicate them; audit exact API coverage first.
+- Statistical calculations remain exclusively in rStats.js. Observable Plot is rendering only. Keep rStats.js read-only, eight locales, MIT/browser-local architecture, CE-only spreadsheet.
+- Last action in prior session: created `docs/NEXT_QUALITY_PLAN.ja.md` on the work branch (commit `8f573bf142f518aace7f95afa34e50381a7d2f1a`). Subsequent docs must be updated from current branch content and current blob SHA, not assumed to remain at the older HEAD.
+- Immediate next task: inspect existing CSV/JSON/SVG export paths and tests; implement CSV/TSV round-trip edge-case tests before changing export behavior.
