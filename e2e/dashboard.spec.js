@@ -2844,3 +2844,35 @@ test('large worksheet and chart workflows remain responsive with many columns', 
   const elapsed = Date.now() - startedAt;
   expect(elapsed, 'large worksheet import and two chart renders').toBeLessThan(45000);
 });
+
+
+test('data and analysis layouts remain within common responsive breakpoints', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const widths = [360, 390, 768, 1024, 1280];
+  const assertNoPageOverflow = async (view) => {
+    const metrics = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth,
+      overflowing: [...document.querySelectorAll('body *')].map((element) => {
+        const rect = element.getBoundingClientRect();
+        return { tag: element.tagName, className: typeof element.className === 'string' ? element.className : '', right: Math.round(rect.right), width: Math.round(rect.width) };
+      }).filter((item) => item.right > window.innerWidth + 1 && item.width > 0).slice(0, 6),
+    }));
+    expect(metrics.document, view + ': ' + JSON.stringify(metrics.overflowing)).toBeLessThanOrEqual(metrics.viewport);
+    expect(metrics.body, view + ': ' + JSON.stringify(metrics.overflowing)).toBeLessThanOrEqual(metrics.viewport);
+  };
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    await assertNoPageOverflow('data view at ' + width + 'px');
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.mobile-menu').click();
+  await page.getByRole('searchbox').fill('T-tests');
+  await page.locator('.sidebar .analysis-method').first().click();
+  await expect(page.locator('.page-heading h1')).toBeVisible();
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    await assertNoPageOverflow('analysis view at ' + width + 'px');
+  }
+});
