@@ -100,3 +100,22 @@ Phase Aから順に、小単位で実装・Node tests・build・Playwrightを実
 - CI: 監査フィルタ実装前のコミット `5bb0248` では unit tests/build/E2E すべて成功。今回の検索/エクスポート追加を含む最新コミットは CI 再実行待ち。
 
 Phase B は最新コミットでの CI 成功を確認後に完了とする。
+
+
+## Phase B 完了 — 2026-12-14
+
+- 監査イベントの値非保存化、旧形式警告、project round-trip、検索/操作フィルタ、JSONエクスポート、5,000件保持方針を実装。
+- Push workflow `49282067822` と PR workflow `49282077712` はともに成功。Playwrightの監査検索/JSONダウンロードテストを含む。
+- GitHub Pages deploy jobも成功。現在のブランチ成果物はリポジトリの共有Pages URLに公開されている（独立したpreview URLではない）。
+
+## Phase C 実装記録 — 2026-12-14（CI待ち）
+
+- 依存推定をversion 2へ更新。回帰重み/ordinal offset、survivalのdelayed-entry・subject ID・weights、multivariateのPCA/cluster/MDS・MANOVA・LDA・CAを明示的に追跡する。
+- カスタムformula、未知multivariate method、必要列不明はdataset-wideへ倒す。旧versionまたは形状不正のdependency snapshotもfail-closedとし、reload時にstale化して再計算する。
+- background実行guardをexecution sequence・record ID・running statusで検証可能な関数に分離。削除/中断/stale化されたrecordへの遅延結果書き込みを拒否する。
+- reload時は同一dataset/revisionで現行dependency versionの「直前status=latest」のみlatestに復帰。それ以外の中断run/古いdependencyはstale化。
+- 既存record更新時の`resultRevision`を実際の入力snapshot revisionに統一（現在のdataset revisionを誤記しない）。
+- failure stateを共通patch関数に分離し、入力不変ならerror、実行中に入力が変わった場合はstaleにする。
+- unit tests: dependency coverage、version/malformed fail-closed、row/order changes、queue coalescing、in-flight invalidation、background guard、reload recovery、failure transition。
+- E2E: reload後に有効な中断分析が再計算され、無効な分析がerrorとして確定するシナリオを追加。
+- 最新コードのCIは未確認。成功を確認してからPhase Cを完了扱いとする。
