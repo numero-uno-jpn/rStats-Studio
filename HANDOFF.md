@@ -2503,4 +2503,14 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Tests added: metadata-only event payload, legacy/v2 project round-trip, privacy-safe audit search/action filtering, and E2E search/filter/JSON download.
 - API Workbench: retain overload index across GUI-generated formula round-trip; infer again only when formula changes. Overload selector uses explicit option values; E2E avoids ambiguous label/value matching.
 - Latest feature commit: `9aa26f8`; documentation commits follow. Final CI for the latest head is pending. Check Node tests, build, all Playwright tests and Pages artifact before moving to the next quality phase.
-- Do not merge or deploy from this branch.
+- Do not merge PR #1. Pushes to this branch trigger the Pages workflow in the `github-pages-preview` environment, but `actions/deploy-pages@v4` uses `preview:false`; it publishes to the repository's shared Pages URL, not an isolated preview URL. Only push when publishing this branch build to that shared URL is intended.
+
+
+## Continuation checkpoint — Phase C execution hardening (2026-12-14)
+
+- Phase B is complete and CI passed on commit `0678484` (push + PR); audit search/filter/JSON export and the 5,000-event retention policy are in place.
+- Phase C code now tracks regression weights/ordinal offset, survival start/id/weights, multivariate CA/LDA/MANOVA and known variable-selection methods. Custom formula/unknown method/malformed dependency data fail closed.
+- Dependency schema is version 2. On load, old/malformed non-fixed blocks become stale and are recalculated; an interrupted run is restored to latest only if the dataset ID, revision and dependency schema still match.
+- Background run guard checks execution sequence, target record ID and running status. Errors settle as error; input races settle as stale. Results record the revision of the actual input snapshot.
+- New unit tests and an E2E test cover reload recovery and a successful + failing background recalculation queue. Latest Phase C head still requires full CI confirmation.
+- Keep PR #1 Draft/open; do not merge. The branch push workflow publishes to the shared Pages URL (not an isolated preview deployment), as noted above.
