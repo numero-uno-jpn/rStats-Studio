@@ -125,8 +125,8 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
     page.getByRole('button', { name: 'Export TSV' }).click(),
   ]);
   const rowNameTsv = await readFile(await rowNameTsvDownload.path(), 'utf8');
-  expect(rowNameTsv).toContain('\\tpatient_code\\tscore\\tgroup');
-  expect(rowNameTsv).toContain('case-A\\tA001\\t1\\tControl');
+  expect(rowNameTsv).toContain('\tpatient_code\tscore\tgroup');
+  expect(rowNameTsv).toContain('case-A\tA001\t1\tControl');
 });
 
 
