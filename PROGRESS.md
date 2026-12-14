@@ -2328,3 +2328,14 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - API Workbench E2E follow-up: preserve GUI-selected overload across an unchanged formula round-trip; formula edits trigger overload inference. Overload select test now specifies the option value explicitly (the prior string matched the first option's label).
 - Push run for commit `5bb0248`: unit tests/build/E2E passed. Latest feature commit `9aa26f8` and documentation commits are pending final CI verification.
 - Next after CI: inspect remaining quality-plan phases, then run latest push + PR checks; do not merge PR #1.
+
+
+## 2026-12-14 — Phase B passed; Phase C implementation in progress
+
+- Phase B final verification: push run `49282067822` and PR run `49282077712` passed; audit search/filter/export E2E passed; Pages deployment succeeded.
+- Phase C dependency map upgraded to version 2: regression weights/ordinal offset, survival start/id/weights, multivariate CA/LDA/MANOVA and selected-variable methods. Unknown/custom formula cases fail closed to dataset-wide invalidation.
+- Old or malformed dependency snapshots are invalidated and marked stale on reload; fixed records remain intentionally frozen.
+- Background execution guard now rejects superseded IDs, deleted records and records no longer running. Reload recovery restores a previous latest result only when dataset ID, revision and dependency version still match.
+- Corrected `resultRevision` to the input snapshot revision; extracted/tested failure transition (error vs stale).
+- Added unit and E2E coverage for active-run invalidation, queue coalescing, reload recovery, and failed background recalculation.
+- Latest Phase C code is not yet CI-verified. Continue through Node tests, build, Playwright, then inspect Pages deployment before marking Phase C complete.
