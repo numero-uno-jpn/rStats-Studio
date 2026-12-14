@@ -2467,3 +2467,21 @@ test('reload recovers interrupted notebook work and records a failed recalculati
   expect(good.resultRevision).toBe(good.inputRevision);
   expect(bad.errorMessage).toBeTruthy();
 });
+
+
+test('binary meta-analysis renders rStats.js L’Abbé plot data', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('meta-analysis');
+  await page.locator('.sidebar').getByRole('button', { name: /Meta-analysis/i }).click();
+  await page.locator('#meta-input-mode').selectOption('binary');
+  await page.locator('#meta-binary-load-example').click();
+  await expect(page.locator('#meta-input-mode')).toHaveValue('binary');
+  await page.locator('#meta-binary-flip').check();
+  await page.locator('#meta-binary-plim').fill('[1, 4]');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const labbe = page.locator('.labbe-plot-results');
+  await expect(labbe).toBeVisible({ timeout: 15000 });
+  await expect(labbe.locator('.labbe-plot-chart svg')).toHaveAttribute('role', 'img');
+  await expect(labbe.locator('.labbe-table tbody tr')).toHaveCount(8);
+  await expect(labbe).toContainText('OR');
+});

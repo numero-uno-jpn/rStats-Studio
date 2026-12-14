@@ -19,6 +19,7 @@ import GlmResults from './components/GlmResults.vue';
 import BlandAltmanResults from './components/BlandAltmanResults.vue';
 import QualityControlResults from './components/QualityControlResults.vue';
 import MetaAnalysisResults from './components/MetaAnalysisResults.vue';
+import LabbePlotResults from './components/LabbePlotResults.vue';
 import NetworkMetaResults from './components/NetworkMetaResults.vue';
 import MetaRegressionResults from './components/MetaRegressionResults.vue';
 import MetaSubgroupResults from './components/MetaSubgroupResults.vue';
@@ -32,7 +33,7 @@ import ForecastComparisonResults from './components/ForecastComparisonResults.vu
 import SpectrumResults from './components/SpectrumResults.vue';
 import DecompositionResults from './components/DecompositionResults.vue';
 import StationarityResults from './components/StationarityResults.vue';
-import { createSampleDataset, createMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createArimaXregSampleDataset, createArimaXregFutureValues, createEtsSampleDataset, createSpectrumSampleDataset, createCrostonSampleDataset, createTslmSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
+import { createSampleDataset, createMetaSampleDataset, createBinaryMetaSampleDataset, createMetaRegressionSampleDataset, createMetaSubgroupSampleDataset, createArimaSampleDataset, createArimaXregSampleDataset, createArimaXregFutureValues, createEtsSampleDataset, createSpectrumSampleDataset, createCrostonSampleDataset, createTslmSampleDataset, createNetworkMetaSampleDataset, getNumericValues } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv, serializeTsv } from './data/csv.js';
 import { readDataFile } from './services/rstats-io.js';
@@ -179,6 +180,28 @@ watch(qualityChartType, (value) => {
 const metaEffectVariable = ref('');
 const metaSeVariable = ref('');
 const metaStudyVariable = ref('');
+const metaInputMode = ref('continuous');
+const metaBinaryMethod = ref('MH');
+const metaBinaryMeasure = ref('OR');
+const metaBinaryUseGroupSizes = ref(false);
+const metaBinaryAiVariable = ref('');
+const metaBinaryBiVariable = ref('');
+const metaBinaryCiVariable = ref('');
+const metaBinaryDiVariable = ref('');
+const metaBinaryN1Variable = ref('');
+const metaBinaryN2Variable = ref('');
+const metaBinaryX1Variable = ref('');
+const metaBinaryT1Variable = ref('');
+const metaBinaryX2Variable = ref('');
+const metaBinaryT2Variable = ref('');
+const metaBinaryAdd = ref(0.5);
+const metaBinaryTo = ref('only0');
+const metaBinaryDrop00 = ref(true);
+const metaBinaryCorrect = ref(true);
+const metaBinaryLevel = ref(0.95);
+const metaBinaryFlip = ref(false);
+const metaBinaryPlim = ref('[0.5, 3.5]');
+const metaBinaryAdvancedOptionsJson = ref('{}');
 const metaModeratorVariable = ref('');
 const metaRegExponentiate = ref(false);
 const metaSubgroupVariable = ref('');
@@ -522,6 +545,28 @@ const analysisOptionRefs = {
   metaEffectVariable,
   metaSeVariable,
   metaStudyVariable,
+  metaInputMode,
+  metaBinaryMethod,
+  metaBinaryMeasure,
+  metaBinaryUseGroupSizes,
+  metaBinaryAiVariable,
+  metaBinaryBiVariable,
+  metaBinaryCiVariable,
+  metaBinaryDiVariable,
+  metaBinaryN1Variable,
+  metaBinaryN2Variable,
+  metaBinaryX1Variable,
+  metaBinaryT1Variable,
+  metaBinaryX2Variable,
+  metaBinaryT2Variable,
+  metaBinaryAdd,
+  metaBinaryTo,
+  metaBinaryDrop00,
+  metaBinaryCorrect,
+  metaBinaryLevel,
+  metaBinaryFlip,
+  metaBinaryPlim,
+  metaBinaryAdvancedOptionsJson,
   metaModeratorVariable,
   metaRegExponentiate,
   metaSubgroupVariable,
@@ -1728,6 +1773,36 @@ function loadMetaExample() {
   metaConfidence.value = 0.95;
   metaExponentiate.value = true;
   metaPrediction.value = true;
+  analysisResult.value = null;
+  analysisError.value = '';
+  analysisStatus.value = 'idle';
+}
+function loadBinaryMetaExample() {
+  commitDatasetChange(createBinaryMetaSampleDataset());
+  applyDatasetDefaults(dataset.value);
+  metaInputMode.value = 'binary';
+  metaStudyVariable.value = 'study';
+  metaBinaryMethod.value = 'MH';
+  metaBinaryMeasure.value = 'OR';
+  metaBinaryUseGroupSizes.value = false;
+  metaBinaryAiVariable.value = 'ai';
+  metaBinaryBiVariable.value = 'bi';
+  metaBinaryCiVariable.value = 'ci';
+  metaBinaryDiVariable.value = 'di';
+  metaBinaryN1Variable.value = 'n1i';
+  metaBinaryN2Variable.value = 'n2i';
+  metaBinaryX1Variable.value = 'x1i';
+  metaBinaryT1Variable.value = 't1i';
+  metaBinaryX2Variable.value = 'x2i';
+  metaBinaryT2Variable.value = 't2i';
+  metaBinaryAdd.value = 0.5;
+  metaBinaryTo.value = 'only0';
+  metaBinaryDrop00.value = true;
+  metaBinaryCorrect.value = true;
+  metaBinaryLevel.value = 0.95;
+  metaBinaryFlip.value = false;
+  metaBinaryPlim.value = '[0.5, 3.5]';
+  metaBinaryAdvancedOptionsJson.value = '{}';
   analysisResult.value = null;
   analysisError.value = '';
   analysisStatus.value = 'idle';
@@ -2953,7 +3028,53 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const league = api.tests.netleague(fit, { random: true, digits: 3 });
       result = { kind: 'network-meta', values: fit, graphData, ranking, split, league, smallValues: getOption('networkSmallValues'), exponentiate: getOption('networkExponentiate'), formatted: formatNetworkMetaSummary(fit, locale.value, getOption('networkExponentiate')) };
     } else if (executionSection === 'meta') {
-      const effect = executionDataset.variables.find((v) => v.id === getOption('metaEffectVariable'));
+      if (getOption('metaInputMode') === 'binary') {
+        const method = String(getOption('metaBinaryMethod') || 'MH');
+        const measure = method === 'Peto' ? 'PETO' : String(getOption('metaBinaryMeasure') || 'OR');
+        const personTime = method === 'MH' && ['IRR', 'IRD'].includes(measure);
+        const useGroupSizes = method === 'MH' && !personTime && Boolean(getOption('metaBinaryUseGroupSizes'));
+        const variableIds = personTime
+          ? [getOption('metaBinaryX1Variable'), getOption('metaBinaryT1Variable'), getOption('metaBinaryX2Variable'), getOption('metaBinaryT2Variable')]
+          : useGroupSizes
+            ? [getOption('metaBinaryAiVariable'), getOption('metaBinaryCiVariable'), getOption('metaBinaryN1Variable'), getOption('metaBinaryN2Variable')]
+            : [getOption('metaBinaryAiVariable'), getOption('metaBinaryBiVariable'), getOption('metaBinaryCiVariable'), getOption('metaBinaryDiVariable')];
+        const variables = variableIds.map((id) => executionDataset.variables.find((variable) => variable.id === id));
+        if (variables.some((variable) => !variable || !['number', 'integer'].includes(variable.type))) throw new Error(t('metaBinaryVariablesRequired'));
+        const study = executionDataset.variables.find((variable) => variable.id === getOption('metaStudyVariable'));
+        const paired = executionDataset.rows.map((row) => ({ row })).filter((item) => variables.every((variable) => rowHasNumber(item.row[variable.name])));
+        if (paired.length < 2) throw new Error(t('metaNeedsTwoStudies'));
+        const arrays = variables.map((variable) => paired.map((item) => Number(item.row[variable.name])));
+        const labels = paired.map((item, index) => study && item.row[study.name] !== null && item.row[study.name] !== '' ? String(item.row[study.name]) : 'Study ' + (index + 1));
+        const level = Number(getOption('metaBinaryLevel')), add = Number(getOption('metaBinaryAdd'));
+        if (!(level > 0 && level < 100) || !(add >= 0)) throw new Error(t('metaBinaryOptionsInvalid'));
+        let advancedOptions;
+        try { advancedOptions = JSON.parse(String(getOption('metaBinaryAdvancedOptionsJson') || '{}')); } catch { throw new Error(t('metaBinaryOptionsInvalid')); }
+        if (!advancedOptions || typeof advancedOptions !== 'object' || Array.isArray(advancedOptions)) throw new Error(t('metaBinaryOptionsInvalid'));
+        const commonOptions = { add, to:getOption('metaBinaryTo'), drop00:Boolean(getOption('metaBinaryDrop00')), level, slab:labels, ...advancedOptions };
+        let fit;
+        if (method === 'Peto') {
+          fit = api.tests.rmaPeto(useGroupSizes
+            ? { ai:arrays[0], ci:arrays[1], n1i:arrays[2], n2i:arrays[3], ...commonOptions }
+            : { ai:arrays[0], bi:arrays[1], ci:arrays[2], di:arrays[3], ...commonOptions });
+        } else if (personTime) {
+          fit = api.tests.rmaMh({ measure, x1i:arrays[0], t1i:arrays[1], x2i:arrays[2], t2i:arrays[3], correct:Boolean(getOption('metaBinaryCorrect')), ...commonOptions });
+        } else if (useGroupSizes) {
+          fit = api.tests.rmaMh({ measure, ai:arrays[0], ci:arrays[1], n1i:arrays[2], n2i:arrays[3], correct:Boolean(getOption('metaBinaryCorrect')), ...commonOptions });
+        } else {
+          fit = api.tests.rmaMh({ measure, ai:arrays[0], bi:arrays[1], ci:arrays[2], di:arrays[3], correct:Boolean(getOption('metaBinaryCorrect')), ...commonOptions });
+        }
+        const plimText = String(getOption('metaBinaryPlim') || '').trim();
+        let plim;
+        if (plimText) {
+          try { plim = JSON.parse(plimText); } catch { throw new Error(t('metaBinaryOptionsInvalid')); }
+          if (!Array.isArray(plim) || plim.length !== 2 || !plim.every((value) => Number.isFinite(Number(value))) || Number(plim[0]) > Number(plim[1])) throw new Error(t('metaBinaryOptionsInvalid'));
+          plim = plim.map(Number);
+        }
+        const plotApi = await loadRStatsPlot();
+        const plotData = plotApi.labbePlotData(fit, { flip:Boolean(getOption('metaBinaryFlip')), ...(plim ? { plim } : {}) });
+        result = { kind:'meta-binary', values:fit, plotData, formatted:api.formatResult(fit, executionLocale) };
+      } else {
+        const effect = executionDataset.variables.find((v) => v.id === getOption('metaEffectVariable'));
       const se = executionDataset.variables.find((v) => v.id === getOption('metaSeVariable'));
       const study = executionDataset.variables.find((v) => v.id === getOption('metaStudyVariable'));
       if (!effect || !se || effect.id === se.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type)) throw new Error(t('noNumeric'));
@@ -2989,6 +3110,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       });
       const funnelData = plotApi.funnelPlotData(fit, { reference: 'random', level: confidence });
       result = { kind: 'meta', values: fit, forestData, funnelData, exponentiate: getOption('metaExponentiate'), formatted: formatMetaSummary(fit, locale.value, getOption('metaExponentiate')) };
+      }
     } else if (executionSection === 'bland-altman') {
       const xVariable = executionDataset.variables.find((variable) => variable.id === getOption('blandAltmanXVariable'));
       const yVariable = executionDataset.variables.find((variable) => variable.id === getOption('blandAltmanYVariable'));
@@ -4422,6 +4544,8 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <button type="button" class="secondary-button" @click="loadNetworkMetaExample">{{ t('networkLoadExample') }}</button>
         </template>
         <template v-else-if="section==='meta'">
+          <div class="form-field"><label for="meta-input-mode">{{ t('metaInputMode') }}</label><select id="meta-input-mode" v-model="metaInputMode"><option value="continuous">{{ t('metaInputContinuous') }}</option><option value="binary">{{ t('metaInputBinary') }}</option></select></div>
+          <template v-if="metaInputMode==='continuous'">
           <div class="form-field"><label for="meta-effect-variable">{{ t('metaEffectVariable') }}</label><select id="meta-effect-variable" v-model="metaEffectVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="meta-se-variable">{{ t('metaSeVariable') }}</label><select id="meta-se-variable" v-model="metaSeVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaEffectVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="meta-study-variable">{{ t('metaStudyLabel') }}</label><select id="meta-study-variable" v-model="metaStudyVariable"><option value="">{{ t('automatic') }}</option><option v-for="v in dataset.variables.filter(v => v.id !== metaEffectVariable && v.id !== metaSeVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
@@ -4433,6 +4557,43 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <label class="checkbox-field"><input v-model="metaPrediction" type="checkbox"> {{ t('metaPredictionInterval') }}</label>
           <p class="form-hint">{{ t('metaMissingHint') }}</p>
           <button type="button" class="secondary-button" @click="loadMetaExample">{{ t('metaLoadExample') }}</button>
+          </template>
+          <template v-else>
+            <div class="form-field"><label for="meta-binary-method">{{ t('metaBinaryMethod') }}</label><select id="meta-binary-method" v-model="metaBinaryMethod"><option value="MH">{{ t('metaBinaryMethodMH') }}</option><option value="Peto">{{ t('metaBinaryMethodPeto') }}</option></select></div>
+            <div class="form-field" v-if="metaBinaryMethod==='MH'"><label for="meta-binary-measure">{{ t('metaBinaryMeasure') }}</label><select id="meta-binary-measure" v-model="metaBinaryMeasure"><option v-for="measure in ['OR','RR','RD','IRR','IRD']" :key="measure" :value="measure">{{ measure }}</option></select></div>
+            <label v-if="metaBinaryMethod==='MH' && !['IRR','IRD'].includes(metaBinaryMeasure)" class="checkbox-field"><input id="meta-binary-group-sizes" v-model="metaBinaryUseGroupSizes" type="checkbox"> {{ t('metaBinaryUseGroupSizes') }}</label>
+            <template v-if="metaBinaryMethod==='MH' && ['IRR','IRD'].includes(metaBinaryMeasure)">
+              <div class="form-field"><label for="meta-binary-x1">{{ t('metaBinaryX1') }}</label><select id="meta-binary-x1" v-model="metaBinaryX1Variable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+              <div class="form-field"><label for="meta-binary-t1">{{ t('metaBinaryT1') }}</label><select id="meta-binary-t1" v-model="metaBinaryT1Variable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaBinaryX1Variable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+              <div class="form-field"><label for="meta-binary-x2">{{ t('metaBinaryX2') }}</label><select id="meta-binary-x2" v-model="metaBinaryX2Variable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => ![metaBinaryX1Variable,metaBinaryT1Variable].includes(v.id) && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+              <div class="form-field"><label for="meta-binary-t2">{{ t('metaBinaryT2') }}</label><select id="meta-binary-t2" v-model="metaBinaryT2Variable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => ![metaBinaryX1Variable,metaBinaryT1Variable,metaBinaryX2Variable].includes(v.id) && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+            </template>
+            <template v-else>
+              <div class="form-field"><label for="meta-binary-ai">{{ t('metaBinaryAi') }}</label><select id="meta-binary-ai" v-model="metaBinaryAiVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+              <template v-if="!metaBinaryUseGroupSizes || metaBinaryMethod==='Peto'">
+                <div class="form-field"><label for="meta-binary-bi">{{ t('metaBinaryBi') }}</label><select id="meta-binary-bi" v-model="metaBinaryBiVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaBinaryAiVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+              </template>
+              <div class="form-field"><label for="meta-binary-ci">{{ t('metaBinaryCi') }}</label><select id="meta-binary-ci" v-model="metaBinaryCiVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== metaBinaryAiVariable && v.id !== metaBinaryBiVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+              <template v-if="!metaBinaryUseGroupSizes || metaBinaryMethod==='Peto'">
+                <div class="form-field"><label for="meta-binary-di">{{ t('metaBinaryDi') }}</label><select id="meta-binary-di" v-model="metaBinaryDiVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => ![metaBinaryAiVariable,metaBinaryBiVariable,metaBinaryCiVariable].includes(v.id) && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+              </template>
+              <template v-if="metaBinaryUseGroupSizes && metaBinaryMethod==='MH'">
+                <div class="form-field"><label for="meta-binary-n1">{{ t('metaBinaryN1') }}</label><select id="meta-binary-n1" v-model="metaBinaryN1Variable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => ![metaBinaryAiVariable,metaBinaryCiVariable].includes(v.id) && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+                <div class="form-field"><label for="meta-binary-n2">{{ t('metaBinaryN2') }}</label><select id="meta-binary-n2" v-model="metaBinaryN2Variable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => ![metaBinaryAiVariable,metaBinaryCiVariable,metaBinaryN1Variable].includes(v.id) && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+              </template>
+            </template>
+            <div class="form-field"><label for="meta-study-variable-binary">{{ t('metaStudyLabel') }}</label><select id="meta-study-variable-binary" v-model="metaStudyVariable"><option value="">{{ t('automatic') }}</option><option v-for="v in dataset.variables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+            <div class="form-field"><label for="meta-binary-add">{{ t('metaBinaryAdd') }}</label><input id="meta-binary-add" v-model.number="metaBinaryAdd" type="number" min="0" step="0.1"></div>
+            <div class="form-field"><label for="meta-binary-to">{{ t('metaBinaryTo') }}</label><select id="meta-binary-to" v-model="metaBinaryTo"><option value="only0">only0</option><option value="all">all</option><option value="if0all">if0all</option><option value="none">none</option></select></div>
+            <label class="checkbox-field"><input id="meta-binary-drop00" v-model="metaBinaryDrop00" type="checkbox"> {{ t('metaBinaryDrop00') }}</label>
+            <label class="checkbox-field" v-if="metaBinaryMethod==='MH'"><input id="meta-binary-correct" v-model="metaBinaryCorrect" type="checkbox"> {{ t('metaBinaryCorrect') }}</label>
+            <div class="form-field"><label for="meta-binary-level">{{ t('metaBinaryLevel') }}</label><input id="meta-binary-level" v-model.number="metaBinaryLevel" type="number" min="0.5" max="0.999" step="0.01"></div>
+            <label class="checkbox-field"><input id="meta-binary-flip" v-model="metaBinaryFlip" type="checkbox"> {{ t('metaBinaryFlip') }}</label>
+            <div class="form-field"><label for="meta-binary-plim">{{ t('metaBinaryPlim') }}</label><input id="meta-binary-plim" v-model="metaBinaryPlim" type="text" placeholder="[0.5, 3.5]"></div>
+            <div class="form-field"><label for="meta-binary-options">{{ t('metaBinaryAdvancedOptions') }}</label><textarea id="meta-binary-options" v-model="metaBinaryAdvancedOptionsJson" rows="2" spellcheck="false"></textarea></div>
+            <p class="form-hint">{{ t('metaBinaryHint') }}</p>
+            <button id="meta-binary-load-example" type="button" class="secondary-button" @click="loadBinaryMetaExample">{{ t('metaBinaryLoadExample') }}</button>
+          </template>
         </template>
         <template v-else-if="section==='quality-control'">
           <div class="form-field"><label for="quality-value-variable">{{ t('qualityControlValue') }}</label><select id="quality-value-variable" v-model="qualityValueVariable"><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
@@ -4909,6 +5070,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
           <MetaRegressionResults v-if="analysisResult.result.kind==='meta-regression'" :fit="analysisResult.result.values" :moderator-name="analysisResult.result.moderatorName" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <NetworkMetaResults v-if="analysisResult.result.kind==='network-meta'" :fit="analysisResult.result.values" :graph-data="analysisResult.result.graphData" :ranking="analysisResult.result.ranking" :split="analysisResult.result.split" :league="analysisResult.result.league" :small-values="analysisResult.result.smallValues" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
           <MetaAnalysisResults v-if="analysisResult.result.kind==='meta'" :fit="analysisResult.result.values" :forest-data="analysisResult.result.forestData" :funnel-data="analysisResult.result.funnelData" :exponentiate="analysisResult.result.exponentiate" :locale="locale" />
+          <LabbePlotResults v-if="analysisResult.result.kind==='meta-binary'" :fit="analysisResult.result.values" :plot-data="analysisResult.result.plotData" :locale="locale" />
           <QualityControlResults v-if="analysisResult.result.kind==='quality-control'" :chart-type="analysisResult.result.chartType" :qcc-type="analysisResult.result.qccType" :fit="analysisResult.result.values" :plot-data="analysisResult.result.plotData" :capability="analysisResult.result.capability" :capability-error="analysisResult.result.capabilityError" :locale="locale" />
           <BlandAltmanResults v-if="analysisResult.result.kind==='bland-altman'" :fit="analysisResult.result.values" :plot-data="analysisResult.result.plotData" :locale="locale" />
           <GlmResults v-if="analysisResult.result.kind==='glm'" :fit="analysisResult.result.fit" :summary="analysisResult.result.values" :confint="analysisResult.result.confint" :confint-error="analysisResult.result.confintError" :anova="analysisResult.result.anova" :anova-error="analysisResult.result.anovaError" :calibration-data="analysisResult.result.calibrationData" :calibration-smooth="analysisResult.result.calibrationSmooth" :locale="locale" />

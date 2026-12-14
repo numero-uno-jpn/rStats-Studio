@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { survfit, rmaMh, lm, metagen, rma, baujat } from '@numero-uno-jpn/rstats/tests';
+import { survfit, rmaMh, rmaPeto, lm, metagen, rma, baujat } from '@numero-uno-jpn/rstats/tests';
 import { emmeans } from '@numero-uno-jpn/rstats/emmeans';
 import { survTableData, labbePlotData, baujatPlotData, emmipData, emmPlotData } from '@numero-uno-jpn/rstats/plot';
 
@@ -90,4 +90,24 @@ test('EMM plot-data options expose requested intervals and comparison arrows', (
   const plot = emmPlotData(grid, { level:0.9, comparisons:true, comparisonAdjust:'tukey', alpha:0.05 });
   assert.equal(plot.layers.means.length, 3);
   assert.ok(plot.layers.means.every((row) => 'lcmpl' in row && 'rcmpl' in row));
+});
+
+
+test('labbePlotData accepts Peto and person-time Mantel-Haenszel fits', () => {
+  const petoFit = rmaPeto({
+    ai:[12,10,15], bi:[88,90,85], ci:[16,13,18], di:[84,87,82],
+    slab:['A','B','C'],
+  });
+  const petoPlot = labbePlotData(petoFit, { flip:true, plim:[1,4] });
+  assert.equal(petoPlot.meta.measure, 'PETO');
+  assert.equal(petoPlot.layers.studies.length, 3);
+
+  const rateFit = rmaMh({
+    measure:'IRR',
+    x1i:[10,14,8], t1i:[120,180,130],
+    x2i:[15,18,12], t2i:[125,175,135],
+  });
+  const ratePlot = labbePlotData(rateFit);
+  assert.equal(ratePlot.meta.measure, 'IRR');
+  assert.equal(ratePlot.layers.studies.length, 3);
 });

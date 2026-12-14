@@ -50,7 +50,7 @@ export const analysisCatalogue = [
     methods: [
       { id: 'regression', terms: ['linear model', 'predict', 'slope', 'least squares', 'ordinal logistic regression', 'ordered logit', 'cumulative link model', 'polr', '順序ロジスティック回帰', '回帰', '予測', '説明変数', '最小二乗'] },
       { id: 'glm', terms: ['generalized linear model', 'logistic regression', 'poisson regression', 'binomial', 'logit', '一般化線形モデル', 'ロジスティック回帰', 'ポアソン回帰'] },
-      { id: 'meta', terms: ['meta-analysis', 'meta analysis', 'random effects', 'fixed effect', 'forest plot', 'funnel plot', 'メタ解析', 'メタアナリシス', 'フォレストプロット'] },
+      { id: 'meta', terms: ['meta-analysis', 'meta analysis', 'binary meta-analysis', '2x2 table', 'Mantel-Haenszel', 'Peto', "L'Abbe plot", 'random effects', 'fixed effect', 'forest plot', 'funnel plot', 'メタ解析', 'メタアナリシス', '二値メタ解析', '2×2表', 'Mantel-Haenszel法', 'ラベプロット', 'フォレストプロット'] },
       { id: 'meta-regression', terms: ['meta-regression', 'meta regression', 'moderator analysis', 'study-level moderator', 'メタ回帰', 'メタ回帰分析', 'モデレーター'] },
       { id: 'meta-subgroup', terms: ['subgroup meta-analysis', 'subgroup analysis', 'meta subgroup', 'between subgroup', 'サブグループ解析', 'サブグループメタ解析', '層別メタ解析'] },
       { id: 'publication-bias', terms: ['publication bias', 'funnel plot asymmetry', 'egger test', 'begg test', 'trim and fill', 'trimfill', '出版バイアス', 'ファンネルプロット非対称性', 'Egger検定'] },

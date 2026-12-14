@@ -41,6 +41,40 @@ export function createMetaSampleDataset() {
 }
 
 
+export function createBinaryMetaSampleDataset() {
+  const studies = [
+    ['Trial A',18,82,12,88,10,120,15,125],
+    ['Trial B',22,78,14,86,14,180,18,175],
+    ['Trial C',12,88,16,84,8,130,12,135],
+    ['Trial D',26,74,15,85,20,210,17,205],
+    ['Trial E',17,83,13,87,11,150,13,148],
+    ['Trial F',21,79,10,90,15,190,16,195],
+    ['Trial G',13,87,14,86,9,140,11,145],
+    ['Trial H',24,76,18,82,18,200,19,210],
+  ];
+  return {
+    id: crypto.randomUUID(), name: 'Synthetic binary meta-analysis example', revision: 0,
+    variables: [
+      { id:'study', name:'Study', type:'text', role:'nominal', label:'Study label' },
+      { id:'ai', name:'Treatment events', type:'number', role:'continuous', label:'Treatment events' },
+      { id:'bi', name:'Treatment non-events', type:'number', role:'continuous', label:'Treatment non-events' },
+      { id:'ci', name:'Control events', type:'number', role:'continuous', label:'Control events' },
+      { id:'di', name:'Control non-events', type:'number', role:'continuous', label:'Control non-events' },
+      { id:'n1i', name:'Treatment total', type:'number', role:'continuous', label:'Treatment total' },
+      { id:'n2i', name:'Control total', type:'number', role:'continuous', label:'Control total' },
+      { id:'x1i', name:'Group 1 events', type:'number', role:'continuous', label:'Group 1 events' },
+      { id:'t1i', name:'Group 1 person-time', type:'number', role:'continuous', label:'Group 1 person-time' },
+      { id:'x2i', name:'Group 2 events', type:'number', role:'continuous', label:'Group 2 events' },
+      { id:'t2i', name:'Group 2 person-time', type:'number', role:'continuous', label:'Group 2 person-time' },
+    ],
+    rows: studies.map(([study,ai,bi,ci,di,x1i,t1i,x2i,t2i],index) => ({
+      __rowId:String(index+1), Study:study, 'Treatment events':ai, 'Treatment non-events':bi,
+      'Control events':ci, 'Control non-events':di, 'Treatment total':ai+bi, 'Control total':ci+di,
+      'Group 1 events':x1i, 'Group 1 person-time':t1i, 'Group 2 events':x2i, 'Group 2 person-time':t2i,
+    })),
+  };
+}
+
 export function createNetworkMetaSampleDataset() {
   const contrasts = [
     ['Study 1', 'A', 'B', 0.20, 0.10], ['Study 2', 'A', 'B', 0.25, 0.12],
