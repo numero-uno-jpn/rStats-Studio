@@ -1,0 +1,98 @@
+import { test, expect } from '@playwright/test';
+
+async function expectDocumentFitsViewport(page, label) {
+  const metrics = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+    offenders: [...document.querySelectorAll('body *')].map((element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        tag: element.tagName,
+        className: typeof element.className === 'string' ? element.className : '',
+        right: Math.round(rect.right),
+        width: Math.round(rect.width),
+      };
+    }).filter((item) => item.width > 0 && item.right > window.innerWidth + 1).slice(0, 8),
+  }));
+  expect(metrics.document, label + ': ' + JSON.stringify(metrics.offenders)).toBeLessThanOrEqual(metrics.viewport);
+  expect(metrics.body, label + ': ' + JSON.stringify(metrics.offenders)).toBeLessThanOrEqual(metrics.viewport);
+}
+
+test('Phase 7 sustained worksheet edits, chart refresh and responsive Notebook editing', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto('/rStats-Studio/');
+  await page.locator('#locale-select').selectOption('en');
+
+  const headers = Array.from({ length: 12 }, (_, index) => 'measure_' + String(index + 1).padStart(2, '0'));
+  const rows = [headers.join(',')];
+  for (let row = 0; row < 2500; row += 1) {
+    rows.push(headers.map((_, column) => String(((row + 1) * (column + 3)) % 997 + column)).join(','));
+  }
+
+  const startedAt = Date.now();
+  await page.locator('input[type="file"]').first().setInputFiles({
+    name: 'phase7-performance.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(rows.join('\n'), 'utf8'),
+  });
+  const importDialog = page.getByRole('dialog');
+  await expect(importDialog).toBeVisible();
+  await importDialog.getByRole('button', { name: 'Import data' }).click();
+  const workspace = page.locator('.workspace-card').first();
+  await expect(workspace).toContainText('2500 rows', { timeout: 30000 });
+
+  const chart = page.locator('.chart-builder');
+  await expect(chart).toHaveAttribute('data-chart-status', 'ready', { timeout: 30000 });
+  await expect(chart.locator('svg')).toBeVisible();
+
+  for (let edit = 1; edit <= 3; edit += 1) {
+    await page.getByRole('button', { name: /Add row/ }).click();
+    await expect(workspace).toContainText((2500 + edit) + ' rows');
+    await expect(chart).toHaveAttribute('data-chart-status', 'ready', { timeout: 30000 });
+  }
+  const chartType = chart.locator('.chart-controls select').first();
+  await chartType.selectOption('scatter');
+  await expect(chart).toHaveAttribute('data-chart-status', 'ready', { timeout: 30000 });
+  await expect(chart.locator('svg')).toBeVisible();
+  await chartType.selectOption('histogram');
+  await expect(chart).toHaveAttribute('data-chart-status', 'ready', { timeout: 30000 });
+
+  const widths = [360, 390, 768, 1024, 1280];
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectDocumentFitsViewport(page, 'data/chart workspace at ' + width + 'px');
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.mobile-menu').click();
+  await page.getByRole('searchbox').fill('descriptive statistics');
+  await page.locator('.sidebar .analysis-method').first().click();
+  await page.locator('.run-button').click();
+  const notebook = page.locator('#research-notebook');
+  await expect(notebook.locator('.notebook-block').first()).toBeVisible({ timeout: 30000 });
+  const notebookToggle = page.locator('.notebook-mobile-toggle');
+  await notebookToggle.click();
+  await expect(notebook).toHaveClass(/notebook-open/);
+  const comment = notebook.locator('.notebook-editor textarea');
+  await expect(comment).toBeVisible();
+  await comment.fill('Phase 7 responsive Notebook editing smoke test.');
+
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectDocumentFitsViewport(page, 'analysis and Notebook at ' + width + 'px');
+    if (width <= 1180) {
+      const toggle = page.locator('.notebook-mobile-toggle');
+      if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
+      await expect(notebook).toHaveClass(/notebook-open/);
+      await expect(notebook.locator('.notebook-editor textarea')).toHaveValue('Phase 7 responsive Notebook editing smoke test.');
+      await page.keyboard.press('Escape');
+      await expect(notebook).not.toHaveClass(/notebook-open/);
+    } else {
+      await expect(notebook).toBeVisible();
+      await expect(notebook.locator('.notebook-editor textarea')).toHaveValue('Phase 7 responsive Notebook editing smoke test.');
+    }
+  }
+
+  expect(Date.now() - startedAt, 'large import, repeated edits, chart refresh and Notebook interaction').toBeLessThan(90000);
+});
