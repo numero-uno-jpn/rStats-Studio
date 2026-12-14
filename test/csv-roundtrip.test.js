@@ -60,3 +60,36 @@ test('CSV parser rejects rows wider than the header and unclosed quotes', () => 
   assert.throws(() => parseCsv('a,b\n1,2,3'), /more fields than the header/);
   assert.throws(() => parseCsv('a,b\n1,"unfinished'), /unclosed quoted field/);
 });
+
+
+test('CSV parser preserves quoted empty observations and whitespace-only text values', () => {
+  const restored = parseCsv('id,note\\n001,""\\n002,"  keep spaces  "');
+  assert.equal(restored.rows.length, 2);
+  assert.equal(restored.rows[0].note, null);
+  assert.equal(restored.rows[1].note, '  keep spaces  ');
+});
+
+test('CSV delimiter detection handles a quoted multiline header', () => {
+  const restored = parseCsv('"subject,\\nidentifier";score\\n"001";4.5', ';');
+  assert.equal(restored.rows.length, 1);
+  assert.equal(restored.variables[0].name, 'subject,\\nidentifier');
+  assert.equal(restored.rows[0].score, 4.5);
+});
+
+test('CSV parser rejects quotes embedded in unquoted fields and trailing garbage after quotes', () => {
+  assert.throws(() => parseCsv('a,b\\nab"cd,2'), /quote inside an unquoted field/);
+  assert.throws(() => parseCsv('a,b\\n"ab"x,2'), /unexpected characters after a quoted field/);
+});
+
+test('CSV and TSV serialization preserve leading/trailing whitespace and Unicode', () => {
+  const dataset = {
+    variables: [{ id: 'v1', name: '識別子' }, { id: 'v2', name: '備考' }],
+    rows: [{ __rowId: 'r1', 識別子: '  0008 ', 備考: ' 東京・大阪 ' }],
+  };
+  const csv = parseCsv(serializeCsv(dataset).join('\\n'));
+  assert.equal(csv.rows[0]['識別子'], '  0008 ');
+  assert.equal(csv.rows[0]['備考'], ' 東京・大阪 ');
+  const tsv = parseCsv(serializeTsv(dataset).join('\\n'), '\\t');
+  assert.equal(tsv.rows[0]['識別子'], '  0008 ');
+  assert.equal(tsv.rows[0]['備考'], ' 東京・大阪 ');
+});
