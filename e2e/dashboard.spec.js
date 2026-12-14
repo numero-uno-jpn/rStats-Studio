@@ -2814,3 +2814,33 @@ test('mobile Notebook drawer manages focus and closes with Escape', async ({ pag
   await expect(notebook).not.toHaveClass(/notebook-open/);
   await expect(toggle).toBeFocused();
 });
+
+
+test('large worksheet and chart workflows remain responsive with many columns', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.goto('/rStats-Studio/');
+  const headers = Array.from({ length: 10 }, (_, index) => 'measure_' + String(index + 1).padStart(2, '0'));
+  const csvRows = [headers.join(',')];
+  for (let row = 0; row < 1200; row += 1) {
+    csvRows.push(headers.map((_, column) => String(((row + 1) * (column + 3)) % 997 + column)).join(','));
+  }
+  const startedAt = Date.now();
+  await page.locator('input[type="file"]').first().setInputFiles({
+    name: 'large-worksheet.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(csvRows.join('\\n'), 'utf8'),
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Import data' }).click();
+  const workspace = page.locator('.workspace-card');
+  await expect(workspace).toContainText('1200 rows', { timeout: 30000 });
+  const chart = page.locator('.chart-builder');
+  await expect(chart).toHaveAttribute('data-chart-status', 'ready', { timeout: 30000 });
+  await expect(chart.locator('svg')).toBeVisible();
+  await chart.locator('.chart-controls select').first().selectOption('scatter');
+  await expect(chart).toHaveAttribute('data-chart-status', 'ready', { timeout: 30000 });
+  await expect(chart.locator('svg')).toBeVisible();
+  const elapsed = Date.now() - startedAt;
+  expect(elapsed, 'large worksheet import and two chart renders').toBeLessThan(45000);
+});

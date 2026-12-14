@@ -60,11 +60,19 @@ function initializeVariables() {
 }
 
 function validRows() {
+  // Plot builders consume at most X, Y and grouping variables. Copying every
+  // column for every row made chart updates scale with the full dataset width,
+  // even when a histogram only needs one column.
+  const names = [...new Set([
+    xVariable.value?.name,
+    yVariable.value?.name,
+    groupVariable.value?.name,
+  ].filter(Boolean))];
   return props.dataset.rows.map((row) => {
     const item = {};
-    for (const variable of props.dataset.variables) {
-      const value = row[variable.name];
-      item[variable.name] = value === '' ? null : value;
+    for (const name of names) {
+      const value = row[name];
+      item[name] = value === '' ? null : value;
     }
     return item;
   });
