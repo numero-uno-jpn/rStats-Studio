@@ -866,3 +866,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - PR workflow **49173220435**：Node tests、production build、Playwright browser smoke tests成功。
 - 中間E2Eで見つかった較正API参照、デモ変数数、追加変数名、ordinal図SVGのstrict locatorを修正し、最終runで全106件成功。
 - PRはDraftのまま維持。mainへのマージは行っていない。
+
+
+## 2026-12-14 — 本計画の完了と次期計画への移行
+
+本計画に列挙したLDA、CA、MDS、回帰/GLM較正図、順序ロジスティック回帰、統計計算境界監査、Notebook再現性の作業は完了。最終コードHEAD `25fcc13b71d199fda58993a129559ddd011b1491` に対するPush workflow `49173213286` とPR workflow `49173220435` はともに成功（Push側Pages deploy成功、Playwright 106件成功）。
+
+以後の作業は完了項目を再実装せず、`docs/NEXT_QUALITY_PLAN.ja.md` に移行する。次の優先作業はCSV/TSV/SVG/PNG/PDFの出力品質とround-trip検証である。
