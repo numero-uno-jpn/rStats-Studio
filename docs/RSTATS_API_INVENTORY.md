@@ -336,7 +336,7 @@ Tests cover research-intent synonyms (Kaplan–Meier, hazard ratio, logistic reg
 
 ## Overload-specific argument editing
 
-The API Workbench now lets the user select a specific declaration overload. The positional argument schema is generated from that overload alone rather than merging parameters by index across incompatible signatures. This prevents a parameter required by one overload (for example, the data-frame argument of the formula form of `tTest`) from being incorrectly marked optional because a different overload has an optional parameter at the same position. When Formula is converted back to GUI, a type-based best-effort overload match is selected; the user can still change it explicitly.
+The API Workbench lets the user select a specific declaration overload. The positional argument schema is generated from that overload alone rather than merging parameters by index across incompatible signatures. This prevents a parameter required by one overload (for example, the data-frame argument of the formula form of `tTest`) from being incorrectly marked optional because a different overload has an optional parameter at the same position. When Formula is converted back to GUI, a type-based best-effort overload match is selected; explicit `undefined` values prefer optional-parameter overloads. Option fields remain merged across all overloads so no option disappears when the user selects a positional signature.
 
 
 ## Overload defaults and option-kind conflicts

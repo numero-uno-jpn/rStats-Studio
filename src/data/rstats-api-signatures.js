@@ -137,15 +137,11 @@ export function getGeneratedArgumentSchema(area, name, signatureIndex = null) {
     }));
 }
 
-export function getGeneratedOptionSchema(area, name, signatureIndex = null) {
+export function getGeneratedOptionSchema(area, name) {
   const record = getApiSignature(area, name);
   if (!record) return null;
-  const allSignatures = record.signatures || [];
-  const signatures = Number.isInteger(signatureIndex)
-    ? (allSignatures[signatureIndex] ? [allSignatures[signatureIndex]] : [])
-    : allSignatures;
   const candidates = new Map();
-  for (const signature of signatures) {
+  for (const signature of record.signatures || []) {
     for (const field of signature.optionFields || []) {
       if (!candidates.has(field.key)) candidates.set(field.key, []);
       candidates.get(field.key).push(field);

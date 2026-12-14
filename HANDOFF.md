@@ -2451,3 +2451,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Preflight review caught a missing named import in the new default-overload unit assertion before the test job completed; added the explicit import in a follow-up commit.
 
 - Refined the conflicting-option regression test: compatible primitive branches (such as `numberArrayOrString`) remain a typed union; only incompatible/opaque combinations fall back to JSON. Documentation now reflects that distinction.
+
+
+## CI follow-up — isolate option-editor regressions
+
+- CI for `eee5e0c1fd9de433fb0e56c9446acdbdf9ad07ae`: all Node tests and build passed, but five Playwright cases failed around optional option checkboxes and overload selection. The option failures appeared after making the option schema overload-specific and changing the select placeholder.
+- Rolled the option schema back to its prior all-overload merged view (retaining safe typed-union/JSON fallback) and restored the previous option-field component while keeping overload-specific positional arguments. This preserves all option fields across overloads until a dedicated option-overload UX can be tested without breaking existing workflows.
+- Changed overload selection to a watched controlled ref so argument rows regenerate on every selector change. Formula inference now treats an explicit `undefined` argument as evidence for an optional-parameter overload, preserving `quantile(x, undefined)` on round-trip.
+- The empty-string enum sentinel and duplicate-key guard are deferred; do not claim them as shipped.

@@ -2269,3 +2269,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Corrected the default-overload test's named import before accepting CI results.
 
 - Corrected option-kind conflict expectations: retain a lossless typed union when one exists; use JSON fallback only when no safe union is available.
+
+
+## 2026-12-14 — API Workbench CI regression isolation
+
+- The previous commit passed all Node tests/build but failed five Playwright cases: four option checkbox interactions and the overload selector.
+- Restored the existing merged option schema and option-field component to isolate the checkbox regression; kept the new per-overload positional schema.
+- Replaced selector event-only regeneration with a watcher on the selected overload index.
+- Added overload inference for explicit `undefined` arguments, which is required for optional `quantile` parameters to survive Formula/GUI round-trips.
+- Deferred empty-string enum sentinel and duplicate option-key guard until the option editor interaction is stable.
