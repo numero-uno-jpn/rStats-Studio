@@ -2402,3 +2402,14 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 3. Phase C: add race/failure/reload tests for Notebook dependency invalidation.
 4. Phase D: complete the plot API mapping and add only charts backed by a confirmed rStats.js API. Do not implement statistical calculations in Studio.
 5. After each coherent unit, update `PROGRESS.md`, this handoff, and the quality plan. Keep all eight locales, MIT/browser-local architecture, CE-only spreadsheet and rStats.js read-only.
+
+
+## Autonomous continuation — 2026-12-14 (Phase 1 API coverage ledger)
+
+- Reconfirmed branch `work/vue3-dashboard-foundation`, PR #1 open/Draft, and no writes to `main`. The comprehensive completion plan is `docs/NEXT_WORK_PLAN.ja.md`; this checkpoint follows its Phase 0/1 ordering.
+- Baseline HEAD before this work: `ec4e67b27841830f5f422cb495610ffe48cf9d77`. PR validation run `49205455175` passed Node tests, production build, and Playwright browser smoke tests. Push run `49205450305` passed Node tests/build and was still running Playwright at checkpoint; recheck before claiming deployment.
+- Audited the declaration catalogue: 17 entry points, 927 per-entry export occurrences, 923 unique names, four duplicate occurrences. The parity test imports every package subpath and compares all callable runtime exports to the declaration inventory; every callable export must have at least one extracted signature.
+- Added `src/data/rstats-api-coverage.js`, a machine-readable per-export ledger for signatures, argument metadata, nested option metadata, capability status, API Workbench access, and safe Formula access constraints. Added CI assertions for the pinned counts and 29 plot exports.
+- Added `docs/RSTATS_PLOT_API_COVERAGE.md`. The direct call-site audit confirms 24/29 plot-data APIs have dedicated Studio chart/result integrations. Five remain API Workbench-only: `survTableData`, `labbePlotData`, `baujatPlotData`, `emmipData`, `emmPlotData`. The existing Baujat-style chart uses `tests.baujat`, not `plot.baujatPlotData`; Labbé and Baujat input fit compatibility must be verified before integration.
+- Statistical computation remains in rStats.js; Observable Plot is only the rendering layer. rStats.js remains read-only.
+- Next: verify both CI runs for this commit; then use the new ledger to prioritize Phase 2 API Workbench gaps (search by description/synonyms, argument binding fidelity, option schema coverage, explicit unsupported input shapes) before expanding dedicated workflows. Continue to keep HANDOFF/PROGRESS and the ledger current.

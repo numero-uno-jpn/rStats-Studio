@@ -464,3 +464,22 @@ test('Formula expands a real rest-parameter API call without changing its result
   const throughFormula = await executeApiFormula('linalg.cbind([1, 2], [3, 4])', dataset);
   assert.deepEqual(throughFormula, direct);
 });
+
+
+test('machine-readable API coverage ledger covers every pinned declaration export', async () => {
+  const { apiCoverageRecords, apiCoverageSummary } = await import('../src/data/rstats-api-coverage.js');
+  assert.equal(apiCoverageSummary.entryPointCount, 17);
+  assert.equal(apiCoverageSummary.exportOccurrences, 927);
+  assert.equal(apiCoverageSummary.uniqueExportNames, 923);
+  assert.equal(apiCoverageSummary.duplicateExportOccurrences, 4);
+  assert.equal(apiCoverageSummary.signatureCoverage, 927);
+  assert.equal(apiCoverageSummary.plotApiCount, 29);
+  assert.equal(apiCoverageRecords.length, 927);
+  assert.ok(apiCoverageRecords.every((record) => record.signatureCount > 0));
+  assert.ok(apiCoverageRecords.every((record) => record.apiWorkbench === 'available'));
+  assert.ok(apiCoverageRecords.every((record) => ['smokeTested','guided','generic'].includes(record.capability)));
+  assert.ok(apiCoverageRecords.every((record) => ['generated','generic-or-no-positional-arguments'].includes(record.argumentMetadata)));
+  assert.ok(apiCoverageRecords.every((record) => ['generated','lossless-json-fallback'].includes(record.optionMetadata)));
+  assert.equal(apiCoverageRecords.filter((record) => record.area === 'plot').length, 29);
+  assert.ok(apiCoverageRecords.some((record) => record.area === 'plot' && record.name === 'predictionBandData'));
+});

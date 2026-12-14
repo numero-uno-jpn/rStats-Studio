@@ -309,3 +309,19 @@ Remaining JSON shapes: union 58; array/tuple 87; record/map 58; named/opaque 48;
 - K-means uses multivariate kmeans(), dist(), silhouette(), and the engine's setSeed(). UI exposes centers, algorithm, iterMax, nstart and seed. Blank seeds are generated once, persisted to Notebook options, and reused on replay.
 - The cluster scatter chart draws raw selected-variable coordinates, engine-returned cluster labels and engine-returned centroids; the silhouette chart visualizes engine-returned silhouette widths.
 - Push and PR CI both passed full Playwright smoke tests on code HEAD f4447889.
+
+
+## Machine-readable coverage ledger
+
+The application now exposes `src/data/rstats-api-coverage.js` as a machine-readable view of the pinned declaration inventory. It preserves duplicate export occurrences by entry point and records, per method:
+
+- Entry point and package subpath.
+- Extracted overload/signature and positional-parameter counts.
+- Generated argument metadata availability.
+- Generated option-field count (including nested fields), or the lossless JSON fallback.
+- Capability state (`smokeTested`, `guided`, or `generic`).
+- API Workbench availability and the safe Formula interface's argument-dependent status.
+
+The summary reports entry-point, export-occurrence, unique-name, duplicate, signature, metadata, capability, and plot-API counts. CI asserts the pinned baseline (17 entry points, 927 export occurrences, 923 unique names, four duplicate occurrences, 927 signatures, and 29 plot APIs). The existing runtime-parity test imports every entry point and compares its callable runtime exports exactly with the declaration catalogue; it also requires a signature for every callable export.
+
+This is an inventory and access-coverage ledger, not a claim that every method has a dedicated analysis workflow or independently validated options. The status definitions retain that distinction.

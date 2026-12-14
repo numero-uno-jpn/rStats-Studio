@@ -2190,3 +2190,31 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 2. CSV/TSV round-trip境界テストを追加し、欠損・Unicode・引用符・改行・先頭ゼロ・数値精度を確認。
 3. SVG出力のDOM選択・複数チャート・未描画・clip/legend・日本語フォントを検証。PNG/PDFは既存依存とブラウザ標準能力を確認してから追加。
 4. 1単位ごとにテスト・build・E2E・CIを確認し、HANDOFF/PROGRESSを更新。
+
+
+## 2026-12-14 — Phase 1: API coverage ledger and plot API audit
+
+### Completed
+- Revalidated the pinned rStats.js 1.44.0 declaration catalogue: 17 entry points, 927 export occurrences, 923 unique names, four duplicate occurrences.
+- Confirmed the runtime-parity test loads every package entry point, compares callable runtime exports exactly with the catalogue, and requires a generated signature for every callable export.
+- Added `src/data/rstats-api-coverage.js`: one record per entry-point/export occurrence, preserving duplicates and reporting signature/parameter counts, generated argument and nested option metadata, API capability state, API Workbench availability, and Formula limitations.
+- Added CI assertions for the coverage-ledger baseline and all 29 plot APIs.
+- Added `docs/RSTATS_PLOT_API_COVERAGE.md`: 29/29 plot APIs inventoried; 24 have direct dedicated workflow/chart call sites; five remain explicitly API Workbench-only.
+- Added a pointer to the detailed plot coverage table in `docs/RSTATS_API_INVENTORY.md`.
+
+### Plot API gaps
+- `survTableData`: risk-table integration.
+- `labbePlotData`: verify supported binary meta-analysis fit classes.
+- `baujatPlotData`: compare the required fit and layer schema with the current `tests.baujat`-based view.
+- `emmipData`, `emmPlotData`: estimated-marginal-means workflow and uncertainty visualization.
+- Do not count API Workbench access as a dedicated workflow. Do not implement plot statistics in Studio.
+
+### Verification
+- PR run `49205455175` for the previous documentation head passed Node tests, build, and Playwright.
+- Push run `49205450305` had passed Node tests/build and was still executing Playwright at the time of this checkpoint.
+- The new coverage-ledger tests require a fresh push/PR CI run after commit; no pass is claimed for the new code until those runs complete.
+
+### Next
+1. Verify the current push run, including Pages artifact/deployment.
+2. Complete the Phase 1 export/API inventory review and then proceed to Phase 2 API Workbench usability and losslessness.
+3. Preserve the rStats.js 1.44.0 pin, eight locales, browser-local processing, MIT license, draft PR, and no-main-write constraints.
