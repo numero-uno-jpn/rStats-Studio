@@ -89,3 +89,9 @@ Analysis input snapshots include source row names and only the per-cell import m
 - The panel is available in all eight locales and caps row/cell detail lists to avoid rendering an unbounded metadata payload. It is a read-only provenance view; it does not recode data or perform statistical calculations.
 - Playwright import coverage now checks the provenance panel and CSV/TSV exports with source row names. CI for the current head is pending.
 - Binary-format fixture validation, native temporal cell presentation, high-frequency reader controls, and labelled/missing round-trip remain open.
+
+
+## Validation follow-up
+
+- The first CSV/TSV row-name unit test exposed that row-name fields were not passed through the delimiter escaping function. The serializer now applies the same quoting/escaping rules to row names as to ordinary cells (fix commit `ca046d5`).
+- Earlier run `49315155752` failed only the newly added row-name round-trip test (308/309 passed); its paired PR run `49315166306` failed at the same test. Subsequent runs were cancelled when newer commits superseded them. The corrected latest head still requires a complete CI run; no validation claim is made.
