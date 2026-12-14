@@ -2163,3 +2163,30 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - PR workflow **49173220435**：Node tests、production build、Playwright browser smoke tests成功。
 - 中間E2Eで見つかった較正API参照、デモ変数数、追加変数名、ordinal図SVGのstrict locatorを修正し、最終runで全106件成功。
 - PRはDraftのまま維持。mainへのマージは行っていない。
+
+
+## 2026-12-14 — LDA/CA/MDS・回帰可視化の品質ゲート完了と次期計画
+
+### Phase 0 再確認
+- 現行ブランチ `work/vue3-dashboard-foundation`、PR #1はopen/Draft。mainへのマージなし。
+- 最終コードHEAD: `25fcc13b71d199fda58993a129559ddd011b1491`。
+- Push workflow `49173213286`: build job成功、Node tests、production build、dist検査、Playwright browser smoke tests、Pages artifact upload成功。deploy jobも成功。
+- PR workflow `49173220435`: Node tests、production build、dist検査、Playwright browser smoke tests成功。PRイベントのためPages deployはskip。
+- CIの成功を統計手法すべての独立した統計的妥当性証明とは扱わない。
+
+### 直近のチャート統合状況
+- 回帰診断・線形回帰/GLM較正図、順序ロジスティック予測確率図を統合済み。
+- 多変量ではPCA/biplot、階層クラスタ/dendrogram・silhouette、k-means、LDA判別スコア、CA対応マップ・scree、MDS配置図・固有値/GOFを統合済み。
+- 既存ワークフローの推定・検定・距離・座標・予測・平滑化はrStats.jsへ委譲。Observable Plotは描画レイヤー。
+- ただし、rStats.js全plot-data APIとの完全な対応表は未作成。新計画Phase Dで監査する。
+
+### 次期計画
+- `docs/NEXT_QUALITY_PLAN.ja.md` を追加。Phase A: CSV/TSV/SVG/PNG/PDF出力忠実性、Phase B: append-only監査ログ、Phase C: Notebook依存再計算のrace/failure/reload E2E、Phase D: rStats.js plot-data全体とStudioチャートの対応表・不足図を順に実施する。
+- この計画は既存の完了済み分析を再実装せず、成果物・監査・再現性・可視化品質に集中する。
+- rStats.js read-only、Studio独自の統計計算禁止、8言語、MIT/ブラウザ内処理、Draft PR維持の制約を再確認。
+
+### 再開ポイント
+1. Phase A-1: 現在のCSV/JSON/SVG出力実装とテストを調査。
+2. CSV/TSV round-trip境界テストを追加し、欠損・Unicode・引用符・改行・先頭ゼロ・数値精度を確認。
+3. SVG出力のDOM選択・複数チャート・未描画・clip/legend・日本語フォントを検証。PNG/PDFは既存依存とブラウザ標準能力を確認してから追加。
+4. 1単位ごとにテスト・build・E2E・CIを確認し、HANDOFF/PROGRESSを更新。
