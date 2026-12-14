@@ -2605,3 +2605,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Added Playwright coverage to the existing delimited import flow for provenance display and CSV/TSV source-row-name export. The newest commit must be checked for CI before treating this as validated.
 - Latest code changes are on `work/vue3-dashboard-foundation`; continue to preserve PR #1 as Draft and do not merge or write to main.
 - Next tasks: add genuine binary reader fixtures for all supported binary formats, implement native date/time presentation based on rStats.js reader metadata, add common reader GUI controls, and test labelled/missing round trips. Keep all statistical calculations in rStats.js 1.44.0.
+
+
+## CI failure and correction — 2026-12-14
+
+- First row-name export validation exposed an actual CSV quoting defect: source row names bypassed `escapeDelimited`. Fixed in `src/data/csv.js` at commit `ca046d5ed73be5f7bb4091a7814dd6e17dc37d0e`.
+- Push run `49315155752` and PR run `49315166306` failed the new row-name round-trip test only (308 of 309 passed); later runs on intermediate heads were cancelled by newer commits. The corrected latest head has no workflow run/status visible yet. Do not claim CI success; next action is to trigger/observe a full Node/build/Playwright validation.
