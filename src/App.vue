@@ -60,6 +60,8 @@ import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from './ser
 import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEntries } from './services/dataset-audit.js';
 
 const dataset = ref(createSampleDataset());
+const includeSourceRowNames = ref(false);
+const exportRowNamesLabel = computed(() => ({ en:'Include source row names', ja:'元の行名を含める', zh:'包含源行名', ko:'원본 행 이름 포함', es:'Incluir nombres de fila originales', de:'Ursprüngliche Zeilennamen einschließen', fr:'Inclure les noms de lignes d’origine', 'pt-BR':'Incluir nomes originais das linhas' }[locale.value] || 'Include source row names'));
 const datasetHistory = ref({ undo: [], redo: [] });
 const datasetAudit = ref([]);
 const historyPanelOpen = ref(false);
@@ -1183,8 +1185,8 @@ function downloadDelimitedData(lines, filename, mimeType) {
   anchor.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-function exportCsv() { downloadDelimitedData(serializeCsv(dataset.value), 'rstats-studio-data.csv', 'text/csv'); }
-function exportTsv() { downloadDelimitedData(serializeTsv(dataset.value), 'rstats-studio-data.tsv', 'text/tab-separated-values'); }
+function exportCsv() { downloadDelimitedData(serializeCsv(dataset.value, { includeRowNames: includeSourceRowNames.value }), 'rstats-studio-data.csv', 'text/csv'); }
+function exportTsv() { downloadDelimitedData(serializeTsv(dataset.value, { includeRowNames: includeSourceRowNames.value }), 'rstats-studio-data.tsv', 'text/tab-separated-values'); }
 async function importDataFile(event) {
   const file = event.target.files?.[0];
   if (!file) return;
@@ -4148,6 +4150,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
         <label v-if="section==='data'" class="button button-secondary file-button">{{ t('importData') }}<input type="file" accept=".csv,.csv2,.tsv,.tab,.txt,.xlsx,.sas7bdat,.xpt,.sav,.zsav,.por,.dta" @change="importDataFile"></label>
         <button v-if="section==='data'" class="button button-secondary" @click="exportCsv">{{ t('exportCsv') }}</button>
         <button v-if="section==='data'" class="button button-secondary" @click="exportTsv">{{ t('exportTsv') }}</button>
+        <label v-if="section==='data' && dataset.rows.some(row => row.__sourceRowName !== undefined)" class="export-row-names-toggle"><input v-model="includeSourceRowNames" type="checkbox"> {{ exportRowNamesLabel }}</label>
         <button v-if="section==='data'" class="button button-secondary" @click="saveLocal">{{ t('saveLocal') }}</button>
         <button v-if="section==='data'" class="button button-secondary" @click="downloadProject">{{ t('exportProject') }}</button>
         <label v-if="section==='data'" class="button button-secondary file-button">{{ t('importProject') }}<input type="file" accept=".rstatsproj,.json,application/json" @change="importProjectFile"></label>
