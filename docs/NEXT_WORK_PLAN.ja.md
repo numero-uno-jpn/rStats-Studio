@@ -708,3 +708,12 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 
 - coverage testで日本語のmodule key 4件（AIC、I²、network P-score、reader options）が英語のままと判明。
 - GLM、meta-analysis、network meta-analysis、import settingsの各日本語dictionaryを修正。全moduleを含むcoverage testを再実行する。
+
+
+## 2026-12-15 進捗更新 — Phase 7 中国語翻訳coverage修正
+
+- 最新HEAD `d9eee1e0347229db4a73c855ea213ab36aff2ef3` のpush run `49335805945` / PR run `49335824816` は両方 `npm test` で失敗。330件中329件成功、build/Playwrightは未実行。
+- 唯一の失敗は簡体字中国語の5 key（`aic`、`iSquared`、`networkPScore`、`metaBinaryMethodMH`、`metaBinaryMethodPeto`）の未翻訳。ほかのテストは成功。
+- `src/i18n/messages.js` に赤池信息准则、I²异质性统计量、网络P评分、Mantel–Haenszel合并法、Peto合并法を追加。表示文言のみの修正で統計計算には影響しない。
+- 修正commit: `84e29db21db4bb1b2205f2b0d2b7089f33a5cf29`。このHEADのpush/PR両CIでNode tests、API metadata、build、Playwrightを確認してからPhase 7のkeyboard/screen reader、focus/contrast、responsive、performance監査へ進む。
+- rStats.js 1.44.0 read-only。統計計算はすべてrStats.jsに委譲。
