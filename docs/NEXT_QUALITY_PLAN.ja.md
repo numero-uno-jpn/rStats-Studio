@@ -62,3 +62,9 @@ PR #1: Draft維持。mainへのマージ禁止。
 ## 実行手順
 
 Phase Aから順に、小単位で実装・Node tests・build・Playwrightを実施し、各単位の後にPROGRESS.mdとHANDOFF.mdを更新する。CIの失敗を解消するまで次の機能追加を重ねない。必要に応じてこの計画を更新する。
+
+## 現行実装の事前監査メモ（2026-12-14）
+
+- `src/data/csv.js` のparserは、空フィールドだけで構成されるdelimiter付きレコード（例: `,`）も空行として破棄していた。空の観測行が黙って失われるためPhase Aの先行修正対象とした。
+- `src/services/dataset-audit.js` は現在、セル変更のbefore/after値および列追加/削除時の値を監査ログに複製している。PR説明の「監査要約にセル値をコピーしない」という説明とは一致しない。Phase Bではデータプライバシー上の影響を優先して監査ログ仕様・既存プロジェクト互換性・UI説明を修正する。移行時に既存ログをどう扱うか明示し、無断で消去しない。
+- ChartBuilderにはヒストグラム、density、ECDF、Q-Q、ROC、ACF/PACF/CCF、bar、box、scatter、lineがあり、統計由来データはrStats.js plot-dataを利用している。これらは既存機能として再実装せず、Phase Dで宣言APIとの対応と境界ケースを監査する。
