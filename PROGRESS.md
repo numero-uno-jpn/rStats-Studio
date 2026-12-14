@@ -2405,3 +2405,13 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Plot coverage ledger: **29/29 dedicated integrations**. Phase 4 gate closed. Statistical computation remains entirely in rStats.js.
 - Next: Phase 5 import / worksheet / data fidelity audit. Current import UI exposes XLSX sheet selection only; reader options for delimited and statistical formats are not yet exposed. Inspect metadata fidelity for dates, labels, missing tags/user-missing values, row names, factor levels and numeric non-finite values before implementing import settings.
 - Keep PR #1 Draft/unmerged; rStats.js 1.44.0 pinned/read-only.
+
+
+## 2026-12-14 — Phase 5 import fidelity checkpoint
+
+- Reader options are now passed through the import preview for delimited, XLSX and statistical formats. Options are saved as effective settings, including ISO date defaults and the SPSS user-missing default. Reader routing tests cover all 11 supported extensions.
+- Row provenance now survives project save/load, worksheet row synchronization and analysis input snapshots. Source row names and cell-level missing metadata are keyed to stable row IDs/variable IDs. Edits clear only the affected cell annotation; row movement preserves it.
+- SPSS user-missing codes are captured before default normalization; tagged missing values and non-finite numeric tokens retain row-level provenance. Empty text is preserved separately from missing values.
+- Import preview now shows variable labels/names/types/roles, source row-name count and reader warnings. Advanced JSON settings support full rStats.js reader options; invalid-option recovery and semicolon/row-name import are E2E-tested.
+- Push run `49312377998`: 308 Node tests, build, 113 Playwright tests and Pages deploy passed. PR run `49312391344`: Node tests, build and 113 Playwright tests passed.
+- Phase 5 remains open. Next audit targets: binary-format fixtures, visible value-label/missing-tag handling, native date/time display, row-name export, and common GUI controls for high-frequency reader options. Statistical computation remains exclusively in rStats.js.

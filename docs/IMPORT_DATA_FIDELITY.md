@@ -1,0 +1,76 @@
+# Import data fidelity and reader settings
+
+Updated: 2026-12-14  
+Pinned engine: rStats.js 1.44.0
+
+## Reader option routing
+
+The import preview accepts a JSON object with format-specific sections. Each section is passed to the corresponding rStats.js reader; the Excel sheet selector writes into the same options object.
+
+```json
+{
+  "delimited": {
+    "sep": ";",
+    "encoding": "UTF-8",
+    "rowNames": 1
+  },
+  "xlsx": {
+    "sheet": "Data",
+    "dates": "iso"
+  },
+  "statistical": {
+    "dates": "iso",
+    "userNa": false
+  }
+}
+```
+
+Supported extensions and reader routes:
+
+| Extension | rStats.js reader | Option section |
+|---|---|---|
+| CSV | `readCsv` | `delimited` |
+| CSV2 | `readCsv2` | `delimited` |
+| TSV / TAB | `readDelim` | `delimited` |
+| TXT | `readTable` | `delimited` |
+| XLSX | `readXlsx` | `xlsx` |
+| SAS7BDAT | `readSas` | `statistical` |
+| XPT | `readXpt` | `statistical` |
+| SAV / ZSAV | `readSav` | `statistical` |
+| POR | `readPor` | `statistical` |
+| DTA | `readDta` | `statistical` |
+
+The complete reader option surface is available through advanced JSON. The common options do not yet all have dedicated GUI controls.
+
+## Provenance model
+
+- `dataset.importMetadata` stores source filename/format, encoding, sheet, effective reader options, original row names, factor levels, file label and reader/normalization warnings.
+- `variable.source` stores original variable metadata such as source type, label, format and value labels. The original missing-tag vector is retained as `originalMissingTags`.
+- `row.__sourceRowName` stores the original row name on its current row.
+- `row.__importMeta[variableId]` stores row-specific source annotations such as tagged-missing code, user-missing original value and a non-finite numeric token.
+
+Row metadata is associated by stable row ID and variable ID, not by current row/column position. Worksheet sort/move operations preserve it. Editing the annotated cell clears only that cell's annotation; editing another cell does not. New rows do not inherit annotations; deleted rows are removed. Deleting a variable or changing its data type clears its cell annotations.
+
+Analysis input snapshots include source row names and only the per-cell import metadata for variables used by that analysis. Project serialization retains the complete import metadata.
+
+## Missing-value and temporal semantics
+
+- SPSS SAV/ZSAV/POR readers are called internally with `userNa:true` so Studio can inspect user-missing codes. With the user-facing default `userNa:false`, those values become null in the analysis dataset while the original code is retained in row metadata. With `userNa:true`, the code remains in the data and is marked as user-missing.
+- Stata tagged missing values are normalized to null while the tag is retained per row.
+- Non-finite numeric values are normalized to null because the Studio dataset validator requires finite numeric cells; the original token is retained per row and a warning is shown.
+- Empty text values remain `""`, distinct from null. CSV serialization quotes empty strings to preserve that distinction.
+- Date/datetime/time variables retain their source type and format metadata. ISO mode represents them as text with ordinal role; numeric date mode represents numeric reader values as continuous numeric data. Native date/time cell types are not yet implemented.
+
+## Verification
+
+- Unit tests cover all reader routing paths, SPSS user-missing behavior, tagged missing metadata, non-finite numeric handling, temporal mode, empty strings, worksheet row metadata synchronization, analysis snapshots and project serialization.
+- Playwright covers semicolon-delimited import settings, invalid-option recovery, source row names, and local project save.
+- Latest validated code head: `fb401714ee83f012b2d4bf56d4c6d9f3ad7b33c7`; 308 Node tests and 113 Playwright tests passed; production build and Pages deployment passed.
+
+## Remaining work
+
+1. Add real binary fixtures for SAV, ZSAV, POR, DTA, SAS7BDAT, XPT and XLSX to validate reader output and metadata end-to-end.
+2. Expose value labels, tagged missing values and source row names in an accessible provenance inspector and decide how edits affect labels.
+3. Add native date/time presentation and verify numeric date conversions against rStats.js reader metadata.
+4. Add an optional row-name export path and verify import/export round trips for row names, empty text, value labels and missing codes.
+5. Add dedicated GUI controls for high-frequency reader options while retaining advanced JSON for the complete rStats.js option surface.

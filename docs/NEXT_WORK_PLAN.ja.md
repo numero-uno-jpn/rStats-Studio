@@ -544,3 +544,18 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - Push run `49304016826`: Node 292件、本番build、Playwright 113件、Pages artifact/deployすべて成功。PR run `49304028168`: Node、build、Playwright 113件成功（deployはPRのためskip）。
 - 次はPhase 5。まずimport/worksheet/data fidelityを監査する。現状の `rstats-io.js` はdelimited/XLSX/Haven reader optionsを受け取れるが、import UIで指定できるのはXLSXのsheetだけ。日付・日時・時刻型、value labels、user-missing、tagged missing、row names、factor levels、非有限数値の正規化をfixtureで調べ、情報を失わない形式別Import Settingsとpreviewを実装する。
 - rStats.js 1.44.0はread-only、PR #1はDraftのまま未マージ。mainへpushしない。
+
+
+---
+
+## 2026-12-14 進捗更新 — Phase 5 Import fidelity 着手
+
+- 検証対象コードHEAD: `fb401714ee83f012b2d4bf56d4c6d9f3ad7b33c7`
+- Import previewに `delimited` / `xlsx` / `statistical` のrStats.js reader options JSONを追加。Excel sheet選択はJSON設定と統合する。無効なJSON/reader optionsは確認を止め、修正後に再適用できる。実効デフォルト（dates、SPSS userNaを含む）は `importMetadata.options` に保存する。
+- CSV、CSV2、TSV、TXT、XLSX、SAS7BDAT、XPT、SAV、ZSAV、POR、DTAのreader routing testを追加。SPSSは内部的にuserNa=trueで読み込み、既定userNa=falseでは元コードを行メタデータに保存したうえでnull化する。userNa=trueでは値を保持し、user-missingとして記録する。
+- variable.sourceにvariable label/value labels/format/元のmissing tag列を保持。行ごとのmissing tag/user-missing/non-finite値は `__importMeta`、元の行名は `__sourceRowName` に保存。非有限数値は解析データではmissingとし、元トークンとwarningを残す。空文字列とmissingを区別し、CSVでは空文字列をquoted emptyとして出力する。
+- Worksheetはstable `__rowId` で既存行メタデータをmergeする。行の移動・別セル編集では保持し、注釈対象セルの編集時のみ当該セルの注釈を消す。行追加で注釈を継承せず、行削除で除去する。列削除/型変更時も当該列の注釈を除去。Analysis snapshotとProject save/loadにも行メタデータを保持する。
+- Import previewに変数ラベル・元名・型・尺度、reader warning、元行名数を表示。semicolon CSV、rowNames、invalid optionsからの復帰、local project保存をE2Eで検証。
+- Push run `49312377998`: Node 308件、build、Playwright 113件、Pages deploy成功。PR run `49312391344`: Node、build、Playwright 113件成功。
+- Phase 5は未完了。次の監査項目: SAV/ZSAV/POR/DTA/SAS7BDAT/XPT/XLSX実ファイルfixture、value labels/missing tags/source row namesの画面上での確認・利用、date/timeの表示、row names export、頻用reader optionsのGUI controls、labelled/missing値のround-trip。
+- rStats.js 1.44.0はread-only。PR #1はDraftのまま未マージ。mainへpushしない。
