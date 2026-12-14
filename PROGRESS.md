@@ -2526,3 +2526,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - [x] Push run `49329084652` and PR run `49329107421`: each passed 313 Node tests, production build and 117 Playwright E2E tests; push run also deployed GitHub Pages successfully.
 - Phase 5 gate passed. Proceed to Phase 6 — Notebook / project / reproducibility.
 - rStats.js remains pinned at 1.44.0 and read-only; all statistical calculations remain delegated to it.
+
+
+## 2026-12-15 — Phase 6 reproducibility hardening in progress
+
+- Baseline audit found Notebook editing/duplication/reorder, option snapshot/restore, dependency-aware stale marking, execution guards, fixed-result snapshots/comparison, interrupted-run recovery, bounded undo/redo and metadata-only audit log already implemented and covered by E2E.
+- Added project manifest and canonical FNV-1a-64 corruption checksum. Parser validates checksum and manifest counts; legacy schema-v1 files without these optional fields remain readable. This is corruption detection only, not a cryptographic signature.
+- Added focused unit coverage for Notebook state/options/guards/reload recovery, dependency invalidation, bounded grouped history, privacy-preserving audit events, and project integrity/legacy compatibility.
+- Added E2E coverage for localStorage quota failure preserving the prior saved project.
+- [ ] New Phase 6 tests require full CI; then inspect remaining reproducibility gaps and close the Phase 6 gate.

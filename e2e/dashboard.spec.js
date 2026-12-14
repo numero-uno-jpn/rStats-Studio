@@ -2708,3 +2708,26 @@ test('SPSS user-missing option retains the source code and provenance', async ({
     .toMatchObject({ userMissing: true, userMissingValue: 99 });
   expect(project.dataset.importMetadata.options.statistical.userNa).toBe(true);
 });
+
+
+test('local project save reports storage quota failures without overwriting the saved project', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Save locally' }).click();
+  const original = await page.evaluate(() => localStorage.getItem('rStatsStudioProject'));
+  expect(original).toBeTruthy();
+
+  await page.evaluate(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'rStatsStudioProject') throw new DOMException('Quota exceeded', 'QuotaExceededError');
+      return originalSetItem.call(this, key, value);
+    };
+  });
+  const alertPromise = page.waitForEvent('dialog');
+  await page.getByRole('button', { name: 'Save locally' }).click();
+  const alert = await alertPromise;
+  expect(alert.message()).toContain('Local storage is full or unavailable.');
+  await alert.accept();
+  expect(await page.evaluate(() => localStorage.getItem('rStatsStudioProject'))).toBe(original);
+});

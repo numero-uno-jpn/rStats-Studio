@@ -670,3 +670,12 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - Push run `49329084652` とPR run `49329107421` は両方成功。各313 Node tests、production build、117 Playwright E2E tests。push runはGitHub Pages deployも成功。
 - 次はPhase 6 Notebook / project / reproducibility。保存→再読込→編集→再実行、依存関係/revision guard、Undo/Redo/履歴/監査ログの分離、project schema/migration/integrity/quota/error handlingを監査する。
 - rStats.js 1.44.0 read-only。統計計算はすべてrStats.jsに委譲。mainへのpush、PR mergeは禁止。
+
+
+## 2026-12-15 進捗更新 — Phase 6 reproducibility hardening
+
+- Notebook block編集/複製/並べ替え、option snapshot/restore、依存関係によるstale判定、execution/revision guard、fixed resultとengine version比較、reload時のinterrupted execution recoveryは既存実装とE2Eを確認済み。
+- Undo/Redoは30件上限、監査ログは5000件上限で別管理。新規audit eventはcell値を保存しないmetadata-only policy。
+- Project schema v1にmanifestとcanonical JSONのFNV-1a-64 checksumを追加。manifest件数とchecksumをparse時に検証し、旧schema-v1（manifest/checksumなし）との後方互換を維持。
+- checksumは偶発的破損検出用であり、暗号学的署名・真正性保証・暗号化ではない。
+- Notebook/history/dependency/audit/project integrityのunit testsとlocalStorage quota failure E2Eを追加。新規CIで検証する。

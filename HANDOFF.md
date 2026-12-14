@@ -2689,3 +2689,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Coverage includes CSV/CSV2/TSV/TXT, XLSX and real SAV/ZSAV/POR/DTA/SAS7BDAT/XPT fixtures; row names, value labels, user-missing codes, DTA tagged missing `.a`, ISO temporal display, import settings, provenance and project metadata persistence.
 - Next phase: audit Phase 6 Notebook/project/reproducibility against the plan. Prioritize save/reload/edit/replay, dependency and revision guards, data-history/undo/redo/audit separation, project schema/migration/integrity/quota/error handling, and preservation of fixed results/engine-version comparisons.
 - Do not modify rStats.js, push main, or merge PR #1. Statistical calculations remain exclusively in rStats.js 1.44.0.
+
+
+## Phase 6 checkpoint — project integrity and state-service tests
+
+- Core Notebook and data-history features are already present: editable/duplicable/reorderable blocks; option snapshots; dependency-aware stale marking; revision/execution guards; fixed results and engine-version comparisons; interrupted execution recovery; bounded undo/redo; separate metadata-only audit log.
+- This change adds project manifest/checksum, compatibility tests for old schema-v1 files, focused unit tests for Notebook/history/dependency/audit state services, and a browser test for localStorage quota failure preserving the prior project.
+- Integrity is FNV-1a-64 over canonical JSON for accidental-corruption detection only; it is not cryptographic protection.
+- Current branch: `work/vue3-dashboard-foundation`; PR #1 remains Draft/open/unmerged; main untouched. Run both push and PR CI and fix failures before proceeding.

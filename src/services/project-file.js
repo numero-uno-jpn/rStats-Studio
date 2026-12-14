@@ -7,6 +7,51 @@ function cloneJson(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+function stableStringify(value) {
+  if (Array.isArray(value)) return '[' + value.map((item) => item === undefined ? 'null' : stableStringify(item)).join(',') + ']';
+  if (value && typeof value === 'object') {
+    const keys = Object.keys(value).filter((key) => value[key] !== undefined).sort();
+    return '{' + keys.map((key) => JSON.stringify(key) + ':' + stableStringify(value[key])).join(',') + '}';
+  }
+  return JSON.stringify(value);
+}
+
+// FNV-1a is an accidental-corruption checksum, not a cryptographic signature.
+function projectChecksum(project) {
+  const payload = Object.fromEntries(Object.entries(project).filter(([key]) => key !== 'integrity'));
+  const bytes = new TextEncoder().encode(stableStringify(payload));
+  let hash = 0xcbf29ce484222325n;
+  for (const byte of bytes) {
+    hash ^= BigInt(byte);
+    hash = BigInt.asUintN(64, hash * 0x100000001b3n);
+  }
+  return hash.toString(16).padStart(16, '0');
+}
+
+function assertProjectManifest(project) {
+  if (project.manifest === undefined) return;
+  const manifest = project.manifest;
+  if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
+    throw new TypeError('Project manifest is malformed.');
+  }
+  const expected = {
+    schemaVersion: project.schemaVersion,
+    datasetId: project.dataset.id ?? null,
+    datasetRevision: project.dataset.revision ?? null,
+    rowCount: project.dataset.rows.length,
+    variableCount: project.dataset.variables.length,
+    notebookBlockCount: project.notebook.length,
+    createdAt: project.exportedAt,
+  };
+  for (const [key, value] of Object.entries(expected)) {
+    if (manifest[key] !== value) throw new TypeError(`Project manifest mismatch: ${key}.`);
+  }
+  if (!Array.isArray(manifest.engineNames) || !Array.isArray(manifest.engineVersions)
+    || [...manifest.engineNames, ...manifest.engineVersions].some((value) => typeof value !== 'string')) {
+    throw new TypeError('Project manifest engine list is malformed.');
+  }
+}
+
 function assertDataset(dataset) {
   if (!dataset || typeof dataset !== 'object' || Array.isArray(dataset)) {
     throw new TypeError('Project dataset must be an object.');
@@ -77,7 +122,9 @@ export function createProjectSnapshot(dataset, notebook = [], {
   }
   assertDatasetAudit(datasetAudit);
   if (typeof locale !== 'string' || !locale) throw new TypeError('Project locale must be a non-empty string.');
-  return {
+  const engineNames = [...new Set(notebook.map((block) => block?.engineName).filter((value) => typeof value === 'string' && value))].sort();
+  const engineVersions = [...new Set(notebook.map((block) => block?.engineVersion).filter((value) => typeof value === 'string' && value))].sort();
+  const project = {
     format: PROJECT_FORMAT,
     schemaVersion: PROJECT_SCHEMA_VERSION,
     exportedAt,
@@ -87,7 +134,20 @@ export function createProjectSnapshot(dataset, notebook = [], {
     notebook: cloneJson(notebook),
     datasetHistory: cloneJson(datasetHistory),
     datasetAudit: cloneJson(datasetAudit),
+    manifest: {
+      schemaVersion: PROJECT_SCHEMA_VERSION,
+      createdAt: exportedAt,
+      datasetId: dataset.id ?? null,
+      datasetRevision: dataset.revision ?? null,
+      rowCount: dataset.rows.length,
+      variableCount: dataset.variables.length,
+      notebookBlockCount: notebook.length,
+      engineNames,
+      engineVersions,
+    },
   };
+  project.integrity = { algorithm: 'fnv1a-64', checksum: projectChecksum(project) };
+  return project;
 }
 
 function migrateLegacyProject(value) {
@@ -128,12 +188,20 @@ export function parseProjectSnapshot(value) {
     if (value.schemaVersion !== PROJECT_SCHEMA_VERSION) {
       throw new RangeError(`No migration is available from project schema version ${value.schemaVersion}.`);
     }
+    if (value.integrity !== undefined) {
+      if (!value.integrity || value.integrity.algorithm !== 'fnv1a-64'
+        || typeof value.integrity.checksum !== 'string'
+        || projectChecksum(value) !== value.integrity.checksum) {
+        throw new TypeError('Project integrity check failed.');
+      }
+    }
     project = cloneJson(value);
   } else {
     project = migrateLegacyProject(value);
   }
   assertDataset(project.dataset);
   if (!Array.isArray(project.notebook)) throw new TypeError('Project notebook must be an array.');
+  assertProjectManifest(project);
   if (!project.datasetHistory) project.datasetHistory = { undo: [], redo: [] };
   if (!project.datasetAudit) project.datasetAudit = [];
   if (!Array.isArray(project.datasetHistory.undo) || !Array.isArray(project.datasetHistory.redo)) {
