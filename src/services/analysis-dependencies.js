@@ -11,14 +11,43 @@ const knownSections = new Map([
   ['ttests', (options) => requiredColumns(options,
     ['outcomeVariable', options.ttestMode === 'independent' ? 'groupVariable' : 'pairedVariable'])],
   ['correlation', (options) => requiredColumns(options, ['outcomeVariable', 'predictorVariable'])],
-  ['regression', (options) => options.regressionModelType === 'ordinal'
-    ? (String(options.ordinalFormula || '').trim() ? null : [options.ordinalResponseVariable, ...(options.ordinalPredictorVariables || []), ...(options.ordinalWeights ? [options.ordinalWeights] : []), ...(options.ordinalOffset ? [options.ordinalOffset] : []), ...(options.ordinalPlotVariable ? [options.ordinalPlotVariable] : [])])
-    : requiredColumns(options, ['outcomeVariable', 'predictorVariable'])],
-  ['multivariate', (options) => options.multivariateMethod === 'manova'
-    ? [...(options.multivariateResponses || []), ...(options.multivariatePredictors || [])]
-    : Array.isArray(options.multivariateVariables) && options.multivariateVariables.length
-      ? [...options.multivariateVariables, ...(options.multivariateLabelVariable ? [options.multivariateLabelVariable] : [])]
-      : null],
+  ['regression', (options) => {
+    if (String(options.regressionFormula || '').trim()) return null;
+    if (options.regressionModelType === 'ordinal') {
+      const predictors = Array.isArray(options.ordinalPredictorVariables) ? options.ordinalPredictorVariables : [];
+      if (!options.ordinalResponseVariable || !predictors.length || String(options.ordinalFormula || '').trim()) return null;
+      return [
+        options.ordinalResponseVariable,
+        ...predictors,
+        ...(options.ordinalWeights ? [options.ordinalWeights] : []),
+        ...(options.ordinalOffset ? [options.ordinalOffset] : []),
+        ...(options.ordinalPlotVariable ? [options.ordinalPlotVariable] : []),
+      ];
+    }
+    return requiredColumns(options, ['outcomeVariable', 'predictorVariable'], ['regressionWeights']);
+  }],
+  ['multivariate', (options) => {
+    if (options.multivariateMethod === 'manova') {
+      const responses = Array.isArray(options.multivariateResponses) ? options.multivariateResponses : [];
+      const predictors = Array.isArray(options.multivariatePredictors) ? options.multivariatePredictors : [];
+      return responses.length && predictors.length ? [...responses, ...predictors] : null;
+    }
+    if (options.multivariateMethod === 'lda') {
+      const predictors = Array.isArray(options.multivariateLdaPredictors) ? options.multivariateLdaPredictors : [];
+      return options.multivariateLdaGrouping && predictors.length
+        ? [options.multivariateLdaGrouping, ...predictors]
+        : null;
+    }
+    if (options.multivariateMethod === 'ca') {
+      return requiredColumns(options, ['multivariateCaRows', 'multivariateCaColumns']);
+    }
+    if (['pca', 'cluster', 'kmeans', 'mds'].includes(options.multivariateMethod)) {
+      return Array.isArray(options.multivariateVariables) && options.multivariateVariables.length
+        ? [...options.multivariateVariables, ...(options.multivariateLabelVariable ? [options.multivariateLabelVariable] : [])]
+        : null;
+    }
+    return null;
+  }],
   ['meta', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'], ['metaStudyVariable'])],
   ['meta-regression', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable', 'metaModeratorVariable'], ['metaStudyVariable'])],
   ['meta-subgroup', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable', 'metaSubgroupVariable'], ['metaStudyVariable'])],
@@ -37,7 +66,7 @@ const knownSections = new Map([
   }],
   ['network-meta', (options) => requiredColumns(options,
     ['metaEffectVariable', 'metaSeVariable', 'networkTreatment1Variable', 'networkTreatment2Variable'], ['metaStudyVariable'])],
-  ['survival', (options) => requiredColumns(options, ['survivalTimeVariable', 'survivalStatusVariable'], ['survivalGroupVariable'])],
+  ['survival', (options) => requiredColumns(options, ['survivalTimeVariable', 'survivalStatusVariable'], ['survivalGroupVariable', 'survivalStartVariable', 'survivalIdVariable', 'survivalWeightsVariable'])],
 ]);
 
 const rowOrderSensitiveSections = new Set([
@@ -86,7 +115,7 @@ export function createAnalysisDependencies({
     rowOrderSensitive: wide ? true : Boolean(orderSensitive),
     schemaSensitive: wide ? true : Boolean(schemaSensitive),
     datasetWide: wide,
-    dependencyVersion: 1,
+    dependencyVersion: 2,
   };
 }
 
@@ -176,7 +205,7 @@ export function diffVariableMetadata(beforeVariables, afterVariables) {
 export function isAnalysisAffected(dependencies, change, datasetId = null) {
   if (!dependencies || !change || change.unknown) return true;
   if (datasetId && dependencies.datasetId && datasetId !== dependencies.datasetId) return true;
-  if (dependencies.datasetWide || dependencies.dependencyVersion !== 1) return true;
+  if (dependencies.datasetWide || dependencies.dependencyVersion !== 2) return true;
   if (change.schemaChanged && dependencies.schemaSensitive) return true;
   if (change.columnOrderChanged && dependencies.schemaSensitive) return true;
   if (change.rowSetChanged && dependencies.rowSetSensitive) return true;
