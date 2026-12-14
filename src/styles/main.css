@@ -286,3 +286,13 @@
   .heading-actions { gap: 6px; }
   .heading-actions .button { padding: 7px 9px; font-size: 11px; }
 }
+
+
+/* Keep the worksheet's wide grid inside its own horizontal scroll area on phones. */
+@media (max-width: 720px) {
+  .main-column { overflow-x: clip; }
+  .content-grid, .workspace-card, .worksheet-shell, .worksheet-host { min-width: 0; max-width: 100%; }
+  .worksheet-shell { overflow-x: auto; overscroll-behavior-x: contain; }
+  .worksheet-host .jss_container { max-width: 100%; }
+  .worksheet-host .jss_content { max-width: 100%; }
+}

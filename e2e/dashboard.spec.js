@@ -196,7 +196,7 @@ test('locale selector changes the interface language and mobile navigation opens
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.mobile-menu')).toBeVisible();
   const menuButton = page.locator('.mobile-menu');
-  const navigation = page.getByRole('navigation');
+  const navigation = page.locator('#primary-navigation');
   await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
   await expect(menuButton).toHaveAttribute('aria-controls', 'primary-navigation');
   await expect(navigation).toBeVisible();
@@ -207,7 +207,7 @@ test('locale selector changes the interface language and mobile navigation opens
   await expect(page.locator('.sidebar')).toHaveClass(/sidebar-open/);
   await expect(page.locator('.sidebar .nav-item').first()).toBeFocused();
   await page.keyboard.press('Shift+Tab');
-  await expect(page.locator('.sidebar .nav-item').last()).toBeFocused();
+  await expect(navigation.locator('button').last()).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.locator('.sidebar .nav-item').first()).toBeFocused();
   await page.keyboard.press('Escape');
@@ -2783,15 +2783,20 @@ test('320px viewport keeps the data workspace within the screen width', async ({
     viewport: document.documentElement.clientWidth,
     document: document.documentElement.scrollWidth,
     body: document.body.scrollWidth,
+    overflowing: [...document.querySelectorAll('body *')].map((element) => {
+      const rect = element.getBoundingClientRect();
+      return { tag: element.tagName, className: typeof element.className === 'string' ? element.className : '', left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width), scrollWidth: element.scrollWidth };
+    }).filter((item) => item.right > window.innerWidth + 1 && item.width > 0).sort((a, b) => b.right - a.right).slice(0, 8),
   }));
-  expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
-  expect(dimensions.body).toBeLessThanOrEqual(dimensions.viewport);
+  expect(dimensions.document, JSON.stringify(dimensions.overflowing)).toBeLessThanOrEqual(dimensions.viewport);
+  expect(dimensions.body, JSON.stringify(dimensions.overflowing)).toBeLessThanOrEqual(dimensions.viewport);
 });
 
 
 test('mobile Notebook drawer manages focus and closes with Escape', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/rStats-Studio/');
+  await page.locator('.mobile-menu').click();
   await page.getByRole('searchbox').fill('T-tests');
   await page.locator('.sidebar .analysis-method').first().click();
   await page.getByRole('button', { name: /Run analysis/ }).click();

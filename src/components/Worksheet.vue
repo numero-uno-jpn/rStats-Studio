@@ -1,5 +1,5 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { jspreadsheetDictionaries } from '../i18n/jspreadsheet.js';
 import { mergeWorksheetRows } from '../services/worksheet-sync.js';
 import { formatTemporalValue } from '../services/temporal-display.js';
@@ -7,6 +7,16 @@ import 'jsuites/dist/jsuites.css';
 import 'jspreadsheet-ce/dist/jspreadsheet.css';
 
 const props = defineProps({ dataset: { type: Object, required: true }, locale: { type: String, default: 'en' } });
+const worksheetRegionLabel = computed(() => ({
+  en: 'Editable research data worksheet',
+  ja: '編集可能な研究データワークシート',
+  zh: '可编辑的研究数据工作表',
+  ko: '편집 가능한 연구 데이터 워크시트',
+  es: 'Hoja de datos de investigación editable',
+  de: 'Bearbeitbares Forschungsdaten-Arbeitsblatt',
+  fr: 'Feuille de données de recherche modifiable',
+  'pt-BR': 'Planilha de dados de pesquisa editável',
+}[props.locale] || 'Editable research data worksheet'));
 const emit = defineEmits(['change', 'select-variable', 'select-range', 'reorder-variables']);
 const host = ref(null);
 let jspreadsheet = null;
@@ -157,6 +167,6 @@ defineExpose({ insertRow });
 
 <template>
   <div class="worksheet-shell">
-    <div ref="host" class="worksheet-host" aria-label="Editable research data worksheet"></div>
+    <div ref="host" class="worksheet-host" role="region" :aria-label="worksheetRegionLabel"></div>
   </div>
 </template>
