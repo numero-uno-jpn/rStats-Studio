@@ -81,3 +81,11 @@ Analysis input snapshots include source row names and only the per-cell import m
 - CSV and TSV serializers accept `{ includeRowNames: true }` and emit a leading, empty-header column containing each row's preserved `__sourceRowName`. Rows without a source name emit an empty field. The default remains backward-compatible and omits the extra column.
 - The data toolbar exposes a localized checkbox only when imported source row names exist. Both CSV and TSV exports use the same selection.
 - Unit coverage verifies commas/quoting, missing row names, both delimiters, and default output compatibility. Native date/time cells, visible value-label/missing-tag inspector, binary reader fixtures and format-specific settings remain outstanding.
+
+
+## Provenance inspector checkpoint
+
+- The variable inspector now exposes source variable name/type/format, value-label metadata, distinct original tagged-missing codes, cell-level import annotations (including user-missing and non-finite source values), and a bounded preview of original row names.
+- The panel is available in all eight locales and caps row/cell detail lists to avoid rendering an unbounded metadata payload. It is a read-only provenance view; it does not recode data or perform statistical calculations.
+- Playwright import coverage now checks the provenance panel and CSV/TSV exports with source row names. CI for the current head is pending.
+- Binary-format fixture validation, native temporal cell presentation, high-frequency reader controls, and labelled/missing round-trip remain open.
