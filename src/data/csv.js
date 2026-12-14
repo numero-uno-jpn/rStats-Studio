@@ -100,6 +100,7 @@ export function parseCsv(input, delimiter) {
   });
   if (new Set(names).size !== names.length) throw new Error('Column names must be unique.');
   const dataRows = names.length === 1 ? rows : rows.filter((record) => !record.physicallyBlank);
+  if (!dataRows.length) throw new Error('CSV requires a header and at least one data row.');
 
   const variables = names.map((name, column) => {
     const values = dataRows.map((cells) => cells[column] ?? { value: '', quoted: false });
