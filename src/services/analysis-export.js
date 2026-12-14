@@ -8,7 +8,7 @@ function validStoredInputSnapshot(record) {
     && Array.isArray(snapshot.dataset.variables)
     && snapshot.dataset.variables.length > 0
     && Array.isArray(snapshot.dataset.rows)
-    && snapshot.dependencies?.dependencyVersion === 1);
+    && snapshot.dependencies?.dependencyVersion === 2);
 }
 
 export function createAnalysisExport(record, dataset, { exportedAt = new Date().toISOString() } = {}) {
@@ -34,7 +34,7 @@ export function createAnalysisExport(record, dataset, { exportedAt = new Date().
     const sameDataset = Boolean(record.datasetId && dataset.id === record.datasetId);
     if (!sameDataset) reason = 'dataset-mismatch';
     else if (record.status !== 'latest') reason = 'analysis-not-current';
-    else if (!dependencies || dependencies.dependencyVersion !== 1) reason = 'dependency-metadata-unavailable';
+    else if (!dependencies || dependencies.dependencyVersion !== 2) reason = 'dependency-metadata-unavailable';
     else if (record.fixed && dataset.revision !== record.resultRevision) reason = 'fixed-analysis-input-not-current';
     else if (!dependencies.rowSetSensitive && dataset.revision !== record.inputRevision) reason = 'row-set-equivalence-not-proven';
 
