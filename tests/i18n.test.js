@@ -44,11 +44,16 @@ test('all eight rStats.js locales have the required Studio UI translations', () 
 });
 
 test('all base UI messages are translated or explicitly marked as locale-invariant in every locale', () => {
+  const failures = supportedLocales.flatMap((locale) => {
+    const coverage = getLocaleTranslationCoverage(locale.code);
+    return coverage.missingKeys.length
+      ? [locale.code + ' has untranslated keys: ' + coverage.missingKeys.join(', ')]
+      : [];
+  });
+  assert.deepEqual(failures, []);
   for (const locale of supportedLocales) {
     const coverage = getLocaleTranslationCoverage(locale.code);
-    assert.equal(coverage.missingKeys.length, 0,
-      locale.code + ' has untranslated keys: ' + coverage.missingKeys.join(', '));
-    assert.equal(coverage.translated, coverage.total);
+    assert.equal(coverage.translated, coverage.total, locale.code);
   }
 });
 

@@ -744,3 +744,10 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 
 - `72da41dfb5c11d3b3a50d7c139a8114b53eb8b5a` のCIはzh/ko/esを通過し、ドイツ語の5 key（`text`、`term`、`qualityControlCapabilityIndex`、`etsOptional`、`multivariateClusterLabel`）を検出。
 - ドイツ語で標準的なText/Term/Optionalは共有用語として明示し、工程能力指数とクラスタラベルにドイツ語訳を追加。Phase 7 Gateを閉じる前に全CIを再実行し、残りlocaleも確認する。
+
+
+## 2026-12-15 進捗更新 — locale coverage testを全言語一括診断
+
+- ドイツ語のText/Term/Optionalは共有用語として明示し、工程能力指数とクラスタラベルを翻訳。
+- locale coverage testを変更し、最初の失敗localeで停止せず、全localeの未翻訳keyを一度に列挙するようにした。残り翻訳項目の把握とCI反復回数を減らす。
+- 次のcurrent-head CIを、翻訳とナビゲーションアクセシビリティ変更を含む正式な検証とする。

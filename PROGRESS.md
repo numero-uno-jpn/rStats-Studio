@@ -2603,3 +2603,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 - CI on `72da41dfb5c11d3b3a50d7c139a8114b53eb8b5a` passed the zh/ko/es coverage checks and identified five German keys: `text`, `term`, `qualityControlCapabilityIndex`, `etsOptional`, `multivariateClusterLabel`.
 - Marked the German-standard cognates Text/Term/Optional as explicit shared terminology and added German translations for process capability index and cluster label. Full CI must be rerun; further locale findings will be handled before Phase 7 gate closure.
+
+
+## 2026-12-15 — Phase 7 locale audit test aggregation
+
+- German locale findings were addressed: Text/Term/Optional are documented shared cognates; process capability index and cluster label now have German translations.
+- Improved the locale coverage test to report missing keys for every locale in one run instead of stopping at the first failing locale. This reduces CI iteration and exposes the complete remaining translation backlog.
+- The next current-head CI run is the authoritative gate for the accumulated localization and navigation-accessibility changes.
