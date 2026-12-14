@@ -79,3 +79,42 @@ export function isNotebookExecutionCurrent(start, current) {
     && start.datasetRevision === current.datasetRevision
     && start.specRevision === current.specRevision;
 }
+
+
+export function isNotebookBackgroundExecutionCurrent(start, current) {
+  return Boolean(start && current)
+    && start.executionId === current.executionId
+    && start.recordId === current.recordId
+    && current.status === 'running';
+}
+
+export function normalizeNotebookBlocksOnLoad(blocks, {
+  datasetId,
+  revision,
+  dependencyVersion = 2,
+} = {}) {
+  if (!Array.isArray(blocks)) return [];
+  return blocks.map((block) => {
+    const sameDataset = block.datasetId === datasetId;
+    const interrupted = block.status === 'running';
+    const currentDependencies = block.dependencies?.dependencyVersion === dependencyVersion;
+    const outdatedDependencies = !block.fixed && !currentDependencies;
+    if (!interrupted && !outdatedDependencies) return block;
+
+    const canRestorePreviousLatest = interrupted
+      && block.statusBeforeRun === 'latest'
+      && sameDataset
+      && block.revision === revision
+      && (block.fixed || currentDependencies);
+    if (canRestorePreviousLatest) {
+      return { ...block, status: 'latest', statusBeforeRun: null, errorMessage: null, staleRevision: null };
+    }
+    return {
+      ...block,
+      status: 'stale',
+      statusBeforeRun: null,
+      errorMessage: null,
+      staleRevision: sameDataset ? revision : (block.staleRevision ?? null),
+    };
+  });
+}
