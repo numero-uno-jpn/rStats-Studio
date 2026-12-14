@@ -55,6 +55,8 @@ test('emmPlotData accepts an estimated-marginal-means grid', () => {
   const plot = emmPlotData(grid);
   assert.equal(plot.layers.means.length, 3);
   assert.ok(plot.layers.means.every((row) => Number.isFinite(row['the.emmean'])));
+  assert.deepEqual(plot.layers.means.map((row) => row['the.emmean']), [6, 7.5, 10.5]);
+  assert.ok(plot.layers.means.every((row) => Number.isFinite(row['lower.CL']) && Number.isFinite(row['upper.CL'])));
 });
 
 
