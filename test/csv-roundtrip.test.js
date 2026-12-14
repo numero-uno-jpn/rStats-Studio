@@ -26,6 +26,27 @@ test('CSV export and import preserve quoted delimiters, quotes, and embedded CRL
   assert.equal(restored.rows[1].score, -0.5);
 });
 
+test('CSV and TSV export optionally preserve source row names as the first column', () => {
+  const dataset = {
+    variables: [{ id: 'v1', name: 'score', type: 'number' }],
+    rows: [
+      { __rowId: 'internal-1', __sourceRowName: 'case-A', score: 2.5 },
+      { __rowId: 'internal-2', __sourceRowName: 'case,B', score: 4 },
+      { __rowId: 'internal-3', score: 6 },
+    ],
+  };
+  for (const [serialize, delimiter] of [[serializeCsv, ','], [serializeTsv, '\t']]) {
+    const text = serialize(dataset, { includeRowNames: true }).join('\r\n');
+    const restored = parseCsv(text, delimiter);
+    assert.equal(restored.variables.length, 2);
+    assert.equal(restored.rows[0]['Variable 1'], 'case-A');
+    assert.equal(restored.rows[0].score, 2.5);
+    assert.equal(restored.rows[1]['Variable 1'], 'case,B');
+    assert.equal(restored.rows[2]['Variable 1'], null);
+  }
+  assert.equal(serializeCsv(dataset).length, dataset.rows.length + 1);
+});
+
 test('CSV parser preserves observations whose fields are all empty', () => {
   const restored = parseCsv('subject_id,score\r\n001,\r\n002,\r\n003,4.5');
   assert.equal(restored.rows.length, 3);
