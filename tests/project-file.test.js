@@ -131,3 +131,23 @@ test('legacy project migration initializes an empty dataset audit log', () => {
   const restored = parseProjectSnapshot({ ...dataset, notebook: [] });
   assert.deepEqual(restored.datasetAudit, []);
 });
+
+
+test('project round-trip preserves value-free v2 audit events alongside legacy value-bearing entries', () => {
+  const legacy = {
+    id: 'legacy-audit', action: 'edit', timestamp: 100, datasetId: dataset.id,
+    totalChanges: 1, truncated: false,
+    changes: [{ type: 'cell', rowId: 'row-1', variableId: 'age', before: 41, after: 42 }],
+  };
+  const current = {
+    schemaVersion: 2, valuePolicy: 'metadata-only',
+    id: 'audit-v2', action: 'edit', timestamp: 200, datasetId: dataset.id,
+    fromRevision: 7, toRevision: 8, totalChanges: 3, truncated: false,
+    changes: [{ type: 'cell-changes', count: 3, affectedRowCount: 2, affectedColumnCount: 1 }],
+  };
+  const restored = parseProjectSnapshot(createProjectSnapshot(dataset, [], { datasetAudit: [legacy, current] }));
+  assert.deepEqual(restored.datasetAudit, [legacy, current]);
+  assert.equal(restored.datasetAudit[0].changes[0].after, 42);
+  assert.equal(restored.datasetAudit[1].valuePolicy, 'metadata-only');
+  assert.equal(JSON.stringify(restored.datasetAudit[1]).includes('42'), false);
+});
