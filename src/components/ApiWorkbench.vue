@@ -34,6 +34,7 @@ const search = ref('');
 const selectedArea = ref('descriptive');
 const selectedMethod = ref('mean');
 const selectedOverloadIndex = ref(0);
+const formulaGuiContext = ref(null);
 const mode = ref('gui');
 const argumentRows = ref([]);
 const optionsText = ref('{}');
@@ -125,8 +126,7 @@ function createArgumentRows(methodName, overloadIndex = selectedOverloadIndex.va
 
 function changeOverload(value) {
   const index = Number(value);
-  const signatureCount = selectedSignature.value?.signatures?.length || 0;
-  if (!Number.isInteger(index) || index < 0 || index >= signatureCount) return;
+  if (!Number.isInteger(index) || index < 0) return;
   selectedOverloadIndex.value = index;
   argumentRows.value = createArgumentRows(selectedMethod.value, index);
 }
@@ -599,7 +599,7 @@ function inferOverloadIndex(area, name, nodes) {
   return scored[0]?.index ?? 0;
 }
 
-function syncFormulaToGui() {
+function syncFormulaToGui(preferredGuiContext = null) {
   const ast = parseApiCall(formulaText.value);
   const resolved = resolveApiFunction(ast.name, selectedArea.value);
   if (!resolved) throw new Error('Unknown rStats.js function: ' + ast.name);
@@ -610,7 +610,13 @@ function syncFormulaToGui() {
   if (nodes.length && nodes[nodes.length - 1].type === 'object' && isPlainValueNode(nodes[nodes.length - 1])) {
     optionsText.value = astToSource(nodes.pop());
   }
-  selectedOverloadIndex.value = inferOverloadIndex(resolved.area, resolved.functionName, nodes);
+  const preserveOverload = preferredGuiContext
+    && preferredGuiContext.area === resolved.area
+    && preferredGuiContext.method === resolved.functionName
+    && preferredGuiContext.formula === formulaText.value;
+  selectedOverloadIndex.value = preserveOverload
+    ? preferredGuiContext.overloadIndex
+    : inferOverloadIndex(resolved.area, resolved.functionName, nodes);
   syncOptionRowsFromText();
   const schema = getArgumentRowsSchema(resolved.functionName, resolved.area, selectedOverloadIndex.value);
   const rows = [];
@@ -649,16 +655,25 @@ function syncFormulaToGui() {
 function setMode(nextMode) {
   error.value = '';
   if (nextMode === 'formula') {
-    try { formulaText.value = buildFormulaFromGui(); }
-    catch (modeError) { error.value = modeError?.message || String(modeError); return; }
+    try {
+      formulaText.value = buildFormulaFromGui();
+      formulaGuiContext.value = {
+        formula: formulaText.value,
+        area: selectedArea.value,
+        method: selectedMethod.value,
+        overloadIndex: selectedOverloadIndex.value,
+      };
+    } catch (modeError) { error.value = modeError?.message || String(modeError); return; }
     mode.value = 'formula';
     return;
   }
-  try { syncFormulaToGui(); }
+  try { syncFormulaToGui(formulaGuiContext.value); }
   catch (modeError) { error.value = modeError?.message || String(modeError); return; }
+  formulaGuiContext.value = null;
   mode.value = 'gui';
 }
 function insertExample(example) {
+  formulaGuiContext.value = null;
   formulaText.value = example;
   mode.value = 'formula';
 }
@@ -708,7 +723,7 @@ watch(() => props.locale, async () => {
         <div class="api-method-heading"><div><span class="api-eyebrow">{{ currentArea.label }}</span><h3>{{ selectedMethod }}</h3></div><span class="api-state">{{ text.ready }}</span></div>
         <p v-if="selectedOverload?.signature" class="api-signature">{{ selectedOverload.signature }}</p>
         <p v-if="selectedOverload?.description" class="api-description"><span>{{ text.libraryDescription }} · </span>{{ selectedOverload.description }}</p>
-        <label v-if="selectedSignature?.signatures?.length > 1" class="api-overload-picker"><span>{{ text.overloads }}</span><select :value="selectedOverloadIndex" @change="changeOverload($event.target.value)"><option v-for="(signature,index) in selectedSignature.signatures" :key="index" :value="index">{{ index + 1 }}</option></select></label>
+        <label v-if="selectedSignature?.signatures?.length > 1" class="api-overload-picker"><span>{{ text.overloads }}</span><select v-model.number="selectedOverloadIndex" @change="changeOverload($event.target.value)"><option v-for="(signature,index) in selectedSignature.signatures" :key="index" :value="index">{{ index + 1 }}</option></select></label>
         <details v-if="selectedSignature?.signatures?.length > 1" class="api-overloads"><summary>{{ selectedSignature.signatures.length }} {{ text.overloads }}</summary><pre v-for="(signature,index) in selectedSignature.signatures" :key="index">{{ signature.signature }}</pre></details>
         <div class="api-mode-tabs" role="tablist">
           <button type="button" role="tab" :aria-selected="mode==='gui'" :class="{active:mode==='gui'}" @click="setMode('gui')">{{ text.gui }}</button>
