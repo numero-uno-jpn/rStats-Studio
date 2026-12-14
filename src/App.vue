@@ -898,6 +898,30 @@ const nonparametricGroupCount = computed(() => {
   return new Set(dataset.value.rows.map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '')).size;
 });
 const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
+const provenanceLabels = computed(() => ({
+  en:{title:"Import provenance",sourceName:"Source variable",sourceType:"Source type",format:"Source format",valueLabels:"Value labels",missingTags:"Tagged missing values",cellNotes:"Cell-level source annotations",rowNames:"Original row names",row:"Row",more:"Additional annotations not shown"},
+  ja:{title:"インポート元情報",sourceName:"元の変数名",sourceType:"元の型",format:"元の形式",valueLabels:"値ラベル",missingTags:"タグ付き欠損値",cellNotes:"セル単位の元データ注釈",rowNames:"元の行名",row:"行",more:"以下の注釈は省略されています"},
+  zh:{title:"导入来源信息",sourceName:"源变量名",sourceType:"源类型",format:"源格式",valueLabels:"值标签",missingTags:"带标签的缺失值",cellNotes:"单元格来源注释",rowNames:"原始行名",row:"行",more:"其余注释未显示"},
+  ko:{title:"가져오기 출처 정보",sourceName:"원본 변수명",sourceType:"원본 유형",format:"원본 형식",valueLabels:"값 레이블",missingTags:"태그가 있는 결측값",cellNotes:"셀별 원본 주석",rowNames:"원본 행 이름",row:"행",more:"나머지 주석은 표시되지 않음"},
+  es:{title:"Procedencia de importación",sourceName:"Variable de origen",sourceType:"Tipo de origen",format:"Formato de origen",valueLabels:"Etiquetas de valores",missingTags:"Valores ausentes etiquetados",cellNotes:"Anotaciones de origen por celda",rowNames:"Nombres de fila originales",row:"Fila",more:"No se muestran las anotaciones restantes"},
+  de:{title:"Importherkunft",sourceName:"Quellvariable",sourceType:"Quelltyp",format:"Quellformat",valueLabels:"Wertelabels",missingTags:"Markierte fehlende Werte",cellNotes:"Zellbezogene Quellenhinweise",rowNames:"Ursprüngliche Zeilennamen",row:"Zeile",more:"Weitere Hinweise werden nicht angezeigt"},
+  fr:{title:"Provenance de l’importation",sourceName:"Variable source",sourceType:"Type source",format:"Format source",valueLabels:"Étiquettes de valeurs",missingTags:"Valeurs manquantes balisées",cellNotes:"Annotations source par cellule",rowNames:"Noms de lignes d’origine",row:"Ligne",more:"Les autres annotations ne sont pas affichées"},
+  "pt-BR":{title:"Proveniência da importação",sourceName:"Variável de origem",sourceType:"Tipo de origem",format:"Formato de origem",valueLabels:"Rótulos de valores",missingTags:"Valores ausentes identificados",cellNotes:"Anotações de origem por célula",rowNames:"Nomes originais das linhas",row:"Linha",more:"As demais anotações não são exibidas"}
+})[locale.value] || {});
+const selectedImportAnnotations = computed(() => {
+  const id = selectedVariable.value?.id;
+  if (!id) return [];
+  return dataset.value.rows.flatMap((row) => {
+    const metadata = row.__importMeta?.[id];
+    return metadata ? [{ row: row.__sourceRowName ?? row.__rowId, metadata }] : [];
+  });
+});
+const selectedOriginalMissingTags = computed(() => {
+  const tags = selectedVariable.value?.source?.originalMissingTags;
+  return Array.isArray(tags) ? [...new Set(tags.filter((tag) => tag !== null && tag !== undefined && tag !== ""))].slice(0, 30) : [];
+});
+const sourceRowNamePreview = computed(() => dataset.value.rows.filter((row) => row.__sourceRowName !== undefined).slice(0, 20));
+
 const stale = computed(() => analysisResult.value && (analysisResult.value.status === 'stale' || (!analysisResult.value.dependencies && !analysisResult.value.status && analysisResult.value.revision !== dataset.value.revision)));
 const analysisIds = ['stationarity','decomposition','tscv','forecast-comparison','spectral-analysis','ets','descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph','multivariate'];
 const navGroups = computed(() => [
@@ -5325,7 +5349,20 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
       <label class="inspector-control"><span>{{ t('role') }}</span><select :value="selectedVariable.role" @change="updateVariableRole($event.target.value)"><option value="id">{{ t('id') }}</option><option value="nominal">{{ t('nominal') }}</option><option value="ordinal">{{ t('ordinal') }}</option><option value="continuous" :disabled="!['number', 'integer'].includes(selectedVariable.type)">{{ t('continuous') }}</option></select></label>
       <div class="inspector-field"><span>{{ t('missing') }}</span><strong>{{ dataset.rows.filter((row)=>row[selectedVariable.name]===null||row[selectedVariable.name]==='').length }}</strong></div>
       <button class="button button-danger delete-variable" @click="deleteVariable" :disabled="dataset.variables.length <= 1">{{ t('deleteVariable') }}</button>
-      <div v-if="selectedLevels.length" class="level-list"><span>{{ t('frequencies') }}</span><div v-for="level in selectedLevels" :key="level">{{ level }}</div></div>
+      
+<div v-if="selectedLevels.length" class="level-list"><span>{{ t('frequencies') }}</span><div v-for="level in selectedLevels" :key="level">{{ level }}</div>
+<details v-if="selectedVariable.source || selectedImportAnnotations.length || sourceRowNamePreview.length" class="import-provenance">
+  <summary>{{ provenanceLabels.title }}</summary>
+  <dl v-if="selectedVariable.source" class="provenance-fields">
+    <template v-if="selectedVariable.sourceName"><dt>{{ provenanceLabels.sourceName }}</dt><dd>{{ selectedVariable.sourceName }}</dd></template>
+    <template v-if="selectedVariable.source.type"><dt>{{ provenanceLabels.sourceType }}</dt><dd>{{ selectedVariable.source.type }}</dd></template>
+    <template v-if="selectedVariable.source.format"><dt>{{ provenanceLabels.format }}</dt><dd>{{ selectedVariable.source.format }}</dd></template>
+    <template v-if="selectedVariable.source.valueLabels"><dt>{{ provenanceLabels.valueLabels }}</dt><dd><pre>{{ JSON.stringify(selectedVariable.source.valueLabels, null, 2) }}</pre></dd></template>
+  </dl>
+  <section v-if="selectedOriginalMissingTags.length"><h4>{{ provenanceLabels.missingTags }}</h4><ul><li v-for="tag in selectedOriginalMissingTags" :key="String(tag)">{{ tag }}</li></ul></section>
+  <section v-if="selectedImportAnnotations.length"><h4>{{ provenanceLabels.cellNotes }}</h4><ul><li v-for="(item,index) in selectedImportAnnotations.slice(0,20)" :key="index">{{ provenanceLabels.row }} {{ item.row }}: <code>{{ JSON.stringify(item.metadata) }}</code></li></ul><p v-if="selectedImportAnnotations.length>20" class="provenance-more">{{ provenanceLabels.more }} ({{ selectedImportAnnotations.length-20 }})</p></section>
+  <section v-if="sourceRowNamePreview.length"><h4>{{ provenanceLabels.rowNames }}</h4><ul><li v-for="(row,index) in sourceRowNamePreview" :key="row.__rowId">{{ index+1 }}. {{ row.__sourceRowName }}</li></ul><p v-if="dataset.rows.filter(row => row.__sourceRowName !== undefined).length>20" class="provenance-more">+{{ dataset.rows.filter(row => row.__sourceRowName !== undefined).length-20 }}</p></section>
+</details></div>
     </template>
     <div v-else class="inspector-empty">{{ t('noSelection') }}</div>
     <div class="inspector-bottom"><div class="privacy-dot"></div><p>{{ t('privacy') }}</p></div>
