@@ -383,11 +383,14 @@ test('a dependency edit interrupts an in-flight notebook block without discardin
     result: { mean: 4 },
     dependencies,
   };
-  const [updated] = markAffectedNotebookBlocksStale([block], {
+  const result = markAffectedNotebookBlocksStale([block], {
     datasetId: dataset.id,
     changedColumnIds: ['x-id'],
     revision: 8,
   }, dataset.id);
+  const [updated] = result.blocks;
+  assert.equal(result.affectedCount, 1);
+  assert.deepEqual(result.affectedIds, ['running-block']);
   assert.equal(updated.status, 'stale');
   assert.equal(updated.statusBeforeRun, null);
   assert.equal(updated.staleRevision, 8);
