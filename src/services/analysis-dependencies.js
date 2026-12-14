@@ -48,7 +48,21 @@ const knownSections = new Map([
     }
     return null;
   }],
-  ['meta', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'], ['metaStudyVariable'])],
+  ['meta', (options) => {
+    if (options.metaInputMode === 'binary') {
+      const method = String(options.metaBinaryMethod || 'MH');
+      const measure = String(options.metaBinaryMeasure || 'OR');
+      const required = method === 'Peto'
+        ? ['metaBinaryAiVariable', 'metaBinaryBiVariable', 'metaBinaryCiVariable', 'metaBinaryDiVariable']
+        : ['IRR', 'IRD'].includes(measure)
+          ? ['metaBinaryX1Variable', 'metaBinaryT1Variable', 'metaBinaryX2Variable', 'metaBinaryT2Variable']
+          : options.metaBinaryUseGroupSizes
+            ? ['metaBinaryAiVariable', 'metaBinaryCiVariable', 'metaBinaryN1Variable', 'metaBinaryN2Variable']
+            : ['metaBinaryAiVariable', 'metaBinaryBiVariable', 'metaBinaryCiVariable', 'metaBinaryDiVariable'];
+      return requiredColumns(options, required, ['metaStudyVariable']);
+    }
+    return requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'], ['metaStudyVariable']);
+  }],
   ['meta-regression', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable', 'metaModeratorVariable'], ['metaStudyVariable'])],
   ['meta-subgroup', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable', 'metaSubgroupVariable'], ['metaStudyVariable'])],
   ['publication-bias', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'])],
