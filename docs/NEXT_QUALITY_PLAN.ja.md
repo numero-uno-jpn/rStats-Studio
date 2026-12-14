@@ -119,3 +119,12 @@ Phase B は最新コミットでの CI 成功を確認後に完了とする。
 - unit tests: dependency coverage、version/malformed fail-closed、row/order changes、queue coalescing、in-flight invalidation、background guard、reload recovery、failure transition。
 - E2E: reload後に有効な中断分析が再計算され、無効な分析がerrorとして確定するシナリオを追加。
 - 最新コードのCIは未確認。成功を確認してからPhase Cを完了扱いとする。
+
+
+## Phase C 完了 — 2026-12-14
+
+- dependency schema v2の対応漏れを修正。入力snapshot生成と再現性exportもv2を受け入れるよう統一した。これによりreportの入力パネル、固定Notebookの再現性export、現行エンジン比較に必要なsnapshotが復元される。
+- 旧dependency versionはload時にstale化し、現行schemaで再計算する。fixed recordは固定の意図を尊重して自動更新しない。
+- reload recovery + 成功/失敗するbackground queueのE2Eを含め、Node tests/build/Playwright全件成功。
+- Push workflow `49286338657`、PR workflow `49286346636` とも成功。Pages deployも成功。
+- Phase Cは完了。次はPhase D（chart coverage / chart-data contract / accessible chart rendering）へ進む。
