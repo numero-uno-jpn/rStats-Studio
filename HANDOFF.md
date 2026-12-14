@@ -2666,3 +2666,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - The first temporal renderer CI run failed two of four new unit tests. Root cause: date/time regex literals were double-escaped, matching literal backslashes rather than digits.
 - Corrected the regex source. The remaining new tests (datetime formatting and invalid/numeric preservation) passed in the failed run. Full Node/build/Playwright validation must be rerun on the corrected head.
 - The display renderer still operates only on the Jspreadsheet cell DOM; underlying rows retain original ISO/time strings. Do not treat this item as complete until the E2E verifies this invariant.
+
+
+## Temporal renderer callback refinement — 2026-12-15
+
+- The first regex fix passed Node unit tests, but Playwright showed the XLSX date fixture values are `2024-01-02T00:00:00Z` and the display callback still rendered raw values.
+- Changed the renderer to close over the variable's source type and locale rather than relying on custom Jspreadsheet callback options. Date metadata now accepts ISO datetime-shaped values for date-only display.
+- Updated the E2E expectation to verify the exact underlying ISO datetime remains unchanged and localized display is applied after locale switching. Full CI must validate this version.

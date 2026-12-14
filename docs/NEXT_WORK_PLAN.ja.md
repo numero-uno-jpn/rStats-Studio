@@ -640,3 +640,11 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - b97c232のCIでdate/timeのunit test 2件が失敗。regex literalのescapeが二重になり、日付/時刻文字列を認識できていなかった。
 - `src/services/temporal-display.js` のregexを修正。datetime表示とinvalid/numeric値保持のテストは先行runで成功済み。修正後の全CIは再実行待ち。
 - 表示のみの処理であり、datasetのISO文字列や統計計算は変更しない。E2Eで保存値不変を確認するまで完了扱いにしない。
+
+
+## 2026-12-15 進捗更新 — temporal renderer callbackとXLSX metadata
+
+- regex修正後のunit testは成功したが、PlaywrightでXLSXの日付fixtureがdate-onlyでなく `2024-01-02T00:00:00Z` のISO datetimeとして返ることを確認。
+- Jspreadsheet rendererはcolumn optionsからmetadataを読む方式をやめ、source typeとlocaleをclosureで直接渡す方式に変更。
+- source typeがdateの場合はISO datetime文字列でも日付部分を表示できるよう修正。datetimeの場合は時刻も含めて表示。
+- E2Eは実際の保存値 `2024-01-02T00:00:00Z` が不変であることを確認する期待値へ更新。次のCIで検証する。

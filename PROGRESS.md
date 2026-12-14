@@ -2498,3 +2498,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - CI on `b97c23246217bb4992d24f4a1b25f307e8dfff18` caught two unit failures: the date/time regular expressions had one excess escape level, so ISO dates and clock strings were returned unchanged.
 - Corrected the regex literals in `src/services/temporal-display.js`. The datetime and invalid-value preservation tests already passed; date/time parsing is now corrected but requires a fresh full CI run.
 - This was a presentation-only defect; no dataset values or statistical calculations were modified.
+
+
+## 2026-12-15 — temporal renderer E2E refinement
+
+- The corrected date/time regexes passed unit tests. E2E showed the XLSX date fixture is read by rStats.js as an ISO datetime string (not a date-only string), and the first renderer callback did not capture the per-column metadata as assumed.
+- The renderer now closes over the source temporal type and locale directly; date-only display also accepts ISO datetime-shaped values while retaining only the calendar date. Datetime values remain fully formatted.
+- The E2E now checks the actual stored ISO datetime string and locale-formatted display. Fresh CI required.

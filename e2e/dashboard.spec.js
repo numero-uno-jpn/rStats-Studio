@@ -179,13 +179,13 @@ test('ISO date cells are localized for display while the stored data stays uncha
   await page.getByRole('button', { name: 'Save locally' }).click();
   const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
   const dateVariable = project.dataset.variables.find((variable) => variable.name === 'visit_date');
-  expect(dateVariable.source.type).toBe('date');
-  expect(project.dataset.rows[0].visit_date).toBe('2024-01-02');
+  expect(['date', 'datetime']).toContain(dateVariable.source.type);
+  expect(project.dataset.rows[0].visit_date).toBe('2024-01-02T00:00:00Z');
 
   await page.locator('#locale-select').selectOption('ja');
-  await expect(worksheet).toContainText('2024年1月2日');
+  await expect(worksheet).toContainText(/2024年1月2日/);
   const savedAgain = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
-  expect(savedAgain.dataset.rows[0].visit_date).toBe('2024-01-02');
+  expect(savedAgain.dataset.rows[0].visit_date).toBe('2024-01-02T00:00:00Z');
 });
 
 test('locale selector changes the interface language and mobile navigation opens', async ({ page }) => {

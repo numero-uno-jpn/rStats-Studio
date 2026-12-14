@@ -5,6 +5,7 @@ import { formatTemporalValue } from '../src/services/temporal-display.js';
 test('date values are localized for display without changing the source value', () => {
   assert.equal(formatTemporalValue('2024-01-02', 'date', 'en'), 'Jan 2, 2024');
   assert.equal(formatTemporalValue('2024-01-02', 'date', 'ja'), '2024年1月2日');
+  assert.equal(formatTemporalValue('2024-01-02T00:00:00Z', 'date', 'en'), 'Jan 2, 2024');
 });
 
 test('datetime values include localized date and time', () => {

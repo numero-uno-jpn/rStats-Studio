@@ -16,8 +16,8 @@ let workbook = null;
 let worksheetInstance = null;
 let writingRowIds = false;
 
-function renderTemporalCell(cell, value, x, y, instance, options) {
-  const formatted = formatTemporalValue(value, options.temporalType, options.temporalLocale);
+function renderTemporalCell(cell, value, temporalType, locale) {
+  const formatted = formatTemporalValue(value, temporalType, locale);
   if (formatted !== value) cell.textContent = formatted;
 }
 
@@ -37,9 +37,7 @@ function configData() {
           title: v.name,
           width: Math.max(112, Math.min(220, v.name.length * 12 + 64)),
           ...(renderTemporal ? {
-            render: renderTemporalCell,
-            temporalType,
-            temporalLocale: props.locale,
+            render: (cell, value) => renderTemporalCell(cell, value, temporalType, props.locale),
           } : {}),
         };
       }),

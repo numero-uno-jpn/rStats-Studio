@@ -2,7 +2,9 @@ const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
 const TIME_ONLY = /^(\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/;
 
 function parseDateOnly(value) {
-  const match = DATE_ONLY.exec(value);
+  const dateText = value.slice(0, 10);
+  if (value.length > 10 && !value.slice(10).startsWith('T')) return null;
+  const match = DATE_ONLY.exec(dateText);
   if (!match) return null;
   const year = Number(match[1]);
   const month = Number(match[2]);
