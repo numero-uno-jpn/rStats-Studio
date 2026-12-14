@@ -26,14 +26,34 @@ function readByExtension(io, bytes, extension, options = {}) {
     case 'xlsx': return { result: io.readXlsx(bytes, { dates: 'iso', ...options.xlsx }), format: 'Excel workbook', kind: 'xlsx' };
     case 'sas7bdat': return { result: io.readSas(bytes, { dates: 'iso', ...options.statistical }), format: 'SAS data', kind: 'haven' };
     case 'xpt': return { result: io.readXpt(bytes, { dates: 'iso', ...options.statistical }), format: 'SAS transport', kind: 'haven' };
-    case 'sav': case 'zsav': return { result: io.readSav(bytes, { dates: 'iso', ...options.statistical }), format: 'SPSS data', kind: 'haven' };
-    case 'por': return { result: io.readPor(bytes, { dates: 'iso', ...options.statistical }), format: 'SPSS portable', kind: 'haven' };
+    case 'sav': case 'zsav': return { result: io.readSav(bytes, { dates: 'iso', ...options.statistical, userNa: true }), format: 'SPSS data', kind: 'haven' };
+    case 'por': return { result: io.readPor(bytes, { dates: 'iso', ...options.statistical, userNa: true }), format: 'SPSS portable', kind: 'haven' };
     case 'dta': return { result: io.readDta(bytes, { dates: 'iso', ...options.statistical }), format: 'Stata data', kind: 'haven' };
     default: throw new Error('Unsupported file type: .' + extension + '. Supported: CSV, CSV2, TSV, TXT, XLSX, SAS7BDAT, XPT, SAV, ZSAV, POR, DTA.');
   }
 }
 
-function makeVariables(parsed, kind) {
+function jsonSafeMetadata(value) {
+  if (typeof value === 'number' && !Number.isFinite(value)) {
+    return Number.isNaN(value) ? 'NaN' : value > 0 ? 'Infinity' : '-Infinity';
+  }
+  if (Array.isArray(value)) return value.map(jsonSafeMetadata);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, jsonSafeMetadata(item)]));
+  }
+  return value;
+}
+
+function sourceMetadata(meta) {
+  const source = { ...meta };
+  if (Array.isArray(source.missingTags)) {
+    source.originalMissingTags = source.missingTags;
+    delete source.missingTags;
+  }
+  return jsonSafeMetadata(source);
+}
+
+export function makeVariables(parsed, kind, options = {}) {
   const used = new Set();
   const uniqueName = (raw, index) => {
     const base = String(raw || 'Variable ' + (index + 1)).trim() || 'Variable ' + (index + 1);
@@ -46,7 +66,8 @@ function makeVariables(parsed, kind) {
   if (kind === 'haven') {
     return parsed.variables.map((meta, index) => {
       const values = parsed.data[meta.name] || [];
-      const numeric = meta.type === 'numeric';
+      const temporal = ['date', 'datetime', 'time'].includes(meta.type);
+      const numeric = meta.type === 'numeric' || (temporal && options.statistical?.dates === 'number');
       const labelled = Boolean(meta.valueLabels?.length);
       return {
         id: crypto.randomUUID(),
@@ -54,31 +75,86 @@ function makeVariables(parsed, kind) {
         sourceName: meta.name,
         label: meta.label || meta.name,
         type: numeric ? (values.some((v) => v !== null && !Number.isInteger(v)) ? 'number' : 'integer') : 'text',
-        role: numeric && !labelled ? 'continuous' : 'nominal',
-        source: { ...meta },
+        role: numeric && !labelled ? 'continuous' : temporal ? 'ordinal' : 'nominal',
+        source: sourceMetadata(meta),
       };
     });
   }
   return parsed.columns.map((meta, index) => {
-    const values = parsed.data[meta.name] || [];
-    const type = meta.type === 'numeric' || meta.type === 'integer' ? (values.some((v) => v !== null && !Number.isInteger(v)) ? 'number' : 'integer') : 'text';
+    const temporal = meta.type === 'date';
+    const numeric = meta.type === 'numeric' || meta.type === 'integer' || (temporal && options.xlsx?.dates === 'number');
+    const type = numeric ? (valuesAreNonInteger(parsed.data[meta.name] || []) ? 'number' : 'integer') : 'text';
     return {
       id: crypto.randomUUID(),
       name: uniqueName(meta.name, index),
       sourceName: meta.name,
       label: meta.name,
       type,
-      role: type === 'text' ? 'nominal' : 'continuous',
-      source: { ...meta },
+      role: numeric ? 'continuous' : temporal ? 'ordinal' : 'nominal',
+      source: sourceMetadata(meta),
     };
   });
 }
 
-function normalizeCell(value, variable) {
+function valuesAreNonInteger(values) {
+  return values.some((value) => value !== null && (typeof value !== 'number' || !Number.isInteger(value)));
+}
+
+export function normalizeCell(value, variable) {
   if (value === null || value === undefined || value === '') return null;
   if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
-  if (['number', 'integer'].includes(variable.type) && typeof value === 'number' && Number.isFinite(value)) return value;
+  if (['number', 'integer'].includes(variable.type) && typeof value === 'number') {
+    return Number.isFinite(value) ? value : null;
+  }
   return String(value);
+}
+
+function matchesUserMissing(value, userMissing) {
+  if (value === null || value === undefined || !userMissing) return false;
+  if ((userMissing.values || []).some((candidate) => Object.is(candidate, value) || String(candidate) === String(value))) return true;
+  const range = userMissing.range;
+  return Array.isArray(range) && typeof value === 'number' && value >= range[0] && value <= range[1];
+}
+
+export function buildImportedRows(result, variables, kind, options = {}) {
+  const rowCount = result.nrow ?? Math.max(0, ...Object.values(result.data || {}).map((column) => column.length));
+  const keepUserMissing = options.statistical?.userNa === true;
+  let nonFiniteCount = 0;
+  const rows = Array.from({ length: rowCount }, (_, index) => {
+    const row = { __rowId: crypto.randomUUID() };
+    const rowImportMeta = {};
+    variables.forEach((variable, variableIndex) => {
+      const column = result.data[variable.sourceName ?? variable.name] || [];
+      const rawValue = column[index];
+      const sourceMeta = kind === 'haven' ? result.variables?.[variableIndex] : null;
+      const cellMeta = {};
+      const missingTag = sourceMeta?.missingTags?.[index];
+      if (missingTag !== null && missingTag !== undefined && missingTag !== '') cellMeta.missingTag = missingTag;
+      const userMissing = matchesUserMissing(rawValue, sourceMeta?.userMissing);
+      if (userMissing) {
+        cellMeta.userMissing = true;
+        cellMeta.userMissingValue = rawValue;
+      }
+      let value = rawValue;
+      if (userMissing && !keepUserMissing) value = null;
+      if (typeof rawValue === 'number' && !Number.isFinite(rawValue) && ['number', 'integer'].includes(variable.type)) {
+        cellMeta.nonFiniteValue = Number.isNaN(rawValue) ? 'NaN' : rawValue > 0 ? 'Infinity' : '-Infinity';
+        value = null;
+        nonFiniteCount += 1;
+      }
+      row[variable.name] = normalizeCell(value, variable);
+      if (Object.keys(cellMeta).length) rowImportMeta[variable.id] = cellMeta;
+    });
+    if (Array.isArray(result.rowNames) && result.rowNames[index] !== null && result.rowNames[index] !== undefined) {
+      row.__sourceRowName = String(result.rowNames[index]);
+    }
+    if (Object.keys(rowImportMeta).length) row.__importMeta = rowImportMeta;
+    return row;
+  });
+  const warnings = nonFiniteCount
+    ? [nonFiniteCount + ' non-finite numeric value(s) were converted to missing; original values are retained in row import metadata.']
+    : [];
+  return { rows, warnings };
 }
 
 export async function readDataFile(file, options = {}) {
@@ -89,17 +165,10 @@ export async function readDataFile(file, options = {}) {
   const availableSheets = extension === 'xlsx' ? io.excelSheets(bytes) : null;
   const readOptions = extension === 'xlsx' && options.xlsx?.sheet === undefined && availableSheets?.length ? { ...options, xlsx: { ...options.xlsx, sheet: availableSheets[0] } } : options;
   const { result, format, kind } = readByExtension(io, bytes, extension, readOptions);
-  const variables = makeVariables(result, kind);
+  const variables = makeVariables(result, kind, readOptions);
   if (!variables.length) throw new Error('The selected file contains no columns.');
-  const rowCount = result.nrow ?? 0;
-  const rows = Array.from({ length: rowCount }, (_, index) => {
-    const row = { __rowId: crypto.randomUUID() };
-    variables.forEach((variable) => {
-      const column = result.data[variable.sourceName ?? variable.name] || [];
-      row[variable.name] = normalizeCell(column[index], variable);
-    });
-    return row;
-  });
+  const imported = buildImportedRows(result, variables, kind, readOptions);
+  const rows = imported.rows;
   const metadata = {
     sourceFile: file.name,
     sourceFormat: format,
@@ -108,9 +177,10 @@ export async function readDataFile(file, options = {}) {
     sheet: result.sheet ?? null,
     availableSheets,
     rowNames: result.rowNames ?? null,
-    factorLevels: result.levels ?? null,
+    factorLevels: jsonSafeMetadata(result.levels ?? null),
     fileLabel: result.label ?? null,
-    warnings: [...(result.warnings || [])],
+    options: jsonSafeMetadata(readOptions),
+    warnings: [...(result.warnings || []), ...imported.warnings],
   };
   return {
     id: crypto.randomUUID(),
