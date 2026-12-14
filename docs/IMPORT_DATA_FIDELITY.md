@@ -115,3 +115,9 @@ Analysis input snapshots include source row names and only the per-cell import m
 
 - Missing source row names are emitted as unquoted missing fields; an explicitly empty source row name remains a quoted empty string. This preserves the distinction between absent and explicit-empty row names during round trips.
 - Latest changes include the row-name escape correction, source-provenance inspector, common reader controls, and XLSX date-mode fixture. The latest commit's Actions checks are not visible yet, so the browser behavior remains unverified.
+
+
+## Label edit semantics
+
+- Source value labels remain immutable provenance metadata. Editing a worksheet cell does not silently rewrite the original code-to-label mapping; the inspector explicitly identifies it as source metadata. A future recoding workflow must be explicit and use the pinned rStats.js transformation API rather than mutating labels in Studio.
+- CSV/TSV unit tests now distinguish a missing source row name from an explicitly empty source row name.
