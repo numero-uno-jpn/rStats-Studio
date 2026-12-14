@@ -261,7 +261,7 @@ test('fixed Notebook blocks are excluded from automatic invalidation', () => {
 test('multivariate analyses track all selected numeric and label columns and row order', () => {
   const dependencies = createAnalysisDependencies({
     section: 'multivariate',
-    options: { multivariateVariables: ['x-id', 'z-id'], multivariateLabelVariable: 'group-id' },
+    options: { multivariateMethod: 'pca', multivariateVariables: ['x-id', 'z-id'], multivariateLabelVariable: 'group-id' },
     dataset,
   });
   assert.deepEqual(dependencies.columnIds, ['group-id', 'x-id', 'z-id']);
