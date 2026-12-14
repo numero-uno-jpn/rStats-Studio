@@ -2425,3 +2425,13 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - [ ] CI validation for the new head is pending; no success claim until confirmed.
 - [ ] Phase 5 remains open: binary fixtures, provenance inspector, native date/time display, reader GUI controls, and labelled/missing round trips.
 
+
+
+## 2026-12-14 — Phase 5 provenance visibility
+
+- [x] Added a read-only provenance inspector for source variable metadata, value labels, tagged missing codes, cell-level import annotations and original row names.
+- [x] Added eight-locale labels and bounded display for row/cell annotations.
+- [x] Extended Playwright import coverage for provenance display and CSV/TSV row-name exports.
+- [ ] CI for the latest code has not yet been confirmed.
+- [ ] Phase 5 remains open: real binary fixtures, native date/time presentation, reader option controls, and labelled/missing round-trip.
+
