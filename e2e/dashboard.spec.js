@@ -2387,3 +2387,67 @@ test('dataset audit supports metadata search, action filtering and JSON export',
   expect(payload.entries[0].action).toBe('edit');
   expect(payload.entries[0].changes.some((change) => change.type === 'row-added')).toBe(true);
 });
+
+
+test('reload recovers interrupted notebook work and records a failed recalculation', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const seeded = await page.evaluate(() => {
+    const project = JSON.parse(localStorage.getItem('rStatsStudioProject'));
+    project.dataset.id = project.dataset.id || 'e2e-recovery-dataset';
+    project.dataset.revision = project.dataset.revision || 1;
+    project.notebook = [];
+    localStorage.setItem('rStatsStudioProject', JSON.stringify(project));
+    const numeric = project.dataset.variables.find((variable) => ['number', 'integer'].includes(variable.type));
+    const common = {
+      section: 'descriptives',
+      label: 'Descriptive statistics',
+      title: 'Reload recovery test',
+      comment: '',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      revision: project.dataset.revision,
+      inputRevision: project.dataset.revision,
+      resultRevision: project.dataset.revision,
+      datasetId: project.dataset.id,
+      dependencies: {
+        datasetId: project.dataset.id,
+        columnIds: [numeric.id],
+        metadataColumnIds: [numeric.id],
+        rowSetSensitive: true,
+        rowOrderSensitive: false,
+        schemaSensitive: false,
+        datasetWide: false,
+        dependencyVersion: 2,
+      },
+      inputSnapshot: null,
+      status: 'running',
+      statusBeforeRun: 'stale',
+      fixed: false,
+      fixedAtRevision: null,
+      staleRevision: project.dataset.revision,
+      errorMessage: null,
+      result: null,
+    };
+    const blocks = [
+      { ...common, id: 'e2e-recover-valid', options: { analysisVariable: numeric.id } },
+      { ...common, id: 'e2e-recover-invalid', options: { analysisVariable: 'missing-variable-id' } },
+    ];
+    localStorage.setItem('rStatsStudioNotebook', JSON.stringify(blocks));
+    return { goodId: blocks[0].id, badId: blocks[1].id };
+  });
+
+  await page.reload();
+  await page.waitForFunction(({ goodId, badId }) => {
+    const records = JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]');
+    const good = records.find((record) => record.id === goodId);
+    const bad = records.find((record) => record.id === badId);
+    return good?.status === 'latest' && bad?.status === 'error';
+  }, seeded, { timeout: 30000 });
+
+  const recovered = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]'));
+  const good = recovered.find((record) => record.id === seeded.goodId);
+  const bad = recovered.find((record) => record.id === seeded.badId);
+  expect(good.result).toBeTruthy();
+  expect(good.resultRevision).toBe(good.inputRevision);
+  expect(bad.errorMessage).toBeTruthy();
+});
