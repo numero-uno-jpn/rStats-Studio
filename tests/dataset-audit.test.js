@@ -8,21 +8,25 @@ const before = {
   rows: [{ __rowId: 'r1', score: 10, group: 'A' }, { __rowId: 'r2', score: 20, group: 'B' }],
 };
 
-test('audit entry captures exact before and after values for edited cells', () => {
+test('new audit events record cell-change counts but never copy cell contents or row identifiers', () => {
   const after = structuredClone(before);
   after.revision = 5;
   after.rows[0].score = 12;
   const entry = createDatasetAuditEntry(before, after, { timestamp: 100, id: 'audit-1' });
-  const cell = entry.changes.find((change) => change.type === 'cell');
-  assert.deepEqual(cell, {
-    type: 'cell', rowId: 'r1', variableId: 'v1', variableName: 'score', before: 10, after: 12,
-  });
+  assert.equal(entry.schemaVersion, 2);
+  assert.equal(entry.valuePolicy, 'metadata-only');
+  assert.deepEqual(entry.changes, [{
+    type: 'cell-changes', count: 1, affectedRowCount: 1, affectedColumnCount: 1,
+  }]);
   assert.equal(entry.fromRevision, 4);
   assert.equal(entry.toRevision, 5);
   assert.equal(entry.totalChanges, 1);
+  assert.equal(JSON.stringify(entry).includes('10'), false);
+  assert.equal(JSON.stringify(entry).includes('12'), false);
+  assert.equal(JSON.stringify(entry).includes('r1'), false);
 });
 
-test('audit entry records inserted/deleted rows, columns, and variable metadata', () => {
+test('audit entry records row and column structure without row or cell payloads', () => {
   const after = {
     ...structuredClone(before),
     revision: 5,
@@ -42,37 +46,44 @@ test('audit entry records inserted/deleted rows, columns, and variable metadata'
   assert.ok(types.includes('column-removed'));
   assert.ok(types.includes('column-added'));
   assert.ok(types.includes('variable-metadata'));
-  assert.ok(entry.changes.some((change) => change.type === 'column-added' && change.values[1].value === 'South'));
+  assert.equal(JSON.stringify(entry).includes('North'), false);
+  assert.equal(JSON.stringify(entry).includes('South'), false);
+  assert.equal(JSON.stringify(entry).includes('r3'), false);
+  assert.ok(entry.changes.some((change) => change.type === 'column-added' && change.columns.length === 1));
 });
 
-test('audit entry captures row and column order changes', () => {
+test('audit entry captures row and column order changes using counts only', () => {
   const after = {
     ...structuredClone(before),
     rows: before.rows.slice().reverse(),
     variables: before.variables.slice().reverse(),
   };
   const entry = createDatasetAuditEntry(before, after);
-  assert.ok(entry.changes.some((change) => change.type === 'row-order'));
-  assert.ok(entry.changes.some((change) => change.type === 'column-order'));
+  assert.ok(entry.changes.some((change) => change.type === 'row-order' && change.beforeCount === 2 && change.afterCount === 2));
+  assert.ok(entry.changes.some((change) => change.type === 'column-order' && change.beforeCount === 2 && change.afterCount === 2));
+  assert.equal(JSON.stringify(entry).includes('r1'), false);
 });
 
-test('dataset replacement is recorded as metadata only, without copying full data', () => {
+test('dataset replacement is recorded as descriptors without copying dataset rows', () => {
   const replacement = { ...structuredClone(before), id: 'dataset-2', name: 'Replacement' };
   const entry = createDatasetAuditEntry(before, replacement);
   assert.equal(entry.changes.length, 1);
   assert.equal(entry.changes[0].type, 'dataset-replaced');
   assert.equal(entry.changes[0].before.rowCount, 2);
   assert.equal(entry.changes[0].after.id, 'dataset-2');
+  assert.equal(JSON.stringify(entry).includes('score'), false);
+  assert.equal(JSON.stringify(entry).includes('10'), false);
 });
 
-test('large changes are capped and explicitly marked as truncated', () => {
+test('large change counts are represented without copying cell values', () => {
   const after = structuredClone(before);
   after.rows[0].score = 11;
   after.rows[1].score = 21;
   const entry = createDatasetAuditEntry(before, after, { maxChanges: 1 });
   assert.equal(entry.totalChanges, 2);
   assert.equal(entry.changes.length, 1);
-  assert.equal(entry.truncated, true);
+  assert.equal(entry.changes[0].count, 2);
+  assert.equal(entry.truncated, false);
 });
 
 test('audit log append is immutable and retains only the configured newest entries', () => {
@@ -84,8 +95,7 @@ test('audit log append is immutable and retains only the configured newest entri
   assert.deepEqual(result.map((entry) => entry.id), ['two']);
 });
 
-
-test('precomputed worksheet diffs restrict detailed audit work to changed rows and columns', () => {
+test('precomputed worksheet diffs restrict audit counts to changed rows and columns', () => {
   const after = structuredClone(before);
   after.rows[0].score = 12;
   after.rows[1].group = 'C';
@@ -93,9 +103,10 @@ test('precomputed worksheet diffs restrict detailed audit work to changed rows a
     rowDiff: { unknown: false, changedRowIds: ['r1'], changedColumnIds: ['v1'] },
     metadataDiff: { unknown: false, changedMetadataIds: [] },
   });
-  assert.deepEqual(entry.changes.filter((change) => change.type === 'cell'), [{
-    type: 'cell', rowId: 'r1', variableId: 'v1', variableName: 'score', before: 10, after: 12,
+  assert.deepEqual(entry.changes.filter((change) => change.type === 'cell-changes'), [{
+    type: 'cell-changes', count: 1, affectedRowCount: 1, affectedColumnCount: 1,
   }]);
+  assert.equal(JSON.stringify(entry).includes('r1'), false);
 });
 
 test('variable renames do not create false cell edits when audit uses worksheet diffs', () => {
@@ -110,10 +121,9 @@ test('variable renames do not create false cell edits when audit uses worksheet 
     rowDiff: { unknown: false, changedRowIds: ['r1', 'r2'], changedColumnIds: ['v1'] },
     metadataDiff: { unknown: false, changedMetadataIds: ['v1'] },
   });
-  assert.ok(entry.changes.some((change) => change.type === 'variable-metadata' && change.field === 'name'));
-  assert.equal(entry.changes.filter((change) => change.type === 'cell').length, 0);
+  assert.ok(entry.changes.some((change) => change.type === 'variable-metadata' && change.fields.includes('name')));
+  assert.equal(entry.changes.filter((change) => change.type === 'cell-changes').length, 0);
 });
-
 
 test('explicit project replacement records descriptors without copying dataset rows', () => {
   const replacement = { ...structuredClone(before), name: 'Imported project' };
