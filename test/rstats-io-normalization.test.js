@@ -75,4 +75,6 @@ test('numeric date mode keeps temporal values numeric; non-finite numeric cells 
   assert.equal(variables[0].role,'continuous');
   assert.equal(normalizeCell(NaN,variables[0]),null);
   assert.equal(normalizeCell(Infinity,variables[0]),null);
+  assert.equal(normalizeCell('',{type:'text'}),'');
+  assert.equal(normalizeCell('',{type:'number'}),null);
 });
