@@ -2431,3 +2431,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Added overload-index support to generated argument schemas and a GUI overload selector. Each selection now displays the exact parameter names, types, and optionality from that declaration. Formula-to-GUI conversion performs a type-based overload match; the user can override it.
 - Added unit and Playwright coverage for both `tTest` overloads, including the required formula-data binding and Formula/GUI round-trip.
 - This addresses a real loss of guided-input fidelity; generic JSON and Formula remain escape hatches for opaque argument shapes. Continue auditing value preservation and option editor edge cases.
+
+
+## Overload follow-up — union-valued positional parameters
+
+- The first CI run for the overload selector exposed an additional declaration-classification edge case: `tTest`'s second sample-form argument is `Sample | TTestOptions`. The old filter removed any parameter whose type contained the word `Options`, incorrectly hiding the valid `y` sample argument.
+- Changed argument-schema filtering to remove a parameter only when every top-level union member is an options/control type (or null/undefined), while preserving mixed positional/options unions and rest parameters.
+- The failing unit test was retained as a regression test. Re-run CI before continuing.

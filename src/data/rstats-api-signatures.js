@@ -47,6 +47,44 @@ export function getApiSignature(area, name) {
   return apiSignatures?.[area]?.[name] || null;
 }
 
+function splitTopLevelUnion(type) {
+  const parts = [];
+  let start = 0;
+  let angle = 0, round = 0, square = 0, curly = 0;
+  let quote = '';
+  let escaped = false;
+  for (let i = 0; i < type.length; i += 1) {
+    const char = type[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (char === '\\') escaped = true;
+      else if (char === quote) quote = '';
+      continue;
+    }
+    if (char === '"' || char === "'" || char === '\x60') { quote = char; continue; }
+    if (char === '<') angle += 1;
+    else if (char === '>' && type[i - 1] !== '=' && angle > 0) angle -= 1;
+    else if (char === '(') round += 1;
+    else if (char === ')' && round > 0) round -= 1;
+    else if (char === '[') square += 1;
+    else if (char === ']' && square > 0) square -= 1;
+    else if (char === '{') curly += 1;
+    else if (char === '}' && curly > 0) curly -= 1;
+    else if (char === '|' && type[i - 1] !== '|' && type[i + 1] !== '|' && angle === 0 && round === 0 && square === 0 && curly === 0) {
+      parts.push(type.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  parts.push(type.slice(start).trim());
+  return parts.filter(Boolean);
+}
+
+function isOptionsParameter(parameter) {
+  if (parameter.rest) return false;
+  const parts = splitTopLevelUnion(String(parameter.type || ''));
+  return parts.length > 0 && parts.every((part) => /(?:Options|Control)\b/.test(part) || /^(?:null|undefined|void)$/.test(part));
+}
+
 export function getGeneratedArgumentSchema(area, name, signatureIndex = null) {
   const allSignatures = getApiSignature(area, name)?.signatures || [];
   const signatures = Number.isInteger(signatureIndex)
@@ -68,7 +106,7 @@ export function getGeneratedArgumentSchema(area, name, signatureIndex = null) {
     };
   }).filter(Boolean);
   return parameters
-    .filter((parameter) => parameter.rest || !/(?:Options|Control)\b/.test(parameter.type))
+    .filter((parameter) => parameter.rest || !isOptionsParameter(parameter))
     .map((parameter) => ({
       label:parameter.name,
       optional:Boolean(parameter.optional),

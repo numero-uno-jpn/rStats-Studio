@@ -2248,3 +2248,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Formula-to-GUI switching selects the best-matching overload using argument AST value kinds, while retaining manual override.
 - Added unit and browser tests using the two `tTest` overloads. The formula overload must require `data`; the sample overload keeps optional `y`.
 - Pending CI verification. Next audit: explicit empty-string enum values, duplicate option keys, missing/null/false/zero preservation, callback and file inputs, and model-object chaining.
+
+
+## 2026-12-14 — Overload union-filter correction
+
+- CI caught a mixed union parameter (`Sample | TTestOptions`) being mistaken for a pure options-object slot. This had hidden the second sample argument of `tTest`.
+- Added a top-level TypeScript union splitter and now exclude only parameters whose every union branch is an options/control type (plus null/undefined/void). Mixed value/options unions remain positional.
+- Regression assertion retained for the sample and formula overloads. Previous commit `bd9424ce10c423070b44034b4789de794a1c2325` had 1 failing unit test; no build/E2E ran for that commit.
