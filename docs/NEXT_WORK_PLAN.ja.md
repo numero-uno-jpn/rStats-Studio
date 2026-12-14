@@ -738,3 +738,9 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - `f1f08b1ef271892ebef0514b958cb01bda477d81` のCIはzh/koを通過し、スペイン語で5 key（`p`、`global`、`no`、`zStatistic`、`multivariateManova`）を検出。
 - これらはスペイン語でも妥当な共通表記（p、Global、No、z、MANOVA）であり、説明文の翻訳漏れではないため、locale-invariant key allowlistへ明示。説明ラベルは引き続き翻訳する。次のCIで全localeを再確認する。
 - unit test失敗によりbuild/Playwrightはskip。
+
+
+## 2026-12-15 進捗更新 — ドイツ語module翻訳coverage修正
+
+- `72da41dfb5c11d3b3a50d7c139a8114b53eb8b5a` のCIはzh/ko/esを通過し、ドイツ語の5 key（`text`、`term`、`qualityControlCapabilityIndex`、`etsOptional`、`multivariateClusterLabel`）を検出。
+- ドイツ語で標準的なText/Term/Optionalは共有用語として明示し、工程能力指数とクラスタラベルにドイツ語訳を追加。Phase 7 Gateを閉じる前に全CIを再実行し、残りlocaleも確認する。

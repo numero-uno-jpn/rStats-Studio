@@ -1446,7 +1446,7 @@ export function createTranslator(locale) {
   return (key) => dictionary[key] ?? en[key] ?? key;
 }
 
-const localeInvariantKeys = new Set(["nonparametricConover","nonparametricNemenyi","correlationPearson","correlationSpearman","correlationKendall","survivalCtypeNA","survivalCtypeFH","survivalStypeKM","auc","anovaGamesHowell","anovaTukey","variables","predictor","anova","reportVariables","lillieforsTest","cvmTest","sfTest","fitNormal","regression","correlationExactNo","correlationExactYes","distribution","cumincCause","coefficient","autocovariance","rocDirection","scaleLinear","variable","inspector","nominal","ordinal","n","q1","q3","min","max","median","stratum","lag","p","global","no","zStatistic","multivariateManova"]);
+const localeInvariantKeys = new Set(["nonparametricConover","nonparametricNemenyi","correlationPearson","correlationSpearman","correlationKendall","survivalCtypeNA","survivalCtypeFH","survivalStypeKM","auc","anovaGamesHowell","anovaTukey","variables","predictor","anova","reportVariables","lillieforsTest","cvmTest","sfTest","fitNormal","regression","correlationExactNo","correlationExactYes","distribution","cumincCause","coefficient","autocovariance","rocDirection","scaleLinear","variable","inspector","nominal","ordinal","n","q1","q3","min","max","median","stratum","lag","p","global","no","zStatistic","multivariateManova","text","term","etsOptional"]);
 
 
 export function getLocaleTranslationCoverage(locale) {
@@ -2290,3 +2290,10 @@ Object.assign(translations.es, { aic:'Criterio de información de Akaike (AIC)',
 Object.assign(translations.de, { aic:'Akaike-Informationskriterium (AIC)', iSquared:'I²-Heterogenitätsstatistik', networkPScore:'Netzwerk-P-Score', metaBinaryMethodMH:'Mantel–Haenszel-Kombinationsmethode', metaBinaryMethodPeto:'Peto-Kombinationsmethode' });
 Object.assign(translations.fr, { aic:'Critère d’information d’Akaike (AIC)', iSquared:'Statistique d’hétérogénéité I²', networkPScore:'Score P du réseau', metaBinaryMethodMH:'Méthode de combinaison Mantel–Haenszel', metaBinaryMethodPeto:'Méthode de combinaison de Peto' });
 Object.assign(translations['pt-BR'], { aic:'Critério de informação de Akaike (AIC)', iSquared:'Estatística de heterogeneidade I²', networkPScore:'Escore P da rede', metaBinaryMethodMH:'Método de combinação Mantel–Haenszel', metaBinaryMethodPeto:'Método de combinação de Peto' });
+
+
+// German terms for quality-control and multivariate workflows.
+Object.assign(translations.de, {
+  qualityControlCapabilityIndex: 'Prozessfähigkeitsindex',
+  multivariateClusterLabel: 'Clusterbezeichnung',
+});

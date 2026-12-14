@@ -2597,3 +2597,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - CI on `f1f08b1ef271892ebef0514b958cb01bda477d81` advanced past zh/ko and found five Spanish labels with intentionally shared notation/terminology: `p`, `global`, `no`, `zStatistic`, and `multivariateManova`.
 - These are correctly shared Spanish labels (`p`, Global, No, z, MANOVA), not missing prose translations. Added them to the explicit locale-invariant key allowlist; descriptive labels remain translated. Re-run all CI gates and continue resolving any further locale coverage findings.
 - Build and Playwright were skipped because the translation coverage unit test failed first.
+
+
+## 2026-12-15 — Phase 7 German locale coverage correction
+
+- CI on `72da41dfb5c11d3b3a50d7c139a8114b53eb8b5a` passed the zh/ko/es coverage checks and identified five German keys: `text`, `term`, `qualityControlCapabilityIndex`, `etsOptional`, `multivariateClusterLabel`.
+- Marked the German-standard cognates Text/Term/Optional as explicit shared terminology and added German translations for process capability index and cluster label. Full CI must be rerun; further locale findings will be handled before Phase 7 gate closure.
