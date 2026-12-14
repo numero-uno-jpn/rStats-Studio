@@ -2193,3 +2193,61 @@ Object.assign(translations['pt-BR'], {
   regressionEmmAdvancedOptions:'Opções avançadas de emmeans do rStats.js (JSON)',
   regressionEmmAdvancedOptionsHint:'Encaminhadas para emmeans e emmipData do rStats.js. Use os nomes e tipos JSON da API fixa; valores de grade como at devem ser arrays, por exemplo {"at":{"v3":[45]}}.',
 });
+
+
+Object.assign(translations.en, {
+  importSettings:'Reader settings (advanced JSON)',
+  importOptionsJson:'rStats.js reader options',
+  importOptionsHint:'Forward reader-specific options using delimited, xlsx, or statistical keys. Example: {"delimited":{"sep":";","encoding":"UTF-8"},"xlsx":{"dates":"iso"},"statistical":{"dates":"iso","userNa":false}}. All supported reader options are passed through to the pinned rStats.js version.',
+  applyImportSettings:'Apply settings and refresh preview',
+  importOptionsInvalid:'Reader options must be a JSON object with delimited, xlsx, and statistical sections as objects.',
+});
+Object.assign(translations.ja, {
+  importSettings:'Reader設定（詳細JSON）',
+  importOptionsJson:'rStats.js reader options',
+  importOptionsHint:'delimited、xlsx、statisticalの各キーでreader固有のオプションを渡します。例: {"delimited":{"sep":";","encoding":"UTF-8"},"xlsx":{"dates":"iso"},"statistical":{"dates":"iso","userNa":false}}。固定バージョンのrStats.jsが対応するオプションをそのまま渡します。',
+  applyImportSettings:'設定を適用してプレビューを更新',
+  importOptionsInvalid:'Reader optionsはJSONオブジェクトで、delimited、xlsx、statisticalはオブジェクトで指定してください。',
+});
+Object.assign(translations.zh, {
+  importSettings:'读取器设置（高级 JSON）',
+  importOptionsJson:'rStats.js 读取器选项',
+  importOptionsHint:'使用 delimited、xlsx 或 statistical 键传递读取器选项。示例：{"delimited":{"sep":";","encoding":"UTF-8"},"xlsx":{"dates":"iso"},"statistical":{"dates":"iso","userNa":false}}。所有选项都会传递给固定版本的 rStats.js。',
+  applyImportSettings:'应用设置并刷新预览',
+  importOptionsInvalid:'读取器选项必须是 JSON 对象，delimited、xlsx 和 statistical 部分也必须是对象。',
+});
+Object.assign(translations.ko, {
+  importSettings:'리더 설정(고급 JSON)',
+  importOptionsJson:'rStats.js 리더 옵션',
+  importOptionsHint:'delimited, xlsx 또는 statistical 키로 리더별 옵션을 전달합니다. 예: {"delimited":{"sep":";","encoding":"UTF-8"},"xlsx":{"dates":"iso"},"statistical":{"dates":"iso","userNa":false}}. 고정된 rStats.js 버전이 지원하는 옵션을 그대로 전달합니다.',
+  applyImportSettings:'설정 적용 및 미리보기 새로고침',
+  importOptionsInvalid:'리더 옵션은 JSON 객체여야 하며 delimited, xlsx, statistical 섹션도 객체여야 합니다.',
+});
+Object.assign(translations.es, {
+  importSettings:'Configuración del lector (JSON avanzado)',
+  importOptionsJson:'Opciones del lector rStats.js',
+  importOptionsHint:'Pase opciones específicas mediante las claves delimited, xlsx o statistical. Ejemplo: {"delimited":{"sep":";","encoding":"UTF-8"},"xlsx":{"dates":"iso"},"statistical":{"dates":"iso","userNa":false}}. Se reenvían todas las opciones admitidas por la versión fijada de rStats.js.',
+  applyImportSettings:'Aplicar y actualizar vista previa',
+  importOptionsInvalid:'Las opciones del lector deben ser un objeto JSON; las secciones delimited, xlsx y statistical también deben ser objetos.',
+});
+Object.assign(translations.de, {
+  importSettings:'Reader-Einstellungen (erweitertes JSON)',
+  importOptionsJson:'rStats.js-Reader-Optionen',
+  importOptionsHint:'Reader-spezifische Optionen werden über delimited, xlsx oder statistical übergeben. Beispiel: {"delimited":{"sep":";","encoding":"UTF-8"},"xlsx":{"dates":"iso"},"statistical":{"dates":"iso","userNa":false}}. Alle von der festgelegten rStats.js-Version unterstützten Optionen werden weitergereicht.',
+  applyImportSettings:'Einstellungen anwenden und Vorschau aktualisieren',
+  importOptionsInvalid:'Reader-Optionen müssen ein JSON-Objekt sein; delimited, xlsx und statistical müssen ebenfalls Objekte sein.',
+});
+Object.assign(translations.fr, {
+  importSettings:'Paramètres du lecteur (JSON avancé)',
+  importOptionsJson:'Options du lecteur rStats.js',
+  importOptionsHint:'Transmettez les options propres au lecteur via les clés delimited, xlsx ou statistical. Exemple : {"delimited":{"sep":";","encoding":"UTF-8"},"xlsx":{"dates":"iso"},"statistical":{"dates":"iso","userNa":false}}. Toutes les options prises en charge par la version verrouillée de rStats.js sont transmises.',
+  applyImportSettings:'Appliquer et actualiser l’aperçu',
+  importOptionsInvalid:'Les options du lecteur doivent être un objet JSON ; les sections delimited, xlsx et statistical doivent également être des objets.',
+});
+Object.assign(translations['pt-BR'], {
+  importSettings:'Configurações do leitor (JSON avançado)',
+  importOptionsJson:'Opções do leitor rStats.js',
+  importOptionsHint:'Passe opções específicas do leitor pelas chaves delimited, xlsx ou statistical. Exemplo: {"delimited":{"sep":";","encoding":"UTF-8"},"xlsx":{"dates":"iso"},"statistical":{"dates":"iso","userNa":false}}. Todas as opções aceitas pela versão fixada do rStats.js são encaminhadas.',
+  applyImportSettings:'Aplicar configurações e atualizar prévia',
+  importOptionsInvalid:'As opções do leitor devem ser um objeto JSON; as seções delimited, xlsx e statistical também devem ser objetos.',
+});
