@@ -36,7 +36,7 @@ async function render(){
     const Plot=PlotModule;
     const marks=[];
     if(rows.value.length){
-      marks.push(Plot.ruleX(rows.value,{x1:'lower.CL',x2:'upper.CL',y:'pri.fac',stroke:'currentColor',strokeOpacity:0.7}));
+      marks.push(Plot.ruleY(rows.value,{x1:'lower.CL',x2:'upper.CL',y:'pri.fac',stroke:'currentColor',strokeOpacity:0.7}));
       marks.push(Plot.dot(rows.value,{x:'the.emmean',y:'pri.fac',fill:'currentColor',r:4,title:d=>String(d['pri.fac'])+': '+number(d['the.emmean'])}));
     }
     const means=Plot.plot({
