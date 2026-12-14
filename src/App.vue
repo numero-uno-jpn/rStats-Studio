@@ -61,6 +61,7 @@ const dataset = ref(createSampleDataset());
 const datasetHistory = ref({ undo: [], redo: [] });
 const datasetAudit = ref([]);
 const historyPanelOpen = ref(false);
+const hasLegacyAuditEntries = computed(() => datasetAudit.value.some((entry) => entry.schemaVersion !== 2));
 const locale = ref(readLocale());
 const section = ref('data');
 const selectedVariableId = ref('score');
@@ -969,18 +970,27 @@ function formatAuditValue(value) {
 }
 function describeAuditChange(change) {
   const keys = {
-    cell: 'auditChangeCell', 'row-added': 'auditChangeRowAdded', 'row-removed': 'auditChangeRowRemoved',
+    cell: 'auditChangeCell', 'cell-changes': 'auditChangeCell',
+    'row-added': 'auditChangeRowAdded', 'row-removed': 'auditChangeRowRemoved',
     'column-added': 'auditChangeColumnAdded', 'column-removed': 'auditChangeColumnRemoved',
     'variable-metadata': 'auditChangeVariableMetadata', 'row-order': 'auditChangeRowOrder',
     'column-order': 'auditChangeColumnOrder', 'dataset-replaced': 'auditChangeDatasetReplaced',
     unclassified: 'auditChangeUnclassified',
   };
   const label = t(keys[change.type] || 'auditChangeUnclassified');
+  if (change.type === 'cell-changes') return `${label} · ${change.count} · ${change.affectedRowCount} ${t('rows')}`;
   if (change.type === 'cell') return `${label} · ${change.variableName} (${change.rowId}): ${formatAuditValue(change.before)} → ${formatAuditValue(change.after)}`;
-  if (change.type === 'variable-metadata') return `${label} · ${change.variableName} / ${change.field}: ${formatAuditValue(change.before)} → ${formatAuditValue(change.after)}`;
-  if (change.type === 'row-added' || change.type === 'row-removed') return `${label} · ${change.rowId}`;
-  if (change.type === 'column-added' || change.type === 'column-removed') return `${label} · ${change.variableName} · ${change.valueCount} ${t('rows')}`;
+  if (change.type === 'variable-metadata') {
+    if (Array.isArray(change.fields)) return `${label} · ${change.variableName} / ${change.fields.join(', ')}`;
+    return `${label} · ${change.variableName} / ${change.field}: ${formatAuditValue(change.before)} → ${formatAuditValue(change.after)}`;
+  }
+  if (change.type === 'row-added' || change.type === 'row-removed') return `${label} · ${change.count ?? change.rowId ?? 1}`;
+  if (change.type === 'column-added' || change.type === 'column-removed') {
+    const count = change.columns?.length ?? change.valueCount ?? 0;
+    return `${label} · ${count}`;
+  }
   if (change.type === 'dataset-replaced') return `${label} · ${change.before?.name || '—'} → ${change.after?.name || '—'}`;
+  if (change.type === 'row-order' || change.type === 'column-order') return `${label} · ${change.afterCount ?? 0}`;
   return label;
 }
 function undoDatasetEdit() {
@@ -3826,6 +3836,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
       <div class="dataset-audit-section">
         <h4>{{ t('datasetAuditTitle') }}</h4>
         <p class="dataset-audit-disclaimer">{{ t('datasetAuditDescription') }}</p>
+        <p v-if="hasLegacyAuditEntries" class="dataset-audit-disclaimer">{{ t('datasetAuditLegacyWarning') }}</p>
         <p v-if="!datasetAudit.length" class="empty-state">{{ t('noDatasetAudit') }}</p>
         <ol v-else class="dataset-audit-list">
           <li v-for="entry in datasetAudit.slice().reverse().slice(0,20)" :key="entry.id">
