@@ -2543,3 +2543,14 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Interrupted-run recovery fixture intentionally mutates the exported project but had retained the new manifest/checksum; it now removes those additive fields to model a valid older schema-v1 project and test backward compatibility.
 - Quota E2E deadlocked by awaiting the click before accepting its synchronous alert. The dialog handler now asserts and accepts the alert while the click is in progress.
 - Re-run full CI before accepting these corrections.
+
+
+## 2026-12-15 — Phase 6 gate passed
+
+- [x] Notebook title/comment, duplication, reordering, option snapshot/restore and patch allowlist are unit-tested.
+- [x] Dependency-aware invalidation, fixed-result immunity, execution/revision guards, interrupted-run recovery and failure preservation are covered by unit/E2E tests.
+- [x] Undo/Redo grouping, redo-branch clearing, bounded retention and separate metadata-only audit history are tested.
+- [x] Project manifest and canonical FNV-1a-64 checksum are validated; legacy schema-v1 compatibility and future-schema rejection remain intact.
+- [x] localStorage quota failure preserves the previously saved project.
+- [x] Push run `49332740482` and PR run `49332756427`: each passed 329 Node tests, production build and 118 Playwright tests; push deployment succeeded.
+- Phase 6 gate passed. Proceed to Phase 7 — localization, accessibility, responsive behavior and performance.

@@ -2705,3 +2705,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Recovery test mutated an exported project and did not reseal its manifest/checksum. It now explicitly removes both fields, modeling an older schema-v1 project (which remains supported).
 - Quota test waited for the click to finish before accepting the synchronous alert, causing a deadlock. The dialog event handler now validates and accepts before the click promise resolves.
 - Current branch contains the corrections; verify push and PR CI before moving on.
+
+
+## Phase 6 completion checkpoint — 2026-12-15
+
+- Phase 6 gate passed. Push run `49332740482` and PR run `49332756427` both succeeded: 329 Node tests, production build and 118 Playwright tests. Push deployment succeeded.
+- Project files now include a manifest and canonical FNV-1a-64 corruption checksum; old schema-v1 files without these fields remain readable. The checksum is not a cryptographic signature.
+- Notebook reproducibility, dependency invalidation, revision guards, fixed result comparison, interrupted-run recovery, undo/redo, audit privacy and storage quota behavior are covered.
+- Next: Phase 7 audit of translation completeness, keyboard/screen-reader accessibility, contrast/focus, narrow viewports, large datasets/charts and novice/expert workflow. Keep rStats.js 1.44.0 read-only.
