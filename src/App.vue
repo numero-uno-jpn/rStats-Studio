@@ -1258,7 +1258,7 @@ function updateImportReaderOption(section, key, value) {
 }
 function updateImportDelimiter(value) { updateImportReaderOption("delimited", "sep", value); }
 function updateImportEncoding(value) { updateImportReaderOption("delimited", "encoding", value); }
-function updateImportRowNames(value) { updateImportReaderOption("delimited", "rowNames", Number(value) || 0); }
+function updateImportRowNames(value) { const column = Number(value); if (Number.isInteger(column) && column >= 0) updateImportReaderOption("delimited", "rowNames", column); }
 function updateImportDateMode(value) {
   const section = importFileExtension.value === "xlsx" ? "xlsx" : "statistical";
   updateImportReaderOption(section, "dates", value);
