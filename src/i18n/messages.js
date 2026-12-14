@@ -1447,6 +1447,17 @@ export function createTranslator(locale) {
 }
 
 const localeInvariantKeys = new Set(["nonparametricConover","nonparametricNemenyi","correlationPearson","correlationSpearman","correlationKendall","survivalCtypeNA","survivalCtypeFH","survivalStypeKM","auc","anovaGamesHowell","anovaTukey","variables","predictor","anova","reportVariables","lillieforsTest","cvmTest","sfTest","fitNormal","regression","correlationExactNo","correlationExactYes","distribution","cumincCause","coefficient","autocovariance","rocDirection","scaleLinear","variable","inspector","nominal","ordinal","n","q1","q3","min","max","median","stratum","lag"]);
+
+// Explicit Chinese labels for statistical terms whose standard abbreviations are
+// otherwise identical to English and therefore fail translation-coverage checks.
+Object.assign(translations.zh, {
+  aic: '赤池信息准则（AIC）',
+  iSquared: 'I²异质性统计量',
+  networkPScore: '网络P评分',
+  metaBinaryMethodMH: 'Mantel–Haenszel合并法',
+  metaBinaryMethodPeto: 'Peto合并法',
+});
+
 export function getLocaleTranslationCoverage(locale) {
   const dictionary = translations[locale] || en;
   const missingKeys = locale === 'en' ? [] : Object.keys(en).filter((key) => (
