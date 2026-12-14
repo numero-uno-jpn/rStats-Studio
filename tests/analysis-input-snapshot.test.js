@@ -25,7 +25,7 @@ const dependencies = {
   rowOrderSensitive: false,
   schemaSensitive: false,
   datasetWide: false,
-  dependencyVersion: 1,
+  dependencyVersion: 2,
 };
 
 test('captures only the exact dependency columns and all row identities at the execution revision', () => {
@@ -53,7 +53,7 @@ test('dataset-wide or unproven dependencies capture every variable', () => {
 
 test('invalid dependency metadata, missing columns, and unstable row ids do not produce a partial snapshot', () => {
   assert.equal(createAnalysisInputSnapshot(dataset, null), null);
-  assert.equal(createAnalysisInputSnapshot(dataset, { ...dependencies, dependencyVersion: 2 }), null);
+  assert.equal(createAnalysisInputSnapshot(dataset, { ...dependencies, dependencyVersion: 1 }), null);
   assert.equal(createAnalysisInputSnapshot(dataset, { ...dependencies, columnIds: ['missing'] }), null);
   assert.equal(createAnalysisInputSnapshot({ ...dataset, rows: [{ score: 1 }] }, dependencies), null);
 });
