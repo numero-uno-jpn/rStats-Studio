@@ -571,3 +571,11 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - カンマを含む行名、欠損行名、CSV/TSV双方、既定出力不変をunit testで追加。実行CIはこのHEADでは未確認。
 - Phase 5は未完了。次はSAV/ZSAV/POR/DTA/SAS7BDAT/XPT/XLSXの実ファイルfixture、value labels/missing tags/source row namesの閲覧UI、native date/time表示、頻用reader optionのGUI化、labelled/missing値のround-tripを継続。
 - rStats.js 1.44.0はread-only。PR #1 Draft維持。mainへのpush・PR mergeは禁止。
+
+
+## 2026-12-14 進捗更新 — Phase 5 provenance inspector
+
+- 変数インスペクターに元変数名・元型・format・value labels・タグ付き欠損コード・セル単位のimport annotation・元行名プレビューを追加。8言語対応。
+- 行名・セル注釈は表示件数を制限し、大量metadataによる画面負荷を抑制。読み取り専用であり、データの再符号化や統計計算は行わない。
+- Playwrightのimportシナリオにprovenance panelとCSV/TSV行名exportの確認を追加。最新CIは未確認。
+- Phase 5は未完了。binary fixtures、native date/time表示、頻用reader controls、labelled/missing round-tripを継続する。
