@@ -8,6 +8,7 @@ import {
   replaceNotebookBlock,
   isNotebookExecutionCurrent,
   isNotebookBackgroundExecutionCurrent,
+  createNotebookFailurePatch,
   normalizeNotebookBlocksOnLoad,
   removeNotebookBlock,
   updateNotebookBlock,
@@ -212,4 +213,23 @@ test('reload recovery restores only an unchanged current-version result and stal
   assert.equal(recovered[3], blocks[3]);
   assert.equal(recovered[4].status, 'stale');
   assert.equal(recovered[4].staleRevision, null);
+});
+
+
+test('analysis failures settle as error unless their inputs changed during execution', () => {
+  assert.deepEqual(createNotebookFailurePatch('Invalid model option'), {
+    status: 'error',
+    statusBeforeRun: null,
+    staleRevision: null,
+    errorMessage: 'Invalid model option',
+  });
+  assert.deepEqual(createNotebookFailurePatch('discard this error', {
+    inputsChanged: true,
+    currentRevision: 11,
+  }), {
+    status: 'stale',
+    statusBeforeRun: null,
+    staleRevision: 11,
+    errorMessage: null,
+  });
 });
