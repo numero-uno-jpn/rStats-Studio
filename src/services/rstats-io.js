@@ -101,7 +101,8 @@ function valuesAreNonInteger(values) {
 }
 
 export function normalizeCell(value, variable) {
-  if (value === null || value === undefined || value === '') return null;
+  if (value === null || value === undefined) return null;
+  if (value === '' && ['number', 'integer'].includes(variable.type)) return null;
   if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
   if (['number', 'integer'].includes(variable.type) && typeof value === 'number') {
     return Number.isFinite(value) ? value : null;
