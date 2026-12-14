@@ -5,6 +5,7 @@ import {
   diffVariableMetadata,
   diffWorksheetRows,
   isAnalysisAffected,
+  isValidAnalysisDependencies,
   markAffectedNotebookBlocksStale,
   mergeRecalculationQueue,
 } from '../src/services/analysis-dependencies.js';
@@ -401,4 +402,25 @@ test('switching to another dataset invalidates an otherwise unchanged analysis s
     dataset,
   });
   assert.equal(isAnalysisAffected(dependencies, { changedColumnIds: [] }, 'dataset-2'), true);
+});
+
+
+test('malformed partial dependency snapshots fail closed', () => {
+  const valid = createAnalysisDependencies({
+    section: 'descriptives', options: { analysisVariable: 'x-id' }, dataset,
+  });
+  assert.equal(isValidAnalysisDependencies(valid), true);
+  const malformed = [
+    { ...valid, columnIds: [], metadataColumnIds: [] },
+    { ...valid, metadataColumnIds: [] },
+    { ...valid, rowOrderSensitive: undefined },
+    { ...valid, dependencyVersion: 1 },
+  ];
+  for (const dependencies of malformed) {
+    assert.equal(isValidAnalysisDependencies(dependencies), false);
+    assert.equal(isAnalysisAffected(dependencies, { changedColumnIds: [] }), true);
+  }
+  assert.equal(isValidAnalysisDependencies({
+    dependencyVersion: 2, datasetWide: true, columnIds: [], metadataColumnIds: [],
+  }), true);
 });
