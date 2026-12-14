@@ -24,7 +24,13 @@ const knownSections = new Map([
         ...(options.ordinalPlotVariable ? [options.ordinalPlotVariable] : []),
       ];
     }
-    return requiredColumns(options, ['outcomeVariable', 'predictorVariable'], ['regressionWeights']);
+    const base = requiredColumns(options, ['outcomeVariable', 'predictorVariable'], ['regressionWeights']);
+    if (!base) return null;
+    return [
+      ...base,
+      ...(options.regressionEmmEnabled && Array.isArray(options.regressionEmmVariables) ? options.regressionEmmVariables : []),
+      ...(options.regressionEmmEnabled && options.regressionEmmByVariable ? [options.regressionEmmByVariable] : []),
+    ];
   }],
   ['multivariate', (options) => {
     if (options.multivariateMethod === 'manova') {
