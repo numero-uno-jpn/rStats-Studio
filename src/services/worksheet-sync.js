@@ -9,7 +9,7 @@ export function mergeWorksheetRows(cells, variables, previousRows = []) {
     variables.forEach((variable, columnIndex) => {
       const rawValue = values[columnIndex + 1] ?? '';
       const value = rawValue === ''
-        ? null
+        ? (variable.type === 'text' ? '' : null)
         : (['number', 'integer'].includes(variable.type)
           ? (Number.isFinite(Number(rawValue)) ? Number(rawValue) : String(rawValue))
           : String(rawValue));
