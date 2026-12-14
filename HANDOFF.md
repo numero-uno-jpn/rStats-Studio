@@ -2597,3 +2597,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - New follow-up: CSV/TSV export optionally includes source row names as the first column. UI toggle is localized in all eight locales and appears only when source row names exist. Tests cover quoted commas, missing names, both delimiters and unchanged default behavior.
 - CI for the new head has not yet appeared in the workflow-run query; recheck before claiming validation. PR metadata currently reports `mergeable:false`; investigate only after the current validation and without changing PR state.
 - Next: inspect and add real binary reader fixtures (SAV/ZSAV/POR/DTA/SAS7BDAT/XPT/XLSX), then build a provenance inspector for value labels/missing tags/source row names, native date/time presentation, reader option controls and round-trip validation. Statistical computation remains exclusively delegated to rStats.js 1.44.0; do not implement statistical algorithms in Studio.
+
+
+## Phase 5 provenance UI continuation — 2026-12-14
+
+- Added a read-only, eight-locale provenance section to the selected-variable inspector: source variable/type/format, value labels, distinct tagged-missing codes, per-cell source annotations, and a bounded source-row-name preview.
+- Added Playwright coverage to the existing delimited import flow for provenance display and CSV/TSV source-row-name export. The newest commit must be checked for CI before treating this as validated.
+- Latest code changes are on `work/vue3-dashboard-foundation`; continue to preserve PR #1 as Draft and do not merge or write to main.
+- Next tasks: add genuine binary reader fixtures for all supported binary formats, implement native date/time presentation based on rStats.js reader metadata, add common reader GUI controls, and test labelled/missing round trips. Keep all statistical calculations in rStats.js 1.44.0.
