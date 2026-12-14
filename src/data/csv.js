@@ -36,7 +36,7 @@ export function parseCsv(input, delimiter) {
     pushCell();
     // Ignore physically blank lines, but preserve records containing delimiters
     // or quoted empty fields (both represent actual observations).
-    if (row.length > 1 || row[0] !== '' || afterQuote) rows.push(row);
+    if (row.length > 1 || row[0].value !== '' || afterQuote) rows.push(row);
     row = [];
     cell = '';
     afterQuote = false;
@@ -78,8 +78,7 @@ export function parseCsv(input, delimiter) {
       quoted = true;
       cellWasQuoted = true;
     } else if (char === separator) {
-      row.push(cell);
-      cell = '';
+      pushCell();
     } else if (char === '\n' || char === '\r') {
       if (char === '\r' && text[i + 1] === '\n') i += 1;
       finishRow();
@@ -104,7 +103,7 @@ export function parseCsv(input, delimiter) {
       throw new Error('A data row contains more fields than the header.');
     }
     const protectedText = /(^|[^a-z])(id|identifier|code|zip|postal|subject|patient|record|mrn)([^a-z]|$)/i.test(name);
-    const hasLeadingZero = values.some((value) => /^0\d+$/.test(value.trim()));
+    const hasLeadingZero = values.some((field) => /^0\d+$/.test(field.value.trim()));
     const numeric = !protectedText && !hasLeadingZero
       && values.some((field) => field.value.trim() !== '')
       && values.every((field) => field.value.trim() === '' ? !field.quoted : Number.isFinite(Number(field.value)));
