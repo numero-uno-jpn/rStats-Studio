@@ -102,3 +102,10 @@ Analysis input snapshots include source row names and only the per-cell import m
 - The import preview now provides eight-locale controls for delimited reader separator, encoding and row-name column, plus ISO/numeric date handling for XLSX/statistical readers and SPSS user-missing retention.
 - These controls are synchronized bidirectionally with the advanced JSON options. JSON remains the lossless escape hatch for the complete pinned rStats.js reader option surface; the controls only edit their own keys and preserve unrelated options.
 - A Playwright assertion checks JSON-to-control hydration and control-to-JSON synchronization for the delimiter and row-name column. Latest-head CI must still confirm the interaction.
+
+
+## XLSX fixture checkpoint
+
+- Added a compact XLSX workbook fixture (stored as base64 text under `test/fixtures/reader/clinical.xlsx.base64` to keep the repository text-only). It contains a clinical worksheet with identifiers, group, numeric values, and Excel date-formatted cells.
+- Added a browser test that imports the fixture, switches the reader date mode from ISO to numeric, and verifies the saved project preserves numeric date values and effective reader options.
+- The fixture ZIP was independently opened with openpyxl; its date cells resolve to 2024-01-02 through 2024-01-04. The browser/rStats.js integration test remains unverified until CI runs.
