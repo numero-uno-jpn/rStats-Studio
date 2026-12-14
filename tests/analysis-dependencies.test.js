@@ -278,3 +278,74 @@ test('MANOVA tracks selected response and predictor columns', () => {
   assert.equal(dependencies.rowOrderSensitive, true);
   assert.equal(dependencies.datasetWide, false);
 });
+
+
+test('regression dependencies include weights and fail closed for custom formulas', () => {
+  const weighted = createAnalysisDependencies({
+    section: 'regression',
+    options: { outcomeVariable: 'x-id', predictorVariable: 'z-id', regressionWeights: 'group-id' },
+    dataset,
+  });
+  assert.deepEqual(weighted.columnIds, ['group-id', 'x-id', 'z-id']);
+  assert.equal(weighted.datasetWide, false);
+  const formula = createAnalysisDependencies({
+    section: 'regression',
+    options: { outcomeVariable: 'x-id', predictorVariable: 'z-id', regressionFormula: 'score ~ age + group' },
+    dataset,
+  });
+  assert.equal(formula.datasetWide, true);
+});
+
+test('survival dependencies include delayed entry, subject ID and weights', () => {
+  const dependencies = createAnalysisDependencies({
+    section: 'survival',
+    options: {
+      survivalTimeVariable: 'x-id',
+      survivalStatusVariable: 'z-id',
+      survivalGroupVariable: 'group-id',
+      survivalStartVariable: 'x-id',
+      survivalIdVariable: 'group-id',
+      survivalWeightsVariable: 'z-id',
+    },
+    dataset,
+  });
+  assert.deepEqual(dependencies.columnIds, ['group-id', 'x-id', 'z-id']);
+  assert.equal(dependencies.datasetWide, false);
+});
+
+test('multivariate dependencies follow the selected method-specific columns', () => {
+  const ca = createAnalysisDependencies({
+    section: 'multivariate',
+    options: {
+      multivariateMethod: 'ca',
+      multivariateVariables: ['x-id'],
+      multivariateCaRows: 'group-id',
+      multivariateCaColumns: 'z-id',
+    },
+    dataset,
+  });
+  assert.deepEqual(ca.columnIds, ['group-id', 'z-id']);
+  const lda = createAnalysisDependencies({
+    section: 'multivariate',
+    options: {
+      multivariateMethod: 'lda',
+      multivariateLdaGrouping: 'group-id',
+      multivariateLdaPredictors: ['x-id', 'z-id'],
+    },
+    dataset,
+  });
+  assert.deepEqual(lda.columnIds, ['group-id', 'x-id', 'z-id']);
+  const missing = createAnalysisDependencies({
+    section: 'multivariate',
+    options: { multivariateMethod: 'lda', multivariateLdaGrouping: 'group-id', multivariateLdaPredictors: [] },
+    dataset,
+  });
+  assert.equal(missing.datasetWide, true);
+});
+
+test('dependency version mismatch invalidates old or unknown dependency snapshots', () => {
+  const current = createAnalysisDependencies({ section: 'ttests', options: { outcomeVariable: 'x-id', groupVariable: 'group-id' }, dataset });
+  assert.equal(current.dependencyVersion, 2);
+  const old = { ...current, dependencyVersion: 1 };
+  assert.equal(isAnalysisAffected(old, { datasetId: dataset.id, changedColumnIds: [] }), true);
+});
