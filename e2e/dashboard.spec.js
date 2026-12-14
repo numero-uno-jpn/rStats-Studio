@@ -2496,7 +2496,7 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   await page.locator('#regression-emm-variables').selectOption(['group']);
   await page.locator('#regression-emm-comparisons').check();
   await page.locator('.regression-emm-options details summary').click();
-  await page.locator('#regression-emm-advanced-options').fill('{"at":{"v3":45}}');
+  await page.locator('#regression-emm-advanced-options').fill('{"at":{"v3":[45]}}');
   await page.getByRole('button', { name:/Run analysis/ }).click();
 
   const emm = page.locator('.emm-results');
@@ -2508,7 +2508,7 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]')[0]);
   expect(record.options.regressionEmmEnabled).toBe(true);
   expect(record.options.regressionEmmVariables).toEqual(['group']);
-  expect(record.options.regressionEmmAdvancedOptionsJson).toBe('{"at":{"v3":45}}');
+  expect(record.options.regressionEmmAdvancedOptionsJson).toBe('{"at":{"v3":[45]}}');
   expect(record.result.emm.plotData.layers.means).toHaveLength(2);
   expect(record.result.emm.interactionData.layers.lines).toHaveLength(2);
 });
