@@ -1,5 +1,5 @@
 <script setup>
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue';
 import Worksheet from './components/Worksheet.vue';
 const ApiWorkbench = defineAsyncComponent(() => import('./components/ApiWorkbench.vue'));
 import ChartBuilder from './components/ChartBuilder.vue';
@@ -428,6 +428,11 @@ const analysisHistory = ref([]);
 const analysisError = ref('');
 const analysisStatus = ref('idle');
 const mobileNavOpen = ref(false);
+const mobileViewport = ref(false);
+const mobileMenuButtonRef = ref(null);
+const primaryNavigationRef = ref(null);
+const importDialogRef = ref(null);
+const importDialogOpener = ref(null);
 const notebookOpen = ref(false);
 const analysisSearch = ref('');
 const expandedAnalysisGroups = ref(['describe', 'compare']);
@@ -986,7 +991,8 @@ function navigate(id) {
   settleInterruptedNotebookExecution();
   analysisExecutionSequence += 1;
   section.value = id;
-  mobileNavOpen.value = false;
+  closeMobileNavigation(false);
+  void nextTick(() => document.querySelector('#main-content h1')?.focus());
   analysisResult.value = null;
   analysisError.value = '';
   analysisStatus.value = 'idle';
@@ -1150,10 +1156,81 @@ function redoDatasetEdit() {
   datasetHistory.value = transition.history;
   commitDatasetChange(transition.dataset, { recordHistory: false, auditAction: 'redo' });
 }
-function handleGlobalKeydown(event) {
-  if (event.key === 'Escape' && mobileNavOpen.value) {
-    mobileNavOpen.value = false;
+function getFocusableElements(root) {
+  if (!root) return [];
+  return [...root.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+    .filter((element) => !element.hasAttribute('hidden') && element.getClientRects().length > 0);
+}
+function openMobileNavigation() {
+  mobileNavOpen.value = true;
+  void nextTick(() => getFocusableElements(primaryNavigationRef.value)[0]?.focus());
+}
+function closeMobileNavigation(restoreFocus = true) {
+  const wasOpen = mobileNavOpen.value;
+  mobileNavOpen.value = false;
+  if (wasOpen && restoreFocus) void nextTick(() => mobileMenuButtonRef.value?.focus());
+}
+function updateMobileViewport() {
+  mobileViewport.value = window.matchMedia('(max-width: 720px)').matches;
+  if (!mobileViewport.value) mobileNavOpen.value = false;
+}
+function handleImportDialogKeydown(event) {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    cancelImport();
     return;
+  }
+  if (event.key !== 'Tab') return;
+  const focusable = getFocusableElements(importDialogRef.value);
+  if (!focusable.length) {
+    event.preventDefault();
+    importDialogRef.value?.focus();
+    return;
+  }
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && (document.activeElement === first || !importDialogRef.value?.contains(document.activeElement))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+watch(pendingDataset, async (next, previous) => {
+  if (next && !previous) {
+    await nextTick();
+    getFocusableElements(importDialogRef.value)[0]?.focus();
+  } else if (!next && previous) {
+    await nextTick();
+    const opener = importDialogOpener.value;
+    if (opener?.isConnected) opener.focus();
+    else document.querySelector('.page-heading h1')?.focus();
+    importDialogOpener.value = null;
+  }
+});
+function handleGlobalKeydown(event) {
+  if (mobileNavOpen.value) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeMobileNavigation(true);
+      return;
+    }
+    if (event.key === 'Tab') {
+      const focusable = getFocusableElements(primaryNavigationRef.value);
+      if (focusable.length) {
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !primaryNavigationRef.value?.contains(document.activeElement))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+      return;
+    }
   }
   handleDatasetHistoryShortcut(event);
 }
@@ -1240,6 +1317,11 @@ function exportTsv() { downloadDelimitedData(serializeTsv(dataset.value, { inclu
 async function importDataFile(event) {
   const file = event.target.files?.[0];
   if (!file) return;
+  const trigger = event.target.closest('.file-button');
+  if (trigger) {
+    trigger.setAttribute('tabindex', '-1');
+    importDialogOpener.value = trigger;
+  }
   importOptionsJson.value = '{}';
   appliedImportOptionsJson.value = '{}';
   importSettingsError.value = '';
@@ -4122,14 +4204,14 @@ function downloadResults() {
 }
 function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[locale.value] ?? analysisResult.value.result.formatted ?? '');}
 function printResults(){window.print();}
-onMounted(()=>{document.documentElement.lang=locale.value;window.addEventListener('keydown',handleGlobalKeydown);loadLocal();try{const saved=localStorage.getItem('rStatsStudioNotebook');if(saved&&!analysisHistory.value.length){const parsed=JSON.parse(saved);if(Array.isArray(parsed))analysisHistory.value=parsed;}}catch{/* Ignore malformed optional notebook cache. */}analysisHistory.value=normalizeNotebookBlocksOnLoad(analysisHistory.value,{datasetId:dataset.value.id,revision:dataset.value.revision});if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);enqueueNotebookRecalculations(analysisHistory.value.filter((record)=>record.status==='stale'&&!record.fixed&&record.datasetId===dataset.value.id).map((record)=>record.id));refreshSelectedSummary();});
-onBeforeUnmount(()=>window.removeEventListener('keydown',handleGlobalKeydown));
+onMounted(()=>{document.documentElement.lang=locale.value;updateMobileViewport();window.addEventListener('resize',updateMobileViewport);window.addEventListener('keydown',handleGlobalKeydown);loadLocal();try{const saved=localStorage.getItem('rStatsStudioNotebook');if(saved&&!analysisHistory.value.length){const parsed=JSON.parse(saved);if(Array.isArray(parsed))analysisHistory.value=parsed;}}catch{/* Ignore malformed optional notebook cache. */}analysisHistory.value=normalizeNotebookBlocksOnLoad(analysisHistory.value,{datasetId:dataset.value.id,revision:dataset.value.revision});if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);enqueueNotebookRecalculations(analysisHistory.value.filter((record)=>record.status==='stale'&&!record.fixed&&record.datasetId===dataset.value.id).map((record)=>record.id));refreshSelectedSummary();});
+onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);window.removeEventListener('resize',updateMobileViewport);});
 </script>
 
 <template>
 <div class="app-frame" :class="{'app-frame-api':section==='api-lab'}">
   <a class="skip-link" href="#main-content">{{ skipToMainLabel }}</a>
-  <aside id="primary-navigation" class="sidebar" role="navigation" :aria-label="t('menu')" :class="{'sidebar-open':mobileNavOpen}">
+  <aside id="primary-navigation" ref="primaryNavigationRef" class="sidebar" role="navigation" :aria-label="t('menu')" :aria-hidden="mobileViewport && !mobileNavOpen ? 'true' : undefined" :inert="mobileViewport && !mobileNavOpen" :class="{'sidebar-open':mobileNavOpen}">
     <div class="brand"><div class="brand-mark">r</div><div><strong>rStats Studio</strong><small>Statistical workbench</small></div></div>
     <div class="sidebar-scroll">
       <section v-for="group in navGroups" :key="group.label" class="nav-group">
@@ -4156,10 +4238,10 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleGlobalKeydown));
     </div>
     <div class="sidebar-bottom"><div class="privacy-icon">◈</div><p>{{ t('privacy') }}</p><small>rStats.js · MIT</small></div>
   </aside>
-  <div v-if="mobileNavOpen" class="mobile-scrim" @click="mobileNavOpen=false"></div>
+  <div v-if="mobileNavOpen" class="mobile-scrim" @click="closeMobileNavigation(true)"></div>
   <main id="main-content" class="main-column">
     <header class="topbar">
-      <div class="topbar-left"><button class="mobile-menu" type="button" :aria-label="t('menu')" aria-controls="primary-navigation" :aria-expanded="mobileNavOpen" @click="mobileNavOpen=!mobileNavOpen">☰</button><span class="breadcrumb">rStats Studio <span>/</span>{{ section==='api-lab' ? t('apiLab') : t(section) }}</span></div>
+      <div class="topbar-left"><button ref="mobileMenuButtonRef" class="mobile-menu" type="button" :aria-label="t('menu')" aria-controls="primary-navigation" :aria-expanded="mobileNavOpen" @click="openMobileNavigation">☰</button><span class="breadcrumb">rStats Studio <span>/</span>{{ section==='api-lab' ? t('apiLab') : t(section) }}</span></div>
       <div class="topbar-right">
         <button v-if="isDataView" type="button" class="button button-secondary history-action" :disabled="!datasetHistory.undo.length" :title="notebookCopy.undo" @click="undoDatasetEdit">{{ notebookCopy.undo }}</button>
         <button v-if="isDataView" type="button" class="button button-secondary history-action" :disabled="!datasetHistory.redo.length" :title="notebookCopy.redo" @click="redoDatasetEdit">{{ notebookCopy.redo }}</button>
@@ -4215,7 +4297,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleGlobalKeydown));
       </div>
     </section>
     <div class="page-heading">
-      <div><div class="eyebrow">{{ isDataView||section==='api-lab'?t('workspace'):t('analyses') }}</div><h1>{{ isDataView?t('dataTitle'):(section==='api-lab'?t('apiLab'):t(section)) }}</h1><p>{{ isDataView?t('dataSubtitle'):(section==='api-lab'?t('apiLabSubtitle'):t('analysisTitle')) }}</p></div>
+      <div><div class="eyebrow">{{ isDataView||section==='api-lab'?t('workspace'):t('analyses') }}</div><h1 tabindex="-1">{{ isDataView?t('dataTitle'):(section==='api-lab'?t('apiLab'):t(section)) }}</h1><p>{{ isDataView?t('dataSubtitle'):(section==='api-lab'?t('apiLabSubtitle'):t('analysisTitle')) }}</p></div>
       <div class="heading-actions">
         <label v-if="section==='data'" class="button button-secondary file-button">{{ t('importData') }}<input type="file" accept=".csv,.csv2,.tsv,.tab,.txt,.xlsx,.sas7bdat,.xpt,.sav,.zsav,.por,.dta" @change="importDataFile"></label>
         <button v-if="section==='data'" class="button button-secondary" @click="exportCsv">{{ t('exportCsv') }}</button>
@@ -5414,9 +5496,9 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleGlobalKeydown));
     <div class="inspector-bottom"><div class="privacy-dot"></div><p>{{ t('privacy') }}</p></div>
   </aside>
   <div v-if="pendingDataset" class="modal-scrim" role="presentation" @click.self="cancelImport">
-    <section class="import-dialog" role="dialog" aria-modal="true" aria-labelledby="import-preview-title">
+    <section ref="importDialogRef" class="import-dialog" role="dialog" aria-modal="true" aria-labelledby="import-preview-title" aria-describedby="import-preview-description" @keydown="handleImportDialogKeydown">
       <div class="results-heading"><div><span class="eyebrow">{{ t('importData') }}</span><h2 id="import-preview-title">{{ t('importPreview') }}</h2></div><button class="icon-close" :aria-label="t('cancel')" @click="cancelImport">×</button></div>
-      <p class="preview-summary">{{ pendingDataset.name }} · {{ pendingDataset.rows.length }} {{ t('rows') }} · {{ pendingDataset.variables.length }} {{ t('variables') }}</p>
+      <p id="import-preview-description" class="preview-summary">{{ pendingDataset.name }} · {{ pendingDataset.rows.length }} {{ t('rows') }} · {{ pendingDataset.variables.length }} {{ t('variables') }}</p>
       <label v-if="pendingDataset.importMetadata?.availableSheets?.length > 1" class="import-sheet-select">{{ t('excelSheet') }} <select :value="pendingDataset.importMetadata.sheet" @change="changeImportSheet($event.target.value)"><option v-for="sheet in pendingDataset.importMetadata.availableSheets" :key="sheet" :value="sheet">{{ sheet }}</option></select></label>
       <details class="import-settings">
         <summary>{{ t('importSettings') }}</summary>

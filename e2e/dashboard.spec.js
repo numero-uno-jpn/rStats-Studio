@@ -205,6 +205,11 @@ test('locale selector changes the interface language and mobile navigation opens
   await menuButton.click();
   await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('.sidebar')).toHaveClass(/sidebar-open/);
+  await expect(page.locator('.sidebar .nav-item').first()).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('.sidebar .nav-item').last()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.sidebar .nav-item').first()).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
   await expect(menuButton).toBeFocused();
@@ -2746,4 +2751,39 @@ test('local project save reports storage quota failures without overwriting the 
   await page.getByRole('button', { name: 'Save locally' }).click();
   await alertPromise;
   expect(await page.evaluate(() => localStorage.getItem('rStatsStudioProject'))).toBe(original);
+});
+
+
+test('import preview traps keyboard focus, closes with Escape and restores its opener', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('input[type="file"]').first().setInputFiles({
+    name: 'focus-check.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('value,group\\n1,A\\n2,B\\n3,A', 'utf8'),
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  const close = dialog.getByRole('button', { name: 'Cancel' }).first();
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(dialog.getByRole('button', { name: /Confirm|Import data/ }).last()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.file-button').first()).toBeFocused();
+});
+
+test('320px viewport keeps the data workspace within the screen width', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/rStats-Studio/');
+  await expect(page.locator('.mobile-menu')).toBeVisible();
+  await expect(page.locator('.topbar-right')).toBeVisible();
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+  }));
+  expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
+  expect(dimensions.body).toBeLessThanOrEqual(dimensions.viewport);
 });
