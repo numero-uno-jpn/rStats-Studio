@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildImportedRows, makeVariables, normalizeCell } from '../src/services/rstats-io.js';
+import { buildImportedRows, effectiveImportOptions, makeVariables, normalizeCell } from '../src/services/rstats-io.js';
 
 function havenFixture() {
   return {
@@ -47,7 +47,8 @@ test('Haven missing tags, user-missing codes, row names, and non-finite values r
   assert.equal(imported.rows[2].__importMeta[score.id].userMissingValue,99);
   assert.equal(imported.rows[3].score,null);
   assert.equal(imported.rows[3].__importMeta[score.id].nonFiniteValue,'NaN');
-  assert.match(imported.warnings[0],/non-finite numeric/);
+  assert.ok(imported.warnings.some((warning)=>/non-finite numeric/.test(warning)));
+  assert.ok(imported.warnings.some((warning)=>/user-missing/.test(warning)));
 });
 
 test('SPSS user-missing values can be retained or normalized to missing without losing their source code',()=>{
@@ -77,4 +78,12 @@ test('numeric date mode keeps temporal values numeric; non-finite numeric cells 
   assert.equal(normalizeCell(Infinity,variables[0]),null);
   assert.equal(normalizeCell('',{type:'text'}),'');
   assert.equal(normalizeCell('',{type:'number'}),null);
+});
+
+
+test('effective reader defaults are recorded explicitly for reproducible imports',()=>{
+  assert.deepEqual(effectiveImportOptions('sav',{}),{statistical:{dates:'iso',userNa:false}});
+  assert.deepEqual(effectiveImportOptions('por',{statistical:{dates:'number',userNa:true}}),{statistical:{dates:'number',userNa:true}});
+  assert.deepEqual(effectiveImportOptions('xlsx',{xlsx:{sheet:'Data'}}),{xlsx:{dates:'iso',sheet:'Data'}});
+  assert.deepEqual(effectiveImportOptions('csv',{delimited:{sep:';'}}),{delimited:{sep:';'}});
 });
