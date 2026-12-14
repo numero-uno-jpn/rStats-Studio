@@ -25,9 +25,15 @@ export function parseCsv(input, delimiter) {
   let cell = '';
   let quoted = false;
   let afterQuote = false;
+  let cellWasQuoted = false;
+  const pushCell = () => {
+    row.push({ value: cell, quoted: cellWasQuoted });
+    cell = '';
+    cellWasQuoted = false;
+  };
 
   const finishRow = () => {
-    row.push(cell);
+    pushCell();
     // Ignore physically blank lines, but preserve records containing delimiters
     // or quoted empty fields (both represent actual observations).
     if (row.length > 1 || row[0] !== '' || afterQuote) rows.push(row);
@@ -56,8 +62,7 @@ export function parseCsv(input, delimiter) {
 
     if (afterQuote) {
       if (char === separator) {
-        row.push(cell);
-        cell = '';
+        pushCell();
         afterQuote = false;
       } else if (char === '\n' || char === '\r') {
         if (char === '\r' && text[i + 1] === '\n') i += 1;
@@ -71,6 +76,7 @@ export function parseCsv(input, delimiter) {
     if (char === '"') {
       if (cell !== '') throw new Error('CSV contains a quote inside an unquoted field.');
       quoted = true;
+      cellWasQuoted = true;
     } else if (char === separator) {
       row.push(cell);
       cell = '';
@@ -86,22 +92,22 @@ export function parseCsv(input, delimiter) {
   if (cell !== '' || row.length > 0 || afterQuote) finishRow();
   if (rows.length < 2) throw new Error('CSV requires a header and at least one data row.');
 
-  const names = rows.shift().map((name, index) => {
-    const cleaned = name.trim() || ('Variable ' + (index + 1));
+  const names = rows.shift().map((field, index) => {
+    const cleaned = field.value.trim() || ('Variable ' + (index + 1));
     return cleaned === '__rowId' ? '__rowId (data)' : cleaned;
   });
   if (new Set(names).size !== names.length) throw new Error('Column names must be unique.');
 
   const variables = names.map((name, column) => {
-    const values = rows.map((cells) => cells[column] ?? '');
+    const values = rows.map((cells) => cells[column] ?? { value: '', quoted: false });
     if (rows.some((cells) => cells.length > names.length)) {
       throw new Error('A data row contains more fields than the header.');
     }
     const protectedText = /(^|[^a-z])(id|identifier|code|zip|postal|subject|patient|record|mrn)([^a-z]|$)/i.test(name);
     const hasLeadingZero = values.some((value) => /^0\d+$/.test(value.trim()));
     const numeric = !protectedText && !hasLeadingZero
-      && values.some((value) => value.trim() !== '')
-      && values.every((value) => value.trim() === '' || Number.isFinite(Number(value)));
+      && values.some((field) => field.value.trim() !== '')
+      && values.every((field) => field.value.trim() === '' ? !field.quoted : Number.isFinite(Number(field.value)));
     return {
       id: 'var-' + (column + 1),
       name,
@@ -114,9 +120,10 @@ export function parseCsv(input, delimiter) {
   const data = rows.map((cells, index) => {
     const record = { __rowId: String(index + 1) };
     variables.forEach((variable, column) => {
-      const rawValue = cells[column] ?? '';
+      const field = cells[column] ?? { value: '', quoted: false };
+      const rawValue = field.value;
       const trimmedValue = rawValue.trim();
-      record[variable.name] = rawValue === '' || (variable.type === 'number' && trimmedValue === '')
+      record[variable.name] = rawValue === '' && !field.quoted
         ? null
         : variable.type === 'number' ? Number(trimmedValue) : rawValue;
     });
@@ -126,7 +133,9 @@ export function parseCsv(input, delimiter) {
 }
 
 function escapeDelimited(value, delimiter) {
-  const text = value === null || value === undefined ? '' : String(value);
+  if (value === null || value === undefined) return '';
+  const text = String(value);
+  if (text === '') return '""';
   return text.includes(delimiter) || /["\r\n]/.test(text) || text !== text.trim()
     ? '"' + text.replaceAll('"', '""') + '"'
     : text;
