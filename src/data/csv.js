@@ -34,7 +34,7 @@ export function parseCsv(input, delimiter) {
   }
   if (quoted) throw new Error('CSV contains an unclosed quoted field.');
   row.push(cell);
-  if (row.some((value) => value !== '')) rows.push(row);
+  if (row.length > 1 || row[0] !== '') rows.push(row);
   if (rows.length < 2) throw new Error('CSV requires a header and at least one data row.');
 
   const names = rows.shift().map((name, index) => {
