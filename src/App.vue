@@ -55,13 +55,20 @@ import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-cata
 import { duplicateNotebookBlock as duplicateBlock, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
 import { createAnalysisDependencies, diffVariableMetadata, diffWorksheetRows, markAffectedNotebookBlocksStale, mergeRecalculationQueue } from './services/analysis-dependencies.js';
 import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from './services/dataset-history.js';
-import { appendDatasetAuditEntry, createDatasetAuditEntry } from './services/dataset-audit.js';
+import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEntries } from './services/dataset-audit.js';
 
 const dataset = ref(createSampleDataset());
 const datasetHistory = ref({ undo: [], redo: [] });
 const datasetAudit = ref([]);
 const historyPanelOpen = ref(false);
 const hasLegacyAuditEntries = computed(() => datasetAudit.value.some((entry) => entry.schemaVersion !== 2));
+const auditSearch = ref('');
+const auditActionFilter = ref('all');
+const auditActionOptions = computed(() => [...new Set(datasetAudit.value.map((entry) => entry.action).filter(Boolean))].sort());
+const filteredDatasetAudit = computed(() => filterDatasetAuditEntries(datasetAudit.value, {
+  query: auditSearch.value,
+  action: auditActionFilter.value,
+}).slice().reverse());
 const locale = ref(readLocale());
 const section = ref('data');
 const selectedVariableId = ref('score');
@@ -959,6 +966,26 @@ function describeAuditAction(entry) {
     undo: 'auditActionUndo', redo: 'auditActionRedo', 'project-import': 'auditActionProjectImport',
   };
   return t(keys[entry.action] || 'auditActionEdit');
+}
+function exportDatasetAudit() {
+  const entries = filteredDatasetAudit.value;
+  if (!entries.length) return;
+  const containsLegacyEntries = entries.some((entry) => entry.schemaVersion !== 2);
+  const payload = {
+    format: 'rStats-Studio-dataset-audit',
+    exportedAt: new Date().toISOString(),
+    retentionLimit: 5000,
+    containsLegacyEntries,
+    legacyEntriesMayContainCellValues: containsLegacyEntries,
+    entries,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `rstats-studio-audit-${new Date().toISOString().slice(0, 10)}.json`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function formatAuditValue(value) {
   if (value && typeof value === 'object' && value.__auditType === 'undefined') return t('missing');
@@ -3837,9 +3864,18 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
         <h4>{{ t('datasetAuditTitle') }}</h4>
         <p class="dataset-audit-disclaimer">{{ t('datasetAuditDescription') }}</p>
         <p v-if="hasLegacyAuditEntries" class="dataset-audit-disclaimer">{{ t('datasetAuditLegacyWarning') }}</p>
-        <p v-if="!datasetAudit.length" class="empty-state">{{ t('noDatasetAudit') }}</p>
+        <div class="dataset-audit-toolbar">
+          <label><span>{{ t('datasetAuditSearch') }}</span><input v-model="auditSearch" type="search" :placeholder="t('datasetAuditSearchPlaceholder')"></label>
+          <label><span>{{ t('datasetAuditActionFilter') }}</span><select v-model="auditActionFilter">
+            <option value="all">{{ t('datasetAuditAllActions') }}</option>
+            <option v-for="action in auditActionOptions" :key="action" :value="action">{{ describeAuditAction({ action }) }}</option>
+          </select></label>
+          <button class="button button-secondary" :disabled="!filteredDatasetAudit.length" @click="exportDatasetAudit">{{ t('datasetAuditExport') }}</button>
+        </div>
+        <p v-if="datasetAudit.length && !filteredDatasetAudit.length" class="empty-state">{{ t('datasetAuditNoMatches') }}</p>
+        <p v-else-if="!datasetAudit.length" class="empty-state">{{ t('noDatasetAudit') }}</p>
         <ol v-else class="dataset-audit-list">
-          <li v-for="entry in datasetAudit.slice().reverse().slice(0,20)" :key="entry.id">
+          <li v-for="entry in filteredDatasetAudit.slice(0,20)" :key="entry.id">
             <div class="dataset-audit-meta"><time>{{ formatDate(entry.timestamp) }}</time><strong>{{ describeAuditAction(entry) }}</strong><span>{{ entry.totalChanges }} {{ t('auditChanges') }}</span></div>
             <p>{{ describeDatasetChange({ summary: entry.summary }) }}</p>
             <details v-if="entry.changes.length">
