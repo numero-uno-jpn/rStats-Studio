@@ -2385,3 +2385,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - The first Phase D attempt passed `metagen()`'s `MetaResult` directly to `baujatPlotData()`. The pinned API contract is `RmaResult | RmaMhResult`, so the direct call correctly failed; do not pass a `MetaResult` to this function.
 - Corrected the workflow to ask rStats.js `rma()` for a fixed-effect `RmaResult` using the same `yi` and `vi = se²` inputs. `baujatPlotData()` then supplies the study layers. A fixture compares its x/y values against rStats.js `tests.baujat(metagen(...))` within 1e-10 before this path is accepted.
 - The only conversion in Studio is SE-to-variance (`se * se`); all pooled estimation and leave-one-out refits remain inside rStats.js. CI must pass before counting Baujat as integrated.
+
+
+## 2026-12-14 — Phase 4 Baujat validation
+
+- Validated branch HEAD `6d644c63c4600967d2d3f478b4ab73c1ae4e329c` with push run `49296211225` and PR run `49296221664`. Both passed Node tests, production build, and all Playwright tests; push also uploaded and deployed the Pages artifact.
+- Baujat integration is now verified against the supported rStats.js `RmaResult` input contract. A direct fixture confirms study IDs and x/y parity with `tests.baujat(metagen(...))` within 1e-10.
+- Plot API dedicated integrations: 26/29. Remaining: L’Abbé (`labbePlotData`), EMM interaction (`emmipData`), and EMM intervals (`emmPlotData`). Next implementation target: binary 2×2 meta-analysis / L’Abbé, then EMM.
+- Statistical computation remains exclusively in rStats.js; PR #1 stays Draft and unmerged.
