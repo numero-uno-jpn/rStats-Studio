@@ -2338,4 +2338,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Background execution guard now rejects superseded IDs, deleted records and records no longer running. Reload recovery restores a previous latest result only when dataset ID, revision and dependency version still match.
 - Corrected `resultRevision` to the input snapshot revision; extracted/tested failure transition (error vs stale).
 - Added unit and E2E coverage for active-run invalidation, queue coalescing, reload recovery, and failed background recalculation.
-- Latest Phase C code is not yet CI-verified. Continue through Node tests, build, Playwright, then inspect Pages deployment before marking Phase C complete.
+- Phase C verification passed on commit `75b4a3f`: push run `49286338657` and PR run `49286346636` both passed Node tests, build and all Playwright tests; Pages deployment also succeeded.
+
+
+## 2026-12-14 — Phase C complete
+
+- Dependency schema v2 is consistently consumed by dependency tracking, input snapshot creation and reproducibility export. Fixed a stale v1 gate in `analysis-export.js` that had suppressed report input panels and reproducibility bundles.
+- Reload E2E now seeds a real exported project snapshot, then verifies one interrupted valid analysis reaches latest and one invalid analysis settles as error.
+- Node tests/build/Playwright passed on commit `75b4a3f`; push run `49286338657`, PR run `49286346636`; Pages deploy success.
+- Next: Phase D chart coverage, output data contracts and accessible rendering. Do not merge PR #1.
