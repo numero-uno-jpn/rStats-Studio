@@ -33,6 +33,7 @@ test('CSV and TSV export optionally preserve source row names as the first colum
       { __rowId: 'internal-1', __sourceRowName: 'case-A', score: 2.5 },
       { __rowId: 'internal-2', __sourceRowName: 'case,B', score: 4 },
       { __rowId: 'internal-3', score: 6 },
+      { __rowId: 'internal-4', __sourceRowName: '', score: 8 },
     ],
   };
   for (const [serialize, delimiter] of [[serializeCsv, ','], [serializeTsv, '\t']]) {
@@ -43,6 +44,7 @@ test('CSV and TSV export optionally preserve source row names as the first colum
     assert.equal(restored.rows[0].score, 2.5);
     assert.equal(restored.rows[1]['Variable 1'], 'case,B');
     assert.equal(restored.rows[2]['Variable 1'], null);
+    assert.equal(restored.rows[3]['Variable 1'], '');
   }
   assert.equal(serializeCsv(dataset).length, dataset.rows.length + 1);
 });
