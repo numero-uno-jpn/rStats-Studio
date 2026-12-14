@@ -3792,8 +3792,10 @@ function downloadResults() {
   const anchor = document.createElement('a');
   anchor.href = url;
   anchor.download = `rstats-studio-${analysisResult.value.section}-reproducibility.json`;
+  document.body.append(anchor);
   anchor.click();
-  URL.revokeObjectURL(url);
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[locale.value] ?? analysisResult.value.result.formatted ?? '');}
 function printResults(){window.print();}
