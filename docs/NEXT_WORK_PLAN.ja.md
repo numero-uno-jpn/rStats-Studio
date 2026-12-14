@@ -601,3 +601,9 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - openpyxlでfixtureを開き、日付セルが2024-01-02〜2024-01-04として解釈されることを確認。
 - E2EでXLSX import、ISO→numeric date mode切替、Project保存後の数値日付とeffective optionsを検証するケースを追加。rStats.js browser integration CIは未確認。
 - 他のbinary形式（SAV/ZSAV/POR/DTA/SAS7BDAT/XPT）のfixturesは未着手。
+
+
+## 2026-12-14 進捗更新 — row name missing semantics
+
+- 元行名が未設定の行はunquoted missing fieldとして出力し、明示的な空文字行名はquoted emptyとして出力するよう修正。欠損と空文字の意味を区別。
+- 最新作業HEADは後続のCI未実行/未取得。GitHub status checkも空で、browser integrationは未検証。次は最新HEADのCI実行状況確認と失敗修正。
