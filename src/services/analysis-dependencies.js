@@ -202,10 +202,26 @@ export function diffVariableMetadata(beforeVariables, afterVariables) {
   };
 }
 
+export function isValidAnalysisDependencies(dependencies, expectedVersion = 2) {
+  if (!dependencies || dependencies.dependencyVersion !== expectedVersion || typeof dependencies.datasetWide !== 'boolean') return false;
+  if (dependencies.datasetWide) return true;
+  const columns = dependencies.columnIds;
+  const metadataColumns = dependencies.metadataColumnIds;
+  return typeof dependencies.datasetId === 'string'
+    && dependencies.datasetId.length > 0
+    && Array.isArray(columns)
+    && columns.length > 0
+    && Array.isArray(metadataColumns)
+    && columns.every((id) => typeof id === 'string' && id.length > 0 && metadataColumns.includes(id))
+    && typeof dependencies.rowSetSensitive === 'boolean'
+    && typeof dependencies.rowOrderSensitive === 'boolean'
+    && typeof dependencies.schemaSensitive === 'boolean';
+}
+
 export function isAnalysisAffected(dependencies, change, datasetId = null) {
-  if (!dependencies || !change || change.unknown) return true;
+  if (!change || change.unknown || !isValidAnalysisDependencies(dependencies)) return true;
   if (datasetId && dependencies.datasetId && datasetId !== dependencies.datasetId) return true;
-  if (dependencies.datasetWide || dependencies.dependencyVersion !== 2) return true;
+  if (dependencies.datasetWide) return true;
   if (change.schemaChanged && dependencies.schemaSensitive) return true;
   if (change.columnOrderChanged && dependencies.schemaSensitive) return true;
   if (change.rowSetChanged && dependencies.rowSetSensitive) return true;
