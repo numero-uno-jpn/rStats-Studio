@@ -2618,3 +2618,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Import preview now has localized common controls: delimited separator/encoding/row-name column, XLSX/statistical ISO-vs-numeric date mode, and SPSS user-missing retention. The controls synchronize with the advanced JSON editor without dropping unrelated reader options.
 - Added E2E assertions for delimiter and row-name option synchronization. Check latest CI before accepting this milestone.
 - Keep all reader semantics delegated to pinned rStats.js 1.44.0; Studio only configures reader options and displays provenance.
+
+
+## XLSX fixture / date-mode test — 2026-12-14
+
+- Added `test/fixtures/reader/clinical.xlsx.base64`, a small real XLSX ZIP fixture encoded as base64 text. It has one clinical sheet with text IDs/groups, numeric scores, and Excel date-formatted cells. Independently validated with openpyxl; dates decode to 2024-01-02..2024-01-04.
+- Added Playwright coverage to import it, switch XLSX dates from ISO to numeric through the new GUI control, and verify the saved dataset values and effective options.
+- The fixture's rStats.js browser parsing and E2E result are not yet validated; latest CI remains unavailable. Other statistical binary formats still need fixtures.
