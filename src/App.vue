@@ -52,7 +52,7 @@ import { compareAnalysisResults } from './services/analysis-comparison.js';
 import { createAnalysisSeed, isValidAnalysisSeed } from './services/analysis-seed.js';
 import { createProjectSnapshot, parseProjectSnapshot } from './services/project-file.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
-import { duplicateNotebookBlock as duplicateBlock, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
+import { duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, normalizeNotebookBlocksOnLoad, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
 import { createAnalysisDependencies, diffVariableMetadata, diffWorksheetRows, markAffectedNotebookBlocksStale, mergeRecalculationQueue } from './services/analysis-dependencies.js';
 import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from './services/dataset-history.js';
 import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEntries } from './services/dataset-audit.js';
@@ -1315,9 +1315,7 @@ async function importProjectFile(event) {
     datasetAudit.value = appendDatasetAuditEntry(project.datasetAudit || [], createDatasetAuditEntry(previousDataset, toRaw(dataset.value), {
       action: 'project-import', forceReplace: true, timestamp: Date.now(), summary: { datasetReplaced: true },
     }));
-    analysisHistory.value = project.notebook.map((record) => record.status === 'running'
-      ? { ...record, status: record.statusBeforeRun || 'stale', statusBeforeRun: null, errorMessage: null }
-      : record);
+    analysisHistory.value = normalizeNotebookBlocksOnLoad(project.notebook, { datasetId: dataset.value.id, revision: dataset.value.revision });
     if (supportedLocales.some((item) => item.code === project.preferences.locale)) setLocale(project.preferences.locale);
     applyDatasetDefaults(dataset.value);
     analysisResult.value = null;
@@ -1918,15 +1916,20 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
   });
   const executionInputSnapshot = createAnalysisInputSnapshot(executionDataset, executionDependencies);
   const startingSpecRevision = analysisSpecRevision.value;
-  const isCurrentExecution = () => background
-    ? executionId === backgroundExecutionSequence
-      && analysisHistory.value.some((record) => record.id === targetRecordId && record.status === 'running')
-    : isolatedExecution
-      ? executionId === analysisExecutionSequence
-      : isNotebookExecutionCurrent(
-        { executionId, datasetRevision: startingDatasetRevision, specRevision: startingSpecRevision },
-        { executionId: analysisExecutionSequence, datasetRevision: dataset.value.revision, specRevision: analysisSpecRevision.value },
+  const isCurrentExecution = () => {
+    if (background) {
+      const currentBlock = analysisHistory.value.find((record) => record.id === targetRecordId);
+      return isNotebookBackgroundExecutionCurrent(
+        { executionId, recordId: targetRecordId },
+        { executionId: backgroundExecutionSequence, recordId: currentBlock?.id, status: currentBlock?.status },
       );
+    }
+    if (isolatedExecution) return executionId === analysisExecutionSequence;
+    return isNotebookExecutionCurrent(
+      { executionId, datasetRevision: startingDatasetRevision, specRevision: startingSpecRevision },
+      { executionId: analysisExecutionSequence, datasetRevision: dataset.value.revision, specRevision: analysisSpecRevision.value },
+    );
+  };
   if (!background) {
     analysisStatus.value = 'running';
     analysisError.value = '';
@@ -3530,7 +3533,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
           ...existing,
           revision: startingDatasetRevision,
           inputRevision: startingDatasetRevision,
-          resultRevision: dataset.value.revision,
+          resultRevision: startingDatasetRevision,
           updatedAt: timestamp,
           engineName,
           engineVersion,
@@ -3541,7 +3544,7 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
           inputSnapshot: executionInputSnapshot,
           datasetId: executionDataset.id,
           status: 'latest',
-          fixedAtRevision: existing?.fixed ? dataset.value.revision : null,
+          fixedAtRevision: existing?.fixed ? startingDatasetRevision : null,
           staleRevision: null,
           result,
         }
@@ -3795,7 +3798,7 @@ function downloadResults() {
 }
 function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[locale.value] ?? analysisResult.value.result.formatted ?? '');}
 function printResults(){window.print();}
-onMounted(()=>{document.documentElement.lang=locale.value;window.addEventListener('keydown',handleDatasetHistoryShortcut);loadLocal();try{const saved=localStorage.getItem('rStatsStudioNotebook');if(saved&&!analysisHistory.value.length){const parsed=JSON.parse(saved);if(Array.isArray(parsed))analysisHistory.value=parsed;}}catch{/* Ignore malformed optional notebook cache. */}analysisHistory.value=analysisHistory.value.map((record)=>record.status==='running'?{...record,status:record.statusBeforeRun||'stale',statusBeforeRun:null,errorMessage:null}:record);if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);enqueueNotebookRecalculations(analysisHistory.value.filter((record)=>record.status==='stale'&&!record.fixed&&record.datasetId===dataset.value.id).map((record)=>record.id));refreshSelectedSummary();});
+onMounted(()=>{document.documentElement.lang=locale.value;window.addEventListener('keydown',handleDatasetHistoryShortcut);loadLocal();try{const saved=localStorage.getItem('rStatsStudioNotebook');if(saved&&!analysisHistory.value.length){const parsed=JSON.parse(saved);if(Array.isArray(parsed))analysisHistory.value=parsed;}}catch{/* Ignore malformed optional notebook cache. */}analysisHistory.value=normalizeNotebookBlocksOnLoad(analysisHistory.value,{datasetId:dataset.value.id,revision:dataset.value.revision});if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);enqueueNotebookRecalculations(analysisHistory.value.filter((record)=>record.status==='stale'&&!record.fixed&&record.datasetId===dataset.value.id).map((record)=>record.id));refreshSelectedSummary();});
 onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistoryShortcut));
 </script>
 
