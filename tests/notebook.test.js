@@ -7,6 +7,8 @@ import {
   snapshotAnalysisOptions,
   replaceNotebookBlock,
   isNotebookExecutionCurrent,
+  isNotebookBackgroundExecutionCurrent,
+  normalizeNotebookBlocksOnLoad,
   removeNotebookBlock,
   updateNotebookBlock,
 } from '../src/services/notebook.js';
@@ -158,4 +160,56 @@ test('execution guard rejects superseded runs and changed dataset or analysis sp
   assert.equal(isNotebookExecutionCurrent(start, { ...start, datasetRevision: 13 }), false);
   assert.equal(isNotebookExecutionCurrent(start, { ...start, specRevision: 9 }), false);
   assert.equal(isNotebookExecutionCurrent(null, { ...start }), false);
+});
+
+
+test('background execution guard rejects superseded, deleted and stale blocks', () => {
+  const start = { executionId: 12, recordId: 'block-1' };
+  assert.equal(isNotebookBackgroundExecutionCurrent(start, {
+    executionId: 12, recordId: 'block-1', status: 'running',
+  }), true);
+  assert.equal(isNotebookBackgroundExecutionCurrent(start, {
+    executionId: 13, recordId: 'block-1', status: 'running',
+  }), false);
+  assert.equal(isNotebookBackgroundExecutionCurrent(start, {
+    executionId: 12, recordId: 'block-2', status: 'running',
+  }), false);
+  assert.equal(isNotebookBackgroundExecutionCurrent(start, {
+    executionId: 12, recordId: 'block-1', status: 'stale',
+  }), false);
+});
+
+test('reload recovery restores only an unchanged current-version result and stales interrupted or outdated runs', () => {
+  const blocks = [
+    {
+      id: 'safe', status: 'running', statusBeforeRun: 'latest', datasetId: 'dataset-1',
+      revision: 7, dependencies: { dependencyVersion: 2 }, result: { value: 1 },
+    },
+    {
+      id: 'changed', status: 'running', statusBeforeRun: 'latest', datasetId: 'dataset-1',
+      revision: 6, dependencies: { dependencyVersion: 2 }, result: { value: 2 },
+    },
+    {
+      id: 'old-deps', status: 'latest', datasetId: 'dataset-1',
+      revision: 7, dependencies: { dependencyVersion: 1 }, result: { value: 3 },
+    },
+    {
+      id: 'fixed', status: 'latest', fixed: true, datasetId: 'dataset-1',
+      revision: 7, dependencies: { dependencyVersion: 1 }, result: { value: 4 },
+    },
+    {
+      id: 'other-dataset', status: 'running', statusBeforeRun: 'latest', datasetId: 'dataset-2',
+      revision: 7, dependencies: { dependencyVersion: 2 }, result: { value: 5 },
+    },
+  ];
+  const recovered = normalizeNotebookBlocksOnLoad(blocks, { datasetId: 'dataset-1', revision: 7 });
+  assert.equal(recovered[0].status, 'latest');
+  assert.equal(recovered[0].statusBeforeRun, null);
+  assert.deepEqual(recovered[0].result, { value: 1 });
+  assert.equal(recovered[1].status, 'stale');
+  assert.equal(recovered[1].staleRevision, 7);
+  assert.equal(recovered[2].status, 'stale');
+  assert.equal(recovered[3], blocks[3]);
+  assert.equal(recovered[4].status, 'stale');
+  assert.equal(recovered[4].staleRevision, null);
 });
