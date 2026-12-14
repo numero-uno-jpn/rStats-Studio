@@ -2264,3 +2264,6 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Six option keys have conflicting types across overloads; merged schemas intentionally use JSON fallback. Added regression assertions for weights and offset.
 - Added the empty-string select sentinel and duplicate option-key guard, preserving empty string, null, false, and zero.
 - Pending full push/PR CI.
+
+
+- Corrected the default-overload test's named import before accepting CI results.

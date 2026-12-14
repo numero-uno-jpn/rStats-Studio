@@ -2446,3 +2446,6 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Added a deterministic default-overload heuristic that prefers more optional positional parameters and fewer required ones. This selects vector-probability `quantile` by default while retaining sample-form `tTest`.
 - Changed the selector to controlled `v-model.number` plus explicit argument-row regeneration and strengthened the browser assertion of the selected index.
 - The pinned metadata contains 2,932 option-field occurrences, 2,541 unique method/option keys, 391 repeated overload occurrences, and six keys with conflicting types. Conflicting keys intentionally use raw JSON editing rather than coercion.
+
+
+- Preflight review caught a missing named import in the new default-overload unit assertion before the test job completed; added the explicit import in a follow-up commit.

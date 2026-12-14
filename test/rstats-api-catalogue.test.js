@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { apiAreas, apiFunctionIndex, apiFunctionCandidates, resolveApiFunction } from '../src/data/rstats-api-catalogue.js';
 import { getApiMethodStatus } from '../src/data/rstats-api-status.js';
 import { getOptionSchema } from '../src/data/rstats-option-schemas.js';
-import { getApiSignature, getGeneratedArgumentSchema, getGeneratedOptionSchema } from '../src/data/rstats-api-signatures.js';
+import { getApiSignature, getDefaultOverloadIndex, getGeneratedArgumentSchema, getGeneratedOptionSchema } from '../src/data/rstats-api-signatures.js';
 import { apiSignatures } from '../src/data/rstats-api-signatures.generated.js';
 import { executeApiExpression, executeApiFormula, parseApiCall, parseApiExpression } from '../src/services/formula.js';
 
