@@ -160,7 +160,7 @@ export function serializeDelimited(dataset, delimiter = ',', { includeRowNames =
   return [
     headers.map((name) => escapeDelimited(name, delimiter)).join(delimiter),
     ...dataset.rows.map((row) => [
-      ...(includeRowNames ? [escapeDelimited(row.__sourceRowName ?? '', delimiter)] : []),
+      ...(includeRowNames ? [escapeDelimited(row.__sourceRowName ?? null, delimiter)] : []),
       ...names.map((name) => escapeDelimited(row[name], delimiter)),
     ].join(delimiter)),
   ];
