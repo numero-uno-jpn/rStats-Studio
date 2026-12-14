@@ -2611,3 +2611,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 - First row-name export validation exposed an actual CSV quoting defect: source row names bypassed `escapeDelimited`. Fixed in `src/data/csv.js` at commit `ca046d5ed73be5f7bb4091a7814dd6e17dc37d0e`.
 - Push run `49315155752` and PR run `49315166306` failed the new row-name round-trip test only (308 of 309 passed); later runs on intermediate heads were cancelled by newer commits. The corrected latest head has no workflow run/status visible yet. Do not claim CI success; next action is to trigger/observe a full Node/build/Playwright validation.
+
+
+## Import reader settings GUI — 2026-12-14
+
+- Import preview now has localized common controls: delimited separator/encoding/row-name column, XLSX/statistical ISO-vs-numeric date mode, and SPSS user-missing retention. The controls synchronize with the advanced JSON editor without dropping unrelated reader options.
+- Added E2E assertions for delimiter and row-name option synchronization. Check latest CI before accepting this milestone.
+- Keep all reader semantics delegated to pinned rStats.js 1.44.0; Studio only configures reader options and displays provenance.
