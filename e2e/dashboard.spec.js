@@ -99,6 +99,27 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
   expect(project.dataset.importMetadata.options.delimited.sep).toBe(';');
   expect(project.dataset.importMetadata.options.delimited.rowNames).toBe(1);
   expect(project.dataset.rows.map((row) => row.__sourceRowName)).toEqual(['case-A','case-B','case-C','case-D','case-E','case-F']);
+  await page.locator('.worksheet-host').getByText('patient_code').click();
+  const provenance = page.locator('.import-provenance');
+  await expect(provenance).toContainText('Import provenance');
+  await expect(provenance).toContainText('case-A');
+  const includeRowNames = page.getByLabel('Include source row names');
+  await expect(includeRowNames).toBeVisible();
+  await includeRowNames.check();
+  const [rowNameCsvDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Export CSV' }).click(),
+  ]);
+  const rowNameCsv = await readFile(await rowNameCsvDownload.path(), 'utf8');
+  expect(rowNameCsv).toContain(',patient_code,score,group');
+  expect(rowNameCsv).toContain('case-A,A001,1,Control');
+  const [rowNameTsvDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Export TSV' }).click(),
+  ]);
+  const rowNameTsv = await readFile(await rowNameTsvDownload.path(), 'utf8');
+  expect(rowNameTsv).toContain('\\tpatient_code\\tscore\\tgroup');
+  expect(rowNameTsv).toContain('case-A\\tA001\\t1\\tControl');
 });
 
 test('locale selector changes the interface language and mobile navigation opens', async ({ page }) => {
