@@ -392,3 +392,13 @@ test('a dependency edit interrupts an in-flight notebook block without discardin
   assert.equal(updated.staleRevision, 8);
   assert.deepEqual(updated.result, { mean: 4 });
 });
+
+
+test('switching to another dataset invalidates an otherwise unchanged analysis snapshot', () => {
+  const dependencies = createAnalysisDependencies({
+    section: 'descriptives',
+    options: { analysisVariable: 'x-id' },
+    dataset,
+  });
+  assert.equal(isAnalysisAffected(dependencies, { changedColumnIds: [] }, 'dataset-2'), true);
+});
