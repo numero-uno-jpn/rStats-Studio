@@ -2218,3 +2218,24 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 1. Verify the current push run, including Pages artifact/deployment.
 2. Complete the Phase 1 export/API inventory review and then proceed to Phase 2 API Workbench usability and losslessness.
 3. Preserve the rStats.js 1.44.0 pin, eight locales, browser-local processing, MIT license, draft PR, and no-main-write constraints.
+
+
+## 2026-12-14 — Phase 2: API search and plot API fit-contract fixtures
+
+### Implementation
+- Added declaration-driven API search over method names, JSDoc/signatures, argument metadata, nested option fields, and curated English/Japanese research synonyms.
+- Corrected API Workbench no-match behavior so a query that does not match the selected entry point displays no methods instead of all methods.
+- Added API search tests for common research intent, Japanese terms, option/argument search, and empty results.
+- Added direct rStats.js fixture tests for the five plot APIs not yet integrated into dedicated Studio workflows: survival table, L'Abbé, Baujat, EMM interaction, and EMM interval plot.
+- Updated plot coverage notes with exact fit contracts confirmed by declaration inspection and runtime fixtures.
+
+### Outstanding after this work unit
+- The five APIs remain without dedicated result workflows; fixture coverage is not UI integration.
+- API Workbench still needs a complete audit of input value fidelity, including null vs omitted, false/zero/empty string, matrices, rest args, callbacks, file bytes, duplicate exports, and model-object chaining.
+- Previous coverage-ledger commit `9d28516d952b7ec016fa803da019a6adfd1cf509`: push CI succeeded (256 Node tests, production build, 106 Playwright tests, Pages deployment); PR CI was still running at checkpoint.
+- The new Phase 2 files/tests are not yet committed or verified.
+
+### Next
+1. Finish and inspect PR CI for coverage-ledger commit `9d28516d952b7ec016fa803da019a6adfd1cf509`.
+2. Commit the API search and plot-contract tests as one atomic tree update.
+3. Inspect and fix any CI failures before continuing.

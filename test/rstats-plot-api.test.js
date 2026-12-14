@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { survfit, rmaMh, lm } from '@numero-uno-jpn/rstats/tests';
+import { emmeans } from '@numero-uno-jpn/rstats/emmeans';
+import { survTableData, labbePlotData, baujatPlotData, emmipData, emmPlotData } from '@numero-uno-jpn/rstats/plot';
+
+test('survTableData returns engine-derived risk, event, and survival rows', () => {
+  const fit = survfit([5, 8, 12, 12, 20], [1, 0, 1, 1, 0]);
+  const rows = survTableData(fit, { times:[0, 10, 20] }).layers.rows;
+  assert.deepEqual(rows.map((row) => row.nRisk), [5, 3, 1]);
+  assert.ok('nEvent' in rows[0] && 'nCensor' in rows[0] && 'surv' in rows[0]);
+});
+
+test('labbePlotData and baujatPlotData accept a Mantel-Haenszel meta-analysis fit', () => {
+  const fit = rmaMh({ measure:'OR', ai:[4, 6, 3], bi:[119, 300, 228], ci:[11, 29, 11], di:[128, 274, 209] });
+  const labbe = labbePlotData(fit);
+  const baujat = baujatPlotData(fit);
+  assert.equal(labbe.layers.studies.length, 3);
+  assert.equal(labbe.meta.measure, 'OR');
+  assert.equal(baujat.layers.studies.length, 3);
+  assert.ok(baujat.layers.studies.every((row) => Number.isFinite(row.x) && Number.isFinite(row.y)));
+});
+
+test('emmipData accepts a fitted model and produces interaction means with intervals', () => {
+  const data = {
+    y:[5, 7, 6, 9, 11, 10, 8, 12],
+    a:['p','p','q','q','p','p','q','q'],
+    b:['u','v','u','v','u','v','u','v'],
+  };
+  const fit = lm('y ~ a * b', data);
+  const plot = emmipData(fit, 'a ~ b', { CIs:true });
+  assert.ok(plot.layers.lines.length > 0);
+  assert.ok('LCL' in plot.layers.lines[0] && 'UCL' in plot.layers.lines[0]);
+});
+
+test('emmPlotData accepts an estimated-marginal-means grid', () => {
+  const data = { y:[5, 7, 6, 9, 11, 10], g:['a','a','b','b','c','c'] };
+  const fit = lm('y ~ g', data);
+  const grid = emmeans(fit, 'g');
+  const plot = emmPlotData(grid);
+  assert.equal(plot.layers.means.length, 3);
+  assert.ok(plot.layers.means.every((row) => Number.isFinite(row['the.emmean'])));
+});

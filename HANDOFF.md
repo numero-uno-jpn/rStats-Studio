@@ -2413,3 +2413,13 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Added `docs/RSTATS_PLOT_API_COVERAGE.md`. The direct call-site audit confirms 24/29 plot-data APIs have dedicated Studio chart/result integrations. Five remain API Workbench-only: `survTableData`, `labbePlotData`, `baujatPlotData`, `emmipData`, `emmPlotData`. The existing Baujat-style chart uses `tests.baujat`, not `plot.baujatPlotData`; Labbé and Baujat input fit compatibility must be verified before integration.
 - Statistical computation remains in rStats.js; Observable Plot is only the rendering layer. rStats.js remains read-only.
 - Next: verify both CI runs for this commit; then use the new ledger to prioritize Phase 2 API Workbench gaps (search by description/synonyms, argument binding fidelity, option schema coverage, explicit unsupported input shapes) before expanding dedicated workflows. Continue to keep HANDOFF/PROGRESS and the ledger current.
+
+
+## Autonomous continuation — 2026-12-14 (Phase 2 API Workbench discovery)
+
+- Added a declaration-driven API search service. Search indexes API names, entry-point labels, JSDoc/signature text, argument names/types/descriptions, nested option fields, and curated English/Japanese aliases for common research methods.
+- Fixed a search-state defect: when a query had no match in the selected entry point, the UI previously fell back to showing all methods in that area. A no-match query now correctly shows an empty method list while matching entry points remain selectable.
+- Added unit tests for Kaplan–Meier, hazard ratio, logistic regression, PCA, Japanese search terms, positional/option metadata, and no-match behavior.
+- Added direct runtime fixture tests for the five plot APIs without dedicated Studio workflows: `survTableData`, `labbePlotData`, `baujatPlotData`, `emmipData`, and `emmPlotData`. The tests confirm representative supported inputs: `SurvfitResult`, `RmaMhResult`, fitted model objects, and `EmmGrid`.
+- The extended plot audit now distinguishes "API Workbench access", direct fixture coverage, and dedicated workflow integration. The five functions are runtime-tested but are not misreported as dedicated Studio workflows.
+- Next: verify CI; then inspect API Workbench argument binding edge cases (missing/null/false/0/empty string, matrices, callbacks, file bytes, rest parameters, duplicate exports) and ensure every option remains losslessly editable. Then proceed to high-priority dedicated workflows, starting with a supported binary meta-analysis L'Abbé/Baujat view and estimated-marginal-means results.

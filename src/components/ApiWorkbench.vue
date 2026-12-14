@@ -7,6 +7,7 @@ import { getApiMethodStatus } from '../data/rstats-api-status.js';
 import { getApiSignature, getGeneratedArgumentSchema, getGeneratedOptionSchema } from '../data/rstats-api-signatures.js';
 import { executeApiExpression, executeApiFormula, formulaHelpExamples, parseApiCall } from '../services/formula.js';
 import { loadRStats, loadRStatsArea } from '../services/rstats.js';
+import { filterApiAreas } from '../services/api-search.js';
 import { toAnalysisData } from '../services/analysisData.js';
 import ApiOptionFields from './ApiOptionFields.vue';
 import { readFileBytes } from '../services/fileBytes.js';
@@ -44,10 +45,7 @@ const rawText = ref('');
 const showRaw = ref(false);
 const fileInputs = ref({});
 
-const filteredAreas = computed(() => apiAreas.map((area) => ({
-  ...area,
-  names: area.names.filter((name) => !search.value.trim() || name.toLowerCase().includes(search.value.trim().toLowerCase()) || area.label.toLowerCase().includes(search.value.trim().toLowerCase())),
-})).filter((area) => area.names.length));
+const filteredAreas = computed(() => filterApiAreas(search.value));
 const currentArea = computed(() => apiAreas.find((area) => area.id === selectedArea.value) || apiAreas[0]);
 const selectedSignature = computed(() => getApiSignature(selectedArea.value, selectedMethod.value));
 const selectedSchema = computed(() => {
@@ -74,7 +72,9 @@ const selectedSchema = computed(() => {
   const formulaData = argumentRows.value.some((argument) => argument.kind === 'formula') && argumentRows.value.some((argument) => argument.kind === 'data');
   return { ...schema, fields:schema.fields.filter((field) => formulaData ? field.key !== 'intercept' : !['contrasts','levels'].includes(field.key)) };
 });
-const methods = computed(() => filteredAreas.value.find((area) => area.id === selectedArea.value)?.names || currentArea.value.names);
+const methods = computed(() => search.value.trim()
+  ? (filteredAreas.value.find((area) => area.id === selectedArea.value)?.names || [])
+  : currentArea.value.names);
 const firstColumn = computed(() => props.dataset.variables[0]?.name || '');
 const numericColumns = computed(() => props.dataset.variables.filter((variable) => ['number','integer'].includes(variable.type) && variable.role !== 'id'));
 const categoricalColumns = computed(() => props.dataset.variables.filter((variable) => !['number','integer'].includes(variable.type) && variable.role !== 'id'));

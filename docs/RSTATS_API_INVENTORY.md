@@ -325,3 +325,10 @@ The application now exposes `src/data/rstats-api-coverage.js` as a machine-reada
 The summary reports entry-point, export-occurrence, unique-name, duplicate, signature, metadata, capability, and plot-API counts. CI asserts the pinned baseline (17 entry points, 927 export occurrences, 923 unique names, four duplicate occurrences, 927 signatures, and 29 plot APIs). The existing runtime-parity test imports every entry point and compares its callable runtime exports exactly with the declaration catalogue; it also requires a signature for every callable export.
 
 This is an inventory and access-coverage ledger, not a claim that every method has a dedicated analysis workflow or independently validated options. The status definitions retain that distinction.
+
+
+## API Workbench search coverage
+
+The API Workbench search now indexes function names, entry-point labels, declaration signatures, JSDoc descriptions/examples, positional parameter names/types/descriptions, nested option keys/types/descriptions/suggestions, and curated English/Japanese research synonyms for common methods. The search is built from the pinned declaration metadata and cached per method. An unmatched query now yields an empty method list rather than silently falling back to every method in the selected area.
+
+Tests cover research-intent synonyms (Kaplan–Meier, hazard ratio, logistic regression, PCA), Japanese aliases, argument/option field search, blank-query coverage, and no-match behavior.

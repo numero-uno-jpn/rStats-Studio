@@ -17,13 +17,13 @@ The division of responsibility is strict: rStats.js creates statistical plot dat
 | `survPlotData` | Kaplan–Meier and adjusted survival result views (`App.vue`) | Integrated |
 | `cumincPlotData` | Competing-risk cumulative-incidence result view (`App.vue`) | Integrated |
 | `rocPlotData` | ROC chart in Chart Builder | Integrated |
-| `survTableData` | No dedicated risk-table integration yet | API Workbench only |
+| `survTableData` | No extended event/censor/survival table yet; survival chart currently uses the basic risk-table layer from `survPlotData` | No dedicated workflow; direct fixture test |
 | `coxphForestData` | Cox model coefficient/HR forest view (`App.vue`) | Integrated |
 | `forestPlotData` | Pairwise/general meta-analysis forest view (`App.vue`) | Integrated |
 | `funnelPlotData` | Meta-analysis funnel view (`App.vue`) | Integrated |
 | `netgraphData` | Network meta-analysis treatment graph (`App.vue`) | Integrated |
-| `labbePlotData` | Not connected to a workflow; supported fit classes must be matched before use | API Workbench only |
-| `baujatPlotData` | Not connected. Existing Baujat-style view uses `tests.baujat`, not this plot-data API | API Workbench only |
+| `labbePlotData` | No dedicated binary meta-analysis L’Abbé chart; `RmaMhResult` compatibility is verified | No dedicated workflow; direct fixture test |
+| `baujatPlotData` | Not connected. Existing Baujat-style view uses `tests.baujat`; `RmaMhResult` compatibility is verified | No dedicated workflow; direct fixture test |
 | `qqPlotData` | Distribution Q–Q chart in Chart Builder | Integrated |
 | `densityPlotData` | Kernel-density chart in Chart Builder | Integrated |
 | `boxplotData` | Grouped boxplot in Chart Builder | Integrated |
@@ -36,8 +36,8 @@ The division of responsibility is strict: rStats.js creates statistical plot dat
 | `forecastPlotData` | ETS and ARIMA forecast chart (`App.vue`) | Integrated |
 | `dendrogramData` | Hierarchical-clustering dendrogram (`multivariate-analysis.js`) | Integrated |
 | `biplotData` | PCA biplot (`multivariate-analysis.js`) | Integrated |
-| `emmipData` | No estimated-marginal-means interaction plot yet | API Workbench only |
-| `emmPlotData` | No estimated-marginal-means plot yet | API Workbench only |
+| `emmipData` | No estimated-marginal-means interaction plot yet; fitted-model compatibility is verified | No dedicated workflow; direct fixture test |
+| `emmPlotData` | No estimated-marginal-means interval/comparison plot yet; `EmmGrid` compatibility is verified | No dedicated workflow; direct fixture test |
 | `ordinalProbData` | Ordinal-regression predicted-probability plot (`App.vue`) | Integrated |
 | `blandAltmanPlotData` | Bland–Altman agreement plot (`App.vue`) | Integrated |
 | `qccPlotData` | Shewhart/control chart (`App.vue`) | Integrated |
@@ -50,11 +50,11 @@ The division of responsibility is strict: rStats.js creates statistical plot dat
 - Dedicated chart integrations confirmed by direct call sites: **24 / 29**.
 - API Workbench only, pending workflow integration: **5 / 29** — `survTableData`, `labbePlotData`, `baujatPlotData`, `emmipData`, `emmPlotData`.
 
-The five outstanding items are not interchangeable. Before integration, inspect the exact input/result class required by the pinned rStats.js declaration and implementation, then create a fixture using that supported fit. In particular:
+The five outstanding items are not interchangeable. Direct rStats.js fixture tests now exercise each API and confirm representative accepted input/result classes. Dedicated UI integration remains outstanding. In particular:
 
 1. `survTableData`: evaluate a compact, accessible number-at-risk table for survival and competing-risk views without duplicating the engine's risk-set calculation.
-2. `labbePlotData`: verify which binary meta-analysis fit objects it accepts; do not pass the generic `metagen` fit without proof.
-3. `baujatPlotData`: compare its required fit object and returned layer schema with the existing `tests.baujat`-based influence view before replacing any display data.
-4. `emmipData` and `emmPlotData`: build a dedicated estimated-marginal-means workflow only after the matching `emmeans` / `refGrid` object chain and uncertainty options are wired through Notebook replay.
+2. `labbePlotData`: accepts `RmaMhResult` (including the Mantel–Haenszel result); keep it paired with binary 2×2 table workflows and do not pass a generic `metagen` fit.
+3. `baujatPlotData`: accepts `RmaMhResult` or `RmaResult`; compare its layer schema with the existing `tests.baujat`-based influence view before replacing any display data.
+4. `emmipData` accepts a fitted model or grid plus a trace/x formula; `emmPlotData` accepts an `EmmGrid`. Build a dedicated estimated-marginal-means workflow with uncertainty options wired through Notebook replay.
 
-No statistical calculation should be added to Studio to close these gaps. If a required statistic or plot layer is absent, use the corresponding rStats.js API or leave the feature explicitly unsupported.
+Runtime fixture coverage for the five outstanding APIs is in `test/rstats-plot-api.test.js`. No statistical calculation should be added to Studio to close these gaps. If a required statistic or plot layer is absent, use the corresponding rStats.js API or leave the feature explicitly unsupported.
