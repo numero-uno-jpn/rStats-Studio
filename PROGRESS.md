@@ -2347,3 +2347,16 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Reload E2E now seeds a real exported project snapshot, then verifies one interrupted valid analysis reaches latest and one invalid analysis settles as error.
 - Node tests/build/Playwright passed on commit `75b4a3f`; push run `49286338657`, PR run `49286346636`; Pages deploy success.
 - Next: Phase D chart coverage, output data contracts and accessible rendering. Do not merge PR #1.
+
+
+## 2026-12-14 — Phase A: CSV/TSV round-trip and output hardening (CI pending)
+
+- Audited the existing export paths: CSV/TSV browser downloads already use UTF-8 BOM + CRLF; parsing strips BOM and supports LF/CRLF; explicit empty strings are quoted while null is emitted as an empty field; quoted delimiters, escaped quotes, embedded line breaks, Unicode and leading-zero identifiers already have coverage.
+- Found a concrete round-trip defect: JavaScript stringification converts numeric -0 to 0, losing the sign bit. src/data/csv.js now emits -0 explicitly; parser numeric inference restores negative zero.
+- Expanded test/csv-roundtrip.test.js for BOM, LF/CRLF, and exact IEEE-754 round-trips covering Number.MIN_VALUE, Number.MAX_VALUE, Number.EPSILON, a non-exact decimal sum, and negative zero.
+- Strengthened the ChartBuilder browser export test to download and inspect the actual SVG artifact (root element, namespace, accessible chart label, dimensions, and text labels), in addition to the existing PNG signature check.
+- Hardened reproducibility JSON downloads in src/App.vue: append the anchor before clicking, remove it after dispatch, and defer object-URL revocation.
+- Existing print/PDF E2E coverage was confirmed: print media hides application chrome, retains the result card, invokes print, and produces a multi-page PDF. Existing browser tests also verify UTF-8 BOM on CSV/TSV downloads.
+- Commits: aa765e5 (negative-zero round-trip), ebb2049 (SVG artifact E2E), 30592c7 (reproducibility download lifecycle).
+- Intermediate CI attempts were cancelled by workflow concurrency when later commits arrived. These are not passes or failures. Full push + PR CI must be confirmed on the final documentation head.
+- Remaining: inspect final CI, verify SVG artifact test on Chromium, inspect schema/type expectations and browser download failure behavior, then close Phase A only after Node tests, build, Playwright, and Pages deployment pass.

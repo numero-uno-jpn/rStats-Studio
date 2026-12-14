@@ -2522,3 +2522,14 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Important follow-up: dependency version v2 must be supported by `analysis-input-snapshot.js` and `analysis-export.js` as well as `analysis-dependencies.js`. These checks are now aligned; report input panels and reproducibility export tests pass.
 - Reload E2E uses a real exported project snapshot; a valid interrupted run is recalculated, while an invalid run settles as error without blocking the queue.
 - Phase C is complete. Next planned phase: chart coverage and accessible chart output. PR #1 remains Draft/open; do not merge.
+
+
+## Autonomous continuation — Phase A export fidelity (2026-12-14)
+
+- Branch: work/vue3-dashboard-foundation; PR #1 remains Draft/open and must not be merged. Engine remains @numero-uno-jpn/rstats 1.44.0, read-only. Statistical calculations remain delegated to rStats.js.
+- Phase A changes: CSV/TSV preserve numeric negative zero; round-trip tests cover BOM, LF/CRLF, IEEE-754 extrema/precision, and negative zero. ChartBuilder E2E inspects downloaded SVG contents. Reproducibility JSON download now attaches/removes the anchor and defers URL revocation.
+- Existing E2E covers CSV/TSV UTF-8 BOM, PNG signature, and print/PDF pagination/visibility.
+- Code commits: aa765e57716aaca576fb94937a22ea78f0fe136f, ebb204902649f504434c9ed83818da8a98f2ba95, 30592c7857274ccc4bb0247bd3ce5976b42ea656.
+- Intermediate workflow runs 49290533158 and 49290547253 were cancelled by later pushes; they are not validation results. Final push + PR runs are required.
+- Next: inspect final CI jobs/logs, repair failures, and only then mark Phase A complete. Then proceed to Phase D plot coverage/integration; reconcile the five API gaps in the coverage table against current code (survTableData was integrated after the original table was written).
+- Never merge PR #1, push to main, or modify rStats.js.

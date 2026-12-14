@@ -128,3 +128,12 @@ Phase B は最新コミットでの CI 成功を確認後に完了とする。
 - reload recovery + 成功/失敗するbackground queueのE2Eを含め、Node tests/build/Playwright全件成功。
 - Push workflow `49286338657`、PR workflow `49286346636` とも成功。Pages deployも成功。
 - Phase Cは完了。次はPhase D（chart coverage / chart-data contract / accessible chart rendering）へ進む。
+
+
+## 2026-12-14 — Phase A execution checkpoint
+
+- Implemented negative-zero preservation in CSV/TSV serialization and added round-trip tests for BOM, LF/CRLF, and IEEE-754 values.
+- Added browser-level assertions against the downloaded SVG artifact and hardened reproducibility JSON object-URL lifecycle.
+- Existing E2E coverage for CSV/TSV BOM and print/PDF pagination was verified by inspection.
+- Final CI is pending; intermediate runs were cancelled by newer commits and are not accepted as evidence.
+- Phase A remains IN PROGRESS until the final head passes Node tests, API metadata check, build, all Playwright tests, and Pages deployment.
