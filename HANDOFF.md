@@ -2713,3 +2713,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Project files now include a manifest and canonical FNV-1a-64 corruption checksum; old schema-v1 files without these fields remain readable. The checksum is not a cryptographic signature.
 - Notebook reproducibility, dependency invalidation, revision guards, fixed result comparison, interrupted-run recovery, undo/redo, audit privacy and storage quota behavior are covered.
 - Next: Phase 7 audit of translation completeness, keyboard/screen-reader accessibility, contrast/focus, narrow viewports, large datasets/charts and novice/expert workflow. Keep rStats.js 1.44.0 read-only.
+
+
+## Phase 7 localization checkpoint — 2026-12-15
+
+- All eight locales exist: en, ja, zh, ko, es, de, fr and pt-BR. Jspreadsheet dictionaries also exist for all eight.
+- Audit found 16 missing explicit base UI translations in each of zh/ko/es/de/fr/pt-BR. Added localized labels for selection summaries, selected rows, Welch/Student methods, result warnings and regression diagnostic plots.
+- Added `getLocaleTranslationCoverage` and an i18n test to catch future untranslated base keys; shared statistical names/abbreviations are explicitly allowlisted.
+- Run Node tests/build/Playwright before moving to accessibility work.

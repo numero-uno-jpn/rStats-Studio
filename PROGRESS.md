@@ -2554,3 +2554,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - [x] localStorage quota failure preserves the previously saved project.
 - [x] Push run `49332740482` and PR run `49332756427`: each passed 329 Node tests, production build and 118 Playwright tests; push deployment succeeded.
 - Phase 6 gate passed. Proceed to Phase 7 — localization, accessibility, responsive behavior and performance.
+
+
+## 2026-12-15 — Phase 7 localization coverage
+
+- Static audit found 16 base UI keys missing explicit translations in zh, ko, es, de, fr and pt-BR (selection summary, selected rows, Welch/Student labels, result warnings and regression diagnostics).
+- Added translations for all 16 keys in the six locales and a coverage API/test that compares every base UI message against English, with an explicit allowlist for shared statistical names and abbreviations.
+- [ ] Translation coverage tests and full CI pending.

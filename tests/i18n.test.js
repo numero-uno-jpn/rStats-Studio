@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createTranslator, supportedLocales } from '../src/i18n/messages.js';
+import { createTranslator, getLocaleTranslationCoverage, supportedLocales } from '../src/i18n/messages.js';
 import { jspreadsheetDictionaries } from '../src/i18n/jspreadsheet.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from '../src/data/analysis-catalogue.js';
 
@@ -40,6 +40,15 @@ test('all eight rStats.js locales have the required Studio UI translations', () 
   for (const locale of supportedLocales) {
     const t = createTranslator(locale.code);
     for (const key of requiredUiKeys) assert.notEqual(t(key), key, locale.code + ' is missing ' + key);
+  }
+});
+
+test('all base UI messages are translated or explicitly marked as locale-invariant in every locale', () => {
+  for (const locale of supportedLocales) {
+    const coverage = getLocaleTranslationCoverage(locale.code);
+    assert.equal(coverage.missingKeys.length, 0,
+      locale.code + ' has untranslated keys: ' + coverage.missingKeys.join(', '));
+    assert.equal(coverage.translated, coverage.total);
   }
 });
 

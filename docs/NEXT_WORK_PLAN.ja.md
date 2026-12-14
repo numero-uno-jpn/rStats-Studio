@@ -694,3 +694,11 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - Phase 6 Gate通過。Push run `49332740482` / PR run `49332756427` は両方成功（各329 Node tests、production build、118 Playwright tests）。push deploymentも成功。
 - Project manifest/checksum、旧schema-v1互換、Notebook reproducibility、依存関係/revision guard、fixed result、interrupted recovery、Undo/Redo、audit privacy、storage quotaを検証済み。
 - 次はPhase 7。8 localeの翻訳完全性、Jspreadsheet辞書、keyboard/screen reader、focus/contrast、狭いviewport、大規模dataset/chart性能、初心者/専門家双方の操作導線を監査する。
+
+
+## 2026-12-15 進捗更新 — Phase 7 localization coverage
+
+- 8 locale（en/ja/zh/ko/es/de/fr/pt-BR）とJspreadsheet辞書の存在を確認。
+- zh/ko/es/de/fr/pt-BRで16個のbase UI keyに明示的翻訳がないことを検出。選択概要、選択行数、Welch/Student、結果警告、回帰診断plot関連の翻訳を追加。
+- `getLocaleTranslationCoverage` と全base keyを対象にしたi18n testを追加。統計手法名・略語など同一表記が妥当なkeyは明示的allowlistで管理。
+- 次のCIで検証後、keyboard/screen reader/focus/contrast/viewportの監査へ進む。
