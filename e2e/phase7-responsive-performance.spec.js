@@ -82,7 +82,7 @@ test('Phase 7 sustained worksheet edits, chart refresh and responsive Notebook e
     await page.setViewportSize({ width, height: 900 });
     await expectDocumentFitsViewport(page, 'analysis and Notebook at ' + width + 'px');
     const analysisColumns = await page.locator('.analysis-layout').evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length);
-    expect(analysisColumns, 'analysis panels should stack at ' + width + 'px').toBe(width <= 820 ? 1 : 2);
+    expect(analysisColumns, 'analysis panels should stack at ' + width + 'px').toBe(width <= 1100 ? 1 : 2);
     if (width <= 1180) {
       const toggle = page.locator('.notebook-mobile-toggle');
       if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
