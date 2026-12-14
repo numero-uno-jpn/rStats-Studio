@@ -431,6 +431,11 @@ const expandedAnalysisGroups = ref(['describe', 'compare']);
 const worksheetRef = ref(null);
 const pendingDataset = ref(null);
 const pendingImportFile = ref(null);
+const importOptionsJson = ref('{}');
+const appliedImportOptionsJson = ref('{}');
+const importSettingsError = ref('');
+const importSettingsBusy = ref(false);
+const importOptionsDirty = computed(() => importOptionsJson.value.trim() !== appliedImportOptionsJson.value.trim());
 const selectedSummary = ref(null);
 const selectedNormality = ref(null);
 const selectedRowRange = ref(null);
@@ -1183,13 +1188,44 @@ function exportTsv() { downloadDelimitedData(serializeTsv(dataset.value), 'rstat
 async function importDataFile(event) {
   const file = event.target.files?.[0];
   if (!file) return;
+  importOptionsJson.value = '{}';
+  appliedImportOptionsJson.value = '{}';
+  importSettingsError.value = '';
   try {
     pendingImportFile.value = file;
-    pendingDataset.value = await readDataFile(file);
+    pendingDataset.value = await readDataFile(file, {});
   } catch (error) {
+    pendingImportFile.value = null;
     window.alert(t('importError') + ' ' + error.message);
   } finally {
     event.target.value = '';
+  }
+}
+function parseImportOptions() {
+  const options = JSON.parse(importOptionsJson.value || '{}');
+  if (!options || typeof options !== 'object' || Array.isArray(options)) throw new Error(t('importOptionsInvalid'));
+  for (const key of ['delimited', 'xlsx', 'statistical']) {
+    if (options[key] !== undefined && (!options[key] || typeof options[key] !== 'object' || Array.isArray(options[key]))) {
+      throw new Error(t('importOptionsInvalid'));
+    }
+  }
+  return options;
+}
+async function applyImportSettings() {
+  if (!pendingImportFile.value || importSettingsBusy.value) return;
+  importSettingsBusy.value = true;
+  importSettingsError.value = '';
+  try {
+    const options = parseImportOptions();
+    const preview = await readDataFile(pendingImportFile.value, options);
+    pendingDataset.value = preview;
+    const canonical = JSON.stringify(options, null, 2);
+    importOptionsJson.value = canonical;
+    appliedImportOptionsJson.value = canonical;
+  } catch (error) {
+    importSettingsError.value = error.message || String(error);
+  } finally {
+    importSettingsBusy.value = false;
   }
 }
 function applyDatasetDefaults(imported) {
@@ -1248,9 +1284,12 @@ function applyDatasetDefaults(imported) {
 async function changeImportSheet(sheet) {
   if (!pendingImportFile.value) return;
   try {
-    pendingDataset.value = await readDataFile(pendingImportFile.value, { xlsx: { sheet } });
+    const options = parseImportOptions();
+    options.xlsx = { ...(options.xlsx || {}), sheet };
+    importOptionsJson.value = JSON.stringify(options, null, 2);
+    await applyImportSettings();
   } catch (error) {
-    window.alert(t('importError') + ' ' + error.message);
+    importSettingsError.value = error.message || String(error);
   }
 }
 function confirmImport() {
@@ -1260,11 +1299,17 @@ function confirmImport() {
   applyDatasetDefaults(imported);
   pendingDataset.value = null;
   pendingImportFile.value = null;
+  importOptionsJson.value = '{}';
+  appliedImportOptionsJson.value = '{}';
+  importSettingsError.value = '';
   section.value = 'data';
 }
 function cancelImport() {
   pendingDataset.value = null;
   pendingImportFile.value = null;
+  importOptionsJson.value = '{}';
+  appliedImportOptionsJson.value = '{}';
+  importSettingsError.value = '';
 }
 function onVariableReorder(ids) {
   const ordered = ids.map((id) => dataset.value.variables.find((variable) => variable.id === id)).filter(Boolean);
@@ -5274,11 +5319,21 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
       <div class="results-heading"><div><span class="eyebrow">{{ t('importData') }}</span><h2 id="import-preview-title">{{ t('importPreview') }}</h2></div><button class="icon-close" :aria-label="t('cancel')" @click="cancelImport">×</button></div>
       <p class="preview-summary">{{ pendingDataset.name }} · {{ pendingDataset.rows.length }} {{ t('rows') }} · {{ pendingDataset.variables.length }} {{ t('variables') }}</p>
       <label v-if="pendingDataset.importMetadata?.availableSheets?.length > 1" class="import-sheet-select">{{ t('excelSheet') }} <select :value="pendingDataset.importMetadata.sheet" @change="changeImportSheet($event.target.value)"><option v-for="sheet in pendingDataset.importMetadata.availableSheets" :key="sheet" :value="sheet">{{ sheet }}</option></select></label>
+      <details class="import-settings">
+        <summary>{{ t('importSettings') }}</summary>
+        <div class="form-field">
+          <label for="import-options-json">{{ t('importOptionsJson') }}</label>
+          <textarea id="import-options-json" v-model="importOptionsJson" rows="5" spellcheck="false" :aria-invalid="Boolean(importSettingsError)"></textarea>
+          <small>{{ t('importOptionsHint') }}</small>
+          <p v-if="importSettingsError" class="import-settings-error" role="alert">{{ importSettingsError }}</p>
+          <button class="button button-secondary" :disabled="importSettingsBusy || !importOptionsDirty" @click="applyImportSettings">{{ importSettingsBusy ? t('loading') : t('applyImportSettings') }}</button>
+        </div>
+      </details>
       <p v-if="pendingDataset.importMetadata" class="preview-summary">{{ pendingDataset.importMetadata.sourceFormat }}<span v-if="pendingDataset.importMetadata.encoding"> · {{ pendingDataset.importMetadata.encoding }}</span><span v-if="pendingDataset.importMetadata.sheet"> · {{ pendingDataset.importMetadata.sheet }}</span></p>
       <ul v-if="pendingDataset.importMetadata?.warnings?.length" class="import-warnings"><li v-for="(warning,index) in pendingDataset.importMetadata.warnings" :key="index">{{ warning }}</li></ul>
       <div class="preview-table-wrap"><table class="preview-table"><thead><tr><th v-for="v in pendingDataset.variables.slice(0,8)" :key="v.id">{{ v.name }}</th></tr></thead><tbody><tr v-for="(row,index) in pendingDataset.rows.slice(0,6)" :key="row.__rowId || index"><td v-for="v in pendingDataset.variables.slice(0,8)" :key="v.id">{{ row[v.name] === null ? '—' : row[v.name] }}</td></tr></tbody></table></div>
       <p class="preview-summary">{{ t('sampleNotice') }}</p>
-      <div class="dialog-actions"><button class="button button-secondary" @click="cancelImport">{{ t('cancel') }}</button><button class="button button-primary" @click="confirmImport">{{ t('confirm') }}</button></div>
+      <div class="dialog-actions"><button class="button button-secondary" @click="cancelImport">{{ t('cancel') }}</button><button class="button button-primary" :disabled="importOptionsDirty || importSettingsBusy || Boolean(importSettingsError)" @click="confirmImport">{{ t('confirm') }}</button></div>
     </section>
   </div>
 </div>
