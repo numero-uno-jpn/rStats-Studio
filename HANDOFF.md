@@ -2557,3 +2557,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 - The first Phase D implementation incorrectly passed `MetaResult` from `metagen` to `baujatPlotData`; the pinned API accepts only `RmaResult | RmaMhResult`. That commit's Node test failed as expected.
 - The current correction builds a fixed-effect `RmaResult` with rStats.js `rma(yi, se², {method:'FE'})` from the same inputs. The direct fixture checks x/y parity against `tests.baujat(metagen(...))` within 1e-10. Continue only after CI confirms this parity on the pinned 1.44.0 package.
+
+
+## Phase 4 verification — Baujat plot integration (2026-12-14)
+
+- Commit `6d644c63c4600967d2d3f478b4ab73c1ae4e329c` validated successfully. Push workflow `49296211225`: dependency audit, Node tests, production build, dist check, all Playwright browser smoke tests, Pages artifact upload, and Pages deployment passed. PR workflow `49296221664`: dependency audit, Node tests, build, dist check, and Playwright passed; deploy skipped as expected.
+- The corrected Baujat workflow constructs an FE `RmaResult` through pinned rStats.js `tests.rma(yi, vi, {method:'FE', test:'z'})`; `plot.baujatPlotData` consumes that supported fit. The fixture checks study ordering and x/y parity with `tests.baujat(metagen(...))` to 1e-10. No Studio-side statistical calculation was introduced.
+- Phase 4 plot inventory now has 26/29 dedicated integrations; remaining dedicated workflow gaps are `labbePlotData`, `emmipData`, and `emmPlotData`. The latter two have direct runtime fixtures only. Next: integrate L’Abbé into a binary 2×2 meta-analysis workflow, then add an estimated-marginal-means workflow that preserves model/option state in Notebook.
+- PR #1 remains Draft/open; do not merge. Keep `main` and rStats.js untouched.
