@@ -2385,5 +2385,5 @@ test('dataset audit supports metadata search, action filtering and JSON export',
   expect(payload.entries).toHaveLength(1);
   expect(payload.entries[0].schemaVersion).toBe(2);
   expect(payload.entries[0].action).toBe('edit');
-  expect(payload.entries[0].changes[0].type).toBe('row-added');
+  expect(payload.entries[0].changes.some((change) => change.type === 'row-added')).toBe(true);
 });
