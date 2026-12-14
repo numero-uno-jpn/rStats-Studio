@@ -2595,3 +2595,43 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   expect(replay.options.regressionEmmAdvancedOptionsJson).toBe('{"at":{"v3":[45]}}');
   expect(replay.result.emm.plotData.layers.means).toEqual(originalMeans);
 });
+
+test('supported statistical binary formats import real survey fixtures with source metadata', async ({ page }) => {
+  const fixtures = [
+    ['survey.sav', 'SPSS data'],
+    ['survey.zsav', 'SPSS data'],
+    ['survey.por', 'SPSS portable'],
+    ['survey.dta', 'Stata data'],
+    ['survey.sas7bdat', 'SAS data'],
+    ['survey.xpt', 'SAS transport'],
+  ];
+
+  for (const [filename, format] of fixtures) {
+    await page.goto('/rStats-Studio/');
+    const bytes = await readFile(new URL(`../test/fixtures/reader/${filename}`, import.meta.url));
+    await page.locator('input[type="file"]').first().setInputFiles({
+      name: filename,
+      mimeType: 'application/octet-stream',
+      buffer: bytes,
+    });
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('12 rows');
+    await expect(dialog).toContainText('6 variables');
+    await expect(dialog).toContainText('Respondent');
+    await dialog.getByRole('button', { name: 'Import data' }).click();
+    await expect(dialog).toBeHidden();
+
+    page.once('dialog', (alert) => alert.accept());
+    await page.getByRole('button', { name: 'Save locally' }).click();
+    const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
+    expect(project.dataset.importMetadata.sourceFormat, filename).toBe(format);
+    expect(project.dataset.rows).toHaveLength(12);
+    expect(project.dataset.variables.map((variable) => variable.sourceName || variable.name), filename)
+      .toEqual(['id', 'group', 'sex', 'age', 'score', 'visit']);
+    expect(project.dataset.variables.find((variable) => variable.name === 'sex')?.source?.valueLabels?.length, filename)
+      .toBeGreaterThan(0);
+    expect(project.dataset.rows[0].visit, filename).toBe('2026-04-01');
+  }
+});
