@@ -2640,3 +2640,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 - The inspector explicitly says source value-label mappings are immutable provenance: editing worksheet cells does not rewrite the original mapping. Any future recoding must be an explicit workflow using rStats.js public transformation APIs.
 - CSV/TSV tests now distinguish an absent source row name from an explicitly empty row name.
+
+
+## Session exit checkpoint — 2026-12-14 23:58 JST
+
+- Current branch HEAD: `1627720106ae859b43ee26d74040f72af4259858`.
+- PR #1 is still open/Draft/unmerged. GitHub currently reports `mergeable:false`; no merge was attempted. Main is unchanged.
+- Current-head push/PR workflow queries and combined commit status returned no runs/statuses. The earlier pre-fix row-name test run failed 1/309 tests; that defect was corrected and later code added. Current changes are therefore **not CI-verified**. The local environment cannot resolve github.com, so local clone/build/test execution is unavailable in this session.
+- Phase 5 remains open. Immediate next actions: obtain a current CI run; fix any failures; add remaining SAV/ZSAV/POR/DTA/SAS7BDAT/XPT binary fixtures; complete temporal presentation and import/export fidelity; then proceed to Phases 6–8.
