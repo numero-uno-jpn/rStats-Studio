@@ -87,9 +87,9 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
   await expect(readerControls.locator('select').first()).toHaveValue(';');
   await expect(readerControls.locator('input[type="number"]')).toHaveValue('1');
   await readerControls.locator('select').first().selectOption(',');
-  await expect(page.locator('#import-options-json')).toContainText('"sep": ","');
+  await expect(page.locator('#import-options-json')).toHaveValue(/"sep":\s*","/);
   await readerControls.locator('select').first().selectOption(';');
-  await expect(page.locator('#import-options-json')).toContainText('"sep": ";"');
+  await expect(page.locator('#import-options-json')).toHaveValue(/"sep":\s*";"/);
   await dialog.getByRole('button', { name: 'Apply settings and refresh preview' }).click();
   await expect(dialog.locator('.preview-summary').first()).toContainText(/3 variables/i);
   await expect(dialog).toContainText('patient_code');
@@ -146,7 +146,7 @@ test('XLSX fixture preserves date metadata and exposes numeric date reader mode'
   const dateMode = dialog.locator('.import-reader-controls select').first();
   await expect(dateMode).toHaveValue('iso');
   await dateMode.selectOption('number');
-  await expect(page.locator('#import-options-json')).toContainText('"dates": "number"');
+  await expect(page.locator('#import-options-json')).toHaveValue(/"dates":\s*"number"/);
   await dialog.getByRole('button', { name: 'Apply settings and refresh preview' }).click();
   await dialog.getByRole('button', { name: 'Import data' }).click();
   await expect(dialog).toBeHidden();
