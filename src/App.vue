@@ -372,6 +372,7 @@ const regressionEmmAdjust = ref('none');
 const regressionEmmComparisons = ref(false);
 const regressionEmmComparisonAdjust = ref('tukey');
 const regressionEmmAlpha = ref(0.05);
+const regressionEmmAdvancedOptionsJson = ref('{}');
 const regressionIntercept = ref(true);
 const regressionModelType = ref('linear');
 const ordinalResponseVariable = ref('severity');
@@ -455,6 +456,7 @@ const analysisOptionRefs = {
   regressionEmmComparisons,
   regressionEmmComparisonAdjust,
   regressionEmmAlpha,
+  regressionEmmAdvancedOptionsJson,
   regressionIntercept,
   regressionModelType,
   ordinalResponseVariable,
@@ -2364,9 +2366,12 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
           const emmLevel = Number(getOption('regressionEmmLevel'));
           const emmAlpha = Number(getOption('regressionEmmAlpha'));
           if (!(emmLevel > 0 && emmLevel < 1) || !(emmAlpha > 0 && emmAlpha < 1)) throw new Error(t('regressionEmmOptionsInvalid'));
+          let advancedEmmOptions;
+          try { advancedEmmOptions = JSON.parse(String(getOption('regressionEmmAdvancedOptionsJson') || '{}')); } catch { throw new Error(t('regressionEmmOptionsInvalid')); }
+          if (!advancedEmmOptions || typeof advancedEmmOptions !== 'object' || Array.isArray(advancedEmmOptions)) throw new Error(t('regressionEmmOptionsInvalid'));
           const emmeansApi = await loadRStatsArea('emmeans');
           const specs = selectedVariables.map((variable) => keyFor(variable.id));
-          const emmOptions = { weights:getOption('regressionEmmWeights'), ...(byVariable ? { by:keyFor(byVariable.id) } : {}) };
+          const emmOptions = { ...advancedEmmOptions, weights:getOption('regressionEmmWeights'), ...(byVariable ? { by:keyFor(byVariable.id) } : {}) };
           const grid = emmeansApi.emmeans(values, specs, emmOptions);
           const summary = emmeansApi.emmSummary(grid, { level:emmLevel, type:getOption('regressionEmmType'), infer:[true,false] });
           const emmPlotData = plotApi.emmPlotData(grid, {
@@ -2375,9 +2380,9 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
             comparisonAdjust:getOption('regressionEmmComparisonAdjust'), alpha:emmAlpha,
           });
           const interactionFormula = specs.length > 1 ? specs.slice(1).join(' * ') + ' ~ ' + specs[0] : '~ ' + specs[0];
+          const { adjust:ignoredAdjust, ...interactionOptions } = emmOptions;
           const interactionData = plotApi.emmipData(values, interactionFormula, {
-            CIs:true, level:emmLevel, type:getOption('regressionEmmType'),
-            weights:getOption('regressionEmmWeights'), ...(byVariable ? { by:keyFor(byVariable.id) } : {}),
+            ...interactionOptions, CIs:true, level:emmLevel, type:getOption('regressionEmmType'),
           });
           emm = { grid, summary, plotData:emmPlotData, interactionData,
             variableNames:selectedVariables.map((variable) => variable.label || variable.name),
@@ -4945,6 +4950,9 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
                 <div class="form-field"><label for="regression-emm-adjust">{{ t('regressionEmmAdjust') }}</label><select id="regression-emm-adjust" v-model="regressionEmmAdjust"><option v-for="value in ['none','tukey','scheffe','sidak','bonferroni']" :key="value" :value="value">{{ value }}</option></select></div>
               </div>
               <label class="checkbox-field"><input id="regression-emm-comparisons" v-model="regressionEmmComparisons" type="checkbox"> {{ t('regressionEmmComparisons') }}</label>
+              <details class="advanced-options"><summary>{{ t('advancedOptions') }}</summary>
+                <div class="form-field"><label for="regression-emm-advanced-options">{{ t('regressionEmmAdvancedOptions') }}</label><textarea id="regression-emm-advanced-options" v-model="regressionEmmAdvancedOptionsJson" rows="3" spellcheck="false"></textarea><small>{{ t('regressionEmmAdvancedOptionsHint') }}</small></div>
+              </details>
               <div v-if="regressionEmmComparisons" class="form-grid two-columns">
                 <div class="form-field"><label for="regression-emm-comparison-adjust">{{ t('regressionEmmComparisonAdjust') }}</label><select id="regression-emm-comparison-adjust" v-model="regressionEmmComparisonAdjust"><option v-for="value in ['tukey','scheffe','sidak','bonferroni','holm','none']" :key="value" :value="value">{{ value }}</option></select></div>
                 <div class="form-field"><label for="regression-emm-alpha">{{ t('regressionEmmAlpha') }}</label><input id="regression-emm-alpha" v-model.number="regressionEmmAlpha" type="number" min="0.001" max="0.999" step="0.01"></div>
