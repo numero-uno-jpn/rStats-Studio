@@ -2663,3 +2663,22 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Extend performance testing to substantially larger datasets and long Notebook histories with repeated chart/analysis switching.
 - Complete novice/expert discoverability and tooltip review across all eight locales.
 - Do not start Phase 8 or merge PR #1 until every Phase 7 gate is evidenced.
+
+
+## 2026-12-15 — Phase 7 responsive and sustained-workload follow-up
+
+- Added `e2e/phase7-responsive-performance.spec.js`: imports a 2,500-row × 12-column CSV, applies three sequential row edits, verifies histogram/scatter chart refresh, runs a descriptive analysis, edits its Notebook comment, and checks document overflow at 360, 390, 768, 1024 and 1280 CSS pixels.
+- Analysis configuration/results now stack at widths up to 1,100 px. Result headings and action groups wrap, preventing the 1,024 px overflow found by the new end-to-end test.
+- The first new test run exposed two test/UI issues and both were corrected: the Notebook contents were checked before opening its drawer; result action buttons overflowed at compact tablet widths. The test now opens the drawer first, and the layout wraps/stacks at the affected widths.
+- Final source commit: `3c598a0a512b1c5a931b2565e20cdfa99bdbfd4c`.
+- Push workflow `49411310022`: 330/330 Node tests passed, production build passed, 124/124 Playwright tests passed; the new Phase 7 workflow test completed in 11.2 seconds; GitHub Pages deployment succeeded.
+- Pull-request workflow `49411321461`: completed successfully on the same source commit.
+- PR #1 remains open and draft. No merge was performed.
+
+### Phase 7 remains open
+
+- Manual screen-reader review with actual assistive technology is still outstanding. Automated DOM, keyboard and focus tests are not a substitute.
+- Continue detailed visual checks for narrow result tables, long labels, chart controls/exports and Notebook editor states.
+- Extend performance coverage to larger datasets, longer multi-analysis/plot histories, repeated switching and memory behavior; the current 2,500 × 12 case is an intermediate workload, not a maximum-capacity claim.
+- Complete the novice/expert navigation and analysis-option/tooltip discoverability review across all eight locales.
+- Do not begin Phase 8 or merge PR #1 until the remaining Phase 7 gates are evidenced.
