@@ -62,6 +62,7 @@ import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEnt
 const dataset = ref(createSampleDataset());
 const includeSourceRowNames = ref(false);
 const exportRowNamesLabel = computed(() => ({ en:'Include source row names', ja:'元の行名を含める', zh:'包含源行名', ko:'원본 행 이름 포함', es:'Incluir nombres de fila originales', de:'Ursprüngliche Zeilennamen einschließen', fr:'Inclure les noms de lignes d’origine', 'pt-BR':'Incluir nomes originais das linhas' }[locale.value] || 'Include source row names'));
+const skipToMainLabel = computed(() => ({ en:'Skip to main content', ja:'メインコンテンツへスキップ', zh:'跳至主要内容', ko:'주요 콘텐츠로 건너뛰기', es:'Saltar al contenido principal', de:'Zum Hauptinhalt springen', fr:'Aller au contenu principal', 'pt-BR':'Pular para o conteúdo principal' }[locale.value] || 'Skip to main content'));
 const datasetHistory = ref({ undo: [], redo: [] });
 const datasetAudit = ref([]);
 const historyPanelOpen = ref(false);
@@ -4120,13 +4121,13 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
 
 <template>
 <div class="app-frame" :class="{'app-frame-api':section==='api-lab'}">
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-  <aside class="sidebar" :class="{'sidebar-open':mobileNavOpen}">
+  <a class="skip-link" href="#main-content">{{ skipToMainLabel }}</a>
+  <aside id="primary-navigation" class="sidebar" role="navigation" :aria-label="t('menu')" :class="{'sidebar-open':mobileNavOpen}">
     <div class="brand"><div class="brand-mark">r</div><div><strong>rStats Studio</strong><small>Statistical workbench</small></div></div>
     <div class="sidebar-scroll">
       <section v-for="group in navGroups" :key="group.label" class="nav-group">
         <h2>{{ t(group.label) }}</h2>
-        <button v-for="item in group.items" :key="item.id" class="nav-item" :class="{active:section===item.id}" @click="navigate(item.id)">
+        <button v-for="item in group.items" :key="item.id" class="nav-item" :class="{active:section===item.id}" :aria-current="section===item.id ? 'page' : undefined" @click="navigate(item.id)">
           <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span><span>{{ item.id==='api-lab' ? t('apiLab') : t(item.id) }}</span>
         </button>
       </section>
@@ -4138,7 +4139,7 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
             <span class="analysis-category-icon" aria-hidden="true">{{ group.icon }}</span><span>{{ group.label }}</span><span class="analysis-category-count">{{ group.methods.length }}</span><span class="analysis-category-chevron" aria-hidden="true">{{ analysisGroupExpanded(group.id) ? '−' : '+' }}</span>
           </button>
           <div v-if="analysisGroupExpanded(group.id)" class="analysis-category-items">
-            <button v-for="item in group.methods" :key="item.id" class="nav-item analysis-method" :class="{active:section===item.id}" @click="navigate(item.id)">
+            <button v-for="item in group.methods" :key="item.id" class="nav-item analysis-method" :class="{active:section===item.id}" :aria-current="section===item.id ? 'page' : undefined" @click="navigate(item.id)">
               <span>{{ t(item.id) }}</span>
             </button>
           </div>
@@ -4151,14 +4152,14 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistorySho
   <div v-if="mobileNavOpen" class="mobile-scrim" @click="mobileNavOpen=false"></div>
   <main id="main-content" class="main-column">
     <header class="topbar">
-      <div class="topbar-left"><button class="mobile-menu" :aria-label="t('menu')" @click="mobileNavOpen=!mobileNavOpen">☰</button><span class="breadcrumb">rStats Studio <span>/</span>{{ section==='api-lab' ? t('apiLab') : t(section) }}</span></div>
+      <div class="topbar-left"><button class="mobile-menu" type="button" :aria-label="t('menu')" aria-controls="primary-navigation" :aria-expanded="mobileNavOpen" @click="mobileNavOpen=!mobileNavOpen">☰</button><span class="breadcrumb">rStats Studio <span>/</span>{{ section==='api-lab' ? t('apiLab') : t(section) }}</span></div>
       <div class="topbar-right">
         <button v-if="isDataView" type="button" class="button button-secondary history-action" :disabled="!datasetHistory.undo.length" :title="notebookCopy.undo" @click="undoDatasetEdit">{{ notebookCopy.undo }}</button>
         <button v-if="isDataView" type="button" class="button button-secondary history-action" :disabled="!datasetHistory.redo.length" :title="notebookCopy.redo" @click="redoDatasetEdit">{{ notebookCopy.redo }}</button>
         <button v-if="isDataView" type="button" class="button button-secondary history-action" :aria-expanded="historyPanelOpen" :title="notebookCopy.history" @click="historyPanelOpen = !historyPanelOpen">{{ notebookCopy.history }}</button>
         <span class="privacy-state" :title="t('privacy')" :aria-label="t('privacy')"><i></i></span><label class="sr-only" for="locale-select">{{ t('language') }}</label>
         <select id="locale-select" class="locale-select" :value="locale" @change="setLocale($event.target.value)"><option v-for="item in supportedLocales" :key="item.code" :value="item.code">{{ item.label }}</option></select>
-        <button v-if="!isDataView && section!=='api-lab'" type="button" class="notebook-mobile-toggle" @click="notebookOpen=!notebookOpen">{{ notebookCopy.heading }}</button>
+        <button v-if="!isDataView && section!=='api-lab'" type="button" class="notebook-mobile-toggle" :aria-expanded="notebookOpen" @click="notebookOpen=!notebookOpen">{{ notebookCopy.heading }}</button>
       </div>
     </header>
     <section v-if="isDataView && historyPanelOpen" class="workspace-card dataset-history-panel" :aria-label="notebookCopy.history">

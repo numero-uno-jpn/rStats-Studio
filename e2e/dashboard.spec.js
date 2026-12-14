@@ -195,8 +195,16 @@ test('locale selector changes the interface language and mobile navigation opens
   await expect(page.getByRole('heading', { level: 1 })).toContainText('データワークシート');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.mobile-menu')).toBeVisible();
-  await page.locator('.mobile-menu').click();
+  const menuButton = page.locator('.mobile-menu');
+  const navigation = page.getByRole('navigation', { name: 'Open navigation' });
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(menuButton).toHaveAttribute('aria-controls', 'primary-navigation');
+  await expect(navigation).toBeVisible();
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('.sidebar')).toHaveClass(/sidebar-open/);
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('worksheet controls add a variable, rename it, and preserve the project locally', async ({ page }) => {
