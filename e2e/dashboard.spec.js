@@ -2485,3 +2485,27 @@ test('binary meta-analysis renders rStats.js L’Abbé plot data', async ({ page
   await expect(labbe.locator('.labbe-table tbody tr')).toHaveCount(8);
   await expect(labbe).toContainText('OR');
 });
+
+
+test('linear regression exposes EMM tables, intervals, interaction plot, and replay options', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('searchbox').fill('linear model');
+  await page.locator('.sidebar').getByRole('button', { name:'Regression', exact:true }).click();
+  await page.locator('#regression-formula').fill('v4 ~ v3 + v2');
+  await page.locator('#regression-emm-enabled').check();
+  await page.locator('#regression-emm-variables').selectOption(['group']);
+  await page.locator('#regression-emm-comparisons').check();
+  await page.getByRole('button', { name:/Run analysis/ }).click();
+
+  const emm = page.locator('.emm-results');
+  await expect(emm).toBeVisible({ timeout:30000 });
+  await expect(emm.locator('.emm-summary-table tbody tr')).toHaveCount(2);
+  await expect(emm.locator('.emm-means-chart svg')).toHaveAttribute('role','img');
+  await expect(emm.locator('.emm-interaction-chart svg')).toHaveAttribute('role','img');
+
+  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]')[0]);
+  expect(record.options.regressionEmmEnabled).toBe(true);
+  expect(record.options.regressionEmmVariables).toEqual(['group']);
+  expect(record.result.emm.plotData.layers.means).toHaveLength(2);
+  expect(record.result.emm.interactionData.layers.lines).toHaveLength(2);
+});
