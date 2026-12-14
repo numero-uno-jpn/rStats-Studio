@@ -2358,3 +2358,32 @@ test('MANOVA exposes response and predictor variables and renders all four engin
     expect(replay.result.summary[testName].values).toEqual(originalSummary[testName].values);
   }
 });
+
+
+test('dataset audit supports metadata search, action filtering and JSON export', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('button', { name: /Add row/ }).click();
+  await page.getByRole('button', { name: 'Change history' }).click();
+
+  const auditList = page.locator('.dataset-audit-list');
+  const search = page.getByRole('searchbox', { name: 'Search' });
+  const action = page.getByLabel('Action');
+  await expect(auditList).toContainText('Row added');
+  await search.fill('row-added');
+  await expect(auditList).toContainText('Row added');
+  await action.selectOption('edit');
+  await expect(auditList).toContainText('Row added');
+  await expect(auditList).not.toContainText('Undo');
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export JSON' }).click();
+  const download = await downloadPromise;
+  const payload = JSON.parse(await readFile(await download.path(), 'utf8'));
+  expect(payload.format).toBe('rStats-Studio-dataset-audit');
+  expect(payload.retentionLimit).toBe(5000);
+  expect(payload.legacyEntriesMayContainCellValues).toBe(false);
+  expect(payload.entries).toHaveLength(1);
+  expect(payload.entries[0].schemaVersion).toBe(2);
+  expect(payload.entries[0].action).toBe('edit');
+  expect(payload.entries[0].changes[0].type).toBe('row-added');
+});
