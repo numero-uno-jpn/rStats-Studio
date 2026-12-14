@@ -2435,3 +2435,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - [ ] CI for the latest code has not yet been confirmed.
 - [ ] Phase 5 remains open: real binary fixtures, native date/time presentation, reader option controls, and labelled/missing round-trip.
 
+
+
+## Validation correction — 2026-12-14
+
+- Initial CI caught row-name values not being escaped for CSV delimiters. The serializer now applies `escapeDelimited` to the row-name field.
+- Initial run: 308/309 Node tests passed; only the new row-name test failed. Later intermediate workflows were cancelled. Corrected-head CI remains unverified.
