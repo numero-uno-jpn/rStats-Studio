@@ -2634,3 +2634,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - XLSX fixture is present as base64 text; E2E test imports it and switches dates to numeric mode. The XLSX fixture itself was validated with openpyxl, but the rStats.js browser integration test has not run.
 - The earlier workflow on the pre-fix row-name test failed only that test (308/309 pass); the serializer escaping and missing-field semantics were corrected afterward. No Actions run or combined status is visible for current HEAD; do not claim validation.
 - Continue Phase 5 with real SAV/ZSAV/POR/DTA/SAS7BDAT/XPT fixtures, native temporal cell presentation, round-trip validation, and then proceed to Phases 6–8. Do not modify rStats.js, push main, or merge PR #1. Statistical computations remain delegated to rStats.js 1.44.0.
+
+
+## Provenance label semantics — 2026-12-14
+
+- The inspector explicitly says source value-label mappings are immutable provenance: editing worksheet cells does not rewrite the original mapping. Any future recoding must be an explicit workflow using rStats.js public transformation APIs.
+- CSV/TSV tests now distinguish an absent source row name from an explicitly empty row name.
