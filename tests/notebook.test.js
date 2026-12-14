@@ -184,11 +184,11 @@ test('reload recovery restores only an unchanged current-version result and stal
   const blocks = [
     {
       id: 'safe', status: 'running', statusBeforeRun: 'latest', datasetId: 'dataset-1',
-      revision: 7, dependencies: { dependencyVersion: 2 }, result: { value: 1 },
+      revision: 7, dependencies: { dependencyVersion: 2, datasetId: 'dataset-1', columnIds: ['x-id'], metadataColumnIds: ['x-id'], rowSetSensitive: true, rowOrderSensitive: false, schemaSensitive: false, datasetWide: false }, result: { value: 1 },
     },
     {
       id: 'changed', status: 'running', statusBeforeRun: 'latest', datasetId: 'dataset-1',
-      revision: 6, dependencies: { dependencyVersion: 2 }, result: { value: 2 },
+      revision: 6, dependencies: { dependencyVersion: 2, datasetId: 'dataset-1', columnIds: ['x-id'], metadataColumnIds: ['x-id'], rowSetSensitive: true, rowOrderSensitive: false, schemaSensitive: false, datasetWide: false }, result: { value: 2 },
     },
     {
       id: 'old-deps', status: 'latest', datasetId: 'dataset-1',
@@ -207,7 +207,7 @@ test('reload recovery restores only an unchanged current-version result and stal
     },
     {
       id: 'other-dataset', status: 'running', statusBeforeRun: 'latest', datasetId: 'dataset-2',
-      revision: 7, dependencies: { dependencyVersion: 2 }, result: { value: 5 },
+      revision: 7, dependencies: { dependencyVersion: 2, datasetId: 'dataset-2', columnIds: ['x-id'], metadataColumnIds: ['x-id'], rowSetSensitive: true, rowOrderSensitive: false, schemaSensitive: false, datasetWide: false }, result: { value: 5 },
     },
   ];
   const recovered = normalizeNotebookBlocksOnLoad(blocks, { datasetId: 'dataset-1', revision: 7 });
