@@ -2472,7 +2472,7 @@ test('reload recovers interrupted notebook work and records a failed recalculati
 test('binary meta-analysis renders rStats.js L’Abbé plot data', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('meta-analysis');
-  await page.locator('.sidebar').getByRole('button', { name: /Meta-analysis/i }).click();
+  await page.locator('.sidebar').getByRole('button', { name: 'Meta-analysis', exact: true }).click();
   await page.locator('#meta-input-mode').selectOption('binary');
   await page.locator('#meta-binary-load-example').click();
   await expect(page.locator('#meta-input-mode')).toHaveValue('binary');
