@@ -2617,3 +2617,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Aggregate coverage run on `a027e7339c9371c5bedebae74fb2417e99b03b60` found the remaining untranslated labels only in French (9 keys) and pt-BR (1 key). zh, ja, ko, es and de passed.
 - Added French labels for analyses/descriptives, capability sample count, forest/funnel plots, direct/indirect evidence, spectrum phase and audit action filter; translated pt-BR `versus` to `em comparação com`.
 - Re-run full push and PR CI. This is the final known locale backlog from the aggregate test; any further failures must still be investigated rather than waived.
+
+
+## 2026-12-15 — Phase 7 mobile navigation keyboard correction
+
+- Full CI on `187f808c8824413a86d44db3189d5755c4f39d37`: all Node tests and production build passed; Playwright failed only in the new mobile-navigation test. After opening the sidebar, the overlay covers the menu trigger, so clicking the trigger again cannot close it.
+- Added global Escape handling to close the mobile navigation while preserving Ctrl/Cmd+Z/Y dataset history shortcuts. Updated E2E to close with Escape and verify aria-expanded, hidden state and focus retention on the trigger.
+- Re-run push and PR workflows; then address remaining dialog focus management and responsive/performance audit items.

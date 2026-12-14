@@ -205,8 +205,10 @@ test('locale selector changes the interface language and mobile navigation opens
   await menuButton.click();
   await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('.sidebar')).toHaveClass(/sidebar-open/);
-  await menuButton.click();
+  await page.keyboard.press('Escape');
   await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(menuButton).toBeFocused();
+  await expect(page.locator('.sidebar')).not.toHaveClass(/sidebar-open/);
 });
 
 test('worksheet controls add a variable, rename it, and preserve the project locally', async ({ page }) => {

@@ -758,3 +758,10 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - `a027e7339c9371c5bedebae74fb2417e99b03b60` の全locale一括監査では、未翻訳はフランス語9 keyとpt-BR 1 keyのみ。zh/ja/ko/es/deは通過。
 - フランス語の解析/記述統計、工程能力の観測数、forest/funnel plot、直接/間接エビデンス、スペクトル位相、監査ログのaction filterを翻訳。pt-BRの`versus`を`em comparação com`へ翻訳。
 - push/PR両CIを再実行し、全locale coverageを確認する。追加失敗があればallowlistで隠さず原因を調べる。
+
+
+## 2026-12-15 進捗更新 — モバイルナビゲーションのEscape操作
+
+- `187f808c8824413a86d44db3189d5755c4f39d37` のCIはNode testsとproduction buildが成功し、Playwrightのみ失敗。sidebarを開くとoverlayがmenu triggerを覆うため、triggerの再クリックでは閉じられなかった。
+- global Escape handlerを追加してmobile navigationを閉じるようにした。既存のCtrl/Cmd+Z/Yによるデータ履歴ショートカットは維持。E2EはEscapeで閉じ、aria-expanded、閉状態、triggerへのfocus保持を確認するよう修正。
+- push/PR両CIを再実行。次にdialog focus managementとresponsive/performance監査を続ける。

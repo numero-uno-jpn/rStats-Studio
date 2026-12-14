@@ -1150,6 +1150,13 @@ function redoDatasetEdit() {
   datasetHistory.value = transition.history;
   commitDatasetChange(transition.dataset, { recordHistory: false, auditAction: 'redo' });
 }
+function handleGlobalKeydown(event) {
+  if (event.key === 'Escape' && mobileNavOpen.value) {
+    mobileNavOpen.value = false;
+    return;
+  }
+  handleDatasetHistoryShortcut(event);
+}
 function handleDatasetHistoryShortcut(event) {
   if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
   const key = event.key.toLowerCase();
@@ -4115,8 +4122,8 @@ function downloadResults() {
 }
 function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[locale.value] ?? analysisResult.value.result.formatted ?? '');}
 function printResults(){window.print();}
-onMounted(()=>{document.documentElement.lang=locale.value;window.addEventListener('keydown',handleDatasetHistoryShortcut);loadLocal();try{const saved=localStorage.getItem('rStatsStudioNotebook');if(saved&&!analysisHistory.value.length){const parsed=JSON.parse(saved);if(Array.isArray(parsed))analysisHistory.value=parsed;}}catch{/* Ignore malformed optional notebook cache. */}analysisHistory.value=normalizeNotebookBlocksOnLoad(analysisHistory.value,{datasetId:dataset.value.id,revision:dataset.value.revision});if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);enqueueNotebookRecalculations(analysisHistory.value.filter((record)=>record.status==='stale'&&!record.fixed&&record.datasetId===dataset.value.id).map((record)=>record.id));refreshSelectedSummary();});
-onBeforeUnmount(()=>window.removeEventListener('keydown',handleDatasetHistoryShortcut));
+onMounted(()=>{document.documentElement.lang=locale.value;window.addEventListener('keydown',handleGlobalKeydown);loadLocal();try{const saved=localStorage.getItem('rStatsStudioNotebook');if(saved&&!analysisHistory.value.length){const parsed=JSON.parse(saved);if(Array.isArray(parsed))analysisHistory.value=parsed;}}catch{/* Ignore malformed optional notebook cache. */}analysisHistory.value=normalizeNotebookBlocksOnLoad(analysisHistory.value,{datasetId:dataset.value.id,revision:dataset.value.revision});if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);enqueueNotebookRecalculations(analysisHistory.value.filter((record)=>record.status==='stale'&&!record.fixed&&record.datasetId===dataset.value.id).map((record)=>record.id));refreshSelectedSummary();});
+onBeforeUnmount(()=>window.removeEventListener('keydown',handleGlobalKeydown));
 </script>
 
 <template>
