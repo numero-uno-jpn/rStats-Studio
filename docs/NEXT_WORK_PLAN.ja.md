@@ -559,3 +559,15 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - Push run `49312377998`: Node 308件、build、Playwright 113件、Pages deploy成功。PR run `49312391344`: Node、build、Playwright 113件成功。
 - Phase 5は未完了。次の監査項目: SAV/ZSAV/POR/DTA/SAS7BDAT/XPT/XLSX実ファイルfixture、value labels/missing tags/source row namesの画面上での確認・利用、date/timeの表示、row names export、頻用reader optionsのGUI controls、labelled/missing値のround-trip。
 - rStats.js 1.44.0はread-only。PR #1はDraftのまま未マージ。mainへpushしない。
+
+
+---
+
+## 2026-12-14 進捗更新 — Phase 5 source row name export
+
+- 実装HEAD: `faa20586b0db11bdba8a33e4c02bef85d9ebfe73`（PR #1 head）。
+- CSV/TSV serializerに `includeRowNames` オプションを追加。trueの場合は先頭列に元の行名を出力し、見出しは空欄とする。行名のない行は空欄。既定falseの出力は従来どおりで後方互換。
+- データ画面に、元の行名が存在する場合のみ表示する8言語対応チェックボックスを追加。CSV/TSVの双方に適用。
+- カンマを含む行名、欠損行名、CSV/TSV双方、既定出力不変をunit testで追加。実行CIはこのHEADでは未確認。
+- Phase 5は未完了。次はSAV/ZSAV/POR/DTA/SAS7BDAT/XPT/XLSXの実ファイルfixture、value labels/missing tags/source row namesの閲覧UI、native date/time表示、頻用reader optionのGUI化、labelled/missing値のround-tripを継続。
+- rStats.js 1.44.0はread-only。PR #1 Draft維持。mainへのpush・PR mergeは禁止。
