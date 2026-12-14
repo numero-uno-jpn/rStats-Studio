@@ -144,3 +144,10 @@ Phase B は最新コミットでの CI 成功を確認後に完了とする。
 - Final push run 49290816308 passed Node tests, build, all 77 Playwright tests, Pages artifact upload and deployment. Final PR run 49290827906 passed Node tests, build and all Playwright tests; deployment was skipped for the PR event as expected.
 - Negative-zero CSV/TSV round-trip, IEEE-754/BOM/LF/CRLF tests, actual SVG download assertions and JSON download object-URL lifecycle hardening are validated.
 - This supplementary output-hardening unit is complete. It does not replace or reorder the canonical docs/NEXT_WORK_PLAN.ja.md phases.
+
+
+## 2026-12-14 — Phase D: Baujat plot-data integration
+
+- The meta-influence workflow now uses the rStats.js plot entry point `baujatPlotData` for its Baujat coordinates and visual/table rows. The Studio no longer calls `tests.baujat` in this workflow; it only maps returned layer fields to study labels and display coordinates.
+- Added a direct fixture for `baujatPlotData` accepting the generic `RmaResult` produced by `metagen`, in addition to the existing `RmaMhResult` fixture. Browser test checks all study points render.
+- Remaining dedicated workflow gaps after this step: `labbePlotData`, `emmipData`, `emmPlotData` (pending CI confirmation before updating the coverage ledger count).

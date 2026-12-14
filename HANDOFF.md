@@ -2542,3 +2542,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Canonical plan is docs/NEXT_WORK_PLAN.ja.md. This supplementary work is not a reason to reorder its Phase 1–8 gates. Next: finish Phase 2 API Workbench input fidelity (null/omitted, false/zero/empty string, matrices, rest args, callbacks, file bytes, duplicate exports, model chaining), then Phase 3/4 as recorded in the canonical plan.
 - Plot API table is corrected to 25/29 integrated: survTableData is already in the Kaplan–Meier view; four remaining gaps are labbePlotData, baujatPlotData, emmipData, emmPlotData.
 - Keep rStats.js 1.44.0 pinned/read-only; do not merge PR #1 or push to main.
+
+
+## Continuation checkpoint — API Workbench complete; Baujat plot integration (2026-12-14)
+
+- Branch: `work/vue3-dashboard-foundation`; previous validated head cb736bec2554cdcb54754d726e651303c34bfd9d.
+- Phase 2 API Workbench gate: verified input semantics (omitted/null/false/zero/empty string), vectors/matrices, rest args, callbacks, previous model chaining, file-byte conversion and browser upload into `io.readCsv`; duplicate exports resolve to the selected entry point. pt-BR dictionary completed and Spanish duplicate translations corrected.
+- API Workbench raw declaration JSDoc is not emitted for the tested `readCsv` declaration in the pinned package metadata; an empty details panel was removed. Keep the existing API-reference link and GUI-generated Formula call as the supported guidance. Do not claim raw JSDoc examples are embedded.
+- Phase 4 Baujat integration is in the current unvalidated commit: `App.vue` calls `loadRStatsPlot().baujatPlotData(overall)` for the `metagen` RmaResult; `MetaInfluenceResults.vue` consumes `layers.studies`; fixture test adds the RmaResult path; E2E expects the chart points. Wait for Node/build/Playwright/Pages CI, fix any failures, then continue with EMM and L’Abbé plot APIs.
+- rStats.js remains pinned 1.44.0 and read-only. PR #1 remains Draft/unmerged; no push to main.

@@ -5,7 +5,7 @@ import { createTranslator } from '../i18n/messages.js';
 const props = defineProps({
   overall: { type: Object, required: true },
   influence: { type: Object, required: true },
-  baujat: { type: Object, required: true },
+  baujatPlotData: { type: Object, required: true },
   studyLabels: { type: Array, required: true },
   pooled: { type: String, default: 'common' },
   exponentiate: { type: Boolean, default: false },
@@ -27,9 +27,18 @@ const rows = computed(() => props.studyLabels.map((label, index) => ({
   tau2: props.influence.tau2[index],
   i2: props.influence.I2[index] * 100,
 })));
-const baujatRows = computed(() => props.studyLabels.map((label, index) => ({ index, label, x: props.baujat.x[index], y: props.baujat.y[index] })));
+const baujatRows = computed(() => (props.baujatPlotData?.layers?.studies || []).map((point, index) => {
+  const studyIndex = Number.isInteger(point.id) ? point.id - 1 : index;
+  return {
+    index: studyIndex,
+    label: props.studyLabels[studyIndex] || point.label || 'Study ' + (studyIndex + 1),
+    x: point.x,
+    y: point.y,
+  };
+}));
 const chartPoints = computed(() => {
-  const xs = props.baujat.x, ys = props.baujat.y;
+  const xs = baujatRows.value.map((point) => point.x).filter(Number.isFinite);
+  const ys = baujatRows.value.map((point) => point.y).filter(Number.isFinite);
   const maxX = Math.max(1e-12, ...xs), maxY = Math.max(1e-12, ...ys);
   return baujatRows.value.map((point) => ({ ...point, cx: 44 + 500 * point.x / maxX, cy: 250 - 205 * point.y / maxY }));
 });

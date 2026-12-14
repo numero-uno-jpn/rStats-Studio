@@ -2369,3 +2369,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - This output-hardening work was performed ahead of the canonical NEXT_WORK_PLAN Phase 5 as a safe supplementary unit. It does not change the canonical phase order. The canonical plan remains docs/NEXT_WORK_PLAN.ja.md.
 - Plot API coverage audit corrected: survTableData is already integrated in Kaplan–Meier via App.vue and displayed by SurvivalPlot.vue. The remaining dedicated-workflow gaps are labbePlotData, baujatPlotData, emmipData and emmPlotData (25/29 integrated).
 - Next canonical work: complete the remaining Phase 2 API Workbench losslessness audit; then continue Phase 3 specialist workflow gaps and Phase 4 plot API integrations. Keep rStats.js 1.44.0 read-only and PR #1 Draft/unmerged.
+
+
+## 2026-12-14 — Phase 2 API Workbench gate closed; Phase 4 plot integration begins
+
+- API Workbench input-fidelity verification now covers omitted vs explicit null, false/zero/empty string, vectors/matrices, rest parameters, callbacks, model-object chaining, file-byte conversion and actual `readCsv` file upload. Duplicate export names are verified at catalogue and UI-selection level.
+- Corrected the API Workbench's `pt-BR` dictionary (three missing labels) and removed Portuguese duplicate entries that had overwritten Spanish translations. E2E verifies Portuguese search and option labels.
+- Raw JSDoc was not present in the installed 1.44.0 declaration metadata for the tested `readCsv` overload; the empty documentation panel was removed rather than showing a misleading blank. The existing upstream API-reference link remains the documentation route. The GUI-generated call remains the executable per-method starter.
+- Phase 4 first integration: meta-influence now obtains its Baujat coordinates from `plot.baujatPlotData(overall)` instead of the parallel `tests.baujat` API. The summary arrays are derived only by projecting the returned plot layers; the component uses those same layers for its table/chart. Added a pinned-version fixture for the generic `RmaResult` path from `metagen`, alongside the existing Mantel–Haenszel fixture.
+- CI for the API Workbench commit cb736bec: PR workflow 49294179902 passed Node tests, production build and all Playwright tests; push workflow 49294166481 passed the same plus Pages artifact upload and deployment. Phase 4 Baujat integration is now awaiting its own CI run.

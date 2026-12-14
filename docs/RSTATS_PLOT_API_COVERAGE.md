@@ -47,14 +47,15 @@ The division of responsibility is strict: rStats.js creates statistical plot dat
 ## Coverage result
 
 - Plot-data exports: **29 / 29** inventoried and present in the API Workbench.
-- Dedicated chart integrations confirmed by direct call sites: **25 / 29**.
-- API Workbench only, pending workflow integration: **4 / 29** — `labbePlotData`, `baujatPlotData`, `emmipData`, `emmPlotData`.
+- Dedicated chart integrations confirmed by direct call sites: **26 / 29**.
+- API Workbench only, pending workflow integration: **3 / 29** — `labbePlotData`, `emmipData`, `emmPlotData`.
 
-The four outstanding items are not interchangeable. Direct rStats.js fixture tests exercise each API and confirm representative accepted input/result classes. Dedicated UI integration remains outstanding. In particular:
+The three outstanding items are not interchangeable. Direct rStats.js fixture tests exercise each API and confirm representative accepted input/result classes. Dedicated UI integration remains outstanding. In particular:
 
 1. `labbePlotData`: accepts `RmaMhResult` (including the Mantel–Haenszel result); keep it paired with binary 2×2 table workflows and do not pass a generic `metagen` fit.
-2. `baujatPlotData`: accepts `RmaMhResult` or `RmaResult`; compare its layer schema with the existing `tests.baujat`-based influence view before replacing any display data.
-3. `emmipData` accepts a fitted model or grid plus a trace/x formula; `emmPlotData` accepts an `EmmGrid`. Build a dedicated estimated-marginal-means workflow with uncertainty options wired through Notebook replay.
+2. `emmipData` accepts a fitted model or grid plus a trace/x formula; `emmPlotData` accepts an `EmmGrid`. Build a dedicated estimated-marginal-means workflow with uncertainty options wired through Notebook replay.
+
+`baujatPlotData` is integrated into meta-influence: the `metagen` result is passed to rStats.js and the returned study layer drives both the chart and table.
 
 `survTableData` is already integrated: the survival workflow passes times from `survPlotData` to rStats.js and `SurvivalPlot.vue` renders the returned detailed rows. Do not duplicate its risk-set calculations.
 

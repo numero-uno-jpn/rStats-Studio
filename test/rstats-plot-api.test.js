@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { survfit, rmaMh, lm } from '@numero-uno-jpn/rstats/tests';
+import { survfit, rmaMh, lm, metagen } from '@numero-uno-jpn/rstats/tests';
 import { emmeans } from '@numero-uno-jpn/rstats/emmeans';
 import { survTableData, labbePlotData, baujatPlotData, emmipData, emmPlotData } from '@numero-uno-jpn/rstats/plot';
 
@@ -19,6 +19,17 @@ test('labbePlotData and baujatPlotData accept a Mantel-Haenszel meta-analysis fi
   assert.equal(labbe.meta.measure, 'OR');
   assert.equal(baujat.layers.studies.length, 3);
   assert.ok(baujat.layers.studies.every((row) => Number.isFinite(row.x) && Number.isFinite(row.y)));
+});
+
+test('baujatPlotData accepts the generic RmaResult returned by metagen', () => {
+  const fit = metagen([0.2, 0.4, -0.1, 0.35], [0.1, 0.15, 0.12, 0.18], {
+    methodTau:'DL',
+    methodTauCi:'Q',
+    methodRandomCi:'classic',
+  });
+  const plot = baujatPlotData(fit);
+  assert.equal(plot.layers.studies.length, 4);
+  assert.ok(plot.layers.studies.every((row) => Number.isInteger(row.id) && Number.isFinite(row.x) && Number.isFinite(row.y)));
 });
 
 test('emmipData accepts a fitted model and produces interaction means with intervals', () => {
