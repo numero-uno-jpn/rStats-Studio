@@ -11,7 +11,7 @@ test('project serialization preserves row-level import provenance and JSON-safe 
     }],
     rows:[{
       __rowId:'r1',score:null,__sourceRowName:'case-A',
-      __importMeta:{'score-id':{missingTag:'a',userMissingValue:99}},
+      __importMeta:{'score-id':{missingTag:'a',userMissing:true,userMissingValue:99}},
     }],
     importMetadata:{
       sourceFile:'fixture.sav',
@@ -23,7 +23,7 @@ test('project serialization preserves row-level import provenance and JSON-safe 
   const json=serializeProjectSnapshot(dataset,[],{locale:'en',studioVersion:'test'});
   const project=parseProjectSnapshot(JSON.parse(json));
   assert.equal(project.dataset.rows[0].__sourceRowName,'case-A');
-  assert.deepEqual(project.dataset.rows[0].__importMeta,{'score-id':{missingTag:'a',userMissingValue:99}});
+  assert.deepEqual(project.dataset.rows[0].__importMeta,{'score-id':{missingTag:'a',userMissing:true,userMissingValue:99}});
   assert.deepEqual(project.dataset.variables[0].source.userMissing.range,['-Infinity',-900]);
   assert.deepEqual(project.dataset.importMetadata.options,{statistical:{dates:'iso',userNa:false}});
 });

@@ -2673,3 +2673,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - The first regex fix passed Node unit tests, but Playwright showed the XLSX date fixture values are `2024-01-02T00:00:00Z` and the display callback still rendered raw values.
 - Changed the renderer to close over the variable's source type and locale rather than relying on custom Jspreadsheet callback options. Date metadata now accepts ISO datetime-shaped values for date-only display.
 - Updated the E2E expectation to verify the exact underlying ISO datetime remains unchanged and localized display is applied after locale switching. Full CI must validate this version.
+
+
+## Phase 5 labelled/missing round-trip audit — 2026-12-15
+
+- Temporal display implementation passed push run `49327926738`: 313 Node tests, build, 116 Playwright tests and Pages deployment.
+- New tests now verify default SPSS user-missing normalization with original code provenance, DTA tagged missing `.a`, and the SPSS `userNa:true` GUI flow retaining code 99. Project serialization regression now includes the boolean `userMissing` flag.
+- New test head is pending CI. Confirm both push and PR runs; fix any failures before marking Phase 5 complete.

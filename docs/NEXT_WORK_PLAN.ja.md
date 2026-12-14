@@ -648,3 +648,13 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - Jspreadsheet rendererはcolumn optionsからmetadataを読む方式をやめ、source typeとlocaleをclosureで直接渡す方式に変更。
 - source typeがdateの場合はISO datetime文字列でも日付部分を表示できるよう修正。datetimeの場合は時刻も含めて表示。
 - E2Eは実際の保存値 `2024-01-02T00:00:00Z` が不変であることを確認する期待値へ更新。次のCIで検証する。
+
+
+## 2026-12-15 進捗更新 — Phase 5 labelled/missing round-trip監査
+
+- temporal rendererのpush CI成功: Node 313件、build、Playwright 116件、Pages deploy。
+- binary fixture E2EにSPSS user-missingの既定動作を追加。既定では99をnull化し、`userMissing` と元コード99を行メタデータに保持することを確認する。
+- DTAのextended missing `.a` について、値はnull、元tagは行メタデータとsource metadataに保持する検証を追加。
+- SPSSの`userNa:true` GUI操作を追加。設定変更→preview更新→import→Project保存後も99とprovenanceが保持されることを確認する。
+- Project serialization unit testに`userMissing` booleanの保持を追加。
+- 新しいE2E/serializationテストはCI未検証。push/PR双方の成功を確認するまでPhase 5を閉じない。

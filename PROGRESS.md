@@ -2505,3 +2505,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - The corrected date/time regexes passed unit tests. E2E showed the XLSX date fixture is read by rStats.js as an ISO datetime string (not a date-only string), and the first renderer callback did not capture the per-column metadata as assumed.
 - The renderer now closes over the source temporal type and locale directly; date-only display also accepts ISO datetime-shaped values while retaining only the calendar date. Datetime values remain fully formatted.
 - The E2E now checks the actual stored ISO datetime string and locale-formatted display. Fresh CI required.
+
+
+## 2026-12-15 — Phase 5 labelled and missing-value fidelity tests
+
+- The temporal renderer head passed push CI: 313 Node tests, production build, 116 Playwright tests and Pages deployment.
+- Extended binary-format E2E coverage to verify SPSS user-defined missing values are normalized to null by default while preserving `userMissing` and the original code; Stata extended missing `.a` remains null with its original tag retained.
+- Added a dedicated SPSS `userNa:true` UI flow: enable the common reader option, refresh preview, import and save; verify code 99 is retained and the original user-missing provenance remains.
+- Strengthened project serialization tests to retain the `userMissing` flag as well as the original value and missing tag.
+- [ ] These labelled/missing fidelity additions require a fresh full CI run. Phase 5 remains open until they pass.

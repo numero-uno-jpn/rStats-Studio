@@ -2664,5 +2664,47 @@ test('supported statistical binary formats import real survey fixtures with sour
         .toBeGreaterThan(0);
     }
     expect(project.dataset.rows[0].visit, filename).toBe('2026-04-01');
+    const ageVariable = project.dataset.variables.find((variable) => variable.name === 'age');
+    if (['survey.sav', 'survey.zsav', 'survey.por'].includes(filename)) {
+      expect(project.dataset.rows[3].age, filename).toBeNull();
+      expect(project.dataset.rows[3].__importMeta?.[ageVariable.id], filename)
+        .toMatchObject({ userMissing: true, userMissingValue: 99 });
+    }
+    if (filename === 'survey.dta') {
+      expect(project.dataset.rows[3].age, filename).toBeNull();
+      expect(project.dataset.rows[3].__importMeta?.[ageVariable.id], filename)
+        .toMatchObject({ missingTag: 'a' });
+      expect(ageVariable.source.originalMissingTags[3]).toBe('a');
+    }
   }
+});
+
+test('SPSS user-missing option retains the source code and provenance', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const bytes = await readFile(new URL('../test/fixtures/reader/survey.sav', import.meta.url));
+  await page.locator('input[type="file"]').first().setInputFiles({
+    name: 'survey.sav',
+    mimeType: 'application/octet-stream',
+    buffer: bytes,
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.locator('.import-settings summary').click();
+  const userNa = dialog.locator('.import-reader-checkbox input');
+  await expect(userNa).not.toBeChecked();
+  await userNa.check();
+  await expect(page.locator('#import-options-json')).toHaveValue(/"userNa": true/);
+  await dialog.getByRole('button', { name: 'Apply settings and refresh preview' }).click();
+  await expect(dialog).toContainText('99');
+  await dialog.getByRole('button', { name: 'Import data' }).click();
+  await expect(dialog).toBeHidden();
+
+  page.once('dialog', (alert) => alert.accept());
+  await page.getByRole('button', { name: 'Save locally' }).click();
+  const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
+  const ageVariable = project.dataset.variables.find((variable) => variable.name === 'age');
+  expect(project.dataset.rows[3].age).toBe(99);
+  expect(project.dataset.rows[3].__importMeta?.[ageVariable.id])
+    .toMatchObject({ userMissing: true, userMissingValue: 99 });
+  expect(project.dataset.importMetadata.options.statistical.userNa).toBe(true);
 });
