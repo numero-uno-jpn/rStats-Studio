@@ -228,6 +228,18 @@ test('Observable Plot builds a histogram and scatter plot from worksheet data', 
   }
   await expect(chart.getByRole('button', { name: 'Download SVG' })).toBeEnabled();
   await expect(chart.getByRole('button', { name: 'Download PNG' })).toBeEnabled();
+  const [svgDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    chart.getByRole('button', { name: 'Download SVG' }).click(),
+  ]);
+  expect(svgDownload.suggestedFilename()).toBe('rstats-studio-chart.svg');
+  const svgText = await readFile(await svgDownload.path(), 'utf8');
+  expect(svgText.trimStart().startsWith('<svg')).toBe(true);
+  expect(svgText).toContain('xmlns="http://www.w3.org/2000/svg"');
+  expect(svgText).toMatch(/aria-label="[^"]*Line chart/);
+  expect(svgText).toMatch(/width="[1-9][0-9]*"/);
+  expect(svgText).toMatch(/height="[1-9][0-9]*"/);
+  expect(svgText).toContain('<text');
   const [pngDownload] = await Promise.all([
     page.waitForEvent('download'),
     chart.getByRole('button', { name: 'Download PNG' }).click(),
