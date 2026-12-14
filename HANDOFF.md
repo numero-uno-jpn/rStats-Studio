@@ -2494,3 +2494,13 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Added project round-trip coverage for legacy and v2 audit entries. Latest code/test commits include `6c5f112`, `893376d`, `d16b8f3`, `f5e3198`, `7fdfdf1`, `2dfa393`.
 - CI for the latest head is not yet confirmed. Check push + PR runs and inspect Node/build/Playwright/deploy results before proceeding.
 - Next tasks after CI: audit search/action filter/export and retention policy; then Phase C race/failure/reload coverage. Phase B is not complete yet.
+
+
+## Continuation checkpoint — 2026-12-14 (audit search/export + API Workbench)
+
+- Branch: `work/vue3-dashboard-foundation`; PR #1 remains Draft/open, do not merge. `rStats.js` remains pinned/read-only. No statistical calculations were added outside rStats.js.
+- Dataset audit: new entries schema v2 metadata-only; old value-bearing history preserved with UI warning. Search/action filters search metadata only (not values or row IDs). JSON export includes filtered records, export timestamp, 5,000-event retention limit and a flag that legacy records may contain cell values. 8-language UI.
+- Tests added: metadata-only event payload, legacy/v2 project round-trip, privacy-safe audit search/action filtering, and E2E search/filter/JSON download.
+- API Workbench: retain overload index across GUI-generated formula round-trip; infer again only when formula changes. Overload selector uses explicit option values; E2E avoids ambiguous label/value matching.
+- Latest feature commit: `9aa26f8`; documentation commits follow. Final CI for the latest head is pending. Check Node tests, build, all Playwright tests and Pages artifact before moving to the next quality phase.
+- Do not merge or deploy from this branch.
