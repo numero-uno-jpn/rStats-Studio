@@ -1245,6 +1245,26 @@ async function importDataFile(event) {
     event.target.value = '';
   }
 }
+
+function updateImportReaderOption(section, key, value) {
+  let options;
+  try { options = parseImportOptions(); } catch { return; }
+  const current = { ...(options[section] || {}) };
+  if (value === "" || value === null || value === undefined || (value === 0 && key === "rowNames")) delete current[key];
+  else current[key] = value;
+  if (Object.keys(current).length) options[section] = current;
+  else delete options[section];
+  importOptionsJson.value = JSON.stringify(options, null, 2);
+}
+function updateImportDelimiter(value) { updateImportReaderOption("delimited", "sep", value); }
+function updateImportEncoding(value) { updateImportReaderOption("delimited", "encoding", value); }
+function updateImportRowNames(value) { updateImportReaderOption("delimited", "rowNames", Number(value) || 0); }
+function updateImportDateMode(value) {
+  const section = importFileExtension.value === "xlsx" ? "xlsx" : "statistical";
+  updateImportReaderOption(section, "dates", value);
+}
+function updateImportUserNa(value) { updateImportReaderOption("statistical", "userNa", value); }
+
 function parseImportOptions() {
   const options = JSON.parse(importOptionsJson.value || '{}');
   if (!options || typeof options !== 'object' || Array.isArray(options)) throw new Error(t('importOptionsInvalid'));
