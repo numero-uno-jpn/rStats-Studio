@@ -2512,5 +2512,13 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Phase C code now tracks regression weights/ordinal offset, survival start/id/weights, multivariate CA/LDA/MANOVA and known variable-selection methods. Custom formula/unknown method/malformed dependency data fail closed.
 - Dependency schema is version 2. On load, old/malformed non-fixed blocks become stale and are recalculated; an interrupted run is restored to latest only if the dataset ID, revision and dependency schema still match.
 - Background run guard checks execution sequence, target record ID and running status. Errors settle as error; input races settle as stale. Results record the revision of the actual input snapshot.
-- New unit tests and an E2E test cover reload recovery and a successful + failing background recalculation queue. Latest Phase C head still requires full CI confirmation.
+- New unit tests and an E2E test cover reload recovery and a successful + failing background recalculation queue. Dependency schema v2 is also supported by input snapshot creation and reproducibility export.
 - Keep PR #1 Draft/open; do not merge. The branch push workflow publishes to the shared Pages URL (not an isolated preview deployment), as noted above.
+
+
+## Phase C verification — complete
+
+- Commit `75b4a3f`: push workflow `49286338657` and PR workflow `49286346636` both passed Node tests, build and all Playwright E2E tests. Push Pages deployment succeeded.
+- Important follow-up: dependency version v2 must be supported by `analysis-input-snapshot.js` and `analysis-export.js` as well as `analysis-dependencies.js`. These checks are now aligned; report input panels and reproducibility export tests pass.
+- Reload E2E uses a real exported project snapshot; a valid interrupted run is recalculated, while an invalid run settles as error without blocking the queue.
+- Phase C is complete. Next planned phase: chart coverage and accessible chart output. PR #1 remains Draft/open; do not merge.
