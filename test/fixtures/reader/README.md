@@ -2,7 +2,7 @@
 
 These binary fixtures are copied unchanged from the public demo samples shipped with [numero-uno-jpn/rStats.js](https://github.com/numero-uno-jpn/rStats.js), under that repository's MIT license.
 
-Source revision: `main` at the time of import (2026-12-15).
+Source revision: `02ee630b15466973c336437bdde12b79e2bcffa9` (2026-12-14).
 
 | Local fixture | Upstream source | Format |
 |---|---|---|
