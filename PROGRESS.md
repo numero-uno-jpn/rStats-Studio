@@ -2583,3 +2583,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - The first Chinese translation patch fixed three keys, but CI on documentation checkpoint `e657ddd8574685ea0e99acabd0529d5678ef52b2` still found `metaBinaryMethodMH` and `metaBinaryMethodPeto` untranslated.
 - Root cause: a later module-level `Object.assign(translations.zh, ...)` overwrote the early patch with English-equivalent method names. Moved the five Chinese labels to the end of `src/i18n/messages.js`, after all dictionary extensions, so they cannot be overwritten.
 - The same run confirmed all other Node tests pass; production build and Playwright were skipped due to the locale test failure. Revalidate the new combined commit through push and PR CI.
+
+
+## 2026-12-15 — Phase 7 multilingual statistical-label coverage correction
+
+- The run on `86d216fca571d80e7c81c409c510305dfaad99b6` still failed the all-locale coverage test: after the Simplified Chinese fix, Korean reported the same five shared statistical labels (`aic`, `iSquared`, `networkPScore`, `metaBinaryMethodMH`, `metaBinaryMethodPeto`). Build and Playwright remained skipped.
+- Added explicit localized terminology for these five labels in Korean, Spanish, German, French and Brazilian Portuguese, at the end of `src/i18n/messages.js` after all module-level dictionary extensions. The Chinese override remains there too; Japanese already had localized labels.
+- Rerun full push and PR workflows. Do not treat accessibility code as validated until Playwright runs.

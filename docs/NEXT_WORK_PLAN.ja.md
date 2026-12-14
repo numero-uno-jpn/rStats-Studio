@@ -724,3 +724,10 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - HEAD `e657ddd8574685ea0e99acabd0529d5678ef52b2` のCIでは中国語未翻訳keyが2件（`metaBinaryMethodMH`、`metaBinaryMethodPeto`）残存。
 - 原因は、先に追加した翻訳が後続のmodule dictionary `Object.assign(translations.zh, ...)` によって英語表記へ上書きされていたこと。5 keyの中国語翻訳を `src/i18n/messages.js` の全辞書拡張後、ファイル末尾へ移動。
 - 同runの他のNode testsは成功。翻訳テスト失敗のためbuild/Playwrightはskip。新しい統合commitでpush/PR CIを再検証する。
+
+
+## 2026-12-15 進捗更新 — 全localeの統計用語翻訳を補完
+
+- `86d216fca571d80e7c81c409c510305dfaad99b6` のCIでは、簡体字中国語を修正した後、韓国語でも同じ5 key（`aic`、`iSquared`、`networkPScore`、`metaBinaryMethodMH`、`metaBinaryMethodPeto`）が未翻訳と判明。build/Playwrightは未実行。
+- 韓国語・スペイン語・ドイツ語・フランス語・ブラジルポルトガル語の5 keyを明示的に翻訳し、すべてのmodule dictionary拡張より後の `src/i18n/messages.js` 末尾で適用。中国語のoverrideも維持。日本語は既に翻訳済み。
+- push/PR両CIを再実行し、Playwrightが実際に実行されるまでアクセシビリティ変更を検証済みとしない。

@@ -2282,3 +2282,11 @@ Object.assign(translations.zh, {
   metaBinaryMethodMH: 'Mantel–Haenszel合并法',
   metaBinaryMethodPeto: 'Peto合并法',
 });
+
+
+// Localize shared statistical labels for every non-English locale after all module dictionaries load.
+Object.assign(translations.ko, { aic:'아카이케 정보 기준(AIC)', iSquared:'I² 이질성 통계량', networkPScore:'네트워크 P-점수', metaBinaryMethodMH:'Mantel–Haenszel 통합법', metaBinaryMethodPeto:'Peto 통합법' });
+Object.assign(translations.es, { aic:'Criterio de información de Akaike (AIC)', iSquared:'Estadístico de heterogeneidad I²', networkPScore:'Puntuación P de la red', metaBinaryMethodMH:'Método de combinación Mantel–Haenszel', metaBinaryMethodPeto:'Método de combinación de Peto' });
+Object.assign(translations.de, { aic:'Akaike-Informationskriterium (AIC)', iSquared:'I²-Heterogenitätsstatistik', networkPScore:'Netzwerk-P-Score', metaBinaryMethodMH:'Mantel–Haenszel-Kombinationsmethode', metaBinaryMethodPeto:'Peto-Kombinationsmethode' });
+Object.assign(translations.fr, { aic:'Critère d’information d’Akaike (AIC)', iSquared:'Statistique d’hétérogénéité I²', networkPScore:'Score P du réseau', metaBinaryMethodMH:'Méthode de combinaison Mantel–Haenszel', metaBinaryMethodPeto:'Méthode de combinaison de Peto' });
+Object.assign(translations['pt-BR'], { aic:'Critério de informação de Akaike (AIC)', iSquared:'Estatística de heterogeneidade I²', networkPScore:'Escore P da rede', metaBinaryMethodMH:'Método de combinação Mantel–Haenszel', metaBinaryMethodPeto:'Método de combinação de Peto' });
