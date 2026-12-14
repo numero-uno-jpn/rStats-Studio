@@ -332,3 +332,8 @@ This is an inventory and access-coverage ledger, not a claim that every method h
 The API Workbench search now indexes function names, entry-point labels, declaration signatures, JSDoc descriptions/examples, positional parameter names/types/descriptions, nested option keys/types/descriptions/suggestions, and curated English/Japanese research synonyms for common methods. The search is built from the pinned declaration metadata and cached per method. An unmatched query now yields an empty method list rather than silently falling back to every method in the selected area.
 
 Tests cover research-intent synonyms (Kaplan–Meier, hazard ratio, logistic regression, PCA), Japanese aliases, argument/option field search, blank-query coverage, and no-match behavior.
+
+
+## Overload-specific argument editing
+
+The API Workbench now lets the user select a specific declaration overload. The positional argument schema is generated from that overload alone rather than merging parameters by index across incompatible signatures. This prevents a parameter required by one overload (for example, the data-frame argument of the formula form of `tTest`) from being incorrectly marked optional because a different overload has an optional parameter at the same position. When Formula is converted back to GUI, a type-based best-effort overload match is selected; the user can still change it explicitly.

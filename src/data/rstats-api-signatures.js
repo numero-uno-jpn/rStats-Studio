@@ -47,8 +47,11 @@ export function getApiSignature(area, name) {
   return apiSignatures?.[area]?.[name] || null;
 }
 
-export function getGeneratedArgumentSchema(area, name) {
-  const signatures = getApiSignature(area, name)?.signatures || [];
+export function getGeneratedArgumentSchema(area, name, signatureIndex = null) {
+  const allSignatures = getApiSignature(area, name)?.signatures || [];
+  const signatures = Number.isInteger(signatureIndex)
+    ? (allSignatures[signatureIndex] ? [allSignatures[signatureIndex]] : [])
+    : allSignatures;
   if (!signatures.length) return null;
   const count = Math.max(...signatures.map((signature) => signature.params.length));
   const parameters = Array.from({ length:count }, (_, index) => {

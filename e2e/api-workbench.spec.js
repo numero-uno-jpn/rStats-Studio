@@ -503,3 +503,25 @@ test('closed string aliases can be edited as a scalar or string array', async ({
   await page.getByRole('tab', { name:'Guided GUI' }).click();
   await expect.poll(async () => JSON.parse(await page.locator('.api-options textarea').inputValue())).toEqual({ interaction:['pairwise'] });
 });
+
+
+test('API Workbench selects an overload-specific argument schema', async ({ page }) => {
+  await openApiWorkbench(page);
+  await page.locator('.api-area-select select').selectOption('tests');
+  await page.locator('.api-search input').fill('tTest');
+  await page.locator('.api-method:visible').getByText('tTest', { exact:true }).click();
+  const overload = page.locator('.api-overload-picker select');
+  await expect(overload.locator('option')).toHaveCount(2);
+  await expect(page.locator('.api-argument-row').first()).toContainText('x');
+  await overload.selectOption('1');
+  await expect(page.locator('.api-argument-row').nth(0)).toContainText('formula');
+  await expect(page.locator('.api-argument-row').nth(1)).toContainText('data');
+  await expect(page.locator('.api-argument-row').nth(1).locator('input[type="checkbox"]')).toHaveCount(0);
+
+  await page.getByRole('tab', { name:'Formula / API call' }).click();
+  await page.locator('.api-formula-editor textarea').fill('tTest("Score ~ Group", data)');
+  await page.getByRole('tab', { name:'Guided GUI' }).click();
+  await expect(overload).toHaveValue('1');
+  await expect(page.locator('.api-argument-row').nth(0)).toContainText('formula');
+  await expect(page.locator('.api-argument-row').nth(1)).toContainText('data');
+});

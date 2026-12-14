@@ -2423,3 +2423,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Added direct runtime fixture tests for the five plot APIs without dedicated Studio workflows: `survTableData`, `labbePlotData`, `baujatPlotData`, `emmipData`, and `emmPlotData`. The tests confirm representative supported inputs: `SurvfitResult`, `RmaMhResult`, fitted model objects, and `EmmGrid`.
 - The extended plot audit now distinguishes "API Workbench access", direct fixture coverage, and dedicated workflow integration. The five functions are runtime-tested but are not misreported as dedicated Studio workflows.
 - Next: verify CI; then inspect API Workbench argument binding edge cases (missing/null/false/0/empty string, matrices, callbacks, file bytes, rest parameters, duplicate exports) and ensure every option remains losslessly editable. Then proceed to high-priority dedicated workflows, starting with a supported binary meta-analysis L'Abbé/Baujat view and estimated-marginal-means results.
+
+
+## Autonomous continuation — 2026-12-14 (overload fidelity audit)
+
+- API Workbench review found that positional parameters from every overload were merged by argument index. For `tTest`, this combined the sample overload's optional `y` with the formula overload's required `data`, making the latter appear optional and obscuring parameter names/types.
+- Added overload-index support to generated argument schemas and a GUI overload selector. Each selection now displays the exact parameter names, types, and optionality from that declaration. Formula-to-GUI conversion performs a type-based overload match; the user can override it.
+- Added unit and Playwright coverage for both `tTest` overloads, including the required formula-data binding and Formula/GUI round-trip.
+- This addresses a real loss of guided-input fidelity; generic JSON and Formula remain escape hatches for opaque argument shapes. Continue auditing value preservation and option editor edge cases.

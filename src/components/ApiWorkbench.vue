@@ -32,6 +32,7 @@ const text = computed(() => words[props.locale] || words.en);
 const search = ref('');
 const selectedArea = ref('descriptive');
 const selectedMethod = ref('mean');
+const selectedOverloadIndex = ref(0);
 const mode = ref('gui');
 const argumentRows = ref([]);
 const optionsText = ref('{}');
@@ -48,6 +49,7 @@ const fileInputs = ref({});
 const filteredAreas = computed(() => filterApiAreas(search.value));
 const currentArea = computed(() => apiAreas.find((area) => area.id === selectedArea.value) || apiAreas[0]);
 const selectedSignature = computed(() => getApiSignature(selectedArea.value, selectedMethod.value));
+const selectedOverload = computed(() => selectedSignature.value?.signatures?.[selectedOverloadIndex.value] || selectedSignature.value?.signatures?.[0] || null);
 const selectedSchema = computed(() => {
   const curated = getOptionSchema(selectedMethod.value);
   const generated = getGeneratedOptionSchema(selectedArea.value, selectedMethod.value);
@@ -106,9 +108,9 @@ function createArgumentRow(item) {
     file: null,
   };
 }
-function getArgumentRowsSchema(methodName, area = selectedArea.value) {
-  const generated = getGeneratedArgumentSchema(area, methodName) || [];
-  const curated = getArgumentSchema(methodName) || [];
+function getArgumentRowsSchema(methodName, area = selectedArea.value, overloadIndex = selectedOverloadIndex.value) {
+  const generated = getGeneratedArgumentSchema(area, methodName, overloadIndex) || [];
+  const curated = overloadIndex === 0 ? (getArgumentSchema(methodName) || []) : [];
   if (!generated.length) return curated;
   return generated.map((item, index) => ({
     ...item,
@@ -116,8 +118,8 @@ function getArgumentRowsSchema(methodName, area = selectedArea.value) {
     optional:Boolean(item.optional),
   })).concat(curated.slice(generated.length));
 }
-function createArgumentRows(methodName) {
-  return getArgumentRowsSchema(methodName).map(createArgumentRow);
+function createArgumentRows(methodName, overloadIndex = selectedOverloadIndex.value) {
+  return getArgumentRowsSchema(methodName, selectedArea.value, overloadIndex).map(createArgumentRow);
 }
 function createRestArgumentRow(item, nodes = []) {
   const plain = nodes.every(isPlainValueNode);
@@ -140,13 +142,20 @@ function chooseArea(id) {
 }
 function chooseMethod(name) {
   selectedMethod.value = name;
-  argumentRows.value = createArgumentRows(name);
+  selectedOverloadIndex.value = 0;
+  argumentRows.value = createArgumentRows(name, 0);
   optionsText.value = '{}';
   optionRows.value = [];
   formulaText.value = name + '()';
   error.value = '';
   mode.value = 'gui';
 }
+function selectOverload(index) {
+  selectedOverloadIndex.value = index;
+  argumentRows.value = createArgumentRows(selectedMethod.value, index);
+  error.value = '';
+}
+
 function addArgument(kind = 'column') {
   argumentRows.value.push({ id: crypto.randomUUID(), kind, label: 'arg' + (argumentRows.value.length + 1), value: kind === 'column' ? firstColumn.value : '' , file: null });
 }
@@ -555,6 +564,34 @@ function nodeToGuiArgument(node, index, methodName) {
   if (isPlainValueNode(node)) return { id:crypto.randomUUID(), kind:'json', label:'arg' + (index + 1), value:JSON.stringify(astToPlainValue(node), null, 2), file:null };
   return { id:crypto.randomUUID(), kind:'expression', label:'arg' + (index + 1), value:astToSource(node), file:null };
 }
+function inferOverloadIndex(area, name, nodes) {
+  const signatures = getApiSignature(area, name)?.signatures || [];
+  if (signatures.length < 2) return 0;
+  const scored = signatures.map((signature, index) => {
+    const params = signature.params.filter((parameter) => !/(?:Options|Control)\b/.test(parameter.type));
+    const required = params.filter((parameter) => !parameter.optional && !parameter.rest).length;
+    let score = -Math.max(0, required - nodes.length) * 5;
+    if (!params.some((parameter) => parameter.rest) && nodes.length > params.length) score -= (nodes.length - params.length) * 3;
+    for (let i = 0; i < Math.min(nodes.length, params.length); i += 1) {
+      const node = nodes[i];
+      const type = params[i].type || '';
+      if (node.type === 'literal') {
+        if (typeof node.value === 'string') score += /\bstring\b/.test(type) ? (node.value.includes('~') ? 8 : 4) : -2;
+        else if (typeof node.value === 'number') score += /\bnumber\b/.test(type) ? 4 : -2;
+        else if (typeof node.value === 'boolean') score += /\bboolean\b/.test(type) ? 4 : -2;
+      } else if (node.type === 'identifier') {
+        if (['data','df'].includes(node.name)) score += /DataFrame/.test(type) ? 7 : /Sample/.test(type) ? 1 : -2;
+        else score += /Sample|number|Vector/.test(type) ? 2 : 0;
+      } else if (node.type === 'array') score += /Sample|Array|\[\]|number/.test(type) ? 4 : -1;
+      else if (node.type === 'object') score += /Options|Control|object|Record/.test(type) ? 3 : -1;
+      else if (node.type === 'call') score += /Sample|DataFrame|number/.test(type) ? 1 : 0;
+    }
+    return { index, score };
+  });
+  scored.sort((a, b) => b.score - a.score || a.index - b.index);
+  return scored[0]?.index ?? 0;
+}
+
 function syncFormulaToGui() {
   const ast = parseApiCall(formulaText.value);
   const resolved = resolveApiFunction(ast.name);
@@ -566,8 +603,9 @@ function syncFormulaToGui() {
   if (nodes.length && nodes[nodes.length - 1].type === 'object' && isPlainValueNode(nodes[nodes.length - 1])) {
     optionsText.value = astToSource(nodes.pop());
   }
+  selectedOverloadIndex.value = inferOverloadIndex(resolved.area, resolved.functionName, nodes);
   syncOptionRowsFromText();
-  const schema = getArgumentRowsSchema(resolved.functionName, resolved.area);
+  const schema = getArgumentRowsSchema(resolved.functionName, resolved.area, selectedOverloadIndex.value);
   const rows = [];
   if (!schema.length) {
     rows.push(...nodes.map((node, index) => nodeToGuiArgument(node, index, resolved.functionName)));
@@ -661,8 +699,9 @@ watch(() => props.locale, async () => {
       </aside>
       <div class="api-editor">
         <div class="api-method-heading"><div><span class="api-eyebrow">{{ currentArea.label }}</span><h3>{{ selectedMethod }}</h3></div><span class="api-state">{{ text.ready }}</span></div>
-        <p v-if="selectedSignature?.signatures?.[0]?.signature" class="api-signature">{{ selectedSignature.signatures[0].signature }}</p>
-        <p v-if="selectedSignature?.signatures?.[0]?.description" class="api-description"><span>{{ text.libraryDescription }} · </span>{{ selectedSignature.signatures[0].description }}</p>
+        <p v-if="selectedOverload?.signature" class="api-signature">{{ selectedOverload.signature }}</p>
+        <p v-if="selectedOverload?.description" class="api-description"><span>{{ text.libraryDescription }} · </span>{{ selectedOverload.description }}</p>
+        <label v-if="selectedSignature?.signatures?.length > 1" class="api-overload-picker"><span>{{ text.overloads }}</span><select :value="selectedOverloadIndex" @change="selectOverload(Number($event.target.value))"><option v-for="(signature,index) in selectedSignature.signatures" :key="index" :value="index">{{ index + 1 }}</option></select></label>
         <details v-if="selectedSignature?.signatures?.length > 1" class="api-overloads"><summary>{{ selectedSignature.signatures.length }} {{ text.overloads }}</summary><pre v-for="(signature,index) in selectedSignature.signatures" :key="index">{{ signature.signature }}</pre></details>
         <div class="api-mode-tabs" role="tablist">
           <button type="button" role="tab" :aria-selected="mode==='gui'" :class="{active:mode==='gui'}" @click="setMode('gui')">{{ text.gui }}</button>

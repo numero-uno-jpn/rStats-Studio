@@ -483,3 +483,15 @@ test('machine-readable API coverage ledger covers every pinned declaration expor
   assert.equal(apiCoverageRecords.filter((record) => record.area === 'plot').length, 29);
   assert.ok(apiCoverageRecords.some((record) => record.area === 'plot' && record.name === 'predictionBandData'));
 });
+
+
+test('generated argument schemas can be selected per overload without mixing parameters', () => {
+  const sampleOverload = getGeneratedArgumentSchema('tests','tTest',0);
+  const formulaOverload = getGeneratedArgumentSchema('tests','tTest',1);
+  assert.deepEqual(sampleOverload.map((parameter) => parameter.label), ['x','y']);
+  assert.equal(sampleOverload[1].optional, true);
+  assert.deepEqual(formulaOverload.map((parameter) => parameter.label), ['formula','data']);
+  assert.equal(formulaOverload[0].kind, 'formula');
+  assert.equal(formulaOverload[1].kind, 'data');
+  assert.equal(formulaOverload[1].optional, false, 'the data frame is required in the formula overload');
+});

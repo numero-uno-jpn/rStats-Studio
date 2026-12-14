@@ -2239,3 +2239,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 1. Finish and inspect PR CI for coverage-ledger commit `9d28516d952b7ec016fa803da019a6adfd1cf509`.
 2. Commit the API search and plot-contract tests as one atomic tree update.
 3. Inspect and fix any CI failures before continuing.
+
+
+## 2026-12-14 — API Workbench overload fidelity
+
+- Corrected positional argument merging across overloads by supporting an explicit overload index in generated argument schemas.
+- Added an overload selector to the API Workbench; parameter names, kinds, and required/optional status now follow the selected declaration signature.
+- Formula-to-GUI switching selects the best-matching overload using argument AST value kinds, while retaining manual override.
+- Added unit and browser tests using the two `tTest` overloads. The formula overload must require `data`; the sample overload keeps optional `y`.
+- Pending CI verification. Next audit: explicit empty-string enum values, duplicate option keys, missing/null/false/zero preservation, callback and file inputs, and model-object chaining.
