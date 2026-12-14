@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { appendDatasetAuditEntry, createDatasetAuditEntry } from '../src/services/dataset-audit.js';
+import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEntries } from '../src/services/dataset-audit.js';
 
 const before = {
   id: 'dataset-1', name: 'Study', revision: 4,
@@ -135,4 +135,24 @@ test('explicit project replacement records descriptors without copying dataset r
     before: { id: 'dataset-1', name: 'Study', revision: 4, rowCount: 2, columnCount: 2 },
     after: { id: 'dataset-1', name: 'Imported project', revision: 4, rowCount: 2, columnCount: 2 },
   }]);
+});
+
+
+test('audit search filters actions and structural metadata without searching legacy cell values', () => {
+  const log = [
+    {
+      action: 'edit',
+      summary: { changedColumnNames: ['score_total'] },
+      changes: [{ type: 'cell-changes', count: 3, affectedRowCount: 2, affectedColumnCount: 1 }],
+    },
+    {
+      action: 'undo',
+      changes: [{ type: 'cell', variableName: 'patient_name', before: 'SECRET_PERSON', after: 'OTHER_PERSON' }],
+    },
+  ];
+  assert.deepEqual(filterDatasetAuditEntries(log, { action: 'edit' }), [log[0]]);
+  assert.deepEqual(filterDatasetAuditEntries(log, { query: 'score_total' }), [log[0]]);
+  assert.deepEqual(filterDatasetAuditEntries(log, { query: 'cell-changes' }), [log[0]]);
+  assert.deepEqual(filterDatasetAuditEntries(log, { query: 'SECRET_PERSON' }), []);
+  assert.deepEqual(filterDatasetAuditEntries(log, { action: 'all', query: 'patient_name' }), [log[1]]);
 });
