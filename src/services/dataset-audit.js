@@ -178,6 +178,36 @@ export function createDatasetAuditEntry(before, after, {
   };
 }
 
+function auditSearchText(entry) {
+  const changeText = (entry.changes || []).map((change) => [
+    change.type,
+    change.variableName,
+    change.variableId,
+    change.field,
+    Array.isArray(change.fields) ? change.fields.join(' ') : '',
+    Array.isArray(change.columns)
+      ? change.columns.map((column) => [column.name, column.type, column.role].filter(Boolean).join(' ')).join(' ')
+      : '',
+  ].filter(Boolean).join(' ')).join(' ');
+  const summaryText = [
+    Array.isArray(entry.summary?.changedColumnNames) ? entry.summary.changedColumnNames.join(' ') : '',
+    Array.isArray(entry.summary?.changedVariableNames) ? entry.summary.changedVariableNames.join(' ') : '',
+  ].filter(Boolean).join(' ');
+  // Deliberately exclude row IDs and every before/after/cell value, including
+  // values retained in imported legacy records.
+  return [entry.action, summaryText, changeText].filter(Boolean).join(' ').toLocaleLowerCase();
+}
+
+export function filterDatasetAuditEntries(log, { query = '', action = 'all' } = {}) {
+  if (!Array.isArray(log)) throw new TypeError('Audit log must be an array.');
+  const normalizedQuery = String(query ?? '').trim().toLocaleLowerCase();
+  return log.filter((entry) => {
+    if (action && action !== 'all' && entry.action !== action) return false;
+    if (!normalizedQuery) return true;
+    return auditSearchText(entry).includes(normalizedQuery);
+  });
+}
+
 export function appendDatasetAuditEntry(log, entry, { limit = AUDIT_LOG_LIMIT } = {}) {
   if (!Array.isArray(log)) throw new TypeError('Audit log must be an array.');
   if (!entry || typeof entry !== 'object' || !Array.isArray(entry.changes)) {
