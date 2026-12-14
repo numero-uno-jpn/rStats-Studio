@@ -2759,7 +2759,7 @@ test('import preview traps keyboard focus, closes with Escape and restores its o
   await page.locator('input[type="file"]').first().setInputFiles({
     name: 'focus-check.csv',
     mimeType: 'text/csv',
-    buffer: Buffer.from('value,group\\n1,A\\n2,B\\n3,A', 'utf8'),
+    buffer: Buffer.from('value,group\n1,A\n2,B\n3,A', 'utf8'),
   });
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
@@ -2828,7 +2828,7 @@ test('large worksheet and chart workflows remain responsive with many columns', 
   await page.locator('input[type="file"]').first().setInputFiles({
     name: 'large-worksheet.csv',
     mimeType: 'text/csv',
-    buffer: Buffer.from(csvRows.join('\\n'), 'utf8'),
+    buffer: Buffer.from(csvRows.join('\n'), 'utf8'),
   });
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
