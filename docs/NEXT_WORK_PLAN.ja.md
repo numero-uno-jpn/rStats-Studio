@@ -607,3 +607,10 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 
 - 元行名が未設定の行はunquoted missing fieldとして出力し、明示的な空文字行名はquoted emptyとして出力するよう修正。欠損と空文字の意味を区別。
 - 最新作業HEADは後続のCI未実行/未取得。GitHub status checkも空で、browser integrationは未検証。次は最新HEADのCI実行状況確認と失敗修正。
+
+
+## 2026-12-14 進捗更新 — value labelの編集意味論
+
+- 変数インスペクターに、value labelsは元ファイル由来の不変provenance metadataであり、セル編集では対応表を書き換えない旨を8言語で明示。
+- 将来のrecode機能はStudio独自の統計処理として実装せず、rStats.js公開変換APIを使う方針を記録。
+- CSV/TSVテストに「元行名なし」と「明示的空文字行名」の区別を追加。
