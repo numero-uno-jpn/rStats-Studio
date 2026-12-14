@@ -2646,3 +2646,20 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Extend performance validation beyond the 1,200 × 10 fixture: larger row/column counts, repeated dataset edits, multiple analysis/plot histories, Notebook switching and memory behavior.
 - Revisit novice/expert navigation and the discoverability of analysis options/tooltips across all eight locales.
 - Keep Phase 7 open until its complete gate is evidenced. Do not begin Phase 8 or merge PR #1 as part of this work.
+
+
+## 2026-12-15 — Phase 7 responsive breakpoint audit
+
+- Extended responsive verification from the 320 px regression to both Data and Analysis views at 360, 390, 768, 1024 and 1280 CSS pixels.
+- Made the worksheet shell horizontally scrollable at every breakpoint so wide data grids do not expand the document viewport.
+- The responsive matrix passed. Pull-request workflow `49408321650` on `b984a1f6f2783381f6d6640a08272920f58d6d41` passed all 330 Node tests, production build and 123 Playwright tests; the new breakpoint matrix completed in 970 ms.
+- The 1,200-row × 10-column import plus histogram/scatter smoke test also passed in 1.6 seconds.
+- Current branch head before this progress-record commit: `b984a1f6f2783381f6d6640a08272920f58d6d41`.
+
+### Phase 7 remains open
+
+- The responsive matrix now covers the main data and analysis layouts, but detailed visual review of narrow result tables, long labels, chart exports and Notebook editor states is still required.
+- Manual screen-reader verification remains outstanding; automated focus and landmark tests do not substitute for testing with actual assistive technology.
+- Extend performance testing to substantially larger datasets and long Notebook histories with repeated chart/analysis switching.
+- Complete novice/expert discoverability and tooltip review across all eight locales.
+- Do not start Phase 8 or merge PR #1 until every Phase 7 gate is evidenced.
