@@ -2588,3 +2588,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Import preview displays source variable labels, names, types/roles, warnings, and the count of preserved source row names. Playwright covers semicolon-delimited import options, invalid-option recovery, and row-name persistence through local project save.
 - Phase 5 is in progress, not closed. Remaining audit: real binary fixtures for SAV/ZSAV/POR/DTA/SAS7BDAT/XPT/XLSX; visible access to value labels/missing tags/source row names; native date/time presentation; row-name export; common format-specific GUI controls beyond the advanced JSON editor; and round-trip checks for labelled/missing values.
 - rStats.js remains pinned at 1.44.0 and read-only. PR #1 remains Draft/open; do not merge or push to main.
+
+
+## Continuation checkpoint — 2026-12-14 23:56 JST
+
+- Current PR head: `faa20586b0db11bdba8a33e4c02bef85d9ebfe73` on `work/vue3-dashboard-foundation`; PR #1 remains Draft/open and unmerged. Never write to main or merge.
+- Phase 5 import fidelity remains open. Reader settings/provenance were implemented at `fb401714ee83f012b2d4bf56d4c6d9f3ad7b33c7` and validated by push run `49312377998` (308 Node tests, build, 113 Playwright tests, Pages deploy) and PR run `49312391344` (Node/build/113 Playwright tests).
+- New follow-up: CSV/TSV export optionally includes source row names as the first column. UI toggle is localized in all eight locales and appears only when source row names exist. Tests cover quoted commas, missing names, both delimiters and unchanged default behavior.
+- CI for the new head has not yet appeared in the workflow-run query; recheck before claiming validation. PR metadata currently reports `mergeable:false`; investigate only after the current validation and without changing PR state.
+- Next: inspect and add real binary reader fixtures (SAV/ZSAV/POR/DTA/SAS7BDAT/XPT/XLSX), then build a provenance inspector for value labels/missing tags/source row names, native date/time presentation, reader option controls and round-trip validation. Statistical computation remains exclusively delegated to rStats.js 1.44.0; do not implement statistical algorithms in Studio.
