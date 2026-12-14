@@ -2484,3 +2484,13 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - The latest Playwright run had 105 passes and two failures. Formula-to-GUI resolution used the first global entry point for an unqualified function name, so duplicate exports could switch the method to another area and select the wrong overload. resolveApiFunction now accepts the currently selected area as a preference; explicitly qualified calls remain authoritative.
 - The overload picker template referenced an undefined onOverloadChange handler. Restored controlled v-model.number; the existing watcher regenerates positional argument rows when the selected index changes.
 - These corrections target the two remaining browser failures: quantile(x, undefined) retaining the optional-probability overload and manual tTest overload selection.
+
+
+## Continuation checkpoint — 2026-12-14 (metadata-only audit events)
+
+- Work branch: `work/vue3-dashboard-foundation`; PR #1 remains Draft/open and must not be merged. rStats.js 1.44.0 remains pinned/read-only; all statistical calculations stay in rStats.js.
+- Phase B privacy work: new audit entries are schema v2 with `valuePolicy: metadata-only`. Cell values and row objects/IDs are not copied; cell edits and row changes are summarized by counts. New UI labels are translated in all eight locales.
+- Existing value-bearing audit entries in old projects are intentionally retained unchanged for compatibility. The history panel warns when legacy entries are present; do not silently redact or delete them.
+- Added project round-trip coverage for legacy and v2 audit entries. Latest code/test commits include `6c5f112`, `893376d`, `d16b8f3`, `f5e3198`, `7fdfdf1`, `2dfa393`.
+- CI for the latest head is not yet confirmed. Check push + PR runs and inspect Node/build/Playwright/deploy results before proceeding.
+- Next tasks after CI: audit search/action filter/export and retention policy; then Phase C race/failure/reload coverage. Phase B is not complete yet.
