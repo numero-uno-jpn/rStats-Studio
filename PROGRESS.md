@@ -2450,3 +2450,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - [x] Kept advanced JSON synchronized and lossless for unrelated reader options.
 - [x] Added Playwright coverage for delimiter and row-name control synchronization.
 - [ ] Latest CI remains unverified.
+
+
+## 2026-12-14 — Phase 5 XLSX fixture
+
+- [x] Added compact real XLSX fixture with date-formatted cells, stored as base64 text for repository portability.
+- [x] Independently opened the XLSX fixture with openpyxl and confirmed date values.
+- [x] Added E2E import/date-mode/project-persistence assertions.
+- [ ] rStats.js browser reader and Playwright validation pending; no CI run is visible for the newest commits.
+- [ ] SAV/ZSAV/POR/DTA/SAS7BDAT/XPT fixtures remain outstanding.
