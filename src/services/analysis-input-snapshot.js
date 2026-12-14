@@ -8,7 +8,7 @@ function cloneValue(value) {
 
 export function createAnalysisInputSnapshot(dataset, dependencies) {
   if (!dataset || typeof dataset !== 'object' || !Array.isArray(dataset.variables) || !Array.isArray(dataset.rows)) return null;
-  if (!dependencies || dependencies.dependencyVersion !== 1) return null;
+  if (!dependencies || dependencies.dependencyVersion !== 2) return null;
 
   const datasetWide = dependencies.datasetWide === true;
   const requestedIds = Array.isArray(dependencies.columnIds) ? dependencies.columnIds : [];
