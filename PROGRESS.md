@@ -2415,3 +2415,13 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Import preview now shows variable labels/names/types/roles, source row-name count and reader warnings. Advanced JSON settings support full rStats.js reader options; invalid-option recovery and semicolon/row-name import are E2E-tested.
 - Push run `49312377998`: 308 Node tests, build, 113 Playwright tests and Pages deploy passed. PR run `49312391344`: Node tests, build and 113 Playwright tests passed.
 - Phase 5 remains open. Next audit targets: binary-format fixtures, visible value-label/missing-tag handling, native date/time display, row-name export, and common GUI controls for high-frequency reader options. Statistical computation remains exclusively in rStats.js.
+
+
+## 2026-12-14 — Phase 5 source row-name export
+
+- [x] CSV/TSV serializers can optionally export preserved source row names as a leading column.
+- [x] Data toolbar exposes a localized option in all eight locales when source row names are present.
+- [x] Added unit tests for both delimiters, quoted commas, absent row names and backward-compatible default export.
+- [ ] CI validation for the new head is pending; no success claim until confirmed.
+- [ ] Phase 5 remains open: binary fixtures, provenance inspector, native date/time display, reader GUI controls, and labelled/missing round trips.
+
