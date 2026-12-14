@@ -1658,7 +1658,8 @@ Object.assign(translations['pt-BR'], { exportProject: 'Exportar projeto', import
 
 Object.assign(translations.en, {
   datasetAuditTitle:'Dataset change log',
-  datasetAuditDescription:'Append-only history saved in this project. It is not tamper-proof and is not a regulated audit system.',
+  datasetAuditDescription:"New entries store change counts and structural metadata only. Imported older projects may contain historical cell values. This log is not tamper-proof or a regulated audit system.",
+  datasetAuditLegacyWarning:"This project contains older audit entries that may include historical cell values.",
   noDatasetAudit:'No data changes have been recorded yet.',
   auditChanges:'changes',
   auditViewDetails:'View change details',
@@ -1682,7 +1683,8 @@ Object.assign(translations.en, {
 });
 Object.assign(translations.ja, {
   datasetAuditTitle:'データ変更履歴',
-  datasetAuditDescription:'プロジェクトに保存される追記型の履歴です。改ざん防止機能や規制対応の監査システムではありません。',
+  datasetAuditDescription:"新しい記録には変更件数と構造メタデータのみを保存します。旧版プロジェクトから読み込んだ履歴には過去のセル値が含まれる場合があります。改ざん防止機能や規制対応の監査システムではありません。",
+  datasetAuditLegacyWarning:"このプロジェクトには旧形式の監査履歴があり、過去のセル値を含む可能性があります。",
   noDatasetAudit:'データ変更の記録はまだありません。',
   auditChanges:'件の変更',
   auditViewDetails:'変更内容を表示',
@@ -1706,7 +1708,8 @@ Object.assign(translations.ja, {
 });
 Object.assign(translations.zh, {
   datasetAuditTitle:'数据变更记录',
-  datasetAuditDescription:'保存在此项目中的追加式历史记录。它不能防篡改，也不是受监管的审计系统。',
+  datasetAuditDescription:"新记录仅保存变更计数和结构元数据。导入的旧版项目可能包含历史单元格值。此记录不可防篡改，也不是受监管的审计系统。",
+  datasetAuditLegacyWarning:"此项目包含旧版审计记录，可能保留历史单元格值。",
   noDatasetAudit:'尚无数据变更记录。',
   auditChanges:'项变更',
   auditViewDetails:'查看变更详情',
@@ -1730,7 +1733,8 @@ Object.assign(translations.zh, {
 });
 Object.assign(translations.ko, {
   datasetAuditTitle:'데이터 변경 기록',
-  datasetAuditDescription:'이 프로젝트에 저장되는 추가 전용 기록입니다. 변조 방지 기능이나 규제 준수 감사 시스템은 아닙니다.',
+  datasetAuditDescription:"새 기록에는 변경 횟수와 구조 메타데이터만 저장됩니다. 이전 프로젝트에서 가져온 기록에는 과거 셀 값이 포함될 수 있습니다. 이 기록은 변조 방지 또는 규제 준수 감사 시스템이 아닙니다.",
+  datasetAuditLegacyWarning:"이 프로젝트에는 과거 셀 값이 포함될 수 있는 이전 형식의 감사 기록이 있습니다.",
   noDatasetAudit:'아직 기록된 데이터 변경이 없습니다.',
   auditChanges:'건 변경',
   auditViewDetails:'변경 세부정보 보기',
@@ -1754,7 +1758,8 @@ Object.assign(translations.ko, {
 });
 Object.assign(translations.es, {
   datasetAuditTitle:'Registro de cambios del conjunto de datos',
-  datasetAuditDescription:'Historial de solo anexado guardado en este proyecto. No es inviolable ni sustituye a un sistema de auditoría regulado.',
+  datasetAuditDescription:"Las nuevas entradas solo guardan recuentos de cambios y metadatos estructurales. Los proyectos antiguos importados pueden contener valores históricos de celdas. Este registro no es inviolable ni constituye un sistema de auditoría regulado.",
+  datasetAuditLegacyWarning:"Este proyecto contiene entradas de auditoría antiguas que pueden incluir valores históricos de celdas.",
   noDatasetAudit:'Todavía no se han registrado cambios en los datos.',
   auditChanges:'cambios',
   auditViewDetails:'Ver detalles del cambio',
@@ -1778,7 +1783,8 @@ Object.assign(translations.es, {
 });
 Object.assign(translations.de, {
   datasetAuditTitle:'Änderungsprotokoll des Datensatzes',
-  datasetAuditDescription:'Im Projekt gespeicherter, nur ergänzbarer Verlauf. Er ist nicht manipulationssicher und kein reguliertes Auditsystem.',
+  datasetAuditDescription:"Neue Einträge speichern nur Änderungszahlen und strukturelle Metadaten. Importierte ältere Projekte können historische Zellwerte enthalten. Dieses Protokoll ist nicht manipulationssicher und kein reguliertes Auditsystem.",
+  datasetAuditLegacyWarning:"Dieses Projekt enthält ältere Audit-Einträge, die historische Zellwerte enthalten können.",
   noDatasetAudit:'Es wurden noch keine Datenänderungen aufgezeichnet.',
   auditChanges:'Änderungen',
   auditViewDetails:'Änderungsdetails anzeigen',
@@ -1802,7 +1808,8 @@ Object.assign(translations.de, {
 });
 Object.assign(translations.fr, {
   datasetAuditTitle:'Journal des modifications du jeu de données',
-  datasetAuditDescription:'Historique en ajout seul enregistré dans ce projet. Il n’est pas inviolable et ne remplace pas un système d’audit réglementé.',
+  datasetAuditDescription:"Les nouvelles entrées ne stockent que le nombre de modifications et les métadonnées structurelles. Les anciens projets importés peuvent contenir des valeurs de cellules historiques. Ce journal n’est pas inviolable et ne constitue pas un système d’audit réglementé.",
+  datasetAuditLegacyWarning:"Ce projet contient d’anciennes entrées d’audit susceptibles de contenir des valeurs de cellules historiques.",
   noDatasetAudit:'Aucune modification des données n’a encore été enregistrée.',
   auditChanges:'modifications',
   auditViewDetails:'Afficher les détails',
@@ -1826,7 +1833,8 @@ Object.assign(translations.fr, {
 });
 Object.assign(translations['pt-BR'], {
   datasetAuditTitle:'Registro de alterações do conjunto de dados',
-  datasetAuditDescription:'Histórico de acréscimo contínuo salvo neste projeto. Não é inviolável nem substitui um sistema de auditoria regulamentado.',
+  datasetAuditDescription:"As novas entradas armazenam apenas contagens de alterações e metadados estruturais. Projetos antigos importados podem conter valores históricos de células. Este registro não é inviolável nem constitui um sistema de auditoria regulamentado.",
+  datasetAuditLegacyWarning:"Este projeto contém registros de auditoria antigos que podem incluir valores históricos de células.",
   noDatasetAudit:'Ainda não há alterações de dados registradas.',
   auditChanges:'alterações',
   auditViewDetails:'Ver detalhes da alteração',
