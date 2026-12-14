@@ -65,7 +65,7 @@ test('CSV parser rejects rows wider than the header and unclosed quotes', () => 
 test('CSV parser preserves quoted empty observations and whitespace-only text values', () => {
   const restored = parseCsv('id,note\n001,""\n002,"  keep spaces  "');
   assert.equal(restored.rows.length, 2);
-  assert.equal(restored.rows[0].note, null);
+  assert.equal(restored.rows[0].note, '');
   assert.equal(restored.rows[1].note, '  keep spaces  ');
 });
 
@@ -92,4 +92,19 @@ test('CSV and TSV serialization preserve leading/trailing whitespace and Unicode
   const tsv = parseCsv(serializeTsv(dataset).join('\n'), '\t');
   assert.equal(tsv.rows[0]['識別子'], '  0008 ');
   assert.equal(tsv.rows[0]['備考'], ' 東京・大阪 ');
+});
+
+
+test('CSV round trip distinguishes missing values from explicit empty strings', () => {
+  const dataset = {
+    variables: [{ id: 'v1', name: 'value', type: 'text', role: 'nominal' }],
+    rows: [
+      { __rowId: 'r1', value: null },
+      { __rowId: 'r2', value: '' },
+    ],
+  };
+  const restored = parseCsv(serializeCsv(dataset).join('\\n'));
+  assert.equal(restored.rows.length, 2);
+  assert.equal(restored.rows[0].value, null);
+  assert.equal(restored.rows[1].value, '');
 });
