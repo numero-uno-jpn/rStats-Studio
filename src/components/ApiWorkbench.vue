@@ -144,9 +144,10 @@ function chooseArea(id) {
   selectedArea.value = id;
   const area = filteredAreas.value.find((item) => item.id === id) || apiAreas.find((item) => item.id === id);
   const method = area?.names.find((name) => name === selectedMethod.value) || area?.names[0];
-  if (method) chooseMethod(method);
+  if (method) chooseMethod(method, id);
 }
-function chooseMethod(name) {
+function chooseMethod(name, areaId = selectedArea.value) {
+  if (areaId && areaId !== selectedArea.value) selectedArea.value = areaId;
   selectedMethod.value = name;
   selectedOverloadIndex.value = getDefaultOverloadIndex(selectedArea.value, name);
   argumentRows.value = createArgumentRows(name, selectedOverloadIndex.value);
@@ -694,7 +695,7 @@ watch(() => props.locale, async () => {
         <label class="api-search"><span>{{ text.search }}</span><input v-model="search" type="search" :placeholder="text.search" /></label>
         <label class="api-area-select"><span>{{ text.area }}</span><select :value="selectedArea" @change="chooseArea($event.target.value)"><option v-for="area in filteredAreas" :key="area.id" :value="area.id">{{ area.label }} ({{ area.names.length }})</option></select></label>
         <div class="api-method-list" role="listbox" :aria-label="text.method">
-          <button v-for="name in methods" :key="name" type="button" class="api-method" :class="{active:selectedMethod===name}" @click="chooseMethod(name)"><span>{{ name }}</span><small class="api-method-status" :class="'status-'+getApiMethodStatus(name, selectedArea)">{{ text[getApiMethodStatus(name, selectedArea)] }}</small></button>
+          <button v-for="name in methods" :key="name" type="button" class="api-method" :class="{active:selectedMethod===name}" @click="chooseMethod(name, area.id)"><span>{{ name }}</span><small class="api-method-status" :class="'status-'+getApiMethodStatus(name, selectedArea)">{{ text[getApiMethodStatus(name, selectedArea)] }}</small></button>
           <p v-if="!methods.length" class="api-empty">{{ text.noResult }}</p>
         </div>
       </aside>
@@ -702,7 +703,7 @@ watch(() => props.locale, async () => {
         <div class="api-method-heading"><div><span class="api-eyebrow">{{ currentArea.label }}</span><h3>{{ selectedMethod }}</h3></div><span class="api-state">{{ text.ready }}</span></div>
         <p v-if="selectedOverload?.signature" class="api-signature">{{ selectedOverload.signature }}</p>
         <p v-if="selectedOverload?.description" class="api-description"><span>{{ text.libraryDescription }} · </span>{{ selectedOverload.description }}</p>
-        <label v-if="selectedSignature?.signatures?.length > 1" class="api-overload-picker"><span>{{ text.overloads }}</span><select v-model.number="selectedOverloadIndex"><option v-for="(signature,index) in selectedSignature.signatures" :key="index" :value="index">{{ index + 1 }}</option></select></label>
+        <label v-if="selectedSignature?.signatures?.length > 1" class="api-overload-picker"><span>{{ text.overloads }}</span><select :value="selectedOverloadIndex" @change="onOverloadChange($event.target.value)"><option v-for="(signature,index) in selectedSignature.signatures" :key="index" :value="index">{{ index + 1 }}</option></select></label>
         <details v-if="selectedSignature?.signatures?.length > 1" class="api-overloads"><summary>{{ selectedSignature.signatures.length }} {{ text.overloads }}</summary><pre v-for="(signature,index) in selectedSignature.signatures" :key="index">{{ signature.signature }}</pre></details>
         <div class="api-mode-tabs" role="tablist">
           <button type="button" role="tab" :aria-selected="mode==='gui'" :class="{active:mode==='gui'}" @click="setMode('gui')">{{ text.gui }}</button>

@@ -2278,3 +2278,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Replaced selector event-only regeneration with a watcher on the selected overload index.
 - Added overload inference for explicit `undefined` arguments, which is required for optional `quantile` parameters to survive Formula/GUI round-trips.
 - Deferred empty-string enum sentinel and duplicate option-key guard until the option editor interaction is stable.
+
+
+## 2026-12-14 — API search method/entry-point binding correction
+
+- The previous CI run passed all 266 Node tests but failed two browser tests. Searching across entry points and clicking a method did not switch the selected entry point, so overload metadata could be read from the wrong module.
+- Method buttons now pass their owning area ID; selecting a search result synchronizes the area before selecting the overload.
+- Overload selection now uses an explicit change handler that updates the index and argument rows; E2E asserts area and overload values.
+- Pending CI verification.

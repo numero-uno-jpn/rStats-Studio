@@ -342,3 +342,6 @@ The API Workbench lets the user select a specific declaration overload. The posi
 ## Overload defaults and option-kind conflicts
 
 The default overload is selected by preferring the signature with more optional positional arguments and fewer required arguments (ties preserve declaration order). Users may select any overload manually. The pinned metadata contains 2,932 option-field occurrences, 2,541 unique method/option keys, 391 repeated overload occurrences, and six keys whose types conflict across overloads. Compatible primitive branches are merged into a lossless union control; incompatible or opaque combinations fall back to raw JSON rather than coercing or dropping values.
+
+
+When searching across entry points, selecting a method result also selects that result's owning entry point. This prevents a same-named export in another area from supplying the wrong signature, default overload, or runtime function.

@@ -2459,3 +2459,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Rolled the option schema back to its prior all-overload merged view (retaining safe typed-union/JSON fallback) and restored the previous option-field component while keeping overload-specific positional arguments. This preserves all option fields across overloads until a dedicated option-overload UX can be tested without breaking existing workflows.
 - Changed overload selection to a watched controlled ref so argument rows regenerate on every selector change. Formula inference now treats an explicit `undefined` argument as evidence for an optional-parameter overload, preserving `quantile(x, undefined)` on round-trip.
 - The empty-string enum sentinel and duplicate-key guard are deferred; do not claim them as shipped.
+
+
+## CI follow-up — method selection must carry its entry point
+
+- CI for `d649546badcc88860c11e83cf5cebde72eba8a85`: all 266 Node tests passed; two Playwright failures remained. The root cause was confirmed in API search results: a method button from a filtered entry-point group called `chooseMethod(name)` without passing the group ID, so the selected area could remain the previous entry point. This caused the wrong overload default and stale selector state.
+- Method selection now passes `area.id`; `chooseMethod` updates the selected entry point before resolving overloads. The overload picker uses an explicit change handler that updates the selected index and regenerates argument rows. Browser assertions now verify the selected area as well as the overload.

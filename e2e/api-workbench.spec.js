@@ -104,6 +104,7 @@ test('GUI preserves omitted optional positional arguments when switching to Form
   await page.locator('.api-area-select select').selectOption('descriptive');
   await page.locator('.api-search input').fill('quantile');
   await page.locator('.api-method').filter({ hasText: /^quantile/ }).click();
+  await expect(page.locator('.api-area-select select')).toHaveValue('descriptive');
   const optional = page.locator('.api-argument-row input[type="checkbox"]');
   await expect(optional.first()).toBeVisible();
   await expect(optional.first()).not.toBeChecked();
@@ -510,6 +511,7 @@ test('API Workbench selects an overload-specific argument schema', async ({ page
   await page.locator('.api-area-select select').selectOption('tests');
   await page.locator('.api-search input').fill('tTest');
   await page.locator('.api-method:visible').getByText('tTest', { exact:true }).click();
+  await expect(page.locator('.api-area-select select')).toHaveValue('tests');
   const overload = page.locator('.api-overload-picker select');
   await expect(overload.locator('option')).toHaveCount(2);
   await expect(page.locator('.api-argument-row').first()).toContainText('x');
