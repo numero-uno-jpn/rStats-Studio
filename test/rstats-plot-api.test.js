@@ -56,3 +56,38 @@ test('emmPlotData accepts an estimated-marginal-means grid', () => {
   assert.equal(plot.layers.means.length, 3);
   assert.ok(plot.layers.means.every((row) => Number.isFinite(row['the.emmean'])));
 });
+
+
+test('L’Abbé plot options preserve group orientation and point-size bounds', () => {
+  const fit = rmaMh({
+    measure:'OR',
+    ai:[4, 6, 3, 8],
+    bi:[119, 300, 228, 170],
+    ci:[11, 29, 11, 14],
+    di:[128, 274, 209, 192],
+    slab:['A','B','C','D'],
+  });
+  const normal = labbePlotData(fit, { plim:[1, 4] });
+  const flipped = labbePlotData(fit, { flip:true, plim:[1, 4] });
+  assert.deepEqual(normal.layers.studies.map((row) => row.label), ['A','B','C','D']);
+  for (let i = 0; i < normal.layers.studies.length; i++) {
+    assert.equal(flipped.layers.studies[i].x, normal.layers.studies[i].y);
+    assert.equal(flipped.layers.studies[i].y, normal.layers.studies[i].x);
+    assert.ok(normal.layers.studies[i].size >= 1 && normal.layers.studies[i].size <= 4);
+  }
+  assert.equal(normal.layers.identity.length, 2);
+  assert.equal(normal.layers.pooled.length, 2);
+  assert.equal(normal.meta.measure, 'OR');
+});
+
+test('EMM plot-data options expose requested intervals and comparison arrows', () => {
+  const data = { y:[5, 7, 6, 9, 11, 10], g:['a','a','b','b','c','c'] };
+  const fit = lm('y ~ g', data);
+  const interaction = emmipData(fit, '~ g', { CIs:true, level:0.9 });
+  assert.ok(interaction.layers.lines.length > 0);
+  assert.ok(interaction.layers.lines.every((row) => Number.isFinite(row.LCL) && Number.isFinite(row.UCL)));
+  const grid = emmeans(fit, 'g');
+  const plot = emmPlotData(grid, { level:0.9, comparisons:true, comparisonAdjust:'tukey', alpha:0.05 });
+  assert.equal(plot.layers.means.length, 3);
+  assert.ok(plot.layers.means.every((row) => 'lcmpl' in row && 'rcmpl' in row));
+});
