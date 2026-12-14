@@ -2515,6 +2515,9 @@ test('reload recovers interrupted notebook work and records a failed recalculati
   project.dataset.id = project.dataset.id || 'e2e-recovery-dataset';
   project.dataset.revision = project.dataset.revision || 1;
   project.notebook = [];
+  // This recovery scenario intentionally exercises an older schema-v1 file without the additive manifest/checksum.
+  delete project.manifest;
+  delete project.integrity;
   const seeded = await page.evaluate((project) => {
     const numeric = project.dataset.variables.find((variable) => ['number', 'integer'].includes(variable.type));
     const common = {
@@ -2724,10 +2727,11 @@ test('local project save reports storage quota failures without overwriting the 
       return originalSetItem.call(this, key, value);
     };
   });
-  const alertPromise = page.waitForEvent('dialog');
+  const alertPromise = page.waitForEvent('dialog').then(async (alert) => {
+    expect(alert.message()).toContain('Local storage is full or unavailable.');
+    await alert.accept();
+  });
   await page.getByRole('button', { name: 'Save locally' }).click();
-  const alert = await alertPromise;
-  expect(alert.message()).toContain('Local storage is full or unavailable.');
-  await alert.accept();
+  await alertPromise;
   expect(await page.evaluate(() => localStorage.getItem('rStatsStudioProject'))).toBe(original);
 });

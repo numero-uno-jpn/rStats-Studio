@@ -2697,3 +2697,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - This change adds project manifest/checksum, compatibility tests for old schema-v1 files, focused unit tests for Notebook/history/dependency/audit state services, and a browser test for localStorage quota failure preserving the prior project.
 - Integrity is FNV-1a-64 over canonical JSON for accidental-corruption detection only; it is not cryptographic protection.
 - Current branch: `work/vue3-dashboard-foundation`; PR #1 remains Draft/open/unmerged; main untouched. Run both push and PR CI and fix failures before proceeding.
+
+
+## Phase 6 E2E correction — 2026-12-15
+
+- First run for project manifest/checksum and new state-service tests: Node tests and build passed; Playwright 116 passed, 2 failed.
+- Recovery test mutated an exported project and did not reseal its manifest/checksum. It now explicitly removes both fields, modeling an older schema-v1 project (which remains supported).
+- Quota test waited for the click to finish before accepting the synchronous alert, causing a deadlock. The dialog event handler now validates and accepts before the click promise resolves.
+- Current branch contains the corrections; verify push and PR CI before moving on.

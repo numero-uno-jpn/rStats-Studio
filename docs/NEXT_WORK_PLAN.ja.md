@@ -679,3 +679,11 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - Project schema v1にmanifestとcanonical JSONのFNV-1a-64 checksumを追加。manifest件数とchecksumをparse時に検証し、旧schema-v1（manifest/checksumなし）との後方互換を維持。
 - checksumは偶発的破損検出用であり、暗号学的署名・真正性保証・暗号化ではない。
 - Notebook/history/dependency/audit/project integrityのunit testsとlocalStorage quota failure E2Eを追加。新規CIで検証する。
+
+
+## 2026-12-15 進捗更新 — Phase 6 E2E修正
+
+- 最初のintegrity実装runはNode tests/build成功、Playwright 116成功・2失敗。
+- interrupted recoveryテストはexport済みprojectを変更したのにmanifest/checksumを残していた。旧schema-v1の後方互換テストとして両fieldを削除してからlocalStorageへseedするよう修正。
+- quotaテストはclick完了を待ってから同期alertをacceptしようとしてdeadlock。dialog event handler内でmessageを検証して即acceptする方式に修正。
+- 修正後のpush/PR CI成功を確認してからPhase 6を閉じる。

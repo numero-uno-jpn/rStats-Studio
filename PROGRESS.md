@@ -2535,3 +2535,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Added focused unit coverage for Notebook state/options/guards/reload recovery, dependency invalidation, bounded grouped history, privacy-preserving audit events, and project integrity/legacy compatibility.
 - Added E2E coverage for localStorage quota failure preserving the prior saved project.
 - [ ] New Phase 6 tests require full CI; then inspect remaining reproducibility gaps and close the Phase 6 gate.
+
+
+## 2026-12-15 — Phase 6 E2E corrections after first integrity run
+
+- Node tests and production build passed. Playwright had 116 passing tests and two failures.
+- Interrupted-run recovery fixture intentionally mutates the exported project but had retained the new manifest/checksum; it now removes those additive fields to model a valid older schema-v1 project and test backward compatibility.
+- Quota E2E deadlocked by awaiting the click before accepting its synchronous alert. The dialog handler now asserts and accepts the alert while the click is in progress.
+- Re-run full CI before accepting these corrections.
