@@ -138,7 +138,10 @@ export function parseCsv(input, delimiter) {
 
 function escapeDelimited(value, delimiter) {
   if (value === null || value === undefined) return '';
-  const text = String(value);
+  // Number#toString is round-trip safe for finite IEEE-754 values, but it
+  // canonicalizes -0 to "0". Preserve the sign because it can affect later
+  // reciprocal/sign-sensitive calculations.
+  const text = typeof value === 'number' && Object.is(value, -0) ? '-0' : String(value);
   if (text === '') return '""';
   return text.includes(delimiter) || /["\r\n]/.test(text) || text !== text.trim()
     ? '"' + text.replaceAll('"', '""') + '"'

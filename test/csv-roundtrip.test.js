@@ -61,7 +61,6 @@ test('CSV parser rejects rows wider than the header and unclosed quotes', () => 
   assert.throws(() => parseCsv('a,b\n1,"unfinished'), /unclosed quoted field/);
 });
 
-
 test('CSV parser preserves quoted empty observations and whitespace-only text values', () => {
   const restored = parseCsv('id,note\n001,""\n002,"  keep spaces  "');
   assert.equal(restored.rows.length, 2);
@@ -94,7 +93,6 @@ test('CSV and TSV serialization preserve leading/trailing whitespace and Unicode
   assert.equal(tsv.rows[0]['備考'], ' 東京・大阪 ');
 });
 
-
 test('CSV round trip distinguishes missing values from explicit empty strings', () => {
   const dataset = {
     variables: [{ id: 'v1', name: 'value', type: 'text', role: 'nominal' }],
@@ -107,4 +105,28 @@ test('CSV round trip distinguishes missing values from explicit empty strings', 
   assert.equal(restored.rows.length, 2);
   assert.equal(restored.rows[0].value, null);
   assert.equal(restored.rows[1].value, '');
+});
+
+test('CSV parser accepts a UTF-8 BOM and both LF and CRLF record separators', () => {
+  const lf = parseCsv('\uFEFFid,score\n001,0.25\n002,1e-7');
+  const crlf = parseCsv('\uFEFFid,score\r\n001,0.25\r\n002,1e-7');
+  assert.equal(lf.rows.length, 2);
+  assert.equal(crlf.rows.length, 2);
+  assert.equal(lf.rows[1].score, 1e-7);
+  assert.equal(crlf.rows[1].score, 1e-7);
+});
+
+test('CSV and TSV round trips preserve IEEE-754 values including negative zero', () => {
+  const values = [Number.MIN_VALUE, Number.MAX_VALUE, Number.EPSILON, 0.1 + 0.2, -0];
+  const dataset = {
+    variables: values.map((_, index) => ({ id: 'v' + index, name: 'v' + index, type: 'number' })),
+    rows: [Object.fromEntries([['__rowId', 'r1'], ...values.map((value, index) => ['v' + index, value])])],
+  };
+  for (const [serialize, delimiter] of [[serializeCsv, ','], [serializeTsv, '\t']]) {
+    const restored = parseCsv(serialize(dataset).join('\r\n'), delimiter);
+    values.forEach((value, index) => {
+      const actual = restored.rows[0]['v' + index];
+      assert.ok(Object.is(actual, value), 'value at column ' + index + ' should round-trip exactly');
+    });
+  }
 });
