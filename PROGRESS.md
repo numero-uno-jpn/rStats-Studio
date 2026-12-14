@@ -2294,3 +2294,6 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Added translations for the new table labels in en, ja, zh, ko, es, de, and pt-BR, and added browser assertions.
 - Added 45-second Playwright test timeout, 15-minute global timeout, 20-minute build-job timeout, and 5-minute deploy-job timeout. A previous browser-test run remained in progress for hours; the next push will replace it under the existing concurrency policy.
 - Pending CI verification.
+
+
+- Corrected a template-scope bug in the method list: `area.id` was referenced where no `area` variable existed, preventing method selection. The button now uses the selected area context; the search watcher/area selector determine that context before selection.

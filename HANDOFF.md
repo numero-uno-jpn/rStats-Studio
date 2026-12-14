@@ -2472,3 +2472,8 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Integrated the pinned rStats.js `survTableData` API into the Kaplan–Meier workflow. The existing plot's engine-provided risk-table times are passed to the API; the results view now displays per-stratum/time at-risk counts, interval events, interval censoring, and survival probability. Studio does not calculate any of these values.
 - Added all eight locale labels and updated the survival E2E assertions.
 - A separate Playwright workflow run (`49209400324`) remained stuck in the browser-test step for several hours. Added explicit Playwright test/global timeouts and GitHub Actions job timeouts; the next push uses the existing concurrency policy to supersede the stuck run.
+
+
+## API method button binding correction
+
+- Browser failure contexts showed the method-list button was referencing `area.id` outside any `v-for="area"` scope. That raised a runtime error before `chooseMethod` ran, leaving stale methods and missing option fields. The button now calls `chooseMethod(name)` using the entry point already selected by the area dropdown/search watcher. `chooseArea` still passes the explicit area ID when selecting a new area.
