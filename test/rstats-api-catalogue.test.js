@@ -512,3 +512,10 @@ test('conflicting option kinds merge only to a lossless primitive union or JSON 
   const glm = getGeneratedOptionSchema('tests','glm');
   assert.equal(glm?.fields.find((field) => field.key === 'offset')?.type, 'json');
 });
+
+
+test('unqualified Formula calls prefer the currently selected entry point for duplicate exports', () => {
+  assert.deepEqual(resolveApiFunction('quantile','descriptive'), { area:'descriptive', functionName:'quantile' });
+  assert.deepEqual(resolveApiFunction('tTest','tests'), { area:'tests', functionName:'tTest' });
+  assert.deepEqual(resolveApiFunction('tests.tTest','descriptive'), { area:'tests', functionName:'tTest' });
+});

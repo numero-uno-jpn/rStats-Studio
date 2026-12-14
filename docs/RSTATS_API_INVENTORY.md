@@ -350,3 +350,6 @@ When search is non-empty, the search watcher moves the selected entry point to a
 ## Survival table integration
 
 The Kaplan–Meier results workflow now consumes `plotApi.survTableData(fit, { times })` and renders its engine-produced per-stratum rows. Displayed columns are group, time, number at risk, interval events, interval censoring, and survival probability. The times are taken from `survPlotData` output; no survival, risk, event, or censoring calculations are performed in Studio.
+
+
+Unqualified Formula calls are resolved against the currently selected entry point first when a function name is exported by multiple areas. Explicitly qualified calls such as tests.tTest(...) remain authoritative. This preserves the same runtime module and overload across GUI/Formula round-trips.

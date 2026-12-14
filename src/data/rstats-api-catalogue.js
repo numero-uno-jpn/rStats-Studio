@@ -1059,7 +1059,7 @@ for (const area of apiAreas) {
 }
 export const apiFunctionIndex = new Map([...apiFunctionCandidates].map(([name, areas]) => [name, areas[0]]));
 
-export function resolveApiFunction(name) {
+export function resolveApiFunction(name, preferredArea = null) {
   if (typeof name !== 'string') return null;
   const separator = name.indexOf('.');
   if (separator > 0) {
@@ -1067,7 +1067,8 @@ export function resolveApiFunction(name) {
     const functionName = name.slice(separator + 1);
     return apiFunctionCandidates.get(functionName)?.includes(area) ? { area, functionName } : null;
   }
-  const area = apiFunctionIndex.get(name);
+  const candidates = apiFunctionCandidates.get(name) || [];
+  const area = candidates.includes(preferredArea) ? preferredArea : apiFunctionIndex.get(name);
   return area ? { area, functionName: name } : null;
 }
 

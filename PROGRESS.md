@@ -2297,3 +2297,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 
 - Corrected a template-scope bug in the method list: `area.id` was referenced where no `area` variable existed, preventing method selection. The button now uses the selected area context; the search watcher/area selector determine that context before selection.
+
+
+## 2026-12-14 — Formula entry-point resolution and overload selector
+
+- Playwright reported 105 passing tests and two remaining failures. The Formula resolver chose the first global entry point for unqualified duplicate names, breaking overload inference after GUI/Formula round-trips. It now prefers the currently selected entry point.
+- The overload picker referenced an undefined change handler. Restored v-model.number and retained the selected-index watcher to regenerate argument rows.
+- Added unit coverage for preferred-area resolution and explicit namespaced resolution.
+- Pending CI verification.

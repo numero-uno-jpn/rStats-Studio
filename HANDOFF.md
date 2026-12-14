@@ -2477,3 +2477,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 ## API method button binding correction
 
 - Browser failure contexts showed the method-list button was referencing `area.id` outside any `v-for="area"` scope. That raised a runtime error before `chooseMethod` ran, leaving stale methods and missing option fields. The button now calls `chooseMethod(name)` using the entry point already selected by the area dropdown/search watcher. `chooseArea` still passes the explicit area ID when selecting a new area.
+
+
+## Formula/overload browser-test corrections
+
+- The latest Playwright run had 105 passes and two failures. Formula-to-GUI resolution used the first global entry point for an unqualified function name, so duplicate exports could switch the method to another area and select the wrong overload. resolveApiFunction now accepts the currently selected area as a preference; explicitly qualified calls remain authoritative.
+- The overload picker template referenced an undefined onOverloadChange handler. Restored controlled v-model.number; the existing watcher regenerates positional argument rows when the selected index changes.
+- These corrections target the two remaining browser failures: quantile(x, undefined) retaining the optional-probability overload and manual tTest overload selection.
