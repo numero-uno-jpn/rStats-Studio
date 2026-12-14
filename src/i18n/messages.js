@@ -2297,3 +2297,18 @@ Object.assign(translations.de, {
   qualityControlCapabilityIndex: 'Prozessfähigkeitsindex',
   multivariateClusterLabel: 'Clusterbezeichnung',
 });
+
+
+// Complete the remaining French and Brazilian Portuguese module labels found by the aggregate locale audit.
+Object.assign(translations.fr, {
+  analyses: 'Analyses',
+  descriptives: 'Statistiques descriptives',
+  qualityControlCapabilityN: 'Nombre d’observations',
+  metaForestPlot: 'Diagramme en forêt',
+  metaFunnelPlot: 'Diagramme en entonnoir',
+  networkDirect: 'Directe',
+  networkIndirect: 'Indirecte',
+  spectrumPhase: 'Phase (en radians)',
+  datasetAuditActionFilter: 'Filtre d’action',
+});
+Object.assign(translations['pt-BR'], { versus: 'em comparação com' });

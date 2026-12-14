@@ -2769,3 +2769,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - German locale findings were addressed: Text/Term/Optional are documented shared cognates; process capability index and cluster label now have German translations.
 - Improved the locale coverage test to report missing keys for every locale in one run instead of stopping at the first failing locale. This reduces CI iteration and exposes the complete remaining translation backlog.
 - The next current-head CI run is the authoritative gate for the accumulated localization and navigation-accessibility changes.
+
+
+## 2026-12-15 — Phase 7 final locale findings from aggregate audit
+
+- Aggregate coverage run on `a027e7339c9371c5bedebae74fb2417e99b03b60` found the remaining untranslated labels only in French (9 keys) and pt-BR (1 key). zh, ja, ko, es and de passed.
+- Added French labels for analyses/descriptives, capability sample count, forest/funnel plots, direct/indirect evidence, spectrum phase and audit action filter; translated pt-BR `versus` to `em comparação com`.
+- Re-run full push and PR CI. This is the final known locale backlog from the aggregate test; any further failures must still be investigated rather than waived.

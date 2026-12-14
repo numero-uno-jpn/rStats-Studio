@@ -751,3 +751,10 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - ドイツ語のText/Term/Optionalは共有用語として明示し、工程能力指数とクラスタラベルを翻訳。
 - locale coverage testを変更し、最初の失敗localeで停止せず、全localeの未翻訳keyを一度に列挙するようにした。残り翻訳項目の把握とCI反復回数を減らす。
 - 次のcurrent-head CIを、翻訳とナビゲーションアクセシビリティ変更を含む正式な検証とする。
+
+
+## 2026-12-15 進捗更新 — aggregate監査で判明した残りlocaleを修正
+
+- `a027e7339c9371c5bedebae74fb2417e99b03b60` の全locale一括監査では、未翻訳はフランス語9 keyとpt-BR 1 keyのみ。zh/ja/ko/es/deは通過。
+- フランス語の解析/記述統計、工程能力の観測数、forest/funnel plot、直接/間接エビデンス、スペクトル位相、監査ログのaction filterを翻訳。pt-BRの`versus`を`em comparação com`へ翻訳。
+- push/PR両CIを再実行し、全locale coverageを確認する。追加失敗があればallowlistで隠さず原因を調べる。
