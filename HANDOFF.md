@@ -3017,3 +3017,6 @@ Latest implementation commit: `3796d89149aacaf634db8cc55236b68af75fb203` (before
 
 
 - Plot renderer fidelity correction: scatter and forest-study marks are not connected in source order. Polylines are emitted only for line-like layer names; interval and point marks remain independent. Added a line-layer fixture. Latest implementation commit: 9d137186147d4909e90451c9a9cca0c131529281. Validation remains pending.
+
+
+- Region-layer correction: supports rStats.js rows with xmin/xmax/y and no explicit x by using the interval midpoint solely as an SVG display anchor. Added test coverage for the bounds mark. Commits `5e40a39` and `731ccbc`; tests remain unexecuted.
