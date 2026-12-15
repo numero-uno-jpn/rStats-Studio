@@ -650,3 +650,6 @@
   }
 }
 @media(max-width:1180px){.pane-toggle-controls{display:none}}
+
+.analysis-top-nav{grid-template-columns:minmax(130px,.8fr) minmax(180px,1.2fr) auto}
+@media(max-width:640px){.analysis-top-nav{grid-template-columns:minmax(0,1fr)}.pane-toggle-controls{justify-self:end}}
