@@ -1,0 +1,59 @@
+/*
+ * Tailwind CSS entry. Only the theme values and utilities are loaded for now: the existing
+ * main.css still styles most of the app, and Tailwind's preflight reset is added once main.css
+ * has been replaced (see DEVELOPMENT_PLAN.md / PROGRESS.md). New components use the colour names
+ * below, which follow the active theme (theme.css), and the .ui-* component classes.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./theme.css";
+
+@theme inline {
+  --color-surface: var(--theme-bg-primary);
+  --color-surface-2: var(--theme-bg-secondary);
+  --color-surface-3: var(--theme-bg-tertiary);
+  --color-fg: var(--theme-text-primary);
+  --color-fg-muted: var(--theme-text-secondary);
+  --color-brand: var(--theme-brand-primary);
+  --color-brand-hover: var(--theme-brand-hover);
+  --color-on-brand: var(--dads-on-brand);
+  --color-success: var(--theme-success);
+  --color-danger: var(--theme-error);
+  --color-warning: var(--theme-warning);
+  --color-warning-bg: var(--theme-warning-bg);
+  --color-warning-fg: var(--theme-warning-text);
+  --color-line: var(--theme-border);
+  --color-line-strong: var(--theme-border-hover);
+  --color-input-line: var(--theme-input-border);
+  --color-focus: var(--dads-focus);
+  --color-btn-primary: var(--theme-btn-primary-bg);
+  --color-btn-primary-hover: var(--theme-btn-primary-hover);
+  --color-on-btn-primary: var(--theme-btn-primary-text);
+  --color-btn-secondary: var(--theme-btn-secondary-bg);
+  --color-btn-secondary-hover: var(--theme-btn-secondary-hover);
+  --color-chart-numeric: var(--theme-chart-numeric);
+  --color-chart-categorical: var(--theme-chart-categorical);
+  --color-chart-axis: var(--theme-chart-axis);
+
+  --font-sans: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+  --font-mono: "Noto Sans Mono", ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+
+  /* Digital Agency guideline: body/UI text 16px, dense areas 14px, nothing smaller. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.3;
+}
+
+@layer components {
+  /* Buttons: filled (primary, at most one per screen), outline (secondary), text (tertiary).
+     Every button has a 44px target. */
+  .ui-button {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-4 font-sans text-base font-bold leading-tight;
+    cursor: pointer;
+  }
+  .ui-button:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+  .ui-button--primary { @apply border-btn-primary bg-btn-primary text-on-btn-primary hover:bg-btn-primary-hover; }
+  .ui-button--secondary { @apply border-input-line bg-surface text-fg hover:bg-btn-secondary; }
+  .ui-button--text { @apply border-transparent bg-transparent text-brand underline underline-offset-2 hover:bg-btn-secondary; }
+  .ui-button--danger { @apply border-danger bg-surface text-danger hover:bg-btn-secondary; }
+}

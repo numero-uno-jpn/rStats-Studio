@@ -7,6 +7,8 @@ rStats Studio is licensed under the MIT License. The application includes or loa
 | Vue | 3.5.47 | MIT | https://github.com/vuejs/core/blob/main/LICENSE |
 | Vite | 8.4.2 | MIT | https://github.com/vitejs/vite/blob/main/LICENSE |
 | @vitejs/plugin-vue | 6.1.1 | MIT | https://github.com/vitejs/vite |
+| Tailwind CSS (tailwindcss, @tailwindcss/vite; build time) | 4.3.5 | MIT | https://github.com/tailwindlabs/tailwindcss/blob/main/LICENSE |
+| Colour themes adapted from Wasren (same author) | — | Used with the author's permission | src/styles/theme.css |
 | Jspreadsheet CE | 5.0.4 | MIT | https://github.com/jspreadsheet/ce/blob/master/LICENSE |
 | jSuites | 5.12.0 | MIT | https://github.com/jsuites/jsuites/blob/master/LICENSE |
 | Material Icons | 1.13.14 | Apache-2.0 | https://github.com/marella/material-icons/blob/main/LICENSE |

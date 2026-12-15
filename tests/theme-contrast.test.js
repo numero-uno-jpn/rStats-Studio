@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+// Digital Agency design system: text 4.5:1, non-text (borders, focus, icons, chart marks) 3:1.
+const css = readFileSync(new URL('../src/styles/theme.css', import.meta.url), 'utf8');
+const themes = {};
+for (const match of css.matchAll(/((?::root,\s*)?\[data-theme="([a-z-]+)"\])\s*\{([^}]*)\}/g)) {
+  themes[match[2]] = Object.fromEntries([...match[3].matchAll(/--([a-z0-9-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]));
+}
+
+function luminance(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(a, b) {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+
+const TEXT_PAIRS = [
+  ['theme-text-primary', 'theme-bg-primary'], ['theme-text-primary', 'theme-bg-secondary'], ['theme-text-primary', 'theme-bg-tertiary'],
+  ['theme-text-secondary', 'theme-bg-primary'], ['theme-text-secondary', 'theme-bg-secondary'],
+  ['theme-text-primary', 'theme-btn-secondary-bg'], ['theme-text-primary', 'theme-input-bg'],
+  ['theme-brand-primary', 'theme-bg-primary'], ['theme-btn-primary-text', 'theme-btn-primary-bg'], ['dads-on-brand', 'theme-brand-primary'],
+  ['theme-success', 'theme-bg-primary'], ['theme-error', 'theme-bg-primary'], ['theme-warning', 'theme-bg-primary'],
+  ['theme-warning-text', 'theme-warning-bg'],
+];
+const NON_TEXT_PAIRS = [
+  ['theme-input-border', 'theme-bg-primary'], ['theme-input-border', 'theme-input-bg'], ['theme-border-hover', 'theme-bg-primary'],
+  ['dads-focus', 'theme-bg-primary'], ['theme-chart-numeric', 'theme-bg-primary'], ['theme-chart-categorical', 'theme-bg-primary'],
+  ['theme-chart-axis', 'theme-bg-primary'],
+];
+
+test('the four themes are defined', () => {
+  assert.deepEqual(Object.keys(themes).sort(), ['chic', 'dark', 'high-contrast', 'standard']);
+});
+
+for (const [name, values] of Object.entries(themes)) {
+  test(`theme ${name}: text 4.5:1 and non-text 3:1`, () => {
+    const failures = [];
+    for (const [pairs, minimum] of [[TEXT_PAIRS, 4.5], [NON_TEXT_PAIRS, 3]]) {
+      for (const [fg, bg] of pairs) {
+        assert.ok(values[fg] && values[bg], `${name} defines ${fg} and ${bg}`);
+        const ratio = contrast(values[fg], values[bg]);
+        if (ratio < minimum) failures.push(`${fg} on ${bg}: ${ratio.toFixed(2)} < ${minimum}`);
+      }
+    }
+    assert.deepEqual(failures, []);
+  });
+}
