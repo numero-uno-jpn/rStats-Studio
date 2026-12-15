@@ -2818,3 +2818,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Report snapshots now preserve compact plot data as well as formatted output/options/provenance, without copying raw dataset rows. Source stale detection covers block deletion, title/comment edits, result timestamp/revision changes, and stale/running source states.
 - HTML export still does not render plot data as SVG; it states this limitation while retaining the plot data inside the project report snapshot for future renderers.
 - Added project-file validation for bounded report versions and E2E coverage for version creation/restore. Tests/build/CI remain unexecuted.
+
+
+## 2026-12-15 — resizable and collapsible workspace panes (unverified)
+
+- Added pointer and keyboard resizing for the worksheet/analysis boundary and the analysis/Notebook-or-inspector boundary. Keyboard Arrow keys adjust widths in 16 px steps; bounds are 280–520 px for the left pane and 260–460 px for the right pane.
+- Pane widths persist in local storage. Splitters expose separator roles, orientation, value bounds/current value, localized labels and visible keyboard focus.
+- Added independent collapse/restore controls for the worksheet and right inspector/Notebook pane on desktop. At <=1180 px, the layout stacks and desktop splitters/toggles are hidden.
+- Added E2E coverage for keyboard resizing and collapse/restore. Tests remain unexecuted.
+- Commits: `9985802` (splitter styles), `9b7382f` (pointer focus), `999ffac` (keyboard resize test), `2f1e211` (collapse controls), `9a2813f`/`ed404a8` (collapse styles), `abce9c8` (collapse test).
