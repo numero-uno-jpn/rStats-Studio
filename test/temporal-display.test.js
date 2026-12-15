@@ -9,8 +9,9 @@ test('date values are localized for display without changing the source value', 
 });
 
 test('datetime values include localized date and time', () => {
+  // No offset: parsed as local time, so the expectation holds in any time zone.
   assert.equal(
-    formatTemporalValue('2024-01-02T13:05:00Z', 'datetime', 'en'),
+    formatTemporalValue('2024-01-02T13:05:00', 'datetime', 'en'),
     'Jan 2, 2024, 1:05 PM',
   );
 });

@@ -3,3 +3,6 @@ dist/
 .vite/
 .DS_Store
 *.local
+src/data/rstats-api-signatures.generated.js
+test-results/
+playwright-report/

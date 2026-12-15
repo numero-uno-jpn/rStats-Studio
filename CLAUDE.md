@@ -1,0 +1,39 @@
+# rStats Studio — Claude Code 向けプロジェクト指示
+
+rStats.js を使ったブラウザ完結型の統計ワークベンチであり、rStats.js の全機能のショーケース。
+2026-12-15 に ChatGPT から Claude Code へ開発を引き継いだ。
+
+## ブランチと PR (厳守)
+- 作業は `work/vue3-dashboard-foundation` のみ。`main` への変更・push は禁止
+- PR #1 (Draft) は明示的な許可なくマージしない
+- push はユーザーに確認してから行う。work ブランチへの push は GitHub Pages のプレビューへ自動デプロイされる
+
+## 製品方針
+- rStats.js の公開 API・locale オブジェクト・`format()` 出力・/plot のデータ関数を直接使う。統計手法、出力の整形、プロット用データの計算を Studio 側で作り直さない
+- 結果表示は rStats.js の `format()` 出力をそのまま使う。整形済みテキストを解析・再描画しない。値は元の結果オブジェクトから取る
+- 独自の toBlocks レンダラーは製品判断で削除済み。既定の出力として復活させない
+- データはブラウザ内に留める。テレメトリやサーバーへのアップロードは追加しない
+- 依存パッケージはバージョンを完全固定 (`package-lock.json` をコミット)。Jspreadsheet は CE (MIT) のみ使い、Pro の API や機能は使わない
+- UI は 8 言語 (en, ja, zh, ko, es, de, fr, pt-BR)。翻訳キーの欠落はテストで検出する
+- カタログに載っていることは「検証済みワークフローがある」ことを意味しない。実装状況は正確に表示する
+
+## 技術スタック
+Vue 3.5 / Vite 8 / Jspreadsheet CE 5.0.4 / jSuites 5.12.0 / @numero-uno-jpn/rstats 1.44.0 / Observable Plot 0.6.19 / Playwright 1.66。ビルド後に静的ファイルとして GitHub Pages (`/rStats-Studio/`) で配信する。
+
+## コマンド
+- `npm ci` 依存のインストール (lockfile どおり)
+- `npm run dev` 開発サーバー http://localhost:8770/rStats-Studio/ (ポート固定・strictPort)
+- `npm test` Node のユニットテスト (`test/` と `tests/`) と API メタデータの整合チェック
+- `npm run build` 本番ビルド (`dist/`)
+- `npm run test:e2e` Playwright。`vite preview` (127.0.0.1:4173) を自動起動する。事前に `npm run build` が必要
+- `src/data/rstats-api-signatures.generated.js` は predev/pretest/prebuild で自動生成される (git 管理外)。手で編集しない
+
+## 資料
+- `docs/NEXT_WORK_PLAN.ja.md` 現在の開発計画の正本 (完成条件)
+- `DEVELOPMENT_PLAN.md` 基本計画 / `docs/UI_SPECIFICATION.ja.md` UI 仕様 (§25 が共通 3 ペイン)
+- `HANDOFF.md` 引き継ぎメモ / `PROGRESS.md` 作業ログ (時系列で追記)
+- `docs/RSTATS_API_INVENTORY.md`、`docs/RSTATS_CAPABILITY_MATRIX.md` rStats.js API の棚卸し
+
+## 作業ルール
+- 意味のある作業単位ごとに `PROGRESS.md` へ追記し、必要に応じて `HANDOFF.md` を更新する
+- テストや CI が通っていないものを「検証済み」と書かない。手動 QA が残る項目はそう明記する
