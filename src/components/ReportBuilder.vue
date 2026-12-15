@@ -203,7 +203,7 @@ watch(() => props.open, async (open) => {
     selectedReportId.value = '';
   }
   await nextTick();
-  dialog.value?.querySelector('input')?.focus();
+  dialog.value?.querySelector('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),summary')?.focus();
 });
 </script>
 
