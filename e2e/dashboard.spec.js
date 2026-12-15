@@ -324,7 +324,7 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
   expect(project.dataset.importMetadata.options.delimited.sep).toBe(';');
   expect(project.dataset.importMetadata.options.delimited.rowNames).toBe(1);
   expect(project.dataset.rows.map((row) => row.__sourceRowName)).toEqual(['case-A','case-B','case-C','case-D','case-E','case-F']);
-  await page.locator('.worksheet-host').getByText('patient_code').click();
+  await page.locator('.worksheet-host').getByText('patient_code', { exact: true }).click();
   const provenance = page.locator('.import-provenance');
   await expect(provenance).toContainText('Import provenance');
   await expect(provenance).toContainText('case-A');

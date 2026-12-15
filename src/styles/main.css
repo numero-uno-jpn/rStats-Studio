@@ -766,3 +766,9 @@
 .variable-combobox-option[aria-disabled=true]{color:var(--muted);cursor:default}
 .variable-combobox-option-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .variable-combobox-option-type{color:var(--muted);font-size:11px}
+
+/* Worksheet header: the filter row sticks below the title row; titles carry a mini distribution. */
+.worksheet-host thead tr:nth-child(2)>td{top:var(--worksheet-title-row-height,0px)}
+.worksheet-header-cell{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left}
+.worksheet-header-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.worksheet-header-mini{flex:none;display:inline-flex;width:48px;height:32px}

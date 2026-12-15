@@ -1,5 +1,7 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, createApp, h, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
+import { distributionKind } from '../services/mini-distribution.js';
 import { jspreadsheetDictionaries } from '../i18n/jspreadsheet.js';
 import { mergeWorksheetRows } from '../services/worksheet-sync.js';
 import { formatTemporalValue } from '../services/temporal-display.js';
@@ -45,7 +47,8 @@ function configData() {
         return {
           type: numeric ? 'numeric' : 'text',
           title: v.name,
-          width: Math.max(112, Math.min(220, v.name.length * 12 + 64)),
+          // Columns with a header mini distribution get room for its 48px box.
+          width: Math.max(112, Math.min(220, v.name.length * 12 + 64)) + (distributionKind(v) ? 56 : 0),
           ...(renderTemporal ? {
             render: (cell, value) => renderTemporalCell(cell, value, temporalType, props.locale),
           } : {}),
@@ -77,6 +80,49 @@ function syncFromInstance(instance) {
   emit('change', rows);
 }
 
+// Header mini distributions: each data column header shows the column name and a
+// ColumnMiniDistribution (mounted as its own small Vue app) whose values follow the dataset.
+const headerMinis = [];
+function clearHeaderMinis() {
+  for (const mini of headerMinis.splice(0)) mini.app.unmount();
+}
+function columnValues(name) {
+  return props.dataset.rows.map((row) => row[name]);
+}
+function updateHeaderOffset(element) {
+  // Two sticky header rows (titles, filters): the filter row sits below the title row.
+  const titleRow = element.querySelector('thead tr:first-child');
+  if (titleRow) element.style.setProperty('--worksheet-title-row-height', titleRow.getBoundingClientRect().height + 'px');
+}
+function decorateHeaders(element) {
+  clearHeaderMinis();
+  const titleRow = element.querySelector('thead tr:first-child');
+  if (!titleRow) return;
+  props.dataset.variables.forEach((variable, index) => {
+    const kind = distributionKind(variable);
+    const cell = titleRow.querySelector('td[data-x="' + (index + 1) + '"]');
+    if (!kind || !cell) return;
+    const name = document.createElement('span');
+    name.className = 'worksheet-header-name';
+    name.textContent = cell.textContent;
+    const host = document.createElement('span');
+    host.className = 'worksheet-header-mini';
+    const wrapper = document.createElement('span');
+    wrapper.className = 'worksheet-header-cell';
+    wrapper.append(name, host);
+    cell.replaceChildren(wrapper);
+    const state = reactive({ values: columnValues(variable.name) });
+    const label = variable.label || variable.name;
+    const app = createApp({ render: () => h(ColumnMiniDistribution, { values: state.values, kind, locale: props.locale, label }) });
+    app.mount(host);
+    headerMinis.push({ app, state, name: variable.name });
+  });
+  updateHeaderOffset(element);
+}
+watch(() => props.dataset.revision, () => {
+  for (const mini of headerMinis) mini.state.values = columnValues(mini.name);
+});
+
 async function mountGrid() {
   const element = host.value;
   if (!element) return;
@@ -85,6 +131,7 @@ async function mountGrid() {
   const library = await jspreadsheetPromise;
   if (request !== mountVersion || !element.isConnected) return;
   jspreadsheet = library.default || library;
+  clearHeaderMinis();
   if (workbook) jspreadsheet.destroy(element);
   const config = configData();
   jspreadsheet.setDictionary(jspreadsheetDictionaries[props.locale] || jspreadsheetDictionaries.en);
@@ -112,6 +159,7 @@ async function mountGrid() {
       if (request !== mountVersion) return;
       worksheetInstance = spreadsheet.worksheets?.[0] || null;
       if (worksheetInstance?.hideColumn) worksheetInstance.hideColumn(0);
+      decorateHeaders(element);
     },
     onselection(instance, x1, y1, x2, y2) {
       const leftDataColumn = Math.max(1, Math.min(x1, x2));
@@ -147,6 +195,7 @@ onMounted(mountGrid);
 watch(() => props.dataset.id + '::' + props.dataset.variables.map((v) => [v.name, v.type, v.role].join(':')).join('|') + '::' + props.locale, mountGrid);
 onBeforeUnmount(() => {
   mountVersion += 1;
+  clearHeaderMinis();
   if (workbook && host.value && jspreadsheet) {
     jspreadsheet.destroy(host.value);
     workbook = null;

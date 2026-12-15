@@ -4,6 +4,7 @@ import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
 import { createTranslator } from '../i18n/messages.js';
 import { loadRStats, summarize } from '../services/rstats.js';
 import { buildFrequencyTable } from '../services/frequencies.js';
+import { distributionKind } from '../services/mini-distribution.js';
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -32,13 +33,6 @@ const translator = computed(() => createTranslator(props.locale));
 const t = (key) => translator.value(key);
 const variableName = (variable) => variable.label || variable.name;
 const typeLabel = (variable) => t(variable.type === 'number' ? 'numeric' : variable.type);
-// Which mini distribution a variable gets: a histogram, category bars, or none (ids, dates…).
-function distributionKind(variable) {
-  if (!variable || variable.role === 'id') return null;
-  if (['number', 'integer'].includes(variable.type) && variable.role === 'continuous') return 'numeric';
-  if (['nominal', 'ordinal'].includes(variable.role) || ['factor', 'text'].includes(variable.type)) return 'categorical';
-  return null;
-}
 const valuesOf = (variable) => props.dataset.rows.map((row) => row[variable.name]);
 
 const selectedVariable = computed(() => props.variables.find((variable) => variable.id === props.modelValue) || null);
