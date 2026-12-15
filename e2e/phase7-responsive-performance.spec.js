@@ -8,7 +8,11 @@ async function setUiLocale(page, locale) {
 }
 
 
-async function selectAnalysis(page, section) {\n  await page.locator('#analysis-top-select').selectOption(section);\n}\n\nasync function expectDocumentFitsViewport(page, label) {
+async function selectAnalysis(page, section) {
+  await page.locator('#analysis-top-select').selectOption(section);
+}
+
+async function expectDocumentFitsViewport(page, label) {
   const metrics = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     document: document.documentElement.scrollWidth,
@@ -73,9 +77,8 @@ test('Phase 7 sustained worksheet edits, chart refresh and responsive Notebook e
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('.mobile-menu').click();
-  await page.getByRole('searchbox').fill('summary');
-  await page.locator('.sidebar .analysis-method').first().click();
+  await page.locator('.analysis-top-search input').fill('summary');
+  await selectAnalysis(page, 'descriptives');
   await page.locator('.run-button').click();
   const notebook = page.locator('#research-notebook');
   const notebookToggle = page.locator('.notebook-mobile-toggle');
