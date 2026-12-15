@@ -8,8 +8,25 @@ async function setUiLocale(page, locale) {
   await expect(page.locator('.settings-dialog')).toBeHidden();
 }
 
+// Areas (data, API Lab) are switched in the header; analyses are chosen in the analysis picker panel.
+async function openAnalysisPicker(page) {
+  const button = page.locator('.analysis-picker-button:visible').first();
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+  return page.locator('.analysis-picker-panel:visible').first();
+}
+
+async function searchAnalyses(page, term) {
+  const panel = await openAnalysisPicker(page);
+  await panel.getByRole('searchbox').fill(term);
+}
+
 async function selectAnalysis(page, section) {
-  await page.locator('#analysis-top-select').selectOption(section);
+  if (['data', 'api-lab'].includes(section)) {
+    await page.locator('.view-switch [data-view="' + section + '"]').click();
+    return;
+  }
+  const panel = await openAnalysisPicker(page);
+  await panel.locator('[data-section="' + section + '"]').click();
 }
 
 // Variable pickers are a combobox (button + listbox), not a native <select>.
@@ -496,23 +513,37 @@ test('workspace panes can be collapsed and restored independently', async ({ pag
   await expect(inspector).toBeVisible();
 });
 
-test('central analysis menu is grouped and searchable by research intent', async ({ page }) => {
+test('analysis picker shows category cards, searches by research intent and works from the keyboard', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  const select = page.locator('#analysis-top-select');
-  await expect(select.locator('optgroup')).toHaveCount(7);
-  const search = page.locator('.analysis-top-search input');
+  const panel = await openAnalysisPicker(page);
+  await expect(panel.locator('.analysis-picker-group')).toHaveCount(9);
+  await expect(panel.locator('[data-section="ttests"]')).toContainText('two groups');
+  const search = panel.getByRole('searchbox');
+  await expect(search).toBeFocused();
   await search.fill('mean difference');
-  await expect(select.locator('option[value="ttests"]')).toHaveCount(1);
-  await expect(select.locator('option[value="frequencies"]')).toHaveCount(0);
+  await expect(panel.locator('[data-section="ttests"]')).toHaveCount(1);
+  await expect(panel.locator('[data-section="frequencies"]')).toHaveCount(0);
   await search.fill('');
-  await expect(select.locator('option[value="correlation"]')).toHaveCount(1);
+  await page.keyboard.press('ArrowDown');
+  await expect(panel.locator('[data-section="descriptives"]')).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.options-card h2')).toHaveText('Frequencies');
+  await openAnalysisPicker(page);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.analysis-picker-panel')).toHaveCount(0);
+  await expect(page.locator('.analysis-picker-button:visible').first()).toBeFocused();
+  await page.locator('.view-switch [data-view="data"]').click();
+  await expect(page.locator('.view-switch [data-view="data"]')).toHaveAttribute('aria-current', 'page');
+  await page.locator('.view-switch [data-view="analysis"]').click();
+  await expect(page.locator('.options-card h2')).toHaveText('Frequencies');
 });
 
 
 test('frequency analysis renders a structured table with valid and missing counts', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await setUiLocale(page, 'en');
-  await page.getByRole('searchbox').fill('frequency table');
+  await searchAnalyses(page, 'frequency table');
   const sidebar = page.locator('.sidebar');
   await selectAnalysis(page, 'frequencies');
   await chooseVariable(page, 'frequency-variable', 'group');
@@ -559,7 +590,7 @@ test('worksheet displays the complete descriptive summary and localizes its meas
   for (const label of ['平均', '標準偏差', '第1四分位数', '第3四分位数', '四分位範囲', '中央絶対偏差', '歪度', '超過尖度', '外れ値数']) {
     await expect(grid).toContainText(label);
   }
-  await page.getByRole('searchbox').fill('summary');
+  await searchAnalyses(page, 'summary');
   await selectAnalysis(page, 'descriptives');
   await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
   const analysisNormality = page.locator('.results-card .worksheet-normality');
@@ -728,7 +759,7 @@ test('one-way ANOVA defaults to Welch and exposes Games–Howell and Tukey optio
 test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounting', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await setUiLocale(page, 'en');
-  await page.getByRole('searchbox').fill('correlation');
+  await searchAnalyses(page, 'correlation');
   await selectAnalysis(page, 'correlation');
 
   const method = page.locator('#correlation-method');
@@ -770,7 +801,7 @@ test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounti
 test('nonparametric analysis exposes Wilcoxon inference controls and pair accounting', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await setUiLocale(page, 'en');
-  await page.getByRole('searchbox').fill('nonparametric');
+  await searchAnalyses(page, 'nonparametric');
   await selectAnalysis(page, 'nonparametric');
 
   await expect(page.locator('#nonparametric-exact')).toHaveValue('auto');
@@ -815,7 +846,7 @@ test('Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures', as
   await dialog.getByRole('button', { name: 'Import data' }).click();
   await expect(dialog).toBeHidden();
 
-  await page.getByRole('searchbox').fill('nonparametric');
+  await searchAnalyses(page, 'nonparametric');
   await selectAnalysis(page, 'nonparametric');
   await expect(page.locator('#nonparametric-posthoc')).toHaveValue('dunn');
   await page.locator('.run-button').click();
@@ -851,7 +882,7 @@ test('Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures', as
 
 test('linear regression renders rStats.js diagnostic plot-data panels', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('linear model');
+  await searchAnalyses(page, 'linear model');
   await selectAnalysis(page, 'regression');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const diagnostics = page.locator('.analysis-diagnostics');
@@ -1038,7 +1069,7 @@ test('CCF chart compares two numeric series with explicit lag and missing-data s
 test('survival analysis fits Kaplan–Meier curves and renders confidence bands and a risk table', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const sidebar = page.locator('.sidebar');
-  await page.getByRole('searchbox').fill('kaplan meier');
+  await searchAnalyses(page, 'kaplan meier');
   await selectAnalysis(page, 'survival');
   await expectVariable(page, 'survival-time-variable', 'followup');
   await expectVariable(page, 'survival-status-variable', 'event');
@@ -1083,7 +1114,7 @@ test('survival analysis fits Kaplan–Meier curves and renders confidence bands 
 test('Cox proportional hazards analysis builds a formula and renders a hazard-ratio forest plot', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const sidebar = page.locator('.sidebar');
-  await page.getByRole('searchbox').fill('cox regression');
+  await searchAnalyses(page, 'cox regression');
   await selectAnalysis(page, 'coxph');
   const formula = page.locator('#cox-formula');
   await expect(formula).toHaveValue('Surv(v5, v6) ~ v3 + strata(v2)');
@@ -1103,7 +1134,7 @@ test('Cox proportional hazards analysis builds a formula and renders a hazard-ra
 test('Cox PH diagnostics render Schoenfeld residuals and a term test table', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const sidebar = page.locator('.sidebar');
-  await page.getByRole('searchbox').fill('cox regression');
+  await searchAnalyses(page, 'cox regression');
   await selectAnalysis(page, 'coxph');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Cox model summary', { timeout: 15000 });
@@ -1157,7 +1188,7 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
 
 test('competing risks displays cumulative incidence and Gray tests', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('competing risks');
+  await searchAnalyses(page, 'competing risks');
   await selectAnalysis(page, 'cuminc');
   await expect(page.locator('#cuminc-time-variable')).toBeVisible();
   await page.locator('#cuminc-group-variable').selectOption('group');
@@ -1176,7 +1207,7 @@ test('competing risks displays cumulative incidence and Gray tests', async ({ pa
 
 test('survival and Cox options survive Notebook persistence and reload', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('kaplan meier');
+  await searchAnalyses(page, 'kaplan meier');
   await selectAnalysis(page, 'survival');
   await page.locator('#survival-function').selectOption('event');
   await page.locator('#survival-rho').fill('1');
@@ -1230,7 +1261,7 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await expect(page.locator('.survival-comparison')).toHaveCount(0);
   await expect(page.locator('body')).toContainText('Group comparison is unavailable with start times or case weights');
 
-  await page.getByRole('searchbox').fill('cox regression');
+  await searchAnalyses(page, 'cox regression');
   await selectAnalysis(page, 'coxph');
   await page.locator('#cox-ties').selectOption('breslow');
   await page.locator('#cox-confidence').fill('0.9');
@@ -1259,7 +1290,7 @@ test('survival and Cox options survive Notebook persistence and reload', async (
 
 test('quality-control workflows render Shewhart, CUSUM and EWMA charts from rStats.js', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('control chart');
+  await searchAnalyses(page, 'control chart');
   await selectAnalysis(page, 'quality-control');
   await expectVariable(page, 'quality-value-variable', 'score');
   await page.locator('#quality-lsl').fill('10');
@@ -1316,7 +1347,7 @@ test('quality-control workflows render Shewhart, CUSUM and EWMA charts from rSta
 
 test('quality-control Notebook replay preserves subgroup, phase-II and capability options', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('control chart');
+  await searchAnalyses(page, 'control chart');
   await selectAnalysis(page, 'quality-control');
   await page.locator('#quality-subgroup').selectOption('group');
   await page.locator('#quality-new-data').selectOption('age');
@@ -1393,7 +1424,7 @@ test('quality-control handles missing subgroups, missing measurements, invalid b
     localStorage.setItem('rStatsStudioProject', JSON.stringify(snapshot));
   }, project);
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('control chart');
+  await searchAnalyses(page, 'control chart');
   await selectAnalysis(page, 'quality-control');
   await page.locator('#quality-subgroup').selectOption('group');
   await page.locator('#quality-limits').fill('[0, 100]');
@@ -1419,7 +1450,7 @@ test('quality-control handles missing subgroups, missing measurements, invalid b
 
 test('Bland-Altman agreement analysis uses rStats.js and renders plot data', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('Bland-Altman');
+  await searchAnalyses(page, 'Bland-Altman');
   await selectAnalysis(page, 'bland-altman');
   await expectVariable(page, 'bland-altman-x', 'score');
   await expectVariable(page, 'bland-altman-y', 'followup');
@@ -1438,7 +1469,7 @@ test('Bland-Altman agreement analysis uses rStats.js and renders plot data', asy
 test('generalized linear model builds a formula and renders coefficients and residual diagnostics', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const sidebar = page.locator('.sidebar');
-  await page.getByRole('searchbox').fill('generalized linear model');
+  await searchAnalyses(page, 'generalized linear model');
   await selectAnalysis(page, 'glm');
   await expect(page.locator('#glm-formula')).toHaveValue('v4 ~ v3');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -1461,7 +1492,7 @@ test('generalized linear model builds a formula and renders coefficients and res
 
 test('GLM family controls update links and validate binomial response values', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('generalized linear model');
+  await searchAnalyses(page, 'generalized linear model');
   await selectAnalysis(page, 'glm');
   await page.locator('#glm-family').selectOption('binomial');
   await expect(page.locator('#glm-link')).toHaveValue('logit');
@@ -1474,7 +1505,7 @@ test('GLM family controls update links and validate binomial response values', a
 
 test('GLM advanced options pass through to rStats.js and execute a weighted offset model', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('generalized linear model');
+  await searchAnalyses(page, 'generalized linear model');
   await selectAnalysis(page, 'glm');
   await page.locator('#glm-formula').fill('v4 ~ v3 + factor(v2)');
   await page.locator('details.advanced-options summary').click();
@@ -1494,7 +1525,7 @@ test('GLM advanced options pass through to rStats.js and execute a weighted offs
 
 test('GLM exposes quasi and negative-binomial families with engine-defined options', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('generalized linear model');
+  await searchAnalyses(page, 'generalized linear model');
   await selectAnalysis(page, 'glm');
   await page.locator('details.advanced-options summary').click();
   await page.locator('#glm-show-confint').uncheck();
@@ -1513,7 +1544,7 @@ test('GLM exposes quasi and negative-binomial families with engine-defined optio
 
 test('meta-analysis fits study effects and renders forest and funnel plots', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('meta-analysis');
+  await searchAnalyses(page, 'meta-analysis');
   await selectAnalysis(page, 'meta');
   await page.getByRole('button', { name: 'Load synthetic study example' }).click();
   await expect(page.locator('#meta-effect-variable')).toHaveValue('effect');
@@ -1540,7 +1571,7 @@ test('meta-analysis fits study effects and renders forest and funnel plots', asy
 
 test('network meta-analysis fits connected treatment contrasts and renders the network graph', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('network meta-analysis');
+  await searchAnalyses(page, 'network meta-analysis');
   await selectAnalysis(page, 'network-meta');
   await page.getByRole('button', { name: 'Load synthetic treatment network' }).click();
   await expect(page.locator('#network-treatment1')).toHaveValue('treatment1');
@@ -1570,7 +1601,7 @@ test('network meta-analysis fits connected treatment contrasts and renders the n
 
 test('meta-regression estimates a continuous study-level moderator and displays diagnostics', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('meta-regression');
+  await searchAnalyses(page, 'meta-regression');
   await selectAnalysis(page, 'meta-regression');
   await page.getByRole('button', { name: 'Load synthetic meta-regression example' }).click();
   await expect(page.locator('#meta-reg-effect-variable')).toHaveValue('effect');
@@ -1591,7 +1622,7 @@ test('meta-regression estimates a continuous study-level moderator and displays 
 
 test('subgroup meta-analysis pools categorical study groups and reports between-group tests', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('subgroup meta-analysis');
+  await searchAnalyses(page, 'subgroup meta-analysis');
   await selectAnalysis(page, 'meta-subgroup');
   await page.getByRole('button', { name: 'Load synthetic subgroup example' }).click();
   await expect(page.locator('#meta-subgroup-effect-variable')).toHaveValue('effect');
@@ -1612,7 +1643,7 @@ test('subgroup meta-analysis pools categorical study groups and reports between-
 
 test('publication-bias diagnostics run Egger and trim-and-fill and localize results', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('publication bias');
+  await searchAnalyses(page, 'publication bias');
   await selectAnalysis(page, 'publication-bias');
   await page.getByRole('button', { name: 'Load synthetic study effects' }).click();
   await expect(page.locator('#meta-bias-effect-variable')).toHaveValue('effect');
@@ -1637,7 +1668,7 @@ test('publication-bias diagnostics run Egger and trim-and-fill and localize resu
 
 test('meta-analysis influence diagnostics show leave-one-out estimates and Baujat coordinates', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('meta-analysis influence');
+  await searchAnalyses(page, 'meta-analysis influence');
   await selectAnalysis(page, 'meta-influence');
   await page.getByRole('button', { name: 'Load synthetic meta-analysis example' }).click();
   await expect(page.locator('#meta-influence-effect-variable')).toHaveValue('effect');
@@ -1659,7 +1690,7 @@ test('meta-analysis influence diagnostics show leave-one-out estimates and Bauja
 
 test('cumulative meta-analysis respects selected study order and displays cumulative confidence intervals', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('cumulative meta-analysis');
+  await searchAnalyses(page, 'cumulative meta-analysis');
   await selectAnalysis(page, 'meta-cumulative');
   await page.getByRole('button', { name: 'Load synthetic cumulative meta-analysis example' }).click();
   await expect(page.locator('#meta-cumulative-effect-variable')).toHaveValue('effect');
@@ -1681,7 +1712,7 @@ test('cumulative meta-analysis respects selected study order and displays cumula
 
 test('ARIMA workflow fits a seasonal model and renders forecast intervals', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('ARIMA');
+  await searchAnalyses(page, 'ARIMA');
   await selectAnalysis(page, 'arima');
   await page.getByRole('button', { name: 'Load synthetic monthly ARIMA example' }).click();
   await expect(page.locator('#arima-value-variable')).toHaveValue('value');
@@ -1728,7 +1759,7 @@ test('ARIMA workflow fits a seasonal model and renders forecast intervals', asyn
 
 test('ETS workflow selects a model, fits the series, and renders forecast intervals', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('exponential smoothing');
+  await searchAnalyses(page, 'exponential smoothing');
   await selectAnalysis(page, 'ets');
   await page.getByRole('button', { name: 'Load synthetic monthly ETS example' }).click();
   await expectVariable(page, 'ets-value-variable', 'value');
@@ -1765,7 +1796,7 @@ test('ETS workflow selects a model, fits the series, and renders forecast interv
 
 test('rolling-origin ETS validation reports horizon-specific accuracy in English and Japanese', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('rolling-origin forecast validation');
+  await searchAnalyses(page, 'rolling-origin forecast validation');
   await selectAnalysis(page, 'tscv');
   await page.getByRole('button', { name: 'Load synthetic monthly validation example' }).click();
   await expectVariable(page, 'tscv-value-variable', 'value');
@@ -1823,7 +1854,7 @@ test('rolling-origin ETS validation reports horizon-specific accuracy in English
 
 test('seasonal decomposition renders MSTL and STL components with Japanese localization', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('seasonal decomposition');
+  await searchAnalyses(page, 'seasonal decomposition');
   await selectAnalysis(page, 'decomposition');
   await page.getByRole('button', { name: 'Load synthetic monthly decomposition example' }).click();
   await expectVariable(page, 'decomp-value-variable', 'value');
@@ -1851,7 +1882,7 @@ test('seasonal decomposition renders MSTL and STL components with Japanese local
 
 test('stationarity analysis displays non-seasonal and seasonal differencing recommendations', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('stationarity test');
+  await searchAnalyses(page, 'stationarity test');
   await selectAnalysis(page, 'stationarity');
   await page.getByRole('button', { name: 'Load synthetic monthly stationarity example' }).click();
   await expectVariable(page, 'station-value-variable', 'value');
@@ -2081,7 +2112,7 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
   await page.locator('#ttest-alternative').selectOption('greater');
   await selectAnalysis(page, 'data');
   await page.getByRole('button', { name: /Add row/ }).click();
-  await page.getByRole('searchbox').fill('t test');
+  await searchAnalyses(page, 't test');
   await selectAnalysis(page, 'ttests');
   await expectNotebookLatest(notebook);
   await expect(page.locator('#method')).toHaveValue('student');
@@ -2109,7 +2140,7 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
 test('dataset changes automatically recalculate only dependent Notebook analyses', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await selectAnalysis(page, 'data');
-  await page.getByRole('searchbox').fill('descriptive');
+  await searchAnalyses(page, 'descriptive');
   await selectAnalysis(page, 'descriptives');
   await page.getByRole('button', { name: /Run analysis/ }).click();
 
@@ -2121,7 +2152,7 @@ test('dataset changes automatically recalculate only dependent Notebook analyses
   await page.getByRole('button', { name: /Add variable/ }).click();
   await expect(page.locator('.workspace-card')).toContainText('8 Variables');
 
-  await page.getByRole('searchbox').fill('descriptive');
+  await searchAnalyses(page, 'descriptive');
   await selectAnalysis(page, 'descriptives');
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
 
@@ -2129,7 +2160,7 @@ test('dataset changes automatically recalculate only dependent Notebook analyses
   await page.getByRole('button', { name: /Add row/ }).click();
   await expect(page.locator('.workspace-card')).toContainText('25 rows');
 
-  await page.getByRole('searchbox').fill('descriptive');
+  await searchAnalyses(page, 'descriptive');
   await selectAnalysis(page, 'descriptives');
   await expectNotebookLatest(notebook);
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
@@ -2205,7 +2236,7 @@ test('worksheet edits support bounded undo and redo', async ({ page }) => {
 
 test('fixed Notebook analyses ignore edits until returned to live mode', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('descriptive');
+  await searchAnalyses(page, 'descriptive');
   await selectAnalysis(page, 'descriptives');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const notebook = page.locator('.notebook-inspector');
@@ -2215,7 +2246,7 @@ test('fixed Notebook analyses ignore edits until returned to live mode', async (
 
   await selectAnalysis(page, 'data');
   await page.getByRole('button', { name: /Add row/ }).click();
-  await page.getByRole('searchbox').fill('descriptive');
+  await searchAnalyses(page, 'descriptive');
   await selectAnalysis(page, 'descriptives');
   await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
@@ -2227,7 +2258,7 @@ test('fixed Notebook analyses ignore edits until returned to live mode', async (
 
 test('versioned project export and import preserve the complete dataset and Notebook', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('descriptive');
+  await searchAnalyses(page, 'descriptive');
   await selectAnalysis(page, 'descriptives');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const notebook = page.locator('.notebook-inspector');
@@ -2270,7 +2301,7 @@ test('versioned project export and import preserve the complete dataset and Note
   await expect(page.locator('.dataset-audit-list')).toContainText('Import project');
   await expect(page.locator('.dataset-audit-list')).toContainText('Edit');
   await page.getByRole('button', { name: 'Change history' }).click();
-  await page.getByRole('searchbox').fill('descriptive');
+  await searchAnalyses(page, 'descriptive');
   await selectAnalysis(page, 'descriptives');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await expect(notebook.locator('.notebook-block-open strong')).toContainText('Descriptives');
@@ -2407,7 +2438,7 @@ test('current-engine comparison creates a new block and leaves the saved result 
 
 test('ordinal logistic regression renders rStats.js category probability curves and replays', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('linear model');
+  await searchAnalyses(page, 'linear model');
   await selectAnalysis(page, 'regression');
   await page.locator('#regression-model-type').selectOption('ordinal');
   await chooseVariable(page, 'ordinal-response', 'severity');
@@ -2442,7 +2473,7 @@ test('ordinal logistic regression renders rStats.js category probability curves 
 
 test('simple regression renders coefficient inference and fit statistics', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('linear model');
+  await searchAnalyses(page, 'linear model');
   await selectAnalysis(page, 'regression');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const panel = page.locator('.regression-results-panel');
@@ -2500,7 +2531,7 @@ test('simple regression renders coefficient inference and fit statistics', async
 
 test('ETS simulation captures an automatic seed and reproduces intervals on rerun', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('exponential smoothing');
+  await searchAnalyses(page, 'exponential smoothing');
   await selectAnalysis(page, 'ets');
   await page.getByRole('button', { name: 'Load synthetic monthly ETS example' }).click();
   await page.locator('#ets-model').selectOption('AAM');
@@ -2537,7 +2568,7 @@ test('ETS simulation captures an automatic seed and reproduces intervals on reru
 
 test('PCA workflow uses rStats.js and stores its options in the Research Notebook', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('principal component analysis');
+  await searchAnalyses(page, 'principal component analysis');
   await selectAnalysis(page, 'multivariate');
   await expect(page.locator('#multivariate-method')).toHaveValue('pca');
   await page.locator('#multivariate-scale').check();
@@ -2564,7 +2595,7 @@ test('PCA workflow uses rStats.js and stores its options in the Research Noteboo
 
 test('hierarchical clustering exposes rStats.js linkage and distance options and plots a dendrogram', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('hierarchical clustering');
+  await searchAnalyses(page, 'hierarchical clustering');
   await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('cluster');
   await page.locator('#multivariate-distance').selectOption('manhattan');
@@ -2587,7 +2618,7 @@ test('hierarchical clustering exposes rStats.js linkage and distance options and
 
 test('k-means exposes engine options, saves its random seed, and reproduces the cluster scatter plot', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('k-means');
+  await searchAnalyses(page, 'k-means');
   await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('kmeans');
   await page.locator('#multivariate-kmeans-centers').fill('3');
@@ -2628,7 +2659,7 @@ test('k-means exposes engine options, saves its random seed, and reproduces the 
 
 test('classical MDS exposes distance and scaling options and replays its coordinates', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('multidimensional scaling');
+  await searchAnalyses(page, 'multidimensional scaling');
   await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('mds');
   await page.locator('#multivariate-mds-distance').selectOption('manhattan');
@@ -2658,7 +2689,7 @@ test('classical MDS exposes distance and scaling options and replays its coordin
 
 test('correspondence analysis builds a contingency table, renders row/column maps and replays from Notebook', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('correspondence analysis');
+  await searchAnalyses(page, 'correspondence analysis');
   await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('ca');
   await page.locator('#multivariate-ca-rows').selectOption('group');
@@ -2688,7 +2719,7 @@ test('correspondence analysis builds a contingency table, renders row/column map
 
 test('LDA exposes class and predictor controls, renders discriminant scores and persists engine options', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('linear discriminant analysis');
+  await searchAnalyses(page, 'linear discriminant analysis');
   await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('lda');
   await page.locator('#multivariate-lda-grouping').selectOption('group');
@@ -2724,7 +2755,7 @@ test('LDA exposes class and predictor controls, renders discriminant scores and 
 
 test('MANOVA exposes response and predictor variables and renders all four engine test tables', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('MANOVA');
+  await searchAnalyses(page, 'MANOVA');
   await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('manova');
   await page.locator('#manova-response-age').check();
@@ -2870,7 +2901,7 @@ test('reload recovers interrupted notebook work and records a failed recalculati
 
 test('binary meta-analysis renders rStats.js L’Abbé plot data', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('meta-analysis');
+  await searchAnalyses(page, 'meta-analysis');
   await selectAnalysis(page, 'meta');
   await page.locator('#meta-input-mode').selectOption('binary');
   await page.locator('#meta-binary-load-example').click();
@@ -2888,7 +2919,7 @@ test('binary meta-analysis renders rStats.js L’Abbé plot data', async ({ page
 
 test('linear regression exposes EMM tables, intervals, interaction plot, and replay options', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('searchbox').fill('linear model');
+  await searchAnalyses(page, 'linear model');
   await selectAnalysis(page, 'regression');
   await page.locator('#regression-formula').fill('v4 ~ v3 + v2');
   await page.locator('#regression-emm-enabled').check();
@@ -3067,7 +3098,7 @@ test('320px viewport keeps the data workspace within the screen width', async ({
 test('mobile Notebook drawer manages focus and closes with Escape', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/rStats-Studio/');
-  await page.locator('.analysis-top-search input').fill('T-tests');
+  await searchAnalyses(page, 'T-tests');
   await selectAnalysis(page, 'ttests');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const toggle = page.locator('.notebook-mobile-toggle');
@@ -3138,7 +3169,7 @@ test('data and analysis layouts remain within common responsive breakpoints', as
     await assertNoPageOverflow('data view at ' + width + 'px');
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('.analysis-top-search input').fill('T-tests');
+  await searchAnalyses(page, 'T-tests');
   await selectAnalysis(page, 'ttests');
   await expect(page.locator('.analysis-top-nav')).toBeVisible();
   await expect(page.locator('.page-heading h1')).toBeHidden();

@@ -104,3 +104,10 @@ test('every app-copy catalog covers all eight locales with the same keys as Engl
     }
   }
 });
+
+test('every catalogue analysis has a "what you need" hint', async () => {
+  const { analysisNeedMessages } = await import('../src/i18n/app-copy.js');
+  for (const method of analysisCatalogue.flatMap((group) => group.methods)) {
+    assert.ok(analysisNeedMessages.en[method.id], method.id + ' needs a hint');
+  }
+});

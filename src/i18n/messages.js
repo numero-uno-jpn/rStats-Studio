@@ -1672,6 +1672,18 @@ const eventCodingTranslations = {
 for (const [code, labels] of Object.entries(eventCodingTranslations)) Object.assign(translations[code], labels);
 
 // Data definitions: row filter and user-missing values (services/data-definitions.js).
+const catalogueTranslations = {
+  en: { analysisArea: 'Analysis', chooseAnalysis: 'Choose an analysis', categoryMeta: 'Meta-analysis', categoryTimeSeries: 'Time series', categoryModels: 'Regression models' },
+  ja: { analysisArea: '分析', chooseAnalysis: '分析を選ぶ', categoryMeta: 'メタアナリシス', categoryTimeSeries: '時系列', categoryModels: '回帰モデル' },
+  zh: { analysisArea: '分析', chooseAnalysis: '选择分析', categoryMeta: '荟萃分析', categoryTimeSeries: '时间序列', categoryModels: '回归模型' },
+  ko: { analysisArea: '분석', chooseAnalysis: '분석 선택', categoryMeta: '메타분석', categoryTimeSeries: '시계열', categoryModels: '회귀 모형' },
+  es: { analysisArea: 'Análisis', chooseAnalysis: 'Elegir un análisis', categoryMeta: 'Metaanálisis', categoryTimeSeries: 'Series temporales', categoryModels: 'Modelos de regresión' },
+  de: { analysisArea: 'Analyse', chooseAnalysis: 'Analyse wählen', categoryMeta: 'Metaanalyse', categoryTimeSeries: 'Zeitreihen', categoryModels: 'Regressionsmodelle' },
+  fr: { analysisArea: 'Analyse', chooseAnalysis: 'Choisir une analyse', categoryMeta: 'Méta-analyse', categoryTimeSeries: 'Séries temporelles', categoryModels: 'Modèles de régression' },
+  'pt-BR': { analysisArea: 'Análise', chooseAnalysis: 'Escolher uma análise', categoryMeta: 'Metanálise', categoryTimeSeries: 'Séries temporais', categoryModels: 'Modelos de regressão' },
+};
+for (const [code, labels] of Object.entries(catalogueTranslations)) Object.assign(translations[code], labels);
+
 const dataDefinitionTranslations = {
   en: { rowFilterInvalidForAnalysis: 'The condition for the rows to analyse has an error. Correct it in the data pane.', analysisRowsUsed: 'Rows used', analysisRowFilter: 'Row filter', analysisUserMissing: 'Values treated as missing' },
   ja: { rowFilterInvalidForAnalysis: '解析に使う行の条件に誤りがあります。データペインで条件を直してください。', analysisRowsUsed: '解析に使った行', analysisRowFilter: '行の絞り込み', analysisUserMissing: '欠損とみなした値' },

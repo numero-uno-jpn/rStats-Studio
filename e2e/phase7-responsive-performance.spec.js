@@ -8,8 +8,25 @@ async function setUiLocale(page, locale) {
 }
 
 
+// Areas (data, API Lab) are switched in the header; analyses are chosen in the analysis picker panel.
+async function openAnalysisPicker(page) {
+  const button = page.locator('.analysis-picker-button:visible').first();
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+  return page.locator('.analysis-picker-panel:visible').first();
+}
+
+async function searchAnalyses(page, term) {
+  const panel = await openAnalysisPicker(page);
+  await panel.getByRole('searchbox').fill(term);
+}
+
 async function selectAnalysis(page, section) {
-  await page.locator('#analysis-top-select').selectOption(section);
+  if (['data', 'api-lab'].includes(section)) {
+    await page.locator('.view-switch [data-view="' + section + '"]').click();
+    return;
+  }
+  const panel = await openAnalysisPicker(page);
+  await panel.locator('[data-section="' + section + '"]').click();
 }
 
 async function expectDocumentFitsViewport(page, label) {
@@ -77,7 +94,7 @@ test('Phase 7 sustained worksheet edits, chart refresh and responsive Notebook e
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('.analysis-top-search input').fill('summary');
+  await searchAnalyses(page, 'summary');
   await selectAnalysis(page, 'descriptives');
   await page.locator('.run-button').click();
   const notebook = page.locator('#research-notebook');

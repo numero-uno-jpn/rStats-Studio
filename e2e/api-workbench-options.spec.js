@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 async function openApiLab(page) {
   await page.goto('/rStats-Studio/');
-  await page.locator('#analysis-top-select').selectOption('api-lab');
+  await page.locator('.view-switch [data-view="api-lab"]').click();
   await expect(page.locator('.api-workbench')).toBeVisible();
 }
 

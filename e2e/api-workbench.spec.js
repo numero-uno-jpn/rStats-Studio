@@ -10,7 +10,7 @@ async function setUiLocale(page, locale) {
 
 async function openApiWorkbench(page) {
   await page.goto('/rStats-Studio/');
-  await page.locator('#analysis-top-select').selectOption('api-lab');
+  await page.locator('.view-switch [data-view="api-lab"]').click();
   await expect(page.getByRole('heading', { name: 'rStats.js API workbench' })).toBeVisible();
 }
 

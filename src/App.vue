@@ -11,6 +11,7 @@ import RowFilterBar from './components/RowFilterBar.vue';
 import VariableDefinitionsEditor from './components/VariableDefinitionsEditor.vue';
 import ExcludedColumnsPanel from './components/ExcludedColumnsPanel.vue';
 import ComputedColumnDialog from './components/ComputedColumnDialog.vue';
+import AnalysisPicker from './components/AnalysisPicker.vue';
 import AppToastHost from './components/AppToastHost.vue';
 import AppDialogHost from './components/AppDialogHost.vue';
 const ApiWorkbench = defineAsyncComponent(() => import('./components/ApiWorkbench.vue'));
@@ -334,6 +335,15 @@ function applyRowFilter(expression) {
   const { rowFilter: _previousFilter, ...rest } = dataset.value;
   commitDatasetChange(expression ? { ...rest, rowFilter: { expression } } : rest, { auditAction: 'row-filter' });
 }
+// Header switch between the three areas; "Analysis" returns to the last analysis opened.
+const lastAnalysisSection = ref('descriptives');
+watch(section, (id) => { if (!['data', 'variables', 'api-lab'].includes(id)) lastAnalysisSection.value = id; });
+const currentView = computed(() => (['data', 'variables'].includes(section.value) ? 'data' : section.value === 'api-lab' ? 'api-lab' : 'analysis'));
+const viewTabs = computed(() => [
+  { id: 'data', target: 'data', label: t('data') },
+  { id: 'analysis', target: lastAnalysisSection.value, label: t('analysisArea') },
+  { id: 'api-lab', target: 'api-lab', label: t('apiLab') },
+]);
 function navigate(id) {
   interruptForegroundRun();
   section.value = id;
@@ -621,7 +631,11 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
   <div v-if="mobileNavOpen" class="mobile-scrim" @click="closeMobileNavigation(true)"></div>
   <main id="main-content" class="main-column" tabindex="-1" :aria-hidden="mobileNavOpen || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen ? 'true' : undefined" :inert="mobileNavOpen || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen">
     <header class="topbar">
-      <div class="topbar-left"><button ref="mobileMenuButtonRef" class="mobile-menu" type="button" :aria-label="t('menu')" aria-controls="primary-navigation" :aria-expanded="mobileNavOpen" @click="openMobileNavigation">☰</button><button type="button" class="topbar-home" :aria-label="t('home')" :title="t('home')" @click="navigate('data')"><span class="topbar-brand-mark" aria-hidden="true">r</span><strong>rStats Studio</strong></button><span class="breadcrumb"><span aria-hidden="true">/</span>{{ section==='api-lab' ? t('apiLab') : t(section) }}</span></div>
+      <div class="topbar-left"><button ref="mobileMenuButtonRef" class="mobile-menu" type="button" :aria-label="t('menu')" aria-controls="primary-navigation" :aria-expanded="mobileNavOpen" @click="openMobileNavigation">☰</button><button type="button" class="topbar-home" :aria-label="t('home')" :title="t('home')" @click="navigate('data')"><span class="topbar-brand-mark" aria-hidden="true">r</span><strong>rStats Studio</strong></button><nav class="view-switch flex items-center gap-1 font-sans" :aria-label="t('workspace')">
+        <button v-for="view in viewTabs" :key="view.id" type="button" :data-view="view.id" :aria-current="currentView===view.id ? 'page' : undefined"
+          class="view-switch-tab min-h-9 whitespace-nowrap rounded-md border px-2 text-sm sm:px-3" :class="currentView===view.id ? 'border-brand bg-surface-2 font-bold text-fg' : 'border-transparent text-fg-muted hover:bg-btn-secondary'"
+          @click="navigate(view.target)">{{ view.label }}</button>
+      </nav></div>
       <div class="topbar-right">
         <button type="button" class="button button-secondary history-action" :disabled="!undoHistory.canUndo.value" :title="undoHistory.undoLabel.value ? notebookCopy.undo + ': ' + undoHistory.undoLabel.value : notebookCopy.undo" @click="undoHistory.undo()">{{ notebookCopy.undo }}</button>
         <button type="button" class="button button-secondary history-action" :disabled="!undoHistory.canRedo.value" :title="undoHistory.redoLabel.value ? notebookCopy.redo + ': ' + undoHistory.redoLabel.value : notebookCopy.redo" @click="undoHistory.redo()">{{ notebookCopy.redo }}</button>
@@ -698,14 +712,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder" @insert-variable="insertVariable" @delete-variable="deleteVariable" @convert-variable="convertVariableValues" @exclude-variable="(id) => setVariablesExcluded([id], true)" @compute-variable="openComputedColumnDialog"/>
         <ExcludedColumnsPanel :variables="dataset.variables" :locale="locale" @set="setVariablesExcluded" />
         <nav v-if="section!=='api-lab'" class="analysis-top-nav" :aria-label="t('workspace')">
-        <label class="analysis-top-search"><span class="sr-only">{{ t('searchAnalyses') }}</span><input v-model="analysisSearch" type="search" :placeholder="t('searchAnalyses')" /></label>
-        <label class="analysis-top-select"><span>{{ t('analyses') }}</span><select id="analysis-top-select" :value="section" @change="navigate($event.target.value)">
-          <option value="data">{{ t('data') }}</option>
-          <option value="api-lab">{{ t('apiLab') }}</option>
-          <optgroup v-for="group in visibleAnalysisGroups" :key="group.id" :label="group.label">
-            <option v-for="item in group.methods" :key="item.id" :value="item.id">{{ t(item.id) }}</option>
-          </optgroup>
-        </select></label>
+        <AnalysisPicker v-model:search="analysisSearch" :section="section" :groups="visibleAnalysisGroups" :locale="locale" :t="t" id-prefix="data-analysis-picker" @select="navigate" />
         <div class="pane-toggle-controls">
           <button type="button" :aria-label="leftPaneCollapsed ? paneToggleLabels.leftShow : paneToggleLabels.leftHide" :aria-pressed="leftPaneCollapsed" @click="leftPaneCollapsed=!leftPaneCollapsed">{{ leftPaneCollapsed ? '↔' : '⇤' }}</button>
           <button type="button" :aria-label="rightPaneCollapsed ? paneToggleLabels.rightShow : paneToggleLabels.rightHide" :aria-pressed="rightPaneCollapsed" @click="rightPaneCollapsed=!rightPaneCollapsed">{{ rightPaneCollapsed ? '↔' : '⇥' }}</button>
@@ -798,14 +805,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         </div>
       </aside>
       <nav v-if="section!=='api-lab'" class="analysis-top-nav" :aria-label="t('workspace')">
-      <label class="analysis-top-search"><span class="sr-only">{{ t('searchAnalyses') }}</span><input v-model="analysisSearch" type="search" :placeholder="t('searchAnalyses')" /></label>
-      <label class="analysis-top-select"><span>{{ t('analyses') }}</span><select id="analysis-top-select" :value="section" @change="navigate($event.target.value)">
-        <option value="data">{{ t('data') }}</option>
-        <option value="api-lab">{{ t('apiLab') }}</option>
-        <optgroup v-for="group in visibleAnalysisGroups" :key="group.id" :label="group.label">
-          <option v-for="item in group.methods" :key="item.id" :value="item.id">{{ t(item.id) }}</option>
-        </optgroup>
-      </select></label>
+      <AnalysisPicker v-model:search="analysisSearch" :section="section" :groups="visibleAnalysisGroups" :locale="locale" :t="t" id-prefix="analysis-picker" @select="navigate" />
       <div class="pane-toggle-controls">
         <button type="button" :aria-label="leftPaneCollapsed ? paneToggleLabels.leftShow : paneToggleLabels.leftHide" :aria-pressed="leftPaneCollapsed" @click="leftPaneCollapsed=!leftPaneCollapsed">{{ leftPaneCollapsed ? '↔' : '⇤' }}</button>
         <button type="button" :aria-label="rightPaneCollapsed ? paneToggleLabels.rightShow : paneToggleLabels.rightHide" :aria-pressed="rightPaneCollapsed" @click="rightPaneCollapsed=!rightPaneCollapsed">{{ rightPaneCollapsed ? '↔' : '⇥' }}</button>
