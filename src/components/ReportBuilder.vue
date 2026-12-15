@@ -60,6 +60,8 @@ function makeSection(record) {
     sourceBlockId: record.id,
     sourceUpdatedAt: record.updatedAt || record.createdAt || null,
     sourceDatasetRevision: record.inputRevision ?? record.datasetRevision ?? props.dataset.revision ?? null,
+    sourceTitle: record.title || record.label || record.section || 'Analysis',
+    sourceComment: record.comment || '',
     title: record.title || record.label || record.section || 'Analysis',
     comment: record.comment || '',
     included: true,
@@ -113,7 +115,9 @@ function isSourceChanged(section) {
   const currentTimestamp = source.updatedAt || source.createdAt || null;
   return Boolean((section.sourceUpdatedAt && currentTimestamp !== section.sourceUpdatedAt)
     || (section.sourceDatasetRevision !== null && currentRevision !== null
-      && section.sourceDatasetRevision !== currentRevision));
+      && section.sourceDatasetRevision !== currentRevision)
+    || section.sourceTitle !== (source.title || source.label || source.section || 'Analysis')
+    || section.sourceComment !== (source.comment || ''));
 }
 function refreshSection(section) {
   const source = props.blocks.find((record) => record.id === section.sourceBlockId);
@@ -122,6 +126,8 @@ function refreshSection(section) {
   Object.assign(section, {
     sourceUpdatedAt: refreshed.sourceUpdatedAt,
     sourceDatasetRevision: refreshed.sourceDatasetRevision,
+    sourceTitle: refreshed.sourceTitle,
+    sourceComment: refreshed.sourceComment,
     snapshot: refreshed.snapshot,
   });
 }
