@@ -890,3 +890,13 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - [ ] HTML/PDFに図表を埋め込む（現状はNotebookに図表を保持し、HTMLにはテキスト／表出力のみ）。
 - [ ] レポート削除・版履歴、印刷アクセシビリティ確認。
 - [ ] CI/Playwright実行。
+
+
+## 2026-12-15 追加進捗 — レポート版履歴
+
+- [x] レポート削除時の確認ダイアログを追加。
+- [x] 最大5版の履歴を保持し、過去版を復元可能にする。
+- [x] 元blockの削除・タイトル／コメント変更・revision／timestamp変更・stale状態を検出。
+- [x] レポートスナップショットにplot dataも保持（raw dataset rowsは複製しない）。
+- [ ] plot dataをHTML上のSVG図表として描画。
+- [ ] E2E/CI実行。
