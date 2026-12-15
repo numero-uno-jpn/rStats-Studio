@@ -4680,7 +4680,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <div class="inspector-bottom"><div class="privacy-dot"></div><p>{{ t('privacy') }}</p></div>
         </section>
 
-        <div class="card-footer"><span>{{ t('sampleNotice') }}</span><span>rStats.js 1.44.0 · Observable Plot</span></div>
+        <div class="card-footer"><span>{{ t('sampleNotice') }}</span><span>rStats.js 1.44.7 · Observable Plot</span></div>
       </div>
     </section>
     <ApiWorkbench v-else-if="section==='api-lab'" :dataset="dataset" :locale="locale" />

@@ -707,7 +707,7 @@ watch(() => props.locale, async () => {
 <template>
   <section class="api-workbench">
     <header class="api-workbench-heading">
-      <div><span class="api-eyebrow">rStats.js 1.44.0</span><h2>{{ text.title }}</h2><p>{{ text.intro }}</p></div>
+      <div><span class="api-eyebrow">rStats.js 1.44.7</span><h2>{{ text.title }}</h2><p>{{ text.intro }}</p></div>
       <a href="https://numero-uno-jpn.github.io/rStats.js/api/" target="_blank" rel="noopener noreferrer">{{ text.docs }} ↗</a>
     </header>
     <div class="api-workbench-grid">

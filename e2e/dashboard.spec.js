@@ -334,7 +334,7 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
 
 test('XLSX fixture preserves date metadata and exposes numeric date reader mode', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  const base64 = await readFile(new URL('../test/fixtures/reader/clinical.xlsx.base64', import.meta.url), 'utf8');
+  const base64 = await readFile(new URL('../tests/fixtures/reader/clinical.xlsx.base64', import.meta.url), 'utf8');
   await page.locator('input[type="file"]').first().setInputFiles({
     name: 'clinical-fixture.xlsx',
     mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -364,7 +364,7 @@ test('XLSX fixture preserves date metadata and exposes numeric date reader mode'
 
 test('ISO date cells are localized for display while the stored data stays unchanged', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  const base64 = await readFile(new URL('../test/fixtures/reader/clinical.xlsx.base64', import.meta.url), 'utf8');
+  const base64 = await readFile(new URL('../tests/fixtures/reader/clinical.xlsx.base64', import.meta.url), 'utf8');
   await page.locator('input[type="file"]').first().setInputFiles({
     name: 'clinical-fixture.xlsx',
     mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -618,7 +618,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
   await expect(results).toContainText(/Welch|t-test/i);
   await expect(results).toContainText(/p-value/i);
   const provenance = page.locator('.analysis-provenance-panel:not(.analysis-report-input-panel)');
-  await expect(provenance).toContainText('rStats.js 1.44.0');
+  await expect(provenance).toContainText('rStats.js 1.44.7');
   await expect(provenance).toContainText('Studio 0.2.0');
   await expect(provenance).toContainText('Locale: en');
   await expect(provenance).toContainText('Dataset revision');
@@ -659,7 +659,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
   const bundle = JSON.parse(await readFile(bundlePath, 'utf8'));
   expect(bundle.exportSchemaVersion).toBe(1);
   expect(bundle.reproducibility.available).toBe(true);
-  expect(bundle.software.engine.version).toBe('1.44.0');
+  expect(bundle.software.engine.version).toBe('1.44.7');
   expect(bundle.inputSnapshot.dataset.rows).toHaveLength(24);
   expect(bundle.inputSnapshot.dataset.variables.map((variable) => variable.id).sort()).toEqual(['group', 'score']);
   expect(Object.keys(bundle.inputSnapshot.dataset.rows[0]).sort()).toEqual(['Group', 'Score', '__rowId'].sort());
@@ -2244,7 +2244,7 @@ test('versioned project export and import preserve the complete dataset and Note
   expect(project.dataset.rows).toHaveLength(24);
   expect(project.dataset.variables.length).toBeGreaterThan(0);
   expect(project.notebook).toHaveLength(1);
-  expect(project.notebook[0].engineVersion).toBe('1.44.0');
+  expect(project.notebook[0].engineVersion).toBe('1.44.7');
   expect(project.notebook[0].inputSnapshot.schemaVersion).toBe(1);
   expect(project.notebook[0].inputSnapshot.dataset.rows).toHaveLength(24);
   expect(project.datasetHistory.redo).toHaveLength(1);
@@ -2928,7 +2928,7 @@ test('supported statistical binary formats import real survey fixtures with sour
 
   for (const [filename, format] of fixtures) {
     await page.goto('/rStats-Studio/');
-    const bytes = await readFile(new URL(`../test/fixtures/reader/${filename}`, import.meta.url));
+    const bytes = await readFile(new URL(`../tests/fixtures/reader/${filename}`, import.meta.url));
     await page.locator('input[type="file"]').first().setInputFiles({
       name: filename,
       mimeType: 'application/octet-stream',
@@ -2972,7 +2972,7 @@ test('supported statistical binary formats import real survey fixtures with sour
 
 test('SPSS user-missing option retains the source code and provenance', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  const bytes = await readFile(new URL('../test/fixtures/reader/survey.sav', import.meta.url));
+  const bytes = await readFile(new URL('../tests/fixtures/reader/survey.sav', import.meta.url));
   await page.locator('input[type="file"]').first().setInputFiles({
     name: 'survey.sav',
     mimeType: 'application/octet-stream',

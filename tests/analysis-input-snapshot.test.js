@@ -57,3 +57,20 @@ test('invalid dependency metadata, missing columns, and unstable row ids do not 
   assert.equal(createAnalysisInputSnapshot(dataset, { ...dependencies, columnIds: ['missing'] }), null);
   assert.equal(createAnalysisInputSnapshot({ ...dataset, rows: [{ score: 1 }] }, dependencies), null);
 });
+
+// Merged from test/analysis-input-snapshot.test.js (2026-12-15).
+
+test('analysis snapshots retain row source metadata only for dependent variables',()=>{
+  const dataset={
+    id:'source-fixture',name:'Source fixture',revision:3,
+    variables:[{id:'score-id',name:'Score',type:'number'},{id:'group-id',name:'Group',type:'text'}],
+    rows:[{
+      __rowId:'r1',Score:null,Group:'A',__sourceRowName:'case-1',
+      __importMeta:{'score-id':{missingTag:'a'},'group-id':{userMissingValue:'UNK'}},
+    }],
+  };
+  const snapshot=createAnalysisInputSnapshot(dataset,{dependencyVersion:2,datasetWide:false,columnIds:['score-id']});
+  assert.equal(snapshot.dataset.rows[0].__sourceRowName,'case-1');
+  assert.deepEqual(snapshot.dataset.rows[0].__importMeta,{'score-id':{missingTag:'a'}});
+  assert.equal('group-id' in snapshot.dataset.rows[0].__importMeta,false);
+});

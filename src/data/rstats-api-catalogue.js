@@ -1,6 +1,6 @@
-// Generated from the published TypeScript declaration entry points of @numero-uno-jpn/rstats@1.44.0.
-// Type-only exports are excluded. Runtime verification is performed by test/rstats-api-catalogue.test.js.
-export const RSTATS_VERSION = '1.44.0';
+// Generated from the published TypeScript declaration entry points of @numero-uno-jpn/rstats@1.44.7.
+// Type-only exports are excluded. Runtime verification is performed by tests/rstats-api-catalogue.test.js.
+export const RSTATS_VERSION = '1.44.7';
 export const apiAreas = [
   {
     "id": "distributions",

@@ -1,4 +1,4 @@
-const VERSION = '1.44.0';
+const VERSION = '1.44.7';
 const CDN = 'https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@' + VERSION;
 let ioPromise;
 

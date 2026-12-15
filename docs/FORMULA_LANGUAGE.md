@@ -4,7 +4,7 @@ The API Workbench accepts a restricted expression language. It is designed to ca
 
 ## Direct rStats.js calls
 
-A Formula expression is one rStats.js function call. The function name is resolved against the pinned 1.44.0 public API inventory.
+A Formula expression is one rStats.js function call. The function name is resolved against the pinned 1.44.7 public API inventory.
 
 ```js
 mean(Score)

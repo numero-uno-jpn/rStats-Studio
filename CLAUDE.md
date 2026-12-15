@@ -19,12 +19,12 @@ rStats.js を使ったブラウザ完結型の統計ワークベンチであり�
 - カタログに載っていることは「検証済みワークフローがある」ことを意味しない。実装状況は正確に表示する
 
 ## 技術スタック
-Vue 3.5 / Vite 8 / Jspreadsheet CE 5.0.4 / jSuites 5.12.0 / @numero-uno-jpn/rstats 1.44.0 / Observable Plot 0.6.19 / Playwright 1.66。ビルド後に静的ファイルとして GitHub Pages (`/rStats-Studio/`) で配信する。
+Vue 3.5 / Vite 8 / Jspreadsheet CE 5.0.4 / jSuites 5.12.0 / @numero-uno-jpn/rstats 1.44.7 / Observable Plot 0.6.19 / Playwright 1.66。ビルド後に静的ファイルとして GitHub Pages (`/rStats-Studio/`) で配信する。
 
 ## コマンド
 - `npm ci` 依存のインストール (lockfile どおり)
 - `npm run dev` 開発サーバー http://localhost:8770/rStats-Studio/ (ポート固定・strictPort)
-- `npm test` Node のユニットテスト (`test/` と `tests/`) と API メタデータの整合チェック
+- `npm test` Node のユニットテスト (`tests/`) と API メタデータの整合チェック
 - `npm run build` 本番ビルド (`dist/`)
 - `npm run test:e2e` Playwright。`vite preview` (127.0.0.1:4173) を自動起動する。事前に `npm run build` が必要
 - `src/data/rstats-api-signatures.generated.js` は predev/pretest/prebuild で自動生成される (git 管理外)。手で編集しない

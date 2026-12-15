@@ -1,7 +1,7 @@
 # Import data fidelity and reader settings
 
 Updated: 2026-12-14  
-Pinned engine: rStats.js 1.44.0
+Pinned engine: rStats.js 1.44.7
 
 ## Reader option routing
 
@@ -106,7 +106,7 @@ Analysis input snapshots include source row names and only the per-cell import m
 
 ## XLSX fixture checkpoint
 
-- Added a compact XLSX workbook fixture (stored as base64 text under `test/fixtures/reader/clinical.xlsx.base64` to keep the repository text-only). It contains a clinical worksheet with identifiers, group, numeric values, and Excel date-formatted cells.
+- Added a compact XLSX workbook fixture (stored as base64 text under `tests/fixtures/reader/clinical.xlsx.base64` to keep the repository text-only). It contains a clinical worksheet with identifiers, group, numeric values, and Excel date-formatted cells.
 - Added a browser test that imports the fixture, switches the reader date mode from ISO to numeric, and verifies the saved project preserves numeric date values and effective reader options.
 - The fixture ZIP was independently opened with openpyxl; its date cells resolve to 2024-01-02 through 2024-01-04. The browser/rStats.js integration test remains unverified until CI runs.
 

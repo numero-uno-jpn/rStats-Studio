@@ -1,9 +1,9 @@
-# rStats.js 1.44.0 public API inventory
+# rStats.js 1.44.7 public API inventory
 
 Generated from the published declaration entry points of the pinned package release. Type-only exports are excluded; runtime exports are checked by the Studio test suite. This inventory is the method-discovery baseline, not a claim that every method already has a guided workflow.
 
-- Package: `@numero-uno-jpn/rstats@1.44.0`
-- Declaration source: `dist/entries/*.d.ts` at tag `v1.44.0`
+- Package: `@numero-uno-jpn/rstats@1.44.7`
+- Declaration source: `dist/entries/*.d.ts` at tag `v1.44.7`
 - Entry points inventoried: 17
 - Declared runtime export names before duplicate resolution: 927
 - Unique function/export names across entry points: 923
@@ -30,7 +30,7 @@ Generated from the published declaration entry points of the pinned package rele
 
 ## Declaration metadata coverage audit
 
-Pinned declaration snapshot: `@numero-uno-jpn/rstats@1.44.0`. Counts below are **occurrences across exported overload signatures**, not counts of unique conceptual parameters or option keys.
+Pinned declaration snapshot: `@numero-uno-jpn/rstats@1.44.7`. Counts below are **occurrences across exported overload signatures**, not counts of unique conceptual parameters or option keys.
 
 - Export occurrences with callable declaration signatures: **927 / 927**
 - Unique exported function names across entry points: **923**
@@ -224,7 +224,7 @@ These are kept as JSON until their full type semantics can be represented withou
 - The same function name may be re-exported from more than one entry point. The inventory retains per-entry-point provenance; the runtime resolver uses the first explicit area match and reports ambiguity during verification.
 - TypeScript-only exports are intentionally excluded because they do not exist at runtime.
 - This list is regenerated whenever the pinned rStats.js version changes. CI must fail on missing or unexpected runtime exports rather than silently accepting drift.
-- The API reference is at https://numero-uno-jpn.github.io/rStats.js/api/ and the release tag is https://github.com/numero-uno-jpn/rStats.js/tree/v1.44.0.
+- The API reference is at https://numero-uno-jpn.github.io/rStats.js/api/ and the release tag is https://github.com/numero-uno-jpn/rStats.js/tree/v1.44.7.
 ## Studio capability labels
 
 The API Workbench displays one of three honest status labels for each method:
@@ -266,7 +266,7 @@ A discriminated object union is promoted only when every inline object branch de
 Fixed tuples and scalar/tuple unions, nested/multidimensional arrays, arrays with nullable or mixed item types, arrays of objects, records/maps whose value shape is not homogeneous, opaque named unions, callbacks, complex object/scalar unions, and ambiguous overloads remain in the JSON editor. The subset union `readonly [number, number] | readonly number[]` is safely represented as a numeric vector because the tuple branch is already included by the vector branch. The raw options JSON editor remains available for every method; typed controls are a convenience layer, not a narrower API contract.
 
 
-## Generated snapshot — pinned rStats.js 1.44.0
+## Generated snapshot — pinned rStats.js 1.44.7
 
 Counts are generated from the pinned declarations during `npm test`; option-kind counts are per overload occurrence, while the unique method/option-key count deduplicates overloads.
 

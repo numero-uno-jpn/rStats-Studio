@@ -10,7 +10,7 @@ rStats Studio is licensed under the MIT License. The application includes or loa
 | Jspreadsheet CE | 5.0.4 | MIT | https://github.com/jspreadsheet/ce/blob/master/LICENSE |
 | jSuites | 5.12.0 | MIT | https://github.com/jsuites/jsuites/blob/master/LICENSE |
 | Material Icons | 1.13.14 | Apache-2.0 | https://github.com/marella/material-icons/blob/main/LICENSE |
-| rStats.js | 1.44.0 | MIT | https://github.com/numero-uno-jpn/rStats.js/blob/main/LICENSE |
+| rStats.js | 1.44.7 | MIT | https://github.com/numero-uno-jpn/rStats.js/blob/main/LICENSE |
 
 ## Jspreadsheet edition boundary
 

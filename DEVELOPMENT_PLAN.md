@@ -2,7 +2,7 @@
 
 - 更新日: 2026-12-15
 - 作業ブランチ: `work/vue3-dashboard-foundation` (PR #1 は Draft。明示的な許可なくマージしない)
-- 基準エンジン: `@numero-uno-jpn/rstats@1.44.0` (Phase 1 で 1.44.7 に上げる)
+- 基準エンジン: `@numero-uno-jpn/rstats@1.44.7` (2026-12-15 に 1.44.0 から更新)
 - 公開プレビュー: https://numero-uno-jpn.github.io/rStats-Studio/
 
 この文書が開発計画の正本です。2026-12-15 に、それまでの計画書 4 本 (`DEVELOPMENT_PLAN.md` 旧版、`NEXT_WORK_PLAN.ja.md`、`NEXT_QUALITY_PLAN.ja.md`、`UI_IMPLEMENTATION_GAP.ja.md`) を統合しました。旧版は `docs/archive/` に残しています。画面の詳細な要件は `docs/UI_SPECIFICATION.ja.md` を参照しますが、優先順位はこの文書に従います。

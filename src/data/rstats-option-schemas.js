@@ -1,4 +1,4 @@
-// Curated option controls generated from the rStats.js 1.44.0 public declarations and JSDoc.
+// Curated option controls generated from the rStats.js 1.44.7 public declarations and JSDoc.
 // This is presentation metadata only. The full options JSON editor remains authoritative and lossless.
 export const optionSchemas = {
   pnorm: { title: 'Normal distribution', fields: [

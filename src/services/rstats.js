@@ -1,5 +1,5 @@
 export const RSTATS_ENGINE_NAME = 'rStats.js';
-export const RSTATS_ENGINE_VERSION = '1.44.0';
+export const RSTATS_ENGINE_VERSION = '1.44.7';
 export const STUDIO_VERSION = '0.2.0';
 
 import { loadRStatsArea, loadRStatsAreas } from './rstats-areas.js';
@@ -94,8 +94,8 @@ export function summarize(values, rs) {
   try {
     outlierCount = rs.boxplotStats(clean, { doConf: false }).out.length;
   } catch (error) {
-    // rStats.js 1.44.0's boxplotStats currently exceeds the JS argument stack on very large vectors.
-    // Do not replace its statistical calculation locally; mark this optional summary unavailable instead.
+    // rStats.js 1.44.0's boxplotStats exceeded the JS argument stack on very large vectors (fixed by 1.44.7).
+    // Kept as a guard: do not replace its statistical calculation locally; mark this optional summary unavailable instead.
     if (!(error instanceof RangeError) || !/call stack/i.test(error.message)) throw error;
   }
 
