@@ -341,7 +341,7 @@
 
 /* Phase 7: analysis workspace — worksheet / analysis / Notebook. */
 .app-frame.app-frame-analysis{
-  grid-template-columns:minmax(280px,32%) minmax(0,1fr) 310px;
+  grid-template-columns:minmax(280px,var(--left-pane-width)) minmax(0,1fr) var(--right-pane-width);
 }
 .app-frame-analysis>.sidebar{display:none}
 .app-frame-analysis>.main-column{
@@ -378,7 +378,7 @@
   border:1px solid #b6c1cd;border-radius:6px;background:#fff;color:#25364a;font:inherit;font-size:12px;
 }
 .analysis-layout{
-  grid-template-columns:minmax(260px,32%) minmax(0,1fr);
+  grid-template-columns:minmax(280px,var(--left-pane-width)) minmax(0,1fr);
   align-items:start;
 }
 .analysis-worksheet-pane{
@@ -519,7 +519,7 @@
 
 /* Data workspace shares the worksheet-first three-pane frame. */
 .app-frame.app-frame-data{
-  grid-template-columns:minmax(280px,32%) minmax(0,1fr) 310px;
+  grid-template-columns:minmax(280px,var(--left-pane-width)) minmax(0,1fr) var(--right-pane-width);
 }
 .app-frame-data>.sidebar{display:none}
 .app-frame-data>.main-column{grid-column:1 / 3;max-width:none;padding:0 20px}
@@ -528,7 +528,7 @@
 }
 .app-frame-data .content-grid{display:block;min-width:0}
 .app-frame-data .workspace-card{
-  display:grid;grid-template-columns:minmax(280px,32%) minmax(0,1fr);
+  display:grid;grid-template-columns:minmax(280px,var(--left-pane-width)) minmax(0,1fr);
   align-items:start;min-width:0;
 }
 .app-frame-data .card-toolbar{grid-column:1;grid-row:1}
@@ -605,3 +605,23 @@
 .report-version-history>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px;border:1px solid #e0e6ec;border-radius:4px;background:#fff}
 .report-version-history>div span{font-size:9px;color:#64748b}
 .report-version-history>div button{border:1px solid #c8d3de;border-radius:4px;background:#f8fafc;padding:3px 6px;color:#27445f;font-size:9px}
+
+
+/* Keyboard and pointer accessible pane splitters. */
+.app-frame-data,.app-frame-analysis{position:relative}
+.app-frame-data .workspace-card,.app-frame-analysis .analysis-layout{position:relative}
+.pane-resizer{
+  position:absolute;z-index:45;display:block;width:10px;min-height:120px;
+  cursor:col-resize;touch-action:none;outline:none;
+}
+.pane-resizer::before{
+  content:'';position:absolute;top:0;bottom:0;left:4px;width:2px;
+  border-radius:2px;background:#c4d0dc;transition:background .12s,width .12s,left .12s;
+}
+.pane-resizer:hover::before,.pane-resizer:focus-visible::before{left:3px;width:4px;background:#1769aa}
+.pane-resizer:focus-visible{outline:2px solid #1769aa;outline-offset:2px;border-radius:4px}
+.left-pane-resizer{top:0;bottom:0;left:var(--left-pane-width);transform:translateX(-50%)}
+.right-pane-resizer{top:0;bottom:0;right:calc(var(--right-pane-width) - 5px);position:absolute}
+@media(max-width:1180px){
+  .pane-resizer{display:none}
+}
