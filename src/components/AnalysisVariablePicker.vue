@@ -101,7 +101,7 @@ onBeforeUnmount(() => {
     <select :id="id" :value="modelValue" :aria-describedby="selectedVariable ? id + '-preview' : undefined"
       @change="emit('update:modelValue', $event.target.value)">
       <option v-if="allowEmpty" value="" :disabled="emptyDisabled">{{ emptyLabel || t('selectVariable') }}</option>
-      <option v-for="variable in variables" :key="variable.id" :value="variable.id">
+      <option v-for="variable in variables" :key="variable.id" :value="variable.id" :title="(variable.label || variable.name) + ' · ' + t(variable.type) + ' · ' + t(variable.role)">
         {{ variable.label || variable.name }} · {{ t(variable.role) }}
       </option>
     </select>
