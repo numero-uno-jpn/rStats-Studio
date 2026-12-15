@@ -32,7 +32,7 @@ const requiredUiKeys = [
   'multivariateMds', 'multivariateMdsDistance', 'multivariateMdsMinkowskiP', 'multivariateMdsDimensions', 'multivariateMdsAdd', 'multivariateMdsXRet', 'multivariateMdsHint',
   'glmCalibrationPlot', 'glmObserved',
   'regressionModelType', 'regressionLinearModel', 'regressionOrdinalLogistic', 'ordinalResponseVariable', 'ordinalPredictorVariables', 'ordinalMethod', 'ordinalNaAction', 'ordinalWeights', 'ordinalOffset', 'ordinalMaxit', 'ordinalReltol', 'ordinalStart', 'ordinalFormula', 'ordinalFormulaHint', 'ordinalLevels', 'ordinalLevelsHint', 'ordinalContrasts', 'ordinalProbabilityPlot', 'ordinalPlotVariable', 'ordinalPlotType', 'ordinalPlotN', 'ordinalPlotFrom', 'ordinalPlotTo', 'ordinalPlotRangeInvalid', 'ordinalPlotAt', 'ordinalPlotAtHint', 'ordinalHint', 'ordinalLevelsInvalid', 'ordinalContrastsInvalid', 'ordinalStartInvalid', 'ordinalControlInvalid', 'ordinalWeightsInvalid', 'ordinalOffsetInvalid', 'ordinalResponseRequired', 'ordinalPredictorsRequired', 'ordinalPlotVariableRequired', 'ordinalPlotNInvalid', 'ordinalPlotAtInvalid',
-  'qualityControlSizePositiveInteger',
+  'qualityControlSizePositiveInteger', 'settings', 'settingsDescription', 'displaySettings', 'closeSettings', 'settingsLanguageHint',
 ];
 
 test('all eight rStats.js locales have the required Studio UI translations', () => {
