@@ -2863,3 +2863,16 @@ Actions quota is exhausted: avoid new workflow runs and repeated polling. Bundle
 - Current working branch remains `work/vue3-dashboard-foundation`; do not merge PR #1 or modify `main`/rStats.js.
 - Next: continue 3-pane structural redesign. Keep numeric histogram input sourced from rStats.js plot-data APIs. Categorical summary must not use the Studio's local Map-counting helper; audit and replace it only if a verified rStats.js API supports the source variable type. Do not introduce custom frequency counts or binning.
 - Actions quota is exhausted. The current selector and histogram changes were committed with `[skip ci]`; do not trigger redundant runs. Record unverified status and reserve a full workflow for a larger integrated milestone.
+
+
+## Continuation checkpoint — 2026-12-15 (engine-delegated column summaries)
+
+Current branch: `work/vue3-dashboard-foundation`  
+Latest feature head: `d7929eb16843a9f3cee8ac0865fa6f9b4d9d7f75`
+
+- Selected continuous numeric variable now has a mini histogram from rStats.js 1.44.0 `histPlotData()`; Studio only renders the returned bins as SVG.
+- Categorical summaries now delegate counts to rStats.js `table()`. Studio maps labels to integer codes as a representation step only; it does not count values. Missing counts are obtained from `table(..., { useNA: 'always' })`.
+- E2E locale selection in dashboard, API Workbench, and responsive specs now opens Settings and uses `#settings-locale`; legacy calls to the removed `#locale-select` were removed. Settings tests asserting the old selector is absent are retained.
+- These changes are committed with `[skip ci]` due exhausted Actions quota. No CI or local test run is claimed. The previous PR run failed only in Playwright at the obsolete locale selector; Node tests/build had passed on that prior head.
+- Next: implement the three-pane structure from UI spec sections 19–24 (worksheet left, analysis menu/configuration/results center, Notebook right). Then expand from selected-column mini histogram to visible/all-column summaries with virtualization/lazy computation, categorical mini-bars from engine table output, and accessible explanations.
+- Continue to prohibit any Studio-side statistical counting, binning, or distribution calculations. rStats.js remains pinned and read-only; main untouched; PR #1 Draft and unmerged.

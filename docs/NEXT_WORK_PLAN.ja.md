@@ -782,3 +782,12 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - The prior PR workflow failed in Playwright because the language selector was moved to Settings but legacy E2E tests continued to use `#locale-select`. Node tests/build passed. Updated the 61 calls in dashboard, API Workbench, and responsive E2E specs to use the Settings modal; preserved tests asserting that the old selector is absent.
 - The histogram and test migration have not been run in CI due to exhausted GitHub Actions quota. Do not mark them verified.
 - Continue with the full three-pane layout. The mini histogram is only for the currently selected numeric column; per-column overview and categorical distributions remain incomplete. Audit the local categorical frequency helper before extending it: no Studio-side statistical counting is allowed.
+
+
+## 2026-12-15 — Engine-owned worksheet summary checkpoint
+
+- Numeric mini histogram added for the selected continuous variable using rStats.js 1.44.0 `histPlotData()`; only SVG display geometry is application-owned.
+- Categorical frequency summary was audited and corrected: local JavaScript Map counting has been removed. Category labels are encoded as integer codes and counts are delegated to rStats.js `table()`, including missing counts. Tests now exercise the real engine API.
+- Legacy E2E locale changes were migrated to the Settings modal helper across dashboard, API Workbench, and responsive suites.
+- No CI was triggered due exhausted GitHub Actions quota. Do not mark the new tests or UI changes verified until the next consolidated CI run.
+- Remaining UI redesign order: complete the 3-pane shell; move worksheet and selected-variable inspector left; place analysis navigation/configuration/results in the center; keep Notebook permanently on the right; then implement all-column summaries/mini distributions, tooltips, Notebook density/reordering/reporting, and full responsive/accessibility checks.

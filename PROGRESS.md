@@ -2703,3 +2703,14 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Current feature head before the E2E selector correction: `f92ad5bb9a45acee0b0c9b1bc31a72780a4c667f`.
 - The PR workflow for the prior header/settings head `529adfc2a37bac6cb2a5f597dbf2843d764cd8f0` failed only in Playwright after the UI language selector moved into Settings: existing tests still targeted the removed `#locale-select`. Node tests and production build passed. The failing trace identified this stale locator in the network meta-analysis locale switch; 61 legacy calls across dashboard/API-workbench/responsive E2E specs are now routed through the Settings dialog helper. The two `#locale-select` absence assertions in settings-dialog tests are intentionally retained.
 - No CI has been run for the histogram or selector-fix commits because the GitHub Actions free quota is exhausted. The previous push run status was still pending at last check; do not infer success. A single integrated CI run should be reserved until a sufficient Phase 7 slice is complete.
+
+
+## 2026-12-15 — Categorical summary engine-delegation correction
+
+- Audited `src/services/frequencies.js` and found it previously counted category frequencies locally with a JavaScript `Map`, contrary to the project rule that statistical counts belong to rStats.js.
+- Replaced local counting with category-label encoding (representation only) followed by rStats.js 1.44.0 `table(codes, { useNA: 'always' })`. Counts and missing-category counts now come from the engine. The adapter explicitly requires the engine function and cannot silently fall back to local counting.
+- Updated App.vue to load rStats.js for categorical summaries and use the same selected-row range as numeric summaries. Added tests using the actual `loadRStats()` API for ties/order, all-missing data, type-distinct category encoding, and missing-engine rejection.
+- Follow-up feature commits: `f92ad5bb9a45acee0b0c9b1bc31a72780a4c667f` (numeric mini histogram), `359dcef6ed5e95a18a899f23c9b808c5ec8198f9` (locale E2E migration), `d7929eb16843a9f3cee8ac0865fa6f9b4d9d7f75` (categorical engine delegation).
+- No CI run was triggered for these commits because the Actions free quota is exhausted. Treat all new tests and behavior as unverified until a later integrated run.
+- The last known prior PR run failed because old E2E tests still targeted `#locale-select`; all 61 calls in three specs were migrated to a helper that uses the Settings dialog. The old-selector absence checks in the settings dialog tests remain intentional.
+- The 3-pane layout and all-column mini distributions are still open. Current numeric mini histogram applies only to the selected continuous variable. Categorical frequency summary is engine-backed, but a categorical mini bar chart is not yet implemented.
