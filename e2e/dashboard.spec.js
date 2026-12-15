@@ -65,6 +65,26 @@ test('analysis view uses worksheet, central analysis controls, and right Noteboo
   await expect(page.locator('.notebook-inspector')).toHaveClass(/notebook-open/);
 });
 
+test('Notebook blocks can be reordered by dragging the dedicated handle', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const category = page.locator('.sidebar .analysis-category-toggle').first();
+  if (await category.getAttribute('aria-expanded') === 'false') await category.click();
+  await page.locator('.sidebar .analysis-method').first().click();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+
+  const notebook = page.locator('.notebook-inspector');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await notebook.getByRole('button', { name: 'Duplicate' }).click();
+  const blocks = notebook.locator('.notebook-block');
+  await expect(blocks).toHaveCount(2);
+  const titles = notebook.locator('.notebook-block-open strong');
+  const secondTitle = await titles.nth(1).innerText();
+
+  await blocks.nth(1).locator('.notebook-drag-handle').dragTo(blocks.nth(0));
+  await expect(titles.first()).toHaveText(secondTitle);
+  await expect(blocks.first()).toHaveClass(/drop-target|active/);
+});
+
 test('selected categorical columns render engine-derived frequency mini bars', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.waitForFunction(() => {
