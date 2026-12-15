@@ -432,6 +432,7 @@ const analysisResult = ref(null);
 const analysisHistory = ref([]);
 const reportDrafts = ref([]);
 const reportBuilderOpen = ref(false);
+const paneSizes = ref({ left: 360, right: 310 });
 const notebookOrderUndo = ref([]);
 const notebookOrderRedo = ref([]);
 const draggedNotebookBlockId = ref(null);
@@ -891,6 +892,20 @@ const reportButtonLabel = computed(() => ({
   en:'Create report', ja:'レポート作成', zh:'创建报告', ko:'보고서 만들기',
   es:'Crear informe', de:'Bericht erstellen', fr:'Créer un rapport', 'pt-BR':'Criar relatório',
 }[locale.value] || 'Create report'));
+const workspaceGridStyle = computed(() => ({
+  '--left-pane-width': paneSizes.value.left + 'px',
+  '--right-pane-width': paneSizes.value.right + 'px',
+}));
+const paneResizeLabels = computed(() => ({
+  en:{left:'Resize worksheet pane',right:'Resize Notebook or inspector pane'},
+  ja:{left:'ワークシート幅を変更',right:'Notebook／Inspector幅を変更'},
+  zh:{left:'调整工作表窗格宽度',right:'调整Notebook或检查器宽度'},
+  ko:{left:'워크시트 패널 너비 조절',right:'Notebook 또는 검사기 너비 조절'},
+  es:{left:'Cambiar el ancho de la hoja',right:'Cambiar el ancho del Notebook o inspector'},
+  de:{left:'Breite des Arbeitsblatts ändern',right:'Breite von Notebook oder Inspektor ändern'},
+  fr:{left:'Redimensionner le volet feuille',right:'Redimensionner le Notebook ou l’inspecteur'},
+  'pt-BR':{left:'Redimensionar painel da planilha',right:'Redimensionar Notebook ou inspetor'},
+}[locale.value] || {left:'Resize worksheet pane',right:'Resize Notebook or inspector pane'}));
 const notebookCopy = computed(() => ({
   en: { heading:'Research Notebook', undo:'Undo', redo:'Redo', history:'Change history', noHistory:'No changes recorded', changedRows:'Rows changed', changedColumns:'Columns changed', changedMetadata:'Metadata changed', datasetReplaced:'Dataset replaced', schemaChanged:'Schema changed', rowOrderChanged:'Row order changed', columnOrderChanged:'Column order changed', dataChanged:'Data changed', close:'Close', title:'Block title', comment:'Research notes', placeholder:'Record purpose, interpretation, limitations, or next steps…', duplicate:'Duplicate', remove:'Delete', up:'Move up', down:'Move down', drag:'Drag to reorder', empty:'Run an analysis to add the first Notebook block.', count:'blocks', confirm:'Delete this Notebook block?', copySuffix:'copy', rerun:'Rerun this block', stale:'Outdated', running:'Running', error:'Error', latest:'Up to date', fixed:'Fixed', fix:'Fix result', unfix:'Resume live updates', compare:'Compare with current engine', comparison:'Engine comparison', equivalent:'No differences detected', different:'Differences detected', differences:'Differences', path:'Result path', before:'Saved result', after:'Current engine', compareRequiresFixed:"Fix the result first to protect it from automatic recalculation.", absoluteDifference:'Absolute Δ', relativeDifference:'Relative Δ', compareUnavailable:'This result does not contain a usable saved input snapshot.', sourceEngine:'Source engine', currentEngine:'Current engine', sourceStudio:'Source Studio', currentStudio:'Current Studio', openSource:'Open source result', randomSeed:'Random seed', seedUsed:'Used for simulation', seedUnused:'Recorded; analytic intervals do not use simulation', changedDuringRun:'The dataset or analysis settings changed during execution. Run again.' },
   ja: { heading:'Research Notebook', undo:'元に戻す', redo:'やり直す', history:'変更履歴', noHistory:'変更履歴はありません', changedRows:'変更行', changedColumns:'変更列', changedMetadata:'変更メタデータ', datasetReplaced:'データセットを置換', schemaChanged:'スキーマ変更', rowOrderChanged:'行順変更', columnOrderChanged:'列順変更', dataChanged:'データ変更', close:'閉じる', title:'ブロックのタイトル', comment:'研究メモ・解釈', placeholder:'目的、結果の解釈、限界、次の手順などを記録します…', duplicate:'複製', remove:'削除', up:'上へ', down:'下へ', drag:'ドラッグして並べ替え', empty:'解析を実行すると、ここにNotebookブロックが追加されます。', count:'ブロック', confirm:'このNotebookブロックを削除しますか？', copySuffix:'コピー', rerun:'このブロックを再実行', stale:'要再計算', running:'再計算中', error:'エラー', latest:'最新', fixed:'固定', fix:'結果を固定', unfix:'ライブ更新に戻す', compare:'現行エンジンと比較', comparison:'エンジン比較', equivalent:'差は検出されませんでした', different:'差が検出されました', differences:'差分', path:'結果の項目', before:'保存済み結果', after:'現行エンジン', compareRequiresFixed:"自動再計算で元の結果が変わらないよう、先に結果を固定してください。", absoluteDifference:'絶対差', relativeDifference:'相対差', compareUnavailable:'この解析結果には、比較に使用できる保存済み入力データがありません。', sourceEngine:'元のエンジン', currentEngine:'現行エンジン', sourceStudio:'元のStudio', currentStudio:'現行Studio', openSource:'元の解析結果を開く', randomSeed:'乱数シード', seedUsed:'シミュレーションに使用', seedUnused:'記録済み（解析的区間では未使用）', changedDuringRun:'実行中にデータまたは解析設定が変更されました。もう一度実行してください。' },
@@ -1685,6 +1700,36 @@ function saveLocal() {
 function saveReportDrafts(next) {
   reportDrafts.value = next;
   saveLocal();
+}
+let paneDrag = null;
+function applyPaneSize(side, value) {
+  const limits = side === 'left' ? [280, 520] : [260, 460];
+  paneSizes.value = { ...paneSizes.value, [side]: Math.max(limits[0], Math.min(limits[1], Math.round(value))) };
+}
+function movePaneResize(event) {
+  if (!paneDrag) return;
+  const delta = event.clientX - paneDrag.startX;
+  applyPaneSize(paneDrag.side, paneDrag.startValue + (paneDrag.side === 'left' ? delta : -delta));
+}
+function stopPaneResize() {
+  paneDrag = null;
+  window.removeEventListener('pointermove', movePaneResize);
+  window.removeEventListener('pointerup', stopPaneResize);
+  window.removeEventListener('pointercancel', stopPaneResize);
+}
+function startPaneResize(side, event) {
+  if (event.button !== 0) return;
+  paneDrag = { side, startX: event.clientX, startValue: paneSizes.value[side] };
+  window.addEventListener('pointermove', movePaneResize);
+  window.addEventListener('pointerup', stopPaneResize);
+  window.addEventListener('pointercancel', stopPaneResize);
+  event.preventDefault();
+}
+function resizePaneWithKeyboard(side, event) {
+  if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  const delta = event.key === 'ArrowRight' ? 16 : -16;
+  applyPaneSize(side, paneSizes.value[side] + (side === 'left' ? delta : -delta));
 }
 function downloadProject() {
   const errors = validateDataset(dataset.value);
@@ -4385,12 +4430,25 @@ function downloadResults() {
 }
 function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[locale.value] ?? analysisResult.value.result.formatted ?? '');}
 function printResults(){window.print();}
+onMounted(()=>{
+  try {
+    const saved = JSON.parse(localStorage.getItem('rStatsStudioPaneSizes') || 'null');
+    if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.right)) {
+      applyPaneSize('left', saved.left);
+      applyPaneSize('right', saved.right);
+    }
+  } catch {}
+});
+watch(paneSizes, (sizes) => {
+  try { localStorage.setItem('rStatsStudioPaneSizes', JSON.stringify(sizes)); } catch {}
+}, { deep: true });
+onBeforeUnmount(() => stopPaneResize());
 onMounted(()=>{document.documentElement.lang=locale.value;updateMobileViewport();window.addEventListener('resize',updateMobileViewport);window.addEventListener('keydown',handleGlobalKeydown);loadLocal();try{const saved=localStorage.getItem('rStatsStudioNotebook');if(saved&&!analysisHistory.value.length){const parsed=JSON.parse(saved);if(Array.isArray(parsed))analysisHistory.value=parsed;}}catch{/* Ignore malformed optional notebook cache. */}analysisHistory.value=normalizeNotebookBlocksOnLoad(analysisHistory.value,{datasetId:dataset.value.id,revision:dataset.value.revision});if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);enqueueNotebookRecalculations(analysisHistory.value.filter((record)=>record.status==='stale'&&!record.fixed&&record.datasetId===dataset.value.id).map((record)=>record.id));refreshSelectedSummary();});
 onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);window.removeEventListener('resize',updateMobileViewport);});
 </script>
 
 <template>
-<div class="app-frame" :class="{'app-frame-api':section==='api-lab','app-frame-data':isDataView,'app-frame-analysis':!isDataView && section!=='api-lab'}">
+<div class="app-frame" :style="workspaceGridStyle" :class="{'app-frame-api':section==='api-lab','app-frame-data':isDataView,'app-frame-analysis':!isDataView && section!=='api-lab'}">
   <a class="skip-link" href="#main-content">{{ skipToMainLabel }}</a>
   <aside id="primary-navigation" ref="primaryNavigationRef" class="sidebar" role="navigation" :aria-label="t('menu')" :aria-hidden="((mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen) ? 'true' : undefined" :inert="(mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen" :class="{'sidebar-open':mobileNavOpen}">
     <div class="brand"><div class="brand-mark">r</div><div><strong>rStats Studio</strong><small>Statistical workbench</small></div></div>
@@ -4505,6 +4563,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     </div>
     <section v-if="isDataView" class="content-grid">
       <div class="workspace-card" role="region" :aria-label="t('dataTitle')">
+        <div class="pane-resizer left-pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-valuemin="280" :aria-valuemax="520" :aria-valuenow="paneSizes.left" :aria-label="paneResizeLabels.left" @pointerdown="startPaneResize('left',$event)" @keydown="resizePaneWithKeyboard('left',$event)"></div>
         <div class="card-toolbar"><div><strong>{{ dataset.name }}</strong><span>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</span></div><button class="text-button" @click="addVariable">＋ {{ t('addColumn') }}</button></div>
         <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder"/>
         <div v-if="selectedVariable" class="worksheet-stat-summary">
@@ -4547,6 +4606,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     </section>
     <ApiWorkbench v-else-if="section==='api-lab'" :dataset="dataset" :locale="locale" />
     <section v-else class="analysis-layout" :aria-label="t('analyses')">
+      <div class="pane-resizer left-pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-valuemin="280" :aria-valuemax="520" :aria-valuenow="paneSizes.left" :aria-label="paneResizeLabels.left" @pointerdown="startPaneResize('left',$event)" @keydown="resizePaneWithKeyboard('left',$event)"></div>
       <aside class="analysis-worksheet-pane" :aria-label="t('dataTitle')">
         <div class="analysis-worksheet-heading"><div><span class="eyebrow">{{ t('workspace') }}</span><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><button type="button" class="text-button" @click="addRow">＋ {{ t('addRow') }}</button></div>
         <Worksheet :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder"/>
@@ -5756,6 +5816,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <div class="dialog-actions"><button type="button" class="button button-primary" @click="closeSettings(true)">{{ t('closeSettings') }}</button></div>
     </section>
   </div>
+<div v-if="isDataView || section!=='api-lab'" class="pane-resizer right-pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-valuemin="260" :aria-valuemax="460" :aria-valuenow="paneSizes.right" :aria-label="paneResizeLabels.right" @pointerdown="startPaneResize('right',$event)" @keydown="resizePaneWithKeyboard('right',$event)"></div>
 <ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :dataset="dataset" :locale="locale" @close="reportBuilderOpen=false" @save="saveReportDrafts" />
 </div>
 </template>
