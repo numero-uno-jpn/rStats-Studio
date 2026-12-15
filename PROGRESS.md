@@ -2961,9 +2961,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 読み込み: 区切りファイルの因子の水準を `levels` に、SPSS のユーザー欠損を残して読んだときは `missingCodes` / `missingRange` に移す
 
 ### 確認
-- 各段階で `npm test`、`npm run build`、`npm run test:e2e` を実行 (件数は各コミットのメッセージと下の「次」の直前の実行結果を参照)
+- 各段階で `npm test`、`npm run build`、`npm run test:e2e` を実行。最終: npm test 377/377、Playwright 146/146 (ローカル)。CI は push 後に確認する
+
+- ワークシートの編集: 右クリックメニュー (列の挿入・削除・並べ替え・数値や文字への変換・使わない列にする、行の挿入・削除、式で新しい列を作る)。すべて変更履歴と Undo に乗る。計算列は計算した値を通常の列として保存し、式は `variable.derivedFrom` に来歴として残す (元の列を後で変えても自動では再計算しない。計画では定義の層に持つ案だったが、分析・書き出し・依存関係の扱いが単純になるのでこちらを選んだ)。式の言語に log, log10, exp, sqrt, abs, round, as.numeric, ifelse を追加 (行の絞り込みでも使える)
 
 ### 次
-- ワークシートの編集機能 (右クリックメニュー、行・列の追加と削除、型の変換、式による変換を「計算列」として定義の層に持つ)
 - `main.css` の Tailwind への置き換え (その後 preflight とテーマの切り替えを有効にする)、分析カタログ、分類別パネル、Notebook のバー、エラーの伝え方
 - ミニヒストグラムで ordinal を水準の順に並べる、生存時間解析・競合リスクの群の順序 (rStats.js 側の扱いを確認してから)

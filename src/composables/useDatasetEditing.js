@@ -2,10 +2,12 @@ import { computed, ref, toRaw } from 'vue';
 import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEntries } from '../services/dataset-audit.js';
 import { diffVariableMetadata, diffWorksheetRows } from '../services/analysis-dependencies.js';
 import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from '../services/dataset-history.js';
-import { parseRowFilter } from '../services/row-filter.js';
+import { compileRowExpression, parseRowFilter } from '../services/row-filter.js';
 import { notify } from './useNotifications.js';
-import { uiMessages } from '../i18n/app-copy.js';
+import { uiMessages, worksheetEditMessages } from '../i18n/app-copy.js';
 import { latestUndoId, recordUndo, redo, registerUndoDomain, undo, undoIfLatest, updateLatestUndo } from './useUndoHistory.js';
+
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match);
 
 /**
  * Dataset editing: committing changes (with undo/redo history and the audit log),
@@ -238,12 +240,69 @@ export function useDatasetEditing(ctx) {
   }
 
   function addVariable() {
+    insertVariable();
+  }
+
+  function unusedVariableName(base = 'Variable') {
     let index = dataset.value.variables.length + 1;
-    while (dataset.value.variables.some((variable) => variable.name === 'Variable ' + index)) index += 1;
-    const name = 'Variable ' + index;
-    const variable = { id:crypto.randomUUID(), name, type:'text', role:'nominal', label:name };
-    commitDatasetChange({ ...dataset.value, variables:[...dataset.value.variables,variable], rows:dataset.value.rows.map((r)=>({...r,[name]:null})) });
+    while (dataset.value.variables.some((variable) => variable.name === base + ' ' + index)) index += 1;
+    return base + ' ' + index;
+  }
+
+  // A new column at position (default: last). values: one value per row (default: empty).
+  function insertVariable({ position = dataset.value.variables.length, name = unusedVariableName(), type = 'text',
+    role = ['number', 'integer'].includes(type) ? 'continuous' : 'nominal', values = null, derivedFrom = null } = {}) {
+    const variable = { id: crypto.randomUUID(), name, type, role, label: name, ...(derivedFrom ? { derivedFrom } : {}) };
+    const variables = dataset.value.variables.slice();
+    variables.splice(Math.max(0, Math.min(position, variables.length)), 0, variable);
+    const rows = dataset.value.rows.map((row, index) => ({ ...row, [name]: values ? values[index] ?? null : null }));
+    commitDatasetChange({ ...dataset.value, variables, rows });
     selectedVariableId.value = variable.id;
+    return variable;
+  }
+
+  // A column computed once from an expression (services/row-filter.js language). The values are
+  // stored like any other column; the expression is kept in variable.derivedFrom for provenance.
+  function addComputedVariable({ name, expression, position }) {
+    const trimmed = name.trim();
+    if (!trimmed || trimmed === '__rowId' || dataset.value.variables.some((item) => item.name === trimmed)) {
+      notify(t(trimmed === '__rowId' ? 'reservedName' : 'duplicateName'), { tone: 'error' });
+      return null;
+    }
+    const { value } = compileRowExpression(expression, dataset.value.variables);
+    const raw = dataset.value.rows.map((row) => value(row));
+    const present = raw.filter((item) => item !== null);
+    const numeric = present.every((item) => typeof item === 'number');
+    const values = raw.map((item) => (item === null ? null : typeof item === 'boolean' ? (item ? 'TRUE' : 'FALSE') : numeric ? item : String(item)));
+    const type = numeric && present.length ? (present.every(Number.isInteger) ? 'integer' : 'number') : 'text';
+    return insertVariable({ position, name: trimmed, type, values, derivedFrom: { expression: expression.trim() } });
+  }
+
+  // Convert a column's stored values. To numbers: text such as "1,234" or full-width digits is
+  // read as a number; values that cannot be read become missing (the count is reported).
+  function convertVariableValues(variableId, nextType) {
+    const variable = dataset.value.variables.find((item) => item.id === variableId);
+    if (!variable || !['number', 'text'].includes(nextType)) return;
+    let lost = 0;
+    const toNumber = (value) => {
+      if (value === null || value === undefined || value === '') return null;
+      if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+      const text = String(value).trim().replace(/[０-９．－＋]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0xFEE0)).replace(/,/g, '');
+      const number = text === '' ? NaN : Number(text);
+      if (Number.isFinite(number)) return number;
+      lost += 1;
+      return null;
+    };
+    const convert = nextType === 'number' ? toNumber : (value) => (value === null || value === undefined || value === '' ? null : String(value));
+    const values = dataset.value.rows.map((row) => convert(row[variable.name]));
+    const type = nextType === 'number' ? (values.every((value) => value === null || Number.isInteger(value)) ? 'integer' : 'number') : 'text';
+    const role = ['id', 'ordinal'].includes(variable.role) ? variable.role : (type === 'text' ? 'nominal' : 'continuous');
+    commitDatasetChange({
+      ...dataset.value,
+      variables: dataset.value.variables.map((item) => item.id === variable.id ? { ...item, type, role } : item),
+      rows: dataset.value.rows.map((row, index) => ({ ...row, [variable.name]: values[index] })),
+    });
+    if (lost) notify(fill((worksheetEditMessages[locale.value] || worksheetEditMessages.en).convertedToMissing, { n: lost, name: variable.name }), { tone: 'warning' });
   }
 
   function onVariableReorder(ids) {
@@ -278,8 +337,8 @@ export function useDatasetEditing(ctx) {
     event.target.value = selectedVariable.value?.name || '';
   }
 
-  function deleteVariable() {
-    const variable = selectedVariable.value;
+  function deleteVariable(variableId = selectedVariable.value?.id) {
+    const variable = dataset.value.variables.find((item) => item.id === variableId);
     if (!variable || dataset.value.variables.length <= 1) return;
     const variables = dataset.value.variables.filter((item) => item.id !== variable.id);
     const rows = dataset.value.rows.map((row) => {
@@ -371,7 +430,7 @@ export function useDatasetEditing(ctx) {
     commitDatasetChange({ ...dataset.value, variables });
   }
   return {
-    updateVariableDefinition, setVariablesExcluded,
+    updateVariableDefinition, setVariablesExcluded, insertVariable, addComputedVariable, convertVariableValues,
     datasetHistory, datasetAudit, historyPanelOpen, hasLegacyAuditEntries, auditSearch, auditActionFilter,
     auditActionOptions, filteredDatasetAudit, commitDatasetChange, describeDatasetChange, describeAuditAction,
     exportDatasetAudit, formatAuditValue, describeAuditChange, undoDatasetEdit, redoDatasetEdit,

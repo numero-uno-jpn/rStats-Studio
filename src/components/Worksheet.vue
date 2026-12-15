@@ -6,6 +6,7 @@ import { jspreadsheetDictionaries } from '../i18n/jspreadsheet.js';
 import { mergeWorksheetRows } from '../services/worksheet-sync.js';
 import { formatTemporalValue } from '../services/temporal-display.js';
 import { isUserMissing } from '../services/data-definitions.js';
+import { worksheetEditMessages } from '../i18n/app-copy.js';
 import 'jsuites/dist/jsuites.css';
 import 'jspreadsheet-ce/dist/jspreadsheet.css';
 
@@ -20,7 +21,11 @@ const worksheetRegionLabel = computed(() => ({
   fr: 'Feuille de données de recherche modifiable',
   'pt-BR': 'Planilha de dados de pesquisa editável',
 }[props.locale] || 'Editable research data worksheet'));
-const emit = defineEmits(['change', 'select-variable', 'select-range', 'reorder-variables']);
+// Column operations change the dataset's variables, so they go to the parent; row operations
+// edit the grid and are synchronised like typing.
+const emit = defineEmits(['change', 'select-variable', 'select-range', 'reorder-variables',
+  'insert-variable', 'delete-variable', 'convert-variable', 'exclude-variable', 'compute-variable']);
+const menuCopy = computed(() => worksheetEditMessages[props.locale] || worksheetEditMessages.en);
 const host = ref(null);
 let jspreadsheet = null;
 let jspreadsheetPromise = null;
@@ -142,6 +147,53 @@ watch(() => props.dataset.revision, () => {
   for (const mini of headerMinis) mini.state.values = columnValues(mini.name);
 });
 
+// Right-click menu (replaces Jspreadsheet's default). Grid column x is data column x - 1
+// (column 0 holds the hidden row ids).
+function contextMenu(instance, colIndex, rowIndex, event, items, role) {
+  const copy = menuCopy.value;
+  // A click on the name or mini distribution inside a header cell reaches us without the column.
+  const headerCell = event?.target?.closest?.('thead td[data-x]');
+  const header = role === 'header' || Boolean(headerCell);
+  const x = headerCell ? Number(headerCell.dataset.x) : colIndex === null ? null : Number(colIndex);
+  const y = header || rowIndex === null ? null : Number(rowIndex);
+  const variable = x !== null && x >= 1 ? props.dataset.variables[x - 1] : null;
+  const menu = [];
+  if (variable) {
+    const position = x - 1;
+    menu.push(
+      { title: copy.insertColumnLeft, onclick: () => emit('insert-variable', { position }) },
+      { title: copy.insertColumnRight, onclick: () => emit('insert-variable', { position: position + 1 }) },
+      { title: copy.computeColumn, onclick: () => emit('compute-variable', { position: position + 1 }) },
+      { type: 'line' },
+      { title: copy.sortAscending, onclick: () => instance.orderBy(x, 0) },
+      { title: copy.sortDescending, onclick: () => instance.orderBy(x, 1) },
+      { type: 'line' },
+      ['number', 'integer'].includes(variable.type)
+        ? { title: copy.convertToText, onclick: () => emit('convert-variable', variable.id, 'text') }
+        : { title: copy.convertToNumber, onclick: () => emit('convert-variable', variable.id, 'number') },
+      { title: copy.excludeColumn, onclick: () => emit('exclude-variable', variable.id) },
+      { title: copy.deleteColumn, disabled: props.dataset.variables.length <= 1, onclick: () => emit('delete-variable', variable.id) },
+    );
+  }
+  if (y !== null && Number.isInteger(y) && y >= 0) {
+    if (menu.length) menu.push({ type: 'line' });
+    menu.push(
+      { title: copy.insertRowAbove, onclick: () => { instance.insertRow(1, y, true); syncFromInstance(instance); } },
+      { title: copy.insertRowBelow, onclick: () => { instance.insertRow(1, y, false); syncFromInstance(instance); } },
+      { title: copy.deleteRows, disabled: props.dataset.rows.length <= 1, onclick: () => deleteSelectedRows(instance, y) },
+    );
+  }
+  return menu.length ? menu : false;
+}
+function deleteSelectedRows(instance, fallbackRow) {
+  const [, y1, , y2] = instance.getSelection?.() || [];
+  const from = Number.isInteger(y1) ? Math.min(y1, y2) : fallbackRow;
+  const count = Number.isInteger(y1) ? Math.abs(y2 - y1) + 1 : 1;
+  if (count >= props.dataset.rows.length) return;
+  instance.deleteRow(from, count);
+  syncFromInstance(instance);
+}
+
 async function mountGrid() {
   const element = host.value;
   if (!element) return;
@@ -157,6 +209,7 @@ async function mountGrid() {
   worksheetInstance = null;
   workbook = jspreadsheet(element, {
     toolbar: true,
+    contextMenu,
     onchange: syncFromInstance,
     oninsertrow: syncFromInstance,
     ondeleterow: syncFromInstance,

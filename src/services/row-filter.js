@@ -5,6 +5,9 @@
 //   `年齢 (歳)` < 65 | severity == "High"
 //   !is.na(weight) & score %in% c(1, 2, 3)
 //
+// The same language computes new columns (compileRowExpression): arithmetic, comparisons and
+// log(), log10(), exp(), sqrt(), abs(), round(x, digits), as.numeric(), ifelse(test, yes, no).
+//
 // Semantics (as dplyr::filter): comparisons with a missing value give NA, logic is three-valued
 // (FALSE & NA is FALSE, TRUE | NA is TRUE), and a row is kept only when the condition is TRUE.
 // Values are compared as numbers when both sides read as numbers, otherwise as text.
@@ -18,7 +21,12 @@ export class RowFilterError extends Error {
   }
 }
 
-const FUNCTIONS = new Set(['c', 'is.na']);
+// Function name → allowed argument counts (null: any number, for c()).
+const FUNCTIONS = new Map([
+  ['c', null], ['is.na', [1]], ['log', [1]], ['log10', [1]], ['exp', [1]], ['sqrt', [1]], ['abs', [1]],
+  ['round', [1, 2]], ['as.numeric', [1]], ['ifelse', [3]],
+]);
+const MATH = { log: Math.log, log10: Math.log10, exp: Math.exp, sqrt: Math.sqrt, abs: Math.abs };
 const CONSTANTS = { TRUE: true, FALSE: false, T: true, F: false, NA: null };
 
 // ---------- tokenizer ----------
@@ -112,7 +120,8 @@ export function parseRowFilter(expression) {
           do { args.push(parseExpression(0)); } while (peek().type === 'op' && peek().value === ',' && next());
         }
         expect(')');
-        if (token.value === 'is.na' && args.length !== 1) throw new RowFilterError('wrongArgumentCount', token.start, 'is.na');
+        const arity = FUNCTIONS.get(token.value);
+        if (arity && !arity.includes(args.length)) throw new RowFilterError('wrongArgumentCount', token.start, token.value);
         return { type: 'call', name: token.value, args, start: token.start };
       }
       if (Object.prototype.hasOwnProperty.call(CONSTANTS, token.value)) return { type: 'literal', value: CONSTANTS[token.value], start: token.start };
@@ -199,7 +208,26 @@ function evaluate(node, row) {
     case 'column': return row(node.name);
     case 'call': {
       if (node.name === 'is.na') return isNA(evaluate(node.args[0], row));
-      return node.args.map((arg) => evaluate(arg, row));
+      if (node.name === 'c') return node.args.map((arg) => evaluate(arg, row));
+      if (node.name === 'ifelse') {
+        const test = asLogical(evaluate(node.args[0], row), node.args[0]);
+        if (test === null) return null;
+        return evaluate(node.args[test ? 1 : 2], row);
+      }
+      const values = node.args.map((arg) => evaluate(arg, row));
+      if (values.some(isNA)) return null;
+      const numbers = values.map((value) => asNumber(value));
+      if (numbers.some((number) => number === undefined)) {
+        if (node.name === 'as.numeric') return null;
+        throw new RowFilterError('notNumeric', node.start);
+      }
+      if (node.name === 'as.numeric') return numbers[0];
+      if (node.name === 'round') {
+        const factor = 10 ** (numbers[1] ?? 0);
+        return Math.round(numbers[0] * factor) / factor;
+      }
+      const result = MATH[node.name](numbers[0]);
+      return Number.isFinite(result) ? result : null;
     }
     case 'unary': {
       const value = evaluate(node.operand, row);
@@ -249,25 +277,38 @@ function evaluate(node, row) {
  * errors and unknown columns. `test(row)` returns true, false or null (NA).
  */
 export function compileRowFilter(expression, variables) {
+  const { columns, value: evaluateRow } = compileRowExpression(expression, variables);
+  const test = (row) => {
+    const value = evaluateRow(row);
+    if (isNA(value)) return null;
+    if (typeof value !== 'boolean') throw new RowFilterError('notLogical', 0);
+    return value;
+  };
+  return { columns, test };
+}
+
+/**
+ * Compile an expression that gives one value per row (a number, TRUE/FALSE, text or null for
+ * NA), e.g. for a computed column: `weight / (height * height)`, `ifelse(age >= 65, "65+", "<65")`.
+ */
+export function compileRowExpression(expression, variables) {
   const { ast, columns, positions } = parseRowFilter(expression);
   const byName = new Map(variables.map((variable) => [variable.name, variable]));
   for (const name of columns) {
     if (!byName.has(name)) throw new RowFilterError('unknownColumn', positions.get(name), name);
   }
   const numeric = new Set(variables.filter((variable) => ['number', 'integer'].includes(variable.type)).map((variable) => variable.name));
-  const test = (row) => {
-    const value = evaluate(ast, (name) => {
+  const value = (row) => {
+    const result = evaluate(ast, (name) => {
       const raw = row[name];
       if (isNA(raw) || raw === '') return null;
       if (numeric.has(name)) { const number = Number(raw); return Number.isFinite(number) ? number : null; }
       return raw;
     });
-    if (Array.isArray(value)) throw new RowFilterError('vectorNotAllowed', 0);
-    if (isNA(value)) return null;
-    if (typeof value !== 'boolean') throw new RowFilterError('notLogical', 0);
-    return value;
+    if (Array.isArray(result)) throw new RowFilterError('vectorNotAllowed', 0);
+    return isNA(result) ? null : result;
   };
-  return { columns, test };
+  return { columns, value };
 }
 
 /** Keep the rows whose condition is TRUE. Returns { rows, excluded, columns }. */

@@ -3330,3 +3330,47 @@ test('the category order defined in variable details orders the frequency table'
   const firstCells = page.locator('.frequency-results-table tbody tr td:first-child, .frequency-results-table tbody tr th:first-child');
   await expect(firstCells).toHaveText(['High', 'Low', 'Medium']);
 });
+
+test('worksheet right-click menu adds computed columns, rows and conversions, all undoable', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const card = page.locator('.workspace-card');
+  const undo = page.locator('#main-content .topbar').getByRole('button', { name: 'Undo', exact: true });
+  const menu = page.locator('.jcontextmenu');
+  const scoreHeader = page.locator('.worksheet-host thead tr:first-child td[data-x="4"]');
+
+  await scoreHeader.click({ button: 'right' });
+  await menu.getByText('New column from an expression…', { exact: true }).click();
+  const dialog = page.locator('.computed-column-dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.locator('#computed-column-name').fill('double_score');
+  await dialog.locator('#computed-column-expression').fill('Score * ');
+  await expect(dialog.locator('#computed-column-status')).toContainText('ends too early');
+  await expect(dialog.locator('.computed-column-create')).toBeDisabled();
+  await dialog.locator('#computed-column-expression').fill('Score * 2');
+  await expect(dialog.locator('#computed-column-status')).toContainText('36, 48');
+  await dialog.locator('.computed-column-create').click();
+  await expect(dialog).toBeHidden();
+  await expect(card).toContainText('8 Variables');
+  await expect(page.locator('.worksheet-host thead tr:first-child td[data-x="5"]')).toContainText('double_score');
+  await expect(page.locator('.worksheet-host tbody tr:first-child td[data-x="5"]')).toHaveText('36');
+  await undo.click();
+  await expect(card).toContainText('7 Variables');
+
+  await page.locator('.worksheet-host tbody tr:first-child td[data-x="2"]').click({ button: 'right' });
+  await menu.getByText('Insert row below', { exact: true }).click();
+  await expect(card).toContainText('25 rows');
+  await undo.click();
+  await expect(card).toContainText('24 rows');
+
+  await page.locator('.worksheet-host thead tr:first-child td[data-x="2"]').click({ button: 'right' });
+  await menu.getByText('Convert to numbers', { exact: true }).click();
+  await expect(page.locator('.app-toast').filter({ hasText: '24 value(s) in Group' })).toBeVisible();
+  await undo.click();
+  await expect(page.locator('.worksheet-host tbody tr:first-child td[data-x="2"]')).toHaveText('Control');
+
+  await page.locator('.worksheet-host thead tr:first-child td[data-x="3"]').click({ button: 'right' });
+  await menu.getByText('Delete column', { exact: true }).click();
+  await expect(card).toContainText('6 Variables');
+  await page.locator('.app-toast').filter({ hasText: 'Deleted: Age' }).getByRole('button', { name: 'Undo' }).click();
+  await expect(card).toContainText('7 Variables');
+});

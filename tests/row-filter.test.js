@@ -73,3 +73,21 @@ test('column names are quoted only when needed', () => {
   assert.equal(quoteColumnName('2nd'), '`2nd`');
   assert.equal(quoteColumnName('NA'), '`NA`');
 });
+
+test('row expressions compute values with arithmetic, functions and ifelse', async () => {
+  const { compileRowExpression } = await import('../src/services/row-filter.js');
+  const variables = [{ name: 'w', type: 'number' }, { name: 'h', type: 'number' }, { name: 'g', type: 'text' }, { name: 's', type: 'text' }];
+  const bmi = compileRowExpression('round(w / (h * h), 1)', variables);
+  assert.deepEqual(bmi.columns, ['w', 'h']);
+  assert.equal(bmi.value({ w: 70, h: 1.75 }), 22.9);
+  assert.equal(bmi.value({ w: null, h: 1.75 }), null);
+  assert.equal(compileRowExpression('log(w)', variables).value({ w: 0 }), null);
+  assert.equal(compileRowExpression('sqrt(abs(w))', variables).value({ w: -16 }), 4);
+  assert.equal(compileRowExpression('ifelse(w >= 65, "old", "young")', variables).value({ w: 70 }), 'old');
+  assert.equal(compileRowExpression('ifelse(w >= 65, "old", "young")', variables).value({ w: null }), null);
+  assert.equal(compileRowExpression('as.numeric(s)', variables).value({ s: '3.5' }), 3.5);
+  assert.equal(compileRowExpression('as.numeric(s)', variables).value({ s: 'x' }), null);
+  assert.equal(compileRowExpression('g == "A"', variables).value({ g: 'A' }), true);
+  assert.throws(() => compileRowExpression('ifelse(w)', variables), (error) => error.code === 'wrongArgumentCount');
+  assert.throws(() => compileRowExpression('mean(w)', variables), (error) => error.code === 'unknownFunction');
+});
