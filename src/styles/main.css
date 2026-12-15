@@ -392,6 +392,9 @@
   border-radius:9px;
   background:#fff;
   box-shadow:0 2px 8px rgba(18,38,63,.04);
+  max-height:calc(100vh - 84px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
 }
 .analysis-worksheet-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .analysis-worksheet-heading>div{display:grid;gap:3px;min-width:0}
@@ -417,6 +420,7 @@
   .analysis-layout>.analysis-worksheet-pane,
   .analysis-layout>.options-card,
   .analysis-layout>.results-card{grid-column:1;grid-row:auto;position:static}
+  .analysis-layout>.analysis-worksheet-pane{max-height:none;overflow:visible}
   .analysis-worksheet-pane .worksheet-host .jss_worksheet{min-height:220px}
 }
 @media(max-width:640px){
