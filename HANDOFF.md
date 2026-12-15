@@ -3028,3 +3028,6 @@ Latest implementation commit: `3796d89149aacaf634db8cc55236b68af75fb203` (before
 - HTML export renders each saved plot independently as SVG, preserving separate coordinate systems (e.g. forest vs funnel) instead of combining them into one chart. Unsupported plot shapes produce a localized note; other compatible plots still render.
 - Added unit coverage for multiple independent figures and partial unsupported-shape handling. Commits: `57fdf6b`, `1ecfdf9`, `81939c2`, `7c37f64`, `7be0c6f`.
 - Validation remains pending: no local test/build/Playwright/CI execution. Check report snapshot size/serialization and run targeted tests before considering this milestone verified.
+
+
+- Avoided duplicate project storage: new layer-based snapshots keep plot payloads in `result.plots` and set the legacy `result.plotData` to null when plots were collected. Older snapshots that only have plotData remain supported. Commit `f520d8f10004d3088dc9d0aa8cd8260542ba07d9`.
