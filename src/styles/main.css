@@ -423,3 +423,22 @@
   .analysis-top-nav{grid-template-columns:1fr}
   .analysis-worksheet-pane{padding:9px}
 }
+
+@media(max-width:1180px){
+  .app-frame-analysis>.sidebar{
+    display:flex;
+    position:fixed;
+    z-index:30;
+    top:0;
+    bottom:0;
+    left:0;
+    width:min(290px,85vw);
+    min-height:0;
+    transform:translateX(-105%);
+    transition:transform .18s ease;
+    box-shadow:8px 0 30px rgba(0,0,0,.16);
+  }
+  .app-frame-analysis>.sidebar.sidebar-open{transform:translateX(0)}
+  .app-frame-analysis .mobile-menu{display:inline-grid}
+  .app-frame-analysis .mobile-scrim{display:block;position:fixed;z-index:20;inset:0;background:rgba(13,28,47,.4)}
+}
