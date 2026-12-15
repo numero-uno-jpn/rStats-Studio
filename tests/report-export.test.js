@@ -78,6 +78,7 @@ test('report HTML embeds safe SVG geometry from saved rStats.js plot coordinates
               { label: 'Study 2', y: 2, estimate: 0.6, lower: 0.3, upper: 0.9 },
             ],
             pooled: [{ y: 1, estimate: 0.4, lower: 0.1, upper: 0.7 }],
+            history: [{ x: 1, y: 0.1 }, { x: 2, y: 0.4 }],
           } },
         },
       },
