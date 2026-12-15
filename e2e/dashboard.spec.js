@@ -376,7 +376,7 @@ test('add-row action updates the canonical dataset row count', async ({ page }) 
 test('central analysis menu is grouped and searchable by research intent', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const select = page.locator('#analysis-top-select');
-  await expect(select.locator('optgroup')).toHaveCount(9);
+  await expect(select.locator('optgroup')).toHaveCount(7);
   const search = page.locator('.analysis-top-search input');
   await search.fill('mean difference');
   await expect(select.locator('option[value="ttests"]')).toHaveCount(1);
