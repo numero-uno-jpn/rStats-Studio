@@ -2356,3 +2356,14 @@ Object.assign(translations['pt-BR'], {
   displaySettings: 'Exibição', closeSettings: 'Fechar configurações',
   settingsLanguageHint: 'O idioma selecionado é salvo neste navegador e aplicado à interface do aplicativo.',
 });
+
+
+// The product mark is also the keyboard-accessible home/project entry.
+Object.assign(translations.en, { home: 'Home / project' });
+Object.assign(translations.ja, { home: 'ホーム／プロジェクト' });
+Object.assign(translations.zh, { home: '主页／项目' });
+Object.assign(translations.ko, { home: '홈／프로젝트' });
+Object.assign(translations.es, { home: 'Inicio / proyecto' });
+Object.assign(translations.de, { home: 'Start / Projekt' });
+Object.assign(translations.fr, { home: 'Accueil / projet' });
+Object.assign(translations['pt-BR'], { home: 'Início / projeto' });
