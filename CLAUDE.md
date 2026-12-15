@@ -29,6 +29,12 @@ Vue 3.5 / Vite 8 / Jspreadsheet CE 5.0.4 / jSuites 5.12.0 / @numero-uno-jpn/rsta
 - `npm run test:e2e` Playwright。`vite preview` (127.0.0.1:4173) を自動起動する。事前に `npm run build` が必要
 - `src/data/rstats-api-signatures.generated.js` は predev/pretest/prebuild で自動生成される (git 管理外)。手で編集しない
 
+## コードの構成
+- `docs/ARCHITECTURE.md` に全体像。分析は `src/analyses/<id>/` (run.js / format.js / Form.vue) と `registry.js`・`forms.js`、機能の状態と処理は `src/composables/` の機能単位にまとまっている
+- 新しい分析の追加は `docs/ADDING_AN_ANALYSIS.md` の手順で行う
+- 分割は機能のまとまり (状態とそれを扱う処理を同じ単位に置く) で決める。行数を目標にしない
+- 分析設定の ref の名前は Notebook・プロジェクトファイル・e2e が使うキー名。変えない
+
 ## 資料
 - `DEVELOPMENT_PLAN.md` 開発計画の正本 (目的、優先順位、フェーズ、完成の定義)
 - `docs/UI_SPECIFICATION.ja.md` UI の詳細要件 (§25 が共通 3 ペイン)。優先順位は計画書に従う

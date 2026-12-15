@@ -1,0 +1,91 @@
+# 新しい分析を追加する手順
+
+更新日: 2026-12-15。全体の構成は `docs/ARCHITECTURE.md` を参照してください。
+
+ここでの「分析」は、分析カタログから選べて、設定フォームと実行ボタンを持ち、結果を Notebook に残せる専用ワークフローのことです。例として、分析 ID を `chisq` とします。
+
+## 1. 前提の確認
+
+- rStats.js の該当する関数が、固定しているバージョンに実在することを確かめる (`node_modules/@numero-uno-jpn/rstats/dist/entries/*.d.ts`、`docs/RSTATS_API_INVENTORY.md`)
+- 引数、オプション、戻り値、欠損値の扱いを宣言ファイルで確かめる。統計計算は rStats.js に任せ、Studio では作り直さない
+
+## 2. 設定値 — `src/composables/useAnalysisOptions.js`
+
+- 設定値ごとに ref を追加し、集約オブジェクト `analysisOptionRefs` にも登録する
+- ref の名前は、Notebook とプロジェクトファイルに保存されるキー名になる。分析 ID を接頭辞にした、ほかと衝突しない名前にする (例: `chisqRowVariable`)。一度公開した名前は変えない
+- 設定値どうしの補正 (ある値を変えたら別の値を直す) が要るなら、ここに watch を書く
+
+## 3. 実行 — `src/analyses/chisq/run.js`
+
+```js
+export async function run({ executionDataset, getOption, rs, api, t, locale }) {
+  const rows = executionDataset.variables.find((v) => v.id === getOption('chisqRowVariable'));
+  if (!rows) throw new Error(t('chisqNeedsVariables')); // 新しい翻訳キーは messages.js に 8 言語で追加する
+  // データを rStats.js の引数に変換して呼ぶ
+  const values = api.tests.chisqTest(/* ... */);
+  return { kind: 'chisq', values };
+}
+```
+
+- `ctx` で使えるもの: `executionDataset` (実行時のデータのスナップショット)、`getOption(name)` (実行時の設定値)、`rs` (rStats.js の core)、`api` (rStats.js の各 entry point と `formatResult`)、`t` (翻訳)、`locale` (表示言語の ref)、`executionLocale`、`executionSection`、`executionOptions`、`numericColumnVariables`、`forecastCompareAvailableMethods`。不足があれば `useAnalysisNotebook.js` の `runAnalysis` で ctx に足す
+- 画面の現在の状態ではなく、`executionDataset` と `getOption` を使う。Notebook の再実行やバックグラウンドの再計算でも同じ結果になるようにするため
+- 入力が不適切なときは、利用者に分かる言葉で `Error` を投げる (文言は翻訳キーで)
+- 結果オブジェクトには `kind` を入れる。主な値は `values` に入れる (既定の整形が `api.formatResult(result.values, code)` を使うため)
+
+## 4. 整形 (必要な場合だけ) — `src/analyses/chisq/format.js`
+
+rStats.js の `formatResult(result.values)` で足りない場合だけ作ります。
+
+```js
+export function format(result, code, { api }) {
+  return result.kind === 'chisq' ? /* 言語 code の文字列 */ : api.formatResult(result.values, code);
+}
+```
+
+## 5. 設定フォーム — `src/analyses/chisq/Form.vue`
+
+```vue
+<script setup>
+import { inject } from 'vue';
+import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue';
+
+const { chisqRowVariable, categoricalVariables, dataset, locale, t } = inject('analysisContext');
+</script>
+
+<template>
+  <div class="form-field">
+    <label for="chisq-row-variable">{{ t('rowVariable') }}</label>
+    <AnalysisVariablePicker id="chisq-row-variable" v-model="chisqRowVariable" :variables="categoricalVariables" :dataset="dataset" :locale="locale" />
+  </div>
+</template>
+```
+
+- `analysisContext` には、全設定値と、App.vue の `provide('analysisContext', …)` に並べたもの (変数の一覧、式の組み立て、サンプル読み込みなど) が入っている。新しく必要なものは、その `provide` に足す
+- 要素の id は e2e が使うので、分析 ID を接頭辞にした一意な名前にする
+
+## 6. 登録
+
+| ファイル | 追加する内容 |
+|---|---|
+| `src/analyses/registry.js` | `'chisq': { run: chisqRun, format: chisqFormat }` (format がなければ run だけ) |
+| `src/analyses/forms.js` | `'chisq': ChisqForm` |
+| `src/data/analysis-catalogue.js` | 該当する分類の `methods` に `{ id: 'chisq', terms: [...] }`。terms には英語と日本語の検索語を入れる |
+| `src/i18n/messages.js` | 分析名 (キーは分析 ID) とフォームの文言を 8 言語で |
+| `src/data/analysis-help.js` | 分析の説明を 8 言語で |
+| `src/services/analysis-dependencies.js` | `knownSections` に、どの列に依存するかを返す関数。登録しない場合はデータ全体に依存する扱いになり、どの列を変えても再計算される |
+
+実行ボタンは、登録表 (`registry.js`) に載っている分析で自動的に有効になります。
+
+## 7. 結果の表示
+
+rStats.js の `format()` の出力は自動で表示されます。表や図を添える場合は、`src/components/` に結果用のコンポーネントを作り、`src/components/AnalysisResultsPanels.vue` から `kind` で出し分けます。図のデータは rStats.js の `/plot` の関数を使います。
+
+## 8. テスト
+
+- `tests/`: `run()` がデータと設定から正しい引数を作って rStats.js を呼ぶこと (列の選択、欠損の除外、群の水準、オプション)。統計量そのものを独自の参照値と照合することはしない (計画書 §2)
+- `e2e/`: カタログから選ぶ、設定する、実行する、結果が出る、Notebook に残る、の一連の流れ
+- `npm test`、`npm run build`、`npm run test:e2e` を通す。翻訳キーの欠落は `tests/i18n.test.js` が検出する
+
+## 今後
+
+計画書の Phase 5 で、設定フォームは rStats.js の共通仕様 (rStats-CS) と `rstats-ui` から生成する形に置き換える予定です。そのときは手順 2 と 5 が、生成された入力定義とアダプタに置き換わります。

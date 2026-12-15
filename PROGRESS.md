@@ -2917,3 +2917,29 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 公開URL: https://numero-uno-jpn.github.io/rStats-Studio/ 。公開は branch work/vue3-dashboard-foundation のプレビューであり、mainへの変更・PR mergeはしていない。
 - 未完了の手動QA：ペインの実寸・スクロール／選択状態保持、ポインターによるペイン幅変更、Notebookのドラッグ並べ替え、タッチ端末、スクリーンリーダー。今回のE2Eはキーボード操作・Up/Down操作経路を検証しており、ポインター操作まで合格したとは扱わない。
 - 次はユーザーの実ブラウザ操作で配置・幅・スクロール・拡大復帰を確認し、指摘に応じて調整。その後、未検証のポインター／ドラッグ操作とアクセシビリティを個別に閉じる。
+
+
+## 2026-12-15 — Claude Code への移行と Phase 1 (土台の整備)
+
+開発を ChatGPT から Claude Code に引き継いだ。計画書を `DEVELOPMENT_PLAN.md` 1 本に統合し、旧計画書は `docs/archive/` に移した。
+
+### 完了
+- リポジトリ整備: `package-lock.json` をコミットし CI を `npm ci` に、生成ファイル `src/data/rstats-api-signatures.generated.js` を追跡対象外に、タイムゾーンに依存していたテストを修正、開発サーバーを 8770 番に固定、`CLAUDE.md` を追加
+- rStats.js を 1.44.0 から 1.44.7 に更新 (不具合修正のみの版)。影響は 1 件だけ: 1.44.7 で `boxplotStats` が大きなベクトルで落ちなくなり、外れ値の件数が `null` ではなく正しい値 (0) になった
+- `test/` を `tests/` に統合
+- `App.vue` (5,891 行) を機能単位に分割した。挙動は変えていない
+  - `src/analyses/<id>/`: 分析ごとの実行 (`run.js`)、整形 (`format.js`)、設定フォーム (`Form.vue`)。`registry.js` と `forms.js` で分析 ID に対応づける
+  - `src/composables/`: 分析設定、分析の選択肢、Notebook、データ編集、インポート、列サマリー、プロジェクトのファイル操作、サンプル読み込み。各単位が自分の状態と処理を持つ
+  - `src/components/AnalysisResultsPanels.vue`: 結果エリア全体 (表示順を保つため、分析ごとにはまだ分けていない)
+  - `src/i18n/app-copy.js`: App.vue に直接書かれていた 8 言語の文言。全言語のキーがそろっているかをテストで確認
+  - 実行ボタンは登録表に載っている分析で有効になる (固定の一覧を廃止)
+  - 到達しないまま重複していた定常性のフォームを削除
+- 文書: `docs/ARCHITECTURE.md` を現状に合わせて書き直し、`docs/ADDING_AN_ANALYSIS.md` を追加
+
+### 確認
+- 各段階で `npm test` (最終 342/342)、`npm run build`、Playwright 138/138 を確認
+- 途中の 1 回だけ、ワークシートの変数名変更のテストが並列実行の負荷で失敗した (12 秒)。単独では 3 回とも成功し、変更範囲とも関係しない
+- CI: `efb7a28` までの push と PR の実行が成功 (49491901594、49491910436)。それ以降のコミットは未 push
+
+### 次
+- Phase 2 (使いやすさの改善)。分析の選び方、ペインの配分、分析画面の流れ、結果の見せ方、エラーの伝え方。画面はスクリーンショットでユーザーの確認を取りながら進める

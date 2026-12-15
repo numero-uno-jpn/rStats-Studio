@@ -1,32 +1,81 @@
-# Architecture
+# rStats Studio のアーキテクチャ
 
-## Overview
+更新日: 2026-12-15 (App.vue の分割後)。開発方針と優先順位は `DEVELOPMENT_PLAN.md`、新しい分析の追加手順は `docs/ADDING_AN_ANALYSIS.md` を参照してください。
 
-rStats Studio is a static, client-side statistical workbench. The current prototype is a single-page HTML application with inline CSS and a native JavaScript module. It can be hosted on GitHub Pages without a build step or application server.
+## 全体像
 
-## Statistical engine
+Vue 3 + Vite の静的なシングルページアプリです。統計計算はすべて rStats.js (`@numero-uno-jpn/rstats`、バージョン固定) が行い、Studio はデータの管理、分析の設定画面、rStats.js への受け渡し、結果と図の表示、記録を受け持ちます。データはブラウザ内だけで扱い、サーバーには送りません。ビルド結果は GitHub Pages (`/rStats-Studio/`) で配信します。
 
-The app imports the pinned `@numero-uno-jpn/rstats@1.43.0` browser bundle from jsDelivr. The rStats.js repository is a read-only dependency: this project does not copy, modify, or commit files to it. Update the pinned version deliberately and verify each adapter against the corresponding public API.
+## ディレクトリ構成
 
-## Worksheets
+```
+src/
+  App.vue                 画面の骨格 (3 ペイン、ダイアログ、キーボード操作、モバイル表示、ナビゲーション)
+                          と、機能どうしの接続
+  composables/            機能ごとの状態とその処理 (下表)
+  analyses/               分析ごとのモジュール
+    registry.js           分析 ID → { run, format }
+    forms.js              分析 ID → 設定フォームのコンポーネント
+    shared.js             複数の分析で使う補助関数
+    <id>/run.js           実行: データと設定から rStats.js を呼び、結果オブジェクトを返す
+    <id>/format.js        結果の整形 (rStats.js の format() 以外が必要な分析だけ)
+    <id>/Form.vue         設定フォーム
+  components/             画面の部品 (ワークシート、結果表示、グラフ、Notebook のレポートなど)
+    AnalysisResultsPanels.vue  結果エリア全体 (rStats.js の出力と各分析の結果パネル)
+  services/               rStats.js の読み込み、入出力、依存関係、Notebook のデータ操作など
+  data/                   サンプルデータ、検証、CSV、分析カタログ、API カタログ
+  i18n/
+    messages.js           UI 文言の翻訳辞書 (キー単位)
+    app-copy.js           画面の骨格まわりの言語別文言 (オブジェクト単位)
+    jspreadsheet.js       ワークシート部品の翻訳
+tests/                    Node のユニットテスト (fixtures/ を含む)
+e2e/                      Playwright のテスト
+```
 
-- Data: editable tabular data and CSV import.
-- Descriptives: numeric summaries and quantiles.
-- T-Tests: independent-samples Welch and Student tests.
-- ANOVA: one-way analysis of variance.
-- Nonparametric: Wilcoxon rank-sum for two groups and Kruskal-Wallis for more groups.
-- Correlation: Pearson correlation.
-- Regression: simple linear regression.
-- Frequencies: categorical frequency tables.
+## 機能単位 (composables)
 
-## Data handling
+それぞれの単位が自分の状態と、それを扱う処理を持ちます。App.vue は各 composable を呼び、必要なものを ctx で渡します。
 
-Data is held in page memory and is not sent to an application server. The CSV reader supports common delimited text and quoted fields. Project persistence, richer import formats, missing-data controls, and advanced variable metadata are future work.
+| composable | 持つ状態 | 持つ処理 |
+|---|---|---|
+| `useAnalysisOptions` | 全分析の設定値 (ref 約 430 個) | 設定どうしの補正 (GLM の family と link など) |
+| `useAnalysisChoices` | データから導く選択肢 (型別の変数一覧、水準、Cox のプロファイル) | GLM と Cox の式の組み立て、新しいデータが来たときの変数選択の初期化 (`applyDatasetDefaults`) |
+| `useAnalysisNotebook` | Notebook のブロック、選択中の結果、実行状態、並べ替えの Undo/Redo | 分析の実行 (`runAnalysis`)、データ変更時の再計算の待ち行列、ブロックの操作、比較、結果の書き出し |
+| `useDatasetEditing` | 変更履歴 (Undo/Redo)、監査ログと絞り込み | データ変更の確定 (`commitDatasetChange`)、ワークシートと変数の編集 |
+| `useDataImport` | 読み込み待ちのデータ、読み込み設定 | rStats.js `/io` でのファイル読み込み、プレビュー、確定と取り消し |
+| `useColumnSummary` | 選択中の列の要約、正規性、度数、選択範囲 | 要約の再計算 |
+| `useProjectFiles` | レポートの下書き、行名を書き出すかどうか | ローカル保存と復元、プロジェクトファイルの書き出しと読み込み、CSV/TSV の書き出し |
+| `useExampleLoaders` | (なし) | サンプルデータの読み込みと、それに合わせた設定 |
 
-## Internationalisation
+### 状態の持ち主と依存の向き
 
-UI strings are stored in locale dictionaries in the module. English is the fallback. The initial interface exposes English, Japanese, Simplified Chinese, and Korean; translations can be expanded without changing analysis adapters.
+- `dataset` (作業中のデータ) は、データ編集、Notebook、インポート、プロジェクトのすべてが使う中心の状態なので、App.vue が持ち、各単位に渡します。
+- データ編集から Notebook への依存は一方向です。データを変えると `markBlocksStale` (データを書き換える前) と `scheduleRecalculation` (書き換えた後) を呼び、影響を受けるブロックに古い印を付けて再計算を予約します。
+- composable の戻り値は `const` なので、呼び出し順に意味があります。依存先の定義より後ろ、かつセットアップ中にその状態を読むコード (watch など) より前で呼びます。
 
-## Analysis adapters
+## 分析の実行の流れ
 
-Keep statistical calculations in rStats.js when a matching public API exists. A UI-only operation such as a frequency count is implemented locally and identified as such in the result notes. Before adding an analysis to the workbench, verify the function signature, result fields, missing-value behaviour, and output against the pinned release.
+1. 利用者が設定フォーム (`src/analyses/<id>/Form.vue`) で値を選ぶ。フォームは App.vue が `provide('analysisContext', …)` で渡す設定値と選択肢を `inject` で受け取る
+2. 実行ボタンで `runAnalysis()` (`useAnalysisNotebook`) が動く。全設定値のスナップショット、依存する列の判定 (`services/analysis-dependencies.js`)、入力データのスナップショットを作る
+3. `analysisRegistry[section].run(ctx)` が rStats.js を呼び、結果オブジェクトを返す
+4. 8 言語ぶんの整形済み出力を作る。各モジュールの `format()`、なければ rStats.js の `formatResult()`
+5. 結果を Notebook のブロックとして保存し、`AnalysisResultsPanels` が表示する
+6. データが変わると、依存するブロックだけが古い扱いになり、固定していないものはバックグラウンドで再計算される
+
+保存される設定値のキー名 (ref の名前) は、Notebook (localStorage `rStatsStudioNotebook`)、プロジェクトファイル、e2e が参照する互換性上の約束です。変えないでください。
+
+## 結果の表示
+
+主な表示は rStats.js の `format()` の出力をそのまま使います。整形済みのテキストを解析して数値を取り出すことはしません。値が必要な表や図は、元の結果オブジェクトから作ります。図のデータは rStats.js の `/plot` を使い、Observable Plot で描きます。
+
+結果エリアは今のところ 1 つのコンポーネントです。いくつかの分析で、結果パネルが共通の来歴パネルの前後に分かれて置かれており、e2e がその順序に依存しているためです。分析ごとの結果表示への分割は、結果の見せ方を作り直すとき (計画書の Phase 2〜3) に行います。
+
+## 多言語化
+
+- UI は 8 言語 (en、ja、zh、ko、es、de、fr、pt-BR)。英語が既定です。
+- `messages.js` はキー単位の辞書で、全言語にキーがそろっているかをテストで確認しています。`app-copy.js` は画面の骨格まわりの文言をオブジェクト単位で持ち、こちらも全言語のキーがそろっているかをテストしています。
+- 分析結果の文言は rStats.js の locale を使います。
+
+## 今後の変更予定
+
+計画書の Phase 5 で、設定フォーム (`Form.vue`) を rStats.js の共通仕様 (rStats-CS) と UI ランタイム (`rstats-ui`) から生成する形に置き換える予定です。そのとき、Studio が型宣言を独自に解析している仕組み (`scripts/generate-rstats-api-metadata.mjs` と `src/data/rstats-api-*.js`) は廃止します。

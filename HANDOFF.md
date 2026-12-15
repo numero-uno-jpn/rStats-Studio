@@ -1,6 +1,6 @@
 # HANDOFF — rStats Studio
 
-Updated 2026-12-12
+Updated 2026-12-15
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` only.
 PR #1: https://github.com/numero-uno-jpn/rStats-Studio/pull/1 (draft, do not merge without explicit authorization)
@@ -21,7 +21,14 @@ Repository maintenance in this handover commit:
 - Vite dev server fixed to port 8770 (`strictPort`). Playwright still uses `vite preview` on 4173.
 - Playwright output directories added to `.gitignore`.
 
-Open items carried over: manual QA for pointer pane resizing, Notebook drag reorder, touch and screen readers (see the last `PROGRESS.md` entry); duplicated test directories `test/` and `tests/` (some file names overlap) could be consolidated later.
+Open items carried over: manual QA for pointer pane resizing, Notebook drag reorder, touch and screen readers.
+
+### Phase 1 (foundation) — completed 2026-12-15
+
+- rStats.js updated to 1.44.7; `test/` merged into `tests/`.
+- `App.vue` split by function: per-analysis modules in `src/analyses/<id>/` (run, format, Form) registered in `registry.js` / `forms.js`; feature composables in `src/composables/` (options, choices, Notebook, dataset editing, import, column summary, project files, examples); the results area in `src/components/AnalysisResultsPanels.vue`; inline UI copy in `src/i18n/app-copy.js`. Behaviour unchanged (npm test 342/342, Playwright 138/138 at each step).
+- Read `docs/ARCHITECTURE.md` for the structure and `docs/ADDING_AN_ANALYSIS.md` before adding an analysis. Details and the step log are in the latest `PROGRESS.md` entry.
+- Next: Phase 2 (usability) in `DEVELOPMENT_PLAN.md`; confirm screen changes with the user via screenshots.
 
 ## Product direction
 The goal is a multilingual browser-based statistical workbench and, importantly, a showcase for the full rStats.js capabilities. Prefer direct use of rStats.js public APIs, locale objects, formatted output, and plot-data functions. Avoid rebuilding library functionality in Studio unless there is a clear UX reason. Statistical correctness and transparent implementation status take precedence over the number of visible methods.
