@@ -58,7 +58,7 @@ function makeSection(record) {
   return {
     id: crypto.randomUUID(),
     sourceBlockId: record.id,
-    sourceUpdatedAt: record.updatedAt || null,
+    sourceUpdatedAt: record.updatedAt || record.createdAt || null,
     sourceDatasetRevision: record.inputRevision ?? record.datasetRevision ?? props.dataset.revision ?? null,
     title: record.title || record.label || record.section || 'Analysis',
     comment: record.comment || '',
@@ -110,7 +110,8 @@ function isSourceChanged(section) {
   const source = props.blocks.find((record) => record.id === section.sourceBlockId);
   if (!source) return true;
   const currentRevision = source.inputRevision ?? source.datasetRevision ?? null;
-  return Boolean((section.sourceUpdatedAt && source.updatedAt !== section.sourceUpdatedAt)
+  const currentTimestamp = source.updatedAt || source.createdAt || null;
+  return Boolean((section.sourceUpdatedAt && currentTimestamp !== section.sourceUpdatedAt)
     || (section.sourceDatasetRevision !== null && currentRevision !== null
       && section.sourceDatasetRevision !== currentRevision));
 }
