@@ -2790,3 +2790,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Added a Node unit test to verify locale/method coverage and a Playwright check for keyboard-expandable English/Japanese help. Tests remain unexecuted because Actions quota is exhausted.
 - Commits: `48772cc` (translations), `d889c30` (integration), `ba16106` (styles), `4c5d179` (E2E), `fd869a6` (unit test).
 - Other less common analysis methods still need tailored explanations; do not claim complete help coverage.
+
+
+## 2026-12-15 — worksheet-first Data workspace milestone (unverified)
+
+- Extended the worksheet-first three-pane frame to the Data view: left worksheet and column controls, central selected-column summary / all-column overview / chart builder, right selected-variable inspector. Analysis views retain worksheet / analysis / Notebook.
+- Hid the legacy desktop navigation sidebar in both Data and Analysis views; central navigation now includes Data, API Workbench, and category-grouped analyses. The mobile navigation remains a drawer.
+- At <=1180 px, the Data workspace stacks instead of compressing columns; the right inspector moves to the existing mobile presentation. The API Workbench keeps its dedicated sidebar layout.
+- Updated dashboard, home-entry, API Workbench and sustained-responsive E2E navigation to use the central menu. Static review found no remaining E2E analysis-method clicks against the hidden desktop sidebar. Tests have not been run.
+- Commits: `c44a464` (template), `cc74103` (layout), `002d56f` (dashboard assertions), `dee333f` (API nav), `ef57091`/`f79887a`/`1ff0b21`/`bba32d0` (dashboard navigation migration), `d133c9b`/`be81969`/`c987ca6`/`a7c7771` (other E2E updates).
