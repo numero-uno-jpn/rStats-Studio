@@ -71,6 +71,31 @@ test('analysis view uses worksheet, central analysis controls, and right Noteboo
   await expect(page.locator('.notebook-inspector')).toHaveClass(/notebook-open/);
 });
 
+test('Notebook report builder saves and reopens an independent report draft', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+
+  const notebook = page.locator('.notebook-inspector');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await notebook.locator('.notebook-report-button').click();
+  const dialog = page.getByRole('dialog', { name: 'Report builder' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel('Report title').fill('Primary outcome report');
+  await dialog.getByLabel('Introduction').fill('This report documents the primary outcome analysis.');
+  await expect(dialog.locator('.report-section-editor')).toHaveCount(1);
+  await dialog.locator('.report-section-title input').fill('Primary outcome summary');
+  await dialog.locator('.report-comment textarea').fill('Review this result in the clinical context.');
+  await dialog.getByRole('button', { name: 'Save report' }).click();
+
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
+  await notebook.locator('.notebook-report-button').click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByLabel('Report title')).toHaveValue('Primary outcome report');
+  await expect(dialog.locator('.report-section-title input')).toHaveValue('Primary outcome summary');
+});
+
 test('Notebook blocks can be reordered by dragging the dedicated handle', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await selectAnalysis(page, 'descriptives');
