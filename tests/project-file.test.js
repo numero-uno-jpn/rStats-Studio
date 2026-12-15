@@ -204,3 +204,16 @@ test('project report validation rejects duplicate ids and malformed source snaps
     reports: [{ id: 'report-2', title: 'Broken', sections: [{ id: 'section-2', sourceBlockId: 'block-2' }] }],
   }), /report section is malformed/);
 });
+
+test('project report version history is bounded and validated', () => {
+  const base = { id: 'report-versions', title: 'Versioned', sections: [] };
+  assert.doesNotThrow(() => createProjectSnapshot(dataset, [], {
+    reports: [{ ...base, versions: [{ savedAt: '2026-12-15T00:00:00.000Z', snapshot: { ...base } }] }],
+  }));
+  assert.throws(() => createProjectSnapshot(dataset, [], {
+    reports: [{ ...base, versions: [{ savedAt: 'now' }] }],
+  }), /version history is malformed/);
+  assert.throws(() => createProjectSnapshot(dataset, [], {
+    reports: [{ ...base, versions: Array.from({ length: 6 }, (_, index) => ({ savedAt: String(index), snapshot: { ...base } })) }],
+  }), /version history is malformed/);
+});
