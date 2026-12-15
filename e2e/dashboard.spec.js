@@ -135,7 +135,7 @@ test('Notebook blocks can be reordered by dragging the dedicated handle', async 
   const firstTitle = await titles.nth(0).innerText();
   const secondTitle = await titles.nth(1).innerText();
 
-  await blocks.nth(1).locator('.notebook-drag-handle').dragTo(blocks.nth(0));
+  await blocks.nth(1).locator('.notebook-drag-handle').dragTo(blocks.nth(0).locator('.notebook-drag-handle'));
   await expect(titles.first()).toHaveText(secondTitle);
   await expect(blocks.first()).toHaveClass(/active/);
   const orderControls = notebook.locator('.notebook-order-controls');
@@ -197,14 +197,16 @@ test('selected categorical columns render engine-derived frequency mini bars', a
 
   const worksheet = page.locator('.worksheet-host');
   await worksheet.getByText('Group', { exact: true }).first().click();
-  const categorical = page.locator('.column-mini-distribution.is-categorical');
-  await expect(categorical.locator('svg[role="img"]')).toHaveAttribute('aria-label', /Group/);
+  const groupItem = page.locator('.column-overview .column-overview-item').filter({ hasText: 'Treatment group' });
+  const categorical = groupItem.locator('.column-mini-distribution.is-categorical');
+  await expect(categorical.locator('svg[role="img"]')).toHaveAttribute('aria-label', /Treatment group/);
   await expect(categorical.locator('rect').first()).toBeVisible();
   await expect(categorical.locator('rect').first()).toHaveCSS('fill', 'rgb(38, 115, 184)');
 
   await worksheet.getByText('Score', { exact: true }).first().click();
-  const numeric = page.locator('.column-mini-distribution.is-numeric');
-  await expect(numeric.locator('svg[role="img"]')).toHaveAttribute('aria-label', /Score/);
+  const scoreItem = page.locator('.column-overview .column-overview-item').filter({ hasText: 'Outcome score' });
+  const numeric = scoreItem.locator('.column-mini-distribution.is-numeric');
+  await expect(numeric.locator('svg[role="img"]')).toHaveAttribute('aria-label', /Outcome score/);
   await expect(numeric.locator('rect').first()).toBeVisible();
 });
 
@@ -2126,6 +2128,7 @@ test('importing a new dataset replaces the workspace atomically and audits the r
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const notebook = page.locator('.notebook-inspector');
   await expectNotebookLatest(notebook);
+  await selectAnalysis(page, 'data');
   page.once('dialog', (alert) => alert.accept());
   await page.getByRole('button', { name: 'Save locally' }).click();
   const previous = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
@@ -3059,9 +3062,9 @@ test('mobile Notebook drawer manages focus and closes with Escape', async ({ pag
   await toggle.click();
   const notebook = page.locator('#research-notebook');
   await expect(notebook).toHaveClass(/notebook-open/);
-  await expect(notebook.locator('button').first()).toBeFocused();
+  await expect(notebook.locator('button:not([disabled])').first()).toBeFocused();
   await page.keyboard.press('Shift+Tab');
-  await expect(notebook.locator('button').last()).toBeFocused();
+  await expect(notebook.locator('button:not([disabled])').last()).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(notebook.locator('button').first()).toBeFocused();
   await page.keyboard.press('Escape');
@@ -3133,8 +3136,9 @@ test('data and analysis layouts remain within common responsive breakpoints', as
  
 test('numeric worksheet summary renders a histogram from rStats.js plot data', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  const mini = page.locator('.column-mini-distribution svg');
+  const scoreItem = page.locator('.column-overview .column-overview-item').filter({ hasText: 'Outcome score' });
+  const mini = scoreItem.locator('.column-mini-distribution.is-numeric svg');
   await expect(mini).toBeVisible({ timeout: 10000 });
-  await expect(mini).toHaveAttribute('aria-label', /Distribution of Score/);
+  await expect(mini).toHaveAttribute('aria-label', /Distribution of Outcome score/);
   await expect(mini.locator('rect')).not.toHaveCount(0);
 });
