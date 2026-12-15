@@ -29,8 +29,11 @@ test('dashboard renders three panes and initializes the worksheet', async ({ pag
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
   await page.goto('/rStats-Studio/');
-  await expect(page.locator('.sidebar')).toBeVisible();
+  await expect(page.locator('.app-frame')).toHaveClass(/app-frame-data/);
+  await expect(page.locator('.sidebar')).toBeHidden();
   await expect(page.locator('.main-column')).toBeVisible();
+  await expect(page.locator('.analysis-top-nav')).toBeVisible();
+  await expect(page.locator('.worksheet-shell')).toBeVisible();
   await expect(page.locator('.inspector')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Data worksheet');
   await page.waitForFunction(() => {
