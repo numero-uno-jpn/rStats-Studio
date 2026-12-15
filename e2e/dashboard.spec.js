@@ -41,6 +41,26 @@ test('dashboard renders three panes and initializes the worksheet', async ({ pag
 });
 
 
+test('selected categorical columns render engine-derived frequency mini bars', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.waitForFunction(() => {
+    const host = document.querySelector('.worksheet-host');
+    return !!host && host.children.length > 0;
+  });
+
+  const worksheet = page.locator('.worksheet-host');
+  await worksheet.getByText('Group', { exact: true }).first().click();
+  const categorical = page.locator('.column-mini-distribution.is-categorical');
+  await expect(categorical.locator('svg[role="img"]')).toHaveAttribute('aria-label', /Group/);
+  await expect(categorical.locator('rect').first()).toBeVisible();
+  await expect(categorical.locator('rect').first()).toHaveCSS('fill', 'rgb(38, 115, 184)');
+
+  await worksheet.getByText('Score', { exact: true }).first().click();
+  const numeric = page.locator('.column-mini-distribution.is-numeric');
+  await expect(numeric.locator('svg[role="img"]')).toHaveAttribute('aria-label', /Score/);
+  await expect(numeric.locator('rect').first()).toBeVisible();
+});
+
 test('data workspace exports UTF-8 CSV and TSV downloads', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
