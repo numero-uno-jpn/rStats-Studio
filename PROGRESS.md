@@ -2827,3 +2827,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Added independent collapse/restore controls for the worksheet and right inspector/Notebook pane on desktop. At <=1180 px, the layout stacks and desktop splitters/toggles are hidden.
 - Added E2E coverage for keyboard resizing and collapse/restore. Tests remain unexecuted.
 - Commits: `9985802` (splitter styles), `9b7382f` (pointer focus), `999ffac` (keyboard resize test), `2f1e211` (collapse controls), `9a2813f`/`ed404a8` (collapse styles), `abce9c8` (collapse test).
+
+
+## 2026-12-15 — CI baseline review (no rerun)
+
+- Reviewed the last available Actions run (run 49428552961, head `529adfc`). Its Node unit suite and production build passed; browser smoke tests failed because multiple tests still targeted the removed `#locale-select` control and legacy sidebar navigation. The run eventually hit the 900-second suite timeout.
+- The current branch has migrated those E2E flows to the Settings locale control and central workspace navigation, but no workflow run exists for current head `fcedef3` at the time of review. Subsequent pane/report changes also remain unexecuted.
+- Do not interpret the prior green unit/build steps as validation of the current branch. A full CI run is still required when Actions quota is available.
