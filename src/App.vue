@@ -1719,24 +1719,26 @@ function applyPaneSize(side, value) {
   paneSizes.value = { ...paneSizes.value, [side]: Math.max(limits[0], Math.min(limits[1], Math.round(value))) };
 }
 function movePaneResize(event) {
-  if (!paneDrag) return;
+  if (!paneDrag || event.pointerId !== paneDrag.pointerId) return;
   const delta = event.clientX - paneDrag.startX;
   applyPaneSize(paneDrag.side, paneDrag.startValue + (paneDrag.side === 'left' ? delta : -delta));
 }
-function stopPaneResize() {
+function stopPaneResize(event) {
+  if (paneDrag && event.pointerId !== paneDrag.pointerId) return;
   paneDrag = null;
-  window.removeEventListener('pointermove', movePaneResize);
-  window.removeEventListener('pointerup', stopPaneResize);
-  window.removeEventListener('pointercancel', stopPaneResize);
+  document.removeEventListener('pointermove', movePaneResize, true);
+  document.removeEventListener('pointerup', stopPaneResize, true);
+  document.removeEventListener('pointercancel', stopPaneResize, true);
 }
 function startPaneResize(side, event) {
   if (event.button !== 0) return;
-  paneDrag = { side, startX: event.clientX, startValue: paneSizes.value[side] };
-  try { event.currentTarget?.setPointerCapture?.(event.pointerId); } catch { /* The window listeners remain the fallback. */ }
+  paneDrag = { side, pointerId: event.pointerId, startX: event.clientX, startValue: paneSizes.value[side] };
   event.currentTarget?.focus?.();
-  window.addEventListener('pointermove', movePaneResize);
-  window.addEventListener('pointerup', stopPaneResize);
-  window.addEventListener('pointercancel', stopPaneResize);
+  // Capture-phase document listeners continue tracking even when the pointer leaves
+  // the narrow separator or the browser retargets events during pointer capture.
+  document.addEventListener('pointermove', movePaneResize, true);
+  document.addEventListener('pointerup', stopPaneResize, true);
+  document.addEventListener('pointercancel', stopPaneResize, true);
   event.preventDefault();
 }
 function resizePaneWithKeyboard(side, event) {
@@ -4342,13 +4344,32 @@ function moveNotebookBlock(record, direction) {
   recordNotebookOrderChange();
   analysisHistory.value = next;
 }
+let notebookDragOrderRecorded = false;
 function startNotebookBlockDrag(record, event) {
   if (!record) return;
   draggedNotebookBlockId.value = record.id;
   dragOverNotebookBlockId.value = null;
+  notebookDragOrderRecorded = false;
   if (event.dataTransfer) {
     event.dataTransfer.effectAllowed = 'move';
     event.dataTransfer.setData('text/plain', record.id);
+  }
+}
+function reorderNotebookBlockOnDragEnter(target) {
+  const draggedId = draggedNotebookBlockId.value;
+  if (!draggedId || !target || draggedId === target.id || dragOverNotebookBlockId.value === target.id) return;
+  dragOverNotebookBlockId.value = target.id;
+  let from = analysisHistory.value.findIndex((item) => item.id === draggedId);
+  const to = analysisHistory.value.findIndex((item) => item.id === target.id);
+  if (from < 0 || to < 0 || from === to) return;
+  if (!notebookDragOrderRecorded) {
+    recordNotebookOrderChange();
+    notebookDragOrderRecorded = true;
+  }
+  const direction = from < to ? 1 : -1;
+  while (from !== to) {
+    analysisHistory.value = moveBlock(analysisHistory.value, draggedId, direction);
+    from += direction;
   }
 }
 function dropNotebookBlock(target, event) {
@@ -4358,9 +4379,9 @@ function dropNotebookBlock(target, event) {
   if (!draggedId || !target || draggedId === target.id) return;
   let from = analysisHistory.value.findIndex((item) => item.id === draggedId);
   const to = analysisHistory.value.findIndex((item) => item.id === target.id);
-  if (from < 0 || to < 0) return;
+  if (from < 0 || to < 0 || from === to) return;
   const direction = from < to ? 1 : -1;
-  recordNotebookOrderChange();
+  if (!notebookDragOrderRecorded) recordNotebookOrderChange();
   while (from !== to) {
     analysisHistory.value = moveBlock(analysisHistory.value, draggedId, direction);
     from += direction;
@@ -4372,6 +4393,7 @@ function endNotebookBlockDrag() {
   if (!draggedId) return;
   requestAnimationFrame(() => {
     if (draggedNotebookBlockId.value === draggedId) draggedNotebookBlockId.value = null;
+    notebookDragOrderRecorded = false;
   });
 }
 function rerunNotebookBlock(record = analysisResult.value) {
@@ -5712,7 +5734,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <div class="notebook-count">{{ analysisHistory.length }} {{ notebookCopy.count }}</div>
     <div v-if="!analysisHistory.length" class="notebook-empty">{{ notebookCopy.empty }}</div>
     <div v-else class="notebook-block-list" :aria-label="notebookCopy.heading + ' blocks'">
-      <div v-for="(record,index) in analysisHistory" :key="record.id" class="notebook-block" :class="{active:analysisResult?.id===record.id,'drop-target':dragOverNotebookBlockId===record.id}" @dragover.prevent="dragOverNotebookBlockId=record.id" @drop.stop.prevent="dropNotebookBlock(record,$event)">
+      <div v-for="(record,index) in analysisHistory" :key="record.id" class="notebook-block" :class="{active:analysisResult?.id===record.id,'drop-target':dragOverNotebookBlockId===record.id}" @dragenter.prevent="reorderNotebookBlockOnDragEnter(record)" @dragover.prevent="dragOverNotebookBlockId=record.id" @drop.stop.prevent="dropNotebookBlock(record,$event)">
         <button type="button" class="notebook-drag-handle" draggable="true" :aria-label="notebookCopy.drag" :title="notebookCopy.drag" @dragstart.stop="startNotebookBlockDrag(record,$event)" @dragend="endNotebookBlockDrag">⠿</button>
         <button class="notebook-block-open" @click="openHistory(record)">
           <strong>{{ record.title || record.label }}</strong>

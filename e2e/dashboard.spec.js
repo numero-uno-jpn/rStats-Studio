@@ -2145,7 +2145,7 @@ test('importing a new dataset replaces the workspace atomically and audits the r
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('3 rows');
-  await expect(dialog).toContainText('3 variables');
+  await expect(dialog).toContainText(/3 variables/i);
   await dialog.getByRole('button', { name: 'Import data' }).click();
   await expect(dialog).toBeHidden();
 

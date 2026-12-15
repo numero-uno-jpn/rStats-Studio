@@ -2875,3 +2875,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 
 - CI status check for report snapshot implementation head `f520d8f`: push run `49444479955` was cancelled before the build job setup; PR run `49444488796` completed checkout/setup-node but was cancelled during `npm install`. Node tests, API metadata check, build, Playwright, and Pages steps did not execute. This is not a pass or a code failure diagnosis. Do not retry until the reason/quota situation is understood and a consolidated run is justified.
+
+
+## 2026-12-15 — pointer separator / Notebook drag regression fixes
+
+- CI run `49451335319` completed with Node tests and production build passing; Playwright reported 134/137 passing. Remaining failures were isolated to Notebook drag reorder, pointer resizing of the right pane, and a case-sensitive E2E text assertion (`3 Variables` in UI vs `3 variables` in test).
+- Notebook reordering now responds on `dragenter` as well as final `drop`, moving the dragged block toward the hovered target and recording one Undo checkpoint for the entire drag. This avoids relying exclusively on a final drop event after browser drag-end ordering; block payloads remain unchanged.
+- Pane resizing now tracks the active pointer ID with capture-phase `document` listeners, so movement continues when the pointer leaves the narrow separator or is retargeted. Keyboard resizing and persisted widths are unchanged.
+- Import acceptance assertion is case-insensitive; application copy remains unchanged.
+- These fixes are not yet CI-verified. Next: run the full workflow, inspect all failures and deployment, then update this plan only for validated milestones.

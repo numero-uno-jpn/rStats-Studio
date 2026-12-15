@@ -3034,3 +3034,13 @@ Latest implementation commit: `3796d89149aacaf634db8cc55236b68af75fb203` (before
 
 
 - CI follow-up for head `f520d8f10004d3088dc9d0aa8cd8260542ba07d9`: push run `49444479955` cancelled before build setup; PR run `49444488796` cancelled during `npm install`. All tests/build/Playwright/Pages stages were skipped. Treat the work as unverified; no failure in application tests was observed because they never started.
+
+
+## 2026-12-15 handoff — current implementation checkpoint
+
+- Branch: `work/vue3-dashboard-foundation`; PR #1 remains Draft/open/unmerged. Do not modify `main`, merge the PR, or edit rStats.js.
+- Last verified CI head before this work: `707f44f502d6e1ace595a41cdcb4212e3653f891`; run `49451335319` completed Node tests/build successfully but 134/137 Playwright tests passed.
+- Three failures were diagnosed: Notebook drag reorder did not change order; right pane pointer resize remained at keyboard-set width; import test expected lowercase `variables` while UI rendered capitalized `Variables`.
+- Unverified fix in working tree: drag-enter-driven reorder with a single Undo checkpoint; pointer-ID-aware capture-phase document listeners for pane resize; case-insensitive import assertion.
+- Latest progress and exact next actions are recorded in `PROGRESS.md` and `docs/NEXT_WORK_PLAN.ja.md`. Run CI on the new head; do not claim E2E success or Pages deployment until confirmed.
+- Statistical calculations remain delegated to pinned rStats.js 1.44.0. No changes to rStats.js.

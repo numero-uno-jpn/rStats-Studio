@@ -956,3 +956,10 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 
 
 - CI確認：実装HEAD `f520d8f` のpush run `49444479955` はbuild setup前にcancelled。PR run `49444488796` はcheckout/setup-node成功後、npm install中にcancelled。Node test/API check/build/Playwright/Pagesは未実行。成功扱いにもコード失敗扱いにもせず、原因を確認できるまで再実行しない。
+
+
+## 2026-12-15 CI follow-up — remaining three browser regressions
+
+- Push run `49451335319`: Node tests/build passed; Playwright 134/137 passed. Failures: Notebook drag order, right pane pointer resize, and import preview assertion capitalization. Phase 7 remains open; deployment not verified.
+- Current patch (not yet validated): dragenter moves the dragged Notebook block toward its hovered target and records only one order-history checkpoint; pane pointer tracking uses pointer-ID-aware capture-phase document listeners; import preview E2E accepts locale-independent capitalization.
+- Next gate: full Node tests + build + all Playwright tests on the new branch head, then verify Pages artifact/deployment and live preview. Do not mark Phase 7 complete until all are green.
