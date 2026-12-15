@@ -151,3 +151,56 @@ test('project round-trip preserves value-free v2 audit events alongside legacy v
   assert.equal(restored.datasetAudit[1].valuePolicy, 'metadata-only');
   assert.equal(JSON.stringify(restored.datasetAudit[1]).includes('42'), false);
 });
+
+
+test('project round-trip preserves independent report drafts and immutable Notebook block snapshots', () => {
+  const reports = [{
+    id: 'report-1',
+    title: 'Primary outcome report',
+    subtitle: 'Exploratory analysis',
+    author: 'Research team',
+    createdAt: '2026-12-15T00:00:00.000Z',
+    updatedAt: '2026-12-15T00:10:00.000Z',
+    dataset: { id: dataset.id, revision: 7, name: dataset.name, rows: 2, variables: 1 },
+    includeDatasetSummary: true,
+    includeToc: true,
+    sections: [{
+      id: 'section-1',
+      sourceBlockId: 'analysis-1',
+      sourceUpdatedAt: '2026-12-15T00:01:00.000Z',
+      sourceDatasetRevision: 7,
+      title: 'Age summary',
+      comment: 'Review the distribution.',
+      included: true,
+      includeResult: true,
+      includeComment: true,
+      includeOptions: true,
+      includeProvenance: true,
+      snapshot: { id: 'analysis-1', result: { formatted: 'Mean = 42' }, options: { method: 'descriptives' } },
+    }],
+  }];
+  const snapshot = createProjectSnapshot(dataset, [{ id: 'analysis-1' }], { reports });
+  const restored = parseProjectSnapshot(snapshot);
+  assert.deepEqual(restored.reports, reports);
+  restored.reports[0].sections[0].snapshot.result.formatted = 'changed';
+  assert.equal(reports[0].sections[0].snapshot.result.formatted, 'Mean = 42');
+});
+
+test('older project envelopes without optional reports remain backward compatible', () => {
+  const snapshot = createProjectSnapshot(dataset, []);
+  delete snapshot.reports;
+  delete snapshot.integrity;
+  const restored = parseProjectSnapshot(snapshot);
+  assert.deepEqual(restored.reports, []);
+});
+
+test('project report validation rejects duplicate ids and malformed source snapshots', () => {
+  const valid = {
+    id: 'report-1', title: 'Report',
+    sections: [{ id: 'section-1', sourceBlockId: 'block-1', snapshot: { id: 'block-1' } }],
+  };
+  assert.throws(() => createProjectSnapshot(dataset, [], { reports: [valid, valid] }), /ids must be unique/);
+  assert.throws(() => createProjectSnapshot(dataset, [], {
+    reports: [{ id: 'report-2', title: 'Broken', sections: [{ id: 'section-2', sourceBlockId: 'block-2' }] }],
+  }), /report section is malformed/);
+});
