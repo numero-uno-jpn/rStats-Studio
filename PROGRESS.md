@@ -2799,3 +2799,14 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - At <=1180 px, the Data workspace stacks instead of compressing columns; the right inspector moves to the existing mobile presentation. The API Workbench keeps its dedicated sidebar layout.
 - Updated dashboard, home-entry, API Workbench and sustained-responsive E2E navigation to use the central menu. Static review found no remaining E2E analysis-method clicks against the hidden desktop sidebar. Tests have not been run.
 - Commits: `c44a464` (template), `cc74103` (layout), `002d56f` (dashboard assertions), `dee333f` (API nav), `ef57091`/`f79887a`/`1ff0b21`/`bba32d0` (dashboard navigation migration), `d133c9b`/`be81969`/`c987ca6`/`a7c7771` (other E2E updates).
+
+
+## 2026-12-15 — independent Notebook report composition milestone (partially complete, unverified)
+
+- Added a Report Builder opened from the Notebook pane. A report is an independent document with title, subtitle, author, introduction, dataset summary, table of contents, selectable/reorderable analysis sections, per-section title/commentary, and include-result/options/provenance controls.
+- Each report section stores a compact snapshot of its source Notebook block (formatted output, options, engine/version, dataset revision and timestamps) plus a stable source block ID. It does not duplicate raw dataset rows. If the source block changes or disappears, the editor flags the snapshot and offers refresh; refreshing is explicit.
+- Added bounded project-file report validation and an optional `reports` field. Older project envelopes without reports remain accepted; new reports round-trip through project export/import and local save. Report save writes the current project to local storage.
+- Added print-ready HTML export with escaping, print CSS, cover information, optional dataset summary/TOC, selected sections, comments, options and provenance. The export clearly states that plot objects remain in the Notebook and are not embedded in HTML yet.
+- Added unit tests for report snapshot round-trip/validation and HTML escaping/localized result text, plus E2E coverage for save/reopen through local project persistence. Tests/build/CI remain unexecuted because Actions quota is exhausted.
+- Commits: `193005d` (compact source snapshots), `69bceb8` (App integration/local save), `d382f81`/`848a35c` (E2E), `9dd95f4` (revision tracking), plus report UI/export/project schema commits.
+- Remaining: embed charts/plots in report output, add report deletion/version history and final print accessibility review. Do not claim report output is a full visual reproduction of every Notebook chart.
