@@ -4422,6 +4422,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <label class="analysis-top-search"><span class="sr-only">{{ t('searchAnalyses') }}</span><input v-model="analysisSearch" type="search" :placeholder="t('searchAnalyses')" /></label>
       <label class="analysis-top-select"><span>{{ t('analyses') }}</span><select :value="section" @change="navigate($event.target.value)">
         <option value="data">{{ t('data') }}</option>
+        <option value="api-lab">{{ t('apiLab') }}</option>
         <optgroup v-for="group in visibleAnalysisGroups" :key="group.id" :label="group.label">
           <option v-for="item in group.methods" :key="item.id" :value="item.id">{{ t(item.id) }}</option>
         </optgroup>
