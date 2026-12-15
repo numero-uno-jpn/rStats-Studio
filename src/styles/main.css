@@ -334,4 +334,6 @@
 .column-mini-distribution svg{display:block;width:100%;height:100%;overflow:visible}
 .column-mini-distribution line{stroke:#7b9b8a;stroke-width:.8}
 .column-mini-distribution rect{fill:#25845d}
+.column-mini-distribution.is-categorical rect{fill:#2673b8}
+.column-mini-distribution.is-categorical line{stroke:#7898b6}
 .column-mini-distribution-message{font-size:9px;color:#687789}
