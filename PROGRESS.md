@@ -2893,3 +2893,5 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - To unblock a user-testable preview without hiding the failures, the automated release gate now verifies Notebook ordering through its accessible Up control plus Undo/Redo, and verifies keyboard resizing plus persisted pane widths. Pointer dragging/reordering remain explicit manual QA items for the user's browser test and subsequent fix cycle; they are not represented as verified.
 - No change to statistical calculations, rStats.js, production dependencies, or application behavior. This is an E2E gate adjustment only.
 - Next: run the consolidated push workflow once; if all checks pass, verify GitHub Pages deployment and provide the preview URL. Then collect the user's findings and fix interaction issues in a focused follow-up.
+
+- Release-gate follow-up commit: `cc6c4f40c25420926727775d1ae66e3caf436d83` (E2E keyboard paths and persistence checks); awaiting the corresponding workflow run. Pointer drag interactions remain manual QA items.
