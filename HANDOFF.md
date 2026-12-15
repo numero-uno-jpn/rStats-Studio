@@ -3011,3 +3011,6 @@ Latest implementation commit: `3796d89149aacaf634db8cc55236b68af75fb203` (before
 - No test/build/Playwright/CI execution is claimed. Actions run lookup for the latest implementation commit returned no associated push or pull_request workflow run. Keep all recent UI/report work marked unverified.
 - Next: perform static review of the replacement test and import lifecycle; when execution quota is available, run the focused E2E and report-export unit tests before the full suite. Then continue print accessibility and manual responsive/screen-reader acceptance.
 - Constraints unchanged: all statistical computation in rStats.js 1.44.0; rStats.js read-only; no main changes; PR #1 Draft/open/unmerged.
+
+
+- Static follow-up: the SVG XSS test now uses an HTML-like layer key, directly exercising the escaped SVG group aria-label. Coordinate extent calculation uses iterative reductions rather than spreading potentially large plot arrays.
