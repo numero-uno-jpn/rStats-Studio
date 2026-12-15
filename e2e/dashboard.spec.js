@@ -2876,3 +2876,12 @@ test('data and analysis layouts remain within common responsive breakpoints', as
     await assertNoPageOverflow('analysis view at ' + width + 'px');
   }
 });
+
+ 
+test('numeric worksheet summary renders a histogram from rStats.js plot data', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const mini = page.locator('.column-mini-distribution svg');
+  await expect(mini).toBeVisible({ timeout: 10000 });
+  await expect(mini).toHaveAttribute('aria-label', /Distribution of Score/);
+  await expect(mini.locator('rect')).not.toHaveCount(0);
+});
