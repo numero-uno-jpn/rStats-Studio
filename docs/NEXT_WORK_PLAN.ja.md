@@ -869,3 +869,12 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - [x] locale/手法の網羅性を確認するNodeテストと、英語／日本語の表示・展開E2Eを追加。
 - [ ] その他の専門手法と個別オプションの説明を補完。
 - [ ] CI/Playwright実行。
+
+
+## 2026-12-15 追加進捗 — Data画面の3ペイン化
+
+- [x] Data画面も左ワークシート／中央サマリー・全列概要・Chart Builder／右変数Inspectorの3ペイン構造へ変更。
+- [x] Data/Analysis画面の中央ナビゲーションにData・API Workbench・カテゴリ別解析を集約。
+- [x] デスクトップの旧サイドバーを非表示にし、モバイルではドロワーとして維持。API Workbenchは従来の専用レイアウトを維持。
+- [x] 主要E2Eの画面遷移を中央メニューに合わせて更新。
+- [ ] CI/Playwright実行による確認。
