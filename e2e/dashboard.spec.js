@@ -2147,7 +2147,9 @@ test('importing a new dataset replaces the workspace atomically and audits the r
   await expect(dialog).toBeHidden();
 
   await expect(page.locator('.workspace-card')).toContainText('3 rows');
+  await selectAnalysis(page, 'descriptives');
   await expect(notebook.locator('.notebook-stale')).toHaveCount(1);
+  await selectAnalysis(page, 'data');
   page.once('dialog', (alert) => alert.accept());
   await page.getByRole('button', { name: 'Save locally' }).click();
   const current = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
