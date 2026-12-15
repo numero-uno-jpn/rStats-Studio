@@ -930,3 +930,6 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - 既存のworksheet部分編集・Undo/Redoテストを補完する全置換専用テストである。
 - `e2e/dashboard.spec.js`、実装commit `3796d89`。テスト/build/Playwright/CIは未実行であり、検証済み扱いにしない。
 - 次はテストとimport lifecycleの静的監査、実行可能になった段階で対象E2E・report-export unit test・統合CIを実行する。Phase 7は未完了。
+
+
+- 追加静的監査：SVGのXSSテストは未使用のpoint labelではなくlayer keyにHTML風文字列を設定し、実際に描画されるaria-labelのescapeを検証する形へ修正。大量点数での引数stack超過を避けるためextent計算をreduce方式に変更。
