@@ -471,6 +471,7 @@ const importUserNa = computed(() => parsedImportOptions.value.statistical?.userN
 
 const selectedSummary = ref(null);
 const selectedNormality = ref(null);
+const selectedFrequencySummary = ref(null);
 const selectedRowRange = ref(null);
 const summaryStatus = ref('idle');
 const analysisOptionRefs = {
@@ -1352,9 +1353,13 @@ function onWorksheetRange(range) { selectedRowRange.value = range; }
 async function refreshSelectedSummary() {
   const request = ++summaryRequest;
   const variable = selectedVariable.value;
-  if (!variable || !['number', 'integer'].includes(variable.type) || variable.role !== 'continuous') {
+  const isContinuous = variable && ['number', 'integer'].includes(variable.type) && variable.role === 'continuous';
+  const isCategorical = variable && variable.role !== 'id'
+    && (['nominal', 'ordinal'].includes(variable.role) || ['factor', 'text'].includes(variable.type));
+  if (!isContinuous && !isCategorical) {
     selectedSummary.value = null;
     selectedNormality.value = null;
+    selectedFrequencySummary.value = null;
     summaryStatus.value = 'idle';
     return;
   }
@@ -1366,26 +1371,25 @@ async function refreshSelectedSummary() {
       ? dataset.value.rows.slice(selectedRowRange.value.startRow, selectedRowRange.value.endRow + 1)
       : dataset.value.rows;
     const values = rows.map((row) => row[variable.name]);
-    selectedSummary.value = summarize(values, api.core);
-    selectedNormality.value = runNormalitySuite(values, api.tests);
+    if (isContinuous) {
+      selectedSummary.value = summarize(values, api.core);
+      selectedNormality.value = runNormalitySuite(values, api.tests);
+      selectedFrequencySummary.value = null;
+    } else {
+      selectedSummary.value = null;
+      selectedNormality.value = null;
+      selectedFrequencySummary.value = buildFrequencyTable(values, api.core.table);
+    }
     summaryStatus.value = 'ready';
   } catch (error) {
     if (request !== summaryRequest) return;
     selectedSummary.value = null;
     selectedNormality.value = null;
+    selectedFrequencySummary.value = null;
     summaryStatus.value = 'error';
   }
 }
 watch(() => [dataset.value.revision, selectedVariableId.value, selectedRowRange.value?.startRow, selectedRowRange.value?.endRow], refreshSelectedSummary);
-const selectedFrequencySummary = computed(() => {
-  const variable = selectedVariable.value;
-  if (!variable || ['number', 'integer'].includes(variable.type)) return null;
-  const rows = selectedRowRange.value
-    ? dataset.value.rows.slice(selectedRowRange.value.startRow, selectedRowRange.value.endRow + 1)
-    : dataset.value.rows;
-  const values = rows.map((row) => row[variable.name]);
-  return buildFrequencyTable(values);
-});
 function addRow() {
   worksheetRef.value?.insertRow();
 }
@@ -4410,7 +4414,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <div class="card-toolbar"><div><strong>{{ dataset.name }}</strong><span>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</span></div><button class="text-button" @click="addVariable">＋ {{ t('addColumn') }}</button></div>
         <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder"/>
         <div v-if="selectedVariable" class="worksheet-stat-summary">
-          <div class="worksheet-stat-heading"><strong>{{ selectedVariable.label || selectedVariable.name }}</strong><span>{{ t('columnSummary') }}</span><ColumnMiniDistribution v-if="['number','integer'].includes(selectedVariable.type)" :values="selectedVariableValues" :locale="locale" :label="selectedVariable.label || selectedVariable.name" /></div>
+          <div class="worksheet-stat-heading"><strong>{{ selectedVariable.label || selectedVariable.name }}</strong><span>{{ t('columnSummary') }}</span><ColumnMiniDistribution v-if="['number','integer'].includes(selectedVariable.type) && selectedVariable.role==='continuous'" :values="selectedVariableValues" :locale="locale" :label="selectedVariable.label || selectedVariable.name" /></div>
           <p v-if="selectedRowRange" class="worksheet-selection-meta">{{ t('selectedRows') }} {{ selectedRowRange.endRow - selectedRowRange.startRow + 1 }}</p>
           <div v-if="summaryStatus==='loading'" class="worksheet-stat-loading">{{ t('calculating') }}</div>
           <div v-else-if="selectedSummary" class="worksheet-stat-grid">

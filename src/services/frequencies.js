@@ -1,19 +1,35 @@
-export function buildFrequencyTable(values) {
-  const counts = new Map();
-  let missing = 0;
-  values.forEach((value, index) => {
-    if (value === null || value === undefined || value === '') {
-      missing += 1;
-      return;
-    }
+// Encode labels as integer codes (a data representation step only), then delegate all counts
+// to rStats.js table(). This module must not implement frequency statistics itself.
+export function buildFrequencyTable(values, table) {
+  if (typeof table !== 'function') throw new TypeError('rStats.js table() is required for categorical summaries.');
+  const levels = [];
+  const codesByKey = new Map();
+  const codes = values.map((value) => {
+    if (value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value))) return NaN;
     const key = typeof value + ':' + String(value);
-    const current = counts.get(key);
-    if (current) current.count += 1;
-    else counts.set(key, { level: String(value), count: 1, firstIndex: index });
+    let code = codesByKey.get(key);
+    if (code === undefined) {
+      code = levels.length + 1;
+      codesByKey.set(key, code);
+      levels.push(String(value));
+    }
+    return code;
   });
-  const n = values.length - missing;
-  const rows = [...counts.values()]
-    .sort((a, b) => b.count - a.count || a.firstIndex - b.firstIndex)
-    .map(({ level, count }) => ({ level, count, percent: n ? (count / n) * 100 : null }));
+  const result = table(codes, { useNA: 'always' });
+  const rows = [];
+  let missing = 0;
+  for (let index = 0; index < result.values.length; index += 1) {
+    const code = result.values[index];
+    const count = result.counts[index];
+    if (Number.isNaN(code)) {
+      missing = count;
+      continue;
+    }
+    const level = levels[code - 1];
+    if (level === undefined) continue;
+    rows.push({ level, count, percent: null });
+  }
+  const n = rows.reduce((total, row) => total + row.count, 0);
+  for (const row of rows) row.percent = n ? (row.count / n) * 100 : null;
   return { n, missing, rows };
 }
