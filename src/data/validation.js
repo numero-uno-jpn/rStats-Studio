@@ -1,3 +1,5 @@
+import { isUserMissing } from '../services/data-definitions.js';
+
 const validTypes = new Set(['number', 'integer', 'factor', 'text']);
 const validRoles = new Set(['id', 'nominal', 'ordinal', 'continuous']);
 
@@ -16,9 +18,14 @@ export function validateDataset(dataset) {
     if (!validTypes.has(variable.type)) errors.push('Unsupported data type for variable ' + variable.name + '.');
     if (!validRoles.has(variable.role)) errors.push('Unsupported measurement level for variable ' + variable.name + '.');
     if (variable.role === 'continuous' && !['number', 'integer'].includes(variable.type)) errors.push('Continuous variables must use a numeric data type: ' + variable.name + '.');
+    // Data definitions (services/data-definitions.js).
+    if (variable.missingCodes !== undefined && (!Array.isArray(variable.missingCodes) || variable.missingCodes.some((code) => typeof code !== 'string'))) errors.push('Missing codes must be a list of text values: ' + variable.name + '.');
+    if (variable.missingRange !== undefined && variable.missingRange !== null && !(Number.isFinite(Number(variable.missingRange.low)) && Number.isFinite(Number(variable.missingRange.high)) && Number(variable.missingRange.low) <= Number(variable.missingRange.high))) errors.push('Missing range must have numeric low <= high: ' + variable.name + '.');
+    if (variable.levels !== undefined && (!Array.isArray(variable.levels) || new Set(variable.levels.map(String)).size !== variable.levels.length)) errors.push('Levels must be a list of distinct values: ' + variable.name + '.');
     variableIds.add(variable.id);
     variableNames.add(variable.name);
   }
+  if (dataset.rowFilter !== undefined && dataset.rowFilter !== null && typeof dataset.rowFilter.expression !== 'string') errors.push('The row filter must have a text expression.');
   const rowIds = new Set();
   dataset.rows.forEach((row, rowIndex) => {
     if (!row || typeof row !== 'object') {
@@ -29,7 +36,7 @@ export function validateDataset(dataset) {
     rowIds.add(row.__rowId);
     for (const variable of dataset.variables) {
       const value = row[variable.name];
-      if (value === null || value === undefined || value === '') continue;
+      if (value === null || value === undefined || value === '' || isUserMissing(variable, value)) continue;
       if (['number', 'integer'].includes(variable.type)) {
         if (!Number.isFinite(Number(value))) errors.push('Non-numeric value in ' + variable.name + ', row ' + (rowIndex + 1) + '.');
         else if (variable.type === 'integer' && !Number.isInteger(Number(value))) errors.push('Non-integer value in ' + variable.name + ', row ' + (rowIndex + 1) + '.');
