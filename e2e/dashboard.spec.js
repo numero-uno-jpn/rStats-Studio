@@ -97,6 +97,7 @@ test('Notebook report builder saves and reopens an independent report draft', as
 
   await dialog.locator('.report-builder-header').getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toBeHidden();
+  await expect(notebook.locator('.notebook-report-button')).toBeFocused();
   await page.reload();
   await selectAnalysis(page, 'descriptives');
   const restoredNotebook = page.locator('.notebook-inspector');
