@@ -4431,7 +4431,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <button v-if="!isDataView && section!=='api-lab'" ref="notebookMobileToggleRef" type="button" class="notebook-mobile-toggle" aria-controls="research-notebook" :aria-expanded="notebookOpen" @click="notebookOpen ? closeNotebookPanel(true) : openNotebookPanel()">{{ notebookCopy.heading }}</button>
       </div>
     </header>
-    <nav v-if="section!=='api-lab'" class="analysis-top-nav" :aria-label="t('analyses')">
+    <nav v-if="section!=='api-lab'" class="analysis-top-nav" :aria-label="t('workspace')">
       <label class="analysis-top-search"><span class="sr-only">{{ t('searchAnalyses') }}</span><input v-model="analysisSearch" type="search" :placeholder="t('searchAnalyses')" /></label>
       <label class="analysis-top-select"><span>{{ t('analyses') }}</span><select id="analysis-top-select" :value="section" @change="navigate($event.target.value)">
         <option value="data">{{ t('data') }}</option>
@@ -4504,7 +4504,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       </div>
     </div>
     <section v-if="isDataView" class="content-grid">
-      <div class="workspace-card">
+      <div class="workspace-card" role="region" :aria-label="t('dataTitle')">
         <div class="card-toolbar"><div><strong>{{ dataset.name }}</strong><span>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</span></div><button class="text-button" @click="addVariable">＋ {{ t('addColumn') }}</button></div>
         <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder"/>
         <div v-if="selectedVariable" class="worksheet-stat-summary">
@@ -4546,7 +4546,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       </div>
     </section>
     <ApiWorkbench v-else-if="section==='api-lab'" :dataset="dataset" :locale="locale" />
-    <section v-else class="analysis-layout">
+    <section v-else class="analysis-layout" :aria-label="t('analyses')">
       <aside class="analysis-worksheet-pane" :aria-label="t('dataTitle')">
         <div class="analysis-worksheet-heading"><div><span class="eyebrow">{{ t('workspace') }}</span><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><button type="button" class="text-button" @click="addRow">＋ {{ t('addRow') }}</button></div>
         <Worksheet :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder"/>
@@ -5687,7 +5687,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     </section>
     <div class="inspector-bottom"><div class="privacy-dot"></div><p>{{ t('privacy') }}</p></div>
   </aside>
-  <aside v-if="isDataView" class="inspector" :aria-hidden="settingsOpen ? 'true' : undefined" :inert="settingsOpen">
+  <aside v-if="isDataView" class="inspector" :aria-label="t('selectedVariable')" :aria-hidden="settingsOpen ? 'true' : undefined" :inert="settingsOpen">
     <div class="inspector-heading"><span class="eyebrow">{{ t('inspector') }}</span><h2>{{ t('selectedVariable') }}</h2></div>
     <template v-if="selectedVariable">
       <div class="variable-symbol">ƒ</div>
