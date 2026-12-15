@@ -330,7 +330,7 @@
 
 /* Engine-derived mini histogram in the selected worksheet column summary. */
 .worksheet-stat-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.column-mini-distribution{width:120px;height:32px;flex:0 0 120px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.column-mini-distribution{width:48px;height:32px;flex:0 0 48px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .column-mini-distribution svg{display:block;width:100%;height:100%;overflow:visible}
 .column-mini-distribution line{stroke:#7b9b8a;stroke-width:.8}
 .column-mini-distribution rect{fill:#25845d}
@@ -461,7 +461,7 @@
 .column-overview-header span{color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
 .column-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;min-width:0}
 .column-overview-item{
-  display:grid;grid-template-columns:minmax(0,1fr) 120px;grid-template-rows:auto auto;
+  display:grid;grid-template-columns:minmax(0,1fr) 48px;grid-template-rows:auto auto;
   align-items:center;gap:5px 8px;min-width:0;padding:9px 10px;
   border:1px solid #d8e0e8;border-radius:7px;background:#fff;color:var(--ink);
   text-align:left;cursor:pointer;
@@ -472,13 +472,13 @@
 .column-overview-heading{display:grid;gap:3px;min-width:0}
 .column-overview-heading strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--navy);font-size:11px}
 .column-overview-heading small{color:var(--muted);font-size:9px}
-.column-overview-item .column-mini-distribution{grid-column:2;grid-row:1 / span 2;width:120px;max-width:100%}
+.column-overview-item .column-mini-distribution{grid-column:2;grid-row:1 / span 2;width:48px;max-width:100%}
 .column-overview-metrics{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:3px 9px;color:#526171;font-size:9px;line-height:1.4}
 .column-overview-metrics span{overflow-wrap:anywhere}
 .column-overview-status{grid-column:1 / -1;color:var(--muted);font-size:9px}
 .analysis-column-overview .column-overview-grid{grid-template-columns:minmax(0,1fr);gap:5px}
-.analysis-column-overview .column-overview-item{grid-template-columns:minmax(0,1fr) 96px;padding:7px}
-.analysis-column-overview .column-overview-item .column-mini-distribution{width:96px;flex-basis:96px}
+.analysis-column-overview .column-overview-item{grid-template-columns:minmax(0,1fr) 48px;padding:7px}
+.analysis-column-overview .column-overview-item .column-mini-distribution{width:48px;flex-basis:48px}
 @media(max-width:1180px){
   .analysis-column-overview .column-overview-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 }
@@ -492,14 +492,14 @@
 .analysis-variable-picker{display:grid;gap:7px;min-width:0}
 .analysis-variable-picker>select{width:100%;min-width:0}
 .analysis-variable-preview{
-  display:grid;grid-template-columns:minmax(0,1fr) 120px;grid-template-rows:auto auto;
+  display:grid;grid-template-columns:minmax(0,1fr) 48px;grid-template-rows:auto auto;
   align-items:center;gap:4px 8px;min-width:0;padding:7px 8px;
   border:1px solid #d9e2ea;border-radius:6px;background:#f8fafc;
 }
 .analysis-variable-preview-heading{display:grid;gap:3px;min-width:0}
 .analysis-variable-preview-heading strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#263d55;font-size:10px}
 .analysis-variable-preview-heading small{color:#64748b;font-size:9px}
-.analysis-variable-preview .column-mini-distribution{grid-column:2;grid-row:1 / span 2;width:120px;flex-basis:120px}
+.analysis-variable-preview .column-mini-distribution{grid-column:2;grid-row:1 / span 2;width:48px;flex-basis:48px}
 .analysis-variable-preview-metrics{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:3px 9px;color:#526171;font-size:9px;line-height:1.4}
 .analysis-variable-preview-status{grid-column:1 / -1;color:#64748b;font-size:9px}
 
@@ -751,3 +751,18 @@
 
 /* Keep the results heading clear of the fixed 44px header when it is scrolled into view. */
 .results-card .results-heading h2{scroll-margin-top:60px}
+
+/* Variable picker: a select-only combobox whose options show a mini distribution. */
+.variable-combobox{position:relative}
+.variable-combobox-trigger{display:flex;align-items:center;gap:8px;width:100%;min-height:39px;border:1px solid #b6c1cd;border-radius:6px;padding:7px 9px;background:#fff;color:#25364a;font-size:12px;text-align:left}
+.variable-combobox-trigger[aria-expanded=true]{border-color:#1769aa;box-shadow:0 0 0 2px rgba(23,105,170,.15)}
+.variable-combobox-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.variable-combobox-name.is-placeholder{color:var(--muted)}
+.variable-combobox-caret{color:#52677e;font-size:14px;line-height:1}
+.variable-combobox-list{position:absolute;z-index:40;top:calc(100% + 4px);left:0;right:0;max-height:min(320px,50vh);margin:0;padding:4px;overflow-y:auto;list-style:none;border:1px solid #b6c1cd;border-radius:8px;background:#fff;box-shadow:0 10px 28px rgba(13,28,47,.16)}
+.variable-combobox-option{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 8px;border-radius:6px;color:#25364a;font-size:12px;cursor:pointer}
+.variable-combobox-option.is-active{background:#edf5fb}
+.variable-combobox-option[aria-selected=true]{font-weight:700}
+.variable-combobox-option[aria-disabled=true]{color:var(--muted);cursor:default}
+.variable-combobox-option-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.variable-combobox-option-type{color:var(--muted);font-size:11px}

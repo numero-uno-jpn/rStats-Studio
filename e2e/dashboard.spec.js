@@ -12,6 +12,22 @@ async function selectAnalysis(page, section) {
   await page.locator('#analysis-top-select').selectOption(section);
 }
 
+// Variable pickers are a combobox (button + listbox), not a native <select>.
+async function chooseVariable(page, id, value) {
+  await page.locator('#' + id).click();
+  const list = page.locator('#' + id + '-listbox');
+  await expect(list).toBeVisible();
+  const option = typeof value === 'object'
+    ? list.getByRole('option').nth(value.index)
+    : list.locator('[role="option"][data-value="' + value + '"]');
+  await option.click();
+  await expect(list).toBeHidden();
+}
+
+async function expectVariable(page, id, value) {
+  await expect(page.locator('#' + id)).toHaveAttribute('data-value', value);
+}
+
 
 async function expectNotebookLatest(notebook) {
   let lastState = 'not checked';
@@ -507,7 +523,7 @@ test('frequency analysis renders a structured table with valid and missing count
   await page.getByRole('searchbox').fill('frequency table');
   const sidebar = page.locator('.sidebar');
   await selectAnalysis(page, 'frequencies');
-  await page.locator('#frequency-variable').selectOption('group');
+  await chooseVariable(page, 'frequency-variable', 'group');
   await page.locator('.run-button').click();
 
   const table = page.locator('.frequency-results-table');
@@ -674,7 +690,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
   await page.locator('.run-button').click();
   await expect(page.locator('.ttest-info-panel')).toContainText('件数 = 24');
   await page.locator('#ttest-mode').selectOption('paired');
-  await page.locator('#paired-variable').selectOption('age');
+  await chooseVariable(page, 'paired-variable', 'age');
   await page.locator('.run-button').click();
   await expect(page.locator('.ttest-info-panel')).toContainText('完全ペア数 = 24');
 });
@@ -1032,9 +1048,9 @@ test('survival analysis fits Kaplan–Meier curves and renders confidence bands 
   const sidebar = page.locator('.sidebar');
   await page.getByRole('searchbox').fill('kaplan meier');
   await selectAnalysis(page, 'survival');
-  await expect(page.locator('#survival-time-variable')).toHaveValue('followup');
-  await expect(page.locator('#survival-status-variable')).toHaveValue('event');
-  await expect(page.locator('#survival-group-variable')).toHaveValue('group');
+  await expectVariable(page, 'survival-time-variable', 'followup');
+  await expectVariable(page, 'survival-status-variable', 'event');
+  await expectVariable(page, 'survival-group-variable', 'group');
   await expect(page.locator('#survival-rho')).toHaveValue('0');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const results = page.locator('.rstats-formatted-output');
@@ -1216,7 +1232,7 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await page.locator('#survival-conf-type').selectOption('log');
   await page.locator('#survival-conf-int').fill('0.95');
   await page.locator('#survival-scale').fill('1');
-  await page.locator('#survival-weights-variable').selectOption({ index: 1 });
+  await chooseVariable(page, 'survival-weights-variable', { index: 1 });
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Survival fit summary', { timeout: 15000 });
   await expect(page.locator('.survival-comparison')).toHaveCount(0);
@@ -1253,7 +1269,7 @@ test('quality-control workflows render Shewhart, CUSUM and EWMA charts from rSta
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('control chart');
   await selectAnalysis(page, 'quality-control');
-  await expect(page.locator('#quality-value-variable')).toHaveValue('score');
+  await expectVariable(page, 'quality-value-variable', 'score');
   await page.locator('#quality-lsl').fill('10');
   await page.locator('#quality-usl').fill('40');
   await page.locator('#quality-target').fill('25');
@@ -1279,7 +1295,7 @@ test('quality-control workflows render Shewhart, CUSUM and EWMA charts from rSta
     await page.getByRole('button', { name: /Run analysis/ }).click();
     await expect(results.locator('h3')).toContainText(type === 'R' ? 'R chart' : 'S chart');
   }
-  await page.locator('#quality-value-variable').selectOption('event');
+  await chooseVariable(page, 'quality-value-variable', 'event');
   for (const type of ['p', 'np', 'c']) {
     await page.locator('#quality-qcc-type').selectOption(type);
     await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -1290,7 +1306,7 @@ test('quality-control workflows render Shewhart, CUSUM and EWMA charts from rSta
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(results.locator('h3')).toContainText('u chart');
   await page.locator('#quality-subgroup').selectOption('');
-  await page.locator('#quality-value-variable').selectOption('age');
+  await chooseVariable(page, 'quality-value-variable', 'age');
   await page.locator('#quality-qcc-type').selectOption('g');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(results.locator('h3')).toContainText('g chart');
@@ -1397,12 +1413,12 @@ test('quality-control handles missing subgroups, missing measurements, invalid b
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(results.locator('.quality-control-plot-host svg')).toHaveAttribute('role', 'img');
 
-  await page.locator('#quality-value-variable').selectOption('event');
+  await chooseVariable(page, 'quality-value-variable', 'event');
   await page.locator('#quality-qcc-type').selectOption('p');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.getByRole('alert')).toContainText('only 0 and 1');
 
-  await page.locator('#quality-value-variable').selectOption('count');
+  await chooseVariable(page, 'quality-value-variable', 'count');
   await page.locator('#quality-qcc-type').selectOption('u');
   await page.locator('#quality-size-variable').selectOption('size');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -1413,8 +1429,8 @@ test('Bland-Altman agreement analysis uses rStats.js and renders plot data', asy
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('Bland-Altman');
   await selectAnalysis(page, 'bland-altman');
-  await expect(page.locator('#bland-altman-x')).toHaveValue('score');
-  await expect(page.locator('#bland-altman-y')).toHaveValue('followup');
+  await expectVariable(page, 'bland-altman-x', 'score');
+  await expectVariable(page, 'bland-altman-y', 'followup');
   await page.locator('#bland-altman-ci-method').selectOption('exact');
   await page.locator('#bland-altman-confidence').fill('0.9');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -1470,8 +1486,8 @@ test('GLM advanced options pass through to rStats.js and execute a weighted offs
   await selectAnalysis(page, 'glm');
   await page.locator('#glm-formula').fill('v4 ~ v3 + factor(v2)');
   await page.locator('details.advanced-options summary').click();
-  await page.locator('#glm-weights').selectOption('age');
-  await page.locator('#glm-offset').selectOption('followup');
+  await chooseVariable(page, 'glm-weights', 'age');
+  await chooseVariable(page, 'glm-offset', 'followup');
   await page.locator('#glm-na-action').selectOption('exclude');
   await page.locator('#glm-contrast').selectOption('contr.sum');
   await page.locator('#glm-epsilon').fill('0.000001');
@@ -1723,7 +1739,7 @@ test('ETS workflow selects a model, fits the series, and renders forecast interv
   await page.getByRole('searchbox').fill('exponential smoothing');
   await selectAnalysis(page, 'ets');
   await page.getByRole('button', { name: 'Load synthetic monthly ETS example' }).click();
-  await expect(page.locator('#ets-value-variable')).toHaveValue('value');
+  await expectVariable(page, 'ets-value-variable', 'value');
   await expect(page.locator('#ets-order-variable')).toHaveValue('period');
   await expect(page.locator('#ets-frequency')).toHaveValue('12');
   await expect(page.locator('#ets-model')).toHaveValue('ZZN');
@@ -1760,7 +1776,7 @@ test('rolling-origin ETS validation reports horizon-specific accuracy in English
   await page.getByRole('searchbox').fill('rolling-origin forecast validation');
   await selectAnalysis(page, 'tscv');
   await page.getByRole('button', { name: 'Load synthetic monthly validation example' }).click();
-  await expect(page.locator('#tscv-value-variable')).toHaveValue('value');
+  await expectVariable(page, 'tscv-value-variable', 'value');
   await expect(page.locator('#tscv-order-variable')).toHaveValue('period');
   await expect(page.locator('#tscv-initial-window')).toHaveValue('24');
   await expect(page.locator('#tscv-model')).toHaveValue('ZZN');
@@ -1818,7 +1834,7 @@ test('seasonal decomposition renders MSTL and STL components with Japanese local
   await page.getByRole('searchbox').fill('seasonal decomposition');
   await selectAnalysis(page, 'decomposition');
   await page.getByRole('button', { name: 'Load synthetic monthly decomposition example' }).click();
-  await expect(page.locator('#decomp-value-variable')).toHaveValue('value');
+  await expectVariable(page, 'decomp-value-variable', 'value');
   await expect(page.locator('#decomp-frequency')).toHaveValue('12');
   await expect(page.locator('#decomp-method')).toHaveValue('mstl');
   const run = page.getByRole('button', { name: /Run analysis/ });
@@ -1846,7 +1862,7 @@ test('stationarity analysis displays non-seasonal and seasonal differencing reco
   await page.getByRole('searchbox').fill('stationarity test');
   await selectAnalysis(page, 'stationarity');
   await page.getByRole('button', { name: 'Load synthetic monthly stationarity example' }).click();
-  await expect(page.locator('#station-value-variable')).toHaveValue('value');
+  await expectVariable(page, 'station-value-variable', 'value');
   await expect(page.locator('#station-frequency')).toHaveValue('12');
   await expect(page.locator('#station-d-test')).toHaveValue('kpss');
   const run = page.getByRole('button', { name: /Run analysis/ });
@@ -1945,7 +1961,7 @@ test('TSLM trend and seasonal regression joins rolling-origin comparison with pr
   await page.goto('/');
   await selectAnalysis(page, 'forecast-comparison');
   await page.getByRole('button', { name:'Load synthetic trend and seasonal regression example' }).click();
-  await expect(page.locator('#fc-value-variable')).toHaveValue('value');
+  await expectVariable(page, 'fc-value-variable', 'value');
   await page.locator('.run-button').click();
   const results=page.locator('.forecast-comparison-results');
   await expect(results).toBeVisible({timeout:30000});
@@ -2406,7 +2422,7 @@ test('ordinal logistic regression renders rStats.js category probability curves 
   await page.getByRole('searchbox').fill('linear model');
   await selectAnalysis(page, 'regression');
   await page.locator('#regression-model-type').selectOption('ordinal');
-  await page.locator('#ordinal-response').selectOption('severity');
+  await chooseVariable(page, 'ordinal-response', 'severity');
   await page.locator('#ordinal-predictors').selectOption(['age','score']);
   await page.locator('#ordinal-method').selectOption('logistic');
   await page.locator('#ordinal-plot-variable').selectOption('age');
@@ -3157,4 +3173,32 @@ test('numeric worksheet summary renders a histogram from rStats.js plot data', a
   await expect(mini).toBeVisible({ timeout: 30000 });
   await expect(mini).toHaveAttribute('aria-label', /Distribution of Outcome score/);
   await expect(mini.locator('rect')).not.toHaveCount(0);
+});
+
+test('variable picker lists variables with mini distributions and keyboard selection', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'ttests');
+  const trigger = page.locator('#outcome-variable');
+  await expect(trigger).toHaveAttribute('role', 'combobox');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await trigger.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  const list = page.locator('#outcome-variable-listbox');
+  await expect(list.getByRole('option').first()).toBeVisible();
+  const age = list.locator('[role="option"][data-value="age"]');
+  const histogram = age.locator('.column-mini-distribution.is-numeric svg');
+  await expect(histogram).toBeVisible();
+  await expect(histogram.locator('title')).toContainText(/Mean .* SD/);
+  await expect(histogram.locator('title')).toContainText(/Minimum .* Median .* Maximum/);
+  const box = await age.locator('.column-mini-distribution').boundingBox();
+  expect(Math.abs(box.width / box.height - 1.5)).toBeLessThan(0.05);
+  await page.keyboard.press('Home');
+  await expect(trigger).toHaveAttribute('aria-activedescendant', 'outcome-variable-option-0');
+  await page.keyboard.press('Escape');
+  await expect(list).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await chooseVariable(page, 'outcome-variable', 'age');
+  await expectVariable(page, 'outcome-variable', 'age');
+  await expect(page.locator('#outcome-variable-preview')).toContainText('Age');
 });

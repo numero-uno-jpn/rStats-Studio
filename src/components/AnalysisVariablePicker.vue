@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
 import { createTranslator } from '../i18n/messages.js';
 import { loadRStats, summarize } from '../services/rstats.js';
@@ -17,6 +17,10 @@ const props = defineProps({
 });
 const emit = defineEmits(['update:modelValue']);
 const host = ref(null);
+const trigger = ref(null);
+const listbox = ref(null);
+const open = ref(false);
+const activeIndex = ref(-1);
 const loaded = ref(false);
 const status = ref('idle');
 const numericSummary = ref(null);
@@ -26,24 +30,95 @@ let observer = null;
 
 const translator = computed(() => createTranslator(props.locale));
 const t = (key) => translator.value(key);
+const variableName = (variable) => variable.label || variable.name;
+const typeLabel = (variable) => t(variable.type === 'number' ? 'numeric' : variable.type);
+// Which mini distribution a variable gets: a histogram, category bars, or none (ids, dates…).
+function distributionKind(variable) {
+  if (!variable || variable.role === 'id') return null;
+  if (['number', 'integer'].includes(variable.type) && variable.role === 'continuous') return 'numeric';
+  if (['nominal', 'ordinal'].includes(variable.role) || ['factor', 'text'].includes(variable.type)) return 'categorical';
+  return null;
+}
+const valuesOf = (variable) => props.dataset.rows.map((row) => row[variable.name]);
+
 const selectedVariable = computed(() => props.variables.find((variable) => variable.id === props.modelValue) || null);
-const isContinuous = computed(() => selectedVariable.value
-  && ['number', 'integer'].includes(selectedVariable.value.type)
-  && selectedVariable.value.role === 'continuous');
-const isCategorical = computed(() => selectedVariable.value?.role !== 'id'
-  && selectedVariable.value
-  && (['nominal', 'ordinal'].includes(selectedVariable.value.role) || ['factor', 'text'].includes(selectedVariable.value.type)));
-const values = computed(() => selectedVariable.value
-  ? props.dataset.rows.map((row) => row[selectedVariable.value.name])
-  : []);
+const isContinuous = computed(() => distributionKind(selectedVariable.value) === 'numeric');
+const isCategorical = computed(() => distributionKind(selectedVariable.value) === 'categorical');
+const values = computed(() => selectedVariable.value ? valuesOf(selectedVariable.value) : []);
 const topCategories = computed(() => (categoricalSummary.value?.rows || [])
   .slice().sort((a, b) => b.count - a.count).slice(0, 3));
+const options = computed(() => [
+  ...(props.allowEmpty ? [{ value: '', label: props.emptyLabel || t('selectVariable'), disabled: props.emptyDisabled, variable: null }] : []),
+  ...props.variables.map((variable) => ({ value: variable.id, label: variableName(variable), disabled: false, variable })),
+]);
+const optionId = (index) => `${props.id}-option-${index}`;
+const triggerLabel = computed(() => selectedVariable.value
+  ? variableName(selectedVariable.value)
+  : (props.emptyLabel || t('selectVariable')));
+
 function formatNumber(value) {
   return value === null || value === undefined || !Number.isFinite(value)
     ? '—'
     : new Intl.NumberFormat(props.locale, { maximumFractionDigits: 2 }).format(value);
 }
 
+// ---- listbox behaviour (WAI-ARIA select-only combobox) ----
+function selectedIndex() {
+  return options.value.findIndex((option) => option.value === props.modelValue);
+}
+function moveActive(step) {
+  const count = options.value.length;
+  if (!count) return;
+  let index = activeIndex.value;
+  for (let tries = 0; tries < count; tries++) {
+    index = Math.min(count - 1, Math.max(0, index + step));
+    if (!options.value[index].disabled) break;
+    if (index === 0 || index === count - 1) break;
+  }
+  if (!options.value[index].disabled) activeIndex.value = index;
+}
+function openList() {
+  if (open.value) return;
+  open.value = true;
+  const current = selectedIndex();
+  activeIndex.value = current >= 0 ? current : options.value.findIndex((option) => !option.disabled);
+}
+function closeList({ focus = false } = {}) {
+  open.value = false;
+  if (focus) trigger.value?.focus();
+}
+function choose(option) {
+  if (!option || option.disabled) return;
+  if (option.value !== props.modelValue) emit('update:modelValue', option.value);
+  closeList({ focus: true });
+}
+function onTriggerKeydown(event) {
+  const key = event.key;
+  if (!open.value) {
+    if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(key)) {
+      event.preventDefault();
+      openList();
+    }
+    return;
+  }
+  if (key === 'ArrowDown') { event.preventDefault(); moveActive(1); }
+  else if (key === 'ArrowUp') { event.preventDefault(); moveActive(-1); }
+  else if (key === 'Home') { event.preventDefault(); activeIndex.value = -1; moveActive(1); }
+  else if (key === 'End') { event.preventDefault(); activeIndex.value = options.value.length; moveActive(-1); }
+  else if (key === 'Enter' || key === ' ') { event.preventDefault(); choose(options.value[activeIndex.value]); }
+  else if (key === 'Escape') { event.preventDefault(); closeList(); }
+  else if (key === 'Tab') closeList();
+}
+function onDocumentPointerDown(event) {
+  if (open.value && !host.value?.contains(event.target)) closeList();
+}
+watch(activeIndex, async (index) => {
+  if (!open.value || index < 0) return;
+  await nextTick();
+  listbox.value?.querySelector('#' + CSS.escape(optionId(index)))?.scrollIntoView({ block: 'nearest' });
+});
+
+// ---- selected-variable preview (summary under the control) ----
 async function refresh() {
   const version = ++requestVersion;
   numericSummary.value = null;
@@ -74,6 +149,7 @@ function activate() {
   refresh();
 }
 onMounted(() => {
+  document.addEventListener('pointerdown', onDocumentPointerDown);
   if (typeof IntersectionObserver === 'undefined') {
     activate();
     return;
@@ -93,25 +169,41 @@ watch(() => [props.modelValue, props.dataset.revision, selectedVariable.value?.n
 onBeforeUnmount(() => {
   requestVersion += 1;
   observer?.disconnect();
+  document.removeEventListener('pointerdown', onDocumentPointerDown);
 });
 </script>
 
 <template>
   <div ref="host" class="analysis-variable-picker">
-    <select :id="id" :value="modelValue" :aria-describedby="selectedVariable ? id + '-preview' : undefined"
-      @change="emit('update:modelValue', $event.target.value)">
-      <option v-if="allowEmpty" value="" :disabled="emptyDisabled">{{ emptyLabel || t('selectVariable') }}</option>
-      <option v-for="variable in variables" :key="variable.id" :value="variable.id" :title="(variable.label || variable.name) + ' · ' + t(variable.type === 'number' ? 'numeric' : variable.type) + ' · ' + t(variable.role)">
-        {{ variable.label || variable.name }} · {{ t(variable.role) }}
-      </option>
-    </select>
+    <div class="variable-combobox">
+      <button :id="id" ref="trigger" type="button" class="variable-combobox-trigger" role="combobox"
+        aria-haspopup="listbox" :aria-expanded="open ? 'true' : 'false'" :aria-controls="id + '-listbox'"
+        :aria-activedescendant="open && activeIndex >= 0 ? optionId(activeIndex) : undefined"
+        :aria-describedby="selectedVariable ? id + '-preview' : undefined" :data-value="modelValue"
+        @click="open ? closeList() : openList()" @keydown="onTriggerKeydown">
+        <span class="variable-combobox-name" :class="{ 'is-placeholder': !selectedVariable }">{{ triggerLabel }}</span>
+        <span class="variable-combobox-caret" aria-hidden="true">▾</span>
+      </button>
+      <ul v-if="open" :id="id + '-listbox'" ref="listbox" class="variable-combobox-list" role="listbox"
+        :aria-label="triggerLabel" tabindex="-1">
+        <li v-for="(option, index) in options" :id="optionId(index)" :key="option.value || '__empty'" role="option"
+          class="variable-combobox-option" :class="{ 'is-active': index === activeIndex }"
+          :aria-selected="option.value === modelValue ? 'true' : 'false'" :aria-disabled="option.disabled ? 'true' : undefined"
+          :data-value="option.value" @pointerdown.prevent @click="choose(option)" @pointermove="activeIndex = option.disabled ? activeIndex : index">
+          <span class="variable-combobox-option-name">{{ option.label }}</span>
+          <ColumnMiniDistribution v-if="distributionKind(option.variable)" :values="valuesOf(option.variable)"
+            :kind="distributionKind(option.variable)" :locale="locale" :label="option.label" />
+          <small v-else-if="option.variable" class="variable-combobox-option-type">{{ typeLabel(option.variable) }}</small>
+        </li>
+      </ul>
+    </div>
     <div v-if="selectedVariable" :id="id + '-preview'" class="analysis-variable-preview" role="note" :aria-live="status === 'loading' ? 'polite' : 'off'">
       <div class="analysis-variable-preview-heading">
-        <strong>{{ selectedVariable.label || selectedVariable.name }}</strong>
-        <small>{{ t(selectedVariable.type === 'number' ? 'numeric' : selectedVariable.type) }} · {{ t(selectedVariable.role) }}</small>
+        <strong>{{ variableName(selectedVariable) }}</strong>
+        <small>{{ typeLabel(selectedVariable) }} · {{ t(selectedVariable.role) }}</small>
       </div>
       <ColumnMiniDistribution v-if="status === 'ready' && (isContinuous || isCategorical)" :values="values"
-        :frequency-rows="categoricalSummary?.rows" :kind="isContinuous ? 'numeric' : 'categorical'" :locale="locale" :label="selectedVariable.label || selectedVariable.name" />
+        :frequency-rows="categoricalSummary?.rows" :kind="isContinuous ? 'numeric' : 'categorical'" :locale="locale" :label="variableName(selectedVariable)" />
       <span v-if="status === 'loading'" class="analysis-variable-preview-status">{{ t('calculating') }}</span>
       <span v-else-if="status === 'error'" class="analysis-variable-preview-status">{{ t('summaryError') }}</span>
       <span v-else-if="status === 'unsupported'" class="analysis-variable-preview-status">—</span>

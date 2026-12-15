@@ -1,7 +1,8 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { loadRStats, loadRStatsPlot } from '../services/rstats.js';
+import { loadRStats, loadRStatsPlot, summarize } from '../services/rstats.js';
 import { buildFrequencyTable } from '../services/frequencies.js';
+import { createTranslator } from '../i18n/messages.js';
 
 const props = defineProps({
   values: { type: Array, default: () => [] },
@@ -10,8 +11,12 @@ const props = defineProps({
   kind: { type: String, default: 'numeric' },
   frequencyRows: { type: Array, default: null },
 });
+// Drawing box: width is 1.5 x height (the CSS box has the same ratio).
+const WIDTH = 48;
+const HEIGHT = 32;
 const bars = ref([]);
 const status = ref('loading');
+const stats = ref(null);
 let requestVersion = 0;
 
 const messages = {
@@ -25,23 +30,54 @@ const messages = {
   'pt-BR': { distribution: 'Distribuição de', unavailable: 'Distribuição indisponível', categorical: 'Frequências das categorias de', top: 'Categorias principais' },
 };
 const copy = computed(() => messages[props.locale] || messages.en);
+const translator = computed(() => createTranslator(props.locale));
+const t = (key) => translator.value(key);
 const ariaLabel = computed(() => (props.kind === 'categorical' ? copy.value.categorical : copy.value.distribution) + ' ' + props.label);
 const maxCount = computed(() => Math.max(1, ...bars.value.map((bar) => Number(bar.count) || 0)));
+const barWidth = computed(() => WIDTH / Math.max(1, bars.value.length));
+
+function formatNumber(value) {
+  return value === null || value === undefined || !Number.isFinite(value)
+    ? '—'
+    : new Intl.NumberFormat(props.locale, { maximumFractionDigits: 2 }).format(value);
+}
+// Hover tooltip: the label and the basic statistics, one group per line.
+const tooltip = computed(() => {
+  const lines = [props.label || ariaLabel.value];
+  const s = stats.value;
+  if (s?.kind === 'numeric') {
+    lines.push(`${t('n')} ${s.n} · ${t('missing')} ${s.missing}`);
+    lines.push(`${t('mean')} ${formatNumber(s.mean)} · ${t('sd')} ${formatNumber(s.sd)}`);
+    lines.push(`${t('min')} ${formatNumber(s.min)} · ${t('median')} ${formatNumber(s.median)} · ${t('max')} ${formatNumber(s.max)}`);
+  } else if (s?.kind === 'categorical') {
+    lines.push([`${t('n')} ${s.n}`, s.missing === null ? null : `${t('missing')} ${s.missing}`, `${t('unique')} ${s.levels}`].filter(Boolean).join(' · '));
+    for (const row of s.top) lines.push(`${row.level}: ${row.count} (${formatNumber(s.n ? (row.count / s.n) * 100 : NaN)}%)`);
+  }
+  return lines.join('\n');
+});
 
 async function refresh() {
   const version = ++requestVersion;
   status.value = 'loading';
   bars.value = [];
+  stats.value = null;
   if (props.kind === 'categorical') {
     try {
+      let rows;
+      let missing = null;
       if (Array.isArray(props.frequencyRows)) {
-        bars.value = props.frequencyRows.slice().sort((a, b) => b.count - a.count).slice(0, 12);
+        rows = props.frequencyRows;
       } else {
         const api = await loadRStats();
         if (version !== requestVersion) return;
         const summary = buildFrequencyTable(props.values, api.core.table);
-        bars.value = summary.rows.slice().sort((a, b) => b.count - a.count).slice(0, 12);
+        rows = summary.rows;
+        missing = summary.missing;
       }
+      const sorted = rows.slice().sort((a, b) => b.count - a.count);
+      bars.value = sorted.slice(0, 12);
+      const n = rows.reduce((total, row) => total + (Number(row.count) || 0), 0);
+      stats.value = { kind: 'categorical', n, missing, levels: rows.length, top: sorted.slice(0, 5) };
       status.value = bars.value.length ? 'ready' : 'empty';
     } catch {
       if (version !== requestVersion) return;
@@ -57,10 +93,11 @@ async function refresh() {
     return;
   }
   try {
-    const api = await loadRStatsPlot();
+    const [api, core] = await Promise.all([loadRStatsPlot(), loadRStats()]);
     if (version !== requestVersion) return;
     const result = api.histPlotData(values);
     bars.value = result.layers.bars;
+    stats.value = { kind: 'numeric', ...summarize(props.values, core.core) };
     status.value = bars.value.length ? 'ready' : 'empty';
   } catch {
     if (version !== requestVersion) return;
@@ -72,15 +109,15 @@ watch(() => [props.values, props.kind, props.frequencyRows], refresh, { deep: tr
 
 <template>
   <div class="column-mini-distribution" :class="['is-' + status, 'is-' + kind]" :aria-busy="status === 'loading'">
-    <svg v-if="status === 'ready'" viewBox="0 0 120 32" preserveAspectRatio="none" role="img" :aria-label="ariaLabel">
-      <title>{{ ariaLabel }}</title>
-      <line x1="0" y1="31.5" x2="120" y2="31.5" />
+    <svg v-if="status === 'ready'" :viewBox="`0 0 ${WIDTH} ${HEIGHT}`" role="img" :aria-label="ariaLabel">
+      <title>{{ tooltip }}</title>
+      <line x1="0" :y1="HEIGHT - 0.5" :x2="WIDTH" :y2="HEIGHT - 0.5" />
       <rect v-for="(bar, index) in bars" :key="index"
-        :x="index * (120 / bars.length) + 0.5"
-        :y="31 - (Number(bar.count) / maxCount) * 29"
-        :width="Math.max(1, 120 / bars.length - 1)"
-        :height="(Number(bar.count) / maxCount) * 29"
-        rx="0.7" />
+        :x="index * barWidth + 0.25"
+        :y="HEIGHT - 1 - (Number(bar.count) / maxCount) * (HEIGHT - 3)"
+        :width="Math.max(0.5, barWidth - 0.5)"
+        :height="(Number(bar.count) / maxCount) * (HEIGHT - 3)"
+        rx="0.4" />
     </svg>
     <span v-else-if="status === 'unavailable'" class="column-mini-distribution-message">{{ copy.unavailable }}</span>
     <span v-else-if="status === 'loading'" class="sr-only">{{ ariaLabel }}</span>
