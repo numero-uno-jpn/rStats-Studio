@@ -2597,7 +2597,8 @@ async function runAnalysis({ targetRecordId = null, background = false, datasetO
       const variable = executionDataset.variables.find((v) => v.id === getOption('frequencyVariable'));
       if (!variable) throw new Error(t('noNumeric'));
       const values = executionDataset.rows.map((row) => row[variable.name]);
-      result = { kind: 'frequencies', variable: variable.name, values: buildFrequencyTable(values) };
+      const frequencyApi = await loadRStats();
+      result = { kind: 'frequencies', variable: variable.name, values: buildFrequencyTable(values, frequencyApi.core.table) };
     } else if (['correlation', 'regression'].includes(executionSection)) {
       if (executionSection === 'regression' && getOption('regressionModelType') === 'ordinal') {
         const ordinalApi = await loadRStatsArea('regression');

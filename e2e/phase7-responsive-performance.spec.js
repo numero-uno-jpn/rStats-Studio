@@ -81,6 +81,7 @@ test('Phase 7 sustained worksheet edits, chart refresh and responsive Notebook e
   await selectAnalysis(page, 'descriptives');
   await page.locator('.run-button').click();
   const notebook = page.locator('#research-notebook');
+  await expect.poll(() => notebook.locator('.notebook-latest').count(), { timeout: 30000 }).toBe(1);
   const notebookToggle = page.locator('.notebook-mobile-toggle');
   await notebookToggle.click();
   await expect(notebook).toHaveClass(/notebook-open/);
