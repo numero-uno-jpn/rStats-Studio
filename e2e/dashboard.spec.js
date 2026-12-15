@@ -118,6 +118,7 @@ test('worksheet overview lazily renders rStats.js summaries for every column', a
   await expect(age.locator('.column-overview-metrics')).toContainText('Mean');
 
   const subject = items.filter({ hasText: 'Subject' });
+  await subject.scrollIntoViewIfNeeded();
   await expect(subject.locator('.column-overview-status')).toHaveText('—');
 });
 
