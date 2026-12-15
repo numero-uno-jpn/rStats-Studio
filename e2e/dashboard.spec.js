@@ -394,7 +394,7 @@ test('ISO date cells are localized for display while the stored data stays uncha
 test('locale selector changes the interface language and mobile navigation opens', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await setUiLocale(page, 'ja');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('データワークシート');
+  await expect(page.locator('.card-toolbar')).toContainText('24 行');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.mobile-menu')).toBeVisible();
   const menuButton = page.locator('.mobile-menu');
@@ -2178,7 +2178,7 @@ test('worksheet edits support bounded undo and redo', async ({ page }) => {
   await expect(page.locator('.workspace-card')).toContainText('24 rows');
   await page.getByRole('button', { name: /Add row/ }).click();
   await expect(page.locator('.workspace-card')).toContainText('25 rows');
-  await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeEnabled();
+  await expect(page.locator('#main-content').getByRole('button', { name: 'Undo', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Change history' }).click();
   await expect(page.locator('.dataset-history-panel')).toContainText('Rows changed: 1');
   await expect(page.locator('.dataset-history-panel')).toContainText('Dataset change log');
@@ -2188,7 +2188,7 @@ test('worksheet edits support bounded undo and redo', async ({ page }) => {
 
   await page.keyboard.press('Control+z');
   await expect(page.locator('.workspace-card')).toContainText('24 rows');
-  await expect(page.getByRole('button', { name: 'Redo', exact: true })).toBeEnabled();
+  await expect(page.locator('#main-content').getByRole('button', { name: 'Redo', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Change history' }).click();
   await expect(page.locator('.dataset-audit-list')).toContainText('Undo');
   await page.getByRole('button', { name: 'Change history' }).click();
@@ -2230,9 +2230,9 @@ test('versioned project export and import preserve the complete dataset and Note
 
   await selectAnalysis(page, 'data');
   await page.getByRole('button', { name: /Add row/ }).click();
-  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await page.locator('#main-content').getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(page.locator('.workspace-card')).toContainText('24 rows');
-  await expect(page.getByRole('button', { name: 'Redo', exact: true })).toBeEnabled();
+  await expect(page.locator('#main-content').getByRole('button', { name: 'Redo', exact: true })).toBeEnabled();
 
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export project' }).click();
@@ -2270,8 +2270,8 @@ test('versioned project export and import preserve the complete dataset and Note
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await expect(notebook.locator('.notebook-block-open strong')).toContainText('Descriptives');
   await selectAnalysis(page, 'data');
-  await expect(page.getByRole('button', { name: 'Redo', exact: true })).toBeEnabled();
-  await page.getByRole('button', { name: 'Redo', exact: true }).click();
+  await expect(page.locator('#main-content').getByRole('button', { name: 'Redo', exact: true })).toBeEnabled();
+  await page.locator('#main-content').getByRole('button', { name: 'Redo', exact: true }).click();
   await expect(page.locator('.workspace-card')).toContainText('25 rows');
 });
 
@@ -3140,7 +3140,8 @@ test('data and analysis layouts remain within common responsive breakpoints', as
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('.analysis-top-search input').fill('T-tests');
   await selectAnalysis(page, 'ttests');
-  await expect(page.locator('.page-heading h1')).toBeVisible();
+  await expect(page.locator('.analysis-top-nav')).toBeVisible();
+  await expect(page.locator('.page-heading h1')).toBeHidden();
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
     await assertNoPageOverflow('analysis view at ' + width + 'px');
