@@ -36,15 +36,37 @@ test('dashboard renders three panes and initializes the worksheet', async ({ pag
   await expect(page.locator('.app-frame')).toHaveClass(/app-frame-data/);
   await expect(page.locator('.sidebar')).toBeHidden();
   await expect(page.locator('.main-column')).toBeVisible();
-  await expect(page.locator('.analysis-top-nav')).toBeVisible();
+  await expect(page.locator('.topbar')).toBeVisible();
+  await expect(page.locator('.topbar')).toHaveCSS('position', 'fixed');
+  await expect(page.locator('.page-heading')).toBeHidden();
   await expect(page.locator('.worksheet-shell')).toBeVisible();
-  await expect(page.locator('.inspector')).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Data worksheet');
+  await expect(page.locator('.notebook-inspector')).toBeVisible();
+  await expect(page.locator('.notebook-inspector')).toHaveAttribute('data-history-pane-host', '');
+  await expect(page.locator('.data-pane-expand')).toBeVisible();
   await page.waitForFunction(() => {
     const host = document.querySelector('.worksheet-host');
     return !!host && host.children.length > 0;
   });
   expect(pageErrors).toEqual([]);
+});
+
+test('data pane expands to the full workspace and restores the shared three-pane layout', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/rStats-Studio/');
+  const frame = page.locator('.app-frame');
+  const worksheet = page.locator('.worksheet-shell');
+  const history = page.locator('.notebook-inspector');
+  const expand = page.locator('.data-pane-expand');
+  await expect(history).toBeVisible();
+  await expand.click();
+  await expect(frame).toHaveClass(/data-pane-expanded/);
+  await expect(worksheet).toBeVisible();
+  await expect(history).toBeHidden();
+  await expect(expand).toContainText('3ペイン表示に戻す');
+  await expand.click();
+  await expect(frame).not.toHaveClass(/data-pane-expanded/);
+  await expect(history).toBeVisible();
+  await expect(worksheet).toBeVisible();
 });
 
 
