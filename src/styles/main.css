@@ -515,3 +515,46 @@
 .analysis-method-help[open] summary::after{content:'−'}
 .analysis-method-help summary:focus-visible{outline:3px solid #1769aa;outline-offset:2px;border-radius:4px}
 .analysis-method-help p{max-width:100ch;margin:0;padding:0 0 10px;color:#4a5f73;font-size:11px;line-height:1.65}
+
+
+/* Data workspace shares the worksheet-first three-pane frame. */
+.app-frame.app-frame-data{
+  grid-template-columns:minmax(280px,32%) minmax(0,1fr) 310px;
+}
+.app-frame-data>.sidebar{display:none}
+.app-frame-data>.main-column{grid-column:1 / 3;max-width:none;padding:0 20px}
+.app-frame-data>.inspector{
+  grid-column:3;grid-row:1;position:sticky;top:0;height:100vh;min-height:0;overflow-y:auto;
+}
+.app-frame-data .content-grid{display:block;min-width:0}
+.app-frame-data .workspace-card{
+  display:grid;grid-template-columns:minmax(280px,32%) minmax(0,1fr);
+  align-items:start;min-width:0;
+}
+.app-frame-data .card-toolbar{grid-column:1;grid-row:1}
+.app-frame-data .worksheet-shell{grid-column:1;grid-row:2;min-width:0}
+.app-frame-data .worksheet-stat-summary{grid-column:2;grid-row:1 / span 2;min-width:0;border-top:0;border-left:1px solid var(--line)}
+.app-frame-data .column-overview{grid-column:2;grid-row:3;min-width:0;margin:0;padding:12px 16px;border-top:1px solid var(--line)}
+.app-frame-data .chart-builder{grid-column:2;grid-row:4;min-width:0}
+.app-frame-data .card-footer{grid-column:1 / -1}
+@media(max-width:1180px){
+  .app-frame.app-frame-data{grid-template-columns:minmax(0,1fr)}
+  .app-frame-data>.main-column{grid-column:1;padding:0 18px}
+  .app-frame-data>.inspector{display:none}
+  .app-frame-data .workspace-card{grid-template-columns:minmax(0,1fr)}
+  .app-frame-data .card-toolbar,.app-frame-data .worksheet-shell,
+  .app-frame-data .worksheet-stat-summary,.app-frame-data .column-overview,
+  .app-frame-data .chart-builder,.app-frame-data .card-footer{grid-column:1;grid-row:auto}
+  .app-frame-data .worksheet-stat-summary{border-top:1px solid var(--line);border-left:0}
+  .app-frame-data .column-overview{margin-top:0}
+}
+@media(max-width:1180px){
+  .app-frame-data>.sidebar{
+    display:flex;position:fixed;z-index:30;top:0;bottom:0;left:0;
+    width:min(290px,85vw);min-height:0;transform:translateX(-105%);
+    transition:transform .18s ease;box-shadow:8px 0 30px rgba(0,0,0,.16);
+  }
+  .app-frame-data>.sidebar.sidebar-open{transform:translateX(0)}
+  .app-frame-data .mobile-menu{display:inline-grid}
+  .app-frame-data .mobile-scrim{display:block;position:fixed;z-index:20;inset:0;background:rgba(13,28,47,.4)}
+}
