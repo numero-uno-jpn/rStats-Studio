@@ -4374,14 +4374,19 @@ function reorderNotebookBlockOnDragEnter(target) {
 }
 function dropNotebookBlock(target, event) {
   const draggedId = draggedNotebookBlockId.value || event.dataTransfer?.getData('text/plain');
+  const orderAlreadyUpdatedDuringDrag = notebookDragOrderRecorded;
   draggedNotebookBlockId.value = null;
   dragOverNotebookBlockId.value = null;
+  notebookDragOrderRecorded = false;
+  // Drag-enter performs the live reorder. Do not apply a second reorder against
+  // the target's new index on drop, which would undo a move to an earlier card.
+  if (orderAlreadyUpdatedDuringDrag) return;
   if (!draggedId || !target || draggedId === target.id) return;
   let from = analysisHistory.value.findIndex((item) => item.id === draggedId);
   const to = analysisHistory.value.findIndex((item) => item.id === target.id);
   if (from < 0 || to < 0 || from === to) return;
   const direction = from < to ? 1 : -1;
-  if (!notebookDragOrderRecorded) recordNotebookOrderChange();
+  recordNotebookOrderChange();
   while (from !== to) {
     analysisHistory.value = moveBlock(analysisHistory.value, draggedId, direction);
     from += direction;
