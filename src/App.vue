@@ -4310,7 +4310,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 </script>
 
 <template>
-<div class="app-frame" :class="{'app-frame-api':section==='api-lab'}">
+<div class="app-frame" :class="{'app-frame-api':section==='api-lab','app-frame-analysis':!isDataView && section!=='api-lab'}">
   <a class="skip-link" href="#main-content">{{ skipToMainLabel }}</a>
   <aside id="primary-navigation" ref="primaryNavigationRef" class="sidebar" role="navigation" :aria-label="t('menu')" :aria-hidden="((mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen) ? 'true' : undefined" :inert="(mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen" :class="{'sidebar-open':mobileNavOpen}">
     <div class="brand"><div class="brand-mark">r</div><div><strong>rStats Studio</strong><small>Statistical workbench</small></div></div>
@@ -4351,6 +4351,14 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <button v-if="!isDataView && section!=='api-lab'" ref="notebookMobileToggleRef" type="button" class="notebook-mobile-toggle" aria-controls="research-notebook" :aria-expanded="notebookOpen" @click="notebookOpen ? closeNotebookPanel(true) : openNotebookPanel()">{{ notebookCopy.heading }}</button>
       </div>
     </header>
+    <nav v-if="!isDataView && section!=='api-lab'" class="analysis-top-nav" :aria-label="t('analyses')">
+      <label class="analysis-top-search"><span class="sr-only">{{ t('searchAnalyses') }}</span><input v-model="analysisSearch" type="search" :placeholder="t('searchAnalyses')" /></label>
+      <label class="analysis-top-select"><span>{{ t('analyses') }}</span><select :value="section" @change="navigate($event.target.value)">
+        <optgroup v-for="group in visibleAnalysisGroups" :key="group.id" :label="group.label">
+          <option v-for="item in group.methods" :key="item.id" :value="item.id">{{ t(item.id) }}</option>
+        </optgroup>
+      </select></label>
+    </nav>
     <section v-if="isDataView && historyPanelOpen" class="workspace-card dataset-history-panel" :aria-label="notebookCopy.history">
       <div class="dataset-history-heading">
         <strong>{{ notebookCopy.history }}</strong>
@@ -4447,6 +4455,14 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     </section>
     <ApiWorkbench v-else-if="section==='api-lab'" :dataset="dataset" :locale="locale" />
     <section v-else class="analysis-layout">
+      <aside class="analysis-worksheet-pane" :aria-label="t('dataTitle')">
+        <div class="analysis-worksheet-heading"><div><span class="eyebrow">{{ t('workspace') }}</span><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><button type="button" class="text-button" @click="addRow">＋ {{ t('addRow') }}</button></div>
+        <Worksheet :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder"/>
+        <div v-if="selectedVariable" class="analysis-worksheet-selection">
+          <strong>{{ selectedVariable.label || selectedVariable.name }}</strong><span>{{ t('columnSummary') }}</span>
+          <ColumnMiniDistribution v-if="selectedVariable.role !== 'id'" :kind="['number','integer'].includes(selectedVariable.type) && selectedVariable.role==='continuous' ? 'numeric' : 'categorical'" :values="selectedVariableValues" :locale="locale" :label="selectedVariable.label || selectedVariable.name" />
+        </div>
+      </aside>
       <aside class="options-card">
         <div class="card-title"><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div>
         <div v-if="section==='descriptives'" class="form-field"><label for="analysis-variable">{{ t('variable') }}</label><select id="analysis-variable" v-model="analysisVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
