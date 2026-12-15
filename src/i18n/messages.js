@@ -2312,3 +2312,47 @@ Object.assign(translations.fr, {
   datasetAuditActionFilter: 'Filtre d’action',
 });
 Object.assign(translations['pt-BR'], { versus: 'em comparação com' });
+
+
+// Global application settings labels. Keep these after module dictionary extensions
+// so feature-specific Object.assign calls cannot silently overwrite them.
+Object.assign(translations.en, {
+  settings: 'Settings', settingsDescription: 'Configure the application display preferences.',
+  displaySettings: 'Display', closeSettings: 'Close settings',
+  settingsLanguageHint: 'The selected language is saved in this browser and applies to the application interface.',
+});
+Object.assign(translations.ja, {
+  settings: '設定', settingsDescription: 'アプリケーションの表示設定を変更します。',
+  displaySettings: '表示', closeSettings: '設定を閉じる',
+  settingsLanguageHint: '選択した言語はこのブラウザーに保存され、アプリケーションの表示に適用されます。',
+});
+Object.assign(translations.zh, {
+  settings: '设置', settingsDescription: '配置应用程序的显示偏好。',
+  displaySettings: '显示', closeSettings: '关闭设置',
+  settingsLanguageHint: '所选语言将保存在此浏览器中，并应用于应用程序界面。',
+});
+Object.assign(translations.ko, {
+  settings: '설정', settingsDescription: '애플리케이션 표시 기본 설정을 구성합니다.',
+  displaySettings: '표시', closeSettings: '설정 닫기',
+  settingsLanguageHint: '선택한 언어는 이 브라우저에 저장되며 애플리케이션 인터페이스에 적용됩니다.',
+});
+Object.assign(translations.es, {
+  settings: 'Configuración', settingsDescription: 'Configure las preferencias de visualización de la aplicación.',
+  displaySettings: 'Visualización', closeSettings: 'Cerrar configuración',
+  settingsLanguageHint: 'El idioma seleccionado se guarda en este navegador y se aplica a la interfaz de la aplicación.',
+});
+Object.assign(translations.de, {
+  settings: 'Einstellungen', settingsDescription: 'Konfigurieren Sie die Anzeigeeinstellungen der Anwendung.',
+  displaySettings: 'Anzeige', closeSettings: 'Einstellungen schließen',
+  settingsLanguageHint: 'Die ausgewählte Sprache wird in diesem Browser gespeichert und auf die Anwendungsoberfläche angewendet.',
+});
+Object.assign(translations.fr, {
+  settings: 'Paramètres', settingsDescription: 'Configurez les préférences d’affichage de l’application.',
+  displaySettings: 'Affichage', closeSettings: 'Fermer les paramètres',
+  settingsLanguageHint: 'La langue sélectionnée est enregistrée dans ce navigateur et appliquée à l’interface de l’application.',
+});
+Object.assign(translations['pt-BR'], {
+  settings: 'Configurações', settingsDescription: 'Configure as preferências de exibição do aplicativo.',
+  displaySettings: 'Exibição', closeSettings: 'Fechar configurações',
+  settingsLanguageHint: 'O idioma selecionado é salvo neste navegador e aplicado à interface do aplicativo.',
+});

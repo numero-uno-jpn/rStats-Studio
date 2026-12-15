@@ -429,6 +429,9 @@ const analysisError = ref('');
 const analysisStatus = ref('idle');
 const mobileNavOpen = ref(false);
 const mobileViewport = ref(false);
+const settingsOpen = ref(false);
+const settingsDialogRef = ref(null);
+const settingsButtonRef = ref(null);
 const mobileMenuButtonRef = ref(null);
 const primaryNavigationRef = ref(null);
 const importDialogRef = ref(null);
@@ -974,9 +977,45 @@ function readLocale() {
   try { return localStorage.getItem('rStatsStudioLocale') || 'en'; } catch { return 'en'; }
 }
 function setLocale(value) {
+  if (!supportedLocales.some((item) => item.code === value)) return;
   locale.value = value;
   try { localStorage.setItem('rStatsStudioLocale', value); } catch { /* Preferences are optional. */ }
   document.documentElement.lang = value;
+}
+function openSettings() {
+  settingsOpen.value = true;
+  void nextTick(() => getFocusableElements(settingsDialogRef.value)[0]?.focus());
+}
+function closeSettings(restoreFocus = true) {
+  const wasOpen = settingsOpen.value;
+  settingsOpen.value = false;
+  if (wasOpen && restoreFocus) void nextTick(() => settingsButtonRef.value?.focus());
+}
+function handleSettingsDialogKeydown(event) {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeSettings(true);
+    return;
+  }
+  if (event.key !== 'Tab') return;
+  const focusable = getFocusableElements(settingsDialogRef.value);
+  if (!focusable.length) {
+    event.preventDefault();
+    settingsDialogRef.value?.focus();
+    return;
+  }
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (!settingsDialogRef.value?.contains(document.activeElement)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  } else if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
 }
 function settleInterruptedNotebookExecution() {
   const id = analysisResult.value?.id;
@@ -1230,6 +1269,15 @@ watch(pendingDataset, async (next, previous) => {
   }
 });
 function handleGlobalKeydown(event) {
+  if (settingsOpen.value) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeSettings(true);
+    } else if (event.key === 'Tab') {
+      handleSettingsDialogKeydown(event);
+    }
+    return;
+  }
   if (notebookOpen.value && notebookDrawerViewport.value) {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -4254,7 +4302,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 <template>
 <div class="app-frame" :class="{'app-frame-api':section==='api-lab'}">
   <a class="skip-link" href="#main-content">{{ skipToMainLabel }}</a>
-  <aside id="primary-navigation" ref="primaryNavigationRef" class="sidebar" role="navigation" :aria-label="t('menu')" :aria-hidden="((mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset)) ? 'true' : undefined" :inert="(mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset)" :class="{'sidebar-open':mobileNavOpen}">
+  <aside id="primary-navigation" ref="primaryNavigationRef" class="sidebar" role="navigation" :aria-label="t('menu')" :aria-hidden="((mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen) ? 'true' : undefined" :inert="(mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen" :class="{'sidebar-open':mobileNavOpen}">
     <div class="brand"><div class="brand-mark">r</div><div><strong>rStats Studio</strong><small>Statistical workbench</small></div></div>
     <div class="sidebar-scroll">
       <section v-for="group in navGroups" :key="group.label" class="nav-group">
@@ -4282,15 +4330,14 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <div class="sidebar-bottom"><div class="privacy-icon">◈</div><p>{{ t('privacy') }}</p><small>rStats.js · MIT</small></div>
   </aside>
   <div v-if="mobileNavOpen" class="mobile-scrim" @click="closeMobileNavigation(true)"></div>
-  <main id="main-content" class="main-column" tabindex="-1" :aria-hidden="mobileNavOpen || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) ? 'true' : undefined" :inert="mobileNavOpen || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset)">
+  <main id="main-content" class="main-column" tabindex="-1" :aria-hidden="mobileNavOpen || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen ? 'true' : undefined" :inert="mobileNavOpen || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen">
     <header class="topbar">
-      <div class="topbar-left"><button ref="mobileMenuButtonRef" class="mobile-menu" type="button" :aria-label="t('menu')" aria-controls="primary-navigation" :aria-expanded="mobileNavOpen" @click="openMobileNavigation">☰</button><span class="breadcrumb">rStats Studio <span>/</span>{{ section==='api-lab' ? t('apiLab') : t(section) }}</span></div>
+      <div class="topbar-left"><button ref="mobileMenuButtonRef" class="mobile-menu" type="button" :aria-label="t('menu')" aria-controls="primary-navigation" :aria-expanded="mobileNavOpen" @click="openMobileNavigation">☰</button><span class="topbar-brand"><span class="topbar-brand-mark" aria-hidden="true">r</span><strong>rStats Studio</strong></span><span class="breadcrumb"><span aria-hidden="true">/</span>{{ section==='api-lab' ? t('apiLab') : t(section) }}</span></div>
       <div class="topbar-right">
         <button v-if="isDataView" type="button" class="button button-secondary history-action" :disabled="!datasetHistory.undo.length" :title="notebookCopy.undo" @click="undoDatasetEdit">{{ notebookCopy.undo }}</button>
         <button v-if="isDataView" type="button" class="button button-secondary history-action" :disabled="!datasetHistory.redo.length" :title="notebookCopy.redo" @click="redoDatasetEdit">{{ notebookCopy.redo }}</button>
         <button v-if="isDataView" type="button" class="button button-secondary history-action" :aria-expanded="historyPanelOpen" :title="notebookCopy.history" @click="historyPanelOpen = !historyPanelOpen">{{ notebookCopy.history }}</button>
-        <span class="privacy-state" :title="t('privacy')" :aria-label="t('privacy')"><i></i></span><label class="sr-only" for="locale-select">{{ t('language') }}</label>
-        <select id="locale-select" class="locale-select" :value="locale" @change="setLocale($event.target.value)"><option v-for="item in supportedLocales" :key="item.code" :value="item.code">{{ item.label }}</option></select>
+        <span class="privacy-state" :title="t('privacy')" :aria-label="t('privacy')"><i></i></span><button ref="settingsButtonRef" type="button" class="settings-button" :aria-label="t('settings')" :title="t('settings')" aria-haspopup="dialog" :aria-expanded="settingsOpen" @click="openSettings"><span aria-hidden="true">⚙</span></button>
         <button v-if="!isDataView && section!=='api-lab'" ref="notebookMobileToggleRef" type="button" class="notebook-mobile-toggle" aria-controls="research-notebook" :aria-expanded="notebookOpen" @click="notebookOpen ? closeNotebookPanel(true) : openNotebookPanel()">{{ notebookCopy.heading }}</button>
       </div>
     </header>
@@ -5448,7 +5495,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <footer class="app-footer"><span>rStats Studio · 0.2.0</span><span>MIT License · <a href="https://github.com/numero-uno-jpn/rStats-Studio">Source</a></span></footer>
   </main>
   <div v-if="notebookOpen" class="notebook-mobile-scrim" @click="closeNotebookPanel(true)"></div>
-  <aside v-if="!isDataView && section!=='api-lab'" id="research-notebook" ref="notebookInspectorRef" tabindex="-1" class="inspector notebook-inspector" :aria-hidden="(notebookDrawerViewport && !notebookOpen) || Boolean(pendingDataset) ? 'true' : undefined" :inert="(notebookDrawerViewport && !notebookOpen) || Boolean(pendingDataset)" :aria-label="notebookCopy.heading" :class="{'notebook-open':notebookOpen}">
+  <aside v-if="!isDataView && section!=='api-lab'" id="research-notebook" ref="notebookInspectorRef" tabindex="-1" class="inspector notebook-inspector" :aria-hidden="(notebookDrawerViewport && !notebookOpen) || Boolean(pendingDataset) || settingsOpen ? 'true' : undefined" :inert="(notebookDrawerViewport && !notebookOpen) || Boolean(pendingDataset) || settingsOpen" :aria-label="notebookCopy.heading" :class="{'notebook-open':notebookOpen}">
     <div class="inspector-heading"><span class="eyebrow">rStats Studio</span><h2>{{ notebookCopy.heading }}</h2></div>
     <div class="notebook-count">{{ analysisHistory.length }} {{ notebookCopy.count }}</div>
     <div v-if="!analysisHistory.length" class="notebook-empty">{{ notebookCopy.empty }}</div>
@@ -5510,7 +5557,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     </section>
     <div class="inspector-bottom"><div class="privacy-dot"></div><p>{{ t('privacy') }}</p></div>
   </aside>
-  <aside v-if="isDataView" class="inspector">
+  <aside v-if="isDataView" class="inspector" :aria-hidden="settingsOpen ? 'true' : undefined" :inert="settingsOpen">
     <div class="inspector-heading"><span class="eyebrow">{{ t('inspector') }}</span><h2>{{ t('selectedVariable') }}</h2></div>
     <template v-if="selectedVariable">
       <div class="variable-symbol">ƒ</div>
@@ -5569,6 +5616,14 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <div class="preview-table-wrap"><table class="preview-table"><thead><tr><th v-for="v in pendingDataset.variables.slice(0,8)" :key="v.id" :title="v.label || v.name"><span>{{ v.label || v.name }}</span><small v-if="v.label && v.label !== v.name">{{ v.name }}</small><small>{{ t(v.type === 'number' ? 'numeric' : v.type) }} · {{ t(v.role) }}</small></th></tr></thead><tbody><tr v-for="(row,index) in pendingDataset.rows.slice(0,6)" :key="row.__rowId || index"><td v-for="v in pendingDataset.variables.slice(0,8)" :key="v.id">{{ row[v.name] === null ? '—' : row[v.name] }}</td></tr></tbody></table></div>
       <p class="preview-summary">{{ t('sampleNotice') }}</p>
       <div class="dialog-actions"><button class="button button-secondary" @click="cancelImport">{{ t('cancel') }}</button><button class="button button-primary" :disabled="importOptionsDirty || importSettingsBusy || Boolean(importSettingsError)" @click="confirmImport">{{ t('confirm') }}</button></div>
+    </section>
+  </div>
+  <div v-if="settingsOpen" class="modal-scrim settings-scrim" @click.self="closeSettings(true)">
+    <section ref="settingsDialogRef" class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-dialog-title" aria-describedby="settings-dialog-description" @keydown="handleSettingsDialogKeydown">
+      <div class="settings-dialog-heading"><div><span class="eyebrow">rStats Studio</span><h2 id="settings-dialog-title">{{ t('settings') }}</h2></div><button type="button" class="icon-close" :aria-label="t('closeSettings')" @click="closeSettings(true)">×</button></div>
+      <p id="settings-dialog-description" class="settings-dialog-description">{{ t('settingsDescription') }}</p>
+      <div class="settings-section"><h3>{{ t('displaySettings') }}</h3><label class="settings-language" for="settings-locale">{{ t('language') }}<select id="settings-locale" :value="locale" @change="setLocale($event.target.value)"><option v-for="item in supportedLocales" :key="item.code" :value="item.code">{{ item.label }}</option></select></label><p class="settings-hint">{{ t('settingsLanguageHint') }}</p></div>
+      <div class="dialog-actions"><button type="button" class="button button-primary" @click="closeSettings(true)">{{ t('closeSettings') }}</button></div>
     </section>
   </div>
 </div>
