@@ -106,6 +106,13 @@ test('analysis variable selector exposes an accessible engine-derived distributi
   await expect(preview).toBeVisible();
   await expect(preview.locator('.column-mini-distribution.is-numeric svg')).toBeVisible();
   await expect(preview.locator('.analysis-variable-preview-metrics')).toContainText('Mean');
+
+  const help = page.locator('.analysis-method-help');
+  await expect(help).toBeVisible();
+  await help.locator('summary').click();
+  await expect(help).toContainText('Summarizes a selected numeric variable');
+  await setUiLocale(page, 'ja');
+  await expect(help).toContainText('選択した数値変数');
 });
 
 test('worksheet overview lazily renders rStats.js summaries for every column', async ({ page }) => {
