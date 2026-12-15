@@ -450,6 +450,10 @@ test('workspace pane separators support keyboard resizing', async ({ page }) => 
   await page.mouse.move(rightBox.x - 15, rightBox.y + 40);
   await page.mouse.up();
   await expect(right).toHaveAttribute('aria-valuenow', '346');
+
+  await page.reload();
+  await expect(page.locator('.app-frame-data .left-pane-resizer')).toHaveAttribute('aria-valuenow', '396');
+  await expect(page.locator('.right-pane-resizer')).toHaveAttribute('aria-valuenow', '346');
 });
 
 test('workspace panes can be collapsed and restored independently', async ({ page }) => {
