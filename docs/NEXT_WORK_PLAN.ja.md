@@ -911,3 +911,13 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - [x] 1180px以下では縦積みにし、デスクトップ用splitter/toggleを非表示。
 - [x] keyboard resizeとcollapse/restoreのE2Eを追加（未実行）。
 - [ ] タッチ端末実機・スクリーンリーダー手動検証、CI実行。
+ 
+
+## 2026-12-15 追加進捗 — Report HTMLへのSVG図表埋め込み（未検証）
+
+- Report Builderの印刷用HTMLに、保存済みrStats.js plot-dataの数値座標を使ったSVG描画を追加。x/yまたはestimate/yの点、lower/upper信頼区間、xmin/xmax領域線に対応。
+- この処理は既存座標をSVG表示座標へ変換するだけで、統計計算・度数計算・ビニング・曲線推定・plot data再生成を行わない。元のplot dataはNotebook由来のsnapshotを保持する。
+- SVGのタイトル・layer名はHTML escapeする。未対応のplot shapeは従来の説明文を残し、無言で欠落させない。
+- Report Builderの説明を8 localeで更新し、SVG・区間・XSS escape・fallbackのunit testを追加。
+- Commits: `4ddc83b`, `d3e2f8b`, `5bbbb94`, `c7670a8`。
+- Node tests/build/Playwright/CIは未実行。検証済み扱いにしない。次は対象unit testと統合検証、印刷/PDFアクセシビリティ、データ全置換と部分編集の受け入れテストを続ける。
