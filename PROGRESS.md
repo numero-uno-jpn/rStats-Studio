@@ -2834,3 +2834,13 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Reviewed the last available Actions run (run 49428552961, head `529adfc`). Its Node unit suite and production build passed; browser smoke tests failed because multiple tests still targeted the removed `#locale-select` control and legacy sidebar navigation. The run eventually hit the 900-second suite timeout.
 - The current branch has migrated those E2E flows to the Settings locale control and central workspace navigation, but no workflow run exists for current head `fcedef3` at the time of review. Subsequent pane/report changes also remain unexecuted.
 - Do not interpret the prior green unit/build steps as validation of the current branch. A full CI run is still required when Actions quota is available.
+ 
+
+## 2026-12-15 — Report HTML SVG embedding (implementation; validation pending)
+
+- Extended `src/services/report-export.js` to render saved rStats.js plot coordinates as self-contained SVG in print-ready report HTML. Supported layers include numeric x/y or estimate/y points, horizontal confidence intervals (lower/upper), and horizontal region bounds (xmin/xmax).
+- This is a presentation-only coordinate transform. It does not calculate statistics, bin data, fit curves, or regenerate plot data; source coordinates remain the immutable plot output captured in the report snapshot.
+- SVG labels and section titles are HTML-escaped. Plot data with an unsupported shape retains the explanatory fallback note instead of silently disappearing.
+- Updated the Report Builder note in all eight locales and added unit coverage for SVG marks, interval rendering, escaping, and unsupported legacy plot fallback.
+- Commits: `4ddc83b` (renderer), `d3e2f8b` (tests), `5bbbb94` (localized UI note), `c7670a8` (assertion correction).
+- No Node tests, build, Playwright, or CI have been run in this work unit. Treat the change as unverified. Next: inspect generated HTML/test source, run targeted and full tests when execution quota is available, then continue Phase 7 report print accessibility and dataset replacement/partial-edit acceptance tests.
