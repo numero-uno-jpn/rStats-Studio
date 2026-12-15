@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
 import { createTranslator } from '../i18n/messages.js';
 import { loadRStats, summarize } from '../services/rstats.js';
@@ -15,10 +15,13 @@ const props = defineProps({
   emptyLabel: { type: String, default: '' },
 });
 const emit = defineEmits(['update:modelValue']);
+const host = ref(null);
+const loaded = ref(false);
 const status = ref('idle');
 const numericSummary = ref(null);
 const categoricalSummary = ref(null);
 let requestVersion = 0;
+let observer = null;
 
 const translator = computed(() => createTranslator(props.locale));
 const t = (key) => translator.value(key);
@@ -64,11 +67,36 @@ async function refresh() {
     status.value = 'error';
   }
 }
-watch(() => [props.modelValue, props.dataset.revision, selectedVariable.value?.name, selectedVariable.value?.type, selectedVariable.value?.role], refresh, { immediate: true });
+function activate() {
+  if (loaded.value) return;
+  loaded.value = true;
+  refresh();
+}
+onMounted(() => {
+  if (typeof IntersectionObserver === 'undefined') {
+    activate();
+    return;
+  }
+  observer = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) {
+      activate();
+      observer?.disconnect();
+      observer = null;
+    }
+  }, { rootMargin: '120px 0px' });
+  if (host.value) observer.observe(host.value);
+});
+watch(() => [props.modelValue, props.dataset.revision, selectedVariable.value?.name, selectedVariable.value?.type, selectedVariable.value?.role], () => {
+  if (loaded.value) refresh();
+});
+onBeforeUnmount(() => {
+  requestVersion += 1;
+  observer?.disconnect();
+});
 </script>
 
 <template>
-  <div class="analysis-variable-picker">
+  <div ref="host" class="analysis-variable-picker">
     <select :id="id" :value="modelValue" :aria-describedby="selectedVariable ? id + '-preview' : undefined"
       @change="emit('update:modelValue', $event.target.value)">
       <option v-if="allowEmpty" value="">{{ emptyLabel || t('selectVariable') }}</option>
