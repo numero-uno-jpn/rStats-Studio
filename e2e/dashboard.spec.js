@@ -423,6 +423,20 @@ test('add-row action updates the canonical dataset row count', async ({ page }) 
   await expect(workspace).toContainText('25 rows');
 });
 
+test('workspace pane separators support keyboard resizing', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const left = page.locator('.app-frame-data .left-pane-resizer');
+  const right = page.locator('.right-pane-resizer');
+  await expect(left).toHaveAttribute('aria-valuenow', '360');
+  await expect(right).toHaveAttribute('aria-valuenow', '310');
+  await left.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(left).toHaveAttribute('aria-valuenow', '376');
+  await right.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(right).toHaveAttribute('aria-valuenow', '326');
+});
+
 test('central analysis menu is grouped and searchable by research intent', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const select = page.locator('#analysis-top-select');
