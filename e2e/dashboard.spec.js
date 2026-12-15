@@ -50,7 +50,7 @@ test('analysis view uses worksheet, central analysis controls, and right Noteboo
 
   await expect(page.locator('.app-frame')).toHaveClass(/app-frame-analysis/);
   await expect(page.locator('.analysis-worksheet-pane .worksheet-host')).toBeVisible();
-  await expect(page.locator('.analysis-column-overview .column-overview-item')).toHaveCount(4);
+  await expect(page.locator('.analysis-column-overview .column-overview-item')).toHaveCount(7);
   await expect(page.locator('.analysis-top-nav')).toBeVisible();
   await expect(page.locator('.options-card')).toBeVisible();
   await expect(page.locator('.results-card')).toBeVisible();
@@ -90,7 +90,7 @@ test('worksheet overview lazily renders rStats.js summaries for every column', a
   await page.goto('/rStats-Studio/');
   const overview = page.locator('.column-overview');
   const items = overview.locator('.column-overview-item');
-  await expect(items).toHaveCount(4);
+  await expect(items).toHaveCount(7);
 
   const group = items.filter({ hasText: 'Group' });
   await group.scrollIntoViewIfNeeded();
