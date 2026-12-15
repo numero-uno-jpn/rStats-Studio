@@ -4377,7 +4377,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 </script>
 
 <template>
-<div class="app-frame" :class="{'app-frame-api':section==='api-lab','app-frame-analysis':!isDataView && section!=='api-lab'}">
+<div class="app-frame" :class="{'app-frame-api':section==='api-lab','app-frame-data':isDataView,'app-frame-analysis':!isDataView && section!=='api-lab'}">
   <a class="skip-link" href="#main-content">{{ skipToMainLabel }}</a>
   <aside id="primary-navigation" ref="primaryNavigationRef" class="sidebar" role="navigation" :aria-label="t('menu')" :aria-hidden="((mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen) ? 'true' : undefined" :inert="(mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen" :class="{'sidebar-open':mobileNavOpen}">
     <div class="brand"><div class="brand-mark">r</div><div><strong>rStats Studio</strong><small>Statistical workbench</small></div></div>
@@ -4418,9 +4418,10 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <button v-if="!isDataView && section!=='api-lab'" ref="notebookMobileToggleRef" type="button" class="notebook-mobile-toggle" aria-controls="research-notebook" :aria-expanded="notebookOpen" @click="notebookOpen ? closeNotebookPanel(true) : openNotebookPanel()">{{ notebookCopy.heading }}</button>
       </div>
     </header>
-    <nav v-if="!isDataView && section!=='api-lab'" class="analysis-top-nav" :aria-label="t('analyses')">
+    <nav v-if="section!=='api-lab'" class="analysis-top-nav" :aria-label="t('analyses')">
       <label class="analysis-top-search"><span class="sr-only">{{ t('searchAnalyses') }}</span><input v-model="analysisSearch" type="search" :placeholder="t('searchAnalyses')" /></label>
       <label class="analysis-top-select"><span>{{ t('analyses') }}</span><select :value="section" @change="navigate($event.target.value)">
+        <option value="data">{{ t('data') }}</option>
         <optgroup v-for="group in visibleAnalysisGroups" :key="group.id" :label="group.label">
           <option v-for="item in group.methods" :key="item.id" :value="item.id">{{ t(item.id) }}</option>
         </optgroup>
