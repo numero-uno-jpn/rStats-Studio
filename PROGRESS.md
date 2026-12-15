@@ -2869,3 +2869,6 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Report HTML renders each saved plot as a separate SVG figure to avoid overlaying unrelated coordinate systems (e.g. forest and funnel plots). Unsupported plot shapes retain a localized limitation note while compatible figures are still exported.
 - Added unit coverage for separate forest/funnel figures and partial unsupported-shape reporting. Commits: `57fdf6b`, `1ecfdf9`, `81939c2`, `7c37f64`, `7be0c6f`.
 - No tests/build/Playwright/CI were run. This remains unverified.
+
+
+- Snapshot-size refinement: when layer-based plots are collected into the new plots array, the legacy single plotData field is set to null instead of duplicating the same payload. Legacy snapshots without plots remain readable through the existing plotData fallback. Commit: `f520d8f`.
