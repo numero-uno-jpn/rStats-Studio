@@ -16,7 +16,7 @@ const selectedReportId = ref('');
 let previousFocus = null;
 
 const labels = {
-  en: { heading:'Report builder',new:'New report',saved:'Saved reports',title:'Report title',subtitle:'Subtitle',author:'Author',intro:'Introduction',dataset:'Include dataset summary',toc:'Include contents',include:'Include section',result:'Result',comment:'Commentary',options:'Analysis settings',provenance:'Reproducibility details',changed:'Source changed since snapshot',refresh:'Refresh snapshot',add:'Add current Notebook blocks',up:'Move up',down:'Move down',save:'Save report',download:'Download print-ready HTML',close:'Close',empty:'No Notebook blocks are available yet.',plots:'Plots remain in the project Notebook; this HTML export includes saved text/table output.' },
+  en: { heading:'Report builder',new:'New report',saved:'Saved reports',title:'Report title',subtitle:'Subtitle',author:'Author',intro:'Introduction',dataset:'Include dataset summary',toc:'Include contents',include:'Include section',result:'Result',comment:'Commentary',options:'Analysis settings',provenance:'Reproducibility details',changed:'Source changed since snapshot',refresh:'Refresh snapshot',add:'Add current Notebook blocks',up:'Move up',down:'Move down',save:'Save report',download:'Download print-ready HTML',close:'Close',empty:'No Notebook blocks are available yet.',plots:'Plot data is preserved in the report snapshot; this HTML export includes saved text/table output.' },
   ja: { heading:'レポート作成',new:'新規レポート',saved:'保存済みレポート',title:'レポートタイトル',subtitle:'サブタイトル',author:'作成者',intro:'序文',dataset:'データ概要を含める',toc:'目次を含める',include:'この章を含める',result:'解析結果',comment:'コメント・考察',options:'解析設定',provenance:'再現性情報',changed:'スナップショット後に元ブロックが変更されています',refresh:'スナップショットを更新',add:'現在のNotebookから章を追加',up:'上へ移動',down:'下へ移動',save:'レポートを保存',download:'印刷用HTMLをダウンロード',close:'閉じる',empty:'Notebookに解析ブロックがありません。',plots:'図表はプロジェクトNotebookに保持されます。このHTML出力には保存済みのテキスト／表のみを含みます。' },
   zh: { heading:'报告编辑器',new:'新建报告',saved:'已保存的报告',title:'报告标题',subtitle:'副标题',author:'作者',intro:'引言',dataset:'包含数据集摘要',toc:'包含目录',include:'包含此章节',result:'分析结果',comment:'说明与评论',options:'分析设置',provenance:'可复现性信息',changed:'源内容在快照后已更改',refresh:'刷新快照',add:'添加当前Notebook中的分析',up:'上移',down:'下移',save:'保存报告',download:'下载可打印HTML',close:'关闭',empty:'Notebook中尚无分析区块。',plots:'图表仍保存在项目Notebook中；此HTML导出目前包含已保存的文本和表格。' },
   ko: { heading:'보고서 작성',new:'새 보고서',saved:'저장된 보고서',title:'보고서 제목',subtitle:'부제목',author:'작성자',intro:'서론',dataset:'데이터 요약 포함',toc:'목차 포함',include:'이 절 포함',result:'분석 결과',comment:'주석 및 해석',options:'분석 설정',provenance:'재현성 정보',changed:'스냅샷 이후 원본 블록이 변경됨',refresh:'스냅샷 새로 고침',add:'현재 Notebook 분석 추가',up:'위로 이동',down:'아래로 이동',save:'보고서 저장',download:'인쇄용 HTML 다운로드',close:'닫기',empty:'Notebook에 분석 블록이 없습니다.',plots:'그림은 프로젝트 Notebook에 보존됩니다. 이 HTML 내보내기에는 저장된 텍스트와 표가 포함됩니다.' },
@@ -52,7 +52,7 @@ function makeSection(record) {
       formatted: typeof result.formatted === 'string' ? result.formatted : null,
       text: typeof result.text === 'string' ? result.text : null,
       summary: result.summary ? clone(result.summary) : null,
-      plotData: result.plotData ? { kind: result.plotData.kind || 'saved-plot' } : null,
+      plotData: result.plotData ? clone(result.plotData) : null,
     },
   };
   return {
