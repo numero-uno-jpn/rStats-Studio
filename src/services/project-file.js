@@ -103,12 +103,35 @@ function assertDatasetAudit(entries) {
   }
 }
 
+function assertReports(reports) {
+  if (!Array.isArray(reports) || reports.length > 100) {
+    throw new TypeError('Project reports must be a bounded array.');
+  }
+  const ids = new Set();
+  for (const report of reports) {
+    if (!report || typeof report !== 'object' || typeof report.id !== 'string' || !report.id
+      || typeof report.title !== 'string' || !Array.isArray(report.sections) || report.sections.length > 500) {
+      throw new TypeError('Project report is malformed.');
+    }
+    if (ids.has(report.id)) throw new TypeError('Project report ids must be unique.');
+    ids.add(report.id);
+    for (const section of report.sections) {
+      if (!section || typeof section !== 'object' || typeof section.id !== 'string' || !section.id
+        || typeof section.sourceBlockId !== 'string' || !section.sourceBlockId
+        || !section.snapshot || typeof section.snapshot !== 'object' || Array.isArray(section.snapshot)) {
+        throw new TypeError('Project report section is malformed.');
+      }
+    }
+  }
+}
+
 export function createProjectSnapshot(dataset, notebook = [], {
   locale = 'en',
   exportedAt = new Date().toISOString(),
   studioVersion = null,
   datasetHistory = { undo: [], redo: [] },
   datasetAudit = [],
+  reports = [],
 } = {}) {
   assertDataset(dataset);
   if (!Array.isArray(notebook)) throw new TypeError('Project notebook must be an array.');
@@ -121,6 +144,7 @@ export function createProjectSnapshot(dataset, notebook = [], {
     assertDataset(entry.after);
   }
   assertDatasetAudit(datasetAudit);
+  assertReports(reports);
   if (typeof locale !== 'string' || !locale) throw new TypeError('Project locale must be a non-empty string.');
   const engineNames = [...new Set(notebook.map((block) => block?.engineName).filter((value) => typeof value === 'string' && value))].sort();
   const engineVersions = [...new Set(notebook.map((block) => block?.engineVersion).filter((value) => typeof value === 'string' && value))].sort();
@@ -134,6 +158,7 @@ export function createProjectSnapshot(dataset, notebook = [], {
     notebook: cloneJson(notebook),
     datasetHistory: cloneJson(datasetHistory),
     datasetAudit: cloneJson(datasetAudit),
+    reports: cloneJson(reports),
     manifest: {
       schemaVersion: PROJECT_SCHEMA_VERSION,
       createdAt: exportedAt,
@@ -170,6 +195,7 @@ function migrateLegacyProject(value) {
     notebook: Array.isArray(notebook) ? notebook : [],
     datasetHistory: { undo: [], redo: [] },
     datasetAudit: [],
+    reports: [],
   };
 }
 
@@ -213,6 +239,8 @@ export function parseProjectSnapshot(value) {
     assertDataset(entry.after);
   }
   assertDatasetAudit(project.datasetAudit);
+  if (!project.reports) project.reports = [];
+  assertReports(project.reports);
   if (!project.preferences || typeof project.preferences !== 'object') project.preferences = { locale: 'en' };
   if (typeof project.preferences.locale !== 'string' || !project.preferences.locale) project.preferences.locale = 'en';
   return project;
