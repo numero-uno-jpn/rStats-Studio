@@ -9,7 +9,7 @@ test('settings dialog owns locale selection and restores keyboard focus', async 
 
   const dialog = page.getByRole('dialog', { name: 'Settings' });
   await expect(dialog).toBeVisible();
-  const language = dialog.getByLabel('Language');
+  const language = dialog.locator('#settings-locale');
   await expect(language).toHaveValue('en');
   await expect(page.locator('#main-content')).toHaveAttribute('inert', '');
   await expect(page.locator('#primary-navigation')).toHaveAttribute('inert', '');
