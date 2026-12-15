@@ -942,3 +942,11 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 
 
 - 追加修正：rStats.jsのregion layerがxmin/xmax/yのみを返す場合、区間中央をSVG上の表示アンカーとして使用して境界線を描画する。統計値やplot dataは変更しない。unit test追加。commits `5e40a39`, `731ccbc`。未検証。
+
+
+## 2026-12-15 追加進捗 — 複数のengine plotを独立SVGとしてレポート出力（未検証）
+
+- Report snapshot作成時に、result直下のrStats.js plot-data layerを持つ全propertyと、nested EMM plot／interaction dataを収集する。従来の単一plotData snapshotとの後方互換性を維持。
+- forest/funnel等の異なる座標系を1図に重ねず、各plotを独立SVG figureとして出力。未対応shapeが混在する場合は対応図を出力したうえで、未描画形式がある旨を8 localeで表示。
+- 複数図表・部分未対応のunit testを追加。commits `57fdf6b`, `1ecfdf9`, `81939c2`, `7c37f64`, `7be0c6f`。
+- テスト/build/Playwright/CIは未実行。snapshotサイズ・serialization監査と対象unit testを実施するまで未検証扱い。
