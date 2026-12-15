@@ -2126,6 +2126,8 @@ test('importing a new dataset replaces the workspace atomically and audits the r
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const notebook = page.locator('.notebook-inspector');
   await expectNotebookLatest(notebook);
+  page.once('dialog', (alert) => alert.accept());
+  await page.getByRole('button', { name: 'Save locally' }).click();
   const previous = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
   const previousId = previous.dataset?.id;
 
@@ -2143,6 +2145,8 @@ test('importing a new dataset replaces the workspace atomically and audits the r
 
   await expect(page.locator('.workspace-card')).toContainText('3 rows');
   await expect(notebook.locator('.notebook-stale')).toHaveCount(1);
+  page.once('dialog', (alert) => alert.accept());
+  await page.getByRole('button', { name: 'Save locally' }).click();
   const current = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
   expect(current.dataset.id).not.toBe(previousId);
   expect(current.dataset.variables.map((variable) => variable.name)).toEqual(['subject', 'arm', 'response']);
