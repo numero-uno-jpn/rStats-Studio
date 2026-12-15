@@ -1231,3 +1231,12 @@ The header/settings implementation is on feature head `529adfc2a37bac6cb2a5f597d
 - [x] plot dataを独立スナップショットに保持。
 - [ ] HTML/PDF出力で図表を実際に描画。
 - [ ] CI/Playwright実行と印刷アクセシビリティ検証。
+
+
+## 2026-12-15 実装状況追記 — ペイン操作
+
+- [x] 左右ペイン境界のドラッグ幅変更とkeyboard Arrow操作。
+- [x] localStorageへの幅保存、ARIA separatorのmin/max/current値。
+- [x] 左ワークシート／右Inspector・Notebookの独立した折りたたみ。
+- [x] 1180px以下で縦積みへ切替。
+- [ ] タッチ端末での実機検証、スクリーンリーダー読み上げ、狭幅時のタブ切替。
