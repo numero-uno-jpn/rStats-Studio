@@ -102,13 +102,18 @@ function renderSection(section, locale, labels, index) {
       + '<dt>' + escapeHtml(labels.runAt) + '</dt><dd>' + escapeHtml(snapshot.runAt || snapshot.updatedAt || snapshot.createdAt || '—') + '</dd>'
       + '</dl>'
     : '';
-  const plotSvg = snapshot.result?.plotData ? renderPlotSvg(snapshot.result.plotData, section.title || snapshot.title || labels.analysis) : '';
-  const plotNote = snapshot.result?.plotData && !plotSvg
+  const plotItems = Array.isArray(snapshot.result?.plots) && snapshot.result.plots.length
+    ? snapshot.result.plots
+    : snapshot.result?.plotData ? [{ name: 'plot', plotData: snapshot.result.plotData }] : [];
+  const plotSvgs = plotItems.map((item) => renderPlotSvg(
+    item.plotData, (section.title || snapshot.title || labels.analysis) + (item.name && item.name !== 'plot' ? ' — ' + item.name : ''),
+  )).filter(Boolean).join('');
+  const plotNote = plotItems.length && !plotSvgs
     ? '<p class="plot-note">' + escapeHtml(labels.plotNote) + '</p>'
     : '';
   return '<section class="report-section"><h2>' + (index + 1) + '. ' + escapeHtml(section.title || snapshot.title || snapshot.section || labels.analysis) + '</h2>'
     + '<p class="source">' + escapeHtml(labels.sourceBlock) + ': ' + escapeHtml(section.sourceBlockId) + '</p>'
-    + result + plotSvg + comment + options + provenance + plotNote + '</section>';
+    + result + plotSvgs + comment + options + provenance + plotNote + '</section>';
 }
 
 export function serializeReportHtml(report, locale = 'en') {
