@@ -950,3 +950,6 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - forest/funnel等の異なる座標系を1図に重ねず、各plotを独立SVG figureとして出力。未対応shapeが混在する場合は対応図を出力したうえで、未描画形式がある旨を8 localeで表示。
 - 複数図表・部分未対応のunit testを追加。commits `57fdf6b`, `1ecfdf9`, `81939c2`, `7c37f64`, `7be0c6f`。
 - テスト/build/Playwright/CIは未実行。snapshotサイズ・serialization監査と対象unit testを実施するまで未検証扱い。
+
+
+- snapshot容量の重複を修正：layer plotをplots配列へ収集した場合、同じpayloadを旧plotDataにも複製せずnullにする。旧形式のplotDataのみのsnapshotは引き続きexport可能。commit `f520d8f`。
