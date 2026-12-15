@@ -76,13 +76,13 @@ const availableMethods = computed(() => props.result.methods.filter((method) => 
 .forecast-comparison-results h4 { margin:1.25rem 0 .5rem; font-size:.9rem; }
 .forecast-comparison-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:.5rem; margin:1rem 0; }
 .forecast-comparison-stats div { padding:.6rem; background:var(--surface-muted,#f5f7fa); border-radius:.45rem; }
-.forecast-comparison-stats dt { color:var(--muted,#586579); font-size:.76rem; }
+.forecast-comparison-stats dt { color:var(--muted,#586579); font-size:.875rem; }
 .forecast-comparison-stats dd { margin:.2rem 0 0; font-weight:650; font-variant-numeric:tabular-nums; }
-.forecast-comparison-hint { color:var(--muted,#586579); font-size:.82rem; line-height:1.5; }
+.forecast-comparison-hint { color:var(--muted,#586579); font-size:.875rem; line-height:1.5; }
 .forecast-comparison-table-wrap { overflow-x:auto; margin-top:.75rem; }
-.forecast-comparison-table { width:100%; border-collapse:collapse; font-size:.82rem; font-variant-numeric:tabular-nums; }
+.forecast-comparison-table { width:100%; border-collapse:collapse; font-size:.875rem; font-variant-numeric:tabular-nums; }
 .forecast-comparison-table th,.forecast-comparison-table td { padding:.55rem .6rem; border-bottom:1px solid var(--border,#d8dee8); text-align:right; white-space:nowrap; }
 .forecast-comparison-table th:first-child { text-align:left; }
-.forecast-comparison-table small { display:block; color:var(--muted,#586579); font-size:.72rem; font-weight:400; }
-.forecast-comparison-status { padding-left:1.2rem; font-size:.82rem; line-height:1.7; }
+.forecast-comparison-table small { display:block; color:var(--muted,#586579); font-size:.875rem; font-weight:400; }
+.forecast-comparison-status { padding-left:1.2rem; font-size:.875rem; line-height:1.7; }
 </style>

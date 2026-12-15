@@ -254,7 +254,7 @@ test('selected categorical columns render engine-derived frequency mini bars', a
   const categorical = groupItem.locator('.column-mini-distribution.is-categorical');
   await expect(categorical.locator('svg[role="img"]')).toHaveAttribute('aria-label', /Treatment group/);
   await expect(categorical.locator('rect').first()).toBeVisible();
-  await expect(categorical.locator('rect').first()).toHaveCSS('fill', 'rgb(38, 115, 184)');
+  await expect(categorical.locator('rect').first()).toHaveCSS('fill', 'rgb(29, 78, 216)'); // --theme-chart-categorical (standard theme)
 
   await worksheet.getByText('Score', { exact: true }).first().click();
   const scoreItem = page.locator('.column-overview .column-overview-item').filter({ hasText: 'Outcome score' });

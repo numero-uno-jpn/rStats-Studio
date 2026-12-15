@@ -80,13 +80,13 @@ const chartPoints = computed(() => {
 <style scoped>
 .meta-influence-results { margin-top: 1.5rem; border-top: 1px solid var(--border, #d8dee8); padding-top: 1.25rem; }
 .meta-influence-results h3 { margin: 0; font-size: 1rem; }
-.meta-influence-baseline, .meta-influence-hint { color: var(--muted, #586579); font-size: .82rem; line-height: 1.5; }
+.meta-influence-baseline, .meta-influence-hint { color: var(--muted, #586579); font-size: .875rem; line-height: 1.5; }
 .meta-influence-table-wrap { overflow-x: auto; margin-top: .75rem; }
-.meta-influence-table { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.meta-influence-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .meta-influence-table th, .meta-influence-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }
 .meta-influence-table th:first-child { text-align: left; }
 .meta-influence-baujat-title { margin-top: 1.5rem !important; }
 .meta-influence-chart-wrap { max-width: 680px; margin: .5rem auto; }
 .meta-influence-chart { display: block; width: 100%; color: var(--text, #243044); }
-.meta-influence-chart text { fill: currentColor; font-size: 11px; }
+.meta-influence-chart text { fill: currentColor; font-size: 14px; }
 </style>

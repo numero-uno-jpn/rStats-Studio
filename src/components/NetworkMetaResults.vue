@@ -150,9 +150,9 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
 <style scoped>
 .network-meta-results { margin-top: 1.5rem; border-top: 1px solid var(--border, #d8dee8); padding-top: 1.25rem; }
 .network-meta-results h3 { margin: 0; font-size: 1rem; }
-.network-meta-hint, .network-meta-warnings { color: var(--muted, #586579); font-size: .82rem; line-height: 1.5; }
+.network-meta-hint, .network-meta-warnings { color: var(--muted, #586579); font-size: .875rem; line-height: 1.5; }
 .network-meta-table-wrap { overflow-x: auto; margin-top: .75rem; }
-.network-meta-table { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.network-meta-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .network-meta-table th, .network-meta-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }
 .network-meta-table th:first-child { text-align: left; }
 .network-meta-graph-title, .network-meta-diagnostics-title { margin-top: 1.5rem !important; }
@@ -160,6 +160,6 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
 .network-meta-graph :deep(svg) { display: block; max-width: 100%; height: auto; }
 .network-meta-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: .5rem; margin: 1rem 0; }
 .network-meta-stats div { padding: .6rem; background: var(--surface-muted, #f5f7fa); border-radius: .45rem; }
-.network-meta-stats dt { color: var(--muted, #586579); font-size: .76rem; }
+.network-meta-stats dt { color: var(--muted, #586579); font-size: .875rem; }
 .network-meta-stats dd { margin: .2rem 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 </style>

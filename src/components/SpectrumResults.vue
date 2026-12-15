@@ -81,14 +81,14 @@ const cumulativePaths=computed(()=>props.result.cumulative.filter(x=>x.result).m
 <style scoped>
 .spectrum-results{margin-top:1.5rem;border-top:1px solid var(--border,#d8dee8);padding-top:1.25rem}
 .spectrum-results h3{margin:0;font-size:1rem}.spectrum-results h4{margin:1.2rem 0 .5rem;font-size:.9rem}
-.spectrum-method,.spectrum-axis,.spectrum-hint{color:var(--muted,#586579);font-size:.82rem}
+.spectrum-method,.spectrum-axis,.spectrum-hint{color:var(--muted,#586579);font-size:.875rem}
 .spectrum-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.5rem;margin:1rem 0}
 .spectrum-meta div{padding:.6rem;background:var(--surface-muted,#f5f7fa);border-radius:.45rem}
-.spectrum-meta dt{font-size:.76rem;color:var(--muted,#586579)}.spectrum-meta dd{margin:.2rem 0 0;font-weight:650;font-variant-numeric:tabular-nums}
-.spectrum-table-wrap{overflow-x:auto}.spectrum-table{width:100%;border-collapse:collapse;font-size:.84rem}.spectrum-table th,.spectrum-table td{padding:.55rem .65rem;border-bottom:1px solid var(--border,#d8dee8);text-align:right}.spectrum-table th:first-child{text-align:left}
+.spectrum-meta dt{font-size:.875rem;color:var(--muted,#586579)}.spectrum-meta dd{margin:.2rem 0 0;font-weight:650;font-variant-numeric:tabular-nums}
+.spectrum-table-wrap{overflow-x:auto}.spectrum-table{width:100%;border-collapse:collapse;font-size:.875rem}.spectrum-table th,.spectrum-table td{padding:.55rem .65rem;border-bottom:1px solid var(--border,#d8dee8);text-align:right}.spectrum-table th:first-child{text-align:left}
 .spectrum-chart,.spectrum-small-chart{display:block;width:100%;height:auto;color:var(--text,#243044);overflow:visible}
 .spectrum-line{stroke-width:2;vector-effect:non-scaling-stroke}.spectrum-line-0{stroke:#2563eb}.spectrum-line-1{stroke:#0f766e}.spectrum-line-2{stroke:#b45309}.spectrum-line-3{stroke:#7c3aed}.spectrum-line-4{stroke:#be123c}
 .spectrum-coherence{stroke:#0f766e}.spectrum-phase{stroke:#7c3aed}.spectrum-cumulative-line{stroke:#2563eb}
-.spectrum-legend{display:flex;gap:1rem;flex-wrap:wrap;padding-left:1.2rem;font-size:.82rem}.spectrum-pair{margin:.8rem 0}
-.spectrum-warnings{font-size:.82rem;color:var(--muted,#586579)}
+.spectrum-legend{display:flex;gap:1rem;flex-wrap:wrap;padding-left:1.2rem;font-size:.875rem}.spectrum-pair{margin:.8rem 0}
+.spectrum-warnings{font-size:.875rem;color:var(--muted,#586579)}
 </style>

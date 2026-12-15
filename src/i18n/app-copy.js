@@ -408,3 +408,15 @@ export const analysisNeedMessages = {
     multivariate: 'Várias colunas numéricas', 'quality-control': 'Medições do processo, opcionalmente em subgrupos',
   },
 };
+
+// Settings: colour theme (composables/useTheme.js).
+export const themeSettingMessages = {
+  en: { label: 'Colour theme', system: 'Match the system', standard: 'Standard', chic: 'Chic', 'high-contrast': 'High contrast', dark: 'Dark', hint: '“Match the system” uses Dark when the operating system is in dark mode, otherwise Standard.' },
+  ja: { label: '表示テーマ', system: 'OS に合わせる', standard: '標準', chic: 'シック', 'high-contrast': '高コントラスト', dark: 'ダーク', hint: '「OS に合わせる」は、OS がダークモードのときはダーク、それ以外は標準になります。' },
+  zh: { label: '配色主题', system: '跟随系统', standard: '标准', chic: '雅致', 'high-contrast': '高对比度', dark: '深色', hint: '“跟随系统”在操作系统为深色模式时使用深色，否则使用标准。' },
+  ko: { label: '색상 테마', system: '시스템 설정에 맞춤', standard: '기본', chic: '시크', 'high-contrast': '고대비', dark: '다크', hint: '“시스템 설정에 맞춤”은 운영 체제가 다크 모드이면 다크, 그 외에는 기본을 사용합니다.' },
+  es: { label: 'Tema de color', system: 'Según el sistema', standard: 'Estándar', chic: 'Elegante', 'high-contrast': 'Alto contraste', dark: 'Oscuro', hint: '«Según el sistema» usa Oscuro cuando el sistema operativo está en modo oscuro y Estándar en los demás casos.' },
+  de: { label: 'Farbschema', system: 'Wie das System', standard: 'Standard', chic: 'Schlicht', 'high-contrast': 'Hoher Kontrast', dark: 'Dunkel', hint: '„Wie das System“ verwendet Dunkel, wenn das Betriebssystem im dunklen Modus ist, sonst Standard.' },
+  fr: { label: 'Thème de couleurs', system: 'Comme le système', standard: 'Standard', chic: 'Chic', 'high-contrast': 'Contraste élevé', dark: 'Sombre', hint: '« Comme le système » utilise Sombre lorsque le système d’exploitation est en mode sombre, sinon Standard.' },
+  'pt-BR': { label: 'Tema de cores', system: 'Igual ao sistema', standard: 'Padrão', chic: 'Elegante', 'high-contrast': 'Alto contraste', dark: 'Escuro', hint: '“Igual ao sistema” usa Escuro quando o sistema operacional está no modo escuro e Padrão nos demais casos.' },
+};

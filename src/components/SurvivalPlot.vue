@@ -143,18 +143,18 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
 .survival-plot { margin-top: 1.5rem; border-top: 1px solid var(--border, #d8dee8); padding-top: 1.25rem; }
 .survival-plot-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
 .survival-plot-heading h3, .survival-risk-section h4 { margin: 0; font-size: 1rem; }
-.survival-plot-heading span { color: var(--muted, #586579); font-size: .82rem; }
+.survival-plot-heading span { color: var(--muted, #586579); font-size: .875rem; }
 .survival-plot-host { min-height: 280px; width: 100%; margin-top: .75rem; }
 .survival-plot-host :deep(svg) { display: block; max-width: 100%; height: auto; }
 .survival-summary-section, .survival-risk-section { margin-top: 1rem; }
 .survival-summary-section h4, .survival-risk-section h4 { margin: 0; font-size: .95rem; }
 .survival-summary-table-wrap { overflow-x: auto; margin-top: .5rem; }
-.survival-summary-table { border-collapse: collapse; width: 100%; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.survival-summary-table { border-collapse: collapse; width: 100%; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .survival-summary-table th, .survival-summary-table td { border-bottom: 1px solid var(--border, #d8dee8); padding: .45rem .6rem; text-align: right; white-space: nowrap; }
 .survival-summary-table th:first-child { text-align: left; }
-.survival-summary-warnings { color: var(--muted, #586579); font-size: .82rem; }
+.survival-summary-warnings { color: var(--muted, #586579); font-size: .875rem; }
 .survival-risk-table-wrap { overflow-x: auto; margin-top: .5rem; }
-.survival-risk-table { border-collapse: collapse; width: 100%; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.survival-risk-table { border-collapse: collapse; width: 100%; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .survival-risk-table th, .survival-risk-table td { border-bottom: 1px solid var(--border, #d8dee8); padding: .45rem .6rem; text-align: right; white-space: nowrap; }
 .survival-risk-table th:first-child { text-align: left; }
 </style>

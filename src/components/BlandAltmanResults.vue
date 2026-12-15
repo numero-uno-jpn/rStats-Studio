@@ -89,12 +89,12 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
 <style scoped>
 .bland-altman-results { margin-top: 1.5rem; border-top: 1px solid var(--border, #d8dee8); padding-top: 1.25rem; }
 .bland-altman-results h3 { margin: 0; font-size: 1rem; }
-.bland-altman-meta { color: var(--muted, #586579); font-size: .84rem; }
+.bland-altman-meta { color: var(--muted, #586579); font-size: .875rem; }
 .bland-altman-plot-host { width: 100%; min-height: 340px; margin: .75rem 0 1.25rem; }
 .bland-altman-plot-host :deep(svg) { display: block; max-width: 100%; height: auto; }
 .bland-altman-table-wrap { overflow-x: auto; margin-top: .75rem; }
-.bland-altman-table { width: 100%; border-collapse: collapse; font-size: .84rem; font-variant-numeric: tabular-nums; }
+.bland-altman-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .bland-altman-table th, .bland-altman-table td { padding: .5rem .65rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }
 .bland-altman-table th:first-child { text-align: left; }
-.bland-altman-warnings { color: var(--muted, #586579); font-size: .82rem; }
+.bland-altman-warnings { color: var(--muted, #586579); font-size: .875rem; }
 </style>

@@ -108,13 +108,13 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
 <style scoped>
 .cox-zph-diagnostics { margin-top: 1.5rem; border-top: 1px solid var(--border, #d8dee8); padding-top: 1.25rem; }
 .cox-zph-diagnostics h3 { margin: 0; font-size: 1rem; }
-.cox-zph-description, .cox-zph-footnote, .cox-zph-message { color: var(--muted, #586579); font-size: .85rem; line-height: 1.55; }
+.cox-zph-description, .cox-zph-footnote, .cox-zph-message { color: var(--muted, #586579); font-size: .875rem; line-height: 1.55; }
 .cox-zph-plot-host { width: 100%; min-height: 280px; margin-top: .75rem; }
 .cox-zph-plot-host :deep(svg) { display: block; max-width: 100%; height: auto; }
 .cox-zph-table-wrap { overflow-x: auto; margin-top: .75rem; }
-.cox-zph-table { width: 100%; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.cox-zph-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .cox-zph-table th, .cox-zph-table td { padding: .5rem .65rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }
 .cox-zph-table th:first-child { text-align: left; }
 .cox-zph-global { font-weight: 700; }
-.cox-zph-warnings { color: var(--muted, #586579); font-size: .82rem; }
+.cox-zph-warnings { color: var(--muted, #586579); font-size: .875rem; }
 </style>

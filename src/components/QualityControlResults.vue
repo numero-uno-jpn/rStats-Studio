@@ -121,14 +121,14 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
 <style scoped>
 .quality-control-results { margin-top: 1.5rem; border-top: 1px solid var(--border, #d8dee8); padding-top: 1.25rem; }
 .quality-control-results h3 { margin: 0; font-size: 1rem; }
-.quality-control-meta { color: var(--muted, #586579); font-size: .84rem; font-variant-numeric: tabular-nums; }
+.quality-control-meta { color: var(--muted, #586579); font-size: .875rem; font-variant-numeric: tabular-nums; }
 .quality-control-plot-host { width: 100%; min-height: 340px; margin: .75rem 0 1.25rem; }
 .quality-control-plot-host :deep(svg) { display: block; max-width: 100%; height: auto; }
-.quality-control-warnings { color: var(--muted, #586579); font-size: .82rem; }
+.quality-control-warnings { color: var(--muted, #586579); font-size: .875rem; }
 .process-capability-section { margin-top: 1rem; }
 .process-capability-section h4 { margin: 0 0 .5rem; font-size: .92rem; }
 .quality-control-table-wrap { overflow-x: auto; }
-.process-capability-table { border-collapse: collapse; width: 100%; font-size: .84rem; font-variant-numeric: tabular-nums; }
+.process-capability-table { border-collapse: collapse; width: 100%; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .process-capability-table th, .process-capability-table td { border-bottom: 1px solid var(--border, #d8dee8); padding: .4rem .55rem; text-align: right; white-space: nowrap; }
 .process-capability-table th:first-child { text-align: left; }
 </style>

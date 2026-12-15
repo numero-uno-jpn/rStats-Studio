@@ -2977,8 +2977,18 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 3. Notebook の細いバー (`components/NotebookRail.vue`): 既定は折りたたみ、開閉を `rStatsStudioNotebookOpen` に記憶。E2E は `e2e/notebook-open.storage.json` で開いた状態から始める
 - npm test 378/378、Playwright 147/147
 
-### 次 (計画の 4〜6)
-- 4. `main.css` の固定色 (約 350 か所) をテーマの色に、14px 未満の文字 (約 145 か所) を 14/16px に。Jspreadsheet にもテーマの色。設定にテーマの切り替えを出す (`useTheme.js` の `THEME_SELECTION_ENABLED`)。4 テーマで撮影
+- 4. 見た目 (テーマ): `main.css` の固定色 321 か所をテーマの色 (`theme.css` の変数) に置き換えた。性質 (文字・背景・線・影) と色の系統で対応表を作って機械的に当て、外れた所は手で直した。選択中の背景などの薄い色は `color-mix` でブランド色や危険色を背景に混ぜて作る。残した固定色は印刷用 (白黒) と暗幕だけ。`main.css` と結果部品で使っていた未定義の変数名 (`--border`, `--text`, `--surface-muted` など) は `:root` でテーマの色に結びつけた
+  - API Lab (`ApiWorkbench.vue`, `ApiOptionFields.vue`) の固定色も同じ方法で置き換えた
+  - 14px 未満の文字 (`main.css` と各部品の `<style>`) をすべて 14px (.875rem) にした。印刷用の 9pt は残した
+  - Jspreadsheet: 同梱の `jspreadsheet.themes.css` を読み込み、その変数 (`--header_background` など) をテーマの色に結びつけた
+  - 設定に「表示テーマ」(OS に合わせる、標準、シック、高コントラスト、ダーク) を出した (`THEME_SELECTION_ENABLED = true`、文言は `themeSettingMessages`)
+  - 開いた分析パネルの上に右の区切り線が重なっていた (ハイコントラストで目立った) のを直した
+  - テスト: コントラストの単体テストに、混ぜて作る背景の組み合わせを追加。E2E にテーマの切り替え・記憶・OS 連動を追加。ミニヒストグラムの色の期待値をテーマの色に更新
+  - 4 テーマでデータ、分析パネル、分析結果、設定を撮影して確認した
+  - npm test 378/378、Playwright 149/149 (ローカル)
+  - 残り: Observable Plot に渡している固定色 (`MultivariateResults.vue`, `SpectrumResults.vue` などの `#111827`, `#2563eb`) はテーマに追従しない。ダーク・高コントラストで暗い印が見えにくい可能性がある。狭い画面とダイアログ類 (インポート、レポート作成) は撮影していない
+
+### 次 (計画の 5〜6)
 - 5. エラーの伝え方: `noNumeric` を使う 14 か所を、欄・問題・直し方を示す共通の確認関数に
 - 6. 文書の更新
 - rStats.js 側から: rstats-ui 0.1.1 公開、1.46.0 で `levels` (2 値・多値の順序) と dataUsage。それまでは `services/event-coding.js` を使う (Phase 5 の前提)

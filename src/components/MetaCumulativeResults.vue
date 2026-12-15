@@ -78,13 +78,13 @@ const linePoints = computed(() => chartPoints.value.map((point) => point.x + ','
 <style scoped>
 .meta-cumulative-results { margin-top: 1.5rem; border-top: 1px solid var(--border, #d8dee8); padding-top: 1.25rem; }
 .meta-cumulative-results h3 { margin: 0; font-size: 1rem; }
-.meta-cumulative-baseline, .meta-cumulative-hint { color: var(--muted, #586579); font-size: .82rem; line-height: 1.5; }
+.meta-cumulative-baseline, .meta-cumulative-hint { color: var(--muted, #586579); font-size: .875rem; line-height: 1.5; }
 .meta-cumulative-chart-title { margin-top: 1.25rem !important; }
 .meta-cumulative-chart-wrap { max-width: 680px; margin: .5rem auto; }
 .meta-cumulative-chart { display: block; width: 100%; color: var(--text, #243044); }
-.meta-cumulative-chart text { fill: currentColor; font-size: 11px; }
+.meta-cumulative-chart text { fill: currentColor; font-size: 14px; }
 .meta-cumulative-table-wrap { overflow-x: auto; margin-top: .75rem; }
-.meta-cumulative-table { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.meta-cumulative-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .meta-cumulative-table th, .meta-cumulative-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }
 .meta-cumulative-table th:nth-child(2) { text-align: left; }
 </style>

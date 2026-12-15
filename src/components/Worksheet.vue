@@ -9,6 +9,7 @@ import { isUserMissing } from '../services/data-definitions.js';
 import { worksheetEditMessages } from '../i18n/app-copy.js';
 import 'jsuites/dist/jsuites.css';
 import 'jspreadsheet-ce/dist/jspreadsheet.css';
+import 'jspreadsheet-ce/dist/jspreadsheet.themes.css';
 
 const props = defineProps({ dataset: { type: Object, required: true }, locale: { type: String, default: 'en' } });
 const worksheetRegionLabel = computed(() => ({

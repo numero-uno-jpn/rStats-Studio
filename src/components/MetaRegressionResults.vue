@@ -56,14 +56,14 @@ const rows = computed(() => {
 <style scoped>
 .meta-regression-results { margin-top: 1.5rem; border-top: 1px solid var(--border, #d8dee8); padding-top: 1.25rem; }
 .meta-regression-results h3 { margin: 0; font-size: 1rem; }
-.meta-regression-hint, .meta-regression-warnings { color: var(--muted, #586579); font-size: .82rem; line-height: 1.5; }
+.meta-regression-hint, .meta-regression-warnings { color: var(--muted, #586579); font-size: .875rem; line-height: 1.5; }
 .meta-regression-table-wrap { overflow-x: auto; margin-top: .75rem; }
-.meta-regression-table { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.meta-regression-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .meta-regression-table th, .meta-regression-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }
 .meta-regression-table th:first-child { text-align: left; }
 .meta-regression-diagnostics-title { margin-top: 1.5rem !important; }
 .meta-regression-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .5rem; margin: 1rem 0; }
 .meta-regression-stats div { padding: .6rem; background: var(--surface-muted, #f5f7fa); border-radius: .45rem; }
-.meta-regression-stats dt { color: var(--muted, #586579); font-size: .76rem; }
+.meta-regression-stats dt { color: var(--muted, #586579); font-size: .875rem; }
 .meta-regression-stats dd { margin: .2rem 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 </style>

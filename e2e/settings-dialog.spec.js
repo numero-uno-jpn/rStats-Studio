@@ -51,3 +51,26 @@ test('settings dialog remains usable on a narrow viewport', async ({ page }) => 
   expect(width).toBeLessThanOrEqual(360);
   await page.keyboard.press('Escape');
 });
+
+test('settings dialog switches the colour theme and remembers it', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'standard');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const theme = page.getByRole('dialog', { name: 'Settings' }).getByLabel('Colour theme');
+  await expect(theme.locator('option')).toHaveText(['Match the system', 'Standard', 'Chic', 'High contrast', 'Dark']);
+  await theme.selectOption('dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  // Surfaces follow the theme (dark: --theme-bg-primary #0f172a).
+  await expect(page.locator('.settings-dialog')).toHaveCSS('background-color', 'rgb(15, 23, 42)');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+test('the system theme follows the operating system colour scheme', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addInitScript(() => localStorage.setItem('rStatsStudioTheme', 'system'));
+  await page.goto('/rStats-Studio/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'standard');
+});

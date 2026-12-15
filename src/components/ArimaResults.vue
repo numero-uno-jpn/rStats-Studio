@@ -168,10 +168,10 @@ const chart = computed(() => {
 .arima-results h3 { margin: 0; font-size: 1rem; }
 .arima-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .5rem; margin: 1rem 0; }
 .arima-stats div { padding: .6rem; background: var(--surface-muted, #f5f7fa); border-radius: .45rem; }
-.arima-stats dt { color: var(--muted, #586579); font-size: .76rem; }
+.arima-stats dt { color: var(--muted, #586579); font-size: .875rem; }
 .arima-stats dd { margin: .2rem 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 .arima-section-title { margin-top: 1.5rem !important; }
-.arima-hint, .arima-warnings { color: var(--muted, #586579); font-size: .82rem; line-height: 1.5; }
+.arima-hint, .arima-warnings { color: var(--muted, #586579); font-size: .875rem; line-height: 1.5; }
 .arima-chart-wrap { max-width: 680px; margin: .5rem auto; }
 .arima-chart { display: block; width: 100%; color: var(--text, #243044); }
 .arima-diagnostics { margin-top: 1.25rem; }
@@ -179,9 +179,9 @@ const chart = computed(() => {
 .arima-diagnostic-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: .75rem; }
 .arima-diagnostic-chart { display: block; width: 100%; height: auto; color: var(--text, #243044); }
 .arima-diagnostic-chart rect { opacity: .72; }
-.arima-chart text { fill: currentColor; font-size: 11px; }
+.arima-chart text { fill: currentColor; font-size: 14px; }
 .arima-table-wrap { overflow-x: auto; margin-top: .75rem; }
-.arima-table { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.arima-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .arima-table th, .arima-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }
 .arima-table th:first-child { text-align: left; }
 </style>

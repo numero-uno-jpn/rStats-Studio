@@ -143,15 +143,15 @@ const chart = computed(() => {
 .ets-results h3 { margin: 0; font-size: 1rem; }
 .ets-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .5rem; margin: 1rem 0; }
 .ets-stats div { padding: .6rem; background: var(--surface-muted, #f5f7fa); border-radius: .45rem; }
-.ets-stats dt { color: var(--muted, #586579); font-size: .76rem; }
+.ets-stats dt { color: var(--muted, #586579); font-size: .875rem; }
 .ets-stats dd { margin: .2rem 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 .ets-section-title { margin-top: 1.5rem !important; }
-.ets-hint, .ets-warnings { color: var(--muted, #586579); font-size: .82rem; line-height: 1.5; }
+.ets-hint, .ets-warnings { color: var(--muted, #586579); font-size: .875rem; line-height: 1.5; }
 .ets-chart-wrap { max-width: 680px; margin: .5rem auto; }
 .ets-chart { display: block; width: 100%; color: var(--text, #243044); }
-.ets-chart text { fill: currentColor; font-size: 11px; }
+.ets-chart text { fill: currentColor; font-size: 14px; }
 .ets-table-wrap { overflow-x: auto; margin-top: .75rem; }
-.ets-table { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.ets-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .ets-diagnostic-charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; margin-top:1rem; }
 .ets-diagnostic-charts h4 { margin:.5rem 0; font-size:.9rem; }
 .ets-diagnostic-charts svg { width:100%; height:auto; color:var(--text,#243044); }

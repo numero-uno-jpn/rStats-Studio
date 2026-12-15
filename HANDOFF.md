@@ -33,7 +33,7 @@ Open items carried over: manual QA for pointer pane resizing, Notebook drag reor
 ### Phase 2 (usability, data definitions) — in progress 2026-12-16 (local commits, not pushed)
 
 - Data definitions layer: one source dataset plus definitions (missing codes/range, level order, excluded columns, one R-style row filter) applied by `buildAnalysisDataset` before every analysis. See `docs/ARCHITECTURE.md` (データの定義).
-- Unified undo/redo timeline (`useUndoHistory`), toasts and in-app dialog (`useNotifications`; no alert/confirm), Tailwind CSS 4.3.5 foundation with four themes (`src/styles/app.css`, `theme.css`; selector disabled until `main.css` is migrated).
+- Unified undo/redo timeline (`useUndoHistory`), toasts and in-app dialog (`useNotifications`; no alert/confirm), Tailwind CSS 4.3.5 foundation with four themes (`src/styles/app.css`, `theme.css`). `main.css` now uses the theme variables and the theme selector is enabled in Settings (Observable Plot colours in a few result components are still fixed).
 - Survival/Cox event value picker; the long-term fix (an event-value option in rStats.js) was handed to the rStats.js agent by the user.
 - Details and the next steps: latest `PROGRESS.md` entry.
 

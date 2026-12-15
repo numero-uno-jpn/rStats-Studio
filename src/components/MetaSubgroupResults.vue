@@ -55,14 +55,14 @@ const totalStudies = computed(() => props.fit['k.w'].reduce((sum, value) => sum 
 <style scoped>
 .meta-subgroup-results { margin-top: 1.5rem; border-top: 1px solid var(--border, #d8dee8); padding-top: 1.25rem; }
 .meta-subgroup-results h3 { margin: 0; font-size: 1rem; }
-.meta-subgroup-hint, .meta-subgroup-warnings { color: var(--muted, #586579); font-size: .82rem; line-height: 1.5; }
+.meta-subgroup-hint, .meta-subgroup-warnings { color: var(--muted, #586579); font-size: .875rem; line-height: 1.5; }
 .meta-subgroup-table-wrap { overflow-x: auto; margin-top: .75rem; }
-.meta-subgroup-table { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.meta-subgroup-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .meta-subgroup-table th, .meta-subgroup-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }
 .meta-subgroup-table th:first-child { text-align: left; }
 .meta-subgroup-diagnostics-title { margin-top: 1.5rem !important; }
 .meta-subgroup-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .5rem; margin: 1rem 0; }
 .meta-subgroup-stats div { padding: .6rem; background: var(--surface-muted, #f5f7fa); border-radius: .45rem; }
-.meta-subgroup-stats dt { color: var(--muted, #586579); font-size: .76rem; }
+.meta-subgroup-stats dt { color: var(--muted, #586579); font-size: .875rem; }
 .meta-subgroup-stats dd { margin: .2rem 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 </style>

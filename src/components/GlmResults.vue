@@ -152,18 +152,18 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
 .glm-results { margin-top: 1.5rem; border-top: 1px solid var(--border, #d8dee8); padding-top: 1.25rem; }
 .glm-results h3 { margin: 0; font-size: 1rem; }
 .glm-table-wrap { overflow-x: auto; margin-top: .75rem; }
-.glm-table { width: 100%; border-collapse: collapse; font-size: .84rem; font-variant-numeric: tabular-nums; }
+.glm-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .glm-table th, .glm-table td { padding: .5rem .65rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }
 .glm-table th:first-child { text-align: left; }
 .glm-plot-title { margin-top: 1.4rem !important; }
 .glm-anova-section { margin-top: 1.25rem; }
 .glm-anova-table th, .glm-anova-table td { white-space: nowrap; }
-.glm-hint { color: var(--muted, #586579); font-size: .82rem; }
+.glm-hint { color: var(--muted, #586579); font-size: .875rem; }
 .glm-plot-host { width: 100%; min-height: 280px; margin-top: .5rem; }
 .glm-plot-host :deep(svg) { display: block; max-width: 100%; height: auto; }
 .glm-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .5rem; margin: 1rem 0; }
 .glm-meta div { padding: .6rem; background: var(--surface-muted, #f5f7fa); border-radius: .45rem; }
-.glm-meta dt { color: var(--muted, #586579); font-size: .76rem; }
+.glm-meta dt { color: var(--muted, #586579); font-size: .875rem; }
 .glm-meta dd { margin: .2rem 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
-.glm-warnings { color: var(--muted, #586579); font-size: .82rem; }
+.glm-warnings { color: var(--muted, #586579); font-size: .875rem; }
 </style>

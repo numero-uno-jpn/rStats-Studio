@@ -52,11 +52,11 @@ const methodKey = computed(() => props.rho === 0 ? 'survivalLogRank' : props.rho
 <style scoped>
 .survival-comparison { margin-top: 1.25rem; border-top: 1px solid var(--border, #d8dee8); padding-top: 1rem; }
 .survival-comparison h3 { margin: 0; font-size: 1rem; }
-.survival-comparison-method { margin: .35rem 0 .6rem; color: var(--muted, #586579); font-size: .84rem; }
+.survival-comparison-method { margin: .35rem 0 .6rem; color: var(--muted, #586579); font-size: .875rem; }
 .survival-comparison-table-wrap { overflow-x: auto; }
-.survival-comparison-table, .survival-comparison-statistics { border-collapse: collapse; width: 100%; font-size: .84rem; font-variant-numeric: tabular-nums; }
+.survival-comparison-table, .survival-comparison-statistics { border-collapse: collapse; width: 100%; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .survival-comparison-table th, .survival-comparison-table td, .survival-comparison-statistics th, .survival-comparison-statistics td { padding: .45rem .6rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }
 .survival-comparison-table th:first-child, .survival-comparison-statistics th { text-align: left; }
 .survival-comparison-statistics { margin-top: .65rem; max-width: 28rem; }
-.survival-comparison-warnings { color: var(--muted, #586579); font-size: .82rem; }
+.survival-comparison-warnings { color: var(--muted, #586579); font-size: .875rem; }
 </style>

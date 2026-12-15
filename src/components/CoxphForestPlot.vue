@@ -87,9 +87,9 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
 .cox-forest-plot-host { min-height: 260px; width: 100%; margin-top: .75rem; }
 .cox-forest-plot-host :deep(svg) { display: block; max-width: 100%; height: auto; }
 .cox-forest-table-wrap { overflow-x: auto; margin-top: .75rem; }
-.cox-forest-table { border-collapse: collapse; width: 100%; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.cox-forest-table { border-collapse: collapse; width: 100%; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .cox-forest-table th, .cox-forest-table td { border-bottom: 1px solid var(--border, #d8dee8); padding: .45rem .6rem; text-align: right; white-space: nowrap; }
 .cox-forest-table th:first-child { text-align: left; }
 .cox-reference { color: var(--muted, #586579); font-weight: 400; }
-.cox-forest-meta { color: var(--muted, #586579); font-size: .82rem; margin-top: .65rem; }
+.cox-forest-meta { color: var(--muted, #586579); font-size: .875rem; margin-top: .65rem; }
 </style>

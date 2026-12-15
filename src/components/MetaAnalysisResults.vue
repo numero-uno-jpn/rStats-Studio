@@ -119,15 +119,15 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
 .meta-results { margin-top: 1.5rem; border-top: 1px solid var(--border, #d8dee8); padding-top: 1.25rem; }
 .meta-results h3 { margin: 0; font-size: 1rem; }
 .meta-table-wrap, .meta-study-table-wrap { overflow-x: auto; margin-top: .75rem; }
-.meta-table { width: 100%; border-collapse: collapse; font-size: .84rem; font-variant-numeric: tabular-nums; }
+.meta-table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .meta-table th, .meta-table td { padding: .5rem .65rem; border-bottom: 1px solid var(--border, #d8dee8); text-align: right; white-space: nowrap; }
 .meta-table th:first-child { text-align: left; }
 .meta-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: .5rem; margin: 1rem 0; }
 .meta-stats div { padding: .6rem; background: var(--surface-muted, #f5f7fa); border-radius: .45rem; }
-.meta-stats dt { color: var(--muted, #586579); font-size: .76rem; }
+.meta-stats dt { color: var(--muted, #586579); font-size: .875rem; }
 .meta-stats dd { margin: .2rem 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 .meta-plot-title { margin-top: 1.5rem !important; }
 .meta-plot-host { width: 100%; min-height: 300px; margin-top: .5rem; }
 .meta-plot-host :deep(svg) { display: block; max-width: 100%; height: auto; }
-.meta-hint, .meta-warnings { color: var(--muted, #586579); font-size: .82rem; line-height: 1.5; }
+.meta-hint, .meta-warnings { color: var(--muted, #586579); font-size: .875rem; line-height: 1.5; }
 </style>

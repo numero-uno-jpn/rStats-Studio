@@ -14,6 +14,11 @@ function luminance(hex) {
     .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
+function mix(values, [colour, pct, base]) {
+  const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const [a, b] = [channels(values[colour]), channels(values[base])];
+  return '#' + a.map((c, i) => Math.round((c * pct + b[i] * (100 - pct)) / 100).toString(16).padStart(2, '0')).join('');
+}
 function contrast(a, b) {
   const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
   return (x + 0.05) / (y + 0.05);
@@ -26,6 +31,14 @@ const TEXT_PAIRS = [
   ['theme-brand-primary', 'theme-bg-primary'], ['theme-btn-primary-text', 'theme-btn-primary-bg'], ['dads-on-brand', 'theme-brand-primary'],
   ['theme-success', 'theme-bg-primary'], ['theme-error', 'theme-bg-primary'], ['theme-warning', 'theme-bg-primary'],
   ['theme-warning-text', 'theme-warning-bg'],
+];
+// Tinted surfaces that main.css builds with color-mix(in srgb, <colour> <pct>%, <base>): selected items,
+// error panels and the Jspreadsheet header of a selected column.
+const TINTED_TEXT_PAIRS = [
+  ['theme-text-primary', ['theme-brand-primary', 10, 'theme-bg-primary']], ['theme-text-secondary', ['theme-brand-primary', 10, 'theme-bg-primary']],
+  ['theme-brand-primary', ['theme-brand-primary', 10, 'theme-bg-primary']], ['theme-text-primary', ['theme-brand-primary', 14, 'theme-bg-primary']],
+  ['theme-text-primary', ['theme-brand-primary', 18, 'theme-bg-secondary']], ['theme-error', ['theme-error', 8, 'theme-bg-primary']],
+  ['theme-text-primary', 'theme-btn-secondary-hover'],
 ];
 const NON_TEXT_PAIRS = [
   ['theme-input-border', 'theme-bg-primary'], ['theme-input-border', 'theme-input-bg'], ['theme-border-hover', 'theme-bg-primary'],
@@ -40,10 +53,11 @@ test('the four themes are defined', () => {
 for (const [name, values] of Object.entries(themes)) {
   test(`theme ${name}: text 4.5:1 and non-text 3:1`, () => {
     const failures = [];
-    for (const [pairs, minimum] of [[TEXT_PAIRS, 4.5], [NON_TEXT_PAIRS, 3]]) {
+    for (const [pairs, minimum] of [[TEXT_PAIRS, 4.5], [TINTED_TEXT_PAIRS, 4.5], [NON_TEXT_PAIRS, 3]]) {
       for (const [fg, bg] of pairs) {
-        assert.ok(values[fg] && values[bg], `${name} defines ${fg} and ${bg}`);
-        const ratio = contrast(values[fg], values[bg]);
+        const background = Array.isArray(bg) ? mix(values, bg) : values[bg];
+        assert.ok(values[fg] && background, `${name} defines ${fg} and ${bg}`);
+        const ratio = contrast(values[fg], background);
         if (ratio < minimum) failures.push(`${fg} on ${bg}: ${ratio.toFixed(2)} < ${minimum}`);
       }
     }

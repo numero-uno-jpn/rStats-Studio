@@ -5,9 +5,7 @@ import { ref, watch } from 'vue';
 export const THEMES = ['standard', 'chic', 'high-contrast', 'dark'];
 const STORAGE_KEY = 'rStatsStudioTheme';
 
-// Until main.css (hard-coded colours) has been replaced by the Tailwind theme, only the standard
-// theme renders consistently; the setting is read but not offered in the UI yet.
-const THEME_SELECTION_ENABLED = false;
+const THEME_SELECTION_ENABLED = true;
 
 function readStoredTheme() {
   try {
