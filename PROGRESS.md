@@ -2810,3 +2810,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Added unit tests for report snapshot round-trip/validation and HTML escaping/localized result text, plus E2E coverage for save/reopen through local project persistence. Tests/build/CI remain unexecuted because Actions quota is exhausted.
 - Commits: `193005d` (compact source snapshots), `69bceb8` (App integration/local save), `d382f81`/`848a35c` (E2E), `9dd95f4` (revision tracking), plus report UI/export/project schema commits.
 - Remaining: embed charts/plots in report output, add report deletion/version history and final print accessibility review. Do not claim report output is a full visual reproduction of every Notebook chart.
+
+
+## 2026-12-15 — report revision history and deletion (unverified)
+
+- Added explicit report deletion with confirmation and a bounded five-version history. Saving an existing report snapshots its previous version; a user can restore an earlier version before saving again.
+- Report snapshots now preserve compact plot data as well as formatted output/options/provenance, without copying raw dataset rows. Source stale detection covers block deletion, title/comment edits, result timestamp/revision changes, and stale/running source states.
+- HTML export still does not render plot data as SVG; it states this limitation while retaining the plot data inside the project report snapshot for future renderers.
+- Added project-file validation for bounded report versions and E2E coverage for version creation/restore. Tests/build/CI remain unexecuted.
