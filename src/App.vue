@@ -1720,6 +1720,7 @@ function stopPaneResize() {
 function startPaneResize(side, event) {
   if (event.button !== 0) return;
   paneDrag = { side, startX: event.clientX, startValue: paneSizes.value[side] };
+  event.currentTarget?.focus?.();
   window.addEventListener('pointermove', movePaneResize);
   window.addEventListener('pointerup', stopPaneResize);
   window.addEventListener('pointercancel', stopPaneResize);
