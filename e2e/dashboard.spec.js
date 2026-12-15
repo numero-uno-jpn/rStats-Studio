@@ -1782,9 +1782,8 @@ test('spectral analysis renders periodogram, coherence, and cumulative spectrum'
   console.log('spectral step 1: open');
   await page.goto('/');
   console.log('spectral step 2: expand group');
-  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
-  console.log('spectral step 3: select analysis');
-  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Spectral analysis' }).click();
+  await selectAnalysis(page, 'spectral-analysis');
+  console.log('spectral step 3: selected analysis');
   console.log('spectral step 4: load example');
   await page.getByRole('button', { name:'Load synthetic multivariate spectrum example' }).click();
   console.log('spectral step 5: run');
@@ -2983,9 +2982,8 @@ test('data and analysis layouts remain within common responsive breakpoints', as
     await assertNoPageOverflow('data view at ' + width + 'px');
   }
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('.mobile-menu').click();
-  await page.getByRole('searchbox').fill('T-tests');
-  await page.locator('.sidebar .analysis-method').first().click();
+  await page.locator('.analysis-top-search input').fill('T-tests');
+  await selectAnalysis(page, 'ttests');
   await expect(page.locator('.page-heading h1')).toBeVisible();
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
