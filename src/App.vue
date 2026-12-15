@@ -4420,7 +4420,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     </header>
     <nav v-if="section!=='api-lab'" class="analysis-top-nav" :aria-label="t('analyses')">
       <label class="analysis-top-search"><span class="sr-only">{{ t('searchAnalyses') }}</span><input v-model="analysisSearch" type="search" :placeholder="t('searchAnalyses')" /></label>
-      <label class="analysis-top-select"><span>{{ t('analyses') }}</span><select :value="section" @change="navigate($event.target.value)">
+      <label class="analysis-top-select"><span>{{ t('analyses') }}</span><select id="analysis-top-select" :value="section" @change="navigate($event.target.value)">
         <option value="data">{{ t('data') }}</option>
         <option value="api-lab">{{ t('apiLab') }}</option>
         <optgroup v-for="group in visibleAnalysisGroups" :key="group.id" :label="group.label">
