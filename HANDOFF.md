@@ -2948,3 +2948,11 @@ Current branch: `work/vue3-dashboard-foundation`; latest source head: `582a99bc6
 - Added an expandable, keyboard/touch accessible method explanation panel for 12 priority analyses, translated into all eight locales. Descriptions include interpretation cautions and default-method rationale where relevant.
 - Added unit coverage for locale/method completeness and Playwright coverage for English/Japanese rendering and expansion. No tests/build/CI were run due exhausted Actions quota.
 - Method help is partial: the remaining specialist catalogue entries still need method-specific explanations and option-level tooltips.
+
+
+## Continuation checkpoint — 2026-12-15 (worksheet-first Data view)
+
+- Data view now uses the same desktop three-pane shell: left worksheet, central summaries/column overview/chart builder, right selected-variable inspector. Analysis views use left worksheet, central analysis options/results, right Notebook.
+- The central menu is available in Data and Analysis views and navigates to Data, API Workbench or a grouped analysis method. Desktop sidebar is hidden; mobile drawer navigation is retained.
+- Data layout stacks at <=1180 px. API Workbench remains on its dedicated sidebar layout.
+- E2E tests were migrated from sidebar method clicks to central select navigation. Static inspection only; tests/build/CI remain unexecuted due Actions quota exhaustion.
