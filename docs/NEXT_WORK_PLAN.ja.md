@@ -774,3 +774,11 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - The next UI implementation must follow UI specification sections 19–24. Sequence: (1) structural three-pane shell with worksheet left, analysis navigation/configuration/results center, Notebook right; (2) engine-derived column mini-distributions and accessible summaries; (3) method labels/tooltips and Notebook density/ordering/report composition; (4) data replacement/partial-edit behavior and full responsive/accessibility audit.
 - Numeric mini histograms must consume `@numero-uno-jpn/rstats/plot` `histPlotData` (1.44.0); Studio may only transform returned plot data into display geometry. Categorical frequency summaries must call a verified engine API; no local frequency counting or custom binning.
 - Do not start duplicate CI runs while the free Actions quota is exhausted. Keep feature commits grouped and use documentation-only `[skip ci]` commits for checkpoints; perform a single integrated validation when a sufficient implementation slice is ready.
+
+
+## 2026-12-15 implementation checkpoint — worksheet mini distribution and locale test migration
+
+- Added a selected numeric column mini histogram backed by rStats.js 1.44.0 `histPlotData()`. Only rendering geometry is Studio-owned; no binning or frequency calculation is duplicated. The E2E test checks the accessible SVG and non-empty bars.
+- The prior PR workflow failed in Playwright because the language selector was moved to Settings but legacy E2E tests continued to use `#locale-select`. Node tests/build passed. Updated the 61 calls in dashboard, API Workbench, and responsive E2E specs to use the Settings modal; preserved tests asserting that the old selector is absent.
+- The histogram and test migration have not been run in CI due to exhausted GitHub Actions quota. Do not mark them verified.
+- Continue with the full three-pane layout. The mini histogram is only for the currently selected numeric column; per-column overview and categorical distributions remain incomplete. Audit the local categorical frequency helper before extending it: no Studio-side statistical counting is allowed.

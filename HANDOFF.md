@@ -2854,3 +2854,12 @@ The shared header, home entry, settings modal, eight-locale selector, modal acce
 Next work remains Phase 7: implement the 3-pane layout (left worksheet, center analysis menu/configuration/results, right Notebook), add rStats.js-derived per-column mini distributions and explanatory tooltips, improve Notebook density/reordering/report workflow, and complete responsive/accessibility/data replacement audits. The UI spec sections 19–24 are authoritative for the new UI design. For histograms use pinned rStats.js 1.44.0 `plot.histPlotData`; do not calculate bins or frequencies in Studio. Categorical summaries must use a verified rStats.js API or remain explicitly unsupported; do not hand-roll frequency statistics.
 
 Actions quota is exhausted: avoid new workflow runs and repeated polling. Bundle related changes into milestones; use `[skip ci]` only for documentation-only checkpoints, and reserve one full CI run for a meaningful integrated feature checkpoint when possible.
+
+
+## Continuation checkpoint — 2026-12-15 (mini histogram / E2E locale)
+
+- Feature commit: `f92ad5bb9a45acee0b0c9b1bc31a72780a4c667f` added a selected-numeric-column mini histogram using rStats.js 1.44.0 `histPlotData()`, localized accessible naming, async request versioning, and an E2E test. It is not yet validated by CI.
+- PR run `49428552961` on the prior header/settings head failed in Playwright because 61 existing E2E calls still used the removed `#locale-select`. Node tests and build passed. The E2E specs now use a helper that opens Settings, changes `#settings-locale`, and closes the dialog. Keep the absence assertions in settings-dialog tests.
+- Current working branch remains `work/vue3-dashboard-foundation`; do not merge PR #1 or modify `main`/rStats.js.
+- Next: continue 3-pane structural redesign. Keep numeric histogram input sourced from rStats.js plot-data APIs. Categorical summary must not use the Studio's local Map-counting helper; audit and replace it only if a verified rStats.js API supports the source variable type. Do not introduce custom frequency counts or binning.
+- Actions quota is exhausted. The current selector and histogram changes were committed with `[skip ci]`; do not trigger redundant runs. Record unverified status and reserve a full workflow for a larger integrated milestone.

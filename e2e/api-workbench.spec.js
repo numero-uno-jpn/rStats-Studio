@@ -1,5 +1,13 @@
 import { test, expect } from '@playwright/test';
 
+async function setUiLocale(page, locale) {
+  await page.locator('.settings-button').click();
+  await page.locator('#settings-locale').selectOption(locale);
+  await page.locator('.settings-dialog .button-primary').click();
+  await expect(page.locator('.settings-dialog')).toBeHidden();
+}
+
+
 async function openApiWorkbench(page) {
   await page.goto('/rStats-Studio/');
   await page.locator('.nav-item').filter({ hasText: 'API Lab' }).click();
@@ -532,7 +540,7 @@ test('API Workbench selects an overload-specific argument schema', async ({ page
 
 test('API Workbench uploads file bytes and translates Portuguese', async ({ page }) => {
   await openApiWorkbench(page);
-  await page.locator('#locale-select').selectOption('pt-BR');
+  await setUiLocale(page, 'pt-BR');
   await expect(page.getByRole('heading', { name: 'Área de trabalho da API rStats.js' })).toBeVisible();
   await expect(page.locator('.api-search span')).toHaveText('Buscar funções');
   await expect(page.getByText('Usar opção').first()).toBeVisible();

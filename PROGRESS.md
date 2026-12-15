@@ -2694,3 +2694,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - The Actions job-log download endpoint returned an unavailable artifact response. Avoid rerunning or pushing another feature commit solely to poll status; preserve the existing runs and minimize Actions usage while the free quota is exhausted.
 - The header/settings acceptance item in `docs/UI_SPECIFICATION.ja.md` is satisfied by implementation and tests in the current workflow, pending final browser result. The three-pane role redesign, per-column mini-distributions, central analysis menu, Notebook presentation, and remaining UI acceptance items are still open.
 - No changes to `main` or `rStats.js`; PR #1 remains open, Draft, and unmerged.
+
+
+## 2026-12-15 — Engine-derived worksheet mini histogram and locale E2E correction
+
+- Added `ColumnMiniDistribution.vue` for the selected numeric worksheet variable. It obtains histogram bars exclusively from pinned rStats.js 1.44.0 `@numero-uno-jpn/rstats/plot` `histPlotData()`; Studio only maps returned bin counts to SVG geometry. The component has localized accessible labels for all eight locales and guards asynchronous updates against stale requests.
+- Integrated the mini histogram into the selected-column summary and added a Playwright assertion for its accessible SVG and rendered bars. This is an initial selected-column slice, not yet the required all-column summary grid or categorical mini distribution.
+- Current feature head before the E2E selector correction: `f92ad5bb9a45acee0b0c9b1bc31a72780a4c667f`.
+- The PR workflow for the prior header/settings head `529adfc2a37bac6cb2a5f597dbf2843d764cd8f0` failed only in Playwright after the UI language selector moved into Settings: existing tests still targeted the removed `#locale-select`. Node tests and production build passed. The failing trace identified this stale locator in the network meta-analysis locale switch; 61 legacy calls across dashboard/API-workbench/responsive E2E specs are now routed through the Settings dialog helper. The two `#locale-select` absence assertions in settings-dialog tests are intentionally retained.
+- No CI has been run for the histogram or selector-fix commits because the GitHub Actions free quota is exhausted. The previous push run status was still pending at last check; do not infer success. A single integrated CI run should be reserved until a sufficient Phase 7 slice is complete.

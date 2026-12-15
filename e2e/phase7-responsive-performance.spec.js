@@ -1,5 +1,13 @@
 import { test, expect } from '@playwright/test';
 
+async function setUiLocale(page, locale) {
+  await page.locator('.settings-button').click();
+  await page.locator('#settings-locale').selectOption(locale);
+  await page.locator('.settings-dialog .button-primary').click();
+  await expect(page.locator('.settings-dialog')).toBeHidden();
+}
+
+
 async function expectDocumentFitsViewport(page, label) {
   const metrics = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
@@ -22,7 +30,7 @@ async function expectDocumentFitsViewport(page, label) {
 test('Phase 7 sustained worksheet edits, chart refresh and responsive Notebook editing', async ({ page }) => {
   test.setTimeout(120000);
   await page.goto('/rStats-Studio/');
-  await page.locator('#locale-select').selectOption('en');
+  await setUiLocale(page, 'en');
 
   const headers = Array.from({ length: 12 }, (_, index) => 'measure_' + String(index + 1).padStart(2, '0'));
   const rows = [headers.join(',')];

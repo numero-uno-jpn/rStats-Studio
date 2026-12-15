@@ -1,6 +1,14 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
+async function setUiLocale(page, locale) {
+  await page.locator('.settings-button').click();
+  await page.locator('#settings-locale').selectOption(locale);
+  await page.locator('.settings-dialog .button-primary').click();
+  await expect(page.locator('.settings-dialog')).toBeHidden();
+}
+
+
 async function expectNotebookLatest(notebook) {
   let lastState = 'not checked';
   try {
@@ -182,7 +190,7 @@ test('ISO date cells are localized for display while the stored data stays uncha
   expect(['date', 'datetime']).toContain(dateVariable.source.type);
   expect(project.dataset.rows[0].visit_date).toBe('2024-01-02T00:00:00Z');
 
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   const localizedWorksheetText = await worksheet.innerText();
   expect(localizedWorksheetText.includes('2024年1月2日') || localizedWorksheetText.includes('2024/01/02')).toBe(true);
   const savedAgain = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
@@ -191,7 +199,7 @@ test('ISO date cells are localized for display while the stored data stays uncha
 
 test('locale selector changes the interface language and mobile navigation opens', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('データワークシート');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.mobile-menu')).toBeVisible();
@@ -266,7 +274,7 @@ test('analysis catalogue is hierarchical and searchable by research intent', asy
 
 test('frequency analysis renders a structured table with valid and missing counts', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.locator('#locale-select').selectOption('en');
+  await setUiLocale(page, 'en');
   await page.getByRole('searchbox').fill('frequency table');
   const sidebar = page.locator('.sidebar');
   await sidebar.getByRole('button', { name: 'Frequencies' }).click();
@@ -287,7 +295,7 @@ test('frequency analysis renders a structured table with valid and missing count
 
 test('worksheet displays the complete descriptive summary and localizes its measures', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.locator('#locale-select').selectOption('en');
+  await setUiLocale(page, 'en');
   const summary = page.locator('.worksheet-stat-summary');
   const grid = summary.locator('.worksheet-stat-grid');
   await expect(summary).toContainText('Column summary');
@@ -304,7 +312,7 @@ test('worksheet displays the complete descriptive summary and localizes its meas
   await expect(normality).toContainText('Lilliefors');
   await expect(normality).toContainText('Cramér–von Mises');
   await expect(normality).toContainText('Shapiro–Francia');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(summary).toContainText('列の基礎統計量');
   await expect(normality).toContainText('Shapiro–Wilk正規性検定');
   await expect(normality).toContainText('正規性の証明ではなく');
@@ -426,7 +434,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
   expect(bundle.inputSnapshot.dataset.rows).toHaveLength(24);
   expect(bundle.inputSnapshot.dataset.variables.map((variable) => variable.id).sort()).toEqual(['group', 'score']);
   expect(Object.keys(bundle.inputSnapshot.dataset.rows[0]).sort()).toEqual(['Group', 'Score', '__rowId'].sort());
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(provenance).toContainText('計算エンジン');
   await expect(provenance).toContainText('データセットの版');
   await expect(provenance).toContainText('実行日時');
@@ -445,7 +453,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
 
 test('one-way ANOVA defaults to Welch and exposes Games–Howell and Tukey options', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.locator('#locale-select').selectOption('en');
+  await setUiLocale(page, 'en');
   await page.locator('.sidebar').getByRole('button', { name: 'ANOVA' }).click();
 
   const variance = page.locator('#anova-variance');
@@ -471,7 +479,7 @@ test('one-way ANOVA defaults to Welch and exposes Games–Howell and Tukey optio
   await variance.selectOption('false');
   await expect(postHoc).toHaveValue('games-howell');
 
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(page.locator('label[for="anova-variance"]')).toContainText('分散モデル');
   await expect(page.locator('label[for="anova-posthoc"]')).toContainText('多重比較');
   await page.locator('.run-button').click();
@@ -482,7 +490,7 @@ test('one-way ANOVA defaults to Welch and exposes Games–Howell and Tukey optio
 
 test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounting', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.locator('#locale-select').selectOption('en');
+  await setUiLocale(page, 'en');
   await page.getByRole('searchbox').fill('correlation');
   await page.locator('.sidebar').getByRole('button', { name: 'Correlation' }).click();
 
@@ -515,7 +523,7 @@ test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounti
   await expect(page.locator('.ttest-info-panel')).toContainText('Kendall');
   await expect(correlationResults.locator('tbody tr')).toHaveCount(3);
 
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(page.locator('label[for="correlation-method"]')).toContainText('相関係数');
   await expect(page.locator('label[for="correlation-exact"]')).toContainText('p値');
   await expect(correlationResults).toContainText('相関分析結果');
@@ -524,7 +532,7 @@ test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounti
 
 test('nonparametric analysis exposes Wilcoxon inference controls and pair accounting', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.locator('#locale-select').selectOption('en');
+  await setUiLocale(page, 'en');
   await page.getByRole('searchbox').fill('nonparametric');
   await page.locator('.sidebar').getByRole('button', { name: 'Nonparametric' }).click();
 
@@ -547,7 +555,7 @@ test('nonparametric analysis exposes Wilcoxon inference controls and pair accoun
   await expect(results).toContainText('Hodges–Lehmann location-shift estimate');
   await expect(results).toContainText('Confidence interval');
 
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(page.locator('label[for="nonparametric-correct"]')).toContainText('連続性補正');
   await expect(page.locator('#nonparametric-exact option[value="exact"]')).toContainText('正確法');
 });
@@ -600,7 +608,7 @@ test('Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures', as
   await page.locator('.run-button').click();
   await expect(pairs).toHaveCount(0);
 
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(page.locator('label[for="nonparametric-posthoc"]')).toContainText('事後比較');
 });
 
@@ -619,7 +627,7 @@ test('linear regression renders rStats.js diagnostic plot-data panels', async ({
   const calibration = page.locator('.linear-regression-calibration .glm-plot-host');
   await expect.poll(async () => (await calibration.getAttribute('data-rendered')) || (await calibration.getAttribute('data-render-error'))).toBe('true');
   await expect(calibration.locator('svg')).toHaveAttribute('role','img');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(diagnostics).toContainText('回帰モデルの診断');
 });
 
@@ -644,7 +652,7 @@ test('distribution chart workflows use rStats.js plot data for density, ECDF, an
     await expect(plot).toHaveAttribute('aria-label', label);
     await expect(plot.locator('path, circle')).not.toHaveCount(0);
   }
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await typeSelect.selectOption('density');
   await expect(typeSelect.locator('option[value="density"]')).toHaveText('密度曲線');
   await expect(chart.getByRole('checkbox', { name: '正規分布の参照曲線' })).toBeVisible();
@@ -689,7 +697,7 @@ test('chart grouping can be disabled and numeric axes expose scale controls', as
   await xScale.selectOption('log');
   await yScale.selectOption('sqrt');
   await expect(chart.locator('.chart-plot > svg')).toBeVisible();
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(controls.locator('label').filter({ hasText: 'X軸スケール' })).toBeVisible();
   const xScaleJa = controls.locator('label').filter({ hasText: 'X軸スケール' }).locator('select');
   await expect(xScaleJa.locator('option[value="symlog"]')).toHaveText('対称対数');
@@ -711,7 +719,7 @@ test('scatter plot adds rStats.js regression fit and confidence band, including 
   await expect.poll(() => plot.locator('path').count()).toBeGreaterThan(before);
   await groupSelect.selectOption('group');
   await expect(plot).toBeVisible();
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(controls.locator('label').filter({ hasText: '回帰直線と信頼帯を表示' })).toBeVisible();
 });
 
@@ -734,7 +742,7 @@ test('ROC chart uses rStats.js and exposes positive class, direction, and AUC', 
   await expect(chart.locator('.chart-summary')).toContainText('AUC:');
   await positive.selectOption('Control');
   await expect(chart.locator('.chart-summary')).toContainText('AUC:');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(controls.locator('label').filter({ hasText: '二値アウトカム' })).toBeVisible();
   await expect(chart.locator('.chart-summary')).toContainText('AUC');
 });
@@ -758,7 +766,7 @@ test('ACF and PACF charts use rStats.js with explicit lag and missing-data polic
   await expect(chart.locator('.chart-summary')).toContainText('Observations used: 24');
   await typeSelect.selectOption('pacf');
   await expect(plot).toHaveAttribute('aria-label', /Partial autocorrelation \(PACF\)/);
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(controls.locator('label').filter({ hasText: '最大ラグ' })).toBeVisible();
   await expect(chart.locator('.chart-hint')).toContainText('行順');
 });
@@ -784,7 +792,7 @@ test('CCF chart compares two numeric series with explicit lag and missing-data s
   const plot = chart.locator('.chart-plot > svg');
   await expect(plot).toHaveAttribute('aria-label', /Cross-correlation \(CCF\)/);
   await expect(chart.locator('.chart-summary')).toContainText('Observations used: 24');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(controls.locator('label').filter({ hasText: '第1数値系列' })).toBeVisible();
   await expect(controls.locator('label').filter({ hasText: '第2数値系列' })).toBeVisible();
 });
@@ -825,7 +833,7 @@ test('survival analysis fits Kaplan–Meier curves and renders confidence bands 
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Survival fit summary', { timeout: 15000 });
   await expect(comparison).toContainText('Peto–Peto modified Gehan–Wilcoxon test');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(plot).toContainText('リスク集合');
   await expect(riskTable).toContainText('リスク数');
   await expect(riskTable).toContainText('打ち切り');
@@ -850,7 +858,7 @@ test('Cox proportional hazards analysis builds a formula and renders a hazard-ra
   await expect.poll(async () => (await host.getAttribute('data-rendered')) || (await host.getAttribute('data-render-error'))).toBe('true');
   await expect(host.locator('svg')).toBeVisible();
   await expect(forest.locator('.cox-forest-table tbody tr')).toHaveCount(1);
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(forest).toContainText('Coxハザード比フォレストプロット');
 });
 
@@ -903,7 +911,7 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   expect(savedProfiles.coxSurvivalConfType).toBe('plain');
   expect(savedProfiles.coxSurvivalConfInt).toBe(0.9);
   expect(savedProfiles.coxSurvivalTimes).toBe('0, 1');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(adjusted).toContainText('Cox回帰による調整生存曲線');
   await expect(diagnostics).toContainText('比例ハザード性の診断');
   await expect(diagnostics.locator('.cox-zph-table')).toContainText('全体');
@@ -923,7 +931,7 @@ test('competing risks displays cumulative incidence and Gray tests', async ({ pa
   await expect(page.locator('.cuminc-result-details')).toContainText('Gray tests');
   await expect(page.locator('.cuminc-result-details')).toContainText('Cumulative incidence at requested times');
   await expect(page.locator('.cuminc-result-details')).toContainText('Variance at requested times');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(page.locator('.survival-plot')).toContainText('累積発生率曲線');
   await expect(page.locator('.cuminc-result-details')).toContainText('Gray検定');
   await expect(page.locator('.rstats-formatted-output')).toContainText('累積発生率');
@@ -1209,7 +1217,7 @@ test('generalized linear model builds a formula and renders coefficients and res
   await expect(plot.locator('svg')).toHaveAttribute('role', 'img');
   await page.locator('#glm-family').selectOption('binomial');
   await expect(page.locator('#glm-link')).toHaveValue('logit');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('モデル係数');
 });
 
@@ -1287,7 +1295,7 @@ test('meta-analysis fits study effects and renders forest and funnel plots', asy
   await expect.poll(async () => (await funnel.getAttribute('data-rendered')) || (await funnel.getAttribute('data-render-error'))).toBe('true');
   await expect(forest.locator('svg')).toHaveAttribute('role', 'img');
   await expect(funnel.locator('svg')).toHaveAttribute('role', 'img');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('統合推定値');
   await expect(results).toContainText('フォレストプロット');
 });
@@ -1315,7 +1323,7 @@ test('network meta-analysis fits connected treatment contrasts and renders the n
 
   await expect.poll(async () => (await graph.getAttribute('data-rendered')) || (await graph.getAttribute('data-render-error'))).toBe('true');
   await expect(graph.locator('svg')).toHaveAttribute('role', 'img');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('治療ネットワーク図');
   await expect(results).toContainText('基準治療に対するネットワーク推定値');
   await expect(results).toContainText('治療順位（P-score）');
@@ -1338,7 +1346,7 @@ test('meta-regression estimates a continuous study-level moderator and displays 
   await expect(results.locator('.meta-regression-table tbody tr')).toHaveCount(2);
   await expect(results).toContainText('Residual heterogeneity');
   await expect(results).toContainText('Omnibus moderator test');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('回帰係数');
   await expect(results).toContainText('残差異質性');
 });
@@ -1359,7 +1367,7 @@ test('subgroup meta-analysis pools categorical study groups and reports between-
   await expect(results.locator('.meta-subgroup-table tbody tr')).toHaveCount(3);
   await expect(results).toContainText('Between-subgroup Q (common effect)');
   await expect(results).toContainText('Within-subgroup Q');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('サブグループ別の統合推定値');
   await expect(results).toContainText('サブグループ間Q（共通効果）');
 });
@@ -1383,7 +1391,7 @@ test('publication-bias diagnostics run Egger and trim-and-fill and localize resu
   await page.locator('#meta-bias-method').selectOption('Begg');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(results).toContainText('Begg rank-correlation test');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('ファンネルプロットの非対称性検定');
   await expect(results).toContainText('Beggでは標準偏差');
   await expect(results).toContainText('Trim-and-fill感度分析');
@@ -1406,7 +1414,7 @@ test('meta-analysis influence diagnostics show leave-one-out estimates and Bauja
   await expect(results.locator('.meta-influence-chart')).toHaveAttribute('role', 'img');
   await expect(results.locator('.meta-influence-chart circle')).toHaveCount(8);
   await expect(results.locator('.meta-influence-baujat-table tbody tr')).toHaveCount(8);
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('1研究ずつ除外する解析');
   await expect(results).toContainText('Baujat影響度プロット');
 });
@@ -1428,7 +1436,7 @@ test('cumulative meta-analysis respects selected study order and displays cumula
   await expect(results.locator('.meta-cumulative-table tbody tr')).toHaveCount(8);
   await expect(results.locator('.meta-cumulative-chart')).toHaveAttribute('role', 'img');
   await expect(results).toContainText('Study');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('累積統合推定値');
   await expect(results).toContainText('研究の順序');
 });
@@ -1460,12 +1468,12 @@ test('ARIMA workflow fits a seasonal model and renders forecast intervals', asyn
   await expect(results).toContainText('Ljung–Box statistic');
   await expect(results).toContainText('In-sample accuracy');
   await expect(results).toContainText('AICc');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('ARIMAモデルの推定結果');
   await expect(results).toContainText('残差診断');
   await expect(results).toContainText('残差の自己相関（ACF）');
   await expect(results.locator('.arima-chart')).toHaveAttribute('aria-label', '観測系列とARIMA予測');
-  await page.locator('#locale-select').selectOption('en');
+  await setUiLocale(page, 'en');
   await page.locator('#arima-mode').selectOption('auto');
   await page.locator('#arima-nmodels').fill('12');
   await page.locator('#arima-max-p').fill('2');
@@ -1476,7 +1484,7 @@ test('ARIMA workflow fits a seasonal model and renders forecast intervals', asyn
   await expect(page.locator('.rstats-formatted-output')).toContainText('ARIMA forecasting', { timeout: 20000 });
   await expect(results.locator('.arima-search-trace')).toBeVisible();
   await expect.poll(async () => results.locator('.arima-trace-table tbody tr').count()).toBeGreaterThan(0);
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('自動ARIMA探索の履歴');
 });
 
@@ -1503,13 +1511,13 @@ test('ETS workflow selects a model, fits the series, and renders forecast interv
   await expect(results.locator('.ets-forecast-table tbody tr')).toHaveCount(12);
   await expect(results.locator('.ets-chart')).toHaveAttribute('role', 'img');
   await expect(results).toContainText('AICc');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('ETSモデルの推定結果');
   await expect(results.locator('.ets-diagnostics')).toContainText('残差診断');
   await expect(results.locator('.ets-diagnostics')).toContainText('残差の自己相関');
   await expect(results.locator('.ets-chart')).toHaveAttribute('aria-label', '観測系列とETS予測');
   await expect(results).toContainText('予測区間の信頼水準');
-  await page.locator('#locale-select').selectOption('en');
+  await setUiLocale(page, 'en');
   await page.locator('#ets-model').selectOption('AAA');
   await page.locator('#ets-damped').selectOption('no');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -1538,10 +1546,10 @@ test('rolling-origin ETS validation reports horizon-specific accuracy in English
   await expect(results.locator('tbody tr')).toHaveCount(4);
   await expect(results).toContainText('RMSE');
   await expect(results.locator('.tscv-chart')).toHaveAttribute('role', 'img');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('ローリングオリジン交差検証');
   await expect(results).toContainText('予測期間別RMSE');
-  await page.locator('#locale-select').selectOption('en');
+  await setUiLocale(page, 'en');
   await page.locator('#tscv-family').selectOption('arima');
   await expect(page.locator('#tscv-arima-p')).toBeVisible();
   await page.locator('#tscv-arima-p').fill('0');
@@ -1570,9 +1578,9 @@ test('rolling-origin ETS validation reports horizon-specific accuracy in English
   await expect(results).toContainText('Automatic model selection');
   await expect(results).toContainText('ARIMA(');
   await expect(results.locator('tbody tr')).toHaveCount(4);
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('自動モデル選択');
-  await page.locator('#locale-select').selectOption('en');
+  await setUiLocale(page, 'en');
 });
 
 
@@ -1598,7 +1606,7 @@ test('seasonal decomposition renders MSTL and STL components with Japanese local
   await run.click();
   await expect(results.locator('.decomp-chart')).toHaveCount(5);
   await expect(results).toContainText('STL');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('季節分解の結果');
   await expect(results).toContainText('季節成分');
 });
@@ -1622,11 +1630,11 @@ test('stationarity analysis displays non-seasonal and seasonal differencing reco
   await expect(results).toBeVisible();
   await expect(results).toContainText('Suggested non-seasonal differencing');
   await expect(results).toContainText('Suggested seasonal differencing');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('差分次数の推奨');
   await expect(results).toContainText('非季節差分の推奨次数');
   await expect(results.getByRole('button', { name: 'd・Dを手動ARIMA設定に反映' })).toBeVisible();
-  await page.locator('#locale-select').selectOption('en');
+  await setUiLocale(page, 'en');
   const recommendedD = (await results.locator('.station-stats dd').nth(0).textContent()).trim();
   const recommendedSeasonalD = (await results.locator('.station-stats dd').nth(1).textContent()).trim();
   await page.getByRole('button', { name: 'Apply d and D to manual ARIMA settings' }).click();
@@ -1648,10 +1656,10 @@ test('rolling-origin forecast comparison evaluates baseline methods and DM tests
   await expect(results).toContainText('meanf');
   await expect(results).toContainText('stlf');
   await expect(results).toContainText('DM statistic');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('ローリングオリジン予測精度');
   await expect(results).toContainText('予測モデルの比較');
-  await page.locator('#locale-select').selectOption('en');
+  await setUiLocale(page, 'en');
 });
 
 
@@ -1679,10 +1687,10 @@ test('spectral analysis renders periodogram, coherence, and cumulative spectrum'
   await expect(results).toContainText('Signal A');
   await expect(results).toContainText('Signal B');
   console.log('spectral step 9: japanese');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('スペクトル解析');
   await expect(results).toContainText('卓越周波数');
-  await page.locator('#locale-select').selectOption('en');
+  await setUiLocale(page, 'en');
 });
 
 
@@ -1701,9 +1709,9 @@ test('Croston, SBA, and SBJ compare intermittent demand without fabricated inter
   await expect(results).toContainText('croston-sbj');
   await expect(results).toContainText('point forecasts only');
   await expect(results.locator('.forecast-future-table')).toContainText('—');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('予測区間は提供されません');
-  await page.locator('#locale-select').selectOption('en');
+  await setUiLocale(page, 'en');
 });
 
 
@@ -1722,9 +1730,9 @@ test('TSLM trend and seasonal regression joins rolling-origin comparison with pr
   await expect(tslmRows.first().locator('td').nth(2)).not.toHaveText('—');
   await expect(tslmRows.first().locator('td').nth(3)).not.toHaveText('—');
   await expect(results).toContainText('tslm');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('予測モデルの比較');
-  await page.locator('#locale-select').selectOption('en');
+  await setUiLocale(page, 'en');
 });
 
 
@@ -1743,9 +1751,9 @@ test('ETS joins rolling-origin comparison and preserves engine prediction interv
   await expect(etsRows.first().locator('td').nth(2)).not.toHaveText('—');
   await expect(etsRows.first().locator('td').nth(3)).not.toHaveText('—');
   await expect(results).toContainText('ETS(A,A,A)');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('予測モデルの比較');
-  await page.locator('#locale-select').selectOption('en');
+  await setUiLocale(page, 'en');
 });
 
 
@@ -1767,9 +1775,9 @@ test('fixed and automatic ARIMA join rolling-origin comparison with prediction i
   await expect(autoRows).toHaveCount(6);
   await expect(arimaRows.first().locator('td').nth(2)).not.toHaveText('—');
   await expect(arimaRows.first().locator('td').nth(3)).not.toHaveText('—');
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(results).toContainText('予測モデルの比較');
-  await page.locator('#locale-select').selectOption('en');
+  await setUiLocale(page, 'en');
 });
 
 
@@ -1800,9 +1808,9 @@ test('fixed and automatic ARIMA use selected external regressors and future regr
   }
   await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
   await expect(results.locator('.forecast-future-table tbody tr')).toHaveCount(18);
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(page.locator('#fc-arima-future-xreg')).toBeVisible();
-  await page.locator('#locale-select').selectOption('en');
+  await setUiLocale(page, 'en');
 });
 
 
@@ -2193,7 +2201,7 @@ test('simple regression renders coefficient inference and fit statistics', async
   expect(noIntercept.options.regressionIntercept).toBe(false);
   expect(noIntercept.result.values.intercept).toBe(false);
 
-  await page.locator('#locale-select').selectOption('ja');
+  await setUiLocale(page, 'ja');
   await expect(panel).toContainText('決定係数（R²）');
   await expect(panel).toContainText('残差標準誤差');
 
