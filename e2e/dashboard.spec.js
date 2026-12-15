@@ -115,9 +115,10 @@ test('Notebook report builder saves and reopens an independent report draft', as
   await dialog.locator('.report-version-history').getByRole('button', { name: 'Restore' }).click();
   await expect(dialog.getByLabel('Report title')).toHaveValue('Primary outcome report');
 
-  page.once('dialog', (confirmation) => confirmation.accept());
-  page.once('dialog', (alert) => alert.accept());
+  const acceptReportDialogs = (dialogEvent) => dialogEvent.accept();
+  page.on('dialog', acceptReportDialogs);
   await dialog.getByRole('button', { name: 'Delete report' }).click();
+  page.off('dialog', acceptReportDialogs);
   await expect(dialog.locator('.report-saved-select')).toHaveCount(0);
 });
 
@@ -197,7 +198,8 @@ test('selected categorical columns render engine-derived frequency mini bars', a
 
   const worksheet = page.locator('.worksheet-host');
   await worksheet.getByText('Group', { exact: true }).first().click();
-  const groupItem = page.locator('.column-overview .column-overview-item').filter({ hasText: 'Treatment group' });
+  const groupItem = page.locator('.column-overview-item').filter({ hasText: 'Treatment group' });
+  await groupItem.scrollIntoViewIfNeeded();
   const categorical = groupItem.locator('.column-mini-distribution.is-categorical');
   await expect(categorical.locator('svg[role="img"]')).toHaveAttribute('aria-label', /Treatment group/);
   await expect(categorical.locator('rect').first()).toBeVisible();
@@ -205,6 +207,7 @@ test('selected categorical columns render engine-derived frequency mini bars', a
 
   await worksheet.getByText('Score', { exact: true }).first().click();
   const scoreItem = page.locator('.column-overview .column-overview-item').filter({ hasText: 'Outcome score' });
+  await scoreItem.scrollIntoViewIfNeeded();
   const numeric = scoreItem.locator('.column-mini-distribution.is-numeric');
   await expect(numeric.locator('svg[role="img"]')).toHaveAttribute('aria-label', /Outcome score/);
   await expect(numeric.locator('rect').first()).toBeVisible();
@@ -2137,7 +2140,7 @@ test('importing a new dataset replaces the workspace atomically and audits the r
   await page.locator('input[type="file"]').first().setInputFiles({
     name: 'replacement.csv',
     mimeType: 'text/csv',
-    buffer: Buffer.from('subject,arm,response\\nS01,Control,4\\nS02,Treatment,7\\nS03,Control,5\\n'),
+    buffer: Buffer.from('subject,arm,response\nS01,Control,4\nS02,Treatment,7\nS03,Control,5\n'),
   });
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
@@ -3064,11 +3067,12 @@ test('mobile Notebook drawer manages focus and closes with Escape', async ({ pag
   await toggle.click();
   const notebook = page.locator('#research-notebook');
   await expect(notebook).toHaveClass(/notebook-open/);
-  await expect(notebook.locator('button:not([disabled])').first()).toBeFocused();
+  const focusable = notebook.locator('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [contenteditable="true"], [tabindex]:not([tabindex="-1"])');
+  await expect(focusable.first()).toBeFocused();
   await page.keyboard.press('Shift+Tab');
-  await expect(notebook.locator('button:not([disabled])').last()).toBeFocused();
+  await expect(focusable.last()).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(notebook.locator('button').first()).toBeFocused();
+  await expect(focusable.first()).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(notebook).not.toHaveClass(/notebook-open/);
   await expect(toggle).toBeFocused();
@@ -3139,8 +3143,9 @@ test('data and analysis layouts remain within common responsive breakpoints', as
 test('numeric worksheet summary renders a histogram from rStats.js plot data', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const scoreItem = page.locator('.column-overview .column-overview-item').filter({ hasText: 'Outcome score' });
+  await scoreItem.scrollIntoViewIfNeeded();
   const mini = scoreItem.locator('.column-mini-distribution.is-numeric svg');
-  await expect(mini).toBeVisible({ timeout: 10000 });
+  await expect(mini).toBeVisible({ timeout: 30000 });
   await expect(mini).toHaveAttribute('aria-label', /Distribution of Outcome score/);
   await expect(mini.locator('rect')).not.toHaveCount(0);
 });

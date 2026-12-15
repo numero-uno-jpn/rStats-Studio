@@ -1271,10 +1271,10 @@ function updateMobileViewport() {
 }
 function openNotebookPanel() {
   notebookOpen.value = true;
-  void nextTick(() => {
+  void nextTick(() => requestAnimationFrame(() => {
     const first = getFocusableElements(notebookInspectorRef.value)[0];
     (first || notebookInspectorRef.value)?.focus();
-  });
+  }));
 }
 function closeNotebookPanel(restoreFocus = true) {
   const wasOpen = notebookOpen.value;
@@ -1732,6 +1732,7 @@ function stopPaneResize() {
 function startPaneResize(side, event) {
   if (event.button !== 0) return;
   paneDrag = { side, startX: event.clientX, startValue: paneSizes.value[side] };
+  try { event.currentTarget?.setPointerCapture?.(event.pointerId); } catch { /* The window listeners remain the fallback. */ }
   event.currentTarget?.focus?.();
   window.addEventListener('pointermove', movePaneResize);
   window.addEventListener('pointerup', stopPaneResize);
@@ -4366,8 +4367,12 @@ function dropNotebookBlock(target, event) {
   }
 }
 function endNotebookBlockDrag() {
-  draggedNotebookBlockId.value = null;
   dragOverNotebookBlockId.value = null;
+  const draggedId = draggedNotebookBlockId.value;
+  if (!draggedId) return;
+  requestAnimationFrame(() => {
+    if (draggedNotebookBlockId.value === draggedId) draggedNotebookBlockId.value = null;
+  });
 }
 function rerunNotebookBlock(record = analysisResult.value) {
   if (!record || record.fixed || analysisStatus.value === 'running') return;

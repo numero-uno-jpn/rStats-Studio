@@ -653,3 +653,22 @@
 
 .analysis-top-nav{grid-template-columns:minmax(130px,.8fr) minmax(180px,1.2fr) auto}
 @media(max-width:640px){.analysis-top-nav{grid-template-columns:minmax(0,1fr)}.pane-toggle-controls{justify-self:end}}
+
+
+/* Keep the mobile Notebook drawer above the generic inspector hide rule. */
+@media(max-width:1180px){
+  .app-frame-analysis>.notebook-inspector.notebook-open{
+    display:flex;
+    position:fixed;
+    z-index:41;
+    top:0;
+    right:0;
+    bottom:0;
+    width:min(360px,88vw);
+    min-height:100vh;
+    box-shadow:-10px 0 32px rgba(13,28,47,.18);
+  }
+}
+@media(max-width:720px){
+  .app-frame-analysis>.notebook-inspector.notebook-open{width:min(360px,92vw)}
+}
