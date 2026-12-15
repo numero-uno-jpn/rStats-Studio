@@ -20,6 +20,8 @@ test('settings dialog owns locale selection and restores keyboard focus', async 
   await expect(language).toHaveValue('ja');
 
   await page.keyboard.press('Shift+Tab');
+  await expect(dialog.getByRole('button', { name: '設定を閉じる' }).last()).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(dialog.getByRole('button', { name: '設定を閉じる' }).first()).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(dialog.getByLabel('言語')).toBeFocused();
