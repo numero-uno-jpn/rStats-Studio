@@ -62,7 +62,7 @@ function makeSection(record) {
       formatted: typeof result.formatted === 'string' ? result.formatted : null,
       text: typeof result.text === 'string' ? result.text : null,
       summary: result.summary ? clone(result.summary) : null,
-      plotData: result.plotData ? clone(result.plotData) : null,
+      plotData: plotSnapshots.length ? null : (result.plotData ? clone(result.plotData) : null),
       plots: plotSnapshots,
     },
   };
