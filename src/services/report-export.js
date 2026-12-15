@@ -38,7 +38,7 @@ function renderSection(section, locale, index) {
       + '</dl>'
     : '';
   const plotNote = snapshot.result?.plotData
-    ? '<p class="plot-note">This block contains a saved plot. The plot remains available in the project Notebook; this HTML export currently includes the saved text/table output only.</p>'
+    ? '<p class="plot-note">Plot data is preserved in the report snapshot and remains available in the project Notebook; this HTML export currently includes the saved text/table output only.</p>'
     : '';
   return '<section class="report-section"><h2>' + (index + 1) + '. ' + escapeHtml(section.title || snapshot.title || snapshot.section || 'Analysis') + '</h2>'
     + '<p class="source">Source Notebook block: ' + escapeHtml(section.sourceBlockId) + '</p>'
