@@ -2980,3 +2980,10 @@ Current branch: `work/vue3-dashboard-foundation`; latest source head: `582a99bc6
 - Desktop toggle buttons independently collapse/restore the worksheet pane and the right inspector/Notebook pane. The layout automatically stacks at <=1180 px.
 - Splitters have ARIA separator semantics, localized names and keyboard focus. E2E coverage was added for arrow-key resizing and pane collapse/restore, but has not been executed.
 - Still outstanding: run CI/E2E, verify touch pointer resizing on supported browsers, and manually review screen-reader announcements.
+
+
+## CI status note — 2026-12-15
+
+- Last available Actions run 49428552961 was on older commit `529adfc`: `npm test` and `npm run build` passed; Playwright smoke tests failed on removed `#locale-select` selectors and old sidebar navigation, followed by the 900-second suite timeout.
+- E2E tests have since been migrated to the Settings locale control and central workspace menu. No run is associated with the current branch head after these changes; do not claim current CI green.
+- Full Node tests, build, Playwright, responsive checks and manual screen-reader review remain to be run.
