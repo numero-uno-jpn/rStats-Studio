@@ -1,3 +1,4 @@
+import { levelComparator } from './data-definitions.js';
 function classifyOutcome(value) {
   if (value === null || value === undefined || (typeof value === 'string' && value.trim() === '')) {
     return { kind: 'missing' };
@@ -64,6 +65,7 @@ export function runAnovaAnalysis({
   groups,
   varEqual = false,
   postHoc = 'games-howell',
+  levels = null,
 }, tests, translate = (key) => key, descriptive) {
   if (typeof tests?.onewayTest !== 'function') throw new TypeError(translate('anovaApiUnavailable'));
   if (!Array.isArray(values) || !Array.isArray(groups) || values.length !== groups.length) {
@@ -106,7 +108,7 @@ export function runAnovaAnalysis({
     if (!groupedValues.has(label)) groupedValues.set(label, []);
     groupedValues.get(label).push(cleanValues[index]);
   });
-  const labels = [...groupedValues.keys()].sort(compareLabels);
+  const labels = [...groupedValues.keys()].sort(levelComparator(levels, compareLabels));
   if (labels.length < 2) throw new RangeError(translate('anovaNeedsTwoGroups'));
   if (labels.some((label) => groupedValues.get(label).length < 2)) {
     throw new RangeError(translate('anovaGroupMinimum'));

@@ -173,11 +173,11 @@ test('Notebook blocks can be reordered with accessible controls and undo/redo', 
   await blocks.nth(1).locator('.notebook-block-actions').getByRole('button').first().click();
   await expect(titles.first()).toHaveText(secondTitle);
   await expect(blocks.first()).toHaveClass(/active/);
-  const orderControls = notebook.locator('.notebook-order-controls');
-  await expect(orderControls.getByRole('button', { name: 'Undo' })).toBeEnabled();
-  await orderControls.getByRole('button', { name: 'Undo' }).click();
+  const header = page.locator('#main-content .topbar');
+  await expect(header.getByRole('button', { name: 'Undo', exact: true })).toBeEnabled();
+  await header.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(titles.first()).toHaveText(firstTitle);
-  await orderControls.getByRole('button', { name: 'Redo' }).click();
+  await header.getByRole('button', { name: 'Redo', exact: true }).click();
   await expect(titles.first()).toHaveText(secondTitle);
 });
 
@@ -2095,7 +2095,6 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
   await expect(notebook.locator('.notebook-block').first()).toContainText('copy');
 
   await notebook.locator('.notebook-editor-actions button').filter({ hasText: 'Delete' }).click();
-  await page.locator('.app-dialog-confirm').click();
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await expect(notebook.locator('.notebook-editor textarea')).toHaveValue(/Pre-specified primary comparison/);
 
@@ -3001,6 +3000,8 @@ test('SPSS user-missing option retains the source code and provenance', async ({
   expect(project.dataset.rows[3].__importMeta?.[ageVariable.id])
     .toMatchObject({ userMissing: true, userMissingValue: 99 });
   expect(project.dataset.importMetadata.options.statistical.userNa).toBe(true);
+  // The kept code is still treated as missing in analyses through the variable's missing codes.
+  expect(ageVariable.missingCodes).toContain('99');
 });
 
 
@@ -3232,7 +3233,7 @@ test('row filter in the data pane limits every analysis, is recorded with the re
   await expect(input).toHaveValue('');
 });
 
-test('messages appear as bottom-right toasts without repeats, and deletion asks in an in-app dialog', async ({ page }) => {
+test('messages appear as bottom-right toasts without repeats, and a deleted block comes back with Undo', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('button', { name: 'Save locally' }).click();
   const toast = page.locator('.app-toast');
@@ -3253,10 +3254,79 @@ test('messages appear as bottom-right toasts without repeats, and deletion asks 
   const notebook = page.locator('#research-notebook');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await notebook.locator('.notebook-editor-actions button').filter({ hasText: 'Delete' }).click();
-  const dialog = page.locator('.app-dialog');
-  await expect(dialog).toBeVisible();
-  await expect(dialog.locator('.app-dialog-cancel')).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
+  await expect(notebook.locator('.notebook-block')).toHaveCount(0);
+  const deletedToast = page.locator('.app-toast').filter({ hasText: 'Deleted' });
+  await deletedToast.getByRole('button', { name: 'Undo' }).click();
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  // Redo deletes it again; Undo in the header brings it back.
+  await page.locator('#main-content .topbar').getByRole('button', { name: 'Redo', exact: true }).click();
+  await expect(notebook.locator('.notebook-block')).toHaveCount(0);
+  await page.keyboard.press('Control+z');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+});
+
+test('variable details define missing codes and category order without changing the data', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const undo = page.locator('#main-content .topbar').getByRole('button', { name: 'Undo', exact: true });
+  await page.locator('.column-overview .column-overview-item').filter({ hasText: 'Outcome score' }).click();
+  const details = page.locator('.data-variable-details');
+  await details.getByLabel('Value treated as missing').fill('18');
+  await details.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(details.locator('.missing-code-list')).toContainText('18');
+  await expect(details.locator('.variable-user-missing-count')).toHaveText('2');
+  await expect(page.locator('.worksheet-host td.worksheet-user-missing')).toHaveCount(2);
+
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.analysis-user-missing')).toContainText('Score 2');
+
+  await selectAnalysis(page, 'data');
+  await page.locator('.column-overview .column-overview-item').filter({ hasText: 'Synthetic ordinal' }).click();
+  const levels = details.locator('.level-order-list li');
+  await expect(levels).toHaveText([/Low/, /Medium/, /High/]);
+  await details.getByRole('button', { name: 'Move down: Low' }).click();
+  await expect(levels).toHaveText([/Medium/, /Low/, /High/]);
+  await levels.nth(2).focus();
+  await page.keyboard.press('Alt+ArrowUp');
+  await expect(levels).toHaveText([/Medium/, /High/, /Low/]);
+  await undo.click();
+  await expect(levels).toHaveText([/Medium/, /Low/, /High/]);
+
+  // Changing the storage type keeps the ordinal role.
+  await details.getByLabel('Data type').selectOption('text');
+  await expect(details.getByLabel('Measurement level')).toHaveValue('ordinal');
+});
+
+test('columns not used are hidden from the worksheet and the analysis variable lists', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const panel = page.locator('.excluded-columns-panel').first();
+  await panel.locator('summary').click();
+  await panel.getByRole('button', { name: 'Age', exact: true }).click();
+  await expect(panel.locator('.excluded-columns-summary')).toHaveText('1 hidden');
+  await expect(page.locator('.worksheet-host thead tr:first-child td').filter({ hasText: /^Age/ })).toBeHidden();
+  await expect(page.locator('.column-overview .column-overview-item')).toHaveCount(6);
+
+  await selectAnalysis(page, 'descriptives');
+  await page.locator('#analysis-variable').click();
+  await expect(page.locator('#analysis-variable-listbox [role="option"][data-value="age"]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  await page.locator('#main-content .topbar').getByRole('button', { name: 'Undo', exact: true }).click();
+  await page.locator('#analysis-variable').click();
+  await expect(page.locator('#analysis-variable-listbox [role="option"][data-value="age"]')).toHaveCount(1);
+});
+
+test('the category order defined in variable details orders the frequency table', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('.column-overview .column-overview-item').filter({ hasText: 'Synthetic ordinal' }).click();
+  const details = page.locator('.data-variable-details');
+  await details.getByRole('button', { name: 'Move up: High' }).click();
+  await details.getByRole('button', { name: 'Move up: High' }).click();
+  await expect(details.locator('.level-order-list li')).toHaveText([/High/, /Low/, /Medium/]);
+
+  await selectAnalysis(page, 'frequencies');
+  await chooseVariable(page, 'frequency-variable', 'severity');
+  await page.locator('.run-button').click();
+  const firstCells = page.locator('.frequency-results-table tbody tr td:first-child, .frequency-results-table tbody tr th:first-child');
+  await expect(firstCells).toHaveText(['High', 'Low', 'Medium']);
 });

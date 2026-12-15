@@ -117,7 +117,7 @@ const userMissingSummary = computed(() => {
       <template v-if="analysisResult.dataDefinitions">
         <p class="analysis-rows-used">{{ t('analysisRowsUsed') }}: {{ analysisResult.dataDefinitions.includedRows }} / {{ analysisResult.dataDefinitions.totalRows }}</p>
         <p v-if="analysisResult.dataDefinitions.filterExpression" class="analysis-row-filter">{{ t('analysisRowFilter') }}: <code>{{ analysisResult.dataDefinitions.filterExpression }}</code></p>
-        <p v-if="userMissingSummary">{{ t('analysisUserMissing') }}: {{ userMissingSummary }}</p>
+        <p v-if="userMissingSummary" class="analysis-user-missing">{{ t('analysisUserMissing') }}: {{ userMissingSummary }}</p>
       </template>
     </section>
     <section v-if="analysisResult.engineVersion" class="analysis-provenance-panel">

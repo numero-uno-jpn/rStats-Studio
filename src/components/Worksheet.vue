@@ -5,6 +5,7 @@ import { distributionKind } from '../services/mini-distribution.js';
 import { jspreadsheetDictionaries } from '../i18n/jspreadsheet.js';
 import { mergeWorksheetRows } from '../services/worksheet-sync.js';
 import { formatTemporalValue } from '../services/temporal-display.js';
+import { isUserMissing } from '../services/data-definitions.js';
 import 'jsuites/dist/jsuites.css';
 import 'jspreadsheet-ce/dist/jspreadsheet.css';
 
@@ -33,6 +34,20 @@ function renderTemporalCell(cell, value, temporalType, locale) {
   if (formatted !== value) cell.textContent = formatted;
 }
 
+// Cells holding a user-defined missing code keep their value but are marked (see main.css).
+function markUserMissing(cell, value, variable) {
+  const missing = isUserMissing(variable, value);
+  cell.classList.toggle('worksheet-user-missing', missing);
+  if (missing) cell.title = missingCellTitle.value;
+  else if (cell.title === missingCellTitle.value) cell.removeAttribute('title');
+}
+const missingCellTitle = computed(() => ({
+  en: 'Treated as missing in analyses', ja: '分析では欠損として扱います', zh: '在分析中视为缺失', ko: '분석에서 결측으로 처리합니다',
+  es: 'Se trata como perdido en los análisis', de: 'In Analysen als fehlend behandelt', fr: 'Traité comme manquant dans les analyses',
+  'pt-BR': 'Tratado como ausente nas análises',
+}[props.locale] || 'Treated as missing in analyses'));
+const hasMissingDefinition = (variable) => Boolean(variable.missingCodes?.length || variable.missingRange);
+
 function configData() {
   const names = props.dataset.variables.map((v) => v.name);
   return {
@@ -49,8 +64,11 @@ function configData() {
           title: v.name,
           // Columns with a header mini distribution get room for its 48px box.
           width: Math.max(112, Math.min(220, v.name.length * 12 + 64)) + (distributionKind(v) ? 46 : 0),
-          ...(renderTemporal ? {
-            render: (cell, value) => renderTemporalCell(cell, value, temporalType, props.locale),
+          ...(renderTemporal || hasMissingDefinition(v) ? {
+            render: (cell, value) => {
+              if (renderTemporal) renderTemporalCell(cell, value, temporalType, props.locale);
+              if (hasMissingDefinition(v)) markUserMissing(cell, value, v);
+            },
           } : {}),
         };
       }),
@@ -87,7 +105,8 @@ function clearHeaderMinis() {
   for (const mini of headerMinis.splice(0)) mini.app.unmount();
 }
 function columnValues(name) {
-  return props.dataset.rows.map((row) => row[name]);
+  const variable = props.dataset.variables.find((item) => item.name === name);
+  return props.dataset.rows.map((row) => (variable && isUserMissing(variable, row[name]) ? null : row[name]));
 }
 function updateHeaderOffset(element) {
   // Two sticky header rows (titles, filters): the filter row sits below the title row.
@@ -101,7 +120,7 @@ function decorateHeaders(element) {
   props.dataset.variables.forEach((variable, index) => {
     const kind = distributionKind(variable);
     const cell = titleRow.querySelector('td[data-x="' + (index + 1) + '"]');
-    if (!kind || !cell) return;
+    if (!kind || !cell || variable.excluded) return;
     const name = document.createElement('span');
     name.className = 'worksheet-header-name';
     name.textContent = cell.textContent;
@@ -158,7 +177,10 @@ async function mountGrid() {
       if (!element.isConnected) { jspreadsheet.destroy(element); return; }
       if (request !== mountVersion) return;
       worksheetInstance = spreadsheet.worksheets?.[0] || null;
-      if (worksheetInstance?.hideColumn) worksheetInstance.hideColumn(0);
+      if (worksheetInstance?.hideColumn) {
+        worksheetInstance.hideColumn(0);
+        props.dataset.variables.forEach((variable, index) => { if (variable.excluded) worksheetInstance.hideColumn(index + 1); });
+      }
       decorateHeaders(element);
     },
     onselection(instance, x1, y1, x2, y2) {
@@ -192,7 +214,9 @@ async function mountGrid() {
 }
 
 onMounted(mountGrid);
-watch(() => props.dataset.id + '::' + props.dataset.variables.map((v) => [v.name, v.type, v.role].join(':')).join('|') + '::' + props.locale, mountGrid);
+// Remount when the columns or their definitions change (missing codes change how cells are marked).
+watch(() => props.dataset.id + '::' + props.dataset.variables.map((v) => [v.name, v.type, v.role, v.excluded ? 1 : 0,
+  JSON.stringify(v.missingCodes || []), JSON.stringify(v.missingRange || null)].join(':')).join('|') + '::' + props.locale, mountGrid);
 onBeforeUnmount(() => {
   mountVersion += 1;
   clearHeaderMinis();

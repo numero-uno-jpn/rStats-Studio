@@ -1,3 +1,4 @@
+import { orderedLevels } from '../../services/data-definitions.js';
 import { buildCalibrationPlotData } from '../shared.js';
 import { formatGlmSummary } from './format.js';
 import { toAnalysisData } from '../../services/analysisData.js';
@@ -31,6 +32,16 @@ export async function run({ api, executionDataset, getOption, locale, rs, t }) {
     if (!levels || typeof levels !== 'object' || Array.isArray(levels)
       || Object.values(levels).some((values) => !Array.isArray(values) || values.some((value) => typeof value !== 'string'))) {
       throw new Error(t('glmLevelsInvalid'));
+    }
+  }
+  if (!levelsText) {
+    const formulaTerms = new Set(String(getOption('glmFormula') || '').split(/[^A-Za-z0-9_.]+/));
+    for (const variable of executionDataset.variables) {
+      if (variable.id === response.id || !variable.levels?.length) continue;
+      const alias = analysisKeyFor(variable.id);
+      if (!formulaTerms.has(alias)) continue;
+      levels ??= {};
+      levels[alias] = orderedLevels(variable, executionDataset.rows.map((row) => row[variable.name]));
     }
   }
   const contrasts = {};

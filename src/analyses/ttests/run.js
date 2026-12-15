@@ -1,4 +1,5 @@
 import { runTTestAnalysis } from '../../services/ttest-analysis.js';
+import { orderedLevels } from '../../services/data-definitions.js';
 
 export async function run({ executionDataset, getOption, rs, t }) {
   let result;
@@ -12,9 +13,11 @@ export async function run({ executionDataset, getOption, rs, t }) {
     if (!grouping) throw new Error(t('needTwoGroups'));
     const groupValues = executionDataset.rows.map((r) => r[grouping.name]);
     const missingGroupRows = groupValues.filter((v) => v === null || v === undefined || v === '').length;
-    groups = [...new Set(groupValues.filter((v) => v !== null && v !== undefined && v !== ''))];
+    groups = orderedLevels(grouping, groupValues);
     if (groups.length !== 2) throw new Error(t('needTwoGroups'));
-    const vectors = groups.map((level) => executionDataset.rows.filter((r) => r[grouping.name] === level).map((r) => r[outcome.name]));
+    const isBlank = (value) => value === null || value === undefined || value === '';
+    const vectors = groups.map((level) => executionDataset.rows
+      .filter((r) => !isBlank(r[grouping.name]) && String(r[grouping.name]) === level).map((r) => r[outcome.name]));
     testInfo = runTTestAnalysis({
       mode: 'independent', firstValues: vectors[0], secondValues: vectors[1],
       mu: getOption('ttestMu'), alternative: getOption('ttestAlternative'), confLevel: getOption('ttestConfidence'),

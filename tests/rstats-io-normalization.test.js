@@ -87,3 +87,17 @@ test('effective reader defaults are recorded explicitly for reproducible imports
   assert.deepEqual(effectiveImportOptions('xlsx',{xlsx:{sheet:'Data'}}),{xlsx:{dates:'iso',sheet:'Data'}});
   assert.deepEqual(effectiveImportOptions('csv',{delimited:{sep:';'}}),{delimited:{sep:';'}});
 });
+
+test('SPSS user-missing values kept in the data become missing definitions; delimited factor levels become the category order',()=>{
+  const kept=makeVariables(havenFixture(),'haven',{statistical:{dates:'iso',userNa:true}});
+  const score=kept.find((v)=>v.name==='score');
+  assert.deepEqual(score.missingCodes,['99']);
+  assert.deepEqual(score.missingRange,{low:-Number.MAX_VALUE,high:-900});
+  const normalized=makeVariables(havenFixture(),'haven',{statistical:{dates:'iso'}});
+  assert.equal('missingCodes' in normalized.find((v)=>v.name==='score'),false);
+
+  const delimited={columns:[{name:'dose',type:'factor'},{name:'value',type:'numeric'}],data:{dose:['high','low'],value:[1,2]},levels:{dose:['low','mid','high']}};
+  const variables=makeVariables(delimited,'table');
+  assert.deepEqual(variables.find((v)=>v.name==='dose').levels,['low','mid','high']);
+  assert.equal('levels' in variables.find((v)=>v.name==='value'),false);
+});

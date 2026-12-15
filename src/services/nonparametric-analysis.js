@@ -1,3 +1,4 @@
+import { levelComparator } from './data-definitions.js';
 function classifyValue(value) {
   if (value === null || value === undefined || (typeof value === 'string' && value.trim() === '')) return { kind: 'missing' };
   if (typeof value !== 'number' && typeof value !== 'string') return { kind: 'invalid' };
@@ -51,6 +52,7 @@ export function runNonparametricAnalysis({
   postHoc = 'dunn',
   pAdjustMethod = 'auto',
   nemenyiDist = 'Tukey',
+  levels: levelOrder = null,
 }, api) {
   if (!api || typeof api.wilcoxTest !== 'function' || typeof api.kruskalTest !== 'function') {
     throw new TypeError('The nonparametric test APIs are not available.');
@@ -83,7 +85,7 @@ export function runNonparametricAnalysis({
     }
   }
 
-  const levels = [...new Set(cleanGroups)].sort(compareLabels);
+  const levels = [...new Set(cleanGroups)].sort(levelComparator(levelOrder, compareLabels));
   if (levels.length < 2) throw new RangeError('At least two non-missing groups are required.');
   const groupSamples = levels.map((level) => cleanValues.filter((_, i) => cleanGroups[i] === level));
   if (groupSamples.some((sample) => sample.length < 1)) throw new RangeError('Every group must contain at least one valid observation.');

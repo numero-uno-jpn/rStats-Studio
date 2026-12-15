@@ -10,7 +10,9 @@ import { createAnalysisInputSnapshot } from '../services/analysis-input-snapshot
 import { createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from '../services/notebook.js';
 import { supportedLocales } from '../i18n/messages.js';
 import { validateDataset } from '../data/validation.js';
-import { confirmDialog } from './useNotifications.js';
+import { notify } from './useNotifications.js';
+import { recordUndo, registerUndoDomain, undoIfLatest, updateLatestUndo } from './useUndoHistory.js';
+import { uiMessages } from '../i18n/app-copy.js';
 
 /**
  * The research Notebook: its blocks, the selected result, foreground/background execution of
@@ -26,8 +28,6 @@ export function useAnalysisNotebook(ctx) {
   const analysisHistory = ref([]);
   const analysisError = ref('');
   const analysisStatus = ref('idle');
-  const notebookOrderUndo = ref([]);
-  const notebookOrderRedo = ref([]);
   const draggedNotebookBlockId = ref(null);
   const dragOverNotebookBlockId = ref(null);
   // Execution bookkeeping (plain object, not reactive).
@@ -361,7 +361,7 @@ export function useAnalysisNotebook(ctx) {
       }
     }
   }
-  function toggleNotebookFixed(record = analysisResult.value) {
+  function toggleNotebookFixed(record = analysisResult.value, { recordStep = true } = {}) {
     if (!record || record.comparisonOf || record.status === 'running' || !record.result) return;
     const fixed = !record.fixed;
     const current = analysisHistory.value.find((item) => item.id === record.id) || record;
@@ -381,11 +381,19 @@ export function useAnalysisNotebook(ctx) {
       analysisResult.value = analysisHistory.value.find((item) => item.id === record.id) || analysisResult.value;
     }
     if (needsRefresh && datasetMatches) enqueueNotebookRecalculations([record.id]);
+    if (recordStep) recordUndo({ domain: 'notebook', kind: 'fixed', id: record.id, label: (fixed ? notebookCopy.value.fix : notebookCopy.value.unfix) + ': ' + blockName(current) });
   }
   function updateNotebookField(field, value) {
     const id = analysisResult.value?.id;
     if (!id || !['title', 'comment'].includes(field)) return;
+    const before = analysisHistory.value.find((record) => record.id === id)?.[field] ?? '';
     analysisHistory.value = updateNotebookBlock(analysisHistory.value, id, field, value);
+    const now = Date.now();
+    const continuing = updateLatestUndo(
+      (entry) => entry.domain === 'notebook' && entry.kind === 'field' && entry.id === id && entry.field === field && now - entry.time < 1500,
+      { after: value, time: now },
+    );
+    if (!continuing) recordUndo({ domain: 'notebook', kind: 'field', id, field, before, after: value, time: now, label: notebookCopy.value[field] });
     analysisResult.value = analysisHistory.value.find((record) => record.id === id) || null;
   }
   function duplicateNotebookBlock(record = analysisResult.value) {
@@ -394,15 +402,25 @@ export function useAnalysisNotebook(ctx) {
     if (!duplicated.block) return;
     analysisHistory.value = duplicated.blocks;
     openHistory(duplicated.block);
+    recordUndo({ domain: 'notebook', kind: 'insert', block: toRaw(duplicated.block), index: duplicated.blocks.findIndex((item) => item.id === duplicated.block.id), label: notebookCopy.value.duplicate + ': ' + blockName(duplicated.block) });
   }
-  async function deleteNotebookBlock(record = analysisResult.value) {
-    if (!record || !(await confirmDialog({ message: notebookCopy.value.confirm, confirmLabel: notebookCopy.value.remove, danger: true }))) return;
+  function deleteNotebookBlock(record = analysisResult.value) {
+    if (!record) return;
+    const index = analysisHistory.value.findIndex((item) => item.id === record.id);
+    const removedBlock = toRaw(analysisHistory.value[index] || record);
     if (analysisStatus.value === 'running' && analysisResult.value?.id === record.id) {
       executionState.analysisExecutionSequence += 1;
       analysisStatus.value = 'idle';
     }
-    analysisHistory.value = removeNotebookBlock(analysisHistory.value, record.id);
-    if (analysisResult.value?.id === record.id) {
+    removeBlockById(record.id);
+    const label = notebookCopy.value.remove + ': ' + blockName(removedBlock);
+    const entryId = recordUndo({ domain: 'notebook', kind: 'remove', block: removedBlock, index, label });
+    const ui = uiMessages[locale.value] || uiMessages.en;
+    notify(ui.deleted + ': ' + blockName(removedBlock), { action: { label: ui.undo, handler: () => undoIfLatest(entryId) } });
+  }
+  function removeBlockById(id) {
+    analysisHistory.value = removeNotebookBlock(analysisHistory.value, id);
+    if (analysisResult.value?.id === id) {
       const next = analysisHistory.value[0] || null;
       if (next) openHistory(next);
       else {
@@ -412,9 +430,16 @@ export function useAnalysisNotebook(ctx) {
       }
     }
   }
+  function insertBlockAt(block, index) {
+    if (analysisHistory.value.some((item) => item.id === block.id)) return;
+    const blocks = analysisHistory.value.slice();
+    blocks.splice(Math.max(0, Math.min(index, blocks.length)), 0, block);
+    analysisHistory.value = blocks;
+    openHistory(block);
+  }
+  const blockName = (block) => block?.title || block?.label || '';
   function recordNotebookOrderChange() {
-    notebookOrderUndo.value = [...notebookOrderUndo.value, analysisHistory.value.map((record) => record.id)].slice(-30);
-    notebookOrderRedo.value = [];
+    recordUndo({ domain: 'notebook', kind: 'order', before: analysisHistory.value.map((record) => record.id), label: notebookCopy.value.drag });
   }
   function restoreNotebookOrder(order) {
     const byId = new Map(analysisHistory.value.map((record) => [record.id, record]));
@@ -422,22 +447,40 @@ export function useAnalysisNotebook(ctx) {
     const included = new Set(restored.map((record) => record.id));
     return [...restored, ...analysisHistory.value.filter((record) => !included.has(record.id))];
   }
-  function undoNotebookOrder() {
-    if (!notebookOrderUndo.value.length) return;
-    const current = analysisHistory.value.map((record) => record.id);
-    const previous = notebookOrderUndo.value[notebookOrderUndo.value.length - 1];
-    notebookOrderUndo.value = notebookOrderUndo.value.slice(0, -1);
-    notebookOrderRedo.value = [...notebookOrderRedo.value, current].slice(-30);
-    analysisHistory.value = restoreNotebookOrder(previous);
+  // Undo/redo of Notebook operations, replayed from what each operation recorded (not from
+  // snapshots of the whole Notebook, which would revert results recalculated in the meantime).
+  function setBlockField(id, field, value) {
+    analysisHistory.value = updateNotebookBlock(analysisHistory.value, id, field, value);
+    if (analysisResult.value?.id === id) analysisResult.value = analysisHistory.value.find((record) => record.id === id) || null;
   }
-  function redoNotebookOrder() {
-    if (!notebookOrderRedo.value.length) return;
-    const current = analysisHistory.value.map((record) => record.id);
-    const next = notebookOrderRedo.value[notebookOrderRedo.value.length - 1];
-    notebookOrderRedo.value = notebookOrderRedo.value.slice(0, -1);
-    notebookOrderUndo.value = [...notebookOrderUndo.value, current].slice(-30);
-    analysisHistory.value = restoreNotebookOrder(next);
-  }
+  registerUndoDomain('notebook', {
+    undo(entry) {
+      if (entry.kind === 'order') {
+        entry.after = analysisHistory.value.map((record) => record.id);
+        analysisHistory.value = restoreNotebookOrder(entry.before);
+      } else if (entry.kind === 'remove') insertBlockAt(entry.block, entry.index);
+      else if (entry.kind === 'insert') removeBlockById(entry.block.id);
+      else if (entry.kind === 'field') setBlockField(entry.id, entry.field, entry.before);
+      else if (entry.kind === 'fixed') {
+        const block = analysisHistory.value.find((record) => record.id === entry.id);
+        if (!block) return false;
+        toggleNotebookFixed(block, { recordStep: false });
+      }
+      return true;
+    },
+    redo(entry) {
+      if (entry.kind === 'order') analysisHistory.value = restoreNotebookOrder(entry.after);
+      else if (entry.kind === 'remove') removeBlockById(entry.block.id);
+      else if (entry.kind === 'insert') insertBlockAt(entry.block, entry.index);
+      else if (entry.kind === 'field') setBlockField(entry.id, entry.field, entry.after);
+      else if (entry.kind === 'fixed') {
+        const block = analysisHistory.value.find((record) => record.id === entry.id);
+        if (!block) return false;
+        toggleNotebookFixed(block, { recordStep: false });
+      }
+      return true;
+    },
+  });
   function moveNotebookBlock(record, direction) {
     if (!record) return;
     const next = moveBlock(analysisHistory.value, record.id, direction);
@@ -579,11 +622,11 @@ export function useAnalysisNotebook(ctx) {
   function printResults(){window.print();}
   return {
     analysisResult, analysisHistory, analysisError, analysisStatus, stale,
-    notebookOrderUndo, notebookOrderRedo, draggedNotebookBlockId, dragOverNotebookBlockId,
+    draggedNotebookBlockId, dragOverNotebookBlockId,
     interruptForegroundRun, clearActiveResult, markBlocksStale, scheduleRecalculation,
     runAnalysis, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
     toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,
-    recordNotebookOrderChange, restoreNotebookOrder, undoNotebookOrder, redoNotebookOrder, moveNotebookBlock,
+    recordNotebookOrderChange, restoreNotebookOrder, moveNotebookBlock,
     startNotebookBlockDrag, reorderNotebookBlockOnDragEnter, dropNotebookBlock, endNotebookBlockDrag,
     rerunNotebookBlock, compareNotebookBlock, openComparisonSource, formatComparisonValue, openHistory,
     formatDate, downloadResults, copyResults, printResults,

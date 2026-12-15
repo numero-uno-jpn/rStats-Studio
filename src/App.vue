@@ -8,6 +8,8 @@ import ReportBuilder from './components/ReportBuilder.vue';
 import { formatPValue } from './services/statistical-format.js';
 import AnalysisResultsPanels from './components/AnalysisResultsPanels.vue';
 import RowFilterBar from './components/RowFilterBar.vue';
+import VariableDefinitionsEditor from './components/VariableDefinitionsEditor.vue';
+import ExcludedColumnsPanel from './components/ExcludedColumnsPanel.vue';
 import AppToastHost from './components/AppToastHost.vue';
 import AppDialogHost from './components/AppDialogHost.vue';
 const ApiWorkbench = defineAsyncComponent(() => import('./components/ApiWorkbench.vue'));
@@ -18,6 +20,7 @@ import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-cata
 import { normalizeNotebookBlocksOnLoad } from './services/notebook.js';
 import { useAnalysisOptions } from './composables/useAnalysisOptions.js';
 import { useTheme } from './composables/useTheme.js';
+import { useUndoHistory } from './composables/useUndoHistory.js';
 import { useProjectFiles } from './composables/useProjectFiles.js';
 import { useAnalysisChoices } from './composables/useAnalysisChoices.js';
 import { useColumnSummary } from './composables/useColumnSummary.js';
@@ -36,6 +39,8 @@ const locale = ref(readLocale());
 const section = ref('data');
 const selectedVariableId = ref('score');
 useTheme();
+// App-wide undo/redo timeline (data edits, definitions, Notebook operations).
+const undoHistory = useUndoHistory();
 const analysisOptionState = useAnalysisOptions(dataset);
 const {
   analysisVariable, outcomeVariable, groupVariable, predictorVariable, regressionConfidence, regressionFormula,
@@ -120,13 +125,17 @@ const {
   nonparametricNemenyiDist, analysisOptionRefs, analysisSpecRevision, forecastCompareDefaultMethods,
   forecastCompareAvailableMethods, etsModelChoices, networkTreatments, glmLinkChoicesByFamily, glmLinkChoices,
 } = analysisOptionState;
+// Columns marked "not used" are left out of every variable list (the analyses still read the full data).
+const visibleVariables = computed(() => dataset.value.variables.filter((variable) => !variable.excluded));
+const analysisChoiceDataset = computed(() => visibleVariables.value.length === dataset.value.variables.length
+  ? dataset.value : { ...dataset.value, variables: visibleVariables.value });
 const {
   numericVariables, cumincStatusLevels, numericColumnVariables, categoricalVariables,
   regressionFactorVariables, coxProfileFormulaSupported, coxProfileVariables, coxProfileLevels,
   addCoxSurvivalProfile, removeCoxSurvivalProfile, nonparametricGroupCount, applyDatasetDefaults, formulaAlias,
   buildGlmFormula, buildCoxFormula,
 } = useAnalysisChoices({
-  ...analysisOptionState, dataset, locale, selectedVariableId,
+  ...analysisOptionState, dataset: analysisChoiceDataset, locale, selectedVariableId,
 });
 const reportBuilderOpen = ref(false);
 const paneSizes = ref({ left: 360, right: 310 });
@@ -260,11 +269,11 @@ function handleSettingsDialogKeydown(event) {
 }
 const {
   analysisResult, analysisHistory, analysisError, analysisStatus, stale,
-  notebookOrderUndo, notebookOrderRedo, draggedNotebookBlockId, dragOverNotebookBlockId,
+  draggedNotebookBlockId, dragOverNotebookBlockId,
   interruptForegroundRun, clearActiveResult, markBlocksStale, scheduleRecalculation,
   runAnalysis, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
   toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,
-  recordNotebookOrderChange, restoreNotebookOrder, undoNotebookOrder, redoNotebookOrder, moveNotebookBlock,
+  recordNotebookOrderChange, restoreNotebookOrder, moveNotebookBlock,
   startNotebookBlockDrag, reorderNotebookBlockOnDragEnter, dropNotebookBlock, endNotebookBlockDrag,
   rerunNotebookBlock, compareNotebookBlock, openComparisonSource, formatComparisonValue, openHistory,
   formatDate, downloadResults, copyResults, printResults,
@@ -277,9 +286,9 @@ const {
   auditActionOptions, filteredDatasetAudit, commitDatasetChange, describeDatasetChange, describeAuditAction,
   exportDatasetAudit, formatAuditValue, describeAuditChange, undoDatasetEdit, redoDatasetEdit,
   handleDatasetHistoryShortcut, onWorksheetChange, addRow, addVariable, onVariableReorder, updateVariableName,
-  handleVariableNameChange, deleteVariable, updateVariableType, updateVariableRole,
+  handleVariableNameChange, deleteVariable, updateVariableType, updateVariableRole, updateVariableDefinition, setVariablesExcluded,
 } = useDatasetEditing({
-  dataset, markBlocksStale, notebookCopy, scheduleRecalculation, section, selectedVariable, selectedVariableId,
+  dataset, locale, markBlocksStale, notebookCopy, scheduleRecalculation, section, selectedVariable, selectedVariableId,
   t, worksheetRef,
 });
 const {
@@ -542,7 +551,7 @@ function percentageWidth(value, total) {
 // Shared with the per-analysis settings forms (src/analyses/**/Form.vue).
 provide('analysisContext', {
   ...analysisOptionState,
-  dataset, locale, t, numericVariables, numericColumnVariables, categoricalVariables, nonparametricGroupCount,
+  dataset: analysisChoiceDataset, locale, t, numericVariables, numericColumnVariables, categoricalVariables, nonparametricGroupCount,
   regressionFactorVariables, cumincStatusLevels, coxProfileVariables, coxProfileLevels, coxProfileFormulaSupported,
   addCoxSurvivalProfile, removeCoxSurvivalProfile, buildCoxFormula, buildGlmFormula,
   loadArimaExample, loadArimaComparisonExample, loadArimaXregComparisonExample, loadBinaryMetaExample, loadCrostonExample,
@@ -603,8 +612,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <header class="topbar">
       <div class="topbar-left"><button ref="mobileMenuButtonRef" class="mobile-menu" type="button" :aria-label="t('menu')" aria-controls="primary-navigation" :aria-expanded="mobileNavOpen" @click="openMobileNavigation">☰</button><button type="button" class="topbar-home" :aria-label="t('home')" :title="t('home')" @click="navigate('data')"><span class="topbar-brand-mark" aria-hidden="true">r</span><strong>rStats Studio</strong></button><span class="breadcrumb"><span aria-hidden="true">/</span>{{ section==='api-lab' ? t('apiLab') : t(section) }}</span></div>
       <div class="topbar-right">
-        <button v-if="isDataView" type="button" class="button button-secondary history-action" :disabled="!datasetHistory.undo.length" :title="notebookCopy.undo" @click="undoDatasetEdit">{{ notebookCopy.undo }}</button>
-        <button v-if="isDataView" type="button" class="button button-secondary history-action" :disabled="!datasetHistory.redo.length" :title="notebookCopy.redo" @click="redoDatasetEdit">{{ notebookCopy.redo }}</button>
+        <button type="button" class="button button-secondary history-action" :disabled="!undoHistory.canUndo.value" :title="undoHistory.undoLabel.value ? notebookCopy.undo + ': ' + undoHistory.undoLabel.value : notebookCopy.undo" @click="undoHistory.undo()">{{ notebookCopy.undo }}</button>
+        <button type="button" class="button button-secondary history-action" :disabled="!undoHistory.canRedo.value" :title="undoHistory.redoLabel.value ? notebookCopy.redo + ': ' + undoHistory.redoLabel.value : notebookCopy.redo" @click="undoHistory.redo()">{{ notebookCopy.redo }}</button>
         <button v-if="isDataView" type="button" class="button button-secondary history-action" :aria-expanded="historyPanelOpen" :title="notebookCopy.history" @click="historyPanelOpen = !historyPanelOpen">{{ notebookCopy.history }}</button>
         <span class="privacy-state" :title="t('privacy')" :aria-label="t('privacy')"><i></i></span><button ref="settingsButtonRef" type="button" class="settings-button" :aria-label="t('settings')" :title="t('settings')" aria-haspopup="dialog" :aria-expanded="settingsOpen" @click="openSettings"><span aria-hidden="true">⚙</span></button>
         <button v-if="section!=='api-lab'" ref="notebookMobileToggleRef" type="button" class="notebook-mobile-toggle" aria-controls="research-notebook" :aria-expanded="notebookOpen" @click="notebookOpen ? closeNotebookPanel(true) : openNotebookPanel()">{{ notebookCopy.heading }}</button>
@@ -676,6 +685,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 <div class="data-pane-actions"><button class="text-button" @click="addVariable">＋ {{ t('addColumn') }}</button><button type="button" class="text-button data-pane-expand" :aria-pressed="dataPaneExpanded" :aria-label="dataPaneToggleLabel" :title="dataPaneToggleLabel" @click="dataPaneExpanded=!dataPaneExpanded">{{ dataPaneExpanded ? '↙' : '⤢' }} {{ dataPaneToggleLabel }}</button></div></div>
         <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="data-row-filter" @apply="applyRowFilter" />
         <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder"/>
+        <ExcludedColumnsPanel :variables="dataset.variables" :locale="locale" @set="setVariablesExcluded" />
         <nav v-if="section!=='api-lab'" class="analysis-top-nav" :aria-label="t('workspace')">
         <label class="analysis-top-search"><span class="sr-only">{{ t('searchAnalyses') }}</span><input v-model="analysisSearch" type="search" :placeholder="t('searchAnalyses')" /></label>
         <label class="analysis-top-select"><span>{{ t('analyses') }}</span><select id="analysis-top-select" :value="section" @change="navigate($event.target.value)">
@@ -719,12 +729,12 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           <div v-else class="worksheet-stat-loading">{{ t('selectNumericSummary') }}</div>
         </div>
         <section class="column-overview" :aria-label="t('variables')">
-          <div class="column-overview-header"><strong>{{ t('variables') }}</strong><span>{{ dataset.variables.length }}</span></div>
+          <div class="column-overview-header"><strong>{{ t('variables') }}</strong><span>{{ visibleVariables.length }}</span></div>
           <div class="column-overview-grid">
-            <ColumnOverviewItem v-for="variable in dataset.variables" :key="variable.id" :variable="variable" :rows="dataset.rows" :dataset-revision="dataset.revision" :locale="locale" :selected="selectedVariableId===variable.id" @select="onVariableSelect" />
+            <ColumnOverviewItem v-for="variable in visibleVariables" :key="variable.id" :variable="variable" :rows="dataset.rows" :dataset-revision="dataset.revision" :locale="locale" :selected="selectedVariableId===variable.id" @select="onVariableSelect" />
           </div>
         </section>
-        <ChartBuilder :dataset="dataset" :locale="locale" />
+        <ChartBuilder :dataset="analysisChoiceDataset" :locale="locale" />
         <section v-if="isDataView" class="data-variable-details" :aria-hidden="settingsOpen ? 'true' : undefined" :inert="settingsOpen">
     <div class="inspector-heading"><span class="eyebrow">{{ t('inspector') }}</span><h2>{{ t('selectedVariable') }}</h2></div>
     <template v-if="selectedVariable">
@@ -734,6 +744,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <label class="inspector-control"><span>{{ t('type') }}</span><select :value="selectedVariable.type" @change="updateVariableType($event.target.value)"><option value="number">{{ t('numeric') }}</option><option value="integer">{{ t('integer') }}</option><option value="factor">{{ t('factor') }}</option><option value="text">{{ t('text') }}</option></select></label>
       <label class="inspector-control"><span>{{ t('role') }}</span><select :value="selectedVariable.role" @change="updateVariableRole($event.target.value)"><option value="id">{{ t('id') }}</option><option value="nominal">{{ t('nominal') }}</option><option value="ordinal">{{ t('ordinal') }}</option><option value="continuous" :disabled="!['number', 'integer'].includes(selectedVariable.type)">{{ t('continuous') }}</option></select></label>
       <div class="inspector-field"><span>{{ t('missing') }}</span><strong>{{ dataset.rows.filter((row)=>row[selectedVariable.name]===null||row[selectedVariable.name]==='').length }}</strong></div>
+      <VariableDefinitionsEditor :key="selectedVariable.id" :variable="selectedVariable" :rows="dataset.rows" :locale="locale" @update="updateVariableDefinition" />
       <button class="button button-danger delete-variable" @click="deleteVariable" :disabled="dataset.variables.length <= 1">{{ t('deleteVariable') }}</button>
       
 <div v-if="selectedLevels.length" class="level-list"><span>{{ t('frequencies') }}</span><div v-for="level in selectedLevels" :key="level">{{ level }}</div></div>
@@ -764,10 +775,11 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <div class="analysis-worksheet-heading"><div><span class="eyebrow">{{ t('workspace') }}</span><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><div class="data-pane-actions"><button type="button" class="text-button" @click="addRow">＋ {{ t('addRow') }}</button><button type="button" class="text-button data-pane-expand" :aria-pressed="dataPaneExpanded" :aria-label="dataPaneToggleLabel" :title="dataPaneToggleLabel" @click="dataPaneExpanded=!dataPaneExpanded">{{ dataPaneExpanded ? '↙' : '⤢' }} {{ dataPaneToggleLabel }}</button></div></div>
         <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="analysis-row-filter" @apply="applyRowFilter" />
         <Worksheet :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder"/>
+        <ExcludedColumnsPanel :variables="dataset.variables" :locale="locale" @set="setVariablesExcluded" />
         <div class="analysis-column-overview">
-          <div class="column-overview-header"><strong>{{ t('variables') }}</strong><span>{{ dataset.variables.length }}</span></div>
+          <div class="column-overview-header"><strong>{{ t('variables') }}</strong><span>{{ visibleVariables.length }}</span></div>
           <div class="column-overview-grid">
-            <ColumnOverviewItem v-for="variable in dataset.variables" :key="variable.id" :variable="variable" :rows="dataset.rows" :dataset-revision="dataset.revision" :locale="locale" :selected="selectedVariableId===variable.id" @select="onVariableSelect" />
+            <ColumnOverviewItem v-for="variable in visibleVariables" :key="variable.id" :variable="variable" :rows="dataset.rows" :dataset-revision="dataset.revision" :locale="locale" :selected="selectedVariableId===variable.id" @select="onVariableSelect" />
           </div>
         </div>
         <div v-if="selectedVariable" class="analysis-worksheet-selection">
@@ -814,8 +826,6 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
   <aside v-if="section!=='api-lab'" id="research-notebook" ref="notebookInspectorRef" tabindex="-1" class="inspector notebook-inspector" data-history-pane-host :aria-hidden="(notebookDrawerViewport && !notebookOpen) || Boolean(pendingDataset) || settingsOpen ? 'true' : undefined" :inert="(notebookDrawerViewport && !notebookOpen) || Boolean(pendingDataset) || settingsOpen" :aria-label="notebookCopy.heading" :class="{'notebook-open':notebookOpen}">
     <div class="inspector-heading"><span class="eyebrow">rStats Studio</span><h2>{{ notebookCopy.heading }}</h2></div>
     <div class="notebook-order-controls">
-      <button type="button" :disabled="!notebookOrderUndo.length" :aria-label="notebookCopy.undo" :title="notebookCopy.undo" @click="undoNotebookOrder">{{ notebookCopy.undo }}</button>
-      <button type="button" :disabled="!notebookOrderRedo.length" :aria-label="notebookCopy.redo" :title="notebookCopy.redo" @click="redoNotebookOrder">{{ notebookCopy.redo }}</button>
       <button type="button" class="notebook-report-button" @click="reportBuilderOpen=true">{{ reportButtonLabel }}</button>
     </div>
     <div class="notebook-count">{{ analysisHistory.length }} {{ notebookCopy.count }}</div>

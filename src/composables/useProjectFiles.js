@@ -8,6 +8,7 @@ import { supportedLocales } from '../i18n/messages.js';
 import { validateDataset } from '../data/validation.js';
 import { notify } from './useNotifications.js';
 import { uiMessages } from '../i18n/app-copy.js';
+import { resetUndoDomain } from './useUndoHistory.js';
 
 /**
  * Saving and loading work: browser-local save/restore, versioned project file export/import,
@@ -38,6 +39,13 @@ export function useProjectFiles(ctx) {
 
   function exportTsv() { downloadDelimitedData(serializeTsv(dataset.value, { includeRowNames: includeSourceRowNames.value }), 'rstats-studio-data.tsv', 'text/tab-separated-values'); }
 
+  // A loaded project brings its own data history and Notebook: the undo timeline restarts from
+  // the loaded data history (one dataset step per stored change) and drops earlier Notebook steps.
+  function resetUndoTimeline() {
+    resetUndoDomain('notebook');
+    const seed = (steps) => (steps || []).map(() => ({ label: '' }));
+    resetUndoDomain('dataset', { undo: seed(datasetHistory.value?.undo), redo: seed(datasetHistory.value?.redo) });
+  }
   function saveLocal() {
     const errors = validateDataset(dataset.value);
     if (errors.length) { notify(t('datasetInvalid'), { tone: 'error' }); return; }
@@ -83,6 +91,7 @@ export function useProjectFiles(ctx) {
         rows: project.dataset.rows.map((row, index) => ({ ...row, __rowId: row.__rowId || `imported-row-${index + 1}` })),
       };
       datasetHistory.value = project.datasetHistory;
+      resetUndoTimeline();
       datasetAudit.value = appendDatasetAuditEntry(project.datasetAudit || [], createDatasetAuditEntry(previousDataset, toRaw(dataset.value), {
         action: 'project-import', forceReplace: true, timestamp: Date.now(), summary: { datasetReplaced: true },
       }));
@@ -112,6 +121,7 @@ export function useProjectFiles(ctx) {
       applyDatasetDefaults(dataset.value);
       if (Array.isArray(project.notebook)) analysisHistory.value = project.notebook;
       datasetHistory.value = project.datasetHistory;
+      resetUndoTimeline();
       datasetAudit.value = project.datasetAudit || [];
       reportDrafts.value = Array.isArray(project.reports) ? project.reports : [];
       if (supportedLocales.some((item) => item.code === project.preferences.locale)) setLocale(project.preferences.locale);

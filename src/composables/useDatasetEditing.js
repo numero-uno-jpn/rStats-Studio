@@ -3,7 +3,9 @@ import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEnt
 import { diffVariableMetadata, diffWorksheetRows } from '../services/analysis-dependencies.js';
 import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from '../services/dataset-history.js';
 import { parseRowFilter } from '../services/row-filter.js';
-import { confirmDialog, notify } from './useNotifications.js';
+import { notify } from './useNotifications.js';
+import { uiMessages } from '../i18n/app-copy.js';
+import { latestUndoId, recordUndo, redo, registerUndoDomain, undo, undoIfLatest, updateLatestUndo } from './useUndoHistory.js';
 
 /**
  * Dataset editing: committing changes (with undo/redo history and the audit log),
@@ -13,7 +15,7 @@ import { confirmDialog, notify } from './useNotifications.js';
 export function useDatasetEditing(ctx) {
   const {
     dataset, markBlocksStale, notebookCopy, scheduleRecalculation, section, selectedVariable,
-    selectedVariableId, t, worksheetRef,
+    selectedVariableId, t, worksheetRef, locale,
   } = ctx;
   const datasetHistory = ref({ undo: [], redo: [] });
 
@@ -77,9 +79,16 @@ export function useDatasetEditing(ctx) {
       rowFilter: nextFilter,
     };
     if (recordHistory) {
+      const latest = datasetHistory.value.undo[datasetHistory.value.undo.length - 1];
+      // Same rule as recordDatasetChange: a change in the same group within 400 ms extends the last step.
+      const merged = Boolean(historyGroup && latest?.group === historyGroup && timestamp - latest.timestamp <= 400);
       datasetHistory.value = recordDatasetChange(datasetHistory.value, toRaw(previous), toRaw(nextDataset), {
         group: historyGroup, now: timestamp, summary: historySummary,
       });
+      const label = describeDatasetChange({ summary: historySummary });
+      if (!merged || !updateLatestUndo((entry) => entry.domain === 'dataset', { label })) {
+        recordUndo({ domain: 'dataset', label });
+      }
     }
     // The audit log keeps no cell values, so it records which columns a new filter reads, not the expression.
     const { rowFilter: _filterExpression, ...auditSummary } = historySummary;
@@ -186,31 +195,38 @@ export function useDatasetEditing(ctx) {
 
   function undoDatasetEdit() {
     const transition = undoDatasetChange(datasetHistory.value);
-    if (!transition.dataset) return;
+    if (!transition.dataset) return false;
     datasetHistory.value = transition.history;
     commitDatasetChange(transition.dataset, { recordHistory: false, auditAction: 'undo' });
+    return true;
   }
 
   function redoDatasetEdit() {
     const transition = redoDatasetChange(datasetHistory.value);
-    if (!transition.dataset) return;
+    if (!transition.dataset) return false;
     datasetHistory.value = transition.history;
     commitDatasetChange(transition.dataset, { recordHistory: false, auditAction: 'redo' });
+    return true;
   }
+  // The dataset history is one area of the app-wide undo timeline (useUndoHistory).
+  registerUndoDomain('dataset', {
+    undo: () => undoDatasetEdit(),
+    redo: () => redoDatasetEdit(),
+    clearRedo: () => { datasetHistory.value = { ...datasetHistory.value, redo: [] }; },
+  });
 
   function handleDatasetHistoryShortcut(event) {
     if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
     const key = event.key.toLowerCase();
     if (key !== 'z' && key !== 'y') return;
-    if (!['data', 'variables'].includes(section.value)) return;
     const target = event.target;
     const inWorksheet = Boolean(worksheetRef.value?.$el?.contains(target));
     const editingText = target?.isContentEditable
       || target?.matches?.('input, textarea, select, [contenteditable="true"]');
     if (editingText && !inWorksheet) return;
     event.preventDefault();
-    if (key === 'y' || (key === 'z' && event.shiftKey)) redoDatasetEdit();
-    else undoDatasetEdit();
+    if (key === 'y' || (key === 'z' && event.shiftKey)) redo();
+    else undo();
   }
 
   function onWorksheetChange(rows) {
@@ -262,10 +278,9 @@ export function useDatasetEditing(ctx) {
     event.target.value = selectedVariable.value?.name || '';
   }
 
-  async function deleteVariable() {
+  function deleteVariable() {
     const variable = selectedVariable.value;
     if (!variable || dataset.value.variables.length <= 1) return;
-    if (!(await confirmDialog({ message: t('deleteVariableConfirm') + ' ' + variable.name + '?', confirmLabel: t('deleteVariable'), danger: true }))) return;
     const variables = dataset.value.variables.filter((item) => item.id !== variable.id);
     const rows = dataset.value.rows.map((row) => {
       const updated = { ...row };
@@ -280,6 +295,9 @@ export function useDatasetEditing(ctx) {
     });
     commitDatasetChange({ ...dataset.value, variables, rows });
     selectedVariableId.value = variables[0].id;
+    const entryId = latestUndoId();
+    const ui = uiMessages[locale.value] || uiMessages.en;
+    notify(ui.deleted + ': ' + variable.name, { action: { label: ui.undo, handler: () => undoIfLatest(entryId) } });
   }
 
   function updateVariableType(nextType) {
@@ -294,7 +312,8 @@ export function useDatasetEditing(ctx) {
         return;
       }
     }
-    const role = variable.role === 'id' ? 'id' : (['number', 'integer'].includes(nextType) ? 'continuous' : 'nominal');
+    // id and ordinal are kept (an ordinal scale may be stored as numbers or as text).
+    const role = ['id', 'ordinal'].includes(variable.role) ? variable.role : (['number', 'integer'].includes(nextType) ? 'continuous' : 'nominal');
     const rows = dataset.value.rows.map((row) => {
       const value = row[variable.name];
       const converted = value === null || value === '' ? null :
@@ -324,7 +343,35 @@ export function useDatasetEditing(ctx) {
       variables: dataset.value.variables.map((item) => item.id === variable.id ? { ...item, role: nextRole } : item),
     });
   }
+  // Data definitions of one variable (missing codes, missing range, category order). An empty
+  // list or null removes the definition, so the stored variable stays minimal.
+  function updateVariableDefinition(patch, variableId = selectedVariable.value?.id) {
+    const variable = dataset.value.variables.find((item) => item.id === variableId);
+    if (!variable) return;
+    const next = { ...variable, ...patch };
+    for (const key of ['missingCodes', 'levels']) if (Array.isArray(next[key]) && !next[key].length) delete next[key];
+    if (next.missingRange === null) delete next.missingRange;
+    commitDatasetChange({
+      ...dataset.value,
+      variables: dataset.value.variables.map((item) => item.id === variable.id ? next : item),
+    });
+  }
+
+  // Columns not used: hidden from the worksheet and the analysis variable lists; the data stay.
+  function setVariablesExcluded(ids, excluded) {
+    const targets = new Set(ids);
+    const variables = dataset.value.variables.map((item) => {
+      if (!targets.has(item.id) || Boolean(item.excluded) === excluded) return item;
+      const next = { ...item };
+      if (excluded) next.excluded = true;
+      else delete next.excluded;
+      return next;
+    });
+    if (variables.every((item, index) => item === dataset.value.variables[index])) return;
+    commitDatasetChange({ ...dataset.value, variables });
+  }
   return {
+    updateVariableDefinition, setVariablesExcluded,
     datasetHistory, datasetAudit, historyPanelOpen, hasLegacyAuditEntries, auditSearch, auditActionFilter,
     auditActionOptions, filteredDatasetAudit, commitDatasetChange, describeDatasetChange, describeAuditAction,
     exportDatasetAudit, formatAuditValue, describeAuditChange, undoDatasetEdit, redoDatasetEdit,

@@ -7,6 +7,6 @@ export async function run({ executionDataset, getOption, t }) {
   if (!variable) throw new Error(t('noNumeric'));
   const values = executionDataset.rows.map((row) => row[variable.name]);
   const frequencyApi = await loadRStats();
-  result = { kind: 'frequencies', variable: variable.name, values: buildFrequencyTable(values, frequencyApi.core.table) };
+  result = { kind: 'frequencies', variable: variable.name, values: buildFrequencyTable(values, frequencyApi.core.table, { levels: variable.levels }) };
   return result;
 }

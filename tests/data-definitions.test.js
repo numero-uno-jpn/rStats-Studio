@@ -73,3 +73,11 @@ test('validation accepts user-missing text in numeric columns and checks the def
   invalid.variables[1].missingCodes = [9];
   assert.equal(validateDataset(invalid).length, 4);
 });
+
+test('levelComparator puts defined levels first, in order, then the fallback order', async () => {
+  const { levelComparator } = await import('../src/services/data-definitions.js');
+  const fallback = (a, b) => String(a).localeCompare(String(b));
+  assert.deepEqual(['b', 'z', 'High', 'a', 'Low'].sort(levelComparator(['Low', 'High'], fallback)), ['Low', 'High', 'a', 'b', 'z']);
+  assert.deepEqual([3, 1, 2].sort(levelComparator(['2'], (a, b) => a - b)), [2, 1, 3]);
+  assert.deepEqual([3, 1, 2].sort(levelComparator(null, (a, b) => a - b)), [1, 2, 3]);
+});

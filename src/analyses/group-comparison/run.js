@@ -14,6 +14,7 @@ export async function run({ api, executionDataset, executionSection, getOption, 
       groups: executionDataset.rows.map((row) => row[grouping.name]),
       varEqual: getOption('anovaVarEqual'),
       postHoc: getOption('anovaPostHoc'),
+      levels: grouping.levels,
     }, api.tests, t, rs);
     result = { kind: 'anova', values: anova.values, groupSummary: anova.groupSummary, pairwise: anova.pairwise,
       sampleInfo: anova.sampleInfo, postHocChoice: anova.postHocChoice, varEqual: anova.varEqual };
@@ -31,6 +32,7 @@ export async function run({ api, executionDataset, executionSection, getOption, 
       postHoc: getOption('nonparametricPostHoc'),
       pAdjustMethod: getOption('nonparametricAdjust'),
       nemenyiDist: getOption('nonparametricNemenyiDist'),
+      levels: grouping.levels,
     }, api.tests);
     result = {
       kind: 'formatted',

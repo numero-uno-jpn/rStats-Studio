@@ -1,3 +1,4 @@
+import { orderedLevels as definedLevelOrder } from '../../services/data-definitions.js';
 import { buildCalibrationPlotData } from '../shared.js';
 import { loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
 import { runCorrelationAnalysis } from '../../services/correlation-analysis.js';
@@ -34,9 +35,7 @@ export async function run({ api, executionDataset, executionLocale, executionSec
     };
     const levels = parseJsonObject(getOption('ordinalLevels'), 'ordinalLevelsInvalid');
     if (!levels[responseAlias]) {
-      const declared = Array.isArray(response.levels) ? response.levels.map(String) : [];
-      const observed = [...new Set(executionDataset.rows.map((row) => row[response.name]).filter((value) => value !== null && value !== undefined && value !== '').map(String))];
-      levels[responseAlias] = declared.length ? declared : observed;
+      levels[responseAlias] = definedLevelOrder(response, executionDataset.rows.map((row) => row[response.name]));
     }
     if (Object.values(levels).some((values) => !Array.isArray(values) || values.some((value) => typeof value !== 'string' || !value) || new Set(values).size !== values.length)) throw new Error(t('ordinalLevelsInvalid'));
     const contrasts = parseJsonObject(getOption('ordinalContrasts'), 'ordinalContrastsInvalid');
@@ -144,6 +143,8 @@ export async function run({ api, executionDataset, executionLocale, executionSec
         const orderedLevels = rawLevels.split(',').map((value) => value.trim());
         if (!orderedLevels.length || orderedLevels.some((value) => !value) || new Set(orderedLevels).size !== orderedLevels.length) throw new Error(t('regressionLevelOrderInvalid'));
         levels[alias] = orderedLevels;
+      } else if (variable.levels?.length) {
+        levels[alias] = definedLevelOrder(variable, executionDataset.rows.map((row) => row[variable.name]));
       }
     }
     if (Object.keys(contrasts).length) lmOptions.contrasts = contrasts;

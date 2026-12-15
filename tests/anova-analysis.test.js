@@ -161,3 +161,13 @@ test('real rStats.js classical ANOVA rejects singleton groups', async () => {
     /not enough observations/,
   );
 });
+
+test('group summaries follow the defined level order of the grouping variable', () => {
+  const result = runAnovaAnalysis({
+    values: [1, 2, 3, 4, 5, 6],
+    groups: ['A', 'A', 'B', 'B', 'C', 'C'],
+    postHoc: 'none',
+    levels: ['C', 'A'],
+  }, makeTests(), undefined, summaryApi);
+  assert.deepEqual(result.groupSummary.map(({ group }) => group), ['C', 'A', 'B']);
+});

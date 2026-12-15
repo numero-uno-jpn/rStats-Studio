@@ -22,6 +22,7 @@ export function validateDataset(dataset) {
     if (variable.missingCodes !== undefined && (!Array.isArray(variable.missingCodes) || variable.missingCodes.some((code) => typeof code !== 'string'))) errors.push('Missing codes must be a list of text values: ' + variable.name + '.');
     if (variable.missingRange !== undefined && variable.missingRange !== null && !(Number.isFinite(Number(variable.missingRange.low)) && Number.isFinite(Number(variable.missingRange.high)) && Number(variable.missingRange.low) <= Number(variable.missingRange.high))) errors.push('Missing range must have numeric low <= high: ' + variable.name + '.');
     if (variable.levels !== undefined && (!Array.isArray(variable.levels) || new Set(variable.levels.map(String)).size !== variable.levels.length)) errors.push('Levels must be a list of distinct values: ' + variable.name + '.');
+    if (variable.excluded !== undefined && typeof variable.excluded !== 'boolean') errors.push('Excluded must be true or false: ' + variable.name + '.');
     variableIds.add(variable.id);
     variableNames.add(variable.name);
   }

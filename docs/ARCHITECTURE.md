@@ -40,18 +40,30 @@ e2e/                      Playwright のテスト
 |---|---|---|
 | `useAnalysisOptions` | 全分析の設定値 (ref 約 430 個) | 設定どうしの補正 (GLM の family と link など) |
 | `useAnalysisChoices` | データから導く選択肢 (型別の変数一覧、水準、Cox のプロファイル) | GLM と Cox の式の組み立て、新しいデータが来たときの変数選択の初期化 (`applyDatasetDefaults`) |
-| `useAnalysisNotebook` | Notebook のブロック、選択中の結果、実行状態、並べ替えの Undo/Redo | 分析の実行 (`runAnalysis`)、データ変更時の再計算の待ち行列、ブロックの操作、比較、結果の書き出し |
+| `useAnalysisNotebook` | Notebook のブロック、選択中の結果、実行状態 | 分析の実行 (`runAnalysis`)、データ変更時の再計算の待ち行列、ブロックの操作、比較、結果の書き出し |
 | `useDatasetEditing` | 変更履歴 (Undo/Redo)、監査ログと絞り込み | データ変更の確定 (`commitDatasetChange`)、ワークシートと変数の編集 |
 | `useDataImport` | 読み込み待ちのデータ、読み込み設定 | rStats.js `/io` でのファイル読み込み、プレビュー、確定と取り消し |
 | `useColumnSummary` | 選択中の列の要約、正規性、度数、選択範囲 | 要約の再計算 |
 | `useProjectFiles` | レポートの下書き、行名を書き出すかどうか | ローカル保存と復元、プロジェクトファイルの書き出しと読み込み、CSV/TSV の書き出し |
 | `useExampleLoaders` | (なし) | サンプルデータの読み込みと、それに合わせた設定 |
+| `useUndoHistory` | アプリ全体の Undo/Redo の時系列 (モジュール単位で 1 つ) | 領域 (データ、Notebook) ごとの戻し方の登録 (`registerUndoDomain`)、操作の記録、Undo/Redo、プロジェクト読み込み時の入れ替え |
+| `useNotifications` | トーストと確認ダイアログ (モジュール単位で 1 つ) | `notify` (同じ文言はまとめる)、`confirmDialog` |
+| `useTheme` | 表示テーマ | テーマの適用 (今は標準に固定) |
 
 ### 状態の持ち主と依存の向き
 
 - `dataset` (作業中のデータ) は、データ編集、Notebook、インポート、プロジェクトのすべてが使う中心の状態なので、App.vue が持ち、各単位に渡します。
 - データ編集から Notebook への依存は一方向です。データを変えると `markBlocksStale` (データを書き換える前) と `scheduleRecalculation` (書き換えた後) を呼び、影響を受けるブロックに古い印を付けて再計算を予約します。
 - composable の戻り値は `const` なので、呼び出し順に意味があります。依存先の定義より後ろ、かつセットアップ中にその状態を読むコード (watch など) より前で呼びます。
+
+## データの定義
+
+元データは読み込んだ値・編集した値のまま 1 つだけ持ち、解析での扱いは「定義」として別に持ちます (SPSS の変数ビューや R の haven と同じ考え方)。
+
+- 変数: `missingCodes` (欠損とみなす値。文字として比較)、`missingRange` (数値の範囲)、`levels` (カテゴリの順序。先頭が基準)、`excluded` (使わない列。一覧から外すだけ)
+- データ: `rowFilter.expression` (解析に使う行の条件。R / dplyr 風。`services/row-filter.js`)
+- `buildAnalysisDataset(dataset)` (`services/data-definitions.js`) が、欠損コードを欠損に変え、次に行の条件を当てはめた解析用のデータを返します。`runAnalysis` はこれを `executionDataset` として各分析に渡します
+- 定義の変更も `commitDatasetChange` を通るので、変更履歴・Undo・依存する分析の再計算にそのまま乗ります
 
 ## 分析の実行の流れ
 

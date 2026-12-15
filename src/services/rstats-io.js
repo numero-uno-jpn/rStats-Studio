@@ -53,6 +53,29 @@ function sourceMetadata(meta) {
   return jsonSafeMetadata(source);
 }
 
+// Data definitions carried over from the file (services/data-definitions.js):
+// factor levels of delimited files become the category order; SPSS user-missing values kept in
+// the data (userNa) become missing codes, so analyses still treat them as missing.
+function importedLevels(levels) {
+  if (!Array.isArray(levels)) return null;
+  const distinct = [...new Set(levels.map(String))];
+  return distinct.length ? distinct : null;
+}
+function importedMissingDefinitions(userMissing, numeric) {
+  const definitions = {};
+  const codes = [...new Set((userMissing?.values || []).filter((value) => value !== null && value !== undefined).map(String))];
+  if (codes.length) definitions.missingCodes = codes;
+  const range = userMissing?.range;
+  // SPSS "LO THRU x" / "x THRU HI" arrive as infinite bounds; the stored range keeps finite numbers.
+  const bound = (value, fallback) => (value === Infinity || value === -Infinity ? fallback : value);
+  if (numeric && Array.isArray(range) && range.length === 2) {
+    const low = bound(range[0], -Number.MAX_VALUE);
+    const high = bound(range[1], Number.MAX_VALUE);
+    if (Number.isFinite(low) && Number.isFinite(high) && low <= high) definitions.missingRange = { low, high };
+  }
+  return definitions;
+}
+
 export function makeVariables(parsed, kind, options = {}) {
   const used = new Set();
   const uniqueName = (raw, index) => {
@@ -77,6 +100,7 @@ export function makeVariables(parsed, kind, options = {}) {
         type: numeric ? (values.some((v) => v !== null && !Number.isInteger(v)) ? 'number' : 'integer') : 'text',
         role: numeric && !labelled ? 'continuous' : temporal ? 'ordinal' : 'nominal',
         source: sourceMetadata(meta),
+        ...(options.statistical?.userNa === true ? importedMissingDefinitions(meta.userMissing, numeric) : {}),
       };
     });
   }
@@ -92,6 +116,7 @@ export function makeVariables(parsed, kind, options = {}) {
       type,
       role: numeric ? 'continuous' : temporal ? 'ordinal' : 'nominal',
       source: sourceMetadata(meta),
+      ...(!numeric && importedLevels(parsed.levels?.[meta.name]) ? { levels: importedLevels(parsed.levels[meta.name]) } : {}),
     };
   });
 }

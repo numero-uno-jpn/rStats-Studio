@@ -32,3 +32,11 @@ test('keeps numeric and text category labels distinct', async () => {
 test('refuses to calculate frequencies without the engine API', () => {
   assert.throws(() => buildFrequencyTable(['A', 'B']), /rStats.js table/);
 });
+
+test('defined levels order the table and show unobserved levels with zero counts', async () => {
+  const api = await loadRStats();
+  const result = buildFrequencyTable(['Low', 'High', 'Other', 'Low', null], api.core.table, { levels: ['Low', 'Medium', 'High'] });
+  assert.deepEqual(result.rows.map(({ level, count }) => [level, count]), [['Low', 2], ['Medium', 0], ['High', 1], ['Other', 1]]);
+  assert.equal(result.n, 4);
+  assert.equal(result.missing, 1);
+});

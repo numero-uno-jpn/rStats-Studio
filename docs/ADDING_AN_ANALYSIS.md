@@ -29,6 +29,8 @@ export async function run({ executionDataset, getOption, rs, api, t, locale }) {
 
 - `ctx` で使えるもの: `executionDataset` (実行時のデータのスナップショット)、`getOption(name)` (実行時の設定値)、`rs` (rStats.js の core)、`api` (rStats.js の各 entry point と `formatResult`)、`t` (翻訳)、`locale` (表示言語の ref)、`executionLocale`、`executionSection`、`executionOptions`、`numericColumnVariables`、`forecastCompareAvailableMethods`。不足があれば `useAnalysisNotebook.js` の `runAnalysis` で ctx に足す
 - 画面の現在の状態ではなく、`executionDataset` と `getOption` を使う。Notebook の再実行やバックグラウンドの再計算でも同じ結果になるようにするため
+- `executionDataset` には、データの定義 (欠損コード、解析に使う行の条件) が当てはめ済み。自分で欠損コードや条件を扱わない
+- カテゴリの群や水準を並べるときは、変数の `levels` に従う (`orderedLevels(variable, values)`、`levelComparator(levels, fallback)`。`services/data-definitions.js`)。出てきた順や辞書順で決めない
 - 入力が不適切なときは、利用者に分かる言葉で `Error` を投げる (文言は翻訳キーで)
 - 結果オブジェクトには `kind` を入れる。主な値は `values` に入れる (既定の整形が `api.formatResult(result.values, code)` を使うため)
 

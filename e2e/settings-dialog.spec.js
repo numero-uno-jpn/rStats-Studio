@@ -31,11 +31,11 @@ test('settings dialog owns locale selection and restores keyboard focus', async 
   await expect(dialog.locator('#settings-locale')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole('button', { name: '設定' })).toBeFocused();
+  await expect(page.getByRole('button', { name: '設定', exact: true })).toBeFocused();
 
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
-  await page.getByRole('button', { name: '設定' }).click();
+  await page.getByRole('button', { name: '設定', exact: true }).click();
   await expect(page.getByRole('dialog', { name: '設定' }).getByLabel('言語')).toHaveValue('ja');
 });
 

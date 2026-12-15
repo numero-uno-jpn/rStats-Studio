@@ -44,6 +44,22 @@ export function orderedLevels(variable, values, { includeUnobserved = false } = 
   ];
 }
 
+/**
+ * Comparator for group labels: labels listed in levels come first, in that order; the rest
+ * follow, sorted by fallback. Labels are matched as text (numbers and strings alike).
+ */
+export function levelComparator(levels, fallback) {
+  const rank = new Map((levels || []).map((level, index) => [String(level), index]));
+  return (a, b) => {
+    const left = rank.get(String(a));
+    const right = rank.get(String(b));
+    if (left !== undefined && right !== undefined) return left - right;
+    if (left !== undefined) return -1;
+    if (right !== undefined) return 1;
+    return fallback(a, b);
+  };
+}
+
 const cache = new WeakMap();
 
 /**

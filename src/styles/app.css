@@ -57,3 +57,21 @@
   .ui-button--text { @apply border-transparent bg-transparent text-brand underline underline-offset-2 hover:bg-btn-secondary; }
   .ui-button--danger { @apply border-danger bg-surface text-danger hover:bg-btn-secondary; }
 }
+
+@layer components {
+  /* Dense controls for panels and lists (14px text, at least a 32px target). */
+  .ui-button--dense { @apply min-h-8 px-3 text-xs; }
+  .ui-icon-button {
+    @apply inline-flex size-8 items-center justify-center rounded-md border border-input-line bg-surface text-fg hover:bg-btn-secondary disabled:cursor-not-allowed disabled:opacity-50;
+    cursor: pointer;
+  }
+  .ui-icon-button:focus-visible, .ui-chip:focus-visible, .ui-input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+  .ui-chip {
+    @apply inline-flex min-h-8 items-center gap-1 rounded-full border border-input-line bg-surface px-3 text-xs text-fg hover:bg-btn-secondary;
+    cursor: pointer;
+  }
+  .ui-chip[aria-pressed="true"] { @apply border-brand bg-surface-2 font-bold; }
+  .ui-input { @apply min-h-8 rounded-md border border-input-line bg-surface px-2 text-sm text-fg; }
+  .ui-section-title { @apply text-sm font-bold text-fg; }
+  .ui-help { @apply text-xs text-fg-muted; }
+}

@@ -1,6 +1,6 @@
 # HANDOFF — rStats Studio
 
-Updated 2026-12-15
+Updated 2026-12-16
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
 Working branch: `work/vue3-dashboard-foundation` only.
 PR #1: https://github.com/numero-uno-jpn/rStats-Studio/pull/1 (draft, do not merge without explicit authorization)
@@ -29,6 +29,13 @@ Open items carried over: manual QA for pointer pane resizing, Notebook drag reor
 - `App.vue` split by function: per-analysis modules in `src/analyses/<id>/` (run, format, Form) registered in `registry.js` / `forms.js`; feature composables in `src/composables/` (options, choices, Notebook, dataset editing, import, column summary, project files, examples); the results area in `src/components/AnalysisResultsPanels.vue`; inline UI copy in `src/i18n/app-copy.js`. Behaviour unchanged (npm test 342/342, Playwright 138/138 at each step).
 - Read `docs/ARCHITECTURE.md` for the structure and `docs/ADDING_AN_ANALYSIS.md` before adding an analysis. Details and the step log are in the latest `PROGRESS.md` entry.
 - Next: Phase 2 (usability) in `DEVELOPMENT_PLAN.md`; confirm screen changes with the user via screenshots.
+
+### Phase 2 (usability, data definitions) — in progress 2026-12-16 (local commits, not pushed)
+
+- Data definitions layer: one source dataset plus definitions (missing codes/range, level order, excluded columns, one R-style row filter) applied by `buildAnalysisDataset` before every analysis. See `docs/ARCHITECTURE.md` (データの定義).
+- Unified undo/redo timeline (`useUndoHistory`), toasts and in-app dialog (`useNotifications`; no alert/confirm), Tailwind CSS 4.3.5 foundation with four themes (`src/styles/app.css`, `theme.css`; selector disabled until `main.css` is migrated).
+- Survival/Cox event value picker; the long-term fix (an event-value option in rStats.js) was handed to the rStats.js agent by the user.
+- Details and the next steps: latest `PROGRESS.md` entry.
 
 ## Product direction
 The goal is a multilingual browser-based statistical workbench and, importantly, a showcase for the full rStats.js capabilities. Prefer direct use of rStats.js public APIs, locale objects, formatted output, and plot-data functions. Avoid rebuilding library functionality in Studio unless there is a clear UX reason. Statistical correctness and transparent implementation status take precedence over the number of visible methods.
