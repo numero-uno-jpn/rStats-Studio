@@ -437,6 +437,25 @@ test('workspace pane separators support keyboard resizing', async ({ page }) => 
   await expect(right).toHaveAttribute('aria-valuenow', '326');
 });
 
+test('workspace panes can be collapsed and restored independently', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const toggles = page.locator('.pane-toggle-controls');
+  const worksheet = page.locator('.worksheet-shell');
+  const inspector = page.locator('.app-frame-data > .inspector');
+
+  await expect(worksheet).toBeVisible();
+  await expect(inspector).toBeVisible();
+  await toggles.getByRole('button', { name: 'Hide worksheet pane' }).click();
+  await expect(worksheet).toBeHidden();
+  await toggles.getByRole('button', { name: 'Show worksheet pane' }).click();
+  await expect(worksheet).toBeVisible();
+
+  await toggles.getByRole('button', { name: 'Hide inspector pane' }).click();
+  await expect(inspector).toBeHidden();
+  await toggles.getByRole('button', { name: 'Show inspector pane' }).click();
+  await expect(inspector).toBeVisible();
+});
+
 test('central analysis menu is grouped and searchable by research intent', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const select = page.locator('#analysis-top-select');
