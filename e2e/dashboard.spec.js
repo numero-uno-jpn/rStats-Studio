@@ -82,7 +82,7 @@ test('Notebook blocks can be reordered by dragging the dedicated handle', async 
 
   await blocks.nth(1).locator('.notebook-drag-handle').dragTo(blocks.nth(0));
   await expect(titles.first()).toHaveText(secondTitle);
-  await expect(blocks.first()).toHaveClass(/drop-target|active/);
+  await expect(blocks.first()).toHaveClass(/active/);
 });
 
 test('selected categorical columns render engine-derived frequency mini bars', async ({ page }) => {
