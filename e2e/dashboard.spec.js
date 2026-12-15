@@ -81,6 +81,12 @@ test('Notebook report builder saves and reopens an independent report draft', as
   await notebook.locator('.notebook-report-button').click();
   const dialog = page.getByRole('dialog', { name: 'Report builder' });
   await expect(dialog).toBeVisible();
+  const headerClose = dialog.locator('.report-builder-header').getByRole('button', { name: 'Close' });
+  await expect(headerClose).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(dialog.getByRole('button', { name: 'Save report' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(headerClose).toBeFocused();
   await dialog.getByLabel('Report title').fill('Primary outcome report');
   await dialog.getByLabel('Introduction').fill('This report documents the primary outcome analysis.');
   await expect(dialog.locator('.report-section-editor')).toHaveCount(1);
@@ -148,7 +154,8 @@ test('analysis variable selector exposes an accessible engine-derived distributi
 
   const help = page.locator('.analysis-method-help');
   await expect(help).toBeVisible();
-  await help.locator('summary').click();
+  await help.locator('summary').focus();
+  await page.keyboard.press('Enter');
   await expect(help).toContainText('Summarizes a selected numeric variable');
   await setUiLocale(page, 'ja');
   await expect(help).toContainText('選択した数値変数');
