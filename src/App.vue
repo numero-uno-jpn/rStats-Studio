@@ -1682,6 +1682,10 @@ function saveLocal() {
     window.alert('Local storage is full or unavailable.');
   }
 }
+function saveReportDrafts(next) {
+  reportDrafts.value = next;
+  saveLocal();
+}
 function downloadProject() {
   const errors = validateDataset(dataset.value);
   if (errors.length) { window.alert(t('datasetInvalid')); return; }
@@ -5752,6 +5756,6 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <div class="dialog-actions"><button type="button" class="button button-primary" @click="closeSettings(true)">{{ t('closeSettings') }}</button></div>
     </section>
   </div>
-<ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :dataset="dataset" :locale="locale" @close="reportBuilderOpen=false" @save="reportDrafts=$event" />
+<ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :dataset="dataset" :locale="locale" @close="reportBuilderOpen=false" @save="saveReportDrafts" />
 </div>
 </template>
