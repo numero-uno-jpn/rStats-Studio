@@ -878,3 +878,15 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - [x] デスクトップの旧サイドバーを非表示にし、モバイルではドロワーとして維持。API Workbenchは従来の専用レイアウトを維持。
 - [x] 主要E2Eの画面遷移を中央メニューに合わせて更新。
 - [ ] CI/Playwright実行による確認。
+
+
+## 2026-12-15 追加進捗 — 独立レポート作成
+
+- [x] Notebookから独立したReport Builderを開き、表紙情報・序文・データ概要・目次を編集。
+- [x] 解析ブロックを選択／並べ替えし、章題・コメント・結果・設定・provenanceの包含を指定。
+- [x] 元Notebook block IDとdataset revisionを保持し、結果・設定等のコンパクトなスナップショットを保存。元ブロック変更時は警告し、明示的に更新。
+- [x] projectファイルにreports配列を追加。旧ファイルのreports欠落は空配列として扱い、後方互換性を維持。
+- [x] 印刷用HTMLを生成し、ブラウザ印刷でPDF化できるようにする。HTMLエスケープと印刷CSSを実装。
+- [ ] HTML/PDFに図表を埋め込む（現状はNotebookに図表を保持し、HTMLにはテキスト／表出力のみ）。
+- [ ] レポート削除・版履歴、印刷アクセシビリティ確認。
+- [ ] CI/Playwright実行。
