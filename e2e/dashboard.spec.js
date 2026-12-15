@@ -94,12 +94,12 @@ test('worksheet overview lazily renders rStats.js summaries for every column', a
   const group = items.filter({ hasText: 'Group' });
   await group.scrollIntoViewIfNeeded();
   await expect(group.locator('.column-mini-distribution.is-categorical svg')).toBeVisible();
-  await expect(group.locator('.column-overview-metrics')).toContainText('unique');
+  await expect(group.locator('.column-overview-metrics')).toContainText('Unique');
 
   const age = items.filter({ hasText: 'Age' });
   await age.scrollIntoViewIfNeeded();
   await expect(age.locator('.column-mini-distribution.is-numeric svg')).toBeVisible();
-  await expect(age.locator('.column-overview-metrics')).toContainText('mean');
+  await expect(age.locator('.column-overview-metrics')).toContainText('Mean');
 
   const subject = items.filter({ hasText: 'Subject' });
   await expect(subject.locator('.column-overview-status')).toHaveText('—');
