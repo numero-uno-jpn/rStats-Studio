@@ -2972,3 +2972,11 @@ Current branch: `work/vue3-dashboard-foundation`; latest source head: `582a99bc6
 - Report Builder now supports confirmed deletion and a five-version history with restore. Project validation rejects malformed or overlong version histories.
 - Source freshness checks compare stable block ID, timestamp, dataset revision, title/comment and stale/running status. Report snapshots retain compact plot data for later HTML rendering, but the current HTML output does not yet draw plots.
 - E2E covers report save/reload/version restore; no tests have been executed due Actions quota exhaustion.
+
+
+## Continuation checkpoint — 2026-12-15 (pane resizing and collapse)
+
+- Both Data and Analysis workspaces now expose keyboard/pointer pane separators with persisted widths and bounded values. Left pane: 280–520 px; right pane: 260–460 px.
+- Desktop toggle buttons independently collapse/restore the worksheet pane and the right inspector/Notebook pane. The layout automatically stacks at <=1180 px.
+- Splitters have ARIA separator semantics, localized names and keyboard focus. E2E coverage was added for arrow-key resizing and pane collapse/restore, but has not been executed.
+- Still outstanding: run CI/E2E, verify touch pointer resizing on supported browsers, and manually review screen-reader announcements.
