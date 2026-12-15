@@ -921,3 +921,12 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - Report Builderの説明を8 localeで更新し、SVG・区間・XSS escape・fallbackのunit testを追加。
 - Commits: `4ddc83b`, `d3e2f8b`, `5bbbb94`, `c7670a8`。
 - Node tests/build/Playwright/CIは未実行。検証済み扱いにしない。次は対象unit testと統合検証、印刷/PDFアクセシビリティ、データ全置換と部分編集の受け入れテストを続ける。
+
+
+## 2026-12-15 追加進捗 — データセット全置換の受け入れテスト追加（未検証）
+
+- Notebook解析を実行した状態で基準Projectを保存し、別CSVをimportしてデータセット全体を置換するPlaywrightシナリオを追加。
+- 行数・変数名・dataset IDの変化、既存Notebook解析のstale化、監査ログのImport／Dataset replaced記録を確認する。
+- 既存のworksheet部分編集・Undo/Redoテストを補完する全置換専用テストである。
+- `e2e/dashboard.spec.js`、実装commit `3796d89`。テスト/build/Playwright/CIは未実行であり、検証済み扱いにしない。
+- 次はテストとimport lifecycleの静的監査、実行可能になった段階で対象E2E・report-export unit test・統合CIを実行する。Phase 7は未完了。
