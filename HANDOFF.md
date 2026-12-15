@@ -3031,3 +3031,6 @@ Latest implementation commit: `3796d89149aacaf634db8cc55236b68af75fb203` (before
 
 
 - Avoided duplicate project storage: new layer-based snapshots keep plot payloads in `result.plots` and set the legacy `result.plotData` to null when plots were collected. Older snapshots that only have plotData remain supported. Commit `f520d8f10004d3088dc9d0aa8cd8260542ba07d9`.
+
+
+- CI follow-up for head `f520d8f10004d3088dc9d0aa8cd8260542ba07d9`: push run `49444479955` cancelled before build setup; PR run `49444488796` cancelled during `npm install`. All tests/build/Playwright/Pages stages were skipped. Treat the work as unverified; no failure in application tests was observed because they never started.
