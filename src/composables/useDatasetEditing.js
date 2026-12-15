@@ -1,0 +1,318 @@
+import { computed, ref, toRaw } from 'vue';
+import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEntries } from '../services/dataset-audit.js';
+import { diffVariableMetadata, diffWorksheetRows } from '../services/analysis-dependencies.js';
+import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from '../services/dataset-history.js';
+
+/**
+ * Dataset editing: committing changes (with undo/redo history and the audit log),
+ * worksheet and variable edits. App owns the dataset ref and passes it in; Notebook
+ * invalidation goes through markBlocksStale/scheduleRecalculation.
+ */
+export function useDatasetEditing(ctx) {
+  const {
+    dataset, markBlocksStale, notebookCopy, scheduleRecalculation, section, selectedVariable,
+    selectedVariableId, t, worksheetRef,
+  } = ctx;
+  const datasetHistory = ref({ undo: [], redo: [] });
+
+  const datasetAudit = ref([]);
+
+  const historyPanelOpen = ref(false);
+
+  const hasLegacyAuditEntries = computed(() => datasetAudit.value.some((entry) => entry.schemaVersion !== 2));
+
+  const auditSearch = ref('');
+
+  const auditActionFilter = ref('all');
+
+  const auditActionOptions = computed(() => [...new Set(datasetAudit.value.map((entry) => entry.action).filter(Boolean))].sort());
+
+  const filteredDatasetAudit = computed(() => filterDatasetAuditEntries(datasetAudit.value, {
+    query: auditSearch.value,
+    action: auditActionFilter.value,
+  }).slice().reverse());
+
+  function commitDatasetChange(nextDataset, { recordHistory = true, historyGroup = null, auditAction = null } = {}) {
+    const previous = dataset.value;
+    const nextRevision = previous.revision + 1;
+    const timestamp = Date.now();
+    const rowDiff = diffWorksheetRows(previous.rows, nextDataset.rows, previous.variables);
+    const metadataDiff = diffVariableMetadata(previous.variables, nextDataset.variables);
+    const datasetReplaced = previous.id !== nextDataset.id;
+    const hasNoChanges = !datasetReplaced
+      && !rowDiff.unknown && !rowDiff.rowSetChanged && !rowDiff.rowOrderChanged
+      && !(rowDiff.changedRowIds || []).length && !(rowDiff.changedColumnIds || []).length
+      && !metadataDiff.unknown && !metadataDiff.schemaChanged && !metadataDiff.columnOrderChanged
+      && !(metadataDiff.changedMetadataIds || []).length;
+    if (hasNoChanges) return;
+    const changedColumnIds = [...new Set([
+      ...(rowDiff.changedColumnIds || []),
+      ...(metadataDiff.changedMetadataIds || []),
+    ])];
+    const changedColumnNames = [...new Set(changedColumnIds.map((id) => {
+      const before = previous.variables.find((variable) => variable.id === id);
+      const after = nextDataset.variables.find((variable) => variable.id === id);
+      if (before && after && before.name !== after.name) return `${before.name} → ${after.name}`;
+      return after?.name || before?.name || id;
+    }))];
+    const historySummary = {
+      datasetReplaced,
+      rowSetChanged: rowDiff.rowSetChanged,
+      rowOrderChanged: rowDiff.rowOrderChanged,
+      changedRowIds: rowDiff.changedRowIds || [],
+      changedColumnIds,
+      changedColumnNames,
+      changedMetadataIds: metadataDiff.changedMetadataIds || [],
+      changedRows: rowDiff.changedRowIds?.length || 0,
+      changedColumns: rowDiff.changedColumnIds?.length || 0,
+      changedMetadata: metadataDiff.changedMetadataIds?.length || 0,
+      schemaChanged: metadataDiff.schemaChanged,
+      columnOrderChanged: metadataDiff.columnOrderChanged,
+    };
+    if (recordHistory) {
+      datasetHistory.value = recordDatasetChange(datasetHistory.value, toRaw(previous), toRaw(nextDataset), {
+        group: historyGroup, now: timestamp, summary: historySummary,
+      });
+    }
+    const auditEntry = createDatasetAuditEntry(toRaw(previous), toRaw({ ...nextDataset, revision: nextRevision }), {
+      action: auditAction || (datasetReplaced ? 'replace' : 'edit'), timestamp, summary: historySummary, rowDiff, metadataDiff,
+    });
+    datasetAudit.value = appendDatasetAuditEntry(datasetAudit.value, auditEntry);
+    const change = {
+      ...rowDiff,
+      ...metadataDiff,
+      unknown: rowDiff.unknown || metadataDiff.unknown || datasetReplaced,
+      changedColumnIds: [...new Set([...(rowDiff.changedColumnIds || []), ...(metadataDiff.changedColumnIds || [])])],
+      changedMetadataIds: metadataDiff.changedMetadataIds || [],
+      revision: nextRevision,
+    };
+    const invalidated = markBlocksStale(change, previous.id);
+    dataset.value = { ...nextDataset, revision: nextRevision };
+    scheduleRecalculation({ datasetReplaced, affectedIds: invalidated.affectedIds, datasetId: nextDataset.id });
+  }
+
+  function describeDatasetChange(entry) {
+    const summary = entry.summary || {};
+    const parts = [];
+    if (summary.datasetReplaced) parts.push(notebookCopy.value.datasetReplaced);
+    if (summary.changedRows) parts.push(`${notebookCopy.value.changedRows}: ${summary.changedRows}`);
+    if (summary.changedColumns) parts.push(`${notebookCopy.value.changedColumns}: ${(summary.changedColumnNames || []).join(', ') || summary.changedColumns}`);
+    if (summary.changedMetadata) parts.push(`${notebookCopy.value.changedMetadata}: ${summary.changedMetadata}`);
+    if (summary.schemaChanged) parts.push(notebookCopy.value.schemaChanged);
+    if (summary.rowOrderChanged) parts.push(notebookCopy.value.rowOrderChanged);
+    if (summary.columnOrderChanged) parts.push(notebookCopy.value.columnOrderChanged);
+    return parts.join(' · ') || notebookCopy.value.dataChanged;
+  }
+
+  function describeAuditAction(entry) {
+    const keys = {
+      edit: 'auditActionEdit', replace: 'auditActionReplace', 'data-import': 'auditActionImport',
+      undo: 'auditActionUndo', redo: 'auditActionRedo', 'project-import': 'auditActionProjectImport',
+    };
+    return t(keys[entry.action] || 'auditActionEdit');
+  }
+
+  function exportDatasetAudit() {
+    const entries = filteredDatasetAudit.value;
+    if (!entries.length) return;
+    const containsLegacyEntries = entries.some((entry) => entry.schemaVersion !== 2);
+    const payload = {
+      format: 'rStats-Studio-dataset-audit',
+      exportedAt: new Date().toISOString(),
+      retentionLimit: 5000,
+      containsLegacyEntries,
+      legacyEntriesMayContainCellValues: containsLegacyEntries,
+      entries,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `rstats-studio-audit-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function formatAuditValue(value) {
+    if (value && typeof value === 'object' && value.__auditType === 'undefined') return t('missing');
+    if (value && typeof value === 'object' && value.__auditType === 'number') return value.value;
+    if (typeof value === 'string') return value;
+    const serialized = JSON.stringify(value);
+    if (serialized === undefined) return '—';
+    return serialized.length > 120 ? serialized.slice(0, 117) + '…' : serialized;
+  }
+
+  function describeAuditChange(change) {
+    const keys = {
+      cell: 'auditChangeCell', 'cell-changes': 'auditChangeCell',
+      'row-added': 'auditChangeRowAdded', 'row-removed': 'auditChangeRowRemoved',
+      'column-added': 'auditChangeColumnAdded', 'column-removed': 'auditChangeColumnRemoved',
+      'variable-metadata': 'auditChangeVariableMetadata', 'row-order': 'auditChangeRowOrder',
+      'column-order': 'auditChangeColumnOrder', 'dataset-replaced': 'auditChangeDatasetReplaced',
+      unclassified: 'auditChangeUnclassified',
+    };
+    const label = t(keys[change.type] || 'auditChangeUnclassified');
+    if (change.type === 'cell-changes') return `${label} · ${change.count} · ${change.affectedRowCount} ${t('rows')}`;
+    if (change.type === 'cell') return `${label} · ${change.variableName} (${change.rowId}): ${formatAuditValue(change.before)} → ${formatAuditValue(change.after)}`;
+    if (change.type === 'variable-metadata') {
+      if (Array.isArray(change.fields)) return `${label} · ${change.variableName} / ${change.fields.join(', ')}`;
+      return `${label} · ${change.variableName} / ${change.field}: ${formatAuditValue(change.before)} → ${formatAuditValue(change.after)}`;
+    }
+    if (change.type === 'row-added' || change.type === 'row-removed') return `${label} · ${change.count ?? change.rowId ?? 1}`;
+    if (change.type === 'column-added' || change.type === 'column-removed') {
+      const count = change.columns?.length ?? change.valueCount ?? 0;
+      return `${label} · ${count}`;
+    }
+    if (change.type === 'dataset-replaced') return `${label} · ${change.before?.name || '—'} → ${change.after?.name || '—'}`;
+    if (change.type === 'row-order' || change.type === 'column-order') return `${label} · ${change.afterCount ?? 0}`;
+    return label;
+  }
+
+  function undoDatasetEdit() {
+    const transition = undoDatasetChange(datasetHistory.value);
+    if (!transition.dataset) return;
+    datasetHistory.value = transition.history;
+    commitDatasetChange(transition.dataset, { recordHistory: false, auditAction: 'undo' });
+  }
+
+  function redoDatasetEdit() {
+    const transition = redoDatasetChange(datasetHistory.value);
+    if (!transition.dataset) return;
+    datasetHistory.value = transition.history;
+    commitDatasetChange(transition.dataset, { recordHistory: false, auditAction: 'redo' });
+  }
+
+  function handleDatasetHistoryShortcut(event) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+    const key = event.key.toLowerCase();
+    if (key !== 'z' && key !== 'y') return;
+    if (!['data', 'variables'].includes(section.value)) return;
+    const target = event.target;
+    const inWorksheet = Boolean(worksheetRef.value?.$el?.contains(target));
+    const editingText = target?.isContentEditable
+      || target?.matches?.('input, textarea, select, [contenteditable="true"]');
+    if (editingText && !inWorksheet) return;
+    event.preventDefault();
+    if (key === 'y' || (key === 'z' && event.shiftKey)) redoDatasetEdit();
+    else undoDatasetEdit();
+  }
+
+  function onWorksheetChange(rows) {
+    commitDatasetChange({ ...dataset.value, rows }, { historyGroup: 'worksheet' });
+  }
+
+  function addRow() {
+    worksheetRef.value?.insertRow();
+  }
+
+  function addVariable() {
+    let index = dataset.value.variables.length + 1;
+    while (dataset.value.variables.some((variable) => variable.name === 'Variable ' + index)) index += 1;
+    const name = 'Variable ' + index;
+    const variable = { id:crypto.randomUUID(), name, type:'text', role:'nominal', label:name };
+    commitDatasetChange({ ...dataset.value, variables:[...dataset.value.variables,variable], rows:dataset.value.rows.map((r)=>({...r,[name]:null})) });
+    selectedVariableId.value = variable.id;
+  }
+
+  function onVariableReorder(ids) {
+    const ordered = ids.map((id) => dataset.value.variables.find((variable) => variable.id === id)).filter(Boolean);
+    if (ordered.length !== dataset.value.variables.length) return;
+    commitDatasetChange({ ...dataset.value, variables: ordered });
+  }
+
+  function updateVariableName(nextName) {
+    const variable = selectedVariable.value;
+    const name = nextName.trim();
+    if (!variable || !name || name === '__rowId' || dataset.value.variables.some((item) => item.id !== variable.id && item.name === name)) {
+      window.alert(t(name === '__rowId' ? 'reservedName' : 'duplicateName'));
+      return;
+    }
+    if (name === variable.name) return;
+    const oldName = variable.name;
+    const rows = dataset.value.rows.map((row) => {
+      const updated = { ...row, [name]: row[oldName] };
+      delete updated[oldName];
+      return updated;
+    });
+    commitDatasetChange({
+      ...dataset.value,
+      variables: dataset.value.variables.map((item) => item.id === variable.id ? { ...item, name, label: item.label === oldName ? name : item.label } : item),
+      rows,
+    });
+  }
+
+  function handleVariableNameChange(event) {
+    updateVariableName(event.target.value);
+    event.target.value = selectedVariable.value?.name || '';
+  }
+
+  function deleteVariable() {
+    const variable = selectedVariable.value;
+    if (!variable || dataset.value.variables.length <= 1) return;
+    if (!window.confirm(t('deleteVariableConfirm') + ' ' + variable.name + '?')) return;
+    const variables = dataset.value.variables.filter((item) => item.id !== variable.id);
+    const rows = dataset.value.rows.map((row) => {
+      const updated = { ...row };
+      delete updated[variable.name];
+      if (updated.__importMeta) {
+        const importMeta = { ...updated.__importMeta };
+        delete importMeta[variable.id];
+        if (Object.keys(importMeta).length) updated.__importMeta = importMeta;
+        else delete updated.__importMeta;
+      }
+      return updated;
+    });
+    commitDatasetChange({ ...dataset.value, variables, rows });
+    selectedVariableId.value = variables[0].id;
+  }
+
+  function updateVariableType(nextType) {
+    const variable = selectedVariable.value;
+    if (!variable || !['number', 'integer', 'factor', 'text'].includes(nextType)) return;
+    const values = dataset.value.rows.map((row) => row[variable.name]);
+    if (['number', 'integer'].includes(nextType)) {
+      const invalid = values.some((value) => value !== null && value !== '' &&
+        (!Number.isFinite(Number(value)) || (nextType === 'integer' && !Number.isInteger(Number(value)))));
+      if (invalid) {
+        window.alert(nextType === 'integer' ? t('invalidInteger') : t('invalidNumber'));
+        return;
+      }
+    }
+    const role = variable.role === 'id' ? 'id' : (['number', 'integer'].includes(nextType) ? 'continuous' : 'nominal');
+    const rows = dataset.value.rows.map((row) => {
+      const value = row[variable.name];
+      const converted = value === null || value === '' ? null :
+        ['number', 'integer'].includes(nextType) ? Number(value) : String(value);
+      const updated = { ...row, [variable.name]: converted };
+      if (updated.__importMeta) {
+        const importMeta = { ...updated.__importMeta };
+        delete importMeta[variable.id];
+        if (Object.keys(importMeta).length) updated.__importMeta = importMeta;
+        else delete updated.__importMeta;
+      }
+      return updated;
+    });
+    commitDatasetChange({
+      ...dataset.value,
+      variables: dataset.value.variables.map((item) => item.id === variable.id ? { ...item, type: nextType, role } : item),
+      rows,
+    });
+  }
+
+  function updateVariableRole(nextRole) {
+    const variable = selectedVariable.value;
+    if (!variable || !['id', 'nominal', 'ordinal', 'continuous'].includes(nextRole)) return;
+    if (nextRole === 'continuous' && !['number', 'integer'].includes(variable.type)) return;
+    commitDatasetChange({
+      ...dataset.value,
+      variables: dataset.value.variables.map((item) => item.id === variable.id ? { ...item, role: nextRole } : item),
+    });
+  }
+  return {
+    datasetHistory, datasetAudit, historyPanelOpen, hasLegacyAuditEntries, auditSearch, auditActionFilter,
+    auditActionOptions, filteredDatasetAudit, commitDatasetChange, describeDatasetChange, describeAuditAction,
+    exportDatasetAudit, formatAuditValue, describeAuditChange, undoDatasetEdit, redoDatasetEdit,
+    handleDatasetHistoryShortcut, onWorksheetChange, addRow, addVariable, onVariableReorder,
+    updateVariableName, handleVariableNameChange, deleteVariable, updateVariableType, updateVariableRole,
+  };
+}
