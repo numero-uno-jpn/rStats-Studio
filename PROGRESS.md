@@ -2858,3 +2858,6 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 
 - Renderer fidelity follow-up: independent scatter/forest points are no longer connected by an arbitrary polyline. Lines are emitted only for explicitly line-like layer names (line/curve/history/mean/forecast/fitted/smooth/series/trend); point and interval layers remain marks. Added a history-layer fixture to retain line-rendering coverage. Latest implementation commit: 9d13718. Still unverified.
+
+
+- Funnel/region-layer audit found that some engine-returned region rows contain xmin/xmax/y but no center x. Renderer now derives only a display anchor (midpoint of returned bounds) so the horizontal bound can be drawn; no data/statistic is estimated. Added unit coverage for this shape. Commits: `5e40a39`, `731ccbc`. Validation pending.
