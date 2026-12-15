@@ -50,6 +50,7 @@ test('analysis view uses worksheet, central analysis controls, and right Noteboo
 
   await expect(page.locator('.app-frame')).toHaveClass(/app-frame-analysis/);
   await expect(page.locator('.analysis-worksheet-pane .worksheet-host')).toBeVisible();
+  await expect(page.locator('.analysis-column-overview .column-overview-item')).toHaveCount(4);
   await expect(page.locator('.analysis-top-nav')).toBeVisible();
   await expect(page.locator('.options-card')).toBeVisible();
   await expect(page.locator('.results-card')).toBeVisible();
