@@ -898,7 +898,7 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - [x] 最大5版の履歴を保持し、過去版を復元可能にする。
 - [x] 元blockの削除・タイトル／コメント変更・revision／timestamp変更・stale状態を検出。
 - [x] レポートスナップショットにplot dataも保持（raw dataset rowsは複製しない）。
-- [ ] plot dataをHTML上のSVG図表として描画。
+- [x] plot dataをHTML上のSVG図表として描画（数値座標・区間線・明示的なline layer。未対応shapeはfallback）。
 - [ ] E2E/CI実行。
 
 
@@ -933,3 +933,9 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 
 
 - 追加静的監査：SVGのXSSテストは未使用のpoint labelではなくlayer keyにHTML風文字列を設定し、実際に描画されるaria-labelのescapeを検証する形へ修正。大量点数での引数stack超過を避けるためextent計算をreduce方式に変更。
+
+
+## 2026-12-15 追加進捗 — SVGの点図表と線図表の描画意味論を分離（未検証）
+
+- Forest plot／scatter等の独立点を入力順に線で結ばないよう修正。line/curve/history/mean/forecast/fitted/smooth/series/trend等のline系layer名のみpolyline化し、point・interval layerは独立markとして描画。
+- history layerのunit fixtureを追加。実装commit `9e5efd1`、test commit `9d13718`。CI/テスト未実行。
