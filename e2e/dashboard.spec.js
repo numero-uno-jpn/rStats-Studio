@@ -86,6 +86,21 @@ test('Notebook blocks can be reordered by dragging the dedicated handle', async 
   await expect(blocks.first()).toHaveClass(/active/);
 });
 
+test('analysis variable selector exposes an accessible engine-derived distribution preview', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const category = page.locator('.sidebar .analysis-category-toggle').first();
+  if (await category.getAttribute('aria-expanded') === 'false') await category.click();
+  await page.locator('.sidebar .analysis-method').first().click();
+
+  const select = page.locator('#analysis-variable');
+  await expect(select).toBeVisible();
+  await expect(select).toHaveAttribute('aria-describedby', 'analysis-variable-preview');
+  const preview = page.locator('#analysis-variable-preview');
+  await expect(preview).toBeVisible();
+  await expect(preview.locator('.column-mini-distribution.is-numeric svg')).toBeVisible();
+  await expect(preview.locator('.analysis-variable-preview-metrics')).toContainText('Mean');
+});
+
 test('worksheet overview lazily renders rStats.js summaries for every column', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const overview = page.locator('.column-overview');
