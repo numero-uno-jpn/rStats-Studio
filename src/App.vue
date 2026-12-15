@@ -16,18 +16,15 @@ import { readDataFile } from './services/rstats-io.js';
 import { validateDataset } from './data/validation.js';
 import { toAnalysisData } from './services/analysisData.js';
 import { buildFrequencyTable } from './services/frequencies.js';
-import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION, loadRStats, runNormalitySuite, summarize } from './services/rstats.js';
-import { createAnalysisExport } from './services/analysis-export.js';
-import { createAnalysisInputSnapshot } from './services/analysis-input-snapshot.js';
-import { compareAnalysisResults } from './services/analysis-comparison.js';
+import { STUDIO_VERSION, loadRStats, runNormalitySuite, summarize } from './services/rstats.js';
 import { createProjectSnapshot, parseProjectSnapshot } from './services/project-file.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
-import { createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, normalizeNotebookBlocksOnLoad, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
+import { normalizeNotebookBlocksOnLoad, replaceNotebookBlock } from './services/notebook.js';
 import { useAnalysisOptions } from './composables/useAnalysisOptions.js';
+import { useAnalysisRunner } from './composables/useAnalysisRunner.js';
 import { useExampleLoaders } from './composables/useExampleLoaders.js';
-import { analysisRegistry, formatAnalysisResult } from './analyses/registry.js';
 import { analysisForms } from './analyses/forms.js';
-import { createAnalysisDependencies, diffVariableMetadata, diffWorksheetRows, markAffectedNotebookBlocksStale, mergeRecalculationQueue } from './services/analysis-dependencies.js';
+import { diffVariableMetadata, diffWorksheetRows, markAffectedNotebookBlocksStale } from './services/analysis-dependencies.js';
 import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from './services/dataset-history.js';
 import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEntries } from './services/dataset-audit.js';
 
@@ -195,11 +192,14 @@ const selectedFrequencySummary = ref(null);
 const selectedRowRange = ref(null);
 const summaryStatus = ref('idle');
 let summaryRequest = 0;
-let analysisExecutionSequence = 0;
-let backgroundExecutionSequence = 0;
-let pendingNotebookRecalculationIds = [];
-let backgroundQueueRunning = false;
-let activeBackgroundRecordId = null;
+// Execution bookkeeping shared by App.vue and useAnalysisRunner (plain object, not reactive).
+const executionState = {
+  analysisExecutionSequence: 0,
+  backgroundExecutionSequence: 0,
+  pendingNotebookRecalculationIds: [],
+  backgroundQueueRunning: false,
+  activeBackgroundRecordId: null,
+};
 const tx = computed(() => createTranslator(locale.value));
 const t = (key) => tx.value(key);
 const analysisMethodHelp = computed(() => analysisHelp[locale.value]?.[section.value]
@@ -386,7 +386,7 @@ function handleSettingsDialogKeydown(event) {
 function settleInterruptedNotebookExecution() {
   const id = analysisResult.value?.id;
   if (!id) return;
-  if (activeBackgroundRecordId === id) return;
+  if (executionState.activeBackgroundRecordId === id) return;
   const block = analysisHistory.value.find((record) => record.id === id);
   if (!block || block.status !== 'running') return;
   const status = block.statusBeforeRun || (block.revision === dataset.value.revision ? 'latest' : 'stale');
@@ -397,7 +397,7 @@ function settleInterruptedNotebookExecution() {
 }
 function navigate(id) {
   settleInterruptedNotebookExecution();
-  analysisExecutionSequence += 1;
+  executionState.analysisExecutionSequence += 1;
   section.value = id;
   closeMobileNavigation(false);
   void nextTick(() => document.querySelector('#main-content h1')?.focus());
@@ -470,9 +470,9 @@ function commitDatasetChange(nextDataset, { recordHistory = true, historyGroup =
   }
   dataset.value = { ...nextDataset, revision: nextRevision };
   if (datasetReplaced) {
-    backgroundExecutionSequence += 1;
-    activeBackgroundRecordId = null;
-    pendingNotebookRecalculationIds = [];
+    executionState.backgroundExecutionSequence += 1;
+    executionState.activeBackgroundRecordId = null;
+    executionState.pendingNotebookRecalculationIds = [];
   } else {
     const recalculableIds = invalidated.affectedIds.filter((id) =>
       analysisHistory.value.some((record) => record.id === id && record.datasetId === nextDataset.id && !record.fixed),
@@ -1192,473 +1192,19 @@ function regressionCoefficientRows(fit, confidenceInterval, variables) {
 function percentageWidth(value, total) {
   return (total > 0 ? (value / total) * 100 : 0) + '%';
 }
-async function runAnalysis({ targetRecordId = null, background = false, datasetOverride = null, comparisonSourceId = null, comparisonSourceRecord = null, localeOverride = null } = {}) {
-  const initialTarget = targetRecordId
-    ? analysisHistory.value.find((record) => record.id === targetRecordId)
-    : null;
-  if (targetRecordId && !initialTarget) {
-    return;
-  }
-  if (background && !initialTarget) {
-    return;
-  }
-  if (!background) interruptBackgroundExecution();
-  const executionId = background ? ++backgroundExecutionSequence : ++analysisExecutionSequence;
-  const isolatedExecution = Boolean(datasetOverride);
-  const comparisonSource = comparisonSourceRecord || (comparisonSourceId ? analysisHistory.value.find((record) => record.id === comparisonSourceId) : null);
-  if ((comparisonSourceId || comparisonSourceRecord) && (!comparisonSource?.result || !isolatedExecution)) return;
-  const executionDataset = datasetOverride || dataset.value;
-  const executionSection = background ? initialTarget.section : section.value;
-  const executionOptions = background
-    ? structuredClone(toRaw(initialTarget.options || {}))
-    : snapshotAnalysisOptions(analysisOptionRefs, toRaw);
-  const getOption = (name) => executionOptions[name];
-  const startingDatasetRevision = executionDataset.revision;
-  const executionDependencies = createAnalysisDependencies({
-    section: executionSection,
-    options: executionOptions,
-    dataset: executionDataset,
-  });
-  const executionInputSnapshot = createAnalysisInputSnapshot(executionDataset, executionDependencies);
-  const startingSpecRevision = analysisSpecRevision.value;
-  const isCurrentExecution = () => {
-    if (background) {
-      const currentBlock = analysisHistory.value.find((record) => record.id === targetRecordId);
-      return isNotebookBackgroundExecutionCurrent(
-        { executionId, recordId: targetRecordId },
-        { executionId: backgroundExecutionSequence, recordId: currentBlock?.id, status: currentBlock?.status },
-      );
-    }
-    if (isolatedExecution) return executionId === analysisExecutionSequence;
-    return isNotebookExecutionCurrent(
-      { executionId, datasetRevision: startingDatasetRevision, specRevision: startingSpecRevision },
-      { executionId: analysisExecutionSequence, datasetRevision: dataset.value.revision, specRevision: analysisSpecRevision.value },
-    );
-  };
-  if (!background) {
-    analysisStatus.value = 'running';
-    analysisError.value = '';
-  }
-  if (targetRecordId) {
-    const previousBlock = analysisHistory.value.find((record) => record.id === targetRecordId);
-    const statusBeforeRun = previousBlock?.status === 'running'
-      ? previousBlock.statusBeforeRun
-      : (previousBlock?.status || (previousBlock?.revision === dataset.value.revision ? 'latest' : 'stale'));
-    analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
-      status: 'running', statusBeforeRun, errorMessage: null,
-    });
-    if (!background || analysisResult.value?.id === targetRecordId) {
-      analysisResult.value = analysisHistory.value.find((record) => record.id === targetRecordId) || analysisResult.value;
-    }
-  } else if (!background) {
-    analysisResult.value = null;
-  }
-  try {
-    const validationErrors = validateDataset(executionDataset);
-    if (validationErrors.length) throw new Error(t('datasetInvalid'));
-    const api = await loadRStats();
-    const engineName = RSTATS_ENGINE_NAME;
-    const engineVersion = RSTATS_ENGINE_VERSION;
-    const studioVersion = STUDIO_VERSION;
-    const executionLocale = localeOverride || locale.value;
-    const rs = api.core;
-    let result;
-    const analysisModule = analysisRegistry[executionSection];
-    if (analysisModule) {
-      result = await analysisModule.run({
-        executionDataset, getOption, rs, t, api, locale, executionLocale, executionSection, executionOptions,
-        numericColumnVariables, forecastCompareAvailableMethods,
-      });
-    } else {
-      throw new Error(t('comingSoon'));
-    }
-    result.formattedByLocale = Object.fromEntries(supportedLocales.map(({ code }) => [code, formatAnalysisResult(executionSection, result, code, api)]));
-    if (!isCurrentExecution()) {
-      if (!background && executionId === analysisExecutionSequence) {
-        analysisError.value = notebookCopy.value.changedDuringRun;
-        analysisStatus.value = 'error';
-        if (targetRecordId) {
-          analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
-            status: 'stale', statusBeforeRun: null, staleRevision: dataset.value.revision, errorMessage: null,
-          });
-          analysisResult.value = analysisHistory.value.find((record) => record.id === targetRecordId) || analysisResult.value;
-          enqueueNotebookRecalculations([targetRecordId]);
-        }
-        void drainNotebookRecalculationQueue();
-      }
-      return;
-    }
-    const existing = targetRecordId
-      ? analysisHistory.value.find((record) => record.id === targetRecordId)
-      : null;
-    if (targetRecordId && !existing) {
-      if (!background && executionId === analysisExecutionSequence) {
-        analysisStatus.value = 'idle';
-        void drainNotebookRecalculationQueue();
-      }
-      return;
-    }
-    const timestamp = new Date().toISOString();
-    const savedOptions = structuredClone(executionOptions);
-    const dependencies = executionDependencies;
-    const record = existing
-      ? {
-          ...existing,
-          revision: startingDatasetRevision,
-          inputRevision: startingDatasetRevision,
-          resultRevision: startingDatasetRevision,
-          updatedAt: timestamp,
-          engineName,
-          engineVersion,
-          studioVersion,
-          locale: executionLocale,
-          options: savedOptions,
-          dependencies,
-          inputSnapshot: executionInputSnapshot,
-          datasetId: executionDataset.id,
-          status: 'latest',
-          fixedAtRevision: existing?.fixed ? startingDatasetRevision : null,
-          staleRevision: null,
-          result,
-        }
-      : {
-          id: crypto.randomUUID(), section: executionSection, label: t(executionSection),
-          title: comparisonSource ? (notebookCopy.value.comparison + ': ' + (comparisonSource.title || comparisonSource.label)) : t(executionSection),
-          comment: comparisonSource ? (notebookCopy.value.before + ': ' + (comparisonSource.title || comparisonSource.label)) : '',
-          revision: startingDatasetRevision, inputRevision: startingDatasetRevision, resultRevision: startingDatasetRevision, createdAt: timestamp,
-          engineName,
-          engineVersion,
-          studioVersion,
-          locale: executionLocale,
-          options: savedOptions,
-          dependencies,
-          inputSnapshot: executionInputSnapshot,
-          datasetId: executionDataset.id,
-          status: 'latest',
-          fixed: Boolean(comparisonSource),
-          fixedAtRevision: comparisonSource ? startingDatasetRevision : null,
-          comparisonOf: comparisonSource?.id || null,
-          comparison: comparisonSource ? {
-            ...compareAnalysisResults(comparisonSource.result, result),
-            sourceEngineName: comparisonSource.engineName || null,
-            sourceEngineVersion: comparisonSource.engineVersion || null,
-            currentEngineName: engineName,
-            currentEngineVersion: engineVersion,
-            sourceStudioVersion: comparisonSource.studioVersion || null,
-            currentStudioVersion: studioVersion,
-          } : null,
-          result,
-        };
-    if (existing) {
-      analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
-        revision: record.revision, inputRevision: record.inputRevision, resultRevision: record.resultRevision, updatedAt: record.updatedAt, engineName: record.engineName, engineVersion: record.engineVersion, studioVersion: record.studioVersion, locale: record.locale, options: record.options, result: record.result,
-        dependencies: record.dependencies, inputSnapshot: record.inputSnapshot, datasetId: record.datasetId, status: record.status, statusBeforeRun: null, fixedAtRevision: record.fixedAtRevision, staleRevision: null,
-      });
-    } else {
-      analysisHistory.value = [record, ...analysisHistory.value];
-    }
-    if (!background || analysisResult.value?.id === record.id) {
-      analysisResult.value = analysisHistory.value.find((item) => item.id === record.id) || record;
-    }
-    if (!background) analysisStatus.value = 'done';
-  } catch (error) {
-    if (background ? executionId !== backgroundExecutionSequence : executionId !== analysisExecutionSequence) {
-      return;
-    }
-    const currentTarget = targetRecordId ? analysisHistory.value.find((record) => record.id === targetRecordId) : null;
-    const inputsChanged = background
-      ? !currentTarget || currentTarget.status !== 'running'
-      : isolatedExecution
-        ? false
-        : dataset.value.revision !== startingDatasetRevision || analysisSpecRevision.value !== startingSpecRevision;
-    if (!background) {
-      analysisError.value = inputsChanged ? notebookCopy.value.changedDuringRun : (error.message || String(error));
-    }
-    if (targetRecordId && currentTarget) {
-      const failurePatch = createNotebookFailurePatch(error.message || String(error), {
-        inputsChanged,
-        currentRevision: dataset.value.revision,
-      });
-      analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, failurePatch);
-      if (!background || analysisResult.value?.id === targetRecordId) {
-        analysisResult.value = analysisHistory.value.find((record) => record.id === targetRecordId) || analysisResult.value;
-      }
-    }
-    if (!background) analysisStatus.value = 'error';
-  }
-  if (!background) void drainNotebookRecalculationQueue();
-}
-function interruptBackgroundExecution() {
-  backgroundExecutionSequence += 1;
-  const id = activeBackgroundRecordId;
-  if (!id) {
-    return;
-  }
-  const block = analysisHistory.value.find((record) => record.id === id);
-  if (block?.status === 'running') {
-    const status = block.statusBeforeRun || 'stale';
-    analysisHistory.value = replaceNotebookBlock(analysisHistory.value, id, {
-      status, statusBeforeRun: null, errorMessage: null,
-    });
-    if (analysisResult.value?.id === id) {
-      analysisResult.value = analysisHistory.value.find((record) => record.id === id) || analysisResult.value;
-    }
-  }
-  pendingNotebookRecalculationIds = mergeRecalculationQueue(pendingNotebookRecalculationIds, [id]);
-  activeBackgroundRecordId = null;
-}
-function enqueueNotebookRecalculations(ids) {
-  if (!ids?.length) return;
-  pendingNotebookRecalculationIds = mergeRecalculationQueue(pendingNotebookRecalculationIds, ids);
-  if (!backgroundQueueRunning && analysisStatus.value !== 'running') void drainNotebookRecalculationQueue();
-}
-async function drainNotebookRecalculationQueue() {
-  if (backgroundQueueRunning || analysisStatus.value === 'running') {
-    return;
-  }
-  backgroundQueueRunning = true;
-  try {
-    while (pendingNotebookRecalculationIds.length && analysisStatus.value !== 'running') {
-      const id = pendingNotebookRecalculationIds.shift();
-      const block = analysisHistory.value.find((record) => record.id === id);
-      if (!block || block.fixed || block.status !== 'stale') continue;
-      activeBackgroundRecordId = id;
-      try {
-        await runAnalysis({ targetRecordId: id, background: true });
-      } catch (error) {
-        const current = analysisHistory.value.find((record) => record.id === id);
-        if (current?.status === 'running') {
-          analysisHistory.value = replaceNotebookBlock(analysisHistory.value, id, {
-            status: 'error', statusBeforeRun: null, errorMessage: error.message || String(error),
-          });
-        }
-      } finally {
-        if (activeBackgroundRecordId === id) activeBackgroundRecordId = null;
-      }
-    }
-  } finally {
-    backgroundQueueRunning = false;
-    if (pendingNotebookRecalculationIds.length && analysisStatus.value !== 'running') {
-      void drainNotebookRecalculationQueue();
-    }
-  }
-}
-function toggleNotebookFixed(record = analysisResult.value) {
-  if (!record || record.comparisonOf || record.status === 'running' || !record.result) return;
-  const fixed = !record.fixed;
-  const current = analysisHistory.value.find((item) => item.id === record.id) || record;
-  const resultRevision = current.resultRevision ?? current.revision;
-  const datasetMatches = current.datasetId === dataset.value.id;
-  const needsRefresh = !fixed && (!datasetMatches || resultRevision !== dataset.value.revision);
-  const patch = {
-    fixed,
-    fixedAtRevision: fixed ? (resultRevision ?? dataset.value.revision) : null,
-    status: needsRefresh ? 'stale' : 'latest',
-    staleRevision: needsRefresh ? dataset.value.revision : null,
-    statusBeforeRun: null,
-    errorMessage: null,
-  };
-  analysisHistory.value = replaceNotebookBlock(analysisHistory.value, record.id, patch);
-  if (analysisResult.value?.id === record.id) {
-    analysisResult.value = analysisHistory.value.find((item) => item.id === record.id) || analysisResult.value;
-  }
-  if (needsRefresh && datasetMatches) enqueueNotebookRecalculations([record.id]);
-}
-function updateNotebookField(field, value) {
-  const id = analysisResult.value?.id;
-  if (!id || !['title', 'comment'].includes(field)) return;
-  analysisHistory.value = updateNotebookBlock(analysisHistory.value, id, field, value);
-  analysisResult.value = analysisHistory.value.find((record) => record.id === id) || null;
-}
-function duplicateNotebookBlock(record = analysisResult.value) {
-  if (!record) return;
-  const duplicated = duplicateBlock(toRaw(analysisHistory.value), record.id, { copySuffix: notebookCopy.value.copySuffix });
-  if (!duplicated.block) return;
-  analysisHistory.value = duplicated.blocks;
-  openHistory(duplicated.block);
-}
-function deleteNotebookBlock(record = analysisResult.value) {
-  if (!record || !window.confirm(notebookCopy.value.confirm)) return;
-  if (analysisStatus.value === 'running' && analysisResult.value?.id === record.id) {
-    analysisExecutionSequence += 1;
-    analysisStatus.value = 'idle';
-  }
-  analysisHistory.value = removeNotebookBlock(analysisHistory.value, record.id);
-  if (analysisResult.value?.id === record.id) {
-    const next = analysisHistory.value[0] || null;
-    if (next) openHistory(next);
-    else {
-      analysisResult.value = null;
-      analysisStatus.value = 'idle';
-      void drainNotebookRecalculationQueue();
-    }
-  }
-}
-function recordNotebookOrderChange() {
-  notebookOrderUndo.value = [...notebookOrderUndo.value, analysisHistory.value.map((record) => record.id)].slice(-30);
-  notebookOrderRedo.value = [];
-}
-function restoreNotebookOrder(order) {
-  const byId = new Map(analysisHistory.value.map((record) => [record.id, record]));
-  const restored = order.map((id) => byId.get(id)).filter(Boolean);
-  const included = new Set(restored.map((record) => record.id));
-  return [...restored, ...analysisHistory.value.filter((record) => !included.has(record.id))];
-}
-function undoNotebookOrder() {
-  if (!notebookOrderUndo.value.length) return;
-  const current = analysisHistory.value.map((record) => record.id);
-  const previous = notebookOrderUndo.value[notebookOrderUndo.value.length - 1];
-  notebookOrderUndo.value = notebookOrderUndo.value.slice(0, -1);
-  notebookOrderRedo.value = [...notebookOrderRedo.value, current].slice(-30);
-  analysisHistory.value = restoreNotebookOrder(previous);
-}
-function redoNotebookOrder() {
-  if (!notebookOrderRedo.value.length) return;
-  const current = analysisHistory.value.map((record) => record.id);
-  const next = notebookOrderRedo.value[notebookOrderRedo.value.length - 1];
-  notebookOrderRedo.value = notebookOrderRedo.value.slice(0, -1);
-  notebookOrderUndo.value = [...notebookOrderUndo.value, current].slice(-30);
-  analysisHistory.value = restoreNotebookOrder(next);
-}
-function moveNotebookBlock(record, direction) {
-  if (!record) return;
-  const next = moveBlock(analysisHistory.value, record.id, direction);
-  if (next === analysisHistory.value) return;
-  recordNotebookOrderChange();
-  analysisHistory.value = next;
-}
-let notebookDragOrderRecorded = false;
-function startNotebookBlockDrag(record, event) {
-  if (!record) return;
-  draggedNotebookBlockId.value = record.id;
-  dragOverNotebookBlockId.value = null;
-  notebookDragOrderRecorded = false;
-  if (event.dataTransfer) {
-    event.dataTransfer.effectAllowed = 'move';
-    event.dataTransfer.setData('text/plain', record.id);
-  }
-}
-function reorderNotebookBlockOnDragEnter(target) {
-  const draggedId = draggedNotebookBlockId.value;
-  if (!draggedId || !target || draggedId === target.id || dragOverNotebookBlockId.value === target.id) return;
-  dragOverNotebookBlockId.value = target.id;
-  let from = analysisHistory.value.findIndex((item) => item.id === draggedId);
-  const to = analysisHistory.value.findIndex((item) => item.id === target.id);
-  if (from < 0 || to < 0 || from === to) return;
-  if (!notebookDragOrderRecorded) {
-    recordNotebookOrderChange();
-    notebookDragOrderRecorded = true;
-  }
-  const direction = from < to ? 1 : -1;
-  while (from !== to) {
-    analysisHistory.value = moveBlock(analysisHistory.value, draggedId, direction);
-    from += direction;
-  }
-}
-function dropNotebookBlock(target, event) {
-  const draggedId = draggedNotebookBlockId.value || event.dataTransfer?.getData('text/plain');
-  const orderAlreadyUpdatedDuringDrag = notebookDragOrderRecorded;
-  draggedNotebookBlockId.value = null;
-  dragOverNotebookBlockId.value = null;
-  notebookDragOrderRecorded = false;
-  // Drag-enter performs the live reorder. Do not apply a second reorder against
-  // the target's new index on drop, which would undo a move to an earlier card.
-  if (orderAlreadyUpdatedDuringDrag) return;
-  if (!draggedId || !target || draggedId === target.id) return;
-  let from = analysisHistory.value.findIndex((item) => item.id === draggedId);
-  const to = analysisHistory.value.findIndex((item) => item.id === target.id);
-  if (from < 0 || to < 0 || from === to) return;
-  const direction = from < to ? 1 : -1;
-  recordNotebookOrderChange();
-  while (from !== to) {
-    analysisHistory.value = moveBlock(analysisHistory.value, draggedId, direction);
-    from += direction;
-  }
-}
-function endNotebookBlockDrag() {
-  dragOverNotebookBlockId.value = null;
-  const draggedId = draggedNotebookBlockId.value;
-  if (!draggedId) return;
-  requestAnimationFrame(() => {
-    if (draggedNotebookBlockId.value === draggedId) draggedNotebookBlockId.value = null;
-    notebookDragOrderRecorded = false;
-  });
-}
-function rerunNotebookBlock(record = analysisResult.value) {
-  if (!record || record.fixed || analysisStatus.value === 'running') return;
-  openHistory(record);
-  runAnalysis({ targetRecordId: record.id });
-}
-function compareNotebookBlock(record = analysisResult.value) {
-  if (analysisStatus.value === 'running') return;
-  const snapshot = record?.inputSnapshot;
-  if (!record?.fixed || !record?.result || !snapshot || snapshot.schemaVersion !== 1
-    || !Array.isArray(snapshot.dataset?.variables) || !snapshot.dataset.variables.length
-    || !Array.isArray(snapshot.dataset?.rows)) {
-    analysisError.value = notebookCopy.value.compareUnavailable;
-    return;
-  }
-  openHistory(record);
-  const originalDataset = structuredClone(toRaw(snapshot.dataset));
-  const savedOptions = record.options || {};
-  restoreAnalysisOptions(analysisOptionRefs, toRaw(savedOptions));
-  section.value = record.section;
-  runAnalysis({
-    datasetOverride: originalDataset,
-    comparisonSourceId: record.id,
-    comparisonSourceRecord: record,
-    localeOverride: record.locale || locale.value,
-  });
-}
-function openComparisonSource(record = analysisResult.value) {
-  if (!record?.comparisonOf) return;
-  const source = analysisHistory.value.find((item) => item.id === record.comparisonOf);
-  if (source) openHistory(source);
-}
-function formatComparisonValue(value) {
-  if (value === undefined) return '∅';
-  if (value === null) return 'null';
-  if (typeof value === 'string') return value;
-  if (typeof value !== 'object') return String(value);
-  try {
-    const text = JSON.stringify(value);
-    return text.length > 240 ? text.slice(0, 237) + '…' : text;
-  } catch {
-    return '[unavailable]';
-  }
-}
-function openHistory(record) {
-  settleInterruptedNotebookExecution();
-  const currentRecord = analysisHistory.value.find((item) => item.id === record.id) || record;
-  analysisExecutionSequence += 1;
-  restoreAnalysisOptions(analysisOptionRefs, toRaw(currentRecord.options));
-  section.value = currentRecord.section;
-  analysisResult.value = currentRecord;
-  analysisError.value = '';
-  analysisStatus.value = 'done';
-  closeMobileNavigation(false);
-  closeNotebookPanel(false);
-  void nextTick(() => document.querySelector('#main-content h1')?.focus());
-  void drainNotebookRecalculationQueue();
-}
-function formatDate(value) {
-  return new Intl.DateTimeFormat(locale.value, { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value));
-}
-function downloadResults() {
-  if (!analysisResult.value) return;
-  const bundle = createAnalysisExport(analysisResult.value, dataset.value);
-  const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = `rstats-studio-${analysisResult.value.section}-reproducibility.json`;
-  document.body.append(anchor);
-  anchor.click();
-  anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[locale.value] ?? analysisResult.value.result.formatted ?? '');}
-function printResults(){window.print();}
+const {
+  runAnalysis, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
+  toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,
+  recordNotebookOrderChange, restoreNotebookOrder, undoNotebookOrder, redoNotebookOrder, moveNotebookBlock,
+  startNotebookBlockDrag, reorderNotebookBlockOnDragEnter, dropNotebookBlock, endNotebookBlockDrag,
+  rerunNotebookBlock, compareNotebookBlock, openComparisonSource, formatComparisonValue, openHistory,
+  formatDate, downloadResults, copyResults, printResults,
+} = useAnalysisRunner({
+  ...analysisOptionState, analysisError, analysisHistory, analysisResult, analysisStatus,
+  closeMobileNavigation, closeNotebookPanel, dataset, dragOverNotebookBlockId, draggedNotebookBlockId,
+  executionState, locale, notebookCopy, notebookOrderRedo, notebookOrderUndo,
+  numericColumnVariables, section, settleInterruptedNotebookExecution, t,
+});
 // Shared with the per-analysis settings forms (src/analyses/**/Form.vue).
 provide('analysisContext', {
   ...analysisOptionState,
