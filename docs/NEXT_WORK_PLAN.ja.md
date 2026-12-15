@@ -939,3 +939,6 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 
 - Forest plot／scatter等の独立点を入力順に線で結ばないよう修正。line/curve/history/mean/forecast/fitted/smooth/series/trend等のline系layer名のみpolyline化し、point・interval layerは独立markとして描画。
 - history layerのunit fixtureを追加。実装commit `9e5efd1`、test commit `9d13718`。CI/テスト未実行。
+
+
+- 追加修正：rStats.jsのregion layerがxmin/xmax/yのみを返す場合、区間中央をSVG上の表示アンカーとして使用して境界線を描画する。統計値やplot dataは変更しない。unit test追加。commits `5e40a39`, `731ccbc`。未検証。
