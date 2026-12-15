@@ -745,7 +745,7 @@
 /* Narrow screens: the header buttons wrap onto more rows, so the header takes its natural
    height and sticks to the top instead of a fixed 44px bar that overlapped the content. */
 @media(max-width:720px){
-  .app-frame-data .topbar,.app-frame-analysis .topbar{position:sticky;top:0;height:auto;min-height:44px;width:auto;margin:0 -13px;padding:6px 13px;flex-wrap:wrap}
+  .app-frame-data .topbar,.app-frame-analysis .topbar{position:sticky;top:0;height:auto;min-height:44px;width:auto;margin:0 -4px;padding:6px 8px;flex-wrap:wrap}
   .app-frame-data>.main-column,.app-frame-analysis>.main-column{padding-top:0}
 }
 
@@ -769,6 +769,17 @@
 
 /* Worksheet header: the filter row sticks below the title row; titles carry a mini distribution. */
 .worksheet-host thead tr:nth-child(2)>td{top:var(--worksheet-title-row-height,0px)}
-.worksheet-header-cell{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left}
+.worksheet-header-cell{display:flex;align-items:center;justify-content:center;gap:1em}
 .worksheet-header-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.worksheet-header-mini{flex:none;display:inline-flex;width:48px;height:32px}
+.worksheet-header-mini{flex:none;display:inline-flex;width:38.4px;height:25.6px}
+.worksheet-header-mini .column-mini-distribution,.variable-combobox-option .column-mini-distribution{width:38.4px;height:25.6px;flex-basis:38.4px}
+
+/* Without three panes (1180px and below) the data pane is not beside anything, so the expand
+   button has no use, and the content uses almost the full width. */
+@media(max-width:1180px){
+  .data-pane-expand{display:none}
+  .app-frame-data>.main-column,.app-frame-analysis>.main-column{padding-left:4px;padding-right:4px}
+}
+
+/* The variable picker is as wide as its content needs, not the whole form column. */
+.analysis-variable-picker .variable-combobox{width:min(100%,24rem)}

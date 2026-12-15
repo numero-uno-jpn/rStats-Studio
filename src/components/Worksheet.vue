@@ -48,7 +48,7 @@ function configData() {
           type: numeric ? 'numeric' : 'text',
           title: v.name,
           // Columns with a header mini distribution get room for its 48px box.
-          width: Math.max(112, Math.min(220, v.name.length * 12 + 64)) + (distributionKind(v) ? 56 : 0),
+          width: Math.max(112, Math.min(220, v.name.length * 12 + 64)) + (distributionKind(v) ? 46 : 0),
           ...(renderTemporal ? {
             render: (cell, value) => renderTemporalCell(cell, value, temporalType, props.locale),
           } : {}),
