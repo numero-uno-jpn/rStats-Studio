@@ -3020,3 +3020,11 @@ Latest implementation commit: `3796d89149aacaf634db8cc55236b68af75fb203` (before
 
 
 - Region-layer correction: supports rStats.js rows with xmin/xmax/y and no explicit x by using the interval midpoint solely as an SVG display anchor. Added test coverage for the bounds mark. Commits `5e40a39` and `731ccbc`; tests remain unexecuted.
+
+
+## Continuation checkpoint — 2026-12-15 (multi-plot report snapshots)
+
+- Report Builder snapshots now capture all top-level result members with rStats.js plot-data layers and nested EMM plot/interaction layers. Legacy single plotData snapshots remain supported.
+- HTML export renders each saved plot independently as SVG, preserving separate coordinate systems (e.g. forest vs funnel) instead of combining them into one chart. Unsupported plot shapes produce a localized note; other compatible plots still render.
+- Added unit coverage for multiple independent figures and partial unsupported-shape handling. Commits: `57fdf6b`, `1ecfdf9`, `81939c2`, `7c37f64`, `7be0c6f`.
+- Validation remains pending: no local test/build/Playwright/CI execution. Check report snapshot size/serialization and run targeted tests before considering this milestone verified.
