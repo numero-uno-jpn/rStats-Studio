@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, r
 import Worksheet from './components/Worksheet.vue';
 import ColumnMiniDistribution from './components/ColumnMiniDistribution.vue';
 import ColumnOverviewItem from './components/ColumnOverviewItem.vue';
+import AnalysisVariablePicker from './components/AnalysisVariablePicker.vue';
 const ApiWorkbench = defineAsyncComponent(() => import('./components/ApiWorkbench.vue'));
 import ChartBuilder from './components/ChartBuilder.vue';
 import MultivariateResults from './components/MultivariateResults.vue';
@@ -4507,27 +4508,27 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       </aside>
       <aside class="options-card">
         <div class="card-title"><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div>
-        <div v-if="section==='descriptives'" class="form-field"><label for="analysis-variable">{{ t('variable') }}</label><select id="analysis-variable" v-model="analysisVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+        <div v-if="section==='descriptives'" class="form-field"><label for="analysis-variable">{{ t('variable') }}</label><AnalysisVariablePicker id="analysis-variable" v-model="analysisVariable" :variables="numericVariables" :dataset="dataset" :locale="locale" /></div>
         <template v-else-if="section==='ttests'">
           <div class="form-field"><label for="ttest-mode">{{ t('ttestMode') }}</label><select id="ttest-mode" v-model="ttestMode"><option value="independent">{{ t('ttestIndependent') }}</option><option value="oneSample">{{ t('ttestOneSample') }}</option><option value="paired">{{ t('ttestPaired') }}</option></select></div>
-          <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-          <div v-if="ttestMode==='independent'" class="form-field"><label for="group-variable">{{ t('group') }}</label><select id="group-variable" v-model="groupVariable"><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-          <div v-if="ttestMode==='paired'" class="form-field"><label for="paired-variable">{{ t('pairedWith') }}</label><select id="paired-variable" v-model="pairedVariable"><option value="">{{ t('selectVariable') }}</option><option v-for="v in numericVariables.filter(item => item.id !== outcomeVariable)" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><AnalysisVariablePicker id="outcome-variable" v-model="outcomeVariable" :variables="numericVariables" :dataset="dataset" :locale="locale" /></div>
+          <div v-if="ttestMode==='independent'" class="form-field"><label for="group-variable">{{ t('group') }}</label><AnalysisVariablePicker id="group-variable" v-model="groupVariable" :variables="categoricalVariables" :dataset="dataset" :locale="locale" /></div>
+          <div v-if="ttestMode==='paired'" class="form-field"><label for="paired-variable">{{ t('pairedWith') }}</label><AnalysisVariablePicker id="paired-variable" v-model="pairedVariable" :variables="numericVariables.filter(item => item.id !== outcomeVariable)" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-label="t('selectVariable')" /></div>
           <div v-if="ttestMode==='independent'" class="form-field"><label for="method">{{ t('method') }}</label><select id="method" v-model="method"><option value="welch">{{ t('welch') }}</option><option value="student">{{ t('student') }}</option></select></div>
           <div class="form-field"><label for="ttest-mu">{{ t(ttestMode==='oneSample' ? 'ttestNullMean' : 'ttestNullDifference') }}</label><input id="ttest-mu" type="number" step="any" v-model.number="ttestMu"></div>
           <div class="form-field"><label for="ttest-alternative">{{ t('ttestAlternative') }}</label><select id="ttest-alternative" v-model="ttestAlternative"><option value="two.sided">{{ t('ttestTwoSided') }}</option><option value="less">{{ t('ttestLess') }}</option><option value="greater">{{ t('ttestGreater') }}</option></select></div>
           <div class="form-field"><label for="ttest-confidence">{{ t('confidenceLevel') }}</label><input id="ttest-confidence" type="number" min="0.5" max="0.9999" step="0.01" v-model.number="ttestConfidence"></div>
         </template>
         <template v-else-if="section==='anova'">
-          <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-          <div class="form-field"><label for="group-variable">{{ t('group') }}</label><select id="group-variable" v-model="groupVariable"><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><AnalysisVariablePicker id="outcome-variable" v-model="outcomeVariable" :variables="numericVariables" :dataset="dataset" :locale="locale" /></div>
+          <div class="form-field"><label for="group-variable">{{ t('group') }}</label><AnalysisVariablePicker id="group-variable" v-model="groupVariable" :variables="categoricalVariables" :dataset="dataset" :locale="locale" /></div>
           <div class="form-field"><label for="anova-variance">{{ t('anovaVarianceMethod') }}</label><select id="anova-variance" v-model="anovaVarEqual"><option :value="false">{{ t('anovaWelch') }}</option><option :value="true">{{ t('anovaClassical') }}</option></select></div>
           <div class="form-field"><label for="anova-posthoc">{{ t('anovaPostHoc') }}</label><select id="anova-posthoc" v-model="anovaPostHoc"><option value="games-howell">{{ t('anovaGamesHowell') }}</option><option value="tukey" :disabled="!anovaVarEqual">{{ t('anovaTukey') }}</option><option value="none">{{ t('none') }}</option></select></div>
           <p class="field-hint">{{ t(anovaVarEqual ? 'anovaClassicalHint' : 'anovaWelchHint') }}</p>
         </template>
         <template v-else-if="section==='nonparametric'">
-          <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
-          <div class="form-field"><label for="group-variable">{{ t('group') }}</label><select id="group-variable" v-model="groupVariable"><option v-for="v in categoricalVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><AnalysisVariablePicker id="outcome-variable" v-model="outcomeVariable" :variables="numericVariables" :dataset="dataset" :locale="locale" /></div>
+          <div class="form-field"><label for="group-variable">{{ t('group') }}</label><AnalysisVariablePicker id="group-variable" v-model="groupVariable" :variables="categoricalVariables" :dataset="dataset" :locale="locale" /></div>
           <template v-if="nonparametricGroupCount===2">
             <div class="form-field"><label for="nonparametric-alternative">{{ t('ttestAlternative') }}</label><select id="nonparametric-alternative" v-model="nonparametricAlternative"><option value="two.sided">{{ t('ttestTwoSided') }}</option><option value="less">{{ t('ttestLess') }}</option><option value="greater">{{ t('ttestGreater') }}</option></select></div>
             <div class="form-field"><label for="nonparametric-mu">{{ t('ttestNullDifference') }}</label><input id="nonparametric-mu" v-model.number="nonparametricMu" type="number" step="any"></div>
@@ -4548,7 +4549,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           </template>
         </template>
         <template v-else-if="section==='frequencies'">
-          <div class="form-field"><label for="frequency-variable">{{ t('variable') }}</label><select id="frequency-variable" v-model="frequencyVariable"><option v-for="v in dataset.variables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="frequency-variable">{{ t('variable') }}</label><AnalysisVariablePicker id="frequency-variable" v-model="frequencyVariable" :variables="dataset.variables" :dataset="dataset" :locale="locale" /></div>
         </template>
         <template v-else-if="section==='stationarity'">
           <div class="form-field"><label for="station-value-variable">{{ t('etsSeriesVariable') }}</label><select id="station-value-variable" v-model="stationValueVariable"><option value="" disabled>{{ t('variable') }}</option><option v-for="v in numericColumnVariables.filter(v => v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
@@ -5256,7 +5257,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           </details>
         </template>
         <template v-else-if="section==='correlation'">
-          <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><AnalysisVariablePicker id="outcome-variable" v-model="outcomeVariable" :variables="numericVariables" :dataset="dataset" :locale="locale" /></div>
           <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="correlation-method">{{ t('correlationMethod') }}</label><select id="correlation-method" v-model="correlationMethod"><option value="pearson">{{ t('correlationPearson') }}</option><option value="spearman">{{ t('correlationSpearman') }}</option><option value="kendall">{{ t('correlationKendall') }}</option></select></div>
           <div class="form-field"><label for="correlation-alternative">{{ t('ttestAlternative') }}</label><select id="correlation-alternative" v-model="correlationAlternative"><option value="two.sided">{{ t('ttestTwoSided') }}</option><option value="less">{{ t('ttestLess') }}</option><option value="greater">{{ t('ttestGreater') }}</option></select></div>
@@ -5291,7 +5292,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
             <p class="form-hint">{{ t('ordinalHint') }}</p>
           </template>
           <template v-else>
-          <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><select id="outcome-variable" v-model="outcomeVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
+          <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><AnalysisVariablePicker id="outcome-variable" v-model="outcomeVariable" :variables="numericVariables" :dataset="dataset" :locale="locale" /></div>
           <div class="form-field"><label for="predictor-variable">{{ t('predictor') }}</label><select id="predictor-variable" v-model="predictorVariable"><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>
           <div class="form-field"><label for="regression-confidence">{{ t('regressionConfidence') }}</label><input id="regression-confidence" v-model.number="regressionConfidence" type="number" min="0.001" max="0.999" step="any"></div>
           <div class="form-field"><label for="regression-weights">{{ t('regressionWeights') }}</label><select id="regression-weights" v-model="regressionWeights"><option value="">{{ t('none') }}</option><option v-for="v in numericVariables" :key="v.id" :value="v.id">{{ v.label || v.name }}</option></select></div>
