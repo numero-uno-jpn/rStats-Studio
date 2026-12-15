@@ -48,7 +48,7 @@ test('print-ready report HTML includes selected sections, options, comments and 
   assert.match(html, /1.44.0/);
   assert.match(html, /\@media print/);
   assert.doesNotMatch(html, /Must not appear/);
-  assert.match(html, /plot remains available in the project Notebook/i);
+  assert.match(html, /Plot data is preserved in the report snapshot/i);
 });
 
 test('report HTML uses the requested localized saved result output', () => {
