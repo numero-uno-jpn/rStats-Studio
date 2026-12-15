@@ -13,12 +13,12 @@ import { createSampleDataset } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv, serializeTsv } from './data/csv.js';
 import { validateDataset } from './data/validation.js';
-import { toAnalysisData } from './services/analysisData.js';
 import { STUDIO_VERSION } from './services/rstats.js';
 import { createProjectSnapshot, parseProjectSnapshot } from './services/project-file.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 import { normalizeNotebookBlocksOnLoad } from './services/notebook.js';
 import { useAnalysisOptions } from './composables/useAnalysisOptions.js';
+import { useAnalysisChoices } from './composables/useAnalysisChoices.js';
 import { useColumnSummary } from './composables/useColumnSummary.js';
 import { useDataImport } from './composables/useDataImport.js';
 import { useDatasetEditing } from './composables/useDatasetEditing.js';
@@ -118,6 +118,14 @@ const {
   nonparametricNemenyiDist, analysisOptionRefs, analysisSpecRevision, forecastCompareDefaultMethods,
   forecastCompareAvailableMethods, etsModelChoices, networkTreatments, glmLinkChoicesByFamily, glmLinkChoices,
 } = analysisOptionState;
+const {
+  numericVariables, cumincStatusLevels, numericColumnVariables, categoricalVariables,
+  regressionFactorVariables, coxProfileFormulaSupported, coxProfileVariables, coxProfileLevels,
+  addCoxSurvivalProfile, removeCoxSurvivalProfile, nonparametricGroupCount, applyDatasetDefaults, formulaAlias,
+  buildGlmFormula, buildCoxFormula,
+} = useAnalysisChoices({
+  ...analysisOptionState, dataset, locale, selectedVariableId,
+});
 const reportDrafts = ref([]);
 const reportBuilderOpen = ref(false);
 const paneSizes = ref({ left: 360, right: 310 });
@@ -196,47 +204,6 @@ const selectedVariableValues = computed(() => {
   if (!selectedVariable.value) return [];
   const rows = selectedRowRange.value ? dataset.value.rows.slice(selectedRowRange.value.startRow, selectedRowRange.value.endRow + 1) : dataset.value.rows;
   return rows.map((row) => row[selectedVariable.value.name]);
-});
-const numericVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous'));
-const cumincStatusLevels = computed(() => {
-  const status = dataset.value.variables.find((variable) => variable.id === cumincStatusVariable.value);
-  if (!status) return [];
-  return [...new Set(dataset.value.rows.map((row) => row[status.name]).filter((value) => value !== null && value !== undefined && value !== '' && !(typeof value === 'number' && Number.isNaN(value))).map((value) => String(value)))];
-});
-watch(cumincStatusLevels, (levels) => {
-  if (!levels.includes(String(cumincCencode.value))) cumincCencode.value = levels.includes('0') ? '0' : (levels[0] || '');
-}, { immediate: true });
-const numericColumnVariables = computed(() => dataset.value.variables.filter((v) => ['number', 'integer'].includes(v.type)));
-const categoricalVariables = computed(() => dataset.value.variables.filter((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type))));
-const regressionFactorVariables = computed(() => categoricalVariables.value);
-const coxProfileFormulaSupported = computed(() => !/\b(?:strata|cluster|offset)\s*\(/i.test(coxFormula.value) && !/\bSurv\s*\([^)]*,[^)]*,/.test(coxFormula.value));
-const coxProfileVariables = computed(() => {
-  const formula = coxFormula.value || '';
-  const response = formula.match(/\bSurv\s*\(\s*(v\d+)\s*,\s*(v\d+)/i);
-  const responseNames = new Set(response ? [response[1], response[2]] : []);
-  const referenced = new Set([...formula.matchAll(/\bv\d+\b/g)].map((match) => match[0]));
-  const factorTerms = new Set([...formula.matchAll(/\bfactor\s*\(\s*(v\d+)\s*\)/gi)].map((match) => match[1]));
-  return dataset.value.variables.map((variable, index) => {
-    const formulaName = 'v' + (index + 1);
-    const isCategorical = categoricalVariables.value.some((candidate) => candidate.id === variable.id) || ['factor', 'text'].includes(variable.type) || factorTerms.has(formulaName);
-    return { ...variable, formulaName, profileKind: isCategorical ? 'categorical' : 'numeric' };
-  }).filter((variable) => referenced.has(variable.formulaName) && !responseNames.has(variable.formulaName));
-});
-function coxProfileLevels(variable) {
-  return [...new Set(dataset.value.rows.map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '').map((value) => String(value)))];
-}
-function addCoxSurvivalProfile() {
-  const index = coxSurvivalProfiles.value.length + 1;
-  const values = Object.fromEntries(coxProfileVariables.value.map((variable) => [variable.id, '']));
-  coxSurvivalProfiles.value.push({ id: 'profile-' + Date.now() + '-' + index, label: createTranslator(locale.value)('coxProfile') + ' ' + index, values });
-}
-function removeCoxSurvivalProfile(index) {
-  coxSurvivalProfiles.value.splice(index, 1);
-}
-const nonparametricGroupCount = computed(() => {
-  const variable = dataset.value.variables.find((v) => v.id === groupVariable.value);
-  if (!variable) return 0;
-  return new Set(dataset.value.rows.map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '')).size;
 });
 const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
 const provenanceLabels = computed(() => ({
@@ -510,59 +477,6 @@ function exportCsv() { downloadDelimitedData(serializeCsv(dataset.value, { inclu
 function exportTsv() { downloadDelimitedData(serializeTsv(dataset.value, { includeRowNames: includeSourceRowNames.value }), 'rstats-studio-data.tsv', 'text/tab-separated-values'); }
 
 
-function applyDatasetDefaults(imported) {
-  const numeric = imported.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous');
-  const categorical = imported.variables.find((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type)));
-  selectedVariableId.value = imported.variables[0]?.id ?? null;
-  analysisVariable.value = numeric[0]?.id ?? '';
-  multivariateVariables.value = numeric.slice(0, Math.min(4, numeric.length)).map((variable) => variable.id);
-  multivariateKmeansX.value = numeric[0]?.id ?? '';
-  multivariateKmeansY.value = numeric[1]?.id ?? numeric[0]?.id ?? '';
-  multivariateResponses.value = numeric.slice(0, 2).map((variable) => variable.id);
-  const predictorDefaults = imported.variables.filter((variable) => !numeric.some((item) => item.id === variable.id) && variable.role !== 'id');
-  multivariatePredictors.value = predictorDefaults.slice(0, 1).map((variable) => variable.id);
-  outcomeVariable.value = numeric[0]?.id ?? '';
-  predictorVariable.value = numeric[1]?.id ?? numeric[0]?.id ?? '';
-  groupVariable.value = categorical?.id ?? '';
-  const ordinalResponse = imported.variables.find((v) => v.role === 'ordinal' && v.id !== undefined) ?? categorical;
-  ordinalResponseVariable.value = ordinalResponse?.id ?? '';
-  const ordinalPredictors = numeric.filter((v) => v.id !== ordinalResponseVariable.value);
-  const ordinalFallbackPredictors = imported.variables.filter((v) => v.id !== ordinalResponseVariable.value && v.role !== 'id');
-  ordinalPredictorVariables.value = (ordinalPredictors.length ? ordinalPredictors : ordinalFallbackPredictors).slice(0, 2).map((v) => v.id);
-  ordinalPlotVariable.value = ordinalPredictorVariables.value[0] ?? '';
-  ordinalWeights.value = '';
-  ordinalOffset.value = '';
-  ordinalStart.value = '';
-  ordinalContrasts.value = '{}';
-  ordinalLevels.value = '{}';
-  ordinalFormula.value = '';
-  ordinalPlotFrom.value = '';
-  ordinalPlotTo.value = '';
-  ordinalPlotAt.value = '{}';
-  frequencyVariable.value = categorical?.id ?? imported.variables[0]?.id ?? '';
-  const metaEffect = numeric.find((v) => /effect|estimate|log.?or|log.?hr|^TE$|^yi$/i.test(v.name));
-  metaEffectVariable.value = metaEffect?.id ?? '';
-  metaSeVariable.value = numeric.find((v) => v.id !== metaEffectVariable.value && /(^|_)se$|^sei$|standard.?error|seTE/i.test(v.name))?.id ?? '';
-  metaStudyVariable.value = imported.variables.find((v) => v.id !== metaEffectVariable.value && v.id !== metaSeVariable.value && (v.role === 'nominal' || v.role === 'ordinal' || ['factor', 'text'].includes(v.type)))?.id ?? '';
-  networkTreatment1Variable.value = imported.variables.find((v) => /treatment.?1|treat.?1/i.test(v.name))?.id ?? '';
-  networkTreatment2Variable.value = imported.variables.find((v) => /treatment.?2|treat.?2/i.test(v.name))?.id ?? '';
-  networkReferenceGroup.value = networkTreatments.value[0] ?? '';
-  const glmResponse = numeric.find((v) => /score|outcome|response/i.test(v.name)) ?? numeric[1] ?? numeric[0];
-  glmResponseVariable.value = glmResponse?.id ?? '';
-  glmPredictorVariables.value = numeric.filter((v) => v.id !== glmResponseVariable.value).slice(0, 1).map((v) => v.id);
-  buildGlmFormula();
-  const timeVariable = numeric.find((v) => /time|follow.?up|duration/i.test(v.name)) ?? numeric[0];
-  survivalTimeVariable.value = timeVariable?.id ?? '';
-  const status = imported.variables.find((v) => ['number', 'integer'].includes(v.type) && /event|status/i.test(v.name))
-    ?? imported.variables.find((v) => ['number', 'integer'].includes(v.type) && !['continuous', 'id'].includes(v.role));
-  survivalStatusVariable.value = status?.id ?? '';
-  survivalGroupVariable.value = categorical?.id ?? '';
-  coxTimeVariable.value = timeVariable?.id ?? '';
-  coxStatusVariable.value = status?.id ?? '';
-  coxPredictorVariables.value = numeric.filter((v) => v.id !== coxTimeVariable.value && v.id !== coxStatusVariable.value).slice(0, 1).map((v) => v.id);
-  coxStrataVariable.value = categorical?.id ?? '';
-  buildCoxFormula();
-}
 function saveLocal() {
   const errors = validateDataset(dataset.value);
   if (errors.length) { window.alert(t('datasetInvalid')); return; }
@@ -674,10 +588,6 @@ function loadLocal() {
     // Keep the stored file intact: a newer schema may become readable after an app upgrade.
   }
 }
-function formulaAlias(variable) {
-  const index = dataset.value.variables.findIndex((item) => item.id === variable.id);
-  return 'v' + (index + 1);
-}
 const {
   loadNetworkMetaExample, loadMetaRegressionExample, loadMetaSubgroupExample, loadPublicationBiasExample,
   loadMetaInfluenceExample, applyStationarityToArima, loadStationarityExample, loadDecompositionExample,
@@ -688,29 +598,6 @@ const {
   ...analysisOptionState, analysisError, analysisResult, analysisStatus, applyDatasetDefaults,
   commitDatasetChange, dataset, section,
 });
-function buildGlmFormula() {
-  const response = dataset.value.variables.find((v) => v.id === glmResponseVariable.value);
-  if (!response) return;
-  const { keyFor } = toAnalysisData(dataset.value);
-  const terms = glmPredictorVariables.value
-    .filter((id) => id !== response.id)
-    .map((id) => {
-      const variable = dataset.value.variables.find((v) => v.id === id);
-      if (!variable) return null;
-      const alias = keyFor(variable.id);
-      return ['factor', 'text'].includes(variable.type) || ['nominal', 'ordinal'].includes(variable.role) ? 'factor(' + alias + ')' : alias;
-    }).filter(Boolean);
-  glmFormula.value = keyFor(response.id) + ' ~ ' + (terms.length ? terms.join(' + ') : '1');
-}
-function buildCoxFormula() {
-  const time = dataset.value.variables.find((v) => v.id === coxTimeVariable.value);
-  const status = dataset.value.variables.find((v) => v.id === coxStatusVariable.value);
-  if (!time || !status) return;
-  const terms = coxPredictorVariables.value.map((id) => dataset.value.variables.find((v) => v.id === id)).filter((v) => v && v.id !== coxStrataVariable.value).map(formulaAlias);
-  const strata = dataset.value.variables.find((v) => v.id === coxStrataVariable.value);
-  if (strata) terms.push('strata(' + formulaAlias(strata) + ')');
-  coxFormula.value = 'Surv(' + formulaAlias(time) + ', ' + formulaAlias(status) + ') ~ ' + (terms.length ? terms.join(' + ') : '1');
-}
 function formatNumber(value) {
   return value===null||value===undefined||!Number.isFinite(value)?'—':new Intl.NumberFormat(locale.value,{maximumFractionDigits:4}).format(value);
 }
