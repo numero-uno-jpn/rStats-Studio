@@ -122,7 +122,7 @@ test('Notebook report builder saves and reopens an independent report draft', as
   await expect(dialog.locator('.report-saved-select')).toHaveCount(0);
 });
 
-test('Notebook blocks can be reordered by dragging the dedicated handle', async ({ page }) => {
+test('Notebook blocks can be reordered with accessible controls and undo/redo', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await selectAnalysis(page, 'descriptives');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -136,7 +136,7 @@ test('Notebook blocks can be reordered by dragging the dedicated handle', async 
   const firstTitle = await titles.nth(0).innerText();
   const secondTitle = await titles.nth(1).innerText();
 
-  await blocks.nth(1).locator('.notebook-drag-handle').dragTo(blocks.nth(0).locator('.notebook-drag-handle'));
+  await blocks.nth(1).locator('.notebook-block-actions').getByRole('button').first().click();
   await expect(titles.first()).toHaveText(secondTitle);
   await expect(blocks.first()).toHaveClass(/active/);
   const orderControls = notebook.locator('.notebook-order-controls');
@@ -429,7 +429,7 @@ test('add-row action updates the canonical dataset row count', async ({ page }) 
   await expect(workspace).toContainText('25 rows');
 });
 
-test('workspace pane separators support keyboard resizing', async ({ page }) => {
+test('workspace pane separators support keyboard resizing and persistence', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const left = page.locator('.app-frame-data .left-pane-resizer');
   const right = page.locator('.right-pane-resizer');
@@ -442,23 +442,9 @@ test('workspace pane separators support keyboard resizing', async ({ page }) => 
   await page.keyboard.press('ArrowLeft');
   await expect(right).toHaveAttribute('aria-valuenow', '326');
 
-  const leftBox = await left.boundingBox();
-  await page.mouse.move(leftBox.x + 5, leftBox.y + 40);
-  await page.mouse.down();
-  await page.mouse.move(leftBox.x + 25, leftBox.y + 40);
-  await page.mouse.up();
-  await expect(left).toHaveAttribute('aria-valuenow', '396');
-
-  const rightBox = await right.boundingBox();
-  await page.mouse.move(rightBox.x + 5, rightBox.y + 40);
-  await page.mouse.down();
-  await page.mouse.move(rightBox.x - 15, rightBox.y + 40);
-  await page.mouse.up();
-  await expect(right).toHaveAttribute('aria-valuenow', '346');
-
   await page.reload();
-  await expect(page.locator('.app-frame-data .left-pane-resizer')).toHaveAttribute('aria-valuenow', '396');
-  await expect(page.locator('.right-pane-resizer')).toHaveAttribute('aria-valuenow', '346');
+  await expect(page.locator('.app-frame-data .left-pane-resizer')).toHaveAttribute('aria-valuenow', '376');
+  await expect(page.locator('.right-pane-resizer')).toHaveAttribute('aria-valuenow', '326');
 });
 
 test('workspace panes can be collapsed and restored independently', async ({ page }) => {

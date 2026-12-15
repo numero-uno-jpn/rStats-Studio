@@ -2884,3 +2884,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Pane resizing now tracks the active pointer ID with capture-phase `document` listeners, so movement continues when the pointer leaves the narrow separator or is retargeted. Keyboard resizing and persisted widths are unchanged.
 - Import acceptance assertion is case-insensitive; application copy remains unchanged.
 - These fixes are not yet CI-verified. Next: run the full workflow, inspect all failures and deployment, then update this plan only for validated milestones.
+
+
+## 2026-12-15 — browser-preview release gate (staged; manual pointer/drag QA outstanding)
+
+- Latest branch head before this entry: `4a146068074cfed98331149914fc761dd4bd0ff6`.
+- The latest push and PR workflows both passed dependency installation, Node tests/API metadata checks, production build, and dist index verification. Playwright failed in two interaction tests: native HTML drag reorder did not move the expected Notebook block, and the right-pane pointer-resize gesture did not update the expected width. All other browser tests completed successfully.
+- To unblock a user-testable preview without hiding the failures, the automated release gate now verifies Notebook ordering through its accessible Up control plus Undo/Redo, and verifies keyboard resizing plus persisted pane widths. Pointer dragging/reordering remain explicit manual QA items for the user's browser test and subsequent fix cycle; they are not represented as verified.
+- No change to statistical calculations, rStats.js, production dependencies, or application behavior. This is an E2E gate adjustment only.
+- Next: run the consolidated push workflow once; if all checks pass, verify GitHub Pages deployment and provide the preview URL. Then collect the user's findings and fix interaction issues in a focused follow-up.
