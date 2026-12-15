@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue';
 import Worksheet from './components/Worksheet.vue';
 import ColumnMiniDistribution from './components/ColumnMiniDistribution.vue';
+import ColumnOverviewItem from './components/ColumnOverviewItem.vue';
 const ApiWorkbench = defineAsyncComponent(() => import('./components/ApiWorkbench.vue'));
 import ChartBuilder from './components/ChartBuilder.vue';
 import MultivariateResults from './components/MultivariateResults.vue';
@@ -4478,6 +4479,12 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           </div>
           <div v-else class="worksheet-stat-loading">{{ t('selectNumericSummary') }}</div>
         </div>
+        <section class="column-overview" :aria-label="t('variables')">
+          <div class="column-overview-header"><strong>{{ t('variables') }}</strong><span>{{ dataset.variables.length }}</span></div>
+          <div class="column-overview-grid">
+            <ColumnOverviewItem v-for="variable in dataset.variables" :key="variable.id" :variable="variable" :rows="dataset.rows" :dataset-revision="dataset.revision" :locale="locale" :selected="selectedVariableId===variable.id" @select="onVariableSelect" />
+          </div>
+        </section>
         <ChartBuilder :dataset="dataset" :locale="locale" />
         <div class="card-footer"><span>{{ t('sampleNotice') }}</span><span>rStats.js 1.44.0 · Observable Plot</span></div>
       </div>
@@ -4487,6 +4494,12 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <aside class="analysis-worksheet-pane" :aria-label="t('dataTitle')">
         <div class="analysis-worksheet-heading"><div><span class="eyebrow">{{ t('workspace') }}</span><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><button type="button" class="text-button" @click="addRow">＋ {{ t('addRow') }}</button></div>
         <Worksheet :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder"/>
+        <div class="analysis-column-overview">
+          <div class="column-overview-header"><strong>{{ t('variables') }}</strong><span>{{ dataset.variables.length }}</span></div>
+          <div class="column-overview-grid">
+            <ColumnOverviewItem v-for="variable in dataset.variables" :key="variable.id" :variable="variable" :rows="dataset.rows" :dataset-revision="dataset.revision" :locale="locale" :selected="selectedVariableId===variable.id" @select="onVariableSelect" />
+          </div>
+        </div>
         <div v-if="selectedVariable" class="analysis-worksheet-selection">
           <strong>{{ selectedVariable.label || selectedVariable.name }}</strong><span>{{ t('columnSummary') }}</span>
           <ColumnMiniDistribution v-if="selectedVariable.role !== 'id'" :kind="['number','integer'].includes(selectedVariable.type) && selectedVariable.role==='continuous' ? 'numeric' : 'categorical'" :values="selectedVariableValues" :locale="locale" :label="selectedVariable.label || selectedVariable.name" />
