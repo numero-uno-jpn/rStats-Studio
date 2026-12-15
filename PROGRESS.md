@@ -2872,3 +2872,6 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 
 - Snapshot-size refinement: when layer-based plots are collected into the new plots array, the legacy single plotData field is set to null instead of duplicating the same payload. Legacy snapshots without plots remain readable through the existing plotData fallback. Commit: `f520d8f`.
+
+
+- CI status check for report snapshot implementation head `f520d8f`: push run `49444479955` was cancelled before the build job setup; PR run `49444488796` completed checkout/setup-node but was cancelled during `npm install`. Node tests, API metadata check, build, Playwright, and Pages steps did not execute. This is not a pass or a code failure diagnosis. Do not retry until the reason/quota situation is understood and a consolidated run is justified.
