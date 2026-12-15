@@ -1,5 +1,5 @@
 <script setup>
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, toRaw, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import Worksheet from './components/Worksheet.vue';
 import ColumnMiniDistribution from './components/ColumnMiniDistribution.vue';
 import ColumnOverviewItem from './components/ColumnOverviewItem.vue';
@@ -11,13 +11,10 @@ const ApiWorkbench = defineAsyncComponent(() => import('./components/ApiWorkbenc
 import ChartBuilder from './components/ChartBuilder.vue';
 import { createSampleDataset } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
-import { serializeCsv, serializeTsv } from './data/csv.js';
-import { validateDataset } from './data/validation.js';
-import { STUDIO_VERSION } from './services/rstats.js';
-import { createProjectSnapshot, parseProjectSnapshot } from './services/project-file.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 import { normalizeNotebookBlocksOnLoad } from './services/notebook.js';
 import { useAnalysisOptions } from './composables/useAnalysisOptions.js';
+import { useProjectFiles } from './composables/useProjectFiles.js';
 import { useAnalysisChoices } from './composables/useAnalysisChoices.js';
 import { useColumnSummary } from './composables/useColumnSummary.js';
 import { useDataImport } from './composables/useDataImport.js';
@@ -25,10 +22,8 @@ import { useDatasetEditing } from './composables/useDatasetEditing.js';
 import { useAnalysisNotebook } from './composables/useAnalysisNotebook.js';
 import { useExampleLoaders } from './composables/useExampleLoaders.js';
 import { analysisForms } from './analyses/forms.js';
-import { appendDatasetAuditEntry, createDatasetAuditEntry } from './services/dataset-audit.js';
 
 const dataset = ref(createSampleDataset());
-const includeSourceRowNames = ref(false);
 const exportRowNamesLabel = computed(() => ({ en:'Include source row names', ja:'元の行名を含める', zh:'包含源行名', ko:'원본 행 이름 포함', es:'Incluir nombres de fila originales', de:'Ursprüngliche Zeilennamen einschließen', fr:'Inclure les noms de lignes d’origine', 'pt-BR':'Incluir nomes originais das linhas' }[locale.value] || 'Include source row names'));
 const skipToMainLabel = computed(() => ({ en:'Skip to main content', ja:'メインコンテンツへスキップ', zh:'跳至主要内容', ko:'주요 콘텐츠로 건너뛰기', es:'Saltar al contenido principal', de:'Zum Hauptinhalt springen', fr:'Aller au contenu principal', 'pt-BR':'Pular para o conteúdo principal' }[locale.value] || 'Skip to main content'));
 const locale = ref(readLocale());
@@ -126,7 +121,6 @@ const {
 } = useAnalysisChoices({
   ...analysisOptionState, dataset, locale, selectedVariableId,
 });
-const reportDrafts = ref([]);
 const reportBuilderOpen = ref(false);
 const paneSizes = ref({ left: 360, right: 310 });
 const dataPaneExpanded = ref(false);
@@ -319,6 +313,13 @@ const {
   t, worksheetRef,
 });
 const {
+  includeSourceRowNames, reportDrafts, downloadDelimitedData, exportCsv, exportTsv, saveLocal,
+  saveReportDrafts, downloadProject, importProjectFile, loadLocal,
+} = useProjectFiles({
+  analysisError, analysisHistory, analysisResult, analysisStatus, applyDatasetDefaults, dataset, datasetAudit,
+  datasetHistory, enqueueNotebookRecalculations, locale, refreshSelectedSummary, setLocale, t,
+});
+const {
   pendingDataset, pendingImportFile, importOptionsJson, appliedImportOptionsJson, importSettingsError,
   importSettingsBusy, importOptionsDirty, importReaderLabels, parsedImportOptions, importFileExtension,
   importDelimiter, importEncoding, importRowNames, importDateMode, importUserNa, importDataFile,
@@ -462,36 +463,8 @@ function handleGlobalKeydown(event) {
   handleDatasetHistoryShortcut(event);
 }
 function onVariableSelect(id) { selectedVariableId.value = id; }
-function downloadDelimitedData(lines, filename, mimeType) {
-  const blob = new Blob(['\ufeff', lines.join('\r\n')], { type: mimeType + ';charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.append(anchor);
-  anchor.click();
-  anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-function exportCsv() { downloadDelimitedData(serializeCsv(dataset.value, { includeRowNames: includeSourceRowNames.value }), 'rstats-studio-data.csv', 'text/csv'); }
-function exportTsv() { downloadDelimitedData(serializeTsv(dataset.value, { includeRowNames: includeSourceRowNames.value }), 'rstats-studio-data.tsv', 'text/tab-separated-values'); }
 
 
-function saveLocal() {
-  const errors = validateDataset(dataset.value);
-  if (errors.length) { window.alert(t('datasetInvalid')); return; }
-  try {
-    const project = createProjectSnapshot(dataset.value, analysisHistory.value, { locale: locale.value, studioVersion: STUDIO_VERSION, datasetHistory: datasetHistory.value, datasetAudit: datasetAudit.value, reports: reportDrafts.value });
-    localStorage.setItem('rStatsStudioProject', JSON.stringify(project));
-    window.alert(t('saved'));
-  } catch {
-    window.alert('Local storage is full or unavailable.');
-  }
-}
-function saveReportDrafts(next) {
-  reportDrafts.value = next;
-  saveLocal();
-}
 let paneDrag = null;
 function applyPaneSize(side, value) {
   const limits = side === 'left' ? [280, 520] : [260, 460];
@@ -525,68 +498,6 @@ function resizePaneWithKeyboard(side, event) {
   event.preventDefault();
   const delta = event.key === 'ArrowRight' ? 16 : -16;
   applyPaneSize(side, paneSizes.value[side] + (side === 'left' ? delta : -delta));
-}
-function downloadProject() {
-  const errors = validateDataset(dataset.value);
-  if (errors.length) { window.alert(t('datasetInvalid')); return; }
-  const project = createProjectSnapshot(dataset.value, analysisHistory.value, { locale: locale.value, studioVersion: STUDIO_VERSION, datasetHistory: datasetHistory.value, datasetAudit: datasetAudit.value, reports: reportDrafts.value });
-  const blob = new Blob([JSON.stringify(project, null, 2)], { type: 'application/json;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = 'rstats-studio-project.rstatsproj';
-  anchor.click();
-  URL.revokeObjectURL(url);
-}
-async function importProjectFile(event) {
-  const file = event.target.files?.[0];
-  event.target.value = '';
-  if (!file) return;
-  try {
-    const project = parseProjectSnapshot(JSON.parse(await file.text()));
-    const previousDataset = toRaw(dataset.value);
-    const errors = validateDataset(project.dataset);
-    if (errors.length) throw new Error(errors.join(' '));
-    dataset.value = {
-      ...project.dataset,
-      id: project.dataset.id || crypto.randomUUID(),
-      rows: project.dataset.rows.map((row, index) => ({ ...row, __rowId: row.__rowId || `imported-row-${index + 1}` })),
-    };
-    datasetHistory.value = project.datasetHistory;
-    datasetAudit.value = appendDatasetAuditEntry(project.datasetAudit || [], createDatasetAuditEntry(previousDataset, toRaw(dataset.value), {
-      action: 'project-import', forceReplace: true, timestamp: Date.now(), summary: { datasetReplaced: true },
-    }));
-    analysisHistory.value = normalizeNotebookBlocksOnLoad(project.notebook, { datasetId: dataset.value.id, revision: dataset.value.revision });
-    reportDrafts.value = Array.isArray(project.reports) ? project.reports : [];
-    if (supportedLocales.some((item) => item.code === project.preferences.locale)) setLocale(project.preferences.locale);
-    applyDatasetDefaults(dataset.value);
-    analysisResult.value = null;
-    analysisError.value = '';
-    analysisStatus.value = 'idle';
-    enqueueNotebookRecalculations(analysisHistory.value.filter((record) => record.status === 'stale' && !record.fixed && record.datasetId === dataset.value.id).map((record) => record.id));
-    refreshSelectedSummary();
-    window.alert(t('projectLoaded'));
-  } catch {
-    window.alert(t('projectInvalid'));
-  }
-}
-function loadLocal() {
-  try {
-    const raw = localStorage.getItem('rStatsStudioProject');
-    if (!raw) return;
-    const project = parseProjectSnapshot(JSON.parse(raw));
-    const errors = validateDataset(project.dataset);
-    if (errors.length) throw new Error(errors.join(' '));
-    dataset.value = { ...project.dataset, id: project.dataset.id || crypto.randomUUID() };
-    applyDatasetDefaults(dataset.value);
-    if (Array.isArray(project.notebook)) analysisHistory.value = project.notebook;
-    datasetHistory.value = project.datasetHistory;
-    datasetAudit.value = project.datasetAudit || [];
-    reportDrafts.value = Array.isArray(project.reports) ? project.reports : [];
-    if (supportedLocales.some((item) => item.code === project.preferences.locale)) setLocale(project.preferences.locale);
-  } catch {
-    // Keep the stored file intact: a newer schema may become readable after an app upgrade.
-  }
 }
 const {
   loadNetworkMetaExample, loadMetaRegressionExample, loadMetaSubgroupExample, loadPublicationBiasExample,
