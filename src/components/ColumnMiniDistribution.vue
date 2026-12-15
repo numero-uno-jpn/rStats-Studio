@@ -8,6 +8,7 @@ const props = defineProps({
   locale: { type: String, default: 'en' },
   label: { type: String, default: '' },
   kind: { type: String, default: 'numeric' },
+  frequencyRows: { type: Array, default: null },
 });
 const bars = ref([]);
 const status = ref('loading');
@@ -33,10 +34,14 @@ async function refresh() {
   bars.value = [];
   if (props.kind === 'categorical') {
     try {
-      const api = await loadRStats();
-      if (version !== requestVersion) return;
-      const summary = buildFrequencyTable(props.values, api.core.table);
-      bars.value = summary.rows.slice().sort((a, b) => b.count - a.count).slice(0, 12);
+      if (Array.isArray(props.frequencyRows)) {
+        bars.value = props.frequencyRows.slice().sort((a, b) => b.count - a.count).slice(0, 12);
+      } else {
+        const api = await loadRStats();
+        if (version !== requestVersion) return;
+        const summary = buildFrequencyTable(props.values, api.core.table);
+        bars.value = summary.rows.slice().sort((a, b) => b.count - a.count).slice(0, 12);
+      }
       status.value = bars.value.length ? 'ready' : 'empty';
     } catch {
       if (version !== requestVersion) return;
@@ -62,7 +67,7 @@ async function refresh() {
     status.value = 'unavailable';
   }
 }
-watch(() => [props.values, props.kind], refresh, { deep: true, immediate: true });
+watch(() => [props.values, props.kind, props.frequencyRows], refresh, { deep: true, immediate: true });
 </script>
 
 <template>
