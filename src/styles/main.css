@@ -599,3 +599,9 @@
   .report-introduction{grid-column:1}
   .report-builder-header,.report-builder-toolbar,.report-builder-body,.report-builder-footer{padding-left:13px;padding-right:13px}
 }
+
+.report-version-history{display:grid;gap:5px;min-width:180px;color:#40546a;font-size:10px}
+.report-version-history summary{cursor:pointer;font-weight:700}
+.report-version-history>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px;border:1px solid #e0e6ec;border-radius:4px;background:#fff}
+.report-version-history>div span{font-size:9px;color:#64748b}
+.report-version-history>div button{border:1px solid #c8d3de;border-radius:4px;background:#f8fafc;padding:3px 6px;color:#27445f;font-size:9px}
