@@ -625,3 +625,28 @@
 @media(max-width:1180px){
   .pane-resizer{display:none}
 }
+
+
+.pane-toggle-controls{display:flex;align-items:center;gap:5px;margin-left:auto}
+.pane-toggle-controls button{width:30px;height:32px;border:1px solid #c5d1dc;border-radius:5px;background:#fff;color:#34516d;font-size:15px;font-weight:750}
+.pane-toggle-controls button[aria-pressed="true"]{background:#eaf3fa;border-color:#86a8c4;color:#145b8d}
+.pane-toggle-controls button:focus-visible{outline:3px solid #1769aa;outline-offset:2px}
+@media(min-width:1181px){
+  .app-frame-data.pane-left-collapsed,.app-frame-analysis.pane-left-collapsed{
+    grid-template-columns:0 minmax(0,1fr) var(--right-pane-width);
+  }
+  .app-frame-data.pane-left-collapsed .workspace-card{grid-template-columns:0 minmax(0,1fr)}
+  .app-frame-data.pane-left-collapsed .card-toolbar,.app-frame-data.pane-left-collapsed .worksheet-shell{display:none}
+  .app-frame-analysis.pane-left-collapsed .analysis-layout{grid-template-columns:0 minmax(0,1fr)}
+  .app-frame-analysis.pane-left-collapsed .analysis-worksheet-pane{display:none}
+  .app-frame-data.pane-right-collapsed,.app-frame-analysis.pane-right-collapsed{
+    grid-template-columns:minmax(280px,var(--left-pane-width)) minmax(0,1fr) 0;
+  }
+  .app-frame-data.pane-right-collapsed>.inspector,.app-frame-analysis.pane-right-collapsed>.inspector{display:none}
+  .app-frame-data.pane-right-collapsed .right-pane-resizer,.app-frame-analysis.pane-right-collapsed .right-pane-resizer,
+  .app-frame-data.pane-left-collapsed .left-pane-resizer,.app-frame-analysis.pane-left-collapsed .left-pane-resizer{display:none}
+  .app-frame-data.pane-left-collapsed.pane-right-collapsed,.app-frame-analysis.pane-left-collapsed.pane-right-collapsed{
+    grid-template-columns:0 minmax(0,1fr) 0;
+  }
+}
+@media(max-width:1180px){.pane-toggle-controls{display:none}}
