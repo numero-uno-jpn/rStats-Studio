@@ -1141,3 +1141,4 @@ ReactiveStatのデータ・変数選択UIにある「変数を選ぶと、その
 - [ ] Dataset replacement versus partial-edit behavior and full accessibility/performance validation.
 
 The header/settings implementation is on feature head `529adfc2a37bac6cb2a5f597dbf2843d764cd8f0`. Node tests and build passed; Playwright and Pages were still pending at the last status check. Do not mark the full UI redesign complete based on this partial milestone.
+\n\n## 2026-12-15 実装状況追記 — 解析画面3ペイン\n\n- [x] 解析画面のデスクトップ構成：左ワークシート、中央の解析設定・結果、右Notebook。\n- [x] 中央上部に検索・カテゴリ別の解析選択メニュー。\n- [x] 1180px以下ではワークシート・設定・結果を縦配置し、Notebookをドロワー表示。モバイルナビゲーションを維持。\n- [ ] 全列サマリーとミニ分布、解析変数選択欄のミニ分布、方法説明ツールチップ。\n- [ ] Notebookのドラッグ並べ替え・独立レポート作成。\n- [ ] 全データ置換と部分編集の受け入れ試験、手動スクリーンリーダー検証、持続負荷性能検証。\n\n実装コミット `582a99bc6b8d8ed63f59ccc7e450254e1bbcc057`。テストコードは追加済みだが、Actions quota枯渇のため実行未確認。\n
