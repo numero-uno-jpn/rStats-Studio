@@ -34,6 +34,16 @@ function clone(value) {
 }
 function makeSection(record) {
   const result = record.result || {};
+  const plotSnapshots = [];
+  const addPlot = (name, value) => {
+    if (value?.layers && typeof value.layers === 'object') {
+      plotSnapshots.push({ name, plotData: clone(value) });
+    }
+  };
+  for (const [name, value] of Object.entries(result)) addPlot(name, value);
+  if (result.emm && typeof result.emm === 'object') {
+    for (const [name, value] of Object.entries(result.emm)) addPlot('emm.' + name, value);
+  }
   const snapshot = {
     id: record.id,
     title: record.title || record.label || record.section || 'Analysis',
@@ -53,6 +63,7 @@ function makeSection(record) {
       text: typeof result.text === 'string' ? result.text : null,
       summary: result.summary ? clone(result.summary) : null,
       plotData: result.plotData ? clone(result.plotData) : null,
+      plots: plotSnapshots,
     },
   };
   return {
