@@ -1,6 +1,5 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
-import { supportedLocales } from '../i18n/messages.js';
 import { downloadReportHtml } from '../services/report-export.js';
 
 const props = defineProps({
