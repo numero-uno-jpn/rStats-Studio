@@ -51,7 +51,13 @@ test('print-ready report HTML includes selected sections, options, comments and 
   assert.match(html, /Plot data is preserved in the report snapshot/i);
 });
 
-test('report HTML uses the requested localized saved result output', () => {
+test('report HTML uses the requested localized saved result output and labels', () => {
   const html = serializeReportHtml(report, 'ja');
   assert.match(html, /平均 = 10/);
+  assert.match(html, /目次/);
+  assert.match(html, /データセット/);
+  const headings = { en:'Contents', ja:'目次', zh:'目录', ko:'목차', es:'Contenido', de:'Inhalt', fr:'Sommaire', 'pt-BR':'Sumário' };
+  for (const [locale, heading] of Object.entries(headings)) {
+    assert.match(serializeReportHtml(report, locale), new RegExp(heading));
+  }
 });
