@@ -57,8 +57,10 @@ function renderPlotSvg(plotData, title) {
   if (!series.length) return '';
   const allX = series.flatMap((item) => item.points.flatMap((p) => [p.x, p.lower, p.upper, p.xmin, p.xmax].filter(finiteNumber)));
   const allY = series.flatMap((item) => item.points.map((p) => p.y));
-  let minX = Math.min(...allX), maxX = Math.max(...allX);
-  let minY = Math.min(...allY), maxY = Math.max(...allY);
+  let minX = allX.reduce((minimum, value) => Math.min(minimum, value), Infinity);
+  let maxX = allX.reduce((maximum, value) => Math.max(maximum, value), -Infinity);
+  let minY = allY.reduce((minimum, value) => Math.min(minimum, value), Infinity);
+  let maxY = allY.reduce((maximum, value) => Math.max(maximum, value), -Infinity);
   if (maxX === minX) { minX -= 0.5; maxX += 0.5; }
   if (maxY === minY) { minY -= 0.5; maxY += 0.5; }
   const x = (value) => 48 + 704 * (value - minX) / (maxX - minX);
