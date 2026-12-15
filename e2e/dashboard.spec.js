@@ -86,11 +86,16 @@ test('Notebook report builder saves and reopens an independent report draft', as
   await expect(dialog.locator('.report-section-editor')).toHaveCount(1);
   await dialog.locator('.report-section-title input').fill('Primary outcome summary');
   await dialog.locator('.report-comment textarea').fill('Review this result in the clinical context.');
+  page.once('dialog', (alert) => alert.accept());
   await dialog.getByRole('button', { name: 'Save report' }).click();
 
   await dialog.locator('.report-builder-header').getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toBeHidden();
-  await notebook.locator('.notebook-report-button').click();
+  await page.reload();
+  await selectAnalysis(page, 'descriptives');
+  const restoredNotebook = page.locator('.notebook-inspector');
+  await expect(restoredNotebook.locator('.notebook-block')).toHaveCount(1);
+  await restoredNotebook.locator('.notebook-report-button').click();
   await expect(dialog).toBeVisible();
   await expect(dialog.getByLabel('Report title')).toHaveValue('Primary outcome report');
   await expect(dialog.locator('.report-section-title input')).toHaveValue('Primary outcome summary');
