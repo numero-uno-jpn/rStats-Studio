@@ -3014,3 +3014,6 @@ Latest implementation commit: `3796d89149aacaf634db8cc55236b68af75fb203` (before
 
 
 - Static follow-up: the SVG XSS test now uses an HTML-like layer key, directly exercising the escaped SVG group aria-label. Coordinate extent calculation uses iterative reductions rather than spreading potentially large plot arrays.
+
+
+- Plot renderer fidelity correction: scatter and forest-study marks are not connected in source order. Polylines are emitted only for line-like layer names; interval and point marks remain independent. Added a line-layer fixture. Latest implementation commit: 9d137186147d4909e90451c9a9cca0c131529281. Validation remains pending.
