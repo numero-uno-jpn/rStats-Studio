@@ -18,9 +18,13 @@
 ## 3. 実行 — `src/analyses/chisq/run.js`
 
 ```js
-export async function run({ executionDataset, getOption, rs, api, t, locale }) {
-  const rows = executionDataset.variables.find((v) => v.id === getOption('chisqRowVariable'));
-  if (!rows) throw new Error(t('chisqNeedsVariables')); // 新しい翻訳キーは messages.js に 8 言語で追加する
+import { variableChecks } from '../require-variables.js';
+
+export async function run({ executionDataset, executionLocale, getOption, rs, api, t, locale }) {
+  const check = variableChecks({ executionDataset, getOption, t, executionLocale });
+  // 第 2 引数はフォームの欄の名前の翻訳キー (Form.vue の <label> と同じもの)
+  const rows = check.variable('chisqRowVariable', 'chisqRows');
+  const columns = check.variable('chisqColumnVariable', 'chisqColumns'); // 前の欄と同じ列ならエラー
   // データを rStats.js の引数に変換して呼ぶ
   const values = api.tests.chisqTest(/* ... */);
   return { kind: 'chisq', values };
@@ -31,7 +35,8 @@ export async function run({ executionDataset, getOption, rs, api, t, locale }) {
 - 画面の現在の状態ではなく、`executionDataset` と `getOption` を使う。Notebook の再実行やバックグラウンドの再計算でも同じ結果になるようにするため
 - `executionDataset` には、データの定義 (欠損コード、解析に使う行の条件) が当てはめ済み。自分で欠損コードや条件を扱わない
 - カテゴリの群や水準を並べるときは、変数の `levels` に従う (`orderedLevels(variable, values)`、`levelComparator(levels, fallback)`。`services/data-definitions.js`)。出てきた順や辞書順で決めない
-- 入力が不適切なときは、利用者に分かる言葉で `Error` を投げる (文言は翻訳キーで)
+- 列の選び方の誤り (選んでいない、型が違う、同じ列、群の数) は `variableChecks` に任せる。欄の名前・問題・直し方が 8 言語で出る
+- それ以外の入力の誤りは、利用者に分かる言葉で `Error` を投げる (文言は翻訳キーで、何をどう直すかまで書く)。rStats.js が投げた誤りは包み直さずにそのまま投げる (「rStats.js からのエラー」と表示される)
 - 結果オブジェクトには `kind` を入れる。主な値は `values` に入れる (既定の整形が `api.formatResult(result.values, code)` を使うため)
 
 ## 4. 整形 (必要な場合だけ) — `src/analyses/chisq/format.js`

@@ -35,6 +35,7 @@ Open items carried over: manual QA for pointer pane resizing, Notebook drag reor
 - Data definitions layer: one source dataset plus definitions (missing codes/range, level order, excluded columns, one R-style row filter) applied by `buildAnalysisDataset` before every analysis. See `docs/ARCHITECTURE.md` (データの定義).
 - Unified undo/redo timeline (`useUndoHistory`), toasts and in-app dialog (`useNotifications`; no alert/confirm), Tailwind CSS 4.3.5 foundation with four themes (`src/styles/app.css`, `theme.css`). `main.css` now uses the theme variables and the theme selector is enabled in Settings (Observable Plot colours in a few result components are still fixed).
 - Survival/Cox event value picker; the long-term fix (an event-value option in rStats.js) was handed to the rStats.js agent by the user.
+- Screen redesign (plan steps 1–6) done: categorised analysis picker (`AnalysisPicker.vue`), Notebook rail (`NotebookRail.vue`), theme colours in `main.css` with a theme setting, input errors via `analyses/require-variables.js` and rStats.js errors marked by `services/rstats-areas.js`. Remaining Phase 2 items are listed under Phase 2 in `DEVELOPMENT_PLAN.md`.
 - Details and the next steps: latest `PROGRESS.md` entry.
 
 ## Product direction

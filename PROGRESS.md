@@ -2995,6 +2995,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
   - テスト: 単体 8 件 (`tests/require-variables.test.js`、rStats.js の誤りの見分けを含む)。E2E 2 件 (列を選んでいない、変換で数値でなくなった列、rStats.js からの誤り)
   - npm test 386/386、Playwright 151/151 (ローカル)
 
-### 次 (計画の 6)
-- 6. 文書の更新
+- 6. 文書: `docs/ARCHITECTURE.md` (部品、styles、エラーの伝え方、見た目とテーマ)、`docs/ADDING_AN_ANALYSIS.md` (`variableChecks` の使い方)、`DEVELOPMENT_PLAN.md` (Phase 2 の進み具合と残り)、`HANDOFF.md` を更新
+
+### 次
+- Phase 2 の残り (`DEVELOPMENT_PLAN.md` の Phase 2「進み具合」): 分析画面の流れ、結果の見せ方、初回の体験、グラフビルダーのエラー、Plot の固定色、狭い画面とダイアログの確認、手動 QA
+- push はユーザーの確認後。push したら CI と GitHub Pages を確認する
 - rStats.js 側から: rstats-ui 0.1.1 公開、1.46.0 で `levels` (2 値・多値の順序) と dataUsage。それまでは `services/event-coding.js` を使う (Phase 5 の前提)

@@ -17,13 +17,20 @@ src/
     registry.js           分析 ID → { run, format }
     forms.js              分析 ID → 設定フォームのコンポーネント
     shared.js             複数の分析で使う補助関数
+    require-variables.js  選んだ列の確認 (variableChecks)。欄・問題・直し方を示すエラー
     <id>/run.js           実行: データと設定から rStats.js を呼び、結果オブジェクトを返す
     <id>/format.js        結果の整形 (rStats.js の format() 以外が必要な分析だけ)
     <id>/Form.vue         設定フォーム
   components/             画面の部品 (ワークシート、結果表示、グラフ、Notebook のレポートなど)
     AnalysisResultsPanels.vue  結果エリア全体 (rStats.js の出力と各分析の結果パネル)
+    AnalysisPicker.vue    分析を選ぶ分類別パネル (検索、キーボード操作)
+    NotebookRail.vue      折りたたんだ Notebook の細いバー
   services/               rStats.js の読み込み、入出力、依存関係、Notebook のデータ操作など
   data/                   サンプルデータ、検証、CSV、分析カタログ、API カタログ
+  styles/
+    theme.css             4 つのテーマの色 (変数)。デジタル庁の基準のコントラストを単体テストで確認
+    app.css               Tailwind CSS の入口。テーマの色の名前 (bg-surface など) と部品のクラス (.ui-*)
+    main.css              既存の画面の CSS。色はすべて theme.css の変数を使う
   i18n/
     messages.js           UI 文言の翻訳辞書 (キー単位)
     app-copy.js           画面の骨格まわりの言語別文言 (オブジェクト単位)
@@ -48,7 +55,7 @@ e2e/                      Playwright のテスト
 | `useExampleLoaders` | (なし) | サンプルデータの読み込みと、それに合わせた設定 |
 | `useUndoHistory` | アプリ全体の Undo/Redo の時系列 (モジュール単位で 1 つ) | 領域 (データ、Notebook) ごとの戻し方の登録 (`registerUndoDomain`)、操作の記録、Undo/Redo、プロジェクト読み込み時の入れ替え |
 | `useNotifications` | トーストと確認ダイアログ (モジュール単位で 1 つ) | `notify` (同じ文言はまとめる)、`confirmDialog` |
-| `useTheme` | 表示テーマ | テーマの適用 (今は標準に固定) |
+| `useTheme` | 表示テーマ (`rStatsStudioTheme`) | テーマの適用。「OS に合わせる」は OS のダークモードに追従 |
 
 ### 状態の持ち主と依存の向き
 
@@ -69,12 +76,26 @@ e2e/                      Playwright のテスト
 
 1. 利用者が設定フォーム (`src/analyses/<id>/Form.vue`) で値を選ぶ。フォームは App.vue が `provide('analysisContext', …)` で渡す設定値と選択肢を `inject` で受け取る
 2. 実行ボタンで `runAnalysis()` (`useAnalysisNotebook`) が動く。全設定値のスナップショット、依存する列の判定 (`services/analysis-dependencies.js`)、入力データのスナップショットを作る
-3. `analysisRegistry[section].run(ctx)` が rStats.js を呼び、結果オブジェクトを返す
+3. `analysisRegistry[section].run(ctx)` が rStats.js を呼び、結果オブジェクトを返す。失敗したときは「エラーの伝え方」のとおりに表示する
 4. 8 言語ぶんの整形済み出力を作る。各モジュールの `format()`、なければ rStats.js の `formatResult()`
 5. 結果を Notebook のブロックとして保存し、`AnalysisResultsPanels` が表示する
 6. データが変わると、依存するブロックだけが古い扱いになり、固定していないものはバックグラウンドで再計算される
 
 保存される設定値のキー名 (ref の名前) は、Notebook (localStorage `rStatsStudioNotebook`)、プロジェクトファイル、e2e が参照する互換性上の約束です。変えないでください。
+
+## エラーの伝え方
+
+- 選んだ列の確認は `variableChecks` (`analyses/require-variables.js`) で行う。列を選んでいない、数値の列でない、2 つの欄に同じ列、群の数が合わない、使う行に数値がない、の各場合に、フォームに出ている欄の名前と列の名前を入れて直し方まで示す (`AnalysisInputError`、文言は `app-copy.js` の `inputErrorMessages`)
+- rStats.js の中で投げられた誤りは、`services/rstats-areas.js` が entry point を読み込むときに関数を包んで印を付ける (`isRStatsError`)。表示は「rStats.js からのエラー: <元の文言そのまま>」と見直しの案内。結果オブジェクトのメソッドの中で出た誤りには印が付かない
+- それ以外 (Studio 側の確認) は、その文言をそのまま出す
+
+## 見た目とテーマ
+
+- 色は `theme.css` の変数 (`--theme-*`) だけを使う。選択中の背景などの薄い色は `color-mix(in srgb, <テーマの色> n%, var(--theme-bg-primary))` で作る。新しく混ぜ方を使うときは `tests/theme-contrast.test.js` に組み合わせを足す
+- `main.css` の古い変数名 (`--navy`, `--line`, `--border`, `--text` など) は `:root` でテーマの変数に結びつけてある。新しいコードでは `--theme-*` か Tailwind の色の名前を使う
+- ワークシート (Jspreadsheet CE) は同梱の `jspreadsheet.themes.css` を読み込み、その変数 (`--header_background` など) を `main.css` でテーマの色に結びつける
+- 文字は 14px 以上。新しい部品は Tailwind のクラスで作る。preflight は入れていない (`main.css` と Jspreadsheet の見た目が崩れるため)
+- Observable Plot に渡す色の一部 (多変量解析、スペクトル解析など) はまだ固定色
 
 ## 結果の表示
 
