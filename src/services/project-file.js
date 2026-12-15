@@ -115,6 +115,13 @@ function assertReports(reports) {
     }
     if (ids.has(report.id)) throw new TypeError('Project report ids must be unique.');
     ids.add(report.id);
+    if (report.versions !== undefined) {
+      if (!Array.isArray(report.versions) || report.versions.length > 5
+        || report.versions.some((version) => !version || typeof version.savedAt !== 'string'
+          || !version.snapshot || typeof version.snapshot !== 'object' || Array.isArray(version.snapshot))) {
+        throw new TypeError('Project report version history is malformed.');
+      }
+    }
     for (const section of report.sections) {
       if (!section || typeof section !== 'object' || typeof section.id !== 'string' || !section.id
         || typeof section.sourceBlockId !== 'string' || !section.sourceBlockId
