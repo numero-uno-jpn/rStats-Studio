@@ -33,6 +33,28 @@ function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 function makeSection(record) {
+  const result = record.result || {};
+  const snapshot = {
+    id: record.id,
+    title: record.title || record.label || record.section || 'Analysis',
+    section: record.section || null,
+    createdAt: record.createdAt || null,
+    updatedAt: record.updatedAt || null,
+    runAt: record.runAt || null,
+    engineName: record.engineName || 'rStats.js',
+    engineVersion: record.engineVersion || null,
+    datasetId: record.datasetId || props.dataset.id || null,
+    datasetRevision: record.inputRevision ?? record.datasetRevision ?? props.dataset.revision ?? null,
+    locale: record.locale || props.locale,
+    options: record.options ? clone(record.options) : null,
+    result: {
+      formattedByLocale: result.formattedByLocale ? clone(result.formattedByLocale) : null,
+      formatted: typeof result.formatted === 'string' ? result.formatted : null,
+      text: typeof result.text === 'string' ? result.text : null,
+      summary: result.summary ? clone(result.summary) : null,
+      plotData: result.plotData ? { kind: result.plotData.kind || 'saved-plot' } : null,
+    },
+  };
   return {
     id: crypto.randomUUID(),
     sourceBlockId: record.id,
@@ -45,7 +67,7 @@ function makeSection(record) {
     includeComment: true,
     includeOptions: true,
     includeProvenance: true,
-    snapshot: clone(record),
+    snapshot,
   };
 }
 function createDraft() {
