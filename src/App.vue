@@ -428,6 +428,8 @@ watch(ordinalResponseVariable, (responseId) => {
 });
 const analysisResult = ref(null);
 const analysisHistory = ref([]);
+const notebookOrderUndo = ref([]);
+const notebookOrderRedo = ref([]);
 const draggedNotebookBlockId = ref(null);
 const dragOverNotebookBlockId = ref(null);
 const analysisError = ref('');
@@ -4230,9 +4232,38 @@ function deleteNotebookBlock(record = analysisResult.value) {
     }
   }
 }
+function recordNotebookOrderChange() {
+  notebookOrderUndo.value = [...notebookOrderUndo.value, analysisHistory.value.map((record) => record.id)].slice(-30);
+  notebookOrderRedo.value = [];
+}
+function restoreNotebookOrder(order) {
+  const byId = new Map(analysisHistory.value.map((record) => [record.id, record]));
+  const restored = order.map((id) => byId.get(id)).filter(Boolean);
+  const included = new Set(restored.map((record) => record.id));
+  return [...restored, ...analysisHistory.value.filter((record) => !included.has(record.id))];
+}
+function undoNotebookOrder() {
+  if (!notebookOrderUndo.value.length) return;
+  const current = analysisHistory.value.map((record) => record.id);
+  const previous = notebookOrderUndo.value[notebookOrderUndo.value.length - 1];
+  notebookOrderUndo.value = notebookOrderUndo.value.slice(0, -1);
+  notebookOrderRedo.value = [...notebookOrderRedo.value, current].slice(-30);
+  analysisHistory.value = restoreNotebookOrder(previous);
+}
+function redoNotebookOrder() {
+  if (!notebookOrderRedo.value.length) return;
+  const current = analysisHistory.value.map((record) => record.id);
+  const next = notebookOrderRedo.value[notebookOrderRedo.value.length - 1];
+  notebookOrderRedo.value = notebookOrderRedo.value.slice(0, -1);
+  notebookOrderUndo.value = [...notebookOrderUndo.value, current].slice(-30);
+  analysisHistory.value = restoreNotebookOrder(next);
+}
 function moveNotebookBlock(record, direction) {
   if (!record) return;
-  analysisHistory.value = moveBlock(analysisHistory.value, record.id, direction);
+  const next = moveBlock(analysisHistory.value, record.id, direction);
+  if (next === analysisHistory.value) return;
+  recordNotebookOrderChange();
+  analysisHistory.value = next;
 }
 function startNotebookBlockDrag(record, event) {
   if (!record) return;
@@ -4252,6 +4283,7 @@ function dropNotebookBlock(target, event) {
   const to = analysisHistory.value.findIndex((item) => item.id === target.id);
   if (from < 0 || to < 0) return;
   const direction = from < to ? 1 : -1;
+  recordNotebookOrderChange();
   while (from !== to) {
     analysisHistory.value = moveBlock(analysisHistory.value, draggedId, direction);
     from += direction;
@@ -5566,6 +5598,10 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
   <div v-if="notebookOpen" class="notebook-mobile-scrim" @click="closeNotebookPanel(true)"></div>
   <aside v-if="!isDataView && section!=='api-lab'" id="research-notebook" ref="notebookInspectorRef" tabindex="-1" class="inspector notebook-inspector" :aria-hidden="(notebookDrawerViewport && !notebookOpen) || Boolean(pendingDataset) || settingsOpen ? 'true' : undefined" :inert="(notebookDrawerViewport && !notebookOpen) || Boolean(pendingDataset) || settingsOpen" :aria-label="notebookCopy.heading" :class="{'notebook-open':notebookOpen}">
     <div class="inspector-heading"><span class="eyebrow">rStats Studio</span><h2>{{ notebookCopy.heading }}</h2></div>
+    <div class="notebook-order-controls">
+      <button type="button" :disabled="!notebookOrderUndo.length" :aria-label="notebookCopy.undo" :title="notebookCopy.undo" @click="undoNotebookOrder">{{ notebookCopy.undo }}</button>
+      <button type="button" :disabled="!notebookOrderRedo.length" :aria-label="notebookCopy.redo" :title="notebookCopy.redo" @click="redoNotebookOrder">{{ notebookCopy.redo }}</button>
+    </div>
     <div class="notebook-count">{{ analysisHistory.length }} {{ notebookCopy.count }}</div>
     <div v-if="!analysisHistory.length" class="notebook-empty">{{ notebookCopy.empty }}</div>
     <div v-else class="notebook-block-list" :aria-label="notebookCopy.heading + ' blocks'">
