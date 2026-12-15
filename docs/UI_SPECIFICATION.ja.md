@@ -1128,3 +1128,16 @@ ReactiveStatのデータ・変数選択UIにある「変数を選ぶと、その
 - [ ] 全データ置換では全データ依存の解析を再評価し、ユーザー文章は保持される。
 - [ ] 部分編集では依存する解析だけが更新され、無関係なカード・コメント・順序は変わらない。
 - [ ] 8言語、キーボード操作、スクリーンリーダー、狭い画面、Undo/Redo、保存・再読込で一貫した挙動を保つ。
+
+
+## 2026-12-15 implementation status — header/settings
+
+- [x] Header has home/logo, app name, and settings icon; locale selection is inside the settings modal.
+- [ ] Left/center/right pane roles and responsive pane switching.
+- [ ] Per-column engine-derived summaries and mini distributions.
+- [ ] Central analysis menu; vertically stacked configuration and results.
+- [ ] Accessible variable mini-distributions and method/tooltips in all eight locales.
+- [ ] Notebook density, drag-and-drop/keyboard reordering, and independent report composition.
+- [ ] Dataset replacement versus partial-edit behavior and full accessibility/performance validation.
+
+The header/settings implementation is on feature head `529adfc2a37bac6cb2a5f597dbf2843d764cd8f0`. Node tests and build passed; Playwright and Pages were still pending at the last status check. Do not mark the full UI redesign complete based on this partial milestone.

@@ -2841,3 +2841,16 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Extend performance coverage to larger datasets, longer multi-analysis/plot histories, repeated switching and memory behavior; the current 2,500 × 12 case is an intermediate workload, not a maximum-capacity claim.
 - Complete the novice/expert navigation and analysis-option/tooltip discoverability review across all eight locales.
 - Do not begin Phase 8 or merge PR #1 until the remaining Phase 7 gates are evidenced.
+
+
+## Continuation checkpoint — 2026-12-15 (header/settings)
+
+Current branch: `work/vue3-dashboard-foundation`  
+Feature head: `529adfc2a37bac6cb2a5f597dbf2843d764cd8f0`  
+PR #1: Draft, open, unmerged. `main` and `rStats.js` unchanged.
+
+The shared header, home entry, settings modal, eight-locale selector, modal accessibility, focus trapping/restoration, and associated E2E/i18n tests have been added. Node tests and production build passed in both current workflow runs. Playwright was still in progress on the last API status read; do not claim it passed. The job log artifact was unavailable.
+
+Next work remains Phase 7: implement the 3-pane layout (left worksheet, center analysis menu/configuration/results, right Notebook), add rStats.js-derived per-column mini distributions and explanatory tooltips, improve Notebook density/reordering/report workflow, and complete responsive/accessibility/data replacement audits. The UI spec sections 19–24 are authoritative for the new UI design. For histograms use pinned rStats.js 1.44.0 `plot.histPlotData`; do not calculate bins or frequencies in Studio. Categorical summaries must use a verified rStats.js API or remain explicitly unsupported; do not hand-roll frequency statistics.
+
+Actions quota is exhausted: avoid new workflow runs and repeated polling. Bundle related changes into milestones; use `[skip ci]` only for documentation-only checkpoints, and reserve one full CI run for a meaningful integrated feature checkpoint when possible.

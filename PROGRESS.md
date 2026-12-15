@@ -2682,3 +2682,15 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Extend performance coverage to larger datasets, longer multi-analysis/plot histories, repeated switching and memory behavior; the current 2,500 × 12 case is an intermediate workload, not a maximum-capacity claim.
 - Complete the novice/expert navigation and analysis-option/tooltip discoverability review across all eight locales.
 - Do not begin Phase 8 or merge PR #1 until the remaining Phase 7 gates are evidenced.
+
+
+## 2026-12-15 — Header/settings accessibility milestone checkpoint
+
+- Implemented the shared header entry (home/logo + application name), settings icon, and language selection inside the settings dialog across all eight locales.
+- Added modal semantics, background inertness, keyboard focus containment, Escape close, and focus restoration to the opener.
+- Added E2E coverage for locale switching/persistence, dialog keyboard behavior, home navigation, and narrow viewport behavior; locale-key coverage was extended.
+- Current feature head: `529adfc2a37bac6cb2a5f597dbf2843d764cd8f0`.
+- On this exact head, GitHub Actions run `49428542391` (push) and `49428552961` (pull_request) both report Node tests and production build successful; Playwright browser smoke tests were still `in_progress` at the last check. No final CI or Pages deployment success is claimed.
+- The Actions job-log download endpoint returned an unavailable artifact response. Avoid rerunning or pushing another feature commit solely to poll status; preserve the existing runs and minimize Actions usage while the free quota is exhausted.
+- The header/settings acceptance item in `docs/UI_SPECIFICATION.ja.md` is satisfied by implementation and tests in the current workflow, pending final browser result. The three-pane role redesign, per-column mini-distributions, central analysis menu, Notebook presentation, and remaining UI acceptance items are still open.
+- No changes to `main` or `rStats.js`; PR #1 remains open, Draft, and unmerged.

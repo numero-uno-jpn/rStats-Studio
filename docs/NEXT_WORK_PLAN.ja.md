@@ -765,3 +765,12 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - `187f808c8824413a86d44db3189d5755c4f39d37` のCIはNode testsとproduction buildが成功し、Playwrightのみ失敗。sidebarを開くとoverlayがmenu triggerを覆うため、triggerの再クリックでは閉じられなかった。
 - global Escape handlerを追加してmobile navigationを閉じるようにした。既存のCtrl/Cmd+Z/Yによるデータ履歴ショートカットは維持。E2EはEscapeで閉じ、aria-expanded、閉状態、triggerへのfocus保持を確認するよう修正。
 - push/PR両CIを再実行。次にdialog focus managementとresponsive/performance監査を続ける。
+
+
+## 2026-12-15 checkpoint — UI redesign sequencing
+
+- Header/settings milestone implemented on feature head `529adfc2a37bac6cb2a5f597dbf2843d764cd8f0`: home/logo header, settings modal, eight-locale selection, focus trap/restore, background inertness, locale and navigation tests.
+- Node tests and production build succeeded in push run `49428542391` and PR run `49428552961`; Playwright was still running at the last status check. Treat browser validation and Pages deployment as pending until confirmed.
+- The next UI implementation must follow UI specification sections 19–24. Sequence: (1) structural three-pane shell with worksheet left, analysis navigation/configuration/results center, Notebook right; (2) engine-derived column mini-distributions and accessible summaries; (3) method labels/tooltips and Notebook density/ordering/report composition; (4) data replacement/partial-edit behavior and full responsive/accessibility audit.
+- Numeric mini histograms must consume `@numero-uno-jpn/rstats/plot` `histPlotData` (1.44.0); Studio may only transform returned plot data into display geometry. Categorical frequency summaries must call a verified engine API; no local frequency counting or custom binning.
+- Do not start duplicate CI runs while the free Actions quota is exhausted. Keep feature commits grouped and use documentation-only `[skip ci]` commits for checkpoints; perform a single integrated validation when a sufficient implementation slice is ready.
