@@ -12,6 +12,7 @@ const props = defineProps({
   dataset: { type: Object, required: true },
   locale: { type: String, default: 'en' },
   allowEmpty: { type: Boolean, default: false },
+  emptyDisabled: { type: Boolean, default: false },
   emptyLabel: { type: String, default: '' },
 });
 const emit = defineEmits(['update:modelValue']);
@@ -99,7 +100,7 @@ onBeforeUnmount(() => {
   <div ref="host" class="analysis-variable-picker">
     <select :id="id" :value="modelValue" :aria-describedby="selectedVariable ? id + '-preview' : undefined"
       @change="emit('update:modelValue', $event.target.value)">
-      <option v-if="allowEmpty" value="">{{ emptyLabel || t('selectVariable') }}</option>
+      <option v-if="allowEmpty" value="" :disabled="emptyDisabled">{{ emptyLabel || t('selectVariable') }}</option>
       <option v-for="variable in variables" :key="variable.id" :value="variable.id">
         {{ variable.label || variable.name }} · {{ t(variable.role) }}
       </option>
