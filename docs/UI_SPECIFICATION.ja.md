@@ -1222,3 +1222,12 @@ The header/settings implementation is on feature head `529adfc2a37bac6cb2a5f597d
 - [x] projectファイルにレポートを保存し、旧ファイルとの後方互換性を維持。
 - [x] 印刷用HTMLを出力。全ての解析図表をHTMLに埋め込む機能は未完了。
 - [ ] 図表埋め込み、レポート削除・版履歴、PDF印刷のアクセシビリティ検証。
+
+
+## 2026-12-15 実装状況追記 — レポート版履歴
+
+- [x] レポートの削除確認と最大5版の履歴、過去版復元。
+- [x] 元Notebook blockの変更・削除・stale化を検知し、スナップショットを明示的に更新。
+- [x] plot dataを独立スナップショットに保持。
+- [ ] HTML/PDF出力で図表を実際に描画。
+- [ ] CI/Playwright実行と印刷アクセシビリティ検証。
