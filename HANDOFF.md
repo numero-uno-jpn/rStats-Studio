@@ -2956,3 +2956,12 @@ Current branch: `work/vue3-dashboard-foundation`; latest source head: `582a99bc6
 - The central menu is available in Data and Analysis views and navigates to Data, API Workbench or a grouped analysis method. Desktop sidebar is hidden; mobile drawer navigation is retained.
 - Data layout stacks at <=1180 px. API Workbench remains on its dedicated sidebar layout.
 - E2E tests were migrated from sidebar method clicks to central select navigation. Static inspection only; tests/build/CI remain unexecuted due Actions quota exhaustion.
+
+
+## Continuation checkpoint — 2026-12-15 (independent reports)
+
+- Notebook now opens an independent Report Builder. Reports have cover metadata, introduction, dataset summary, TOC, selected/reorderable sections, section titles/comments, and toggles for result, options and provenance.
+- Each section stores a compact snapshot of its Notebook source block, stable source ID and dataset revision. Source changes/deletion are flagged; refreshing a snapshot is explicit. Raw dataset rows are not copied into report sections.
+- Optional `reports` array is validated and persisted in project snapshots. Older project files without this field remain backward compatible. Saving a report also saves the local project.
+- Print-ready HTML export escapes all content and includes print CSS. Important limitation: saved plot objects are not yet embedded in the HTML; the export tells the user that plots remain in the project Notebook. Chart embedding is still outstanding.
+- Added project/report export unit tests and E2E save/reopen coverage. None have been executed; Actions quota remains exhausted.
