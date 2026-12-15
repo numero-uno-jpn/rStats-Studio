@@ -29,6 +29,56 @@ function getResultText(snapshot, locale) {
   return JSON.stringify(result.summary ?? result, null, 2);
 }
 
+
+function finiteNumber(value) {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+// Coordinates are returned by rStats.js; this function only renders them.
+function renderPlotSvg(plotData, title) {
+  const layers = plotData?.layers;
+  if (!layers || typeof layers !== 'object') return '';
+  const entries = Object.entries(layers).filter(([, rows]) => Array.isArray(rows) && rows.length);
+  const series = [];
+  for (const [name, rows] of entries) {
+    const points = rows.flatMap((row) => {
+      if (!row || typeof row !== 'object') return [];
+      const x = finiteNumber(row.x) ? row.x : finiteNumber(row.estimate) ? row.estimate : null;
+      const y = finiteNumber(row.y) ? row.y : null;
+      return x === null || y === null ? [] : [{
+        x, y, lower: finiteNumber(row.lower) ? row.lower : null,
+        upper: finiteNumber(row.upper) ? row.upper : null,
+        xmin: finiteNumber(row.xmin) ? row.xmin : null,
+        xmax: finiteNumber(row.xmax) ? row.xmax : null,
+      }];
+    });
+    if (points.length) series.push({ name, points });
+  }
+  if (!series.length) return '';
+  const allX = series.flatMap((item) => item.points.flatMap((p) => [p.x, p.lower, p.upper, p.xmin, p.xmax].filter(finiteNumber)));
+  const allY = series.flatMap((item) => item.points.map((p) => p.y));
+  let minX = Math.min(...allX), maxX = Math.max(...allX);
+  let minY = Math.min(...allY), maxY = Math.max(...allY);
+  if (maxX === minX) { minX -= 0.5; maxX += 0.5; }
+  if (maxY === minY) { minY -= 0.5; maxY += 0.5; }
+  const x = (value) => 48 + 704 * (value - minX) / (maxX - minX);
+  const y = (value) => 332 - 284 * (value - minY) / (maxY - minY);
+  const marks = series.map(({ name, points }, index) => {
+    const color = ['#245b83', '#a45b24', '#39734b', '#76539a', '#8b4858'][index % 5];
+    const intervals = points.filter((p) => p.lower !== null && p.upper !== null)
+      .map((p) => '<line x1="' + x(p.lower) + '" x2="' + x(p.upper) + '" y1="' + y(p.y) + '" y2="' + y(p.y) + '" stroke="' + color + '" stroke-width="2"/>').join('');
+    const bounds = points.filter((p) => p.xmin !== null && p.xmax !== null)
+      .map((p) => '<line x1="' + x(p.xmin) + '" x2="' + x(p.xmax) + '" y1="' + y(p.y) + '" y2="' + y(p.y) + '" stroke="' + color + '" stroke-opacity=".45"/>').join('');
+    const line = points.length > 1 ? '<polyline points="' + points.map((p) => x(p.x) + ',' + y(p.y)).join(' ') + '" fill="none" stroke="' + color + '" stroke-width="1.8"/>' : '';
+    const dots = points.map((p) => '<circle cx="' + x(p.x) + '" cy="' + y(p.y) + '" r="3.5" fill="' + color + '"/>').join('');
+    return '<g aria-label="' + escapeHtml(name) + '">' + intervals + bounds + line + dots + '</g>';
+  }).join('');
+  return '<figure class="report-plot"><figcaption>' + escapeHtml(title) + '</figcaption>'
+    + '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 370" role="img" aria-label="' + escapeHtml(title) + '">'
+    + '<line x1="48" y1="332" x2="752" y2="332" stroke="#526477"/><line x1="48" y1="48" x2="48" y2="332" stroke="#526477"/>'
+    + marks + '</svg></figure>';
+}
+
 function renderSection(section, locale, labels, index) {
   const snapshot = section.snapshot || {};
   const result = section.includeResult
@@ -48,12 +98,13 @@ function renderSection(section, locale, labels, index) {
       + '<dt>' + escapeHtml(labels.runAt) + '</dt><dd>' + escapeHtml(snapshot.runAt || snapshot.updatedAt || snapshot.createdAt || '—') + '</dd>'
       + '</dl>'
     : '';
-  const plotNote = snapshot.result?.plotData
+  const plotSvg = snapshot.result?.plotData ? renderPlotSvg(snapshot.result.plotData, section.title || snapshot.title || labels.analysis) : '';
+  const plotNote = snapshot.result?.plotData && !plotSvg
     ? '<p class="plot-note">' + escapeHtml(labels.plotNote) + '</p>'
     : '';
   return '<section class="report-section"><h2>' + (index + 1) + '. ' + escapeHtml(section.title || snapshot.title || snapshot.section || labels.analysis) + '</h2>'
     + '<p class="source">' + escapeHtml(labels.sourceBlock) + ': ' + escapeHtml(section.sourceBlockId) + '</p>'
-    + result + comment + options + provenance + plotNote + '</section>';
+    + result + plotSvg + comment + options + provenance + plotNote + '</section>';
 }
 
 export function serializeReportHtml(report, locale = 'en') {
@@ -76,6 +127,7 @@ export function serializeReportHtml(report, locale = 'en') {
   const introduction = report.introduction ? '<section class="introduction"><h2>' + escapeHtml(labels.introduction) + '</h2><p>' + escapeHtml(report.introduction) + '</p></section>' : '';
   return '<!doctype html><html lang="' + escapeHtml(locale) + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'
     + escapeHtml(report.title || labels.report) + '</title><style>'
+    + '.report-plot{margin:22px 0;break-inside:avoid-page}.report-plot figcaption{font-weight:650;margin-bottom:8px}.report-plot svg{display:block;width:100%;height:auto;max-height:520px;background:#fff;border:1px solid #dce3ea;border-radius:6px}.report-plot circle{stroke:#fff;stroke-width:.7}'
     + 'body{font:15px/1.6 system-ui,sans-serif;color:#182635;max-width:900px;margin:40px auto;padding:0 28px}h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:21px;margin:28px 0 10px;border-bottom:1px solid #d8e0e8;padding-bottom:6px}h3{font-size:14px;margin:18px 0 6px}p{white-space:pre-wrap}.subtitle{font-size:18px;color:#526477}.author,.source,.plot-note{font-size:12px;color:#64748b}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7fa;border:1px solid #dce3ea;border-radius:6px;padding:12px;font:12px/1.55 ui-monospace,monospace}dl{display:grid;grid-template-columns:160px 1fr;gap:4px 12px;font-size:12px}dt{font-weight:700;color:#526477}dd{margin:0;overflow-wrap:anywhere}.report-section{break-inside:avoid-page;margin:30px 0}.report-section+.report-section{break-before:page}.toc{break-after:page}.result{max-height:none}.comment{border-left:3px solid #8ba8c3;padding-left:12px}.print-hint{font-size:11px;color:#64748b;margin-top:40px}@media print{body{max-width:none;margin:0;padding:0 12mm}a{color:inherit;text-decoration:none}.report-section{break-inside:avoid-page}.report-section+.report-section{break-before:page}}'
     + '</style></head><body><header><h1>' + escapeHtml(report.title || labels.report) + '</h1>' + subtitle + author
     + '<p class="source">' + escapeHtml(labels.created) + ': ' + escapeHtml(report.createdAt || '—') + ' · ' + escapeHtml(labels.locale) + ': ' + escapeHtml(locale) + '</p></header>'
