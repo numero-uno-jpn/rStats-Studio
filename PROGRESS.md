@@ -2852,3 +2852,6 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Existing worksheet edit and bounded Undo/Redo coverage remains in place; the new scenario complements it with explicit whole-dataset replacement semantics.
 - Test file: `e2e/dashboard.spec.js`; implementation commit: `3796d89`.
 - No local tests/build/Playwright/CI were run. The test remains unverified. The current work unit therefore adds acceptance coverage but does not close the Phase 7 gate.
+
+
+- Follow-up static review confirmed that the report SVG test now places an HTML-like payload in the layer key itself, exercising the renderer's actual aria-label escaping path rather than an unused point label. Renderer extents use reductions rather than spread arguments, avoiding argument-stack failure for large plot layers.
