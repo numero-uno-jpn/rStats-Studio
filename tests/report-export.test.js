@@ -95,3 +95,27 @@ test('report HTML embeds safe SVG geometry from saved rStats.js plot coordinates
   assert.doesNotMatch(html, /<script>bad/);
   assert.doesNotMatch(html, /Plot data is preserved in the report snapshot/i);
 });
+
+test('report HTML renders multiple saved engine plots as separate figures', () => {
+  const multiPlot = {
+    ...report,
+    sections: [{
+      ...report.sections[0],
+      snapshot: {
+        ...report.sections[0].snapshot,
+        result: {
+          plots: [
+            { name: 'forestData', plotData: { layers: { studies: [{ x: 0.2, y: 2 }, { x: 0.5, y: 1 }] } } },
+            { name: 'funnelData', plotData: { layers: { studies: [{ x: 0.1, y: 0.4 }, { x: 0.3, y: 0.2 }] } } },
+            { name: 'unsupported', plotData: { kind: 'legacy' } },
+          ],
+        },
+      },
+    }],
+  };
+  const html = serializeReportHtml(multiPlot, 'en');
+  assert.equal((html.match(/<figure class="report-plot">/g) || []).length, 2);
+  assert.match(html, /forestData/);
+  assert.match(html, /funnelData/);
+  assert.match(html, /one or more plot shapes could not be rendered/i);
+});
