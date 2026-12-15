@@ -5499,7 +5499,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <div class="inspector-heading"><span class="eyebrow">rStats Studio</span><h2>{{ notebookCopy.heading }}</h2></div>
     <div class="notebook-count">{{ analysisHistory.length }} {{ notebookCopy.count }}</div>
     <div v-if="!analysisHistory.length" class="notebook-empty">{{ notebookCopy.empty }}</div>
-    <div v-else class="notebook-block-list" aria-label="Research Notebook blocks">
+    <div v-else class="notebook-block-list" :aria-label="notebookCopy.heading + ' blocks'">
       <div v-for="(record,index) in analysisHistory" :key="record.id" class="notebook-block" :class="{active:analysisResult?.id===record.id}">
         <button class="notebook-block-open" @click="openHistory(record)">
           <strong>{{ record.title || record.label }}</strong>
