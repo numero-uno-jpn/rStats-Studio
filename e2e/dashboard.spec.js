@@ -74,7 +74,7 @@ test('Notebook blocks can be reordered by dragging the dedicated handle', async 
 
   const notebook = page.locator('.notebook-inspector');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
-  await notebook.getByRole('button', { name: 'Duplicate' }).click();
+  await notebook.locator('.notebook-editor-actions').getByRole('button', { name: 'Duplicate' }).click();
   const blocks = notebook.locator('.notebook-block');
   await expect(blocks).toHaveCount(2);
   const titles = notebook.locator('.notebook-block-open strong');
