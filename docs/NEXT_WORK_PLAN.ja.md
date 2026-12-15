@@ -994,3 +994,14 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - [ ] 手動ブラウザ確認用のPagesプレビューで実際の操作が可能。
 
 本設計決定により、旧計画の「3ペイン完了」チェックは自動的に満たされたとはみなさない。上記の共通骨格と拡大操作が実装・検証されるまでUI再設計ゲートは未完了とする。
+
+
+## 2026-12-15 追記 — 共通3ペインの実装・公開検証済み
+
+- docs/UI_SPECIFICATION.ja.md §25の共通骨格を実装。薄い全幅ヘッダー、左Data／中央Analysis／右Historyの順序をData・Analysis両画面で統一。
+- Data画面の中央に分析ナビゲーションと探索機能を配置し、右にNotebookを表示。列詳細編集はデータ領域内。拡大／復帰ボタンを追加。
+- E2EでData画面のヘッダー・Worksheet・履歴ホスト・拡大／復帰、Analysis画面のWorksheet・中央ナビゲーション・設定・結果・Notebook、レスポンシブ時のNotebook drawerを確認。
+- CI run 49467640504 / commit 52a848b：Node tests、build、Playwright 138/138、Pages deployすべて成功。公開URL https://numero-uno-jpn.github.io/rStats-Studio/ 。
+- これにより「ブラウザで操作して確認できる」段階に到達。Phase 7全体の完了を意味しない。
+- 残り：実機でペイン寸法と状態保持を確認。pointer resize／Notebook drag reorderは今回の自動ゲートで直接検証していない。タッチ・スクリーンリーダーも手動QA継続。
+- 次の優先順位はユーザーによるプレビュー操作とフィードバックの反映。その後にpointer／drag／アクセシビリティの未完了項目を閉じる。

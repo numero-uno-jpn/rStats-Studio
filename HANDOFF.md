@@ -3061,3 +3061,15 @@ Required structure:
 - Analysis menu, options and results belong in the center pane, with options/results vertically arranged.
 
 No implementation or validation is implied by this documentation checkpoint. Keep Phase 7 open. Next agent must implement the shell and migrate both Data and Analysis layouts, then add Playwright coverage for shared pane roles, expand/restore state preservation, responsive behavior and Notebook continuity. Do not merge PR #1 or modify main; keep rStats.js read-only.
+
+
+## 2026-12-15 handoff — shared three-pane preview deployed
+
+- Current branch head at verification: 52a848b38bbdb692f0e74cbd37e18b03e8c8f36d (work/vue3-dashboard-foundation).
+- User's layout correction is implemented: one thin full-width header; left Data pane; center Analysis pane; right History/Notebook pane. Data and Analysis views share the same pane roles. Data view's analysis navigation, summaries and Chart Builder occupy the center; selected-variable editing is inside the Data pane.
+- Data-pane expand/restore control is present. History host has a stable data-history-pane-host hook for future tabs; do not add placeholder tabs.
+- Verification: workflow 49467640504 succeeded end-to-end. Node tests and production build passed; Playwright 138/138 passed; GitHub Pages deploy succeeded.
+- Preview: https://numero-uno-jpn.github.io/rStats-Studio/
+- The last E2E changes align tests with the new header (no visible page-heading row) and scope dataset Undo/Redo controls to #main-content to avoid confusing them with Notebook order Undo/Redo controls.
+- Manual QA remains open: exact visual pane proportions, scroll/selection preservation after expand/restore, pointer-based pane resizing, native Notebook drag reorder, touch, screen-reader behavior, and narrow-width interaction. Do not describe these as verified. The current E2E verifies keyboard resize/persistence and accessible Notebook order controls instead.
+- Constraints unchanged: PR #1 remains Draft/open/unmerged; do not modify main; rStats.js remains read-only; statistical calculations remain delegated to rStats.js.

@@ -1286,3 +1286,12 @@ The header/settings implementation is on feature head `529adfc2a37bac6cb2a5f597d
 - [ ] 8言語、フォーカス管理、スクリーンリーダー、320px幅で操作可能である。
 
 **優先順位：** 旧UI仕様書の第19〜24節にある詳細な列サマリー、分析フォーム、Notebook、データ更新の意味論は維持する。ただし画面上の配置は本節に従う。第24節の旧「左ワークシート／中央分析／右Notebook」という一部画面のみの受け入れ基準は、本節の共通骨格に読み替える。
+
+
+### 25.7 実装・自動検証記録（2026-12-15）
+
+- 共通3ペインの実装をbranch work/vue3-dashboard-foundation に反映。薄い全幅ヘッダー、Data／Analysis共通の左データ・中央分析・右履歴構成、データ領域の拡大／復帰、履歴ホストを追加。
+- CI run 49467640504（commit 52a848b）でNode tests、production build、Playwright 138/138、GitHub Pages deployが成功。
+- E2EはData画面の共通ヘッダー・Worksheet・履歴ホスト・拡大／復帰、Analysis画面のWorksheet・中央分析ナビゲーション・設定・結果・Notebook、1024px幅でのNotebook drawerを確認。
+- 公開プレビュー： https://numero-uno-jpn.github.io/rStats-Studio/
+- ただし§25.6のすべてを完了扱いにはしない。ペインの正確な比率・選択／スクロール保持、pointer resize、Notebook native drag、タッチ、スクリーンリーダーは実機手動QAが残る。

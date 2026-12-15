@@ -2906,3 +2906,14 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 履歴領域は将来タブ化できる内部構造とするが、初期状態はNotebookのみ。
 - これは設計変更の記録であり、現時点でUI実装済み・テスト済みとは扱わない。Phase 7 UI gateは未完了。
 - 次作業：共通シェルの実装、Data／Analysis双方の再配置、データ領域拡大、既存機能を維持するE2E、Pagesプレビューでの実操作確認。
+
+
+## 2026-12-15 — 共通3ペインUI実装・CI／Pages公開確認
+
+- ユーザー指定の共通レイアウトを実装。ヘッダーは全幅44pxの固定表示、直下は左＝データ、中央＝分析、右＝履歴（Notebook）。Data／Analysis画面で同じ役割を維持する。
+- Data画面ではWorksheetを左、分析ナビゲーション・概要・列サマリー・Chart Builderを中央、Notebookを右へ配置。選択変数の詳細編集は左データ領域内へ移動。
+- データ領域の拡大／通常表示復帰を実装。右履歴ペインは data-history-pane-host として独立させ、将来タブを追加できる受け皿とした。現段階ではNotebookのみ。
+- E2E修正：旧ページ見出し前提を共通ヘッダー仕様へ更新し、Undo／Redo操作は #main-content にスコープ。CI run 49467640504（head 52a848b）で Node tests、production build、Playwright 138/138 passed、GitHub Pages deploy の全段階が成功。
+- 公開URL: https://numero-uno-jpn.github.io/rStats-Studio/ 。公開は branch work/vue3-dashboard-foundation のプレビューであり、mainへの変更・PR mergeはしていない。
+- 未完了の手動QA：ペインの実寸・スクロール／選択状態保持、ポインターによるペイン幅変更、Notebookのドラッグ並べ替え、タッチ端末、スクリーンリーダー。今回のE2Eはキーボード操作・Up/Down操作経路を検証しており、ポインター操作まで合格したとは扱わない。
+- 次はユーザーの実ブラウザ操作で配置・幅・スクロール・拡大復帰を確認し、指摘に応じて調整。その後、未検証のポインター／ドラッグ操作とアクセシビリティを個別に閉じる。
