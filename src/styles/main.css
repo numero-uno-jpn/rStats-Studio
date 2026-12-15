@@ -716,3 +716,7 @@
 .app-frame-data .data-variable-details{grid-column:2;grid-row:5;}
 .app-frame-data .workspace-card .card-footer{grid-row:6;}
 @media(max-width:1180px){.app-frame-data .analysis-top-nav,.app-frame-data .worksheet-stat-summary,.app-frame-data .column-overview,.app-frame-data .chart-builder,.app-frame-data .data-variable-details,.app-frame-data .workspace-card .card-footer{grid-column:1;grid-row:auto;}}
+
+/* Keep selected-variable editing inside the left Data pane, not the central Analysis pane. */
+.app-frame-data .data-variable-details{grid-column:1;grid-row:3;}
+.app-frame-data .topbar,.app-frame-analysis .topbar{width:auto;}
