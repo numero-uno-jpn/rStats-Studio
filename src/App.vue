@@ -1,5 +1,5 @@
 <script setup>
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, toRaw, watch } from 'vue';
 import Worksheet from './components/Worksheet.vue';
 import ColumnMiniDistribution from './components/ColumnMiniDistribution.vue';
 import ColumnOverviewItem from './components/ColumnOverviewItem.vue';
@@ -56,6 +56,7 @@ import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-cata
 import { createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, normalizeNotebookBlocksOnLoad, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from './services/notebook.js';
 import { useAnalysisOptions } from './composables/useAnalysisOptions.js';
 import { analysisRegistry, formatAnalysisResult } from './analyses/registry.js';
+import { analysisForms } from './analyses/forms.js';
 import { createAnalysisDependencies, diffVariableMetadata, diffWorksheetRows, markAffectedNotebookBlocksStale, mergeRecalculationQueue } from './services/analysis-dependencies.js';
 import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from './services/dataset-history.js';
 import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEntries } from './services/dataset-audit.js';
@@ -78,6 +79,7 @@ const filteredDatasetAudit = computed(() => filterDatasetAuditEntries(datasetAud
 const locale = ref(readLocale());
 const section = ref('data');
 const selectedVariableId = ref('score');
+const analysisOptionState = useAnalysisOptions(dataset);
 const {
   analysisVariable, outcomeVariable, groupVariable, predictorVariable, regressionConfidence, regressionFormula,
   regressionWeights, regressionNaAction, regressionContrasts, regressionLevels, regressionEmmEnabled,
@@ -160,7 +162,7 @@ const {
   nonparametricConfLevel, nonparametricTolRoot, nonparametricPostHoc, nonparametricAdjust,
   nonparametricNemenyiDist, analysisOptionRefs, analysisSpecRevision, forecastCompareDefaultMethods,
   forecastCompareAvailableMethods, etsModelChoices, networkTreatments, glmLinkChoicesByFamily, glmLinkChoices,
-} = useAnalysisOptions(dataset);
+} = analysisOptionState;
 const analysisResult = ref(null);
 const analysisHistory = ref([]);
 const reportDrafts = ref([]);
@@ -1979,6 +1981,18 @@ function downloadResults() {
 }
 function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[locale.value] ?? analysisResult.value.result.formatted ?? '');}
 function printResults(){window.print();}
+// Shared with the per-analysis settings forms (src/analyses/**/Form.vue).
+provide('analysisContext', {
+  ...analysisOptionState,
+  dataset, locale, t, numericVariables, numericColumnVariables, categoricalVariables, nonparametricGroupCount,
+  regressionFactorVariables, cumincStatusLevels, coxProfileVariables, coxProfileLevels, coxProfileFormulaSupported,
+  addCoxSurvivalProfile, removeCoxSurvivalProfile, buildCoxFormula, buildGlmFormula,
+  loadArimaExample, loadArimaComparisonExample, loadArimaXregComparisonExample, loadBinaryMetaExample, loadCrostonExample,
+  loadDecompositionExample, loadEtsExample, loadEtsComparisonExample, loadForecastComparisonExample,
+  loadMetaExample, loadMetaCumulativeExample, loadMetaInfluenceExample, loadMetaRegressionExample, loadMetaSubgroupExample,
+  loadNetworkMetaExample, loadPublicationBiasExample, loadSpectrumExample, loadStationarityExample, loadTscvExample,
+  loadTslmExample,
+});
 onMounted(()=>{
   try {
     const saved = JSON.parse(localStorage.getItem('rStatsStudioPaneSizes') || 'null');
@@ -2222,16 +2236,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <aside class="options-card">
         <div class="card-title"><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div>
         <div v-if="section==='descriptives'" class="form-field"><label for="analysis-variable">{{ t('variable') }}</label><AnalysisVariablePicker id="analysis-variable" v-model="analysisVariable" :variables="numericVariables" :dataset="dataset" :locale="locale" /></div>
-        <template v-else-if="section==='ttests'">
-          <div class="form-field"><label for="ttest-mode">{{ t('ttestMode') }}</label><select id="ttest-mode" v-model="ttestMode"><option value="independent">{{ t('ttestIndependent') }}</option><option value="oneSample">{{ t('ttestOneSample') }}</option><option value="paired">{{ t('ttestPaired') }}</option></select></div>
-          <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><AnalysisVariablePicker id="outcome-variable" v-model="outcomeVariable" :variables="numericVariables" :dataset="dataset" :locale="locale" /></div>
-          <div v-if="ttestMode==='independent'" class="form-field"><label for="group-variable">{{ t('group') }}</label><AnalysisVariablePicker id="group-variable" v-model="groupVariable" :variables="categoricalVariables" :dataset="dataset" :locale="locale" /></div>
-          <div v-if="ttestMode==='paired'" class="form-field"><label for="paired-variable">{{ t('pairedWith') }}</label><AnalysisVariablePicker id="paired-variable" v-model="pairedVariable" :variables="numericVariables.filter(item => item.id !== outcomeVariable)" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-label="t('selectVariable')" /></div>
-          <div v-if="ttestMode==='independent'" class="form-field"><label for="method">{{ t('method') }}</label><select id="method" v-model="method"><option value="welch">{{ t('welch') }}</option><option value="student">{{ t('student') }}</option></select></div>
-          <div class="form-field"><label for="ttest-mu">{{ t(ttestMode==='oneSample' ? 'ttestNullMean' : 'ttestNullDifference') }}</label><input id="ttest-mu" type="number" step="any" v-model.number="ttestMu"></div>
-          <div class="form-field"><label for="ttest-alternative">{{ t('ttestAlternative') }}</label><select id="ttest-alternative" v-model="ttestAlternative"><option value="two.sided">{{ t('ttestTwoSided') }}</option><option value="less">{{ t('ttestLess') }}</option><option value="greater">{{ t('ttestGreater') }}</option></select></div>
-          <div class="form-field"><label for="ttest-confidence">{{ t('confidenceLevel') }}</label><input id="ttest-confidence" type="number" min="0.5" max="0.9999" step="0.01" v-model.number="ttestConfidence"></div>
-        </template>
+        <component v-else-if="section==='ttests'" :is="analysisForms['ttests']" />
         <template v-else-if="section==='anova'">
           <div class="form-field"><label for="outcome-variable">{{ t('dependent') }}</label><AnalysisVariablePicker id="outcome-variable" v-model="outcomeVariable" :variables="numericVariables" :dataset="dataset" :locale="locale" /></div>
           <div class="form-field"><label for="group-variable">{{ t('group') }}</label><AnalysisVariablePicker id="group-variable" v-model="groupVariable" :variables="categoricalVariables" :dataset="dataset" :locale="locale" /></div>
