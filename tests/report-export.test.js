@@ -89,6 +89,6 @@ test('report HTML embeds safe SVG geometry from saved rStats.js plot coordinates
   assert.match(html, /<circle/);
   assert.match(html, /<line/);
   assert.match(html, /Forest &lt;plot&gt;/);
-  assert.doesNotMatch(html, /<script>bad<\\/script>/);
+  assert.doesNotMatch(html, /<script>bad/);
   assert.doesNotMatch(html, /Plot data is preserved in the report snapshot/i);
 });
