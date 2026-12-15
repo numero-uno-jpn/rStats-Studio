@@ -61,3 +61,34 @@ test('report HTML uses the requested localized saved result output and labels', 
     assert.match(serializeReportHtml(report, locale), new RegExp(heading));
   }
 });
+
+test('report HTML embeds safe SVG geometry from saved rStats.js plot coordinates', () => {
+  const withPlot = {
+    ...report,
+    sections: [{
+      ...report.sections[0],
+      title: 'Forest <plot>',
+      snapshot: {
+        ...report.sections[0].snapshot,
+        result: {
+          ...report.sections[0].snapshot.result,
+          plotData: { layers: {
+            studies: [
+              { label: '<script>bad</script>', y: 3, estimate: 0.2, lower: -0.1, upper: 0.5 },
+              { label: 'Study 2', y: 2, estimate: 0.6, lower: 0.3, upper: 0.9 },
+            ],
+            pooled: [{ y: 1, estimate: 0.4, lower: 0.1, upper: 0.7 }],
+          } },
+        },
+      },
+    }],
+  };
+  const html = serializeReportHtml(withPlot, 'en');
+  assert.match(html, /<svg[^>]+role="img"/);
+  assert.match(html, /<polyline/);
+  assert.match(html, /<circle/);
+  assert.match(html, /<line/);
+  assert.match(html, /Forest &lt;plot&gt;/);
+  assert.doesNotMatch(html, /<script>bad<\\/script>/);
+  assert.doesNotMatch(html, /Plot data is preserved in the report snapshot/i);
+});
