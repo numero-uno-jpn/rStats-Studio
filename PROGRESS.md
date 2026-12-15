@@ -2861,3 +2861,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 
 - Funnel/region-layer audit found that some engine-returned region rows contain xmin/xmax/y but no center x. Renderer now derives only a display anchor (midpoint of returned bounds) so the horizontal bound can be drawn; no data/statistic is estimated. Added unit coverage for this shape. Commits: `5e40a39`, `731ccbc`. Validation pending.
+
+
+## 2026-12-15 — report export expanded to multiple plot snapshots (unverified)
+
+- Report snapshot creation now collects every top-level result object exposing rStats.js plot-data layers, plus nested EMM plot and interaction data, rather than only result.plotData.
+- Report HTML renders each saved plot as a separate SVG figure to avoid overlaying unrelated coordinate systems (e.g. forest and funnel plots). Unsupported plot shapes retain a localized limitation note while compatible figures are still exported.
+- Added unit coverage for separate forest/funnel figures and partial unsupported-shape reporting. Commits: `57fdf6b`, `1ecfdf9`, `81939c2`, `7c37f64`, `7be0c6f`.
+- No tests/build/Playwright/CI were run. This remains unverified.
