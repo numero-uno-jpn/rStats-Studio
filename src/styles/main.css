@@ -308,8 +308,9 @@
 
 /* Compact shared application header and accessible settings dialog. */
 .topbar-left{min-width:0;gap:12px}
-.topbar-brand{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;color:var(--navy)}
-.topbar-brand strong{font-size:13px;letter-spacing:-.01em}
+.topbar-home{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:transparent;color:var(--navy);white-space:nowrap;text-align:left}
+.topbar-home:hover strong{text-decoration:underline}
+.topbar-home strong{font-size:13px;letter-spacing:-.01em}
 .topbar-brand-mark{display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:var(--navy);color:#fff;font-size:20px;font-weight:750}
 .breadcrumb{display:inline-flex;align-items:center;gap:7px;min-width:0}
 .breadcrumb>span{margin:0;color:#8a96a3}
@@ -325,4 +326,4 @@
 .settings-language select{width:100%;min-height:42px;padding:8px 10px;border:1px solid #aebbc8;border-radius:6px;background:#fff;color:#25364a}
 .settings-hint{margin:9px 0 0;color:#526171;font-size:11px;line-height:1.6}
 .settings-dialog .dialog-actions{display:flex;justify-content:flex-end;padding-top:14px;border-top:1px solid var(--line)}
-@media(max-width:720px){.topbar{gap:8px}.topbar-left{gap:8px}.topbar-brand strong{font-size:12px}.breadcrumb{font-size:10px}.settings-dialog{max-height:calc(100dvh - 20px);padding:16px}}
+@media(max-width:720px){.topbar{gap:8px}.topbar-left{gap:8px}.topbar-home strong{font-size:12px}.breadcrumb{font-size:10px}.settings-dialog{max-height:calc(100dvh - 20px);padding:16px}}
