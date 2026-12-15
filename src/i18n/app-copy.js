@@ -72,3 +72,15 @@ export const importReaderLabelMessages = {
   fr: { common: 'Options de lecture courantes', delimiter: 'Délimiteur', automatic: 'Automatique', comma: 'Virgule', semicolon: 'Point-virgule', tab: 'Tabulation', encoding: 'Encodage du texte', rowNames: 'Colonne des noms de lignes (0 = aucune)', dates: 'Traitement des dates', iso: 'Texte ISO', number: 'Dates numériques', userNa: 'Conserver les codes de valeurs manquantes utilisateur' },
   'pt-BR': { common: 'Opções comuns de leitura', delimiter: 'Delimitador', automatic: 'Automático', comma: 'Vírgula', semicolon: 'Ponto e vírgula', tab: 'Tabulação', encoding: 'Codificação de texto', rowNames: 'Coluna de nomes das linhas (0 = nenhuma)', dates: 'Tratamento de datas', iso: 'Texto ISO', number: 'Datas numéricas', userNa: 'Manter códigos de valores ausentes definidos pelo usuário' },
 };
+
+// Announced through an aria-live region when the user runs an analysis.
+export const runStatusMessages = {
+  en: { running: 'Running the analysis…', done: 'Results updated.' },
+  ja: { running: '分析を実行しています…', done: '結果を更新しました。' },
+  zh: { running: '正在运行分析…', done: '结果已更新。' },
+  ko: { running: '분석을 실행하고 있습니다…', done: '결과가 업데이트되었습니다.' },
+  es: { running: 'Ejecutando el análisis…', done: 'Resultados actualizados.' },
+  de: { running: 'Analyse wird ausgeführt…', done: 'Ergebnisse aktualisiert.' },
+  fr: { running: 'Analyse en cours…', done: 'Résultats mis à jour.' },
+  'pt-BR': { running: 'Executando a análise…', done: 'Resultados atualizados.' },
+};

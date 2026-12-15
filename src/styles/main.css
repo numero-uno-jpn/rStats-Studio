@@ -9,7 +9,7 @@
 .inspector{display:flex;flex-direction:column;min-height:100vh;padding:26px 18px 16px;background:#fff;border-left:1px solid var(--line)}.inspector-heading{padding-bottom:17px;border-bottom:1px solid var(--line)}.inspector-heading h2{margin:5px 0 0;color:var(--navy);font-size:16px}.variable-symbol{width:37px;height:37px;display:grid;place-items:center;margin-top:20px;border-radius:9px;background:#edf4fa;color:var(--blue);font-size:20px;font-weight:700}.inspector h3{margin:12px 0 3px;font-size:15px;color:#1f3147;overflow-wrap:anywhere}.variable-label{margin:0 0 18px;color:var(--muted);font-size:11px;line-height:1.5}.inspector-field{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:11px 0;border-bottom:1px solid #e6eaef}.inspector-field span,.level-list>span{color:var(--muted);font-size:11px}.inspector-field strong{color:#273c53;font-size:11px;text-align:right}.level-list{padding:15px 0;color:#273c53;font-size:11px}.level-list div{padding:5px 8px;margin-top:5px;border-radius:4px;background:#f2f5f8}.inspector-empty{padding:20px 0;color:var(--muted);font-size:11px;line-height:1.6}.inspector-bottom{margin-top:auto;padding-top:15px;border-top:1px solid var(--line)}.privacy-dot{width:8px;height:8px;border-radius:50%;background:#238451}.inspector-bottom p{margin:8px 0 0;color:var(--muted);font-size:10px;line-height:1.65}.app-footer{display:flex;justify-content:space-between;gap:12px;padding:19px 2px;color:#627184;font-size:10px}.app-footer a{color:#075da8;font-weight:650}.mobile-menu,.mobile-scrim,.mobile-inspector{display:none}
 @media(max-width:1180px){.app-frame{grid-template-columns:220px minmax(0,1fr)}.app-frame.app-frame-api{grid-template-columns:220px minmax(0,1fr)}.inspector{display:none}.main-column{padding:0 24px}.mobile-inspector{display:flex;align-items:center;gap:12px;margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:#fff;color:#425468;font-size:11px}}
 @media(max-width:720px){.app-frame{display:block}.sidebar{position:fixed;z-index:30;top:0;bottom:0;left:0;width:min(290px,85vw);min-height:0;transform:translateX(-105%);transition:transform .18s ease;box-shadow:8px 0 30px rgba(0,0,0,.16)}.sidebar.sidebar-open{transform:translateX(0)}.mobile-scrim{display:block;position:fixed;z-index:20;inset:0;background:rgba(13,28,47,.4)}.main-column{padding:0 13px}.topbar{min-height:57px}.mobile-menu{display:inline-grid;place-items:center;width:35px;height:35px;border:1px solid var(--line);border-radius:6px;background:white}.topbar-left{gap:8px}.privacy-state{display:none}.page-heading{align-items:flex-start;flex-direction:column;padding:20px 0 16px}.heading-actions{justify-content:flex-start;width:100%}.analysis-layout{grid-template-columns:1fr}.options-card{padding:15px}.results-card{min-height:340px;padding:14px}.worksheet-shell{padding:0 7px 8px}.card-toolbar{flex-wrap:wrap}.card-footer{align-items:flex-start;flex-direction:column}.app-footer{flex-wrap:wrap}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}\n.formatted-result{overflow:auto;white-space:pre-wrap;padding:15px;border:1px solid #d7e0e8;border-radius:7px;background:#fbfcfd;color:#25364a;font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}\n
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 .inspector-control{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid #e6eaef;color:var(--muted);font-size:11px}
 .inspector-control select{width:100%;min-height:34px;padding:6px 8px;border:1px solid #b6c1cd;border-radius:5px;background:#fff;color:#273c53;font-size:11px}
 .modal-scrim{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:18px;background:rgba(13,28,47,.52)}
@@ -66,7 +66,7 @@
 .analysis-diagnostics{margin-top:18px;padding-top:16px;border-top:1px solid #e1e7ee}.diagnostics-heading h3{margin:0;color:#243c58;font-size:14px}.diagnostics-heading p{margin:5px 0 12px;color:#687b8f;font-size:11px;line-height:1.5}.diagnostics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.diagnostic-panel{min-width:0;padding:10px;border:1px solid #e0e7ee;border-radius:8px;background:#fff}.diagnostic-panel h4{margin:0 0 4px;color:#314c68;font-size:12px}.diagnostic-plot{min-height:250px;overflow:hidden}.diagnostic-plot svg{display:block;max-width:100%;height:auto}.diagnostic-plot:not(:has(svg)){padding:12px;color:#a12b2b;font-size:11px;overflow-wrap:anywhere}@media(max-width:900px){.diagnostics-grid{grid-template-columns:1fr}}
 
 /* Preserve rStats.js formatter output verbatim; the library owns wording and layout. */
-.rstats-formatted-output{display:block;max-width:100%;margin:14px 0;padding:16px 18px;overflow:auto;border:1px solid #dfe6ed;border-radius:8px;background:#fbfcfe;color:#26384d;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.rstats-formatted-output{display:block;max-width:100%;margin:14px 0;padding:16px 18px;overflow:auto;border:1px solid #dfe6ed;border-radius:8px;background:#fbfcfe;color:#26384d;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:12px;line-height:1.65;white-space:pre;font-variant-numeric:tabular-nums}
 
 .worksheet-normality{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin-top:10px;padding-top:9px;border-top:1px solid var(--border);font-size:12px;color:var(--text)}.worksheet-normality strong{font-weight:650}.worksheet-normality p{flex-basis:100%;margin:0;color:var(--muted);font-size:11px;line-height:1.5}
 
@@ -720,3 +720,34 @@
 /* Keep selected-variable editing inside the left Data pane, not the central Analysis pane. */
 .app-frame-data .data-variable-details{grid-column:1;grid-row:3;}
 .app-frame-data .topbar,.app-frame-analysis .topbar{width:auto;}
+
+/* Settings forms: one look for every control in the options card (Phase 2). */
+.options-card .form-field input:not([type=checkbox]):not([type=radio]),.options-card .form-field textarea{width:100%;min-height:39px;border:1px solid #b6c1cd;border-radius:6px;padding:7px 9px;background:#fff;color:#25364a;font-size:12px}
+.options-card .form-field textarea{min-height:76px;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;line-height:1.5;resize:vertical}
+.options-card input[type=checkbox],.options-card input[type=radio]{width:15px;height:15px;margin:0;accent-color:#1769aa}
+.options-card fieldset.form-field{min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px 12px 6px}
+.options-card fieldset.form-field>legend{padding:0 4px;color:#33465a;font-size:11px;font-weight:700}
+.options-card fieldset.form-field label{display:flex;align-items:center;gap:8px;margin:0 0 6px;color:#25364a;font-size:12px;font-weight:500}
+.options-card .form-field small{display:block;margin-top:6px;color:var(--muted);font-size:11px;line-height:1.5}
+.options-card details>summary{cursor:pointer;color:#27445f;font-size:12px;font-weight:650}
+.secondary-button{display:inline-flex;align-items:center;gap:6px;min-height:34px;margin:0 0 8px;border:1px solid #b6c1cd;border-radius:6px;padding:6px 11px;background:#fff;color:#25364a;font-size:11px;font-weight:650}
+.secondary-button:hover{background:#f0f4f8;border-color:#7f8fa1}
+.secondary-button:disabled{cursor:not-allowed;opacity:.55}
+.formula-aliases{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:8px;color:#33465a;font-size:11px}
+.formula-aliases strong{flex-basis:100%}
+.formula-aliases span{padding:1px 7px;border:1px solid var(--line);border-radius:999px;background:#f6f8fb;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+
+/* Result side panels: same text size as the result tables. */
+.ttest-info-panel,.analysis-provenance-panel{font-size:12px;line-height:1.6}
+.analysis-provenance-panel{margin:16px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;color:var(--muted)}
+.analysis-provenance-panel p{margin:4px 0}
+
+/* Narrow screens: the header buttons wrap onto more rows, so the header takes its natural
+   height and sticks to the top instead of a fixed 44px bar that overlapped the content. */
+@media(max-width:720px){
+  .app-frame-data .topbar,.app-frame-analysis .topbar{position:sticky;top:0;height:auto;min-height:44px;width:auto;margin:0 -13px;padding:6px 13px;flex-wrap:wrap}
+  .app-frame-data>.main-column,.app-frame-analysis>.main-column{padding-top:0}
+}
+
+/* Keep the results heading clear of the fixed 44px header when it is scrolled into view. */
+.results-card .results-heading h2{scroll-margin-top:60px}

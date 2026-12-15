@@ -23,7 +23,7 @@ import { useAnalysisNotebook } from './composables/useAnalysisNotebook.js';
 import { useExampleLoaders } from './composables/useExampleLoaders.js';
 import { analysisRegistry } from './analyses/registry.js';
 import { analysisForms } from './analyses/forms.js';
-import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, paneResizeLabelMessages, paneToggleLabelMessages, provenanceLabelMessages, reportButtonLabels, skipToMainLabels } from './i18n/app-copy.js';
+import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, paneResizeLabelMessages, paneToggleLabelMessages, provenanceLabelMessages, reportButtonLabels, skipToMainLabels, runStatusMessages } from './i18n/app-copy.js';
 
 const dataset = ref(createSampleDataset());
 const exportRowNamesLabel = computed(() => exportRowNamesLabels[locale.value] || 'Include source row names');
@@ -190,7 +190,6 @@ const selectedOriginalMissingTags = computed(() => {
 });
 const sourceRowNamePreview = computed(() => dataset.value.rows.filter((row) => row.__sourceRowName !== undefined).slice(0, 20));
 
-const analysisIds = ['stationarity','decomposition','tscv','forecast-comparison','spectral-analysis','ets','descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph','multivariate'];
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'},{id:'api-lab',icon:'ƒ'}] },
 ]);
@@ -295,12 +294,36 @@ const {
 } = useDataImport({
   applyDatasetDefaults, commitDatasetChange, importDialogOpener, locale, t,
 });
+// Move focus to the first visible heading of the shown view (the page h1 is hidden in the
+// data and analysis views), so keyboard and screen-reader users land on the new content.
+function focusVisibleHeading(selectors) {
+  const heading = selectors.map((selector) => document.querySelector(selector))
+    .find((element) => element && element.getClientRects().length > 0);
+  if (!heading) return null;
+  if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+  heading.focus({ preventScroll: true });
+  return heading;
+}
 function navigate(id) {
   interruptForegroundRun();
   section.value = id;
   closeMobileNavigation(false);
-  void nextTick(() => document.querySelector('#main-content h1')?.focus());
+  void nextTick(() => focusVisibleHeading(['.options-card .card-title h2', '#main-content h1', '#main-content h2']));
   clearActiveResult();
+}
+const runStatusAnnouncement = computed(() => {
+  const copy = runStatusMessages[locale.value] || runStatusMessages.en;
+  if (analysisStatus.value === 'running') return copy.running;
+  return analysisStatus.value === 'done' && analysisResult.value ? copy.done : '';
+});
+// Run from the button: on success, bring the results heading into view and focus it.
+async function runAndShowResults() {
+  await runAnalysis();
+  if (analysisStatus.value !== 'done' || !analysisResult.value) return;
+  await nextTick();
+  const heading = focusVisibleHeading(['.results-card .results-heading h2']);
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  heading?.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
 }
 function getFocusableElements(root) {
   if (!root) return [];
@@ -762,9 +785,10 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <div class="card-title"><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div>
         <component v-if="analysisForms[section]" :is="analysisForms[section]" />
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!analysisRegistry[section]" @click="runAnalysis">{{ t('run') }} <span>→</span></button>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!analysisRegistry[section]" @click="runAndShowResults">{{ t('run') }} <span>→</span></button>
       </aside>
       <div class="results-card">
+        <p class="sr-only" aria-live="polite">{{ runStatusAnnouncement }}</p>
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button><button class="button button-secondary" @click="printResults">{{ t('printResults') }}</button></div></div>
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div><div v-else-if="analysisResult?.status==='error' && analysisResult.errorMessage" class="error-banner" role="alert">{{ analysisResult.errorMessage }}</div>
         <AnalysisResultsPanels v-if="analysisResult" :analysis-result="analysisResult" :apply-stationarity-to-arima="applyStationarityToArima" :dataset="dataset" :format-date="formatDate" :format-number="formatNumber" :format-pvalue="formatPValue" :locale="locale" :notebook-copy="notebookCopy" :percentage-width="percentageWidth" :regression-coefficient-rows="regressionCoefficientRows" :t="t" />
