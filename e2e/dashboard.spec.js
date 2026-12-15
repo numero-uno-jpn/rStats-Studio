@@ -113,6 +113,11 @@ test('Notebook report builder saves and reopens an independent report draft', as
   await dialog.locator('.report-version-history summary').click();
   await dialog.locator('.report-version-history').getByRole('button', { name: 'Restore' }).click();
   await expect(dialog.getByLabel('Report title')).toHaveValue('Primary outcome report');
+
+  page.once('dialog', (confirmation) => confirmation.accept());
+  page.once('dialog', (alert) => alert.accept());
+  await dialog.getByRole('button', { name: 'Delete report' }).click();
+  await expect(dialog.locator('.report-saved-select')).toHaveCount(0);
 });
 
 test('Notebook blocks can be reordered by dragging the dedicated handle', async ({ page }) => {
