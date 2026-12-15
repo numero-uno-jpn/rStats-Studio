@@ -80,7 +80,7 @@ export function serializeReportHtml(report, locale = 'en') {
     + '</style></head><body><header><h1>' + escapeHtml(report.title || labels.report) + '</h1>' + subtitle + author
     + '<p class="source">' + escapeHtml(labels.created) + ': ' + escapeHtml(report.createdAt || '—') + ' · ' + escapeHtml(labels.locale) + ': ' + escapeHtml(locale) + '</p></header>'
     + dataset + introduction + toc + contents
-    + '<p class="print-hint">To create a PDF, open the browser print dialog and choose “Save as PDF”.</p></body></html>';
+    + '<p class="print-hint">' + escapeHtml(labels.printHint) + '</p></body></html>';
 }
 
 export function downloadReportHtml(report, locale = 'en') {
