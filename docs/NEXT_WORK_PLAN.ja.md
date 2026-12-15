@@ -953,3 +953,6 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 
 
 - snapshot容量の重複を修正：layer plotをplots配列へ収集した場合、同じpayloadを旧plotDataにも複製せずnullにする。旧形式のplotDataのみのsnapshotは引き続きexport可能。commit `f520d8f`。
+
+
+- CI確認：実装HEAD `f520d8f` のpush run `49444479955` はbuild setup前にcancelled。PR run `49444488796` はcheckout/setup-node成功後、npm install中にcancelled。Node test/API check/build/Playwright/Pagesは未実行。成功扱いにもコード失敗扱いにもせず、原因を確認できるまで再実行しない。
