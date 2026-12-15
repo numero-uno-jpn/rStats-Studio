@@ -88,7 +88,7 @@ test('Notebook report builder saves and reopens an independent report draft', as
   await dialog.locator('.report-comment textarea').fill('Review this result in the clinical context.');
   await dialog.getByRole('button', { name: 'Save report' }).click();
 
-  await dialog.getByRole('button', { name: 'Close' }).click();
+  await dialog.locator('.report-builder-header').getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toBeHidden();
   await notebook.locator('.notebook-report-button').click();
   await expect(dialog).toBeVisible();
