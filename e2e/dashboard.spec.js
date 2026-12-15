@@ -85,6 +85,26 @@ test('Notebook blocks can be reordered by dragging the dedicated handle', async 
   await expect(blocks.first()).toHaveClass(/active/);
 });
 
+test('worksheet overview lazily renders rStats.js summaries for every column', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const overview = page.locator('.column-overview');
+  const items = overview.locator('.column-overview-item');
+  await expect(items).toHaveCount(4);
+
+  const group = items.filter({ hasText: 'Group' });
+  await group.scrollIntoViewIfNeeded();
+  await expect(group.locator('.column-mini-distribution.is-categorical svg')).toBeVisible();
+  await expect(group.locator('.column-overview-metrics')).toContainText('unique');
+
+  const age = items.filter({ hasText: 'Age' });
+  await age.scrollIntoViewIfNeeded();
+  await expect(age.locator('.column-mini-distribution.is-numeric svg')).toBeVisible();
+  await expect(age.locator('.column-overview-metrics')).toContainText('mean');
+
+  const subject = items.filter({ hasText: 'Subject' });
+  await expect(subject.locator('.column-overview-status')).toHaveText('—');
+});
+
 test('selected categorical columns render engine-derived frequency mini bars', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.waitForFunction(() => {
