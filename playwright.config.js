@@ -2,8 +2,8 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './e2e',
-  fullyParallel: true,
-  workers: process.env.CI ? 2 : undefined,
+  fullyParallel: false,
+  workers: process.env.CI ? 1 : undefined,
   reporter: 'list',
   timeout: 45_000,
   globalTimeout: 900_000,
