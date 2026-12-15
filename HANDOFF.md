@@ -8,7 +8,7 @@ Preview: https://numero-uno-jpn.github.io/rStats-Studio/
 
 ## 2026-12-15 — Handover from ChatGPT to Claude Code
 
-Development is now continued by Claude Code; the ChatGPT work stream has ended. Project instructions for Claude Code live in `CLAUDE.md`. The current master plan is `docs/NEXT_WORK_PLAN.ja.md`. Sections below this one are historical notes from the previous agent; where they conflict, newer entries and `PROGRESS.md` take precedence.
+Development is now continued by Claude Code; the ChatGPT work stream has ended. Project instructions for Claude Code live in `CLAUDE.md`. The canonical plan is `DEVELOPMENT_PLAN.md` (rewritten 2026-12-15; earlier plans moved to `docs/archive/`). Sections below this one are historical notes from the previous agent; where they conflict, newer entries and `PROGRESS.md` take precedence.
 
 State at handover (base head `b1b810f`):
 - CI run 49467640504 (head 52a848b): Node tests, build, Playwright 138/138 and Pages deploy succeeded.

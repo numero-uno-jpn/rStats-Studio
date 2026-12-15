@@ -11,6 +11,7 @@ rStats.js を使ったブラウザ完結型の統計ワークベンチであり�
 ## 製品方針
 - rStats.js の公開 API・locale オブジェクト・`format()` 出力・/plot のデータ関数を直接使う。統計手法、出力の整形、プロット用データの計算を Studio 側で作り直さない
 - 結果表示は rStats.js の `format()` 出力をそのまま使う。整形済みテキストを解析・再描画しない。値は元の結果オブジェクトから取る
+- 関数の入力画面は rStats.js の共通仕様 (rStats-CS) と UI ランタイム (`rstats-ui`、開発中) から生成する方針。Studio 独自に引数定義を書き起こさない (計画書 §2.1)
 - 独自の toBlocks レンダラーは製品判断で削除済み。既定の出力として復活させない
 - データはブラウザ内に留める。テレメトリやサーバーへのアップロードは追加しない
 - 依存パッケージはバージョンを完全固定 (`package-lock.json` をコミット)。Jspreadsheet は CE (MIT) のみ使い、Pro の API や機能は使わない
@@ -29,8 +30,9 @@ Vue 3.5 / Vite 8 / Jspreadsheet CE 5.0.4 / jSuites 5.12.0 / @numero-uno-jpn/rsta
 - `src/data/rstats-api-signatures.generated.js` は predev/pretest/prebuild で自動生成される (git 管理外)。手で編集しない
 
 ## 資料
-- `docs/NEXT_WORK_PLAN.ja.md` 現在の開発計画の正本 (完成条件)
-- `DEVELOPMENT_PLAN.md` 基本計画 / `docs/UI_SPECIFICATION.ja.md` UI 仕様 (§25 が共通 3 ペイン)
+- `DEVELOPMENT_PLAN.md` 開発計画の正本 (目的、優先順位、フェーズ、完成の定義)
+- `docs/UI_SPECIFICATION.ja.md` UI の詳細要件 (§25 が共通 3 ペイン)。優先順位は計画書に従う
+- `docs/archive/` 2026-12-15 以前の旧計画書 (参照のみ)
 - `HANDOFF.md` 引き継ぎメモ / `PROGRESS.md` 作業ログ (時系列で追記)
 - `docs/RSTATS_API_INVENTORY.md`、`docs/RSTATS_CAPABILITY_MATRIX.md` rStats.js API の棚卸し
 
