@@ -10,6 +10,7 @@ import { createAnalysisInputSnapshot } from '../services/analysis-input-snapshot
 import { createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from '../services/notebook.js';
 import { supportedLocales } from '../i18n/messages.js';
 import { validateDataset } from '../data/validation.js';
+import { confirmDialog } from './useNotifications.js';
 
 /**
  * The research Notebook: its blocks, the selected result, foreground/background execution of
@@ -394,8 +395,8 @@ export function useAnalysisNotebook(ctx) {
     analysisHistory.value = duplicated.blocks;
     openHistory(duplicated.block);
   }
-  function deleteNotebookBlock(record = analysisResult.value) {
-    if (!record || !window.confirm(notebookCopy.value.confirm)) return;
+  async function deleteNotebookBlock(record = analysisResult.value) {
+    if (!record || !(await confirmDialog({ message: notebookCopy.value.confirm, confirmLabel: notebookCopy.value.remove, danger: true }))) return;
     if (analysisStatus.value === 'running' && analysisResult.value?.id === record.id) {
       executionState.analysisExecutionSequence += 1;
       analysisStatus.value = 'idle';

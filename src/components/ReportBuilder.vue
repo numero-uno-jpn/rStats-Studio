@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
 import { downloadReportHtml } from '../services/report-export.js';
+import { confirmDialog } from '../composables/useNotifications.js';
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -176,9 +177,9 @@ function restoreVersion(version) {
   restored.updatedAt = new Date().toISOString();
   draft.value = restored;
 }
-function deleteReport() {
+async function deleteReport() {
   if (!draft.value || !savedReports.value.some((item) => item.id === draft.value.id)) return;
-  if (!window.confirm(t('confirmDelete'))) return;
+  if (!(await confirmDialog({ message: t('confirmDelete'), danger: true }))) return;
   const next = savedReports.value.filter((item) => item.id !== draft.value.id);
   emit('save', next);
   draft.value = createDraft();

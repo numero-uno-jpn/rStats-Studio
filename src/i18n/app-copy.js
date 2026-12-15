@@ -144,3 +144,15 @@ export const rowFilterMessages = {
     empty: 'Escreva uma condição.', unterminatedString: 'falta a aspa de fechamento de um texto.', unterminatedBacktick: 'falta a crase (`) de fechamento de um nome de coluna.', unexpectedCharacter: '“{detail}” não pode ser usado aqui.', unexpectedToken: '“{detail}” não é esperado aqui.', unexpectedEnd: 'a condição termina cedo demais.', expectedClosingParenthesis: 'falta um parêntese de fechamento “)”.', unknownFunction: '“{detail}” não está disponível. Use c() ou is.na().', unknownColumn: 'não existe a coluna “{detail}”. Nomes com espaços ou símbolos ficam entre crases: `nome`.', wrongArgumentCount: '{detail}() aceita um valor.', chainedComparison: 'as comparações não podem ser encadeadas. Escreva a < x & x < b.', notLogical: 'a condição deve ser TRUE ou FALSE em cada linha (por exemplo, compare uma coluna com um valor).', notNumeric: 'o cálculo precisa de números.', vectorNotAllowed: 'c(...) só pode ser usado com %in%.',
   },
 };
+
+// Shared wording of the toast and dialog hosts (components/AppToastHost.vue, AppDialogHost.vue).
+export const uiMessages = {
+  en: { ok: 'OK', cancel: 'Cancel', confirmTitle: 'Please confirm', dismiss: 'Close this message', delete: 'Delete', undo: 'Undo', storageUnavailable: 'Browser storage is full or unavailable. Export the project to keep your work.' },
+  ja: { ok: 'OK', cancel: 'キャンセル', confirmTitle: '確認してください', dismiss: 'このメッセージを閉じる', delete: '削除', undo: '元に戻す', storageUnavailable: 'ブラウザの保存領域がいっぱいか、使えません。作業を残すにはプロジェクトを書き出してください。' },
+  zh: { ok: '确定', cancel: '取消', confirmTitle: '请确认', dismiss: '关闭此消息', delete: '删除', undo: '撤销', storageUnavailable: '浏览器存储已满或不可用。请导出项目以保存工作。' },
+  ko: { ok: '확인', cancel: '취소', confirmTitle: '확인해 주세요', dismiss: '이 메시지 닫기', delete: '삭제', undo: '실행 취소', storageUnavailable: '브라우저 저장 공간이 가득 찼거나 사용할 수 없습니다. 작업을 보존하려면 프로젝트를 내보내세요.' },
+  es: { ok: 'Aceptar', cancel: 'Cancelar', confirmTitle: 'Confirme, por favor', dismiss: 'Cerrar este mensaje', delete: 'Eliminar', undo: 'Deshacer', storageUnavailable: 'El almacenamiento del navegador está lleno o no está disponible. Exporte el proyecto para conservar su trabajo.' },
+  de: { ok: 'OK', cancel: 'Abbrechen', confirmTitle: 'Bitte bestätigen', dismiss: 'Diese Meldung schließen', delete: 'Löschen', undo: 'Rückgängig', storageUnavailable: 'Der Browserspeicher ist voll oder nicht verfügbar. Exportieren Sie das Projekt, um Ihre Arbeit zu sichern.' },
+  fr: { ok: 'OK', cancel: 'Annuler', confirmTitle: 'Veuillez confirmer', dismiss: 'Fermer ce message', delete: 'Supprimer', undo: 'Annuler l’action', storageUnavailable: 'Le stockage du navigateur est plein ou indisponible. Exportez le projet pour conserver votre travail.' },
+  'pt-BR': { ok: 'OK', cancel: 'Cancelar', confirmTitle: 'Confirme, por favor', dismiss: 'Fechar esta mensagem', delete: 'Excluir', undo: 'Desfazer', storageUnavailable: 'O armazenamento do navegador está cheio ou indisponível. Exporte o projeto para manter seu trabalho.' },
+};

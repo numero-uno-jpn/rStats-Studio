@@ -8,6 +8,8 @@ import ReportBuilder from './components/ReportBuilder.vue';
 import { formatPValue } from './services/statistical-format.js';
 import AnalysisResultsPanels from './components/AnalysisResultsPanels.vue';
 import RowFilterBar from './components/RowFilterBar.vue';
+import AppToastHost from './components/AppToastHost.vue';
+import AppDialogHost from './components/AppDialogHost.vue';
 const ApiWorkbench = defineAsyncComponent(() => import('./components/ApiWorkbench.vue'));
 import ChartBuilder from './components/ChartBuilder.vue';
 import { createSampleDataset } from './data/sample.js';
@@ -15,6 +17,7 @@ import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 import { normalizeNotebookBlocksOnLoad } from './services/notebook.js';
 import { useAnalysisOptions } from './composables/useAnalysisOptions.js';
+import { useTheme } from './composables/useTheme.js';
 import { useProjectFiles } from './composables/useProjectFiles.js';
 import { useAnalysisChoices } from './composables/useAnalysisChoices.js';
 import { useColumnSummary } from './composables/useColumnSummary.js';
@@ -32,6 +35,7 @@ const skipToMainLabel = computed(() => skipToMainLabels[locale.value] || 'Skip t
 const locale = ref(readLocale());
 const section = ref('data');
 const selectedVariableId = ref('score');
+useTheme();
 const analysisOptionState = useAnalysisOptions(dataset);
 const {
   analysisVariable, outcomeVariable, groupVariable, predictorVariable, regressionConfidence, regressionFormula,
@@ -917,6 +921,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     </section>
   </div>
 <div v-if="isDataView || section!=='api-lab'" class="pane-resizer right-pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-valuemin="260" :aria-valuemax="460" :aria-valuenow="paneSizes.right" :aria-label="paneResizeLabels.right" @pointerdown="startPaneResize('right',$event)" @keydown="resizePaneWithKeyboard('right',$event)"></div>
+<AppToastHost :locale="locale" />
+<AppDialogHost :locale="locale" />
 <ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :dataset="dataset" :locale="locale" @close="reportBuilderOpen=false" @save="saveReportDrafts" />
 </div>
 </template>

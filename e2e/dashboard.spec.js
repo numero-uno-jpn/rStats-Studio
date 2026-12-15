@@ -130,7 +130,6 @@ test('Notebook report builder saves and reopens an independent report draft', as
   await expect(dialog.locator('.report-section-editor')).toHaveCount(1);
   await dialog.locator('.report-section-title input').fill('Primary outcome summary');
   await dialog.locator('.report-comment textarea').fill('Review this result in the clinical context.');
-  page.once('dialog', (alert) => alert.accept());
   await dialog.getByRole('button', { name: 'Save report' }).click();
 
   await dialog.locator('.report-builder-header').getByRole('button', { name: 'Close' }).click();
@@ -146,17 +145,14 @@ test('Notebook report builder saves and reopens an independent report draft', as
   await expect(dialog.locator('.report-section-title input')).toHaveValue('Primary outcome summary');
 
   await dialog.getByLabel('Report title').fill('Primary outcome report v2');
-  page.once('dialog', (alert) => alert.accept());
   await dialog.getByRole('button', { name: 'Save report' }).click();
   await expect(dialog.locator('.report-version-history summary')).toContainText('Version history (1)');
   await dialog.locator('.report-version-history summary').click();
   await dialog.locator('.report-version-history').getByRole('button', { name: 'Restore' }).click();
   await expect(dialog.getByLabel('Report title')).toHaveValue('Primary outcome report');
 
-  const acceptReportDialogs = (dialogEvent) => dialogEvent.accept();
-  page.on('dialog', acceptReportDialogs);
   await dialog.getByRole('button', { name: 'Delete report' }).click();
-  page.off('dialog', acceptReportDialogs);
+  await page.locator('.app-dialog-confirm').click();
   await expect(dialog.locator('.report-saved-select')).toHaveCount(0);
 });
 
@@ -318,7 +314,6 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
     const host = document.querySelector('.worksheet-host');
     return !!host && host.textContent.includes('score');
   });
-  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name:'Save locally' }).click();
   const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
   expect(project.dataset.importMetadata.options.delimited.sep).toBe(';');
@@ -368,7 +363,6 @@ test('XLSX fixture preserves date metadata and exposes numeric date reader mode'
   await dialog.getByRole('button', { name: 'Apply settings and refresh preview' }).click();
   await dialog.getByRole('button', { name: 'Import data' }).click();
   await expect(dialog).toBeHidden();
-  page.once('dialog', (alert) => alert.accept());
   await page.getByRole('button', { name: 'Save locally' }).click();
   const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
   const dateVariable = project.dataset.variables.find((variable) => variable.name === 'visit_date');
@@ -393,7 +387,6 @@ test('ISO date cells are localized for display while the stored data stays uncha
 
   const worksheet = page.locator('.worksheet-host');
   await expect(worksheet).toContainText('Jan 2, 2024');
-  page.once('dialog', (alert) => alert.accept());
   await page.getByRole('button', { name: 'Save locally' }).click();
   const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
   const dateVariable = project.dataset.variables.find((variable) => variable.name === 'visit_date');
@@ -448,7 +441,6 @@ test('worksheet controls add a variable, rename it, and preserve the project loc
   await variableName.press('Tab');
   await expect(variableName).toHaveValue('Notes');
 
-  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: /Save locally/ }).click();
   await page.reload();
   await expect(workspace).toContainText(/8 Variables/);
@@ -2102,8 +2094,8 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
   await notebook.locator('.notebook-block-actions button[aria-label="Move up"]').nth(1).click();
   await expect(notebook.locator('.notebook-block').first()).toContainText('copy');
 
-  page.once('dialog', (dialog) => dialog.accept());
   await notebook.locator('.notebook-editor-actions button').filter({ hasText: 'Delete' }).click();
+  await page.locator('.app-dialog-confirm').click();
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await expect(notebook.locator('.notebook-editor textarea')).toHaveValue(/Pre-specified primary comparison/);
 
@@ -2156,7 +2148,6 @@ test('importing a new dataset replaces the workspace atomically and audits the r
   const notebook = page.locator('.notebook-inspector');
   await expectNotebookLatest(notebook);
   await selectAnalysis(page, 'data');
-  page.once('dialog', (alert) => alert.accept());
   await page.getByRole('button', { name: 'Save locally' }).click();
   const previous = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
   const previousId = previous.dataset?.id;
@@ -2177,7 +2168,6 @@ test('importing a new dataset replaces the workspace atomically and audits the r
   await selectAnalysis(page, 'descriptives');
   await expect(notebook.locator('.notebook-stale')).toHaveCount(1);
   await selectAnalysis(page, 'data');
-  page.once('dialog', (alert) => alert.accept());
   await page.getByRole('button', { name: 'Save locally' }).click();
   const current = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
   expect(current.dataset.id).not.toBe(previousId);
@@ -2316,7 +2306,6 @@ test('legacy local project data is upgraded to the versioned schema on export', 
 test('invalid project import is atomic and leaves the current dataset unchanged', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await expect(page.locator('.workspace-card')).toContainText('24 rows');
-  page.once('dialog', (dialog) => dialog.accept());
   await page.locator('input[accept=".rstatsproj,.json,application/json"]').setInputFiles({
     name: 'future.rstatsproj',
     mimeType: 'application/json',
@@ -2959,7 +2948,6 @@ test('supported statistical binary formats import real survey fixtures with sour
     await dialog.getByRole('button', { name: 'Import data' }).click();
     await expect(dialog).toBeHidden();
 
-    page.once('dialog', (alert) => alert.accept());
     await page.getByRole('button', { name: 'Save locally' }).click();
     const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
     expect(project.dataset.importMetadata.sourceFormat, filename).toBe(format);
@@ -3006,7 +2994,6 @@ test('SPSS user-missing option retains the source code and provenance', async ({
   await dialog.getByRole('button', { name: 'Import data' }).click();
   await expect(dialog).toBeHidden();
 
-  page.once('dialog', (alert) => alert.accept());
   await page.getByRole('button', { name: 'Save locally' }).click();
   const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
   const ageVariable = project.dataset.variables.find((variable) => variable.name === 'age');
@@ -3019,7 +3006,6 @@ test('SPSS user-missing option retains the source code and provenance', async ({
 
 test('local project save reports storage quota failures without overwriting the saved project', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Save locally' }).click();
   const original = await page.evaluate(() => localStorage.getItem('rStatsStudioProject'));
   expect(original).toBeTruthy();
@@ -3031,12 +3017,9 @@ test('local project save reports storage quota failures without overwriting the 
       return originalSetItem.call(this, key, value);
     };
   });
-  const alertPromise = page.waitForEvent('dialog').then(async (alert) => {
-    expect(alert.message()).toContain('Local storage is full or unavailable.');
-    await alert.accept();
-  });
   await page.getByRole('button', { name: 'Save locally' }).click();
-  await alertPromise;
+  const toast = page.locator('.app-toast[data-tone="error"]');
+  await expect(toast).toContainText('Browser storage is full or unavailable.');
   expect(await page.evaluate(() => localStorage.getItem('rStatsStudioProject'))).toBe(original);
 });
 
@@ -3247,4 +3230,33 @@ test('row filter in the data pane limits every analysis, is recorded with the re
   await page.locator('#main-content').getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(page.locator('.row-filter-active')).toHaveCount(0);
   await expect(input).toHaveValue('');
+});
+
+test('messages appear as bottom-right toasts without repeats, and deletion asks in an in-app dialog', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('button', { name: 'Save locally' }).click();
+  const toast = page.locator('.app-toast');
+  await expect(toast).toHaveCount(1);
+  await expect(toast).toHaveAttribute('data-tone', 'success');
+  await page.getByRole('button', { name: 'Save locally' }).click();
+  await expect(toast).toHaveCount(1);
+  await expect(toast).toContainText('×2');
+  const box = await toast.boundingBox();
+  const viewport = page.viewportSize();
+  expect(box.x + box.width).toBeGreaterThan(viewport.width - 40);
+  expect(box.y + box.height).toBeGreaterThan(viewport.height - 40);
+  await toast.getByRole('button', { name: 'Close this message' }).click();
+  await expect(toast).toHaveCount(0);
+
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const notebook = page.locator('#research-notebook');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await notebook.locator('.notebook-editor-actions button').filter({ hasText: 'Delete' }).click();
+  const dialog = page.locator('.app-dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.app-dialog-cancel')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
 });

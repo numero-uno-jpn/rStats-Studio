@@ -6,6 +6,8 @@ import { normalizeNotebookBlocksOnLoad } from '../services/notebook.js';
 import { serializeCsv, serializeTsv } from '../data/csv.js';
 import { supportedLocales } from '../i18n/messages.js';
 import { validateDataset } from '../data/validation.js';
+import { notify } from './useNotifications.js';
+import { uiMessages } from '../i18n/app-copy.js';
 
 /**
  * Saving and loading work: browser-local save/restore, versioned project file export/import,
@@ -38,13 +40,13 @@ export function useProjectFiles(ctx) {
 
   function saveLocal() {
     const errors = validateDataset(dataset.value);
-    if (errors.length) { window.alert(t('datasetInvalid')); return; }
+    if (errors.length) { notify(t('datasetInvalid'), { tone: 'error' }); return; }
     try {
       const project = createProjectSnapshot(dataset.value, analysisHistory.value, { locale: locale.value, studioVersion: STUDIO_VERSION, datasetHistory: datasetHistory.value, datasetAudit: datasetAudit.value, reports: reportDrafts.value });
       localStorage.setItem('rStatsStudioProject', JSON.stringify(project));
-      window.alert(t('saved'));
+      notify(t('saved'), { tone: 'success' });
     } catch {
-      window.alert('Local storage is full or unavailable.');
+      notify((uiMessages[locale.value] || uiMessages.en).storageUnavailable, { tone: 'error' });
     }
   }
 
@@ -55,7 +57,7 @@ export function useProjectFiles(ctx) {
 
   function downloadProject() {
     const errors = validateDataset(dataset.value);
-    if (errors.length) { window.alert(t('datasetInvalid')); return; }
+    if (errors.length) { notify(t('datasetInvalid'), { tone: 'error' }); return; }
     const project = createProjectSnapshot(dataset.value, analysisHistory.value, { locale: locale.value, studioVersion: STUDIO_VERSION, datasetHistory: datasetHistory.value, datasetAudit: datasetAudit.value, reports: reportDrafts.value });
     const blob = new Blob([JSON.stringify(project, null, 2)], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -93,9 +95,9 @@ export function useProjectFiles(ctx) {
       analysisStatus.value = 'idle';
       enqueueNotebookRecalculations(analysisHistory.value.filter((record) => record.status === 'stale' && !record.fixed && record.datasetId === dataset.value.id).map((record) => record.id));
       refreshSelectedSummary();
-      window.alert(t('projectLoaded'));
+      notify(t('projectLoaded'), { tone: 'success' });
     } catch {
-      window.alert(t('projectInvalid'));
+      notify(t('projectInvalid'), { tone: 'error' });
     }
   }
 

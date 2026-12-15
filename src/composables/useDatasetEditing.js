@@ -3,6 +3,7 @@ import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEnt
 import { diffVariableMetadata, diffWorksheetRows } from '../services/analysis-dependencies.js';
 import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from '../services/dataset-history.js';
 import { parseRowFilter } from '../services/row-filter.js';
+import { confirmDialog, notify } from './useNotifications.js';
 
 /**
  * Dataset editing: committing changes (with undo/redo history and the audit log),
@@ -239,7 +240,7 @@ export function useDatasetEditing(ctx) {
     const variable = selectedVariable.value;
     const name = nextName.trim();
     if (!variable || !name || name === '__rowId' || dataset.value.variables.some((item) => item.id !== variable.id && item.name === name)) {
-      window.alert(t(name === '__rowId' ? 'reservedName' : 'duplicateName'));
+      notify(t(name === '__rowId' ? 'reservedName' : 'duplicateName'), { tone: 'error' });
       return;
     }
     if (name === variable.name) return;
@@ -261,10 +262,10 @@ export function useDatasetEditing(ctx) {
     event.target.value = selectedVariable.value?.name || '';
   }
 
-  function deleteVariable() {
+  async function deleteVariable() {
     const variable = selectedVariable.value;
     if (!variable || dataset.value.variables.length <= 1) return;
-    if (!window.confirm(t('deleteVariableConfirm') + ' ' + variable.name + '?')) return;
+    if (!(await confirmDialog({ message: t('deleteVariableConfirm') + ' ' + variable.name + '?', confirmLabel: t('deleteVariable'), danger: true }))) return;
     const variables = dataset.value.variables.filter((item) => item.id !== variable.id);
     const rows = dataset.value.rows.map((row) => {
       const updated = { ...row };
@@ -289,7 +290,7 @@ export function useDatasetEditing(ctx) {
       const invalid = values.some((value) => value !== null && value !== '' &&
         (!Number.isFinite(Number(value)) || (nextType === 'integer' && !Number.isInteger(Number(value)))));
       if (invalid) {
-        window.alert(nextType === 'integer' ? t('invalidInteger') : t('invalidNumber'));
+        notify(nextType === 'integer' ? t('invalidInteger') : t('invalidNumber'), { tone: 'error' });
         return;
       }
     }

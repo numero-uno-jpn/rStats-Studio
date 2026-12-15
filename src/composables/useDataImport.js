@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue';
 import { readDataFile } from '../services/rstats-io.js';
 import { importReaderLabelMessages } from '../i18n/app-copy.js';
+import { notify } from './useNotifications.js';
 
 /**
  * Importing a data file: reading it with rStats.js /io, reader settings, preview, sheet
@@ -57,7 +58,7 @@ export function useDataImport(ctx) {
       pendingDataset.value = await readDataFile(file, {});
     } catch (error) {
       pendingImportFile.value = null;
-      window.alert(t('importError') + ' ' + error.message);
+      notify(t('importError') + ' ' + error.message, { tone: 'error' });
     } finally {
       event.target.value = '';
     }
