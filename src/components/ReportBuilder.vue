@@ -117,7 +117,8 @@ function isSourceChanged(section) {
     || (section.sourceDatasetRevision !== null && currentRevision !== null
       && section.sourceDatasetRevision !== currentRevision)
     || section.sourceTitle !== (source.title || source.label || source.section || 'Analysis')
-    || section.sourceComment !== (source.comment || ''));
+    || section.sourceComment !== (source.comment || '')
+    || source.status === 'stale' || source.status === 'running');
 }
 function refreshSection(section) {
   const source = props.blocks.find((record) => record.id === section.sourceBlockId);
