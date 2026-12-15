@@ -900,3 +900,14 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - [x] レポートスナップショットにplot dataも保持（raw dataset rowsは複製しない）。
 - [ ] plot dataをHTML上のSVG図表として描画。
 - [ ] E2E/CI実行。
+
+
+## 2026-12-15 追加進捗 — ペイン幅変更と折りたたみ
+
+- [x] 左右ペイン境界をpointerでドラッグして幅変更。左280–520px、右260–460pxに制限。
+- [x] separatorをkeyboard focus可能にし、Arrowキーで16px単位の幅変更。
+- [x] 幅をlocalStorageに保存。
+- [x] デスクトップでワークシート／右Inspector・Notebookを個別に折りたたみ・復元。
+- [x] 1180px以下では縦積みにし、デスクトップ用splitter/toggleを非表示。
+- [x] keyboard resizeとcollapse/restoreのE2Eを追加（未実行）。
+- [ ] タッチ端末実機・スクリーンリーダー手動検証、CI実行。
