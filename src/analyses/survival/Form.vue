@@ -1,16 +1,18 @@
 <script setup>
 import { inject } from 'vue';
 import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue';
+import EventValuePicker from '../../components/EventValuePicker.vue';
 
 // Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  categoricalVariables, dataset, locale, numericColumnVariables, numericVariables, survivalConfInt, survivalConfType, survivalCtype, survivalFun, survivalGroupVariable, survivalIdVariable, survivalRho, survivalRmean, survivalRmeanLimit, survivalRobust, survivalScale, survivalStartVariable, survivalStatusVariable, survivalStype, survivalTimeVariable, survivalWeightsVariable, t,
+  categoricalVariables, dataset, locale, numericColumnVariables, numericVariables, survivalConfInt, survivalConfType, survivalCtype, survivalEventValue, survivalFun, survivalGroupVariable, survivalIdVariable, survivalRho, survivalRmean, survivalRmeanLimit, survivalRobust, survivalScale, survivalStartVariable, survivalStatusVariable, survivalStype, survivalTimeVariable, survivalWeightsVariable, t,
 } = inject('analysisContext');
 </script>
 
 <template>
     <div class="form-field"><label for="survival-time-variable">{{ t('survivalTime') }}</label><AnalysisVariablePicker id="survival-time-variable" v-model="survivalTimeVariable" :variables="numericVariables" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-disabled="true" :empty-label="t('variable')" /></div>
-    <div class="form-field"><label for="survival-status-variable">{{ t('survivalStatus') }}</label><AnalysisVariablePicker id="survival-status-variable" v-model="survivalStatusVariable" :variables="numericColumnVariables" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-disabled="true" :empty-label="t('variable')" /></div>
+    <div class="form-field"><label for="survival-status-variable">{{ t('survivalStatus') }}</label><AnalysisVariablePicker id="survival-status-variable" v-model="survivalStatusVariable" :variables="dataset.variables.filter(v => v.role !== 'id')" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-disabled="true" :empty-label="t('variable')" /></div>
+    <EventValuePicker id="survival-event-value" v-model="survivalEventValue" :dataset="dataset" :variable-id="survivalStatusVariable" :locale="locale" />
     <div class="form-field"><label for="survival-group-variable">{{ t('survivalGroup') }}</label><AnalysisVariablePicker id="survival-group-variable" v-model="survivalGroupVariable" :variables="categoricalVariables" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-label="t('none')" /></div>
     <div class="form-field"><label for="survival-function">{{ t('survivalFunction') }}</label><select id="survival-function" v-model="survivalFun"><option value="surv">{{ t('survivalProbability') }}</option><option value="event">{{ t('cumulativeIncidence') }}</option><option value="cumhaz">{{ t('cumulativeHazard') }}</option><option value="cloglog">{{ t('cloglog') }}</option></select></div>
     <div class="form-field"><label for="survival-start-variable">{{ t('survivalStart') }}</label><select id="survival-start-variable" v-model="survivalStartVariable"><option value="">{{ t('none') }}</option><option v-for="v in numericColumnVariables.filter(v => v.id !== survivalTimeVariable && v.id !== survivalStatusVariable && v.role !== 'id')" :key="v.id" :value="v.id">{{ v.name }}</option></select></div>

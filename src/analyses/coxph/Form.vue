@@ -1,16 +1,18 @@
 <script setup>
 import { inject } from 'vue';
 import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue';
+import EventValuePicker from '../../components/EventValuePicker.vue';
 
 // Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  addCoxSurvivalProfile, buildCoxFormula, categoricalVariables, coxConfLevel, coxFormula, coxPredictorVariables, coxProfileFormulaSupported, coxProfileLevels, coxProfileVariables, coxRobust, coxStatusVariable, coxStrataVariable, coxSurvivalConfInt, coxSurvivalConfType, coxSurvivalProfiles, coxSurvivalTimes, coxTies, coxTimeVariable, coxZphGlobal, coxZphTransform, dataset, locale, numericColumnVariables, numericVariables, removeCoxSurvivalProfile, t,
+  addCoxSurvivalProfile, buildCoxFormula, categoricalVariables, coxConfLevel, coxEventValue, coxFormula, coxPredictorVariables, coxProfileFormulaSupported, coxProfileLevels, coxProfileVariables, coxRobust, coxStatusVariable, coxStrataVariable, coxSurvivalConfInt, coxSurvivalConfType, coxSurvivalProfiles, coxSurvivalTimes, coxTies, coxTimeVariable, coxZphGlobal, coxZphTransform, dataset, locale, numericColumnVariables, numericVariables, removeCoxSurvivalProfile, t,
 } = inject('analysisContext');
 </script>
 
 <template>
     <div class="form-field"><label for="cox-time-variable">{{ t('survivalTime') }}</label><AnalysisVariablePicker id="cox-time-variable" v-model="coxTimeVariable" :variables="numericVariables" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-disabled="true" :empty-label="t('variable')" /></div>
-    <div class="form-field"><label for="cox-status-variable">{{ t('survivalStatus') }}</label><AnalysisVariablePicker id="cox-status-variable" v-model="coxStatusVariable" :variables="numericColumnVariables" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-disabled="true" :empty-label="t('variable')" /></div>
+    <div class="form-field"><label for="cox-status-variable">{{ t('survivalStatus') }}</label><AnalysisVariablePicker id="cox-status-variable" v-model="coxStatusVariable" :variables="dataset.variables.filter(v => v.role !== 'id')" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-disabled="true" :empty-label="t('variable')" /></div>
+    <EventValuePicker id="cox-event-value" v-model="coxEventValue" :dataset="dataset" :variable-id="coxStatusVariable" :locale="locale" />
     <fieldset class="form-field"><legend>{{ t('coxPredictors') }}</legend><label v-for="v in dataset.variables.filter(v => v.id !== coxTimeVariable && v.id !== coxStatusVariable && v.id !== coxStrataVariable && v.role !== 'id')" :key="v.id" class="checkbox-field"><input v-model="coxPredictorVariables" type="checkbox" :value="v.id"> {{ v.name }}</label></fieldset>
     <div class="form-field"><label for="cox-strata-variable">{{ t('survivalGroup') }}</label><AnalysisVariablePicker id="cox-strata-variable" v-model="coxStrataVariable" :variables="categoricalVariables.filter(v => v.id !== coxStatusVariable)" :dataset="dataset" :locale="locale" :allow-empty="true" :empty-label="t('none')" /></div>
     <button type="button" class="secondary-button" @click="buildCoxFormula">{{ t('buildFormula') }}</button>

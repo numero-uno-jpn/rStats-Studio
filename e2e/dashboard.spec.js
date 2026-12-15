@@ -3202,3 +3202,25 @@ test('variable picker lists variables with mini distributions and keyboard selec
   await expectVariable(page, 'outcome-variable', 'age');
   await expect(page.locator('#outcome-variable-preview')).toContainText('Age');
 });
+
+test('survival status can use any two-valued column through the event-value picker', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'survival');
+  const picker = page.locator('#survival-event-value');
+  await expect(picker).toBeVisible();
+  await expect(picker).toHaveAttribute('data-value', '1');
+
+  await chooseVariable(page, 'survival-group-variable', '');
+  await chooseVariable(page, 'survival-status-variable', 'group');
+  await expect(picker.getByRole('radio')).toHaveCount(2);
+  await expect(picker).toHaveAttribute('data-value', '');
+  await expect(picker.locator('.event-value-problem')).toContainText('Choose which value of the status variable means the event');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.error-banner')).toContainText('Choose which value of the status variable means the event');
+
+  await picker.getByRole('radio', { name: 'Treatment' }).check();
+  await expect(picker).toHaveAttribute('data-value', 'Treatment');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toBeVisible();
+  await expect(page.locator('.error-banner')).toHaveCount(0);
+});

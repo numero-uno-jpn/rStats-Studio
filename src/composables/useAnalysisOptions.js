@@ -20,6 +20,8 @@ export function useAnalysisOptions(dataset) {
   const cumincTimes = ref('');
   const survivalTimeVariable = ref('followup');
   const survivalStatusVariable = ref('event');
+  // Which observed status value means the event ('' until chosen; see services/event-coding.js).
+  const survivalEventValue = ref('');
   const survivalGroupVariable = ref('group');
   const survivalFun = ref('surv');
   const survivalRho = ref(0);
@@ -36,6 +38,7 @@ export function useAnalysisOptions(dataset) {
   const survivalWeightsVariable = ref('');
   const coxTimeVariable = ref('followup');
   const coxStatusVariable = ref('event');
+  const coxEventValue = ref('');
   const coxPredictorVariables = ref(['age']);
   const coxStrataVariable = ref('group');
   const coxFormula = ref('Surv(v5, v6) ~ v3 + strata(v2)');
@@ -404,6 +407,7 @@ export function useAnalysisOptions(dataset) {
     cumincTimes,
     survivalTimeVariable,
     survivalStatusVariable,
+    survivalEventValue,
     survivalGroupVariable,
     survivalFun,
     survivalRho,
@@ -420,6 +424,7 @@ export function useAnalysisOptions(dataset) {
     survivalWeightsVariable,
     coxTimeVariable,
     coxStatusVariable,
+    coxEventValue,
     coxPredictorVariables,
     coxStrataVariable,
     coxFormula,

@@ -1,7 +1,8 @@
 import { formatSurvivalComparison, formatSurvivalSummary } from './format.js';
 import { loadRStatsPlot } from '../../services/rstats.js';
+import { codeEvents, storedEventValue } from '../../services/event-coding.js';
 
-export async function run({ api, executionDataset, getOption, locale, t }) {
+export async function run({ api, executionDataset, executionOptions, getOption, locale, t }) {
   let result;
   const time = executionDataset.variables.find((v) => v.id === getOption('survivalTimeVariable'));
   const status = executionDataset.variables.find((v) => v.id === getOption('survivalStatusVariable'));
@@ -9,7 +10,7 @@ export async function run({ api, executionDataset, getOption, locale, t }) {
   const start = executionDataset.variables.find((v) => v.id === getOption('survivalStartVariable'));
   const subjectId = executionDataset.variables.find((v) => v.id === getOption('survivalIdVariable'));
   const weight = executionDataset.variables.find((v) => v.id === getOption('survivalWeightsVariable'));
-  if (!time || !status || !['number', 'integer'].includes(time.type) || !['number', 'integer'].includes(status.type)) throw new Error(t('survivalNeedsTimeStatus'));
+  if (!time || !status || !['number', 'integer'].includes(time.type)) throw new Error(t('survivalNeedsTimeStatus'));
   if (start && !['number', 'integer'].includes(start.type)) throw new Error(t('survivalStartInvalid'));
   if (subjectId && !start) throw new Error(t('survivalIdRequiresStart'));
   if (weight && !['number', 'integer'].includes(weight.type)) throw new Error(t('survivalWeightsInvalid'));
@@ -17,15 +18,13 @@ export async function run({ api, executionDataset, getOption, locale, t }) {
   if (!(confInt > 0 && confInt < 1)) throw new Error(t('survivalConfIntInvalid'));
   const scale = Number(getOption('survivalScale'));
   if (!(scale > 0 && Number.isFinite(scale))) throw new Error(t('survivalScaleInvalid'));
-  const invalidStatus = executionDataset.rows.some((row) => row[status.name] !== null && row[status.name] !== '' && ![0, 1].includes(Number(row[status.name])));
-  if (invalidStatus) throw new Error(t('survivalStatusBinary'));
   const valid = executionDataset.rows.filter((row) => {
     const timeValue = row[time.name], statusValue = row[status.name];
     const startValue = start ? row[start.name] : null;
     const idValue = subjectId ? row[subjectId.name] : null;
     const weightValue = weight ? row[weight.name] : null;
     return timeValue !== null && timeValue !== '' && Number.isFinite(Number(timeValue)) && Number(timeValue) >= 0
-      && statusValue !== null && statusValue !== '' && Number.isFinite(Number(statusValue))
+      && statusValue !== null && statusValue !== undefined && statusValue !== ''
       && (!grouping || (row[grouping.name] !== null && row[grouping.name] !== ''))
       && (!start || (startValue !== null && startValue !== '' && Number.isFinite(Number(startValue))))
       && (!subjectId || (idValue !== null && idValue !== ''))
@@ -35,7 +34,14 @@ export async function run({ api, executionDataset, getOption, locale, t }) {
   if (valid.length < 2) throw new Error(t('chartNeedsTwoObservations'));
   if (weight && valid.some((row) => Number(row[weight.name]) < 0)) throw new Error(t('survivalWeightsInvalid'));
   const times = valid.map((row) => Number(row[time.name]));
-  const events = valid.map((row) => Number(row[status.name]));
+  // Status: the chosen event value is 1 and the other value 0, judged on the rows analysed
+  // (services/event-coding.js); the data are not rewritten.
+  let events;
+  try {
+    events = codeEvents(valid.map((row) => row[status.name]), storedEventValue(executionOptions, 'survivalEventValue'));
+  } catch (error) {
+    throw new Error(error.code ? t(error.code) : error.message);
+  }
   const groups = grouping ? valid.map((row) => String(row[grouping.name])) : null;
   const rhoOption = getOption('survivalRho');
   const rho = rhoOption === null || rhoOption === undefined ? 0 : Number(rhoOption);

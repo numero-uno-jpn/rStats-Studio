@@ -1,8 +1,9 @@
 import { formatCoxAdjustedSurvivalSummary, formatCoxphSummary } from './format.js';
 import { loadRStatsPlot } from '../../services/rstats.js';
 import { toAnalysisData } from '../../services/analysisData.js';
+import { codeEvents, storedEventValue } from '../../services/event-coding.js';
 
-export async function run({ api, executionDataset, getOption, locale, t }) {
+export async function run({ api, executionDataset, executionOptions, getOption, locale, t }) {
   let result;
   if (!getOption('coxFormula').trim()) throw new Error(t('coxFormulaRequired'));
   const confLevel = Number(getOption('coxConfLevel'));
@@ -10,6 +11,17 @@ export async function run({ api, executionDataset, getOption, locale, t }) {
   const analysisFrame = toAnalysisData(executionDataset);
   const formulaData = Object.fromEntries(executionDataset.variables.map((variable, index) => ['v' + (index + 1), analysisFrame.data[analysisFrame.keyFor(variable.id)]]));
   const formula = getOption('coxFormula');
+  // The status inside Surv(...) (its last argument): the chosen event value is 1 and the other
+  // value 0 (services/event-coding.js); the data are not rewritten.
+  const survArguments = formula.match(/\bSurv\s*\(([^)]*)\)/i)?.[1].split(',').map((part) => part.trim());
+  const statusAlias = survArguments?.[survArguments.length - 1];
+  if (statusAlias && /^v\d+$/.test(statusAlias) && formulaData[statusAlias]) {
+    try {
+      formulaData[statusAlias] = codeEvents(formulaData[statusAlias], storedEventValue(executionOptions, 'coxEventValue'));
+    } catch (error) {
+      throw new Error(error.code ? t(error.code) : error.message);
+    }
+  }
   const fit = api.tests.coxph(formula, formulaData, {
     ties: getOption('coxTies'),
     confLevel,
