@@ -2855,3 +2855,6 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 
 - Follow-up static review confirmed that the report SVG test now places an HTML-like payload in the layer key itself, exercising the renderer's actual aria-label escaping path rather than an unused point label. Renderer extents use reductions rather than spread arguments, avoiding argument-stack failure for large plot layers.
+
+
+- Renderer fidelity follow-up: independent scatter/forest points are no longer connected by an arbitrary polyline. Lines are emitted only for explicitly line-like layer names (line/curve/history/mean/forecast/fitted/smooth/series/trend); point and interval layers remain marks. Added a history-layer fixture to retain line-rendering coverage. Latest implementation commit: 9d13718. Still unverified.
