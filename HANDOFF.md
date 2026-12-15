@@ -2987,3 +2987,16 @@ Current branch: `work/vue3-dashboard-foundation`; latest source head: `582a99bc6
 - Last available Actions run 49428552961 was on older commit `529adfc`: `npm test` and `npm run build` passed; Playwright smoke tests failed on removed `#locale-select` selectors and old sidebar navigation, followed by the 900-second suite timeout.
 - E2E tests have since been migrated to the Settings locale control and central workspace menu. No run is associated with the current branch head after these changes; do not claim current CI green.
 - Full Node tests, build, Playwright, responsive checks and manual screen-reader review remain to be run.
+ 
+
+## Continuation checkpoint — 2026-12-15 (report SVG export)
+
+Current branch: `work/vue3-dashboard-foundation`. Latest work-unit commit: `c7670a8b5b1b5840dab45c2811a1647f2e849959`.
+
+- Print-ready report HTML now embeds self-contained SVG for saved rStats.js plot layers with numeric x/y or estimate/y coordinates, confidence interval bounds, and xmin/xmax regions.
+- Renderer consumes only the saved plot coordinates; its coordinate-to-pixel mapping is presentation, not a statistical computation. No local binning, counting, model fitting, or plot-data regeneration.
+- SVG title/layer labels are escaped. Unknown plot structures continue to show the fallback note.
+- Report Builder plot note is updated for all eight locales. Added unit tests for SVG geometry, intervals, XSS escaping, and fallback behavior.
+- Validation is pending: no local tests/build/Playwright or CI were run. Do not claim green.
+- Next: inspect current head and targeted tests; when Actions quota permits, run the report-export unit test, then full Node/API metadata checks, production build and Playwright. Continue Phase 7 with print/PDF accessibility and dataset replacement versus partial-edit acceptance tests.
+- Hard constraints: rStats.js 1.44.0 read-only; all statistical computation remains in rStats.js; no main changes; PR #1 remains Draft/open/unmerged.
