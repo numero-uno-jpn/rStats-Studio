@@ -1759,8 +1759,7 @@ test('stationarity analysis displays non-seasonal and seasonal differencing reco
 
 test('rolling-origin forecast comparison evaluates baseline methods and DM tests', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
-  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
+  await selectAnalysis(page, 'forecast-comparison');
   await page.getByRole('button', { name:'Load synthetic monthly forecast comparison example' }).click();
   await page.locator('.run-button').click();
   const results=page.locator('.forecast-comparison-results');
@@ -1810,8 +1809,7 @@ test('spectral analysis renders periodogram, coherence, and cumulative spectrum'
 
 test('Croston, SBA, and SBJ compare intermittent demand without fabricated intervals', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
-  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
+  await selectAnalysis(page, 'forecast-comparison');
   await page.getByRole('button', { name:'Load synthetic intermittent monthly demand example' }).click();
   await expect(page.locator('#fc-croston-alpha')).toHaveValue('0.1');
   await page.locator('.run-button').click();
@@ -1831,8 +1829,7 @@ test('Croston, SBA, and SBJ compare intermittent demand without fabricated inter
 
 test('TSLM trend and seasonal regression joins rolling-origin comparison with prediction intervals', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
-  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
+  await selectAnalysis(page, 'forecast-comparison');
   await page.getByRole('button', { name:'Load synthetic trend and seasonal regression example' }).click();
   await expect(page.locator('#fc-value-variable')).toHaveValue('value');
   await page.locator('.run-button').click();
@@ -1852,8 +1849,7 @@ test('TSLM trend and seasonal regression joins rolling-origin comparison with pr
 
 test('ETS joins rolling-origin comparison and preserves engine prediction intervals', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
-  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
+  await selectAnalysis(page, 'forecast-comparison');
   await page.getByRole('button', { name:'Load synthetic ETS model comparison example' }).click();
   await expect(page.locator('#fc-ets-model')).toHaveValue('AAA');
   await page.locator('.run-button').click();
@@ -1874,8 +1870,7 @@ test('ETS joins rolling-origin comparison and preserves engine prediction interv
 test('fixed and automatic ARIMA join rolling-origin comparison with prediction intervals', async ({ page }) => {
   test.setTimeout(90000);
   await page.goto('/');
-  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
-  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
+  await selectAnalysis(page, 'forecast-comparison');
   await page.getByRole('button', { name:'Load synthetic ARIMA comparison example' }).click();
   await expect(page.locator('#fc-arima-p')).toHaveValue('1');
   await expect(page.locator('#fc-arima-nmodels')).toHaveValue('20');
@@ -1900,8 +1895,7 @@ test('fixed and automatic ARIMA use selected external regressors and future regr
   // Keep the statistical workload intact while allowing slower shared CI runners to finish.
   test.setTimeout(180000);
   await page.goto('/');
-  await page.locator('.analysis-category-toggle').filter({ hasText:'Models' }).click();
-  await page.locator('.analysis-category-items .analysis-method').filter({ hasText:'Forecast model comparison' }).click();
+  await selectAnalysis(page, 'forecast-comparison');
   await page.getByRole('button', { name:'Load ARIMA external-regressor example' }).click();
   await expect(page.locator('input[type="checkbox"][value="marketing"]')).toBeChecked();
   await expect(page.locator('input[type="checkbox"][value="price"]')).toBeChecked();
@@ -1963,7 +1957,7 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
   // overwriting the user's currently edited controls.
   await page.locator('#method').selectOption('student');
   await page.locator('#ttest-alternative').selectOption('greater');
-  await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
+  await selectAnalysis(page, 'data');
   await page.getByRole('button', { name: /Add row/ }).click();
   await page.getByRole('searchbox').fill('t test');
   await selectAnalysis(page, 'ttests');
@@ -1993,7 +1987,7 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
 
 test('dataset changes automatically recalculate only dependent Notebook analyses', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
+  await selectAnalysis(page, 'data');
   await page.getByRole('searchbox').fill('descriptive');
   await selectAnalysis(page, 'descriptives');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -2002,20 +1996,20 @@ test('dataset changes automatically recalculate only dependent Notebook analyses
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
 
-  await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
+  await selectAnalysis(page, 'data');
   await page.getByRole('button', { name: /Add variable/ }).click();
   await expect(page.locator('.workspace-card')).toContainText('8 Variables');
 
   await page.getByRole('searchbox').fill('descriptive');
-  await page.locator('.analysis-method').filter({ hasText: 'Descriptives' }).click();
+  await selectAnalysis(page, 'descriptives');
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
 
-  await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
+  await selectAnalysis(page, 'data');
   await page.getByRole('button', { name: /Add row/ }).click();
   await expect(page.locator('.workspace-card')).toContainText('25 rows');
 
   await page.getByRole('searchbox').fill('descriptive');
-  await page.locator('.analysis-method').filter({ hasText: 'Descriptives' }).click();
+  await selectAnalysis(page, 'descriptives');
   await expectNotebookLatest(notebook);
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
   await notebook.locator('.notebook-block-open').first().click();
@@ -2052,17 +2046,17 @@ test('worksheet edits support bounded undo and redo', async ({ page }) => {
 test('fixed Notebook analyses ignore edits until returned to live mode', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('descriptive');
-  await page.locator('.analysis-method').filter({ hasText: 'Descriptives' }).click();
+  await selectAnalysis(page, 'descriptives');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const notebook = page.locator('.notebook-inspector');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await notebook.locator('.notebook-block-actions button[aria-label="Fix result"]').first().click();
   await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
 
-  await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
+  await selectAnalysis(page, 'data');
   await page.getByRole('button', { name: /Add row/ }).click();
   await page.getByRole('searchbox').fill('descriptive');
-  await page.locator('.analysis-method').filter({ hasText: 'Descriptives' }).click();
+  await selectAnalysis(page, 'descriptives');
   await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
 
@@ -2074,12 +2068,12 @@ test('fixed Notebook analyses ignore edits until returned to live mode', async (
 test('versioned project export and import preserve the complete dataset and Notebook', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('descriptive');
-  await page.locator('.analysis-method').filter({ hasText: 'Descriptives' }).click();
+  await selectAnalysis(page, 'descriptives');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const notebook = page.locator('.notebook-inspector');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
 
-  await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
+  await selectAnalysis(page, 'data');
   await page.getByRole('button', { name: /Add row/ }).click();
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(page.locator('.workspace-card')).toContainText('24 rows');
@@ -2101,7 +2095,7 @@ test('versioned project export and import preserve the complete dataset and Note
   expect(project.datasetHistory.redo).toHaveLength(1);
   expect(project.datasetAudit.map((entry) => entry.action)).toEqual(['edit', 'undo']);
 
-  await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
+  await selectAnalysis(page, 'data');
   await page.getByRole('button', { name: /Add variable/ }).click();
   await expect(page.locator('.workspace-card')).toContainText('8 Variables');
 
@@ -2117,10 +2111,10 @@ test('versioned project export and import preserve the complete dataset and Note
   await expect(page.locator('.dataset-audit-list')).toContainText('Edit');
   await page.getByRole('button', { name: 'Change history' }).click();
   await page.getByRole('searchbox').fill('descriptive');
-  await page.locator('.analysis-method').filter({ hasText: 'Descriptives' }).click();
+  await selectAnalysis(page, 'descriptives');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await expect(notebook.locator('.notebook-block-open strong')).toContainText('Descriptives');
-  await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
+  await selectAnalysis(page, 'data');
   await expect(page.getByRole('button', { name: 'Redo', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Redo', exact: true }).click();
   await expect(page.locator('.workspace-card')).toContainText('25 rows');
@@ -2193,7 +2187,7 @@ test('fixed Notebook results retain their exact original input snapshot after wo
   await notebook.locator('.notebook-block-actions button[aria-label="Fix result"]').first().click();
   await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
 
-  await page.locator('.sidebar .nav-group').first().locator('.nav-item').first().click();
+  await selectAnalysis(page, 'data');
   await page.getByRole('button', { name: /Add row/ }).click();
   await expect(page.locator('.workspace-card')).toContainText('25 rows');
 
@@ -2412,7 +2406,7 @@ test('PCA workflow uses rStats.js and stores its options in the Research Noteboo
 test('hierarchical clustering exposes rStats.js linkage and distance options and plots a dendrogram', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('hierarchical clustering');
-  await page.locator('.sidebar .analysis-method').click();
+  await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('cluster');
   await page.locator('#multivariate-distance').selectOption('manhattan');
   await page.locator('#multivariate-linkage').selectOption('average');
@@ -2435,7 +2429,7 @@ test('hierarchical clustering exposes rStats.js linkage and distance options and
 test('k-means exposes engine options, saves its random seed, and reproduces the cluster scatter plot', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('k-means');
-  await page.locator('.sidebar .analysis-method').click();
+  await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('kmeans');
   await page.locator('#multivariate-kmeans-centers').fill('3');
   await page.locator('#multivariate-kmeans-algorithm').selectOption('Lloyd');
@@ -2476,7 +2470,7 @@ test('k-means exposes engine options, saves its random seed, and reproduces the 
 test('classical MDS exposes distance and scaling options and replays its coordinates', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('multidimensional scaling');
-  await page.locator('.sidebar .analysis-method').click();
+  await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('mds');
   await page.locator('#multivariate-mds-distance').selectOption('manhattan');
   await page.locator('#multivariate-mds-dimensions').fill('2');
@@ -2506,7 +2500,7 @@ test('classical MDS exposes distance and scaling options and replays its coordin
 test('correspondence analysis builds a contingency table, renders row/column maps and replays from Notebook', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('correspondence analysis');
-  await page.locator('.sidebar .analysis-method').click();
+  await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('ca');
   await page.locator('#multivariate-ca-rows').selectOption('group');
   await page.locator('#multivariate-ca-columns').selectOption('event');
@@ -2536,7 +2530,7 @@ test('correspondence analysis builds a contingency table, renders row/column map
 test('LDA exposes class and predictor controls, renders discriminant scores and persists engine options', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('linear discriminant analysis');
-  await page.locator('.sidebar .analysis-method').click();
+  await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('lda');
   await page.locator('#multivariate-lda-grouping').selectOption('group');
   await page.locator('#multivariate-lda-na').selectOption('omit');
@@ -2572,7 +2566,7 @@ test('LDA exposes class and predictor controls, renders discriminant scores and 
 test('MANOVA exposes response and predictor variables and renders all four engine test tables', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('searchbox').fill('MANOVA');
-  await page.locator('.sidebar .analysis-method').click();
+  await selectAnalysis(page, 'multivariate');
   await page.locator('#multivariate-method').selectOption('manova');
   await page.locator('#manova-response-age').check();
   await page.locator('#manova-response-score').check();
