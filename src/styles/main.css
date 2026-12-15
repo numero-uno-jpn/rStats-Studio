@@ -337,3 +337,89 @@
 .column-mini-distribution.is-categorical rect{fill:#2673b8}
 .column-mini-distribution.is-categorical line{stroke:#7898b6}
 .column-mini-distribution-message{font-size:9px;color:#687789}
+
+
+/* Phase 7: analysis workspace — worksheet / analysis / Notebook. */
+.app-frame.app-frame-analysis{
+  grid-template-columns:minmax(280px,32%) minmax(0,1fr) 310px;
+}
+.app-frame-analysis>.sidebar{display:none}
+.app-frame-analysis>.main-column{
+  grid-column:1 / 3;
+  max-width:none;
+  padding:0 20px;
+}
+.app-frame-analysis>.inspector{
+  grid-column:3;
+  grid-row:1;
+  position:sticky;
+  top:0;
+  height:100vh;
+  min-height:0;
+  overflow-y:auto;
+}
+.analysis-top-nav{
+  position:sticky;
+  top:0;
+  z-index:20;
+  display:grid;
+  grid-template-columns:minmax(150px,.8fr) minmax(220px,1.2fr);
+  gap:10px;
+  align-items:end;
+  margin:0 -20px;
+  padding:10px 20px;
+  border-bottom:1px solid var(--line);
+  background:rgba(255,255,255,.97);
+  backdrop-filter:blur(8px);
+}
+.analysis-top-search,.analysis-top-select{display:grid;gap:4px;min-width:0;color:#40546a;font-size:10px;font-weight:700}
+.analysis-top-search input,.analysis-top-select select{
+  width:100%;min-width:0;min-height:36px;padding:7px 9px;
+  border:1px solid #b6c1cd;border-radius:6px;background:#fff;color:#25364a;font:inherit;font-size:12px;
+}
+.analysis-layout{
+  grid-template-columns:minmax(260px,32%) minmax(0,1fr);
+  align-items:start;
+}
+.analysis-worksheet-pane{
+  grid-column:1;
+  grid-row:1 / span 2;
+  position:sticky;
+  top:66px;
+  min-width:0;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:#fff;
+  box-shadow:0 2px 8px rgba(18,38,63,.04);
+}
+.analysis-worksheet-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.analysis-worksheet-heading>div{display:grid;gap:3px;min-width:0}
+.analysis-worksheet-heading strong{overflow-wrap:anywhere;color:var(--navy);font-size:12px}
+.analysis-worksheet-heading small{color:var(--muted);font-size:10px}
+.analysis-worksheet-pane .worksheet-host .jss_container{max-width:100%}
+.analysis-worksheet-pane .worksheet-host .jss_content{max-width:100%}
+.analysis-worksheet-pane .worksheet-shell{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.analysis-worksheet-pane .worksheet-host .jss_worksheet{min-height:240px}
+.analysis-worksheet-selection{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:10px}
+.analysis-worksheet-selection strong{min-width:0;overflow-wrap:anywhere;color:var(--navy)}
+.analysis-worksheet-selection>span{color:var(--muted)}
+.analysis-worksheet-selection .column-mini-distribution{grid-column:1 / -1}
+.analysis-layout>.options-card,.analysis-layout>.results-card{grid-column:2;min-width:0}
+.analysis-layout>.options-card{grid-row:1}
+.analysis-layout>.results-card{grid-row:2}
+@media(max-width:1180px){
+  .app-frame.app-frame-analysis{grid-template-columns:minmax(0,1fr)}
+  .app-frame-analysis>.main-column{grid-column:1;padding:0 18px}
+  .app-frame-analysis>.inspector{display:none}
+  .analysis-top-nav{position:relative;margin:0 -18px;padding:9px 18px}
+  .analysis-layout{grid-template-columns:minmax(0,1fr)}
+  .analysis-layout>.analysis-worksheet-pane,
+  .analysis-layout>.options-card,
+  .analysis-layout>.results-card{grid-column:1;grid-row:auto;position:static}
+  .analysis-worksheet-pane .worksheet-host .jss_worksheet{min-height:220px}
+}
+@media(max-width:640px){
+  .analysis-top-nav{grid-template-columns:1fr}
+  .analysis-worksheet-pane{padding:9px}
+}
