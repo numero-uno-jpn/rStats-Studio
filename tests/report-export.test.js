@@ -79,6 +79,7 @@ test('report HTML embeds safe SVG geometry from saved rStats.js plot coordinates
             ],
             pooled: [{ y: 1, estimate: 0.4, lower: 0.1, upper: 0.7 }],
             history: [{ x: 1, y: 0.1 }, { x: 2, y: 0.4 }],
+            region: [{ xmin: 0, xmax: 1, y: 0.5 }],
           } },
         },
       },
@@ -89,6 +90,7 @@ test('report HTML embeds safe SVG geometry from saved rStats.js plot coordinates
   assert.match(html, /<polyline/);
   assert.match(html, /<circle/);
   assert.match(html, /<line/);
+  assert.match(html, /stroke-opacity=\"\.45\"/);
   assert.match(html, /Forest &lt;plot&gt;/);
   assert.doesNotMatch(html, /<script>bad/);
   assert.doesNotMatch(html, /Plot data is preserved in the report snapshot/i);
