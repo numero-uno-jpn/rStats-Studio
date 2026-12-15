@@ -1,23 +1,94 @@
-import { nextTick, toRaw } from 'vue';
+import { computed, nextTick, ref, toRaw, watch } from 'vue';
 import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION, loadRStats } from '../services/rstats.js';
 import { analysisRegistry, formatAnalysisResult } from '../analyses/registry.js';
 import { compareAnalysisResults } from '../services/analysis-comparison.js';
-import { createAnalysisDependencies, mergeRecalculationQueue } from '../services/analysis-dependencies.js';
+import { createAnalysisDependencies, markAffectedNotebookBlocksStale, mergeRecalculationQueue } from '../services/analysis-dependencies.js';
 import { createAnalysisExport } from '../services/analysis-export.js';
 import { createAnalysisInputSnapshot } from '../services/analysis-input-snapshot.js';
 import { createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from '../services/notebook.js';
 import { supportedLocales } from '../i18n/messages.js';
 import { validateDataset } from '../data/validation.js';
 
-/** Moved unchanged from App.vue; App passes the state and helpers it uses through ctx. */
-export function useAnalysisRunner(ctx) {
+/**
+ * The research Notebook: its blocks, the selected result, foreground/background execution of
+ * analyses (runAnalysis) and the block operations. Moved from App.vue; App passes the dataset,
+ * locale, section, translators and analysis option state through ctx.
+ */
+export function useAnalysisNotebook(ctx) {
   const {
-    analysisError, analysisHistory, analysisOptionRefs, analysisResult, analysisSpecRevision,
-    analysisStatus, closeMobileNavigation, closeNotebookPanel, dataset, dragOverNotebookBlockId,
-    draggedNotebookBlockId, executionState, forecastCompareAvailableMethods, locale, notebookCopy,
-    notebookOrderRedo, notebookOrderUndo, numericColumnVariables, section,
-    settleInterruptedNotebookExecution, t,
+    analysisOptionRefs, analysisSpecRevision, closeMobileNavigation, closeNotebookPanel, dataset,
+    forecastCompareAvailableMethods, locale, notebookCopy, numericColumnVariables, section, t,
   } = ctx;
+  const analysisResult = ref(null);
+  const analysisHistory = ref([]);
+  const analysisError = ref('');
+  const analysisStatus = ref('idle');
+  const notebookOrderUndo = ref([]);
+  const notebookOrderRedo = ref([]);
+  const draggedNotebookBlockId = ref(null);
+  const dragOverNotebookBlockId = ref(null);
+  // Execution bookkeeping (plain object, not reactive).
+  const executionState = {
+    analysisExecutionSequence: 0,
+    backgroundExecutionSequence: 0,
+    pendingNotebookRecalculationIds: [],
+    backgroundQueueRunning: false,
+    activeBackgroundRecordId: null,
+  };
+  watch(analysisHistory, (records) => {
+    try { localStorage.setItem('rStatsStudioNotebook', JSON.stringify(records)); } catch { /* Project export remains available when browser storage is full. */ }
+  }, { deep: true });
+  const stale = computed(() => analysisResult.value && (analysisResult.value.status === 'stale' || (!analysisResult.value.dependencies && !analysisResult.value.status && analysisResult.value.revision !== dataset.value.revision)));
+  function settleInterruptedNotebookExecution() {
+    const id = analysisResult.value?.id;
+    if (!id) return;
+    if (executionState.activeBackgroundRecordId === id) return;
+    const block = analysisHistory.value.find((record) => record.id === id);
+    if (!block || block.status !== 'running') return;
+    const status = block.statusBeforeRun || (block.revision === dataset.value.revision ? 'latest' : 'stale');
+    analysisHistory.value = replaceNotebookBlock(analysisHistory.value, id, {
+      status, statusBeforeRun: null, errorMessage: null,
+    });
+    analysisResult.value = analysisHistory.value.find((record) => record.id === id) || analysisResult.value;
+  }
+
+  /** Leaving the current analysis: settle a running foreground block and invalidate its run. */
+  function interruptForegroundRun() {
+    settleInterruptedNotebookExecution();
+    executionState.analysisExecutionSequence += 1;
+  }
+  /** Clear the shown result and resume queued background recalculations. */
+  function clearActiveResult() {
+    analysisResult.value = null;
+    analysisError.value = '';
+    analysisStatus.value = 'idle';
+    void drainNotebookRecalculationQueue();
+  }
+  /** Mark blocks that depend on a dataset change as stale (call before replacing the dataset). */
+  function markBlocksStale(change, previousDatasetId) {
+    const invalidated = markAffectedNotebookBlocksStale(analysisHistory.value, change, previousDatasetId);
+    if (invalidated.affectedCount) {
+      analysisHistory.value = invalidated.blocks;
+      const selectedId = analysisResult.value?.id;
+      if (selectedId) {
+        analysisResult.value = analysisHistory.value.find((block) => block.id === selectedId) || analysisResult.value;
+      }
+    }
+    return invalidated;
+  }
+  /** After the dataset changed: reset the queue on replacement, else queue live affected blocks. */
+  function scheduleRecalculation({ datasetReplaced, affectedIds, datasetId }) {
+    if (datasetReplaced) {
+      executionState.backgroundExecutionSequence += 1;
+      executionState.activeBackgroundRecordId = null;
+      executionState.pendingNotebookRecalculationIds = [];
+    } else {
+      const recalculableIds = affectedIds.filter((id) =>
+        analysisHistory.value.some((record) => record.id === id && record.datasetId === datasetId && !record.fixed),
+      );
+      enqueueNotebookRecalculations(recalculableIds);
+    }
+  }
   async function runAnalysis({ targetRecordId = null, background = false, datasetOverride = null, comparisonSourceId = null, comparisonSourceRecord = null, localeOverride = null } = {}) {
     const initialTarget = targetRecordId
       ? analysisHistory.value.find((record) => record.id === targetRecordId)
@@ -486,6 +557,9 @@ export function useAnalysisRunner(ctx) {
   function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[locale.value] ?? analysisResult.value.result.formatted ?? '');}
   function printResults(){window.print();}
   return {
+    analysisResult, analysisHistory, analysisError, analysisStatus, stale,
+    notebookOrderUndo, notebookOrderRedo, draggedNotebookBlockId, dragOverNotebookBlockId,
+    interruptForegroundRun, clearActiveResult, markBlocksStale, scheduleRecalculation,
     runAnalysis, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
     toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,
     recordNotebookOrderChange, restoreNotebookOrder, undoNotebookOrder, redoNotebookOrder, moveNotebookBlock,

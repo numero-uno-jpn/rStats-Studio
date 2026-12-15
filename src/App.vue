@@ -19,12 +19,12 @@ import { buildFrequencyTable } from './services/frequencies.js';
 import { STUDIO_VERSION, loadRStats, runNormalitySuite, summarize } from './services/rstats.js';
 import { createProjectSnapshot, parseProjectSnapshot } from './services/project-file.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
-import { normalizeNotebookBlocksOnLoad, replaceNotebookBlock } from './services/notebook.js';
+import { normalizeNotebookBlocksOnLoad } from './services/notebook.js';
 import { useAnalysisOptions } from './composables/useAnalysisOptions.js';
-import { useAnalysisRunner } from './composables/useAnalysisRunner.js';
+import { useAnalysisNotebook } from './composables/useAnalysisNotebook.js';
 import { useExampleLoaders } from './composables/useExampleLoaders.js';
 import { analysisForms } from './analyses/forms.js';
-import { diffVariableMetadata, diffWorksheetRows, markAffectedNotebookBlocksStale } from './services/analysis-dependencies.js';
+import { diffVariableMetadata, diffWorksheetRows } from './services/analysis-dependencies.js';
 import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from './services/dataset-history.js';
 import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEntries } from './services/dataset-audit.js';
 
@@ -130,8 +130,6 @@ const {
   nonparametricNemenyiDist, analysisOptionRefs, analysisSpecRevision, forecastCompareDefaultMethods,
   forecastCompareAvailableMethods, etsModelChoices, networkTreatments, glmLinkChoicesByFamily, glmLinkChoices,
 } = analysisOptionState;
-const analysisResult = ref(null);
-const analysisHistory = ref([]);
 const reportDrafts = ref([]);
 const reportBuilderOpen = ref(false);
 const paneSizes = ref({ left: 360, right: 310 });
@@ -139,12 +137,6 @@ const dataPaneExpanded = ref(false);
 const dataPaneToggleLabel = computed(() => ({ en: dataPaneExpanded.value ? 'Restore three panes' : 'Expand data area', ja: dataPaneExpanded.value ? '3ペイン表示に戻す' : 'データ領域を拡大', zh: dataPaneExpanded.value ? '恢复三栏视图' : '展开数据区域', ko: dataPaneExpanded.value ? '3개 패널로 복원' : '데이터 영역 확대', es: dataPaneExpanded.value ? 'Restaurar tres paneles' : 'Ampliar área de datos', de: dataPaneExpanded.value ? 'Drei Bereiche wiederherstellen' : 'Datenbereich erweitern', fr: dataPaneExpanded.value ? 'Rétablir les trois volets' : 'Agrandir la zone de données', 'pt-BR': dataPaneExpanded.value ? 'Restaurar três painéis' : 'Expandir área de dados' }[locale.value] || 'Expand data area'));
 const leftPaneCollapsed = ref(false);
 const rightPaneCollapsed = ref(false);
-const notebookOrderUndo = ref([]);
-const notebookOrderRedo = ref([]);
-const draggedNotebookBlockId = ref(null);
-const dragOverNotebookBlockId = ref(null);
-const analysisError = ref('');
-const analysisStatus = ref('idle');
 const mobileNavOpen = ref(false);
 const mobileViewport = ref(false);
 const settingsOpen = ref(false);
@@ -192,14 +184,6 @@ const selectedFrequencySummary = ref(null);
 const selectedRowRange = ref(null);
 const summaryStatus = ref('idle');
 let summaryRequest = 0;
-// Execution bookkeeping shared by App.vue and useAnalysisRunner (plain object, not reactive).
-const executionState = {
-  analysisExecutionSequence: 0,
-  backgroundExecutionSequence: 0,
-  pendingNotebookRecalculationIds: [],
-  backgroundQueueRunning: false,
-  activeBackgroundRecordId: null,
-};
 const tx = computed(() => createTranslator(locale.value));
 const t = (key) => tx.value(key);
 const analysisMethodHelp = computed(() => analysisHelp[locale.value]?.[section.value]
@@ -243,9 +227,6 @@ const notebookCopy = computed(() => ({
   fr: { heading:'Carnet de recherche', undo:'Annuler', redo:'Rétablir', history:'Historique des modifications', noHistory:'Aucune modification enregistrée', changedRows:'Lignes modifiées', changedColumns:'Colonnes modifiées', changedMetadata:'Métadonnées modifiées', datasetReplaced:'Jeu de données remplacé', schemaChanged:'Schéma modifié', rowOrderChanged:'Ordre des lignes modifié', columnOrderChanged:'Ordre des colonnes modifié', dataChanged:'Données modifiées', close:'Fermer', title:'Titre du bloc', comment:'Notes de recherche', placeholder:'Consignez l’objectif, l’interprétation, les limites ou les prochaines étapes…', duplicate:'Dupliquer', remove:'Supprimer', up:'Monter', down:'Descendre', drag:'Faire glisser pour réorganiser', empty:'Exécutez une analyse pour ajouter le premier bloc.', count:'blocs', confirm:'Supprimer ce bloc du carnet ?', copySuffix:'copie', rerun:'Relancer ce bloc', stale:'Obsolète', running:'En cours', error:'Erreur', latest:'À jour', fixed:'Figé', fix:'Figer le résultat', unfix:'Reprendre les mises à jour', compare:'Comparer avec le moteur actuel', comparison:'Comparaison du moteur', equivalent:'Aucune différence détectée', different:'Des différences ont été détectées', differences:'Différences', path:'Chemin du résultat', before:'Résultat enregistré', after:'Moteur actuel', compareRequiresFixed:"Figez d’abord le résultat pour le protéger des recalculs automatiques.", absoluteDifference:'Différence absolue', relativeDifference:'Différence relative', compareUnavailable:'Ce résultat ne contient aucun instantané d’entrée enregistré utilisable.', sourceEngine:'Moteur d’origine', currentEngine:'Moteur actuel', sourceStudio:'Studio d’origine', currentStudio:'Studio actuel', openSource:'Ouvrir le résultat d’origine', randomSeed:'Graine aléatoire', seedUsed:'Utilisée pour la simulation', seedUnused:'Enregistrée ; les intervalles analytiques ne nécessitent pas de simulation', changedDuringRun:'Les données ou les paramètres ont changé pendant l’exécution. Relancez l’analyse.' },
   'pt-BR': { heading:'Caderno de pesquisa', undo:'Desfazer', redo:'Refazer', history:'Histórico de alterações', noHistory:'Nenhuma alteração registrada', changedRows:'Linhas alteradas', changedColumns:'Colunas alteradas', changedMetadata:'Metadados alterados', datasetReplaced:'Conjunto de dados substituído', schemaChanged:'Esquema alterado', rowOrderChanged:'Ordem das linhas alterada', columnOrderChanged:'Ordem das colunas alterada', dataChanged:'Dados alterados', close:'Fechar', title:'Título do bloco', comment:'Notas de pesquisa', placeholder:'Registre objetivo, interpretação, limitações ou próximas etapas…', duplicate:'Duplicar', remove:'Excluir', up:'Mover para cima', down:'Mover para baixo', drag:'Arraste para reordenar', empty:'Execute uma análise para adicionar o primeiro bloco.', count:'blocos', confirm:'Excluir este bloco do caderno?', copySuffix:'cópia', rerun:'Executar este bloco novamente', stale:'Desatualizado', running:'Em execução', error:'Erro', latest:'Atualizado', fixed:'Fixado', fix:'Fixar resultado', unfix:'Retomar atualizações', compare:'Comparar com o mecanismo atual', comparison:'Comparação do mecanismo', equivalent:'Nenhuma diferença detectada', different:'Diferenças detectadas', differences:'Diferenças', path:'Caminho do resultado', before:'Resultado salvo', after:'Mecanismo atual', compareRequiresFixed:"Fixe primeiro o resultado para protegê-lo de recálculos automáticos.", absoluteDifference:'Diferença absoluta', relativeDifference:'Diferença relativa', compareUnavailable:'Este resultado não contém um instantâneo de entrada salvo utilizável.', sourceEngine:'Mecanismo de origem', currentEngine:'Mecanismo atual', sourceStudio:'Studio de origem', currentStudio:'Studio atual', openSource:'Abrir resultado de origem', randomSeed:'Semente aleatória', seedUsed:'Usada na simulação', seedUnused:'Registrada; intervalos analíticos não usam simulação', changedDuringRun:'Os dados ou as configurações mudaram durante a execução. Execute novamente.' },
 })[locale.value] || {});
-watch(analysisHistory, (records) => {
-  try { localStorage.setItem('rStatsStudioNotebook', JSON.stringify(records)); } catch { /* Project export remains available when browser storage is full. */ }
-}, { deep: true });
 const selectedVariable = computed(() => dataset.value.variables.find((v) => v.id === selectedVariableId.value));
 const selectedVariableValues = computed(() => {
   if (!selectedVariable.value) return [];
@@ -318,7 +299,6 @@ const selectedOriginalMissingTags = computed(() => {
 });
 const sourceRowNamePreview = computed(() => dataset.value.rows.filter((row) => row.__sourceRowName !== undefined).slice(0, 20));
 
-const stale = computed(() => analysisResult.value && (analysisResult.value.status === 'stale' || (!analysisResult.value.dependencies && !analysisResult.value.status && analysisResult.value.revision !== dataset.value.revision)));
 const analysisIds = ['stationarity','decomposition','tscv','forecast-comparison','spectral-analysis','ets','descriptives','ttests','anova','nonparametric','correlation','regression','glm','meta','meta-regression','meta-subgroup','publication-bias','meta-influence','meta-cumulative','arima','network-meta','frequencies','survival','coxph','multivariate'];
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'},{id:'api-lab',icon:'ƒ'}] },
@@ -383,28 +363,26 @@ function handleSettingsDialogKeydown(event) {
     first.focus();
   }
 }
-function settleInterruptedNotebookExecution() {
-  const id = analysisResult.value?.id;
-  if (!id) return;
-  if (executionState.activeBackgroundRecordId === id) return;
-  const block = analysisHistory.value.find((record) => record.id === id);
-  if (!block || block.status !== 'running') return;
-  const status = block.statusBeforeRun || (block.revision === dataset.value.revision ? 'latest' : 'stale');
-  analysisHistory.value = replaceNotebookBlock(analysisHistory.value, id, {
-    status, statusBeforeRun: null, errorMessage: null,
-  });
-  analysisResult.value = analysisHistory.value.find((record) => record.id === id) || analysisResult.value;
-}
+const {
+  analysisResult, analysisHistory, analysisError, analysisStatus, stale,
+  notebookOrderUndo, notebookOrderRedo, draggedNotebookBlockId, dragOverNotebookBlockId,
+  interruptForegroundRun, clearActiveResult, markBlocksStale, scheduleRecalculation,
+  runAnalysis, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
+  toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,
+  recordNotebookOrderChange, restoreNotebookOrder, undoNotebookOrder, redoNotebookOrder, moveNotebookBlock,
+  startNotebookBlockDrag, reorderNotebookBlockOnDragEnter, dropNotebookBlock, endNotebookBlockDrag,
+  rerunNotebookBlock, compareNotebookBlock, openComparisonSource, formatComparisonValue, openHistory,
+  formatDate, downloadResults, copyResults, printResults,
+} = useAnalysisNotebook({
+  ...analysisOptionState, closeMobileNavigation, closeNotebookPanel, dataset, locale, notebookCopy,
+  numericColumnVariables, section, t,
+});
 function navigate(id) {
-  settleInterruptedNotebookExecution();
-  executionState.analysisExecutionSequence += 1;
+  interruptForegroundRun();
   section.value = id;
   closeMobileNavigation(false);
   void nextTick(() => document.querySelector('#main-content h1')?.focus());
-  analysisResult.value = null;
-  analysisError.value = '';
-  analysisStatus.value = 'idle';
-  void drainNotebookRecalculationQueue();
+  clearActiveResult();
 }
 function commitDatasetChange(nextDataset, { recordHistory = true, historyGroup = null, auditAction = null } = {}) {
   const previous = dataset.value;
@@ -460,25 +438,9 @@ function commitDatasetChange(nextDataset, { recordHistory = true, historyGroup =
     changedMetadataIds: metadataDiff.changedMetadataIds || [],
     revision: nextRevision,
   };
-  const invalidated = markAffectedNotebookBlocksStale(analysisHistory.value, change, previous.id);
-  if (invalidated.affectedCount) {
-    analysisHistory.value = invalidated.blocks;
-    const selectedId = analysisResult.value?.id;
-    if (selectedId) {
-      analysisResult.value = analysisHistory.value.find((block) => block.id === selectedId) || analysisResult.value;
-    }
-  }
+  const invalidated = markBlocksStale(change, previous.id);
   dataset.value = { ...nextDataset, revision: nextRevision };
-  if (datasetReplaced) {
-    executionState.backgroundExecutionSequence += 1;
-    executionState.activeBackgroundRecordId = null;
-    executionState.pendingNotebookRecalculationIds = [];
-  } else {
-    const recalculableIds = invalidated.affectedIds.filter((id) =>
-      analysisHistory.value.some((record) => record.id === id && record.datasetId === nextDataset.id && !record.fixed),
-    );
-    enqueueNotebookRecalculations(recalculableIds);
-  }
+  scheduleRecalculation({ datasetReplaced, affectedIds: invalidated.affectedIds, datasetId: nextDataset.id });
 }
 function describeDatasetChange(entry) {
   const summary = entry.summary || {};
@@ -1192,19 +1154,6 @@ function regressionCoefficientRows(fit, confidenceInterval, variables) {
 function percentageWidth(value, total) {
   return (total > 0 ? (value / total) * 100 : 0) + '%';
 }
-const {
-  runAnalysis, interruptBackgroundExecution, enqueueNotebookRecalculations, drainNotebookRecalculationQueue,
-  toggleNotebookFixed, updateNotebookField, duplicateNotebookBlock, deleteNotebookBlock,
-  recordNotebookOrderChange, restoreNotebookOrder, undoNotebookOrder, redoNotebookOrder, moveNotebookBlock,
-  startNotebookBlockDrag, reorderNotebookBlockOnDragEnter, dropNotebookBlock, endNotebookBlockDrag,
-  rerunNotebookBlock, compareNotebookBlock, openComparisonSource, formatComparisonValue, openHistory,
-  formatDate, downloadResults, copyResults, printResults,
-} = useAnalysisRunner({
-  ...analysisOptionState, analysisError, analysisHistory, analysisResult, analysisStatus,
-  closeMobileNavigation, closeNotebookPanel, dataset, dragOverNotebookBlockId, draggedNotebookBlockId,
-  executionState, locale, notebookCopy, notebookOrderRedo, notebookOrderUndo,
-  numericColumnVariables, section, settleInterruptedNotebookExecution, t,
-});
 // Shared with the per-analysis settings forms (src/analyses/**/Form.vue).
 provide('analysisContext', {
   ...analysisOptionState,
