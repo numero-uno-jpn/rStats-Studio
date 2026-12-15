@@ -8,7 +8,7 @@ async function setUiLocale(page, locale) {
 }
 
 
-async function expectDocumentFitsViewport(page, label) {
+async function selectAnalysis(page, section) {\n  await page.locator('#analysis-top-select').selectOption(section);\n}\n\nasync function expectDocumentFitsViewport(page, label) {
   const metrics = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     document: document.documentElement.scrollWidth,
