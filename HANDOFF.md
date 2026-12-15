@@ -3000,3 +3000,14 @@ Current branch: `work/vue3-dashboard-foundation`. Latest work-unit commit: `c767
 - Validation is pending: no local tests/build/Playwright or CI were run. Do not claim green.
 - Next: inspect current head and targeted tests; when Actions quota permits, run the report-export unit test, then full Node/API metadata checks, production build and Playwright. Continue Phase 7 with print/PDF accessibility and dataset replacement versus partial-edit acceptance tests.
 - Hard constraints: rStats.js 1.44.0 read-only; all statistical computation remains in rStats.js; no main changes; PR #1 remains Draft/open/unmerged.
+
+
+## Continuation checkpoint — 2026-12-15 (dataset replacement acceptance)
+
+Latest implementation commit: `3796d89149aacaf634db8cc55236b68af75fb203` (before documentation checkpoint commits).
+
+- Added E2E coverage for importing a distinct CSV dataset after a Notebook analysis exists. The scenario persists the original project, imports a new dataset, verifies row/variable replacement and a changed dataset ID, checks prior analysis invalidation, then verifies the import/replacement audit entry.
+- Existing partial-edit / worksheet-history tests remain present; this new test targets whole-dataset replacement specifically.
+- No test/build/Playwright/CI execution is claimed. Actions run lookup for the latest implementation commit returned no associated push or pull_request workflow run. Keep all recent UI/report work marked unverified.
+- Next: perform static review of the replacement test and import lifecycle; when execution quota is available, run the focused E2E and report-export unit tests before the full suite. Then continue print accessibility and manual responsive/screen-reader acceptance.
+- Constraints unchanged: all statistical computation in rStats.js 1.44.0; rStats.js read-only; no main changes; PR #1 Draft/open/unmerged.
