@@ -507,3 +507,11 @@
 .notebook-order-controls button{flex:1;min-height:30px;padding:5px 8px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);font-size:10px;font-weight:650}
 .notebook-order-controls button:hover:not(:disabled){background:#f0f5f9;border-color:#9aabba}
 .notebook-order-controls button:disabled{opacity:.45;cursor:not-allowed}
+
+.analysis-method-help{margin:10px 0 0;padding:0 12px;border:1px solid #d8e2eb;border-radius:7px;background:#f8fbfd;color:#34495e}
+.analysis-method-help summary{min-height:34px;display:flex;align-items:center;gap:8px;cursor:pointer;color:#27445f;font-size:11px;font-weight:700;list-style:none}
+.analysis-method-help summary::-webkit-details-marker{display:none}
+.analysis-method-help summary::after{content:'+';margin-left:auto;color:#1769aa;font-size:15px}
+.analysis-method-help[open] summary::after{content:'−'}
+.analysis-method-help summary:focus-visible{outline:3px solid #1769aa;outline-offset:2px;border-radius:4px}
+.analysis-method-help p{max-width:100ch;margin:0;padding:0 0 10px;color:#4a5f73;font-size:11px;line-height:1.65}
