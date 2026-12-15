@@ -2844,3 +2844,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Updated the Report Builder note in all eight locales and added unit coverage for SVG marks, interval rendering, escaping, and unsupported legacy plot fallback.
 - Commits: `4ddc83b` (renderer), `d3e2f8b` (tests), `5bbbb94` (localized UI note), `c7670a8` (assertion correction).
 - No Node tests, build, Playwright, or CI have been run in this work unit. Treat the change as unverified. Next: inspect generated HTML/test source, run targeted and full tests when execution quota is available, then continue Phase 7 report print accessibility and dataset replacement/partial-edit acceptance tests.
+
+
+## 2026-12-15 — dataset replacement acceptance coverage added (unverified)
+
+- Added a Playwright scenario that runs a Notebook analysis, saves the baseline project, imports a distinct CSV dataset, verifies the three-row/three-variable replacement, confirms the prior Notebook analysis becomes stale, saves the replacement, and checks that dataset identity changed and the audit log records a data import / dataset replacement.
+- Existing worksheet edit and bounded Undo/Redo coverage remains in place; the new scenario complements it with explicit whole-dataset replacement semantics.
+- Test file: `e2e/dashboard.spec.js`; implementation commit: `3796d89`.
+- No local tests/build/Playwright/CI were run. The test remains unverified. The current work unit therefore adds acceptance coverage but does not close the Phase 7 gate.
