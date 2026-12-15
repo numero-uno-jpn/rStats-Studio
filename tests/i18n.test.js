@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createTranslator, getLocaleTranslationCoverage, supportedLocales } from '../src/i18n/messages.js';
 import { jspreadsheetDictionaries } from '../src/i18n/jspreadsheet.js';
+import * as appCopy from '../src/i18n/app-copy.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from '../src/data/analysis-catalogue.js';
 
 const requiredUiKeys = [
@@ -89,6 +90,17 @@ test('every analysis method has unique identity and searchable research terms', 
       const results = searchAnalysisCatalogue(analysisCatalogue, term, (key) => key);
       assert.ok(results.some((group) => group.methods.some((candidate) => candidate.id === method.id)),
         method.id + ' is not searchable by ' + term);
+    }
+  }
+});
+
+test('every app-copy catalog covers all eight locales with the same keys as English', () => {
+  const keysOf = (value) => (typeof value === 'string' ? [] : Object.keys(value).sort());
+  for (const [name, catalog] of Object.entries(appCopy)) {
+    for (const { code } of supportedLocales) {
+      assert.ok(catalog[code] !== undefined, `${name} is missing locale ${code}`);
+      assert.equal(typeof catalog[code], typeof catalog.en, `${name}.${code} has a different shape from English`);
+      assert.deepEqual(keysOf(catalog[code]), keysOf(catalog.en), `${name}.${code} keys differ from English`);
     }
   }
 });

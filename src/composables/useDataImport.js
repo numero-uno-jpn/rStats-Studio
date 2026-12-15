@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue';
 import { readDataFile } from '../services/rstats-io.js';
+import { importReaderLabelMessages } from '../i18n/app-copy.js';
 
 /**
  * Importing a data file: reading it with rStats.js /io, reader settings, preview, sheet
@@ -24,16 +25,7 @@ export function useDataImport(ctx) {
 
   const importOptionsDirty = computed(() => importOptionsJson.value.trim() !== appliedImportOptionsJson.value.trim());
 
-  const importReaderLabels = computed(() => ({
-  en:{common:"Common reader options",delimiter:"Delimiter",automatic:"Automatic",comma:"Comma",semicolon:"Semicolon",tab:"Tab",encoding:"Text encoding",rowNames:"Row-name column (0 = none)",dates:"Date handling",iso:"ISO text",number:"Numeric dates",userNa:"Retain user-missing codes"},
-  ja:{common:"基本的な読み込み設定",delimiter:"区切り文字",automatic:"自動",comma:"カンマ",semicolon:"セミコロン",tab:"タブ",encoding:"文字コード",rowNames:"行名の列（0は無効）",dates:"日付の扱い",iso:"ISO形式の文字列",number:"数値日付",userNa:"ユーザー欠損コードを保持"},
-  zh:{common:"常用读取选项",delimiter:"分隔符",automatic:"自动",comma:"逗号",semicolon:"分号",tab:"制表符",encoding:"文本编码",rowNames:"行名列（0表示无）",dates:"日期处理",iso:"ISO文本",number:"数值日期",userNa:"保留用户缺失代码"},
-  ko:{common:"일반 읽기 옵션",delimiter:"구분자",automatic:"자동",comma:"쉼표",semicolon:"세미콜론",tab:"탭",encoding:"텍스트 인코딩",rowNames:"행 이름 열 (0은 없음)",dates:"날짜 처리",iso:"ISO 텍스트",number:"숫자 날짜",userNa:"사용자 결측 코드 유지"},
-  es:{common:"Opciones habituales de lectura",delimiter:"Delimitador",automatic:"Automático",comma:"Coma",semicolon:"Punto y coma",tab:"Tabulación",encoding:"Codificación de texto",rowNames:"Columna de nombres de fila (0 = ninguna)",dates:"Tratamiento de fechas",iso:"Texto ISO",number:"Fechas numéricas",userNa:"Conservar códigos de valores ausentes definidos por el usuario"},
-  de:{common:"Häufige Leseoptionen",delimiter:"Trennzeichen",automatic:"Automatisch",comma:"Komma",semicolon:"Semikolon",tab:"Tabulator",encoding:"Textkodierung",rowNames:"Spalte für Zeilennamen (0 = keine)",dates:"Datumsbehandlung",iso:"ISO-Text",number:"Numerische Datumswerte",userNa:"Benutzerdefinierte Fehlwertcodes beibehalten"},
-  fr:{common:"Options de lecture courantes",delimiter:"Délimiteur",automatic:"Automatique",comma:"Virgule",semicolon:"Point-virgule",tab:"Tabulation",encoding:"Encodage du texte",rowNames:"Colonne des noms de lignes (0 = aucune)",dates:"Traitement des dates",iso:"Texte ISO",number:"Dates numériques",userNa:"Conserver les codes de valeurs manquantes utilisateur"},
-  "pt-BR":{common:"Opções comuns de leitura",delimiter:"Delimitador",automatic:"Automático",comma:"Vírgula",semicolon:"Ponto e vírgula",tab:"Tabulação",encoding:"Codificação de texto",rowNames:"Coluna de nomes das linhas (0 = nenhuma)",dates:"Tratamento de datas",iso:"Texto ISO",number:"Datas numéricas",userNa:"Manter códigos de valores ausentes definidos pelo usuário"}
-  })[locale.value] || {});
+  const importReaderLabels = computed(() => importReaderLabelMessages[locale.value] || {});
 
   const parsedImportOptions = computed(() => { try { return JSON.parse(importOptionsJson.value || "{}"); } catch { return {}; } });
 
