@@ -1,0 +1,80 @@
+import { formatSurvivalComparison, formatSurvivalSummary } from './format.js';
+import { loadRStatsPlot } from '../../services/rstats.js';
+
+export async function run({ api, executionDataset, getOption, locale, t }) {
+  let result;
+  const time = executionDataset.variables.find((v) => v.id === getOption('survivalTimeVariable'));
+  const status = executionDataset.variables.find((v) => v.id === getOption('survivalStatusVariable'));
+  const grouping = executionDataset.variables.find((v) => v.id === getOption('survivalGroupVariable'));
+  const start = executionDataset.variables.find((v) => v.id === getOption('survivalStartVariable'));
+  const subjectId = executionDataset.variables.find((v) => v.id === getOption('survivalIdVariable'));
+  const weight = executionDataset.variables.find((v) => v.id === getOption('survivalWeightsVariable'));
+  if (!time || !status || !['number', 'integer'].includes(time.type) || !['number', 'integer'].includes(status.type)) throw new Error(t('survivalNeedsTimeStatus'));
+  if (start && !['number', 'integer'].includes(start.type)) throw new Error(t('survivalStartInvalid'));
+  if (subjectId && !start) throw new Error(t('survivalIdRequiresStart'));
+  if (weight && !['number', 'integer'].includes(weight.type)) throw new Error(t('survivalWeightsInvalid'));
+  const confInt = Number(getOption('survivalConfInt'));
+  if (!(confInt > 0 && confInt < 1)) throw new Error(t('survivalConfIntInvalid'));
+  const scale = Number(getOption('survivalScale'));
+  if (!(scale > 0 && Number.isFinite(scale))) throw new Error(t('survivalScaleInvalid'));
+  const invalidStatus = executionDataset.rows.some((row) => row[status.name] !== null && row[status.name] !== '' && ![0, 1].includes(Number(row[status.name])));
+  if (invalidStatus) throw new Error(t('survivalStatusBinary'));
+  const valid = executionDataset.rows.filter((row) => {
+    const timeValue = row[time.name], statusValue = row[status.name];
+    const startValue = start ? row[start.name] : null;
+    const idValue = subjectId ? row[subjectId.name] : null;
+    const weightValue = weight ? row[weight.name] : null;
+    return timeValue !== null && timeValue !== '' && Number.isFinite(Number(timeValue)) && Number(timeValue) >= 0
+      && statusValue !== null && statusValue !== '' && Number.isFinite(Number(statusValue))
+      && (!grouping || (row[grouping.name] !== null && row[grouping.name] !== ''))
+      && (!start || (startValue !== null && startValue !== '' && Number.isFinite(Number(startValue))))
+      && (!subjectId || (idValue !== null && idValue !== ''))
+      && (!weight || (weightValue !== null && weightValue !== '' && Number.isFinite(Number(weightValue))));
+  });
+  if (start && valid.some((row) => Number(row[start.name]) >= Number(row[time.name]))) throw new Error(t('survivalStartInvalid'));
+  if (valid.length < 2) throw new Error(t('chartNeedsTwoObservations'));
+  if (weight && valid.some((row) => Number(row[weight.name]) < 0)) throw new Error(t('survivalWeightsInvalid'));
+  const times = valid.map((row) => Number(row[time.name]));
+  const events = valid.map((row) => Number(row[status.name]));
+  const groups = grouping ? valid.map((row) => String(row[grouping.name])) : null;
+  const rhoOption = getOption('survivalRho');
+  const rho = rhoOption === null || rhoOption === undefined ? 0 : Number(rhoOption);
+  const comparisonUnsupported = Boolean(start || weight);
+  if (groups && !comparisonUnsupported && (rhoOption === '' || !Number.isFinite(rho))) throw new Error(t('survivalRhoInvalid'));
+  const robustOption = getOption('survivalRobust');
+  const stype = Number(getOption('survivalStype'));
+  const hasNonIntegerWeights = weight && valid.some((row) => !Number.isInteger(Number(row[weight.name])));
+  if (weight && stype === 2 && (robustOption === 'true' || (robustOption === 'auto' && hasNonIntegerWeights))) throw new Error(t('survivalWeightsEstimatorConflict'));
+  const rmeanOption = getOption('survivalRmean');
+  const rmeanLimitOption = getOption('survivalRmeanLimit');
+  const rmean = rmeanOption === 'custom' ? Number(rmeanLimitOption) : rmeanOption;
+  if (rmeanOption === 'custom' && (rmeanLimitOption === '' || !Number.isFinite(rmean))) throw new Error(t('survivalRmeanLimitInvalid'));
+  const options = {
+    ...(groups ? { group: groups } : {}),
+    ...(start ? { start: valid.map((row) => Number(row[start.name])) } : {}),
+    ...(subjectId ? { id: valid.map((row) => row[subjectId.name]) } : {}),
+    ...(weight ? { weights: valid.map((row) => Number(row[weight.name])) } : {}),
+    ctype: Number(getOption('survivalCtype')),
+    stype,
+    ...(robustOption === 'auto' ? {} : { robust: robustOption === 'true' }),
+    rmean,
+    confType: getOption('survivalConfType'),
+    confInt,
+    scale,
+  };
+  const fit = api.tests.survfit(times, events, options);
+  const comparison = groups && !comparisonUnsupported && new Set(groups).size >= 2
+    ? api.tests.survdiff(times, events, groups, { rho })
+    : null;
+  const comparisonUnavailable = Boolean(grouping && !comparison);
+  const comparisonUnavailableReason = comparisonUnsupported
+    ? t('survivalComparisonUnsupportedOptions')
+    : t('survivalComparisonUnavailable');
+  const plotApi = await loadRStatsPlot();
+  const plotData = plotApi.survPlotData(fit, { fun: getOption('survivalFun') });
+  const tableTimes = [...new Set(plotData.layers.riskTable.map((row) => row.x))];
+  const tableData = plotApi.survTableData(fit, tableTimes.length ? { times: tableTimes } : {});
+  const formatted = [formatSurvivalSummary(fit, locale.value, confInt), comparison ? formatSurvivalComparison(comparison, rho, locale.value) : null].filter(Boolean).join('\n\n');
+  result = { kind: 'survival', values: fit, plotData, tableData, fun: getOption('survivalFun'), comparison, comparisonUnavailable, comparisonUnavailableReason, rho, confLevel: confInt, formatted };
+  return result;
+}
