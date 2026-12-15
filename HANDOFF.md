@@ -2965,3 +2965,10 @@ Current branch: `work/vue3-dashboard-foundation`; latest source head: `582a99bc6
 - Optional `reports` array is validated and persisted in project snapshots. Older project files without this field remain backward compatible. Saving a report also saves the local project.
 - Print-ready HTML export escapes all content and includes print CSS. Important limitation: saved plot objects are not yet embedded in the HTML; the export tells the user that plots remain in the project Notebook. Chart embedding is still outstanding.
 - Added project/report export unit tests and E2E save/reopen coverage. None have been executed; Actions quota remains exhausted.
+
+
+## Continuation checkpoint — 2026-12-15 (report revisions)
+
+- Report Builder now supports confirmed deletion and a five-version history with restore. Project validation rejects malformed or overlong version histories.
+- Source freshness checks compare stable block ID, timestamp, dataset revision, title/comment and stale/running status. Report snapshots retain compact plot data for later HTML rendering, but the current HTML output does not yet draw plots.
+- E2E covers report save/reload/version restore; no tests have been executed due Actions quota exhaustion.
