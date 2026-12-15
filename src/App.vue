@@ -5,6 +5,7 @@ import ColumnMiniDistribution from './components/ColumnMiniDistribution.vue';
 import ColumnOverviewItem from './components/ColumnOverviewItem.vue';
 import AnalysisVariablePicker from './components/AnalysisVariablePicker.vue';
 import { analysisHelp } from './data/analysis-help.js';
+import ReportBuilder from './components/ReportBuilder.vue';
 const ApiWorkbench = defineAsyncComponent(() => import('./components/ApiWorkbench.vue'));
 import ChartBuilder from './components/ChartBuilder.vue';
 import MultivariateResults from './components/MultivariateResults.vue';
@@ -429,6 +430,8 @@ watch(ordinalResponseVariable, (responseId) => {
 });
 const analysisResult = ref(null);
 const analysisHistory = ref([]);
+const reportDrafts = ref([]);
+const reportBuilderOpen = ref(false);
 const notebookOrderUndo = ref([]);
 const notebookOrderRedo = ref([]);
 const draggedNotebookBlockId = ref(null);
@@ -884,6 +887,10 @@ const t = (key) => tx.value(key);
 const analysisMethodHelp = computed(() => analysisHelp[locale.value]?.[section.value]
   ? { label: analysisHelp[locale.value].label, description: analysisHelp[locale.value][section.value] }
   : analysisHelp.en[section.value] ? { label: analysisHelp.en.label, description: analysisHelp.en[section.value] } : null);
+const reportButtonLabel = computed(() => ({
+  en:'Create report', ja:'レポート作成', zh:'创建报告', ko:'보고서 만들기',
+  es:'Crear informe', de:'Bericht erstellen', fr:'Créer un rapport', 'pt-BR':'Criar relatório',
+}[locale.value] || 'Create report'));
 const notebookCopy = computed(() => ({
   en: { heading:'Research Notebook', undo:'Undo', redo:'Redo', history:'Change history', noHistory:'No changes recorded', changedRows:'Rows changed', changedColumns:'Columns changed', changedMetadata:'Metadata changed', datasetReplaced:'Dataset replaced', schemaChanged:'Schema changed', rowOrderChanged:'Row order changed', columnOrderChanged:'Column order changed', dataChanged:'Data changed', close:'Close', title:'Block title', comment:'Research notes', placeholder:'Record purpose, interpretation, limitations, or next steps…', duplicate:'Duplicate', remove:'Delete', up:'Move up', down:'Move down', drag:'Drag to reorder', empty:'Run an analysis to add the first Notebook block.', count:'blocks', confirm:'Delete this Notebook block?', copySuffix:'copy', rerun:'Rerun this block', stale:'Outdated', running:'Running', error:'Error', latest:'Up to date', fixed:'Fixed', fix:'Fix result', unfix:'Resume live updates', compare:'Compare with current engine', comparison:'Engine comparison', equivalent:'No differences detected', different:'Differences detected', differences:'Differences', path:'Result path', before:'Saved result', after:'Current engine', compareRequiresFixed:"Fix the result first to protect it from automatic recalculation.", absoluteDifference:'Absolute Δ', relativeDifference:'Relative Δ', compareUnavailable:'This result does not contain a usable saved input snapshot.', sourceEngine:'Source engine', currentEngine:'Current engine', sourceStudio:'Source Studio', currentStudio:'Current Studio', openSource:'Open source result', randomSeed:'Random seed', seedUsed:'Used for simulation', seedUnused:'Recorded; analytic intervals do not use simulation', changedDuringRun:'The dataset or analysis settings changed during execution. Run again.' },
   ja: { heading:'Research Notebook', undo:'元に戻す', redo:'やり直す', history:'変更履歴', noHistory:'変更履歴はありません', changedRows:'変更行', changedColumns:'変更列', changedMetadata:'変更メタデータ', datasetReplaced:'データセットを置換', schemaChanged:'スキーマ変更', rowOrderChanged:'行順変更', columnOrderChanged:'列順変更', dataChanged:'データ変更', close:'閉じる', title:'ブロックのタイトル', comment:'研究メモ・解釈', placeholder:'目的、結果の解釈、限界、次の手順などを記録します…', duplicate:'複製', remove:'削除', up:'上へ', down:'下へ', drag:'ドラッグして並べ替え', empty:'解析を実行すると、ここにNotebookブロックが追加されます。', count:'ブロック', confirm:'このNotebookブロックを削除しますか？', copySuffix:'コピー', rerun:'このブロックを再実行', stale:'要再計算', running:'再計算中', error:'エラー', latest:'最新', fixed:'固定', fix:'結果を固定', unfix:'ライブ更新に戻す', compare:'現行エンジンと比較', comparison:'エンジン比較', equivalent:'差は検出されませんでした', different:'差が検出されました', differences:'差分', path:'結果の項目', before:'保存済み結果', after:'現行エンジン', compareRequiresFixed:"自動再計算で元の結果が変わらないよう、先に結果を固定してください。", absoluteDifference:'絶対差', relativeDifference:'相対差', compareUnavailable:'この解析結果には、比較に使用できる保存済み入力データがありません。', sourceEngine:'元のエンジン', currentEngine:'現行エンジン', sourceStudio:'元のStudio', currentStudio:'現行Studio', openSource:'元の解析結果を開く', randomSeed:'乱数シード', seedUsed:'シミュレーションに使用', seedUnused:'記録済み（解析的区間では未使用）', changedDuringRun:'実行中にデータまたは解析設定が変更されました。もう一度実行してください。' },
@@ -1668,7 +1675,7 @@ function saveLocal() {
   const errors = validateDataset(dataset.value);
   if (errors.length) { window.alert(t('datasetInvalid')); return; }
   try {
-    const project = createProjectSnapshot(dataset.value, analysisHistory.value, { locale: locale.value, studioVersion: STUDIO_VERSION, datasetHistory: datasetHistory.value, datasetAudit: datasetAudit.value });
+    const project = createProjectSnapshot(dataset.value, analysisHistory.value, { locale: locale.value, studioVersion: STUDIO_VERSION, datasetHistory: datasetHistory.value, datasetAudit: datasetAudit.value, reports: reportDrafts.value });
     localStorage.setItem('rStatsStudioProject', JSON.stringify(project));
     window.alert(t('saved'));
   } catch {
@@ -1678,7 +1685,7 @@ function saveLocal() {
 function downloadProject() {
   const errors = validateDataset(dataset.value);
   if (errors.length) { window.alert(t('datasetInvalid')); return; }
-  const project = createProjectSnapshot(dataset.value, analysisHistory.value, { locale: locale.value, studioVersion: STUDIO_VERSION, datasetHistory: datasetHistory.value, datasetAudit: datasetAudit.value });
+  const project = createProjectSnapshot(dataset.value, analysisHistory.value, { locale: locale.value, studioVersion: STUDIO_VERSION, datasetHistory: datasetHistory.value, datasetAudit: datasetAudit.value, reports: reportDrafts.value });
   const blob = new Blob([JSON.stringify(project, null, 2)], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
@@ -1706,6 +1713,7 @@ async function importProjectFile(event) {
       action: 'project-import', forceReplace: true, timestamp: Date.now(), summary: { datasetReplaced: true },
     }));
     analysisHistory.value = normalizeNotebookBlocksOnLoad(project.notebook, { datasetId: dataset.value.id, revision: dataset.value.revision });
+    reportDrafts.value = Array.isArray(project.reports) ? project.reports : [];
     if (supportedLocales.some((item) => item.code === project.preferences.locale)) setLocale(project.preferences.locale);
     applyDatasetDefaults(dataset.value);
     analysisResult.value = null;
@@ -1730,6 +1738,7 @@ function loadLocal() {
     if (Array.isArray(project.notebook)) analysisHistory.value = project.notebook;
     datasetHistory.value = project.datasetHistory;
     datasetAudit.value = project.datasetAudit || [];
+    reportDrafts.value = Array.isArray(project.reports) ? project.reports : [];
     if (supportedLocales.some((item) => item.code === project.preferences.locale)) setLocale(project.preferences.locale);
   } catch {
     // Keep the stored file intact: a newer schema may become readable after an app upgrade.
@@ -5611,6 +5620,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <div class="notebook-order-controls">
       <button type="button" :disabled="!notebookOrderUndo.length" :aria-label="notebookCopy.undo" :title="notebookCopy.undo" @click="undoNotebookOrder">{{ notebookCopy.undo }}</button>
       <button type="button" :disabled="!notebookOrderRedo.length" :aria-label="notebookCopy.redo" :title="notebookCopy.redo" @click="redoNotebookOrder">{{ notebookCopy.redo }}</button>
+      <button type="button" class="notebook-report-button" @click="reportBuilderOpen=true">{{ reportButtonLabel }}</button>
     </div>
     <div class="notebook-count">{{ analysisHistory.length }} {{ notebookCopy.count }}</div>
     <div v-if="!analysisHistory.length" class="notebook-empty">{{ notebookCopy.empty }}</div>
@@ -5742,5 +5752,6 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <div class="dialog-actions"><button type="button" class="button button-primary" @click="closeSettings(true)">{{ t('closeSettings') }}</button></div>
     </section>
   </div>
+<ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :dataset="dataset" :locale="locale" @close="reportBuilderOpen=false" @save="reportDrafts=$event" />
 </div>
 </template>
