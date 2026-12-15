@@ -470,3 +470,18 @@ test('row-order-sensitive analyses become stale while fixed results remain uncha
   assert.equal(result.blocks[1].status, 'latest');
   assert.deepEqual(mergeRecalculationQueue(['a', 'b'], ['b', 'c']), ['a', 'b', 'c']);
 });
+
+test('row filter columns are added to narrow dependencies; dataset-wide ones stay wide', async () => {
+  const { withRowFilterDependencies } = await import('../src/services/analysis-dependencies.js');
+  const filterDataset = {
+    id: 'dataset-1',
+    variables: [{ id: 'score-id', name: 'score', type: 'number' }, { id: 'group-id', name: 'group', type: 'text' }, { id: 'age-id', name: 'age', type: 'number' }],
+  };
+  const narrow = createAnalysisDependencies({ section: 'descriptives', options: { analysisVariable: 'score-id' }, dataset: filterDataset });
+  const withFilter = withRowFilterDependencies(narrow, filterDataset, ['age', 'unknown']);
+  assert.deepEqual(withFilter.columnIds, ['age-id', 'score-id']);
+  assert.deepEqual(withFilter.metadataColumnIds, ['age-id', 'score-id']);
+  assert.equal(withRowFilterDependencies(narrow, filterDataset, []), narrow);
+  const wide = createAnalysisDependencies({ section: 'regression', options: { regressionFormula: 'v1 ~ v2' }, dataset: filterDataset });
+  assert.equal(withRowFilterDependencies(wide, filterDataset, ['age']), wide);
+});

@@ -139,6 +139,24 @@ export function createAnalysisDependencies({
   };
 }
 
+/**
+ * Add the columns read by the dataset row filter to an analysis' dependencies: the analysis'
+ * rows depend on them. An unparsable filter leaves the dependencies unchanged (the run fails
+ * on the filter anyway).
+ */
+export function withRowFilterDependencies(dependencies, dataset, filterColumnNames = []) {
+  if (!dependencies || dependencies.datasetWide || !filterColumnNames.length) return dependencies;
+  const ids = filterColumnNames
+    .map((name) => dataset?.variables?.find((variable) => variable.name === name)?.id)
+    .filter(Boolean);
+  if (!ids.length) return dependencies;
+  return {
+    ...dependencies,
+    columnIds: uniqueIds([...dependencies.columnIds, ...ids]),
+    metadataColumnIds: uniqueIds([...dependencies.metadataColumnIds, ...ids]),
+  };
+}
+
 export function diffWorksheetRows(beforeRows, afterRows, variables = []) {
   if (!Array.isArray(beforeRows) || !Array.isArray(afterRows) || !Array.isArray(variables)) {
     return { unknown: true, rowSetChanged: true, rowOrderChanged: true, changedRowIds: [], changedColumnIds: [] };

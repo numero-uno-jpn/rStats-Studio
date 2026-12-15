@@ -7,6 +7,7 @@ import { analysisHelp } from './data/analysis-help.js';
 import ReportBuilder from './components/ReportBuilder.vue';
 import { formatPValue } from './services/statistical-format.js';
 import AnalysisResultsPanels from './components/AnalysisResultsPanels.vue';
+import RowFilterBar from './components/RowFilterBar.vue';
 const ApiWorkbench = defineAsyncComponent(() => import('./components/ApiWorkbench.vue'));
 import ChartBuilder from './components/ChartBuilder.vue';
 import { createSampleDataset } from './data/sample.js';
@@ -303,6 +304,11 @@ function focusVisibleHeading(selectors) {
   if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
   heading.focus({ preventScroll: true });
   return heading;
+}
+// The dataset row filter: stored with the data definitions and recorded in the change history.
+function applyRowFilter(expression) {
+  const { rowFilter: _previousFilter, ...rest } = dataset.value;
+  commitDatasetChange(expression ? { ...rest, rowFilter: { expression } } : rest, { auditAction: 'row-filter' });
 }
 function navigate(id) {
   interruptForegroundRun();
@@ -664,6 +670,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <button v-if="section==='data'" class="button button-primary" @click="addRow">＋ {{ t('addRow') }}</button>
       </div>
 <div class="data-pane-actions"><button class="text-button" @click="addVariable">＋ {{ t('addColumn') }}</button><button type="button" class="text-button data-pane-expand" :aria-pressed="dataPaneExpanded" :aria-label="dataPaneToggleLabel" :title="dataPaneToggleLabel" @click="dataPaneExpanded=!dataPaneExpanded">{{ dataPaneExpanded ? '↙' : '⤢' }} {{ dataPaneToggleLabel }}</button></div></div>
+        <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="data-row-filter" @apply="applyRowFilter" />
         <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder"/>
         <nav v-if="section!=='api-lab'" class="analysis-top-nav" :aria-label="t('workspace')">
         <label class="analysis-top-search"><span class="sr-only">{{ t('searchAnalyses') }}</span><input v-model="analysisSearch" type="search" :placeholder="t('searchAnalyses')" /></label>
@@ -751,6 +758,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <div class="pane-resizer left-pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-valuemin="280" :aria-valuemax="520" :aria-valuenow="paneSizes.left" :aria-label="paneResizeLabels.left" @pointerdown="startPaneResize('left',$event)" @keydown="resizePaneWithKeyboard('left',$event)"></div>
       <aside class="analysis-worksheet-pane" :aria-label="t('dataTitle')">
         <div class="analysis-worksheet-heading"><div><span class="eyebrow">{{ t('workspace') }}</span><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><div class="data-pane-actions"><button type="button" class="text-button" @click="addRow">＋ {{ t('addRow') }}</button><button type="button" class="text-button data-pane-expand" :aria-pressed="dataPaneExpanded" :aria-label="dataPaneToggleLabel" :title="dataPaneToggleLabel" @click="dataPaneExpanded=!dataPaneExpanded">{{ dataPaneExpanded ? '↙' : '⤢' }} {{ dataPaneToggleLabel }}</button></div></div>
+        <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="analysis-row-filter" @apply="applyRowFilter" />
         <Worksheet :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder"/>
         <div class="analysis-column-overview">
           <div class="column-overview-header"><strong>{{ t('variables') }}</strong><span>{{ dataset.variables.length }}</span></div>

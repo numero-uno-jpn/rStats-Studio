@@ -74,3 +74,15 @@ test('analysis snapshots retain row source metadata only for dependent variables
   assert.deepEqual(snapshot.dataset.rows[0].__importMeta,{'score-id':{missingTag:'a'}});
   assert.equal('group-id' in snapshot.dataset.rows[0].__importMeta,false);
 });
+
+test('the input snapshot keeps the row filter and variable definitions with the source values', () => {
+  const source = {
+    id: 'd', name: 'D', revision: 2, rowFilter: { expression: 'age > 1' },
+    variables: [{ id: 'age-id', name: 'age', type: 'number', role: 'continuous', missingCodes: ['-99'] }],
+    rows: [{ __rowId: 'r1', age: -99 }, { __rowId: 'r2', age: 5 }],
+  };
+  const snapshot = createAnalysisInputSnapshot(source, { dependencyVersion: 2, datasetWide: false, columnIds: ['age-id'] });
+  assert.deepEqual(snapshot.dataset.rowFilter, { expression: 'age > 1' });
+  assert.deepEqual(snapshot.dataset.variables[0].missingCodes, ['-99']);
+  assert.deepEqual(snapshot.dataset.rows.map((row) => row.age), [-99, 5]);
+});

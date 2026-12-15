@@ -783,3 +783,24 @@
 
 /* The variable picker is as wide as its content needs, not the whole form column. */
 .analysis-variable-picker .variable-combobox{width:min(100%,24rem)}
+
+/* Row filter bar (data definitions): the condition for the rows every analysis uses. */
+.row-filter-bar{margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe;font-size:13px}
+.row-filter-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.row-filter-heading label{color:#25364a;font-size:13px;font-weight:700}
+.row-filter-active{padding:2px 8px;border-radius:999px;background:#fff4d6;color:#6b4a00;font-size:12px;font-weight:700}
+.row-filter-help{margin:4px 0 8px;color:#4b5563;font-size:12px;line-height:1.5}
+.row-filter-input-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.row-filter-input{flex:1 1 220px;min-width:0;min-height:36px;padding:6px 9px;border:1px solid #6b7280;border-radius:6px;background:#fff;color:#25364a;font:13px/1.4 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+.row-filter-input[aria-invalid=true]{border-color:#b91c1c}
+.row-filter-input-row .secondary-button{margin:0}
+.row-filter-status{min-height:1.4em;margin:6px 0 0;color:#25364a;font-size:12px}
+.row-filter-status.is-error{color:#b91c1c}
+.row-filter-helpers{margin-top:6px}
+.row-filter-helpers>summary{cursor:pointer;color:#27445f;font-size:12px;font-weight:650}
+.row-filter-chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.row-filter-chip{min-height:28px;padding:2px 8px;border:1px solid #9aa7b5;border-radius:999px;background:#fff;color:#25364a;font-size:12px}
+.row-filter-chip.is-code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+.row-filter-chip:hover{background:#edf5fb}
+.row-filter-values{display:flex;align-items:center;gap:6px;font-size:12px}
+.row-filter-values select{min-height:30px;border:1px solid #6b7280;border-radius:6px;padding:3px 6px;background:#fff;font-size:12px}

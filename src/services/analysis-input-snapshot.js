@@ -44,6 +44,7 @@ export function createAnalysisInputSnapshot(dataset, dependencies) {
       revision: dataset.revision ?? null,
       variables: variables.map(cloneValue),
       rows,
+      ...(dataset.rowFilter?.expression ? { rowFilter: { expression: dataset.rowFilter.expression } } : {}),
     },
     dependencies: cloneValue(dependencies),
   };

@@ -3224,3 +3224,27 @@ test('survival status can use any two-valued column through the event-value pick
   await expect(page.locator('.rstats-formatted-output')).toBeVisible();
   await expect(page.locator('.error-banner')).toHaveCount(0);
 });
+
+test('row filter in the data pane limits every analysis, is recorded with the result and can be undone', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const input = page.locator('#data-row-filter-input');
+  const status = page.locator('#data-row-filter-status');
+  await input.fill('Age >= ');
+  await expect(status).toContainText('the condition ends too early');
+  await input.fill('Age >= 45 & Grop == "Treatment"');
+  await expect(status).toContainText('there is no column "Grop"');
+  await input.fill('Age >= 45 & Group == "Treatment"');
+  await expect(status).toContainText('Matches 7 of 24 rows');
+  await page.locator('.row-filter-bar').first().getByRole('button', { name: 'Apply' }).click();
+  await expect(page.locator('.row-filter-active').first()).toContainText('Filtered: 7 of 24 rows');
+
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.analysis-rows-used')).toContainText('Rows used: 7 / 24');
+  await expect(page.locator('.analysis-row-filter')).toContainText('Age >= 45 & Group == "Treatment"');
+
+  await selectAnalysis(page, 'data');
+  await page.locator('#main-content').getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(page.locator('.row-filter-active')).toHaveCount(0);
+  await expect(input).toHaveValue('');
+});

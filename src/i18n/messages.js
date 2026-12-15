@@ -1670,6 +1670,19 @@ const eventCodingTranslations = {
   'pt-BR': { eventValue: 'Valor que indica o evento', eventValueHelp: 'Linhas com este valor são eventos (1); linhas com o outro valor são censuradas (0). Os dados não são alterados.', eventValueChoose: 'Escolha um valor', eventValueRequired: 'Escolha qual valor da variável de status indica o evento.', eventValueNotObserved: 'O valor de evento escolhido não aparece na variável de status. Escolha um dos seus valores.', statusTooManyValues: 'A variável de status deve ter exatamente dois valores: um para o evento e outro para censurado. Para vários tipos de evento, use Riscos competitivos.', eventValueNoValues: 'A variável de status não tem valores.' },
 };
 for (const [code, labels] of Object.entries(eventCodingTranslations)) Object.assign(translations[code], labels);
+
+// Data definitions: row filter and user-missing values (services/data-definitions.js).
+const dataDefinitionTranslations = {
+  en: { rowFilterInvalidForAnalysis: 'The condition for the rows to analyse has an error. Correct it in the data pane.', analysisRowsUsed: 'Rows used', analysisRowFilter: 'Row filter', analysisUserMissing: 'Values treated as missing' },
+  ja: { rowFilterInvalidForAnalysis: '解析に使う行の条件に誤りがあります。データペインで条件を直してください。', analysisRowsUsed: '解析に使った行', analysisRowFilter: '行の絞り込み', analysisUserMissing: '欠損とみなした値' },
+  zh: { rowFilterInvalidForAnalysis: '用于分析的行条件有误。请在数据面板中更正。', analysisRowsUsed: '分析使用的行', analysisRowFilter: '行筛选', analysisUserMissing: '视为缺失的值' },
+  ko: { rowFilterInvalidForAnalysis: '분석에 사용할 행의 조건에 오류가 있습니다. 데이터 패널에서 조건을 고치세요.', analysisRowsUsed: '분석에 사용한 행', analysisRowFilter: '행 필터', analysisUserMissing: '결측으로 처리한 값' },
+  es: { rowFilterInvalidForAnalysis: 'La condición de las filas que se analizan tiene un error. Corríjala en el panel de datos.', analysisRowsUsed: 'Filas utilizadas', analysisRowFilter: 'Filtro de filas', analysisUserMissing: 'Valores tratados como faltantes' },
+  de: { rowFilterInvalidForAnalysis: 'Die Bedingung für die auszuwertenden Zeilen enthält einen Fehler. Korrigieren Sie sie im Datenbereich.', analysisRowsUsed: 'Verwendete Zeilen', analysisRowFilter: 'Zeilenfilter', analysisUserMissing: 'Als fehlend behandelte Werte' },
+  fr: { rowFilterInvalidForAnalysis: 'La condition des lignes à analyser contient une erreur. Corrigez-la dans le volet des données.', analysisRowsUsed: 'Lignes utilisées', analysisRowFilter: 'Filtre de lignes', analysisUserMissing: 'Valeurs traitées comme manquantes' },
+  'pt-BR': { rowFilterInvalidForAnalysis: 'A condição das linhas a analisar tem um erro. Corrija-a no painel de dados.', analysisRowsUsed: 'Linhas usadas', analysisRowFilter: 'Filtro de linhas', analysisUserMissing: 'Valores tratados como ausentes' },
+};
+for (const [code, labels] of Object.entries(dataDefinitionTranslations)) Object.assign(translations[code], labels);
 Object.assign(translations.en, { exportProject: 'Export project', importProject: 'Import project', projectLoaded: 'Project loaded', projectInvalid: 'The project file is invalid or cannot be opened by this version.' });
 Object.assign(translations.ja, { exportProject: 'プロジェクトを書き出す', importProject: 'プロジェクトを読み込む', projectLoaded: 'プロジェクトを読み込みました', projectInvalid: 'プロジェクトファイルが不正か、このバージョンでは開けません。' });
 Object.assign(translations.zh, { exportProject: '导出项目', importProject: '导入项目', projectLoaded: '项目已加载', projectInvalid: '项目文件无效，或此版本无法打开。' });

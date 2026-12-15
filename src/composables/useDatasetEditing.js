@@ -2,6 +2,7 @@ import { computed, ref, toRaw } from 'vue';
 import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEntries } from '../services/dataset-audit.js';
 import { diffVariableMetadata, diffWorksheetRows } from '../services/analysis-dependencies.js';
 import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from '../services/dataset-history.js';
+import { parseRowFilter } from '../services/row-filter.js';
 
 /**
  * Dataset editing: committing changes (with undo/redo history and the audit log),
@@ -39,7 +40,10 @@ export function useDatasetEditing(ctx) {
     const rowDiff = diffWorksheetRows(previous.rows, nextDataset.rows, previous.variables);
     const metadataDiff = diffVariableMetadata(previous.variables, nextDataset.variables);
     const datasetReplaced = previous.id !== nextDataset.id;
-    const hasNoChanges = !datasetReplaced
+    const previousFilter = previous.rowFilter?.expression?.trim() || '';
+    const nextFilter = nextDataset.rowFilter?.expression?.trim() || '';
+    const rowFilterChanged = previousFilter !== nextFilter;
+    const hasNoChanges = !datasetReplaced && !rowFilterChanged
       && !rowDiff.unknown && !rowDiff.rowSetChanged && !rowDiff.rowOrderChanged
       && !(rowDiff.changedRowIds || []).length && !(rowDiff.changedColumnIds || []).length
       && !metadataDiff.unknown && !metadataDiff.schemaChanged && !metadataDiff.columnOrderChanged
@@ -68,20 +72,30 @@ export function useDatasetEditing(ctx) {
       changedMetadata: metadataDiff.changedMetadataIds?.length || 0,
       schemaChanged: metadataDiff.schemaChanged,
       columnOrderChanged: metadataDiff.columnOrderChanged,
+      rowFilterChanged,
+      rowFilter: nextFilter,
     };
     if (recordHistory) {
       datasetHistory.value = recordDatasetChange(datasetHistory.value, toRaw(previous), toRaw(nextDataset), {
         group: historyGroup, now: timestamp, summary: historySummary,
       });
     }
+    // The audit log keeps no cell values, so it records which columns a new filter reads, not the expression.
+    const { rowFilter: _filterExpression, ...auditSummary } = historySummary;
+    if (rowFilterChanged) {
+      try {
+        auditSummary.rowFilterColumns = nextFilter ? parseRowFilter(nextFilter).columns : [];
+      } catch { auditSummary.rowFilterColumns = []; }
+    }
     const auditEntry = createDatasetAuditEntry(toRaw(previous), toRaw({ ...nextDataset, revision: nextRevision }), {
-      action: auditAction || (datasetReplaced ? 'replace' : 'edit'), timestamp, summary: historySummary, rowDiff, metadataDiff,
+      action: auditAction || (datasetReplaced ? 'replace' : rowFilterChanged ? 'row-filter' : 'edit'), timestamp, summary: auditSummary, rowDiff, metadataDiff,
     });
     datasetAudit.value = appendDatasetAuditEntry(datasetAudit.value, auditEntry);
     const change = {
       ...rowDiff,
       ...metadataDiff,
       unknown: rowDiff.unknown || metadataDiff.unknown || datasetReplaced,
+      rowSetChanged: rowDiff.rowSetChanged || rowFilterChanged,
       changedColumnIds: [...new Set([...(rowDiff.changedColumnIds || []), ...(metadataDiff.changedColumnIds || [])])],
       changedMetadataIds: metadataDiff.changedMetadataIds || [],
       revision: nextRevision,
@@ -101,6 +115,7 @@ export function useDatasetEditing(ctx) {
     if (summary.schemaChanged) parts.push(notebookCopy.value.schemaChanged);
     if (summary.rowOrderChanged) parts.push(notebookCopy.value.rowOrderChanged);
     if (summary.columnOrderChanged) parts.push(notebookCopy.value.columnOrderChanged);
+    if (summary.rowFilterChanged) parts.push(summary.rowFilter ? `${notebookCopy.value.rowFilterChanged}: ${summary.rowFilter}` : notebookCopy.value.rowFilterCleared);
     return parts.join(' · ') || notebookCopy.value.dataChanged;
   }
 

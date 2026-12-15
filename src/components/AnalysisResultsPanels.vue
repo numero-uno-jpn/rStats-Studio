@@ -31,10 +31,11 @@ import SurvivalPlot from './SurvivalPlot.vue';
 import AnalysisDiagnostics from './AnalysisDiagnostics.vue';
 import SurvivalComparison from './SurvivalComparison.vue';
 
+import { computed } from 'vue';
 import { formatPValue } from '../services/statistical-format.js';
 
 // Results area moved unchanged from App.vue. Props keep the names the template used there.
-defineProps({
+const props = defineProps({
   analysisResult: { required: true },
   applyStationarityToArima: { required: true },
   dataset: { required: true },
@@ -45,6 +46,13 @@ defineProps({
   percentageWidth: { required: true },
   regressionCoefficientRows: { required: true },
   t: { required: true },
+});
+// "Score 2, Severity 1": how many values each variable's missing codes turned into missing.
+const userMissingSummary = computed(() => {
+  const counts = props.analysisResult?.dataDefinitions?.userMissingCounts || {};
+  const variables = props.analysisResult?.inputSnapshot?.dataset?.variables || props.dataset.variables;
+  return Object.entries(counts).filter(([, count]) => count > 0)
+    .map(([id, count]) => (variables.find((variable) => variable.id === id)?.name || id) + ' ' + count).join(', ');
 });
 </script>
 
@@ -106,6 +114,11 @@ defineProps({
       <strong>{{ t('reportInput') }}</strong>
       <p>{{ t('reportDataset') }}: {{ analysisResult.inputSnapshot.dataset.name || '—' }} · {{ t('reportRows') }}: {{ analysisResult.inputSnapshot.dataset.rows.length }}</p>
       <p>{{ t('reportVariables') }}: {{ analysisResult.inputSnapshot.dataset.variables.map((variable) => variable.label || variable.name).join(', ') }}</p>
+      <template v-if="analysisResult.dataDefinitions">
+        <p class="analysis-rows-used">{{ t('analysisRowsUsed') }}: {{ analysisResult.dataDefinitions.includedRows }} / {{ analysisResult.dataDefinitions.totalRows }}</p>
+        <p v-if="analysisResult.dataDefinitions.filterExpression" class="analysis-row-filter">{{ t('analysisRowFilter') }}: <code>{{ analysisResult.dataDefinitions.filterExpression }}</code></p>
+        <p v-if="userMissingSummary">{{ t('analysisUserMissing') }}: {{ userMissingSummary }}</p>
+      </template>
     </section>
     <section v-if="analysisResult.engineVersion" class="analysis-provenance-panel">
       <strong>{{ t('analysisProvenance') }}</strong>

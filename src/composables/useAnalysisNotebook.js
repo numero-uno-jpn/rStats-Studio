@@ -2,7 +2,9 @@ import { computed, nextTick, ref, toRaw, watch } from 'vue';
 import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION, loadRStats } from '../services/rstats.js';
 import { analysisRegistry, formatAnalysisResult } from '../analyses/registry.js';
 import { compareAnalysisResults } from '../services/analysis-comparison.js';
-import { createAnalysisDependencies, markAffectedNotebookBlocksStale, mergeRecalculationQueue } from '../services/analysis-dependencies.js';
+import { createAnalysisDependencies, markAffectedNotebookBlocksStale, mergeRecalculationQueue, withRowFilterDependencies } from '../services/analysis-dependencies.js';
+import { buildAnalysisDataset } from '../services/data-definitions.js';
+import { parseRowFilter } from '../services/row-filter.js';
 import { createAnalysisExport } from '../services/analysis-export.js';
 import { createAnalysisInputSnapshot } from '../services/analysis-input-snapshot.js';
 import { createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from '../services/notebook.js';
@@ -104,7 +106,9 @@ export function useAnalysisNotebook(ctx) {
     const isolatedExecution = Boolean(datasetOverride);
     const comparisonSource = comparisonSourceRecord || (comparisonSourceId ? analysisHistory.value.find((record) => record.id === comparisonSourceId) : null);
     if ((comparisonSourceId || comparisonSourceRecord) && (!comparisonSource?.result || !isolatedExecution)) return;
-    const executionDataset = datasetOverride || dataset.value;
+    // The source data (as stored); the data definitions are applied just before the analysis runs.
+    const sourceDataset = datasetOverride || dataset.value;
+    let executionDataset = sourceDataset;
     const executionSection = background ? initialTarget.section : section.value;
     const executionOptions = background
       ? structuredClone(toRaw(initialTarget.options || {}))
@@ -116,7 +120,12 @@ export function useAnalysisNotebook(ctx) {
       options: executionOptions,
       dataset: executionDataset,
     });
-    const executionInputSnapshot = createAnalysisInputSnapshot(executionDataset, executionDependencies);
+    let filterColumnNames = [];
+    try {
+      if (sourceDataset.rowFilter?.expression?.trim()) filterColumnNames = parseRowFilter(sourceDataset.rowFilter.expression).columns;
+    } catch { /* reported when the analysis runs */ }
+    const rowFilterDependencies = withRowFilterDependencies(executionDependencies, sourceDataset, filterColumnNames);
+    const executionInputSnapshot = createAnalysisInputSnapshot(sourceDataset, rowFilterDependencies);
     const startingSpecRevision = analysisSpecRevision.value;
     const isCurrentExecution = () => {
       if (background) {
@@ -151,8 +160,17 @@ export function useAnalysisNotebook(ctx) {
       analysisResult.value = null;
     }
     try {
-      const validationErrors = validateDataset(executionDataset);
+      const validationErrors = validateDataset(sourceDataset);
       if (validationErrors.length) throw new Error(t('datasetInvalid'));
+      let definitions;
+      try {
+        definitions = buildAnalysisDataset(sourceDataset);
+      } catch (error) {
+        if (error.code) throw new Error(t('rowFilterInvalidForAnalysis'));
+        throw error;
+      }
+      executionDataset = definitions.dataset;
+      const dataDefinitions = structuredClone(definitions.info);
       const api = await loadRStats();
       const engineName = RSTATS_ENGINE_NAME;
       const engineVersion = RSTATS_ENGINE_VERSION;
@@ -197,7 +215,7 @@ export function useAnalysisNotebook(ctx) {
       }
       const timestamp = new Date().toISOString();
       const savedOptions = structuredClone(executionOptions);
-      const dependencies = executionDependencies;
+      const dependencies = rowFilterDependencies;
       const record = existing
         ? {
             ...existing,
@@ -212,6 +230,7 @@ export function useAnalysisNotebook(ctx) {
             options: savedOptions,
             dependencies,
             inputSnapshot: executionInputSnapshot,
+            dataDefinitions,
             datasetId: executionDataset.id,
             status: 'latest',
             fixedAtRevision: existing?.fixed ? startingDatasetRevision : null,
@@ -230,6 +249,7 @@ export function useAnalysisNotebook(ctx) {
             options: savedOptions,
             dependencies,
             inputSnapshot: executionInputSnapshot,
+            dataDefinitions,
             datasetId: executionDataset.id,
             status: 'latest',
             fixed: Boolean(comparisonSource),
@@ -249,7 +269,7 @@ export function useAnalysisNotebook(ctx) {
       if (existing) {
         analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
           revision: record.revision, inputRevision: record.inputRevision, resultRevision: record.resultRevision, updatedAt: record.updatedAt, engineName: record.engineName, engineVersion: record.engineVersion, studioVersion: record.studioVersion, locale: record.locale, options: record.options, result: record.result,
-          dependencies: record.dependencies, inputSnapshot: record.inputSnapshot, datasetId: record.datasetId, status: record.status, statusBeforeRun: null, fixedAtRevision: record.fixedAtRevision, staleRevision: null,
+          dependencies: record.dependencies, inputSnapshot: record.inputSnapshot, dataDefinitions: record.dataDefinitions, datasetId: record.datasetId, status: record.status, statusBeforeRun: null, fixedAtRevision: record.fixedAtRevision, staleRevision: null,
         });
       } else {
         analysisHistory.value = [record, ...analysisHistory.value];
