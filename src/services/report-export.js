@@ -108,7 +108,7 @@ function renderSection(section, locale, labels, index) {
   const plotSvgs = plotItems.map((item) => renderPlotSvg(
     item.plotData, (section.title || snapshot.title || labels.analysis) + (item.name && item.name !== 'plot' ? ' — ' + item.name : ''),
   )).filter(Boolean).join('');
-  const plotNote = plotItems.length && !plotSvgs
+  const plotNote = plotItems.length && plotSvgs.length === 0
     ? '<p class="plot-note">' + escapeHtml(labels.plotNote) + '</p>'
     : '';
   return '<section class="report-section"><h2>' + (index + 1) + '. ' + escapeHtml(section.title || snapshot.title || snapshot.section || labels.analysis) + '</h2>'
