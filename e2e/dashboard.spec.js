@@ -41,6 +41,30 @@ test('dashboard renders three panes and initializes the worksheet', async ({ pag
 });
 
 
+test('analysis view uses worksheet, central analysis controls, and right Notebook panes', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/rStats-Studio/');
+  const category = page.locator('.sidebar .analysis-category-toggle').first();
+  if (await category.getAttribute('aria-expanded') === 'false') await category.click();
+  await page.locator('.sidebar .analysis-method').first().click();
+
+  await expect(page.locator('.app-frame')).toHaveClass(/app-frame-analysis/);
+  await expect(page.locator('.analysis-worksheet-pane .worksheet-host')).toBeVisible();
+  await expect(page.locator('.analysis-top-nav')).toBeVisible();
+  await expect(page.locator('.options-card')).toBeVisible();
+  await expect(page.locator('.results-card')).toBeVisible();
+  await expect(page.locator('.notebook-inspector')).toBeVisible();
+
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(page.locator('.analysis-worksheet-pane')).toBeVisible();
+  await expect(page.locator('.options-card')).toBeVisible();
+  await expect(page.locator('.results-card')).toBeVisible();
+  const notebookToggle = page.locator('.notebook-mobile-toggle');
+  await expect(notebookToggle).toBeVisible();
+  await notebookToggle.click();
+  await expect(page.locator('.notebook-inspector')).toHaveClass(/notebook-open/);
+});
+
 test('selected categorical columns render engine-derived frequency mini bars', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.waitForFunction(() => {
