@@ -1203,3 +1203,12 @@ The header/settings implementation is on feature head `529adfc2a37bac6cb2a5f597d
 - [x] キーボード・タッチで展開可能。説明が未整備の手法では内部キーを露出しない。
 - [ ] 残る専門手法・個別オプションの説明／ツールチップ。
 - [ ] CI/Playwright実行検証。
+
+
+## 2026-12-15 実装状況追記 — Data画面の3ペイン
+
+- [x] Data画面を左ワークシート、中央サマリー・列概要・Chart Builder、右変数Inspectorに配置。
+- [x] Data/Analysis共通の中央ナビゲーションからData・API Workbench・解析手法へ移動可能。
+- [x] モバイルでは旧ナビゲーションをドロワー化し、ペインを縦配置。
+- [ ] ペイン境界のドラッグ幅変更・折りたたみ、狭幅タブ切替。
+- [ ] CI/Playwrightと手動アクセシビリティ検証。
