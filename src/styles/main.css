@@ -449,3 +449,36 @@
 .notebook-block-open{grid-column:2}
 .notebook-block-actions{grid-column:3}
 .notebook-block.drop-target{border-color:#1769aa;background:#edf6ff;box-shadow:inset 0 0 0 1px #1769aa}
+
+
+/* Lazy, engine-owned per-column overview cards. */
+.column-overview,.analysis-column-overview{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);min-width:0}
+.column-overview-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;color:var(--navy);font-size:12px}
+.column-overview-header span{color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
+.column-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;min-width:0}
+.column-overview-item{
+  display:grid;grid-template-columns:minmax(0,1fr) 120px;grid-template-rows:auto auto;
+  align-items:center;gap:5px 8px;min-width:0;padding:9px 10px;
+  border:1px solid #d8e0e8;border-radius:7px;background:#fff;color:var(--ink);
+  text-align:left;cursor:pointer;
+}
+.column-overview-item:hover{border-color:#8ba8c3;background:#f8fbfe}
+.column-overview-item.active{border-color:#1769aa;background:#edf5fb;box-shadow:inset 3px 0 #1769aa}
+.column-overview-item:focus-visible{outline:3px solid #1769aa;outline-offset:2px}
+.column-overview-heading{display:grid;gap:3px;min-width:0}
+.column-overview-heading strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--navy);font-size:11px}
+.column-overview-heading small{color:var(--muted);font-size:9px}
+.column-overview-item .column-mini-distribution{grid-column:2;grid-row:1 / span 2;width:120px;max-width:100%}
+.column-overview-metrics{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:3px 9px;color:#526171;font-size:9px;line-height:1.4}
+.column-overview-metrics span{overflow-wrap:anywhere}
+.column-overview-status{grid-column:1 / -1;color:var(--muted);font-size:9px}
+.analysis-column-overview .column-overview-grid{grid-template-columns:minmax(0,1fr);gap:5px}
+.analysis-column-overview .column-overview-item{grid-template-columns:minmax(0,1fr) 96px;padding:7px}
+.analysis-column-overview .column-overview-item .column-mini-distribution{width:96px;flex-basis:96px}
+@media(max-width:1180px){
+  .analysis-column-overview .column-overview-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+}
+@media(max-width:640px){
+  .column-overview-grid{grid-template-columns:minmax(0,1fr)}
+  .analysis-column-overview .column-overview-grid{grid-template-columns:minmax(0,1fr)}
+}
