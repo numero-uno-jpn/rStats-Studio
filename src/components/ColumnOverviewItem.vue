@@ -32,6 +32,11 @@ const kind = computed(() => isContinuous.value ? 'numeric' : 'categorical');
 const values = computed(() => props.rows.map((row) => row[props.variable.name]));
 const topCategories = computed(() => (categoricalSummary.value?.rows || [])
   .slice().sort((a, b) => b.count - a.count).slice(0, 3));
+function formatNumber(value) {
+  return value === null || value === undefined || !Number.isFinite(value)
+    ? '—'
+    : new Intl.NumberFormat(props.locale, { maximumFractionDigits: 2 }).format(value);
+}
 
 async function refresh() {
   const version = ++requestVersion;
@@ -94,13 +99,13 @@ onBeforeUnmount(() => {
       :frequency-rows="categoricalSummary?.rows" :kind="kind" :locale="locale" :label="label" />
     <span v-if="status === 'loading' || status === 'idle'" class="column-overview-status">{{ t('calculating') }}</span>
     <span v-else-if="status === 'error'" class="column-overview-status">{{ t('summaryError') }}</span>
-    <span v-else-if="status === 'unsupported'" class="column-overview-status">{{ t('notApplicable') }}</span>
+    <span v-else-if="status === 'unsupported'" class="column-overview-status">—</span>
     <span v-else-if="numericSummary" class="column-overview-metrics">
       <span>{{ t('n') }} {{ numericSummary.n }}</span>
       <span>{{ t('missing') }} {{ numericSummary.missing }}</span>
-      <span>{{ t('mean') }} {{ numericSummary.mean === null ? '—' : new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(numericSummary.mean) }}</span>
-      <span>{{ t('sd') }} {{ numericSummary.sd === null ? '—' : new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(numericSummary.sd) }}</span>
-      <span>{{ t('median') }} {{ numericSummary.median === null ? '—' : new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(numericSummary.median) }}</span>
+      <span>{{ t('mean') }} {{ formatNumber(numericSummary.mean) }}</span>
+      <span>{{ t('sd') }} {{ formatNumber(numericSummary.sd) }}</span>
+      <span>{{ t('median') }} {{ formatNumber(numericSummary.median) }}</span>
     </span>
     <span v-else-if="categoricalSummary" class="column-overview-metrics">
       <span>{{ t('n') }} {{ categoricalSummary.n }}</span>
