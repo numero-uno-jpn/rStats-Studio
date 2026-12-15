@@ -2911,9 +2911,8 @@ test('320px viewport keeps the data workspace within the screen width', async ({
 test('mobile Notebook drawer manages focus and closes with Escape', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/rStats-Studio/');
-  await page.locator('.mobile-menu').click();
-  await page.getByRole('searchbox').fill('T-tests');
-  await selectAnalysis(page, 'descriptives');
+  await page.locator('.analysis-top-search input').fill('T-tests');
+  await selectAnalysis(page, 'ttests');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const toggle = page.locator('.notebook-mobile-toggle');
   await expect(toggle).toBeVisible();
