@@ -79,11 +79,18 @@ test('Notebook blocks can be reordered by dragging the dedicated handle', async 
   const blocks = notebook.locator('.notebook-block');
   await expect(blocks).toHaveCount(2);
   const titles = notebook.locator('.notebook-block-open strong');
+  const firstTitle = await titles.nth(0).innerText();
   const secondTitle = await titles.nth(1).innerText();
 
   await blocks.nth(1).locator('.notebook-drag-handle').dragTo(blocks.nth(0));
   await expect(titles.first()).toHaveText(secondTitle);
   await expect(blocks.first()).toHaveClass(/active/);
+  const orderControls = notebook.locator('.notebook-order-controls');
+  await expect(orderControls.getByRole('button', { name: 'Undo' })).toBeEnabled();
+  await orderControls.getByRole('button', { name: 'Undo' }).click();
+  await expect(titles.first()).toHaveText(firstTitle);
+  await orderControls.getByRole('button', { name: 'Redo' }).click();
+  await expect(titles.first()).toHaveText(secondTitle);
 });
 
 test('analysis variable selector exposes an accessible engine-derived distribution preview', async ({ page }) => {
