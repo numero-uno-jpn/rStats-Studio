@@ -71,7 +71,8 @@ function renderPlotSvg(plotData, title) {
       .map((p) => '<line x1="' + x(p.lower) + '" x2="' + x(p.upper) + '" y1="' + y(p.y) + '" y2="' + y(p.y) + '" stroke="' + color + '" stroke-width="2"/>').join('');
     const bounds = points.filter((p) => p.xmin !== null && p.xmax !== null)
       .map((p) => '<line x1="' + x(p.xmin) + '" x2="' + x(p.xmax) + '" y1="' + y(p.y) + '" y2="' + y(p.y) + '" stroke="' + color + '" stroke-opacity=".45"/>').join('');
-    const line = points.length > 1 ? '<polyline points="' + points.map((p) => x(p.x) + ',' + y(p.y)).join(' ') + '" fill="none" stroke="' + color + '" stroke-width="1.8"/>' : '';
+    const lineLayer = /line|curve|history|mean|forecast|fitted|smooth|series|trend/i.test(name);
+    const line = lineLayer && points.length > 1 ? '<polyline points="' + points.map((p) => x(p.x) + ',' + y(p.y)).join(' ') + '" fill="none" stroke="' + color + '" stroke-width="1.8"/>' : '';
     const dots = points.map((p) => '<circle cx="' + x(p.x) + '" cy="' + y(p.y) + '" r="3.5" fill="' + color + '"/>').join('');
     return '<g aria-label="' + escapeHtml(name) + '">' + intervals + bounds + line + dots + '</g>';
   }).join('');
