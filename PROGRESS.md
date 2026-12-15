@@ -2968,3 +2968,17 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 ### 次
 - `main.css` の Tailwind への置き換え (その後 preflight とテーマの切り替えを有効にする)、分析カタログ、分類別パネル、Notebook のバー、エラーの伝え方
 - ミニヒストグラムで ordinal を水準の順に並べる、生存時間解析・競合リスクの群の順序 (rStats.js 側の扱いを確認してから)
+
+## 2026-12-16 — 画面の作り替え (計画: `~/.claude/plans/steady-meandering-stearns.md`)
+
+### 完了 (ローカルにコミット、未 push)
+- 1. 分析カタログの分類を直した: 「予測・モデル」を回帰モデル・メタアナリシス・時系列に分け、9 分類に。各分析に「必要なデータ」の短い説明 (8 言語、`analysisNeedMessages`)
+- 2. 分類別パネル (`components/AnalysisPicker.vue`): ワークシート上のドロップダウンと検索欄を置き換え。ヘッダーにデータ / 分析 / API Lab の切り替え (分析は最後に開いた分析に戻る)。E2E の補助関数 `selectAnalysis` / `searchAnalyses` はパネルを操作する
+- 3. Notebook の細いバー (`components/NotebookRail.vue`): 既定は折りたたみ、開閉を `rStatsStudioNotebookOpen` に記憶。E2E は `e2e/notebook-open.storage.json` で開いた状態から始める
+- npm test 378/378、Playwright 147/147
+
+### 次 (計画の 4〜6)
+- 4. `main.css` の固定色 (約 350 か所) をテーマの色に、14px 未満の文字 (約 145 か所) を 14/16px に。Jspreadsheet にもテーマの色。設定にテーマの切り替えを出す (`useTheme.js` の `THEME_SELECTION_ENABLED`)。4 テーマで撮影
+- 5. エラーの伝え方: `noNumeric` を使う 14 か所を、欄・問題・直し方を示す共通の確認関数に
+- 6. 文書の更新
+- rStats.js 側から: rstats-ui 0.1.1 公開、1.46.0 で `levels` (2 値・多値の順序) と dataUsage。それまでは `services/event-coding.js` を使う (Phase 5 の前提)
