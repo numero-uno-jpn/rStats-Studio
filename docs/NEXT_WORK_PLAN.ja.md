@@ -963,3 +963,34 @@ rStats.jsの/io公開readerを基準に、CSV/CSV2、TSV/TXT、XLSX、SAS、XPT�
 - Push run `49451335319`: Node tests/build passed; Playwright 134/137 passed. Failures: Notebook drag order, right pane pointer resize, and import preview assertion capitalization. Phase 7 remains open; deployment not verified.
 - Current patch (not yet validated): dragenter moves the dragged Notebook block toward its hovered target and records only one order-history checkpoint; pane pointer tracking uses pointer-ID-aware capture-phase document listeners; import preview E2E accepts locale-independent capitalization.
 - Next gate: full Node tests + build + all Playwright tests on the new branch head, then verify Pages artifact/deployment and live preview. Do not mark Phase 7 complete until all are green.
+
+
+## 2026-12-15 追加設計決定 — 共通3ペイン骨格の再定義
+
+ユーザーの明示指示により、従来の「分析画面の3ペイン」およびData画面の別レイアウトを廃止し、共通骨格へ統一する。
+
+- 最上部は厚みのないヘッダー1段のみ。
+- ヘッダー直下の全作業領域を、左＝データ、中央＝分析、右＝履歴（Notebook）の3ペインにする。
+- Data画面でも右ペインは履歴とし、変数Inspectorを右ペインに置かない。列の編集・詳細は左データ領域のコンテキスト領域へ統合する。
+- 左データ領域に拡大／通常表示復帰ボタンを設け、全画面相当でワークシートを閲覧・編集できる。復帰時にペイン幅・スクロール・選択・解析・履歴を保持する。
+- 中央領域に分析メニュー・設定・結果を置く。Data画面では探索サマリーとChart Builderを中央領域の内容として表示する。
+- 右履歴領域は将来のタブ切替を見越して内部境界を分離するが、現段階ではNotebookだけを表示する。
+- 旧UI_SPECIFICATION.ja.md第25節を画面配置の正本とする。第19〜24節の機能要件は維持し、位置関係だけを新骨格に適合させる。
+
+### 実装順序（優先）
+1. アプリ全体の薄いヘッダーと、ヘッダー直下の共通3ペイン・シェルを実装する。
+2. Data画面の左ペインをワークシート、中央を概要／探索、右をNotebookへ再配置する。
+3. 分析画面の左ペインをデータ／ワークシート、中央を分析メニュー・設定・結果、右をNotebookへ統一する。
+4. 左ペイン拡大／復帰を実装し、状態保持をテストする。
+5. 右ペインを将来タブ化できる独立コンテナにし、現時点ではNotebookだけを表示する。
+6. 320px〜desktopのレスポンシブ、キーボード、スクリーンリーダー、永続化、E2Eを確認する。
+
+### 新しいUI受け入れゲート
+- [ ] 薄いヘッダー以外に独立したページ見出し／解析ナビゲーション行が作業領域を押し下げない。
+- [ ] Data／Analysis両画面でデータ・分析・履歴の3領域が同じ順序・役割で表示される。
+- [ ] データ領域拡大／復帰と状態保持が検証される。
+- [ ] 履歴領域はNotebook専用の初期表示とし、将来タブ化できる。
+- [ ] 既存の列サマリー、チャート、分析、Notebook、Report Builder、データ更新の機能を退行させない。
+- [ ] 手動ブラウザ確認用のPagesプレビューで実際の操作が可能。
+
+本設計決定により、旧計画の「3ペイン完了」チェックは自動的に満たされたとはみなさない。上記の共通骨格と拡大操作が実装・検証されるまでUI再設計ゲートは未完了とする。

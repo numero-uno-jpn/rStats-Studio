@@ -3044,3 +3044,20 @@ Latest implementation commit: `3796d89149aacaf634db8cc55236b68af75fb203` (before
 - Unverified fix in working tree: drag-enter-driven reorder with a single Undo checkpoint; pointer-ID-aware capture-phase document listeners for pane resize; case-insensitive import assertion.
 - Latest progress and exact next actions are recorded in `PROGRESS.md` and `docs/NEXT_WORK_PLAN.ja.md`. Run CI on the new head; do not claim E2E success or Pages deployment until confirmed.
 - Statistical calculations remain delegated to pinned rStats.js 1.44.0. No changes to rStats.js.
+
+
+## 2026-12-15 handoff — common three-pane layout redesign requested
+
+The user corrected the intended layout. Treat docs/UI_SPECIFICATION.ja.md §25 and the appended section in docs/NEXT_WORK_PLAN.ja.md as authoritative. The previous layout is not acceptable as final: the topbar was nested inside the main column, additional navigation/title rows consumed vertical space, and Data view used a selected-variable Inspector on the right while Analysis view used Notebook there.
+
+Required structure:
+- One thin header across the full application width.
+- Immediately below it, exactly three horizontal work areas: left Data, center Analysis, right History/Notebook.
+- Same roles on Data and Analysis views.
+- Left Data pane has an expand-to-full-workspace control and a restore control; preserve dataset, selection, scroll, analysis and Notebook state.
+- Right History pane should be a standalone host that can later contain tabs. Show only Notebook now; do not add fake/unimplemented tabs.
+- Move selected-variable editing out of the right pane into contextual controls within the Data area.
+- Data exploration summaries and Chart Builder belong in the center Analysis area.
+- Analysis menu, options and results belong in the center pane, with options/results vertically arranged.
+
+No implementation or validation is implied by this documentation checkpoint. Keep Phase 7 open. Next agent must implement the shell and migrate both Data and Analysis layouts, then add Playwright coverage for shared pane roles, expand/restore state preservation, responsive behavior and Notebook continuity. Do not merge PR #1 or modify main; keep rStats.js read-only.

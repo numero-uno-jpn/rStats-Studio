@@ -2895,3 +2895,14 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Next: run the consolidated push workflow once; if all checks pass, verify GitHub Pages deployment and provide the preview URL. Then collect the user's findings and fix interaction issues in a focused follow-up.
 
 - Release-gate follow-up commit: `cc6c4f40c25420926727775d1ae66e3caf436d83` (E2E keyboard paths and persistence checks); awaiting the corresponding workflow run. Pointer drag interactions remain manual QA items.
+
+
+## 2026-12-15 — 共通3ペイン設計の再定義（ユーザー指示）
+
+- 旧レイアウトはData画面と分析画面で右ペインの役割が異なり、ヘッダー下にも独立したナビゲーション／ページ見出しが積み重なっていたため、ユーザーの意図と不一致。
+- 新しい正本は docs/UI_SPECIFICATION.ja.md §25。薄いヘッダーの直下を左＝データ、中央＝分析、右＝履歴の3ペインに統一する。
+- Data画面の右側もNotebook／分析履歴に統一し、変数Inspectorは右ペインから外す。列の詳細編集はデータ領域のコンテキスト表示へ移す。
+- データ領域の拡大／復帰ボタンを追加し、拡大中もデータ・選択・スクロール・解析・履歴を保持する。
+- 履歴領域は将来タブ化できる内部構造とするが、初期状態はNotebookのみ。
+- これは設計変更の記録であり、現時点でUI実装済み・テスト済みとは扱わない。Phase 7 UI gateは未完了。
+- 次作業：共通シェルの実装、Data／Analysis双方の再配置、データ領域拡大、既存機能を維持するE2E、Pagesプレビューでの実操作確認。
