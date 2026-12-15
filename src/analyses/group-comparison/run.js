@@ -1,13 +1,14 @@
 import { runAnovaAnalysis } from '../../services/anova-analysis.js';
 import { runNonparametricAnalysis } from '../../services/nonparametric-analysis.js';
+import { variableChecks } from '../require-variables.js';
 
-export async function run({ api, executionDataset, executionSection, getOption, locale, rs, t }) {
+export async function run({ api, executionDataset, executionLocale, executionSection, getOption, locale, rs, t }) {
   let result;
-  const outcome = executionDataset.variables.find((v) => v.id === getOption('outcomeVariable'));
-  const grouping = executionDataset.variables.find((v) => v.id === getOption('groupVariable'));
-  if (!outcome || !grouping || !['number', 'integer'].includes(outcome.type)) throw new Error(t('noNumeric'));
+  const check = variableChecks({ executionDataset, getOption, t, executionLocale });
+  const outcome = check.variable('outcomeVariable', 'dependent', { numeric: true });
+  const grouping = check.variable('groupVariable', 'group');
   const levels = [...new Set(executionDataset.rows.map((r) => r[grouping.name]).filter((v) => v !== null && v !== undefined && v !== ''))];
-  if (levels.length < 2) throw new Error(t('needTwoGroups'));
+  check.groups(grouping, 'group', levels, 'atLeastTwo');
   if (executionSection === 'anova') {
     const anova = runAnovaAnalysis({
       values: executionDataset.rows.map((row) => row[outcome.name]),

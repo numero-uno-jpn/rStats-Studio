@@ -2988,7 +2988,13 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
   - npm test 378/378、Playwright 149/149 (ローカル)
   - 残り: Observable Plot に渡している固定色 (`MultivariateResults.vue`, `SpectrumResults.vue` などの `#111827`, `#2563eb`) はテーマに追従しない。ダーク・高コントラストで暗い印が見えにくい可能性がある。狭い画面とダイアログ類 (インポート、レポート作成) は撮影していない
 
-### 次 (計画の 5〜6)
-- 5. エラーの伝え方: `noNumeric` を使う 14 か所を、欄・問題・直し方を示す共通の確認関数に
+- 5. エラーの伝え方
+  - `src/analyses/require-variables.js` (`variableChecks`): 列を選んでいない / 数値の列でない / 2 つの欄に同じ列 / 群の数が合わない / 使う行に数値がない、を確かめる共通関数。文言はフォームに出ている欄の名前と列の名前を入れ、直し方まで書く (8 言語、`inputErrorMessages`)。この確認で出る誤りは `AnalysisInputError`
+  - `noNumeric` を使っていた分析 12 か所 (t 検定、ANOVA・ノンパラ、記述統計、度数、相関・回帰、GLM、メタアナリシス、累積・影響・出版バイアス・ネットワーク) とメタ回帰を置き換えた。グラフビルダーの 2 か所 (`ChartBuilder.vue`) は分析のフォームではないので残した
+  - rStats.js のエラー: `services/rstats-areas.js` で読み込んだ関数を包み、rStats.js の中で投げられた誤りに印を付ける (`isRStatsError`)。実行時の表示は「rStats.js からのエラー: <元の文言そのまま> 選んだ列と設定を見直してから…」。Studio 側の確認 (例: t 検定の「2 つ以上の観測値が必要」) は rStats.js のものと表示しない。rStats.js の結果オブジェクトのメソッドの中で出た誤りには印が付かない
+  - テスト: 単体 8 件 (`tests/require-variables.test.js`、rStats.js の誤りの見分けを含む)。E2E 2 件 (列を選んでいない、変換で数値でなくなった列、rStats.js からの誤り)
+  - npm test 386/386、Playwright 151/151 (ローカル)
+
+### 次 (計画の 6)
 - 6. 文書の更新
 - rStats.js 側から: rstats-ui 0.1.1 公開、1.46.0 で `levels` (2 値・多値の順序) と dataUsage。それまでは `services/event-coding.js` を使う (Phase 5 の前提)

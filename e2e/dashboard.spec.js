@@ -3431,3 +3431,33 @@ test.describe('Research Notebook rail', () => {
     await expect(page.locator('.notebook-rail')).toHaveCount(0);
   });
 });
+
+test('input errors name the field, the problem and the fix', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'ttests');
+  const error = page.locator('.error-banner');
+
+  // No column chosen in a required field.
+  await page.locator('#ttest-mode').selectOption('paired');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(error).toHaveText('No column is selected for “Second paired variable”. Choose a numeric column in the “Second paired variable” list.');
+
+  // The chosen column is no longer numeric.
+  await page.locator('#ttest-mode').selectOption('oneSample');
+  await page.locator('.worksheet-host thead tr:first-child td[data-x="4"]').first().click({ button: 'right' });
+  await page.locator('.jcontextmenu').getByText('Convert to text', { exact: true }).click();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(error).toContainText('“Outcome score”, selected for “Outcome variable”, is not a numeric column.');
+  await expect(error).toContainText('right-click menu');
+});
+
+test('an error raised inside rStats.js is shown unchanged and marked as coming from rStats.js', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('#data-row-filter-input').fill('Score == 18');
+  await page.locator('.row-filter-bar').first().getByRole('button', { name: 'Apply' }).click();
+  await selectAnalysis(page, 'ttests');
+  await page.locator('#ttest-mode').selectOption('oneSample');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const error = page.locator('.error-banner');
+  await expect(error).toContainText(/^Error from rStats\.js: .+ Check the selected columns and settings, then run again\.$/);
+});

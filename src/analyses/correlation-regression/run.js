@@ -3,6 +3,7 @@ import { buildCalibrationPlotData } from '../shared.js';
 import { loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
 import { runCorrelationAnalysis } from '../../services/correlation-analysis.js';
 import { toAnalysisData } from '../../services/analysisData.js';
+import { variableChecks } from '../require-variables.js';
 
 export async function run({ api, executionDataset, executionLocale, executionSection, getOption, locale, rs, t }) {
   let result;
@@ -87,9 +88,9 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       warnings:[...(fit.warnings||[]),...(summary.warnings||[])], formatted:api.formatResult(summary,executionLocale),
     };
   } else {
-  const outcome = executionDataset.variables.find((v) => v.id === getOption('outcomeVariable'));
-  const predictor = executionDataset.variables.find((v) => v.id === getOption('predictorVariable'));
-  if (!outcome || !predictor || outcome.id === predictor.id || !['number', 'integer'].includes(outcome.type) || !['number', 'integer'].includes(predictor.type)) throw new Error(t('noNumeric'));
+  const check = variableChecks({ executionDataset, getOption, t, executionLocale });
+  const outcome = check.variable('outcomeVariable', 'dependent', { numeric: true });
+  const predictor = check.variable('predictorVariable', 'predictor', { numeric: true });
   const { data, keyFor } = toAnalysisData(executionDataset);
   const y = keyFor(outcome.id);
   const x = keyFor(predictor.id);
@@ -126,12 +127,8 @@ export async function run({ api, executionDataset, executionLocale, executionSec
       ...(customFormula ? {} : { intercept: getOption('regressionIntercept') }),
       naAction: getOption('regressionNaAction'),
     };
-    const weightId = getOption('regressionWeights');
-    if (weightId) {
-      const weightVariable = executionDataset.variables.find((variable) => variable.id === weightId);
-      if (!weightVariable || !['number', 'integer'].includes(weightVariable.type)) throw new Error(t('noNumeric'));
-      lmOptions.weights = keyFor(weightId);
-    }
+    const weightVariable = check.variable('regressionWeights', 'regressionWeights', { numeric: true, optional: true });
+    if (weightVariable) lmOptions.weights = keyFor(weightVariable.id);
     const contrasts = {};
     const levels = {};
     for (const variable of executionDataset.variables.filter((item) => item.role !== 'id' && (['nominal', 'ordinal'].includes(item.role) || ['factor', 'text'].includes(item.type)))) {

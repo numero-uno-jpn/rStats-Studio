@@ -2,13 +2,14 @@ import { orderedLevels } from '../../services/data-definitions.js';
 import { buildCalibrationPlotData } from '../shared.js';
 import { formatGlmSummary } from './format.js';
 import { toAnalysisData } from '../../services/analysisData.js';
+import { variableChecks } from '../require-variables.js';
 
-export async function run({ api, executionDataset, getOption, locale, rs, t }) {
+export async function run({ api, executionDataset, executionLocale, getOption, locale, rs, t }) {
   let result;
-  const response = executionDataset.variables.find((v) => v.id === getOption('glmResponseVariable'));
-  if (!response || !['number', 'integer'].includes(response.type)) throw new Error(t('noNumeric'));
+  const check = variableChecks({ executionDataset, getOption, t, executionLocale });
+  const response = check.variable('glmResponseVariable', 'glmResponse', { numeric: true });
   const observed = executionDataset.rows.map((row) => row[response.name]).filter((value) => value !== null && value !== '' && Number.isFinite(Number(value))).map(Number);
-  if (!observed.length) throw new Error(t('noNumeric'));
+  if (!observed.length) check.noValues(response, 'glmResponse');
   if (['binomial', 'quasibinomial'].includes(getOption('glmFamily')) && !/\bcbind\s*\(/i.test(getOption('glmFormula')) && (observed.some((value) => value !== 0 && value !== 1) || new Set(observed).size !== 2)) throw new Error(t('glmBinaryRequired'));
   if (['poisson', 'quasipoisson', 'negative.binomial'].includes(getOption('glmFamily')) && observed.some((value) => value < 0 || !Number.isInteger(value))) throw new Error(t('glmCountRequired'));
   const theta = Number(getOption('glmTheta'));

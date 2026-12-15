@@ -1,13 +1,14 @@
 import { formatMetaCumulativeSummary } from './format.js';
 import { rowHasNumber } from '../shared.js';
+import { variableChecks } from '../require-variables.js';
 
-export async function run({ api, executionDataset, getOption, locale, t }) {
+export async function run({ api, executionDataset, executionLocale, getOption, locale, t }) {
   let result;
-  const effect = executionDataset.variables.find((v) => v.id === getOption('metaEffectVariable'));
-  const se = executionDataset.variables.find((v) => v.id === getOption('metaSeVariable'));
+  const check = variableChecks({ executionDataset, getOption, t, executionLocale });
+  const effect = check.variable('metaEffectVariable', 'metaEffectVariable', { numeric: true });
+  const se = check.variable('metaSeVariable', 'metaSeVariable', { numeric: true });
   const study = executionDataset.variables.find((v) => v.id === getOption('metaStudyVariable'));
-  const order = executionDataset.variables.find((v) => v.id === getOption('metaCumulativeOrderVariable'));
-  if (!effect || !se || effect.id === se.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type) || (order && [effect.id, se.id].includes(order.id))) throw new Error(t('noNumeric'));
+  const order = check.variable('metaCumulativeOrderVariable', 'metaCumulativeOrder', { optional: true });
   let paired = executionDataset.rows.map((row) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]), order: order ? row[order.name] : null }))
     .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]));
   if (paired.length < 2) throw new Error(t('metaCumulativeNeedsTwoStudies'));

@@ -1,11 +1,12 @@
 import { formatPublicationBiasSummary } from './format.js';
 import { rowHasNumber } from '../shared.js';
+import { variableChecks } from '../require-variables.js';
 
-export async function run({ api, executionDataset, getOption, locale, t }) {
+export async function run({ api, executionDataset, executionLocale, getOption, locale, t }) {
   let result;
-  const effect = executionDataset.variables.find((v) => v.id === getOption('metaEffectVariable'));
-  const se = executionDataset.variables.find((v) => v.id === getOption('metaSeVariable'));
-  if (!effect || !se || effect.id === se.id || !['number', 'integer'].includes(effect.type) || !['number', 'integer'].includes(se.type)) throw new Error(t('noNumeric'));
+  const check = variableChecks({ executionDataset, getOption, t, executionLocale });
+  const effect = check.variable('metaEffectVariable', 'metaEffectVariable', { numeric: true });
+  const se = check.variable('metaSeVariable', 'metaSeVariable', { numeric: true });
   const paired = executionDataset.rows.map((row) => ({ row, effect: Number(row[effect.name]), se: Number(row[se.name]) }))
     .filter((item) => rowHasNumber(item.row[effect.name]) && rowHasNumber(item.row[se.name]));
   if (paired.length < 3) throw new Error(t('metaBiasNeedsThreeStudies'));

@@ -10,6 +10,8 @@ import { createAnalysisInputSnapshot } from '../services/analysis-input-snapshot
 import { createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from '../services/notebook.js';
 import { supportedLocales } from '../i18n/messages.js';
 import { validateDataset } from '../data/validation.js';
+import { isRStatsError } from '../services/rstats-areas.js';
+import { fillMessage, inputErrorCopy } from '../analyses/require-variables.js';
 import { notify } from './useNotifications.js';
 import { recordUndo, registerUndoDomain, undoIfLatest, updateLatestUndo } from './useUndoHistory.js';
 import { uiMessages } from '../i18n/app-copy.js';
@@ -92,6 +94,13 @@ export function useAnalysisNotebook(ctx) {
       enqueueNotebookRecalculations(recalculableIds);
     }
   }
+  // An error raised inside rStats.js keeps its message and is marked as coming from rStats.js, with a hint
+  // to review the inputs; Studio's own checks already say what to fix.
+  function runErrorMessage(error, messageLocale = locale.value) {
+    const message = error?.message || String(error);
+    return isRStatsError(error) ? fillMessage(inputErrorCopy(messageLocale).fromRStats, { message }) : message;
+  }
+
   async function runAnalysis({ targetRecordId = null, background = false, datasetOverride = null, comparisonSourceId = null, comparisonSourceRecord = null, localeOverride = null } = {}) {
     const initialTarget = targetRecordId
       ? analysisHistory.value.find((record) => record.id === targetRecordId)
@@ -290,10 +299,10 @@ export function useAnalysisNotebook(ctx) {
           ? false
           : dataset.value.revision !== startingDatasetRevision || analysisSpecRevision.value !== startingSpecRevision;
       if (!background) {
-        analysisError.value = inputsChanged ? notebookCopy.value.changedDuringRun : (error.message || String(error));
+        analysisError.value = inputsChanged ? notebookCopy.value.changedDuringRun : runErrorMessage(error, localeOverride || locale.value);
       }
       if (targetRecordId && currentTarget) {
-        const failurePatch = createNotebookFailurePatch(error.message || String(error), {
+        const failurePatch = createNotebookFailurePatch(runErrorMessage(error, localeOverride || locale.value), {
           inputsChanged,
           currentRevision: dataset.value.revision,
         });
@@ -347,7 +356,7 @@ export function useAnalysisNotebook(ctx) {
           const current = analysisHistory.value.find((record) => record.id === id);
           if (current?.status === 'running') {
             analysisHistory.value = replaceNotebookBlock(analysisHistory.value, id, {
-              status: 'error', statusBeforeRun: null, errorMessage: error.message || String(error),
+              status: 'error', statusBeforeRun: null, errorMessage: runErrorMessage(error),
             });
           }
         } finally {
