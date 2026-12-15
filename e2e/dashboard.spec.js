@@ -62,7 +62,7 @@ test('data pane expands to the full workspace and restores the shared three-pane
   await expect(frame).toHaveClass(/data-pane-expanded/);
   await expect(worksheet).toBeVisible();
   await expect(history).toBeHidden();
-  await expect(expand).toContainText('3ペイン表示に戻す');
+  await expect(expand).toHaveAttribute('aria-pressed', 'true');
   await expand.click();
   await expect(frame).not.toHaveClass(/data-pane-expanded/);
   await expect(history).toBeVisible();
