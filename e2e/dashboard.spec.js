@@ -450,9 +450,9 @@ test('workspace panes can be collapsed and restored independently', async ({ pag
   await toggles.getByRole('button', { name: 'Show worksheet pane' }).click();
   await expect(worksheet).toBeVisible();
 
-  await toggles.getByRole('button', { name: 'Hide inspector pane' }).click();
+  await toggles.getByRole('button', { name: 'Hide right pane' }).click();
   await expect(inspector).toBeHidden();
-  await toggles.getByRole('button', { name: 'Show inspector pane' }).click();
+  await toggles.getByRole('button', { name: 'Show right pane' }).click();
   await expect(inspector).toBeVisible();
 });
 
