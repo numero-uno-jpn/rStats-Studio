@@ -108,7 +108,11 @@ function addCurrentBlocks() {
 }
 function isSourceChanged(section) {
   const source = props.blocks.find((record) => record.id === section.sourceBlockId);
-  return !source || (section.sourceUpdatedAt && source.updatedAt !== section.sourceUpdatedAt);
+  if (!source) return true;
+  const currentRevision = source.inputRevision ?? source.datasetRevision ?? null;
+  return Boolean((section.sourceUpdatedAt && source.updatedAt !== section.sourceUpdatedAt)
+    || (section.sourceDatasetRevision !== null && currentRevision !== null
+      && section.sourceDatasetRevision !== currentRevision));
 }
 function refreshSection(section) {
   const source = props.blocks.find((record) => record.id === section.sourceBlockId);
