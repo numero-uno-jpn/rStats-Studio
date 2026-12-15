@@ -3405,3 +3405,29 @@ test('worksheet right-click menu adds computed columns, rows and conversions, al
   await page.locator('.app-toast').filter({ hasText: 'Deleted: Age' }).getByRole('button', { name: 'Undo' }).click();
   await expect(card).toContainText('7 Variables');
 });
+
+test.describe('Research Notebook rail', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('starts as a thin rail, counts new blocks and remembers when it is opened', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/rStats-Studio/');
+    const rail = page.locator('.notebook-rail');
+    await expect(rail).toBeVisible();
+    await expect(page.locator('#research-notebook')).toBeHidden();
+    const railBox = await rail.boundingBox();
+    expect(railBox.width).toBeLessThanOrEqual(56);
+
+    await selectAnalysis(page, 'descriptives');
+    await page.getByRole('button', { name: /Run analysis/ }).click();
+    await expect(rail.locator('.notebook-rail-count')).toHaveText('1');
+    await expect(page.locator('#research-notebook')).toBeHidden();
+
+    await rail.getByRole('button', { name: 'Open the Research Notebook (blocks: 1)' }).click();
+    await expect(page.locator('#research-notebook')).toBeVisible();
+    await expect(rail).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator('#research-notebook')).toBeVisible();
+    await expect(page.locator('.notebook-rail')).toHaveCount(0);
+  });
+});

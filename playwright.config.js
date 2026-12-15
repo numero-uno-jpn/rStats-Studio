@@ -11,6 +11,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4173',
     trace: 'retain-on-failure',
+    // Most tests work with the Research Notebook; it starts open (the app's default is the rail).
+    storageState: 'e2e/notebook-open.storage.json',
   },
   webServer: {
     command: 'npm run preview -- --host 127.0.0.1',

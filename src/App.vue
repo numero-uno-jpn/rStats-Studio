@@ -12,6 +12,7 @@ import VariableDefinitionsEditor from './components/VariableDefinitionsEditor.vu
 import ExcludedColumnsPanel from './components/ExcludedColumnsPanel.vue';
 import ComputedColumnDialog from './components/ComputedColumnDialog.vue';
 import AnalysisPicker from './components/AnalysisPicker.vue';
+import NotebookRail from './components/NotebookRail.vue';
 import AppToastHost from './components/AppToastHost.vue';
 import AppDialogHost from './components/AppDialogHost.vue';
 const ApiWorkbench = defineAsyncComponent(() => import('./components/ApiWorkbench.vue'));
@@ -157,7 +158,14 @@ const dataPaneToggleLabel = computed(() => {
   return copy ? (dataPaneExpanded.value ? copy.restore : copy.expand) : 'Expand data area';
 });
 const leftPaneCollapsed = ref(false);
-const rightPaneCollapsed = ref(false);
+// The Notebook starts as a thin rail; whether it is open is remembered in this browser.
+function readNotebookOpen() {
+  try { return localStorage.getItem('rStatsStudioNotebookOpen') === '1'; } catch { return false; }
+}
+const rightPaneCollapsed = ref(!readNotebookOpen());
+watch(rightPaneCollapsed, (collapsed) => {
+  try { localStorage.setItem('rStatsStudioNotebookOpen', collapsed ? '0' : '1'); } catch { /* a preference only */ }
+});
 const mobileNavOpen = ref(false);
 const mobileViewport = ref(false);
 const settingsOpen = ref(false);
@@ -833,6 +841,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <footer class="app-footer"><span>rStats Studio · 0.2.0</span><span>MIT License · <a href="https://github.com/numero-uno-jpn/rStats-Studio">Source</a></span></footer>
   </main>
   <div v-if="notebookOpen" class="notebook-mobile-scrim" @click="closeNotebookPanel(true)"></div>
+  <NotebookRail v-if="section!=='api-lab' && rightPaneCollapsed" :records="analysisHistory" :label="notebookCopy.railOpen || 'Open the Research Notebook (blocks: {n})'" :title-text="notebookCopy.heading" @open="rightPaneCollapsed=false" />
   <aside v-if="section!=='api-lab'" id="research-notebook" ref="notebookInspectorRef" tabindex="-1" class="inspector notebook-inspector" data-history-pane-host :aria-hidden="(notebookDrawerViewport && !notebookOpen) || Boolean(pendingDataset) || settingsOpen ? 'true' : undefined" :inert="(notebookDrawerViewport && !notebookOpen) || Boolean(pendingDataset) || settingsOpen" :aria-label="notebookCopy.heading" :class="{'notebook-open':notebookOpen}">
     <div class="inspector-heading"><span class="eyebrow">rStats Studio</span><h2>{{ notebookCopy.heading }}</h2></div>
     <div class="notebook-order-controls">

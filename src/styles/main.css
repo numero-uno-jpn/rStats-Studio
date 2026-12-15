@@ -640,15 +640,16 @@
   .app-frame-analysis.pane-left-collapsed .analysis-layout{grid-template-columns:0 minmax(0,1fr)}
   .app-frame-analysis.pane-left-collapsed .analysis-worksheet-pane{display:none}
   .app-frame-data.pane-right-collapsed,.app-frame-analysis.pane-right-collapsed{
-    grid-template-columns:minmax(280px,var(--left-pane-width)) minmax(0,1fr) 0;
+    grid-template-columns:minmax(280px,var(--left-pane-width)) minmax(0,1fr) 48px;
   }
   .app-frame-data.pane-right-collapsed>.inspector,.app-frame-analysis.pane-right-collapsed>.inspector{display:none}
   .app-frame-data.pane-right-collapsed .right-pane-resizer,.app-frame-analysis.pane-right-collapsed .right-pane-resizer,
   .app-frame-data.pane-left-collapsed .left-pane-resizer,.app-frame-analysis.pane-left-collapsed .left-pane-resizer{display:none}
   .app-frame-data.pane-left-collapsed.pane-right-collapsed,.app-frame-analysis.pane-left-collapsed.pane-right-collapsed{
-    grid-template-columns:0 minmax(0,1fr) 0;
+    grid-template-columns:0 minmax(0,1fr) 48px;
   }
 }
+@media(max-width:1180px){.notebook-rail{display:none!important}}
 @media(max-width:1180px){.pane-toggle-controls{display:none}}
 
 .analysis-top-nav{grid-template-columns:minmax(0,28rem) auto;justify-content:space-between}
