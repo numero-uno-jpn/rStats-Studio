@@ -12,15 +12,15 @@ import ChartBuilder from './components/ChartBuilder.vue';
 import { createSampleDataset } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { serializeCsv, serializeTsv } from './data/csv.js';
-import { readDataFile } from './services/rstats-io.js';
 import { validateDataset } from './data/validation.js';
 import { toAnalysisData } from './services/analysisData.js';
-import { buildFrequencyTable } from './services/frequencies.js';
-import { STUDIO_VERSION, loadRStats, runNormalitySuite, summarize } from './services/rstats.js';
+import { STUDIO_VERSION } from './services/rstats.js';
 import { createProjectSnapshot, parseProjectSnapshot } from './services/project-file.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
 import { normalizeNotebookBlocksOnLoad } from './services/notebook.js';
 import { useAnalysisOptions } from './composables/useAnalysisOptions.js';
+import { useColumnSummary } from './composables/useColumnSummary.js';
+import { useDataImport } from './composables/useDataImport.js';
 import { useDatasetEditing } from './composables/useDatasetEditing.js';
 import { useAnalysisNotebook } from './composables/useAnalysisNotebook.js';
 import { useExampleLoaders } from './composables/useExampleLoaders.js';
@@ -141,37 +141,7 @@ const notebookInspectorRef = ref(null);
 const analysisSearch = ref('');
 const expandedAnalysisGroups = ref(['describe', 'compare']);
 const worksheetRef = ref(null);
-const pendingDataset = ref(null);
-const pendingImportFile = ref(null);
-const importOptionsJson = ref('{}');
-const appliedImportOptionsJson = ref('{}');
-const importSettingsError = ref('');
-const importSettingsBusy = ref(false);
-const importOptionsDirty = computed(() => importOptionsJson.value.trim() !== appliedImportOptionsJson.value.trim());
-const importReaderLabels = computed(() => ({
-en:{common:"Common reader options",delimiter:"Delimiter",automatic:"Automatic",comma:"Comma",semicolon:"Semicolon",tab:"Tab",encoding:"Text encoding",rowNames:"Row-name column (0 = none)",dates:"Date handling",iso:"ISO text",number:"Numeric dates",userNa:"Retain user-missing codes"},
-ja:{common:"基本的な読み込み設定",delimiter:"区切り文字",automatic:"自動",comma:"カンマ",semicolon:"セミコロン",tab:"タブ",encoding:"文字コード",rowNames:"行名の列（0は無効）",dates:"日付の扱い",iso:"ISO形式の文字列",number:"数値日付",userNa:"ユーザー欠損コードを保持"},
-zh:{common:"常用读取选项",delimiter:"分隔符",automatic:"自动",comma:"逗号",semicolon:"分号",tab:"制表符",encoding:"文本编码",rowNames:"行名列（0表示无）",dates:"日期处理",iso:"ISO文本",number:"数值日期",userNa:"保留用户缺失代码"},
-ko:{common:"일반 읽기 옵션",delimiter:"구분자",automatic:"자동",comma:"쉼표",semicolon:"세미콜론",tab:"탭",encoding:"텍스트 인코딩",rowNames:"행 이름 열 (0은 없음)",dates:"날짜 처리",iso:"ISO 텍스트",number:"숫자 날짜",userNa:"사용자 결측 코드 유지"},
-es:{common:"Opciones habituales de lectura",delimiter:"Delimitador",automatic:"Automático",comma:"Coma",semicolon:"Punto y coma",tab:"Tabulación",encoding:"Codificación de texto",rowNames:"Columna de nombres de fila (0 = ninguna)",dates:"Tratamiento de fechas",iso:"Texto ISO",number:"Fechas numéricas",userNa:"Conservar códigos de valores ausentes definidos por el usuario"},
-de:{common:"Häufige Leseoptionen",delimiter:"Trennzeichen",automatic:"Automatisch",comma:"Komma",semicolon:"Semikolon",tab:"Tabulator",encoding:"Textkodierung",rowNames:"Spalte für Zeilennamen (0 = keine)",dates:"Datumsbehandlung",iso:"ISO-Text",number:"Numerische Datumswerte",userNa:"Benutzerdefinierte Fehlwertcodes beibehalten"},
-fr:{common:"Options de lecture courantes",delimiter:"Délimiteur",automatic:"Automatique",comma:"Virgule",semicolon:"Point-virgule",tab:"Tabulation",encoding:"Encodage du texte",rowNames:"Colonne des noms de lignes (0 = aucune)",dates:"Traitement des dates",iso:"Texte ISO",number:"Dates numériques",userNa:"Conserver les codes de valeurs manquantes utilisateur"},
-"pt-BR":{common:"Opções comuns de leitura",delimiter:"Delimitador",automatic:"Automático",comma:"Vírgula",semicolon:"Ponto e vírgula",tab:"Tabulação",encoding:"Codificação de texto",rowNames:"Coluna de nomes das linhas (0 = nenhuma)",dates:"Tratamento de datas",iso:"Texto ISO",number:"Datas numéricas",userNa:"Manter códigos de valores ausentes definidos pelo usuário"}
-})[locale.value] || {});
-const parsedImportOptions = computed(() => { try { return JSON.parse(importOptionsJson.value || "{}"); } catch { return {}; } });
-const importFileExtension = computed(() => (pendingImportFile.value?.name?.split(".").pop() || "").toLowerCase());
-const importDelimiter = computed(() => parsedImportOptions.value.delimited?.sep ?? "");
-const importEncoding = computed(() => parsedImportOptions.value.delimited?.encoding ?? "");
-const importRowNames = computed(() => parsedImportOptions.value.delimited?.rowNames ?? 0);
-const importDateMode = computed(() => (importFileExtension.value === "xlsx" ? parsedImportOptions.value.xlsx?.dates : parsedImportOptions.value.statistical?.dates) ?? "iso");
-const importUserNa = computed(() => parsedImportOptions.value.statistical?.userNa === true);
 
-const selectedSummary = ref(null);
-const selectedNormality = ref(null);
-const selectedFrequencySummary = ref(null);
-const selectedRowRange = ref(null);
-const summaryStatus = ref('idle');
-let summaryRequest = 0;
 const tx = computed(() => createTranslator(locale.value));
 const t = (key) => tx.value(key);
 const analysisMethodHelp = computed(() => analysisHelp[locale.value]?.[section.value]
@@ -216,6 +186,12 @@ const notebookCopy = computed(() => ({
   'pt-BR': { heading:'Caderno de pesquisa', undo:'Desfazer', redo:'Refazer', history:'Histórico de alterações', noHistory:'Nenhuma alteração registrada', changedRows:'Linhas alteradas', changedColumns:'Colunas alteradas', changedMetadata:'Metadados alterados', datasetReplaced:'Conjunto de dados substituído', schemaChanged:'Esquema alterado', rowOrderChanged:'Ordem das linhas alterada', columnOrderChanged:'Ordem das colunas alterada', dataChanged:'Dados alterados', close:'Fechar', title:'Título do bloco', comment:'Notas de pesquisa', placeholder:'Registre objetivo, interpretação, limitações ou próximas etapas…', duplicate:'Duplicar', remove:'Excluir', up:'Mover para cima', down:'Mover para baixo', drag:'Arraste para reordenar', empty:'Execute uma análise para adicionar o primeiro bloco.', count:'blocos', confirm:'Excluir este bloco do caderno?', copySuffix:'cópia', rerun:'Executar este bloco novamente', stale:'Desatualizado', running:'Em execução', error:'Erro', latest:'Atualizado', fixed:'Fixado', fix:'Fixar resultado', unfix:'Retomar atualizações', compare:'Comparar com o mecanismo atual', comparison:'Comparação do mecanismo', equivalent:'Nenhuma diferença detectada', different:'Diferenças detectadas', differences:'Diferenças', path:'Caminho do resultado', before:'Resultado salvo', after:'Mecanismo atual', compareRequiresFixed:"Fixe primeiro o resultado para protegê-lo de recálculos automáticos.", absoluteDifference:'Diferença absoluta', relativeDifference:'Diferença relativa', compareUnavailable:'Este resultado não contém um instantâneo de entrada salvo utilizável.', sourceEngine:'Mecanismo de origem', currentEngine:'Mecanismo atual', sourceStudio:'Studio de origem', currentStudio:'Studio atual', openSource:'Abrir resultado de origem', randomSeed:'Semente aleatória', seedUsed:'Usada na simulação', seedUnused:'Registrada; intervalos analíticos não usam simulação', changedDuringRun:'Os dados ou as configurações mudaram durante a execução. Execute novamente.' },
 })[locale.value] || {});
 const selectedVariable = computed(() => dataset.value.variables.find((v) => v.id === selectedVariableId.value));
+const {
+  selectedSummary, selectedNormality, selectedFrequencySummary, selectedRowRange, summaryStatus,
+  onWorksheetRange, refreshSelectedSummary,
+} = useColumnSummary({
+  dataset, selectedVariable, selectedVariableId,
+});
 const selectedVariableValues = computed(() => {
   if (!selectedVariable.value) return [];
   const rows = selectedRowRange.value ? dataset.value.rows.slice(selectedRowRange.value.startRow, selectedRowRange.value.endRow + 1) : dataset.value.rows;
@@ -375,6 +351,16 @@ const {
   dataset, markBlocksStale, notebookCopy, scheduleRecalculation, section, selectedVariable, selectedVariableId,
   t, worksheetRef,
 });
+const {
+  pendingDataset, pendingImportFile, importOptionsJson, appliedImportOptionsJson, importSettingsError,
+  importSettingsBusy, importOptionsDirty, importReaderLabels, parsedImportOptions, importFileExtension,
+  importDelimiter, importEncoding, importRowNames, importDateMode, importUserNa, importDataFile,
+  updateImportReaderOption, updateImportDelimiter, updateImportEncoding, updateImportRowNames,
+  updateImportDateMode, updateImportUserNa, parseImportOptions, applyImportSettings, changeImportSheet,
+  confirmImport, cancelImport,
+} = useDataImport({
+  applyDatasetDefaults, commitDatasetChange, importDialogOpener, locale, t,
+});
 function navigate(id) {
   interruptForegroundRun();
   section.value = id;
@@ -509,47 +495,6 @@ function handleGlobalKeydown(event) {
   handleDatasetHistoryShortcut(event);
 }
 function onVariableSelect(id) { selectedVariableId.value = id; }
-function onWorksheetRange(range) { selectedRowRange.value = range; }
-async function refreshSelectedSummary() {
-  const request = ++summaryRequest;
-  const variable = selectedVariable.value;
-  const isContinuous = variable && ['number', 'integer'].includes(variable.type) && variable.role === 'continuous';
-  const isCategorical = variable && variable.role !== 'id'
-    && (['nominal', 'ordinal'].includes(variable.role) || ['factor', 'text'].includes(variable.type));
-  if (!isContinuous && !isCategorical) {
-    selectedSummary.value = null;
-    selectedNormality.value = null;
-    selectedFrequencySummary.value = null;
-    summaryStatus.value = 'idle';
-    return;
-  }
-  summaryStatus.value = 'loading';
-  try {
-    const api = await loadRStats();
-    if (request !== summaryRequest) return;
-    const rows = selectedRowRange.value
-      ? dataset.value.rows.slice(selectedRowRange.value.startRow, selectedRowRange.value.endRow + 1)
-      : dataset.value.rows;
-    const values = rows.map((row) => row[variable.name]);
-    if (isContinuous) {
-      selectedSummary.value = summarize(values, api.core);
-      selectedNormality.value = runNormalitySuite(values, api.tests);
-      selectedFrequencySummary.value = null;
-    } else {
-      selectedSummary.value = null;
-      selectedNormality.value = null;
-      selectedFrequencySummary.value = buildFrequencyTable(values, api.core.table);
-    }
-    summaryStatus.value = 'ready';
-  } catch (error) {
-    if (request !== summaryRequest) return;
-    selectedSummary.value = null;
-    selectedNormality.value = null;
-    selectedFrequencySummary.value = null;
-    summaryStatus.value = 'error';
-  }
-}
-watch(() => [dataset.value.revision, selectedVariableId.value, selectedRowRange.value?.startRow, selectedRowRange.value?.endRow], refreshSelectedSummary);
 function downloadDelimitedData(lines, filename, mimeType) {
   const blob = new Blob(['\ufeff', lines.join('\r\n')], { type: mimeType + ';charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -563,74 +508,8 @@ function downloadDelimitedData(lines, filename, mimeType) {
 }
 function exportCsv() { downloadDelimitedData(serializeCsv(dataset.value, { includeRowNames: includeSourceRowNames.value }), 'rstats-studio-data.csv', 'text/csv'); }
 function exportTsv() { downloadDelimitedData(serializeTsv(dataset.value, { includeRowNames: includeSourceRowNames.value }), 'rstats-studio-data.tsv', 'text/tab-separated-values'); }
-async function importDataFile(event) {
-  const file = event.target.files?.[0];
-  if (!file) return;
-  const trigger = event.target.closest('.file-button');
-  if (trigger) {
-    trigger.setAttribute('tabindex', '-1');
-    importDialogOpener.value = trigger;
-  }
-  importOptionsJson.value = '{}';
-  appliedImportOptionsJson.value = '{}';
-  importSettingsError.value = '';
-  try {
-    pendingImportFile.value = file;
-    pendingDataset.value = await readDataFile(file, {});
-  } catch (error) {
-    pendingImportFile.value = null;
-    window.alert(t('importError') + ' ' + error.message);
-  } finally {
-    event.target.value = '';
-  }
-}
 
-function updateImportReaderOption(section, key, value) {
-  let options;
-  try { options = parseImportOptions(); } catch { return; }
-  const current = { ...(options[section] || {}) };
-  if (value === "" || value === null || value === undefined || (value === 0 && key === "rowNames")) delete current[key];
-  else current[key] = value;
-  if (Object.keys(current).length) options[section] = current;
-  else delete options[section];
-  importOptionsJson.value = JSON.stringify(options, null, 2);
-}
-function updateImportDelimiter(value) { updateImportReaderOption("delimited", "sep", value); }
-function updateImportEncoding(value) { updateImportReaderOption("delimited", "encoding", value); }
-function updateImportRowNames(value) { const column = Number(value); if (Number.isInteger(column) && column >= 0) updateImportReaderOption("delimited", "rowNames", column); }
-function updateImportDateMode(value) {
-  const section = importFileExtension.value === "xlsx" ? "xlsx" : "statistical";
-  updateImportReaderOption(section, "dates", value);
-}
-function updateImportUserNa(value) { updateImportReaderOption("statistical", "userNa", value); }
 
-function parseImportOptions() {
-  const options = JSON.parse(importOptionsJson.value || '{}');
-  if (!options || typeof options !== 'object' || Array.isArray(options)) throw new Error(t('importOptionsInvalid'));
-  for (const key of ['delimited', 'xlsx', 'statistical']) {
-    if (options[key] !== undefined && (!options[key] || typeof options[key] !== 'object' || Array.isArray(options[key]))) {
-      throw new Error(t('importOptionsInvalid'));
-    }
-  }
-  return options;
-}
-async function applyImportSettings() {
-  if (!pendingImportFile.value || importSettingsBusy.value) return;
-  importSettingsBusy.value = true;
-  importSettingsError.value = '';
-  try {
-    const options = parseImportOptions();
-    const preview = await readDataFile(pendingImportFile.value, options);
-    pendingDataset.value = preview;
-    const canonical = JSON.stringify(options, null, 2);
-    importOptionsJson.value = canonical;
-    appliedImportOptionsJson.value = canonical;
-  } catch (error) {
-    importSettingsError.value = error.message || String(error);
-  } finally {
-    importSettingsBusy.value = false;
-  }
-}
 function applyDatasetDefaults(imported) {
   const numeric = imported.variables.filter((v) => ['number', 'integer'].includes(v.type) && v.role === 'continuous');
   const categorical = imported.variables.find((v) => v.role !== 'id' && (['nominal', 'ordinal'].includes(v.role) || ['factor', 'text'].includes(v.type)));
@@ -683,36 +562,6 @@ function applyDatasetDefaults(imported) {
   coxPredictorVariables.value = numeric.filter((v) => v.id !== coxTimeVariable.value && v.id !== coxStatusVariable.value).slice(0, 1).map((v) => v.id);
   coxStrataVariable.value = categorical?.id ?? '';
   buildCoxFormula();
-}
-async function changeImportSheet(sheet) {
-  if (!pendingImportFile.value) return;
-  try {
-    const options = parseImportOptions();
-    options.xlsx = { ...(options.xlsx || {}), sheet };
-    importOptionsJson.value = JSON.stringify(options, null, 2);
-    await applyImportSettings();
-  } catch (error) {
-    importSettingsError.value = error.message || String(error);
-  }
-}
-function confirmImport() {
-  if (!pendingDataset.value) return;
-  const imported = pendingDataset.value;
-  commitDatasetChange(imported, { auditAction: 'data-import' });
-  applyDatasetDefaults(imported);
-  pendingDataset.value = null;
-  pendingImportFile.value = null;
-  importOptionsJson.value = '{}';
-  appliedImportOptionsJson.value = '{}';
-  importSettingsError.value = '';
-  section.value = 'data';
-}
-function cancelImport() {
-  pendingDataset.value = null;
-  pendingImportFile.value = null;
-  importOptionsJson.value = '{}';
-  appliedImportOptionsJson.value = '{}';
-  importSettingsError.value = '';
 }
 function saveLocal() {
   const errors = validateDataset(dataset.value);
