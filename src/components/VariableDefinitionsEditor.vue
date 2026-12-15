@@ -115,13 +115,13 @@ function onDrop(index) {
 <template>
   <div class="variable-definitions flex flex-col gap-4 font-sans text-fg">
     <section class="flex flex-col gap-2" :aria-labelledby="idBase + '-missing'">
-      <h3 :id="idBase + '-missing'" class="ui-section-title">{{ copy.missingTitle }}</h3>
-      <p class="ui-help">{{ copy.missingHelp }}</p>
-      <dl class="grid grid-cols-[auto_auto] justify-start gap-x-4 gap-y-1 text-xs">
-        <dt class="text-fg-muted">{{ copy.blankCount }}</dt><dd class="variable-blank-count font-bold">{{ blankCount }}</dd>
-        <dt class="text-fg-muted">{{ copy.userMissingCount }}</dt><dd class="variable-user-missing-count font-bold">{{ userMissingCount }}</dd>
+      <h3 :id="idBase + '-missing'" class="m-0 ui-section-title">{{ copy.missingTitle }}</h3>
+      <p class="m-0 ui-help">{{ copy.missingHelp }}</p>
+      <dl class="m-0 grid grid-cols-[auto_auto] justify-start gap-x-4 gap-y-1 text-xs">
+        <dt class="text-fg-muted">{{ copy.blankCount }}</dt><dd class="m-0 variable-blank-count font-bold">{{ blankCount }}</dd>
+        <dt class="text-fg-muted">{{ copy.userMissingCount }}</dt><dd class="m-0 variable-user-missing-count font-bold">{{ userMissingCount }}</dd>
       </dl>
-      <ul v-if="codes.length" class="missing-code-list flex flex-wrap gap-2" :aria-label="copy.missingTitle">
+      <ul v-if="codes.length" class="m-0 list-none p-0 missing-code-list flex flex-wrap gap-2" :aria-label="copy.missingTitle">
         <li v-for="code in codes" :key="code" class="inline-flex items-center gap-1 rounded-full border border-line bg-surface-2 py-0.5 pl-3 pr-1 text-xs">
           <code class="font-mono">{{ code }}</code>
           <button type="button" class="ui-icon-button size-7 border-transparent" :aria-label="copy.remove + ': ' + code" @click="removeCode(code)">×</button>
@@ -136,7 +136,7 @@ function onDrop(index) {
         <span class="ui-help">{{ copy.suggested }}</span>
         <button v-for="code in suggestedCodes" :key="code" type="button" class="ui-chip missing-code-suggestion" @click="addCode(code)">+ <code class="font-mono">{{ code }}</code></button>
       </div>
-      <fieldset v-if="numeric" class="flex flex-col gap-2 border-0 p-0">
+      <fieldset v-if="numeric" class="m-0 flex flex-col gap-2 border-0 p-0">
         <legend class="mb-1 text-xs font-bold">{{ copy.rangeTitle }}</legend>
         <div class="flex flex-wrap items-center gap-2">
           <label class="flex items-center gap-1 text-xs">{{ copy.rangeLow }}<input :id="idBase + '-range-low'" v-model="rangeLow" class="ui-input w-20" type="text" inputmode="decimal" :aria-invalid="rangeError ? 'true' : 'false'"></label>
@@ -144,16 +144,16 @@ function onDrop(index) {
           <button type="button" class="ui-button ui-button--secondary ui-button--dense" @click="applyRange">{{ copy.applyRange }}</button>
           <button v-if="variable.missingRange" type="button" class="ui-button ui-button--text ui-button--dense" @click="clearRange">{{ copy.clearRange }}</button>
         </div>
-        <p v-if="rangeError" class="text-xs text-danger" role="alert">{{ copy.rangeInvalid }}</p>
+        <p v-if="rangeError" class="m-0 text-xs text-danger" role="alert">{{ copy.rangeInvalid }}</p>
       </fieldset>
     </section>
 
     <section v-if="categorical" class="flex flex-col gap-2" :aria-labelledby="idBase + '-levels'">
-      <h3 :id="idBase + '-levels'" class="ui-section-title">{{ copy.levelsTitle }}</h3>
+      <h3 :id="idBase + '-levels'" class="m-0 ui-section-title">{{ copy.levelsTitle }}</h3>
       <p v-if="distinctCount > MAX_LEVELS" class="ui-help">{{ fill(copy.tooManyLevels, { n: distinctCount, max: MAX_LEVELS }) }}</p>
       <template v-else-if="levels.length">
-        <p class="ui-help">{{ copy.levelsHelp }}</p>
-        <ol ref="levelList" class="level-order-list flex flex-col gap-1" :aria-labelledby="idBase + '-levels'">
+        <p class="m-0 ui-help">{{ copy.levelsHelp }}</p>
+        <ol ref="levelList" class="m-0 list-none p-0 level-order-list flex flex-col gap-1" :aria-labelledby="idBase + '-levels'">
           <li v-for="(level, index) in levels" :key="level" tabindex="0" draggable="true" :data-level="level"
             class="flex items-center gap-2 rounded-md border bg-surface px-2 py-1 text-xs"
             :class="dropIndex === index ? 'border-brand' : 'border-line'"

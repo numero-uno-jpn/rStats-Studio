@@ -29,7 +29,7 @@ const shown = computed(() => {
       <span class="excluded-columns-summary text-xs text-fg-muted">{{ excludedIds.length ? fill(copy.excludedSummary, { n: excludedIds.length }) : copy.excludedNone }}</span>
     </summary>
     <div class="flex flex-col gap-2 pb-2 pt-1">
-      <p class="ui-help">{{ copy.excludedHelp }}</p>
+      <p class="m-0 ui-help">{{ copy.excludedHelp }}</p>
       <div class="flex flex-wrap items-center gap-2">
         <template v-if="variables.length > 12">
           <label class="sr-only" :for="idPrefix + '-find'">{{ copy.excludedFind }}</label>
