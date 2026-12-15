@@ -43,7 +43,8 @@ function renderPlotSvg(plotData, title) {
   for (const [name, rows] of entries) {
     const points = rows.flatMap((row) => {
       if (!row || typeof row !== 'object') return [];
-      const x = finiteNumber(row.x) ? row.x : finiteNumber(row.estimate) ? row.estimate : null;
+      const x = finiteNumber(row.x) ? row.x : finiteNumber(row.estimate) ? row.estimate
+        : finiteNumber(row.xmin) && finiteNumber(row.xmax) ? (row.xmin + row.xmax) / 2 : null;
       const y = finiteNumber(row.y) ? row.y : null;
       return x === null || y === null ? [] : [{
         x, y, lower: finiteNumber(row.lower) ? row.lower : null,
