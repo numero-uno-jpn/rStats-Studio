@@ -1,5 +1,7 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed } from 'vue';
+import PlotChart from './PlotChart.vue';
+import { emmInteractionSpec, emmMeansSpec } from '../charts/emm.js';
 
 const props = defineProps({
   result: { type:Object, required:true },
@@ -16,72 +18,50 @@ const copy = {
   'pt-BR':{title:'Médias marginais estimados',means:'Médias marginais e intervalos',interaction:'Gráfico de interação',factor:'Fator',estimate:'Média estimada',se:'Erro padrão',df:'gl',lower:'IC inferior',upper:'IC superior',warnings:'Avisos',notes:'Observações'},
 };
 const t=(key)=>copy[props.locale]?.[key]??copy.en[key];
-const meansHost=ref(null), interactionHost=ref(null);
 const rows=computed(()=>props.result?.plotData?.layers?.means??[]);
 const columns=computed(()=>props.result?.summary?.columns??[]);
 const warnings=computed(()=>[...(props.result?.summary?.warnings??[]),...(props.result?.plotData?.meta?.warnings??[]),...(props.result?.interactionData?.meta?.warnings??[])]);
 const messages=computed(()=>props.result?.summary?.messages??[]);
-let PlotModule=null, renderVersion=0;
 function number(value){
   if(value===null||value===undefined||value==='')return '—';
   const n=Number(value);
   return Number.isFinite(n)?new Intl.NumberFormat(props.locale,{maximumFractionDigits:4}).format(n):'—';
 }
-async function render(){
-  const current=++renderVersion;
-  if(!meansHost.value||!interactionHost.value)return;
-  try{
-    if(!PlotModule)PlotModule=await import('@observablehq/plot');
-    if(current!==renderVersion)return;
-    const Plot=PlotModule;
-    const marks=[];
-    if(rows.value.length){
-      marks.push(Plot.ruleY(rows.value,{x1:'lower.CL',x2:'upper.CL',y:'pri.fac',stroke:'currentColor',strokeOpacity:0.7}));
-      marks.push(Plot.dot(rows.value,{x:'the.emmean',y:'pri.fac',fill:'currentColor',r:4,title:d=>String(d['pri.fac'])+': '+number(d['the.emmean'])}));
-    }
-    const means=Plot.plot({
-      width:Math.max(320,meansHost.value.clientWidth||700),
-      height:Math.max(240,Math.min(560,rows.value.length*42+90)),
-      marginLeft:130,marginBottom:54,grid:true,
-      x:{label:t('estimate')},y:{label:null},
-      marks,
-    });
-    means.setAttribute('role','img');
-    means.setAttribute('aria-label',t('means'));
-    meansHost.value.replaceChildren(means);
-    meansHost.value.dataset.rendered='true';
-
-    const lines=props.result?.interactionData?.layers?.lines??[];
-    const interactionMarks=[];
-    if(lines.length){
-      interactionMarks.push(Plot.line(lines,{x:'xvar',y:'yvar',z:'tvar',stroke:'tvar',strokeWidth:2}));
-      interactionMarks.push(Plot.dot(lines,{x:'xvar',y:'yvar',fill:'tvar',title:d=>String(d.tvar)+': '+number(d.yvar)}));
-    }
-    const interaction=Plot.plot({
-      width:Math.max(320,interactionHost.value.clientWidth||700),
-      height:320,marginLeft:72,marginBottom:58,grid:true,
-      color:{legend:lines.some(row=>row.tvar!=='1')},
-      x:{label:props.result?.interactionData?.meta?.xLabel||t('factor')},
-      y:{label:props.result?.interactionData?.meta?.yLabel||t('estimate')},
-      marks:interactionMarks,
-    });
-    interaction.setAttribute('role','img');
-    interaction.setAttribute('aria-label',t('interaction'));
-    interactionHost.value.replaceChildren(interaction);
-    interactionHost.value.dataset.rendered='true';
-  }catch(error){
-    if(current===renderVersion){
-      const message=error?.message||String(error);
-      meansHost.value.textContent=message;
-      interactionHost.value.textContent=message;
-      meansHost.value.dataset.renderError=message;
-      interactionHost.value.dataset.renderError=message;
-    }
-  }
-}
-watch(()=>[props.result,props.locale],render,{flush:'post'});
-onMounted(render);
-onBeforeUnmount(()=>{renderVersion+=1;});
+const meansRows=computed(()=>rows.value.map((row)=>({...row,estimateLabel:number(row['the.emmean'])})));
+const meansHeight=computed(()=>Math.max(240,Math.min(560,rows.value.length*42+90)));
+const meansChartSpec=computed(()=>{
+  const data={rows:meansRows.value,labels:{x:t('estimate')}};
+  return (Plot,context)=>emmMeansSpec(Plot,context,data);
+});
+const meansChartTable=computed(()=>({
+  columns:[
+    {key:'pri.fac',label:t('factor')},
+    {key:'the.emmean',label:t('estimate')},
+    {key:'lower.CL',label:t('lower')},
+    {key:'upper.CL',label:t('upper')},
+  ],
+  rows:rows.value,
+}));
+const interactionLines=computed(()=>(props.result?.interactionData?.layers?.lines??[]).map((row)=>({...row,yvarLabel:number(row.yvar)})));
+const interactionChartSpec=computed(()=>{
+  const data={
+    lines:interactionLines.value,
+    showLegend:interactionLines.value.some((row)=>row.tvar!=='1'),
+    labels:{
+      x:props.result?.interactionData?.meta?.xLabel||t('factor'),
+      y:props.result?.interactionData?.meta?.yLabel||t('estimate'),
+    },
+  };
+  return (Plot,context)=>emmInteractionSpec(Plot,context,data);
+});
+const interactionChartTable=computed(()=>({
+  columns:[
+    {key:'tvar',label:t('factor')},
+    {key:'xvar',label:props.result?.interactionData?.meta?.xLabel||t('factor')},
+    {key:'yvar',label:props.result?.interactionData?.meta?.yLabel||t('estimate')},
+  ],
+  rows:props.result?.interactionData?.layers?.lines??[],
+}));
 </script>
 
 <template>
@@ -90,11 +70,11 @@ onBeforeUnmount(()=>{renderVersion+=1;});
     <div class="emm-results-grid">
       <section>
         <h4>{{t('means')}}</h4>
-        <div ref="meansHost" class="emm-chart emm-means-chart"></div>
+        <PlotChart :spec="meansChartSpec" :title="t('means')" :table="meansChartTable" :locale="locale" :height="meansHeight" host-class="emm-chart emm-means-chart" filename="emm-means" />
       </section>
       <section>
         <h4>{{t('interaction')}}</h4>
-        <div ref="interactionHost" class="emm-chart emm-interaction-chart"></div>
+        <PlotChart :spec="interactionChartSpec" :title="t('interaction')" :table="interactionChartTable" :locale="locale" :height="320" host-class="emm-chart emm-interaction-chart" filename="emm-interaction" />
       </section>
     </div>
     <div class="table-scroll">
@@ -116,8 +96,7 @@ onBeforeUnmount(()=>{renderVersion+=1;});
 .emm-results-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .emm-results-grid section{min-width:0}
 .emm-results-grid h4{margin:.5rem 0}
-.emm-chart{width:100%;min-height:250px;overflow:hidden}
-.emm-chart :deep(svg){display:block;max-width:100%;height:auto}
+.emm-results :deep(.emm-chart){width:100%;min-height:250px;overflow:hidden}
 .emm-summary-table{min-width:100%}
 .emm-messages,.emm-warnings{margin-top:1rem}
 @media(max-width:760px){.emm-results-grid{grid-template-columns:1fr}}
