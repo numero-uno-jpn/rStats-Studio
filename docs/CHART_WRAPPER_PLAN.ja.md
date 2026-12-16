@@ -1,6 +1,6 @@
 # 図の共通部品 (Observable Plot のラッパー) の実装計画
 
-2026-12-16 作成。未着手。実装は ChatGPT に任せる予定 (ヘルプ文の作業 `chatgpt/help-text` が終わってから)。
+2026-12-16 作成。未着手。
 
 ## 1. 目的
 
@@ -78,8 +78,3 @@
   - レポートに図が入ること
 - 4 テーマで、載せ替えた図を撮影して確かめる (色が見えるか)
 - `npm test`、`npm run build`、`npm run test:e2e` を通す
-
-## 7. ChatGPT に渡すときの準備
-
-- ブランチ名を決め (例: `chatgpt/charts`)、CLAUDE.md の例外に加える (`chatgpt/help-text` と同じ扱い)
-- 渡すプロンプトは、そのときにこの計画書をもとに書く
