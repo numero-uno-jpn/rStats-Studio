@@ -5,6 +5,7 @@ import { survivalSpec } from '../src/charts/survival.js';
 import { leverageSpec, qqSpec, residualsFittedSpec, scaleLocationSpec } from '../src/charts/analysis-diagnostics.js';
 import { correspondenceMapSpec, screePlotSpec } from '../src/charts/correspondence-analysis.js';
 import { coxphForestSpec } from '../src/charts/coxph-forest.js';
+import { coxphZphSpec } from '../src/charts/coxph-zph.js';
 
 // A stand-in for Observable Plot: each mark records its name, data and options.
 const Plot = new Proxy({}, { get: (_, name) => (data, options) => ({ mark: name, data, options }) });
@@ -41,7 +42,11 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
     rows: [{ label: 'Age', estimate: 1.2, lower: 1.0, upper: 1.4, term: 'age' }, { label: 'Sex', estimate: NaN, lower: NaN, upper: NaN, term: 'sex', reference: true }],
     labels: { x: 'Hazard ratio' },
   });
-  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest]) {
+  const coxphZph = coxphZphSpec(Plot, context, {
+    points: [{ time: 1, residual: 0.1, term: 'age', residualLabel: '0.100' }],
+    labels: { x: 'Transformed time', y: 'Scaled residual' },
+  });
+  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph]) {
     assert.equal(hasFixedColour(spec), false);
     assert.equal(spec.color?.range, undefined, 'the series colours come from the theme');
   }
