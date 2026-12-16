@@ -5,6 +5,8 @@
 // an empty list or null removes that definition.
 import { computed, ref, watch } from 'vue';
 import { variableDefinitionMessages } from '../i18n/app-copy.js';
+import InfoTip from './InfoTip.vue';
+import { getInterfaceHelp } from '../i18n/help/interface.js';
 import { isUserMissing, orderedLevels } from '../services/data-definitions.js';
 
 const MAX_LEVELS = 50;
@@ -19,6 +21,7 @@ const props = defineProps({
 const emit = defineEmits(['update']);
 
 const copy = computed(() => variableDefinitionMessages[props.locale] || variableDefinitionMessages.en);
+const help = (key) => getInterfaceHelp(props.locale, key) || getInterfaceHelp('en', key);
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match);
 const idBase = computed(() => 'variable-definitions-' + props.variable.id);
 const isBlank = (value) => value === null || value === undefined || value === '';
@@ -115,7 +118,7 @@ function onDrop(index) {
 <template>
   <div class="variable-definitions flex flex-col gap-4 font-sans text-fg">
     <section class="flex flex-col gap-2" :aria-labelledby="idBase + '-missing'">
-      <h3 :id="idBase + '-missing'" class="m-0 ui-section-title">{{ copy.missingTitle }}</h3>
+      <h3 :id="idBase + '-missing'" class="m-0 ui-section-title">{{ copy.missingTitle }}</h3><InfoTip :label="help('missingCodes').label" :text="help('missingCodes').text" />
       <p class="m-0 ui-help">{{ copy.missingHelp }}</p>
       <dl class="m-0 grid grid-cols-[auto_auto] justify-start gap-x-4 gap-y-1 text-xs">
         <dt class="text-fg-muted">{{ copy.blankCount }}</dt><dd class="m-0 variable-blank-count font-bold">{{ blankCount }}</dd>
@@ -149,7 +152,7 @@ function onDrop(index) {
     </section>
 
     <section v-if="categorical" class="flex flex-col gap-2" :aria-labelledby="idBase + '-levels'">
-      <h3 :id="idBase + '-levels'" class="m-0 ui-section-title">{{ copy.levelsTitle }}</h3>
+      <h3 :id="idBase + '-levels'" class="m-0 ui-section-title">{{ copy.levelsTitle }}</h3><InfoTip :label="help('levelOrder').label" :text="help('levelOrder').text" />
       <p v-if="distinctCount > MAX_LEVELS" class="ui-help">{{ fill(copy.tooManyLevels, { n: distinctCount, max: MAX_LEVELS }) }}</p>
       <template v-else-if="levels.length">
         <p class="m-0 ui-help">{{ copy.levelsHelp }}</p>
