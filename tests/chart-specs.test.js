@@ -7,6 +7,7 @@ import { correspondenceMapSpec, screePlotSpec } from '../src/charts/corresponden
 import { coxphForestSpec } from '../src/charts/coxph-forest.js';
 import { coxphZphSpec } from '../src/charts/coxph-zph.js';
 import { emmInteractionSpec, emmMeansSpec } from '../src/charts/emm.js';
+import { glmCalibrationSpec, glmResidualSpec } from '../src/charts/glm.js';
 
 // A stand-in for Observable Plot: each mark records its name, data and options.
 const Plot = new Proxy({}, { get: (_, name) => (data, options) => ({ mark: name, data, options }) });
@@ -51,7 +52,11 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
     emmMeansSpec(Plot, context, { rows: [{ 'pri.fac': 'A', 'the.emmean': 1, 'lower.CL': 0.5, 'upper.CL': 1.5, estimateLabel: '1.000' }], labels: { x: 'Estimated mean' } }),
     emmInteractionSpec(Plot, context, { lines: [{ xvar: 1, yvar: 2, tvar: 'A', yvarLabel: '2.000' }], showLegend: true, labels: { x: 'Factor', y: 'Estimate' } }),
   ];
-  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm]) {
+  const glm = [
+    glmCalibrationSpec(Plot, context, { points: [{ x: 1, y: 1, row: 1 }], smooth: [], reference: [{ x: 0, y: 0 }, { x: 1, y: 1 }], labels: { x: 'Fitted', y: 'Observed', row: 'Row' } }),
+    glmResidualSpec(Plot, context, { points: [{ fitted: 1, residual: 0.1, row: 1 }], labels: { x: 'Fitted', y: 'Residual', row: 'Row' } }),
+  ];
+  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm]) {
     assert.equal(hasFixedColour(spec), false);
     assert.equal(spec.color?.range, undefined, 'the series colours come from the theme');
   }

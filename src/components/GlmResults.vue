@@ -1,6 +1,8 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
+import PlotChart from './PlotChart.vue';
+import { glmCalibrationSpec, glmResidualSpec } from '../charts/glm.js';
 
 const props = defineProps({
   fit: { type: Object, required: true },
@@ -13,10 +15,6 @@ const props = defineProps({
   calibrationSmooth: { type: Array, default: () => [] },
   locale: { type: String, default: 'en' },
 });
-const host = ref(null);
-const calibrationHost = ref(null);
-let plotModule = null;
-let renderVersion = 0;
 const t = computed(() => createTranslator(props.locale));
 const nf = computed(() => new Intl.NumberFormat(props.locale, { maximumFractionDigits: 4 }));
 const fmt = (value) => Number.isFinite(value) ? nf.value.format(value) : '—';
@@ -40,65 +38,38 @@ const points = computed(() => (props.fit.fittedValues || []).map((fitted, i) => 
   row: i + 1,
 })).filter((d) => Number.isFinite(d.fitted) && Number.isFinite(d.residual)));
 
-async function render() {
-  const version = ++renderVersion;
-  if (!host.value && !calibrationHost.value) return;
-  try {
-    if (!plotModule) plotModule = await import('@observablehq/plot');
-    if (version !== renderVersion || !host.value) return;
-    const Plot = plotModule;
-    if (calibrationHost.value && props.calibrationData.length) {
-      const values = props.calibrationData.flatMap((point) => [point.x, point.y]).filter(Number.isFinite);
-      const min = Math.min(...values), max = Math.max(...values);
-      const reference = min < max ? [{ x:min, y:min }, { x:max, y:max }] : [];
-      const calibration = Plot.plot({
-        width: Math.max(320, Math.floor(calibrationHost.value.clientWidth || 720)),
-        height: 300, marginLeft:58, marginBottom:48, grid:true,
-        x:{label:t.value('glmFitted')}, y:{label:t.value('glmObserved')},
-        marks:[
-          ...(reference.length ? [Plot.line(reference,{x:'x',y:'y',stroke:'currentColor',strokeDasharray:'4,4',strokeOpacity:.65})] : []),
-          Plot.dot(props.calibrationData,{x:'x',y:'y',title:(d)=>t.value('row')+' '+d.row,r:3.5,opacity:.55}),
-          ...(props.calibrationSmooth.length ? [Plot.line(props.calibrationSmooth,{x:'x',y:'y',strokeWidth:2.5})] : []),
-        ],
-      });
-      calibration.setAttribute('role','img');
-      calibration.setAttribute('aria-label',t.value('glmCalibrationPlot'));
-      calibrationHost.value.replaceChildren(calibration);
-      calibrationHost.value.dataset.rendered='true';
-    }
-    if (!host.value || !points.value.length) return;
-    const svg = Plot.plot({
-      width: Math.max(320, Math.floor(host.value.clientWidth || 720)),
-      height: 300,
-      marginLeft: 58,
-      marginBottom: 48,
-      grid: true,
-      x: { label: t.value('glmFitted') },
-      y: { label: t.value('glmWorkingResidual') },
-      marks: [
-        Plot.ruleY([0], { stroke: 'currentColor', strokeDasharray: '4,4', strokeOpacity: 0.7 }),
-        Plot.dot(points.value, { x: 'fitted', y: 'residual', title: (d) => t.value('row') + ' ' + d.row, r: 3.5, opacity: 0.75 }),
-      ],
-    });
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', t.value('glmResidualPlot'));
-    host.value.replaceChildren(svg);
-    host.value.dataset.rendered = 'true';
-    delete host.value.dataset.renderError;
-  } catch (error) {
-    if (version === renderVersion) {
-      for (const target of [calibrationHost.value, host.value]) {
-        if (!target) continue;
-        target.dataset.renderError = error.message || String(error);
-        target.textContent = error.message || String(error);
-      }
-    }
-  }
-}
-function handleResize() { render(); }
-onMounted(() => { render(); window.addEventListener('resize', handleResize); });
-watch(() => [props.fit, props.locale, props.calibrationData, props.calibrationSmooth], render);
-onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); renderVersion += 1; });
+const calibrationChartSpec = computed(() => {
+  const values = props.calibrationData.flatMap((point) => [point.x, point.y]).filter(Number.isFinite);
+  const min = Math.min(...values), max = Math.max(...values);
+  const reference = min < max ? [{ x: min, y: min }, { x: max, y: max }] : [];
+  const data = {
+    points: props.calibrationData,
+    smooth: props.calibrationSmooth,
+    reference,
+    labels: { x: t.value('glmFitted'), y: t.value('glmObserved'), row: t.value('row') },
+  };
+  return (Plot, context) => glmCalibrationSpec(Plot, context, data);
+});
+const calibrationChartTable = computed(() => ({
+  columns: [
+    { key: 'row', label: t.value('row') },
+    { key: 'x', label: t.value('glmFitted') },
+    { key: 'y', label: t.value('glmObserved') },
+  ],
+  rows: props.calibrationData,
+}));
+const residualChartSpec = computed(() => {
+  const data = { points: points.value, labels: { x: t.value('glmFitted'), y: t.value('glmWorkingResidual'), row: t.value('row') } };
+  return (Plot, context) => glmResidualSpec(Plot, context, data);
+});
+const residualChartTable = computed(() => ({
+  columns: [
+    { key: 'row', label: t.value('row') },
+    { key: 'fitted', label: t.value('glmFitted') },
+    { key: 'residual', label: t.value('glmWorkingResidual') },
+  ],
+  rows: points.value,
+}));
 </script>
 
 <template>
@@ -127,10 +98,10 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
       <ul v-if="anova?.warnings?.length" class="glm-warnings"><li v-for="(warning, index) in anova.warnings" :key="index">{{ warning }}</li></ul>
     </section>
     <h3 class="glm-plot-title">{{ t('glmCalibrationPlot') }}</h3>
-    <div ref="calibrationHost" class="glm-plot-host glm-calibration-host"></div>
+    <PlotChart :spec="calibrationChartSpec" :title="t('glmCalibrationPlot')" :table="calibrationChartTable" :locale="locale" :height="300" host-class="glm-plot-host glm-calibration-host" filename="glm-calibration" />
     <h3 class="glm-plot-title">{{ t('glmResidualPlot') }}</h3>
     <p class="glm-hint">{{ t('glmWorkingResidualHint') }}</p>
-    <div ref="host" class="glm-plot-host"></div>
+    <PlotChart :spec="residualChartSpec" :title="t('glmResidualPlot')" :table="residualChartTable" :locale="locale" :height="300" host-class="glm-plot-host" filename="glm-residual" />
     <dl class="glm-meta">
       <div><dt>{{ t('glmFamily') }}</dt><dd>{{ fit.family }}</dd></div>
       <div><dt>{{ t('glmLink') }}</dt><dd>{{ fit.link }}</dd></div>
@@ -159,8 +130,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
 .glm-anova-section { margin-top: 1.25rem; }
 .glm-anova-table th, .glm-anova-table td { white-space: nowrap; }
 .glm-hint { color: var(--muted, #586579); font-size: .875rem; }
-.glm-plot-host { width: 100%; min-height: 280px; margin-top: .5rem; }
-.glm-plot-host :deep(svg) { display: block; max-width: 100%; height: auto; }
+.glm-results :deep(.glm-plot-host) { width: 100%; min-height: 280px; margin-top: .5rem; }
 .glm-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .5rem; margin: 1rem 0; }
 .glm-meta div { padding: .6rem; background: var(--surface-muted, #f5f7fa); border-radius: .45rem; }
 .glm-meta dt { color: var(--muted, #586579); font-size: .875rem; }
