@@ -359,11 +359,125 @@ const methodUse = {
     "quality-control": "Cria gráficos Shewhart, CUSUM ou EWMA e, quando especificado, avalia a capacidade do processo frente aos limites de especificação."
   }
 };
+const methodSectionOverrides = {
+  "en": {
+    "ttests": {
+      "data": "Use one numeric outcome. One-sample mode needs a reference mean; independent mode needs a categorical group with exactly two levels; paired mode needs a second numeric measure matched row by row.",
+      "assumptions": "Independent mode requires independent observations and checks the selected equal-variance or Welch approach. Paired mode analyses within-pair differences; one-sample mode assumes independent observations and an approximately normal sampling distribution of the mean or differences."
+    },
+    "coxph": {
+      "data": "Use follow-up time, an event indicator with a clearly selected event value, and one or more numeric or categorical predictors. Optional strata can define separate baseline hazard groups.",
+      "assumptions": "Censoring should be independent of event risk conditional on the model, observations should be independent unless robust handling is justified, and predictor effects are assumed proportional over time unless the model is extended."
+    },
+    "cuminc": {
+      "data": "Use non-negative follow-up time and a categorical event-status variable that distinguishes censoring from each event cause. Optional grouping and stratification variables must be categorical.",
+      "assumptions": "Censoring should be independent of event occurrence. Competing event causes must be coded separately from censoring; a competing event is not ordinary loss to follow-up."
+    }
+  },
+  "ja": {
+    "ttests": {
+      "data": "数値の結果変数を使います。1標本では基準平均、独立2群ではちょうど2水準のカテゴリ変数、対応ありでは行ごとに対応づけた2つ目の数値変数が必要です。",
+      "assumptions": "独立2群では観測値の独立性を確認し、等分散を仮定する方法かWelch法かを選びます。対応ありではペア内の差を解析し、1標本では観測値の独立性と平均または差の標本分布を確認します。"
+    },
+    "coxph": {
+      "data": "追跡時間、イベントの有無を示す変数と、1つ以上の数値またはカテゴリの説明変数を使います。層別変数を指定すると、層ごとに基準ハザードを分けられます。",
+      "assumptions": "モデルで条件づけた後の打ち切りはイベントリスクと独立であること、観測対象が独立であることが基本です。拡張モデルを使わない場合、説明変数の効果は時間を通じて一定と仮定します。"
+    },
+    "cuminc": {
+      "data": "0以上の追跡時間と、打ち切りおよびイベントの種類を区別できるカテゴリ変数を使います。群別比較や層別にはカテゴリ変数を追加できます。",
+      "assumptions": "打ち切りはイベント発生と独立であることが基本です。競合するイベントの種類は打ち切りと区別して記録し、競合イベントを通常の追跡中断として扱わないでください。"
+    }
+  },
+  "zh": {
+    "ttests": {
+      "data": "使用一个数值结局变量。单样本模式需要参考均值；独立组模式需要恰好两个水平的分类分组变量；配对模式需要逐行匹配的第二个数值测量。",
+      "assumptions": "独立组模式要求观测相互独立，并根据选择检查等方差假设或 Welch 方法。配对模式分析配对差值；单样本模式要求观测独立，并关注均值或差值的抽样分布。"
+    },
+    "coxph": {
+      "data": "需要随访时间、明确指定事件值的事件状态变量，以及一个或多个数值或分类预测变量。可选分层变量用于允许不同组具有不同的基线风险。",
+      "assumptions": "在模型条件下，删失应与事件风险独立；观测通常应相互独立。除非使用扩展模型，预测变量的效应被假定随时间保持比例。"
+    },
+    "cuminc": {
+      "data": "需要非负随访时间，以及能区分删失和不同事件原因的分类状态变量。可选的分组和分层变量应为分类变量。",
+      "assumptions": "删失应与事件发生独立。不同竞争事件必须与删失分别编码；竞争事件不能当作普通失访或删失。"
+    }
+  },
+  "ko": {
+    "ttests": {
+      "data": "수치형 결과 변수 하나를 사용합니다. 일표본은 기준 평균이 필요하고, 독립 두 집단은 수준이 정확히 두 개인 범주형 집단 변수, 대응 표본은 행별로 짝지어진 두 번째 수치 측정값이 필요합니다.",
+      "assumptions": "독립 두 집단에서는 관측값의 독립성을 확인하고 등분산 가정 또는 Welch 방법을 선택합니다. 대응 표본은 쌍 내 차이를 분석하며, 일표본은 관측값의 독립성과 평균 또는 차이의 표본분포를 고려합니다."
+    },
+    "coxph": {
+      "data": "추적 시간, 명확히 지정한 사건 값을 가진 사건 상태 변수, 하나 이상의 수치형 또는 범주형 예측 변수가 필요합니다. 선택적 층화 변수는 층마다 기준 위험을 다르게 허용합니다.",
+      "assumptions": "모형에 조건부인 검열은 사건 위험과 독립이어야 하며 관측은 독립이어야 합니다. 확장 모형을 사용하지 않는 경우 예측 변수의 효과가 시간에 따라 비례한다고 가정합니다."
+    },
+    "cuminc": {
+      "data": "0 이상의 추적 시간과 검열 및 각 사건 원인을 구분하는 범주형 상태 변수가 필요합니다. 선택적 그룹 및 층화 변수도 범주형이어야 합니다.",
+      "assumptions": "검열은 사건 발생과 독립이어야 합니다. 경쟁 사건의 원인은 검열과 별도로 코딩해야 하며 경쟁 사건을 일반적인 추적 중단으로 취급하면 안 됩니다."
+    }
+  },
+  "es": {
+    "ttests": {
+      "data": "Use un resultado numérico. El modo de una muestra requiere una media de referencia; el modo independiente, un grupo categórico con exactamente dos niveles; el modo emparejado, una segunda medida numérica emparejada por fila.",
+      "assumptions": "En grupos independientes, las observaciones deben ser independientes y se aplica el supuesto de varianzas iguales o el método de Welch seleccionado. El modo emparejado analiza diferencias dentro de cada par; el de una muestra requiere observaciones independientes."
+    },
+    "coxph": {
+      "data": "Use el tiempo de seguimiento, un indicador de evento con el valor de evento seleccionado explícitamente y uno o más predictores numéricos o categóricos. Las variables de estrato permiten líneas de riesgo basal separadas.",
+      "assumptions": "La censura debe ser independiente del riesgo del evento condicionada al modelo, y las observaciones deben ser independientes. Sin una extensión del modelo, se supone que los efectos de los predictores son proporcionales en el tiempo."
+    },
+    "cuminc": {
+      "data": "Use un tiempo de seguimiento no negativo y una variable categórica de estado que distinga la censura de cada causa de evento. Las variables opcionales de grupo y estrato deben ser categóricas.",
+      "assumptions": "La censura debe ser independiente de la ocurrencia del evento. Las causas de eventos competitivos deben codificarse por separado de la censura; un evento competitivo no es una censura ordinaria."
+    }
+  },
+  "de": {
+    "ttests": {
+      "data": "Verwenden Sie eine numerische Zielvariable. Der Ein-Stichproben-Modus benötigt einen Referenzmittelwert, der unabhängige Modus eine Gruppierungsvariable mit genau zwei Stufen und der gepaarte Modus eine zeilenweise zugeordnete zweite numerische Messung.",
+      "assumptions": "Bei unabhängigen Gruppen müssen Beobachtungen unabhängig sein; je nach Auswahl gilt gleiche Varianz oder die Welch-Methode. Der gepaarte Modus analysiert Differenzen innerhalb der Paare; beim Ein-Stichproben-Modus sind unabhängige Beobachtungen erforderlich."
+    },
+    "coxph": {
+      "data": "Benötigt werden Nachbeobachtungszeit, ein Ereignisindikator mit eindeutig gewähltem Ereigniswert und numerische oder kategoriale Prädiktoren. Optionale Strata erlauben unterschiedliche Basis-Hazards.",
+      "assumptions": "Die Zensierung sollte bedingt auf das Modell unabhängig vom Ereignisrisiko sein; Beobachtungen sollten unabhängig sein. Ohne Modellerweiterung wird ein über die Zeit proportionales Prädiktorverhältnis angenommen."
+    },
+    "cuminc": {
+      "data": "Verwenden Sie eine nichtnegative Nachbeobachtungszeit und eine kategoriale Statusvariable, die Zensierung und Ereignisursachen unterscheidet. Optionale Gruppen- und Strata-Variablen müssen kategorial sein.",
+      "assumptions": "Die Zensierung sollte unabhängig vom Ereigniseintritt sein. Konkurrierende Ereignisursachen müssen getrennt von Zensierung codiert werden; ein konkurrierendes Ereignis ist keine gewöhnliche Zensierung."
+    }
+  },
+  "fr": {
+    "ttests": {
+      "data": "Utilisez un résultat numérique. Le mode à un échantillon exige une moyenne de référence ; le mode indépendant, un groupe catégoriel à exactement deux modalités ; le mode apparié, une seconde mesure numérique appariée ligne par ligne.",
+      "assumptions": "Pour les groupes indépendants, les observations doivent être indépendantes et l’approche choisie suppose des variances égales ou utilise Welch. Le mode apparié analyse les différences au sein des paires ; le mode à un échantillon suppose des observations indépendantes."
+    },
+    "coxph": {
+      "data": "Utilisez le temps de suivi, un indicateur d’événement avec une valeur d’événement explicitement choisie et un ou plusieurs prédicteurs numériques ou catégoriels. Des strates facultatives autorisent des risques de base distincts.",
+      "assumptions": "La censure doit être indépendante du risque d’événement conditionnellement au modèle, et les observations doivent être indépendantes. Sans extension du modèle, les effets des prédicteurs sont supposés proportionnels dans le temps."
+    },
+    "cuminc": {
+      "data": "Utilisez un temps de suivi non négatif et une variable catégorielle d’état distinguant la censure de chaque cause d’événement. Les variables facultatives de groupe et de strate doivent être catégorielles.",
+      "assumptions": "La censure doit être indépendante de la survenue de l’événement. Les causes concurrentes doivent être codées séparément de la censure ; un événement concurrent n’est pas une censure ordinaire."
+    }
+  },
+  "pt-BR": {
+    "ttests": {
+      "data": "Use um desfecho numérico. O modo de uma amostra exige uma média de referência; o modo independente exige uma variável de grupo categórica com exatamente dois níveis; o modo pareado exige uma segunda medida numérica pareada por linha.",
+      "assumptions": "No modo independente, as observações devem ser independentes e aplica-se a hipótese de variâncias iguais ou o método de Welch selecionado. O modo pareado analisa diferenças dentro dos pares; o modo de uma amostra requer observações independentes."
+    },
+    "coxph": {
+      "data": "Use o tempo de acompanhamento, um indicador de evento com o valor do evento explicitamente escolhido e um ou mais preditores numéricos ou categóricos. Estratos opcionais permitem riscos basais distintos.",
+      "assumptions": "A censura deve ser independente do risco do evento condicionada ao modelo, e as observações devem ser independentes. Sem uma extensão do modelo, presume-se que os efeitos dos preditores sejam proporcionais ao longo do tempo."
+    },
+    "cuminc": {
+      "data": "Use tempo de acompanhamento não negativo e uma variável categórica de estado que diferencie censura e cada causa de evento. As variáveis opcionais de grupo e estrato devem ser categóricas.",
+      "assumptions": "A censura deve ser independente da ocorrência do evento. As causas de eventos competitivos devem ser codificadas separadamente da censura; um evento competitivo não é uma censura comum."
+    }
+  }
+};
 export const analysisHelp = Object.fromEntries(Object.entries(sections).map(([locale, labels]) => {
  const text = categoryText[locale];
  const entries = Object.fromEntries(Object.entries(ids).map(([id, category]) => {
    const [use, data, assumptions, reading, cautions] = text[category];
-   return [id, { use: methodUse[locale][id], data, assumptions, reading, cautions }];
+   const override = methodSectionOverrides[locale][id] || {};\n   return [id, { use: methodUse[locale][id], data: override.data || data, assumptions: override.assumptions || assumptions, reading, cautions }];
  }));
  return [locale, { label: labels.label, sections: labels, ...entries }];
 }));
