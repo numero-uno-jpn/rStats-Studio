@@ -47,13 +47,16 @@ async function loadPlot() {
 async function plotFor(width, colors, height = props.height) {
   const Plot = await loadPlot();
   const options = props.spec(Plot, { width, height, colors, locale: props.locale });
-  return Plot.plot({
+  const chart = Plot.plot({
     height,
     ...options,
     width,
     style: { color: colors.text, background: colors.background, fontFamily: CHART_FONT, fontSize: '12px', ...(options.style || {}) },
     color: { range: colors.series, ...(options.color || {}) },
   });
+  // Plot draws tooltips (tip) on var(--plot-background), white by default.
+  chart.style.setProperty('--plot-background', colors.background);
+  return chart;
 }
 
 function label(element) {
