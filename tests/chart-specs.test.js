@@ -4,6 +4,7 @@ import { blandAltmanSpec } from '../src/charts/bland-altman.js';
 import { survivalSpec } from '../src/charts/survival.js';
 import { leverageSpec, qqSpec, residualsFittedSpec, scaleLocationSpec } from '../src/charts/analysis-diagnostics.js';
 import { correspondenceMapSpec, screePlotSpec } from '../src/charts/correspondence-analysis.js';
+import { coxphForestSpec } from '../src/charts/coxph-forest.js';
 
 // A stand-in for Observable Plot: each mark records its name, data and options.
 const Plot = new Proxy({}, { get: (_, name) => (data, options) => ({ mark: name, data, options }) });
@@ -36,7 +37,11 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
     }),
     screePlotSpec(Plot, context, { bars: [{ dimension: 'Dim 1', inertia: 0.4, percent: 60 }], labels: { x: 'Dimension', y: 'Inertia' } }),
   ];
-  for (const spec of [ba, km, ...diagnostics, ...correspondence]) {
+  const coxphForest = coxphForestSpec(Plot, context, {
+    rows: [{ label: 'Age', estimate: 1.2, lower: 1.0, upper: 1.4, term: 'age' }, { label: 'Sex', estimate: NaN, lower: NaN, upper: NaN, term: 'sex', reference: true }],
+    labels: { x: 'Hazard ratio' },
+  });
+  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest]) {
     assert.equal(hasFixedColour(spec), false);
     assert.equal(spec.color?.range, undefined, 'the series colours come from the theme');
   }
