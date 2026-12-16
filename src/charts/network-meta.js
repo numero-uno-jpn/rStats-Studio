@@ -1,0 +1,20 @@
+// Network meta-analysis: the treatment network graph, from rStats.js /plot network data
+// (result.graphData.layers). Colours come from PlotChart; node labels use the theme's background
+// custom property (not a fixed colour) so they stay legible against the node fill.
+
+/** data: { nodes: [{ x, y, label }], edges: [{ x1, y1, x2, y2, from, to, studies }], labels: { studies } } */
+export function networkGraphSpec(Plot, context, { nodes, edges, labels }) {
+  return {
+    aspectRatio: 1,
+    x: { domain: [-1.25, 1.25], axis: null },
+    y: { domain: [-1.25, 1.25], axis: null },
+    marks: [
+      Plot.link(edges, {
+        x1: 'x1', y1: 'y1', x2: 'x2', y2: 'y2', stroke: 'currentColor', strokeOpacity: 0.6,
+        strokeWidth: (d) => 1 + Math.log2(d.studies), title: (d) => d.from + ' – ' + d.to + ': ' + d.studies + ' ' + labels.studies, tip: true,
+      }),
+      Plot.dot(nodes, { x: 'x', y: 'y', r: 13, fill: 'currentColor' }),
+      Plot.text(nodes, { x: 'x', y: 'y', text: 'label', fill: 'var(--theme-bg-primary)', fontWeight: 700, fontSize: 12 }),
+    ],
+  };
+}

@@ -14,6 +14,7 @@ import { linearRegressionCalibrationSpec, linearRegressionCoefficientsSpec } fro
 import { mdsConfigurationSpec } from '../src/charts/mds.js';
 import { metaAnalysisForestSpec, metaAnalysisFunnelSpec } from '../src/charts/meta-analysis.js';
 import { multivariateClusterSpec, multivariateKmeansSpec, multivariatePcaSpec, multivariateSilhouetteSpec } from '../src/charts/multivariate.js';
+import { networkGraphSpec } from '../src/charts/network-meta.js';
 
 // A stand-in for Observable Plot: each mark records its name, data and options.
 const Plot = new Proxy({}, { get: (_, name) => (data, options) => ({ mark: name, data, options }) });
@@ -97,7 +98,12 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
     multivariateClusterSpec(Plot, context, { segments: [{ x1: 0, y1: 0, x2: 1, y2: 1 }], leaves: [{ x: 1, y: 0, label: 'A' }], labels: { observations: 'Observations', height: 'Height' } }),
     multivariateSilhouetteSpec(Plot, context, { widths: [{ observation: 1, width: 0.3, cluster: '1', titleLabel: 'Observations 1: 0.300' }], labels: { observations: 'Observations', silhouette: 'Silhouette width' } }),
   ];
-  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm, labbe, lda, ...linearRegression, mds, ...metaAnalysis, ...multivariate]) {
+  const networkMeta = networkGraphSpec(Plot, context, {
+    nodes: [{ x: 0, y: 0, label: 'A' }, { x: 1, y: 1, label: 'B' }],
+    edges: [{ x1: 0, y1: 0, x2: 1, y2: 1, from: 'A', to: 'B', studies: 3 }],
+    labels: { studies: 'studies' },
+  });
+  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm, labbe, lda, ...linearRegression, mds, ...metaAnalysis, ...multivariate, networkMeta]) {
     assert.equal(hasFixedColour(spec), false);
     assert.equal(spec.color?.range, undefined, 'the series colours come from the theme');
   }
