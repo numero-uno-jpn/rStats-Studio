@@ -7,13 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test && npm run check:api",
-    "test:e2e": "playwright test",
-    "generate:api": "node scripts/generate-rstats-api-metadata.mjs",
-    "predev": "npm run generate:api",
-    "pretest": "npm run generate:api",
-    "prebuild": "npm run generate:api",
-    "check:api": "node scripts/generate-rstats-api-metadata.mjs --check"
+    "test": "node --test",
+    "test:e2e": "playwright test"
   },
   "engines": {
     "node": "^22.12.0 || >=24.0.0"
