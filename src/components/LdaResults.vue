@@ -1,9 +1,8 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed } from 'vue';
+import PlotChart from './PlotChart.vue';
+import { ldaScoresSpec } from '../charts/lda.js';
 const props = defineProps({ result: { type: Object, required: true }, locale: { type: String, default: 'en' } });
-const host = ref(null);
-let plotModule = null;
-let version = 0;
 const copy = {
   en:{title:'Linear discriminant analysis',scores:'Discriminant scores',means:'Class means',scaling:'Discriminant coefficients',posterior:'Posterior probabilities',crossValidation:'Leave-one-out predictions',observation:'Observation',actual:'Actual class',predicted:'Predicted class',group:'Class',oneDimension:'Only one discriminant dimension is available; observations are shown along LD1.',prior:'Prior probability',count:'Count',warnings:'Warnings',externalPrediction:'Predictions for new observations',newObservation:'New observation'},
   ja:{title:'線形判別分析',scores:'判別スコア',means:'群別平均',scaling:'判別係数',posterior:'事後確率',crossValidation:'1個抜き交差検証の予測',observation:'観測値',actual:'実際の群',predicted:'予測群',group:'群',oneDimension:'判別軸が1次元のため、LD1上に観測値を表示しています。',prior:'事前確率',count:'観測数',warnings:'警告',externalPrediction:'新しい観測値の予測',newObservation:'新規観測値'},
@@ -16,22 +15,26 @@ const copy = {
 };
 function t(key){return (copy[props.locale]||copy.en)[key];}
 function fmt(value){return Number.isFinite(value)?new Intl.NumberFormat(props.locale,{maximumFractionDigits:5}).format(value):'—';}
-async function render(){
- const current=++version;if(!host.value)return;
- try{
-  if(!plotModule)plotModule=await import('@observablehq/plot');
-  if(current!==version||!host.value)return;
-  const Plot=plotModule,rows=props.result.plotData.scores,width=Math.max(320,host.value.clientWidth||680),two=props.result.scoreColumns.length>1;
-  const chart=Plot.plot({width,height:430,marginLeft:62,marginBottom:52,color:{legend:true,label:t('group')},x:{label:props.result.plotData.meta.xLabel,grid:true},...(two?{y:{label:props.result.plotData.meta.yLabel,grid:true}}:{y:{label:t('group')}}),marks:[Plot.dot(rows,{x:'x',...(two?{y:'y'}:{y:'group'}),fill:'group',r:4.2,fillOpacity:0.78,title:d=>d.label+' · '+d.group+' · '+d.predicted}),...(two?[]:[Plot.ruleX([0],{strokeOpacity:0.35})])]});
-  if(current!==version||!host.value){chart.remove();return;}host.value.replaceChildren(chart);
- }catch(error){if(current===version&&host.value)host.value.textContent=error.message;}
-}
-watch(()=>[props.result,props.locale],render,{flush:'post'});onMounted(render);onBeforeUnmount(()=>{version+=1;host.value?.replaceChildren();});
+const two=computed(()=>props.result.scoreColumns.length>1);
+const chartSpec=computed(()=>{
+ const data={rows:props.result.plotData.scores,two:two.value,labels:{x:props.result.plotData.meta.xLabel,y:props.result.plotData.meta.yLabel,group:t('group')}};
+ return (Plot,context)=>ldaScoresSpec(Plot,context,data);
+});
+const chartTable=computed(()=>({
+ columns:[
+  {key:'label',label:t('observation')},
+  {key:'group',label:t('group')},
+  {key:'x',label:props.result.plotData.meta.xLabel},
+  ...(two.value?[{key:'y',label:props.result.plotData.meta.yLabel}]:[]),
+  {key:'predicted',label:t('predicted')},
+ ],
+ rows:props.result.plotData.scores,
+}));
 </script>
 <template>
 <section class="multivariate-lda-results">
  <h3>{{t('title')}}</h3><p>{{result.displayFormula}} · {{result.nObs}} / {{result.nInput}}</p>
- <h4>{{t('scores')}}</h4><div ref="host" class="multivariate-plot" role="img" :aria-label="t('scores')"></div>
+ <h4>{{t('scores')}}</h4><PlotChart :spec="chartSpec" :title="t('scores')" :table="chartTable" :locale="locale" :height="430" host-class="multivariate-plot" filename="lda-scores" />
  <p v-if="result.scoreColumns.length===1" class="field-hint">{{t('oneDimension')}}</p>
  <section class="manova-test"><h4>{{t('means')}}</h4><div class="table-scroll"><table class="manova-table"><thead><tr><th>{{t('group')}}</th><th>{{t('count')}}</th><th>{{t('prior')}}</th><th v-for="name in result.fit.means.cols" :key="name">{{name}}</th></tr></thead><tbody><tr v-for="(name,i) in result.fit.lev" :key="name"><th scope="row">{{name}}</th><td>{{result.fit.counts[i]}}</td><td>{{fmt(result.fit.prior[i])}}</td><td v-for="(value,j) in result.fit.means.values[i]" :key="j">{{fmt(value)}}</td></tr></tbody></table></div></section>
  <section class="manova-test"><h4>{{t('scaling')}}</h4><div class="table-scroll"><table class="manova-table"><thead><tr><th>{{t('observation')}}</th><th v-for="name in result.fit.scaling.cols" :key="name">{{name}}</th></tr></thead><tbody><tr v-for="(name,i) in result.fit.scaling.rows" :key="name"><th scope="row">{{name}}</th><td v-for="(value,j) in result.fit.scaling.values[i]" :key="j">{{fmt(value)}}</td></tr></tbody></table></div></section>

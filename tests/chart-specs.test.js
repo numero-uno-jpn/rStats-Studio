@@ -9,6 +9,7 @@ import { coxphZphSpec } from '../src/charts/coxph-zph.js';
 import { emmInteractionSpec, emmMeansSpec } from '../src/charts/emm.js';
 import { glmCalibrationSpec, glmResidualSpec } from '../src/charts/glm.js';
 import { labbeSpec } from '../src/charts/labbe.js';
+import { ldaScoresSpec } from '../src/charts/lda.js';
 
 // A stand-in for Observable Plot: each mark records its name, data and options.
 const Plot = new Proxy({}, { get: (_, name) => (data, options) => ({ mark: name, data, options }) });
@@ -63,7 +64,8 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
     pooled: [{ x: 0, y: 0.1, group: 'Pooled estimate' }, { x: 1, y: 0.6, group: 'Pooled estimate' }],
     labels: { x: 'Group 1', y: 'Group 2', pooled: 'Pooled estimate' },
   });
-  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm, labbe]) {
+  const lda = ldaScoresSpec(Plot, context, { rows: [{ x: 1, y: 0.5, group: 'A', label: 'Row 1', predicted: 'A' }], two: true, labels: { x: 'LD1', y: 'LD2', group: 'Class' } });
+  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm, labbe, lda]) {
     assert.equal(hasFixedColour(spec), false);
     assert.equal(spec.color?.range, undefined, 'the series colours come from the theme');
   }
