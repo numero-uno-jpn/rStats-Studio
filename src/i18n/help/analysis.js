@@ -507,12 +507,72 @@ const methodReadingOverrides = {
     "meta-influence": "Compare a estimativa combinada e seu intervalo ao retirar um estudo por vez. Uma grande mudança indica forte influência do estudo, mas não significa que ele deva ser excluído."
   }
 };
+const methodReadingExtras = {
+  "en": {
+    "ttests": "For a one-sample test, read the estimated mean difference; for independent or paired tests, read the difference between the two means. Use the confidence interval to judge the range of differences compatible with the data."
+  },
+  "ja": {
+    "ttests": "1標本では基準値との差、独立2群・対応ありでは2つの平均の差を確認します。信頼区間から、データと整合する差の範囲も読み取ってください。"
+  },
+  "zh": {
+    "ttests": "单样本检验查看均值与参考值之差；独立组或配对检验查看两组均值之差。结合置信区间判断与数据相容的差异范围。"
+  },
+  "ko": {
+    "ttests": "일표본 검정에서는 평균과 기준값의 차이를, 독립 또는 대응 검정에서는 두 평균의 차이를 확인합니다. 신뢰구간으로 자료와 양립하는 차이의 범위도 살펴보세요."
+  },
+  "es": {
+    "ttests": "En una muestra, interprete la diferencia entre la media y el valor de referencia; en pruebas independientes o emparejadas, la diferencia entre las dos medias. Consulte el intervalo de confianza para valorar la incertidumbre."
+  },
+  "de": {
+    "ttests": "Beim Ein-Stichproben-Test lesen Sie die Differenz zum Referenzwert, bei unabhängigen oder gepaarten Tests die Differenz der beiden Mittelwerte. Das Konfidenzintervall zeigt den mit den Daten vereinbaren Bereich."
+  },
+  "fr": {
+    "ttests": "Pour un échantillon, lisez l’écart entre la moyenne et la référence ; pour les tests indépendants ou appariés, l’écart entre les deux moyennes. L’intervalle de confiance décrit les valeurs compatibles avec les données."
+  },
+  "pt-BR": {
+    "ttests": "No teste de uma amostra, interprete a diferença entre a média e o valor de referência; nos testes independentes ou pareados, a diferença entre as duas médias. Use o intervalo de confiança para avaliar a incerteza."
+  }
+};
+const methodCautionOverrides = {
+  "en": {
+    "ttests": "A t-test is not a test for three or more groups. Check whether observations are paired, whether missing pairs were removed, and whether the selected variance method fits the design.",
+    "coxph": "A Cox model estimates hazard associations, not cumulative incidence or absolute risk. With competing events, define the event of interest and interpret the cause-specific hazard accordingly."
+  },
+  "ja": {
+    "ttests": "t検定は3群以上を比較する方法ではありません。対応の有無、欠損ペアの除外、選択した分散の扱いが研究デザインに合っているか確認してください。",
+    "coxph": "Coxモデルが推定するのはハザードとの関連であり、累積発生率や絶対リスクではありません。競合イベントがある場合は対象イベントを明確にし、原因別ハザードとして解釈してください。"
+  },
+  "zh": {
+    "ttests": "t 检验不适用于三个或更多组的比较。请确认观测是否配对、缺失配对如何处理，以及所选方差方法是否符合研究设计。",
+    "coxph": "Cox 模型估计的是风险率关联，而不是累积发生率或绝对风险。存在竞争事件时，应明确目标事件，并按原因特异风险率解释结果。"
+  },
+  "ko": {
+    "ttests": "t 검정은 세 집단 이상을 비교하는 방법이 아닙니다. 관측값의 대응 여부, 결측 쌍의 제외 및 선택한 분산 방법이 설계에 맞는지 확인하세요.",
+    "coxph": "Cox 모형은 위험률과의 연관성을 추정하며 누적발생률이나 절대 위험을 추정하지 않습니다. 경쟁 사건이 있으면 관심 사건을 명확히 하고 원인별 위험률로 해석하세요."
+  },
+  "es": {
+    "ttests": "La prueba t no compara tres grupos o más. Compruebe el emparejamiento, el tratamiento de pares incompletos y que el método de varianza elegido corresponda al diseño.",
+    "coxph": "El modelo de Cox estima asociaciones con la tasa de riesgo, no incidencia acumulada ni riesgo absoluto. Si hay eventos competitivos, defina el evento de interés e interprete el riesgo específico por causa."
+  },
+  "de": {
+    "ttests": "Ein t-Test vergleicht nicht drei oder mehr Gruppen. Prüfen Sie Paarung, Umgang mit fehlenden Paaren und ob das gewählte Varianzverfahren zum Design passt.",
+    "coxph": "Ein Cox-Modell schätzt Zusammenhänge mit der Hazard-Rate, nicht kumulative Inzidenz oder absolutes Risiko. Bei konkurrierenden Ereignissen muss das interessierende Ereignis klar definiert und die ursachenspezifische Hazard interpretiert werden."
+  },
+  "fr": {
+    "ttests": "Le test t ne compare pas trois groupes ou plus. Vérifiez l’appariement, le traitement des paires manquantes et l’adéquation de la méthode de variance au plan.",
+    "coxph": "Le modèle de Cox estime des associations avec le risque instantané, pas l’incidence cumulée ni le risque absolu. En présence d’événements concurrents, définissez l’événement étudié et interprétez le risque spécifique à sa cause."
+  },
+  "pt-BR": {
+    "ttests": "O teste t não compara três grupos ou mais. Verifique o pareamento, o tratamento de pares ausentes e se o método de variância escolhido corresponde ao delineamento.",
+    "coxph": "O modelo de Cox estima associações com a taxa de risco, não incidência acumulada nem risco absoluto. Com eventos competitivos, defina o evento de interesse e interprete o risco específico por causa."
+  }
+};
 export const analysisHelp = Object.fromEntries(Object.entries(sections).map(([locale, labels]) => {
  const text = categoryText[locale];
  const entries = Object.fromEntries(Object.entries(ids).map(([id, category]) => {
    const [use, data, assumptions, reading, cautions] = text[category];
    const override = methodSectionOverrides[locale][id] || {};
-   return [id, { use: methodUse[locale][id], data: override.data || data, assumptions: override.assumptions || assumptions, reading: methodReadingOverrides[locale][id] || reading, cautions }];
+   return [id, { use: methodUse[locale][id], data: override.data || data, assumptions: override.assumptions || assumptions, reading: methodReadingOverrides[locale][id] || methodReadingExtras[locale][id] || reading, cautions: methodCautionOverrides[locale][id] || cautions }];
  }));
  return [locale, { label: labels.label, sections: labels, ...entries }];
 }));
