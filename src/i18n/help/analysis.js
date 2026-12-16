@@ -473,12 +473,46 @@ const methodSectionOverrides = {
     }
   }
 };
+const methodReadingOverrides = {
+  "en": {
+    "meta-cumulative": "Read the cumulative estimate and interval after each added study; changes depend on the study order, so inspect the order variable and note where the estimate stabilizes or shifts.",
+    "meta-influence": "Compare the pooled estimate and interval after omitting each study. A large shift identifies a study that strongly influences the result, not necessarily a study that should be excluded."
+  },
+  "ja": {
+    "meta-cumulative": "研究を1件加えるごとの統合推定値と信頼区間を読みます。結果は研究の追加順に左右されるため、順序の定義と、推定値が安定または変化する箇所を確認してください。",
+    "meta-influence": "研究を1件ずつ除いたときの統合推定値と信頼区間を比較します。大きな変化は結果への影響が強い研究を示しますが、その研究を除外すべきという意味ではありません。"
+  },
+  "zh": {
+    "meta-cumulative": "查看每加入一项研究后的合并估计值及区间。结果取决于研究顺序，因此应检查顺序变量，并留意估计值稳定或发生变化的位置。",
+    "meta-influence": "比较每次排除一项研究后的合并估计值及区间。变化较大表示该研究对结果影响较强，但不代表应将其排除。"
+  },
+  "ko": {
+    "meta-cumulative": "연구를 하나씩 추가할 때마다 통합 추정치와 구간을 확인합니다. 결과는 연구 순서에 따라 달라지므로 순서 변수를 확인하고 추정치가 안정되거나 변하는 지점을 살펴보세요.",
+    "meta-influence": "연구를 하나씩 제외했을 때의 통합 추정치와 구간을 비교합니다. 큰 변화는 해당 연구의 영향이 크다는 뜻이지, 그 연구를 제외해야 한다는 뜻은 아닙니다."
+  },
+  "es": {
+    "meta-cumulative": "Lea la estimación combinada y su intervalo después de añadir cada estudio. El resultado depende del orden; revise la variable de orden y dónde la estimación se estabiliza o cambia.",
+    "meta-influence": "Compare la estimación combinada y su intervalo al omitir cada estudio. Un cambio grande indica una influencia importante, no que el estudio deba excluirse."
+  },
+  "de": {
+    "meta-cumulative": "Lesen Sie den gepoolten Schätzer und sein Intervall nach jeder hinzugefügten Studie. Das Ergebnis hängt von der Reihenfolge ab; prüfen Sie die Ordnungsvariable und Stellen, an denen sich der Schätzer stabilisiert oder verändert.",
+    "meta-influence": "Vergleichen Sie den gepoolten Schätzer und sein Intervall, wenn jeweils eine Studie weggelassen wird. Eine große Änderung zeigt starken Einfluss, bedeutet aber nicht, dass die Studie ausgeschlossen werden sollte."
+  },
+  "fr": {
+    "meta-cumulative": "Lisez l’estimation combinée et son intervalle après l’ajout de chaque étude. Le résultat dépend de l’ordre ; vérifiez la variable d’ordre et les moments où l’estimation se stabilise ou change.",
+    "meta-influence": "Comparez l’estimation combinée et son intervalle après retrait de chaque étude. Une variation importante indique une forte influence, mais ne signifie pas que l’étude doit être exclue."
+  },
+  "pt-BR": {
+    "meta-cumulative": "Leia a estimativa combinada e seu intervalo após adicionar cada estudo. O resultado depende da ordem; confira a variável de ordenação e os pontos em que a estimativa se estabiliza ou muda.",
+    "meta-influence": "Compare a estimativa combinada e seu intervalo ao retirar um estudo por vez. Uma grande mudança indica forte influência do estudo, mas não significa que ele deva ser excluído."
+  }
+};
 export const analysisHelp = Object.fromEntries(Object.entries(sections).map(([locale, labels]) => {
  const text = categoryText[locale];
  const entries = Object.fromEntries(Object.entries(ids).map(([id, category]) => {
    const [use, data, assumptions, reading, cautions] = text[category];
    const override = methodSectionOverrides[locale][id] || {};
-   return [id, { use: methodUse[locale][id], data: override.data || data, assumptions: override.assumptions || assumptions, reading, cautions }];
+   return [id, { use: methodUse[locale][id], data: override.data || data, assumptions: override.assumptions || assumptions, reading: methodReadingOverrides[locale][id] || reading, cautions }];
  }));
  return [locale, { label: labels.label, sections: labels, ...entries }];
 }));
