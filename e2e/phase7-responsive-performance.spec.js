@@ -8,7 +8,7 @@ async function setUiLocale(page, locale) {
 }
 
 
-// Areas (data, API Lab) are switched in the header; analyses are chosen in the analysis picker panel.
+// Analyses are chosen in the analysis picker panel; the data overview comes from the Data menu.
 async function openAnalysisPicker(page) {
   const button = page.locator('.analysis-picker-button:visible').first();
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
@@ -20,9 +20,15 @@ async function searchAnalyses(page, term) {
   await panel.getByRole('searchbox').fill(term);
 }
 
+// The Data menu (worksheet pane) holds the file, editing and data-view commands.
+async function dataMenu(page, name) {
+  await page.getByRole('button', { name: 'Data menu' }).click();
+  await page.getByRole('menu', { name: 'Data menu' }).getByRole('menuitem', { name, exact: true }).click();
+}
+
 async function selectAnalysis(page, section) {
-  if (['data', 'api-lab'].includes(section)) {
-    await page.locator('.view-switch [data-view="' + section + '"]').click();
+  if (section === 'data') {
+    await dataMenu(page, 'Data overview');
     return;
   }
   const panel = await openAnalysisPicker(page);
@@ -60,7 +66,7 @@ test('Phase 7 sustained worksheet edits, chart refresh and responsive Notebook e
   }
 
   const startedAt = Date.now();
-  await page.locator('input[type="file"]').first().setInputFiles({
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
     name: 'phase7-performance.csv',
     mimeType: 'text/csv',
     buffer: Buffer.from(rows.join('\n'), 'utf8'),
@@ -68,15 +74,17 @@ test('Phase 7 sustained worksheet edits, chart refresh and responsive Notebook e
   const importDialog = page.getByRole('dialog');
   await expect(importDialog).toBeVisible();
   await importDialog.getByRole('button', { name: 'Import data' }).click();
-  const workspace = page.locator('.workspace-card').first();
+  const workspace = page.locator('.analysis-worksheet-heading').first();
   await expect(workspace).toContainText('2500 rows', { timeout: 30000 });
+
+  await dataMenu(page, 'Chart');
 
   const chart = page.locator('.chart-builder');
   await expect(chart).toHaveAttribute('data-chart-status', 'ready', { timeout: 30000 });
   await expect(chart.locator('svg')).toBeVisible();
 
   for (let edit = 1; edit <= 3; edit += 1) {
-    await page.getByRole('button', { name: /Add row/ }).click();
+    await dataMenu(page, 'Add row');
     await expect(workspace).toContainText((2500 + edit) + ' rows');
     await expect(chart).toHaveAttribute('data-chart-status', 'ready', { timeout: 30000 });
   }
@@ -103,8 +111,14 @@ test('Phase 7 sustained worksheet edits, chart refresh and responsive Notebook e
   await notebookToggle.click();
   await expect(notebook).toHaveClass(/notebook-open/);
   await expect(notebook.locator('.notebook-block').first()).toBeVisible({ timeout: 30000 });
-  const comment = notebook.locator('.notebook-editor textarea');
-  await expect(comment).toBeVisible();
+  // Notes are edited at the top of the result; the Notebook pane only lists the blocks.
+  await notebook.locator('.notebook-block-open').first().click();
+  // The drawer covers the result on this width; close it before editing.
+  if (/notebook-open/.test(await notebook.getAttribute('class'))) await page.keyboard.press('Escape');
+  await expect(notebook).not.toHaveClass(/notebook-open/);
+  const notes = page.locator('.results-card .notebook-notes');
+  await notes.locator('summary').click();
+  const comment = notes.locator('textarea');
   await comment.fill('Phase 7 responsive Notebook editing smoke test.');
 
   for (const width of widths) {
@@ -116,12 +130,12 @@ test('Phase 7 sustained worksheet edits, chart refresh and responsive Notebook e
       const toggle = page.locator('.notebook-mobile-toggle');
       if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
       await expect(notebook).toHaveClass(/notebook-open/);
-      await expect(notebook.locator('.notebook-editor textarea')).toHaveValue('Phase 7 responsive Notebook editing smoke test.');
+      await expect(notebook.locator('.notebook-block').first()).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(notebook).not.toHaveClass(/notebook-open/);
     } else {
       await expect(notebook).toBeVisible();
-      await expect(notebook.locator('.notebook-editor textarea')).toHaveValue('Phase 7 responsive Notebook editing smoke test.');
+      await expect(comment).toHaveValue('Phase 7 responsive Notebook editing smoke test.');
     }
   }
 

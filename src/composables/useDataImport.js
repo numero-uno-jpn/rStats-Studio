@@ -45,7 +45,8 @@ export function useDataImport(ctx) {
   async function importDataFile(event) {
     const file = event.target.files?.[0];
     if (!file) return;
-    const trigger = event.target.closest('.file-button');
+    // Focus returns to what opened the file chooser: the Data menu button (or an older file button).
+    const trigger = event.target.closest('.file-button') ?? event.target.closest('.data-menu')?.querySelector('.data-menu-button');
     if (trigger) {
       trigger.setAttribute('tabindex', '-1');
       importDialogOpener.value = trigger;

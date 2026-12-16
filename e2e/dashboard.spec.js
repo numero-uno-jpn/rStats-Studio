@@ -8,7 +8,7 @@ async function setUiLocale(page, locale) {
   await expect(page.locator('.settings-dialog')).toBeHidden();
 }
 
-// Areas (data, API Lab) are switched in the header; analyses are chosen in the analysis picker panel.
+// Analyses are chosen in the analysis picker panel; the data overview comes from the Data menu.
 async function openAnalysisPicker(page) {
   const button = page.locator('.analysis-picker-button:visible').first();
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
@@ -20,9 +20,15 @@ async function searchAnalyses(page, term) {
   await panel.getByRole('searchbox').fill(term);
 }
 
+// The Data menu (worksheet pane) holds the file, editing and data-view commands.
+async function dataMenu(page, name) {
+  await page.getByRole('button', { name: 'Data menu' }).click();
+  await page.getByRole('menu', { name: 'Data menu' }).getByRole('menuitem', { name, exact: true }).click();
+}
+
 async function selectAnalysis(page, section) {
-  if (['data', 'api-lab'].includes(section)) {
-    await page.locator('.view-switch [data-view="' + section + '"]').click();
+  if (section === 'data') {
+    await dataMenu(page, 'Data overview');
     return;
   }
   const panel = await openAnalysisPicker(page);
@@ -52,6 +58,13 @@ async function pressRedo(page) {
   await page.keyboard.press('Control+y');
 }
 
+// The selected Notebook block's title, notes and commands are at the top of the result.
+async function openNotes(page) {
+  const notes = page.locator('.results-card .notebook-notes');
+  if (!(await notes.evaluate((element) => element.open))) await notes.locator('summary').click();
+  return notes.locator('textarea');
+}
+
 async function expectVariable(page, id, value) {
   await expect(page.locator('#' + id)).toHaveAttribute('data-value', value);
 }
@@ -77,7 +90,7 @@ test('dashboard renders three panes and initializes the worksheet', async ({ pag
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
   await page.goto('/rStats-Studio/');
-  await expect(page.locator('.app-frame')).toHaveClass(/app-frame-data/);
+  await expect(page.locator('.data-overview')).toBeVisible();
   await expect(page.locator('.sidebar')).toBeHidden();
   await expect(page.locator('.main-column')).toBeVisible();
   await expect(page.locator('.topbar')).toBeVisible();
@@ -86,7 +99,7 @@ test('dashboard renders three panes and initializes the worksheet', async ({ pag
   await expect(page.locator('.worksheet-shell')).toBeVisible();
   await expect(page.locator('.notebook-inspector')).toBeVisible();
   await expect(page.locator('.notebook-inspector')).toHaveAttribute('data-history-pane-host', '');
-  await expect(page.locator('.data-pane-expand')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Data menu' })).toBeVisible();
   await page.waitForFunction(() => {
     const host = document.querySelector('.worksheet-host');
     return !!host && host.children.length > 0;
@@ -100,14 +113,12 @@ test('data pane expands to the full workspace and restores the shared three-pane
   const frame = page.locator('.app-frame');
   const worksheet = page.locator('.worksheet-shell');
   const history = page.locator('.notebook-inspector');
-  const expand = page.locator('.data-pane-expand');
   await expect(history).toBeVisible();
-  await expand.click();
+  await dataMenu(page, 'Expand data area');
   await expect(frame).toHaveClass(/data-pane-expanded/);
   await expect(worksheet).toBeVisible();
   await expect(history).toBeHidden();
-  await expect(expand).toHaveAttribute('aria-pressed', 'true');
-  await expand.click();
+  await dataMenu(page, 'Restore three panes');
   await expect(frame).not.toHaveClass(/data-pane-expanded/);
   await expect(history).toBeVisible();
   await expect(worksheet).toBeVisible();
@@ -121,7 +132,6 @@ test('analysis view uses worksheet, central analysis controls, and right Noteboo
 
   await expect(page.locator('.app-frame')).toHaveClass(/app-frame-analysis/);
   await expect(page.locator('.analysis-worksheet-pane .worksheet-host')).toBeVisible();
-  await expect(page.locator('.analysis-column-overview .column-overview-item')).toHaveCount(7);
   await expect(page.locator('.analysis-top-nav')).toBeVisible();
   await expect(page.locator('.options-card')).toBeVisible();
   await expect(page.locator('.results-card')).toBeVisible();
@@ -191,7 +201,7 @@ test('Notebook blocks can be reordered with accessible controls and undo/redo', 
 
   const notebook = page.locator('.notebook-inspector');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
-  await notebook.locator('.notebook-editor-actions').getByRole('button', { name: 'Duplicate' }).click();
+  await page.locator('.results-card .notebook-editor-actions').getByRole('button', { name: 'Duplicate' }).click();
   const blocks = notebook.locator('.notebook-block');
   await expect(blocks).toHaveCount(2);
   const titles = notebook.locator('.notebook-block-open strong');
@@ -279,7 +289,7 @@ test('data workspace exports UTF-8 CSV and TSV downloads', async ({ page }) => {
 
   const [csvDownload] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Export CSV' }).click(),
+    dataMenu(page, 'Export CSV'),
   ]);
   expect(csvDownload.suggestedFilename()).toBe('rstats-studio-data.csv');
   const csvText = await readFile(await csvDownload.path(), 'utf8');
@@ -288,7 +298,7 @@ test('data workspace exports UTF-8 CSV and TSV downloads', async ({ page }) => {
 
   const [tsvDownload] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Export TSV' }).click(),
+    dataMenu(page, 'Export TSV'),
   ]);
   expect(tsvDownload.suggestedFilename()).toBe('rstats-studio-data.tsv');
   const tsvText = await readFile(await tsvDownload.path(), 'utf8');
@@ -307,7 +317,7 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
     'case-E;B002;5;Treatment',
     'case-F;B003;6;Treatment',
   ].join('\n');
-  await page.locator('input[type="file"]').first().setInputFiles({
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
     name: 'clinical-fixture.csv',
     mimeType: 'text/csv',
     buffer: Buffer.from(csv),
@@ -335,12 +345,12 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
   await expect(dialog).toContainText('patient_code');
   await dialog.getByRole('button', { name: 'Import data' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.locator('.workspace-card')).toContainText('6 rows');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('6 rows');
   await page.waitForFunction(() => {
     const host = document.querySelector('.worksheet-host');
     return !!host && host.textContent.includes('score');
   });
-  await page.getByRole('button', { name:'Save locally' }).click();
+  await dataMenu(page, 'Save locally');
   const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
   expect(project.dataset.importMetadata.options.delimited.sep).toBe(';');
   expect(project.dataset.importMetadata.options.delimited.rowNames).toBe(1);
@@ -349,19 +359,23 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
   const provenance = page.locator('.import-provenance');
   await expect(provenance).toContainText('Import provenance');
   await expect(provenance).toContainText('case-A');
-  const includeRowNames = page.getByLabel('Include source row names');
-  await expect(includeRowNames).toBeVisible();
-  await includeRowNames.check();
+  // A checkbox item in the Data menu; it stays open after toggling.
+  await page.getByRole('button', { name: 'Data menu' }).click();
+  const includeRowNames = page.getByRole('menuitemcheckbox', { name: 'Include source row names' });
+  await expect(includeRowNames).toHaveAttribute('aria-checked', 'false');
+  await includeRowNames.click();
+  await expect(includeRowNames).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('Escape');
   const [rowNameCsvDownload] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Export CSV' }).click(),
+    dataMenu(page, 'Export CSV'),
   ]);
   const rowNameCsv = await readFile(await rowNameCsvDownload.path(), 'utf8');
   expect(rowNameCsv).toContain(',patient_code,score,group');
   expect(rowNameCsv).toContain('case-A,A001,1,Control');
   const [rowNameTsvDownload] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Export TSV' }).click(),
+    dataMenu(page, 'Export TSV'),
   ]);
   const rowNameTsv = await readFile(await rowNameTsvDownload.path(), 'utf8');
   expect(rowNameTsv).toContain('\tpatient_code\tscore\tgroup');
@@ -372,7 +386,7 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
 test('XLSX fixture preserves date metadata and exposes numeric date reader mode', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const base64 = await readFile(new URL('../tests/fixtures/reader/clinical.xlsx.base64', import.meta.url), 'utf8');
-  await page.locator('input[type="file"]').first().setInputFiles({
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
     name: 'clinical-fixture.xlsx',
     mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     buffer: Buffer.from(base64.trim(), 'base64'),
@@ -389,7 +403,7 @@ test('XLSX fixture preserves date metadata and exposes numeric date reader mode'
   await dialog.getByRole('button', { name: 'Apply settings and refresh preview' }).click();
   await dialog.getByRole('button', { name: 'Import data' }).click();
   await expect(dialog).toBeHidden();
-  await page.getByRole('button', { name: 'Save locally' }).click();
+  await dataMenu(page, 'Save locally');
   const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
   const dateVariable = project.dataset.variables.find((variable) => variable.name === 'visit_date');
   expect(dateVariable).toBeTruthy();
@@ -401,7 +415,7 @@ test('XLSX fixture preserves date metadata and exposes numeric date reader mode'
 test('ISO date cells are localized for display while the stored data stays unchanged', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const base64 = await readFile(new URL('../tests/fixtures/reader/clinical.xlsx.base64', import.meta.url), 'utf8');
-  await page.locator('input[type="file"]').first().setInputFiles({
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
     name: 'clinical-fixture.xlsx',
     mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     buffer: Buffer.from(base64.trim(), 'base64'),
@@ -413,7 +427,7 @@ test('ISO date cells are localized for display while the stored data stays uncha
 
   const worksheet = page.locator('.worksheet-host');
   await expect(worksheet).toContainText('Jan 2, 2024');
-  await page.getByRole('button', { name: 'Save locally' }).click();
+  await dataMenu(page, 'Save locally');
   const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
   const dateVariable = project.dataset.variables.find((variable) => variable.name === 'visit_date');
   expect(['date', 'datetime']).toContain(dateVariable.source.type);
@@ -429,7 +443,7 @@ test('ISO date cells are localized for display while the stored data stays uncha
 test('locale selector changes the interface language and mobile navigation opens', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await setUiLocale(page, 'ja');
-  await expect(page.locator('.card-toolbar')).toContainText('24 行');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 行');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.mobile-menu')).toBeVisible();
   const menuButton = page.locator('.mobile-menu');
@@ -455,10 +469,10 @@ test('locale selector changes the interface language and mobile navigation opens
 
 test('worksheet controls add a variable, rename it, and preserve the project locally', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  const workspace = page.locator('.workspace-card');
+  const workspace = page.locator('.analysis-worksheet-heading');
   await expect(workspace).toContainText(/7 Variables/);
 
-  await page.getByRole('button', { name: /Add variable/ }).click();
+  await dataMenu(page, 'Add variable');
   await expect(workspace).toContainText(/8 Variables/);
 
   const variableName = page.locator('.inspector-input');
@@ -467,7 +481,7 @@ test('worksheet controls add a variable, rename it, and preserve the project loc
   await variableName.press('Tab');
   await expect(variableName).toHaveValue('Notes');
 
-  await page.getByRole('button', { name: /Save locally/ }).click();
+  await dataMenu(page, 'Save locally');
   await page.reload();
   await expect(workspace).toContainText(/8 Variables/);
   await expect(page.locator('.worksheet-host')).toContainText('Notes');
@@ -479,15 +493,15 @@ test('add-row action updates the canonical dataset row count', async ({ page }) 
     const host = document.querySelector('.worksheet-host');
     return !!host && host.children.length > 0;
   });
-  const workspace = page.locator('.workspace-card');
+  const workspace = page.locator('.analysis-worksheet-heading');
   await expect(workspace).toContainText('24 rows');
-  await page.getByRole('button', { name: /Add row/ }).click();
+  await dataMenu(page, 'Add row');
   await expect(workspace).toContainText('25 rows');
 });
 
 test('workspace pane separators support keyboard resizing and persistence', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  const left = page.locator('.app-frame-data .left-pane-resizer');
+  const left = page.locator('.left-pane-resizer');
   const right = page.locator('.right-pane-resizer');
   await expect(left).toHaveAttribute('aria-valuenow', '360');
   await expect(right).toHaveAttribute('aria-valuenow', '310');
@@ -499,7 +513,7 @@ test('workspace pane separators support keyboard resizing and persistence', asyn
   await expect(right).toHaveAttribute('aria-valuenow', '326');
 
   await page.reload();
-  await expect(page.locator('.app-frame-data .left-pane-resizer')).toHaveAttribute('aria-valuenow', '376');
+  await expect(page.locator('.left-pane-resizer')).toHaveAttribute('aria-valuenow', '376');
   await expect(page.locator('.right-pane-resizer')).toHaveAttribute('aria-valuenow', '326');
 });
 
@@ -507,7 +521,7 @@ test('workspace panes can be collapsed and restored independently', async ({ pag
   await page.goto('/rStats-Studio/');
   const toggles = page.locator('.pane-toggle-controls');
   const worksheet = page.locator('.worksheet-shell');
-  const inspector = page.locator('.app-frame-data > .inspector');
+  const inspector = page.locator('.app-frame > .inspector');
 
   await expect(worksheet).toBeVisible();
   await expect(inspector).toBeVisible();
@@ -542,9 +556,11 @@ test('analysis picker shows category cards, searches by research intent and work
   await page.keyboard.press('Escape');
   await expect(page.locator('.analysis-picker-panel')).toHaveCount(0);
   await expect(page.locator('.analysis-picker-button:visible').first()).toBeFocused();
-  await page.locator('.view-switch [data-view="data"]').click();
-  await expect(page.locator('.view-switch [data-view="data"]')).toHaveAttribute('aria-current', 'page');
-  await page.locator('.view-switch [data-view="analysis"]').click();
+  // The data overview replaces the analysis in the centre; choosing an analysis brings it back.
+  await dataMenu(page, 'Data overview');
+  await expect(page.locator('.data-overview')).toBeVisible();
+  await expect(page.locator('.options-card')).toHaveCount(0);
+  await selectAnalysis(page, 'frequencies');
   await expect(page.locator('.options-card h2')).toHaveText('Frequencies');
 });
 
@@ -622,6 +638,7 @@ test('worksheet displays the complete descriptive summary and localizes its meas
 
 test('Observable Plot builds a histogram and scatter plot from worksheet data', async ({ page }) => {
   await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   await expect(chart).toContainText('Create a chart');
   const plot = chart.locator('.chart-plot > svg');
@@ -845,7 +862,7 @@ test('Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures', as
     '4,B', '5,B', '6,B',
     '7,C', '8,C', '9,C',
   ].join('\n');
-  await page.locator('input[type="file"]').first().setInputFiles({
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
     name: 'three-group-rank-fixture.csv',
     mimeType: 'text/csv',
     buffer: Buffer.from(csv),
@@ -912,6 +929,7 @@ test('linear regression renders rStats.js diagnostic plot-data panels', async ({
 
 test('distribution chart workflows use rStats.js plot data for density, ECDF, and Q-Q', async ({ page }) => {
   await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const plot = chart.locator('.chart-plot > svg');
   const typeSelect = chart.locator('.chart-controls select').first();
@@ -939,6 +957,7 @@ test('distribution chart workflows use rStats.js plot data for density, ECDF, an
 
 test('scatter and line charts can be grouped by a categorical variable', async ({ page }) => {
   await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const typeSelect = chart.locator('.chart-controls select').first();
   const groupSelect = chart.locator('.chart-controls label').filter({ hasText: 'Group by' }).locator('select');
@@ -960,6 +979,7 @@ test('scatter and line charts can be grouped by a categorical variable', async (
 
 test('chart grouping can be disabled and numeric axes expose scale controls', async ({ page }) => {
   await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   const typeSelect = controls.locator('select').first();
@@ -983,6 +1003,7 @@ test('chart grouping can be disabled and numeric axes expose scale controls', as
 
 test('scatter plot adds rStats.js regression fit and confidence band, including grouped fits', async ({ page }) => {
   await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   const typeSelect = controls.locator('select').first();
@@ -1003,6 +1024,7 @@ test('scatter plot adds rStats.js regression fit and confidence band, including 
 
 test('ROC chart uses rStats.js and exposes positive class, direction, and AUC', async ({ page }) => {
   await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   const typeSelect = controls.locator('select').first();
@@ -1027,6 +1049,7 @@ test('ROC chart uses rStats.js and exposes positive class, direction, and AUC', 
 
 test('ACF and PACF charts use rStats.js with explicit lag and missing-data policy', async ({ page }) => {
   await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   const typeSelect = controls.locator('select').first();
@@ -1051,6 +1074,7 @@ test('ACF and PACF charts use rStats.js with explicit lag and missing-data polic
 
 test('CCF chart compares two numeric series with explicit lag and missing-data settings', async ({ page }) => {
   await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   const controls = chart.locator('.chart-controls');
   const typeSelect = controls.locator('select').first();
@@ -1381,7 +1405,7 @@ test('quality-control Notebook replay preserves subgroup, phase-II and capabilit
   await page.reload();
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await notebook.locator('.notebook-block-open').first().click();
-  const rerun = notebook.getByRole('button', { name: 'Rerun this block' });
+  const rerun = page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' });
   await rerun.click();
   await expectNotebookLatest(notebook);
   const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]')[0]);
@@ -2098,15 +2122,15 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
   await expect(page.locator('#method')).toHaveValue('welch');
   await expect(page.locator('#ttest-alternative')).toHaveValue('two.sided');
 
-  const title = notebook.locator('.notebook-editor input');
-  const comment = notebook.locator('.notebook-editor textarea');
+  const title = page.locator('.results-card .notebook-editor input');
+  const comment = await openNotes(page);
   await title.fill('Primary outcome — Welch test');
   await comment.fill('Pre-specified primary comparison. Interpret with the confidence interval.');
   await expect(notebook.locator('.notebook-block-open strong')).toContainText('Primary outcome');
 
   await page.locator('#method').selectOption('student');
   await page.locator('#ttest-alternative').selectOption('greater');
-  const rerun = notebook.getByRole('button', { name: 'Rerun this block' });
+  const rerun = page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' });
   await rerun.click();
   await expect(rerun).toBeEnabled();
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
@@ -2120,7 +2144,7 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
   await page.locator('#method').selectOption('student');
   await page.locator('#ttest-alternative').selectOption('greater');
   await selectAnalysis(page, 'data');
-  await page.getByRole('button', { name: /Add row/ }).click();
+  await dataMenu(page, 'Add row');
   await searchAnalyses(page, 't test');
   await selectAnalysis(page, 'ttests');
   await expectNotebookLatest(notebook);
@@ -2134,15 +2158,15 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
   await notebook.locator('.notebook-block-actions button[aria-label="Move up"]').nth(1).click();
   await expect(notebook.locator('.notebook-block').first()).toContainText('copy');
 
-  await notebook.locator('.notebook-editor-actions button').filter({ hasText: 'Delete' }).click();
+  await page.locator('.results-card .notebook-editor-actions button').filter({ hasText: 'Delete' }).click();
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
-  await expect(notebook.locator('.notebook-editor textarea')).toHaveValue(/Pre-specified primary comparison/);
+  await expect(page.locator('.results-card .notebook-notes textarea')).toHaveValue(/Pre-specified primary comparison/);
 
   await page.reload();
   await expect(page.locator('.notebook-inspector')).toBeVisible();
   await expect(page.locator('.notebook-block')).toHaveCount(1);
   await expect(page.locator('.notebook-block-open strong')).toContainText('Primary outcome');
-  await expect(page.locator('.notebook-editor textarea')).toHaveValue(/Pre-specified primary comparison/);
+  await expect(page.locator('.results-card .notebook-notes textarea')).toHaveValue(/Pre-specified primary comparison/);
 });
 
 
@@ -2158,16 +2182,16 @@ test('dataset changes automatically recalculate only dependent Notebook analyses
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
 
   await selectAnalysis(page, 'data');
-  await page.getByRole('button', { name: /Add variable/ }).click();
-  await expect(page.locator('.workspace-card')).toContainText('8 Variables');
+  await dataMenu(page, 'Add variable');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('8 Variables');
 
   await searchAnalyses(page, 'descriptive');
   await selectAnalysis(page, 'descriptives');
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
 
   await selectAnalysis(page, 'data');
-  await page.getByRole('button', { name: /Add row/ }).click();
-  await expect(page.locator('.workspace-card')).toContainText('25 rows');
+  await dataMenu(page, 'Add row');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('25 rows');
 
   await searchAnalyses(page, 'descriptive');
   await selectAnalysis(page, 'descriptives');
@@ -2187,11 +2211,11 @@ test('importing a new dataset replaces the workspace atomically and audits the r
   const notebook = page.locator('.notebook-inspector');
   await expectNotebookLatest(notebook);
   await selectAnalysis(page, 'data');
-  await page.getByRole('button', { name: 'Save locally' }).click();
+  await dataMenu(page, 'Save locally');
   const previous = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
   const previousId = previous.dataset?.id;
 
-  await page.locator('input[type="file"]').first().setInputFiles({
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
     name: 'replacement.csv',
     mimeType: 'text/csv',
     buffer: Buffer.from('subject,arm,response\nS01,Control,4\nS02,Treatment,7\nS03,Control,5\n'),
@@ -2203,16 +2227,16 @@ test('importing a new dataset replaces the workspace atomically and audits the r
   await dialog.getByRole('button', { name: 'Import data' }).click();
   await expect(dialog).toBeHidden();
 
-  await expect(page.locator('.workspace-card')).toContainText('3 rows');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('3 rows');
   await selectAnalysis(page, 'descriptives');
   await expect(notebook.locator('.notebook-stale')).toHaveCount(1);
   await selectAnalysis(page, 'data');
-  await page.getByRole('button', { name: 'Save locally' }).click();
+  await dataMenu(page, 'Save locally');
   const current = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
   expect(current.dataset.id).not.toBe(previousId);
   expect(current.dataset.variables.map((variable) => variable.name)).toEqual(['subject', 'arm', 'response']);
 
-  await page.getByRole('button', { name: 'Change history' }).click();
+  await dataMenu(page, 'Change history');
   await expect(page.locator('.dataset-audit-list')).toContainText('Import');
   await expect(page.locator('.dataset-audit-list')).toContainText('Dataset replaced');
   await expect(page.locator('.dataset-history-panel')).toContainText('Dataset replaced');
@@ -2220,24 +2244,24 @@ test('importing a new dataset replaces the workspace atomically and audits the r
 
 test('worksheet edits support bounded undo and redo', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await expect(page.locator('.workspace-card')).toContainText('24 rows');
-  await page.getByRole('button', { name: /Add row/ }).click();
-  await expect(page.locator('.workspace-card')).toContainText('25 rows');
-  await page.getByRole('button', { name: 'Change history' }).click();
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
+  await dataMenu(page, 'Add row');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('25 rows');
+  await dataMenu(page, 'Change history');
   await expect(page.locator('.dataset-history-panel')).toContainText('Rows changed: 1');
   await expect(page.locator('.dataset-history-panel')).toContainText('Dataset change log');
   await expect(page.locator('.dataset-audit-list')).toContainText('Edit');
   await expect(page.locator('.dataset-audit-list')).toContainText('Row added');
-  await page.getByRole('button', { name: 'Change history' }).click();
+  await dataMenu(page, 'Change history');
 
   await page.keyboard.press('Control+z');
-  await expect(page.locator('.workspace-card')).toContainText('24 rows');
-  await page.getByRole('button', { name: 'Change history' }).click();
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
+  await dataMenu(page, 'Change history');
   await expect(page.locator('.dataset-audit-list')).toContainText('Undo');
-  await page.getByRole('button', { name: 'Change history' }).click();
+  await dataMenu(page, 'Change history');
 
   await page.keyboard.press('Control+Shift+z');
-  await expect(page.locator('.workspace-card')).toContainText('25 rows');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('25 rows');
 });
 
 
@@ -2252,7 +2276,7 @@ test('fixed Notebook analyses ignore edits until returned to live mode', async (
   await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
 
   await selectAnalysis(page, 'data');
-  await page.getByRole('button', { name: /Add row/ }).click();
+  await dataMenu(page, 'Add row');
   await searchAnalyses(page, 'descriptive');
   await selectAnalysis(page, 'descriptives');
   await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
@@ -2272,12 +2296,12 @@ test('versioned project export and import preserve the complete dataset and Note
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
 
   await selectAnalysis(page, 'data');
-  await page.getByRole('button', { name: /Add row/ }).click();
+  await dataMenu(page, 'Add row');
   await pressUndo(page);
-  await expect(page.locator('.workspace-card')).toContainText('24 rows');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
 
   const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export project' }).click();
+  await dataMenu(page, 'Export project');
   const download = await downloadPromise;
   const downloadPath = await download.path();
   const project = JSON.parse(await readFile(downloadPath, 'utf8'));
@@ -2293,27 +2317,27 @@ test('versioned project export and import preserve the complete dataset and Note
   expect(project.datasetAudit.map((entry) => entry.action)).toEqual(['edit', 'undo']);
 
   await selectAnalysis(page, 'data');
-  await page.getByRole('button', { name: /Add variable/ }).click();
-  await expect(page.locator('.workspace-card')).toContainText('8 Variables');
+  await dataMenu(page, 'Add variable');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('8 Variables');
 
   await page.locator('input[accept=".rstatsproj,.json,application/json"]').setInputFiles({
     name: 'roundtrip.rstatsproj',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(project)),
   });
-  await expect(page.locator('.workspace-card')).toContainText('24 rows');
-  await expect(page.locator('.workspace-card')).toContainText('7 Variables');
-  await page.getByRole('button', { name: 'Change history' }).click();
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('7 Variables');
+  await dataMenu(page, 'Change history');
   await expect(page.locator('.dataset-audit-list')).toContainText('Import project');
   await expect(page.locator('.dataset-audit-list')).toContainText('Edit');
-  await page.getByRole('button', { name: 'Change history' }).click();
+  await dataMenu(page, 'Change history');
   await searchAnalyses(page, 'descriptive');
   await selectAnalysis(page, 'descriptives');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await expect(notebook.locator('.notebook-block-open strong')).toContainText('Descriptives');
   await selectAnalysis(page, 'data');
   await pressRedo(page);
-  await expect(page.locator('.workspace-card')).toContainText('25 rows');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('25 rows');
 });
 
 test('legacy local project data is upgraded to the versioned schema on export', async ({ page }) => {
@@ -2328,9 +2352,9 @@ test('legacy local project data is upgraded to the versioned schema on export', 
   };
   await page.evaluate((value) => localStorage.setItem('rStatsStudioProject', JSON.stringify(value)), legacy);
   await page.reload();
-  await expect(page.locator('.workspace-card')).toContainText('2 rows');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('2 rows');
   const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export project' }).click();
+  await dataMenu(page, 'Export project');
   const download = await downloadPromise;
   const project = JSON.parse(await readFile(await download.path(), 'utf8'));
   expect(project.schemaVersion).toBe(1);
@@ -2340,7 +2364,7 @@ test('legacy local project data is upgraded to the versioned schema on export', 
 
 test('invalid project import is atomic and leaves the current dataset unchanged', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await expect(page.locator('.workspace-card')).toContainText('24 rows');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
   await page.locator('input[accept=".rstatsproj,.json,application/json"]').setInputFiles({
     name: 'future.rstatsproj',
     mimeType: 'application/json',
@@ -2351,7 +2375,7 @@ test('invalid project import is atomic and leaves the current dataset unchanged'
       notebook: [],
     })),
   });
-  await expect(page.locator('.workspace-card')).toContainText('24 rows');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
   const stored = await page.evaluate(() => localStorage.getItem('rStatsStudioProject'));
   expect(stored).toBeNull();
 });
@@ -2367,7 +2391,7 @@ test('unsupported future local project schema is preserved without replacing the
   });
   await page.evaluate((value) => localStorage.setItem('rStatsStudioProject', value), future);
   await page.reload();
-  await expect(page.locator('.workspace-card')).toContainText('24 rows');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
   expect(await page.evaluate(() => localStorage.getItem('rStatsStudioProject'))).toBe(future);
 });
 
@@ -2383,8 +2407,8 @@ test('fixed Notebook results retain their exact original input snapshot after wo
   await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
 
   await selectAnalysis(page, 'data');
-  await page.getByRole('button', { name: /Add row/ }).click();
-  await expect(page.locator('.workspace-card')).toContainText('25 rows');
+  await dataMenu(page, 'Add row');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('25 rows');
 
   await selectAnalysis(page, 'ttests');
   await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
@@ -2416,10 +2440,10 @@ test('current-engine comparison creates a new block and leaves the saved result 
   expect(original.inputSnapshot.schemaVersion).toBe(1);
   expect(original.fixed).toBe(true);
 
-  await notebook.getByRole('button', { name: 'Compare with current engine' }).click();
+  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Compare with current engine' }).click();
   await expect(notebook.locator('.notebook-block')).toHaveCount(2);
-  await expect(notebook.locator('.analysis-comparison')).toBeVisible({ timeout: 15000 });
-  await expect(notebook.locator('.analysis-comparison')).toContainText(/differences|no differences/i);
+  await expect(page.locator('.results-card .analysis-comparison')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.results-card .analysis-comparison')).toContainText(/differences|no differences/i);
 
   const records = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook')));
   const saved = records.find((record) => record.id === original.id);
@@ -2431,9 +2455,9 @@ test('current-engine comparison creates a new block and leaves the saved result 
   expect(comparison.comparison).toBeTruthy();
   expect(comparison.comparison.sourceEngineVersion).toBe(original.engineVersion);
   expect(comparison.comparison.currentEngineVersion).toBe(comparison.engineVersion);
-  await expect(notebook.locator('.notebook-editor-actions').getByRole('button', { name: 'Resume live updates' })).toHaveCount(0);
+  await expect(page.locator('.results-card .notebook-editor-actions').getByRole('button', { name: 'Resume live updates' })).toHaveCount(0);
 
-  await notebook.getByRole('button', { name: 'Open source result' }).click();
+  await page.locator('.results-card .analysis-comparison').getByRole('button', { name: 'Open source result' }).click();
   await expect(notebook.locator('.notebook-block.active .notebook-block-open strong')).toHaveText('T-tests');
   const afterNavigation = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook')));
   expect(afterNavigation.find((record) => record.id === original.id)).toEqual(original);
@@ -2470,7 +2494,7 @@ test('ordinal logistic regression renders rStats.js category probability curves 
   expect(Math.min(...record.result.plotData.layers.curves.map((row) => row.x))).toBe(35);
   expect(Math.max(...record.result.plotData.layers.curves.map((row) => row.x))).toBe(60);
   const original = record.result.plotData.layers.curves;
-  await page.locator('.notebook-inspector').getByRole('button', { name: 'Rerun this block' }).click();
+  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
   await expectNotebookLatest(page.locator('.notebook-inspector'));
   const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
   expect(replay.result.plotData.layers.curves).toEqual(original);
@@ -2560,7 +2584,7 @@ test('ETS simulation captures an automatic seed and reproduces intervals on reru
   });
   const originalForecast = original.result.forecast;
 
-  await notebook.getByRole('button', { name: 'Rerun this block' }).click();
+  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
   await expect.poll(async () => {
     const records = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook')));
     return records[0]?.updatedAt || null;
@@ -2587,7 +2611,7 @@ test('PCA workflow uses rStats.js and stores its options in the Research Noteboo
   expect(record.result.kind).toBe('multivariate-pca');
   expect(record.result.plotData.layers.observations.length).toBeGreaterThan(1);
 
-  await page.locator('.notebook-inspector').getByRole('button', { name: 'Rerun this block' }).click();
+  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
   await expect.poll(async () => {
     const records = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook')));
     return records[0]?.updatedAt || null;
@@ -2649,7 +2673,7 @@ test('k-means exposes engine options, saves its random seed, and reproduces the 
   expect(record.result.plotData.layers.observations).toHaveLength(24);
   expect(record.result.plotData.layers.centers).toHaveLength(3);
 
-  await page.locator('.notebook-inspector').getByRole('button', { name: 'Rerun this block' }).click();
+  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
   await expect.poll(async () => {
     const records = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook')));
     return records[0]?.updatedAt || null;
@@ -2686,7 +2710,7 @@ test('classical MDS exposes distance and scaling options and replays its coordin
   expect(record.result.kind).toBe('multivariate-mds');
   expect(record.result.fit.points.values.length).toBe(record.result.nObs);
   const original = record.result.fit.points.values;
-  await page.locator('.notebook-inspector').getByRole('button', { name: 'Rerun this block' }).click();
+  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
   await expectNotebookLatest(page.locator('.notebook-inspector'));
   const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
   expect(replay.result.fit.points.values).toEqual(original);
@@ -2715,7 +2739,7 @@ test('correspondence analysis builds a contingency table, renders row/column map
   expect(record.result.coordinates.rows.values.length).toBe(2);
   expect(record.result.coordinates.columns.values.length).toBe(2);
   const originalCoordinates = record.result.coordinates;
-  await page.locator('.notebook-inspector').getByRole('button', { name: 'Rerun this block' }).click();
+  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
   await expectNotebookLatest(page.locator('.notebook-inspector'));
   const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
   expect(replay.result.coordinates.rows.values).toEqual(originalCoordinates.rows.values);
@@ -2749,7 +2773,7 @@ test('LDA exposes class and predictor controls, renders discriminant scores and 
   const originalScores = record.result.prediction.x.values;
   const originalExternalPredictions = record.result.externalPrediction.class;
 
-  await page.locator('.notebook-inspector').getByRole('button', { name: 'Rerun this block' }).click();
+  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
   await expectNotebookLatest(page.locator('.notebook-inspector'));
   const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
   expect(replay.result.kind).toBe('multivariate-lda');
@@ -2789,7 +2813,7 @@ test('MANOVA exposes response and predictor variables and renders all four engin
   const notebook = page.locator('.notebook-inspector');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await notebook.locator('.notebook-block-open').first().click();
-  await notebook.getByRole('button', { name: 'Rerun this block' }).click();
+  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
   await expectNotebookLatest(notebook);
 
   const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]')[0]);
@@ -2807,8 +2831,8 @@ test('MANOVA exposes response and predictor variables and renders all four engin
 
 test('dataset audit supports metadata search, action filtering and JSON export', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('button', { name: /Add row/ }).click();
-  await page.getByRole('button', { name: 'Change history' }).click();
+  await dataMenu(page, 'Add row');
+  await dataMenu(page, 'Change history');
 
   const auditList = page.locator('.dataset-audit-list');
   const search = page.getByRole('searchbox', { name: 'Search' });
@@ -2837,7 +2861,7 @@ test('dataset audit supports metadata search, action filtering and JSON export',
 test('reload recovers interrupted notebook work and records a failed recalculation', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const projectDownloadPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export project' }).click();
+  await dataMenu(page, 'Export project');
   const projectDownload = await projectDownloadPromise;
   const project = JSON.parse(await readFile(await projectDownload.path(), 'utf8'));
   project.dataset.id = project.dataset.id || 'e2e-recovery-dataset';
@@ -2947,7 +2971,7 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   expect(record.result.emm.plotData.layers.means).toHaveLength(2);
   expect(record.result.emm.interactionData.layers.lines).toHaveLength(2);
   const originalMeans = record.result.emm.plotData.layers.means;
-  await page.locator('.notebook-inspector').getByRole('button', { name:'Rerun this block' }).click();
+  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
   await expectNotebookLatest(page.locator('.notebook-inspector'));
   const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]')[0]);
   expect(replay.options.regressionEmmEnabled).toBe(true);
@@ -2969,7 +2993,7 @@ test('supported statistical binary formats import real survey fixtures with sour
   for (const [filename, format] of fixtures) {
     await page.goto('/rStats-Studio/');
     const bytes = await readFile(new URL(`../tests/fixtures/reader/${filename}`, import.meta.url));
-    await page.locator('input[type="file"]').first().setInputFiles({
+    await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
       name: filename,
       mimeType: 'application/octet-stream',
       buffer: bytes,
@@ -2983,7 +3007,7 @@ test('supported statistical binary formats import real survey fixtures with sour
     await dialog.getByRole('button', { name: 'Import data' }).click();
     await expect(dialog).toBeHidden();
 
-    await page.getByRole('button', { name: 'Save locally' }).click();
+    await dataMenu(page, 'Save locally');
     const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
     expect(project.dataset.importMetadata.sourceFormat, filename).toBe(format);
     expect(project.dataset.rows).toHaveLength(12);
@@ -3012,7 +3036,7 @@ test('supported statistical binary formats import real survey fixtures with sour
 test('SPSS user-missing option retains the source code and provenance', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const bytes = await readFile(new URL('../tests/fixtures/reader/survey.sav', import.meta.url));
-  await page.locator('input[type="file"]').first().setInputFiles({
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
     name: 'survey.sav',
     mimeType: 'application/octet-stream',
     buffer: bytes,
@@ -3029,7 +3053,7 @@ test('SPSS user-missing option retains the source code and provenance', async ({
   await dialog.getByRole('button', { name: 'Import data' }).click();
   await expect(dialog).toBeHidden();
 
-  await page.getByRole('button', { name: 'Save locally' }).click();
+  await dataMenu(page, 'Save locally');
   const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
   const ageVariable = project.dataset.variables.find((variable) => variable.name === 'age');
   expect(project.dataset.rows[3].age).toBe(99);
@@ -3043,7 +3067,7 @@ test('SPSS user-missing option retains the source code and provenance', async ({
 
 test('local project save reports storage quota failures without overwriting the saved project', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('button', { name: 'Save locally' }).click();
+  await dataMenu(page, 'Save locally');
   const original = await page.evaluate(() => localStorage.getItem('rStatsStudioProject'));
   expect(original).toBeTruthy();
 
@@ -3054,7 +3078,7 @@ test('local project save reports storage quota failures without overwriting the 
       return originalSetItem.call(this, key, value);
     };
   });
-  await page.getByRole('button', { name: 'Save locally' }).click();
+  await dataMenu(page, 'Save locally');
   const toast = page.locator('.app-toast[data-tone="error"]');
   await expect(toast).toContainText('Browser storage is full or unavailable.');
   expect(await page.evaluate(() => localStorage.getItem('rStatsStudioProject'))).toBe(original);
@@ -3063,7 +3087,7 @@ test('local project save reports storage quota failures without overwriting the 
 
 test('import preview traps keyboard focus, closes with Escape and restores its opener', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.locator('input[type="file"]').first().setInputFiles({
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
     name: 'focus-check.csv',
     mimeType: 'text/csv',
     buffer: Buffer.from('value,group\n1,A\n2,B\n3,A', 'utf8'),
@@ -3078,7 +3102,7 @@ test('import preview traps keyboard focus, closes with Escape and restores its o
   await expect(close).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
-  await expect(page.locator('.file-button').first()).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Data menu' })).toBeFocused();
 });
 
 test('320px viewport keeps the data workspace within the screen width', async ({ page }) => {
@@ -3132,7 +3156,7 @@ test('large worksheet and chart workflows remain responsive with many columns', 
     csvRows.push(headers.map((_, column) => String(((row + 1) * (column + 3)) % 997 + column)).join(','));
   }
   const startedAt = Date.now();
-  await page.locator('input[type="file"]').first().setInputFiles({
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
     name: 'large-worksheet.csv',
     mimeType: 'text/csv',
     buffer: Buffer.from(csvRows.join('\n'), 'utf8'),
@@ -3140,8 +3164,9 @@ test('large worksheet and chart workflows remain responsive with many columns', 
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: 'Import data' }).click();
-  const workspace = page.locator('.workspace-card');
+  const workspace = page.locator('.analysis-worksheet-heading');
   await expect(workspace).toContainText('1200 rows', { timeout: 30000 });
+  await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   await expect(chart).toHaveAttribute('data-chart-status', 'ready', { timeout: 30000 });
   await expect(chart.locator('svg')).toBeVisible();
@@ -3247,8 +3272,8 @@ test('survival status can use any two-valued column through the event-value pick
 
 test('row filter in the data pane limits every analysis, is recorded with the result and can be undone', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  const input = page.locator('#data-row-filter-input');
-  const status = page.locator('#data-row-filter-status');
+  const input = page.locator('#analysis-row-filter-input');
+  const status = page.locator('#analysis-row-filter-status');
   await input.fill('Age >= ');
   await expect(status).toContainText('the condition ends too early');
   await input.fill('Age >= 45 & Grop == "Treatment"');
@@ -3271,11 +3296,11 @@ test('row filter in the data pane limits every analysis, is recorded with the re
 
 test('messages appear as wide bottom-centre toasts without repeats, and a deleted block comes back with Undo', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.getByRole('button', { name: 'Save locally' }).click();
+  await dataMenu(page, 'Save locally');
   const toast = page.locator('.app-toast');
   await expect(toast).toHaveCount(1);
   await expect(toast).toHaveAttribute('data-tone', 'success');
-  await page.getByRole('button', { name: 'Save locally' }).click();
+  await dataMenu(page, 'Save locally');
   await expect(toast).toHaveCount(1);
   await expect(toast).toContainText('×2');
   const box = await toast.boundingBox();
@@ -3292,7 +3317,7 @@ test('messages appear as wide bottom-centre toasts without repeats, and a delete
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const notebook = page.locator('#research-notebook');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
-  await notebook.locator('.notebook-editor-actions button').filter({ hasText: 'Delete' }).click();
+  await page.locator('.results-card .notebook-editor-actions button').filter({ hasText: 'Delete' }).click();
   await expect(notebook.locator('.notebook-block')).toHaveCount(0);
   const deletedToast = page.locator('.app-toast').filter({ hasText: 'Deleted' });
   await deletedToast.getByRole('button', { name: 'Undo' }).click();
@@ -3371,7 +3396,7 @@ test('the category order defined in variable details orders the frequency table'
 
 test('worksheet right-click menu adds computed columns, rows and conversions, all undoable', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  const card = page.locator('.workspace-card');
+  const card = page.locator('.analysis-worksheet-heading');
   const menu = page.locator('.jcontextmenu');
   const scoreHeader = page.locator('.worksheet-host thead tr:first-child td[data-x="4"]');
 
@@ -3459,7 +3484,7 @@ test('input errors name the field, the problem and the fix', async ({ page }) =>
 
 test('an error raised inside rStats.js is shown unchanged and marked as coming from rStats.js', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await page.locator('#data-row-filter-input').fill('Score == 18');
+  await page.locator('#analysis-row-filter-input').fill('Score == 18');
   await page.locator('.row-filter-bar').first().getByRole('button', { name: 'Apply' }).click();
   await selectAnalysis(page, 'ttests');
   await page.locator('#ttest-mode').selectOption('oneSample');
@@ -3543,4 +3568,43 @@ test('a numeric column can be treated as ordered categories from the worksheet m
   await page.keyboard.press('Escape');
   await pressUndo(page);
   await expect(scoreCard).toContainText('Continuous');
+});
+
+test('the Data menu works from the keyboard and switches the centre between overview, chart and analysis', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await expect(page.locator('.data-overview')).toBeVisible();
+  const button = page.getByRole('button', { name: 'Data menu' });
+  await button.focus();
+  await page.keyboard.press('ArrowDown');
+  const menu = page.getByRole('menu', { name: 'Data menu' });
+  await expect(menu.getByRole('menuitem', { name: 'Import data' })).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(menu.getByRole('menuitem', { name: 'Expand data area' })).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(menu.getByRole('menuitem', { name: 'Chart' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(menu).toBeHidden();
+  await expect(page.locator('.data-chart .chart-builder')).toBeVisible();
+  await expect(page.locator('.options-card')).toHaveCount(0);
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(menu.getByRole('menuitem', { name: 'Import data' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(button).toBeFocused();
+  // The header has no Data/Analysis tabs; API Lab opens the rStats.js demo in a new tab.
+  const apiLab = page.getByRole('link', { name: /API Lab/ });
+  await expect(apiLab).toHaveAttribute('href', 'https://numero-uno-jpn.github.io/rStats.js/demo/');
+  await expect(apiLab).toHaveAttribute('target', '_blank');
+  await expect(page.locator('.view-switch button')).toHaveCount(0);
+});
+
+test('on a phone the worksheet pane and the data overview each take the full width', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/rStats-Studio/');
+  await expect(page.locator('.data-overview')).toBeVisible();
+  for (const selector of ['.analysis-worksheet-pane', '.data-overview']) {
+    const box = await page.locator(selector).boundingBox();
+    expect(box.width, selector).toBeGreaterThan(340);
+  }
 });

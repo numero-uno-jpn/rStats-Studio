@@ -22,7 +22,7 @@ const trigger = ref(null);
 const searchInput = ref(null);
 const panel = ref(null);
 const needs = computed(() => analysisNeedMessages[props.locale] || analysisNeedMessages.en);
-const triggerLabel = computed(() => (['data', 'variables'].includes(props.section) ? props.t('chooseAnalysis') : props.t(props.section)));
+const triggerLabel = computed(() => (['data', 'variables', 'chart'].includes(props.section) ? props.t('chooseAnalysis') : props.t(props.section)));
 
 async function show() {
   open.value = true;

@@ -15,6 +15,7 @@ import AnalysisPicker from './components/AnalysisPicker.vue';
 import NotebookRail from './components/NotebookRail.vue';
 import AppToastHost from './components/AppToastHost.vue';
 import InfoTip from './components/InfoTip.vue';
+import DataMenu from './components/DataMenu.vue';
 import AppDialogHost from './components/AppDialogHost.vue';
 import ChartBuilder from './components/ChartBuilder.vue';
 import { createSampleDataset } from './data/sample.js';
@@ -32,7 +33,7 @@ import { useAnalysisNotebook } from './composables/useAnalysisNotebook.js';
 import { useExampleLoaders } from './composables/useExampleLoaders.js';
 import { analysisRegistry } from './analyses/registry.js';
 import { analysisForms } from './analyses/forms.js';
-import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, paneResizeLabelMessages, paneToggleLabelMessages, provenanceLabelMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages, uiMessages } from './i18n/app-copy.js';
+import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, paneResizeLabelMessages, paneToggleLabelMessages, provenanceLabelMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages, uiMessages, dataMenuMessages } from './i18n/app-copy.js';
 
 const dataset = ref(createSampleDataset());
 const exportRowNamesLabel = computed(() => exportRowNamesLabels[locale.value] || 'Include source row names');
@@ -227,7 +228,7 @@ const selectedOriginalMissingTags = computed(() => {
 const sourceRowNamePreview = computed(() => dataset.value.rows.filter((row) => row.__sourceRowName !== undefined).slice(0, 20));
 
 const navGroups = computed(() => [
-  { label:'workspace', items:[{id:'data',icon:'▦'},{id:'variables',icon:'⌗'}] },
+  { label:'workspace', items:[{id:'data',icon:'▦',label:dataMenuCopy.value.overview},{id:'chart',icon:'◩',label:dataMenuCopy.value.chart}] },
 ]);
 const visibleAnalysisGroups = computed(() => searchAnalysisCatalogue(
   analysisCatalogue,
@@ -243,7 +244,6 @@ function toggleAnalysisGroup(id) {
     ? expandedAnalysisGroups.value.filter((item) => item !== id)
     : [...expandedAnalysisGroups.value, id];
 }
-const isDataView = computed(() => ['data','variables'].includes(section.value));
 
 function readLocale() {
   try { return localStorage.getItem('rStatsStudioLocale') || 'en'; } catch { return 'en'; }
@@ -345,14 +345,20 @@ function applyRowFilter(expression) {
   const { rowFilter: _previousFilter, ...rest } = dataset.value;
   commitDatasetChange(expression ? { ...rest, rowFilter: { expression } } : rest, { auditAction: 'row-filter' });
 }
-// Header switch between the three areas; "Analysis" returns to the last analysis opened.
-const lastAnalysisSection = ref('descriptives');
-watch(section, (id) => { if (!['data', 'variables'].includes(id)) lastAnalysisSection.value = id; });
-const currentView = computed(() => (['data', 'variables'].includes(section.value) ? 'data' : 'analysis'));
-const viewTabs = computed(() => [
-  { id: 'data', target: 'data', label: t('data') },
-  { id: 'analysis', target: lastAnalysisSection.value, label: t('analysisArea') },
-]);
+// The centre shows the chosen analysis, or (from the Data menu) the data overview or the chart.
+const centerView = computed(() => (['data', 'variables'].includes(section.value) ? 'overview' : section.value === 'chart' ? 'chart' : 'analysis'));
+const dataMenuCopy = computed(() => dataMenuMessages[locale.value] || dataMenuMessages.en);
+const variableDetailsOpen = ref(true);
+function onDataMenuAction(id) {
+  const actions = {
+    'export-csv': exportCsv, 'export-tsv': exportTsv, 'export-project': downloadProject, 'save-local': saveLocal,
+    'add-row': addRow, 'add-variable': addVariable,
+    history: () => { historyPanelOpen.value = !historyPanelOpen.value; },
+    overview: () => navigate('data'), chart: () => navigate('chart'),
+    expand: () => { dataPaneExpanded.value = !dataPaneExpanded.value; },
+  };
+  actions[id]?.();
+}
 function navigate(id) {
   interruptForegroundRun();
   section.value = id;
@@ -608,7 +614,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 </script>
 
 <template>
-<div class="app-frame" :style="workspaceGridStyle" :class="{'app-frame-data':isDataView,'app-frame-analysis':!isDataView,'pane-left-collapsed':leftPaneCollapsed,'pane-right-collapsed':rightPaneCollapsed,'data-pane-expanded':dataPaneExpanded}">
+<div class="app-frame" :style="workspaceGridStyle" :class="{'app-frame-analysis':true,'pane-left-collapsed':leftPaneCollapsed,'pane-right-collapsed':rightPaneCollapsed,'data-pane-expanded':dataPaneExpanded}">
   <a class="skip-link" href="#main-content">{{ skipToMainLabel }}</a>
   <aside id="primary-navigation" ref="primaryNavigationRef" class="sidebar" role="navigation" :aria-label="t('menu')" :aria-hidden="((mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen) ? 'true' : undefined" :inert="(mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen" :class="{'sidebar-open':mobileNavOpen}">
     <div class="brand"><div class="brand-mark">r</div><div><strong>rStats Studio</strong><small>Statistical workbench</small></div></div>
@@ -616,7 +622,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <section v-for="group in navGroups" :key="group.label" class="nav-group">
         <h2>{{ t(group.label) }}</h2>
         <button v-for="item in group.items" :key="item.id" class="nav-item" :class="{active:section===item.id}" :aria-current="section===item.id ? 'page' : undefined" @click="navigate(item.id)">
-          <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span><span>{{ t(item.id) }}</span>
+          <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span><span>{{ item.label }}</span>
         </button>
       </section>
       <section class="nav-group analysis-catalogue">
@@ -641,19 +647,15 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
   <main id="main-content" class="main-column" tabindex="-1" :aria-hidden="mobileNavOpen || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen ? 'true' : undefined" :inert="mobileNavOpen || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen">
     <header class="topbar">
       <div class="topbar-left"><button ref="mobileMenuButtonRef" class="mobile-menu" type="button" :aria-label="t('menu')" aria-controls="primary-navigation" :aria-expanded="mobileNavOpen" @click="openMobileNavigation">☰</button><button type="button" class="topbar-home" :aria-label="t('home')" :title="t('home')" @click="navigate('data')"><span class="topbar-brand-mark" aria-hidden="true">r</span><strong>rStats Studio</strong></button><nav class="view-switch flex items-center gap-1 font-sans" :aria-label="t('workspace')">
-        <button v-for="view in viewTabs" :key="view.id" type="button" :data-view="view.id" :aria-current="currentView===view.id ? 'page' : undefined"
-          class="view-switch-tab min-h-9 whitespace-nowrap rounded-md border px-2 text-sm sm:px-3" :class="currentView===view.id ? 'border-brand bg-surface-2 font-bold text-fg' : 'border-transparent text-fg-muted hover:bg-btn-secondary'"
-          @click="navigate(view.target)">{{ view.label }}</button>
         <a class="view-switch-tab api-lab-link inline-flex min-h-9 items-center whitespace-nowrap rounded-md border border-transparent px-2 text-sm text-fg-muted hover:bg-btn-secondary sm:px-3" :href="RSTATS_DEMO_URL" target="_blank" rel="noopener" :aria-label="t('apiLab') + ' (' + uiCopy.newTab + ')'">{{ t('apiLab') }} <span aria-hidden="true">↗</span></a>
       </nav></div>
       <div class="topbar-right">
-        <button v-if="isDataView" type="button" class="button button-secondary history-action" :aria-expanded="historyPanelOpen" :title="notebookCopy.history" @click="historyPanelOpen = !historyPanelOpen">{{ notebookCopy.history }}</button>
         <InfoTip class="privacy-state" :label="uiCopy.about.replace('{topic}', uiCopy.privacy)" :text="t('privacy')"><template #trigger><i aria-hidden="true"></i></template></InfoTip><button ref="settingsButtonRef" type="button" class="settings-button" :aria-label="t('settings')" :title="t('settings')" aria-haspopup="dialog" :aria-expanded="settingsOpen" @click="openSettings"><span aria-hidden="true">⚙</span></button>
         <button ref="notebookMobileToggleRef" type="button" class="notebook-mobile-toggle" aria-controls="research-notebook" :aria-expanded="notebookOpen" @click="notebookOpen ? closeNotebookPanel(true) : openNotebookPanel()">{{ notebookCopy.heading }}</button>
       </div>
     </header>
 
-    <section v-if="isDataView && historyPanelOpen" class="workspace-card dataset-history-panel" :aria-label="notebookCopy.history">
+    <section v-if="historyPanelOpen" class="workspace-card dataset-history-panel" :aria-label="notebookCopy.history">
       <div class="dataset-history-heading">
         <strong>{{ notebookCopy.history }}</strong>
         <button type="button" class="button button-secondary" :aria-label="notebookCopy.close" @click="historyPanelOpen = false">×</button>
@@ -699,33 +701,52 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       </div>
     </section>
     <div class="page-heading">
-      <div><div class="eyebrow">{{ isDataView?t('workspace'):t('analyses') }}</div><h1 tabindex="-1">{{ isDataView?t('dataTitle'):t(section) }}</h1><p>{{ isDataView?t('dataSubtitle'):t('analysisTitle') }}</p></div>
+      <div><div class="eyebrow">{{ centerView==='analysis'?t('analyses'):t('workspace') }}</div><h1 tabindex="-1">{{ centerView==='overview'?dataMenuCopy.overview:centerView==='chart'?dataMenuCopy.chart:t(section) }}</h1><p>{{ centerView==='analysis'?t('analysisTitle'):t('dataSubtitle') }}</p></div>
     </div>
-    <section v-if="isDataView" class="content-grid">
-      <div class="workspace-card" role="region" :aria-label="t('dataTitle')">
-        <div class="pane-resizer left-pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-valuemin="280" :aria-valuemax="520" :aria-valuenow="paneSizes.left" :aria-label="paneResizeLabels.left" @pointerdown="startPaneResize('left',$event)" @keydown="resizePaneWithKeyboard('left',$event)"></div>
-        <div class="card-toolbar"><div><strong>{{ dataset.name }}</strong><span>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</span></div>
-      <div class="heading-actions">
-        <label v-if="section==='data'" class="button button-secondary file-button">{{ t('importData') }}<input type="file" accept=".csv,.csv2,.tsv,.tab,.txt,.xlsx,.sas7bdat,.xpt,.sav,.zsav,.por,.dta" @change="importDataFile"></label>
-        <button v-if="section==='data'" class="button button-secondary" @click="exportCsv">{{ t('exportCsv') }}</button>
-        <button v-if="section==='data'" class="button button-secondary" @click="exportTsv">{{ t('exportTsv') }}</button>
-        <label v-if="section==='data' && dataset.rows.some(row => row.__sourceRowName !== undefined)" class="export-row-names-toggle"><input v-model="includeSourceRowNames" type="checkbox"> {{ exportRowNamesLabel }}</label>
-        <button v-if="section==='data'" class="button button-secondary" @click="saveLocal">{{ t('saveLocal') }}</button>
-        <button v-if="section==='data'" class="button button-secondary" @click="downloadProject">{{ t('exportProject') }}</button>
-        <label v-if="section==='data'" class="button button-secondary file-button">{{ t('importProject') }}<input type="file" accept=".rstatsproj,.json,application/json" @change="importProjectFile"></label>
-        <button v-if="section==='data'" class="button button-primary" @click="addRow">＋ {{ t('addRow') }}</button>
-      </div>
-<div class="data-pane-actions"><button class="text-button" @click="addVariable">＋ {{ t('addColumn') }}</button><button type="button" class="text-button data-pane-expand" :aria-pressed="dataPaneExpanded" :aria-label="dataPaneToggleLabel" :title="dataPaneToggleLabel" @click="dataPaneExpanded=!dataPaneExpanded">{{ dataPaneExpanded ? '↙' : '⤢' }} {{ dataPaneToggleLabel }}</button></div></div>
-        <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="data-row-filter" @apply="applyRowFilter" />
+    <section class="analysis-layout" :aria-label="t('analyses')">
+      <div class="pane-resizer left-pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-valuemin="280" :aria-valuemax="520" :aria-valuenow="paneSizes.left" :aria-label="paneResizeLabels.left" @pointerdown="startPaneResize('left',$event)" @keydown="resizePaneWithKeyboard('left',$event)"></div>
+      <aside class="analysis-worksheet-pane" :aria-label="t('dataTitle')">
+        <div class="analysis-worksheet-heading"><div><span class="eyebrow">{{ t('workspace') }}</span><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><DataMenu v-model:include-row-names="includeSourceRowNames" :locale="locale" :t="t" :history-label="notebookCopy.history" :expand-label="dataPaneToggleLabel" :show-row-names-toggle="dataset.rows.some(row => row.__sourceRowName !== undefined)" :row-names-label="exportRowNamesLabel" @action="onDataMenuAction" @import-data="importDataFile" @import-project="importProjectFile" /></div>
+        <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="analysis-row-filter" @apply="applyRowFilter" />
         <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder" @insert-variable="insertVariable" @delete-variable="deleteVariable" @convert-variable="convertVariableValues" @set-role="(id, role) => updateVariableRole(role, id)" @exclude-variable="(id) => setVariablesExcluded([id], true)" @compute-variable="openComputedColumnDialog"/>
         <ExcludedColumnsPanel :variables="dataset.variables" :locale="locale" @set="setVariablesExcluded" />
-        <nav class="analysis-top-nav" :aria-label="t('workspace')">
-        <AnalysisPicker v-model:search="analysisSearch" :section="section" :groups="visibleAnalysisGroups" :locale="locale" :t="t" id-prefix="data-analysis-picker" @select="navigate" />
-        <div class="pane-toggle-controls">
-          <button type="button" :aria-label="leftPaneCollapsed ? paneToggleLabels.leftShow : paneToggleLabels.leftHide" :aria-pressed="leftPaneCollapsed" @click="leftPaneCollapsed=!leftPaneCollapsed">{{ leftPaneCollapsed ? '↔' : '⇤' }}</button>
-          <button type="button" :aria-label="rightPaneCollapsed ? paneToggleLabels.rightShow : paneToggleLabels.rightHide" :aria-pressed="rightPaneCollapsed" @click="rightPaneCollapsed=!rightPaneCollapsed">{{ rightPaneCollapsed ? '↔' : '⇥' }}</button>
-        </div>
-        </nav>
+        <details class="data-variable-details" :open="variableDetailsOpen" @toggle="variableDetailsOpen = $event.target.open">
+    <summary class="variable-details-summary">{{ dataMenuCopy.variableDetails }}<span v-if="selectedVariable">: {{ selectedVariable.label || selectedVariable.name }}</span></summary>
+    <template v-if="selectedVariable">
+      <div class="variable-symbol">ƒ</div>
+      <label class="inspector-control"><span>{{ t('variableName') }}</span><input class="inspector-input" :value="selectedVariable.name" @change="handleVariableNameChange"></label>
+      <p class="variable-label">{{ selectedVariable.label }}</p>
+      <label class="inspector-control"><span>{{ t('type') }}</span><select :value="selectedVariable.type" @change="updateVariableType($event.target.value)"><option value="number">{{ t('numeric') }}</option><option value="integer">{{ t('integer') }}</option><option value="factor">{{ t('factor') }}</option><option value="text">{{ t('text') }}</option></select></label>
+      <label class="inspector-control"><span>{{ t('role') }}</span><select :value="selectedVariable.role" @change="updateVariableRole($event.target.value)"><option value="id">{{ t('id') }}</option><option value="nominal">{{ t('nominal') }}</option><option value="ordinal">{{ t('ordinal') }}</option><option value="continuous" :disabled="!['number', 'integer'].includes(selectedVariable.type)">{{ t('continuous') }}</option></select></label>
+      <VariableDefinitionsEditor :key="selectedVariable.id" :variable="selectedVariable" :rows="dataset.rows" :locale="locale" @update="updateVariableDefinition" />
+      <button class="button button-danger delete-variable" @click="deleteVariable()" :disabled="dataset.variables.length <= 1">{{ t('deleteVariable') }}</button>
+      
+<div v-if="selectedLevels.length" class="level-list"><span>{{ t('frequencies') }}</span><div v-for="level in selectedLevels" :key="level">{{ level }}</div></div>
+<details v-if="selectedVariable.source || selectedImportAnnotations.length || sourceRowNamePreview.length" class="import-provenance">
+  <summary>{{ provenanceLabels.title }}</summary>
+  <dl v-if="selectedVariable.source" class="provenance-fields">
+    <template v-if="selectedVariable.sourceName"><dt>{{ provenanceLabels.sourceName }}</dt><dd>{{ selectedVariable.sourceName }}</dd></template>
+    <template v-if="selectedVariable.source.type"><dt>{{ provenanceLabels.sourceType }}</dt><dd>{{ selectedVariable.source.type }}</dd></template>
+    <template v-if="selectedVariable.source.format"><dt>{{ provenanceLabels.format }}</dt><dd>{{ selectedVariable.source.format }}</dd></template>
+    <template v-if="selectedVariable.source.valueLabels"><dt>{{ provenanceLabels.valueLabels }}</dt><dd><pre>{{ JSON.stringify(selectedVariable.source.valueLabels, null, 2) }}</pre><p class="provenance-more">{{ provenanceLabels.valueLabelsNote }}</p></dd></template>
+  </dl>
+  <section v-if="selectedOriginalMissingTags.length"><h4>{{ provenanceLabels.missingTags }}</h4><ul><li v-for="tag in selectedOriginalMissingTags" :key="String(tag)">{{ tag }}</li></ul></section>
+  <section v-if="selectedImportAnnotations.length"><h4>{{ provenanceLabels.cellNotes }}</h4><ul><li v-for="(item,index) in selectedImportAnnotations.slice(0,20)" :key="index">{{ provenanceLabels.row }} {{ item.row }}: <code>{{ JSON.stringify(item.metadata) }}</code></li></ul><p v-if="selectedImportAnnotations.length>20" class="provenance-more">{{ provenanceLabels.more }} ({{ selectedImportAnnotations.length-20 }})</p></section>
+  <section v-if="sourceRowNamePreview.length"><h4>{{ provenanceLabels.rowNames }}</h4><ul><li v-for="(row,index) in sourceRowNamePreview" :key="row.__rowId">{{ index+1 }}. {{ row.__sourceRowName }}</li></ul><p v-if="dataset.rows.filter(row => row.__sourceRowName !== undefined).length>20" class="provenance-more">+{{ dataset.rows.filter(row => row.__sourceRowName !== undefined).length-20 }}</p></section>
+</details>
+    </template>
+    <div v-else class="inspector-empty">{{ t('noSelection') }}</div>
+        </details>
+      </aside>
+      <nav class="analysis-top-nav" :aria-label="t('workspace')">
+      <AnalysisPicker v-model:search="analysisSearch" :section="section" :groups="visibleAnalysisGroups" :locale="locale" :t="t" id-prefix="analysis-picker" @select="navigate" />
+      <div class="pane-toggle-controls">
+        <button type="button" :aria-label="leftPaneCollapsed ? paneToggleLabels.leftShow : paneToggleLabels.leftHide" :aria-pressed="leftPaneCollapsed" @click="leftPaneCollapsed=!leftPaneCollapsed">{{ leftPaneCollapsed ? '↔' : '⇤' }}</button>
+        <button type="button" :aria-label="rightPaneCollapsed ? paneToggleLabels.rightShow : paneToggleLabels.rightHide" :aria-pressed="rightPaneCollapsed" @click="rightPaneCollapsed=!rightPaneCollapsed">{{ rightPaneCollapsed ? '↔' : '⇥' }}</button>
+      </div>
+      </nav>
+      <section v-if="centerView==='overview'" class="data-centre data-overview" :aria-label="dataMenuCopy.overview">
+        <h2 class="data-centre-title">{{ dataMenuCopy.overview }}</h2>
         <div v-if="selectedVariable" class="worksheet-stat-summary">
           <div class="worksheet-stat-heading"><strong>{{ selectedVariable.label || selectedVariable.name }}</strong><span>{{ t('columnSummary') }}</span><ColumnMiniDistribution v-if="selectedVariable.role !== 'id'" :kind="['number','integer'].includes(selectedVariable.type) && selectedVariable.role==='continuous' ? 'numeric' : 'categorical'" :values="selectedVariableValues" :locale="locale" :label="selectedVariable.label || selectedVariable.name" /></div>
           <p v-if="selectedRowRange" class="worksheet-selection-meta">{{ t('selectedRows') }} {{ selectedRowRange.endRow - selectedRowRange.startRow + 1 }}</p>
@@ -760,64 +781,11 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
             <ColumnOverviewItem v-for="variable in visibleVariables" :key="variable.id" :variable="variable" :rows="dataset.rows" :dataset-revision="dataset.revision" :locale="locale" :selected="selectedVariableId===variable.id" @select="onVariableSelect" />
           </div>
         </section>
+      </section>
+      <section v-else-if="centerView==='chart'" class="data-centre data-chart" :aria-label="dataMenuCopy.chart">
         <ChartBuilder :dataset="analysisChoiceDataset" :locale="locale" />
-        <section v-if="isDataView" class="data-variable-details" :aria-hidden="settingsOpen ? 'true' : undefined" :inert="settingsOpen">
-    <div class="inspector-heading"><span class="eyebrow">{{ t('inspector') }}</span><h2>{{ t('selectedVariable') }}</h2></div>
-    <template v-if="selectedVariable">
-      <div class="variable-symbol">ƒ</div>
-      <label class="inspector-control"><span>{{ t('variableName') }}</span><input class="inspector-input" :value="selectedVariable.name" @change="handleVariableNameChange"></label>
-      <p class="variable-label">{{ selectedVariable.label }}</p>
-      <label class="inspector-control"><span>{{ t('type') }}</span><select :value="selectedVariable.type" @change="updateVariableType($event.target.value)"><option value="number">{{ t('numeric') }}</option><option value="integer">{{ t('integer') }}</option><option value="factor">{{ t('factor') }}</option><option value="text">{{ t('text') }}</option></select></label>
-      <label class="inspector-control"><span>{{ t('role') }}</span><select :value="selectedVariable.role" @change="updateVariableRole($event.target.value)"><option value="id">{{ t('id') }}</option><option value="nominal">{{ t('nominal') }}</option><option value="ordinal">{{ t('ordinal') }}</option><option value="continuous" :disabled="!['number', 'integer'].includes(selectedVariable.type)">{{ t('continuous') }}</option></select></label>
-      <VariableDefinitionsEditor :key="selectedVariable.id" :variable="selectedVariable" :rows="dataset.rows" :locale="locale" @update="updateVariableDefinition" />
-      <button class="button button-danger delete-variable" @click="deleteVariable()" :disabled="dataset.variables.length <= 1">{{ t('deleteVariable') }}</button>
-      
-<div v-if="selectedLevels.length" class="level-list"><span>{{ t('frequencies') }}</span><div v-for="level in selectedLevels" :key="level">{{ level }}</div></div>
-<details v-if="selectedVariable.source || selectedImportAnnotations.length || sourceRowNamePreview.length" class="import-provenance">
-  <summary>{{ provenanceLabels.title }}</summary>
-  <dl v-if="selectedVariable.source" class="provenance-fields">
-    <template v-if="selectedVariable.sourceName"><dt>{{ provenanceLabels.sourceName }}</dt><dd>{{ selectedVariable.sourceName }}</dd></template>
-    <template v-if="selectedVariable.source.type"><dt>{{ provenanceLabels.sourceType }}</dt><dd>{{ selectedVariable.source.type }}</dd></template>
-    <template v-if="selectedVariable.source.format"><dt>{{ provenanceLabels.format }}</dt><dd>{{ selectedVariable.source.format }}</dd></template>
-    <template v-if="selectedVariable.source.valueLabels"><dt>{{ provenanceLabels.valueLabels }}</dt><dd><pre>{{ JSON.stringify(selectedVariable.source.valueLabels, null, 2) }}</pre><p class="provenance-more">{{ provenanceLabels.valueLabelsNote }}</p></dd></template>
-  </dl>
-  <section v-if="selectedOriginalMissingTags.length"><h4>{{ provenanceLabels.missingTags }}</h4><ul><li v-for="tag in selectedOriginalMissingTags" :key="String(tag)">{{ tag }}</li></ul></section>
-  <section v-if="selectedImportAnnotations.length"><h4>{{ provenanceLabels.cellNotes }}</h4><ul><li v-for="(item,index) in selectedImportAnnotations.slice(0,20)" :key="index">{{ provenanceLabels.row }} {{ item.row }}: <code>{{ JSON.stringify(item.metadata) }}</code></li></ul><p v-if="selectedImportAnnotations.length>20" class="provenance-more">{{ provenanceLabels.more }} ({{ selectedImportAnnotations.length-20 }})</p></section>
-  <section v-if="sourceRowNamePreview.length"><h4>{{ provenanceLabels.rowNames }}</h4><ul><li v-for="(row,index) in sourceRowNamePreview" :key="row.__rowId">{{ index+1 }}. {{ row.__sourceRowName }}</li></ul><p v-if="dataset.rows.filter(row => row.__sourceRowName !== undefined).length>20" class="provenance-more">+{{ dataset.rows.filter(row => row.__sourceRowName !== undefined).length-20 }}</p></section>
-</details>
-    </template>
-    <div v-else class="inspector-empty">{{ t('noSelection') }}</div>
-    <div class="inspector-bottom"><div class="privacy-dot"></div><p>{{ t('privacy') }}</p></div>
-        </section>
-
-        <div class="card-footer"><span>{{ t('sampleNotice') }}</span><span>rStats.js 1.44.7 · Observable Plot</span></div>
-      </div>
-    </section>
-    <section v-else class="analysis-layout" :aria-label="t('analyses')">
-      <div class="pane-resizer left-pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-valuemin="280" :aria-valuemax="520" :aria-valuenow="paneSizes.left" :aria-label="paneResizeLabels.left" @pointerdown="startPaneResize('left',$event)" @keydown="resizePaneWithKeyboard('left',$event)"></div>
-      <aside class="analysis-worksheet-pane" :aria-label="t('dataTitle')">
-        <div class="analysis-worksheet-heading"><div><span class="eyebrow">{{ t('workspace') }}</span><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><div class="data-pane-actions"><button type="button" class="text-button data-pane-expand" :aria-pressed="dataPaneExpanded" :aria-label="dataPaneToggleLabel" :title="dataPaneToggleLabel" @click="dataPaneExpanded=!dataPaneExpanded">{{ dataPaneExpanded ? '↙' : '⤢' }} {{ dataPaneToggleLabel }}</button></div></div>
-        <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="analysis-row-filter" @apply="applyRowFilter" />
-        <Worksheet :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder" @insert-variable="insertVariable" @delete-variable="deleteVariable" @convert-variable="convertVariableValues" @set-role="(id, role) => updateVariableRole(role, id)" @exclude-variable="(id) => setVariablesExcluded([id], true)" @compute-variable="openComputedColumnDialog"/>
-        <ExcludedColumnsPanel :variables="dataset.variables" :locale="locale" @set="setVariablesExcluded" />
-        <div class="analysis-column-overview">
-          <div class="column-overview-header"><strong>{{ t('variables') }}</strong><span>{{ visibleVariables.length }}</span></div>
-          <div class="column-overview-grid">
-            <ColumnOverviewItem v-for="variable in visibleVariables" :key="variable.id" :variable="variable" :rows="dataset.rows" :dataset-revision="dataset.revision" :locale="locale" :selected="selectedVariableId===variable.id" @select="onVariableSelect" />
-          </div>
-        </div>
-        <div v-if="selectedVariable" class="analysis-worksheet-selection">
-          <strong>{{ selectedVariable.label || selectedVariable.name }}</strong><span>{{ t('columnSummary') }}</span>
-          <ColumnMiniDistribution v-if="selectedVariable.role !== 'id'" :kind="['number','integer'].includes(selectedVariable.type) && selectedVariable.role==='continuous' ? 'numeric' : 'categorical'" :values="selectedVariableValues" :locale="locale" :label="selectedVariable.label || selectedVariable.name" />
-        </div>
-      </aside>
-      <nav class="analysis-top-nav" :aria-label="t('workspace')">
-      <AnalysisPicker v-model:search="analysisSearch" :section="section" :groups="visibleAnalysisGroups" :locale="locale" :t="t" id-prefix="analysis-picker" @select="navigate" />
-      <div class="pane-toggle-controls">
-        <button type="button" :aria-label="leftPaneCollapsed ? paneToggleLabels.leftShow : paneToggleLabels.leftHide" :aria-pressed="leftPaneCollapsed" @click="leftPaneCollapsed=!leftPaneCollapsed">{{ leftPaneCollapsed ? '↔' : '⇤' }}</button>
-        <button type="button" :aria-label="rightPaneCollapsed ? paneToggleLabels.rightShow : paneToggleLabels.rightHide" :aria-pressed="rightPaneCollapsed" @click="rightPaneCollapsed=!rightPaneCollapsed">{{ rightPaneCollapsed ? '↔' : '⇥' }}</button>
-      </div>
-      </nav>
+      </section>
+      <template v-else>
       <details v-if="analysisMethodHelp" class="analysis-method-help">
         <summary>{{ analysisMethodHelp.label }}</summary>
         <p>{{ analysisMethodHelp.description }}</p>
@@ -831,12 +799,49 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <div class="results-card">
         <p class="sr-only" aria-live="polite">{{ runStatusAnnouncement }}</p>
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button><button class="button button-secondary" @click="printResults">{{ t('printResults') }}</button></div></div>
+        <div v-if="analysisResult" class="notebook-editor">
+          <label>{{ notebookCopy.title }}<input :value="analysisResult.title || analysisResult.label" maxlength="160" @input="updateNotebookField('title',$event.target.value)"></label>
+          <details class="notebook-notes" :open="Boolean(analysisResult.comment)"><summary>{{ notebookCopy.comment }}</summary><label class="sr-only" for="notebook-comment">{{ notebookCopy.comment }}</label><textarea id="notebook-comment" :value="analysisResult.comment || ''" rows="4" :placeholder="notebookCopy.placeholder" @input="updateNotebookField('comment',$event.target.value)"></textarea></details>
+          <div class="notebook-editor-actions">
+            <button type="button" class="button button-secondary" :disabled="analysisStatus==='running' || analysisResult.fixed" @click="rerunNotebookBlock()">{{ notebookCopy.rerun }}</button>
+            <button v-if="analysisResult.fixed && analysisResult.inputSnapshot && analysisResult.result" type="button" class="button button-secondary" :disabled="analysisStatus==='running'" @click="compareNotebookBlock()">{{ notebookCopy.compare }}</button>
+            <button v-if="!analysisResult.comparisonOf" type="button" class="button button-secondary" :disabled="analysisResult.status==='running' || !analysisResult.result" @click="toggleNotebookFixed()">{{ analysisResult.fixed ? notebookCopy.unfix : notebookCopy.fix }}</button>
+            <button type="button" class="button button-secondary" @click="duplicateNotebookBlock()">{{ notebookCopy.duplicate }}</button>
+            <button type="button" class="button button-secondary" @click="deleteNotebookBlock()">{{ notebookCopy.remove }}</button>
+          </div>
+          <small v-if="analysisResult.inputSnapshot && !analysisResult.fixed" class="comparison-requires-fixed">{{ notebookCopy.compareRequiresFixed }}</small>
+        </div>
         <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div><div v-else-if="analysisResult?.status==='error' && analysisResult.errorMessage" class="error-banner" role="alert">{{ analysisResult.errorMessage }}</div>
         <AnalysisResultsPanels v-if="analysisResult" :analysis-result="analysisResult" :apply-stationarity-to-arima="applyStationarityToArima" :dataset="dataset" :format-date="formatDate" :format-number="formatNumber" :format-pvalue="formatPValue" :locale="locale" :notebook-copy="notebookCopy" :percentage-width="percentageWidth" :regression-coefficient-rows="regressionCoefficientRows" :t="t" />
         <div v-else-if="!analysisError" class="empty-state"><div class="empty-icon">∑</div><strong>{{ t('ready') }}</strong><p>{{ t('noResult') }}</p></div>
+        <section v-if="analysisResult?.comparison" class="analysis-comparison" aria-live="polite">
+          <h3>{{ notebookCopy.comparison }}</h3>
+          <p>{{ analysisResult.comparison.equivalent ? notebookCopy.equivalent : notebookCopy.different }}</p>
+          <p>{{ notebookCopy.differences }}: {{ analysisResult.comparison.differenceCount }}</p>
+          <div class="comparison-provenance">
+            <p>{{ notebookCopy.sourceEngine }}: {{ analysisResult.comparison.sourceEngineName || '—' }} {{ analysisResult.comparison.sourceEngineVersion || '—' }}</p>
+            <p>{{ notebookCopy.currentEngine }}: {{ analysisResult.comparison.currentEngineName || '—' }} {{ analysisResult.comparison.currentEngineVersion || '—' }}</p>
+            <p>{{ notebookCopy.sourceStudio }}: {{ analysisResult.comparison.sourceStudioVersion || '—' }} · {{ notebookCopy.currentStudio }}: {{ analysisResult.comparison.currentStudioVersion || '—' }}</p>
+          </div>
+          <button v-if="analysisResult.comparisonOf" type="button" class="button button-secondary" @click="openComparisonSource()">{{ notebookCopy.openSource }}</button>
+          <div v-if="analysisResult.comparison.differences.length" class="comparison-table-wrap">
+            <table class="comparison-table">
+              <thead><tr><th>{{ notebookCopy.path }}</th><th>{{ notebookCopy.before }}</th><th>{{ notebookCopy.after }}</th><th>{{ notebookCopy.absoluteDifference }}</th><th>{{ notebookCopy.relativeDifference }}</th></tr></thead>
+              <tbody><tr v-for="difference in analysisResult.comparison.differences" :key="difference.path">
+                <td><code>{{ difference.path }}</code></td>
+                <td>{{ formatComparisonValue(difference.before) }}</td>
+                <td>{{ formatComparisonValue(difference.after) }}</td>
+                <td>{{ difference.absoluteDifference === undefined ? '—' : formatComparisonValue(difference.absoluteDifference) }}</td>
+                <td>{{ difference.relativeDifference === undefined || difference.relativeDifference === null ? '—' : (difference.relativeDifference * 100).toFixed(2) + '%' }}</td>
+              </tr></tbody>
+            </table>
+          </div>
+          <p v-if="analysisResult.comparison.truncated">{{ analysisResult.comparison.differences.length }} shown; list truncated.</p>
+        </section>
       </div>
+      </template>
     </section>
-    <div v-if="isDataView" class="mobile-inspector"><strong>{{ t('inspector') }}</strong><span v-if="selectedVariable">{{ selectedVariable.name }} · {{ t(selectedVariable.type) }}</span></div>
+    <div v-if="centerView!=='analysis'" class="mobile-inspector"><strong>{{ t('inspector') }}</strong><span v-if="selectedVariable">{{ selectedVariable.name }} · {{ t(selectedVariable.type) }}</span></div>
     <footer class="app-footer"><span>rStats Studio · 0.2.0</span><span>MIT License · <a href="https://github.com/numero-uno-jpn/rStats-Studio">Source</a></span></footer>
   </main>
   <div v-if="notebookOpen" class="notebook-mobile-scrim" @click="closeNotebookPanel(true)"></div>
@@ -869,42 +874,6 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         </div>
       </div>
     </div>
-    <div v-if="analysisResult" class="notebook-editor">
-      <label>{{ notebookCopy.title }}<input :value="analysisResult.title || analysisResult.label" maxlength="160" @input="updateNotebookField('title',$event.target.value)"></label>
-      <label>{{ notebookCopy.comment }}<textarea :value="analysisResult.comment || ''" rows="6" :placeholder="notebookCopy.placeholder" @input="updateNotebookField('comment',$event.target.value)"></textarea></label>
-      <div class="notebook-editor-actions">
-        <button type="button" class="button button-secondary" :disabled="analysisStatus==='running' || analysisResult.fixed" @click="rerunNotebookBlock()">{{ notebookCopy.rerun }}</button>
-        <button v-if="analysisResult.fixed && analysisResult.inputSnapshot && analysisResult.result" type="button" class="button button-secondary" :disabled="analysisStatus==='running'" @click="compareNotebookBlock()">{{ notebookCopy.compare }}</button>
-        <button v-if="!analysisResult.comparisonOf" type="button" class="button button-secondary" :disabled="analysisResult.status==='running' || !analysisResult.result" @click="toggleNotebookFixed()">{{ analysisResult.fixed ? notebookCopy.unfix : notebookCopy.fix }}</button>
-        <button type="button" class="button button-secondary" @click="duplicateNotebookBlock()">{{ notebookCopy.duplicate }}</button>
-        <button type="button" class="button button-secondary" @click="deleteNotebookBlock()">{{ notebookCopy.remove }}</button>
-      </div>
-      <small v-if="analysisResult.inputSnapshot && !analysisResult.fixed" class="comparison-requires-fixed">{{ notebookCopy.compareRequiresFixed }}</small>
-    </div>
-    <section v-if="analysisResult?.comparison" class="analysis-comparison" aria-live="polite">
-      <h3>{{ notebookCopy.comparison }}</h3>
-      <p>{{ analysisResult.comparison.equivalent ? notebookCopy.equivalent : notebookCopy.different }}</p>
-      <p>{{ notebookCopy.differences }}: {{ analysisResult.comparison.differenceCount }}</p>
-      <div class="comparison-provenance">
-        <p>{{ notebookCopy.sourceEngine }}: {{ analysisResult.comparison.sourceEngineName || '—' }} {{ analysisResult.comparison.sourceEngineVersion || '—' }}</p>
-        <p>{{ notebookCopy.currentEngine }}: {{ analysisResult.comparison.currentEngineName || '—' }} {{ analysisResult.comparison.currentEngineVersion || '—' }}</p>
-        <p>{{ notebookCopy.sourceStudio }}: {{ analysisResult.comparison.sourceStudioVersion || '—' }} · {{ notebookCopy.currentStudio }}: {{ analysisResult.comparison.currentStudioVersion || '—' }}</p>
-      </div>
-      <button v-if="analysisResult.comparisonOf" type="button" class="button button-secondary" @click="openComparisonSource()">{{ notebookCopy.openSource }}</button>
-      <div v-if="analysisResult.comparison.differences.length" class="comparison-table-wrap">
-        <table class="comparison-table">
-          <thead><tr><th>{{ notebookCopy.path }}</th><th>{{ notebookCopy.before }}</th><th>{{ notebookCopy.after }}</th><th>{{ notebookCopy.absoluteDifference }}</th><th>{{ notebookCopy.relativeDifference }}</th></tr></thead>
-          <tbody><tr v-for="difference in analysisResult.comparison.differences" :key="difference.path">
-            <td><code>{{ difference.path }}</code></td>
-            <td>{{ formatComparisonValue(difference.before) }}</td>
-            <td>{{ formatComparisonValue(difference.after) }}</td>
-            <td>{{ difference.absoluteDifference === undefined ? '—' : formatComparisonValue(difference.absoluteDifference) }}</td>
-            <td>{{ difference.relativeDifference === undefined || difference.relativeDifference === null ? '—' : (difference.relativeDifference * 100).toFixed(2) + '%' }}</td>
-          </tr></tbody>
-        </table>
-      </div>
-      <p v-if="analysisResult.comparison.truncated">{{ analysisResult.comparison.differences.length }} shown; list truncated.</p>
-    </section>
     <div class="inspector-bottom"><div class="privacy-dot"></div><p>{{ t('privacy') }}</p></div>
   </aside>
   <div v-if="pendingDataset" class="modal-scrim" role="presentation" @click.self="cancelImport">
