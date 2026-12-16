@@ -3,7 +3,7 @@ import { inject } from 'vue';
 
 // Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  arimaAllowDrift, arimaAllowMean, arimaBiasAdj, arimaD, arimaFrequency, arimaHorizon, arimaIc, arimaIncludeDrift, arimaIncludeMean, arimaLambda, arimaLevel, arimaMaxD, arimaMaxOrder, arimaMaxP, arimaMaxQ, arimaMaxSeasonalD, arimaMaxSeasonalP, arimaMaxSeasonalQ, arimaMethod, arimaMode, arimaNmodels, arimaOrderVariable, arimaP, arimaQ, arimaSeasonalD, arimaSeasonalP, arimaSeasonalQ, arimaSeasonalTest, arimaStationary, arimaStepwise, arimaTest, arimaValueVariable, dataset, loadArimaExample, numericColumnVariables, t,
+  arimaAllowDrift, arimaAllowMean, arimaBiasAdj, arimaD, arimaFrequency, arimaHorizon, arimaIc, arimaIncludeDrift, arimaIncludeMean, arimaLambda, arimaLevel, arimaMaxD, arimaMaxOrder, arimaMaxP, arimaMaxQ, arimaMaxSeasonalD, arimaMaxSeasonalP, arimaMaxSeasonalQ, arimaMethod, arimaMode, arimaNmodels, arimaOrderVariable, arimaP, arimaQ, arimaSeasonalD, arimaSeasonalP, arimaSeasonalQ, arimaSeasonalTest, arimaStationary, arimaStepwise, arimaTest, arimaValueVariable, dataset, numericColumnVariables, t,
 } = inject('analysisContext');
 </script>
 
@@ -56,5 +56,4 @@ const {
     </template>
     <label class="checkbox-field"><input v-model="arimaBiasAdj" type="checkbox"> {{ t('arimaBiasAdj') }}</label>
     <p class="form-hint">{{ t('arimaHint') }}</p>
-    <button type="button" class="secondary-button" @click="loadArimaExample">{{ t('arimaLoadExample') }}</button>
 </template>

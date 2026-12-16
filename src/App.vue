@@ -31,10 +31,12 @@ import { useColumnSummary } from './composables/useColumnSummary.js';
 import { useDataImport } from './composables/useDataImport.js';
 import { useDatasetEditing } from './composables/useDatasetEditing.js';
 import { useAnalysisNotebook } from './composables/useAnalysisNotebook.js';
-import { useExampleLoaders } from './composables/useExampleLoaders.js';
+import { useAnalysisPresets } from './composables/useAnalysisPresets.js';
+import AnalysisPresetButton from './components/AnalysisPresetButton.vue';
+import SampleDataDialog from './components/SampleDataDialog.vue';
 import { analysisRegistry } from './analyses/registry.js';
 import { analysisForms } from './analyses/forms.js';
-import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, paneResizeLabelMessages, paneToggleLabelMessages, provenanceLabelMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages, uiMessages, dataMenuMessages, aboutMessages } from './i18n/app-copy.js';
+import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, paneResizeLabelMessages, paneToggleLabelMessages, provenanceLabelMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages, uiMessages, dataMenuMessages, aboutMessages, sampleDataMessages } from './i18n/app-copy.js';
 
 const dataset = ref(createSampleDataset());
 const exportRowNamesLabel = computed(() => exportRowNamesLabels[locale.value] || 'Include source row names');
@@ -358,6 +360,7 @@ function onDataMenuAction(id) {
     history: () => { historyPanelOpen.value = !historyPanelOpen.value; },
     overview: () => navigate('data'), chart: () => navigate('chart'),
     expand: () => { dataPaneExpanded.value = !dataPaneExpanded.value; },
+    'sample-data': () => { sampleDialogOpen.value = true; },
   };
   actions[id]?.();
 }
@@ -545,15 +548,21 @@ function resizePaneWithKeyboard(side, event) {
   const delta = event.key === 'ArrowRight' ? 16 : -16;
   applyPaneSize(side, paneSizes.value[side] + (side === 'left' ? delta : -delta));
 }
-const {
-  loadNetworkMetaExample, loadMetaRegressionExample, loadMetaSubgroupExample, loadPublicationBiasExample,
-  loadMetaInfluenceExample, applyStationarityToArima, loadStationarityExample, loadDecompositionExample,
-  loadTscvExample, loadEtsExample, loadSpectrumExample, loadForecastComparisonExample,
-  loadArimaXregComparisonExample, loadArimaComparisonExample, loadEtsComparisonExample, loadTslmExample,
-  loadCrostonExample, loadArimaExample, loadMetaCumulativeExample, loadMetaExample, loadBinaryMetaExample,
-} = useExampleLoaders({
-  ...analysisOptionState, analysisError, analysisResult, analysisStatus, applyDatasetDefaults,
-  commitDatasetChange, dataset, section,
+// Results → ARIMA: use the stationarity result's differencing orders in a manual ARIMA.
+function applyStationarityToArima({ d, D, frequency }) {
+  const options = analysisOptionState;
+  options.arimaD.value = d; options.arimaSeasonalD.value = D; options.arimaFrequency.value = frequency;
+  options.arimaValueVariable.value = options.stationValueVariable.value;
+  options.arimaOrderVariable.value = options.stationOrderVariable.value;
+  options.arimaMode.value = 'manual';
+  section.value = 'arima';
+  analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
+}
+const sampleDataCopy = computed(() => sampleDataMessages[locale.value] || sampleDataMessages.en);
+const { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPreset } = useAnalysisPresets({
+  analysisError, analysisOptionRefs: analysisOptionState.analysisOptionRefs, analysisResult, analysisStatus, applyDatasetDefaults,
+  builders: { buildCoxFormula, buildGlmFormula }, commitDatasetChange, dataset, locale, section, t,
+  onSampleOpened: () => navigate('data'),
 });
 function formatNumber(value) {
   return value===null||value===undefined||!Number.isFinite(value)?'—':new Intl.NumberFormat(locale.value,{maximumFractionDigits:4}).format(value);
@@ -592,11 +601,6 @@ provide('analysisContext', {
   dataset: analysisChoiceDataset, locale, t, numericVariables, numericColumnVariables, categoricalVariables, nonparametricGroupCount,
   regressionFactorVariables, cumincStatusLevels, coxProfileVariables, coxProfileLevels, coxProfileFormulaSupported,
   addCoxSurvivalProfile, removeCoxSurvivalProfile, buildCoxFormula, buildGlmFormula,
-  loadArimaExample, loadArimaComparisonExample, loadArimaXregComparisonExample, loadBinaryMetaExample, loadCrostonExample,
-  loadDecompositionExample, loadEtsExample, loadEtsComparisonExample, loadForecastComparisonExample,
-  loadMetaExample, loadMetaCumulativeExample, loadMetaInfluenceExample, loadMetaRegressionExample, loadMetaSubgroupExample,
-  loadNetworkMetaExample, loadPublicationBiasExample, loadSpectrumExample, loadStationarityExample, loadTscvExample,
-  loadTslmExample,
 });
 onMounted(()=>{
   try {
@@ -652,7 +656,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <a class="view-switch-tab api-lab-link inline-flex min-h-9 items-center whitespace-nowrap rounded-md border border-transparent px-2 text-sm text-fg-muted hover:bg-btn-secondary sm:px-3" :href="RSTATS_DEMO_URL" target="_blank" rel="noopener" :aria-label="t('apiLab') + ' (' + uiCopy.newTab + ')'">{{ t('apiLab') }} <span aria-hidden="true">↗</span></a>
       </nav></div>
       <div class="topbar-right">
-        <InfoTip class="privacy-state" :label="uiCopy.about.replace('{topic}', uiCopy.privacy)" :text="t('privacy')"><template #trigger><i aria-hidden="true"></i></template></InfoTip><button ref="settingsButtonRef" type="button" class="settings-button" :aria-label="t('settings')" :title="t('settings')" aria-haspopup="dialog" :aria-expanded="settingsOpen" @click="openSettings"><span aria-hidden="true">⚙</span></button>
+        <InfoTip class="privacy-state" :label="uiCopy.about.replace('{topic}', uiCopy.privacy)" :text="t('privacy') + ' ' + sampleDataCopy.privacyNote"><template #trigger><i aria-hidden="true"></i></template></InfoTip><button ref="settingsButtonRef" type="button" class="settings-button" :aria-label="t('settings')" :title="t('settings')" aria-haspopup="dialog" :aria-expanded="settingsOpen" @click="openSettings"><span aria-hidden="true">⚙</span></button>
         <button ref="notebookMobileToggleRef" type="button" class="notebook-mobile-toggle" aria-controls="research-notebook" :aria-expanded="notebookOpen" @click="notebookOpen ? closeNotebookPanel(true) : openNotebookPanel()">{{ notebookCopy.heading }}</button>
       </div>
     </header>
@@ -794,10 +798,10 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <p>{{ analysisMethodHelp.description }}</p>
       </details>
       <aside class="options-card">
-        <div class="card-title"><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div>
+        <div class="card-title"><div><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div><AnalysisPresetButton :presets="currentPresets" :busy="presetBusy" :label="sampleDataCopy.loadExample" :menu-label="sampleDataCopy.exampleMenuLabel" @choose="loadPreset" /></div>
         <component v-if="analysisForms[section]" :is="analysisForms[section]" />
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||!analysisRegistry[section]" @click="runAndShowResults">{{ t('run') }} <span>→</span></button>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||presetBusy||!analysisRegistry[section]" @click="runAndShowResults">{{ t('run') }} <span>→</span></button>
       </aside>
       <div class="results-card">
         <p class="sr-only" aria-live="polite">{{ runStatusAnnouncement }}</p>
@@ -925,6 +929,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
   </div>
 <div class="pane-resizer right-pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-valuemin="260" :aria-valuemax="460" :aria-valuenow="paneSizes.right" :aria-label="paneResizeLabels.right" @pointerdown="startPaneResize('right',$event)" @keydown="resizePaneWithKeyboard('right',$event)"></div>
 <AppToastHost :locale="locale" />
+<SampleDataDialog :open="sampleDialogOpen" :busy="presetBusy" :locale="locale" @open="openSampleDataset" @close="sampleDialogOpen = false" />
 <AppDialogHost :locale="locale" />
 <ComputedColumnDialog :open="computedColumnDialog.open" :dataset="dataset" :locale="locale" :default-name="computedColumnDialog.name" @create="createComputedColumn" @close="computedColumnDialog.open = false" />
 <ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :dataset="dataset" :locale="locale" @close="reportBuilderOpen=false" @save="saveReportDrafts" />

@@ -26,6 +26,12 @@ async function dataMenu(page, name) {
   await page.getByRole('menu', { name: 'Data menu' }).getByRole('menuitem', { name, exact: true }).click();
 }
 
+// "Load example" above the analysis settings: a menu of the analysis's examples.
+async function loadExample(page, name) {
+  await page.getByRole('button', { name: 'Load example' }).click();
+  await page.getByRole('menu', { name: 'Examples for this analysis' }).getByRole('menuitem', { name, exact: true }).click();
+}
+
 async function selectAnalysis(page, section) {
   if (section === 'data') {
     await dataMenu(page, 'Data overview');
@@ -1580,7 +1586,7 @@ test('meta-analysis fits study effects and renders forest and funnel plots', asy
   await page.goto('/rStats-Studio/');
   await searchAnalyses(page, 'meta-analysis');
   await selectAnalysis(page, 'meta');
-  await page.getByRole('button', { name: 'Load synthetic study example' }).click();
+  await loadExample(page, 'Load synthetic study example');
   await expect(page.locator('#meta-effect-variable')).toHaveValue('effect');
   await expect(page.locator('#meta-se-variable')).toHaveValue('se');
   await page.locator('#meta-tau-ci').selectOption('J');
@@ -1607,7 +1613,7 @@ test('network meta-analysis fits connected treatment contrasts and renders the n
   await page.goto('/rStats-Studio/');
   await searchAnalyses(page, 'network meta-analysis');
   await selectAnalysis(page, 'network-meta');
-  await page.getByRole('button', { name: 'Load synthetic treatment network' }).click();
+  await loadExample(page, 'Load synthetic treatment network');
   await expect(page.locator('#network-treatment1')).toHaveValue('treatment1');
   await expect(page.locator('#network-treatment2')).toHaveValue('treatment2');
   await expect(page.locator('#network-reference')).toHaveValue('A');
@@ -1637,7 +1643,7 @@ test('meta-regression estimates a continuous study-level moderator and displays 
   await page.goto('/rStats-Studio/');
   await searchAnalyses(page, 'meta-regression');
   await selectAnalysis(page, 'meta-regression');
-  await page.getByRole('button', { name: 'Load synthetic meta-regression example' }).click();
+  await loadExample(page, 'Load synthetic meta-regression example');
   await expect(page.locator('#meta-reg-effect-variable')).toHaveValue('effect');
   await expect(page.locator('#meta-reg-se-variable')).toHaveValue('se');
   await expect(page.locator('#meta-reg-moderator-variable')).toHaveValue('moderator');
@@ -1658,7 +1664,7 @@ test('subgroup meta-analysis pools categorical study groups and reports between-
   await page.goto('/rStats-Studio/');
   await searchAnalyses(page, 'subgroup meta-analysis');
   await selectAnalysis(page, 'meta-subgroup');
-  await page.getByRole('button', { name: 'Load synthetic subgroup example' }).click();
+  await loadExample(page, 'Load synthetic subgroup example');
   await expect(page.locator('#meta-subgroup-effect-variable')).toHaveValue('effect');
   await expect(page.locator('#meta-subgroup-se-variable')).toHaveValue('se');
   await expect(page.locator('#meta-subgroup-variable')).toHaveValue('subgroup');
@@ -1679,7 +1685,7 @@ test('publication-bias diagnostics run Egger and trim-and-fill and localize resu
   await page.goto('/rStats-Studio/');
   await searchAnalyses(page, 'publication bias');
   await selectAnalysis(page, 'publication-bias');
-  await page.getByRole('button', { name: 'Load synthetic study effects' }).click();
+  await loadExample(page, 'Load synthetic study effects');
   await expect(page.locator('#meta-bias-effect-variable')).toHaveValue('effect');
   await expect(page.locator('#meta-bias-se-variable')).toHaveValue('se');
   await expect(page.locator('#meta-bias-method')).toHaveValue('Egger');
@@ -1704,7 +1710,7 @@ test('meta-analysis influence diagnostics show leave-one-out estimates and Bauja
   await page.goto('/rStats-Studio/');
   await searchAnalyses(page, 'meta-analysis influence');
   await selectAnalysis(page, 'meta-influence');
-  await page.getByRole('button', { name: 'Load synthetic meta-analysis example' }).click();
+  await loadExample(page, 'Load synthetic meta-analysis example');
   await expect(page.locator('#meta-influence-effect-variable')).toHaveValue('effect');
   await expect(page.locator('#meta-influence-se-variable')).toHaveValue('se');
   await expect(page.locator('#meta-influence-study-variable')).toHaveValue('study');
@@ -1726,7 +1732,7 @@ test('cumulative meta-analysis respects selected study order and displays cumula
   await page.goto('/rStats-Studio/');
   await searchAnalyses(page, 'cumulative meta-analysis');
   await selectAnalysis(page, 'meta-cumulative');
-  await page.getByRole('button', { name: 'Load synthetic cumulative meta-analysis example' }).click();
+  await loadExample(page, 'Load synthetic cumulative meta-analysis example');
   await expect(page.locator('#meta-cumulative-effect-variable')).toHaveValue('effect');
   await expect(page.locator('#meta-cumulative-se-variable')).toHaveValue('se');
   await expect(page.locator('#meta-cumulative-study-variable')).toHaveValue('study');
@@ -1748,7 +1754,7 @@ test('ARIMA workflow fits a seasonal model and renders forecast intervals', asyn
   await page.goto('/rStats-Studio/');
   await searchAnalyses(page, 'ARIMA');
   await selectAnalysis(page, 'arima');
-  await page.getByRole('button', { name: 'Load synthetic monthly ARIMA example' }).click();
+  await loadExample(page, 'Load synthetic monthly ARIMA example');
   await expect(page.locator('#arima-value-variable')).toHaveValue('value');
   await expect(page.locator('#arima-order-variable')).toHaveValue('period');
   await expect(page.locator('#arima-frequency')).toHaveValue('12');
@@ -1795,7 +1801,7 @@ test('ETS workflow selects a model, fits the series, and renders forecast interv
   await page.goto('/rStats-Studio/');
   await searchAnalyses(page, 'exponential smoothing');
   await selectAnalysis(page, 'ets');
-  await page.getByRole('button', { name: 'Load synthetic monthly ETS example' }).click();
+  await loadExample(page, 'Load synthetic monthly ETS example');
   await expectVariable(page, 'ets-value-variable', 'value');
   await expect(page.locator('#ets-order-variable')).toHaveValue('period');
   await expect(page.locator('#ets-frequency')).toHaveValue('12');
@@ -1832,7 +1838,7 @@ test('rolling-origin ETS validation reports horizon-specific accuracy in English
   await page.goto('/rStats-Studio/');
   await searchAnalyses(page, 'rolling-origin forecast validation');
   await selectAnalysis(page, 'tscv');
-  await page.getByRole('button', { name: 'Load synthetic monthly validation example' }).click();
+  await loadExample(page, 'Load synthetic monthly validation example');
   await expectVariable(page, 'tscv-value-variable', 'value');
   await expect(page.locator('#tscv-order-variable')).toHaveValue('period');
   await expect(page.locator('#tscv-initial-window')).toHaveValue('24');
@@ -1890,7 +1896,7 @@ test('seasonal decomposition renders MSTL and STL components with Japanese local
   await page.goto('/rStats-Studio/');
   await searchAnalyses(page, 'seasonal decomposition');
   await selectAnalysis(page, 'decomposition');
-  await page.getByRole('button', { name: 'Load synthetic monthly decomposition example' }).click();
+  await loadExample(page, 'Load synthetic monthly decomposition example');
   await expectVariable(page, 'decomp-value-variable', 'value');
   await expect(page.locator('#decomp-frequency')).toHaveValue('12');
   await expect(page.locator('#decomp-method')).toHaveValue('mstl');
@@ -1918,7 +1924,7 @@ test('stationarity analysis displays non-seasonal and seasonal differencing reco
   await page.goto('/rStats-Studio/');
   await searchAnalyses(page, 'stationarity test');
   await selectAnalysis(page, 'stationarity');
-  await page.getByRole('button', { name: 'Load synthetic monthly stationarity example' }).click();
+  await loadExample(page, 'Load synthetic monthly stationarity example');
   await expectVariable(page, 'station-value-variable', 'value');
   await expect(page.locator('#station-frequency')).toHaveValue('12');
   await expect(page.locator('#station-d-test')).toHaveValue('kpss');
@@ -1948,7 +1954,7 @@ test('stationarity analysis displays non-seasonal and seasonal differencing reco
 test('rolling-origin forecast comparison evaluates baseline methods and DM tests', async ({ page }) => {
   await page.goto('/');
   await selectAnalysis(page, 'forecast-comparison');
-  await page.getByRole('button', { name:'Load synthetic monthly forecast comparison example' }).click();
+  await loadExample(page, 'Load synthetic monthly forecast comparison example');
   await page.locator('.run-button').click();
   const results=page.locator('.forecast-comparison-results');
   await expect(results).toBeVisible({timeout:30000});
@@ -1973,7 +1979,7 @@ test('spectral analysis renders periodogram, coherence, and cumulative spectrum'
   await selectAnalysis(page, 'spectral-analysis');
   console.log('spectral step 3: selected analysis');
   console.log('spectral step 4: load example');
-  await page.getByRole('button', { name:'Load synthetic multivariate spectrum example' }).click();
+  await loadExample(page, 'Load synthetic multivariate spectrum example');
   console.log('spectral step 5: run');
   await page.locator('.run-button').click();
   const results=page.locator('.spectrum-results');
@@ -1997,7 +2003,7 @@ test('spectral analysis renders periodogram, coherence, and cumulative spectrum'
 test('Croston, SBA, and SBJ compare intermittent demand without fabricated intervals', async ({ page }) => {
   await page.goto('/');
   await selectAnalysis(page, 'forecast-comparison');
-  await page.getByRole('button', { name:'Load synthetic intermittent monthly demand example' }).click();
+  await loadExample(page, 'Load synthetic intermittent monthly demand example');
   await expect(page.locator('#fc-croston-alpha')).toHaveValue('0.1');
   await page.locator('.run-button').click();
   const results=page.locator('.forecast-comparison-results');
@@ -2017,7 +2023,7 @@ test('Croston, SBA, and SBJ compare intermittent demand without fabricated inter
 test('TSLM trend and seasonal regression joins rolling-origin comparison with prediction intervals', async ({ page }) => {
   await page.goto('/');
   await selectAnalysis(page, 'forecast-comparison');
-  await page.getByRole('button', { name:'Load synthetic trend and seasonal regression example' }).click();
+  await loadExample(page, 'Load synthetic trend and seasonal regression example');
   await expectVariable(page, 'fc-value-variable', 'value');
   await page.locator('.run-button').click();
   const results=page.locator('.forecast-comparison-results');
@@ -2037,7 +2043,7 @@ test('TSLM trend and seasonal regression joins rolling-origin comparison with pr
 test('ETS joins rolling-origin comparison and preserves engine prediction intervals', async ({ page }) => {
   await page.goto('/');
   await selectAnalysis(page, 'forecast-comparison');
-  await page.getByRole('button', { name:'Load synthetic ETS model comparison example' }).click();
+  await loadExample(page, 'Load synthetic ETS model comparison example');
   await expect(page.locator('#fc-ets-model')).toHaveValue('AAA');
   await page.locator('.run-button').click();
   const results=page.locator('.forecast-comparison-results');
@@ -2058,7 +2064,7 @@ test('fixed and automatic ARIMA join rolling-origin comparison with prediction i
   test.setTimeout(90000);
   await page.goto('/');
   await selectAnalysis(page, 'forecast-comparison');
-  await page.getByRole('button', { name:'Load synthetic ARIMA comparison example' }).click();
+  await loadExample(page, 'Load synthetic ARIMA comparison example');
   await expect(page.locator('#fc-arima-p')).toHaveValue('1');
   await expect(page.locator('#fc-arima-nmodels')).toHaveValue('20');
   await page.locator('.run-button').click();
@@ -2083,7 +2089,7 @@ test('fixed and automatic ARIMA use selected external regressors and future regr
   test.setTimeout(180000);
   await page.goto('/');
   await selectAnalysis(page, 'forecast-comparison');
-  await page.getByRole('button', { name:'Load ARIMA external-regressor example' }).click();
+  await loadExample(page, 'Load ARIMA external-regressor example');
   await expect(page.locator('input[type="checkbox"][value="marketing"]')).toBeChecked();
   await expect(page.locator('input[type="checkbox"][value="price"]')).toBeChecked();
   const futureXreg=page.locator('#fc-arima-future-xreg');
@@ -2563,7 +2569,7 @@ test('ETS simulation captures an automatic seed and reproduces intervals on reru
   await page.goto('/rStats-Studio/');
   await searchAnalyses(page, 'exponential smoothing');
   await selectAnalysis(page, 'ets');
-  await page.getByRole('button', { name: 'Load synthetic monthly ETS example' }).click();
+  await loadExample(page, 'Load synthetic monthly ETS example');
   await page.locator('#ets-model').selectOption('AAM');
   await page.locator('#ets-npaths').fill('100');
   await page.locator('.checkbox-field').filter({ hasText: 'Exclude inadmissible model combinations' }).locator('input').uncheck();
@@ -2934,7 +2940,7 @@ test('binary meta-analysis renders rStats.js L’Abbé plot data', async ({ page
   await searchAnalyses(page, 'meta-analysis');
   await selectAnalysis(page, 'meta');
   await page.locator('#meta-input-mode').selectOption('binary');
-  await page.locator('#meta-binary-load-example').click();
+  await loadExample(page, 'Load binary meta-analysis example');
   await expect(page.locator('#meta-input-mode')).toHaveValue('binary');
   await page.locator('#meta-binary-flip').check();
   await page.locator('#meta-binary-plim').fill('[1, 4]');

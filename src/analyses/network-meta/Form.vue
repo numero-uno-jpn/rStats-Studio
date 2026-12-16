@@ -3,7 +3,7 @@ import { inject } from 'vue';
 
 // Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  dataset, loadNetworkMetaExample, metaEffectVariable, metaSeVariable, metaStudyVariable, networkConfidence, networkExponentiate, networkReferenceGroup, networkSmallValues, networkTreatment1Variable, networkTreatment2Variable, networkTreatments, numericColumnVariables, t,
+  dataset, metaEffectVariable, metaSeVariable, metaStudyVariable, networkConfidence, networkExponentiate, networkReferenceGroup, networkSmallValues, networkTreatment1Variable, networkTreatment2Variable, networkTreatments, numericColumnVariables, t,
 } = inject('analysisContext');
 </script>
 
@@ -18,5 +18,4 @@ const {
     <div class="form-field"><label for="network-ranking-direction">{{ t('networkRankingDirection') }}</label><select id="network-ranking-direction" v-model="networkSmallValues"><option value="desirable">{{ t('networkLowerDesirable') }}</option><option value="undesirable">{{ t('networkHigherDesirable') }}</option></select></div>
     <label class="checkbox-field"><input v-model="networkExponentiate" type="checkbox"> {{ t('networkExponentiate') }}</label>
     <p class="form-hint">{{ t('networkMissingHint') }}</p>
-    <button type="button" class="secondary-button" @click="loadNetworkMetaExample">{{ t('networkLoadExample') }}</button>
 </template>

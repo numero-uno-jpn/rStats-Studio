@@ -3,7 +3,7 @@ import { inject } from 'vue';
 
 // Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  loadMetaRegressionExample, metaEffectVariable, metaModeratorVariable, metaRandomCiMethod, metaRegExponentiate, metaSeVariable, metaTauMethod, numericColumnVariables, t,
+  metaEffectVariable, metaModeratorVariable, metaRandomCiMethod, metaRegExponentiate, metaSeVariable, metaTauMethod, numericColumnVariables, t,
 } = inject('analysisContext');
 </script>
 
@@ -15,5 +15,4 @@ const {
     <div class="form-field"><label for="meta-reg-ci-method">{{ t('randomCiMethod') }}</label><select id="meta-reg-ci-method" v-model="metaRandomCiMethod"><option value="classic">{{ t('metaClassic') }}</option><option value="HK">{{ t('metaHartungKnapp') }}</option></select></div>
     <label class="checkbox-field"><input v-model="metaRegExponentiate" type="checkbox"> {{ t('metaRegExponentiate') }}</label>
     <p class="form-hint">{{ t('metaRegressionHint') }}</p>
-    <button type="button" class="secondary-button" @click="loadMetaRegressionExample">{{ t('metaRegressionLoadExample') }}</button>
 </template>

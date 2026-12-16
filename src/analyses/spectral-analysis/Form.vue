@@ -3,7 +3,7 @@ import { inject } from 'vue';
 
 // Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  loadSpectrumExample, numericColumnVariables, spectrumArMethod, spectrumArOrder, spectrumCpgramEnabled, spectrumDemean, spectrumDetrend, spectrumFast, spectrumFrequency, spectrumKernelCoefficients, spectrumKernelM, spectrumKernelR, spectrumKernelType, spectrumLogY, spectrumMethod, spectrumNFreq, spectrumNaAction, spectrumPad, spectrumSeriesVariables, spectrumSmoothingMode, spectrumSpans, spectrumTaper, t,
+  numericColumnVariables, spectrumArMethod, spectrumArOrder, spectrumCpgramEnabled, spectrumDemean, spectrumDetrend, spectrumFast, spectrumFrequency, spectrumKernelCoefficients, spectrumKernelM, spectrumKernelR, spectrumKernelType, spectrumLogY, spectrumMethod, spectrumNFreq, spectrumNaAction, spectrumPad, spectrumSeriesVariables, spectrumSmoothingMode, spectrumSpans, spectrumTaper, t,
 } = inject('analysisContext');
 </script>
 
@@ -43,5 +43,4 @@ const {
     <label class="checkbox-field"><input v-model="spectrumCpgramEnabled" type="checkbox"> {{ t('spectrumCpgram') }}</label>
     <label class="checkbox-field"><input v-model="spectrumLogY" type="checkbox"> {{ t('spectrumLogY') }}</label>
     <p class="form-hint">{{ t('spectrumHint') }}</p>
-    <button type="button" class="secondary-button" @click="loadSpectrumExample">{{ t('spectrumExample') }}</button>
 </template>

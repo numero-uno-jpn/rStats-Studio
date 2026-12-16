@@ -4,7 +4,7 @@ import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue'
 
 // Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  dataset, etsAdditiveOnly, etsAllowMultiplicativeTrend, etsAlpha, etsBeta, etsDamped, etsForecastBiasAdj, etsFrequency, etsGamma, etsHorizon, etsIc, etsLambda, etsLevel, etsModel, etsModelChoices, etsNmse, etsNpaths, etsOptCrit, etsOrderVariable, etsPhi, etsRestrict, etsSeed, etsValueVariable, loadEtsExample, locale, numericColumnVariables, t,
+  dataset, etsAdditiveOnly, etsAllowMultiplicativeTrend, etsAlpha, etsBeta, etsDamped, etsForecastBiasAdj, etsFrequency, etsGamma, etsHorizon, etsIc, etsLambda, etsLevel, etsModel, etsModelChoices, etsNmse, etsNpaths, etsOptCrit, etsOrderVariable, etsPhi, etsRestrict, etsSeed, etsValueVariable, locale, numericColumnVariables, t,
 } = inject('analysisContext');
 </script>
 
@@ -33,5 +33,4 @@ const {
     <div class="form-field"><label for="ets-seed">{{ t('etsRandomSeed') }}</label><input id="ets-seed" v-model="etsSeed" type="number" step="1" min="-2147483647" max="2147483647" :placeholder="t('etsOptional')"></div>
     <label class="checkbox-field"><input v-model="etsForecastBiasAdj" type="checkbox"> {{ t('etsForecastBiasAdj') }}</label>
     <p class="form-hint">{{ t('etsHint') }}</p>
-    <button type="button" class="secondary-button" @click="loadEtsExample">{{ t('etsLoadExample') }}</button>
 </template>

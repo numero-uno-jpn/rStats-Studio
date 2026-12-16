@@ -4,7 +4,7 @@ import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue'
 
 // Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  dataset, decompFrequency, decompInner, decompLDegree, decompLJump, decompLWindow, decompMethod, decompOrderVariable, decompOuter, decompRobust, decompSDegree, decompSJump, decompSWindow, decompTDegree, decompTJump, decompTWindow, decompValueVariable, loadDecompositionExample, locale, numericColumnVariables, t,
+  dataset, decompFrequency, decompInner, decompLDegree, decompLJump, decompLWindow, decompMethod, decompOrderVariable, decompOuter, decompRobust, decompSDegree, decompSJump, decompSWindow, decompTDegree, decompTJump, decompTWindow, decompValueVariable, locale, numericColumnVariables, t,
 } = inject('analysisContext');
 </script>
 
@@ -30,5 +30,4 @@ const {
       </div>
     </template>
     <p class="form-hint">{{ t('decompHint') }}</p>
-    <button type="button" class="secondary-button" @click="loadDecompositionExample">{{ t('decompLoadExample') }}</button>
 </template>

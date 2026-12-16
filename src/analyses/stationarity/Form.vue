@@ -4,7 +4,7 @@ import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue'
 
 // Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  dataset, loadStationarityExample, locale, numericColumnVariables, stationAlpha, stationDMax, stationDSeasonalMax, stationDSeasonalTest, stationDTest, stationDType, stationFrequency, stationOrderVariable, stationValueVariable, t,
+  dataset, locale, numericColumnVariables, stationAlpha, stationDMax, stationDSeasonalMax, stationDSeasonalTest, stationDTest, stationDType, stationFrequency, stationOrderVariable, stationValueVariable, t,
 } = inject('analysisContext');
 </script>
 
@@ -21,5 +21,4 @@ const {
       <div class="form-field"><label for="station-max-seasonal-d">{{ t('stationMaxSeasonalD') }}</label><input id="station-max-seasonal-d" v-model.number="stationDSeasonalMax" type="number" min="0" step="1"></div>
     </template>
     <p class="form-hint">{{ t('stationHint') }}</p>
-    <button type="button" class="secondary-button" @click="loadStationarityExample">{{ t('stationLoadExample') }}</button>
 </template>

@@ -25,8 +25,11 @@ src/
     AnalysisResultsPanels.vue  結果エリア全体 (rStats.js の出力と各分析の結果パネル)
     AnalysisPicker.vue    分析を選ぶ分類別パネル (検索、キーボード操作)
     NotebookRail.vue      折りたたんだ Notebook の細いバー
+    AnalysisPresetButton.vue  設定の見出しの「例を読み込む」(その分析の例のメニュー)
+    SampleDataDialog.vue  データのメニュー「サンプルデータを開く…」(rStats.js のサンプルの一覧、ライセンスと出典)
   services/               rStats.js の読み込み、入出力、依存関係、Notebook のデータ操作など
   data/                   サンプルデータ、検証、CSV、分析カタログ、API カタログ
+    analysis-presets.js   分析ごとの例 (データ + 設定値)。下の「サンプルデータと例」
   styles/
     theme.css             4 つのテーマの色 (変数)。デジタル庁の基準のコントラストを単体テストで確認
     app.css               Tailwind CSS の入口。テーマの色の名前 (bg-surface など) と部品のクラス (.ui-*)
@@ -52,7 +55,7 @@ e2e/                      Playwright のテスト
 | `useDataImport` | 読み込み待ちのデータ、読み込み設定 | rStats.js `/io` でのファイル読み込み、プレビュー、確定と取り消し |
 | `useColumnSummary` | 選択中の列の要約、正規性、度数、選択範囲 | 要約の再計算 |
 | `useProjectFiles` | レポートの下書き、行名を書き出すかどうか | ローカル保存と復元、プロジェクトファイルの書き出しと読み込み、CSV/TSV の書き出し |
-| `useExampleLoaders` | (なし) | サンプルデータの読み込みと、それに合わせた設定 |
+| `useAnalysisPresets` | サンプルデータのダイアログの開閉、読み込み中 | rStats.js のサンプルを開く (`openSampleDataset`)、分析の例を当てはめる (`loadPreset`) |
 | `useUndoHistory` | アプリ全体の Undo/Redo の時系列 (モジュール単位で 1 つ) | 領域 (データ、Notebook) ごとの戻し方の登録 (`registerUndoDomain`)、操作の記録、Undo/Redo、プロジェクト読み込み時の入れ替え |
 | `useNotifications` | トーストと確認ダイアログ (モジュール単位で 1 つ) | `notify` (同じ文言はまとめる)、`confirmDialog` |
 | `useTheme` | 表示テーマ (`rStatsStudioTheme`) | テーマの適用。「OS に合わせる」は OS のダークモードに追従 |
@@ -62,6 +65,14 @@ e2e/                      Playwright のテスト
 - `dataset` (作業中のデータ) は、データ編集、Notebook、インポート、プロジェクトのすべてが使う中心の状態なので、App.vue が持ち、各単位に渡します。
 - データ編集から Notebook への依存は一方向です。データを変えると `markBlocksStale` (データを書き換える前) と `scheduleRecalculation` (書き換えた後) を呼び、影響を受けるブロックに古い印を付けて再計算を予約します。
 - composable の戻り値は `const` なので、呼び出し順に意味があります。依存先の定義より後ろ、かつセットアップ中にその状態を読むコード (watch など) より前で呼びます。
+
+## サンプルデータと例
+
+- rStats.js のサンプルデータは Studio に同梱せず、選んだときだけ `https://numero-uno-jpn.github.io/rStats.js/datasets/` から取得する (`services/sample-datasets.js`)。`catalog.json` で一覧・行数・ライセンス・出典を得て、`data.csv` をインポートと同じ `readDataFile` で読む。読んだデータの `importMetadata.sampleDataset` に出典とライセンスを残す。取得したものはセッション中メモリに置く
+- 読み込む前にライセンスと出典を見せる: データのメニューからはダイアログ (`SampleDataDialog.vue`)、分析の例からは確認ダイアログ
+- 分析の例 (`data/analysis-presets.js`) は「データ (rStats.js のサンプル、または `data/sample.js` で生成する Studio の例) + 設定値」。設定値のキーは `useAnalysisOptions` の ref 名。列は名前で書き、読み込んだときに列 ID に解決する。0/1 の列を群として使うときなどは `columns` で尺度を上書きする。v1, v2… を使う式 (Cox、GLM) は `after` で組み立て直す
+- 列名は rStats.js の `readCsv` を通した後の名前で書く (R の `check.names` により `sepal length` は `sepal.length` になる)。単体テストは `tests/fixtures/sample-datasets/` の写しを同じ読み込みにかけて、例が指す列の実在を確かめる
+- 読み込みは `commitDatasetChange` を通すので変更履歴に残り、Ctrl+Z で戻せる。読み込み中は実行ボタンを止める (読み込みが結果を空にするため)
 
 ## データの定義
 

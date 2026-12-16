@@ -879,3 +879,5 @@ details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
   .report-preview{min-height:0;border-top:0;border-left:1px solid var(--theme-border)}
   .report-preview-frame{min-height:0}
 }
+/* Settings heading with "Load example" (AnalysisPresetButton.vue) on the right. */
+.options-card>.card-title{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 12px}

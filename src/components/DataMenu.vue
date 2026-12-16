@@ -5,7 +5,7 @@
 // move, Home/End jump, Esc closes and returns to the button, Tab closes.
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
-import { dataMenuMessages } from '../i18n/app-copy.js';
+import { dataMenuMessages, sampleDataMessages } from '../i18n/app-copy.js';
 
 const props = defineProps({
   locale: { type: String, default: 'en' },
@@ -36,6 +36,7 @@ const groups = computed(() => [
   { label: copy.value.files, items: [
     { id: 'import-data', label: props.t('importData') },
     { id: 'import-project', label: props.t('importProject') },
+    { id: 'sample-data', label: (sampleDataMessages[props.locale] || sampleDataMessages.en).menuItem },
     { id: 'export-csv', label: props.t('exportCsv') },
     { id: 'export-tsv', label: props.t('exportTsv') },
     { id: 'export-project', label: props.t('exportProject') },

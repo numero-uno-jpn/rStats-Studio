@@ -3031,3 +3031,30 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 7: データの標準形式 (CSV + Table Schema の zip、`fflate`)
 - 8: 文書 (ARCHITECTURE: DataMenu、InfoTip、ワークシートの検索、centre-pane、レポートのプレビュー、整形の方針)
 - push はユーザーの確認後 (未 push 11 件: `42207cb`〜`0357c4d`)
+
+## 2026-12-16 — H: サンプルデータと例 (計画: `~/.claude/plans/cozy-gliding-hollerith.md`)
+
+### 完了 (ローカル、未コミット → コミットはユーザーの確認後)
+- rStats.js のサンプルデータ (`services/sample-datasets.js`): 選んだときだけ `https://numero-uno-jpn.github.io/rStats.js/datasets/` から `catalog.json` と `data.csv` を取得し、インポートと同じ `readDataFile` で読む。`importMetadata.sampleDataset` に出典とライセンスを残す。セッション中はメモリに置く。取得の失敗は理由を入れたトースト (8 言語)
+- データのメニューに「サンプルデータを開く…」(`components/SampleDataDialog.vue`): 一覧 (行数×列数、実データ/合成、ライセンス) と、選んだデータの説明 (`metadata.json`、英語のまま)・ライセンス・出典 (DOI またはリポジトリ)・引用。開くと置き換え (変更履歴に残り Ctrl+Z で戻せる)
+- 分析の例 (`data/analysis-presets.js`、`composables/useAnalysisPresets.js`、`components/AnalysisPresetButton.vue`): 設定の見出しの右に「例を読み込む」。メニューから選ぶと、データを読み込んで設定を当てはめる。rStats.js のサンプルを使う例は、取得の前に確認ダイアログでライセンスを見せる。読み込み中は実行ボタンを止める
+  - 28 分析すべてに 1 つ以上 (計 39。rStats.js のサンプル 19、Studio の例 20)。rStats.js のサンプル: palmer-penguins (記述統計、度数、t 検定、ANOVA、ノンパラ、相関、回帰)、iris (PCA、LDA、管理図)、student-performance (Bland–Altman)、survival-cohort (生存時間、Cox、競合リスク、GLM binomial)、meta-analysis (メタ、出版バイアス、影響分析、累積)。Studio の例は今までの 20 個をそのまま移した
+  - 表示名: Studio の例は今までのボタンの文言 (翻訳キー) をそのまま使う。rStats.js のサンプルは「データ名 — 列名」(計画どおり)。今までの `*LoadExample` のキーは表示名として使い続けるので削除しなかった (計画の「削除」から変更)
+  - `useExampleLoaders.js` と各フォームの例のボタン (20 個) を削除。`applyStationarityToArima` は App.vue へ
+- プライバシーの説明 (ヘッダーの (i)) に「サンプルデータと例は、選んだときだけ rStats.js のサイト (github.io) から取得する」を追加
+- 見つけたこと: rStats.js の `readCsv` は R の `check.names` で列名を直す (`sepal length` → `sepal.length`)。例の列名は読み込んだ後の名前で書く。単体テストは fixtures を同じ読み込みにかけて確かめる
+- テスト
+  - 単体: `tests/analysis-presets.test.js` (全分析に例がある、設定のキーが ref 名、指す列が実在、列の解決と上書き、表示名)、`tests/sample-datasets.test.js` (カタログの検証、取得の失敗、読み込みと出典)。fixtures は `tests/fixtures/sample-datasets/` (5 データの間引きした写しと catalog.json)
+  - E2E: `e2e/presets.spec.js` 8 件 (rStats.js のサイトへの要求は fixtures で差し替え。選ぶまで取得しない、確認と取り消し、t 検定・Cox・メタの実行、Studio の例は取得なし、データのメニューから開く、取得の失敗)。`dashboard.spec.js` の例のボタン 21 か所はメニュー (`loadExample`) に置き換え
+  - npm test 373/373、Playwright 133/133 (ローカル)
+- 実際の rStats.js のサイトで確認 (preview、スクリプト): 39 の例をすべて読み込んで実行し、結果が出ることを確かめた。メニュー、確認ダイアログ、サンプルデータのダイアログ、t 検定・生存時間・GLM・LDA の結果を撮影して目で確認 (en、標準テーマのみ)
+- 気づいた既存の問題 (今回は直していない)
+  - GLM の結果の文章 (Studio 独自の `|` 区切り) で、項名が列名でなく `v3`, `v4` と出る
+  - ARIMA の比較 (自動 ARIMA を含む) の実行中は画面が 30 秒以上反応しない (計算が主スレッドを止める)
+
+### 次
+- ユーザーの確認: 画面 (例のメニュー、サンプルデータのダイアログ) を見てもらう。コミット、push
+- ユーザーの判断待ち: `docs/NOTEBOOK_DATA_CHANGES.ja.md` の 8 章
+- 7: データの標準形式 (CSV + Table Schema の zip、`fflate`)
+- 8: 文書 (ARCHITECTURE: DataMenu、InfoTip、ワークシートの検索、centre-pane、レポートのプレビュー、整形の方針)
+- 狭い画面・ダーク・高コントラストでの例のメニューとダイアログの確認

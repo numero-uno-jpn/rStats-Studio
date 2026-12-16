@@ -3,7 +3,7 @@ import { inject } from 'vue';
 
 // Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  dataset, loadMetaSubgroupExample, metaEffectVariable, metaRandomCiMethod, metaSeVariable, metaSubgroupExponentiate, metaSubgroupTauCommon, metaSubgroupVariable, metaTauMethod, numericColumnVariables, t,
+  dataset, metaEffectVariable, metaRandomCiMethod, metaSeVariable, metaSubgroupExponentiate, metaSubgroupTauCommon, metaSubgroupVariable, metaTauMethod, numericColumnVariables, t,
 } = inject('analysisContext');
 </script>
 
@@ -16,5 +16,4 @@ const {
     <label class="checkbox-field"><input v-model="metaSubgroupTauCommon" type="checkbox"> {{ t('metaSubgroupTauCommon') }}</label>
     <label class="checkbox-field"><input v-model="metaSubgroupExponentiate" type="checkbox"> {{ t('metaRegExponentiate') }}</label>
     <p class="form-hint">{{ t('metaSubgroupHint') }}</p>
-    <button type="button" class="secondary-button" @click="loadMetaSubgroupExample">{{ t('metaSubgroupLoadExample') }}</button>
 </template>

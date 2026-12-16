@@ -3,7 +3,7 @@ import { inject } from 'vue';
 
 // Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  loadPublicationBiasExample, metaBiasExponentiate, metaBiasMaxiter, metaBiasMethod, metaBiasSide, metaBiasTrimfill, metaEffectVariable, metaSeVariable, numericColumnVariables, t,
+  metaBiasExponentiate, metaBiasMaxiter, metaBiasMethod, metaBiasSide, metaBiasTrimfill, metaEffectVariable, metaSeVariable, numericColumnVariables, t,
 } = inject('analysisContext');
 </script>
 
@@ -16,5 +16,4 @@ const {
     <div v-if="metaBiasTrimfill" class="form-field"><label for="meta-bias-maxiter">{{ t('metaBiasMaxiter') }}</label><input id="meta-bias-maxiter" v-model.number="metaBiasMaxiter" type="number" min="1" step="1"></div>
     <label class="checkbox-field"><input v-model="metaBiasExponentiate" type="checkbox"> {{ t('metaRegExponentiate') }}</label>
     <p class="form-hint">{{ t('metaBiasHint') }}</p>
-    <button type="button" class="secondary-button" @click="loadPublicationBiasExample">{{ t('metaBiasLoadExample') }}</button>
 </template>

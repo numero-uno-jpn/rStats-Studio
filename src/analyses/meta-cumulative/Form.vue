@@ -3,7 +3,7 @@ import { inject } from 'vue';
 
 // Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  dataset, loadMetaCumulativeExample, metaCumulativeExponentiate, metaCumulativeOrderVariable, metaCumulativePooled, metaEffectVariable, metaRandomCiMethod, metaSeVariable, metaStudyVariable, metaTauMethod, numericColumnVariables, t,
+  dataset, metaCumulativeExponentiate, metaCumulativeOrderVariable, metaCumulativePooled, metaEffectVariable, metaRandomCiMethod, metaSeVariable, metaStudyVariable, metaTauMethod, numericColumnVariables, t,
 } = inject('analysisContext');
 </script>
 
@@ -17,5 +17,4 @@ const {
     <div class="form-field"><label for="meta-cumulative-ci-method">{{ t('randomCiMethod') }}</label><select id="meta-cumulative-ci-method" v-model="metaRandomCiMethod"><option value="classic">{{ t('metaClassic') }}</option><option value="HK">{{ t('metaHartungKnapp') }}</option></select></div>
     <label class="checkbox-field"><input v-model="metaCumulativeExponentiate" type="checkbox"> {{ t('metaRegExponentiate') }}</label>
     <p class="form-hint">{{ t('metaCumulativeHint') }}</p>
-    <button type="button" class="secondary-button" @click="loadMetaCumulativeExample">{{ t('metaCumulativeLoadExample') }}</button>
 </template>

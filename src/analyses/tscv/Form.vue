@@ -4,7 +4,7 @@ import AnalysisVariablePicker from '../../components/AnalysisVariablePicker.vue'
 
 // Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  dataset, etsModelChoices, loadTscvExample, locale, numericColumnVariables, t, tscvAdditiveOnly, tscvArimaD, tscvArimaMethod, tscvArimaMode, tscvArimaP, tscvArimaQ, tscvArimaSeasonalD, tscvArimaSeasonalP, tscvArimaSeasonalQ, tscvAutoAllowDrift, tscvAutoAllowMean, tscvAutoAlpha, tscvAutoApproximation, tscvAutoIc, tscvAutoMaxD, tscvAutoMaxOrder, tscvAutoMaxP, tscvAutoMaxQ, tscvAutoMaxSeasonalD, tscvAutoMaxSeasonalP, tscvAutoMaxSeasonalQ, tscvAutoNmodels, tscvAutoSeasonalTest, tscvAutoStationary, tscvAutoStepwise, tscvAutoTest, tscvDamped, tscvFamily, tscvFrequency, tscvHorizon, tscvIc, tscvIncludeDrift, tscvIncludeMean, tscvInitialWindow, tscvLambda, tscvModel, tscvOrderVariable, tscvRestrict, tscvValueVariable,
+  dataset, etsModelChoices, locale, numericColumnVariables, t, tscvAdditiveOnly, tscvArimaD, tscvArimaMethod, tscvArimaMode, tscvArimaP, tscvArimaQ, tscvArimaSeasonalD, tscvArimaSeasonalP, tscvArimaSeasonalQ, tscvAutoAllowDrift, tscvAutoAllowMean, tscvAutoAlpha, tscvAutoApproximation, tscvAutoIc, tscvAutoMaxD, tscvAutoMaxOrder, tscvAutoMaxP, tscvAutoMaxQ, tscvAutoMaxSeasonalD, tscvAutoMaxSeasonalP, tscvAutoMaxSeasonalQ, tscvAutoNmodels, tscvAutoSeasonalTest, tscvAutoStationary, tscvAutoStepwise, tscvAutoTest, tscvDamped, tscvFamily, tscvFrequency, tscvHorizon, tscvIc, tscvIncludeDrift, tscvIncludeMean, tscvInitialWindow, tscvLambda, tscvModel, tscvOrderVariable, tscvRestrict, tscvValueVariable,
 } = inject('analysisContext');
 </script>
 
@@ -61,5 +61,4 @@ const {
     </template>
     <div class="form-field"><label for="tscv-lambda">{{ t('etsBoxCoxLambda') }}</label><input id="tscv-lambda" v-model="tscvLambda" type="text" :placeholder="t('tscvLambdaPlaceholder')"></div>
     <p class="form-hint">{{ t('tscvHint') }}</p>
-    <button type="button" class="secondary-button" @click="loadTscvExample">{{ t('tscvLoadExample') }}</button>
 </template>

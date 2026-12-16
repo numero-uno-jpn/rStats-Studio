@@ -3,7 +3,7 @@ import { inject } from 'vue';
 
 // Settings form moved unchanged from App.vue; values come from App's analysisContext.
 const {
-  dataset, loadBinaryMetaExample, loadMetaExample, metaBinaryAdd, metaBinaryAdvancedOptionsJson, metaBinaryAiVariable, metaBinaryBiVariable, metaBinaryCiVariable, metaBinaryCorrect, metaBinaryDiVariable, metaBinaryDrop00, metaBinaryFlip, metaBinaryLevel, metaBinaryMeasure, metaBinaryMethod, metaBinaryN1Variable, metaBinaryN2Variable, metaBinaryPlim, metaBinaryT1Variable, metaBinaryT2Variable, metaBinaryTo, metaBinaryUseGroupSizes, metaBinaryX1Variable, metaBinaryX2Variable, metaConfidence, metaEffectVariable, metaExponentiate, metaInputMode, metaPrediction, metaRandomCiMethod, metaSeVariable, metaStudyVariable, metaTauCiMethod, metaTauMethod, numericColumnVariables, t,
+  dataset, metaBinaryAdd, metaBinaryAdvancedOptionsJson, metaBinaryAiVariable, metaBinaryBiVariable, metaBinaryCiVariable, metaBinaryCorrect, metaBinaryDiVariable, metaBinaryDrop00, metaBinaryFlip, metaBinaryLevel, metaBinaryMeasure, metaBinaryMethod, metaBinaryN1Variable, metaBinaryN2Variable, metaBinaryPlim, metaBinaryT1Variable, metaBinaryT2Variable, metaBinaryTo, metaBinaryUseGroupSizes, metaBinaryX1Variable, metaBinaryX2Variable, metaConfidence, metaEffectVariable, metaExponentiate, metaInputMode, metaPrediction, metaRandomCiMethod, metaSeVariable, metaStudyVariable, metaTauCiMethod, metaTauMethod, numericColumnVariables, t,
 } = inject('analysisContext');
 </script>
 
@@ -20,7 +20,6 @@ const {
     <label class="checkbox-field"><input v-model="metaExponentiate" type="checkbox"> {{ t('metaExponentiate') }}</label>
     <label class="checkbox-field"><input v-model="metaPrediction" type="checkbox"> {{ t('metaPredictionInterval') }}</label>
     <p class="form-hint">{{ t('metaMissingHint') }}</p>
-    <button type="button" class="secondary-button" @click="loadMetaExample">{{ t('metaLoadExample') }}</button>
     </template>
     <template v-else>
       <div class="form-field"><label for="meta-binary-method">{{ t('metaBinaryMethod') }}</label><select id="meta-binary-method" v-model="metaBinaryMethod"><option value="MH">{{ t('metaBinaryMethodMH') }}</option><option value="Peto">{{ t('metaBinaryMethodPeto') }}</option></select></div>
@@ -56,6 +55,5 @@ const {
       <div class="form-field"><label for="meta-binary-plim">{{ t('metaBinaryPlim') }}</label><input id="meta-binary-plim" v-model="metaBinaryPlim" type="text" placeholder="[0.5, 3.5]"></div>
       <div class="form-field"><label for="meta-binary-options">{{ t('metaBinaryAdvancedOptions') }}</label><textarea id="meta-binary-options" v-model="metaBinaryAdvancedOptionsJson" rows="2" spellcheck="false"></textarea></div>
       <p class="form-hint">{{ t('metaBinaryHint') }}</p>
-      <button id="meta-binary-load-example" type="button" class="secondary-button" @click="loadBinaryMetaExample">{{ t('metaBinaryLoadExample') }}</button>
     </template>
 </template>

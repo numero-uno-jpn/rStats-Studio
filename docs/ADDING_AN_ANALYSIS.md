@@ -80,6 +80,7 @@ const { chisqRowVariable, categoricalVariables, dataset, locale, t } = inject('a
 | `src/i18n/messages.js` | 分析名 (キーは分析 ID) とフォームの文言を 8 言語で |
 | `src/data/analysis-help.js` | 分析の説明を 8 言語で |
 | `src/services/analysis-dependencies.js` | `knownSections` に、どの列に依存するかを返す関数。登録しない場合はデータ全体に依存する扱いになり、どの列を変えても再計算される |
+| `src/data/analysis-presets.js` | 例を 1 つ以上 (必須。`tests/analysis-presets.test.js` が確認する)。rStats.js のサンプルデータ (`data: { sample: '<id>' }`) で合うものがあればそれを使い、なければ `data/sample.js` に生成関数を足して `data: { builtin: '<key>' }`。設定値は ref 名で書き、列は `{ column: '列名' }` |
 
 実行ボタンは、登録表 (`registry.js`) に載っている分析で自動的に有効になります。
 
