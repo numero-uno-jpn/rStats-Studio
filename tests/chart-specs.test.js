@@ -13,6 +13,7 @@ import { ldaScoresSpec } from '../src/charts/lda.js';
 import { linearRegressionCalibrationSpec, linearRegressionCoefficientsSpec } from '../src/charts/linear-regression.js';
 import { mdsConfigurationSpec } from '../src/charts/mds.js';
 import { metaAnalysisForestSpec, metaAnalysisFunnelSpec } from '../src/charts/meta-analysis.js';
+import { multivariateClusterSpec, multivariateKmeansSpec, multivariatePcaSpec, multivariateSilhouetteSpec } from '../src/charts/multivariate.js';
 
 // A stand-in for Observable Plot: each mark records its name, data and options.
 const Plot = new Proxy({}, { get: (_, name) => (data, options) => ({ mark: name, data, options }) });
@@ -83,7 +84,20 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
       region: [{ xmin: -1, xmax: 1, y: 0 }], reference: 0, points: [{ x: 0.2, y: 0.1 }], labels: { x: 'Effect', y: 'SE', study: 'Study' },
     }),
   ];
-  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm, labbe, lda, ...linearRegression, mds, ...metaAnalysis]) {
+  const multivariate = [
+    multivariatePcaSpec(Plot, context, {
+      observations: [{ x: 1, y: 0.5, index: 1 }], variables: [{ x: 0.5, y: 0.2, variable: 'v1', group: 'Variables' }],
+      labels: { x: 'PC1', y: 'PC2', observations: 'Observations', variables: 'Variables' },
+    }),
+    multivariateKmeansSpec(Plot, context, {
+      observations: [{ x: 1, y: 1, cluster: '1', titleLabel: 'Row 1 · Cluster 1' }],
+      centers: [{ x: 1, y: 1, cluster: '1', titleLabel: 'Cluster 1 center', mark: 'C1' }],
+      labels: { x: 'x', y: 'y', cluster: 'Cluster' },
+    }),
+    multivariateClusterSpec(Plot, context, { segments: [{ x1: 0, y1: 0, x2: 1, y2: 1 }], leaves: [{ x: 1, y: 0, label: 'A' }], labels: { observations: 'Observations', height: 'Height' } }),
+    multivariateSilhouetteSpec(Plot, context, { widths: [{ observation: 1, width: 0.3, cluster: '1', titleLabel: 'Observations 1: 0.300' }], labels: { observations: 'Observations', silhouette: 'Silhouette width' } }),
+  ];
+  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm, labbe, lda, ...linearRegression, mds, ...metaAnalysis, ...multivariate]) {
     assert.equal(hasFixedColour(spec), false);
     assert.equal(spec.color?.range, undefined, 'the series colours come from the theme');
   }

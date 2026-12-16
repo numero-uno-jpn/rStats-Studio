@@ -1,14 +1,12 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed } from 'vue';
+import PlotChart from './PlotChart.vue';
+import { multivariateClusterSpec, multivariateKmeansSpec, multivariatePcaSpec, multivariateSilhouetteSpec } from '../charts/multivariate.js';
 
 const props = defineProps({
   result: { type: Object, required: true },
   locale: { type: String, default: 'en' },
 });
-const host = ref(null);
-const silhouetteHost = ref(null);
-let plotModule = null;
-let version = 0;
 
 function labels() {
   const map = {
@@ -24,116 +22,97 @@ function labels() {
   return map[props.locale] || map.en;
 }
 
-async function render() {
-  const current = ++version;
-  if (!host.value) return;
-  try {
-    if (!plotModule) plotModule = await import('@observablehq/plot');
-    if (current !== version || !host.value) return;
-    const Plot = plotModule;
-    const data = props.result.plotData;
-    const width = Math.max(280, host.value.clientWidth || 640);
-    let chart;
-    if (props.result.kind === 'multivariate-pca') {
-      const observations = data.layers.observations;
-      const variables = data.layers.variables;
-      chart = Plot.plot({
-        width,
-        height: 430,
-        marginLeft: 58,
-        marginBottom: 48,
-        x: { label: data.meta.xLabel, grid: true },
-        y: { label: data.meta.yLabel, grid: true },
-        marks: [
-          Plot.ruleX([0], { strokeOpacity: 0.35 }),
-          Plot.ruleY([0], { strokeOpacity: 0.35 }),
-          Plot.dot(observations, { x: 'x', y: 'y', r: 3.2, fill: '#2563eb', fillOpacity: 0.68, title: d => labels().observations + ' ' + d.index }),
-          Plot.link(variables, { x1: 0, y1: 0, x2: 'x', y2: 'y', stroke: '#dc6b22', strokeWidth: 1.8 }),
-          Plot.text(variables, { x: 'x', y: 'y', text: 'variable', dy: -8, fill: '#b45309', fontSize: 11 }),
-        ],
-      });
-    } else if (props.result.kind === 'multivariate-kmeans') {
-      const observations = data.layers.observations.map((row) => ({ ...row, cluster: String(row.cluster) }));
-      const centers = data.layers.centers.map((row) => ({ ...row, cluster: String(row.cluster) }));
-      chart = Plot.plot({
-        width,
-        height: 430,
-        marginLeft: 58,
-        marginBottom: 48,
-        color: { legend: true, label: labels().cluster },
-        x: { label: data.meta.xLabel, grid: true },
-        y: { label: data.meta.yLabel, grid: true },
-        marks: [
-          Plot.dot(observations, { x: 'x', y: 'y', fill: 'cluster', r: 3.5, fillOpacity: 0.72, title: d => d.label + ' · ' + labels().cluster + ' ' + d.cluster }),
-          Plot.dot(centers, { x: 'x', y: 'y', symbol: 'cross', stroke: '#111827', strokeWidth: 2.2, r: 8, title: d => labels().cluster + ' ' + d.cluster + ' center' }),
-          Plot.text(centers, { x: 'x', y: 'y', text: d => 'C' + d.cluster, dx: 9, dy: -8, fill: '#111827', fontWeight: 'bold' }),
-        ],
-      });
-    } else {
-      chart = Plot.plot({
-        width,
-        height: Math.max(360, Math.min(640, data.layers.leaves.length * 24 + 100)),
-        marginLeft: 52,
-        marginBottom: 105,
-        x: { label: labels().observations, tickFormat: () => '', tickSize: 0 },
-        y: { label: labels().height, grid: true },
-        marks: [
-          Plot.link(data.layers.segments, { x1: 'x1', y1: 'y1', x2: 'x2', y2: 'y2', stroke: '#2563eb', strokeWidth: 1.5 }),
-          Plot.text(data.layers.leaves, { x: 'x', y: 'y', text: 'label', rotate: -55, textAnchor: 'end', dy: 8, fontSize: 10 }),
-        ],
-      });
-    }
-    if (current !== version || !host.value) {
-      chart.remove();
-      return;
-    }
-    host.value.replaceChildren(chart);
-    if (['multivariate-cluster', 'multivariate-kmeans'].includes(props.result.kind) && props.result.silhouette && silhouetteHost.value) {
-      const silhouette = props.result.silhouette;
-      const widths = silhouette.silWidth.map((width, index) => ({
-        observation: index + 1,
-        width,
-        cluster: silhouette.cluster[index],
-      }));
-      const silhouetteChart = Plot.plot({
-        width,
-        height: 260,
-        marginLeft: 58,
-        marginBottom: 48,
-        x: { label: labels().observations },
-        y: { label: labels().silhouette, domain: [-1, 1], grid: true },
-        marks: [
-          Plot.ruleY([0], { strokeOpacity: 0.55 }),
-          Plot.barY(widths, { x: 'observation', y: 'width', fill: 'cluster', title: d => labels().observations + ' ' + d.observation + ': ' + d.width.toFixed(3) }),
-        ],
-      });
-      silhouetteHost.value.replaceChildren(silhouetteChart);
-    } else if (silhouetteHost.value) {
-      silhouetteHost.value.replaceChildren();
-    }
-  } catch (error) {
-    if (current === version && host.value) host.value.textContent = error.message;
-  }
-}
-
-watch(() => [props.result, props.locale], render, { flush: 'post' });
-onMounted(render);
-onBeforeUnmount(() => {
-  version += 1;
-  host.value?.replaceChildren();
+const isCluster = computed(() => ['multivariate-cluster', 'multivariate-kmeans'].includes(props.result.kind));
+const chartHeight = computed(() => {
+  const data = props.result.plotData;
+  if (props.result.kind === 'multivariate-cluster') return Math.max(360, Math.min(640, data.layers.leaves.length * 24 + 100));
+  return 430;
 });
+const chartSpec = computed(() => {
+  const data = props.result.plotData;
+  if (props.result.kind === 'multivariate-pca') {
+    const observations = data.layers.observations;
+    const variables = data.layers.variables.map((row) => ({ ...row, group: labels().variables }));
+    const chartData = { observations, variables, labels: { x: data.meta.xLabel, y: data.meta.yLabel, observations: labels().observations, variables: labels().variables } };
+    return (Plot, context) => multivariatePcaSpec(Plot, context, chartData);
+  }
+  if (props.result.kind === 'multivariate-kmeans') {
+    const observations = data.layers.observations.map((row) => ({ ...row, cluster: String(row.cluster), titleLabel: row.label + ' · ' + labels().cluster + ' ' + row.cluster }));
+    const centers = data.layers.centers.map((row) => ({ ...row, cluster: String(row.cluster), titleLabel: labels().cluster + ' ' + row.cluster + ' center', mark: 'C' + row.cluster }));
+    const chartData = { observations, centers, labels: { x: data.meta.xLabel, y: data.meta.yLabel, cluster: labels().cluster } };
+    return (Plot, context) => multivariateKmeansSpec(Plot, context, chartData);
+  }
+  const chartData = { segments: data.layers.segments, leaves: data.layers.leaves, labels: { observations: labels().observations, height: labels().height } };
+  return (Plot, context) => multivariateClusterSpec(Plot, context, chartData);
+});
+const chartTable = computed(() => {
+  const data = props.result.plotData;
+  if (props.result.kind === 'multivariate-pca') {
+    return {
+      columns: [
+        { key: 'kind', label: labels().plot },
+        { key: 'x', label: data.meta.xLabel },
+        { key: 'y', label: data.meta.yLabel },
+      ],
+      rows: [
+        ...data.layers.observations.map((row) => ({ kind: labels().observations + ' ' + row.index, x: row.x, y: row.y })),
+        ...data.layers.variables.map((row) => ({ kind: row.variable, x: row.x, y: row.y })),
+      ],
+    };
+  }
+  if (props.result.kind === 'multivariate-kmeans') {
+    return {
+      columns: [
+        { key: 'label', label: labels().observations },
+        { key: 'cluster', label: labels().cluster },
+        { key: 'x', label: data.meta.xLabel },
+        { key: 'y', label: data.meta.yLabel },
+      ],
+      rows: data.layers.observations,
+    };
+  }
+  return {
+    columns: [
+      { key: 'label', label: labels().observations },
+      { key: 'y', label: labels().height },
+    ],
+    rows: data.layers.leaves,
+  };
+});
+const silhouetteWidths = computed(() => {
+  const silhouette = props.result.silhouette;
+  if (!silhouette) return [];
+  return silhouette.silWidth.map((width, index) => ({
+    observation: index + 1,
+    width,
+    cluster: silhouette.cluster[index],
+    titleLabel: labels().observations + ' ' + (index + 1) + ': ' + width.toFixed(3),
+  }));
+});
+const silhouetteChartSpec = computed(() => {
+  const data = { widths: silhouetteWidths.value, labels: { observations: labels().observations, silhouette: labels().silhouette } };
+  return (Plot, context) => multivariateSilhouetteSpec(Plot, context, data);
+});
+const silhouetteChartTable = computed(() => ({
+  columns: [
+    { key: 'observation', label: labels().observations },
+    { key: 'cluster', label: labels().cluster },
+    { key: 'width', label: labels().silhouette },
+  ],
+  rows: silhouetteWidths.value,
+}));
 </script>
 
 <template>
   <section class="multivariate-plot-panel"  :aria-label="labels().plot">
-    <div ref="host" class="multivariate-plot"></div>
-    <div v-if="['multivariate-cluster', 'multivariate-kmeans'].includes(result.kind) && result.silhouette" class="multivariate-silhouette-panel">
+    <PlotChart :spec="chartSpec" :title="labels().plot" :table="chartTable" :locale="locale" :height="chartHeight" host-class="multivariate-plot" filename="multivariate-plot" />
+    <div v-if="isCluster && result.silhouette" class="multivariate-silhouette-panel">
       <h3>{{ labels().silhouetteSummary }}</h3>
       <p>{{ labels().silhouette }} · {{ result.silhouette.avgWidth.toLocaleString(locale, { maximumFractionDigits: 4 }) }}</p>
-      <div ref="silhouetteHost" class="multivariate-plot multivariate-silhouette-plot"></div>
+      <PlotChart :spec="silhouetteChartSpec" :title="labels().silhouetteSummary" :table="silhouetteChartTable" :locale="locale" :height="260" host-class="multivariate-plot multivariate-silhouette-plot" filename="multivariate-silhouette" />
     </div>
-    <p v-else-if="['multivariate-cluster', 'multivariate-kmeans'].includes(result.kind)" class="field-hint">{{ labels().silhouetteUnavailable }}</p>
-    <table v-if="['multivariate-cluster', 'multivariate-kmeans'].includes(result.kind)" class="distribution-fit-table multivariate-cluster-table">
+    <p v-else-if="isCluster" class="field-hint">{{ labels().silhouetteUnavailable }}</p>
+    <table v-if="isCluster" class="distribution-fit-table multivariate-cluster-table">
       <thead><tr><th>{{ labels().observations }}</th><th>{{ labels().cluster }}</th></tr></thead>
       <tbody>
         <tr v-for="(cluster, index) in result.clusterLabels" :key="index">
