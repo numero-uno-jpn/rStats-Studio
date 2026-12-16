@@ -26,6 +26,18 @@ async function dataMenu(page, name) {
   await page.getByRole('menu', { name: 'Data menu' }).getByRole('menuitem', { name, exact: true }).click();
 }
 
+// The Work menu (Research Notebook pane) holds Resume, Save in this browser, Export/Open project file.
+async function workMenu(page, name) {
+  await page.getByRole('button', { name: 'Work menu' }).click();
+  await page.getByRole('menu', { name: 'Work menu' }).getByRole('menuitem', { name, exact: true }).click();
+}
+
+// Saves the current work in this browser (IndexedDB) and waits for it to be confirmed.
+async function saveInBrowser(page) {
+  await workMenu(page, 'Save in this browser');
+  await expect(page.locator('.work-menu-status')).toContainText(/Saved/);
+}
+
 // "Load example" above the analysis settings: a menu of the analysis's examples.
 async function loadExample(page, name) {
   await page.getByRole('button', { name: 'Load example' }).click();
@@ -179,6 +191,7 @@ test('Notebook report builder saves and reopens an independent report draft', as
   await dialog.locator('.report-builder-header').getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toBeHidden();
   await expect(notebook.locator('.notebook-report-button')).toBeFocused();
+  await saveInBrowser(page);
   await page.reload();
   await selectAnalysis(page, 'descriptives');
   const restoredNotebook = page.locator('.notebook-inspector');
@@ -356,8 +369,8 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
     const host = document.querySelector('.worksheet-host');
     return !!host && host.textContent.includes('score');
   });
-  await dataMenu(page, 'Save locally');
-  const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
+  await saveInBrowser(page);
+  const project = await page.evaluate(() => window.__rStatsStudioTest.project());
   expect(project.dataset.importMetadata.options.delimited.sep).toBe(';');
   expect(project.dataset.importMetadata.options.delimited.rowNames).toBe(1);
   expect(project.dataset.rows.map((row) => row.__sourceRowName)).toEqual(['case-A','case-B','case-C','case-D','case-E','case-F']);
@@ -409,8 +422,8 @@ test('XLSX fixture preserves date metadata and exposes numeric date reader mode'
   await dialog.getByRole('button', { name: 'Apply settings and refresh preview' }).click();
   await dialog.getByRole('button', { name: 'Import data' }).click();
   await expect(dialog).toBeHidden();
-  await dataMenu(page, 'Save locally');
-  const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
+  await saveInBrowser(page);
+  const project = await page.evaluate(() => window.__rStatsStudioTest.project());
   const dateVariable = project.dataset.variables.find((variable) => variable.name === 'visit_date');
   expect(dateVariable).toBeTruthy();
   expect(['number', 'integer']).toContain(dateVariable.type);
@@ -433,8 +446,8 @@ test('ISO date cells are localized for display while the stored data stays uncha
 
   const worksheet = page.locator('.worksheet-host');
   await expect(worksheet).toContainText('Jan 2, 2024');
-  await dataMenu(page, 'Save locally');
-  const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
+  await saveInBrowser(page);
+  const project = await page.evaluate(() => window.__rStatsStudioTest.project());
   const dateVariable = project.dataset.variables.find((variable) => variable.name === 'visit_date');
   expect(['date', 'datetime']).toContain(dateVariable.source.type);
   expect(project.dataset.rows[0].visit_date).toBe('2024-01-02T00:00:00Z');
@@ -442,7 +455,7 @@ test('ISO date cells are localized for display while the stored data stays uncha
   await setUiLocale(page, 'ja');
   const localizedWorksheetText = await worksheet.innerText();
   expect(localizedWorksheetText.includes('2024年1月2日') || localizedWorksheetText.includes('2024/01/02')).toBe(true);
-  const savedAgain = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
+  const savedAgain = await page.evaluate(() => window.__rStatsStudioTest.project());
   expect(savedAgain.dataset.rows[0].visit_date).toBe('2024-01-02T00:00:00Z');
 });
 
@@ -487,7 +500,7 @@ test('worksheet controls add a variable, rename it, and preserve the project loc
   await variableName.press('Tab');
   await expect(variableName).toHaveValue('Notes');
 
-  await dataMenu(page, 'Save locally');
+  await saveInBrowser(page);
   await page.reload();
   await expect(workspace).toContainText(/8 Variables/);
   await expect(page.locator('.worksheet-host')).toContainText('Notes');
@@ -1215,7 +1228,7 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   await expect(adjusted).toContainText('Older');
   await expect(adjusted.locator('.survival-summary-table tbody tr')).toHaveCount(2);
   const savedProfiles = await page.evaluate(() => {
-    const records = JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]');
+    const records = window.__rStatsStudioTest.project().notebook;
     return records.find((record) => record.options?.coxSurvivalProfiles?.length === 2)?.options || {};
   });
   expect(savedProfiles.coxSurvivalProfiles).toHaveLength(2);
@@ -1267,10 +1280,10 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await expect(page.locator('.rstats-formatted-output')).toContainText('restricted mean', { timeout: 15000 });
   await expect(page.locator('.survival-summary-table')).toContainText('Median lower CI (90%)');
   await expect.poll(() => page.evaluate(() => {
-    const records = JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]');
+    const records = window.__rStatsStudioTest.project().notebook;
     return records[0]?.options?.survivalFun + ':' + records[0]?.options?.survivalRho;
   })).toBe('event:1');
-  const savedSurvival = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]')[0]?.options || {});
+  const savedSurvival = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]?.options || {});
   expect(savedSurvival.survivalCtype).toBe(2);
   expect(savedSurvival.survivalStype).toBe(2);
   expect(savedSurvival.survivalRobust).toBe('true');
@@ -1279,6 +1292,7 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   expect(savedSurvival.survivalConfType).toBe('plain');
   expect(savedSurvival.survivalConfInt).toBe(0.9);
   expect(savedSurvival.survivalScale).toBe(365.25);
+  await saveInBrowser(page);
   await page.reload();
   await expect(page.locator('#survival-function')).toHaveValue('event');
   await expect(page.locator('#survival-rho')).toHaveValue('1');
@@ -1316,14 +1330,15 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await expect(page.locator('.cox-forest-table')).toContainText('Lower CI (90%)');
   await expect(page.locator('.cox-forest-table')).toContainText('Upper CI (90%)');
   await expect.poll(() => page.evaluate(() => {
-    const records = JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]');
+    const records = window.__rStatsStudioTest.project().notebook;
     return records[0]?.options?.coxTies;
   })).toBe('breslow');
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]')[0]?.options || {});
+  const saved = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]?.options || {});
   expect(saved.coxConfLevel).toBe(0.9);
   expect(saved.coxRobust).toBe(true);
   expect(saved.coxZphTransform).toBe('rank');
   expect(saved.coxZphGlobal).toBe(false);
+  await saveInBrowser(page);
   await page.reload();
   await expect(page.locator('#cox-ties')).toHaveValue('breslow');
   await expect(page.locator('#cox-confidence')).toHaveValue('0.9');
@@ -1402,7 +1417,7 @@ test('quality-control Notebook replay preserves subgroup, phase-II and capabilit
 
   const notebook = page.locator('.notebook-inspector');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
-  const original = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]')[0]);
+  const original = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(original.options.qualityQccType).toBe('xbar');
   expect(original.options.qualitySubgroupVariable).toBe('group');
   expect(original.options.qualityNewDataVariable).toBe('age');
@@ -1412,13 +1427,14 @@ test('quality-control Notebook replay preserves subgroup, phase-II and capabilit
   expect(original.result.values.newstatistics).toHaveLength(2);
   expect(original.result.capability.indices.names).toContain('Cp');
 
+  await saveInBrowser(page);
   await page.reload();
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await notebook.locator('.notebook-block-open').first().click();
   const rerun = page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' });
   await rerun.click();
   await expectNotebookLatest(notebook);
-  const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]')[0]);
+  const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(replay.options.qualitySubgroupVariable).toBe('group');
   expect(replay.options.qualityNewDataVariable).toBe('age');
   expect(replay.result.values.newstatistics).toHaveLength(2);
@@ -1463,10 +1479,13 @@ test('quality-control handles missing subgroups, missing measurements, invalid b
     datasetHistory: { undo: [], redo: [] },
     datasetAudit: [],
   };
-  await page.addInitScript((snapshot) => {
-    localStorage.setItem('rStatsStudioProject', JSON.stringify(snapshot));
-  }, project);
   await page.goto('/rStats-Studio/');
+  await page.locator('input.work-menu-file').setInputFiles({
+    name: 'quality-control-edge-cases.rstatsproj',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(project)),
+  });
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('12 rows');
   await searchAnalyses(page, 'control chart');
   await selectAnalysis(page, 'quality-control');
   await page.locator('#quality-subgroup').selectOption('group');
@@ -2173,6 +2192,7 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await expect(page.locator('.results-card .notebook-notes textarea')).toHaveValue(/Pre-specified primary comparison/);
 
+  await saveInBrowser(page);
   await page.reload();
   await expect(page.locator('.notebook-inspector')).toBeVisible();
   await expect(page.locator('.notebook-block')).toHaveCount(1);
@@ -2222,8 +2242,8 @@ test('importing a new dataset replaces the workspace atomically and audits the r
   const notebook = page.locator('.notebook-inspector');
   await expectNotebookLatest(notebook);
   await selectAnalysis(page, 'data');
-  await dataMenu(page, 'Save locally');
-  const previous = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
+  await saveInBrowser(page);
+  const previous = await page.evaluate(() => window.__rStatsStudioTest.project());
   const previousId = previous.dataset?.id;
 
   await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
@@ -2242,8 +2262,8 @@ test('importing a new dataset replaces the workspace atomically and audits the r
   await selectAnalysis(page, 'descriptives');
   await expect(notebook.locator('.notebook-stale')).toHaveCount(1);
   await selectAnalysis(page, 'data');
-  await dataMenu(page, 'Save locally');
-  const current = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
+  await saveInBrowser(page);
+  const current = await page.evaluate(() => window.__rStatsStudioTest.project());
   expect(current.dataset.id).not.toBe(previousId);
   expect(current.dataset.variables.map((variable) => variable.name)).toEqual(['subject', 'arm', 'response']);
 
@@ -2312,7 +2332,7 @@ test('versioned project export and import preserve the complete dataset and Note
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
 
   const downloadPromise = page.waitForEvent('download');
-  await dataMenu(page, 'Export project');
+  await workMenu(page, 'Export project (.rstatsproj)');
   const download = await downloadPromise;
   const downloadPath = await download.path();
   const project = JSON.parse(await readFile(downloadPath, 'utf8'));
@@ -2331,7 +2351,7 @@ test('versioned project export and import preserve the complete dataset and Note
   await dataMenu(page, 'Add variable');
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('8 Variables');
 
-  await page.locator('input[accept=".rstatsproj,.json,application/json"]').setInputFiles({
+  await page.locator('input.work-menu-file').setInputFiles({
     name: 'roundtrip.rstatsproj',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(project)),
@@ -2362,10 +2382,17 @@ test('legacy local project data is upgraded to the versioned schema on export', 
     notebook: [],
   };
   await page.evaluate((value) => localStorage.setItem('rStatsStudioProject', JSON.stringify(value)), legacy);
+  // At startup, the old save is moved into the saved works (and removed from localStorage), but not loaded automatically.
   await page.reload();
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
+  expect(await page.evaluate(() => localStorage.getItem('rStatsStudioProject'))).toBeNull();
+
+  // Only one saved work exists ("Previous save"), so Resume… opens it directly.
+  await workMenu(page, 'Resume…');
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('2 rows');
+
   const downloadPromise = page.waitForEvent('download');
-  await dataMenu(page, 'Export project');
+  await workMenu(page, 'Export project (.rstatsproj)');
   const download = await downloadPromise;
   const project = JSON.parse(await readFile(await download.path(), 'utf8'));
   expect(project.schemaVersion).toBe(1);
@@ -2376,7 +2403,7 @@ test('legacy local project data is upgraded to the versioned schema on export', 
 test('invalid project import is atomic and leaves the current dataset unchanged', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
-  await page.locator('input[accept=".rstatsproj,.json,application/json"]').setInputFiles({
+  await page.locator('input.work-menu-file').setInputFiles({
     name: 'future.rstatsproj',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify({
@@ -2447,7 +2474,7 @@ test('current-engine comparison creates a new block and leaves the saved result 
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await notebook.locator('.notebook-block-actions button[aria-label="Fix result"]').first().click();
   await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
-  const original = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const original = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(original.inputSnapshot.schemaVersion).toBe(1);
   expect(original.fixed).toBe(true);
 
@@ -2456,7 +2483,7 @@ test('current-engine comparison creates a new block and leaves the saved result 
   await expect(page.locator('.results-card .analysis-comparison')).toBeVisible({ timeout: 15000 });
   await expect(page.locator('.results-card .analysis-comparison')).toContainText(/differences|no differences/i);
 
-  const records = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook')));
+  const records = await page.evaluate(() => window.__rStatsStudioTest.project().notebook);
   const saved = records.find((record) => record.id === original.id);
   const comparison = records.find((record) => record.comparisonOf === original.id);
   expect(saved).toEqual(original);
@@ -2470,7 +2497,7 @@ test('current-engine comparison creates a new block and leaves the saved result 
 
   await page.locator('.results-card .analysis-comparison').getByRole('button', { name: 'Open source result' }).click();
   await expect(notebook.locator('.notebook-block.active .notebook-block-open strong')).toHaveText('T-tests');
-  const afterNavigation = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook')));
+  const afterNavigation = await page.evaluate(() => window.__rStatsStudioTest.project().notebook);
   expect(afterNavigation.find((record) => record.id === original.id)).toEqual(original);
 });
 
@@ -2493,7 +2520,7 @@ test('ordinal logistic regression renders rStats.js category probability curves 
   await expect(panel).toBeVisible({ timeout: 30000 });
   await expect(panel.locator('.multivariate-plot svg[viewBox]')).toBeVisible();
   await expect(panel.locator('.manova-table tbody tr').first()).toBeVisible();
-  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(record.options.regressionModelType).toBe('ordinal');
   expect(record.options.ordinalResponseVariable).toBe('severity');
   expect(record.options.ordinalMethod).toBe('logistic');
@@ -2507,7 +2534,7 @@ test('ordinal logistic regression renders rStats.js category probability curves 
   const original = record.result.plotData.layers.curves;
   await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
   await expectNotebookLatest(page.locator('.notebook-inspector'));
-  const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(replay.result.plotData.layers.curves).toEqual(original);
 });
 
@@ -2527,7 +2554,7 @@ test('simple regression renders coefficient inference and fit statistics', async
   await expect(panel).toContainText('Upper limit (95%)');
   await expect(page.locator('#regression-confidence')).toHaveValue('0.95');
   await expect(page.locator('#regression-intercept')).toBeChecked();
-  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(record.result.kind).toBe('regression');
   expect(record.result.values.coefTable.estimate).toHaveLength(2);
   expect(Number.isFinite(record.result.values.rSquared)).toBe(true);
@@ -2535,7 +2562,7 @@ test('simple regression renders coefficient inference and fit statistics', async
   await page.locator('#regression-intercept').uncheck();
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(panel.locator('.regression-coefficients-table tbody tr')).toHaveCount(1, { timeout: 15000 });
-  const noIntercept = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const noIntercept = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(noIntercept.options.regressionIntercept).toBe(false);
   expect(noIntercept.result.values.intercept).toBe(false);
 
@@ -2555,7 +2582,7 @@ test('simple regression renders coefficient inference and fit statistics', async
   await page.locator('#regression-levels-group').fill('Treatment,Control');
   await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
   await expect(panel.locator('.regression-coefficients-table tbody tr')).toHaveCount(3, { timeout: 15000 });
-  const formulaRecord = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const formulaRecord = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(formulaRecord.options.regressionFormula).toBe('v4 ~ v3 + factor(v2)');
   expect(formulaRecord.options.regressionWeights).toBe('followup');
   expect(formulaRecord.options.regressionNaAction).toBe('exclude');
@@ -2582,7 +2609,7 @@ test('ETS simulation captures an automatic seed and reproduces intervals on reru
   await expect(page.locator('.rstats-formatted-output')).toContainText('ETS(A,A,M)', { timeout: 30000 });
 
   const notebook = page.locator('.notebook-inspector');
-  const original = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const original = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   const seed = Number(original.options.etsSeed);
   expect(Number.isInteger(seed)).toBe(true);
   expect(seed).toBeGreaterThanOrEqual(0);
@@ -2597,10 +2624,10 @@ test('ETS simulation captures an automatic seed and reproduces intervals on reru
 
   await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
   await expect.poll(async () => {
-    const records = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook')));
+    const records = await page.evaluate(() => window.__rStatsStudioTest.project().notebook);
     return records[0]?.updatedAt || null;
   }, { timeout: 30000 }).not.toBeNull();
-  const rerun = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const rerun = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(rerun.options.etsSeed).toBe(String(seed));
   expect(rerun.result.randomness.seed).toBe(seed);
   expect(rerun.result.forecast).toEqual(originalForecast);
@@ -2615,7 +2642,7 @@ test('PCA workflow uses rStats.js and stores its options in the Research Noteboo
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.rstats-formatted-output')).toContainText('Principal component analysis', { timeout: 30000 });
   await expect(page.locator('.multivariate-plot-panel .multivariate-plot:not(.multivariate-silhouette-plot) svg[class^="plot-"]')).toBeVisible();
-  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(record.section).toBe('multivariate');
   expect(record.options.multivariateMethod).toBe('pca');
   expect(record.options.multivariateScale).toBe(true);
@@ -2624,10 +2651,10 @@ test('PCA workflow uses rStats.js and stores its options in the Research Noteboo
 
   await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
   await expect.poll(async () => {
-    const records = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook')));
+    const records = await page.evaluate(() => window.__rStatsStudioTest.project().notebook);
     return records[0]?.updatedAt || null;
   }, { timeout: 30000 }).not.toBeNull();
-  const rerun = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const rerun = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(rerun.options.multivariateMethod).toBe('pca');
   expect(rerun.options.multivariateScale).toBe(true);
   expect(rerun.result.plotData.layers.observations).toEqual(record.result.plotData.layers.observations);
@@ -2647,7 +2674,7 @@ test('hierarchical clustering exposes rStats.js linkage and distance options and
   await expect(page.locator('.multivariate-plot svg').first()).toBeVisible();
   await expect(page.locator('.multivariate-silhouette-plot svg')).toBeVisible();
   await expect(page.locator('.multivariate-cluster-table tbody tr')).toHaveCount(24);
-  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(record.options.multivariateMethod).toBe('cluster');
   expect(record.options.multivariateDistance).toBe('manhattan');
   expect(record.options.multivariateLinkage).toBe('average');
@@ -2673,7 +2700,7 @@ test('k-means exposes engine options, saves its random seed, and reproduces the 
   await expect(page.locator('.multivariate-plot-panel .multivariate-plot:not(.multivariate-silhouette-plot) svg[class^="plot-"]')).toBeVisible();
   await expect(page.locator('.multivariate-silhouette-plot svg')).toBeVisible();
   await expect(page.locator('.multivariate-cluster-table tbody tr')).toHaveCount(24);
-  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   const seed = Number(record.options.multivariateSeed);
   expect(record.section).toBe('multivariate');
   expect(record.options.multivariateMethod).toBe('kmeans');
@@ -2686,10 +2713,10 @@ test('k-means exposes engine options, saves its random seed, and reproduces the 
 
   await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
   await expect.poll(async () => {
-    const records = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook')));
+    const records = await page.evaluate(() => window.__rStatsStudioTest.project().notebook);
     return records[0]?.updatedAt || null;
   }, { timeout: 30000 }).not.toBeNull();
-  const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(replay.options.multivariateSeed).toBe(String(seed));
   expect(replay.result.fit.cluster).toEqual(record.result.fit.cluster);
   expect(replay.result.fit.centers.values).toEqual(record.result.fit.centers.values);
@@ -2712,7 +2739,7 @@ test('classical MDS exposes distance and scaling options and replays its coordin
   const panel = page.locator('.multidimensional-scaling-results');
   await expect(panel).toBeVisible();
   await expect(panel.locator('.multivariate-plot svg[class^="plot-"]')).toBeVisible();
-  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(record.options.multivariateMethod).toBe('mds');
   expect(record.options.multivariateMdsDistance).toBe('manhattan');
   expect(record.options.multivariateMdsDimensions).toBe(2);
@@ -2723,7 +2750,7 @@ test('classical MDS exposes distance and scaling options and replays its coordin
   const original = record.result.fit.points.values;
   await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
   await expectNotebookLatest(page.locator('.notebook-inspector'));
-  const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(replay.result.fit.points.values).toEqual(original);
 });
 
@@ -2741,7 +2768,7 @@ test('correspondence analysis builds a contingency table, renders row/column map
   const panel = page.locator('.correspondence-analysis-results');
   await expect(panel).toBeVisible();
   await expect(panel.locator('.multivariate-plot svg[class^="plot-"]')).toHaveCount(2);
-  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(record.options.multivariateMethod).toBe('ca');
   expect(record.options.multivariateCaRows).toBe('group');
   expect(record.options.multivariateCaColumns).toBe('event');
@@ -2752,7 +2779,7 @@ test('correspondence analysis builds a contingency table, renders row/column map
   const originalCoordinates = record.result.coordinates;
   await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
   await expectNotebookLatest(page.locator('.notebook-inspector'));
-  const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(replay.result.coordinates.rows.values).toEqual(originalCoordinates.rows.values);
   expect(replay.result.coordinates.columns.values).toEqual(originalCoordinates.columns.values);
 });
@@ -2772,7 +2799,7 @@ test('LDA exposes class and predictor controls, renders discriminant scores and 
   await expect(page.locator('.multivariate-lda-results .multivariate-plot svg[class^="plot-"]')).toBeVisible();
   await expect(page.locator('.multivariate-lda-results').getByText('Posterior probabilities')).toBeVisible();
   await expect(page.locator('.multivariate-lda-results').getByText('Predictions for new observations')).toBeVisible();
-  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(record.options.multivariateMethod).toBe('lda');
   expect(record.options.multivariateLdaGrouping).toBe('group');
   expect(record.options.multivariateLdaPredictors).toEqual(expect.arrayContaining(['age', 'score']));
@@ -2786,7 +2813,7 @@ test('LDA exposes class and predictor controls, renders discriminant scores and 
 
   await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
   await expectNotebookLatest(page.locator('.notebook-inspector'));
-  const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(replay.result.kind).toBe('multivariate-lda');
   expect(replay.result.prediction.x.values).toEqual(originalScores);
   expect(replay.result.cv.class).toEqual(record.result.cv.class);
@@ -2810,7 +2837,7 @@ test('MANOVA exposes response and predictor variables and renders all four engin
   await expect(page.locator('.manova-test').nth(1)).toContainText('Wilks');
   await expect(page.locator('.manova-test').nth(2)).toContainText('Hotelling-Lawley');
   await expect(page.locator('.manova-test').nth(3)).toContainText('Roy');
-  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook'))[0]);
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(record.options.multivariateMethod).toBe('manova');
   expect(record.options.multivariateResponses).toEqual(expect.arrayContaining(['age', 'score']));
   expect(record.options.multivariatePredictors).toContain('group');
@@ -2820,6 +2847,7 @@ test('MANOVA exposes response and predictor variables and renders all four engin
   const originalSummary = record.result.summary;
 
   // Reload from persisted Notebook state and replay the exact MANOVA input snapshot/options.
+  await saveInBrowser(page);
   await page.reload();
   const notebook = page.locator('.notebook-inspector');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
@@ -2827,7 +2855,7 @@ test('MANOVA exposes response and predictor variables and renders all four engin
   await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
   await expectNotebookLatest(notebook);
 
-  const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]')[0]);
+  const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(replay.options.multivariateMethod).toBe('manova');
   expect(replay.options.multivariateResponses).toEqual(expect.arrayContaining(['age', 'score']));
   expect(replay.options.multivariatePredictors).toContain('group');
@@ -2872,65 +2900,70 @@ test('dataset audit supports metadata search, action filtering and JSON export',
 test('reload recovers interrupted notebook work and records a failed recalculation', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const projectDownloadPromise = page.waitForEvent('download');
-  await dataMenu(page, 'Export project');
+  await workMenu(page, 'Export project (.rstatsproj)');
   const projectDownload = await projectDownloadPromise;
   const project = JSON.parse(await readFile(await projectDownload.path(), 'utf8'));
   project.dataset.id = project.dataset.id || 'e2e-recovery-dataset';
   project.dataset.revision = project.dataset.revision || 1;
-  project.notebook = [];
   // This recovery scenario intentionally exercises an older schema-v1 file without the additive manifest/checksum.
   delete project.manifest;
   delete project.integrity;
-  const seeded = await page.evaluate((project) => {
-    const numeric = project.dataset.variables.find((variable) => ['number', 'integer'].includes(variable.type));
-    const common = {
-      section: 'descriptives',
-      label: 'Descriptive statistics',
-      title: 'Reload recovery test',
-      comment: '',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      revision: project.dataset.revision,
-      inputRevision: project.dataset.revision,
-      resultRevision: project.dataset.revision,
+  const numeric = project.dataset.variables.find((variable) => ['number', 'integer'].includes(variable.type));
+  const common = {
+    section: 'descriptives',
+    label: 'Descriptive statistics',
+    title: 'Reload recovery test',
+    comment: '',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    revision: project.dataset.revision,
+    inputRevision: project.dataset.revision,
+    resultRevision: project.dataset.revision,
+    datasetId: project.dataset.id,
+    dependencies: {
       datasetId: project.dataset.id,
-      dependencies: {
-        datasetId: project.dataset.id,
-        columnIds: [numeric.id],
-        metadataColumnIds: [numeric.id],
-        rowSetSensitive: true,
-        rowOrderSensitive: false,
-        schemaSensitive: false,
-        datasetWide: false,
-        dependencyVersion: 2,
-      },
-      inputSnapshot: null,
-      status: 'running',
-      statusBeforeRun: 'stale',
-      fixed: false,
-      fixedAtRevision: null,
-      staleRevision: project.dataset.revision,
-      errorMessage: null,
-      result: null,
-    };
-    const blocks = [
-      { ...common, id: 'e2e-recover-valid', options: { analysisVariable: numeric.id } },
-      { ...common, id: 'e2e-recover-invalid', options: { analysisVariable: 'missing-variable-id' } },
-    ];
-    localStorage.setItem('rStatsStudioProject', JSON.stringify(project));
-    localStorage.setItem('rStatsStudioNotebook', JSON.stringify(blocks));
-    return { goodId: blocks[0].id, badId: blocks[1].id };
-  }, project);
+      columnIds: [numeric.id],
+      metadataColumnIds: [numeric.id],
+      rowSetSensitive: true,
+      rowOrderSensitive: false,
+      schemaSensitive: false,
+      datasetWide: false,
+      dependencyVersion: 2,
+    },
+    inputSnapshot: null,
+    status: 'running',
+    statusBeforeRun: 'stale',
+    fixed: false,
+    fixedAtRevision: null,
+    staleRevision: project.dataset.revision,
+    errorMessage: null,
+    result: null,
+  };
+  const blocks = [
+    { ...common, id: 'e2e-recover-valid', options: { analysisVariable: numeric.id } },
+    { ...common, id: 'e2e-recover-invalid', options: { analysisVariable: 'missing-variable-id' } },
+  ];
+  project.notebook = blocks;
+  const seeded = { goodId: blocks[0].id, badId: blocks[1].id };
+
+  // Open the seeded project as this tab's work (a file load, not yet saved in this browser), then
+  // save it, so that reloading this tab reopens it and recovery runs on it.
+  await page.locator('input.work-menu-file').setInputFiles({
+    name: 'recovery.rstatsproj',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(project)),
+  });
+  await saveInBrowser(page);
 
   await page.reload();
   await page.waitForFunction(({ goodId, badId }) => {
-    const records = JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]');
+    const records = window.__rStatsStudioTest.project().notebook;
     const good = records.find((record) => record.id === goodId);
     const bad = records.find((record) => record.id === badId);
     return good?.status === 'latest' && bad?.status === 'error';
   }, seeded, { timeout: 30000 });
 
-  const recovered = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]'));
+  const recovered = await page.evaluate(() => window.__rStatsStudioTest.project().notebook);
   const good = recovered.find((record) => record.id === seeded.goodId);
   const bad = recovered.find((record) => record.id === seeded.badId);
   expect(good.result).toBeTruthy();
@@ -2975,7 +3008,7 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   await expect(emm.locator('.emm-means-chart svg')).toHaveAttribute('role','img');
   await expect(emm.locator('.emm-interaction-chart svg')).toHaveAttribute('role','img');
 
-  const record = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]')[0]);
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(record.options.regressionEmmEnabled).toBe(true);
   expect(record.options.regressionEmmVariables).toEqual(['group']);
   expect(record.options.regressionEmmAdvancedOptionsJson).toBe('{"at":{"v3":[45]}}');
@@ -2984,7 +3017,7 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   const originalMeans = record.result.emm.plotData.layers.means;
   await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
   await expectNotebookLatest(page.locator('.notebook-inspector'));
-  const replay = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]')[0]);
+  const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(replay.options.regressionEmmEnabled).toBe(true);
   expect(replay.options.regressionEmmVariables).toEqual(['group']);
   expect(replay.options.regressionEmmAdvancedOptionsJson).toBe('{"at":{"v3":[45]}}');
@@ -3018,8 +3051,8 @@ test('supported statistical binary formats import real survey fixtures with sour
     await dialog.getByRole('button', { name: 'Import data' }).click();
     await expect(dialog).toBeHidden();
 
-    await dataMenu(page, 'Save locally');
-    const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
+    await saveInBrowser(page);
+    const project = await page.evaluate(() => window.__rStatsStudioTest.project());
     expect(project.dataset.importMetadata.sourceFormat, filename).toBe(format);
     expect(project.dataset.rows).toHaveLength(12);
     expect(project.dataset.variables.map((variable) => variable.sourceName || variable.name), filename)
@@ -3064,8 +3097,8 @@ test('SPSS user-missing option retains the source code and provenance', async ({
   await dialog.getByRole('button', { name: 'Import data' }).click();
   await expect(dialog).toBeHidden();
 
-  await dataMenu(page, 'Save locally');
-  const project = await page.evaluate(() => JSON.parse(localStorage.getItem('rStatsStudioProject') || '{}'));
+  await saveInBrowser(page);
+  const project = await page.evaluate(() => window.__rStatsStudioTest.project());
   const ageVariable = project.dataset.variables.find((variable) => variable.name === 'age');
   expect(project.dataset.rows[3].age).toBe(99);
   expect(project.dataset.rows[3].__importMeta?.[ageVariable.id])
@@ -3076,23 +3109,38 @@ test('SPSS user-missing option retains the source code and provenance', async ({
 });
 
 
+// The saved works (without their contents), as in e2e/work-session.spec.js.
+const savedWorkMetas = (page) => page.evaluate(() => new Promise((resolve, reject) => {
+  const open = indexedDB.open('rStatsStudio');
+  open.onsuccess = () => {
+    const request = open.result.transaction('works').objectStore('works').getAll();
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  };
+  open.onerror = () => reject(open.error);
+}));
+
 test('local project save reports storage quota failures without overwriting the saved project', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await dataMenu(page, 'Save locally');
-  const original = await page.evaluate(() => localStorage.getItem('rStatsStudioProject'));
-  expect(original).toBeTruthy();
+  await saveInBrowser(page);
+  const original = await savedWorkMetas(page);
+  expect(original).toHaveLength(1);
+  expect(original[0].rows).toBe(24);
 
+  await dataMenu(page, 'Add row');
   await page.evaluate(() => {
-    const originalSetItem = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) {
-      if (key === 'rStatsStudioProject') throw new DOMException('Quota exceeded', 'QuotaExceededError');
-      return originalSetItem.call(this, key, value);
-    };
+    IDBObjectStore.prototype.put = function put() { throw new DOMException('Quota exceeded', 'QuotaExceededError'); };
   });
-  await dataMenu(page, 'Save locally');
+  await workMenu(page, 'Save in this browser');
   const toast = page.locator('.app-toast[data-tone="error"]');
-  await expect(toast).toContainText('Browser storage is full or unavailable.');
-  expect(await page.evaluate(() => localStorage.getItem('rStatsStudioProject'))).toBe(original);
+  await expect(toast).toContainText('too large to save in this browser');
+  await expect(page.locator('.work-menu-status')).toContainText('Unsaved changes');
+
+  // The earlier save (24 rows) remains; the failed save of the added row did not overwrite it.
+  const afterFailure = await savedWorkMetas(page);
+  expect(afterFailure).toHaveLength(1);
+  expect(afterFailure[0].rows).toBe(24);
+  expect(afterFailure[0].savedAt).toBe(original[0].savedAt);
 });
 
 
@@ -3307,11 +3355,11 @@ test('row filter in the data pane limits every analysis, is recorded with the re
 
 test('messages appear as wide bottom-centre toasts without repeats, and a deleted block comes back with Undo', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  await dataMenu(page, 'Save locally');
+  await workMenu(page, 'Save in this browser');
   const toast = page.locator('.app-toast');
   await expect(toast).toHaveCount(1);
   await expect(toast).toHaveAttribute('data-tone', 'success');
-  await dataMenu(page, 'Save locally');
+  await workMenu(page, 'Save in this browser');
   await expect(toast).toHaveCount(1);
   await expect(toast).toContainText('×2');
   const box = await toast.boundingBox();

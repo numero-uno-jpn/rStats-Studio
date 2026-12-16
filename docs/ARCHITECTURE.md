@@ -54,7 +54,8 @@ e2e/                      Playwright のテスト
 | `useDatasetEditing` | 変更履歴 (Undo/Redo)、監査ログと絞り込み | データ変更の確定 (`commitDatasetChange`)、ワークシートと変数の編集 |
 | `useDataImport` | 読み込み待ちのデータ、読み込み設定 | rStats.js `/io` でのファイル読み込み、プレビュー、確定と取り消し |
 | `useColumnSummary` | 選択中の列の要約、正規性、度数、選択範囲 | 要約の再計算 |
-| `useProjectFiles` | レポートの下書き、行名を書き出すかどうか | ローカル保存と復元、プロジェクトファイルの書き出しと読み込み、CSV/TSV の書き出し |
+| `useProjectFiles` | レポートの下書き、行名を書き出すかどうか | 今の作業をプロジェクトにする (`currentProject`)、プロジェクトを当てはめる (`applyProject`)、プロジェクトファイルの書き出しと読み込み、CSV/TSV の書き出し |
+| `useWorkSession` | このタブの作業 (ID、名前、保存した時刻)、未保存か、自動保存、再開の一覧 | このブラウザに保存、自動保存、再開・名前の変更・削除、離れるときの確認、前の版の保存の移行 |
 | `useAnalysisPresets` | サンプルデータのダイアログの開閉、読み込み中 | rStats.js のサンプルを開く (`openSampleDataset`)、分析の例を当てはめる (`loadPreset`) |
 | `useUndoHistory` | アプリ全体の Undo/Redo の時系列 (モジュール単位で 1 つ) | 領域 (データ、Notebook) ごとの戻し方の登録 (`registerUndoDomain`)、操作の記録、Undo/Redo、プロジェクト読み込み時の入れ替え |
 | `useNotifications` | トーストと確認ダイアログ (モジュール単位で 1 つ) | `notify` (同じ文言はまとめる)、`confirmDialog` |
@@ -65,6 +66,16 @@ e2e/                      Playwright のテスト
 - `dataset` (作業中のデータ) は、データ編集、Notebook、インポート、プロジェクトのすべてが使う中心の状態なので、App.vue が持ち、各単位に渡します。
 - データ編集から Notebook への依存は一方向です。データを変えると `markBlocksStale` (データを書き換える前) と `scheduleRecalculation` (書き換えた後) を呼び、影響を受けるブロックに古い印を付けて再計算を予約します。
 - composable の戻り値は `const` なので、呼び出し順に意味があります。依存先の定義より後ろ、かつセットアップ中にその状態を読むコード (watch など) より前で呼びます。
+
+## 保存と再開
+
+- 保存の単位は「作業」(データ、Notebook、変更履歴、レポートの下書き。中身は `.rstatsproj` と同じプロジェクト)。ブラウザへの保存は利用者の操作 (Notebook のペインの「作業 ▾」の「このブラウザに保存」) か、作業ごとに選ぶ自動保存 (既定オフ) だけで行う。黙って保存しない (共用 PC のため)
+- 保存先は IndexedDB (`services/work-store.js`)。データベース `rStatsStudio` に、一覧用の `works` (名前、保存日時、行数・列数・ブロック数、自動保存) と中身の `projects` を分けて持つ。一覧を開くときに中身を読まない
+- タブごとの作業: 開いている作業の ID を sessionStorage に置き、再読み込みではその作業に戻る。新しいタブでは何も読み込まず、「再開…」から選ぶ
+- 別のタブが同じ作業を先に保存していたら上書きせず、「<名前> (2)」として新しい作業に保存する (`saveTarget`、`uniqueWorkName`)
+- 未保存の変更 (データ、Notebook、レポートの下書きの変化) があるとき、ページを離れる前にブラウザの確認 (`beforeunload`) を出す。ブラウザへの保存か `.rstatsproj` の書き出しで「保存済み」になる
+- 前の版の保存 (`localStorage` の `rStatsStudioProject`) は、初回の起動時に「以前の保存」として IndexedDB へ移す。Notebook だけの自動保存 (`rStatsStudioNotebook`) は消す
+- E2E 用に、自動操作のブラウザ (`navigator.webdriver`) のときだけ `window.__rStatsStudioTest.project()` で今の作業を読める
 
 ## 図
 

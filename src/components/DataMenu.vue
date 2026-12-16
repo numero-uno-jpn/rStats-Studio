@@ -16,13 +16,12 @@ const props = defineProps({
   rowNamesLabel: { type: String, default: '' },
   includeRowNames: { type: Boolean, default: false },
 });
-const emit = defineEmits(['action', 'import-data', 'import-project', 'update:includeRowNames']);
+const emit = defineEmits(['action', 'import-data', 'update:includeRowNames']);
 const copy = computed(() => dataMenuMessages[props.locale] || dataMenuMessages.en);
 const open = ref(false);
 const button = ref(null);
 const menu = ref(null);
 const dataInput = ref(null);
-const projectInput = ref(null);
 // The list is teleported to <body> and fixed to the viewport (Floating UI), so the worksheet pane's
 // scroll box and the pane resizers do not clip or cover it.
 let stopAutoUpdate = null;
@@ -35,12 +34,9 @@ function place() {
 const groups = computed(() => [
   { label: copy.value.files, items: [
     { id: 'import-data', label: props.t('importData') },
-    { id: 'import-project', label: props.t('importProject') },
     { id: 'sample-data', label: (sampleDataMessages[props.locale] || sampleDataMessages.en).menuItem },
     { id: 'export-csv', label: props.t('exportCsv') },
     { id: 'export-tsv', label: props.t('exportTsv') },
-    { id: 'export-project', label: props.t('exportProject') },
-    { id: 'save-local', label: props.t('saveLocal') },
   ] },
   { label: copy.value.edit, items: [
     { id: 'add-row', label: props.t('addRow') },
@@ -95,7 +91,6 @@ function choose(id) {
   close();
   // Files are chosen with the hidden inputs; everything else is handled by the app.
   if (id === 'import-data') dataInput.value?.click();
-  else if (id === 'import-project') projectInput.value?.click();
   else emit('action', id);
 }
 function onFile(kind, event) {
@@ -123,8 +118,6 @@ onBeforeUnmount(() => { stopAutoUpdate?.(); document.removeEventListener('pointe
     </Teleport>
     <input ref="dataInput" class="data-menu-file sr-only" type="file" tabindex="-1" aria-hidden="true" data-kind="data"
       accept=".csv,.csv2,.tsv,.tab,.txt,.xlsx,.sas7bdat,.xpt,.sav,.zsav,.por,.dta" @change="onFile('import-data', $event)">
-    <input ref="projectInput" class="data-menu-file sr-only" type="file" tabindex="-1" aria-hidden="true" data-kind="project"
-      accept=".rstatsproj,.json,application/json" @change="onFile('import-project', $event)">
   </div>
 </template>
 

@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue';
 /**
  * State for every analysis option, moved out of App.vue unchanged.
  * The ref names are a persistence contract: they are the keys of saved Notebook
- * records (localStorage rStatsStudioNotebook), project files and e2e assertions.
+ * records (saved works in IndexedDB), project files and e2e assertions.
  * Do not rename them.
  */
 export function useAnalysisOptions(dataset) {

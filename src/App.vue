@@ -23,7 +23,6 @@ import ChartBuilder from './components/ChartBuilder.vue';
 import { createSampleDataset } from './data/sample.js';
 import { createTranslator, supportedLocales } from './i18n/messages.js';
 import { analysisCatalogue, searchAnalysisCatalogue } from './data/analysis-catalogue.js';
-import { normalizeNotebookBlocksOnLoad } from './services/notebook.js';
 import { useAnalysisOptions } from './composables/useAnalysisOptions.js';
 import { useTheme } from './composables/useTheme.js';
 import { useProjectFiles } from './composables/useProjectFiles.js';
@@ -36,9 +35,12 @@ import { useAnalysisPresets } from './composables/useAnalysisPresets.js';
 import AnalysisPresetButton from './components/AnalysisPresetButton.vue';
 import SampleDataDialog from './components/SampleDataDialog.vue';
 import ReportFigureCapture from './components/ReportFigureCapture.vue';
+import WorkMenu from './components/WorkMenu.vue';
+import ResumeDialog from './components/ResumeDialog.vue';
+import { useWorkSession } from './composables/useWorkSession.js';
 import { analysisRegistry } from './analyses/registry.js';
 import { analysisForms } from './analyses/forms.js';
-import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, paneResizeLabelMessages, paneToggleLabelMessages, provenanceLabelMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages, uiMessages, dataMenuMessages, aboutMessages, sampleDataMessages } from './i18n/app-copy.js';
+import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, paneResizeLabelMessages, paneToggleLabelMessages, provenanceLabelMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages, uiMessages, dataMenuMessages, aboutMessages, sampleDataMessages, workMessages } from './i18n/app-copy.js';
 
 const dataset = ref(createSampleDataset());
 const exportRowNamesLabel = computed(() => exportRowNamesLabels[locale.value] || 'Include source row names');
@@ -323,12 +325,19 @@ const {
   t, worksheetRef,
 });
 const {
-  includeSourceRowNames, reportDrafts, downloadDelimitedData, exportCsv, exportTsv, saveLocal,
-  saveReportDrafts, downloadProject, importProjectFile, loadLocal,
+  includeSourceRowNames, reportDrafts, downloadDelimitedData, exportCsv, exportTsv,
+  saveReportDrafts, currentProject, downloadProject, importProjectFile, applyProject,
 } = useProjectFiles({
   analysisError, analysisHistory, analysisResult, analysisStatus, applyDatasetDefaults, dataset, datasetAudit,
   datasetHistory, enqueueNotebookRecalculations, locale, refreshSelectedSummary, setLocale, t,
 });
+// The work in this tab and its saves in this browser ("Work" menu in the Notebook pane).
+const workSession = useWorkSession({ analysisHistory, applyProject, currentProject, dataset, locale, reportDrafts, t });
+const { workId, dirty: workDirty, savedAt: workSavedAt, autosave: workAutosave, saving: workSaving, resumeOpen, works: savedWorks } = workSession;
+function exportProjectFile() { if (downloadProject()) workSession.markExported(); }
+function openProjectFile(event) { return workSession.startFromFile(() => importProjectFile(event)); }
+// Automated browsers only (Playwright sets navigator.webdriver): a read-only copy of the work for e2e checks.
+if (typeof navigator !== 'undefined' && navigator.webdriver) window.__rStatsStudioTest = { project: () => JSON.parse(JSON.stringify(currentProject())) };
 const {
   pendingDataset, pendingImportFile, importOptionsJson, appliedImportOptionsJson, importSettingsError,
   importSettingsBusy, importOptionsDirty, importReaderLabels, parsedImportOptions, importFileExtension,
@@ -360,7 +369,7 @@ const dataMenuCopy = computed(() => dataMenuMessages[locale.value] || dataMenuMe
 const variableDetailsOpen = ref(true);
 function onDataMenuAction(id) {
   const actions = {
-    'export-csv': exportCsv, 'export-tsv': exportTsv, 'export-project': downloadProject, 'save-local': saveLocal,
+    'export-csv': exportCsv, 'export-tsv': exportTsv,
     'add-row': addRow, 'add-variable': addVariable,
     history: () => { historyPanelOpen.value = !historyPanelOpen.value; },
     overview: () => navigate('data'), chart: () => navigate('chart'),
@@ -564,6 +573,7 @@ function applyStationarityToArima({ d, D, frequency }) {
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
 const sampleDataCopy = computed(() => sampleDataMessages[locale.value] || sampleDataMessages.en);
+const workCopy = computed(() => workMessages[locale.value] || workMessages.en);
 // Report figures: drawn off screen with the result panels (components/ReportFigureCapture.vue).
 const reportFigureCapture = ref(null);
 const captureReportFigures = (records) => reportFigureCapture.value?.capture(records) ?? Promise.resolve(new Map());
@@ -623,7 +633,7 @@ watch(paneSizes, (sizes) => {
   try { localStorage.setItem('rStatsStudioPaneSizes', JSON.stringify(sizes)); } catch {}
 }, { deep: true });
 onBeforeUnmount(() => stopPaneResize());
-onMounted(()=>{document.documentElement.lang=locale.value;updateMobileViewport();window.addEventListener('resize',updateMobileViewport);window.addEventListener('keydown',handleGlobalKeydown);loadLocal();try{const saved=localStorage.getItem('rStatsStudioNotebook');if(saved&&!analysisHistory.value.length){const parsed=JSON.parse(saved);if(Array.isArray(parsed))analysisHistory.value=parsed;}}catch{/* Ignore malformed optional notebook cache. */}analysisHistory.value=normalizeNotebookBlocksOnLoad(analysisHistory.value,{datasetId:dataset.value.id,revision:dataset.value.revision});if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);enqueueNotebookRecalculations(analysisHistory.value.filter((record)=>record.status==='stale'&&!record.fixed&&record.datasetId===dataset.value.id).map((record)=>record.id));refreshSelectedSummary();});
+onMounted(()=>{document.documentElement.lang=locale.value;updateMobileViewport();window.addEventListener('resize',updateMobileViewport);window.addEventListener('keydown',handleGlobalKeydown);refreshSelectedSummary();void workSession.start().then(()=>{if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);});});
 onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);window.removeEventListener('resize',updateMobileViewport);});
 </script>
 
@@ -720,7 +730,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <section class="analysis-layout" :aria-label="t('analyses')">
       <div class="pane-resizer left-pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-valuemin="280" :aria-valuemax="520" :aria-valuenow="paneSizes.left" :aria-label="paneResizeLabels.left" @pointerdown="startPaneResize('left',$event)" @keydown="resizePaneWithKeyboard('left',$event)"></div>
       <aside class="analysis-worksheet-pane" :aria-label="t('dataTitle')">
-        <div class="analysis-worksheet-heading"><div><span class="eyebrow">{{ t('workspace') }}</span><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><DataMenu v-model:include-row-names="includeSourceRowNames" :locale="locale" :t="t" :history-label="notebookCopy.history" :expand-label="dataPaneToggleLabel" :show-row-names-toggle="dataset.rows.some(row => row.__sourceRowName !== undefined)" :row-names-label="exportRowNamesLabel" @action="onDataMenuAction" @import-data="importDataFile" @import-project="importProjectFile" /><InfoTip :label="interfaceTip('dataMenu').label" :text="interfaceTip('dataMenu').text" /></div>
+        <div class="analysis-worksheet-heading"><div><span class="eyebrow">{{ t('workspace') }}</span><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><DataMenu v-model:include-row-names="includeSourceRowNames" :locale="locale" :t="t" :history-label="notebookCopy.history" :expand-label="dataPaneToggleLabel" :show-row-names-toggle="dataset.rows.some(row => row.__sourceRowName !== undefined)" :row-names-label="exportRowNamesLabel" @action="onDataMenuAction" @import-data="importDataFile" /><InfoTip :label="interfaceTip('dataMenu').label" :text="interfaceTip('dataMenu').text" /></div>
         <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="analysis-row-filter" @apply="applyRowFilter" />
         <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder" @insert-variable="insertVariable" @delete-variable="deleteVariable" @convert-variable="convertVariableValues" @set-role="(id, role) => updateVariableRole(role, id)" @exclude-variable="(id) => setVariablesExcluded([id], true)" @compute-variable="openComputedColumnDialog"/>
         <ExcludedColumnsPanel :variables="dataset.variables" :locale="locale" @set="setVariablesExcluded" />
@@ -870,9 +880,11 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <footer class="app-footer"><span>rStats Studio · 0.2.0</span><span>MIT License · <a href="https://github.com/numero-uno-jpn/rStats-Studio">Source</a></span></footer>
   </main>
   <div v-if="notebookOpen" class="notebook-mobile-scrim" @click="closeNotebookPanel(true)"></div>
-  <NotebookRail v-if="rightPaneCollapsed" :records="analysisHistory" :label="notebookCopy.railOpen || 'Open the Research Notebook (blocks: {n})'" :title-text="notebookCopy.heading" @open="rightPaneCollapsed=false" />
+  <NotebookRail v-if="rightPaneCollapsed" :records="analysisHistory" :label="notebookCopy.railOpen || 'Open the Research Notebook (blocks: {n})'" :title-text="notebookCopy.heading" :unsaved="workDirty" :unsaved-label="workCopy.unsaved" @open="rightPaneCollapsed=false" />
   <aside id="research-notebook" ref="notebookInspectorRef" tabindex="-1" class="inspector notebook-inspector" data-history-pane-host :aria-hidden="(notebookDrawerViewport && !notebookOpen) || Boolean(pendingDataset) || settingsOpen ? 'true' : undefined" :inert="(notebookDrawerViewport && !notebookOpen) || Boolean(pendingDataset) || settingsOpen" :aria-label="notebookCopy.heading" :class="{'notebook-open':notebookOpen}">
     <div class="inspector-heading"><span class="eyebrow">rStats Studio</span><h2>{{ notebookCopy.heading }}</h2></div>
+    <WorkMenu :locale="locale" :dirty="workDirty" :saved-at="workSavedAt" :autosave="workAutosave" :saving="workSaving"
+      @resume="workSession.openResume()" @save="workSession.saveToBrowser()" @export="exportProjectFile" @import-project="openProjectFile" @update:autosave="workSession.setAutosave($event)" />
     <div class="notebook-order-controls">
       <button type="button" class="notebook-report-button" @click="reportBuilderOpen=true">{{ reportButtonLabel }}</button>
        <InfoTip :label="interfaceTip('reportBuilder').label" :text="interfaceTip('reportBuilder').text" />
@@ -952,6 +964,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
   </div>
 <div class="pane-resizer right-pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-valuemin="260" :aria-valuemax="460" :aria-valuenow="paneSizes.right" :aria-label="paneResizeLabels.right" @pointerdown="startPaneResize('right',$event)" @keydown="resizePaneWithKeyboard('right',$event)"></div>
 <AppToastHost :locale="locale" />
+<ResumeDialog :open="resumeOpen" :works="savedWorks" :current-id="workId" :locale="locale" @open-work="workSession.resumeWork($event)" @rename="(work, name) => workSession.renameSavedWork(work, name)" @delete="workSession.deleteSavedWork($event)" @close="resumeOpen = false" />
 <SampleDataDialog :open="sampleDialogOpen" :busy="presetBusy" :locale="locale" @open="openSampleDataset" @close="sampleDialogOpen = false" />
 <AppDialogHost :locale="locale" />
 <ComputedColumnDialog :open="computedColumnDialog.open" :dataset="dataset" :locale="locale" :default-name="computedColumnDialog.name" @create="createComputedColumn" @close="computedColumnDialog.open = false" />

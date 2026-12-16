@@ -3087,3 +3087,21 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 ### 次
 - 2026-12-17 `SpectrumResults.vue` を `PlotChart` へ移した (`src/charts/spectrum.js`: スペクトル密度、コヒーレンスと位相、累積ピリオドグラム)。固定色がなくなった
 
+## 2026-12-17 — 保存と再開 (計画: `~/.claude/plans/cozy-gliding-hollerith.md`)
+
+### 決めたこと (ユーザー)
+- 保存の操作は Notebook のペインの「作業 ▾」メニュー 1 つにまとめる
+- 前の版の保存は再開の一覧へ移す
+- 作業の名前は自動 (データ名) で、再開のダイアログで変えられる
+- レポートの「保存」は作業の中に残すだけ (ブラウザには保存しない)
+
+### 完了 (ローカル、未コミット)
+- `services/work-store.js` (IndexedDB、`works` と `projects` の 2 つのストア)、`composables/useWorkSession.js`、`components/WorkMenu.vue`、`components/ResumeDialog.vue`、`services/relative-time.js`
+- `useProjectFiles.js`: 読み込みの本体を `applyProject` に切り出し、`currentProject` を足した。`saveLocal` / `loadLocal` を削除。レポートの保存はブラウザに保存しない
+- `useAnalysisNotebook.js` の Notebook の自動保存、App の起動時の読み込みを削除。データのメニューからプロジェクトの書き出し・読み込み・ローカル保存を外した。「ローカル保存」の翻訳キーを削除
+- `NotebookRail.vue` に未保存の印
+- 文言 `workMessages` (8 言語)
+- E2E 用の読み取り口 `window.__rStatsStudioTest` (自動操作のブラウザのときだけ)
+- テスト: 単体 `tests/work-session.test.js` 6 件。E2E `e2e/work-session.spec.js` 6 件 (保存と再読み込み、新しいタブ、再開・名前の変更・削除、自動保存、2 つのタブで「(2)」、離れるときの確認と折りたたんだバーの印、容量不足)
+- 既存の E2E (古い保存場所を前提にしたもの) を Sonnet のサブエージェントが書き直した (`e2e/dashboard.spec.js` だけ。Notebook の中身の確認は `window.__rStatsStudioTest`、再読み込みの前に「このブラウザに保存」、古い保存を使った読み込みはプロジェクトファイルの読み込みに、容量不足は IndexedDB で)。報告: dashboard・settings-dialog・work-session の E2E 129 件すべて通過。手元では `npm test` 388/388、ビルド
+

@@ -40,9 +40,6 @@ export function useAnalysisNotebook(ctx) {
     backgroundQueueRunning: false,
     activeBackgroundRecordId: null,
   };
-  watch(analysisHistory, (records) => {
-    try { localStorage.setItem('rStatsStudioNotebook', JSON.stringify(records)); } catch { /* Project export remains available when browser storage is full. */ }
-  }, { deep: true });
   const stale = computed(() => analysisResult.value && (analysisResult.value.status === 'stale' || (!analysisResult.value.dependencies && !analysisResult.value.status && analysisResult.value.revision !== dataset.value.revision)));
   function settleInterruptedNotebookExecution() {
     const id = analysisResult.value?.id;
