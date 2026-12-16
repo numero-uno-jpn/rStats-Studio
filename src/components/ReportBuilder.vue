@@ -9,22 +9,25 @@ const props = defineProps({
   blocks: { type: Array, default: () => [] },
   dataset: { type: Object, required: true },
   locale: { type: String, default: 'en' },
+  // (records) => Map of record id → { figures, skipped } (App: ReportFigureCapture).
+  captureFigures: { type: Function, default: null },
 });
 const emit = defineEmits(['close', 'save']);
+const capturingFigures = ref(false);
 const dialog = ref(null);
 const draft = ref(null);
 const selectedReportId = ref('');
 let previousFocus = null;
 
 const labels = {
-  en: { preview:'Preview',heading:'Report builder',sectionTitle:'Section title',new:'New report',delete:'Delete report',history:'Version history',restore:'Restore',confirmDelete:'Delete this report and its saved versions?',saved:'Saved reports',title:'Report title',subtitle:'Subtitle',author:'Author',intro:'Introduction',dataset:'Include dataset summary',toc:'Include contents',include:'Include section',result:'Result',comment:'Commentary',options:'Analysis settings',provenance:'Reproducibility details',changed:'Source changed since snapshot',refresh:'Refresh snapshot',add:'Add current Notebook blocks',up:'Move up',down:'Move down',save:'Save report',download:'Download print-ready HTML',close:'Close',empty:'No Notebook blocks are available yet.',plots:'Compatible saved plot coordinates are embedded as SVG in the HTML export.' },
-  ja: { preview:'プレビュー',heading:'レポート作成',sectionTitle:'章タイトル',new:'新規レポート',delete:'レポートを削除',history:'版履歴',restore:'復元',confirmDelete:'このレポートと保存済みの版を削除しますか？',saved:'保存済みレポート',title:'レポートタイトル',subtitle:'サブタイトル',author:'作成者',intro:'序文',dataset:'データ概要を含める',toc:'目次を含める',include:'この章を含める',result:'解析結果',comment:'コメント・考察',options:'解析設定',provenance:'再現性情報',changed:'スナップショット後に元ブロックが変更されています',refresh:'スナップショットを更新',add:'現在のNotebookから章を追加',up:'上へ移動',down:'下へ移動',save:'レポートを保存',download:'印刷用HTMLをダウンロード',close:'閉じる',empty:'Notebookに解析ブロックがありません。',plots:'対応する保存済み図表はHTML出力にSVGとして埋め込まれます。' },
-  zh: { preview:'预览',heading:'报告编辑器',sectionTitle:'章节标题',new:'新建报告',delete:'删除报告',history:'版本历史',restore:'恢复',confirmDelete:'删除此报告及其保存的版本？',saved:'已保存的报告',title:'报告标题',subtitle:'副标题',author:'作者',intro:'引言',dataset:'包含数据集摘要',toc:'包含目录',include:'包含此章节',result:'分析结果',comment:'说明与评论',options:'分析设置',provenance:'可复现性信息',changed:'源内容在快照后已更改',refresh:'刷新快照',add:'添加当前Notebook中的分析',up:'上移',down:'下移',save:'保存报告',download:'下载可打印HTML',close:'关闭',empty:'Notebook中尚无分析区块。',plots:'兼容的已保存图表会以SVG形式嵌入HTML导出。' },
-  ko: { preview:'미리 보기',heading:'보고서 작성',sectionTitle:'섹션 제목',new:'새 보고서',delete:'보고서 삭제',history:'버전 기록',restore:'복원',confirmDelete:'이 보고서와 저장된 버전을 삭제할까요?',saved:'저장된 보고서',title:'보고서 제목',subtitle:'부제목',author:'작성자',intro:'서론',dataset:'데이터 요약 포함',toc:'목차 포함',include:'이 절 포함',result:'분석 결과',comment:'주석 및 해석',options:'분석 설정',provenance:'재현성 정보',changed:'스냅샷 이후 원본 블록이 변경됨',refresh:'스냅샷 새로 고침',add:'현재 Notebook 분석 추가',up:'위로 이동',down:'아래로 이동',save:'보고서 저장',download:'인쇄용 HTML 다운로드',close:'닫기',empty:'Notebook에 분석 블록이 없습니다.',plots:'지원되는 저장된 그림은 HTML 내보내기에 SVG로 포함됩니다.' },
-  es: { preview:'Vista previa',heading:'Creador de informes',sectionTitle:'Título de la sección',new:'Nuevo informe',delete:'Eliminar informe',history:'Historial de versiones',restore:'Restaurar',confirmDelete:'¿Eliminar este informe y sus versiones guardadas?',saved:'Informes guardados',title:'Título del informe',subtitle:'Subtítulo',author:'Autor',intro:'Introducción',dataset:'Incluir resumen del conjunto de datos',toc:'Incluir índice',include:'Incluir esta sección',result:'Resultado del análisis',comment:'Comentario e interpretación',options:'Configuración del análisis',provenance:'Información de reproducibilidad',changed:'La fuente cambió después de la instantánea',refresh:'Actualizar instantánea',add:'Añadir análisis actuales del Notebook',up:'Subir',down:'Bajar',save:'Guardar informe',download:'Descargar HTML imprimible',close:'Cerrar',empty:'Aún no hay bloques de análisis en el Notebook.',plots:'Los gráficos guardados compatibles se insertan como SVG en el HTML.' },
-  de: { preview:'Vorschau',heading:'Bericht erstellen',sectionTitle:'Abschnittstitel',new:'Neuer Bericht',delete:'Bericht löschen',history:'Versionsverlauf',restore:'Wiederherstellen',confirmDelete:'Diesen Bericht und seine gespeicherten Versionen löschen?',saved:'Gespeicherte Berichte',title:'Berichtstitel',subtitle:'Untertitel',author:'Autor',intro:'Einleitung',dataset:'Datensatzübersicht einschließen',toc:'Inhaltsverzeichnis einschließen',include:'Diesen Abschnitt einschließen',result:'Analyseergebnis',comment:'Kommentar und Interpretation',options:'Analyseeinstellungen',provenance:'Reproduzierbarkeitsinformationen',changed:'Quelle wurde seit dem Snapshot geändert',refresh:'Snapshot aktualisieren',add:'Aktuelle Notebook-Analysen hinzufügen',up:'Nach oben',down:'Nach unten',save:'Bericht speichern',download:'Druckfähiges HTML herunterladen',close:'Schließen',empty:'Im Notebook sind noch keine Analyseblöcke vorhanden.',plots:'Kompatible gespeicherte Diagramme werden als SVG in den HTML-Export eingebettet.' },
-  fr: { preview:'Aperçu',heading:'Créateur de rapport',sectionTitle:'Titre de la section',new:'Nouveau rapport',delete:'Supprimer le rapport',history:'Historique des versions',restore:'Restaurer',confirmDelete:'Supprimer ce rapport et ses versions enregistrées ?',saved:'Rapports enregistrés',title:'Titre du rapport',subtitle:'Sous-titre',author:'Auteur',intro:'Introduction',dataset:'Inclure le résumé du jeu de données',toc:'Inclure la table des matières',include:'Inclure cette section',result:'Résultat de l’analyse',comment:'Commentaire et interprétation',options:'Paramètres de l’analyse',provenance:'Informations de reproductibilité',changed:'La source a changé depuis la capture',refresh:'Actualiser la capture',add:'Ajouter les analyses actuelles du Notebook',up:'Monter',down:'Descendre',save:'Enregistrer le rapport',download:'Télécharger le HTML imprimable',close:'Fermer',empty:'Aucun bloc d’analyse dans le Notebook pour le moment.',plots:'Les graphiques enregistrés compatibles sont intégrés au HTML au format SVG.' },
-  'pt-BR': { preview:'Pré-visualização',heading:'Criador de relatório',sectionTitle:'Título da seção',new:'Novo relatório',delete:'Excluir relatório',history:'Histórico de versões',restore:'Restaurar',confirmDelete:'Excluir este relatório e suas versões salvas?',saved:'Relatórios salvos',title:'Título do relatório',subtitle:'Subtítulo',author:'Autor',intro:'Introdução',dataset:'Incluir resumo do conjunto de dados',toc:'Incluir sumário',include:'Incluir esta seção',result:'Resultado da análise',comment:'Comentário e interpretação',options:'Configurações da análise',provenance:'Informações de reprodutibilidade',changed:'A origem foi alterada após a captura',refresh:'Atualizar captura',add:'Adicionar análises atuais do Notebook',up:'Mover para cima',down:'Mover para baixo',save:'Salvar relatório',download:'Baixar HTML para impressão',close:'Fechar',empty:'Ainda não há blocos de análise no Notebook.',plots:'Gráficos salvos compatíveis são incorporados ao HTML como SVG.' },
+  en: { preview:'Preview',heading:'Report builder',sectionTitle:'Section title',new:'New report',delete:'Delete report',history:'Version history',restore:'Restore',confirmDelete:'Delete this report and its saved versions?',saved:'Saved reports',title:'Report title',subtitle:'Subtitle',author:'Author',intro:'Introduction',dataset:'Include dataset summary',toc:'Include contents',include:'Include section',result:'Result',comment:'Commentary',options:'Analysis settings',provenance:'Reproducibility details',changed:'Source changed since snapshot',refresh:'Refresh snapshot',add:'Add current Notebook blocks',up:'Move up',down:'Move down',save:'Save report',download:'Download print-ready HTML',close:'Close',empty:'No Notebook blocks are available yet.',plots:'Figures are saved with each section, as drawn in the app, when the section is added or refreshed.' },
+  ja: { preview:'プレビュー',heading:'レポート作成',sectionTitle:'章タイトル',new:'新規レポート',delete:'レポートを削除',history:'版履歴',restore:'復元',confirmDelete:'このレポートと保存済みの版を削除しますか？',saved:'保存済みレポート',title:'レポートタイトル',subtitle:'サブタイトル',author:'作成者',intro:'序文',dataset:'データ概要を含める',toc:'目次を含める',include:'この章を含める',result:'解析結果',comment:'コメント・考察',options:'解析設定',provenance:'再現性情報',changed:'スナップショット後に元ブロックが変更されています',refresh:'スナップショットを更新',add:'現在のNotebookから章を追加',up:'上へ移動',down:'下へ移動',save:'レポートを保存',download:'印刷用HTMLをダウンロード',close:'閉じる',empty:'Notebookに解析ブロックがありません。',plots:'図は、節を加えたときと更新したときに、画面と同じ形で節と一緒に保存されます。' },
+  zh: { preview:'预览',heading:'报告编辑器',sectionTitle:'章节标题',new:'新建报告',delete:'删除报告',history:'版本历史',restore:'恢复',confirmDelete:'删除此报告及其保存的版本？',saved:'已保存的报告',title:'报告标题',subtitle:'副标题',author:'作者',intro:'引言',dataset:'包含数据集摘要',toc:'包含目录',include:'包含此章节',result:'分析结果',comment:'说明与评论',options:'分析设置',provenance:'可复现性信息',changed:'源内容在快照后已更改',refresh:'刷新快照',add:'添加当前Notebook中的分析',up:'上移',down:'下移',save:'保存报告',download:'下载可打印HTML',close:'关闭',empty:'Notebook中尚无分析区块。',plots:'添加或更新章节时，图会按应用中的样子与该章节一起保存。' },
+  ko: { preview:'미리 보기',heading:'보고서 작성',sectionTitle:'섹션 제목',new:'새 보고서',delete:'보고서 삭제',history:'버전 기록',restore:'복원',confirmDelete:'이 보고서와 저장된 버전을 삭제할까요?',saved:'저장된 보고서',title:'보고서 제목',subtitle:'부제목',author:'작성자',intro:'서론',dataset:'데이터 요약 포함',toc:'목차 포함',include:'이 절 포함',result:'분석 결과',comment:'주석 및 해석',options:'분석 설정',provenance:'재현성 정보',changed:'스냅샷 이후 원본 블록이 변경됨',refresh:'스냅샷 새로 고침',add:'현재 Notebook 분석 추가',up:'위로 이동',down:'아래로 이동',save:'보고서 저장',download:'인쇄용 HTML 다운로드',close:'닫기',empty:'Notebook에 분석 블록이 없습니다.',plots:'절을 추가하거나 새로 고칠 때 그림이 앱에 표시된 모습 그대로 절과 함께 저장됩니다.' },
+  es: { preview:'Vista previa',heading:'Creador de informes',sectionTitle:'Título de la sección',new:'Nuevo informe',delete:'Eliminar informe',history:'Historial de versiones',restore:'Restaurar',confirmDelete:'¿Eliminar este informe y sus versiones guardadas?',saved:'Informes guardados',title:'Título del informe',subtitle:'Subtítulo',author:'Autor',intro:'Introducción',dataset:'Incluir resumen del conjunto de datos',toc:'Incluir índice',include:'Incluir esta sección',result:'Resultado del análisis',comment:'Comentario e interpretación',options:'Configuración del análisis',provenance:'Información de reproducibilidad',changed:'La fuente cambió después de la instantánea',refresh:'Actualizar instantánea',add:'Añadir análisis actuales del Notebook',up:'Subir',down:'Bajar',save:'Guardar informe',download:'Descargar HTML imprimible',close:'Cerrar',empty:'Aún no hay bloques de análisis en el Notebook.',plots:'Las figuras se guardan con cada sección, tal como se ven en la aplicación, al añadirla o actualizarla.' },
+  de: { preview:'Vorschau',heading:'Bericht erstellen',sectionTitle:'Abschnittstitel',new:'Neuer Bericht',delete:'Bericht löschen',history:'Versionsverlauf',restore:'Wiederherstellen',confirmDelete:'Diesen Bericht und seine gespeicherten Versionen löschen?',saved:'Gespeicherte Berichte',title:'Berichtstitel',subtitle:'Untertitel',author:'Autor',intro:'Einleitung',dataset:'Datensatzübersicht einschließen',toc:'Inhaltsverzeichnis einschließen',include:'Diesen Abschnitt einschließen',result:'Analyseergebnis',comment:'Kommentar und Interpretation',options:'Analyseeinstellungen',provenance:'Reproduzierbarkeitsinformationen',changed:'Quelle wurde seit dem Snapshot geändert',refresh:'Snapshot aktualisieren',add:'Aktuelle Notebook-Analysen hinzufügen',up:'Nach oben',down:'Nach unten',save:'Bericht speichern',download:'Druckfähiges HTML herunterladen',close:'Schließen',empty:'Im Notebook sind noch keine Analyseblöcke vorhanden.',plots:'Abbildungen werden beim Hinzufügen oder Aktualisieren eines Abschnitts so gespeichert, wie sie in der App erscheinen.' },
+  fr: { preview:'Aperçu',heading:'Créateur de rapport',sectionTitle:'Titre de la section',new:'Nouveau rapport',delete:'Supprimer le rapport',history:'Historique des versions',restore:'Restaurer',confirmDelete:'Supprimer ce rapport et ses versions enregistrées ?',saved:'Rapports enregistrés',title:'Titre du rapport',subtitle:'Sous-titre',author:'Auteur',intro:'Introduction',dataset:'Inclure le résumé du jeu de données',toc:'Inclure la table des matières',include:'Inclure cette section',result:'Résultat de l’analyse',comment:'Commentaire et interprétation',options:'Paramètres de l’analyse',provenance:'Informations de reproductibilité',changed:'La source a changé depuis la capture',refresh:'Actualiser la capture',add:'Ajouter les analyses actuelles du Notebook',up:'Monter',down:'Descendre',save:'Enregistrer le rapport',download:'Télécharger le HTML imprimable',close:'Fermer',empty:'Aucun bloc d’analyse dans le Notebook pour le moment.',plots:'Les figures sont enregistrées avec chaque section, telles qu’affichées dans l’application, lors de son ajout ou de sa mise à jour.' },
+  'pt-BR': { preview:'Pré-visualização',heading:'Criador de relatório',sectionTitle:'Título da seção',new:'Novo relatório',delete:'Excluir relatório',history:'Histórico de versões',restore:'Restaurar',confirmDelete:'Excluir este relatório e suas versões salvas?',saved:'Relatórios salvos',title:'Título do relatório',subtitle:'Subtítulo',author:'Autor',intro:'Introdução',dataset:'Incluir resumo do conjunto de dados',toc:'Incluir sumário',include:'Incluir esta seção',result:'Resultado da análise',comment:'Comentário e interpretação',options:'Configurações da análise',provenance:'Informações de reprodutibilidade',changed:'A origem foi alterada após a captura',refresh:'Atualizar captura',add:'Adicionar análises atuais do Notebook',up:'Mover para cima',down:'Mover para baixo',save:'Salvar relatório',download:'Baixar HTML para impressão',close:'Fechar',empty:'Ainda não há blocos de análise no Notebook.',plots:'As figuras são salvas com cada seção, como aparecem no aplicativo, ao adicioná-la ou atualizá-la.' },
 };
 const copy = computed(() => labels[props.locale] || labels.en);
 const t = (key) => copy.value[key] || labels.en[key] || key;
@@ -84,6 +87,11 @@ function makeSection(record) {
     snapshot,
   };
 }
+// A new report from the current Notebook blocks, with their figures.
+function startDraft() {
+  draft.value = createDraft();
+  addFigures(props.blocks);
+}
 function createDraft() {
   const now = new Date().toISOString();
   return {
@@ -117,8 +125,24 @@ function loadReport(id) {
 function addCurrentBlocks() {
   if (!draft.value) return;
   const known = new Set(draft.value.sections.map((section) => section.sourceBlockId));
-  const additions = props.blocks.filter((record) => !known.has(record.id)).map(makeSection);
-  draft.value.sections.push(...additions);
+  const records = props.blocks.filter((record) => !known.has(record.id));
+  draft.value.sections.push(...records.map(makeSection));
+  addFigures(records);
+}
+// The figures as drawn in the app (standard colours), kept in the snapshot with the rest of it.
+// The sections are looked up in the draft when the figures are ready (the draft is reactive).
+async function addFigures(records) {
+  if (!props.captureFigures || !records.length) return;
+  capturingFigures.value = true;
+  try {
+    const captured = await props.captureFigures(records);
+    for (const section of draft.value?.sections ?? []) {
+      const entry = captured.get(section.sourceBlockId);
+      if (entry) Object.assign(section.snapshot, { figures: entry.figures, figuresSkipped: entry.skipped });
+    }
+  } finally {
+    capturingFigures.value = false;
+  }
 }
 function isSourceChanged(section) {
   const source = props.blocks.find((record) => record.id === section.sourceBlockId);
@@ -143,6 +167,7 @@ function refreshSection(section) {
     sourceComment: refreshed.sourceComment,
     snapshot: refreshed.snapshot,
   });
+  addFigures([source]);
 }
 function moveSection(index, direction) {
   const target = index + direction;
@@ -182,7 +207,7 @@ async function deleteReport() {
   if (!(await confirmDialog({ message: t('confirmDelete'), danger: true }))) return;
   const next = savedReports.value.filter((item) => item.id !== draft.value.id);
   emit('save', next);
-  draft.value = createDraft();
+  startDraft();
   selectedReportId.value = '';
 }
 // Preview: the same HTML as the download, rebuilt shortly after each change (sandboxed iframe).
@@ -218,7 +243,7 @@ watch(() => props.open, async (open) => {
   previousFocus = document.activeElement;
   if (savedReports.value.length) loadReport(savedReports.value[savedReports.value.length - 1].id);
   else {
-    draft.value = createDraft();
+    startDraft();
     selectedReportId.value = '';
   }
   await nextTick();
@@ -240,9 +265,9 @@ watch(() => props.open, async (open) => {
             <option v-for="report in savedReports" :key="report.id" :value="report.id">{{ report.title }}</option>
           </select>
         </label>
-        <button type="button" class="button button-secondary" @click="draft=createDraft();selectedReportId=''">{{ t('new') }}</button>
+        <button type="button" class="button button-secondary" @click="startDraft();selectedReportId=''">{{ t('new') }}</button>
         <button v-if="draft && savedReports.some((item) => item.id === draft.id)" type="button" class="button button-secondary" @click="deleteReport">{{ t('delete') }}</button>
-        <button type="button" class="button button-secondary" @click="addCurrentBlocks" :disabled="!blocks.length">{{ t('add') }}</button>
+        <button type="button" class="button button-secondary" @click="addCurrentBlocks" :disabled="!blocks.length || capturingFigures">{{ t('add') }}</button>
         <details v-if="draft?.versions?.length" class="report-version-history"><summary>{{ t('history') }} ({{ draft.versions.length }})</summary>
           <div v-for="(version,index) in draft.versions" :key="version.savedAt + '-' + index"><span>{{ version.savedAt }}</span><button type="button" @click="restoreVersion(version)">{{ t('restore') }}</button></div>
         </details>

@@ -35,6 +35,7 @@ import { useAnalysisNotebook } from './composables/useAnalysisNotebook.js';
 import { useAnalysisPresets } from './composables/useAnalysisPresets.js';
 import AnalysisPresetButton from './components/AnalysisPresetButton.vue';
 import SampleDataDialog from './components/SampleDataDialog.vue';
+import ReportFigureCapture from './components/ReportFigureCapture.vue';
 import { analysisRegistry } from './analyses/registry.js';
 import { analysisForms } from './analyses/forms.js';
 import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, paneResizeLabelMessages, paneToggleLabelMessages, provenanceLabelMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages, uiMessages, dataMenuMessages, aboutMessages, sampleDataMessages } from './i18n/app-copy.js';
@@ -563,6 +564,9 @@ function applyStationarityToArima({ d, D, frequency }) {
   analysisResult.value = null; analysisError.value = ''; analysisStatus.value = 'idle';
 }
 const sampleDataCopy = computed(() => sampleDataMessages[locale.value] || sampleDataMessages.en);
+// Report figures: drawn off screen with the result panels (components/ReportFigureCapture.vue).
+const reportFigureCapture = ref(null);
+const captureReportFigures = (records) => reportFigureCapture.value?.capture(records) ?? Promise.resolve(new Map());
 const { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPreset } = useAnalysisPresets({
   analysisError, analysisOptionRefs: analysisOptionState.analysisOptionRefs, analysisResult, analysisStatus, applyDatasetDefaults,
   builders: { buildCoxFormula, buildGlmFormula }, commitDatasetChange, dataset, locale, section, t,
@@ -951,6 +955,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 <SampleDataDialog :open="sampleDialogOpen" :busy="presetBusy" :locale="locale" @open="openSampleDataset" @close="sampleDialogOpen = false" />
 <AppDialogHost :locale="locale" />
 <ComputedColumnDialog :open="computedColumnDialog.open" :dataset="dataset" :locale="locale" :default-name="computedColumnDialog.name" @create="createComputedColumn" @close="computedColumnDialog.open = false" />
-<ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :dataset="dataset" :locale="locale" @close="reportBuilderOpen=false" @save="saveReportDrafts" />
+<ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :dataset="dataset" :locale="locale" :capture-figures="captureReportFigures" @close="reportBuilderOpen=false" @save="saveReportDrafts" />
+<ReportFigureCapture ref="reportFigureCapture" :panel-props="{ applyStationarityToArima, dataset, formatDate, formatNumber, formatPvalue: formatPValue, locale, notebookCopy, percentageWidth, regressionCoefficientRows, t }" />
 </div>
 </template>

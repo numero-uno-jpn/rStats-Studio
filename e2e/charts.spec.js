@@ -70,3 +70,19 @@ test('chart menu: keyboard, saving as SVG, enlarging and the data table', async 
   await menu.getByRole('menuitem', { name: 'Hide the data table' }).click();
   await expect(chart.locator('.plot-chart-table')).toHaveCount(0);
 });
+
+test('a report gets the figures as drawn in the app, in the standard colours', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/rStats-Studio/');
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+  await selectAnalysis(page, 'survival');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.survival-plot-host')).toHaveAttribute('data-rendered', 'true', { timeout: 15000 });
+  await page.locator('.notebook-report-button').click();
+  const preview = page.frameLocator('.report-preview-frame');
+  const figure = preview.locator('figure.report-plot').first();
+  await expect(figure.locator('figcaption')).toHaveText('Kaplan–Meier survival curve', { timeout: 20000 });
+  await expect(figure.locator('svg[role="img"]')).toHaveAttribute('aria-label', 'Kaplan–Meier survival curve');
+  // Standard colours whatever the screen shows: the chart background is white.
+  expect(await figure.locator('svg[role="img"]').evaluate((svg) => svg.style.background || getComputedStyle(svg).backgroundColor)).toMatch(/255, 255, 255|#fff/i);
+});

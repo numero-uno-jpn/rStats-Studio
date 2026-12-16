@@ -119,3 +119,25 @@ test('report HTML renders multiple saved engine plots as separate figures', () =
   assert.match(html, /funnelData/);
   assert.match(html, /one or more plot shapes could not be rendered/i);
 });
+
+test('stored figures are embedded as drawn in the app, with a note for the ones left out', () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kaplan–Meier survival curve"><path d="M0,0"/></svg>';
+  const html = serializeReportHtml({
+    title: 'Figures',
+    sections: [{
+      sourceBlockId: 'analysis-2', title: 'Survival', included: true, includeResult: false,
+      snapshot: { figures: [{ title: 'Kaplan–Meier survival curve', svg }], figuresSkipped: 2, result: { plotData: { layers: { steps: [{ x: 1, y: 1 }] } } } },
+    }],
+  }, 'en');
+  assert.match(html, /<figure class="report-plot"><figcaption>Kaplan–Meier survival curve<\/figcaption><svg /);
+  assert.match(html, /left out because they are too large for the report: 2/);
+  assert.doesNotMatch(html, /viewBox="0 0 800 370"/, 'the old drawing is not used when figures are stored');
+});
+
+test('reports saved before figures were stored keep the drawing of the saved plot data', () => {
+  const html = serializeReportHtml({
+    title: 'Old',
+    sections: [{ sourceBlockId: 'a', title: 'Old', included: true, includeResult: false, snapshot: { result: { plotData: { layers: { points: [{ x: 1, y: 2 }, { x: 2, y: 3 }] } } } } }],
+  }, 'en');
+  assert.match(html, /viewBox="0 0 800 370"/);
+});

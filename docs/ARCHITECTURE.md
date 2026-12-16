@@ -72,6 +72,7 @@ e2e/                      Playwright のテスト
 - `PlotChart` は描画先の幅の変化 (`ResizeObserver`) とテーマの切り替え (`data-theme`) で描き直す。右上の「…」メニューに、SVG / PNG で保存、画像のコピー、拡大、データを表で見る
 - 保存とコピーの画像は、画面のテーマにかかわらず標準のテーマの色 (白い背景) で描き直す。Plot が HTML で出す凡例は、`services/chart-export.js` の `standaloneChartSvg` が SVG の中に描き込む
 - 図のデータは rStats.js の `/plot` の関数か結果オブジェクトから取る。Studio で計算し直さない
+- レポートの図: カードをレポートに加える (または更新する) とき、`components/ReportFigureCapture.vue` が画面の外でそのカードの結果を同じ結果の部品で描き (標準の色)、各図の SVG を節の `snapshot.figures` に保存する。HTML の書き出し (`services/report-export.js`) はそれを埋め込む
 - 計画と進み具合は `docs/CHART_WRAPPER_PLAN.ja.md`
 
 ## サンプルデータと例
