@@ -20,7 +20,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['action', 'import-data', 'import-project', 'update:includeRowNames']);
 const copy = computed(() => dataMenuMessages[props.locale] || dataMenuMessages.en);
-const helpKey = (id) => ({ 'import-data': 'dataMenu', 'sample-data': 'sampleData', 'export-csv': 'dataExport', 'export-tsv': 'dataExport', 'add-row': 'dataEdit', 'add-variable': 'dataEdit', history: 'dataHistory', overview: 'dataView', chart: 'dataView', expand: 'dataView' })[id] || null;
+const helpKey = (id) => ({ 'import-data': 'dataImport', 'sample-data': 'sampleData', 'export-csv': 'dataExport', 'export-tsv': 'dataExport', 'add-row': 'dataEdit', 'add-variable': 'dataEdit', history: 'dataHistory', overview: 'dataView', chart: 'dataView', expand: 'dataView' })[id] || null;
 const help = (id) => getInterfaceHelp(props.locale, helpKey(id)) || getInterfaceHelp('en', helpKey(id));
 const open = ref(false);
 const button = ref(null);
