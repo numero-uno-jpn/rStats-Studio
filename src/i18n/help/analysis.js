@@ -121,7 +121,7 @@ export const analysisHelp = Object.fromEntries(Object.entries(sections).map(([lo
  const text = categoryText[locale];
  const entries = Object.fromEntries(Object.entries(ids).map(([id, category]) => {
    const [use, data, assumptions, reading, cautions] = text[category];
-   return [id, { use, data, assumptions, reading, cautions }];
+   return [id, { use: titles[locale][id] + ': ' + use, data, assumptions, reading, cautions }];
  }));
  return [locale, { label: labels.label, sections: labels, ...entries }];
 }));
