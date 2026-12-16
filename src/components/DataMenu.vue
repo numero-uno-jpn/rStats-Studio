@@ -6,8 +6,6 @@
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import { dataMenuMessages, sampleDataMessages } from '../i18n/app-copy.js';
-import InfoTip from './InfoTip.vue';
-import { getInterfaceHelp } from '../i18n/help/interface.js';
 
 const props = defineProps({
   locale: { type: String, default: 'en' },
@@ -20,8 +18,6 @@ const props = defineProps({
 });
 const emit = defineEmits(['action', 'import-data', 'import-project', 'update:includeRowNames']);
 const copy = computed(() => dataMenuMessages[props.locale] || dataMenuMessages.en);
-const helpKey = (id) => ({ 'import-data': 'dataImport', 'sample-data': 'sampleData', 'export-csv': 'dataExport', 'export-tsv': 'dataExport', 'add-row': 'dataEdit', 'add-variable': 'dataEdit', history: 'dataHistory', overview: 'dataView', chart: 'dataView', expand: 'dataView' })[id] || null;
-const help = (id) => getInterfaceHelp(props.locale, helpKey(id)) || getInterfaceHelp('en', helpKey(id));
 const open = ref(false);
 const button = ref(null);
 const menu = ref(null);
@@ -93,7 +89,7 @@ function onMenuKeydown(event) {
   else if (event.key === 'Home') { event.preventDefault(); focusItem(0); }
   else if (event.key === 'End') { event.preventDefault(); focusItem(-1); }
   else if (event.key === 'Escape') { event.preventDefault(); close(); }
-  else if (event.key === 'Tab') { if (event.target.closest('.info-tip-button')) return; close(false); }
+  else if (event.key === 'Tab') close(false);
 }
 function choose(id) {
   close();
@@ -119,7 +115,6 @@ onBeforeUnmount(() => { stopAutoUpdate?.(); document.removeEventListener('pointe
           <div class="data-menu-group-label" aria-hidden="true">{{ group.label }}</div>
           <div v-for="item in group.items" :key="item.id" class="data-menu-entry">
             <button type="button" role="menuitem" tabindex="-1" class="data-menu-item" :data-action="item.id" @click="choose(item.id)">{{ item.label }}</button>
-            <InfoTip v-if="helpKey(item.id)" :label="help(item.id).label" :text="help(item.id).text" />
           </div>
           <button v-if="group.label === copy.files && showRowNamesToggle" type="button" role="menuitemcheckbox" tabindex="-1" class="data-menu-item"
             :aria-checked="includeRowNames ? 'true' : 'false'" @click="emit('update:includeRowNames', !includeRowNames)"><span aria-hidden="true">{{ includeRowNames ? '☑' : '☐' }}</span> {{ rowNamesLabel }}</button>
