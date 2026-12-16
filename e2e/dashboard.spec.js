@@ -3467,3 +3467,35 @@ test('an error raised inside rStats.js is shown unchanged and marked as coming f
   const error = page.locator('.error-banner');
   await expect(error).toContainText(/^Error from rStats\.js: “data are essentially constant” Check the selected columns and settings, then run again\.$/);
 });
+
+test('worksheet search highlights matching cells, lists them and jumps to one without filtering rows', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const host = page.locator('.worksheet-host');
+  await expect(host.locator('tbody tr')).toHaveCount(24);
+  // Only Studio's toolbar: no Jspreadsheet font, border or colour controls.
+  await expect(page.locator('.jss_toolbar')).toHaveCount(0);
+
+  const input = page.getByRole('searchbox', { name: 'Find in worksheet' });
+  await input.fill('treat');
+  await input.press('Enter');
+  const dialog = page.locator('.worksheet-search-dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('12 cell(s) match “treat”.');
+  await expect(host.locator('td.worksheet-search-hit')).toHaveCount(12);
+  await expect(host.locator('tbody tr')).toHaveCount(24);
+
+  await dialog.locator('.worksheet-search-go').nth(11).click();
+  await expect(dialog).toBeHidden();
+  await expect(host.locator('td.highlight-selected')).toHaveText('Treatment');
+  await expect(host.locator('td.worksheet-search-hit')).toHaveCount(12);
+
+  await page.getByRole('button', { name: 'Clear search and highlights' }).click();
+  await expect(host.locator('td.worksheet-search-hit')).toHaveCount(0);
+  await expect(input).toHaveValue('');
+
+  await input.fill('no such value');
+  await input.press('Enter');
+  await expect(dialog).toContainText('No cells match “no such value”.');
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
+});

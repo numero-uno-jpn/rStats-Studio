@@ -236,6 +236,10 @@ export const variableDefinitionMessages = {
 // Worksheet editing: right-click menu, the computed-column dialog and conversion messages.
 export const worksheetEditMessages = {
   en: {
+    searchLabel: 'Find in worksheet', searchPlaceholder: 'Find values…', searchButton: 'Find', searchClear: 'Clear search and highlights',
+    searchTitle: 'Matching cells', searchCount: '{n} cell(s) match “{q}”.', searchShowing: 'Showing the first {shown}.', searchNone: 'No cells match “{q}”.',
+    searchRow: 'Row', searchColumn: 'Column', searchValue: 'Value', searchClose: 'Close', searchHint: 'Choose a cell to go to it. The highlights stay until you clear the search.',
+    treatAsOrdinal: 'Treat as ordered categories', treatAsNumeric: 'Treat as numbers',
     insertColumnLeft: 'Insert column to the left', insertColumnRight: 'Insert column to the right', deleteColumn: 'Delete column',
     convertToNumber: 'Convert to numbers', convertToText: 'Convert to text', excludeColumn: 'Do not use this column',
     sortAscending: 'Sort ascending', sortDescending: 'Sort descending', computeColumn: 'New column from an expression…',
@@ -246,6 +250,10 @@ export const worksheetEditMessages = {
     convertedToMissing: '{n} value(s) in {name} could not be read as numbers and became missing.',
   },
   ja: {
+    searchLabel: 'ワークシート内を検索', searchPlaceholder: '値を検索…', searchButton: '検索', searchClear: '検索とハイライトを消す',
+    searchTitle: '一致したセル', searchCount: '「{q}」に一致するセルが {n} 個あります。', searchShowing: '先頭の {shown} 個を表示しています。', searchNone: '「{q}」に一致するセルはありません。',
+    searchRow: '行', searchColumn: '列', searchValue: '値', searchClose: '閉じる', searchHint: 'セルを選ぶとそこへ移動します。ハイライトは検索を消すまで残ります。',
+    treatAsOrdinal: '順序カテゴリとして扱う', treatAsNumeric: '数値として扱う',
     insertColumnLeft: '左に列を挿入', insertColumnRight: '右に列を挿入', deleteColumn: '列を削除',
     convertToNumber: '数値に変換', convertToText: '文字列に変換', excludeColumn: 'この列を使わない',
     sortAscending: '昇順に並べ替え', sortDescending: '降順に並べ替え', computeColumn: '式で新しい列を作る…',
@@ -256,6 +264,10 @@ export const worksheetEditMessages = {
     convertedToMissing: '{name} の {n} 個の値は数値として読めなかったため、欠損になりました。',
   },
   zh: {
+    searchLabel: '在工作表中查找', searchPlaceholder: '查找值…', searchButton: '查找', searchClear: '清除搜索和高亮',
+    searchTitle: '匹配的单元格', searchCount: '有 {n} 个单元格匹配“{q}”。', searchShowing: '显示前 {shown} 个。', searchNone: '没有单元格匹配“{q}”。',
+    searchRow: '行', searchColumn: '列', searchValue: '值', searchClose: '关闭', searchHint: '选择单元格即可跳转到该处。高亮会保留到清除搜索为止。',
+    treatAsOrdinal: '作为有序分类处理', treatAsNumeric: '作为数值处理',
     insertColumnLeft: '在左侧插入列', insertColumnRight: '在右侧插入列', deleteColumn: '删除列',
     convertToNumber: '转换为数值', convertToText: '转换为文本', excludeColumn: '不使用此列',
     sortAscending: '升序排序', sortDescending: '降序排序', computeColumn: '用表达式新建列…',
@@ -266,6 +278,10 @@ export const worksheetEditMessages = {
     convertedToMissing: '{name} 中有 {n} 个值无法读取为数值，已设为缺失。',
   },
   ko: {
+    searchLabel: '워크시트에서 찾기', searchPlaceholder: '값 찾기…', searchButton: '찾기', searchClear: '검색과 강조 표시 지우기',
+    searchTitle: '일치하는 셀', searchCount: '“{q}”와(과) 일치하는 셀이 {n}개 있습니다.', searchShowing: '처음 {shown}개를 표시합니다.', searchNone: '“{q}”와(과) 일치하는 셀이 없습니다.',
+    searchRow: '행', searchColumn: '열', searchValue: '값', searchClose: '닫기', searchHint: '셀을 선택하면 그 위치로 이동합니다. 강조 표시는 검색을 지울 때까지 남습니다.',
+    treatAsOrdinal: '순서형 범주로 처리', treatAsNumeric: '숫자로 처리',
     insertColumnLeft: '왼쪽에 열 삽입', insertColumnRight: '오른쪽에 열 삽입', deleteColumn: '열 삭제',
     convertToNumber: '숫자로 변환', convertToText: '문자로 변환', excludeColumn: '이 열 사용 안 함',
     sortAscending: '오름차순 정렬', sortDescending: '내림차순 정렬', computeColumn: '식으로 새 열 만들기…',
@@ -276,6 +292,10 @@ export const worksheetEditMessages = {
     convertedToMissing: '{name}의 값 {n}개를 숫자로 읽을 수 없어 결측으로 바꾸었습니다.',
   },
   es: {
+    searchLabel: 'Buscar en la hoja', searchPlaceholder: 'Buscar valores…', searchButton: 'Buscar', searchClear: 'Borrar la búsqueda y el resaltado',
+    searchTitle: 'Celdas coincidentes', searchCount: '{n} celda(s) coinciden con «{q}».', searchShowing: 'Se muestran las primeras {shown}.', searchNone: 'Ninguna celda coincide con «{q}».',
+    searchRow: 'Fila', searchColumn: 'Columna', searchValue: 'Valor', searchClose: 'Cerrar', searchHint: 'Elija una celda para ir a ella. El resaltado se mantiene hasta borrar la búsqueda.',
+    treatAsOrdinal: 'Tratar como categorías ordenadas', treatAsNumeric: 'Tratar como números',
     insertColumnLeft: 'Insertar columna a la izquierda', insertColumnRight: 'Insertar columna a la derecha', deleteColumn: 'Eliminar columna',
     convertToNumber: 'Convertir a números', convertToText: 'Convertir a texto', excludeColumn: 'No usar esta columna',
     sortAscending: 'Orden ascendente', sortDescending: 'Orden descendente', computeColumn: 'Nueva columna con una expresión…',
@@ -286,6 +306,10 @@ export const worksheetEditMessages = {
     convertedToMissing: '{n} valor(es) de {name} no se pudieron leer como números y quedaron como perdidos.',
   },
   de: {
+    searchLabel: 'Im Arbeitsblatt suchen', searchPlaceholder: 'Werte suchen…', searchButton: 'Suchen', searchClear: 'Suche und Hervorhebung löschen',
+    searchTitle: 'Passende Zellen', searchCount: '{n} Zelle(n) passen zu „{q}“.', searchShowing: 'Die ersten {shown} werden angezeigt.', searchNone: 'Keine Zelle passt zu „{q}“.',
+    searchRow: 'Zeile', searchColumn: 'Spalte', searchValue: 'Wert', searchClose: 'Schließen', searchHint: 'Wählen Sie eine Zelle, um zu ihr zu springen. Die Hervorhebung bleibt, bis Sie die Suche löschen.',
+    treatAsOrdinal: 'Als geordnete Kategorien behandeln', treatAsNumeric: 'Als Zahlen behandeln',
     insertColumnLeft: 'Spalte links einfügen', insertColumnRight: 'Spalte rechts einfügen', deleteColumn: 'Spalte löschen',
     convertToNumber: 'In Zahlen umwandeln', convertToText: 'In Text umwandeln', excludeColumn: 'Diese Spalte nicht verwenden',
     sortAscending: 'Aufsteigend sortieren', sortDescending: 'Absteigend sortieren', computeColumn: 'Neue Spalte aus einem Ausdruck…',
@@ -296,6 +320,10 @@ export const worksheetEditMessages = {
     convertedToMissing: '{n} Wert(e) in {name} ließen sich nicht als Zahl lesen und wurden fehlend.',
   },
   fr: {
+    searchLabel: 'Rechercher dans la feuille', searchPlaceholder: 'Rechercher des valeurs…', searchButton: 'Rechercher', searchClear: 'Effacer la recherche et la mise en évidence',
+    searchTitle: 'Cellules correspondantes', searchCount: '{n} cellule(s) correspondent à « {q} ».', searchShowing: 'Les {shown} premières sont affichées.', searchNone: 'Aucune cellule ne correspond à « {q} ».',
+    searchRow: 'Ligne', searchColumn: 'Colonne', searchValue: 'Valeur', searchClose: 'Fermer', searchHint: 'Choisissez une cellule pour y aller. La mise en évidence reste jusqu’à ce que vous effaciez la recherche.',
+    treatAsOrdinal: 'Traiter comme catégories ordonnées', treatAsNumeric: 'Traiter comme des nombres',
     insertColumnLeft: 'Insérer une colonne à gauche', insertColumnRight: 'Insérer une colonne à droite', deleteColumn: 'Supprimer la colonne',
     convertToNumber: 'Convertir en nombres', convertToText: 'Convertir en texte', excludeColumn: 'Ne pas utiliser cette colonne',
     sortAscending: 'Trier par ordre croissant', sortDescending: 'Trier par ordre décroissant', computeColumn: 'Nouvelle colonne à partir d’une expression…',
@@ -306,6 +334,10 @@ export const worksheetEditMessages = {
     convertedToMissing: '{n} valeur(s) de {name} n’ont pas pu être lues comme nombres et sont devenues manquantes.',
   },
   'pt-BR': {
+    searchLabel: 'Localizar na planilha', searchPlaceholder: 'Localizar valores…', searchButton: 'Localizar', searchClear: 'Limpar a busca e o destaque',
+    searchTitle: 'Células correspondentes', searchCount: '{n} célula(s) correspondem a “{q}”.', searchShowing: 'Mostrando as primeiras {shown}.', searchNone: 'Nenhuma célula corresponde a “{q}”.',
+    searchRow: 'Linha', searchColumn: 'Coluna', searchValue: 'Valor', searchClose: 'Fechar', searchHint: 'Escolha uma célula para ir até ela. O destaque permanece até você limpar a busca.',
+    treatAsOrdinal: 'Tratar como categorias ordenadas', treatAsNumeric: 'Tratar como números',
     insertColumnLeft: 'Inserir coluna à esquerda', insertColumnRight: 'Inserir coluna à direita', deleteColumn: 'Excluir coluna',
     convertToNumber: 'Converter em números', convertToText: 'Converter em texto', excludeColumn: 'Não usar esta coluna',
     sortAscending: 'Ordenar crescente', sortDescending: 'Ordenar decrescente', computeColumn: 'Nova coluna a partir de uma expressão…',

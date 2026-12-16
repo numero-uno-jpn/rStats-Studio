@@ -1,6 +1,7 @@
 <script setup>
-import { computed, createApp, h, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { computed, createApp, h, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
+import WorksheetSearchDialog from './WorksheetSearchDialog.vue';
 import { distributionKind } from '../services/mini-distribution.js';
 import { jspreadsheetDictionaries } from '../i18n/jspreadsheet.js';
 import { mergeWorksheetRows } from '../services/worksheet-sync.js';
@@ -186,6 +187,75 @@ function contextMenu(instance, colIndex, rowIndex, event, items, role) {
   }
   return menu.length ? menu : false;
 }
+// Search: cells whose shown text contains the query (case-insensitive) are highlighted, and the
+// matches are listed in a dialog to jump to. Rows are not filtered (Jspreadsheet's own search
+// filters rows, so it is off). Highlights stay until the search is cleared.
+const SEARCH_LIST_LIMIT = 500;
+const searchDraft = ref('');
+const searchQuery = ref('');
+const searchMatches = ref([]);
+const searchTotal = ref(0);
+const searchOpen = ref(false);
+let highlightedCells = [];
+
+function clearHighlights() {
+  for (const cell of highlightedCells) cell.classList.remove('worksheet-search-hit');
+  highlightedCells = [];
+}
+function highlightMatches() {
+  clearHighlights();
+  const query = searchQuery.value.toLocaleLowerCase();
+  if (!query || !worksheetInstance) return [];
+  const matches = [];
+  props.dataset.rows.forEach((row, y) => {
+    props.dataset.variables.forEach((variable, index) => {
+      if (variable.excluded) return;
+      const cell = worksheetInstance.getCellFromCoords(index + 1, y);
+      const text = cell?.textContent ?? '';
+      if (!text.toLocaleLowerCase().includes(query)) return;
+      cell.classList.add('worksheet-search-hit');
+      highlightedCells.push(cell);
+      matches.push({ x: index + 1, y, row: y + 1, column: variable.name, value: text });
+    });
+  });
+  return matches;
+}
+function runSearch() {
+  searchQuery.value = searchDraft.value.trim();
+  if (!searchQuery.value) { clearSearch(); return; }
+  const matches = highlightMatches();
+  searchTotal.value = matches.length;
+  searchMatches.value = matches.slice(0, SEARCH_LIST_LIMIT);
+  searchOpen.value = true;
+}
+function clearSearch() {
+  searchDraft.value = '';
+  searchQuery.value = '';
+  searchMatches.value = [];
+  searchTotal.value = 0;
+  searchOpen.value = false;
+  clearHighlights();
+}
+function goToMatch({ x, y }) {
+  searchOpen.value = false;
+  if (!worksheetInstance) return;
+  worksheetInstance.updateSelectionFromCoords(x, y, x, y);
+  // Scroll only the grid's own scroll box (scrollIntoView would also move the page and the pane).
+  const cell = worksheetInstance.getCellFromCoords(x, y);
+  const box = worksheetInstance.content;
+  if (!cell || !box) return;
+  const cellRect = cell.getBoundingClientRect();
+  const boxRect = box.getBoundingClientRect();
+  box.scrollTop += cellRect.top - boxRect.top - (box.clientHeight - cellRect.height) / 2;
+  box.scrollLeft += cellRect.left - boxRect.left - (box.clientWidth - cellRect.width) / 2;
+}
+// Edits and remounts replace or change cells: highlight again (without reopening the list).
+watch(() => props.dataset.revision, async () => {
+  if (!searchQuery.value) return;
+  await nextTick();
+  highlightMatches();
+});
+
 function deleteSelectedRows(instance, fallbackRow) {
   const [, y1, , y2] = instance.getSelection?.() || [];
   const from = Number.isInteger(y1) ? Math.min(y1, y2) : fallbackRow;
@@ -208,8 +278,8 @@ async function mountGrid() {
   const config = configData();
   jspreadsheet.setDictionary(jspreadsheetDictionaries[props.locale] || jspreadsheetDictionaries.en);
   worksheetInstance = null;
+  // No Jspreadsheet toolbar (fonts, borders, its own undo): Studio's toolbar above holds the search.
   workbook = jspreadsheet(element, {
-    toolbar: true,
     contextMenu,
     onchange: syncFromInstance,
     oninsertrow: syncFromInstance,
@@ -236,6 +306,7 @@ async function mountGrid() {
         props.dataset.variables.forEach((variable, index) => { if (variable.excluded) worksheetInstance.hideColumn(index + 1); });
       }
       decorateHeaders(element);
+      if (searchQuery.value) highlightMatches();
     },
     onselection(instance, x1, y1, x2, y2) {
       const leftDataColumn = Math.max(1, Math.min(x1, x2));
@@ -248,7 +319,6 @@ async function mountGrid() {
       columns: config.columns,
       minDimensions: [config.columns.length, config.data.length],
       filters: true,
-      search: true,
       tableOverflow: true,
       tableHeight: 'calc(100vh - 300px)',
       columnDrag: true,
@@ -294,6 +364,12 @@ defineExpose({ insertRow });
 
 <template>
   <div class="worksheet-shell">
+    <form class="worksheet-toolbar" role="search" :aria-label="menuCopy.searchLabel" @submit.prevent="runSearch">
+      <input v-model="searchDraft" class="worksheet-search-input" type="search" :aria-label="menuCopy.searchLabel" :placeholder="menuCopy.searchPlaceholder" autocomplete="off" @keydown.esc="searchQuery ? clearSearch() : null">
+      <button type="submit" class="worksheet-search-button secondary-button">{{ menuCopy.searchButton }}</button>
+      <button v-if="searchQuery || searchDraft" type="button" class="worksheet-search-clear text-button" :aria-label="menuCopy.searchClear" :title="menuCopy.searchClear" @click="clearSearch">×</button>
+    </form>
     <div ref="host" class="worksheet-host" role="region" :aria-label="worksheetRegionLabel"></div>
+    <WorksheetSearchDialog :open="searchOpen" :query="searchQuery" :matches="searchMatches" :total="searchTotal" :locale="locale" @go="goToMatch" @close="searchOpen = false" />
   </div>
 </template>
