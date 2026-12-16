@@ -1988,7 +1988,8 @@ test('spectral analysis renders periodogram, coherence, and cumulative spectrum'
   const results=page.locator('.spectrum-results');
   console.log('spectral step 6: results visible');
   await expect(results).toBeVisible({timeout:10000});
-  await expect(results.locator('.spectrum-chart')).toHaveAttribute('role','img');
+  await expect(results.locator('.spectrum-chart')).toHaveAttribute('data-rendered','true');
+  await expect(results.locator('.spectrum-chart svg[role="img"]')).toBeVisible();
   console.log('spectral step 7: coherence');
   await expect(results.locator('.spectrum-pairs')).toBeVisible();
   console.log('spectral step 8: cumulative');

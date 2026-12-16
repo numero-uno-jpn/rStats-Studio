@@ -1,24 +1,37 @@
 <script setup>
 import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
+import PlotChart from './PlotChart.vue';
+import { spectrumCumulativeSpec, spectrumDensitySpec, spectrumPairSpec } from '../charts/spectrum.js';
 const props=defineProps({result:{type:Object,required:true},locale:{type:String,default:'en'}});
 const t=computed(()=>createTranslator(props.locale));
 const nf=computed(()=>new Intl.NumberFormat(props.locale,{maximumFractionDigits:4}));
 const fmt=(v)=>v===Infinity?'∞':Number.isFinite(v)?nf.value.format(v):'—';
-const pathFor=(values,minOverride,maxOverride,log=false)=>{
-  const finite=values.map(v=>Number.isFinite(v)?(log?Math.log10(Math.max(v,1e-12)):v):NaN);
-  const finiteValues=finite.filter(Number.isFinite);
-  if(!finiteValues.length)return '';
-  const min=minOverride??Math.min(...finiteValues),max=maxOverride??Math.max(...finiteValues),range=max-min||1;
-  return finite.map((v,i)=>Number.isFinite(v)?(40+i/Math.max(1,finite.length-1)*520)+','+(190-(v-min)/range*160):null).filter(Boolean).join(' ');
-};
-const spectrumPaths=computed(()=>props.result.series.map(s=>({name:s.name,points:pathFor(s.spec,undefined,undefined,props.result.logY)})));
-const coherencePaths=computed(()=>props.result.pairs.map(p=>({name:p.name,coh:pathFor(p.coherency,0,1),phase:pathFor(p.phase,-Math.PI,Math.PI)})));
-const cumulativePaths=computed(()=>props.result.cumulative.filter(x=>x.result).map(x=>{
-  const points=pathFor(x.result.cum,0,1);
+const freqLabel=computed(()=>t.value('spectrumFrequencyAxis'));
+// The pairs' coherency and phase share the frequencies of the spectrum (spectrum() returns one freq).
+const sharedFreq=computed(()=>props.result.series[0]?.freq||[]);
+const densityRows=computed(()=>props.result.series.flatMap(s=>s.freq.map((freq,i)=>({series:s.name,freq,spec:s.spec[i]})).filter(row=>Number.isFinite(row.spec))));
+const densitySpec=computed(()=>{
+  const data={rows:densityRows.value,logY:Boolean(props.result.logY),labels:{x:freqLabel.value,y:t.value('spectrumDensity')+(props.result.logY?' ('+t.value('spectrumLogY')+')':'')}};
+  return (Plot,context)=>spectrumDensitySpec(Plot,context,data);
+});
+const densityTable=computed(()=>({columns:[{key:'series',label:t.value('etsSeriesVariable')},{key:'freq',label:freqLabel.value},{key:'spec',label:t.value('spectrumDensity')}],rows:densityRows.value}));
+const pairCharts=computed(()=>props.result.pairs.flatMap(p=>[
+  {key:p.name+'-coh',name:p.name,title:p.name+' — '+t.value('spectrumCoherence'),values:p.coherency,domain:[0,1],label:t.value('spectrumCoherence')},
+  {key:p.name+'-phase',name:p.name,title:p.name+' — '+t.value('spectrumPhase'),values:p.phase,domain:[-Math.PI,Math.PI],label:t.value('spectrumPhase')},
+].map(c=>{
+  const rows=c.values.map((value,i)=>({freq:sharedFreq.value[i],value})).filter(row=>Number.isFinite(row.freq)&&Number.isFinite(row.value));
+  const data={rows,domain:c.domain,labels:{x:freqLabel.value,y:c.label}};
+  return {...c,spec:(Plot,context)=>spectrumPairSpec(Plot,context,data),table:{columns:[{key:'freq',label:freqLabel.value},{key:'value',label:c.label}],rows}};
+})));
+// cpgram's cumulative values are drawn evenly over 0 … the highest frequency, as before; the band is in frequency units.
+const cumulativeCharts=computed(()=>props.result.cumulative.filter(x=>x.result).map(x=>{
+  const cum=x.result.cum||[];
   const maxFreq=x.result.freq.at(-1)||1;
-  const band=x.result.band.map(b=>({x1:40+b[0]/maxFreq*520,y1:190-b[1]*160,x2:40+b[2]/maxFreq*520,y2:190-b[3]*160}));
-  return {name:x.name,points,band};
+  const rows=cum.map((value,i)=>({freq:i/Math.max(1,cum.length-1)*maxFreq,cum:value})).filter(row=>Number.isFinite(row.cum));
+  const band=x.result.band.map(b=>({x1:b[0],y1:b[1],x2:b[2],y2:b[3]}));
+  const data={rows,band,labels:{x:freqLabel.value,y:t.value('spectrumCpgram')}};
+  return {name:x.name,title:x.name+' — '+t.value('spectrumCpgram'),spec:(Plot,context)=>spectrumCumulativeSpec(Plot,context,data),table:{columns:[{key:'freq',label:freqLabel.value},{key:'cum',label:t.value('spectrumCpgram')}],rows}};
 }));
 </script>
 <template>
@@ -41,37 +54,19 @@ const cumulativePaths=computed(()=>props.result.cumulative.filter(x=>x.result).m
       </table>
     </div>
     <h4>{{ t('spectrumDensity') }}</h4>
-    <p class="spectrum-axis">{{ t('spectrumFrequencyAxis') }} <span v-if="result.logY">({{ t('spectrumLogY') }})</span></p>
-    <svg class="spectrum-chart" viewBox="0 0 600 220" role="img" :aria-label="t('spectrumDensity')">
-      <line x1="40" y1="190" x2="560" y2="190" stroke="currentColor" opacity=".6"/>
-      <line x1="40" y1="25" x2="40" y2="190" stroke="currentColor" opacity=".6"/>
-      <polyline v-for="(series,i) in spectrumPaths" :key="series.name" :points="series.points" fill="none" :class="'spectrum-line spectrum-line-'+(i%5)"/>
-      <text x="40" y="210">0</text><text x="560" y="210" text-anchor="end">{{ fmt(result.series[0]?.freq.at(-1)) }}</text>
-    </svg>
-    <ul class="spectrum-legend"><li v-for="(series,i) in result.series" :key="series.id" :class="'legend-'+(i%5)">{{ series.name }}</li></ul>
-    <section v-if="coherencePaths.length" class="spectrum-pairs">
+    <PlotChart :spec="densitySpec" :title="t('spectrumDensity')" :table="densityTable" :locale="locale" :height="300" host-class="spectrum-chart" filename="spectral-density" />
+    <section v-if="pairCharts.length" class="spectrum-pairs">
       <h4>{{ t('spectrumCoherence') }} / {{ t('spectrumPhase') }}</h4>
-      <div v-for="pair in coherencePaths" :key="pair.name" class="spectrum-pair">
-        <strong>{{ pair.name }}</strong>
-        <svg class="spectrum-small-chart" viewBox="0 0 600 150" role="img" :aria-label="pair.name + ' ' + t('spectrumCoherence')">
-          <line x1="40" y1="130" x2="560" y2="130" stroke="currentColor" opacity=".5"/>
-          <polyline :points="pair.coh" fill="none" class="spectrum-line spectrum-coherence"/>
-        </svg>
-        <svg class="spectrum-small-chart" viewBox="0 0 600 150" role="img" :aria-label="pair.name + ' ' + t('spectrumPhase')">
-          <line x1="40" y1="75" x2="560" y2="75" stroke="currentColor" opacity=".5"/>
-          <polyline :points="pair.phase" fill="none" class="spectrum-line spectrum-phase"/>
-        </svg>
+      <div v-for="chart in pairCharts" :key="chart.key" class="spectrum-pair">
+        <strong>{{ chart.title }}</strong>
+        <PlotChart :spec="chart.spec" :title="chart.title" :table="chart.table" :locale="locale" :height="220" host-class="spectrum-small-chart" filename="spectral-pair" />
       </div>
     </section>
-    <section v-if="cumulativePaths.length" class="spectrum-cumulative">
+    <section v-if="cumulativeCharts.length" class="spectrum-cumulative">
       <h4>{{ t('spectrumCpgram') }}</h4>
-      <div v-for="plot in cumulativePaths" :key="plot.name">
-        <strong>{{ plot.name }}</strong>
-        <svg class="spectrum-small-chart" viewBox="0 0 600 220" role="img" :aria-label="plot.name + ' ' + t('spectrumCpgram')">
-          <line x1="40" y1="190" x2="560" y2="190" stroke="currentColor" opacity=".5"/>
-          <line v-for="(b,i) in plot.band" :key="i" :x1="b.x1" :y1="b.y1" :x2="b.x2" :y2="b.y2" stroke="currentColor" stroke-dasharray="5 4" opacity=".5"/>
-          <polyline :points="plot.points" fill="none" class="spectrum-line spectrum-cumulative-line"/>
-        </svg>
+      <div v-for="chart in cumulativeCharts" :key="chart.name">
+        <strong>{{ chart.name }}</strong>
+        <PlotChart :spec="chart.spec" :title="chart.title" :table="chart.table" :locale="locale" :height="260" host-class="spectrum-small-chart" filename="cumulative-periodogram" />
       </div>
       <p class="spectrum-hint">{{ t('spectrumCumulativeMissingHint') }}</p>
     </section>
@@ -86,9 +81,6 @@ const cumulativePaths=computed(()=>props.result.cumulative.filter(x=>x.result).m
 .spectrum-meta div{padding:.6rem;background:var(--surface-muted,#f5f7fa);border-radius:.45rem}
 .spectrum-meta dt{font-size:.875rem;color:var(--muted,#586579)}.spectrum-meta dd{margin:.2rem 0 0;font-weight:650;font-variant-numeric:tabular-nums}
 .spectrum-table-wrap{overflow-x:auto}.spectrum-table{width:100%;border-collapse:collapse;font-size:.875rem}.spectrum-table th,.spectrum-table td{padding:.55rem .65rem;border-bottom:1px solid var(--border,#d8dee8);text-align:right}.spectrum-table th:first-child{text-align:left}
-.spectrum-chart,.spectrum-small-chart{display:block;width:100%;height:auto;color:var(--text,#243044);overflow:visible}
-.spectrum-line{stroke-width:2;vector-effect:non-scaling-stroke}.spectrum-line-0{stroke:#2563eb}.spectrum-line-1{stroke:#0f766e}.spectrum-line-2{stroke:#b45309}.spectrum-line-3{stroke:#7c3aed}.spectrum-line-4{stroke:#be123c}
-.spectrum-coherence{stroke:#0f766e}.spectrum-phase{stroke:#7c3aed}.spectrum-cumulative-line{stroke:#2563eb}
-.spectrum-legend{display:flex;gap:1rem;flex-wrap:wrap;padding-left:1.2rem;font-size:.875rem}.spectrum-pair{margin:.8rem 0}
+.spectrum-pair{margin:.8rem 0}
 .spectrum-warnings{font-size:.875rem;color:var(--muted,#586579)}
 </style>

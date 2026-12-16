@@ -152,3 +152,13 @@ test('survival: the confidence band and the 0–1 axis follow the options', () =
   assert.equal(without.y.domain, undefined);
   assert.equal(withBand.color.legend, false, 'one group: no legend');
 });
+
+test('spectrum charts: no fixed colours; log scale drops non-positive densities', async () => {
+  const { spectrumCumulativeSpec, spectrumDensitySpec, spectrumPairSpec } = await import('../src/charts/spectrum.js');
+  const density = spectrumDensitySpec(Plot, context, { rows: [{ series: 'A', freq: 0.1, spec: 2 }, { series: 'A', freq: 0.2, spec: 0 }], logY: true, labels: { x: 'Frequency', y: 'Density' } });
+  const pair = spectrumPairSpec(Plot, context, { rows: [{ freq: 0.1, value: 0.5 }], domain: [0, 1], labels: { x: 'Frequency', y: 'Coherence' } });
+  const cumulative = spectrumCumulativeSpec(Plot, context, { rows: [{ freq: 0, cum: 0 }], band: [{ x1: 0, y1: 0.1, x2: 0.5, y2: 1 }], labels: { x: 'Frequency', y: 'Cumulative' } });
+  for (const spec of [density, pair, cumulative]) assert.equal(hasFixedColour(spec), false);
+  assert.equal(density.y.type, 'log');
+  assert.equal(density.marks[0].data.length, 1);
+});
