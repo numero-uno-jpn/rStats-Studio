@@ -830,7 +830,7 @@
 .worksheet-toolbar .secondary-button{margin:0}
 .worksheet-search-input::-webkit-search-cancel-button{display:none}
 /* One workspace: the centre shows the analysis, or the data overview / chart from the Data menu. */
-.app-frame-analysis .analysis-layout>.data-centre{grid-column:2;grid-row:2 / span 3;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--theme-bg-primary)}
+.data-centre{min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--theme-bg-primary)}
 .data-centre-title{margin:0 0 12px;font-size:18px}
 .data-overview .column-overview{margin-top:16px}
 .analysis-worksheet-heading .data-menu{flex:none}
@@ -843,4 +843,23 @@
 .notebook-notes>summary{cursor:pointer;font-size:14px;font-weight:700}
 .notebook-notes textarea{margin-top:6px}
 .results-card>.analysis-comparison{margin-top:16px}
-@media(max-width:1180px){.app-frame-analysis .analysis-layout>.data-centre{grid-column:1;grid-row:auto}}
+
+/* The centre column (analysis picker, the analysis or the data overview / chart) is one container. */
+.app-frame-analysis .analysis-layout>.centre-pane{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.app-frame-analysis.data-pane-expanded .analysis-layout>.centre-pane{display:none}
+@media(max-width:1180px){.app-frame-analysis .analysis-layout>.centre-pane{grid-column:1;grid-row:auto}}
+/* Wide screens: the page itself does not scroll. The worksheet pane, the centre and the Notebook pane
+   each scroll on their own, so the centre's scrollbar sits at the centre's right edge. */
+@media(min-width:1181px){
+  .app-frame.app-frame-analysis{height:100vh;min-height:0;overflow:hidden}
+  /* clip, not hidden: focusing a heading must not scroll the column itself. */
+  .app-frame-analysis>.main-column{height:100vh;overflow:clip;display:flex;flex-direction:column}
+  .app-frame-analysis>.main-column>.analysis-layout{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch;padding-bottom:8px}
+  .app-frame-analysis:not(.data-pane-expanded) .analysis-layout>.analysis-worksheet-pane{position:static;grid-row:1;max-height:none;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .app-frame-analysis .analysis-layout>.centre-pane{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+  .app-frame-analysis .analysis-layout>.centre-pane>*{flex:none}
+  .app-frame-analysis>.notebook-inspector,.app-frame-analysis>.notebook-rail{height:100vh;overflow-y:auto}
+  /* The footer (version, licence, source) is in Settings > About on wide screens. */
+  .app-frame-analysis .app-footer{display:none}
+  .app-frame-analysis.data-pane-expanded>.main-column{overflow-y:auto}
+}

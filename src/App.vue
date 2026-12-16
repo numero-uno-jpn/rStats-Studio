@@ -738,6 +738,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <div v-else class="inspector-empty">{{ t('noSelection') }}</div>
         </details>
       </aside>
+      <div class="centre-pane">
       <nav class="analysis-top-nav" :aria-label="t('workspace')">
       <AnalysisPicker v-model:search="analysisSearch" :section="section" :groups="visibleAnalysisGroups" :locale="locale" :t="t" id-prefix="analysis-picker" @select="navigate" />
       <div class="pane-toggle-controls">
@@ -840,6 +841,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         </section>
       </div>
       </template>
+      </div>
     </section>
     <div v-if="centerView!=='analysis'" class="mobile-inspector"><strong>{{ t('inspector') }}</strong><span v-if="selectedVariable">{{ selectedVariable.name }} · {{ t(selectedVariable.type) }}</span></div>
     <footer class="app-footer"><span>rStats Studio · 0.2.0</span><span>MIT License · <a href="https://github.com/numero-uno-jpn/rStats-Studio">Source</a></span></footer>

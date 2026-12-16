@@ -3608,3 +3608,22 @@ test('on a phone the worksheet pane and the data overview each take the full wid
     expect(box.width, selector).toBeGreaterThan(340);
   }
 });
+
+test('on a wide screen the page does not scroll; the centre and side panes scroll on their own', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/rStats-Studio/');
+  await expect(page.locator('.data-overview')).toBeVisible();
+  const sizes = await page.evaluate(() => ({ page: document.scrollingElement.scrollHeight, viewport: innerHeight }));
+  expect(sizes.page).toBeLessThanOrEqual(sizes.viewport);
+  const centre = page.locator('.centre-pane');
+  const pane = page.locator('.analysis-worksheet-pane');
+  const top = async (locator) => Math.round(await locator.evaluate((element) => element.getBoundingClientRect().top));
+  const paneBefore = await top(pane);
+  await centre.evaluate((element) => { element.scrollTop = 400; });
+  expect(await centre.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  // The worksheet pane does not move while the centre scrolls, and the centre ends at the Notebook pane.
+  expect(await top(pane)).toBe(paneBefore);
+  const centreRight = await centre.evaluate((element) => element.getBoundingClientRect().right);
+  const notebookLeft = await page.locator('.notebook-inspector').evaluate((element) => element.getBoundingClientRect().left);
+  expect(centreRight).toBeLessThanOrEqual(notebookLeft);
+});
