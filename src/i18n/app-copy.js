@@ -550,3 +550,15 @@ export const dataMenuMessages = {
   fr: { menu: 'Données', menuLabel: 'Menu des données', overview: 'Aperçu des données', chart: 'Graphique', files: 'Fichiers', edit: 'Modifier', view: 'Affichage', variableDetails: 'Détails de la variable' },
   'pt-BR': { menu: 'Dados', menuLabel: 'Menu de dados', overview: 'Visão geral dos dados', chart: 'Gráfico', files: 'Arquivos', edit: 'Editar', view: 'Exibir', variableDetails: 'Detalhes da variável' },
 };
+
+// Settings > About: versions and links (the details developers need are on the rStats.js demo).
+export const aboutMessages = {
+  en: { title: 'About this app', studio: 'rStats Studio', engine: 'Statistics engine', demo: 'rStats.js demo (every function, for developers)', source: 'Source code', license: 'MIT License' },
+  ja: { title: 'このアプリについて', studio: 'rStats Studio', engine: '統計エンジン', demo: 'rStats.js のデモ (全関数、開発者向け)', source: 'ソースコード', license: 'MIT ライセンス' },
+  zh: { title: '关于本应用', studio: 'rStats Studio', engine: '统计引擎', demo: 'rStats.js 演示（全部函数，面向开发者）', source: '源代码', license: 'MIT 许可证' },
+  ko: { title: '이 앱 정보', studio: 'rStats Studio', engine: '통계 엔진', demo: 'rStats.js 데모 (모든 함수, 개발자용)', source: '소스 코드', license: 'MIT 라이선스' },
+  es: { title: 'Acerca de esta aplicación', studio: 'rStats Studio', engine: 'Motor estadístico', demo: 'Demo de rStats.js (todas las funciones, para desarrolladores)', source: 'Código fuente', license: 'Licencia MIT' },
+  de: { title: 'Über diese App', studio: 'rStats Studio', engine: 'Statistik-Engine', demo: 'rStats.js-Demo (alle Funktionen, für Entwickler)', source: 'Quellcode', license: 'MIT-Lizenz' },
+  fr: { title: 'À propos de cette application', studio: 'rStats Studio', engine: 'Moteur statistique', demo: 'Démo de rStats.js (toutes les fonctions, pour les développeurs)', source: 'Code source', license: 'Licence MIT' },
+  'pt-BR': { title: 'Sobre este aplicativo', studio: 'rStats Studio', engine: 'Mecanismo estatístico', demo: 'Demo do rStats.js (todas as funções, para desenvolvedores)', source: 'Código-fonte', license: 'Licença MIT' },
+};

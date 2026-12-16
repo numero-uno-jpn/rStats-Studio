@@ -863,3 +863,7 @@
   .app-frame-analysis .app-footer{display:none}
   .app-frame-analysis.data-pane-expanded>.main-column{overflow-y:auto}
 }
+.settings-about-versions{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:8px 0;font-size:14px}
+.settings-about-versions dt{color:var(--theme-text-secondary)}.settings-about-versions dd{margin:0}
+.settings-about-links{margin:0;padding-left:18px;font-size:14px;line-height:1.8}
+details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}

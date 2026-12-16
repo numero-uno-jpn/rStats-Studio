@@ -120,11 +120,11 @@ const userMissingSummary = computed(() => {
         <p v-if="userMissingSummary" class="analysis-user-missing">{{ t('analysisUserMissing') }}: {{ userMissingSummary }}</p>
       </template>
     </section>
-    <section v-if="analysisResult.engineVersion" class="analysis-provenance-panel">
-      <strong>{{ t('analysisProvenance') }}</strong>
-      <p>{{ t('analysisEngine') }}: {{ analysisResult.engineName }} {{ analysisResult.engineVersion }} · Studio {{ analysisResult.studioVersion }}</p>
+    <!-- Per-result reproducibility details, folded; the app and engine versions are in Settings > About. -->
+    <details v-if="analysisResult.engineVersion" class="analysis-provenance-panel">
+      <summary>{{ t('analysisProvenance') }}</summary>
       <p>{{ t('analysisDatasetRevision') }}: {{ analysisResult.inputRevision ?? analysisResult.revision }} · {{ t('analysisTimestamp') }}: {{ formatDate(analysisResult.updatedAt || analysisResult.createdAt) }} · {{ t('analysisLocale') }}: {{ analysisResult.locale }}</p>
-    </section>
+    </details>
     <section v-if="analysisResult.result.kind==='anova'" class="ttest-info-panel">
       <strong>{{ t('anovaSampleInfo') }}</strong>
       <p>{{ t('n') }} = {{ analysisResult.result.sampleInfo.includedRows }} · {{ t('anovaExcludedRows') }} = {{ analysisResult.result.sampleInfo.excludedRows }} · {{ t('anovaGroupCount') }} = {{ analysisResult.result.sampleInfo.groupCount }}</p>

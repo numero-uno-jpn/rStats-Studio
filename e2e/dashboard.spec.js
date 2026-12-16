@@ -683,8 +683,9 @@ test('analysis results preserve native localized rStats.js formatter output', as
   await expect(results).toContainText(/Welch|t-test/i);
   await expect(results).toContainText(/p-value/i);
   const provenance = page.locator('.analysis-provenance-panel:not(.analysis-report-input-panel)');
-  await expect(provenance).toContainText('rStats.js 1.44.7');
-  await expect(provenance).toContainText('Studio 0.2.0');
+  // Per-result details are folded; the versions are in Settings > About.
+  await provenance.locator('summary').click();
+  await expect(provenance).not.toContainText('rStats.js 1.44.7');
   await expect(provenance).toContainText('Locale: en');
   await expect(provenance).toContainText('Dataset revision');
   await expect(provenance).toContainText('Run timestamp');
@@ -729,7 +730,7 @@ test('analysis results preserve native localized rStats.js formatter output', as
   expect(bundle.inputSnapshot.dataset.variables.map((variable) => variable.id).sort()).toEqual(['group', 'score']);
   expect(Object.keys(bundle.inputSnapshot.dataset.rows[0]).sort()).toEqual(['Group', 'Score', '__rowId'].sort());
   await setUiLocale(page, 'ja');
-  await expect(provenance).toContainText('計算エンジン');
+  await expect(provenance).toContainText('解析の出典情報');
   await expect(provenance).toContainText('データセットの版');
   await expect(provenance).toContainText('実行日時');
   await expect(results).toContainText(/検定/);
@@ -1110,7 +1111,7 @@ test('survival analysis fits Kaplan–Meier curves and renders confidence bands 
   await expect(page.locator('#survival-rho')).toHaveValue('0');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const results = page.locator('.rstats-formatted-output');
-  await expect(results).toContainText('Survival fit summary', { timeout: 15000 });
+  await expect(results).toContainText('restricted mean', { timeout: 15000 });
   const plot = page.locator('.survival-plot');
   await expect(plot).toBeVisible();
   const plotHost = plot.locator('.survival-plot-host');
@@ -1132,7 +1133,7 @@ test('survival analysis fits Kaplan–Meier curves and renders confidence bands 
   await expect(comparison).toContainText('Chi-square');
   await page.locator('#survival-rho').fill('1');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Survival fit summary', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('restricted mean', { timeout: 15000 });
   await expect(comparison).toContainText('Peto–Peto modified Gehan–Wilcoxon test');
   await setUiLocale(page, 'ja');
   await expect(plot).toContainText('リスク集合');
@@ -1152,7 +1153,7 @@ test('Cox proportional hazards analysis builds a formula and renders a hazard-ra
   const formula = page.locator('#cox-formula');
   await expect(formula).toHaveValue('Surv(v5, v6) ~ v3 + strata(v2)');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Cox model summary', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
   const forest = page.locator('.cox-forest-plot');
   await expect(forest).toBeVisible();
   const host = forest.locator('.cox-forest-plot-host');
@@ -1170,7 +1171,7 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   await searchAnalyses(page, 'cox regression');
   await selectAnalysis(page, 'coxph');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Cox model summary', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
   const diagnostics = page.locator('.cox-zph-diagnostics');
   await expect(diagnostics).toBeVisible();
   await expect(diagnostics.locator('.cox-zph-table tbody tr')).toHaveCount(2);
@@ -1184,7 +1185,7 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   await page.locator('#cox-survival-conf-int').fill('0.9');
   await page.locator('#cox-survival-times').fill('0, 1');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Cox model summary', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
   const adjusted = page.locator('.survival-plot');
   await expect(adjusted).toBeVisible();
   await expect(adjusted).toContainText('Cox-adjusted survival curves');
@@ -1200,7 +1201,7 @@ test('Cox PH diagnostics render Schoenfeld residuals and a term test table', asy
   await page.locator('#cox-profile-label-1').fill('Older');
   await page.locator('#cox-profile-1-v3').fill('70');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Cox model summary', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
   await expect(adjusted).toContainText('Younger');
   await expect(adjusted).toContainText('Older');
   await expect(adjusted.locator('.survival-summary-table tbody tr')).toHaveCount(2);
@@ -1254,7 +1255,7 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await page.locator('#survival-conf-int').fill('0.9');
   await page.locator('#survival-scale').fill('365.25');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Survival fit summary', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('restricted mean', { timeout: 15000 });
   await expect(page.locator('.survival-summary-table')).toContainText('Median lower CI (90%)');
   await expect.poll(() => page.evaluate(() => {
     const records = JSON.parse(localStorage.getItem('rStatsStudioNotebook') || '[]');
@@ -1290,7 +1291,7 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await page.locator('#survival-scale').fill('1');
   await chooseVariable(page, 'survival-weights-variable', { index: 1 });
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Survival fit summary', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('restricted mean', { timeout: 15000 });
   await expect(page.locator('.survival-comparison')).toHaveCount(0);
   await expect(page.locator('body')).toContainText('Group comparison is unavailable with start times or case weights');
 
@@ -1302,7 +1303,7 @@ test('survival and Cox options survive Notebook persistence and reload', async (
   await page.locator('#cox-zph-transform').selectOption('rank');
   await page.locator('label.checkbox-field').filter({ hasText: 'Include global proportional-hazards test' }).locator('input').uncheck();
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Cox model summary', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
   await expect(page.locator('.cox-forest-table')).toContainText('Lower CI (90%)');
   await expect(page.locator('.cox-forest-table')).toContainText('Upper CI (90%)');
   await expect.poll(() => page.evaluate(() => {
@@ -1585,7 +1586,7 @@ test('meta-analysis fits study effects and renders forest and funnel plots', asy
   await page.locator('#meta-tau-ci').selectOption('J');
   await page.locator('#meta-random-ci').selectOption('HK');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Meta-analysis', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('random effects', { timeout: 15000 });
   const results = page.locator('.meta-results');
   await expect(results).toBeVisible();
   await expect(results.locator('.meta-pooled-table tbody tr')).toHaveCount(3);
@@ -1611,7 +1612,7 @@ test('network meta-analysis fits connected treatment contrasts and renders the n
   await expect(page.locator('#network-treatment2')).toHaveValue('treatment2');
   await expect(page.locator('#network-reference')).toHaveValue('A');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Network meta-analysis', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Q (inconsistency)', { timeout: 15000 });
   const results = page.locator('.network-meta-results');
   await expect(results).toBeVisible();
   await expect(results.locator('.network-meta-estimates tbody tr')).toHaveCount(2);
@@ -1641,7 +1642,7 @@ test('meta-regression estimates a continuous study-level moderator and displays 
   await expect(page.locator('#meta-reg-se-variable')).toHaveValue('se');
   await expect(page.locator('#meta-reg-moderator-variable')).toHaveValue('moderator');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Meta-regression', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Test of moderators', { timeout: 15000 });
   const results = page.locator('.meta-regression-results');
   await expect(results).toBeVisible();
   await expect(results.locator('.meta-regression-table tbody tr')).toHaveCount(2);
@@ -1662,7 +1663,7 @@ test('subgroup meta-analysis pools categorical study groups and reports between-
   await expect(page.locator('#meta-subgroup-se-variable')).toHaveValue('se');
   await expect(page.locator('#meta-subgroup-variable')).toHaveValue('subgroup');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Subgroup meta-analysis', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Q.b.random', { timeout: 15000 });
   const results = page.locator('.meta-subgroup-results');
   await expect(results).toBeVisible();
   await expect(results.locator('.meta-subgroup-table tbody tr')).toHaveCount(3);
@@ -1683,7 +1684,7 @@ test('publication-bias diagnostics run Egger and trim-and-fill and localize resu
   await expect(page.locator('#meta-bias-se-variable')).toHaveValue('se');
   await expect(page.locator('#meta-bias-method')).toHaveValue('Egger');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Publication-bias diagnostics', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Linear regression test of funnel plot asymmetry', { timeout: 15000 });
   const results = page.locator('.publication-bias-results');
   await expect(results).toBeVisible();
   await expect(results).toContainText('Egger regression test');

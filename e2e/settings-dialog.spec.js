@@ -74,3 +74,14 @@ test('the system theme follows the operating system colour scheme', async ({ pag
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'standard');
 });
+
+test('Settings > About shows the versions and links to the rStats.js demo and the source', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const about = page.locator('.settings-about');
+  await expect(about).toContainText('About this app');
+  await expect(about).toContainText('rStats.js 1.44.7');
+  await expect(about).toContainText('0.2.0');
+  await expect(about.getByRole('link', { name: /rStats\.js demo/ })).toHaveAttribute('href', 'https://numero-uno-jpn.github.io/rStats.js/demo/');
+  await expect(about.getByRole('link', { name: /Source code/ })).toHaveAttribute('href', 'https://github.com/numero-uno-jpn/rStats-Studio');
+});
