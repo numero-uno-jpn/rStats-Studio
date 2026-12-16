@@ -13,7 +13,7 @@
 | Factor | Factor | 因子 | 因子 | 요인 | Factor | Faktor | Facteur | Fator |
 | Level | Level | 水準 | 水平 | 수준 | Nivel | Ausprägung | Modalité | Nível |
 | Missing value | Missing value | 欠損値 | 缺失值 | 결측값 | Valor ausente | Fehlender Wert | Valeur manquante | Valor ausente |
-| Mean | Mean | 平均値 | 均值 | 평균 | Media | Mittelwert | Moyenne | Média |
+| Mean | Mean | 平均 | 均值 | 평균 | Media | Mittelwert | Moyenne | Média |
 | Median | Median | 中央値 | 中位数 | 중앙값 | Mediana | Median | Médiane | Mediana |
 | Standard deviation | Standard deviation | 標準偏差 | 标准差 | 표준편차 | Desviación estándar | Standardabweichung | Écart-type | Desvio padrão |
 | Variance | Variance | 分散 | 方差 | 분산 | Varianza | Varianz | Variance | Variância |
