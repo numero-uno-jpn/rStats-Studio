@@ -17,6 +17,7 @@ import { multivariateClusterSpec, multivariateKmeansSpec, multivariatePcaSpec, m
 import { networkGraphSpec } from '../src/charts/network-meta.js';
 import { ordinalProbabilitiesSpec } from '../src/charts/ordinal-regression.js';
 import { qualityControlSpec } from '../src/charts/quality-control.js';
+import { chartBuilderSpec } from '../src/charts/chart-builder.js';
 
 // A stand-in for Observable Plot: each mark records its name, data and options.
 const Plot = new Proxy({}, { get: (_, name) => (data, options) => ({ mark: name, data, options }) });
@@ -111,7 +112,12 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
     qualityControlSpec(Plot, context, { chartType: 'cusum', layers: { boundaries: [{ y: 1 }], sums: [{ x: 1, y: 0.5, side: 'upper', violation: false }] }, labels: { x: 'Observation', y: 'Statistic' } }),
     qualityControlSpec(Plot, context, { chartType: 'ewma', layers: { smooth: [{ x: 1, ucl: 2, lcl: 0, y: 1 }], center: [{ y: 1 }], points: [{ x: 1, y: 1, phase: '1' }] }, labels: { x: 'Observation', y: 'Statistic' } }),
   ];
-  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm, labbe, lda, ...linearRegression, mds, ...metaAnalysis, ...multivariate, networkMeta, ordinal, ...qualityControl]) {
+  const chartBuilder = [
+    chartBuilderSpec(Plot, context, { kind: 'histogram', xLabel: 'x', yLabel: 'Count', needsNumericX: true, xScaleType: 'linear', yScaleType: 'linear', layers: { bars: [{ x0: 0, x1: 1, count: 3 }] } }),
+    chartBuilderSpec(Plot, context, { kind: 'scatter', xLabel: 'x', yLabel: 'y', needsNumericX: true, xScaleType: 'linear', yScaleType: 'linear', xField: 'x', yField: 'y', groupField: 'g', layers: { valid: [{ x: 1, y: 2, g: 'A' }] } }),
+    chartBuilderSpec(Plot, context, { kind: 'bar', xLabel: 'x', yLabel: 'Count', needsNumericX: false, xScaleType: 'linear', yScaleType: 'linear', xField: 'x', layers: { rows: [{ x: 'A' }] } }),
+  ];
+  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm, labbe, lda, ...linearRegression, mds, ...metaAnalysis, ...multivariate, networkMeta, ordinal, ...qualityControl, ...chartBuilder]) {
     assert.equal(hasFixedColour(spec), false);
     assert.equal(spec.color?.range, undefined, 'the series colours come from the theme');
   }

@@ -655,11 +655,13 @@ test('Observable Plot builds a histogram and scatter plot from worksheet data', 
     await typeSelect.selectOption(type);
     await expect(plot).toHaveAttribute('aria-label', label);
   }
-  await expect(chart.getByRole('button', { name: 'Download SVG' })).toBeEnabled();
-  await expect(chart.getByRole('button', { name: 'Download PNG' })).toBeEnabled();
+  const menuButton = chart.getByRole('button', { name: /Chart options/ });
+  await expect(menuButton).toBeEnabled();
+  await menuButton.click();
+  const menu = page.getByRole('menu', { name: 'Chart options' });
   const [svgDownload] = await Promise.all([
     page.waitForEvent('download'),
-    chart.getByRole('button', { name: 'Download SVG' }).click(),
+    menu.getByRole('menuitem', { name: 'Save as SVG' }).click(),
   ]);
   expect(svgDownload.suggestedFilename()).toBe('rstats-studio-chart.svg');
   const svgText = await readFile(await svgDownload.path(), 'utf8');
@@ -669,9 +671,10 @@ test('Observable Plot builds a histogram and scatter plot from worksheet data', 
   expect(svgText).toMatch(/width="[1-9][0-9]*"/);
   expect(svgText).toMatch(/height="[1-9][0-9]*"/);
   expect(svgText).toContain('<text');
+  await menuButton.click();
   const [pngDownload] = await Promise.all([
     page.waitForEvent('download'),
-    chart.getByRole('button', { name: 'Download PNG' }).click(),
+    menu.getByRole('menuitem', { name: 'Save as PNG' }).click(),
   ]);
   expect(pngDownload.suggestedFilename()).toBe('rstats-studio-chart.png');
   const pngBytes = await readFile(await pngDownload.path());

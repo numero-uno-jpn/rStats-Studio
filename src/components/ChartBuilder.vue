@@ -2,13 +2,13 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import { loadRStats, loadRStatsArea, loadRStatsPlot } from '../services/rstats.js';
-import { svgBlob, svgToPngBlob, triggerChartDownload } from '../services/chart-export.js';
+import PlotChart from './PlotChart.vue';
+import { chartBuilderSpec } from '../charts/chart-builder.js';
 
 const props = defineProps({
   dataset: { type: Object, required: true },
   locale: { type: String, default: 'en' },
 });
-const host = ref(null);
 const chartType = ref('histogram');
 const xVariableId = ref('');
 const yVariableId = ref('');
@@ -25,8 +25,9 @@ const lagMax = ref('');
 const chartSummary = ref('');
 const chartError = ref('');
 const chartStatus = ref('idle');
-let renderVersion = 0;
-let plotModule = null;
+const chartPayload = ref(null);
+const chartTitle = ref('');
+let computeVersion = 0;
 let rStatsPlotModule = null;
 let rStatsTestModule = null;
 let rStatsTimeseriesModule = null;
@@ -78,25 +79,43 @@ function validRows() {
   });
 }
 
-async function renderChart() {
-  const version = ++renderVersion;
-  if (!host.value) return;
+const chartSpec = computed(() => {
+  const payload = chartPayload.value;
+  return (Plot, context) => chartBuilderSpec(Plot, context, payload);
+});
+const chartTable = computed(() => {
+  const payload = chartPayload.value;
+  if (!payload) return { columns: [], rows: [] };
+  const { kind, xLabel, yLabel, xField, yField, layers } = payload;
+  if (kind === 'histogram') return { columns: [{ key: 'x1', label: xLabel }, { key: 'count', label: yLabel }], rows: layers.bars };
+  if (kind === 'density') return { columns: [{ key: 'x', label: xLabel }, { key: 'y', label: yLabel }], rows: layers.curve };
+  if (kind === 'ecdf') return { columns: [{ key: 'x', label: xLabel }, { key: 'y', label: yLabel }], rows: layers.steps };
+  if (kind === 'qq') return { columns: [{ key: 'x', label: xLabel }, { key: 'y', label: yLabel }], rows: layers.points };
+  if (kind === 'roc') return { columns: [{ key: 'x', label: xLabel }, { key: 'y', label: yLabel }], rows: layers.curve };
+  if (['acf', 'pacf', 'ccf'].includes(kind)) return { columns: [{ key: 'lag', label: xLabel }, { key: 'acf', label: yLabel }], rows: layers.bars };
+  if (kind === 'bar') return { columns: [{ key: xField, label: xLabel }], rows: layers.rows };
+  if (kind === 'box') return { columns: [{ key: 'group', label: xLabel }, { key: 'median', label: yLabel }], rows: layers.boxes };
+  if (kind === 'scatter' || kind === 'line') return { columns: [{ key: xField, label: xLabel }, { key: yField, label: yLabel }], rows: layers.valid };
+  return { columns: [], rows: [] };
+});
+
+async function computeChart() {
+  const version = ++computeVersion;
   initializeVariables();
   chartError.value = '';
   chartSummary.value = '';
   chartStatus.value = 'loading';
   try {
-    if (!plotModule) plotModule = await import('@observablehq/plot');
-    if (version !== renderVersion || !host.value) return;
-    const Plot = plotModule;
     const data = validRows();
-    const width = Math.max(240, Math.floor(host.value.clientWidth || 640));
-    let marks = [];
+    let layers = {};
     let xLabel = xVariable.value?.label || xVariable.value?.name || '';
     let yLabel = yVariable.value?.label || yVariable.value?.name || '';
     let needsNumericX = false;
     let xScaleValues = [];
     let yScaleValues = [];
+    let xField;
+    let yField;
+    let groupField;
     if (chartType.value === 'histogram') {
       if (!xVariable.value || !['number', 'integer'].includes(xVariable.value.type)) throw new Error(t.value('chartNeedsNumericX'));
       needsNumericX = true;
@@ -105,7 +124,7 @@ async function renderChart() {
       xScaleValues = values;
       if (!rStatsPlotModule) rStatsPlotModule = await loadRStatsPlot();
       const histogram = rStatsPlotModule.histPlotData(values);
-      marks = [Plot.rectY(histogram.layers.bars, { x1: 'x0', x2: 'x1', y: 'count' }), Plot.ruleY([0])];
+      layers = { bars: histogram.layers.bars };
       yScaleValues = histogram.layers.bars.map((bar) => Number(bar.count));
       yLabel = t.value('count');
     } else if (chartType.value === 'density' || chartType.value === 'ecdf' || chartType.value === 'qq') {
@@ -121,7 +140,7 @@ async function renderChart() {
           : rStatsPlotModule.qqPlotData(values);
       if (chartType.value === 'density') {
         yScaleValues = plotData.layers.curve.map((point) => Number(point.y));
-        marks = [Plot.areaY(plotData.layers.curve, { x: 'x', y: 'y', fill: 'currentColor', fillOpacity: 0.12 }), Plot.line(plotData.layers.curve, { x: 'x', y: 'y' })];
+        layers = { curve: plotData.layers.curve };
         if (showNormalReference.value) {
           const api = await loadRStats();
           const mean = api.core.mean(values);
@@ -129,7 +148,7 @@ async function renderChart() {
           if (Number.isFinite(mean) && Number.isFinite(sd) && sd > 0) {
             const reference = plotData.layers.curve.map((point) => ({ x: point.x, y: api.core.dnorm(point.x, { mean, sd }) }));
             yScaleValues.push(...reference.map((point) => point.y));
-            marks.push(Plot.line(reference, { x: 'x', y: 'y', stroke: 'currentColor', strokeDasharray: '5,4', strokeOpacity: 0.7 }));
+            layers.reference = reference;
             chartSummary.value = t.value('normalReferenceDescription') + ' (mean = ' + mean.toPrecision(4) + ', SD = ' + sd.toPrecision(4) + ')';
           } else {
             chartSummary.value = t.value('normalReferenceUnavailable');
@@ -138,12 +157,12 @@ async function renderChart() {
         yLabel = plotData.meta?.yLabel || t.value('density');
       } else if (chartType.value === 'ecdf') {
         yScaleValues = plotData.layers.steps.map((point) => Number(point.y));
-        marks = [Plot.line(plotData.layers.steps, { x: 'x', y: 'y', curve: 'step-after' })];
+        layers = { steps: plotData.layers.steps };
         yLabel = plotData.meta?.yLabel || t.value('cumulativeProbability');
       } else {
         xScaleValues = plotData.layers.points.map((point) => Number(point.x));
         yScaleValues = plotData.layers.points.map((point) => Number(point.y));
-        marks = [Plot.dot(plotData.layers.points, { x: 'x', y: 'y' }), Plot.line(plotData.layers.line, { x: 'x', y: 'y', stroke: 'currentColor' })];
+        layers = { points: plotData.layers.points, line: plotData.layers.line };
         xLabel = t.value('theoreticalQuantile');
         yLabel = xVariable.value.label || xVariable.value.name;
       }
@@ -160,11 +179,7 @@ async function renderChart() {
       if (!rStatsPlotModule) rStatsPlotModule = await loadRStatsPlot();
       const fit = rStatsTestModule.roc(response, predictor, { levels: [controlLevel, positiveLevel.value], direction: rocDirection.value === 'higher' ? '<' : rocDirection.value === 'lower' ? '>' : 'auto' });
       const rocData = rStatsPlotModule.rocPlotData(fit);
-      marks = [
-        Plot.line(rocData.layers.diagonal, { x: 'x', y: 'y', stroke: 'currentColor', strokeOpacity: 0.45, strokeDasharray: '4,4' }),
-        Plot.line(rocData.layers.curve, { x: 'x', y: 'y', stroke: 'currentColor', strokeWidth: 2 }),
-        Plot.dot(rocData.layers.best, { x: 'x', y: 'y', fill: 'currentColor', r: 4 }),
-      ];
+      layers = { diagonal: rocData.layers.diagonal, curve: rocData.layers.curve, best: rocData.layers.best };
       xLabel = t.value('falsePositiveRate');
       yLabel = t.value('sensitivity');
       xScaleValues = rocData.layers.curve.map((point) => Number(point.x));
@@ -181,11 +196,7 @@ async function renderChart() {
       if (!rStatsPlotModule) rStatsPlotModule = await loadRStatsPlot();
       const fit = rStatsTimeseriesModule.ccf(xValues, yValues, { type: acfType.value, naAction: naAction.value, ...lagOption });
       const correlationData = rStatsPlotModule.acfPlotData(fit);
-      marks = [
-        Plot.areaY(correlationData.layers.band, { x: 'lag', y1: 'lower', y2: 'upper', fill: 'currentColor', fillOpacity: 0.12 }),
-        Plot.ruleX(correlationData.layers.bars, { x: 'lag', y1: 0, y2: 'acf', stroke: 'currentColor' }),
-        Plot.ruleY([0]),
-      ];
+      layers = { band: correlationData.layers.band, bars: correlationData.layers.bars };
       xLabel = t.value('lag');
       yLabel = acfType.value === 'covariance' ? t.value('crossCovariance') : t.value('crossCorrelation');
       xScaleValues = correlationData.layers.bars.map((point) => Number(point.lag));
@@ -204,11 +215,7 @@ async function renderChart() {
         ? rStatsTimeseriesModule.acf(values, { type: acfType.value, naAction: naAction.value, ...lagOption })
         : rStatsTimeseriesModule.pacf(values, { naAction: naAction.value, ...lagOption });
       const correlationData = rStatsPlotModule.acfPlotData(fit);
-      marks = [
-        Plot.areaY(correlationData.layers.band, { x: 'lag', y1: 'lower', y2: 'upper', fill: 'currentColor', fillOpacity: 0.12 }),
-        Plot.ruleX(correlationData.layers.bars, { x: 'lag', y1: 0, y2: 'acf', stroke: 'currentColor' }),
-        Plot.ruleY([0]),
-      ];
+      layers = { band: correlationData.layers.band, bars: correlationData.layers.bars };
       xLabel = correlationData.meta.xLabel;
       yLabel = chartType.value === 'acf' && acfType.value === 'covariance' ? t.value('autocovariance') : correlationData.meta.yLabel;
       xScaleValues = correlationData.layers.bars.map((point) => Number(point.lag));
@@ -217,7 +224,8 @@ async function renderChart() {
       chartSummary.value = t.value('observationsUsed') + ': ' + fit.nUsed;
     } else if (chartType.value === 'bar') {
       if (!xVariable.value) throw new Error(t.value('chartNeedsX'));
-      marks = [Plot.barY(data.filter((row) => row[xVariable.value.name] !== null), Plot.groupX({ y: 'count' }, { x: xVariable.value.name, sort: { x: '-y' } }))];
+      xField = xVariable.value.name;
+      layers = { rows: data.filter((row) => row[xVariable.value.name] !== null) };
       yLabel = t.value('count');
     } else if (chartType.value === 'box') {
       if (!yVariable.value) throw new Error(t.value('noNumeric'));
@@ -237,21 +245,18 @@ async function renderChart() {
       const boxes = boxData.layers.boxes;
       const outliers = boxData.layers.outliers;
       yScaleValues = boxes.flatMap((box) => [box.lower, box.q1, box.median, box.q3, box.upper]).concat(outliers.map((point) => point.y));
-      marks = [
-        Plot.ruleX(boxes, { x: 'group', y1: 'lower', y2: 'upper', stroke: 'currentColor' }),
-        Plot.rectY(boxes, { x: 'group', y1: 'q1', y2: 'q3', fill: 'currentColor', fillOpacity: 0.14, inset: 10 }),
-        Plot.tickY(boxes, { x: 'group', y: 'median', stroke: 'currentColor', strokeWidth: 2 }),
-        Plot.dot(outliers, { x: 'group', y: 'y', fill: 'currentColor' }),
-      ];
+      layers = { boxes, outliers };
       xLabel = useGrouping ? (groupVariable.value.label || groupVariable.value.name) : t.value('allObservations');
     } else if (chartType.value === 'scatter') {
       if (!xVariable.value || !yVariable.value || xVariable.value.id === yVariable.value.id) throw new Error(t.value('chartNeedsTwoNumeric'));
       needsNumericX = true;
+      xField = xVariable.value.name;
+      yField = yVariable.value.name;
+      groupField = groupVariable.value?.name;
       const valid = data.filter((row) => Number.isFinite(Number(row[xVariable.value.name])) && Number.isFinite(Number(row[yVariable.value.name])) && row[xVariable.value.name] !== null && row[yVariable.value.name] !== null);
       xScaleValues = valid.map((row) => Number(row[xVariable.value.name]));
       yScaleValues = valid.map((row) => Number(row[yVariable.value.name]));
-      const points = Plot.dot(valid, { x: xVariable.value.name, y: yVariable.value.name, ...(groupVariable.value ? { fill: groupVariable.value.name } : {}) });
-      marks = [points];
+      layers = { valid };
       if (showTrend.value && valid.length >= 3) {
         if (!rStatsTestModule) rStatsTestModule = await loadRStatsArea('tests');
         if (!rStatsPlotModule) rStatsPlotModule = await loadRStatsPlot();
@@ -273,21 +278,18 @@ async function renderChart() {
           const band = rStatsPlotModule.predictionBandData(fit, grid).layers.band;
           bands.push(...band.map((point) => ({ ...point, ...(groupVariable.value ? { group } : {}) })));
         }
-        if (bands.length) {
-          marks = [
-            Plot.areaY(bands, { x: 'x', y1: 'confLower', y2: 'confUpper', ...(groupVariable.value ? { z: 'group', fill: 'group' } : { fill: 'currentColor' }), fillOpacity: 0.14 }),
-            Plot.line(bands, { x: 'x', y: 'fit', ...(groupVariable.value ? { z: 'group', stroke: 'group' } : { stroke: 'currentColor' }) }),
-            points,
-          ];
-        }
+        if (bands.length) layers.bands = bands;
       }
     } else if (chartType.value === 'line') {
       if (!xVariable.value || !yVariable.value || xVariable.value.id === yVariable.value.id) throw new Error(t.value('chartNeedsTwoNumeric'));
       needsNumericX = true;
+      xField = xVariable.value.name;
+      yField = yVariable.value.name;
+      groupField = groupVariable.value?.name;
       const valid = data.filter((row) => Number.isFinite(Number(row[xVariable.value.name])) && Number.isFinite(Number(row[yVariable.value.name])) && row[xVariable.value.name] !== null && row[yVariable.value.name] !== null);
       xScaleValues = valid.map((row) => Number(row[xVariable.value.name]));
       yScaleValues = valid.map((row) => Number(row[yVariable.value.name]));
-      marks = [Plot.line(valid, { x: xVariable.value.name, y: yVariable.value.name, ...(groupVariable.value ? { z: groupVariable.value.name, stroke: groupVariable.value.name } : {}) }), Plot.dot(valid, { x: xVariable.value.name, y: yVariable.value.name, r: 2, ...(groupVariable.value ? { fill: groupVariable.value.name } : {}) })];
+      layers = { valid };
     }
     const validateScale = (values, scale, axis) => {
       if (scale === 'log' && values.some((value) => Number.isFinite(value) && value <= 0)) throw new Error(t.value('chartLogScalePositive').replace('{axis}', axis));
@@ -296,59 +298,39 @@ async function renderChart() {
       validateScale(xScaleValues, xScale.value, t.value('xAxis'));
       validateScale(yScaleValues, yScale.value, t.value('yAxis'));
     }
-    if (version !== renderVersion || !host.value) return;
-    const svg = Plot.plot({
-      width,
-      height: 330,
-      marginLeft: 58,
-      marginBottom: 52,
-      grid: true,
-      x: { label: xLabel, ...(needsNumericX ? { nice: true, type: ['roc', 'acf', 'pacf', 'ccf'].includes(chartType.value) ? 'linear' : xScale.value } : {}) },
-      y: { label: yLabel, nice: true, type: ['roc', 'acf', 'pacf', 'ccf'].includes(chartType.value) ? 'linear' : yScale.value },
-      marks,
-    });
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', t.value('chartTitle') + ': ' + t.value(chartType.value === 'bar' ? 'barChart' : chartType.value === 'box' ? 'boxplot' : chartType.value === 'scatter' ? 'scatterplot' : chartType.value === 'line' ? 'lineChart' : chartType.value === 'density' ? 'densityPlot' : chartType.value === 'ecdf' ? 'ecdfPlot' : chartType.value === 'qq' ? 'qqPlot' : chartType.value === 'roc' ? 'rocPlot' : chartType.value === 'acf' ? 'acfPlot' : chartType.value === 'pacf' ? 'pacfPlot' : chartType.value === 'ccf' ? 'ccfPlot' : 'histogram'));
-    host.value.replaceChildren(svg);
+    if (version !== computeVersion) return;
+    const fixedLinear = ['roc', 'acf', 'pacf', 'ccf'].includes(chartType.value);
+    chartTitle.value = t.value('chartTitle') + ': ' + t.value(chartType.value === 'bar' ? 'barChart' : chartType.value === 'box' ? 'boxplot' : chartType.value === 'scatter' ? 'scatterplot' : chartType.value === 'line' ? 'lineChart' : chartType.value === 'density' ? 'densityPlot' : chartType.value === 'ecdf' ? 'ecdfPlot' : chartType.value === 'qq' ? 'qqPlot' : chartType.value === 'roc' ? 'rocPlot' : chartType.value === 'acf' ? 'acfPlot' : chartType.value === 'pacf' ? 'pacfPlot' : chartType.value === 'ccf' ? 'ccfPlot' : 'histogram');
+    chartPayload.value = {
+      kind: chartType.value,
+      xLabel,
+      yLabel,
+      needsNumericX,
+      xScaleType: fixedLinear ? 'linear' : xScale.value,
+      yScaleType: fixedLinear ? 'linear' : yScale.value,
+      xField,
+      yField,
+      groupField,
+      layers,
+    };
     chartStatus.value = 'ready';
   } catch (error) {
-    if (version !== renderVersion) return;
+    if (version !== computeVersion) return;
     chartError.value = error.message || String(error);
     chartStatus.value = 'error';
-    host.value?.replaceChildren();
+    chartPayload.value = null;
   }
 }
 
-function downloadChart() {
-  const svg = host.value?.querySelector('svg');
-  if (!svg) return;
-  triggerChartDownload(svgBlob(svg), 'rstats-studio-chart.svg');
-}
-
-async function downloadChartPng() {
-  const svg = host.value?.querySelector('svg');
-  if (!svg) return;
-  try {
-    triggerChartDownload(await svgToPngBlob(svg), 'rstats-studio-chart.png');
-  } catch {
-    chartError.value = t.value('chartPngExportError');
-  }
-}
-
-watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, xScale.value, yScale.value, showTrend.value, showNormalReference.value, positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale], renderChart);
-function handleResize() { renderChart(); }
-onMounted(() => { renderChart(); window.addEventListener('resize', handleResize); });
-onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); renderVersion += 1; host.value?.replaceChildren(); });
+watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, xScale.value, yScale.value, showTrend.value, showNormalReference.value, positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale], computeChart);
+onMounted(computeChart);
+onBeforeUnmount(() => { computeVersion += 1; });
 </script>
 
 <template>
   <section class="chart-builder" aria-labelledby="chart-builder-title" :data-chart-status="chartStatus">
     <div class="chart-builder-heading">
       <div><span class="eyebrow">{{ t('workspace') }}</span><h2 id="chart-builder-title">{{ t('chartTitle') }}</h2></div>
-      <div class="chart-export-actions">
-        <button class="button button-secondary" :disabled="chartStatus !== 'ready'" @click="downloadChart">{{ t('downloadChart') }}</button>
-        <button class="button button-secondary" :disabled="chartStatus !== 'ready'" @click="downloadChartPng">{{ t('downloadChartPng') }}</button>
-      </div>
     </div>
     <div class="chart-controls">
       <label><span>{{ t('chartType') }}</span><select v-model="chartType"><option value="histogram">{{ t('histogram') }}</option><option value="density">{{ t('densityPlot') }}</option><option value="ecdf">{{ t('ecdfPlot') }}</option><option value="qq">{{ t('qqPlot') }}</option><option value="bar">{{ t('barChart') }}</option><option value="box">{{ t('boxplot') }}</option><option value="scatter">{{ t('scatterplot') }}</option><option value="line">{{ t('lineChart') }}</option><option value="roc">{{ t('rocPlot') }}</option><option value="acf">{{ t('acfPlot') }}</option><option value="pacf">{{ t('pacfPlot') }}</option><option value="ccf">{{ t('ccfPlot') }}</option></select></label>
@@ -366,7 +348,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
       <label v-if="!['roc','acf','pacf','ccf'].includes(chartType)"><span>{{ t('yScale') }}</span><select v-model="yScale"><option value="linear">{{ t('scaleLinear') }}</option><option value="log">{{ t('scaleLog') }}</option><option value="sqrt">{{ t('scaleSqrt') }}</option><option value="symlog">{{ t('scaleSymlog') }}</option></select></label>
     </div>
     <p v-if="chartSummary" class="chart-summary">{{ chartSummary }}</p>
-    <div ref="host" class="chart-plot" :aria-busy="chartStatus==='loading'"></div>
+    <PlotChart v-if="chartPayload" :aria-busy="chartStatus==='loading'" :spec="chartSpec" :title="chartTitle" :table="chartTable" :locale="locale" :height="330" host-class="chart-plot" filename="rstats-studio-chart" />
     <p v-if="chartError" class="chart-error" role="alert">{{ chartError }}</p>
     <p v-else class="chart-hint">{{ ['acf','pacf','ccf'].includes(chartType) ? t('timeOrderHint') : t('chartHint') }}</p>
   </section>
