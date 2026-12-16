@@ -3,6 +3,8 @@
 // highlights in the worksheet (Worksheet.vue clears them when the search is cleared).
 import { computed, nextTick, ref, watch } from 'vue';
 import { worksheetEditMessages } from '../i18n/app-copy.js';
+import InfoTip from './InfoTip.vue';
+import { getInterfaceHelp } from '../i18n/help/interface.js';
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -13,6 +15,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['go', 'close']);
 const copy = computed(() => worksheetEditMessages[props.locale] || worksheetEditMessages.en);
+const help = computed(() => getInterfaceHelp(props.locale, 'worksheetSearch') || getInterfaceHelp('en', 'worksheetSearch'));
 const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
 const element = ref(null);
 
@@ -31,7 +34,7 @@ watch(() => props.open, async (open) => {
   <dialog ref="element" class="worksheet-search-dialog m-auto w-[min(40rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 font-sans text-fg"
     aria-labelledby="worksheet-search-title" @cancel.prevent="emit('close')">
     <div v-if="open" class="flex max-h-[80vh] flex-col gap-3 p-6">
-      <h2 id="worksheet-search-title" class="m-0 text-xl font-bold leading-snug">{{ copy.searchTitle }}</h2>
+      <h2 id="worksheet-search-title" class="m-0 text-xl font-bold leading-snug">{{ copy.searchTitle }}</h2><InfoTip :label="help.label" :text="help.text" />
       <p class="m-0 text-base" role="status">
         <template v-if="total">{{ fill(copy.searchCount, { n: total, q: query }) }}<template v-if="matches.length < total"> {{ fill(copy.searchShowing, { shown: matches.length }) }}</template></template>
         <template v-else>{{ fill(copy.searchNone, { q: query }) }}</template>

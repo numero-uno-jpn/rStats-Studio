@@ -4,6 +4,8 @@
 // Downloading and replacing the data is done by the caller (composables/useAnalysisPresets.js).
 import { computed, nextTick, ref, watch } from 'vue';
 import { sampleDataMessages } from '../i18n/app-copy.js';
+import InfoTip from './InfoTip.vue';
+import { getInterfaceHelp } from '../i18n/help/interface.js';
 import { fetchCatalog, fetchSampleMetadata, fillTemplate, sampleDataErrorMessage } from '../services/sample-datasets.js';
 
 const props = defineProps({
@@ -13,6 +15,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['open', 'close']);
 const copy = computed(() => sampleDataMessages[props.locale] || sampleDataMessages.en);
+const help = computed(() => getInterfaceHelp(props.locale, 'sampleData') || getInterfaceHelp('en', 'sampleData'));
 const element = ref(null);
 const entries = ref([]);
 const status = ref('idle'); // idle | loading | ready | error
@@ -61,7 +64,7 @@ const sourceUrl = computed(() => (selected.value?.sourceDoi ? 'https://doi.org/'
   <dialog ref="element" class="sample-data-dialog m-auto w-[min(56rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 font-sans text-fg"
     aria-labelledby="sample-data-title" @cancel.prevent="emit('close')">
     <div v-if="open" class="flex max-h-[85vh] flex-col gap-3 p-6">
-      <h2 id="sample-data-title" class="m-0 text-xl font-bold leading-snug">{{ copy.title }}</h2>
+      <h2 id="sample-data-title" class="m-0 text-xl font-bold leading-snug">{{ copy.title }}</h2><InfoTip :label="help.label" :text="help.text" />
       <p class="m-0 ui-help">{{ copy.intro }}</p>
       <p v-if="status==='loading'" class="m-0" role="status">{{ copy.loadingCatalog }}</p>
       <p v-else-if="status==='error'" class="m-0 error-banner" role="alert">{{ errorMessage }}</p>

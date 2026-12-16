@@ -113,7 +113,9 @@ onBeforeUnmount(() => { stopAutoUpdate?.(); document.removeEventListener('pointe
       <div v-show="open" ref="menu" class="data-menu-list" role="menu" :aria-label="copy.menuLabel" @keydown="onMenuKeydown">
         <div v-for="group in groups" :key="group.label" role="group" :aria-label="group.label" class="data-menu-group">
           <div class="data-menu-group-label" aria-hidden="true">{{ group.label }}</div>
-          <button v-for="item in group.items" :key="item.id" type="button" role="menuitem" tabindex="-1" class="data-menu-item" :data-action="item.id" @click="choose(item.id)">{{ item.label }}</button>
+          <div v-for="item in group.items" :key="item.id" class="data-menu-entry">
+            <button type="button" role="menuitem" tabindex="-1" class="data-menu-item" :data-action="item.id" @click="choose(item.id)">{{ item.label }}</button>
+          </div>
           <button v-if="group.label === copy.files && showRowNamesToggle" type="button" role="menuitemcheckbox" tabindex="-1" class="data-menu-item"
             :aria-checked="includeRowNames ? 'true' : 'false'" @click="emit('update:includeRowNames', !includeRowNames)"><span aria-hidden="true">{{ includeRowNames ? '☑' : '☐' }}</span> {{ rowNamesLabel }}</button>
         </div>
@@ -138,6 +140,8 @@ onBeforeUnmount(() => { stopAutoUpdate?.(); document.removeEventListener('pointe
   padding: 6px; border: 1px solid var(--theme-border-hover); border-radius: 8px; background: var(--theme-bg-primary);
   box-shadow: 0 12px 28px var(--theme-shadow-large);
 }
+.data-menu-entry { display: flex; align-items: center; gap: 4px; }
+.data-menu-entry .data-menu-item { flex: 1; }
 .data-menu-group + .data-menu-group { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--theme-border); }
 .data-menu-group-label { padding: 4px 10px 2px; color: var(--theme-text-secondary); font-size: 14px; font-weight: 700; }
 .data-menu-item {
