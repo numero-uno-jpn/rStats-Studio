@@ -239,9 +239,9 @@ test('analysis variable selector exposes an accessible engine-derived distributi
   await expect(help).toBeVisible();
   await help.locator('summary').focus();
   await page.keyboard.press('Enter');
-  await expect(help).toContainText('Summarizes a selected numeric variable');
+  await expect(help).toContainText('Summarizes the centre, spread, shape');
   await setUiLocale(page, 'ja');
-  await expect(help).toContainText('選択した数値変数');
+  await expect(help).toContainText('数値変数の中心、ばらつき');
 });
 
 test('worksheet overview lazily renders rStats.js summaries for every column', async ({ page }) => {

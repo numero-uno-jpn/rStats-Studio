@@ -3,8 +3,6 @@
 // per column (pressed = not used) with a search box for wide data. Emits 'set' (ids, excluded).
 import { computed, ref } from 'vue';
 import { variableDefinitionMessages } from '../i18n/app-copy.js';
-import InfoTip from './InfoTip.vue';
-import { getInterfaceHelp } from '../i18n/help/interface.js';
 
 const props = defineProps({
   variables: { type: Array, required: true },
@@ -14,7 +12,6 @@ const props = defineProps({
 const emit = defineEmits(['set']);
 
 const copy = computed(() => variableDefinitionMessages[props.locale] || variableDefinitionMessages.en);
-const help = computed(() => getInterfaceHelp(props.locale, 'excludedColumns') || getInterfaceHelp('en', 'excludedColumns'));
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match);
 const excludedIds = computed(() => props.variables.filter((variable) => variable.excluded).map((variable) => variable.id));
 const query = ref('');
@@ -28,7 +25,7 @@ const shown = computed(() => {
 <template>
   <details class="excluded-columns-panel rounded-md border border-line bg-surface px-3 py-1 font-sans text-fg">
     <summary class="flex min-h-8 cursor-pointer items-center gap-2 text-sm">
-      <span class="font-bold">{{ copy.excludedTitle }}</span><InfoTip :label="help.label" :text="help.text" />
+      <span class="font-bold">{{ copy.excludedTitle }}</span>
       <span class="excluded-columns-summary text-xs text-fg-muted">{{ excludedIds.length ? fill(copy.excludedSummary, { n: excludedIds.length }) : copy.excludedNone }}</span>
     </summary>
     <div class="flex flex-col gap-2 pb-2 pt-1">
