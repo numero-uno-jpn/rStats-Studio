@@ -7,6 +7,7 @@ rStats.js を使ったブラウザ完結型の統計ワークベンチであり�
 - 作業は `work/vue3-dashboard-foundation` のみ。`main` への変更・push は禁止
 - PR #1 (Draft) は明示的な許可なくマージしない
 - push はユーザーに確認してから行う。work ブランチへの push は GitHub Pages のプレビューへ自動デプロイされる
+- 例外: `chatgpt/help-text` は、ヘルプ文 (8 言語) の作成を ChatGPT に任せたブランチ (2026-12-16〜)。Claude はこのブランチを触らない。ユーザーから作業終了の連絡があってから中身を確認し、work ブランチへマージする。それまで work ブランチでも `src/i18n/help/` と `src/data/analysis-help.js` は編集しない
 
 ## 製品方針
 - rStats.js の公開 API・locale オブジェクト・`format()` 出力・/plot のデータ関数を直接使う。統計手法、出力の整形、プロット用データの計算を Studio 側で作り直さない
