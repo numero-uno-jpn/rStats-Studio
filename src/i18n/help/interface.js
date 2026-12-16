@@ -120,4 +120,54 @@ export const interfaceHelp = {
   theme:{label:'Sobre temas de exibição',text:'Escolha a aparência clara, escura ou a configuração do sistema operacional. Isso altera apenas a exibição, não os dados ou resultados.'}
  }
 };
+
+Object.assign(interfaceHelp.en, {
+ dataExport:{label:'About data export',text:'Download the worksheet as a delimited text file for use in other tools. Check the selected delimiter and whether row names should be included.'},
+ dataEdit:{label:'About worksheet editing',text:'Add a row or column to extend the current dataset. Changes are recorded in the data history and can be undone.'},
+ dataHistory:{label:'About change history',text:'Review edits made to the dataset and inspect their effects. Use undo or redo to move between recorded states.'},
+ dataView:{label:'About data views',text:'Switch between the worksheet, a data overview and chart creation. Changing the view does not change the underlying data.'}
+});
+Object.assign(interfaceHelp.ja, {
+ dataExport:{label:'データの書き出しについて',text:'ワークシートを区切りテキスト形式でダウンロードし、ほかのソフトで利用できます。区切り文字と行名を含めるかどうかを確認してください。'},
+ dataEdit:{label:'ワークシートの編集について',text:'現在のデータに行または列を追加します。変更はデータの履歴に記録され、元に戻すことができます。'},
+ dataHistory:{label:'変更履歴について',text:'データに加えた編集とその影響を確認できます。記録された状態の間を元に戻す・やり直すで移動できます。'},
+ dataView:{label:'データ表示について',text:'ワークシート、データ概要、グラフ作成を切り替えます。表示を切り替えても元のデータは変更されません。'}
+});
+Object.assign(interfaceHelp.zh, {
+ dataExport:{label:'关于数据导出',text:'将工作表下载为分隔文本文件，以便在其他工具中使用。请确认分隔符以及是否包含行名。'},
+ dataEdit:{label:'关于工作表编辑',text:'向当前数据添加行或列。更改会记录在数据历史中，并且可以撤销。'},
+ dataHistory:{label:'关于更改历史',text:'查看对数据所做的编辑及其影响。可通过撤销和重做在已记录的状态之间切换。'},
+ dataView:{label:'关于数据视图',text:'在工作表、数据概览和图表创建之间切换。切换视图不会更改底层数据。'}
+});
+Object.assign(interfaceHelp.ko, {
+ dataExport:{label:'데이터 내보내기 안내',text:'워크시트를 구분 텍스트 파일로 내려받아 다른 도구에서 사용할 수 있습니다. 구분 기호와 행 이름 포함 여부를 확인하세요.'},
+ dataEdit:{label:'워크시트 편집 안내',text:'현재 데이터에 행이나 열을 추가합니다. 변경 사항은 데이터 기록에 저장되며 실행 취소할 수 있습니다.'},
+ dataHistory:{label:'변경 기록 안내',text:'데이터 편집 내용과 그 영향을 확인합니다. 기록된 상태 사이를 실행 취소 및 다시 실행으로 이동할 수 있습니다.'},
+ dataView:{label:'데이터 보기 안내',text:'워크시트, 데이터 개요 및 차트 만들기 화면을 전환합니다. 보기 전환은 원본 데이터를 변경하지 않습니다.'}
+});
+Object.assign(interfaceHelp.es, {
+ dataExport:{label:'Acerca de exportar datos',text:'Descargue la hoja como texto delimitado para utilizarla en otras herramientas. Compruebe el delimitador y si desea incluir los nombres de fila.'},
+ dataEdit:{label:'Acerca de editar la hoja',text:'Añada una fila o columna al conjunto actual. Los cambios quedan registrados y se pueden deshacer.'},
+ dataHistory:{label:'Acerca del historial',text:'Revise las modificaciones de los datos y sus efectos. Use deshacer y rehacer para recorrer los estados registrados.'},
+ dataView:{label:'Acerca de las vistas de datos',text:'Cambie entre la hoja, el resumen de datos y la creación de gráficos. Cambiar la vista no modifica los datos.'}
+});
+Object.assign(interfaceHelp.de, {
+ dataExport:{label:'Zum Datenexport',text:'Laden Sie das Arbeitsblatt als Trenntextdatei für andere Werkzeuge herunter. Prüfen Sie Trennzeichen und Einbeziehung der Zeilennamen.'},
+ dataEdit:{label:'Zur Arbeitsblattbearbeitung',text:'Fügen Sie dem aktuellen Datensatz eine Zeile oder Spalte hinzu. Änderungen werden protokolliert und können rückgängig gemacht werden.'},
+ dataHistory:{label:'Zum Änderungsverlauf',text:'Prüfen Sie Datenänderungen und ihre Auswirkungen. Mit Rückgängig und Wiederholen wechseln Sie zwischen gespeicherten Zuständen.'},
+ dataView:{label:'Zu Datenansichten',text:'Wechseln Sie zwischen Arbeitsblatt, Datenübersicht und Diagrammerstellung. Der Ansichtswechsel ändert die Daten nicht.'}
+});
+Object.assign(interfaceHelp.fr, {
+ dataExport:{label:'À propos de l’exportation',text:'Téléchargez la feuille au format texte délimité pour l’utiliser dans d’autres outils. Vérifiez le séparateur et l’inclusion des noms de lignes.'},
+ dataEdit:{label:'À propos de la modification',text:'Ajoutez une ligne ou une colonne au jeu de données actuel. Les modifications sont historisées et peuvent être annulées.'},
+ dataHistory:{label:'À propos de l’historique',text:'Consultez les modifications des données et leurs effets. Utilisez annuler et rétablir pour parcourir les états enregistrés.'},
+ dataView:{label:'À propos des vues de données',text:'Passez de la feuille à l’aperçu des données ou à la création de graphiques. Le changement de vue ne modifie pas les données.'}
+});
+Object.assign(interfaceHelp['pt-BR'], {
+ dataExport:{label:'Sobre exportar dados',text:'Baixe a planilha como arquivo de texto delimitado para usar em outras ferramentas. Confira o delimitador e se os nomes das linhas devem ser incluídos.'},
+ dataEdit:{label:'Sobre editar a planilha',text:'Adicione uma linha ou coluna ao conjunto de dados atual. As alterações ficam no histórico e podem ser desfeitas.'},
+ dataHistory:{label:'Sobre o histórico de alterações',text:'Revise as edições feitas nos dados e seus efeitos. Use desfazer e refazer para percorrer os estados registrados.'},
+ dataView:{label:'Sobre visualizações de dados',text:'Alterne entre a planilha, a visão geral dos dados e a criação de gráficos. A troca de visualização não altera os dados.'}
+});
+
 export const getInterfaceHelp = (locale, key) => interfaceHelp[locale]?.[key] || interfaceHelp.en[key] || null;
