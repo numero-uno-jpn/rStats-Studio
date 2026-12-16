@@ -31,6 +31,7 @@ const TEXT_PAIRS = [
   ['theme-brand-primary', 'theme-bg-primary'], ['theme-btn-primary-text', 'theme-btn-primary-bg'], ['dads-on-brand', 'theme-brand-primary'],
   ['theme-success', 'theme-bg-primary'], ['theme-error', 'theme-bg-primary'], ['theme-warning', 'theme-bg-primary'],
   ['theme-warning-text', 'theme-warning-bg'],
+  ['theme-toast-fg', 'theme-toast-info-bg'], ['theme-toast-fg', 'theme-toast-success-bg'], ['theme-toast-fg', 'theme-toast-warning-bg'], ['theme-toast-fg', 'theme-toast-error-bg'],
 ];
 // Tinted surfaces that main.css builds with color-mix(in srgb, <colour> <pct>%, <base>): selected items,
 // error panels and the Jspreadsheet header of a selected column.

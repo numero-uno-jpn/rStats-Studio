@@ -3269,7 +3269,7 @@ test('row filter in the data pane limits every analysis, is recorded with the re
   await expect(input).toHaveValue('');
 });
 
-test('messages appear as bottom-right toasts without repeats, and a deleted block comes back with Undo', async ({ page }) => {
+test('messages appear as wide bottom-centre toasts without repeats, and a deleted block comes back with Undo', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.getByRole('button', { name: 'Save locally' }).click();
   const toast = page.locator('.app-toast');
@@ -3280,7 +3280,10 @@ test('messages appear as bottom-right toasts without repeats, and a deleted bloc
   await expect(toast).toContainText('×2');
   const box = await toast.boundingBox();
   const viewport = page.viewportSize();
-  expect(box.x + box.width).toBeGreaterThan(viewport.width - 40);
+  // Bottom centre, at most 800px wide.
+  expect(Math.abs(box.x + box.width / 2 - viewport.width / 2)).toBeLessThan(2);
+  expect(box.width).toBeLessThanOrEqual(800);
+  expect(box.width).toBeGreaterThan(600);
   expect(box.y + box.height).toBeGreaterThan(viewport.height - 40);
   await toast.getByRole('button', { name: 'Close this message' }).click();
   await expect(toast).toHaveCount(0);
@@ -3462,5 +3465,5 @@ test('an error raised inside rStats.js is shown unchanged and marked as coming f
   await page.locator('#ttest-mode').selectOption('oneSample');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const error = page.locator('.error-banner');
-  await expect(error).toContainText(/^Error from rStats\.js: .+ Check the selected columns and settings, then run again\.$/);
+  await expect(error).toContainText(/^Error from rStats\.js: “data are essentially constant” Check the selected columns and settings, then run again\.$/);
 });

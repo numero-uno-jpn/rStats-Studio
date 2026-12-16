@@ -3,7 +3,7 @@
  * values of its dads.css already applied, so every pair used for text meets 4.5:1 and every
  * component boundary 3:1 (Digital Agency design system, checked by tests/theme-contrast.test.js).
  * Only the four themes that dads.css corrects are included: standard, chic, high-contrast, dark.
- * Studio adds the chart colours (--theme-chart-*).
+ * Studio adds the chart colours (--theme-chart-*) and the filled toast colours (--theme-toast-*).
  */
 :root,
 [data-theme="standard"] {
@@ -40,6 +40,11 @@
   --theme-chart-numeric: #047857;
   --theme-chart-categorical: #1d4ed8;
   --theme-chart-axis: #6b7280;
+  --theme-toast-info-bg: #1e3a8a;
+  --theme-toast-success-bg: #166534;
+  --theme-toast-warning-bg: #854d0e;
+  --theme-toast-error-bg: #9d174d;
+  --theme-toast-fg: #ffffff;
 }
 
 [data-theme="chic"] {
@@ -76,6 +81,11 @@
   --theme-chart-numeric: #166534;
   --theme-chart-categorical: #1e40af;
   --theme-chart-axis: #78716c;
+  --theme-toast-info-bg: #1e3a8a;
+  --theme-toast-success-bg: #166534;
+  --theme-toast-warning-bg: #854d0e;
+  --theme-toast-error-bg: #9d174d;
+  --theme-toast-fg: #ffffff;
 }
 
 [data-theme="high-contrast"] {
@@ -112,6 +122,11 @@
   --theme-chart-numeric: #00ff00;
   --theme-chart-categorical: #00ffff;
   --theme-chart-axis: #ffffff;
+  --theme-toast-info-bg: #00ffff;
+  --theme-toast-success-bg: #00ff00;
+  --theme-toast-warning-bg: #ffff00;
+  --theme-toast-error-bg: #ff7a90;
+  --theme-toast-fg: #000000;
 }
 
 [data-theme="dark"] {
@@ -148,4 +163,9 @@
   --theme-chart-numeric: #86efac;
   --theme-chart-categorical: #93c5fd;
   --theme-chart-axis: #94a3b8;
+  --theme-toast-info-bg: #1e3a8a;
+  --theme-toast-success-bg: #166534;
+  --theme-toast-warning-bg: #854d0e;
+  --theme-toast-error-bg: #9d174d;
+  --theme-toast-fg: #ffffff;
 }

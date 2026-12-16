@@ -433,7 +433,7 @@ export const inputErrorMessages = {
     exactlyTwoGroups: '“{column}” ({field}) has {count} groups in the rows used, but this analysis compares exactly two. Choose a column with two groups, or keep two groups with “Rows to analyse”.',
     atLeastTwoGroups: '“{column}” ({field}) has {count} group(s) in the rows used; this analysis needs at least two. Choose another column, or check “Rows to analyse”.',
     noValues: '“{column}” ({field}) has no numeric values in the rows used. Check the column, its missing values, and “Rows to analyse”.',
-    fromRStats: 'Error from rStats.js: {message} Check the selected columns and settings, then run again.',
+    fromRStats: 'Error from rStats.js: “{message}” Check the selected columns and settings, then run again.',
   },
   ja: {
     missing: '「{field}」の列が選ばれていません。「{field}」の一覧から列を選んでください。',
@@ -443,7 +443,7 @@ export const inputErrorMessages = {
     exactlyTwoGroups: '「{field}」の「{column}」は、使う行の中に群が {count} つあります。この分析は 2 群を比べます。2 群の列を選ぶか、「解析に使う行」で 2 群に絞ってください。',
     atLeastTwoGroups: '「{field}」の「{column}」は、使う行の中に群が {count} つしかありません。この分析には 2 群以上が必要です。別の列を選ぶか、「解析に使う行」を見直してください。',
     noValues: '「{field}」の「{column}」には、使う行の中に数値がありません。列の値、欠損とみなす値、「解析に使う行」を見直してください。',
-    fromRStats: 'rStats.js からのエラー: {message} 選んだ列と設定を見直してから、もう一度実行してください。',
+    fromRStats: 'rStats.js からのエラー: 「{message}」選んだ列と設定を見直してから、もう一度実行してください。',
   },
   zh: {
     missing: '尚未为“{field}”选择列。请在“{field}”列表中选择一列。',
@@ -453,7 +453,7 @@ export const inputErrorMessages = {
     exactlyTwoGroups: '“{column}”（{field}）在所用行中有 {count} 个组，但此分析只比较两个组。请选择只有两个组的列，或在“用于分析的行”中筛选出两个组。',
     atLeastTwoGroups: '“{column}”（{field}）在所用行中只有 {count} 个组；此分析至少需要两个组。请选择其他列，或检查“用于分析的行”。',
     noValues: '“{column}”（{field}）在所用行中没有数值。请检查该列的值、缺失值设置和“用于分析的行”。',
-    fromRStats: '来自 rStats.js 的错误：{message} 请检查所选列和设置后重新运行。',
+    fromRStats: '来自 rStats.js 的错误：“{message}” 请检查所选列和设置后重新运行。',
   },
   ko: {
     missing: '“{field}”에 열이 선택되지 않았습니다. “{field}” 목록에서 열을 선택하세요.',
@@ -463,7 +463,7 @@ export const inputErrorMessages = {
     exactlyTwoGroups: '“{column}”({field})은(는) 사용하는 행에 그룹이 {count}개 있지만, 이 분석은 정확히 두 그룹을 비교합니다. 두 그룹인 열을 선택하거나 “분석에 사용할 행”에서 두 그룹으로 좁히세요.',
     atLeastTwoGroups: '“{column}”({field})은(는) 사용하는 행에 그룹이 {count}개뿐입니다. 이 분석에는 두 그룹 이상이 필요합니다. 다른 열을 선택하거나 “분석에 사용할 행”을 확인하세요.',
     noValues: '“{column}”({field})에는 사용하는 행에 숫자 값이 없습니다. 열의 값, 결측값 설정, “분석에 사용할 행”을 확인하세요.',
-    fromRStats: 'rStats.js 오류: {message} 선택한 열과 설정을 확인한 뒤 다시 실행하세요.',
+    fromRStats: 'rStats.js 오류: “{message}” 선택한 열과 설정을 확인한 뒤 다시 실행하세요.',
   },
   es: {
     missing: 'No hay ninguna columna seleccionada en «{field}». Elija una columna en la lista «{field}».',
@@ -473,7 +473,7 @@ export const inputErrorMessages = {
     exactlyTwoGroups: '«{column}» ({field}) tiene {count} grupos en las filas usadas, pero este análisis compara exactamente dos. Elija una columna con dos grupos o deje dos grupos con «Filas que se analizan».',
     atLeastTwoGroups: '«{column}» ({field}) tiene {count} grupo(s) en las filas usadas; este análisis necesita al menos dos. Elija otra columna o revise «Filas que se analizan».',
     noValues: '«{column}» ({field}) no tiene valores numéricos en las filas usadas. Revise la columna, sus valores perdidos y «Filas que se analizan».',
-    fromRStats: 'Error de rStats.js: {message} Revise las columnas seleccionadas y la configuración, y vuelva a ejecutar.',
+    fromRStats: 'Error de rStats.js: «{message}» Revise las columnas seleccionadas y la configuración, y vuelva a ejecutar.',
   },
   de: {
     missing: 'Für „{field}“ ist keine Spalte ausgewählt. Wählen Sie in der Liste „{field}“ eine Spalte.',
@@ -483,7 +483,7 @@ export const inputErrorMessages = {
     exactlyTwoGroups: '„{column}“ ({field}) hat in den verwendeten Zeilen {count} Gruppen, diese Analyse vergleicht aber genau zwei. Wählen Sie eine Spalte mit zwei Gruppen oder beschränken Sie mit „Auszuwertende Zeilen“ auf zwei Gruppen.',
     atLeastTwoGroups: '„{column}“ ({field}) hat in den verwendeten Zeilen nur {count} Gruppe(n); diese Analyse braucht mindestens zwei. Wählen Sie eine andere Spalte oder prüfen Sie „Auszuwertende Zeilen“.',
     noValues: '„{column}“ ({field}) hat in den verwendeten Zeilen keine Zahlenwerte. Prüfen Sie die Spalte, ihre fehlenden Werte und „Auszuwertende Zeilen“.',
-    fromRStats: 'Fehler von rStats.js: {message} Prüfen Sie die ausgewählten Spalten und Einstellungen und starten Sie erneut.',
+    fromRStats: 'Fehler von rStats.js: „{message}“ Prüfen Sie die ausgewählten Spalten und Einstellungen und starten Sie erneut.',
   },
   fr: {
     missing: 'Aucune colonne n’est sélectionnée pour « {field} ». Choisissez une colonne dans la liste « {field} ».',
@@ -493,7 +493,7 @@ export const inputErrorMessages = {
     exactlyTwoGroups: '« {column} » ({field}) compte {count} groupes dans les lignes utilisées, mais cette analyse en compare exactement deux. Choisissez une colonne à deux groupes ou limitez-vous à deux groupes avec « Lignes à analyser ».',
     atLeastTwoGroups: '« {column} » ({field}) ne compte que {count} groupe(s) dans les lignes utilisées ; cette analyse en demande au moins deux. Choisissez une autre colonne ou vérifiez « Lignes à analyser ».',
     noValues: '« {column} » ({field}) n’a aucune valeur numérique dans les lignes utilisées. Vérifiez la colonne, ses valeurs manquantes et « Lignes à analyser ».',
-    fromRStats: 'Erreur de rStats.js : {message} Vérifiez les colonnes sélectionnées et les paramètres, puis relancez.',
+    fromRStats: 'Erreur de rStats.js : « {message} » Vérifiez les colonnes sélectionnées et les paramètres, puis relancez.',
   },
   'pt-BR': {
     missing: 'Nenhuma coluna está selecionada em “{field}”. Escolha uma coluna na lista “{field}”.',
@@ -503,6 +503,6 @@ export const inputErrorMessages = {
     exactlyTwoGroups: '“{column}” ({field}) tem {count} grupos nas linhas usadas, mas esta análise compara exatamente dois. Escolha uma coluna com dois grupos ou mantenha dois grupos em “Linhas a analisar”.',
     atLeastTwoGroups: '“{column}” ({field}) tem apenas {count} grupo(s) nas linhas usadas; esta análise precisa de pelo menos dois. Escolha outra coluna ou revise “Linhas a analisar”.',
     noValues: '“{column}” ({field}) não tem valores numéricos nas linhas usadas. Revise a coluna, seus valores ausentes e “Linhas a analisar”.',
-    fromRStats: 'Erro do rStats.js: {message} Revise as colunas selecionadas e as configurações e execute novamente.',
+    fromRStats: 'Erro do rStats.js: “{message}” Revise as colunas selecionadas e as configurações e execute novamente.',
   },
 };

@@ -3,16 +3,11 @@ import { computed } from 'vue';
 import { uiMessages } from '../i18n/app-copy.js';
 import { dismissToast, holdToast, useNotifications } from '../composables/useNotifications.js';
 
-// Toasts rise from the bottom-right corner. Errors are announced assertively, others politely.
+// Toasts rise from the bottom centre as wide filled bars coloured by tone (theme.css --theme-toast-*).
+// Errors are announced assertively, others politely.
 const props = defineProps({ locale: { type: String, default: 'en' } });
 const { state } = useNotifications();
 const copy = computed(() => uiMessages[props.locale] || uiMessages.en);
-const toneClass = {
-  info: 'border-line-strong',
-  success: 'border-success',
-  warning: 'border-warning',
-  error: 'border-danger',
-};
 function runAction(toast) {
   const handler = toast.action?.handler;
   dismissToast(toast.id);
@@ -21,24 +16,30 @@ function runAction(toast) {
 </script>
 
 <template>
-  <div class="pointer-events-none fixed right-4 bottom-4 z-[200] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2" aria-live="polite">
+  <div class="pointer-events-none fixed bottom-4 left-1/2 z-[200] flex w-[min(800px,calc(100vw-2rem))] -translate-x-1/2 flex-col gap-2" aria-live="polite">
     <TransitionGroup name="toast">
-      <div v-for="toast in state.toasts" :key="toast.id" class="app-toast pointer-events-auto flex items-start gap-3 rounded-lg border-l-4 bg-surface px-4 py-3 font-sans text-base text-fg shadow-lg"
-        :class="toneClass[toast.tone]" :role="toast.tone === 'error' ? 'alert' : 'status'" :data-tone="toast.tone"
+      <div v-for="toast in state.toasts" :key="toast.id" class="app-toast pointer-events-auto flex items-center gap-3 rounded-lg px-4 py-3 font-sans text-base"
+        :role="toast.tone === 'error' ? 'alert' : 'status'" :data-tone="toast.tone"
         @mouseenter="holdToast(toast.id, true)" @mouseleave="holdToast(toast.id, false)"
         @focusin="holdToast(toast.id, true)" @focusout="holdToast(toast.id, false)">
         <p class="m-0 min-w-0 flex-1 leading-normal">
-          {{ toast.message }}<span v-if="toast.count > 1" class="ml-2 text-sm text-fg-muted">×{{ toast.count }}</span>
+          {{ toast.message }}<span v-if="toast.count > 1" class="ml-2 text-sm font-bold">×{{ toast.count }}</span>
         </p>
-        <button v-if="toast.action" type="button" class="ui-button ui-button--text -my-2 px-2" @click="runAction(toast)">{{ toast.action.label }}</button>
-        <button type="button" class="ui-button ui-button--text -my-2 -mr-2 px-2 no-underline" :aria-label="copy.dismiss" @click="dismissToast(toast.id)">×</button>
+        <button v-if="toast.action" type="button" class="toast-action shrink-0 rounded px-2 py-1 text-sm font-bold underline underline-offset-2" @click="runAction(toast)">{{ toast.action.label }}</button>
+        <button type="button" class="toast-close grid size-7 shrink-0 place-items-center rounded text-base leading-none" :aria-label="copy.dismiss" @click="dismissToast(toast.id)">×</button>
       </div>
     </TransitionGroup>
   </div>
 </template>
 
 <style scoped>
-.app-toast { box-shadow: 0 10px 28px var(--theme-shadow-large); border-top: 1px solid var(--theme-border); border-right: 1px solid var(--theme-border); border-bottom: 1px solid var(--theme-border); }
+.app-toast { color: var(--theme-toast-fg); background: var(--theme-toast-info-bg); box-shadow: 0 10px 28px var(--theme-shadow-large); }
+.app-toast[data-tone="success"] { background: var(--theme-toast-success-bg); }
+.app-toast[data-tone="warning"] { background: var(--theme-toast-warning-bg); }
+.app-toast[data-tone="error"] { background: var(--theme-toast-error-bg); }
+.toast-action, .toast-close { color: inherit; background: transparent; border: 0; cursor: pointer; }
+.toast-action:hover, .toast-close:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+.toast-action:focus-visible, .toast-close:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 .toast-enter-active, .toast-leave-active { transition: transform 0.22s ease, opacity 0.22s ease; }
 .toast-enter-from { transform: translateY(1.5rem); opacity: 0; }
 .toast-leave-to { transform: translateX(1rem); opacity: 0; }
