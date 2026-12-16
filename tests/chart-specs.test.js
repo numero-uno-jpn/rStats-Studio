@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { blandAltmanSpec } from '../src/charts/bland-altman.js';
 import { survivalSpec } from '../src/charts/survival.js';
+import { leverageSpec, qqSpec, residualsFittedSpec, scaleLocationSpec } from '../src/charts/analysis-diagnostics.js';
 
 // A stand-in for Observable Plot: each mark records its name, data and options.
 const Plot = new Proxy({}, { get: (_, name) => (data, options) => ({ mark: name, data, options }) });
@@ -18,10 +19,26 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
     steps: [{ group: 'A', x: 0, y: 1, ymin: 1, ymax: 1 }], censor: [], groups: ['A', 'B'], showBand: true, unitDomain: true,
     labels: { x: 'Time', y: 'Survival', censored: 'Censored' },
   });
-  for (const spec of [ba, km]) {
+  const diagnosticsLabels = { x: 'Fitted', y: 'Residual', row: 'Row' };
+  const diagnosticsData = { points: [{ x: 1, y: 0.1, index: 0 }], smooth: [{ x: 1, y: 0 }], contours: [{ x: 1, y: 0, level: 0.5, side: 'upper' }], labels: diagnosticsLabels };
+  const diagnostics = [
+    residualsFittedSpec(Plot, context, diagnosticsData),
+    qqSpec(Plot, context, diagnosticsData),
+    scaleLocationSpec(Plot, context, diagnosticsData),
+    leverageSpec(Plot, context, diagnosticsData),
+  ];
+  for (const spec of [ba, km, ...diagnostics]) {
     assert.equal(hasFixedColour(spec), false);
     assert.equal(spec.color?.range, undefined, 'the series colours come from the theme');
   }
+});
+
+test('regression diagnostics: the row title uses the translated label', () => {
+  const spec = residualsFittedSpec(Plot, context, {
+    points: [{ x: 1, y: 0.1, index: 2 }], smooth: [], labels: { x: 'Fitted', y: 'Residual', row: 'Row' },
+  });
+  const dot = spec.marks.find((mark) => mark.mark === 'dot');
+  assert.equal(dot.options.title({ index: 2 }), 'Row 3');
 });
 
 test('Bland–Altman: limit lines dashed, the mean difference solid, the legend in the line labels', () => {
