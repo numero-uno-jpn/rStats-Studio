@@ -15,6 +15,7 @@ import { mdsConfigurationSpec } from '../src/charts/mds.js';
 import { metaAnalysisForestSpec, metaAnalysisFunnelSpec } from '../src/charts/meta-analysis.js';
 import { multivariateClusterSpec, multivariateKmeansSpec, multivariatePcaSpec, multivariateSilhouetteSpec } from '../src/charts/multivariate.js';
 import { networkGraphSpec } from '../src/charts/network-meta.js';
+import { ordinalProbabilitiesSpec } from '../src/charts/ordinal-regression.js';
 
 // A stand-in for Observable Plot: each mark records its name, data and options.
 const Plot = new Proxy({}, { get: (_, name) => (data, options) => ({ mark: name, data, options }) });
@@ -103,7 +104,8 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
     edges: [{ x1: 0, y1: 0, x2: 1, y2: 1, from: 'A', to: 'B', studies: 3 }],
     labels: { studies: 'studies' },
   });
-  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm, labbe, lda, ...linearRegression, mds, ...metaAnalysis, ...multivariate, networkMeta]) {
+  const ordinal = ordinalProbabilitiesSpec(Plot, context, { curves: [{ x: 1, prob: 0.5, category: 'low', probLabel: '0.500' }], numeric: true, labels: { x: 'Predictor', y: 'Probability', category: 'Category' } });
+  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm, labbe, lda, ...linearRegression, mds, ...metaAnalysis, ...multivariate, networkMeta, ordinal]) {
     assert.equal(hasFixedColour(spec), false);
     assert.equal(spec.color?.range, undefined, 'the series colours come from the theme');
   }
