@@ -477,7 +477,8 @@ export const analysisHelp = Object.fromEntries(Object.entries(sections).map(([lo
  const text = categoryText[locale];
  const entries = Object.fromEntries(Object.entries(ids).map(([id, category]) => {
    const [use, data, assumptions, reading, cautions] = text[category];
-   const override = methodSectionOverrides[locale][id] || {};\n   return [id, { use: methodUse[locale][id], data: override.data || data, assumptions: override.assumptions || assumptions, reading, cautions }];
+   const override = methodSectionOverrides[locale][id] || {};
+   return [id, { use: methodUse[locale][id], data: override.data || data, assumptions: override.assumptions || assumptions, reading, cautions }];
  }));
  return [locale, { label: labels.label, sections: labels, ...entries }];
 }));
