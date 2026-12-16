@@ -7,6 +7,7 @@ import { buildAnalysisDataset } from '../services/data-definitions.js';
 import { parseRowFilter } from '../services/row-filter.js';
 import { createAnalysisExport } from '../services/analysis-export.js';
 import { createAnalysisInputSnapshot } from '../services/analysis-input-snapshot.js';
+import { analysisSignature, classifyCard } from '../services/analysis-signature.js';
 import { createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from '../services/notebook.js';
 import { supportedLocales } from '../i18n/messages.js';
 import { validateDataset } from '../data/validation.js';
@@ -67,8 +68,14 @@ export function useAnalysisNotebook(ctx) {
     void drainNotebookRecalculationQueue();
   }
   /** Mark blocks that depend on a dataset change as stale (call before replacing the dataset). */
+  // Cards made before signatures existed: the dataset change marks them stale as before.
   function markBlocksStale(change, previousDatasetId) {
-    const invalidated = markAffectedNotebookBlocksStale(analysisHistory.value, change, previousDatasetId);
+    const unsigned = analysisHistory.value.filter((block) => !block.signature);
+    const invalidated = markAffectedNotebookBlocksStale(unsigned, change, previousDatasetId);
+    if (invalidated.affectedCount) {
+      const byId = new Map(invalidated.blocks.map((block) => [block.id, block]));
+      invalidated.blocks = analysisHistory.value.map((block) => byId.get(block.id) || block);
+    }
     if (invalidated.affectedCount) {
       analysisHistory.value = invalidated.blocks;
       const selectedId = analysisResult.value?.id;
@@ -77,6 +84,43 @@ export function useAnalysisNotebook(ctx) {
       }
     }
     return invalidated;
+  }
+  /**
+   * Cards with a signature, after the data changed: each gets its state with the new data
+   * (services/analysis-signature.js). Cards back to their data (Undo) become latest without a run;
+   * changed cards that are not fixed are recalculated; blocked cards and cards of other data are not.
+   * Returns the cards that became blocked by this change (for the notice).
+   */
+  function reclassifyCards() {
+    const newlyBlocked = [];
+    const toRun = [];
+    let changed = false;
+    const next = analysisHistory.value.map((block) => {
+      // Fixed cards keep their stored status (their live state is shown, not stored).
+      if (!block.signature || block.fixed) return block;
+      // A card computing while the data change computes stale data: its run is dropped (it is no longer
+      // 'running') and the card is queued again, as before signatures.
+      if (block.status === 'running') {
+        if (block.fixed || block.datasetId !== dataset.value.id) return block;
+        changed = true;
+        toRun.push(block.id);
+        return { ...block, status: 'stale', statusBeforeRun: null, staleRevision: dataset.value.revision, errorMessage: null };
+      }
+      const { state, reasons } = classifyCard(block, dataset.value);
+      const status = state === 'otherData' ? block.status : state;
+      if (state === 'blocked' && block.status !== 'blocked' && !block.fixed) newlyBlocked.push({ block, reasons });
+      if (state === 'stale' && !block.fixed && block.datasetId === dataset.value.id) toRun.push(block.id);
+      if (status === block.status) return block;
+      changed = true;
+      return { ...block, status, statusBeforeRun: null, errorMessage: state === 'error' ? block.errorMessage : null, ...(state === 'stale' ? { staleRevision: dataset.value.revision } : {}) };
+    });
+    if (changed) {
+      analysisHistory.value = next;
+      const selectedId = analysisResult.value?.id;
+      if (selectedId) analysisResult.value = analysisHistory.value.find((block) => block.id === selectedId) || analysisResult.value;
+    }
+    enqueueNotebookRecalculations(toRun);
+    return { newlyBlocked };
   }
   /** After the dataset changed: reset the queue on replacement, else queue live affected blocks. */
   function scheduleRecalculation({ datasetReplaced, affectedIds, datasetId }) {
@@ -90,6 +134,7 @@ export function useAnalysisNotebook(ctx) {
       );
       enqueueNotebookRecalculations(recalculableIds);
     }
+    return reclassifyCards();
   }
   // An error raised inside rStats.js keeps its message and is marked as coming from rStats.js, with a hint
   // to review the inputs; Studio's own checks already say what to fix.
@@ -133,6 +178,7 @@ export function useAnalysisNotebook(ctx) {
     } catch { /* reported when the analysis runs */ }
     const rowFilterDependencies = withRowFilterDependencies(executionDependencies, sourceDataset, filterColumnNames);
     const executionInputSnapshot = createAnalysisInputSnapshot(sourceDataset, rowFilterDependencies);
+    const executionSignature = analysisSignature(sourceDataset, rowFilterDependencies);
     const startingSpecRevision = analysisSpecRevision.value;
     const isCurrentExecution = () => {
       if (background) {
@@ -237,6 +283,8 @@ export function useAnalysisNotebook(ctx) {
             options: savedOptions,
             dependencies,
             inputSnapshot: executionInputSnapshot,
+            signature: executionSignature,
+            errorSignature: null,
             dataDefinitions,
             datasetId: executionDataset.id,
             status: 'latest',
@@ -256,6 +304,8 @@ export function useAnalysisNotebook(ctx) {
             options: savedOptions,
             dependencies,
             inputSnapshot: executionInputSnapshot,
+            signature: executionSignature,
+            errorSignature: null,
             dataDefinitions,
             datasetId: executionDataset.id,
             status: 'latest',
@@ -276,7 +326,7 @@ export function useAnalysisNotebook(ctx) {
       if (existing) {
         analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
           revision: record.revision, inputRevision: record.inputRevision, resultRevision: record.resultRevision, updatedAt: record.updatedAt, engineName: record.engineName, engineVersion: record.engineVersion, studioVersion: record.studioVersion, locale: record.locale, options: record.options, result: record.result,
-          dependencies: record.dependencies, inputSnapshot: record.inputSnapshot, dataDefinitions: record.dataDefinitions, datasetId: record.datasetId, status: record.status, statusBeforeRun: null, fixedAtRevision: record.fixedAtRevision, staleRevision: null,
+          dependencies: record.dependencies, inputSnapshot: record.inputSnapshot, signature: record.signature, errorSignature: null, dataDefinitions: record.dataDefinitions, datasetId: record.datasetId, status: record.status, statusBeforeRun: null, fixedAtRevision: record.fixedAtRevision, staleRevision: null,
         });
       } else {
         analysisHistory.value = [record, ...analysisHistory.value];
@@ -299,10 +349,13 @@ export function useAnalysisNotebook(ctx) {
         analysisError.value = inputsChanged ? notebookCopy.value.changedDuringRun : runErrorMessage(error, localeOverride || locale.value);
       }
       if (targetRecordId && currentTarget) {
-        const failurePatch = createNotebookFailurePatch(runErrorMessage(error, localeOverride || locale.value), {
-          inputsChanged,
-          currentRevision: dataset.value.revision,
-        });
+        const failurePatch = {
+          ...createNotebookFailurePatch(runErrorMessage(error, localeOverride || locale.value), {
+            inputsChanged,
+            currentRevision: dataset.value.revision,
+          }),
+          errorSignature: inputsChanged || isolatedExecution ? null : executionSignature,
+        };
         analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, failurePatch);
         if (!background || analysisResult.value?.id === targetRecordId) {
           analysisResult.value = analysisHistory.value.find((record) => record.id === targetRecordId) || analysisResult.value;
@@ -354,6 +407,7 @@ export function useAnalysisNotebook(ctx) {
           if (current?.status === 'running') {
             analysisHistory.value = replaceNotebookBlock(analysisHistory.value, id, {
               status: 'error', statusBeforeRun: null, errorMessage: runErrorMessage(error),
+              errorSignature: current.dependencies ? analysisSignature(dataset.value, current.dependencies) : null,
             });
           }
         } finally {
@@ -373,12 +427,17 @@ export function useAnalysisNotebook(ctx) {
     const current = analysisHistory.value.find((item) => item.id === record.id) || record;
     const resultRevision = current.resultRevision ?? current.revision;
     const datasetMatches = current.datasetId === dataset.value.id;
-    const needsRefresh = !fixed && (!datasetMatches || resultRevision !== dataset.value.revision);
+    // Back to live: a signed card takes its state with the current data; older cards compare revisions.
+    const liveState = current.signature ? classifyCard({ ...current, fixed: false }, dataset.value).state : null;
+    const needsRefresh = !fixed && (liveState ? liveState === 'stale' || liveState === 'otherData' : (!datasetMatches || resultRevision !== dataset.value.revision));
+    const status = fixed ? (liveState && liveState !== 'otherData' ? liveState : 'latest')
+      : liveState === 'blocked' || liveState === 'error' ? liveState
+        : needsRefresh ? 'stale' : 'latest';
     const patch = {
       fixed,
       fixedAtRevision: fixed ? (resultRevision ?? dataset.value.revision) : null,
-      status: needsRefresh ? 'stale' : 'latest',
-      staleRevision: needsRefresh ? dataset.value.revision : null,
+      status,
+      staleRevision: status === 'stale' ? dataset.value.revision : null,
       statusBeforeRun: null,
       errorMessage: null,
     };
