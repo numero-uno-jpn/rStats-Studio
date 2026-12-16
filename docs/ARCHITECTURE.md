@@ -66,6 +66,14 @@ e2e/                      Playwright のテスト
 - データ編集から Notebook への依存は一方向です。データを変えると `markBlocksStale` (データを書き換える前) と `scheduleRecalculation` (書き換えた後) を呼び、影響を受けるブロックに古い印を付けて再計算を予約します。
 - composable の戻り値は `const` なので、呼び出し順に意味があります。依存先の定義より後ろ、かつセットアップ中にその状態を読むコード (watch など) より前で呼びます。
 
+## 図
+
+- 図はすべて `components/PlotChart.vue` で描く (Observable Plot)。図ごとの設定は `src/charts/<名前>.js` の関数 `(Plot, context, data) => Plot の options` で、色を書かない。テーマの色 (`theme.css` の `--theme-chart-series-*` など) は `PlotChart` が `charts/theme-colors.js` で読んで渡す
+- `PlotChart` は描画先の幅の変化 (`ResizeObserver`) とテーマの切り替え (`data-theme`) で描き直す。右上の「…」メニューに、SVG / PNG で保存、画像のコピー、拡大、データを表で見る
+- 保存とコピーの画像は、画面のテーマにかかわらず標準のテーマの色 (白い背景) で描き直す。Plot が HTML で出す凡例は、`services/chart-export.js` の `standaloneChartSvg` が SVG の中に描き込む
+- 図のデータは rStats.js の `/plot` の関数か結果オブジェクトから取る。Studio で計算し直さない
+- 計画と進み具合は `docs/CHART_WRAPPER_PLAN.ja.md`
+
 ## サンプルデータと例
 
 - rStats.js のサンプルデータは Studio に同梱せず、選んだときだけ `https://numero-uno-jpn.github.io/rStats.js/datasets/` から取得する (`services/sample-datasets.js`)。`catalog.json` で一覧・行数・ライセンス・出典を得て、`data.csv` をインポートと同じ `readDataFile` で読む。読んだデータの `importMetadata.sampleDataset` に出典とライセンスを残す。取得したものはセッション中メモリに置く

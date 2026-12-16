@@ -3071,3 +3071,18 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 保存と受け渡しの実装 (計画を立ててから)
 - ユーザーの判断待ち: `docs/NOTEBOOK_DATA_CHANGES.ja.md` の 8 章
 - 8: 文書 (ARCHITECTURE: DataMenu、InfoTip、ワークシートの検索、centre-pane、レポートのプレビュー、整形の方針)
+
+## 2026-12-16 — 図の共通部品 `PlotChart` (計画: `docs/CHART_WRAPPER_PLAN.ja.md`)
+
+### 完了 (ローカルにコミット)
+- `b672d5b` 共通の部品 `components/PlotChart.vue`、`charts/theme-colors.js`、`services/chart-export.js` (保存・コピー、凡例を SVG に描き込む)、テーマごとの系列の色 6 つ (コントラスト 3:1 を単体テストで確認)、見本 2 つ (Bland–Altman、生存曲線。競合リスクと Cox の調整済み曲線も同じ部品)
+- `11babf8`〜`84bed99` 残り 15 個とグラフビルダーの載せ替え。Sonnet のサブエージェントが別の作業ツリーで行い、差分を確かめてマージした。固定色を外した (多変量、MDS、L'Abbé、ネットワーク)、ツールチップの「Row」を 8 言語に。グラフビルダーの保存ボタンは図のメニューに置き換え
+- `acac99f` ネットワークの図の節の文字色を CSS 変数で渡していた (SVG の属性では効かない) のを、テーマの背景色の値に
+- `47e55d5` ツールチップの背景がダークでも白かった (Plot の `--plot-background`) のを、テーマの背景色に
+- テスト: `npm test` 379/379、ビルド、`e2e/charts.spec.js` 3 件 (テーマ、幅の変化、メニュー)。サブエージェントの報告では E2E 全件 136/136。ダークで 4 つの図を撮影して確認
+- 起きたこと: サブエージェントの作業中に、本体の `node_modules` がほぼ空になった (作業ツリーでの `npm ci` が原因とみられる)。開発サーバー (8770) を止めて `npm ci` で入れ直し、再起動した
+
+### 次
+- 段階 4: レポートの図 (`services/report-export.js` の独自の SVG をやめ、`src/charts/` の設定で描く)
+- `SpectrumResults.vue` は手書きの SVG で固定色が残る (Plot に移すかは別途)
+
