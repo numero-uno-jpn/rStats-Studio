@@ -1,6 +1,6 @@
 export const interfaceHelp = {
  en:{
-  dataMenu:{label:'About the data menu',text:'Import data, export tables, edit rows or columns, inspect change history, and switch the data view. Project import/export and local save have separate storage behaviour.'},
+  dataMenu:{label:'Explanation of data operations',text:'Import data, export tables, edit rows or columns, inspect change history, and switch the data view.'},
   missingCodes:{label:'About missing-value codes',text:'Add values that should be treated as missing during analysis. The original cell values remain unchanged; only the analysis data treats these codes as missing.'},
   levelOrder:{label:'About category order',text:'Arrange category levels in the intended order. The first level is used as the reference level in analyses that need one.'},
   excludedColumns:{label:'About unused columns',text:'Mark columns that should be hidden from analysis variable lists. The data itself is not deleted, and you can make a column available again at any time.'},
@@ -15,7 +15,7 @@ export const interfaceHelp = {
   theme:{label:'About display themes',text:'Choose a light or dark appearance, or follow your operating system setting. This changes the display only, not the data or analysis results.'}
  },
  ja:{
-  dataMenu:{label:'データメニューについて',text:'データの読み込み・書き出し、行や列の編集、変更履歴の確認、データ表示の切り替えを行います。プロジェクトの入出力とローカル保存は、それぞれ保存方法が異なります。'},
+  dataMenu:{label:'データの操作の説明',text:'データの読み込み・書き出し、行や列の編集、変更履歴の確認、データ表示の切り替えを行います。'},
   missingCodes:{label:'欠損コードについて',text:'解析時に欠損値として扱う値を登録します。元のセルの値は変更されず、解析用データでのみ欠損として扱われます。'},
   levelOrder:{label:'水準の順序について',text:'カテゴリの水準を意図した順序に並べます。基準水準が必要な解析では、先頭の水準が基準になります。'},
   excludedColumns:{label:'使わない列について',text:'解析の変数候補に表示しない列を指定します。データ自体は削除されず、いつでも再び利用できるように戻せます。'},
@@ -30,7 +30,7 @@ export const interfaceHelp = {
   theme:{label:'表示テーマについて',text:'ライト・ダーク、またはOSの設定に合わせた表示を選べます。変更されるのは画面表示だけで、データや解析結果には影響しません。'}
  },
  zh:{
-  dataMenu:{label:'关于数据菜单',text:'可导入或导出数据、编辑行列、查看更改历史并切换数据视图。项目文件和本地保存采用不同的保存方式。'},
+  dataMenu:{label:'数据操作说明',text:'可导入或导出数据、编辑行列、查看更改历史并切换数据视图。'},
   missingCodes:{label:'关于缺失值代码',text:'添加在分析中应视为缺失的值。原始单元格不会改变，只有分析数据会将这些代码视为缺失。'},
   levelOrder:{label:'关于类别顺序',text:'按需要排列类别水平。需要参考水平的分析会将第一个水平作为参考。'},
   excludedColumns:{label:'关于排除列',text:'将列从分析变量列表中隐藏。数据不会被删除，之后可随时重新启用。'},
@@ -45,7 +45,7 @@ export const interfaceHelp = {
   theme:{label:'关于显示主题',text:'选择浅色、深色或跟随操作系统设置。此设置只改变显示，不影响数据或分析结果。'}
  },
  ko:{
-  dataMenu:{label:'데이터 메뉴 안내',text:'데이터 가져오기·내보내기, 행과 열 편집, 변경 기록 확인 및 데이터 보기 전환을 수행합니다. 프로젝트 파일과 로컬 저장은 저장 방식이 서로 다릅니다.'},
+  dataMenu:{label:'데이터 작업 설명',text:'데이터 가져오기·내보내기, 행과 열 편집, 변경 기록 확인 및 데이터 보기 전환을 수행합니다.'},
   missingCodes:{label:'결측값 코드 안내',text:'분석에서 결측으로 처리할 값을 등록합니다. 원본 셀 값은 바뀌지 않으며 분석용 데이터에서만 결측으로 취급됩니다.'},
   levelOrder:{label:'범주 순서 안내',text:'범주 수준을 원하는 순서로 정렬합니다. 기준 수준이 필요한 분석에서는 첫 번째 수준이 기준이 됩니다.'},
   excludedColumns:{label:'제외 열 안내',text:'분석 변수 목록에서 숨길 열을 지정합니다. 데이터 자체는 삭제되지 않으며 언제든 다시 사용할 수 있습니다.'},
@@ -60,7 +60,7 @@ export const interfaceHelp = {
   theme:{label:'표시 테마 안내',text:'밝게, 어둡게 또는 운영체제 설정에 맞춘 표시를 선택합니다. 화면 표시만 바뀌며 데이터나 분석 결과에는 영향을 주지 않습니다.'}
  },
  es:{
-  dataMenu:{label:'Acerca del menú de datos',text:'Permite importar y exportar datos, editar filas y columnas, consultar el historial y cambiar la vista. Los archivos de proyecto y el guardado local tienen comportamientos distintos.'},
+  dataMenu:{label:'Explicación de las operaciones de datos',text:'Permite importar y exportar datos, editar filas y columnas, consultar el historial y cambiar la vista.'},
   missingCodes:{label:'Acerca de los códigos ausentes',text:'Añada los valores que deben tratarse como ausentes en el análisis. Las celdas originales no cambian; solo se consideran ausentes en los datos de análisis.'},
   levelOrder:{label:'Acerca del orden de categorías',text:'Ordene los niveles según corresponda. En los análisis que requieren una referencia, se utiliza el primer nivel.'},
   excludedColumns:{label:'Acerca de las columnas excluidas',text:'Oculte columnas de las listas de variables de análisis. Los datos no se eliminan y puede volver a habilitar las columnas.'},
@@ -75,7 +75,7 @@ export const interfaceHelp = {
   theme:{label:'Acerca de los temas',text:'Elija un aspecto claro, oscuro o el del sistema operativo. Solo cambia la presentación, no los datos ni los resultados.'}
  },
  de:{
-  dataMenu:{label:'Zum Datenmenü',text:'Daten importieren und exportieren, Zeilen und Spalten bearbeiten, Änderungsverlauf prüfen und Datenansicht wechseln. Projektdateien und lokale Speicherung funktionieren unterschiedlich.'},
+  dataMenu:{label:'Erläuterung der Datenaktionen',text:'Daten importieren und exportieren, Zeilen und Spalten bearbeiten, Änderungsverlauf prüfen und Datenansicht wechseln.'},
   missingCodes:{label:'Zu Fehlwert-Codes',text:'Legen Sie Werte fest, die in Analysen als fehlend gelten sollen. Originalzellen bleiben unverändert; nur die Analysedaten behandeln diese Codes als fehlend.'},
   levelOrder:{label:'Zur Kategorienreihenfolge',text:'Ordnen Sie die Kategorien in der gewünschten Reihenfolge. Bei Analysen mit Referenzkategorie wird die erste Ausprägung verwendet.'},
   excludedColumns:{label:'Zu ausgeschlossenen Spalten',text:'Blenden Sie Spalten in den Variablenlisten der Analyse aus. Die Daten werden nicht gelöscht und können jederzeit wieder aktiviert werden.'},
@@ -90,7 +90,7 @@ export const interfaceHelp = {
   theme:{label:'Zu Darstellungsthemen',text:'Wählen Sie hell, dunkel oder die Systemeinstellung. Dies ändert nur die Darstellung, nicht Daten oder Analyseergebnisse.'}
  },
  fr:{
-  dataMenu:{label:'À propos du menu Données',text:'Importez ou exportez des données, modifiez lignes et colonnes, consultez l’historique et changez de vue. Les fichiers de projet et l’enregistrement local ont des comportements distincts.'},
+  dataMenu:{label:'Explication des opérations sur les données',text:'Importez ou exportez des données, modifiez lignes et colonnes, consultez l’historique et changez de vue.'},
   missingCodes:{label:'À propos des codes manquants',text:'Ajoutez les valeurs à traiter comme manquantes lors des analyses. Les cellules d’origine restent inchangées ; seuls les jeux de données d’analyse les considèrent comme manquantes.'},
   levelOrder:{label:'À propos de l’ordre des modalités',text:'Ordonnez les modalités comme prévu. Dans les analyses nécessitant une référence, la première modalité est utilisée.'},
   excludedColumns:{label:'À propos des colonnes exclues',text:'Masquez des colonnes dans les listes de variables d’analyse. Les données ne sont pas supprimées et les colonnes peuvent être réactivées.'},
@@ -105,7 +105,7 @@ export const interfaceHelp = {
   theme:{label:'À propos des thèmes',text:'Choisissez un affichage clair, sombre ou celui du système. Seule la présentation change, pas les données ni les résultats.'}
  },
  'pt-BR':{
-  dataMenu:{label:'Sobre o menu de dados',text:'Importe e exporte dados, edite linhas e colunas, consulte o histórico e alterne a visualização. Arquivos de projeto e salvamento local têm comportamentos diferentes.'},
+  dataMenu:{label:'Explicação das operações de dados',text:'Importe e exporte dados, edite linhas e colunas, consulte o histórico e alterne a visualização.'},
   missingCodes:{label:'Sobre códigos de ausência',text:'Adicione valores que devem ser tratados como ausentes nas análises. As células originais permanecem iguais; apenas os dados de análise tratam esses códigos como ausentes.'},
   levelOrder:{label:'Sobre a ordem das categorias',text:'Organize os níveis na ordem desejada. Nas análises que precisam de uma referência, o primeiro nível é usado como referência.'},
   excludedColumns:{label:'Sobre colunas excluídas',text:'Oculte colunas das listas de variáveis das análises. Os dados não são apagados e a coluna pode ser reativada a qualquer momento.'},
