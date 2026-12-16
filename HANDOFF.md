@@ -36,6 +36,7 @@ Open items carried over: manual QA for pointer pane resizing, Notebook drag reor
 - Unified undo/redo timeline (`useUndoHistory`), toasts and in-app dialog (`useNotifications`; no alert/confirm), Tailwind CSS 4.3.5 foundation with four themes (`src/styles/app.css`, `theme.css`). `main.css` now uses the theme variables and the theme selector is enabled in Settings (Observable Plot colours in a few result components are still fixed).
 - Survival/Cox event value picker; the long-term fix (an event-value option in rStats.js) was handed to the rStats.js agent by the user.
 - Screen redesign (plan steps 1–6) done: categorised analysis picker (`AnalysisPicker.vue`), Notebook rail (`NotebookRail.vue`), theme colours in `main.css` with a theme setting, input errors via `analyses/require-variables.js` and rStats.js errors marked by `services/rstats-areas.js`. Remaining Phase 2 items are listed under Phase 2 in `DEVELOPMENT_PLAN.md`.
+- 2026-12-16 later: one workspace (Data menu in the worksheet pane; no Data/Analysis tabs), API Lab is a link to the rStats.js demo (in-app workbench removed), Notebook details moved to the centre, independent pane scrolling, toasts, worksheet search, toggletips, report preview, versions in Settings > About. Open: user decisions in `docs/NOTEBOOK_DATA_CHANGES.ja.md` §8; sample datasets and presets (H); data format (7). 11 local commits not pushed.
 - Details and the next steps: latest `PROGRESS.md` entry.
 
 ## Product direction

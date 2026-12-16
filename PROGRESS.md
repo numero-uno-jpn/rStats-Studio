@@ -3001,3 +3001,33 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Phase 2 の残り (`DEVELOPMENT_PLAN.md` の Phase 2「進み具合」): 分析画面の流れ、結果の見せ方、初回の体験、グラフビルダーのエラー、Plot の固定色、狭い画面とダイアログの確認、手動 QA
 - push はユーザーの確認後。push したら CI と GitHub Pages を確認する
 - rStats.js 側から: rstats-ui 0.1.1 公開、1.46.0 で `levels` (2 値・多値の順序) と dataUsage。それまでは `services/event-coding.js` を使う (Phase 5 の前提)
+
+## 2026-12-16 — 細かい修正と決め事 (計画: `~/.claude/plans/graceful-hopping-blanket.md`)
+
+### 完了 (ローカルにコミット、未 push)
+- `42207cb` 文字の大きさ (`main.css` の要素の既定を base 層へ。操作部品 14px、読む文 16px)、チェックボックスを縦並びに、ヘッダーの Undo/Redo を削除 (Ctrl+Z/Y とトーストは残す)、分析画面の「＋ Add row」を削除、行の条件の説明を折りたたみの中へ
+- `08c21d5` トースト: 画面下の中央、最大 800px の横長、種類ごとの塗り (テーマの色 `--theme-toast-*`、コントラストを単体テストで確認)
+- `785bcd2` ワークシート: Jspreadsheet のツールバーと行を絞る検索を外し、Studio のツールバーに検索欄。一致したセルをハイライトし、一覧のダイアログ (`WorksheetSearchDialog.vue`) から移動。ハイライトは検索を消すまで残る
+- `a98d5a3` (i) の説明 (`InfoTip.vue`、`@floating-ui/dom` 1.8.0)。行の条件とプライバシーに使用。ワークシートの右クリックで数値の列を「順序カテゴリとして扱う / 数値として扱う」
+- `07b208b` API Lab を Studio から削除し、rStats.js のデモ (https://numero-uno-jpn.github.io/rStats.js/demo/) へのリンクに。API Lab だけが使うコード、型宣言の解析の生成スクリプト、テスト、npm scripts を削除
+- `6a53ebf` 画面を 1 つに: Data/Analysis の切り替えを廃止。左のワークシートのペインに「データ ▾」メニュー (`DataMenu.vue`: ファイル、編集、変更履歴、データの概要、グラフ、データ領域を広げる) と変数の詳細。中央は分析、またはメニューから選んだ「データの概要」「グラフ」(起動時はデータの概要)。Notebook の右ペイン下半分の詳細を廃止し、題名・メモ・操作・比較を中央の結果へ
+- `30223f9` 広い画面ではページをスクロールさせず、左・中央 (`.centre-pane`)・右がそれぞれスクロール。フッターは広い画面では出さない
+- `dfb3b31` 結果の文章: サブグループ・メタアナリシスが Markdown の原稿のように見えたのは Studio 独自の `|` 区切りの整形が原因。生存時間・Cox・メタ・メタ回帰・サブグループ・ネットワーク・出版バイアスは rStats.js の `format()` に切り替え。GLM・競合リスク・ARIMA・ETS・影響分析・累積は `format()` だと読みにくい (項名・研究名・予測の表が出ない) ため現状のまま。rStats.js 側への依頼文はユーザーに渡し済み
+- `a1b1673` 設定に「このアプリについて」(Studio と rStats.js の版、デモとソースへのリンク)。結果の来歴は折りたたみにし、版の行を外す。比較パネルの版の行も外す
+- `000134a` 仕様書の案 `docs/NOTEBOOK_DATA_CHANGES.ja.md` (Notebook のカードとデータの変更。状態 6 つ、変化 18 パターン、状態の帯、決めること 5 つ) と調査メモ `docs/research/notebook-data-changes-survey.ja.md` (jamovi、JASP、SPSS、Stata、Quarto/Jupyter、Hex、marimo、Excel)
+- `0357c4d` レポート作成: 広い画面で大きくし、右に書き出す HTML のプレビュー (sandbox の iframe、300ms で更新)
+- 確認: npm test 360/360、Playwright 125/125 (ローカル)。E2E の全件は約 6.5 分。以前の 1.3 時間は、失敗したテストがタイムアウトまで待っていたため
+
+### 次
+- ユーザーの判断待ち: `docs/NOTEBOOK_DATA_CHANGES.ja.md` の 8 章 (決めること 5 つ)。決まったら 9 章の順に実装
+- H: rStats.js のサンプルデータとプリセット (計画書の H)。決まっていること: サンプルは使うときに `https://numero-uno-jpn.github.io/rStats.js/datasets/` から取得 (CORS 可。catalog.json と各 data.csv、ライセンスと出典を読み込み前に表示)。プリセットは仕組みを作り、今ある 28 の分析すべてに用意する。割り当ての案:
+  - palmer-penguins: 記述統計 (body_mass_g)、度数 (species)、t 検定 (body_mass_g × sex)、ANOVA (body_mass_g × species)、ノンパラ (flipper_length_mm × island)、相関 (bill_length_mm, bill_depth_mm)、回帰 (body_mass_g ~ flipper_length_mm)
+  - iris: 多変量 (PCA、LDA は class)、管理図 (sepal length)
+  - student-performance: Bland–Altman (G2 と G3)
+  - survival-cohort: 生存時間 (follow_up_time, event, treatment)、Cox (~ treatment + age_years + biomarker_z)、競合リスク (原因 1 つ)、GLM (event ~ age_years + biomarker_z、binomial)
+  - meta-analysis (synthetic): メタ (log_odds_ratio_cc, standard_error_cc, study_id。2×2 の件数でも)、出版バイアス、影響分析、累積
+  - Studio の既存の例 (`useExampleLoaders`): メタ回帰、サブグループ、ネットワーク、時系列 (定常性、分解、スペクトル、予測の比較、時系列 CV、ARIMA、ETS)
+  - 列は名前で指定し、読み込んだときに列 ID に解決する。プリセットの表示名は「データ名 — 列名」で自動に作る (8 言語の文言を増やさない)
+- 7: データの標準形式 (CSV + Table Schema の zip、`fflate`)
+- 8: 文書 (ARCHITECTURE: DataMenu、InfoTip、ワークシートの検索、centre-pane、レポートのプレビュー、整形の方針)
+- push はユーザーの確認後 (未 push 11 件: `42207cb`〜`0357c4d`)
