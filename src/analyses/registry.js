@@ -16,19 +16,15 @@ import { run as glmRun } from './glm/run.js';
 import { format as glmFormat } from './glm/format.js';
 import { run as groupComparisonRun } from './group-comparison/run.js';
 import { run as metaRun } from './meta/run.js';
-import { format as metaFormat } from './meta/format.js';
 import { run as metaCumulativeRun } from './meta-cumulative/run.js';
 import { format as metaCumulativeFormat } from './meta-cumulative/format.js';
 import { run as metaInfluenceRun } from './meta-influence/run.js';
 import { format as metaInfluenceFormat } from './meta-influence/format.js';
 import { run as metaRegressionRun } from './meta-regression/run.js';
-import { format as metaRegressionFormat } from './meta-regression/format.js';
 import { run as metaSubgroupRun } from './meta-subgroup/run.js';
-import { format as metaSubgroupFormat } from './meta-subgroup/format.js';
 import { run as multivariateRun } from './multivariate/run.js';
 import { format as multivariateFormat } from './multivariate/format.js';
 import { run as networkMetaRun } from './network-meta/run.js';
-import { format as networkMetaFormat } from './network-meta/format.js';
 import { run as publicationBiasRun } from './publication-bias/run.js';
 import { format as publicationBiasFormat } from './publication-bias/format.js';
 import { run as qualityControlRun } from './quality-control/run.js';
@@ -63,13 +59,13 @@ export const analysisRegistry = {
   'forecast-comparison': { run: forecastComparisonRun },
   'frequencies': { run: frequenciesRun },
   'glm': { run: glmRun, format: glmFormat },
-  'meta': { run: metaRun, format: metaFormat },
+  'meta': { run: metaRun },
   'meta-cumulative': { run: metaCumulativeRun, format: metaCumulativeFormat },
   'meta-influence': { run: metaInfluenceRun, format: metaInfluenceFormat },
-  'meta-regression': { run: metaRegressionRun, format: metaRegressionFormat },
-  'meta-subgroup': { run: metaSubgroupRun, format: metaSubgroupFormat },
+  'meta-regression': { run: metaRegressionRun },
+  'meta-subgroup': { run: metaSubgroupRun },
   'multivariate': { run: multivariateRun, format: multivariateFormat },
-  'network-meta': { run: networkMetaRun, format: networkMetaFormat },
+  'network-meta': { run: networkMetaRun },
   'nonparametric': { run: groupComparisonRun },
   'publication-bias': { run: publicationBiasRun, format: publicationBiasFormat },
   'quality-control': { run: qualityControlRun },

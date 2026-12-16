@@ -1,4 +1,3 @@
-import { formatNetworkMetaSummary } from './format.js';
 import { loadRStatsPlot } from '../../services/rstats.js';
 import { rowHasNumber } from '../shared.js';
 import { variableChecks } from '../require-variables.js';
@@ -44,6 +43,6 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
   const ranking = api.tests.netrank(fit, { random: true, smallValues: getOption('networkSmallValues') });
   const split = api.tests.netsplit(fit);
   const league = api.tests.netleague(fit, { random: true, digits: 3 });
-  result = { kind: 'network-meta', values: fit, graphData, ranking, split, league, smallValues: getOption('networkSmallValues'), exponentiate: getOption('networkExponentiate'), formatted: formatNetworkMetaSummary(fit, locale.value, getOption('networkExponentiate')) };
+  result = { kind: 'network-meta', values: fit, graphData, ranking, split, league, smallValues: getOption('networkSmallValues'), exponentiate: getOption('networkExponentiate') };
   return result;
 }

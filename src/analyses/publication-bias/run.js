@@ -1,4 +1,3 @@
-import { formatPublicationBiasSummary } from './format.js';
 import { rowHasNumber } from '../shared.js';
 import { variableChecks } from '../require-variables.js';
 
@@ -20,7 +19,6 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     if (!Number.isInteger(maxiter) || maxiter < 1) throw new Error(t('metaBiasMaxiterInvalid'));
     trimfill = api.tests.trimfill(overall, { ...metaOptions, maxiter, ...(getOption('metaBiasSide') === 'auto' ? {} : { side: getOption('metaBiasSide') }) });
   }
-  result = { kind: 'publication-bias', values: biasTest, trimfill, method: getOption('metaBiasMethod'), exponentiate: getOption('metaBiasExponentiate'),
-    formatted: formatPublicationBiasSummary(biasTest, trimfill, locale.value, getOption('metaBiasExponentiate'), getOption('metaBiasMethod')) };
+  result = { kind: 'publication-bias', values: biasTest, trimfill, method: getOption('metaBiasMethod'), exponentiate: getOption('metaBiasExponentiate') };
   return result;
 }

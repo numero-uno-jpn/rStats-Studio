@@ -1,4 +1,3 @@
-import { formatMetaSubgroupSummary } from './format.js';
 import { rowHasNumber } from '../shared.js';
 
 export async function run({ api, executionDataset, getOption, locale, t }) {
@@ -20,7 +19,6 @@ export async function run({ api, executionDataset, getOption, locale, t }) {
   const fit = api.tests.metaSubgroup(overall, groups, (indices) => api.tests.metagen(indices.map((i) => estimates[i]), indices.map((i) => standardErrors[i]), metaOptions), {
     ...metaOptions, tauCommon: getOption('metaSubgroupTauCommon'),
   });
-  result = { kind: 'meta-subgroup', values: fit, subgroupName: subgroup.label || subgroup.name, exponentiate: getOption('metaSubgroupExponentiate'),
-    formatted: formatMetaSubgroupSummary(fit, locale.value, getOption('metaSubgroupExponentiate'), subgroup.label || subgroup.name) };
+  result = { kind: 'meta-subgroup', values: fit, subgroupName: subgroup.label || subgroup.name, exponentiate: getOption('metaSubgroupExponentiate') };
   return result;
 }

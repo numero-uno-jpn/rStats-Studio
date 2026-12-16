@@ -1,4 +1,3 @@
-import { formatMetaSummary } from './format.js';
 import { loadRStatsPlot } from '../../services/rstats.js';
 import { rowHasNumber } from '../shared.js';
 import { variableChecks } from '../require-variables.js';
@@ -86,7 +85,7 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     ...(getOption('metaExponentiate') ? { transform: Math.exp } : {}),
   });
   const funnelData = plotApi.funnelPlotData(fit, { reference: 'random', level: confidence });
-  result = { kind: 'meta', values: fit, forestData, funnelData, exponentiate: getOption('metaExponentiate'), formatted: formatMetaSummary(fit, locale.value, getOption('metaExponentiate')) };
+  result = { kind: 'meta', values: fit, forestData, funnelData, exponentiate: getOption('metaExponentiate') };
   }
   return result;
 }

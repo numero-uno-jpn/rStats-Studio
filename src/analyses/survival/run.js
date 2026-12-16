@@ -1,4 +1,3 @@
-import { formatSurvivalComparison, formatSurvivalSummary } from './format.js';
 import { loadRStatsPlot } from '../../services/rstats.js';
 import { codeEvents, storedEventValue } from '../../services/event-coding.js';
 
@@ -80,7 +79,6 @@ export async function run({ api, executionDataset, executionOptions, getOption, 
   const plotData = plotApi.survPlotData(fit, { fun: getOption('survivalFun') });
   const tableTimes = [...new Set(plotData.layers.riskTable.map((row) => row.x))];
   const tableData = plotApi.survTableData(fit, tableTimes.length ? { times: tableTimes } : {});
-  const formatted = [formatSurvivalSummary(fit, locale.value, confInt), comparison ? formatSurvivalComparison(comparison, rho, locale.value) : null].filter(Boolean).join('\n\n');
-  result = { kind: 'survival', values: fit, plotData, tableData, fun: getOption('survivalFun'), comparison, comparisonUnavailable, comparisonUnavailableReason, rho, confLevel: confInt, formatted };
+  result = { kind: 'survival', values: fit, plotData, tableData, fun: getOption('survivalFun'), comparison, comparisonUnavailable, comparisonUnavailableReason, rho, confLevel: confInt };
   return result;
 }

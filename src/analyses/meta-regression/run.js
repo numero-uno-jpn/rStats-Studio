@@ -1,4 +1,3 @@
-import { formatMetaRegressionSummary } from './format.js';
 import { rowHasNumber } from '../shared.js';
 import { variableChecks } from '../require-variables.js';
 
@@ -17,7 +16,6 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod'),
   });
   const fit = api.tests.metareg(baseFit, paired.map((item) => [item.moderator]));
-  result = { kind: 'meta-regression', values: fit, moderatorName: moderator.label || moderator.name, exponentiate: getOption('metaRegExponentiate'), omitted: executionDataset.rows.length - paired.length,
-    formatted: formatMetaRegressionSummary(fit, locale.value, getOption('metaRegExponentiate'), moderator.label || moderator.name) };
+  result = { kind: 'meta-regression', values: fit, moderatorName: moderator.label || moderator.name, exponentiate: getOption('metaRegExponentiate'), omitted: executionDataset.rows.length - paired.length };
   return result;
 }

@@ -1,4 +1,3 @@
-import { formatCoxAdjustedSurvivalSummary, formatCoxphSummary } from './format.js';
 import { loadRStatsPlot } from '../../services/rstats.js';
 import { toAnalysisData } from '../../services/analysisData.js';
 import { codeEvents, storedEventValue } from '../../services/event-coding.js';
@@ -123,7 +122,6 @@ export async function run({ api, executionDataset, executionOptions, getOption, 
       adjustedSurvivalError = t('coxAdjustedSurvivalFailed') + ': ' + (error.message || String(error));
     }
   }
-  const formatted = [formatCoxphSummary(fit, locale.value, confLevel), adjustedSurvival ? formatCoxAdjustedSurvivalSummary(adjustedSurvival.values, adjustedSurvival.profileLabels, locale.value, adjustedSurvival.confLevel) : null].filter(Boolean).join('\n\n');
-  result = { kind: 'coxph', values: fit, plotData, phDiagnostics, phDiagnosticError, adjustedSurvival, adjustedSurvivalError, confLevel, formatted, formula };
+  result = { kind: 'coxph', values: fit, plotData, phDiagnostics, phDiagnosticError, adjustedSurvival, adjustedSurvivalError, confLevel, formula };
   return result;
 }
