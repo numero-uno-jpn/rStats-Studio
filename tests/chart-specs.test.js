@@ -11,6 +11,7 @@ import { glmCalibrationSpec, glmResidualSpec } from '../src/charts/glm.js';
 import { labbeSpec } from '../src/charts/labbe.js';
 import { ldaScoresSpec } from '../src/charts/lda.js';
 import { linearRegressionCalibrationSpec, linearRegressionCoefficientsSpec } from '../src/charts/linear-regression.js';
+import { mdsConfigurationSpec } from '../src/charts/mds.js';
 
 // A stand-in for Observable Plot: each mark records its name, data and options.
 const Plot = new Proxy({}, { get: (_, name) => (data, options) => ({ mark: name, data, options }) });
@@ -70,7 +71,8 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
     linearRegressionCoefficientsSpec(Plot, context, { rows: [{ term: 'x', estimate: 1, lower: 0.5, upper: 1.5, titleLabel: 'x: 1.000 (0.500, 1.500)' }], labels: { x: 'Coefficient estimate' } }),
     linearRegressionCalibrationSpec(Plot, context, { points: [{ x: 1, y: 1, row: 1 }], smooth: [], reference: [{ x: 0, y: 0 }, { x: 1, y: 1 }], labels: { x: 'Fitted', y: 'Observed', row: 'Row' } }),
   ];
-  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm, labbe, lda, ...linearRegression]) {
+  const mds = mdsConfigurationSpec(Plot, context, { rows: [{ x: 1, y: 0.5, label: 'A' }], two: true, labels: { x: 'Dim 1', y: 'Dim 2' } });
+  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm, labbe, lda, ...linearRegression, mds]) {
     assert.equal(hasFixedColour(spec), false);
     assert.equal(spec.color?.range, undefined, 'the series colours come from the theme');
   }

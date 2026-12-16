@@ -1,7 +1,8 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed } from 'vue';
+import PlotChart from './PlotChart.vue';
+import { mdsConfigurationSpec } from '../charts/mds.js';
 const props=defineProps({result:{type:Object,required:true},locale:{type:String,default:'en'}});
-const host=ref(null);let PlotModule=null;let version=0;
 const copy={
  en:{title:'Classical multidimensional scaling',plot:'MDS configuration',gof:'Goodness of fit',gof1:'Absolute eigenvalue sum',gof2:'Positive eigenvalue sum',constant:'Cailliez additive constant',eigenvalues:'Eigenvalues',warnings:'Warnings'},
  ja:{title:'古典的多次元尺度構成法（MDS）',plot:'MDS配置図',gof:'適合度',gof1:'固有値絶対値和に対する比',gof2:'正の固有値和に対する比',constant:'Cailliez加法定数',eigenvalues:'固有値',warnings:'警告'},
@@ -14,22 +15,24 @@ const copy={
 };
 function t(key){return (copy[props.locale]||copy.en)[key];}
 function fmt(value){return Number.isFinite(value)?new Intl.NumberFormat(props.locale,{maximumFractionDigits:5}).format(value):'—';}
-async function render(){
- const current=++version;if(!host.value)return;
- try{
-  if(!PlotModule)PlotModule=await import('@observablehq/plot');
-  if(current!==version||!host.value)return;
-  const Plot=PlotModule,rows=props.result.plotData.observations,two=props.result.plotData.meta.yLabel!=='';
-  const chart=Plot.plot({width:Math.max(320,host.value.clientWidth||680),height:430,marginLeft:62,marginBottom:52,x:{label:props.result.plotData.meta.xLabel,grid:true},...(two?{y:{label:props.result.plotData.meta.yLabel,grid:true}}:{y:{axis:null}}),marks:[Plot.ruleX([0],{strokeOpacity:.35}),...(two?[Plot.ruleY([0],{strokeOpacity:.35})]:[]),Plot.dot(rows,{x:'x',y:two?'y':()=>0,r:4.5,fill:'#2563eb',fillOpacity:.78,title:d=>d.label}),Plot.text(rows,{x:'x',y:two?'y':()=>0,text:'label',dy:-9,fontSize:11})]});
-  if(current!==version||!host.value){chart.remove();return;}host.value.replaceChildren(chart);
- }catch(error){if(current===version&&host.value)host.value.textContent=error.message;}
-}
-watch(()=>[props.result,props.locale],render,{flush:'post'});onMounted(render);onBeforeUnmount(()=>{version++;host.value?.replaceChildren();});
+const two=computed(()=>props.result.plotData.meta.yLabel!=='');
+const chartSpec=computed(()=>{
+ const data={rows:props.result.plotData.observations,two:two.value,labels:{x:props.result.plotData.meta.xLabel,y:props.result.plotData.meta.yLabel}};
+ return (Plot,context)=>mdsConfigurationSpec(Plot,context,data);
+});
+const chartTable=computed(()=>({
+ columns:[
+  {key:'label',label:t('plot')},
+  {key:'x',label:props.result.plotData.meta.xLabel},
+  ...(two.value?[{key:'y',label:props.result.plotData.meta.yLabel}]:[]),
+ ],
+ rows:props.result.plotData.observations,
+}));
 </script>
 <template>
 <section class="multidimensional-scaling-results">
  <h3>{{t('title')}}</h3><p>{{result.displayFormula}} · {{result.nObs}} / {{result.nInput}}</p>
- <h4>{{t('plot')}}</h4><div ref="host" class="multivariate-plot" role="img" :aria-label="t('plot')"></div>
+ <h4>{{t('plot')}}</h4><PlotChart :spec="chartSpec" :title="t('plot')" :table="chartTable" :locale="locale" :height="430" host-class="multivariate-plot" filename="mds-configuration" />
  <h4>{{t('gof')}}</h4><dl class="manova-meta"><dt>{{t('gof1')}}</dt><dd>{{fmt(result.fit.GOF[0]*100)}}%</dd><dt>{{t('gof2')}}</dt><dd>{{fmt(result.fit.GOF[1]*100)}}%</dd><dt>{{t('constant')}}</dt><dd>{{fmt(result.fit.ac)}}</dd></dl>
  <h4>{{t('eigenvalues')}}</h4><div class="table-scroll"><table class="manova-table"><thead><tr><th>#</th><th>{{t('eigenvalues')}}</th></tr></thead><tbody><tr v-for="(value,index) in result.fit.eig" :key="index"><th scope="row">{{index+1}}</th><td>{{fmt(value)}}</td></tr></tbody></table></div>
  <section v-if="result.warnings.length" class="manova-warnings" role="status"><h4>{{t('warnings')}}</h4><ul><li v-for="warning in result.warnings" :key="warning">{{warning}}</li></ul></section>
