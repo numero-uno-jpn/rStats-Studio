@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } f
 import Worksheet from './components/Worksheet.vue';
 import ColumnMiniDistribution from './components/ColumnMiniDistribution.vue';
 import ColumnOverviewItem from './components/ColumnOverviewItem.vue';
-import { analysisHelp } from './data/analysis-help.js';
+import { analysisHelp } from './i18n/help/analysis.js';
 import ReportBuilder from './components/ReportBuilder.vue';
 import { formatPValue } from './services/statistical-format.js';
 import AnalysisResultsPanels from './components/AnalysisResultsPanels.vue';
@@ -187,9 +187,11 @@ const worksheetRef = ref(null);
 
 const tx = computed(() => createTranslator(locale.value));
 const t = (key) => tx.value(key);
-const analysisMethodHelp = computed(() => analysisHelp[locale.value]?.[section.value]
-  ? { label: analysisHelp[locale.value].label, description: analysisHelp[locale.value][section.value] }
-  : analysisHelp.en[section.value] ? { label: analysisHelp.en.label, description: analysisHelp.en[section.value] } : null);
+const analysisMethodHelp = computed(() => {
+  const localeHelp = analysisHelp[locale.value] || analysisHelp.en;
+  const entry = localeHelp[section.value] || analysisHelp.en[section.value];
+  return entry ? { label: localeHelp.label, sections: localeHelp.sections, ...entry } : null;
+});
 const reportButtonLabel = computed(() => reportButtonLabels[locale.value] || 'Create report');
 const workspaceGridStyle = computed(() => ({
   '--left-pane-width': paneSizes.value.left + 'px',
@@ -795,7 +797,12 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <template v-else>
       <details v-if="analysisMethodHelp" class="analysis-method-help">
         <summary>{{ analysisMethodHelp.label }}</summary>
-        <p>{{ analysisMethodHelp.description }}</p>
+        <dl class="analysis-help-sections">
+          <template v-for="key in ['use', 'data', 'assumptions', 'reading', 'cautions']" :key="key">
+            <dt>{{ analysisMethodHelp.sections[key] }}</dt>
+            <dd>{{ analysisMethodHelp[key] }}</dd>
+          </template>
+        </dl>
       </details>
       <aside class="options-card">
         <div class="card-title"><div><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div><AnalysisPresetButton :presets="currentPresets" :busy="presetBusy" :label="sampleDataCopy.loadExample" :menu-label="sampleDataCopy.exampleMenuLabel" @choose="loadPreset" /></div>
