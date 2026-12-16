@@ -15,6 +15,7 @@ import AnalysisPicker from './components/AnalysisPicker.vue';
 import NotebookRail from './components/NotebookRail.vue';
 import AppToastHost from './components/AppToastHost.vue';
 import InfoTip from './components/InfoTip.vue';
+import { getInterfaceHelp } from './i18n/help/interface.js';
 import DataMenu from './components/DataMenu.vue';
 import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION } from './services/rstats.js';
 import AppDialogHost from './components/AppDialogHost.vue';
@@ -187,6 +188,7 @@ const worksheetRef = ref(null);
 
 const tx = computed(() => createTranslator(locale.value));
 const t = (key) => tx.value(key);
+const interfaceTip = (key) => getInterfaceHelp(locale.value, key) || getInterfaceHelp('en', key);
 const analysisMethodHelp = computed(() => {
   const localeHelp = analysisHelp[locale.value] || analysisHelp.en;
   const entry = localeHelp[section.value] || analysisHelp.en[section.value];
@@ -714,7 +716,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <section class="analysis-layout" :aria-label="t('analyses')">
       <div class="pane-resizer left-pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-valuemin="280" :aria-valuemax="520" :aria-valuenow="paneSizes.left" :aria-label="paneResizeLabels.left" @pointerdown="startPaneResize('left',$event)" @keydown="resizePaneWithKeyboard('left',$event)"></div>
       <aside class="analysis-worksheet-pane" :aria-label="t('dataTitle')">
-        <div class="analysis-worksheet-heading"><div><span class="eyebrow">{{ t('workspace') }}</span><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><DataMenu v-model:include-row-names="includeSourceRowNames" :locale="locale" :t="t" :history-label="notebookCopy.history" :expand-label="dataPaneToggleLabel" :show-row-names-toggle="dataset.rows.some(row => row.__sourceRowName !== undefined)" :row-names-label="exportRowNamesLabel" @action="onDataMenuAction" @import-data="importDataFile" @import-project="importProjectFile" /></div>
+        <div class="analysis-worksheet-heading"><div><span class="eyebrow">{{ t('workspace') }}</span><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><DataMenu v-model:include-row-names="includeSourceRowNames" :locale="locale" :t="t" :history-label="notebookCopy.history" :expand-label="dataPaneToggleLabel" :show-row-names-toggle="dataset.rows.some(row => row.__sourceRowName !== undefined)" :row-names-label="exportRowNamesLabel" @action="onDataMenuAction" @import-data="importDataFile" @import-project="importProjectFile" /><InfoTip :label="interfaceTip('dataMenu').label" :text="interfaceTip('dataMenu').text" /></div>
         <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="analysis-row-filter" @apply="applyRowFilter" />
         <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder" @insert-variable="insertVariable" @delete-variable="deleteVariable" @convert-variable="convertVariableValues" @set-role="(id, role) => updateVariableRole(role, id)" @exclude-variable="(id) => setVariablesExcluded([id], true)" @compute-variable="openComputedColumnDialog"/>
         <ExcludedColumnsPanel :variables="dataset.variables" :locale="locale" @set="setVariablesExcluded" />
@@ -805,7 +807,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         </dl>
       </details>
       <aside class="options-card">
-        <div class="card-title"><div><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div><AnalysisPresetButton :presets="currentPresets" :busy="presetBusy" :label="sampleDataCopy.loadExample" :menu-label="sampleDataCopy.exampleMenuLabel" @choose="loadPreset" /></div>
+        <div class="card-title"><div><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div><AnalysisPresetButton :presets="currentPresets" :busy="presetBusy" :label="sampleDataCopy.loadExample" :menu-label="sampleDataCopy.exampleMenuLabel" @choose="loadPreset" />
+          <InfoTip :label="interfaceTip('loadExample').label" :text="interfaceTip('loadExample').text" /></div>
         <component v-if="analysisForms[section]" :is="analysisForms[section]" />
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
         <button class="button button-primary run-button" :disabled="analysisStatus==='running'||presetBusy||!analysisRegistry[section]" @click="runAndShowResults">{{ t('run') }} <span>→</span></button>
@@ -818,9 +821,12 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           <details class="notebook-notes" :open="Boolean(analysisResult.comment)"><summary>{{ notebookCopy.comment }}</summary><label class="sr-only" for="notebook-comment">{{ notebookCopy.comment }}</label><textarea id="notebook-comment" :value="analysisResult.comment || ''" rows="4" :placeholder="notebookCopy.placeholder" @input="updateNotebookField('comment',$event.target.value)"></textarea></details>
           <div class="notebook-editor-actions">
             <button type="button" class="button button-secondary" :disabled="analysisStatus==='running' || analysisResult.fixed" @click="rerunNotebookBlock()">{{ notebookCopy.rerun }}</button>
+             <InfoTip :label="interfaceTip('notebookRerun').label" :text="interfaceTip('notebookRerun').text" />
             <button v-if="analysisResult.fixed && analysisResult.inputSnapshot && analysisResult.result" type="button" class="button button-secondary" :disabled="analysisStatus==='running'" @click="compareNotebookBlock()">{{ notebookCopy.compare }}</button>
+             <InfoTip :label="interfaceTip('notebookCompare').label" :text="interfaceTip('notebookCompare').text" />
             <button v-if="!analysisResult.comparisonOf" type="button" class="button button-secondary" :disabled="analysisResult.status==='running' || !analysisResult.result" @click="toggleNotebookFixed()">{{ analysisResult.fixed ? notebookCopy.unfix : notebookCopy.fix }}</button>
             <button type="button" class="button button-secondary" @click="duplicateNotebookBlock()">{{ notebookCopy.duplicate }}</button>
+             <InfoTip :label="interfaceTip('notebookDuplicate').label" :text="interfaceTip('notebookDuplicate').text" />
             <button type="button" class="button button-secondary" @click="deleteNotebookBlock()">{{ notebookCopy.remove }}</button>
           </div>
           <small v-if="analysisResult.inputSnapshot && !analysisResult.fixed" class="comparison-requires-fixed">{{ notebookCopy.compareRequiresFixed }}</small>
@@ -860,6 +866,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <div class="inspector-heading"><span class="eyebrow">rStats Studio</span><h2>{{ notebookCopy.heading }}</h2></div>
     <div class="notebook-order-controls">
       <button type="button" class="notebook-report-button" @click="reportBuilderOpen=true">{{ reportButtonLabel }}</button>
+       <InfoTip :label="interfaceTip('reportBuilder').label" :text="interfaceTip('reportBuilder').text" />
     </div>
     <div class="notebook-count">{{ analysisHistory.length }} {{ notebookCopy.count }}</div>
     <div v-if="!analysisHistory.length" class="notebook-empty">{{ notebookCopy.empty }}</div>
@@ -923,7 +930,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <section ref="settingsDialogRef" class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-dialog-title" aria-describedby="settings-dialog-description">
       <div class="settings-dialog-heading"><div><span class="eyebrow">rStats Studio</span><h2 id="settings-dialog-title">{{ t('settings') }}</h2></div><button type="button" class="icon-close" :aria-label="t('closeSettings')" @click="closeSettings(true)">×</button></div>
       <p id="settings-dialog-description" class="settings-dialog-description">{{ t('settingsDescription') }}</p>
-      <div class="settings-section"><h3>{{ t('displaySettings') }}</h3><label class="settings-language" for="settings-locale">{{ t('language') }}<select id="settings-locale" :value="locale" @change="setLocale($event.target.value)"><option v-for="item in supportedLocales" :key="item.code" :value="item.code">{{ item.label }}</option></select></label><p class="settings-hint">{{ t('settingsLanguageHint') }}</p><template v-if="theme.selectionEnabled"><label class="settings-language settings-theme" for="settings-theme">{{ themeCopy.label }}<select id="settings-theme" v-model="theme.preference.value"><option v-for="item in ['system', ...theme.themes]" :key="item" :value="item">{{ themeCopy[item] }}</option></select></label><p class="settings-hint">{{ themeCopy.hint }}</p></template></div>
+      <div class="settings-section"><h3>{{ t('displaySettings') }}</h3><label class="settings-language" for="settings-locale">{{ t('language') }}<select id="settings-locale" :value="locale" @change="setLocale($event.target.value)"><option v-for="item in supportedLocales" :key="item.code" :value="item.code">{{ item.label }}</option></select></label><p class="settings-hint">{{ t('settingsLanguageHint') }}</p><template v-if="theme.selectionEnabled"><label class="settings-language settings-theme" for="settings-theme">{{ themeCopy.label }}<select id="settings-theme" v-model="theme.preference.value"><option v-for="item in ['system', ...theme.themes]" :key="item" :value="item">{{ themeCopy[item] }}</option></select></label><InfoTip :label="interfaceTip('theme').label" :text="interfaceTip('theme').text" /><p class="settings-hint">{{ themeCopy.hint }}</p></template></div>
       <section class="settings-section settings-about"><h3>{{ aboutCopy.title }}</h3>
         <dl class="settings-about-versions"><dt>{{ aboutCopy.studio }}</dt><dd>{{ STUDIO_VERSION }}</dd><dt>{{ aboutCopy.engine }}</dt><dd>{{ RSTATS_ENGINE_NAME }} {{ RSTATS_ENGINE_VERSION }}</dd></dl>
         <ul class="settings-about-links">
