@@ -39,6 +39,34 @@
 | Forecast | Forecast | 予測 | 预测 | 예측 | Pronóstico | Prognose | Prévision | Previsão |
 | Stationarity | Stationarity | 定常性 | 平稳性 | 정상성 | Estacionariedad | Stationarität | Stationnarité | Estacionariedade |
 
+| Odds ratio | Odds ratio | オッズ比 | 优势比 | 오즈비 | Razón de momios | Odds Ratio | Rapport des cotes | Razão de chances |
+| Risk ratio | Risk ratio | リスク比 | 风险比 | 위험비 | Riesgo relativo | Relatives Risiko | Risque relatif | Risco relativo |
+| Hazard ratio | Hazard ratio | ハザード比 | 风险比 | 위험비 | Razón de riesgos | Hazard Ratio | Rapport de risques | Razão de riscos |
+| Risk difference | Risk difference | リスク差 | 风险差 | 위험 차이 | Diferencia de riesgos | Risikodifferenz | Différence de risques | Diferença de riscos |
+| Prediction interval | Prediction interval | 予測区間 | 预测区间 | 예측구간 | Intervalo de predicción | Prognoseintervall | Intervalle de prédiction | Intervalo de predição |
+| Heterogeneity | Heterogeneity | 異質性 | 异质性 | 이질성 | Heterogeneidad | Heterogenität | Hétérogénéité | Heterogeneidade |
+| Random-effects model | Random-effects model | ランダム効果モデル | 随机效应模型 | 랜덤효과 모형 | Modelo de efectos aleatorios | Random-Effects-Modell | Modèle à effets aléatoires | Modelo de efeitos aleatórios |
+| Fixed-effect model | Fixed-effect model | 固定効果モデル | 固定效应模型 | 고정효과 모형 | Modelo de efecto fijo | Fixed-Effect-Modell | Modèle à effet fixe | Modelo de efeito fixo |
+| Forest plot | Forest plot | フォレストプロット | 森林图 | 포레스트 플롯 | Gráfico de bosque | Forest-Plot | Forest plot | Gráfico de floresta |
+| Funnel plot | Funnel plot | ファンネルプロット | 漏斗图 | 깔때기 그림 | Gráfico de embudo | Funnel-Plot | Graphique en entonnoir | Gráfico de funil |
+| Sensitivity analysis | Sensitivity analysis | 感度分析 | 敏感性分析 | 민감도 분석 | Análisis de sensibilidad | Sensitivitätsanalyse | Analyse de sensibilité | Análise de sensibilidade |
+| Fitted value | Fitted value | 当てはめ値 | 拟合值 | 적합값 | Valor ajustado | Angepasster Wert | Valeur ajustée | Valor ajustado |
+| Log-likelihood | Log-likelihood | 対数尤度 | 对数似然 | 로그우도 | Log-verosimilitud | Log-Likelihood | Log-vraisemblance | Log-verossimilhança |
+| Deviance | Deviance | 逸脱度 | 偏差 | 편차 | Desviación | Deviance | Déviance | Desvio |
+| Akaike information criterion | Akaike information criterion (AIC) | 赤池情報量規準 (AIC) | 赤池信息准则 (AIC) | 아카이케 정보 기준 (AIC) | Criterio de información de Akaike (AIC) | Akaike-Informationskriterium (AIC) | Critère d’information d’Akaike (AIC) | Critério de informação de Akaike (AIC) |
+| Bayesian information criterion | Bayesian information criterion (BIC) | ベイズ情報量規準 (BIC) | 贝叶斯信息准则 (BIC) | 베이즈 정보 기준 (BIC) | Criterio de información bayesiano (BIC) | Bayes’sches Informationskriterium (BIC) | Critère d’information bayésien (BIC) | Critério de informação bayesiano (BIC) |
+| Autocorrelation | Autocorrelation | 自己相関 | 自相关 | 자기상관 | Autocorrelación | Autokorrelation | Autocorrélation | Autocorrelação |
+| Partial autocorrelation | Partial autocorrelation | 偏自己相関 | 偏自相关 | 부분자기상관 | Autocorrelación parcial | Partielle Autokorrelation | Autocorrélation partielle | Autocorrelação parcial |
+| Seasonality | Seasonality | 季節性 | 季节性 | 계절성 | Estacionalidad | Saisonalität | Saisonnalité | Sazonalidade |
+| Trend | Trend | トレンド | 趋势 | 추세 | Tendencia | Trend | Tendance | Tendência |
+| Principal component | Principal component | 主成分 | 主成分 | 주성분 | Componente principal | Hauptkomponente | Composante principale | Componente principal |
+| Loading | Loading | 負荷量 | 载荷 | 적재량 | Carga | Ladung | Charge | Carga |
+| Cluster | Cluster | クラスター | 簇 | 군집 | Conglomerado | Cluster | Groupe | Cluster |
+| Control chart | Control chart | 管理図 | 控制图 | 관리도 | Gráfico de control | Regelkarte | Carte de contrôle | Gráfico de controle |
+| Control limits | Control limits | 管理限界 | 控制限 | 관리 한계 | Límites de control | Eingriffsgrenzen | Limites de contrôle | Limites de controle |
+| Specification limits | Specification limits | 規格限界 | 规格限 | 규격 한계 | Límites de especificación | Spezifikationsgrenzen | Limites de spécification | Limites de especificação |
+| Process capability | Process capability | 工程能力 | 过程能力 | 공정능력 | Capacidad del proceso | Prozessfähigkeit | Capabilité du procédé | Capacidade do processo |
+
 ## Existing terminology differences / 既存訳語との相違
 
 - **p-value**: rStats.js の日本語結果表示は「p 値」、Studio の既存 UI は「p値」を使う。新規ヘルプでは既存 UI に合わせて「p値」を採用する (†)。
