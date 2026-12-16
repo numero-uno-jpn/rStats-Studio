@@ -93,7 +93,7 @@ function onMenuKeydown(event) {
   else if (event.key === 'Home') { event.preventDefault(); focusItem(0); }
   else if (event.key === 'End') { event.preventDefault(); focusItem(-1); }
   else if (event.key === 'Escape') { event.preventDefault(); close(); }
-  else if (event.key === 'Tab') close(false);
+  else if (event.key === 'Tab') { if (event.target.closest('.info-tip-button')) return; close(false); }
 }
 function choose(id) {
   close();
