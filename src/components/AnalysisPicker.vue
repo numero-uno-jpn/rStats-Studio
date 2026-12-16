@@ -77,7 +77,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
 <template>
   <div ref="host" class="analysis-picker relative min-w-0 font-sans text-fg" @keydown="onKeydown">
     <button :id="idPrefix + '-button'" ref="trigger" type="button" :aria-expanded="open ? 'true' : 'false'" :aria-controls="idPrefix + '-panel'"
-      class="analysis-picker-button flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input-line bg-surface px-3 text-left text-base hover:bg-btn-secondary"
+      class="analysis-picker-button flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-input-line bg-surface px-3 text-left text-sm hover:bg-btn-secondary"
       @click="toggle">
       <span class="flex min-w-0 flex-col">
         <span class="text-xs text-fg-muted">{{ t('analysisArea') }}</span>

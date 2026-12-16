@@ -41,6 +41,17 @@ async function chooseVariable(page, id, value) {
   await expect(list).toBeHidden();
 }
 
+// Undo/Redo are keyboard shortcuts (and the toast's Undo); a focused text field outside the worksheet keeps its own undo.
+async function pressUndo(page) {
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.keyboard.press('Control+z');
+}
+
+async function pressRedo(page) {
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.keyboard.press('Control+y');
+}
+
 async function expectVariable(page, id, value) {
   await expect(page.locator('#' + id)).toHaveAttribute('data-value', value);
 }
@@ -190,11 +201,9 @@ test('Notebook blocks can be reordered with accessible controls and undo/redo', 
   await blocks.nth(1).locator('.notebook-block-actions').getByRole('button').first().click();
   await expect(titles.first()).toHaveText(secondTitle);
   await expect(blocks.first()).toHaveClass(/active/);
-  const header = page.locator('#main-content .topbar');
-  await expect(header.getByRole('button', { name: 'Undo', exact: true })).toBeEnabled();
-  await header.getByRole('button', { name: 'Undo', exact: true }).click();
+  await pressUndo(page);
   await expect(titles.first()).toHaveText(firstTitle);
-  await header.getByRole('button', { name: 'Redo', exact: true }).click();
+  await pressRedo(page);
   await expect(titles.first()).toHaveText(secondTitle);
 });
 
@@ -2214,7 +2223,6 @@ test('worksheet edits support bounded undo and redo', async ({ page }) => {
   await expect(page.locator('.workspace-card')).toContainText('24 rows');
   await page.getByRole('button', { name: /Add row/ }).click();
   await expect(page.locator('.workspace-card')).toContainText('25 rows');
-  await expect(page.locator('#main-content').getByRole('button', { name: 'Undo', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Change history' }).click();
   await expect(page.locator('.dataset-history-panel')).toContainText('Rows changed: 1');
   await expect(page.locator('.dataset-history-panel')).toContainText('Dataset change log');
@@ -2224,7 +2232,6 @@ test('worksheet edits support bounded undo and redo', async ({ page }) => {
 
   await page.keyboard.press('Control+z');
   await expect(page.locator('.workspace-card')).toContainText('24 rows');
-  await expect(page.locator('#main-content').getByRole('button', { name: 'Redo', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Change history' }).click();
   await expect(page.locator('.dataset-audit-list')).toContainText('Undo');
   await page.getByRole('button', { name: 'Change history' }).click();
@@ -2266,9 +2273,8 @@ test('versioned project export and import preserve the complete dataset and Note
 
   await selectAnalysis(page, 'data');
   await page.getByRole('button', { name: /Add row/ }).click();
-  await page.locator('#main-content').getByRole('button', { name: 'Undo', exact: true }).click();
+  await pressUndo(page);
   await expect(page.locator('.workspace-card')).toContainText('24 rows');
-  await expect(page.locator('#main-content').getByRole('button', { name: 'Redo', exact: true })).toBeEnabled();
 
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export project' }).click();
@@ -2306,8 +2312,7 @@ test('versioned project export and import preserve the complete dataset and Note
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await expect(notebook.locator('.notebook-block-open strong')).toContainText('Descriptives');
   await selectAnalysis(page, 'data');
-  await expect(page.locator('#main-content').getByRole('button', { name: 'Redo', exact: true })).toBeEnabled();
-  await page.locator('#main-content').getByRole('button', { name: 'Redo', exact: true }).click();
+  await pressRedo(page);
   await expect(page.locator('.workspace-card')).toContainText('25 rows');
 });
 
@@ -3259,7 +3264,7 @@ test('row filter in the data pane limits every analysis, is recorded with the re
   await expect(page.locator('.analysis-row-filter')).toContainText('Age >= 45 & Group == "Treatment"');
 
   await selectAnalysis(page, 'data');
-  await page.locator('#main-content').getByRole('button', { name: 'Undo', exact: true }).click();
+  await pressUndo(page);
   await expect(page.locator('.row-filter-active')).toHaveCount(0);
   await expect(input).toHaveValue('');
 });
@@ -3289,8 +3294,8 @@ test('messages appear as bottom-right toasts without repeats, and a deleted bloc
   const deletedToast = page.locator('.app-toast').filter({ hasText: 'Deleted' });
   await deletedToast.getByRole('button', { name: 'Undo' }).click();
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
-  // Redo deletes it again; Undo in the header brings it back.
-  await page.locator('#main-content .topbar').getByRole('button', { name: 'Redo', exact: true }).click();
+  // Redo deletes it again; Ctrl+Z brings it back.
+  await pressRedo(page);
   await expect(notebook.locator('.notebook-block')).toHaveCount(0);
   await page.keyboard.press('Control+z');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
@@ -3298,7 +3303,6 @@ test('messages appear as bottom-right toasts without repeats, and a deleted bloc
 
 test('variable details define missing codes and category order without changing the data', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  const undo = page.locator('#main-content .topbar').getByRole('button', { name: 'Undo', exact: true });
   await page.locator('.column-overview .column-overview-item').filter({ hasText: 'Outcome score' }).click();
   const details = page.locator('.data-variable-details');
   await details.getByLabel('Value treated as missing').fill('18');
@@ -3320,7 +3324,7 @@ test('variable details define missing codes and category order without changing 
   await levels.nth(2).focus();
   await page.keyboard.press('Alt+ArrowUp');
   await expect(levels).toHaveText([/Medium/, /High/, /Low/]);
-  await undo.click();
+  await pressUndo(page);
   await expect(levels).toHaveText([/Medium/, /Low/, /High/]);
 
   // Changing the storage type keeps the ordinal role.
@@ -3342,7 +3346,7 @@ test('columns not used are hidden from the worksheet and the analysis variable l
   await expect(page.locator('#analysis-variable-listbox [role="option"][data-value="age"]')).toHaveCount(0);
   await page.keyboard.press('Escape');
 
-  await page.locator('#main-content .topbar').getByRole('button', { name: 'Undo', exact: true }).click();
+  await pressUndo(page);
   await page.locator('#analysis-variable').click();
   await expect(page.locator('#analysis-variable-listbox [role="option"][data-value="age"]')).toHaveCount(1);
 });
@@ -3365,7 +3369,6 @@ test('the category order defined in variable details orders the frequency table'
 test('worksheet right-click menu adds computed columns, rows and conversions, all undoable', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const card = page.locator('.workspace-card');
-  const undo = page.locator('#main-content .topbar').getByRole('button', { name: 'Undo', exact: true });
   const menu = page.locator('.jcontextmenu');
   const scoreHeader = page.locator('.worksheet-host thead tr:first-child td[data-x="4"]');
 
@@ -3384,19 +3387,19 @@ test('worksheet right-click menu adds computed columns, rows and conversions, al
   await expect(card).toContainText('8 Variables');
   await expect(page.locator('.worksheet-host thead tr:first-child td[data-x="5"]')).toContainText('double_score');
   await expect(page.locator('.worksheet-host tbody tr:first-child td[data-x="5"]')).toHaveText('36');
-  await undo.click();
+  await pressUndo(page);
   await expect(card).toContainText('7 Variables');
 
   await page.locator('.worksheet-host tbody tr:first-child td[data-x="2"]').click({ button: 'right' });
   await menu.getByText('Insert row below', { exact: true }).click();
   await expect(card).toContainText('25 rows');
-  await undo.click();
+  await pressUndo(page);
   await expect(card).toContainText('24 rows');
 
   await page.locator('.worksheet-host thead tr:first-child td[data-x="2"]').click({ button: 'right' });
   await menu.getByText('Convert to numbers', { exact: true }).click();
   await expect(page.locator('.app-toast').filter({ hasText: '24 value(s) in Group' })).toBeVisible();
-  await undo.click();
+  await pressUndo(page);
   await expect(page.locator('.worksheet-host tbody tr:first-child td[data-x="2"]')).toHaveText('Control');
 
   await page.locator('.worksheet-host thead tr:first-child td[data-x="3"]').click({ button: 'right' });

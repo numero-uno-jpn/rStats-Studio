@@ -85,7 +85,6 @@ function clear() {
         {{ fill(copy.active, { n: applied.info.includedRows, total: applied.info.totalRows }) }}
       </span>
     </div>
-    <p :id="idPrefix + '-help'" class="row-filter-help">{{ copy.help }}</p>
     <div class="row-filter-input-row">
       <input :id="idPrefix + '-input'" ref="input" v-model="draft" class="row-filter-input" type="text" spellcheck="false"
         autocomplete="off" :aria-describedby="idPrefix + '-help ' + idPrefix + '-status'" :aria-invalid="preview.error ? 'true' : 'false'"
@@ -99,6 +98,7 @@ function clear() {
     </p>
     <details class="row-filter-helpers">
       <summary>{{ copy.columns }} · {{ copy.operators }} · {{ copy.valuesOf }}</summary>
+      <p :id="idPrefix + '-help'" class="row-filter-help">{{ copy.help }}</p>
       <p class="row-filter-help">{{ copy.insertHelp }}</p>
       <div class="row-filter-chips" role="group" :aria-label="copy.columns">
         <button v-for="variable in dataset.variables" :key="variable.id" type="button" class="row-filter-chip"

@@ -48,7 +48,7 @@
   /* Buttons: filled (primary, at most one per screen), outline (secondary), text (tertiary).
      Every button has a 44px target. */
   .ui-button {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-4 font-sans text-base font-bold leading-tight;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-4 font-sans text-sm font-bold leading-tight;
     cursor: pointer;
   }
   .ui-button:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
