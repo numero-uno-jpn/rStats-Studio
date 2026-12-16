@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
 import { loadRStats, loadRStatsArea, loadRStatsPlot } from '../services/rstats.js';
-import { getPngExportDimensions } from '../services/chart-export.js';
+import { svgBlob, svgToPngBlob, triggerChartDownload } from '../services/chart-export.js';
 
 const props = defineProps({
   dataset: { type: Object, required: true },
@@ -319,78 +319,19 @@ async function renderChart() {
   }
 }
 
-function serializeChartSvg(svg) {
-  const clone = svg.cloneNode(true);
-  const bounds = svg.getBoundingClientRect();
-  const width = Math.max(1, Math.ceil(bounds.width || Number(svg.getAttribute('width')) || 640));
-  const height = Math.max(1, Math.ceil(bounds.height || Number(svg.getAttribute('height')) || 330));
-  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  clone.setAttribute('width', String(width));
-  clone.setAttribute('height', String(height));
-  const styleProperties = [
-    'color', 'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing',
-    'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin',
-    'opacity', 'text-anchor', 'dominant-baseline', 'shape-rendering',
-  ];
-  const sourceNodes = [svg, ...svg.querySelectorAll('*')];
-  const cloneNodes = [clone, ...clone.querySelectorAll('*')];
-  sourceNodes.forEach((node, index) => {
-    const computed = window.getComputedStyle(node);
-    styleProperties.forEach((property) => {
-      const value = computed.getPropertyValue(property);
-      if (value) cloneNodes[index].style.setProperty(property, value);
-    });
-  });
-  return { source: new XMLSerializer().serializeToString(clone), width, height };
-}
-
-function triggerChartDownload(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.append(anchor);
-  anchor.click();
-  anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 function downloadChart() {
   const svg = host.value?.querySelector('svg');
   if (!svg) return;
-  const { source } = serializeChartSvg(svg);
-  triggerChartDownload(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }), 'rstats-studio-chart.svg');
+  triggerChartDownload(svgBlob(svg), 'rstats-studio-chart.svg');
 }
 
 async function downloadChartPng() {
   const svg = host.value?.querySelector('svg');
   if (!svg) return;
-  let svgUrl = '';
   try {
-    const { source, width, height } = serializeChartSvg(svg);
-    svgUrl = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }));
-    const image = new Image();
-    await new Promise((resolve, reject) => {
-      image.onload = resolve;
-      image.onerror = () => reject(new Error(t.value('chartPngExportError')));
-      image.src = svgUrl;
-    });
-    const dimensions = getPngExportDimensions(width, height);
-    const canvas = document.createElement('canvas');
-    canvas.width = dimensions.width;
-    canvas.height = dimensions.height;
-    const context = canvas.getContext('2d');
-    if (!context) throw new Error(t.value('chartPngExportError'));
-    context.fillStyle = '#ffffff';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const png = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-    if (!png) throw new Error(t.value('chartPngExportError'));
-    triggerChartDownload(png, 'rstats-studio-chart.png');
-  } catch (error) {
-    chartError.value = error.message || t.value('chartPngExportError');
-  } finally {
-    if (svgUrl) URL.revokeObjectURL(svgUrl);
+    triggerChartDownload(await svgToPngBlob(svg), 'rstats-studio-chart.png');
+  } catch {
+    chartError.value = t.value('chartPngExportError');
   }
 }
 

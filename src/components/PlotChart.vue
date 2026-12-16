@@ -1,0 +1,289 @@
+<script setup>
+// One Observable Plot chart, with what every chart in the app shares (docs/CHART_WRAPPER_PLAN.ja.md):
+// redrawn when its box or the theme changes, theme colours, a "…" menu (save as SVG / PNG, copy, enlarge,
+// data table). The chart itself is `spec(Plot, { width, height, colors })`, which returns Plot's options
+// without colours; the data come from rStats.js and are not computed here.
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
+import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
+import { chartMenuMessages } from '../i18n/app-copy.js';
+import { CHART_FONT, readChartColors, readStandardColors } from '../charts/theme-colors.js';
+import { canCopyImage, copyPng, standaloneChartSvg, svgBlob, svgToPngBlob, triggerChartDownload } from '../services/chart-export.js';
+import { notify } from '../composables/useNotifications.js';
+
+const props = defineProps({
+  spec: { type: Function, required: true },
+  title: { type: String, required: true },
+  summary: { type: String, default: '' },
+  height: { type: Number, default: 360 },
+  // Class of the drawing box, kept from the chart's earlier markup (e2e and styles use it).
+  hostClass: { type: String, default: '' },
+  // { columns: [{ key, label, format? }], rows: [...] } for "Show data as a table"; null hides it.
+  table: { type: Object, default: null },
+  filename: { type: String, default: 'rstats-studio-chart' },
+  locale: { type: String, default: 'en' },
+});
+
+const id = useId();
+const copy = computed(() => chartMenuMessages[props.locale] || chartMenuMessages.en);
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
+const host = ref(null);
+const dialogHost = ref(null);
+const dialog = ref(null);
+const enlarged = ref(false);
+const tableOpen = ref(false);
+let plotModule = null;
+let renderVersion = 0;
+let frame = 0;
+let lastWidth = 0;
+let resizeObserver = null;
+let themeObserver = null;
+
+async function loadPlot() {
+  plotModule ??= await import('@observablehq/plot');
+  return plotModule;
+}
+
+// Plot's options from the spec, with the theme's colours and font.
+async function plotFor(width, colors, height = props.height) {
+  const Plot = await loadPlot();
+  const options = props.spec(Plot, { width, height, colors, locale: props.locale });
+  return Plot.plot({
+    height,
+    ...options,
+    width,
+    style: { color: colors.text, background: colors.background, fontFamily: CHART_FONT, fontSize: '12px', ...(options.style || {}) },
+    color: { range: colors.series, ...(options.color || {}) },
+  });
+}
+
+function label(element) {
+  const svg = element.matches?.('svg') ? element : [...element.querySelectorAll('svg')].pop();
+  svg?.setAttribute('role', 'img');
+  svg?.setAttribute('aria-label', props.title);
+  if (props.summary) svg?.setAttribute('aria-describedby', id + '-summary');
+}
+
+async function drawInto(target, height = props.height) {
+  const width = Math.max(280, Math.floor(target.clientWidth || 720));
+  const chart = await plotFor(width, readChartColors(target), height);
+  label(chart);
+  return chart;
+}
+
+async function render() {
+  const version = ++renderVersion;
+  const target = host.value;
+  if (!target) return;
+  try {
+    const chart = await drawInto(target);
+    if (version !== renderVersion || !host.value) return;
+    lastWidth = target.clientWidth;
+    target.replaceChildren(chart);
+    target.dataset.rendered = 'true';
+    delete target.dataset.renderError;
+    if (enlarged.value && dialogHost.value) dialogHost.value.replaceChildren(await drawInto(dialogHost.value, enlargedHeight()));
+  } catch (error) {
+    if (version === renderVersion && host.value) {
+      const detail = error?.message || String(error);
+      target.dataset.renderError = detail;
+      target.textContent = fill(copy.value.renderFailed, { detail });
+    }
+  }
+}
+
+function scheduleRender() {
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(render);
+}
+
+// Saved images use the standard theme (white background), drawn off screen at the shown width.
+async function exportSvg() {
+  const width = Math.max(480, host.value?.clientWidth || 720);
+  const chart = await plotFor(width, readStandardColors());
+  label(chart);
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:fixed;left:-10000px;top:0;width:' + width + 'px';
+  holder.setAttribute('data-theme', 'standard');
+  document.body.append(holder);
+  holder.append(chart);
+  return { svg: standaloneChartSvg(chart), done: () => holder.remove() };
+}
+
+async function saveSvg() {
+  const { svg, done } = await exportSvg();
+  try { triggerChartDownload(svgBlob(svg), props.filename + '.svg'); } catch { notify(copy.value.saveFailed, { tone: 'error' }); } finally { done(); }
+}
+async function savePng() {
+  const { svg, done } = await exportSvg();
+  try { triggerChartDownload(await svgToPngBlob(svg), props.filename + '.png'); } catch { notify(copy.value.saveFailed, { tone: 'error' }); } finally { done(); }
+}
+async function copyImage() {
+  const { svg, done } = await exportSvg();
+  try { await copyPng(svg); notify(copy.value.copied, { tone: 'success' }); } catch { notify(copy.value.copyFailed, { tone: 'error' }); } finally { done(); }
+}
+
+const enlargedHeight = () => Math.max(props.height, Math.min(window.innerHeight - 180, Math.round((dialogHost.value?.clientWidth || 900) * 0.6)));
+async function openEnlarged() {
+  enlarged.value = true;
+  await nextTick();
+  dialog.value?.showModal();
+  await nextTick();
+  if (dialogHost.value) dialogHost.value.replaceChildren(await drawInto(dialogHost.value, enlargedHeight()));
+  dialog.value?.querySelector('.plot-chart-close')?.focus();
+}
+function closeEnlarged() {
+  dialog.value?.close();
+  enlarged.value = false;
+  menuButton.value?.focus();
+}
+
+// "…" menu: same keyboard pattern as AnalysisPresetButton.vue.
+const menuOpen = ref(false);
+const menuButton = ref(null);
+const menu = ref(null);
+let stopAutoUpdate = null;
+const menuItems = computed(() => [
+  { id: 'svg', label: copy.value.saveSvg, run: saveSvg },
+  { id: 'png', label: copy.value.savePng, run: savePng },
+  ...(canCopyImage() ? [{ id: 'copy', label: copy.value.copyPng, run: copyImage }] : []),
+  { id: 'enlarge', label: copy.value.enlarge, run: openEnlarged },
+  ...(props.table?.rows?.length ? [{ id: 'table', label: tableOpen.value ? copy.value.hideTable : copy.value.showTable, run: () => { tableOpen.value = !tableOpen.value; } }] : []),
+]);
+function place() {
+  if (!menuButton.value || !menu.value) return;
+  computePosition(menuButton.value, menu.value, { placement: 'bottom-end', strategy: 'fixed', middleware: [offset(4), flip(), shift({ padding: 8 })] })
+    .then(({ x, y }) => Object.assign(menu.value?.style ?? {}, { left: `${x}px`, top: `${y}px` }));
+}
+const items = () => [...(menu.value?.querySelectorAll('[role="menuitem"]') ?? [])];
+function focusItem(index) {
+  const list = items();
+  list[(index + list.length) % list.length]?.focus();
+}
+function onDocumentPointerDown(event) {
+  if (!menuButton.value?.contains(event.target) && !menu.value?.contains(event.target)) closeMenu(false);
+}
+async function openMenu(focusIndex = 0) {
+  menuOpen.value = true;
+  await nextTick();
+  stopAutoUpdate = autoUpdate(menuButton.value, menu.value, place);
+  focusItem(focusIndex);
+  document.addEventListener('pointerdown', onDocumentPointerDown, true);
+}
+function closeMenu(returnFocus = true) {
+  if (!menuOpen.value) return;
+  menuOpen.value = false;
+  stopAutoUpdate?.();
+  stopAutoUpdate = null;
+  document.removeEventListener('pointerdown', onDocumentPointerDown, true);
+  if (returnFocus) menuButton.value?.focus();
+}
+function onButtonKeydown(event) {
+  if (['ArrowDown', 'Enter', ' '].includes(event.key)) { event.preventDefault(); openMenu(0); }
+  else if (event.key === 'ArrowUp') { event.preventDefault(); openMenu(-1); }
+}
+function onMenuKeydown(event) {
+  const index = items().indexOf(document.activeElement);
+  if (event.key === 'ArrowDown') { event.preventDefault(); focusItem(index + 1); }
+  else if (event.key === 'ArrowUp') { event.preventDefault(); focusItem(index - 1); }
+  else if (event.key === 'Home') { event.preventDefault(); focusItem(0); }
+  else if (event.key === 'End') { event.preventDefault(); focusItem(-1); }
+  else if (event.key === 'Escape') { event.preventDefault(); closeMenu(); }
+  else if (event.key === 'Tab') closeMenu(false);
+}
+function choose(item) {
+  closeMenu(item.id !== 'enlarge');
+  item.run();
+}
+
+const numberFormat = computed(() => new Intl.NumberFormat(props.locale, { maximumFractionDigits: 4 }));
+function cell(row, column) {
+  const value = row[column.key];
+  if (column.format) return column.format(value, row);
+  return typeof value === 'number' ? (Number.isFinite(value) ? numberFormat.value.format(value) : '—') : (value ?? '—');
+}
+
+onMounted(() => {
+  render();
+  resizeObserver = new ResizeObserver(() => {
+    if (host.value && host.value.clientWidth !== lastWidth) scheduleRender();
+  });
+  resizeObserver.observe(host.value);
+  themeObserver = new MutationObserver(scheduleRender);
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+});
+watch(() => [props.spec, props.locale, props.height], scheduleRender);
+onBeforeUnmount(() => {
+  renderVersion += 1;
+  cancelAnimationFrame(frame);
+  resizeObserver?.disconnect();
+  themeObserver?.disconnect();
+  stopAutoUpdate?.();
+  document.removeEventListener('pointerdown', onDocumentPointerDown, true);
+});
+</script>
+
+<template>
+  <div class="plot-chart">
+    <div class="plot-chart-bar">
+      <button ref="menuButton" type="button" class="plot-chart-menu-button" aria-haspopup="menu" :aria-expanded="menuOpen ? 'true' : 'false'"
+        :aria-label="fill(copy.menu, { title })" :title="copy.menuLabel" @click="menuOpen ? closeMenu() : openMenu(0)" @keydown="onButtonKeydown">…</button>
+    </div>
+    <p v-if="summary" :id="id + '-summary'" class="sr-only">{{ summary }}</p>
+    <div ref="host" class="plot-chart-host" :class="hostClass"></div>
+    <div v-if="tableOpen && table?.rows?.length" class="plot-chart-table-wrap">
+      <table class="plot-chart-table">
+        <caption>{{ fill(copy.tableCaption, { title }) }}</caption>
+        <thead><tr><th v-for="column in table.columns" :key="column.key" scope="col">{{ column.label }}</th></tr></thead>
+        <tbody><tr v-for="(row, index) in table.rows" :key="index"><td v-for="column in table.columns" :key="column.key">{{ cell(row, column) }}</td></tr></tbody>
+      </table>
+    </div>
+    <Teleport to="body">
+      <div v-show="menuOpen" ref="menu" class="plot-chart-menu" role="menu" :aria-label="copy.menuLabel" @keydown="onMenuKeydown">
+        <button v-for="item in menuItems" :key="item.id" type="button" role="menuitem" tabindex="-1" class="plot-chart-menu-item" :data-action="item.id" @click="choose(item)">{{ item.label }}</button>
+      </div>
+    </Teleport>
+    <dialog ref="dialog" class="plot-chart-dialog" :aria-label="title" @cancel.prevent="closeEnlarged">
+      <div v-if="enlarged" class="plot-chart-dialog-body">
+        <div class="plot-chart-dialog-heading"><h2>{{ title }}</h2><button type="button" class="plot-chart-close ui-button ui-button--secondary" @click="closeEnlarged">{{ copy.close }}</button></div>
+        <div ref="dialogHost" class="plot-chart-dialog-host"></div>
+      </div>
+    </dialog>
+  </div>
+</template>
+
+<style scoped>
+.plot-chart { position: relative; }
+.plot-chart-bar { position: absolute; top: 0; right: 0; z-index: 2; }
+.plot-chart-menu-button {
+  min-width: 34px; min-height: 30px; padding: 0 8px; border: 1px solid var(--theme-input-border); border-radius: 6px;
+  background: var(--theme-bg-primary); color: var(--theme-text-primary); font-size: 16px; font-weight: 700; line-height: 1; cursor: pointer;
+}
+.plot-chart-menu-button:hover, .plot-chart-menu-button[aria-expanded="true"] { background: var(--theme-btn-secondary-hover); }
+.plot-chart-host { min-height: 120px; }
+.plot-chart-host :deep(svg) { max-width: 100%; height: auto; }
+.plot-chart-menu {
+  position: fixed; z-index: 80; top: 0; left: 0; min-width: 13rem; padding: 6px; border: 1px solid var(--theme-border-hover);
+  border-radius: 8px; background: var(--theme-bg-primary); box-shadow: 0 12px 28px var(--theme-shadow-large);
+}
+.plot-chart-menu-item {
+  display: block; width: 100%; min-height: 36px; padding: 6px 10px; border: 0; border-radius: 5px;
+  background: transparent; color: var(--theme-text-primary); font-size: 14px; text-align: left; cursor: pointer;
+}
+.plot-chart-menu-item:hover, .plot-chart-menu-item:focus { background: var(--theme-btn-secondary-hover); outline: none; }
+.plot-chart-menu-item:focus-visible { outline: 2px solid var(--dads-focus); outline-offset: -2px; }
+.plot-chart-table-wrap { max-height: 22rem; overflow: auto; margin-top: 8px; border: 1px solid var(--theme-border); border-radius: 6px; }
+.plot-chart-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.plot-chart-table caption { padding: 6px 10px; text-align: left; font-weight: 700; }
+.plot-chart-table th, .plot-chart-table td { padding: 4px 10px; border-top: 1px solid var(--theme-border); text-align: left; }
+.plot-chart-table thead th { position: sticky; top: 0; background: var(--theme-bg-secondary); }
+.plot-chart-dialog {
+  width: min(1200px, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); padding: 0; border: 1px solid var(--theme-border);
+  border-radius: 12px; background: var(--theme-bg-primary); color: var(--theme-text-primary); box-shadow: 0 24px 60px var(--theme-shadow-large);
+}
+.plot-chart-dialog::backdrop { background: rgb(13 28 47 / 0.45); }
+.plot-chart-dialog-body { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+.plot-chart-dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.plot-chart-dialog-heading h2 { margin: 0; font-size: 20px; }
+.plot-chart-dialog-host { width: 100%; }
+.plot-chart-dialog-host :deep(svg) { max-width: 100%; height: auto; }
+</style>

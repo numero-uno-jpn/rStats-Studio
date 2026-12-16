@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { blandAltmanSpec } from '../src/charts/bland-altman.js';
+import { survivalSpec } from '../src/charts/survival.js';
+
+// A stand-in for Observable Plot: each mark records its name, data and options.
+const Plot = new Proxy({}, { get: (_, name) => (data, options) => ({ mark: name, data, options }) });
+const context = { width: 640, height: 360 };
+const hasFixedColour = (value) => /#[0-9a-f]{3,8}\b|rgb\(/i.test(JSON.stringify(value, (key, v) => (typeof v === 'function' ? undefined : v)));
+
+test('chart specs leave colours to PlotChart (no fixed colours)', () => {
+  const ba = blandAltmanSpec(Plot, context, {
+    points: [{ x: 1, y: 0.1, index: 1 }],
+    lines: [{ label: 'Mean difference', value: 0, mean: true }, { label: 'Upper limit', value: 1, mean: false }],
+    labels: { x: 'Mean', y: 'Difference', pair: 'Pair' },
+  });
+  const km = survivalSpec(Plot, context, {
+    steps: [{ group: 'A', x: 0, y: 1, ymin: 1, ymax: 1 }], censor: [], groups: ['A', 'B'], showBand: true, unitDomain: true,
+    labels: { x: 'Time', y: 'Survival', censored: 'Censored' },
+  });
+  for (const spec of [ba, km]) {
+    assert.equal(hasFixedColour(spec), false);
+    assert.equal(spec.color?.range, undefined, 'the series colours come from the theme');
+  }
+});
+
+test('Bland–Altman: limit lines dashed, the mean difference solid, the legend in the line labels', () => {
+  const spec = blandAltmanSpec(Plot, context, {
+    points: [], lines: [{ label: 'Mean difference', value: 0, mean: true }, { label: 'Lower limit', value: -1, mean: false }],
+    labels: { x: 'Mean', y: 'Difference', pair: 'Pair' },
+  });
+  const rule = spec.marks.find((mark) => mark.mark === 'ruleY');
+  assert.equal(rule.options.strokeDasharray({ mean: true }), null);
+  assert.equal(rule.options.strokeDasharray({ mean: false }), '5,4');
+  assert.deepEqual(spec.color.domain, ['Mean difference', 'Lower limit']);
+});
+
+test('survival: the confidence band and the 0–1 axis follow the options', () => {
+  const base = { steps: [], censor: [], groups: ['A'], labels: { x: 'Time', y: 'Y', censored: 'Censored' } };
+  const withBand = survivalSpec(Plot, context, { ...base, showBand: true, unitDomain: true });
+  const without = survivalSpec(Plot, context, { ...base, showBand: false, unitDomain: false });
+  assert.equal(withBand.marks[0].mark, 'areaY');
+  assert.deepEqual(withBand.y.domain, [0, 1]);
+  assert.ok(!without.marks.some((mark) => mark.mark === 'areaY'));
+  assert.equal(without.y.domain, undefined);
+  assert.equal(withBand.color.legend, false, 'one group: no legend');
+});

@@ -1503,7 +1503,7 @@ test('Bland-Altman agreement analysis uses rStats.js and renders plot data', asy
   await expect(results.locator('.bland-altman-table tbody tr')).toHaveCount(3);
   const plot = results.locator('.bland-altman-plot-host');
   await expect.poll(async () => (await plot.getAttribute('data-rendered')) || (await plot.getAttribute('data-render-error'))).toBe('true');
-  await expect(plot.locator('svg')).toHaveAttribute('role', 'img');
+  await expect(plot.locator('svg[role="img"]')).toBeVisible();
 });
 
 test('generalized linear model builds a formula and renders coefficients and residual diagnostics', async ({ page }) => {
@@ -1522,7 +1522,7 @@ test('generalized linear model builds a formula and renders coefficients and res
   await expect(calibration.locator('svg')).toHaveAttribute('role', 'img');
   const plot = results.locator('.glm-plot-host:not(.glm-calibration-host)');
   await expect.poll(async () => (await plot.getAttribute('data-rendered')) || (await plot.getAttribute('data-render-error'))).toBe('true');
-  await expect(plot.locator('svg')).toHaveAttribute('role', 'img');
+  await expect(plot.locator('svg[role="img"]')).toBeVisible();
   await page.locator('#glm-family').selectOption('binomial');
   await expect(page.locator('#glm-link')).toHaveValue('logit');
   await setUiLocale(page, 'ja');

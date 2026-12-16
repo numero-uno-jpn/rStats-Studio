@@ -45,6 +45,8 @@ const NON_TEXT_PAIRS = [
   ['theme-input-border', 'theme-bg-primary'], ['theme-input-border', 'theme-input-bg'], ['theme-border-hover', 'theme-bg-primary'],
   ['dads-focus', 'theme-bg-primary'], ['theme-chart-numeric', 'theme-bg-primary'], ['theme-chart-categorical', 'theme-bg-primary'],
   ['theme-chart-axis', 'theme-bg-primary'],
+  // Series colours of the charts (components/PlotChart.vue).
+  ...[1, 2, 3, 4, 5, 6].map((n) => ['theme-chart-series-' + n, 'theme-bg-primary']),
 ];
 
 test('the four themes are defined', () => {

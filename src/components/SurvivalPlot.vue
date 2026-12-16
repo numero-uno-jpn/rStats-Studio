@@ -1,6 +1,8 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed } from 'vue';
 import { createTranslator } from '../i18n/messages.js';
+import PlotChart from './PlotChart.vue';
+import { survivalSpec } from '../charts/survival.js';
 
 const props = defineProps({
   plotData: { type: Object, required: true },
@@ -20,9 +22,6 @@ const props = defineProps({
   showSummaryTable: { type: Boolean, default: true },
   showConfidenceBand: { type: Boolean, default: true },
 });
-const host = ref(null);
-let plotModule = null;
-let renderVersion = 0;
 const t = computed(() => createTranslator(props.locale));
 const groups = computed(() => props.plotData.meta?.groups || [...new Set(props.plotData.layers.steps.map((row) => row.group))]);
 const riskTimes = computed(() => [...new Set(props.plotData.layers.riskTable.map((row) => row.x))]);
@@ -47,50 +46,32 @@ function riskValue(group, time) {
 function formatTime(value) {
   return new Intl.NumberFormat(props.locale, { maximumFractionDigits: 2 }).format(value);
 }
-async function render() {
-  const version = ++renderVersion;
-  if (!host.value) return;
-  try {
-    if (!plotModule) plotModule = await import('@observablehq/plot');
-    if (version !== renderVersion || !host.value) return;
-    const Plot = plotModule;
-    const layers = props.plotData.layers;
-    const marks = [];
-    if (props.showConfidenceBand && props.fun !== 'cumhaz') {
-      marks.push(Plot.areaY(layers.steps, { x: 'x', y1: 'ymin', y2: 'ymax', z: 'group', fill: 'group', fillOpacity: 0.14, curve: 'step-after' }));
-    }
-    marks.push(
-      Plot.line(layers.steps, { x: 'x', y: 'y', stroke: 'group', curve: 'step-after' }),
-      Plot.dot(layers.censor || [], { x: 'x', y: 'y', stroke: 'group', symbol: 'cross', title: (d) => d.group + ': ' + d.n + ' censored' }),
-    );
-    const svg = Plot.plot({
-      width: Math.max(280, Math.floor(host.value.clientWidth || 720)),
-      height: 360,
-      marginLeft: 64,
-      marginBottom: 52,
-      grid: true,
-      x: { label: props.xLabelKey ? t.value(props.xLabelKey) : props.plotData.meta.xLabel },
-      y: { label: props.yLabelKey ? t.value(props.yLabelKey) : props.plotData.meta.yLabel, ...(props.fun === 'surv' || props.fun === 'event' ? { domain: [0, 1] } : {}) },
-      color: { legend: groups.value.length > 1 },
-      marks,
-    });
-    const chartSvg = svg.matches?.('svg') ? svg : svg.querySelectorAll?.('svg')?.item((svg.querySelectorAll('svg').length || 1) - 1);
-    chartSvg?.setAttribute('role', 'img');
-    chartSvg?.setAttribute('aria-label', t.value('survivalCurve'));
-    host.value.replaceChildren(svg);
-    host.value.dataset.rendered = 'true';
-    delete host.value.dataset.renderError;
-  } catch (error) {
-    if (version === renderVersion && host.value) {
-      host.value.dataset.renderError = error.message || String(error);
-      host.value.textContent = error.message || String(error);
-    }
-  }
-}
-function handleResize() { render(); }
-onMounted(() => { render(); window.addEventListener('resize', handleResize); });
-watch(() => [props.plotData, props.locale, props.fun], render);
-onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); renderVersion += 1; });
+const chartSpec = computed(() => {
+  const layers = props.plotData.layers;
+  const data = {
+    steps: layers.steps,
+    censor: layers.censor || [],
+    groups: groups.value,
+    showBand: props.showConfidenceBand && props.fun !== 'cumhaz',
+    unitDomain: props.fun === 'surv' || props.fun === 'event',
+    labels: {
+      x: props.xLabelKey ? t.value(props.xLabelKey) : props.plotData.meta.xLabel,
+      y: props.yLabelKey ? t.value(props.yLabelKey) : props.plotData.meta.yLabel,
+      censored: t.value('censored'),
+    },
+  };
+  return (Plot, context) => survivalSpec(Plot, context, data);
+});
+const chartTable = computed(() => ({
+  columns: [
+    { key: 'group', label: t.value('group') },
+    { key: 'x', label: props.xLabelKey ? t.value(props.xLabelKey) : props.plotData.meta.xLabel },
+    { key: 'y', label: props.yLabelKey ? t.value(props.yLabelKey) : props.plotData.meta.yLabel },
+    { key: 'ymin', label: t.value('ciLowerLimit') },
+    { key: 'ymax', label: t.value('ciUpperLimit') },
+  ],
+  rows: props.plotData.layers.steps,
+}));
 </script>
 
 <template>
@@ -99,7 +80,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
       <h3 id="survival-plot-title">{{ t(titleKey) }}</h3>
       <span v-if="showCensorHint">{{ t('censorMarksHint') }}</span>
     </div>
-    <div ref="host" class="survival-plot-host"></div>
+    <PlotChart :spec="chartSpec" :title="t(titleKey)" :table="chartTable" :locale="locale" :height="360" host-class="survival-plot-host" filename="survival-curve" />
     <section v-if="showSummaryTable" class="survival-summary-section" aria-labelledby="survival-summary-title">
       <h4 id="survival-summary-title">{{ t(summaryTitleKey) }}</h4>
       <div class="survival-summary-table-wrap">
@@ -144,8 +125,7 @@ onBeforeUnmount(() => { window.removeEventListener('resize', handleResize); rend
 .survival-plot-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
 .survival-plot-heading h3, .survival-risk-section h4 { margin: 0; font-size: 1rem; }
 .survival-plot-heading span { color: var(--muted, #586579); font-size: .875rem; }
-.survival-plot-host { min-height: 280px; width: 100%; margin-top: .75rem; }
-.survival-plot-host :deep(svg) { display: block; max-width: 100%; height: auto; }
+.survival-plot :deep(.survival-plot-host) { min-height: 280px; width: 100%; margin-top: .75rem; }
 .survival-summary-section, .survival-risk-section { margin-top: 1rem; }
 .survival-summary-section h4, .survival-risk-section h4 { margin: 0; font-size: .95rem; }
 .survival-summary-table-wrap { overflow-x: auto; margin-top: .5rem; }
