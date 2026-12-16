@@ -40,7 +40,7 @@
 | Stationarity | Stationarity | 定常性 | 平稳性 | 정상성 | Estacionariedad | Stationarität | Stationnarité | Estacionariedade |
 
 | Odds ratio | Odds ratio | オッズ比 | 优势比 | 오즈비 | Razón de momios | Odds Ratio | Rapport des cotes | Razão de chances |
-| Risk ratio | Risk ratio | リスク比 | 风险比 | 위험비 | Riesgo relativo | Relatives Risiko | Risque relatif | Risco relativo |
+| Risk ratio | Risk ratio | リスク比 | 相对危险度 | 상대위험도 | Riesgo relativo | Relatives Risiko | Risque relatif | Risco relativo |
 | Hazard ratio | Hazard ratio | ハザード比 | 风险比 | 위험비 | Razón de riesgos | Hazard Ratio | Rapport de risques | Razão de riscos |
 | Risk difference | Risk difference | リスク差 | 风险差 | 위험 차이 | Diferencia de riesgos | Risikodifferenz | Différence de risques | Diferença de riscos |
 | Prediction interval | Prediction interval | 予測区間 | 预测区间 | 예측구간 | Intervalo de predicción | Prognoseintervall | Intervalle de prédiction | Intervalo de predição |
