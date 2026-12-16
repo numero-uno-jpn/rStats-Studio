@@ -12,6 +12,7 @@ import { labbeSpec } from '../src/charts/labbe.js';
 import { ldaScoresSpec } from '../src/charts/lda.js';
 import { linearRegressionCalibrationSpec, linearRegressionCoefficientsSpec } from '../src/charts/linear-regression.js';
 import { mdsConfigurationSpec } from '../src/charts/mds.js';
+import { metaAnalysisForestSpec, metaAnalysisFunnelSpec } from '../src/charts/meta-analysis.js';
 
 // A stand-in for Observable Plot: each mark records its name, data and options.
 const Plot = new Proxy({}, { get: (_, name) => (data, options) => ({ mark: name, data, options }) });
@@ -72,7 +73,17 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
     linearRegressionCalibrationSpec(Plot, context, { points: [{ x: 1, y: 1, row: 1 }], smooth: [], reference: [{ x: 0, y: 0 }, { x: 1, y: 1 }], labels: { x: 'Fitted', y: 'Observed', row: 'Row' } }),
   ];
   const mds = mdsConfigurationSpec(Plot, context, { rows: [{ x: 1, y: 0.5, label: 'A' }], two: true, labels: { x: 'Dim 1', y: 'Dim 2' } });
-  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm, labbe, lda, ...linearRegression, mds]) {
+  const metaAnalysis = [
+    metaAnalysisForestSpec(Plot, context, {
+      studies: [{ y: 1, estimate: 0.5, lower: 0.1, upper: 0.9, label: 'Trial 1', estimateLabel: '0.500' }],
+      pooled: [{ y: 0, estimate: 0.4, lower: 0.2, upper: 0.6, type: 'random', typeLabel: 'Random effects' }],
+      exponentiate: false, labels: { x: 'Effect' },
+    }),
+    metaAnalysisFunnelSpec(Plot, context, {
+      region: [{ xmin: -1, xmax: 1, y: 0 }], reference: 0, points: [{ x: 0.2, y: 0.1 }], labels: { x: 'Effect', y: 'SE', study: 'Study' },
+    }),
+  ];
+  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm, labbe, lda, ...linearRegression, mds, ...metaAnalysis]) {
     assert.equal(hasFixedColour(spec), false);
     assert.equal(spec.color?.range, undefined, 'the series colours come from the theme');
   }
