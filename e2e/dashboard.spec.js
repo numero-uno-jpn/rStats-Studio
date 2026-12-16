@@ -2260,7 +2260,8 @@ test('importing a new dataset replaces the workspace atomically and audits the r
 
   await expect(page.locator('.analysis-worksheet-heading')).toContainText('3 rows');
   await selectAnalysis(page, 'descriptives');
-  await expect(notebook.locator('.notebook-stale')).toHaveCount(1);
+  // Made from the replaced data: "other data" (docs/NOTEBOOK_DATA_CHANGES.ja.md ⑤).
+  await expect(notebook.locator('.notebook-other')).toHaveCount(1);
   await selectAnalysis(page, 'data');
   await saveInBrowser(page);
   const current = await page.evaluate(() => window.__rStatsStudioTest.project());

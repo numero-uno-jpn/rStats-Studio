@@ -1,0 +1,73 @@
+<script setup>
+// The line above a Notebook result saying whose data it shows (docs/NOTEBOOK_DATA_CHANGES.ja.md §7.1):
+// icon, colour and words for the card's state (services/analysis-signature.js), with what can be done.
+import { computed } from 'vue';
+import { cardStatusMessages } from '../i18n/app-copy.js';
+
+const props = defineProps({
+  record: { type: Object, required: true },
+  // { state, reasons, canRunOnCurrent } from classifyCard
+  status: { type: Object, required: true },
+  locale: { type: String, default: 'en' },
+  formatDate: { type: Function, required: true },
+});
+const emit = defineEmits(['unfix', 'new-card', 'compare', 'run-on-current', 'review-settings']);
+const copy = computed(() => cardStatusMessages[props.locale] || cardStatusMessages.en);
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
+
+const REASON_KEYS = { missing: 'reasonMissing', notNumeric: 'reasonNotNumeric', excluded: 'reasonExcluded' };
+const view = computed(() => {
+  const { state, reasons = [], canRunOnCurrent } = props.status;
+  const c = copy.value;
+  const fixed = Boolean(props.record.fixed);
+  if (state === 'running') return { tone: 'info', icon: '↻', text: c.running };
+  if (state === 'blocked') return { tone: 'error', icon: '✕', text: c.blocked, reasons: reasons.map((reason) => fill(c[REASON_KEYS[reason.kind]] || reason.kind, { name: reason.name })), note: c.createdData };
+  if (state === 'otherData') {
+    const snapshot = props.record.inputSnapshot?.dataset;
+    return { tone: 'warning', icon: '⧉', text: fill(c.otherData, { name: snapshot?.name || '—', date: props.formatDate(props.record.createdAt) }), runOnCurrent: canRunOnCurrent };
+  }
+  if (state === 'error') return { tone: 'error', icon: '✕', text: fill(c.error, { message: props.record.errorMessage || '' }), review: true };
+  if (state === 'stale') return fixed ? { tone: 'warning', icon: '⚠', text: c.staleFixed, newCard: true, compare: Boolean(props.record.inputSnapshot && props.record.result) } : { tone: 'info', icon: '↻', text: c.staleLive };
+  return { tone: 'ok', icon: '✓', text: props.record.recalculated ? c.latestRecalculated : c.latest };
+});
+</script>
+
+<template>
+  <div class="card-status-band" :class="'card-status-band--' + view.tone" role="status" :aria-label="copy.bandLabel" :data-state="status.state">
+    <span class="card-status-icon" aria-hidden="true">{{ view.icon }}</span>
+    <div class="card-status-body">
+      <p class="card-status-text">{{ view.text }}</p>
+      <ul v-if="view.reasons?.length" class="card-status-reasons"><li v-for="reason in view.reasons" :key="reason">{{ reason }}</li></ul>
+      <p v-if="view.note" class="card-status-note">{{ view.note }}</p>
+      <div v-if="view.newCard || view.compare || view.runOnCurrent || view.review" class="card-status-actions">
+        <button v-if="view.newCard" type="button" class="ui-button ui-button--secondary card-status-new" @click="emit('new-card')">{{ copy.newCard }}</button>
+        <button v-if="view.compare" type="button" class="ui-button ui-button--secondary card-status-compare" @click="emit('compare')">{{ copy.compare }}</button>
+        <button v-if="view.runOnCurrent" type="button" class="ui-button ui-button--secondary card-status-run" @click="emit('run-on-current')">{{ copy.runOnCurrent }}</button>
+        <button v-if="view.review" type="button" class="ui-button ui-button--secondary card-status-review" @click="emit('review-settings')">{{ copy.reviewSettings }}</button>
+      </div>
+    </div>
+    <div v-if="record.fixed" class="card-status-fixed">
+      <span><span aria-hidden="true">🔒 </span>{{ copy.fixed }}</span>
+      <button type="button" class="ui-button ui-button--text card-status-unfix" @click="emit('unfix')">{{ copy.unfix }}</button>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.card-status-band {
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; margin: 12px 0; padding: 10px 12px;
+  border: 1px solid var(--theme-border); border-left-width: 4px; border-radius: 6px; background: var(--theme-bg-secondary); font-size: 14px;
+}
+.card-status-band--ok { border-left-color: var(--theme-success); }
+.card-status-band--info { border-left-color: var(--theme-brand-primary); }
+.card-status-band--warning { border-left-color: var(--theme-warning); background: var(--theme-warning-bg); color: var(--theme-warning-text); }
+.card-status-band--error { border-left-color: var(--theme-error); background: color-mix(in srgb, var(--theme-error) 8%, var(--theme-bg-primary)); }
+.card-status-icon { font-size: 16px; font-weight: 700; line-height: 1.4; }
+.card-status-body { flex: 1 1 18rem; min-width: 0; }
+.card-status-text, .card-status-note { margin: 0; line-height: 1.5; }
+.card-status-note { margin-top: 4px; color: var(--theme-text-secondary); }
+.card-status-band--warning .card-status-note { color: inherit; }
+.card-status-reasons { margin: 4px 0 0; padding-left: 1.2rem; }
+.card-status-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.card-status-fixed { display: flex; align-items: center; gap: 8px; margin-left: auto; font-weight: 700; }
+</style>

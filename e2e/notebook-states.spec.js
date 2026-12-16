@@ -1,0 +1,79 @@
+import { test, expect } from '@playwright/test';
+
+// Notebook cards and data changes (docs/NOTEBOOK_DATA_CHANGES.ja.md): the status band above a result,
+// the badges in the Notebook, the notice when cards can no longer be computed.
+
+async function selectAnalysis(page, section) {
+  const button = page.locator('.analysis-picker-button:visible').first();
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+  await page.locator('.analysis-picker-panel:visible').first().locator('[data-section="' + section + '"]').click();
+}
+
+async function descriptivesCard(page) {
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const band = page.locator('.card-status-band');
+  await expect(band).toHaveAttribute('data-state', 'latest');
+  await expect(band).toContainText('Computed from the current data.');
+  return band;
+}
+
+async function filterRows(page, expression) {
+  const box = page.getByRole('textbox', { name: 'Rows to analyse' }).first();
+  await box.fill(expression);
+  await box.press('Enter');
+}
+
+test('a change to the rows recalculates a live card and the band says so; Undo brings back the first result', async ({ page }) => {
+  const band = await descriptivesCard(page);
+  await filterRows(page, 'Age > 40');
+  await expect(band).toContainText('The data changed, so this card was computed again', { timeout: 15000 });
+  await expect(page.locator('#research-notebook .notebook-latest')).toHaveCount(1);
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('Control+z');
+  await expect(band).toHaveAttribute('data-state', 'latest');
+});
+
+test('a used column set not to be used blocks the card: reasons in the band, a notice with Undo', async ({ page }) => {
+  const band = await descriptivesCard(page);
+  const panel = page.locator('.excluded-columns-panel').first();
+  await panel.locator('summary').click();
+  await panel.getByRole('button', { name: 'Score', exact: true }).click();
+  await expect(band).toHaveAttribute('data-state', 'blocked');
+  await expect(band).toContainText('the column “Score” is set not to be used');
+  await expect(page.locator('#research-notebook .notebook-blocked')).toHaveCount(1);
+  const notice = page.locator('.app-toast[data-tone="warning"]').filter({ hasText: 'can no longer be computed' });
+  await expect(notice).toContainText('1 cards');
+  await notice.getByRole('button', { name: 'Undo' }).click();
+  await expect(band).toHaveAttribute('data-state', 'latest');
+});
+
+test('a fixed card after a change: the band offers a new card from the current data', async ({ page }) => {
+  const band = await descriptivesCard(page);
+  await page.locator('#research-notebook .notebook-block-actions button[aria-label="Fix result"]').first().click();
+  await expect(band).toContainText('Fixed result');
+  await filterRows(page, 'Age > 40');
+  await expect(band).toHaveAttribute('data-state', 'stale');
+  await expect(band).toContainText('This fixed result comes from the data at the time it was made.');
+  await expect(page.locator('#research-notebook .notebook-changed')).toHaveCount(1);
+  await band.getByRole('button', { name: 'New card from the current data' }).click();
+  await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(2);
+  await expect(page.locator('.card-status-band')).toHaveAttribute('data-state', 'latest');
+});
+
+test('a card made from other data: the band names it and runs the same analysis on the current data', async ({ page }) => {
+  await descriptivesCard(page);
+  const csv = ['Score,Group', '1,A', '2,B', '3,A', '4,B'].join('\n');
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({ name: 'other.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await page.getByRole('dialog').getByRole('button', { name: 'Import data' }).click();
+  await selectAnalysis(page, 'descriptives');
+  await page.locator('#research-notebook .notebook-block-open').first().click();
+  const band = page.locator('.card-status-band');
+  await expect(band).toHaveAttribute('data-state', 'otherData');
+  await expect(band).toContainText('Made from other data (Clinical study sample');
+  await expect(page.locator('#research-notebook .notebook-other')).toHaveCount(1);
+  await band.getByRole('button', { name: 'Run the same analysis on the current data' }).click();
+  await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(2);
+  await expect(page.locator('.card-status-band')).toHaveAttribute('data-state', 'latest');
+});

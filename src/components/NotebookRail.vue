@@ -16,7 +16,7 @@ const emit = defineEmits(['open']);
 
 const count = computed(() => props.records.length);
 const buttonLabel = computed(() => props.label.replace('{n}', count.value) + (props.unsaved && props.unsavedLabel ? ' · ' + props.unsavedLabel : ''));
-const attention = computed(() => props.records.some((record) => ['stale', 'error'].includes(record.status)));
+const attention = computed(() => props.records.some((record) => ['stale', 'error', 'blocked'].includes(record.status)));
 const pulse = ref(false);
 let timer = null;
 watch(count, (next, previous) => {

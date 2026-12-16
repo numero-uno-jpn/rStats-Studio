@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, toRaw, watch } from 'vue';
 import Worksheet from './components/Worksheet.vue';
 import ColumnMiniDistribution from './components/ColumnMiniDistribution.vue';
 import ColumnOverviewItem from './components/ColumnOverviewItem.vue';
@@ -36,11 +36,14 @@ import AnalysisPresetButton from './components/AnalysisPresetButton.vue';
 import SampleDataDialog from './components/SampleDataDialog.vue';
 import ReportFigureCapture from './components/ReportFigureCapture.vue';
 import WorkMenu from './components/WorkMenu.vue';
+import CardStatusBand from './components/CardStatusBand.vue';
+import { classifyCard } from './services/analysis-signature.js';
+import { columnMappingByName, FORMULA_SECTIONS, remapOptionColumns } from './services/column-mapping.js';
 import ResumeDialog from './components/ResumeDialog.vue';
 import { useWorkSession } from './composables/useWorkSession.js';
 import { analysisRegistry } from './analyses/registry.js';
 import { analysisForms } from './analyses/forms.js';
-import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, paneResizeLabelMessages, paneToggleLabelMessages, provenanceLabelMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages, uiMessages, dataMenuMessages, aboutMessages, sampleDataMessages, workMessages } from './i18n/app-copy.js';
+import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, paneResizeLabelMessages, paneToggleLabelMessages, provenanceLabelMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages, uiMessages, dataMenuMessages, aboutMessages, sampleDataMessages, workMessages, cardStatusMessages } from './i18n/app-copy.js';
 
 const dataset = ref(createSampleDataset());
 const exportRowNamesLabel = computed(() => exportRowNamesLabels[locale.value] || 'Include source row names');
@@ -574,6 +577,36 @@ function applyStationarityToArima({ d, D, frequency }) {
 }
 const sampleDataCopy = computed(() => sampleDataMessages[locale.value] || sampleDataMessages.en);
 const workCopy = computed(() => workMessages[locale.value] || workMessages.en);
+// Notebook card states with the current data (services/analysis-signature.js): the band above the
+// result and the badges in the Notebook list.
+const cardCopy = computed(() => cardStatusMessages[locale.value] || cardStatusMessages.en);
+const cardStates = computed(() => new Map(analysisHistory.value.map((record) => [record.id, classifyCard(record, dataset.value)])));
+const activeCardStatus = computed(() => (analysisResult.value ? cardStates.value.get(analysisResult.value.id) ?? classifyCard(analysisResult.value, dataset.value) : null));
+const CARD_BADGES = { latest: ['notebook-latest', '✓', 'badgeLatest'], running: ['notebook-running', '↻', 'badgeRunning'], stale: ['notebook-stale', '⚠', 'badgeStale'], blocked: ['notebook-blocked', '✕', 'badgeBlocked'], otherData: ['notebook-other', '⧉', 'badgeOtherData'], error: ['notebook-error', '✕', 'badgeError'] };
+function cardBadge(record) {
+  const state = cardStates.value.get(record.id)?.state ?? 'latest';
+  if (record.fixed && state !== 'running') return { className: 'notebook-fixed', icon: '🔒', text: cardCopy.value.badgeFixed, changed: state !== 'latest' };
+  const [className, icon, key] = CARD_BADGES[state] || CARD_BADGES.latest;
+  return { className, icon, text: cardCopy.value[key], title: state === 'error' ? record.errorMessage || '' : '' };
+}
+// "New card from the current data" / "Run the same analysis on the current data": the card's settings, run as a new card.
+// A card made from other data takes the current data's columns of the same names.
+async function runCardAsNew(record) {
+  openHistory(record);
+  if (record.datasetId && record.datasetId !== dataset.value.id) {
+    const { options } = remapOptionColumns(record.options, columnMappingByName(record, dataset.value));
+    for (const [key, value] of Object.entries(options)) {
+      if (analysisOptionState.analysisOptionRefs[key]) analysisOptionState.analysisOptionRefs[key].value = structuredClone(toRaw(value));
+    }
+    const builder = { buildGlmFormula, buildCoxFormula }[FORMULA_SECTIONS[record.section]];
+    builder?.();
+  }
+  await nextTick();
+  await runAndShowResults();
+}
+function reviewCardSettings() {
+  document.querySelector('.options-card select, .options-card input, .options-card textarea, .options-card button')?.focus();
+}
 // Report figures: drawn off screen with the result panels (components/ReportFigureCapture.vue).
 const reportFigureCapture = ref(null);
 const captureReportFigures = (records) => reportFigureCapture.value?.capture(records) ?? Promise.resolve(new Map());
@@ -830,6 +863,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <div class="results-card">
         <p class="sr-only" aria-live="polite">{{ runStatusAnnouncement }}</p>
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button><button class="button button-secondary" @click="printResults">{{ t('printResults') }}</button></div></div>
+        <CardStatusBand v-if="analysisResult && activeCardStatus" :record="analysisResult" :status="activeCardStatus" :locale="locale" :format-date="formatDate" @unfix="toggleNotebookFixed()" @new-card="runCardAsNew(analysisResult)" @compare="compareNotebookBlock()" @run-on-current="runCardAsNew(analysisResult)" @review-settings="reviewCardSettings" />
         <div v-if="analysisResult" class="notebook-editor">
           <label>{{ notebookCopy.title }}<input :value="analysisResult.title || analysisResult.label" maxlength="160" @input="updateNotebookField('title',$event.target.value)"></label>
           <details class="notebook-notes" :open="Boolean(analysisResult.comment)"><summary>{{ notebookCopy.comment }}</summary><label class="sr-only" for="notebook-comment">{{ notebookCopy.comment }}</label><textarea id="notebook-comment" :value="analysisResult.comment || ''" rows="4" :placeholder="notebookCopy.placeholder" @input="updateNotebookField('comment',$event.target.value)"></textarea></details>
@@ -850,7 +884,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
           </div>
           <small v-if="analysisResult.inputSnapshot && !analysisResult.fixed" class="comparison-requires-fixed">{{ notebookCopy.compareRequiresFixed }}</small>
         </div>
-        <div v-if="stale" class="stale-banner">{{ t('stale') }}</div><div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div><div v-else-if="analysisResult?.status==='error' && analysisResult.errorMessage" class="error-banner" role="alert">{{ analysisResult.errorMessage }}</div>
+        <div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div><div v-else-if="analysisResult?.status==='error' && analysisResult.errorMessage" class="error-banner" role="alert">{{ analysisResult.errorMessage }}</div>
         <AnalysisResultsPanels v-if="analysisResult" :analysis-result="analysisResult" :apply-stationarity-to-arima="applyStationarityToArima" :dataset="dataset" :format-date="formatDate" :format-number="formatNumber" :format-pvalue="formatPValue" :locale="locale" :notebook-copy="notebookCopy" :percentage-width="percentageWidth" :regression-coefficient-rows="regressionCoefficientRows" :t="t" />
         <div v-else-if="!analysisError" class="empty-state"><div class="empty-icon">∑</div><strong>{{ t('ready') }}</strong><p>{{ t('noResult') }}</p></div>
         <section v-if="analysisResult?.comparison" class="analysis-comparison" aria-live="polite">
@@ -897,11 +931,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <button class="notebook-block-open" @click="openHistory(record)">
           <strong>{{ record.title || record.label }}</strong>
           <small>{{ t(record.section) }} · {{ formatDate(record.createdAt) }}</small>
-          <small v-if="record.status==='stale' || (!record.dependencies && !record.status && record.revision!==dataset.revision)" class="notebook-stale" :title="record.errorMessage || notebookCopy.stale">{{ notebookCopy.stale }}</small>
-          <small v-else-if="record.status==='running'" class="notebook-running">{{ notebookCopy.running }}</small>
-          <small v-else-if="record.status==='error'" class="notebook-error" :title="record.errorMessage || notebookCopy.error">{{ notebookCopy.error }}</small>
-          <small v-else-if="record.fixed" class="notebook-fixed">{{ notebookCopy.fixed }}</small>
-          <small v-else-if="record.status==='latest'" class="notebook-latest">{{ notebookCopy.latest }}</small>
+          <small class="notebook-badge" :class="cardBadge(record).className" :title="cardBadge(record).title || undefined"><span aria-hidden="true">{{ cardBadge(record).icon }} </span>{{ cardBadge(record).text }}</small>
+          <small v-if="cardBadge(record).changed" class="notebook-changed">{{ cardCopy.badgeChanged }}</small>
         </button>
         <div class="notebook-block-actions">
           <button type="button" :aria-label="notebookCopy.up" :title="notebookCopy.up" :disabled="index===0" @click="moveNotebookBlock(record,-1)">↑</button>

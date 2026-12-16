@@ -285,6 +285,7 @@ export function useAnalysisNotebook(ctx) {
             inputSnapshot: executionInputSnapshot,
             signature: executionSignature,
             errorSignature: null,
+            recalculated: background,
             dataDefinitions,
             datasetId: executionDataset.id,
             status: 'latest',
@@ -326,7 +327,7 @@ export function useAnalysisNotebook(ctx) {
       if (existing) {
         analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
           revision: record.revision, inputRevision: record.inputRevision, resultRevision: record.resultRevision, updatedAt: record.updatedAt, engineName: record.engineName, engineVersion: record.engineVersion, studioVersion: record.studioVersion, locale: record.locale, options: record.options, result: record.result,
-          dependencies: record.dependencies, inputSnapshot: record.inputSnapshot, signature: record.signature, errorSignature: null, dataDefinitions: record.dataDefinitions, datasetId: record.datasetId, status: record.status, statusBeforeRun: null, fixedAtRevision: record.fixedAtRevision, staleRevision: null,
+          dependencies: record.dependencies, inputSnapshot: record.inputSnapshot, signature: record.signature, errorSignature: null, recalculated: record.recalculated, dataDefinitions: record.dataDefinitions, datasetId: record.datasetId, status: record.status, statusBeforeRun: null, fixedAtRevision: record.fixedAtRevision, staleRevision: null,
         });
       } else {
         analysisHistory.value = [record, ...analysisHistory.value];

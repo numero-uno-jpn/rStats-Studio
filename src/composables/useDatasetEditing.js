@@ -4,7 +4,7 @@ import { diffVariableMetadata, diffWorksheetRows } from '../services/analysis-de
 import { recordDatasetChange, redoDatasetChange, undoDatasetChange } from '../services/dataset-history.js';
 import { compileRowExpression, parseRowFilter } from '../services/row-filter.js';
 import { notify } from './useNotifications.js';
-import { uiMessages, worksheetEditMessages } from '../i18n/app-copy.js';
+import { cardStatusMessages, uiMessages, worksheetEditMessages } from '../i18n/app-copy.js';
 import { latestUndoId, recordUndo, redo, registerUndoDomain, undo, undoIfLatest, updateLatestUndo } from './useUndoHistory.js';
 
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match);
@@ -114,7 +114,21 @@ export function useDatasetEditing(ctx) {
     };
     const invalidated = markBlocksStale(change, previous.id);
     dataset.value = { ...nextDataset, revision: nextRevision };
-    scheduleRecalculation({ datasetReplaced, affectedIds: invalidated.affectedIds, datasetId: nextDataset.id });
+    const reclassified = scheduleRecalculation({ datasetReplaced, affectedIds: invalidated.affectedIds, datasetId: nextDataset.id });
+    notifyNewlyBlocked(reclassified?.newlyBlocked || [], recordHistory);
+  }
+
+  // Cards that this edit made impossible to compute again (state ④): one notice, with Undo.
+  function notifyNewlyBlocked(newlyBlocked, undoable) {
+    if (!newlyBlocked.length) return;
+    const copy = cardStatusMessages[locale.value] || cardStatusMessages.en;
+    const keys = { missing: 'reasonMissing', notNumeric: 'reasonNotNumeric', excluded: 'reasonExcluded' };
+    const reason = newlyBlocked[0].reasons[0];
+    const reasonText = reason ? (copy[keys[reason.kind]] || reason.kind).replace('{name}', reason.name) : '';
+    const message = copy.toastBlocked.replace('{n}', newlyBlocked.length).replace('{reason}', reasonText);
+    const entryId = latestUndoId();
+    const ui = uiMessages[locale.value] || uiMessages.en;
+    notify(message, { tone: 'warning', action: undoable ? { label: ui.undo, handler: () => undoIfLatest(entryId) } : null });
   }
 
   function describeDatasetChange(entry) {
