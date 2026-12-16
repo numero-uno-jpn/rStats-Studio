@@ -1,10 +1,8 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed } from 'vue';
+import PlotChart from './PlotChart.vue';
+import { correspondenceMapSpec, screePlotSpec } from '../charts/correspondence-analysis.js';
 const props = defineProps({ result: { type: Object, required: true }, locale: { type: String, default: 'en' } });
-const mapHost = ref(null);
-const screeHost = ref(null);
-let PlotModule = null;
-let version = 0;
 const copy = {
   en:{title:'Correspondence analysis',map:'Row and column map',scree:'Principal inertia',observations:'Observations used',omitted:'Rows omitted',warnings:'Warnings',row:'Row',column:'Column',rowSummary:'Row category summary',columnSummary:'Column category summary'},
   ja:{title:'対応分析',map:'行・列カテゴリのマップ',scree:'主慣性',observations:'解析に使用した観測数',omitted:'除外行数',warnings:'警告',row:'行',column:'列',rowSummary:'行カテゴリの要約',columnSummary:'列カテゴリの要約'},
@@ -17,52 +15,41 @@ const copy = {
 };
 function t(key){return (copy[props.locale]||copy.en)[key];}
 function fmt(value){return Number.isFinite(value)?new Intl.NumberFormat(props.locale,{maximumFractionDigits:4}).format(value):'—';}
-async function render(){
- const current=++version;
- if(!mapHost.value)return;
- try{
-  if(!PlotModule)PlotModule=await import('@observablehq/plot');
-  if(current!==version||!mapHost.value)return;
-  const Plot=PlotModule;
-  const rows=props.result.plotData.rows.map(d=>({...d,side:t('row')}));
-  const columns=props.result.plotData.columns.map(d=>({...d,side:t('column')}));
-  const all=[...rows,...columns];
-  const two=props.result.plotData.meta.yLabel!=='';
-  const map=Plot.plot({
-   width:Math.max(320,mapHost.value.clientWidth||680),height:430,marginLeft:62,marginBottom:52,
-   color:{legend:true,label:t('map')},
-   x:{label:props.result.plotData.meta.xLabel,grid:true},
-   ...(two?{y:{label:props.result.plotData.meta.yLabel,grid:true}}:{y:{axis:null}}),
-   marks:[
-    Plot.ruleX([0],{strokeOpacity:.35}),
-    ...(two?[Plot.ruleY([0],{strokeOpacity:.35})]:[]),
-    Plot.dot(rows,{x:'x',y:two?'y':()=>0,fill:'side',symbol:'circle',r:5,title:'label'}),
-    Plot.dot(columns,{x:'x',y:two?'y':()=>0,fill:'side',symbol:'diamond',r:5,title:'label'}),
-    Plot.text(all,{x:'x',y:two?'y':()=>0,text:'label',dy:-9,fontSize:11}),
-   ],
-  });
-  if(current!==version||!mapHost.value){map.remove();return;}
-  mapHost.value.replaceChildren(map);
-  const screeData=props.result.summary.scree.values.map(row=>({dimension:'Dim '+row[0],inertia:row[1],percent:row[2]}));
-  const scree=Plot.plot({
-   width:Math.max(320,screeHost.value?.clientWidth||680),height:250,marginLeft:62,marginBottom:45,
-   x:{label:'Dimension'},y:{label:t('scree'),grid:true},
-   marks:[Plot.barY(screeData,{x:'dimension',y:'inertia',title:d=>d.percent.toFixed(2)+'%'})],
-  });
-  if(current!==version||!screeHost.value){scree.remove();return;}
-  screeHost.value.replaceChildren(scree);
- }catch(error){if(current===version&&mapHost.value)mapHost.value.textContent=error.message;}
-}
-watch(()=>[props.result,props.locale],render,{flush:'post'});
-onMounted(render);
-onBeforeUnmount(()=>{version++;mapHost.value?.replaceChildren();screeHost.value?.replaceChildren();});
+const two=computed(()=>props.result.plotData.meta.yLabel!=='');
+const mapChartSpec=computed(()=>{
+ const rows=props.result.plotData.rows.map(d=>({...d,side:t('row')}));
+ const columns=props.result.plotData.columns.map(d=>({...d,side:t('column')}));
+ const points=[...rows,...columns];
+ const labels={x:props.result.plotData.meta.xLabel,y:props.result.plotData.meta.yLabel,row:t('row'),column:t('column'),map:t('map')};
+ const data={rows,columns,points,two:two.value,labels};
+ return (Plot,context)=>correspondenceMapSpec(Plot,context,data);
+});
+const mapChartTable=computed(()=>({
+ columns:[
+  {key:'side',label:t('map')},
+  {key:'label',label:t('row')},
+  {key:'x',label:props.result.plotData.meta.xLabel},
+  ...(two.value?[{key:'y',label:props.result.plotData.meta.yLabel}]:[]),
+ ],
+ rows:[...props.result.plotData.rows.map(d=>({...d,side:t('row')})),...props.result.plotData.columns.map(d=>({...d,side:t('column')}))],
+}));
+const screeChartSpec=computed(()=>{
+ const bars=props.result.summary.scree.values.map(row=>({dimension:'Dim '+row[0],inertia:row[1],percent:row[2]}));
+ const labels={x:'Dimension',y:t('scree')};
+ const data={bars,labels};
+ return (Plot,context)=>screePlotSpec(Plot,context,data);
+});
+const screeChartTable=computed(()=>({
+ columns:[{key:'dimension',label:'Dimension'},{key:'inertia',label:t('scree')},{key:'percent',label:'%'}],
+ rows:props.result.summary.scree.values.map(row=>({dimension:'Dim '+row[0],inertia:row[1],percent:row[2]})),
+}));
 </script>
 <template>
 <section class="correspondence-analysis-results">
  <h3>{{t('title')}}</h3>
  <p>{{result.displayFormula}} · {{t('observations')}}: {{result.nObs}} / {{result.nInput}} · {{t('omitted')}}: {{result.omittedRows}}</p>
- <h4>{{t('map')}}</h4><div ref="mapHost" class="multivariate-plot" role="img" :aria-label="t('map')"></div>
- <h4>{{t('scree')}}</h4><div ref="screeHost" class="multivariate-plot" role="img" :aria-label="t('scree')"></div>
+ <h4>{{t('map')}}</h4><PlotChart :spec="mapChartSpec" :title="t('map')" :table="mapChartTable" :locale="locale" :height="430" host-class="multivariate-plot" filename="correspondence-map" />
+ <h4>{{t('scree')}}</h4><PlotChart :spec="screeChartSpec" :title="t('scree')" :table="screeChartTable" :locale="locale" :height="250" host-class="multivariate-plot" filename="correspondence-scree" />
  <h4>{{t('rowSummary')}}</h4>
  <div class="table-scroll"><table class="manova-table"><thead><tr><th>{{t('row')}}</th><th v-for="column in result.summary.rows.cols" :key="column">{{column}}</th></tr></thead><tbody><tr v-for="(name,index) in result.summary.rows.rows" :key="name"><th scope="row">{{name}}</th><td v-for="(value,j) in result.summary.rows.values[index]" :key="j">{{fmt(value)}}</td></tr></tbody></table></div>
  <h4>{{t('columnSummary')}}</h4>

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { blandAltmanSpec } from '../src/charts/bland-altman.js';
 import { survivalSpec } from '../src/charts/survival.js';
 import { leverageSpec, qqSpec, residualsFittedSpec, scaleLocationSpec } from '../src/charts/analysis-diagnostics.js';
+import { correspondenceMapSpec, screePlotSpec } from '../src/charts/correspondence-analysis.js';
 
 // A stand-in for Observable Plot: each mark records its name, data and options.
 const Plot = new Proxy({}, { get: (_, name) => (data, options) => ({ mark: name, data, options }) });
@@ -27,7 +28,15 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
     scaleLocationSpec(Plot, context, diagnosticsData),
     leverageSpec(Plot, context, diagnosticsData),
   ];
-  for (const spec of [ba, km, ...diagnostics]) {
+  const correspondence = [
+    correspondenceMapSpec(Plot, context, {
+      rows: [{ x: 1, y: 0.2, label: 'A', side: 'Row' }], columns: [{ x: -1, y: 0.1, label: 'B', side: 'Column' }],
+      points: [{ x: 1, y: 0.2, label: 'A', side: 'Row' }, { x: -1, y: 0.1, label: 'B', side: 'Column' }],
+      two: true, labels: { x: 'Dim 1', y: 'Dim 2', row: 'Row', column: 'Column', map: 'Map' },
+    }),
+    screePlotSpec(Plot, context, { bars: [{ dimension: 'Dim 1', inertia: 0.4, percent: 60 }], labels: { x: 'Dimension', y: 'Inertia' } }),
+  ];
+  for (const spec of [ba, km, ...diagnostics, ...correspondence]) {
     assert.equal(hasFixedColour(spec), false);
     assert.equal(spec.color?.range, undefined, 'the series colours come from the theme');
   }
