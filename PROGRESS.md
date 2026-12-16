@@ -3058,3 +3058,16 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 7: データの標準形式 (CSV + Table Schema の zip、`fflate`)
 - 8: 文書 (ARCHITECTURE: DataMenu、InfoTip、ワークシートの検索、centre-pane、レポートのプレビュー、整形の方針)
 - 狭い画面・ダーク・高コントラストでの例のメニューとダイアログの確認
+
+## 2026-12-16 — 保存と受け渡しの決め事 (相談のみ、未実装)
+
+- 決めた内容は `DEVELOPMENT_PLAN.md` の Phase 2「保存と受け渡し」に記録した。要点
+  - ブラウザへの保存は利用者が操作して行う (「ローカル保存」→「このブラウザに保存」)。Notebook の断りのない自動保存はやめ、Notebook のペインに「自動保存」のチェックボックス (既定オフ、対象は作業全体)
+  - 「プロジェクトを書き出す / 読み込む」は Notebook のペインへ。ブラウザには作業を複数保存し (IndexedDB)、「再開」で選んで開く。再読み込みではそのタブの作業に戻る
+  - 保存していない変更があればページを離れるときにブラウザの確認。大きすぎて保存できないときはその旨と `.rstatsproj` の書き出しを案内
+- データを他のソフトに渡す形式 (元の 7: CSV + Table Schema の zip、SAV / DTA) は作らないことにした
+
+### 次
+- 保存と受け渡しの実装 (計画を立ててから)
+- ユーザーの判断待ち: `docs/NOTEBOOK_DATA_CHANGES.ja.md` の 8 章
+- 8: 文書 (ARCHITECTURE: DataMenu、InfoTip、ワークシートの検索、centre-pane、レポートのプレビュー、整形の方針)
