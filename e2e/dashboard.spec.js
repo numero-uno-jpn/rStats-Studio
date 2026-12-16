@@ -3628,3 +3628,23 @@ test('on a wide screen the page does not scroll; the centre and side panes scrol
   const notebookLeft = await page.locator('.notebook-inspector').evaluate((element) => element.getBoundingClientRect().left);
   expect(centreRight).toBeLessThanOrEqual(notebookLeft);
 });
+
+test('the report builder previews the exported HTML and follows the settings', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(1);
+  await page.locator('.notebook-report-button').click();
+  const dialog = page.locator('.report-builder-dialog');
+  const preview = page.frameLocator('.report-preview-frame');
+  await dialog.locator('.report-cover-fields input').first().fill('Preview check report');
+  await expect(preview.locator('h1')).toHaveText('Preview check report');
+  await expect(preview.locator('.dataset-summary')).toHaveCount(1);
+  await dialog.getByLabel('Include dataset summary').uncheck();
+  await expect(preview.locator('.dataset-summary')).toHaveCount(0);
+  // Side by side on a wide screen.
+  const body = await dialog.locator('.report-builder-body').boundingBox();
+  const frame = await dialog.locator('.report-preview').boundingBox();
+  expect(frame.x).toBeGreaterThan(body.x + body.width - 2);
+});

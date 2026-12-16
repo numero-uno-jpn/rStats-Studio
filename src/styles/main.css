@@ -867,3 +867,15 @@
 .settings-about-versions dt{color:var(--theme-text-secondary)}.settings-about-versions dd{margin:0}
 .settings-about-links{margin:0;padding-left:18px;font-size:14px;line-height:1.8}
 details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
+/* Report builder: settings on the left, a live preview of the exported HTML on the right (wide screens). */
+.report-builder-main{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto}
+.report-preview{display:flex;flex-direction:column;min-height:60vh;padding:12px 20px 16px;border-top:1px solid var(--theme-border)}
+.report-preview-heading{margin:0 0 8px;font-size:14px}
+.report-preview-frame{flex:1;width:100%;min-height:55vh;border:1px solid var(--theme-border-hover);border-radius:8px;background:#fff}
+@media(min-width:1181px){
+  .report-builder-dialog{width:min(1600px,96vw);height:min(92vh,1100px);max-height:min(92vh,1100px)}
+  .report-builder-main{display:grid;grid-template-columns:minmax(380px,1fr) minmax(0,1.2fr);overflow:hidden}
+  .report-builder-main>.report-builder-body{min-height:0;overflow:auto}
+  .report-preview{min-height:0;border-top:0;border-left:1px solid var(--theme-border)}
+  .report-preview-frame{min-height:0}
+}
