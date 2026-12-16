@@ -22,7 +22,7 @@
 | Effect size | Effect size | 効果量 | 效应量 | 효과크기 | Tamaño del efecto | Effektstärke | Taille d’effet | Tamanho do efeito |
 | Test statistic | Test statistic | 検定統計量 | 检验统计量 | 검정통계량 | Estadístico de prueba | Teststatistik | Statistique de test | Estatística de teste |
 | Degrees of freedom | Degrees of freedom | 自由度 | 自由度 | 자유도 | Grados de libertad | Freiheitsgrade | Degrés de liberté | Graus de liberdade |
-| p-value | p-value | p値† | p 值 | p값 | Valor p | p-Wert | Valeur p | Valor de p |
+| p-value | p-value | p値† | p 值 | p값 | Valor p | p-Wert | Valeur p | Valor-p |
 | Null hypothesis | Null hypothesis | 帰無仮説 | 零假设 | 귀무가설 | Hipótesis nula | Nullhypothese | Hypothèse nulle | Hipótese nula |
 | Alternative hypothesis | Alternative hypothesis | 対立仮説 | 备择假设 | 대립가설 | Hipótesis alternativa | Alternativhypothese | Hypothèse alternative | Hipótese alternativa |
 | Correlation | Correlation | 相関 | 相关 | 상관 | Correlación | Korrelation | Corrélation | Correlação |
