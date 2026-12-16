@@ -14,6 +14,7 @@ import ComputedColumnDialog from './components/ComputedColumnDialog.vue';
 import AnalysisPicker from './components/AnalysisPicker.vue';
 import NotebookRail from './components/NotebookRail.vue';
 import AppToastHost from './components/AppToastHost.vue';
+import InfoTip from './components/InfoTip.vue';
 import AppDialogHost from './components/AppDialogHost.vue';
 const ApiWorkbench = defineAsyncComponent(() => import('./components/ApiWorkbench.vue'));
 import ChartBuilder from './components/ChartBuilder.vue';
@@ -32,7 +33,7 @@ import { useAnalysisNotebook } from './composables/useAnalysisNotebook.js';
 import { useExampleLoaders } from './composables/useExampleLoaders.js';
 import { analysisRegistry } from './analyses/registry.js';
 import { analysisForms } from './analyses/forms.js';
-import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, paneResizeLabelMessages, paneToggleLabelMessages, provenanceLabelMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages } from './i18n/app-copy.js';
+import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, paneResizeLabelMessages, paneToggleLabelMessages, provenanceLabelMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages, uiMessages } from './i18n/app-copy.js';
 
 const dataset = ref(createSampleDataset());
 const exportRowNamesLabel = computed(() => exportRowNamesLabels[locale.value] || 'Include source row names');
@@ -195,6 +196,7 @@ const paneResizeLabels = computed(() => paneResizeLabelMessages[locale.value] ||
 const paneToggleLabels = computed(() => paneToggleLabelMessages[locale.value] || {leftHide:'Hide worksheet pane',leftShow:'Show worksheet pane',rightHide:'Hide right pane',rightShow:'Show right pane'});
 const notebookCopy = computed(() => notebookCopyMessages[locale.value] || {});
 const themeCopy = computed(() => themeSettingMessages[locale.value] || themeSettingMessages.en);
+const uiCopy = computed(() => uiMessages[locale.value] || uiMessages.en);
 const selectedVariable = computed(() => dataset.value.variables.find((v) => v.id === selectedVariableId.value));
 const {
   selectedSummary, selectedNormality, selectedFrequencySummary, selectedRowRange, summaryStatus,
@@ -645,7 +647,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       </nav></div>
       <div class="topbar-right">
         <button v-if="isDataView" type="button" class="button button-secondary history-action" :aria-expanded="historyPanelOpen" :title="notebookCopy.history" @click="historyPanelOpen = !historyPanelOpen">{{ notebookCopy.history }}</button>
-        <span class="privacy-state" :title="t('privacy')" :aria-label="t('privacy')"><i></i></span><button ref="settingsButtonRef" type="button" class="settings-button" :aria-label="t('settings')" :title="t('settings')" aria-haspopup="dialog" :aria-expanded="settingsOpen" @click="openSettings"><span aria-hidden="true">⚙</span></button>
+        <InfoTip class="privacy-state" :label="uiCopy.about.replace('{topic}', uiCopy.privacy)" :text="t('privacy')"><template #trigger><i aria-hidden="true"></i></template></InfoTip><button ref="settingsButtonRef" type="button" class="settings-button" :aria-label="t('settings')" :title="t('settings')" aria-haspopup="dialog" :aria-expanded="settingsOpen" @click="openSettings"><span aria-hidden="true">⚙</span></button>
         <button v-if="section!=='api-lab'" ref="notebookMobileToggleRef" type="button" class="notebook-mobile-toggle" aria-controls="research-notebook" :aria-expanded="notebookOpen" @click="notebookOpen ? closeNotebookPanel(true) : openNotebookPanel()">{{ notebookCopy.heading }}</button>
       </div>
     </header>
@@ -714,7 +716,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       </div>
 <div class="data-pane-actions"><button class="text-button" @click="addVariable">＋ {{ t('addColumn') }}</button><button type="button" class="text-button data-pane-expand" :aria-pressed="dataPaneExpanded" :aria-label="dataPaneToggleLabel" :title="dataPaneToggleLabel" @click="dataPaneExpanded=!dataPaneExpanded">{{ dataPaneExpanded ? '↙' : '⤢' }} {{ dataPaneToggleLabel }}</button></div></div>
         <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="data-row-filter" @apply="applyRowFilter" />
-        <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder" @insert-variable="insertVariable" @delete-variable="deleteVariable" @convert-variable="convertVariableValues" @exclude-variable="(id) => setVariablesExcluded([id], true)" @compute-variable="openComputedColumnDialog"/>
+        <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder" @insert-variable="insertVariable" @delete-variable="deleteVariable" @convert-variable="convertVariableValues" @set-role="(id, role) => updateVariableRole(role, id)" @exclude-variable="(id) => setVariablesExcluded([id], true)" @compute-variable="openComputedColumnDialog"/>
         <ExcludedColumnsPanel :variables="dataset.variables" :locale="locale" @set="setVariablesExcluded" />
         <nav v-if="section!=='api-lab'" class="analysis-top-nav" :aria-label="t('workspace')">
         <AnalysisPicker v-model:search="analysisSearch" :section="section" :groups="visibleAnalysisGroups" :locale="locale" :t="t" id-prefix="data-analysis-picker" @select="navigate" />
@@ -796,7 +798,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <aside class="analysis-worksheet-pane" :aria-label="t('dataTitle')">
         <div class="analysis-worksheet-heading"><div><span class="eyebrow">{{ t('workspace') }}</span><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><div class="data-pane-actions"><button type="button" class="text-button data-pane-expand" :aria-pressed="dataPaneExpanded" :aria-label="dataPaneToggleLabel" :title="dataPaneToggleLabel" @click="dataPaneExpanded=!dataPaneExpanded">{{ dataPaneExpanded ? '↙' : '⤢' }} {{ dataPaneToggleLabel }}</button></div></div>
         <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="analysis-row-filter" @apply="applyRowFilter" />
-        <Worksheet :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder" @insert-variable="insertVariable" @delete-variable="deleteVariable" @convert-variable="convertVariableValues" @exclude-variable="(id) => setVariablesExcluded([id], true)" @compute-variable="openComputedColumnDialog"/>
+        <Worksheet :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder" @insert-variable="insertVariable" @delete-variable="deleteVariable" @convert-variable="convertVariableValues" @set-role="(id, role) => updateVariableRole(role, id)" @exclude-variable="(id) => setVariablesExcluded([id], true)" @compute-variable="openComputedColumnDialog"/>
         <ExcludedColumnsPanel :variables="dataset.variables" :locale="locale" @set="setVariablesExcluded" />
         <div class="analysis-column-overview">
           <div class="column-overview-header"><strong>{{ t('variables') }}</strong><span>{{ visibleVariables.length }}</span></div>

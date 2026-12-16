@@ -19,6 +19,7 @@
     "node": "^22.12.0 || >=24.0.0"
   },
   "dependencies": {
+    "@floating-ui/dom": "1.8.0",
     "@numero-uno-jpn/rstats": "1.44.7",
     "@observablehq/plot": "0.6.19",
     "jspreadsheet-ce": "5.0.4",

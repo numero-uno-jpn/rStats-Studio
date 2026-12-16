@@ -26,7 +26,7 @@ const worksheetRegionLabel = computed(() => ({
 // Column operations change the dataset's variables, so they go to the parent; row operations
 // edit the grid and are synchronised like typing.
 const emit = defineEmits(['change', 'select-variable', 'select-range', 'reorder-variables',
-  'insert-variable', 'delete-variable', 'convert-variable', 'exclude-variable', 'compute-variable']);
+  'insert-variable', 'delete-variable', 'convert-variable', 'exclude-variable', 'compute-variable', 'set-role']);
 const menuCopy = computed(() => worksheetEditMessages[props.locale] || worksheetEditMessages.en);
 const host = ref(null);
 let jspreadsheet = null;
@@ -173,6 +173,12 @@ function contextMenu(instance, colIndex, rowIndex, event, items, role) {
       ['number', 'integer'].includes(variable.type)
         ? { title: copy.convertToText, onclick: () => emit('convert-variable', variable.id, 'text') }
         : { title: copy.convertToNumber, onclick: () => emit('convert-variable', variable.id, 'number') },
+      // A numeric column can be analysed as numbers or as ordered categories; the values stay as they are.
+      ...(['number', 'integer'].includes(variable.type) && ['continuous', 'ordinal'].includes(variable.role)
+        ? [variable.role === 'ordinal'
+          ? { title: copy.treatAsNumeric, onclick: () => emit('set-role', variable.id, 'continuous') }
+          : { title: copy.treatAsOrdinal, onclick: () => emit('set-role', variable.id, 'ordinal') }]
+        : []),
       { title: copy.excludeColumn, onclick: () => emit('exclude-variable', variable.id) },
       { title: copy.deleteColumn, disabled: props.dataset.variables.length <= 1, onclick: () => emit('delete-variable', variable.id) },
     );

@@ -393,8 +393,8 @@ export function useDatasetEditing(ctx) {
     });
   }
 
-  function updateVariableRole(nextRole) {
-    const variable = selectedVariable.value;
+  function updateVariableRole(nextRole, variableId = selectedVariable.value?.id) {
+    const variable = dataset.value.variables.find((item) => item.id === variableId);
     if (!variable || !['id', 'nominal', 'ordinal', 'continuous'].includes(nextRole)) return;
     if (nextRole === 'continuous' && !['number', 'integer'].includes(variable.type)) return;
     commitDatasetChange({

@@ -3499,3 +3499,48 @@ test('worksheet search highlights matching cells, lists them and jumps to one wi
   await dialog.getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toBeHidden();
 });
+
+test('(i) explanations open on tap or click and close with Escape or a press outside', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const button = page.getByRole('button', { name: 'About: Rows to analyse' }).first();
+  const panel = page.locator('.info-tip-panel.is-open');
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel).toContainText('Write a condition in R style.');
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  await expect(button).toBeFocused();
+
+  const privacy = page.getByRole('button', { name: 'About: Privacy' });
+  await privacy.click();
+  await expect(panel).toContainText('Data is processed in this browser.');
+  await page.locator('.worksheet-host').click({ position: { x: 5, y: 5 } });
+  await expect(panel).toHaveCount(0);
+});
+
+test('a numeric column can be treated as ordered categories from the worksheet menu and back', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const menu = page.locator('.jcontextmenu');
+  const scoreHeader = page.locator('.worksheet-host thead tr:first-child td[data-x="4"]');
+  await scoreHeader.click({ button: 'right' });
+  await menu.getByText('Treat as ordered categories', { exact: true }).click();
+  const scoreCard = page.locator('.column-overview-item').filter({ hasText: 'Outcome score' });
+  await expect(scoreCard).toContainText('Ordinal');
+  // The values are unchanged.
+  await expect(page.locator('.worksheet-host tbody tr:first-child td[data-x="4"]')).toHaveText('18');
+
+  // Numeric pickers (t-test outcome) no longer offer it; it is now a categorical column.
+  await selectAnalysis(page, 'ttests');
+  await page.locator('#outcome-variable').click();
+  await expect(page.locator('#outcome-variable-listbox [role="option"][data-value="age"]')).toHaveCount(1);
+  await expect(page.locator('#outcome-variable-listbox [role="option"][data-value="score"]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  await selectAnalysis(page, 'data');
+  await page.locator('.worksheet-host thead tr:first-child td[data-x="4"]').click({ button: 'right' });
+  await expect(menu.getByText('Treat as numbers', { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await pressUndo(page);
+  await expect(scoreCard).toContainText('Continuous');
+});

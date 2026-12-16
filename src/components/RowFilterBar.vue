@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
-import { rowFilterMessages } from '../i18n/app-copy.js';
+import { rowFilterMessages, uiMessages } from '../i18n/app-copy.js';
+import InfoTip from './InfoTip.vue';
 import { buildAnalysisDataset } from '../services/data-definitions.js';
 import { distinctValues } from '../services/event-coding.js';
 import { quoteColumnName } from '../services/row-filter.js';
@@ -81,6 +82,7 @@ function clear() {
   <section class="row-filter-bar" :aria-labelledby="idPrefix + '-title'">
     <div class="row-filter-heading">
       <label :id="idPrefix + '-title'" :for="idPrefix + '-input'">{{ copy.title }}</label>
+      <InfoTip :label="fill((uiMessages[locale] || uiMessages.en).about, { topic: copy.title })" :text="copy.help" />
       <span v-if="applied?.info" class="row-filter-active" role="status">
         {{ fill(copy.active, { n: applied.info.includedRows, total: applied.info.totalRows }) }}
       </span>
