@@ -16,6 +16,7 @@ import { metaAnalysisForestSpec, metaAnalysisFunnelSpec } from '../src/charts/me
 import { multivariateClusterSpec, multivariateKmeansSpec, multivariatePcaSpec, multivariateSilhouetteSpec } from '../src/charts/multivariate.js';
 import { networkGraphSpec } from '../src/charts/network-meta.js';
 import { ordinalProbabilitiesSpec } from '../src/charts/ordinal-regression.js';
+import { qualityControlSpec } from '../src/charts/quality-control.js';
 
 // A stand-in for Observable Plot: each mark records its name, data and options.
 const Plot = new Proxy({}, { get: (_, name) => (data, options) => ({ mark: name, data, options }) });
@@ -105,7 +106,12 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
     labels: { studies: 'studies' },
   });
   const ordinal = ordinalProbabilitiesSpec(Plot, context, { curves: [{ x: 1, prob: 0.5, category: 'low', probLabel: '0.500' }], numeric: true, labels: { x: 'Predictor', y: 'Probability', category: 'Category' } });
-  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm, labbe, lda, ...linearRegression, mds, ...metaAnalysis, ...multivariate, networkMeta, ordinal]) {
+  const qualityControl = [
+    qualityControlSpec(Plot, context, { chartType: 'shewhart', layers: { limits: [{ x: 1, ucl: 2, center: 1, lcl: 0 }], points: [{ x: 1, y: 1, status: 'in', phase: '1', label: 'p1' }] }, labels: { x: 'Observation', y: 'Statistic' } }),
+    qualityControlSpec(Plot, context, { chartType: 'cusum', layers: { boundaries: [{ y: 1 }], sums: [{ x: 1, y: 0.5, side: 'upper', violation: false }] }, labels: { x: 'Observation', y: 'Statistic' } }),
+    qualityControlSpec(Plot, context, { chartType: 'ewma', layers: { smooth: [{ x: 1, ucl: 2, lcl: 0, y: 1 }], center: [{ y: 1 }], points: [{ x: 1, y: 1, phase: '1' }] }, labels: { x: 'Observation', y: 'Statistic' } }),
+  ];
+  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm, labbe, lda, ...linearRegression, mds, ...metaAnalysis, ...multivariate, networkMeta, ordinal, ...qualityControl]) {
     assert.equal(hasFixedColour(spec), false);
     assert.equal(spec.color?.range, undefined, 'the series colours come from the theme');
   }
