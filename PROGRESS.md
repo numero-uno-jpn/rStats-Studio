@@ -3105,3 +3105,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - テスト: 単体 `tests/work-session.test.js` 6 件。E2E `e2e/work-session.spec.js` 6 件 (保存と再読み込み、新しいタブ、再開・名前の変更・削除、自動保存、2 つのタブで「(2)」、離れるときの確認と折りたたんだバーの印、容量不足)
 - 既存の E2E (古い保存場所を前提にしたもの) を Sonnet のサブエージェントが書き直した (`e2e/dashboard.spec.js` だけ。Notebook の中身の確認は `window.__rStatsStudioTest`、再読み込みの前に「このブラウザに保存」、古い保存を使った読み込みはプロジェクトファイルの読み込みに、容量不足は IndexedDB で)。報告: dashboard・settings-dialog・work-session の E2E 129 件すべて通過。手元では `npm test` 388/388、ビルド
 
+## 2026-12-17 — Notebook とデータの変更: 決め事 (相談のみ、未実装)
+
+- `docs/NOTEBOOK_DATA_CHANGES.ja.md` の 8 章の 5 つと、結果の列の扱い (`docs/RESULT_COLUMNS_PLAN.ja.md` §3.4) を、ユーザーがすべて推奨どおりに決めた
+  - 追従するカードは自動で再計算 / 作成時のデータは版ごとに全体を 1 回保存 (上限を超えたら古い版から縮める) / 別のデータでは自動で再計算せず帯で提案 / 再計算できないカードは結果を残し自動で固定しない / 「使える行が足りない」は事前に判定しない / 結果の列は値を残して印を付け、更新は利用者が行う
+- 仕様書の見出しを「仕様 (案)」から「仕様」に。実装の順序は 9 章
+

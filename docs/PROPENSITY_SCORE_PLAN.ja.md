@@ -118,5 +118,5 @@ PSM と同じ画面の作りで、`src/analyses/propensity-weighting/` に作る
 
 - `DEVELOPMENT_PLAN.md`: Phase 4 (よく使う分析の専用ワークフロー)
 - `docs/RESULT_COLUMNS_PLAN.ja.md`: 結果の列 (この計画の前提)
-- `docs/NOTEBOOK_DATA_CHANGES.ja.md`: カードとデータの変更 (8 章が未決)
+- `docs/NOTEBOOK_DATA_CHANGES.ja.md`: カードとデータの変更 (8 章は 2026-12-17 に決定)
 - `docs/ARCHITECTURE.md`: データの定義、サンプルデータと例
