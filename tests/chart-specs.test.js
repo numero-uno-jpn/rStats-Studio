@@ -8,6 +8,7 @@ import { coxphForestSpec } from '../src/charts/coxph-forest.js';
 import { coxphZphSpec } from '../src/charts/coxph-zph.js';
 import { emmInteractionSpec, emmMeansSpec } from '../src/charts/emm.js';
 import { glmCalibrationSpec, glmResidualSpec } from '../src/charts/glm.js';
+import { labbeSpec } from '../src/charts/labbe.js';
 
 // A stand-in for Observable Plot: each mark records its name, data and options.
 const Plot = new Proxy({}, { get: (_, name) => (data, options) => ({ mark: name, data, options }) });
@@ -56,7 +57,13 @@ test('chart specs leave colours to PlotChart (no fixed colours)', () => {
     glmCalibrationSpec(Plot, context, { points: [{ x: 1, y: 1, row: 1 }], smooth: [], reference: [{ x: 0, y: 0 }, { x: 1, y: 1 }], labels: { x: 'Fitted', y: 'Observed', row: 'Row' } }),
     glmResidualSpec(Plot, context, { points: [{ fitted: 1, residual: 0.1, row: 1 }], labels: { x: 'Fitted', y: 'Residual', row: 'Row' } }),
   ];
-  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm]) {
+  const labbe = labbeSpec(Plot, context, {
+    studies: [{ x: 0.2, y: 0.3, size: 5, label: 'Trial 1', xLabel: '0.2', yLabel: '0.3' }],
+    identity: [{ x: 0, y: 0 }, { x: 1, y: 1 }],
+    pooled: [{ x: 0, y: 0.1, group: 'Pooled estimate' }, { x: 1, y: 0.6, group: 'Pooled estimate' }],
+    labels: { x: 'Group 1', y: 'Group 2', pooled: 'Pooled estimate' },
+  });
+  for (const spec of [ba, km, ...diagnostics, ...correspondence, coxphForest, coxphZph, ...emm, ...glm, labbe]) {
     assert.equal(hasFixedColour(spec), false);
     assert.equal(spec.color?.range, undefined, 'the series colours come from the theme');
   }
