@@ -238,18 +238,18 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 
 | 関数 | overload | 列の欄 | アダプター | 状態 |
 |---|---:|---:|---|---|
-| `contrast` | 1 | 0 | model-result-picker |  |
-| `emmConfint` | 1 | 0 | model-result-picker |  |
+| `contrast` | 1 | 0 | model-result-picker | 済 |
+| `emmConfint` | 1 | 0 | model-result-picker | 済 |
 | `emmeans` | 3 | 3 | model-result-picker, record-input | 手本 |
-| `emmprep` | 1 | 0 |  |  |
-| `emmSummary` | 1 | 0 | model-result-picker |  |
-| `emmTest` | 1 | 0 | model-result-picker |  |
-| `emtrends` | 3 | 3 | model-result-picker, record-input |  |
-| `jointTests` | 1 | 1 | model-result-picker, record-input |  |
-| `kenwardRoger` | 1 | 0 | model-result-picker |  |
-| `pairs` | 1 | 0 | model-result-picker |  |
-| `refGrid` | 1 | 1 | model-result-picker, record-input |  |
-| `regrid` | 1 | 0 | model-result-picker |  |
+| `emmprep` | 1 | 0 |  | 済 |
+| `emmSummary` | 1 | 0 | model-result-picker | 済 |
+| `emmTest` | 1 | 0 | model-result-picker | 済 |
+| `emtrends` | 3 | 3 | model-result-picker, record-input | 済 |
+| `jointTests` | 1 | 1 | model-result-picker, record-input | 済 |
+| `kenwardRoger` | 1 | 0 | model-result-picker | 済 |
+| `pairs` | 1 | 0 | model-result-picker | 済 |
+| `refGrid` | 1 | 1 | model-result-picker, record-input | 済 |
+| `regrid` | 1 | 0 | model-result-picker | 済 |
 
 ## mixed (23)
 

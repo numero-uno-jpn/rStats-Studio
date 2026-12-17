@@ -1,0 +1,9 @@
+// rStats.js emmConfint (rstats-ui metadata: emmeans-1.json).
+export default {
+  fn: 'emmConfint',
+  area: 'emmeans',
+  category: 'describe',
+  title: { en: "Confidence intervals for estimated marginal means", ja: "推定周辺平均の信頼区間" },
+  terms: { en: ["estimated marginal means","confidence intervals","marginal means","confidence level","multiple comparisons"], ja: ["推定周辺平均","信頼区間","調整平均","信頼水準","多重比較"] },
+  overloads: [{"id":"sig-01","models":{"grid":["refGrid","emmeans","emtrends","contrast","pairs","regrid"]},"columns":{"options.by":"names","options.sigma":"values"}}],
+};

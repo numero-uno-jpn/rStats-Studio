@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 129 | 7 | 0 | 643 | tests/lmRstudent | tests/lmSummary |
+| 577 | 74 | 0 | 128 | emmeans/regrid | distributions/darcsine |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -712,3 +712,21 @@
   - trimWeights — model-result-picker の sig-01 のみ採用。vector overload は object-editor。
   - weightSummary — weightit/trimWeights の結果を models で指定。
 - 次: emmeans/contrast
+
+
+## 回 44 — emmeans (contrast..regrid)
+
+- コミット: feat: generated bindings emmeans contrast..regrid
+- 済 (11): contrast, emmConfint, emmprep, emmSummary, emmTest, emtrends, jointTests, kenwardRoger, pairs, refGrid, regrid
+- 対象外 (0)
+- 保留 (0)
+- 迷った判断:
+  - contrast、pairs — 推定周辺平均グリッドを受け、グリッドを返す関数を models に指定。by と simple は列名から選択。
+  - emmConfint、emmSummary、emmTest — 推定周辺平均グリッドを models で指定。by は列名、sigma は数値列を選べるようにした。
+  - emmprep — metafor の rma、rmaMv、rmaGlmm の当てはめ結果を受ける。
+  - emtrends — 当てはめ結果または emmprep の結果を受ける 3 overload を採用。specs、by、nuisance は列名で指定し、record/object 入力の任意欄を隠した。
+  - jointTests — 当てはめ結果、emmprep、参照グリッドの各結果を受ける。
+  - kenwardRoger — lmer の当てはめ結果のみを受ける。
+  - refGrid — 当てはめ結果または emmprep の結果を受ける。nuisance は列名で指定し、任意の record/object 入力を隠した。
+  - regrid — 推定周辺平均グリッドを受け、sigma は数値列からも選択可能にした。
+- 次: distributions/darcsine
