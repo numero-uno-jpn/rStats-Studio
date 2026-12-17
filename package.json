@@ -15,7 +15,8 @@
   },
   "dependencies": {
     "@floating-ui/dom": "1.8.0",
-    "@numero-uno-jpn/rstats": "1.44.7",
+    "@numero-uno-jpn/rstats": "1.46.0",
+    "@numero-uno-jpn/rstats-ui": "0.2.0",
     "@observablehq/plot": "0.6.19",
     "jspreadsheet-ce": "5.0.4",
     "jsuites": "5.12.0",

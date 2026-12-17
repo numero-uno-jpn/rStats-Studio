@@ -6,6 +6,7 @@ rStats.js を使ったブラウザ完結型の統計ワークベンチであり�
 ## ブランチと PR (厳守)
 - 作業は `work/vue3-dashboard-foundation` のみ。`main` への変更・push は禁止
 - PR #1 (Draft) は明示的な許可なくマージしない
+- 例外: `work/rstats-ui` は rStats.js 1.46.0 と rstats-ui 0.2.0 を組み込む作業のブランチ (2026-12-17〜。`work/vue3-dashboard-foundation` から切った)。区切りごとに `work/vue3-dashboard-foundation` へマージする。計画は `docs/rstats-ui/PLAN.ja.md`。ChatGPT に頼む作業もこのブランチで行う
 - push はユーザーに確認してから行う。work ブランチへの push は GitHub Pages のプレビューへ自動デプロイされる
 
 ## 製品方針
@@ -19,7 +20,7 @@ rStats.js を使ったブラウザ完結型の統計ワークベンチであり�
 - カタログに載っていることは「検証済みワークフローがある」ことを意味しない。実装状況は正確に表示する
 
 ## 技術スタック
-Vue 3.5 / Vite 8 / Jspreadsheet CE 5.0.4 / jSuites 5.12.0 / @numero-uno-jpn/rstats 1.44.7 / Observable Plot 0.6.19 / Playwright 1.66。ビルド後に静的ファイルとして GitHub Pages (`/rStats-Studio/`) で配信する。
+Vue 3.5 / Vite 8 / Jspreadsheet CE 5.0.4 / jSuites 5.12.0 / @numero-uno-jpn/rstats 1.46.0 / @numero-uno-jpn/rstats-ui 0.2.0 / Observable Plot 0.6.19 / Playwright 1.66。ビルド後に静的ファイルとして GitHub Pages (`/rStats-Studio/`) で配信する。
 
 ## コマンド
 - `npm ci` 依存のインストール (lockfile どおり)
