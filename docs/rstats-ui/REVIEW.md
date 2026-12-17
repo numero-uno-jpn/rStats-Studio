@@ -13,7 +13,7 @@
 | multivariate (対象関数と CHECKS を確認) | 0 / 3 / 0 | multivariate/lda.js |
 | timeseries (CHECKS 対象を確認) | 0 / 0 / 0 | timeseries/holtWinters.js |
 | smoothing (CHECKS 対象を確認) | 0 / 0 / 0 | smoothing/periodicSpline.js |
-| causal (CHECKS 対象を確認) | 0 / 0 / 0 | causal/weightit.js |
+| causal (全 13 関数を確認) | 0 / 1 / 0 | causal/weightSummary.js |
 | emmeans | 手本のみ確認 | emmeans/emmeans.js |
 | distributions | 未確認 | — |
 
@@ -37,6 +37,8 @@
 | 13 | regression/glmnetPredict.js | 中 | 形 | `regression-1.json` の glmnetPredict は scalar fit の予測、multinomial fit の class 予測 (sig-02)、multinomial fit の数値予測 (sig-03) を持つ。binding は sig-01 と sig-03 のみで、sig-03 の options (s、type 等) を hidden にしているため、class 予測と予測スケール/ペナルティ値の選択肢が欠ける。 | sig-02 を追加し、sig-03 の options を表示する。 |
 | 14 | multivariate/cmdscale.js, multivariate/isoMDS.js, multivariate/sammon.js | 中 | モデル | `multivariate-1.json` の各 sig-01 の `input` は `DistResult` または正方非類似度行列を受ける union-input。現在は `columns.input: 'matrix'` のみで、`dist` / `asDist` が返す DistResult を選ぶ `models` がない。通常のデータ行列は一般に長方であり、距離計算の結果を後続の MDS に渡す自然な経路が欠ける。 | 各 binding に `models: { input: ['dist', 'asDist'] }` を追加し、既存の matrix 形式も残す。 |
 | 15 | multivariate/lda.js | 中 | 形 | `multivariate-1.json` の lda sig-03 は `options` が optional の `composite-input` で、help は prior probabilities、tolerance、leave-one-out CV を含むと説明する。binding は `hidden: ['options']` として全体を隠しており、利用者が事前確率・許容誤差を設定できず、さらに formula/data を受ける CV overload sig-04 も表示していない。CHATGPT_BULK の unsupported widget 一覧に composite-input は含まれず、迷ったら隠さない原則にも反する。 | sig-03 の options を隠さず表示し、同じ formula/data 形式の CV overload sig-04 も追加する。 |
+
+| 16 | causal/moderatedMediation.js | 中 | 列 | `causal-1.json` の moderatedMediation sig-01 の `options.treat` と `options.mediator` は、それぞれ両モデル内の処置変数名・媒介変数名を指定する必須 text-input。binding は `options.moderator` のみ `'name'` で列名に結び付け、treat/mediator は未マッピングのため、利用者が変数名を手入力する必要があり、他の同型の関数 (mediate) とも不統一。 | `columns['options.treat'] = 'name'` と `columns['options.mediator'] = 'name'` を追加する。 |
 
 ## CHECKS.md の実行検査 62 件と静的パス検査
 
@@ -185,6 +187,7 @@
 - CHECKS の 62 件は分類済み。今回 `paretoChart` と `nls` をバインディングの誤りに修正した。残りの分類も根拠を再確認する。
 - tests の全バインディングの残りを FUNCTION 表の順に確認し、列・式・models・hidden・overload を照合する。
 - regression の残りを確認し、glmnet/glmnetPredict の options と overload 欠落を重点確認する。
+- causal は全 13 関数を確認済み。moderatedMediation の列名マッピング指摘を記録した。
 - multivariate の models/hidden の指摘を追加確認する。
 - 続いて descriptive、regression、mixed、multivariate、timeseries、smoothing、causal、emmeans、distributions の順に 1〜6 を完了する。
 - 対象外 77 件のうち 9 件を戻す候補として特定。残る 68 件の理由を再確認し、N3 の metaSubgroup と cor/cov の widget 制約が最新 metadata と一致するか確認する。
