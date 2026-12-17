@@ -354,3 +354,20 @@
   - vcovCL、vcovHC — lm/glm の当てはめ結果を models で指定。
   - wpCorrelation、wpRmanova および標本サイズ関数 — 設計パラメータ入力なので列マッピングしない。
 - tests 領域の次: descriptive/addmargins
+
+
+## 回 21 — descriptive (addmargins..ewmaSmooth)
+
+- コミット: feat: generated bindings descriptive addmargins..ewmaSmooth
+- 済 (15): boxplotStats, bwNrd, bwNrd0, cummax, cummin, cumprod, cumsum, cusum, cut, cv, density, diff, ecdf, ewma, ewmaSmooth
+- 対象外 (5):
+  - addmargins — N2: 必須の table が object-editor。
+  - aggregate — N2: 必須の fun が object-editor。別 overload も by が record-input、fun が object-editor。
+  - completeCases — N1: args は複数の vector/data-frame 引数の配列で、Studio の列選択から同じ形を作れない。
+  - cor、cov — N2: 必須欄が data-vector-or-matrix-input。
+- 保留 (0)
+- 迷った判断:
+  - cusum、ewma — 個別観測値を受ける形で data と newdata を列から選択。群ごとの行列形式にはしない。
+  - density — 観測値と任意の重みを列から選択。
+  - ewmaSmooth — 時点と測定値をそれぞれ列から選択。
+- 次: descriptive/findInterval

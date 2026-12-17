@@ -29,26 +29,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 
 | 関数 | overload | 列の欄 | アダプター | 状態 |
 |---|---:|---:|---|---|
-| `addmargins` | 1 | 0 |  |  |
-| `aggregate` | 2 | 0 | data-frame-picker, record-input |  |
-| `boxplotStats` | 1 | 1 |  |  |
-| `bwNrd` | 1 | 1 |  |  |
-| `bwNrd0` | 1 | 1 |  |  |
-| `completeCases` | 1 | 1 |  |  |
-| `cor` | 2 | 0 | data-vector-or-matrix-input |  |
-| `cov` | 2 | 0 | data-vector-or-matrix-input |  |
-| `cummax` | 1 | 1 |  |  |
-| `cummin` | 1 | 1 |  |  |
-| `cumprod` | 1 | 1 |  |  |
-| `cumsum` | 1 | 1 |  |  |
-| `cusum` | 1 | 0 |  |  |
-| `cut` | 1 | 1 |  |  |
-| `cv` | 1 | 1 |  |  |
-| `density` | 1 | 2 |  |  |
-| `diff` | 1 | 1 |  |  |
-| `ecdf` | 1 | 1 |  |  |
-| `ewma` | 1 | 0 |  |  |
-| `ewmaSmooth` | 1 | 2 |  |  |
+| `addmargins` | 1 | 0 |  | 対象外 |
+| `aggregate` | 2 | 0 | data-frame-picker, record-input | 対象外 |
+| `boxplotStats` | 1 | 1 |  | 済 |
+| `bwNrd` | 1 | 1 |  | 済 |
+| `bwNrd0` | 1 | 1 |  | 済 |
+| `completeCases` | 1 | 1 |  | 対象外 |
+| `cor` | 2 | 0 | data-vector-or-matrix-input | 対象外 |
+| `cov` | 2 | 0 | data-vector-or-matrix-input | 対象外 |
+| `cummax` | 1 | 1 |  | 済 |
+| `cummin` | 1 | 1 |  | 済 |
+| `cumprod` | 1 | 1 |  | 済 |
+| `cumsum` | 1 | 1 |  | 済 |
+| `cusum` | 1 | 0 |  | 済 |
+| `cut` | 1 | 1 |  | 済 |
+| `cv` | 1 | 1 |  | 済 |
+| `density` | 1 | 2 |  | 済 |
+| `diff` | 1 | 1 |  | 済 |
+| `ecdf` | 1 | 1 |  | 済 |
+| `ewma` | 1 | 0 |  | 済 |
+| `ewmaSmooth` | 1 | 2 |  | 済 |
 | `findInterval` | 1 | 2 |  |  |
 | `fivenum` | 1 | 1 |  |  |
 | `fromRows` | 1 | 2 |  |  |
