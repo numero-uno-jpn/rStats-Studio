@@ -55,6 +55,8 @@
 
 | 24 | tests/free1way.js | 中 | 形 | `tests-2.json` の free1way sig-01 は `options.mu` (帰無仮説の群別シフト) と `options.MPL_Jeffreys` (Jeffreys 事前分布による罰則) を optional union-input として提供。binding は両方を hidden にしているが、どちらも関数やネストした object ではなく、数値/配列または boolean/数値の単純な値で、CHATGPT_BULK の unsupported widget 一覧にも generic union-input は含まれない。特に MPL_Jeffreys を選べないのは推定法の選択肢を失う。 | 両項目を hidden から外し、union-input の自由入力として表示する。 |
 
+| 20 | tests/gTest.js | 中 | 形 | `tests-2.json` の gTest sig-01 の `x` は度数ベクトルまたは行列形式の分割表を受ける union-input。binding は `columns.x: 'values'` のみで、ベクトルの適合度検定には使えるが、行列の分割表による独立性検定を列データから構成する経路がない。 | ベクトル形式と行列形式を別 overload として提示し、行列形式には `columns.x: 'matrix'` を設定する。 |
+
 ## CHECKS.md の実行検査 62 件と静的パス検査
 
 | 関数 | 判断 | 理由 |
