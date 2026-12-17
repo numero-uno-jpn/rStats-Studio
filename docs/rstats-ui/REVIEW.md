@@ -10,7 +10,7 @@
 | descriptive (CHECKS 対象を確認) | 3 / 1 / 0 | descriptive/paretoChart.js |
 | regression (CHECKS 対象を確認) | 3 / 0 / 0 | regression/nls.js |
 | mixed (CHECKS 対象を確認) | 0 / 0 / 0 | mixed/glmer.js |
-| multivariate (CHECKS 対象を確認) | 0 / 0 / 0 | multivariate/sammon.js |
+| multivariate (対象関数と CHECKS を確認) | 0 / 2 / 0 | multivariate/silhouette.js |
 | timeseries (CHECKS 対象を確認) | 0 / 0 / 0 | timeseries/holtWinters.js |
 | smoothing (CHECKS 対象を確認) | 0 / 0 / 0 | smoothing/periodicSpline.js |
 | causal (CHECKS 対象を確認) | 0 / 0 / 0 | causal/weightit.js |
@@ -32,6 +32,9 @@
 | 9 | regression/loglm.js | 高 | 形 | `regression-1.json` の loglm は `data` に named contingency table / nested table / DataFrame を受け、formula の group term は表の次元名または DataFrame のカテゴリ列を指す。一方、binding は `columns.data: 'matrix'` で数値列から行観測×列変数の行列を作る一方、formula は group-role のカテゴリ列名 (CHECKS では g2) を参照するため、渡された行列の次元名と式の変数が一致せず「g2 is not a dimension of the table」になる。DataFrame ルートを利用する場合と table ルートを利用する場合の表現が混在している。 | DataFrame 形式を選べる経路に統一し、formula の group 列と同じ DataFrame を渡すか、table 形式なら式を次元名/番号で組み立てる別 overload を用意する。 |
 | 10 | descriptive/paretoChart.js | 高 | 列 | `descriptive-1.json` の `paretoChart` sig-01 は `names?: readonly string[]` (カテゴリ名) を受ける。binding の `columns.names: 'values'` は選択列の値配列を渡すため、文字列配列の型要件と一致せず、CHECKS の `readonly string[]` 型エラーを直接説明する。`data` の頻度列は `'values'` でよいが、`names` は列名配列を渡す必要がある。 | `columns.names` を `'names'` に変更する。 |
 | 11 | regression/nls.js | 高 | 式 | `regression-1.json` の `nls` sig-01 は `formula` の help が「response and nonlinear mean expression」と明記し、説明も非線形最小二乗回帰。binding の `{response} ~ {predictors}` は説明変数列名を加算する通常の線形式を生成するため、非線形平均式やパラメータを含まず、CHECKS の「no free parameters were found in the formula」と整合する。 | 非線形式を直接記述できる式入力にする。通常の列選択 template では非線形項を表現できないため、template を外して利用者が式を記述できる形を検討する。 |
+
+| 10 | multivariate/cmdscale.js, multivariate/isoMDS.js, multivariate/sammon.js | 中 | モデル | `multivariate-1.json` の各 sig-01 の `input` は `DistResult` または正方非類似度行列を受ける union-input。現在は `columns.input: 'matrix'` のみで、`dist` / `asDist` が返す DistResult を選ぶ `models` がない。通常のデータ行列は一般に長方であり、距離計算の結果を後続の MDS に渡す自然な経路が欠ける。 | 各 binding に `models: { input: ['dist', 'asDist'] }` を追加し、既存の matrix 形式も残す。 |
+| 11 | multivariate/lda.js | 中 | 形 | `multivariate-1.json` の lda sig-03 は `options` が optional の `composite-input` で、help は prior probabilities、tolerance、leave-one-out CV を含むと説明する。binding は `hidden: ['options']` として全体を隠しており、利用者が事前確率・許容誤差を設定できず、さらに formula/data を受ける CV overload sig-04 も表示していない。CHATGPT_BULK の unsupported widget 一覧に composite-input は含まれず、迷ったら隠さない原則にも反する。 | sig-03 の options を隠さず表示し、同じ formula/data 形式の CV overload sig-04 も追加する。 |
 
 ## CHECKS.md の 62 件の分類
 
