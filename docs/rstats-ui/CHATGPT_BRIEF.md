@@ -35,18 +35,18 @@ rStats Studio (Vue 3 の統計アプリ) は、rStats.js の関数の設定画�
 | `src/generated/bindings/tests/lm.js` | 当てはめ結果を作る関数 (`fits: true`) |
 | `src/generated/bindings/emmeans/emmeans.js` | 当てはめ結果を選ぶ欄 (`models`)、列の名前を選ぶ欄 (`names`) |
 
-## 調べるもの: rstats-ui のメタデータ
+## 調べるもの: rstats-ui のメタデータ (リポジトリ内の要約)
 
-npm で公開されているファイルを読みます (リポジトリには入っていません)。`https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.2.0/metadata/index.json` と、同じ場所の `<file>` (例: `.../metadata/tests.json`)。版は 0.2.0 に固定です。
+`docs/rstats-ui/metadata/` にあります (rstats-ui 0.2.0 のメタデータから、分析の関数とバインディングに要る項目だけを Claude が抜き出したもの)。外の URL (jsDelivr など) は読めないことがあるので使いません。
 
-- `index.json` の `functions[]`: 関数ごとに `name`、`file` (どのメタデータのファイルにあるか)、`uiRole`、`overloads` (ID の一覧)
-- `<file>` (例: `tests.json`) の `functions[]`: 関数ごとに `description`、`overloads[]`
+- `docs/rstats-ui/metadata/README.md`: 分野ごとに、どの関数がどのファイル (`tests-1.json` など) にあるかの目次
+- 各ファイルの `functions[]`: 関数ごとに `name`、`description`、`overloads[]`
   - `overloads[].id` (`sig-01` など)、`signature` (TypeScript の宣言)
   - `overloads[].controls[]`: 欄ごとに `path` (`x`、`formula`、`options.weights` など)、`widget`、`label`、`help`、`required`、`semanticRole`、`acceptedScales`
   - `overloads[].columnRoles` (式の形だけ): 式のどこにどの役割の列が来るか (`role`: response、group、time、event、predictor など)
-  - `overloads[].contractArguments` の `options` の `levels`: 2 値・順序の指定 (Studio が自動で扱うので、バインディングには書かない)
+- `options.levels` (2 値・順序の指定) は Studio が自動で扱うので、バインディングには書かない
 
-`area` (バインディングの欄) は、`index.json` の `file` から `.json` を除いた名前です (`lm` は `tests.json` にあるので `area: 'tests'`)。フォルダーも同じ名前にします。
+`area` (バインディングの欄) は分野の名前 (目次の見出し、ファイルの `area`) です。ファイルの番号は付けません (`tests-3.json` にある関数でも `area: 'tests'`)。フォルダーも同じ名前にします。
 
 ## バインディングの書き方
 

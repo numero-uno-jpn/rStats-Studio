@@ -27,3 +27,8 @@
 - 条件: 3 (メタデータが読めない)
 - 詳しく: 指定された `https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats-ui@0.2.0/metadata/index.json` を取得できなかった。Web からの URL 取得も失敗し、利用可能な GitHub 取得手段では jsDelivr のホストを読めない。指定版の `index.json` と各分野の JSON を確認できないため、関数の順序・overload・controls を推測して実装することはしない。
 - 再開の位置: tests/add1
+
+## Claude の対応 (止まった後)
+
+- メタデータの要約をリポジトリに入れた: `docs/rstats-ui/metadata/` (目次は `README.md`、分野ごとに 120〜160 KB のファイル)。決まり (`CHATGPT_BRIEF.md`・`CHATGPT_BULK.md`) の読み先をここに直した。外の URL は使わない
+- 再開の位置は変わらず tests/add1

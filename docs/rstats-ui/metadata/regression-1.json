@@ -1,0 +1,4717 @@
+{
+ "source": "rstats-ui 0.2.0 metadata/regression.json (uiRole: analysis)",
+ "area": "regression",
+ "functions": [
+  {
+   "name": "alias",
+   "description": "The aliasing of a linear model: the coefficients that are exact linear combinations of others (Complete) and, optionally, the correlations of the estimates (Partial). Equivalent to R's `alias()`. R prints Complete as fractions; these are the numbers.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmFormulaResult, options?: { complete?: boolean; partial?: boolean; }): AliasResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Fitted linear model whose coefficient aliasing is examined."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Set `complete` and `partial` to request exact dependencies and estimate correlations."
+      },
+      {
+       "path": "options.complete",
+       "widget": "checkbox",
+       "label": "Complete aliasing",
+       "help": ""
+      },
+      {
+       "path": "options.partial",
+       "widget": "checkbox",
+       "label": "Estimate correlations",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "betareg",
+   "description": "Beta regression for rates and proportions in (0, 1): the mean linked to a linear predictor, the precision phi constant (`y ~ x`) or linked to its own regressors (`y ~ x | z`), fitted by maximum likelihood, or bias-corrected or bias-reduced (Kosmidis and Firth 2010). Equivalent to R's...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options?: BetaregOptions): BetaregResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "Formula with a response in (0, 1); optionally `response ~ mean predictors | precision predictors` to model precision."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "Data frame containing the response and predictor columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `BetaregOptions`."
+      },
+      {
+       "path": "options.link",
+       "widget": "select",
+       "label": "Mean link",
+       "help": "Link of the mean (default `\"logit\"`)."
+      },
+      {
+       "path": "options.linkPhi",
+       "widget": "select",
+       "label": "Precision link",
+       "help": "Link of the precision phi (default `\"identity\"` for `y ~ x`, `\"log\"` for `y ~ x | z`)."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Estimator type",
+       "help": "Estimator: `\"ML\"` (default), `\"BC\"` (bias-corrected) or `\"BR\"` (bias-reduced), as Kosmidis and Firth (2010)."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Case weights",
+       "help": "Case weights, one per row of `data` (non-negative), or the name of a column of `data`.",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.contrasts",
+       "widget": "record-input",
+       "label": "Factor contrasts",
+       "help": "A contrast per factor of the formula (default treatment contrasts)."
+      },
+      {
+       "path": "options.maxit",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "R's limit on the iterations of its optimiser (BFGS, default 5000), which R follows by up to 200 Fisher scoring\niterations (its `fsmaxit`), so that a small `maxit` does not stop the fit short of the maximum. rStats.js has no\nBFGS phase: it runs up to `maxit` Fisher scoring iterations and then up to 200 more, for ML and BR alike. Any finite\nnumber is taken (below 1, or its fraction: no iteration of the first phase), as by R. A fit that has not converged\nat the end warns \"the Fisher scoring did not converge\"."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing value handling",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "betaregConfint",
+   "description": "Wald confidence intervals of all coefficients of a `betareg` fit. Equivalent to R's `confint()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: BetaregResult, options?: BetaregConfintOptions): BetaregConfintResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `betareg`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `BetaregConfintOptions`; `level` is the confidence level."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level (default 0.95)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "betaregPredict",
+   "description": "Predictions of a `betareg` fit: means, linear predictors, precisions, variances, or the density, distribution function or quantiles of the fitted beta distributions. Equivalent to `betareg::predict.betareg()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: BetaregResult, options?: BetaregPredictOptions): number[] | number[][]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `betareg`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `BetaregPredictOptions`; may include `newdata`, prediction `type`, and evaluation points `at`."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "data-frame-picker",
+       "label": "New data",
+       "help": "New data (default: the rows of the fit)."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Prediction type",
+       "help": "`\"response\"` (the mean, default), `\"link\"`, `\"precision\"`, `\"variance\"`, `\"parameters\"` (rows of [mu, phi]),\n`\"density\"`, `\"probability\"` or `\"quantile\"` (at `at`)."
+      },
+      {
+       "path": "options.at",
+       "widget": "union-input",
+       "label": "Evaluation points",
+       "help": "Where `\"density\"`, `\"probability\"` and `\"quantile\"` are evaluated (default 0.5)."
+      },
+      {
+       "path": "options.elementwise",
+       "widget": "checkbox",
+       "label": "Elementwise evaluation",
+       "help": "One value of `at` per row (a vector) or every value at every row (a matrix of rows x at). Default: per row when\n`at` has as many values as there are rows, else the matrix (as R)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "betaregResiduals",
+   "description": "Residuals of a `betareg` fit (Espinheira, Ferrari and Cribari-Neto 2008; quantile residuals of Dunn and Smyth 1996). Every type but `\"response\"` is multiplied by the square root of the case weight, as R. Equivalent to `betareg::residuals.betareg()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: BetaregResult, options?: BetaregResidualsOptions): number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `betareg`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `BetaregResidualsOptions`; selects the residual definition."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Residual type",
+       "help": "`\"quantile\"` (default), `\"deviance\"`, `\"pearson\"`, `\"response\"`, `\"weighted\"`, `\"sweighted\"` or `\"sweighted2\"`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "betaregSummary",
+   "description": "Summary of a `betareg` fit: Wald tests of the mean and precision coefficients. Equivalent to `betareg::summary.betareg()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: BetaregResult): BetaregSummaryResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Beta regression fit",
+       "help": "Result returned by `betareg`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "btAbilities",
+   "description": "The abilities of the players of a Bradley-Terry model. They are the estimated abilities with the reference at 0, or, for abilities modelled by player covariates, `x_j' beta` (without the random effects) with standard errors from the covariance of beta; contest-level variables are taken as 0.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: BtmResult): BtAbilitiesResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Bradley–Terry model result returned by the fitting function."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "btm",
+   "description": "A Bradley-Terry model for paired comparisons: the probability that player1 beats player2 is `link^-1(lambda_1 - lambda_2)`. With `\"~ ..\"` each player has an ability (the reference's is 0) and the model is the binomial glm without intercept on the +1 / -1 design of the two players; contest-level...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(contests: DataFrame, options: BtmOptions): BtmResult",
+     "controls": [
+      {
+       "path": "contests",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Contests",
+       "help": "one row per contest, or per pair with the numbers of wins"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.outcome",
+       "widget": "union-input",
+       "required": true,
+       "label": "Outcome",
+       "help": "The outcome: two columns of wins (`[win1, win2]`, as `cbind(win1, win2)`) or one column, 1 when player1 won."
+      },
+      {
+       "path": "options.player1",
+       "widget": "text-input",
+       "required": true,
+       "label": "First player",
+       "help": "The column of the first player of each contest."
+      },
+      {
+       "path": "options.player2",
+       "widget": "text-input",
+       "required": true,
+       "label": "Second player",
+       "help": "The column of the second player."
+      },
+      {
+       "path": "options.formula",
+       "widget": "text-input",
+       "label": "Ability model",
+       "help": "The model of the abilities, without a response: `\"~ ..\"` (default, one ability per player), `\"~ .. + home\"` (with\na contest-level variable from `contestCovariates`), or player covariates indexed by the player with random player\neffects, `\"~ x[..] + z[..] + (1 | ..)\"` (fitted by PQL; the covariates in `predictors`).",
+       "semanticRole": "covariate",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "options.predictors",
+       "widget": "data-frame-picker",
+       "label": "Player covariates",
+       "help": "Player covariates: one row per player, in the order of `levels`.",
+       "semanticRole": "covariate",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "options.levels",
+       "widget": "array-input",
+       "label": "Player order",
+       "help": "The players in order (default: the sorted distinct players of both columns)."
+      },
+      {
+       "path": "options.contestCovariates",
+       "widget": "record-input",
+       "label": "Contest covariates",
+       "help": "Contest-level variables specific to each player: name -> [column for player1, column for player2]."
+      },
+      {
+       "path": "options.refcat",
+       "widget": "text-input",
+       "label": "Reference player",
+       "help": "The reference player, whose ability is 0 (default the first level)."
+      },
+      {
+       "path": "options.link",
+       "widget": "select",
+       "label": "Link function",
+       "help": "The link (default `\"logit\"`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clm",
+   "description": "Fit a cumulative link model: the proportional odds model and its extensions with the links logit, probit, cloglog, loglog and cauchit, structured thresholds, nominal effects (partial proportional odds) and scale effects. Equivalent to R's `ordinal::clm()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options?: ClmOptions): ClmResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "ordinal"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "A formula such as `\"rating ~ temp + contact\"`; the response a factor (its levels in order)."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "The data frame: an object of columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "The scale and nominal formulas, link, threshold structure, weights, start, contrasts and levels."
+      },
+      {
+       "path": "options.scale",
+       "widget": "text-input",
+       "label": "Scale formula",
+       "help": "The scale model, a one-sided formula such as `\"~ temp\"` (an `offset()` allowed): σ_i = exp(z_iᵀζ)."
+      },
+      {
+       "path": "options.nominal",
+       "widget": "text-input",
+       "label": "Nominal effects formula",
+       "help": "The nominal effects, a one-sided formula such as `\"~ contact\"`: thresholds that depend on these variables (partial proportional odds)."
+      },
+      {
+       "path": "options.link",
+       "widget": "select",
+       "label": "Link function",
+       "help": "The link. Default `\"logit\"` (the proportional odds model)."
+      },
+      {
+       "path": "options.threshold",
+       "widget": "select",
+       "label": "Threshold structure",
+       "help": "The structure of the thresholds. Default `\"flexible\"`."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Case weights",
+       "help": "Non-negative case weights, or the name of a data column.",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.start",
+       "widget": "numeric-vector-input",
+       "label": "Starting values",
+       "help": "Starting values c(alpha, beta, zeta), the aliased coefficients left out (R's order)."
+      },
+      {
+       "path": "options.contrasts",
+       "widget": "record-input",
+       "label": "Contrasts",
+       "help": "Contrasts for factors (all three formulas)."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Level order",
+       "help": "Explicit level orders (the response's too: the order of its categories)."
+      },
+      {
+       "path": "options.maxIter",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "Maximum Newton iterations, counted as R's `clm.control(maxIter)` (experiments/check134-final-clm.R). Default 199\n(the same fit as before 1.34.0); 0 evaluates the model at `start` without a step (R takes one Newton step). A fit\nstopped by it with max|gradient| above 1e-6 has R's code -1 and warning. A negative or fractional value is an error."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing value action",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clmAnova",
+   "description": "Analysis of deviance for cumulative link models: with one fit, the Type I, II or III table of Wald χ² tests of the location terms (SAS definitions, as lmerTest); with several fits (clm or clmm), likelihood-ratio tests sorted by the number of parameters. Equivalent to R's `ordinal::anova.clm()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: ClmResult, ...rest: (OrdinalLikelihoodFit | ClmAnovaOptions)[]): ClmAnovaResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fit returned by `clm`."
+      },
+      {
+       "path": "rest",
+       "widget": "array-input",
+       "required": true,
+       "label": "Additional fits or options",
+       "help": "More fits (likelihood-ratio tests), or the options of the one-fit table."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clmConfint",
+   "description": "Confidence intervals of a cumulative link model: profile likelihood (the exact limits of the signed root of the likelihood-ratio statistic, for the location and scale coefficients) or Wald. Equivalent to R's `ordinal::confint.clm()`. R interpolates a spline through about 8 profile steps (off by...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: ClmResult, options?: ClmConfintOptions): ClmConfintResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fit returned by `clm`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "The method, level and coefficients."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Interval method",
+       "help": "`\"profile\"` (default: the location and scale coefficients) or `\"wald\"` (all)."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level. Default 0.95."
+      },
+      {
+       "path": "options.parm",
+       "widget": "union-input",
+       "label": "Coefficients",
+       "help": "Coefficient names or 1-based positions among those of the method; omitted for all."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clmNominalTest",
+   "description": "Likelihood-ratio tests of the proportional odds assumption: each term of the location formula moved to the nominal part (and each term of the scale part copied to it), one at a time. Equivalent to R's `ordinal::nominal_test()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: ClmResult, options?: ClmTestOptions): ClmTestResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fit returned by `clm`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "The terms to test."
+      },
+      {
+       "path": "options.scope",
+       "widget": "array-input",
+       "label": "Terms to test",
+       "help": "The terms to test (labels of the location formula's terms); omitted for all."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clmPredict",
+   "description": "Predict from a cumulative link model: category probabilities, classes, cumulative probabilities or linear predictors, with standard errors (delta method) and confidence intervals. Equivalent to R's `ordinal::predict.clm()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: ClmResult, options?: ClmPredictOptions): ClmPredictResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fit returned by `clm`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "New data, the type, standard errors, intervals and level."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "data-frame-picker",
+       "label": "New data",
+       "help": "New data; omitted for the fitted rows. With the response in it, the predictions are for its categories."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Prediction type",
+       "help": "`\"prob\"` (default), `\"class\"`, `\"cum.prob\"` or `\"linear.predictor\"`."
+      },
+      {
+       "path": "options.seFit",
+       "widget": "checkbox",
+       "label": "Standard errors",
+       "help": "Standard errors (delta method). Default false."
+      },
+      {
+       "path": "options.interval",
+       "widget": "checkbox",
+       "label": "Confidence intervals",
+       "help": "Confidence intervals. Default false."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level. Default 0.95."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clmScaleTest",
+   "description": "Likelihood-ratio tests of scale effects: each term of the location formula added to the scale part, one at a time. Equivalent to R's `ordinal::scale_test()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: ClmResult, options?: ClmTestOptions): ClmTestResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fit returned by `clm`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "The terms to test."
+      },
+      {
+       "path": "options.scope",
+       "widget": "array-input",
+       "label": "Terms to test",
+       "help": "The terms to test (labels of the location formula's terms); omitted for all."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clmSummary",
+   "description": "Summary of a cumulative link model: estimates, standard errors (observed information), Wald z statistics and p-values (R's `coef(summary(fit))`). Equivalent to R's `ordinal::summary.clm()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: ClmResult): ClmSummaryResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fit returned by `clm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clmVcov",
+   "description": "Covariance of the estimated coefficients (the inverse of the observed information). Equivalent to R's `ordinal::vcov.clm()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: ClmResult): ClmVcovResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fit returned by `clm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "countsToBinomial",
+   "description": "The wins of each pair of players from a table of wins. The rows of the table are the winners, the columns the losers. One row per pair i < j (in the order of the levels) that met at least once.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(table: readonly (readonly number[])[], levels: readonly string[]): CountsToBinomialResult",
+     "controls": [
+      {
+       "path": "table",
+       "widget": "array-input",
+       "required": true,
+       "label": "Pairwise win counts",
+       "help": "Pairwise outcome-count table."
+      },
+      {
+       "path": "levels",
+       "widget": "array-input",
+       "required": true,
+       "label": "Levels",
+       "help": "Ordered item or team labels corresponding to the rows and columns of `table`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cvGlmnet",
+   "description": "Cross-validate a penalized generalized linear model. Equivalent to R's `cv.glmnet()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly (readonly number[])[], y: readonly number[], options: CvGlmnetOptions): CvGlmnetResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Predictor matrix",
+       "help": ""
+      },
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Response",
+       "help": ""
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.foldid",
+       "widget": "array-input",
+       "required": true,
+       "label": "Fold assignment",
+       "help": "Fixed fold assignment for deterministic cross-validation."
+      },
+      {
+       "path": "options.typeMeasure",
+       "widget": "select",
+       "label": "Performance measure",
+       "help": "Loss or performance measure evaluated on held-out folds. One the family has not is replaced, with R's warning:\n\"class\" and \"auc\" by \"mse\" for gaussian and by \"deviance\" for poisson, \"auc\" by \"deviance\" for multinomial. The\nmultinomial \"mse\" and \"mae\" are summed over the classes, as R; the binomial ones likewise over the two classes\n(twice the response's)."
+      },
+      {
+       "path": "options.grouped",
+       "widget": "checkbox",
+       "label": "Summarize by fold",
+       "help": "Whether fold-level scores are summarized before the cross-validation mean and standard error."
+      },
+      {
+       "path": "options.keep",
+       "widget": "checkbox",
+       "label": "Keep predictions",
+       "help": "Whether held-out predictions are retained."
+      },
+      {
+       "path": "options.family",
+       "widget": "select",
+       "label": "Response family",
+       "help": "Response distribution used for the penalized fit."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Class order",
+       "help": "The values of `y` in order, as R's `glmnet(x, factor(y, levels = ...))` (values matched by their text, so `1` and\n`\"1\"` are one value; the empty string is missing, an error as any missing `y`): binomial `{ y: [<0 value>, <1\nvalue>] }` (exactly two), multinomial `{ y: [...] }` the order of the classes (that of `classes`, the\ncoefficients and the predictions). Any value not listed is an error. Without it, the classes are sorted (numbers\nin numeric order)."
+      },
+      {
+       "path": "options.typeMultinomial",
+       "widget": "select",
+       "label": "Multinomial penalty",
+       "help": "Penalty structure used for a multinomial fit."
+      },
+      {
+       "path": "options.alpha",
+       "widget": "number-input",
+       "label": "Elastic-net mixing",
+       "help": "Elastic-net mixing parameter between ridge and lasso penalties."
+      },
+      {
+       "path": "options.lambda",
+       "widget": "array-input",
+       "label": "Penalty values",
+       "help": "Penalty values defining the fitted regularization path (fitted in decreasing order, as R sorts them)."
+      },
+      {
+       "path": "options.nlambda",
+       "widget": "number-input",
+       "label": "Number of lambdas",
+       "help": "Requested number of penalty values in the automatic path."
+      },
+      {
+       "path": "options.lambdaMinRatio",
+       "widget": "number-input",
+       "label": "Lambda min ratio",
+       "help": "Ratio of the final to initial penalty in the automatic path."
+      },
+      {
+       "path": "options.standardize",
+       "widget": "checkbox",
+       "label": "Standardize predictors",
+       "help": "Whether predictor columns are standardized before fitting: each divided by its weighted standard deviation about\nits weighted mean, also without an intercept (where the columns are not centered), as R."
+      },
+      {
+       "path": "options.intercept",
+       "widget": "checkbox",
+       "label": "Include intercept",
+       "help": "Whether an unpenalized intercept is included."
+      },
+      {
+       "path": "options.weights",
+       "widget": "array-input",
+       "label": "Observation weights",
+       "help": "Nonnegative prior observation weights."
+      },
+      {
+       "path": "options.offset",
+       "widget": "array-input",
+       "label": "Offset",
+       "help": "Known contribution to the linear predictor."
+      },
+      {
+       "path": "options.penaltyFactor",
+       "widget": "array-input",
+       "label": "Penalty factors",
+       "help": "Nonnegative coefficient-specific penalty multipliers (`Infinity` excludes the variable: its coefficient is 0, as R)."
+      },
+      {
+       "path": "options.lowerLimits",
+       "widget": "union-input",
+       "label": "Lower limits",
+       "help": "Lower bounds imposed on coefficient values (each at most 0: R's error \"Lower limits should be non-positive\")."
+      },
+      {
+       "path": "options.upperLimits",
+       "widget": "union-input",
+       "label": "Upper limits",
+       "help": "Upper bounds imposed on coefficient values (each at least 0: R's error \"Upper limits should be non-negative\")."
+      },
+      {
+       "path": "options.dfmax",
+       "widget": "number-input",
+       "label": "Max active coefficients",
+       "help": "Maximum number of active coefficients: an automatic path (no `lambda` given) ends after the first lambda, from the\n5th on (as R's mnlam), with more nonzero coefficients; a path of given lambdas is not ended by it (as R)."
+      },
+      {
+       "path": "options.pmax",
+       "widget": "number-input",
+       "label": "Max ever-active coefficients",
+       "help": "Maximum number of ever-active coefficients: the path ends before the lambda where more coefficients have been\nnonzero, with R's warning (\"... exceeds pmax=... at ...th lambda value; solutions for larger lambdas returned\"); an\nerror when that is the first lambda (R returns an empty model)."
+      },
+      {
+       "path": "options.fdev",
+       "widget": "number-input",
+       "label": "Min fractional deviance change",
+       "help": "Minimum fractional deviance improvement used for path stopping (from the 5th lambda on, as R's mnlam)."
+      },
+      {
+       "path": "options.devmax",
+       "widget": "number-input",
+       "label": "Max deviance explained",
+       "help": "Maximum fraction of null deviance explained before path stopping (from the 5th lambda on, as R's mnlam)."
+      },
+      {
+       "path": "options.maxit",
+       "widget": "number-input",
+       "label": "Max iterations",
+       "help": "Maximum number of coordinate-descent passes over the data per penalty value (default 100000; R's glmnet counts\nthem over the whole path)."
+      },
+      {
+       "path": "options.thresh",
+       "widget": "number-input",
+       "label": "Convergence tolerance",
+       "help": "Convergence tolerance for the penalized optimization."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(x: readonly (readonly number[])[], y: readonly (string | number | boolean | null)[], options: CvGlmnetOptions & { family: \"binomial\" | \"multinomial\"; }): CvGlmnetResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Predictor matrix",
+       "help": ""
+      },
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Response",
+       "help": ""
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "required": true,
+       "label": "Options",
+       "help": "Optional settings."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dummyCoef",
+   "description": "The coefficients of a linear model expanded to all levels of each term (aliased ones 0): for a factor term the value of each cell (the first factor varying fastest, names joined by \":\"), for a covariate its coefficient (per level of the factors it interacts with), for a term of several numeric...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmFormulaResult, data: DataFrame, options?: DummyCoefOptions): Record<string, { names: string[]; values: number[]; }>",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Linear-model fit returned by `lm` using a formula."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "Data frame used to construct the model matrix."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `DummyCoefOptions`; controls the factor and coefficient coding."
+      },
+      {
+       "path": "options.useNa",
+       "widget": "checkbox",
+       "label": "Aliased as NaN",
+       "help": "Aliased coefficients as NaN instead of 0. Default `false`."
+      },
+      {
+       "path": "options.contrasts",
+       "widget": "record-input",
+       "label": "Contrasts",
+       "help": "The contrasts the fit used (as for `lm`). Default: those the fit records."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "geeAnova",
+   "description": "Compare GEE terms or nested models using Wald tests. Equivalent to R's `anova()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GeeResult, options?: GeeAnovaOptions | GeeResult): GeeAnovaResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Full model",
+       "help": "Full GEE fit to summarize or compare."
+      },
+      {
+       "path": "options",
+       "widget": "union-input",
+       "label": "Reduced model or options",
+       "help": "Either a reduced nested GEE fit using the same observations and clusters, or `GeeAnovaOptions` for a term-wise Wald test."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "geeglm",
+   "description": "Fit a marginal generalized estimating equation model. Equivalent to `geepack::geeglm()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options: GeeOptions): GeeResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "count",
+        "nominal"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "Formula specifying the response and marginal mean predictors."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "Data frame containing the response, predictors, and any named cluster or wave columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "See `GeeOptions`; `id` identifies clusters and the remaining fields configure the working correlation, family, weights, offsets, and fitting controls."
+      },
+      {
+       "path": "options.id",
+       "widget": "union-input",
+       "required": true,
+       "label": "Cluster identifier",
+       "help": "Cluster identifier column or values."
+      },
+      {
+       "path": "options.waves",
+       "widget": "union-input",
+       "label": "Wave values",
+       "help": "Within-cluster observation order or wave values; they enter by their rank among the distinct values (as geepack's: the AR(1) distance of waves 1, 2, 4, 5 is that of 1, 2, 3, 4)."
+      },
+      {
+       "path": "options.family",
+       "widget": "union-input",
+       "label": "Response distribution",
+       "help": "Response distribution used by the estimating equations."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Level order",
+       "help": "The values of columns in order, as R's `factor(x, levels = ...)` (values matched by their text, so `1` and `\"1\"`\nare one value; the empty string is missing; a value not listed is missing, its row dropped, as in R): the\nresponse of a binomial model `{ y: [<0 value>, <1 value>] }` (exactly two, R's `geeglm(factor(y, levels = ...) ~\n...)`), a factor of the mean model the order of its levels (the first the reference)."
+      },
+      {
+       "path": "options.link",
+       "widget": "union-input",
+       "label": "Link function",
+       "help": "Link function for the response mean."
+      },
+      {
+       "path": "options.corstr",
+       "widget": "select",
+       "label": "Working correlation",
+       "help": "Working correlation structure."
+      },
+      {
+       "path": "options.std.err",
+       "widget": "text-input",
+       "label": "Standard error",
+       "help": "Standard-error estimator requested for the coefficient covariance."
+      },
+      {
+       "path": "options.zcor",
+       "widget": "union-input",
+       "label": "Correlation values",
+       "help": "User-supplied or fixed pairwise working-correlation values."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Prior weights",
+       "help": "Prior observation weights."
+      },
+      {
+       "path": "options.offset",
+       "widget": "union-input",
+       "label": "Offset",
+       "help": "Known contribution to the linear predictor."
+      },
+      {
+       "path": "options.scale.fix",
+       "widget": "checkbox",
+       "label": "Fix scale",
+       "help": "Whether to hold the scale parameter fixed at scale.value."
+      },
+      {
+       "path": "options.scale.value",
+       "widget": "number-input",
+       "label": "Fixed scale value",
+       "help": "Fixed scale parameter value when scale.fix is enabled."
+      },
+      {
+       "path": "options.epsilon",
+       "widget": "number-input",
+       "label": "Convergence tolerance",
+       "help": "Convergence tolerance: the iterations stop when every change of the coefficients, the correlation parameters and the scale is at most epsilon (absolute, as geepack's)."
+      },
+      {
+       "path": "options.maxit",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "Maximum number of fitting iterations."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing values",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "geePredict",
+   "description": "Predict marginal means on the link or response scale. Equivalent to R's `predict.geeglm()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GeeResult, options?: GeePredictOptions): number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted GEE model",
+       "help": "Result returned by `geeglm`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `GeePredictOptions`; may provide new data, prediction scale, and a new offset."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "data-frame-picker",
+       "label": "New data",
+       "help": "Optional data frame used to construct predictions."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Prediction scale",
+       "help": "Prediction scale or covariance selection."
+      },
+      {
+       "path": "options.newoffset",
+       "widget": "numeric-vector-input",
+       "label": "New offset",
+       "help": "Offset values for new observations."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "geeQIC",
+   "description": "Calculate quasi-likelihood information criteria for a GEE fit (Pan, 2001). Equivalent to `geepack::QIC()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GeeResult): GeeQICResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "GEE fit",
+       "help": "Result returned by `geeglm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "geeSummary",
+   "description": "Summarize the coefficient estimates of a GEE fit. Equivalent to R's `summary.geeglm()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GeeResult, options?: Record<string, never>): GeeSummaryResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted GEE model",
+       "help": "Result returned by `geeglm`."
+      },
+      {
+       "path": "options",
+       "widget": "object-editor",
+       "label": "Summary options",
+       "help": "Reserved empty options object; no summary options are currently supported."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "geeVcov",
+   "description": "Return robust or model-based coefficient covariance. Equivalent to R's `vcov()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GeeResult, options?: GeeVcovOptions): GeeVcovResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted GEE model",
+       "help": "Result returned by `geeglm`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Selects robust or model-based coefficient covariance."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Covariance type",
+       "help": "Covariance matrix to return: robust sandwich or model-based."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "getInitial",
+   "description": "The starting values of a self-starting nls model: the least-squares estimates of its parameters. Equivalent to R's `getInitial()`. R's starting routines give values that agree with these to about 1e-7 (they fit the model in their own steps) where x has no ties; with ties R's routines work on the...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame): Record<string, number>",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "Nonlinear-model formula containing a self-starting model."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "Data frame supplying the variables used by the formula."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmNb",
+   "description": "Fit a negative binomial regression, the shape theta estimated by maximum likelihood, from a formula and a data frame. Equivalent to R's `MASS::glm.nb(formula, data, weights, link = , init.theta = )`. The coefficients (a `glm` of the family `negative.binomial(theta)`) and theta (as `thetaMl`) are...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options?: GlmNbFormulaOptions): GlmNbFormulaResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "count",
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Formula",
+       "help": "A formula such as `\"y ~ x + f\"`; `offset(log(t))` terms are offsets."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "The data frame: an object of columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing values",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Factor levels",
+       "help": "Levels per factor, as in `modelMatrix`."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Prior weights",
+       "help": "Prior weights: an array parallel to the rows of `data` (null for missing), or the name of a numeric column."
+      },
+      {
+       "path": "options.offset",
+       "widget": "union-input",
+       "label": "Offset",
+       "help": "Offset added to the linear predictor: an array parallel to the rows of `data`, or the name of a numeric column."
+      },
+      {
+       "path": "options.link",
+       "widget": "union-input",
+       "label": "Link",
+       "help": "The link (overrides the family object's): a name such as `\"logit\"` or `{ power: lambda }` (the quasi and\nnegative.binomial families only). As in R, any named link may be used with any family except `quasi`, which takes\nonly its own list."
+      },
+      {
+       "path": "options.start",
+       "widget": "numeric-vector-input",
+       "label": "Starting coefficients",
+       "help": "Starting coefficients (intercept first)."
+      },
+      {
+       "path": "options.contrasts",
+       "widget": "record-input",
+       "label": "Contrasts",
+       "help": "Contrast per factor, as in `modelMatrix`."
+      },
+      {
+       "path": "options.initTheta",
+       "widget": "number-input",
+       "label": "Initial theta",
+       "help": "A starting value of theta (R's `init.theta`). Default: `thetaMl` at the Poisson fit."
+      },
+      {
+       "path": "options.maxit",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "The maximum number of alternations between the coefficients and theta, and of iterations of each fit. Default `100`."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(x: MatrixInput | Sample, y: Sample, options?: GlmNbOptions): GlmNbResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "vector-or-matrix-picker",
+       "required": true,
+       "label": "Predictors",
+       "help": "Predictors: a matrix (array of rows) or a vector (one predictor)."
+      },
+      {
+       "path": "y",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Counts",
+       "help": "The counts."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing values",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Factor levels",
+       "help": "Levels per factor, as in `modelMatrix`."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Prior weights",
+       "help": "Prior weights: an array parallel to the rows of `data` (null for missing), or the name of a numeric column."
+      },
+      {
+       "path": "options.offset",
+       "widget": "union-input",
+       "label": "Offset",
+       "help": "Offset added to the linear predictor: an array parallel to the rows of `data`, or the name of a numeric column."
+      },
+      {
+       "path": "options.intercept",
+       "widget": "checkbox",
+       "label": "Intercept",
+       "help": "Include an intercept (a column of ones before the columns of `x`). Default `true`."
+      },
+      {
+       "path": "options.link",
+       "widget": "union-input",
+       "label": "Link",
+       "help": "The link (overrides the family object's): a name such as `\"logit\"` or `{ power: lambda }` (the quasi and\nnegative.binomial families only). As in R, any named link may be used with any family except `quasi`, which takes\nonly its own list."
+      },
+      {
+       "path": "options.start",
+       "widget": "numeric-vector-input",
+       "label": "Starting coefficients",
+       "help": "Starting coefficients (intercept first)."
+      },
+      {
+       "path": "options.initTheta",
+       "widget": "number-input",
+       "label": "Initial theta",
+       "help": "A starting value of theta (R's `init.theta`). Default: `thetaMl` at the Poisson fit."
+      },
+      {
+       "path": "options.maxit",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "The maximum number of alternations between the coefficients and theta, and of iterations of each fit. Default `100`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmNbAnova",
+   "description": "Likelihood ratio tests between nested negative binomial fits, each with its own estimate of theta. Equivalent to R's `MASS::anova.negbin()`. That is `anova(fit1, fit2, ...)` of `glm.nb` fits. The fits are ordered by their residual degrees of freedom (largest first), and each is tested against...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(...fits: (GlmNbResult | GlmNbFormulaResult)[]): GlmNbAnovaResult",
+     "controls": [
+      {
+       "path": "fits",
+       "widget": "array-input",
+       "required": true,
+       "label": "Fitted models",
+       "help": "Two or more fits of `glmNb` to the same responses."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmnet",
+   "description": "Fit a penalized generalized linear model path. Equivalent to R's `glmnet::glmnet()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly (readonly number[])[], y: readonly number[], options?: GlmnetOptions & { family?: \"gaussian\" | \"binomial\" | \"poisson\"; }): GlmnetScalarResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Predictor matrix",
+       "help": "Predictor matrix with one observation per row and one predictor per column."
+      },
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Response",
+       "help": "Response values; numeric responses are used for gaussian, binomial, and poisson families, while labels are accepted for binomial and multinomial fits."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "Optional settings."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(x: readonly (readonly number[])[], y: readonly (string | number | boolean | null)[], options: GlmnetOptions & { family: \"binomial\"; }): GlmnetScalarResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Predictor matrix",
+       "help": "Predictor matrix with one observation per row and one predictor per column."
+      },
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Response",
+       "help": "Response values; numeric responses are used for gaussian, binomial, and poisson families, while labels are accepted for binomial and multinomial fits."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "required": true,
+       "label": "Options",
+       "help": "Optional settings."
+      }
+     ]
+    },
+    {
+     "id": "sig-03",
+     "signature": "(x: readonly (readonly number[])[], y: readonly (string | number | boolean | null)[], options: GlmnetOptions & { family: \"multinomial\"; }): GlmnetMultinomialResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Predictor matrix",
+       "help": "Predictor matrix with one observation per row and one predictor per column."
+      },
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Response",
+       "help": "Response values; numeric responses are used for gaussian, binomial, and poisson families, while labels are accepted for binomial and multinomial fits."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "required": true,
+       "label": "Options",
+       "help": "Optional settings."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmnetCoef",
+   "description": "Extract coefficients at selected penalty values. Equivalent to R's `coef.glmnet()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmnetScalarResult, s?: number | readonly number[]): number[][]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Fitted glmnet result containing the coefficient path."
+      },
+      {
+       "path": "s",
+       "widget": "union-input",
+       "label": "Penalty values",
+       "help": "Penalty value(s) at which to extract coefficients; omitted selects the fit's default penalty values."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(fit: GlmnetMultinomialResult, s?: number | readonly number[]): Record<string, number[][]>",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Fitted glmnet result containing the coefficient path."
+      },
+      {
+       "path": "s",
+       "widget": "union-input",
+       "label": "Penalty values",
+       "help": "Penalty value(s) at which to extract coefficients; omitted selects the fit's default penalty values."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmnetPredict",
+   "description": "Predict from a penalized generalized linear model. Equivalent to R's `predict.glmnet()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmnetScalarResult, newx: readonly (readonly number[])[], options?: GlmnetPredictOptions): number[][]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Original result returned by `glmnet`."
+      },
+      {
+       "path": "newx",
+       "widget": "array-input",
+       "required": true,
+       "label": "New predictor matrix",
+       "help": "Predictor matrix whose columns correspond to the columns used to fit the model."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.s",
+       "widget": "union-input",
+       "label": "Penalty value",
+       "help": "Penalty value or values at which coefficients or predictions are requested."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Prediction type",
+       "help": "Prediction scale or output representation."
+      },
+      {
+       "path": "options.offset",
+       "widget": "array-input",
+       "label": "Offset",
+       "help": "Known contribution to the linear predictor."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(fit: GlmnetMultinomialResult, newx: readonly (readonly number[])[], options: GlmnetPredictOptions & { type: \"class\"; }): string[][]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Original result returned by `glmnet`."
+      },
+      {
+       "path": "newx",
+       "widget": "array-input",
+       "required": true,
+       "label": "New predictor matrix",
+       "help": "Predictor matrix whose columns correspond to the columns used to fit the model."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "required": true,
+       "label": "Options",
+       "help": "Optional settings."
+      }
+     ]
+    },
+    {
+     "id": "sig-03",
+     "signature": "(fit: GlmnetMultinomialResult, newx: readonly (readonly number[])[], options?: GlmnetPredictOptions & { type?: \"link\" | \"response\" | \"nonzero\"; }): number[][][]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Original result returned by `glmnet`."
+      },
+      {
+       "path": "newx",
+       "widget": "array-input",
+       "required": true,
+       "label": "New predictor matrix",
+       "help": "Predictor matrix whose columns correspond to the columns used to fit the model."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "Optional settings."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "line",
+   "description": "Tukey's resistant line through the medians of the outer thirds, refined iter times. Equivalent to R's `line()`. Pairs with a missing value are left out; infinite y are kept (as R). Without y, x is the series and 1..n the abscissa.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly number[], y?: readonly number[], options?: { iter?: number; }): LineResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Predictor values",
+       "help": "Numeric predictor values.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "y",
+       "widget": "array-input",
+       "label": "Response values",
+       "help": "Optional numeric response values corresponding to `x`; omitted for a one-variable resistant line.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Controls the number of robust fitting iterations (`iter`)."
+      },
+      {
+       "path": "options.iter",
+       "widget": "number-input",
+       "label": "Iterations",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "loglin",
+   "description": "Fits a hierarchical log-linear model to a contingency table by iterative proportional fitting (Haberman 1972), given the margins to fit (the maximal terms, e.g. `[[\"A\", \"B\"], [\"A\", \"C\"]]` for [AB][AC]). Margins are names of dimensions or 1-based numbers, as in R. Equivalent to R's `loglin()`. It...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(table: ArrayTable | NestedTable, margin: readonly (readonly (string | number)[] | string | number)[], options?: LoglinOptions): LoglinResult",
+     "controls": [
+      {
+       "path": "table",
+       "widget": "union-input",
+       "required": true,
+       "label": "Contingency table",
+       "help": "Contingency table, as an array or nested table."
+      },
+      {
+       "path": "margin",
+       "widget": "array-input",
+       "required": true,
+       "label": "Margins",
+       "help": "Margins defining the log-linear model, by dimension name or index."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `LoglinOptions`; controls fitting, convergence, and returned fitted values."
+      },
+      {
+       "path": "options.start",
+       "widget": "array-input",
+       "label": "Starting table",
+       "help": "Starting table (R's order, default all 1); zeros mark structural zeros, kept zero in the fit."
+      },
+      {
+       "path": "options.eps",
+       "widget": "number-input",
+       "label": "Convergence bound",
+       "help": "Convergence bound on the largest absolute difference between observed and fitted margins (default 0.1)."
+      },
+      {
+       "path": "options.iter",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "Maximum number of iterations (default 20)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "loglm",
+   "description": "Log-linear model given by a formula: a front end to `loglin`. The right-hand side gives the margins (its maximal terms; `a:b`, `a*b` and `a/b` are the same margin). `data` is a table with named dimensions (numbers in the formula stand for dimensions), or a data frame with the frequencies on the...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: ArrayTable | NestedTable | DataFrame, options?: LoglmOptions): LoglmResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "group",
+       "acceptedScales": [
+        "nominal",
+        "ordinal",
+        "binary"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "Log-linear model formula describing the margins to fit."
+      },
+      {
+       "path": "data",
+       "widget": "union-input",
+       "required": true,
+       "label": "Table or data frame",
+       "help": "Contingency table or data frame containing the variables."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `LoglmOptions`; controls fitting and model-matrix construction."
+      },
+      {
+       "path": "options.start",
+       "widget": "array-input",
+       "label": "Starting table",
+       "help": "Starting table (R's order of the table), zeros for structural zeros (each takes one degree of freedom off); with a\ntable `data` only."
+      },
+      {
+       "path": "options.eps",
+       "widget": "number-input",
+       "label": "Convergence bound",
+       "help": "Convergence bound (default 0.1), passed to `loglin`."
+      },
+      {
+       "path": "options.iter",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "Maximum number of iterations (default 40)."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Factor level order",
+       "help": "The order of the levels of factors of a data frame (default: sorted)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "loglmAnova",
+   "description": "Likelihood-ratio tests between nested `loglm` fits and of the last against the saturated model. Equivalent to `MASS::anova.loglm()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(...fits: LoglmResult[]): LoglmAnovaResult",
+     "controls": [
+      {
+       "path": "fits",
+       "widget": "array-input",
+       "required": true,
+       "label": "Models to compare",
+       "help": "Two or more nested log-linear model fits to compare."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "loglmResiduals",
+   "description": "Residuals of a `loglm` fit, one per cell (R's order). Equivalent to `MASS::residuals.loglm()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LoglmResult, options?: LoglmResidualsOptions): number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted loglm model",
+       "help": "Result returned by `loglm`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `LoglmResidualsOptions`; selects the residual definition."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Residual type",
+       "help": "`\"deviance\"` (default), `\"pearson\"` or `\"response\"`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mle",
+   "description": "Maximum likelihood estimation by minimising a minus log-likelihood with optim. Equivalent to `stats4::mle()` in R. The likelihood is a function of an object of named parameters; `start` names them all. The covariance is the inverse of the numerical hessian at the optimum.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(minuslogl: (p: MleParams) => number, options: MleOptions): MleFit",
+     "controls": [
+      {
+       "path": "minuslogl",
+       "widget": "object-editor",
+       "required": true,
+       "label": "Negative log-likelihood",
+       "help": "Negative log-likelihood function evaluated at a named parameter record."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "See `MleOptions`; supplies starting values, bounds, fixed parameters, and optimizer controls."
+      },
+      {
+       "path": "options.start",
+       "widget": "object-editor",
+       "required": true,
+       "label": "Starting values",
+       "help": "The starting values of the parameters, by name (required: every parameter of the likelihood)."
+      },
+      {
+       "path": "options.fixed",
+       "widget": "object-editor",
+       "label": "Fixed parameters",
+       "help": "Parameters held at given values."
+      },
+      {
+       "path": "options.lower",
+       "widget": "object-editor",
+       "label": "Lower bounds",
+       "help": "Lower bounds of free parameters (then L-BFGS-B)."
+      },
+      {
+       "path": "options.upper",
+       "widget": "object-editor",
+       "label": "Upper bounds",
+       "help": "Upper bounds of free parameters (then L-BFGS-B)."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Optimization method",
+       "help": "optim's method. Default `\"BFGS\"`, or `\"L-BFGS-B\"` with bounds."
+      },
+      {
+       "path": "options.control",
+       "widget": "group",
+       "label": "Optimizer control",
+       "help": "optim's control."
+      },
+      {
+       "path": "options.control.maxit",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "Maximum number of iterations. Default 500 for Nelder-Mead, 10000 for SANN, 100 otherwise."
+      },
+      {
+       "path": "options.control.reltol",
+       "widget": "number-input",
+       "label": "Relative tolerance",
+       "help": "Relative convergence tolerance. Default `sqrt(eps)`."
+      },
+      {
+       "path": "options.control.abstol",
+       "widget": "number-input",
+       "label": "Absolute tolerance",
+       "help": "Absolute convergence tolerance (stop when the value falls to it). Default `-Infinity`."
+      },
+      {
+       "path": "options.control.parscale",
+       "widget": "union-input",
+       "label": "Parameter scaling",
+       "help": "Scaling of the parameters: the optimisation is on `par / parscale`. Default 1."
+      },
+      {
+       "path": "options.control.fnscale",
+       "widget": "number-input",
+       "label": "Objective scaling",
+       "help": "Scaling of the objective: `fn / fnscale` is minimised (negative to maximise). Default 1."
+      },
+      {
+       "path": "options.control.ndeps",
+       "widget": "union-input",
+       "label": "Finite-difference step",
+       "help": "Steps of the finite-difference gradient, in the scaled parameters. Default 1e-3."
+      },
+      {
+       "path": "options.control.alpha",
+       "widget": "number-input",
+       "label": "Reflection factor",
+       "help": "Nelder-Mead reflection factor. Default 1."
+      },
+      {
+       "path": "options.control.beta",
+       "widget": "number-input",
+       "label": "Contraction factor",
+       "help": "Nelder-Mead contraction factor. Default 0.5."
+      },
+      {
+       "path": "options.control.gamma",
+       "widget": "number-input",
+       "label": "Expansion factor",
+       "help": "Nelder-Mead expansion factor. Default 2."
+      },
+      {
+       "path": "options.control.type",
+       "widget": "number-input",
+       "label": "CG update type",
+       "help": "CG update: 1 Fletcher-Reeves (default), 2 Polak-Ribière, 3 Beale-Sorenson."
+      },
+      {
+       "path": "options.control.lmm",
+       "widget": "number-input",
+       "label": "Stored corrections",
+       "help": "L-BFGS-B: number of corrections kept. Default 5."
+      },
+      {
+       "path": "options.control.factr",
+       "widget": "number-input",
+       "label": "Relative reduction factor",
+       "help": "L-BFGS-B: relative reduction tolerance in units of the machine epsilon. Default 1e7."
+      },
+      {
+       "path": "options.control.pgtol",
+       "widget": "number-input",
+       "label": "Projected gradient tolerance",
+       "help": "L-BFGS-B: tolerance on the projected gradient. Default 0."
+      },
+      {
+       "path": "options.control.temp",
+       "widget": "number-input",
+       "label": "Starting temperature",
+       "help": "SANN: starting temperature. Default 10."
+      },
+      {
+       "path": "options.control.tmax",
+       "widget": "number-input",
+       "label": "Evaluations per temperature",
+       "help": "SANN: evaluations per temperature. Default 10."
+      },
+      {
+       "path": "options.nobs",
+       "widget": "number-input",
+       "label": "Number of observations",
+       "help": "The number of observations (for BIC): a whole number, as R's slot of class integer (a fraction is an error)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mleConfint",
+   "description": "Profile-likelihood confidence intervals of the free parameters of an mle fit. Equivalent to `stats4::confint()` in R. With the exact roots of the profile likelihood by default (R interpolates its profile grid: `method: \"spline\"` gives R's values; R's are about 1e-4 relative off the roots on...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: MleFit, options?: MleConfintOptions): { names: string[]; lower: number[]; upper: number[]; warnings: string[]; }",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted mle model",
+       "help": "Result returned by `mle`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MleConfintOptions`; selects parameters and the confidence level."
+      },
+      {
+       "path": "options.parm",
+       "widget": "array-input",
+       "label": "Parameters",
+       "help": "The free parameters (names or 0-based indices). Default: all."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "The confidence level. Default `0.95`."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Interval method",
+       "help": "`\"exact\"` (default): the roots of the profile likelihood; `\"spline\"`: R's interpolation of its profile grid."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mleProfile",
+   "description": "The likelihood profiles of the free parameters of an mle fit, on R's grid (steps of del standard errors until |z| reaches zmax). Equivalent to `stats4::profile()` in R. For an mle fit.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: MleFit, options?: MleProfileOptions): MleProfile[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted mle model",
+       "help": "Result returned by `mle`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MleProfileOptions`; selects the parameter and profile-likelihood evaluation range."
+      },
+      {
+       "path": "options.which",
+       "widget": "array-input",
+       "label": "Parameters to profile",
+       "help": "The free parameters to profile (names or 0-based indices). Default: all."
+      },
+      {
+       "path": "options.maxsteps",
+       "widget": "number-input",
+       "label": "Maximum steps",
+       "help": "The largest number of steps in each direction. Default `100`."
+      },
+      {
+       "path": "options.alpha",
+       "widget": "number-input",
+       "label": "Significance level",
+       "help": "zmax = qnorm(1 - alpha / 2). Default `0.01`."
+      },
+      {
+       "path": "options.zmax",
+       "widget": "number-input",
+       "label": "Maximum absolute z",
+       "help": "The largest |z| (default from `alpha`)."
+      },
+      {
+       "path": "options.del",
+       "widget": "number-input",
+       "label": "Step size",
+       "help": "The step in standard errors. Default zmax / 5."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mleSummary",
+   "description": "The coefficient table of an mle fit: estimates and standard errors of the free parameters, and -2 logLik. Equivalent to `stats4::summary()` in R. For an mle fit.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: MleFit): { names: string[]; estimate: number[]; stdError: number[]; m2logL: number; warnings: string[]; }",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted MLE model",
+       "help": "Result returned by `mle`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "modelTables",
+   "description": "Tables of effects or means of the factor terms of an aov fit. Equivalent to R's `model.tables()`. `data` is the data of the fit. Unbalanced designs get no standard errors (R's message \"Design is unbalanced - use se.contrast() for se's\"); covariates are ignored with R's warning. For a fit with...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmFormulaResult | AovStrataFit, data: DataFrame, options?: ModelTablesOptions): ModelTablesResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "union-input",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Linear-model or stratified-ANOVA fit returned by the corresponding fitting function."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "Data frame containing the observations used for the fit."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `ModelTablesOptions`; selects the terms and table statistics to report."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Table type",
+       "help": "\"effects\" (default) or \"means\"."
+      },
+      {
+       "path": "options.se",
+       "widget": "checkbox",
+       "label": "Include standard errors",
+       "help": "Also the standard errors (balanced designs). Default `false`."
+      },
+      {
+       "path": "options.cterms",
+       "widget": "array-input",
+       "label": "Terms to tabulate",
+       "help": "The terms to tabulate. Default: all factor terms."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "multinom",
+   "description": "Multinomial logistic regression: baseline-category logits for a response with two or more levels, the first level the reference. Equivalent to `nnet::multinom()` in R. The call followed is `multinom(y ~ ..., data, weights, decay, Hess = TRUE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options?: MultinomOptions): MultinomResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "nominal"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "Model formula with a categorical response and predictor terms."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "Data frame containing the response and predictor columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MultinomOptions`; includes weights, level order, contrasts, decay, and iteration limit."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Case weights",
+       "help": "Case weights, one per row of `data` (non-negative; need not be integers), or the name of a column of `data`.",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.decay",
+       "widget": "number-input",
+       "label": "Weight decay",
+       "help": "Weight decay: `decay` times the sum of squares of all coefficients (intercepts included) is added to −log L, as\nnnet's `decay`. Default 0."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Factor level order",
+       "help": "The order of the levels of factors (the response's first level is the reference category)."
+      },
+      {
+       "path": "options.contrasts",
+       "widget": "record-input",
+       "label": "Factor contrasts",
+       "help": "A contrast per factor predictor (default `\"contr.treatment\"`)."
+      },
+      {
+       "path": "options.maxit",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "Maximum number of Newton iterations. Default 100."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing-value action",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "multinomAnova",
+   "description": "Likelihood-ratio tests of nested multinomial logistic regressions. Equivalent to `nnet::anova.multinom()` in R. The models are ordered by their residual degrees of freedom (largest first), whatever the order given.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(...fits: MultinomResult[]): MultinomAnovaResult",
+     "controls": [
+      {
+       "path": "fits",
+       "widget": "array-input",
+       "required": true,
+       "label": "Fitted models",
+       "help": "At least two nested multinomial-model fits made from the same observations and response levels."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "multinomConfint",
+   "description": "Wald confidence intervals of the coefficients of a multinomial logistic regression. Equivalent to `nnet::confint.multinom()` in R. The limits are coefficient ± qnorm((1 + level) / 2) se.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: MultinomResult, options?: MultinomConfintOptions): MultinomConfintResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `multinom`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MultinomConfintOptions`; sets the confidence level."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level. Default 0.95."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "multinomPredict",
+   "description": "Predictions of a multinomial logistic regression: probabilities of the levels, or the most probable level. Equivalent to `nnet::predict.multinom()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: MultinomResult, options?: MultinomPredictOptions): (string | null)[] | number[][]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `multinom`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MultinomPredictOptions`; may supply new data and choose class or probability output."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "data-frame-picker",
+       "label": "New data",
+       "help": "New values of the predictors (default: the rows of the fit)."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Prediction type",
+       "help": "`\"class\"` (default): the most probable level; `\"probs\"`: the probabilities."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "multinomSummary",
+   "description": "Summary of a multinomial logistic regression: Wald tests of the coefficients, odds ratios and pseudo R². Equivalent to `nnet::summary.multinom()` in R. The call followed is `summary(fit, Wald.ratios = TRUE)`, with the p-values, odds ratios and pseudo R² as ReactiveStat computes them (the null...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: MultinomResult): MultinomSummaryResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `multinom`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "multinomVcov",
+   "description": "Variance matrix of the coefficients of a multinomial logistic regression. Equivalent to `nnet::vcov.multinom()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: MultinomResult): MultinomVcovResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Multinomial fit",
+       "help": "Result returned by `multinom`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "negativeBinomial",
+   "description": "The family of a negative binomial `glm` with a known shape. Equivalent to R's `MASS::negative.binomial(theta, link)`. The variance is mu + mu^2 / theta. With it `glm` estimates the dispersion in its summary, as R does; `glmNb` estimates theta and holds the dispersion at 1.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(theta: number, link?: GlmLink): GlmFamilySpec",
+     "controls": [
+      {
+       "path": "theta",
+       "widget": "number-input",
+       "required": true,
+       "label": "Shape parameter",
+       "help": "The shape (positive; `Infinity` is the Poisson limit)."
+      },
+      {
+       "path": "link",
+       "widget": "union-input",
+       "label": "Link function",
+       "help": "The link: `\"log\"` (default), `\"sqrt\"`, `\"identity\"`, another named link or a power link\n`{ power: lambda }` (R's `power(lambda)`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nls",
+   "description": "Nonlinear least-squares regression. Equivalent to R's `nls()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options?: NlsOptions): NlsResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Formula",
+       "help": "Response and nonlinear mean expression."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "Numeric data columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Starting values, algorithm, weights, and convergence controls."
+      },
+      {
+       "path": "options.start",
+       "widget": "record-input",
+       "label": "Starting values",
+       "help": "Named initial parameter values."
+      },
+      {
+       "path": "options.algorithm",
+       "widget": "select",
+       "label": "Algorithm",
+       "help": "Nonlinear least-squares algorithm."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Weights",
+       "help": "Non-negative observation weights, or the name of a data column. A missing weight (NaN, null) drops its row."
+      },
+      {
+       "path": "options.lower",
+       "widget": "union-input",
+       "label": "Lower bounds",
+       "help": "Lower parameter bounds for the bounded algorithm."
+      },
+      {
+       "path": "options.upper",
+       "widget": "union-input",
+       "label": "Upper bounds",
+       "help": "Upper parameter bounds for the bounded algorithm."
+      },
+      {
+       "path": "options.control",
+       "widget": "group",
+       "label": "Convergence controls",
+       "help": "Convergence controls."
+      },
+      {
+       "path": "options.control.maxiter",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "Maximum number of iterations."
+      },
+      {
+       "path": "options.control.tol",
+       "widget": "number-input",
+       "label": "Relative tolerance",
+       "help": "Relative convergence tolerance."
+      },
+      {
+       "path": "options.control.minFactor",
+       "widget": "number-input",
+       "label": "Minimum step factor",
+       "help": "Minimum step-length factor used by the line search."
+      },
+      {
+       "path": "options.control.warnOnly",
+       "widget": "checkbox",
+       "label": "Warn instead of error",
+       "help": "Whether non-convergence is reported as a warning instead of an error."
+      },
+      {
+       "path": "options.control.scaleOffset",
+       "widget": "number-input",
+       "label": "Scale offset",
+       "help": "Positive offset used in the convergence scaling criterion (not with algorithm \"port\", as R)."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing value action",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nlsAnova",
+   "description": "Analysis of variance for nested nonlinear least-squares fits. Equivalent to R's `anova.nls()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(...fits: NlsResult[]): NlsAnovaResult",
+     "controls": [
+      {
+       "path": "fits",
+       "widget": "array-input",
+       "required": true,
+       "label": "Nested fits",
+       "help": "Two or more nested fits to the same observations."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nlsConfint",
+   "description": "Wald or profile confidence intervals for nonlinear parameters. Equivalent to R's `confint.nls()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: NlsResult, options?: NlsConfintOptions): NlsConfintResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fitted nonlinear model."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Interval method, confidence level, and parameter names."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Interval method",
+       "help": "Confidence-interval method; profile by default."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level between zero and one."
+      },
+      {
+       "path": "options.parm",
+       "widget": "array-input",
+       "label": "Parameters",
+       "help": "Parameter names for which to compute intervals; omitted means all estimable parameters."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nlsPredict",
+   "description": "Predictions from a nonlinear least-squares fit. Equivalent to R's `predict.nls()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: NlsResult, options: NlsPredictOptions): number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fitted nonlinear model."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "New predictor data."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "New data",
+       "help": "New data columns at which to evaluate the fitted expression."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nlsSummary",
+   "description": "Summary of a nonlinear least-squares fit. Equivalent to R's `summary.nls()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: NlsResult): NlsSummaryResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fitted nonlinear model."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nlsVcov",
+   "description": "Covariance matrix of a nonlinear least-squares fit. Equivalent to R's `vcov.nls()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: NlsResult): number[][]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fitted nonlinear model."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "polr",
+   "description": "Fit a cumulative-link ordinal regression. Equivalent to R's `MASS::polr()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options?: PolrOptions): PolrResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "ordinal"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "A formula such as `\"rating ~ treatment + age\"`."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "The data frame: an object of columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "The link, weights, offset, starts, contrasts and optimisation controls."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Cumulative link",
+       "help": "Cumulative link. Default `\"logistic\"`."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Prior weights",
+       "help": "Non-negative prior weights, or the name of a data column."
+      },
+      {
+       "path": "options.offset",
+       "widget": "numeric-vector-input",
+       "label": "Offset",
+       "help": "Offset added to the linear predictor."
+      },
+      {
+       "path": "options.start",
+       "widget": "numeric-vector-input",
+       "label": "Starting values",
+       "help": "Initial slopes followed by the ordered cut-points."
+      },
+      {
+       "path": "options.contrasts",
+       "widget": "record-input",
+       "label": "Contrasts",
+       "help": "Contrasts for categorical predictors."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Factor levels",
+       "help": "Explicit response and predictor levels."
+      },
+      {
+       "path": "options.maxit",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "Maximum optimisation iterations, a positive integer (as multinom's; R's polr takes 0 or less and returns its start). Default `2000`."
+      },
+      {
+       "path": "options.reltol",
+       "widget": "number-input",
+       "label": "Relative tolerance",
+       "help": "Relative optimisation tolerance. Default `1e-15`."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing values",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "polrAnova",
+   "description": "Equivalent to R's `anova.polr()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(...fits: PolrResult[]): PolrAnovaResult",
+     "controls": [
+      {
+       "path": "fits",
+       "widget": "array-input",
+       "required": true,
+       "label": "Nested model fits",
+       "help": "Two or more nested fits, ordered from the smallest to the largest model."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "polrConfint",
+   "description": "Equivalent to R's `confint.polr()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: PolrResult, options?: PolrConfintOptions): PolrConfintResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fit returned by `polr`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "The interval method, confidence level and selected slope parameters."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Interval method",
+       "help": "Interval method. Default \"profile\"."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level. Default 0.95."
+      },
+      {
+       "path": "options.parm",
+       "widget": "union-input",
+       "label": "Parameters",
+       "help": "Slope names or 1-based slope positions. Omitted means all slopes."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "polrPredict",
+   "description": "Predict ordinal categories or their probabilities for new observations. Equivalent to R's `predict.polr()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: PolrResult, options?: PolrPredictOptions): PolrPredictResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fit returned by `polr`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "New predictor columns, optional row labels, and the prediction type."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "data-frame-picker",
+       "label": "New data",
+       "help": "New predictor columns; omitted to return predictions for the fitted observations."
+      },
+      {
+       "path": "options.rowNames",
+       "widget": "array-input",
+       "label": "Row names",
+       "help": "Row labels for a new data frame (default: \"1\", \"2\", ...)."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Prediction type",
+       "help": "Return the most likely category (default) or the category probabilities."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "polrSummary",
+   "description": "Summary table of the slope and cut-point estimates. Equivalent to R's `summary.polr()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: PolrResult): PolrSummaryResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fit returned by `polr`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "polrVcov",
+   "description": "Covariance matrix of the slopes and cut-points. Equivalent to R's `vcov.polr()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: PolrResult): PolrVcovResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted polr model",
+       "help": "A fit returned by `polr`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "proj",
+   "description": "The projections of the response onto the terms of a linear model or aov fit (sequentially, as the ANOVA table): the columns add up to the response and their sums of squares are the sequential sums of squares. Equivalent to R's `proj()`. Observations of weight 0 get rows of zeros (R fails there)....",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmFormulaResult, options?: ProjOptions): ProjResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Fitted linear-model or ANOVA-strata result."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `ProjOptions`; controls the projection calculation."
+      },
+      {
+       "path": "options.onedf",
+       "widget": "checkbox",
+       "label": "One column per coefficient",
+       "help": "One column per coefficient instead of per term. Default `false`."
+      },
+      {
+       "path": "options.unweightedScale",
+       "widget": "checkbox",
+       "label": "Unweighted scale",
+       "help": "For a weighted fit: the columns on the scale of y (divided by sqrt(w)) instead of sqrt(w) y. Default `false`."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(fit: AovStrataFit, options?: ProjOptions): ProjStrataResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Fitted linear-model or ANOVA-strata result."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `ProjOptions`."
+      },
+      {
+       "path": "options.onedf",
+       "widget": "checkbox",
+       "label": "One column per coefficient",
+       "help": "One column per coefficient instead of per term. Default `false`."
+      },
+      {
+       "path": "options.unweightedScale",
+       "widget": "checkbox",
+       "label": "Unweighted scale",
+       "help": "For a weighted fit: the columns on the scale of y (divided by sqrt(w)) instead of sqrt(w) y. Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "psiBisquare",
+   "description": "Tukey's bisquare psi function. Equivalent to R's `MASS::psi.bisquare()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(u: PsiInput, options?: RlmPsiBisquareOptions): number | number[]",
+     "controls": [
+      {
+       "path": "u",
+       "widget": "union-input",
+       "required": true,
+       "label": "Standardised residuals",
+       "help": "Standardised residuals."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Tuning constant and output selection."
+      },
+      {
+       "path": "options.deriv",
+       "widget": "select",
+       "label": "Derivative",
+       "help": "Return the derivative of psi instead of psi(u)/u. Default 0."
+      },
+      {
+       "path": "options.c",
+       "widget": "number-input",
+       "label": "Tuning constant",
+       "help": "Tuning constant. Default 4.685."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "psiHampel",
+   "description": "Hampel's three-part psi function. Equivalent to R's `MASS::psi.hampel()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(u: PsiInput, options?: RlmPsiHampelOptions): number | number[]",
+     "controls": [
+      {
+       "path": "u",
+       "widget": "union-input",
+       "required": true,
+       "label": "Standardised residuals",
+       "help": "Standardised residuals."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Three tuning points and output selection."
+      },
+      {
+       "path": "options.deriv",
+       "widget": "select",
+       "label": "Derivative",
+       "help": "Return the derivative of psi instead of psi(u)/u. Default 0."
+      },
+      {
+       "path": "options.a",
+       "widget": "number-input",
+       "label": "First corner",
+       "help": "First corner. Default 2."
+      },
+      {
+       "path": "options.b",
+       "widget": "number-input",
+       "label": "Second corner",
+       "help": "Second corner. Default 4."
+      },
+      {
+       "path": "options.c",
+       "widget": "number-input",
+       "label": "Rejection point",
+       "help": "Rejection point. Default 8."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "psiHuber",
+   "description": "Huber's psi function. Equivalent to R's `MASS::psi.huber()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(u: PsiInput, options?: RlmPsiHuberOptions): PsiResult",
+     "controls": [
+      {
+       "path": "u",
+       "widget": "union-input",
+       "required": true,
+       "label": "Standardised residuals",
+       "help": "Standardised residuals."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Tuning constant and output selection."
+      },
+      {
+       "path": "options.deriv",
+       "widget": "select",
+       "label": "Derivative",
+       "help": "Return the derivative of psi instead of psi(u)/u. Default 0."
+      },
+      {
+       "path": "options.k",
+       "widget": "number-input",
+       "label": "Tuning constant",
+       "help": "Huber tuning constant. Default 1.345."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qvcalc",
+   "description": "Quasi variances (Firth 2003). They are the q_j minimizing `sum_{i<j} (log(q_i + q_j) - log var(b_i - b_j))^2`, so that `q_i + q_j` approximates the variance of every simple contrast; the q_j range over all values with every q_i + q_j positive, so that one may be negative (its quasi standard...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(object: BtAbilitiesResult | { estimate: readonly number[]; vcov: readonly (readonly number[])[]; names?: readonly string[]; }): QvcalcResult",
+     "controls": [
+      {
+       "path": "object",
+       "widget": "union-input",
+       "required": true,
+       "label": "Model or estimates",
+       "help": "Bradley–Terry ability result or a named estimate vector with its covariance matrix."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "replications",
+   "description": "The number of replications of each factor term of a formula in the data (rows with a missing value dropped). Equivalent to R's `replications()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame): ReplicationsResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "group",
+       "acceptedScales": [
+        "nominal",
+        "ordinal",
+        "binary"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Formula",
+       "help": "Formula describing the factors whose cell replication counts are requested."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "Data frame containing the factor columns."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rlm",
+   "description": "Robust M regression. Equivalent to R's `MASS::rlm()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options?: RlmOptions): RlmResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "A formula such as `\"y ~ x1 + x2\"`."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "Columns of equal-length observations."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Psi, scale, initial values, observation weights and iteration controls."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Estimation method",
+       "help": "Estimation method. \"MM\" uses a deterministic S start and a fixed-scale redescending M step. Default \"M\"."
+      },
+      {
+       "path": "options.psi",
+       "widget": "select",
+       "label": "Score function",
+       "help": "Score function. Default \"huber\"."
+      },
+      {
+       "path": "options.scaleEst",
+       "widget": "select",
+       "label": "Scale estimator",
+       "help": "Scale estimator. \"Huber\" and \"proposal 2\" are equivalent. Default \"MAD\"."
+      },
+      {
+       "path": "options.init",
+       "widget": "union-input",
+       "label": "Initial values",
+       "help": "Least-squares start, deterministic LTS start, or initial coefficients. Default \"ls\"."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Observation weights",
+       "help": "Non-negative observation weights, or a column name.",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.wtMethod",
+       "widget": "select",
+       "label": "Weight type",
+       "help": "Meaning of weights. \"inv\" uses inverse-variance weights; \"case\" uses frequency weights."
+      },
+      {
+       "path": "options.k",
+       "widget": "number-input",
+       "label": "Huber constant",
+       "help": "Huber tuning constant. Default 1.345."
+      },
+      {
+       "path": "options.a",
+       "widget": "number-input",
+       "label": "Hampel first corner",
+       "help": "Hampel first corner. Default 2."
+      },
+      {
+       "path": "options.b",
+       "widget": "number-input",
+       "label": "Hampel second corner",
+       "help": "Hampel second corner. Default 4."
+      },
+      {
+       "path": "options.c",
+       "widget": "number-input",
+       "label": "Rejection constant",
+       "help": "Hampel rejection point or bisquare tuning constant. Default 8 or 4.685. With method \"MM\" a value below the S\nstart's 1.548 is ignored with a warning (the default 4.685 is used), as MASS."
+      },
+      {
+       "path": "options.k2",
+       "widget": "number-input",
+       "label": "Proposal 2 constant",
+       "help": "Proposal 2 scale tuning constant. Default 1.345."
+      },
+      {
+       "path": "options.maxit",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "Maximum number of IRLS iterations. Default 1000, allowing the estimating equations to reach their solution."
+      },
+      {
+       "path": "options.acc",
+       "widget": "number-input",
+       "label": "Convergence tolerance",
+       "help": "Dimensionless estimating-equation and scale fixed-point tolerance. Default 1e-10."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing value handling",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rlmSummary",
+   "description": "Coefficient table of a robust fit. Equivalent to R's `summary.rlm()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: RlmResult, options?: Record<string, never>): RlmSummaryResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fit returned by `rlm`."
+      },
+      {
+       "path": "options",
+       "widget": "object-editor",
+       "label": "Summary options",
+       "help": "Optional settings."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rlmVcov",
+   "description": "Covariance matrix of robust-regression coefficients. Equivalent to R's `vcov.rlm()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: RlmResult, options?: Record<string, never>): RlmVcovResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Robust regression fit",
+       "help": "A fit returned by `rlm`."
+      },
+      {
+       "path": "options",
+       "widget": "object-editor",
+       "label": "Options",
+       "help": "Optional settings."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rq",
+   "description": "Fit a linear conditional quantile model. Equivalent to `quantreg::rq()` in R. Uses the formula/model-matrix interface of other regression models.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options?: RqOptions): RqResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "A formula such as `y ~ x`."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "A data frame of columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Quantile, algorithm, and prior weights."
+      },
+      {
+       "path": "options.tau",
+       "widget": "union-input",
+       "label": "Quantile probability",
+       "help": "Quantile probability or probabilities to fit."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Optimization method",
+       "help": "Quantile-regression optimization method."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Observation weights",
+       "help": "Nonnegative prior observation weights.",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.contrasts",
+       "widget": "record-input",
+       "label": "Factor contrasts",
+       "help": "Contrast coding specifications for factor predictors."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Factor level order",
+       "help": "Explicit level order for factor predictors."
+      },
+      {
+       "path": "options.maxit",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "Maximum number of optimization iterations."
+      },
+      {
+       "path": "options.eps",
+       "widget": "number-input",
+       "label": "Convergence tolerance",
+       "help": "Convergence tolerance for the optimization."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing value handling",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rqAnova",
+   "description": "Wald comparisons for nested models or slopes across multiple quantiles. Equivalent to R's `anova.rq()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: RqResult): RqWaldResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Fitted quantile-regression result returned by `rq`."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(fit: RqResult, joint: true): RqWaldResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Fitted quantile-regression result returned by `rq`."
+      },
+      {
+       "path": "joint",
+       "widget": "checkbox",
+       "required": true,
+       "label": "Joint test",
+       "help": "For a multiple-tau fit, whether to test all slope restrictions jointly."
+      }
+     ]
+    },
+    {
+     "id": "sig-03",
+     "signature": "(fit: RqResult, joint: false): RqWaldResult[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Fitted quantile-regression result returned by `rq`."
+      },
+      {
+       "path": "joint",
+       "widget": "checkbox",
+       "required": true,
+       "label": "Joint test",
+       "help": "For a multiple-tau fit, whether to test all slope restrictions jointly."
+      }
+     ]
+    },
+    {
+     "id": "sig-04",
+     "signature": "(fit: RqResult, joint: boolean): RqWaldResult | RqWaldResult[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Fitted quantile-regression result returned by `rq`."
+      },
+      {
+       "path": "joint",
+       "widget": "checkbox",
+       "required": true,
+       "label": "Joint test",
+       "help": "For a multiple-tau fit, whether to test all slope restrictions jointly."
+      }
+     ]
+    },
+    {
+     "id": "sig-05",
+     "signature": "(fit: RqResult, reduced: RqResult): RqWaldResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Fitted quantile-regression result returned by `rq`."
+      },
+      {
+       "path": "reduced",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Reduced model",
+       "help": "Strictly nested reduced-model fit, using the same single quantile, observations, and weights as `fit`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rqPredict",
+   "description": "Predict conditional quantiles for new observations. Equivalent to `quantreg::predict.rq()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: RqResult, newdata: DataFrame): number[] | number[][]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted rq model",
+       "help": "Result returned by `rq`."
+      },
+      {
+       "path": "newdata",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "New data",
+       "help": "Data frame of predictor values for which conditional quantiles are requested."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rqPredictInterval",
+   "description": "Confidence intervals for conditional quantile predictions using nid or direct quantile refits. Equivalent to R's `predict.rq()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: RqResult, newdata: DataFrame, options?: RqPredictOptions): RqPredictResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Quantile regression fit",
+       "help": "Result returned by `rq`."
+      },
+      {
+       "path": "newdata",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "New data",
+       "help": "Data frame of predictor values for which conditional quantiles and intervals are requested."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.interval",
+       "widget": "select",
+       "label": "Interval type",
+       "help": "Whether prediction output includes confidence intervals."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Interval method",
+       "help": "Prediction scale or confidence-interval construction method."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level of the intervals (default 0.95). With `type: \"none\"` it sets the t quantile only: the nid\ncovariance is that of `rqSummary` (its bandwidth that of level 0.95), as R's."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rqSummary",
+   "description": "Coefficient summary with Hall–Sheather bandwidth and the nid sandwich covariance. Equivalent to R's `summary.rq()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: RqResult, options?: RqSummaryOptions): RqSummaryResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `rq`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.se",
+       "widget": "select",
+       "label": "Standard error method",
+       "help": "Standard-error or interval method used for the summary."
+      },
+      {
+       "path": "options.covariance",
+       "widget": "checkbox",
+       "label": "Return covariance matrix",
+       "help": "Estimated coefficient covariance matrix or matrices."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level of the rank intervals (`se: \"rank\"`, default 0.9). The `\"nid\"` standard errors do not depend on it:\ntheir bandwidth is that of level 0.95, as R's (whose `alpha` changes the rank intervals only)."
+      },
+      {
+       "path": "options.iid",
+       "widget": "checkbox",
+       "label": "IID rank test form",
+       "help": "The iid form of the rank test (R's `iid`). Only `true` (the default) is supported with `se: \"rank\"`; `\"nid\"` does not use it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "seContrast",
+   "description": "The standard error of a contrast of the observations, sigma sqrt(w' H w) with H the hat matrix: given as groups of rows (boolean arrays over the rows of `data`, each group's coefficient spread evenly over its rows), or as columns of weights on the rows (one standard error per column). Equivalent...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmFormulaResult | AovStrataFit, contrast: readonly (readonly boolean[])[] | readonly (readonly number[])[], options?: SeContrastOptions): number | number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "union-input",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Linear-model or stratified-ANOVA fit whose coefficients are contrasted."
+      },
+      {
+       "path": "contrast",
+       "widget": "union-input",
+       "required": true,
+       "label": "Contrast vectors",
+       "help": "One or more coefficient-contrast vectors or indicator rows."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `SeContrastOptions`; controls the contrast covariance and standard-error calculation."
+      },
+      {
+       "path": "options.coef",
+       "widget": "array-input",
+       "label": "Group coefficients",
+       "help": "With a list of groups: the coefficients of the groups (summing to 0). Default `[-1, 1, 0, ...]`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SSasymp",
+   "description": "The asymptotic regression model Asym + (R0 - Asym) exp(-exp(lrc) input) with its gradient. Equivalent to R's `SSasymp()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(input: number | readonly number[], Asym: number, R0: number, lrc: number): SelfStartValue",
+     "controls": [
+      {
+       "path": "input",
+       "widget": "union-input",
+       "required": true,
+       "label": "Predictor values",
+       "help": "Predictor values.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "Asym",
+       "widget": "number-input",
+       "required": true,
+       "label": "Asymptote",
+       "help": "Horizontal asymptote as the predictor increases."
+      },
+      {
+       "path": "R0",
+       "widget": "number-input",
+       "required": true,
+       "label": "Response at zero",
+       "help": "Model response at input equal to zero."
+      },
+      {
+       "path": "lrc",
+       "widget": "number-input",
+       "required": true,
+       "label": "Log rate constant",
+       "help": "Log rate constant controlling the approach to the asymptote."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SSasympOff",
+   "description": "The asymptotic regression model with an offset, Asym (1 - exp(-exp(lrc) (input - c0))), with its gradient. Equivalent to R's `SSasympOff()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(input: number | readonly number[], Asym: number, lrc: number, c0: number): SelfStartValue",
+     "controls": [
+      {
+       "path": "input",
+       "widget": "union-input",
+       "required": true,
+       "label": "Predictor values",
+       "help": "Predictor values.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "Asym",
+       "widget": "number-input",
+       "required": true,
+       "label": "Asymptote",
+       "help": "Horizontal asymptote as the predictor increases."
+      },
+      {
+       "path": "lrc",
+       "widget": "number-input",
+       "required": true,
+       "label": "Log rate constant",
+       "help": "Log rate constant controlling the approach to the asymptote."
+      },
+      {
+       "path": "c0",
+       "widget": "number-input",
+       "required": true,
+       "label": "Offset",
+       "help": "Horizontal offset of the predictor."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SSasympOrig",
+   "description": "The asymptotic regression model through the origin, Asym (1 - exp(-exp(lrc) input)), with its gradient. Equivalent to R's `SSasympOrig()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(input: number | readonly number[], Asym: number, lrc: number): SelfStartValue",
+     "controls": [
+      {
+       "path": "input",
+       "widget": "union-input",
+       "required": true,
+       "label": "Predictor values",
+       "help": "Predictor values at which the original asymptotic curve is evaluated.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "Asym",
+       "widget": "number-input",
+       "required": true,
+       "label": "Horizontal asymptote",
+       "help": "Horizontal asymptote."
+      },
+      {
+       "path": "lrc",
+       "widget": "number-input",
+       "required": true,
+       "label": "Log rate constant",
+       "help": "Natural logarithm of the rate constant."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SSbiexp",
+   "description": "The biexponential model A1 exp(-exp(lrc1) input) + A2 exp(-exp(lrc2) input) with its gradient. Equivalent to R's `SSbiexp()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(input: number | readonly number[], A1: number, lrc1: number, A2: number, lrc2: number): SelfStartValue",
+     "controls": [
+      {
+       "path": "input",
+       "widget": "union-input",
+       "required": true,
+       "label": "Input values",
+       "help": "Predictor values, typically time.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "A1",
+       "widget": "number-input",
+       "required": true,
+       "label": "Amplitude 1",
+       "help": "Amplitude of the first exponential component."
+      },
+      {
+       "path": "lrc1",
+       "widget": "number-input",
+       "required": true,
+       "label": "Log rate constant 1",
+       "help": "Log rate constant of the first exponential component."
+      },
+      {
+       "path": "A2",
+       "widget": "number-input",
+       "required": true,
+       "label": "Amplitude 2",
+       "help": "Amplitude of the second exponential component."
+      },
+      {
+       "path": "lrc2",
+       "widget": "number-input",
+       "required": true,
+       "label": "Log rate constant 2",
+       "help": "Log rate constant of the second exponential component."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SSfol",
+   "description": "The first-order compartment model Dose exp(lKe + lKa - lCl) (exp(-exp(lKe) input) - exp(-exp(lKa) input)) / (exp(lKa) - exp(lKe)) with its gradient with respect to lKe, lKa and lCl. Equivalent to R's `SSfol()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(Dose: number | readonly number[], input: number | readonly number[], lKe: number, lKa: number, lCl: number): SelfStartValue",
+     "controls": [
+      {
+       "path": "Dose",
+       "widget": "union-input",
+       "required": true,
+       "label": "Dose",
+       "help": "Administered dose, as a scalar or one value per observation."
+      },
+      {
+       "path": "input",
+       "widget": "union-input",
+       "required": true,
+       "label": "Time since dose",
+       "help": "Time since dose for each observation.",
+       "semanticRole": "time",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "lKe",
+       "widget": "number-input",
+       "required": true,
+       "label": "Log elimination rate",
+       "help": "Log elimination rate constant."
+      },
+      {
+       "path": "lKa",
+       "widget": "number-input",
+       "required": true,
+       "label": "Log absorption rate",
+       "help": "Log absorption rate constant."
+      },
+      {
+       "path": "lCl",
+       "widget": "number-input",
+       "required": true,
+       "label": "Log clearance",
+       "help": "Log clearance parameter."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SSfpl",
+   "description": "The four-parameter logistic model A + (B - A) / (1 + exp((xmid - input) / scal)) with its gradient. Equivalent to R's `SSfpl()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(input: number | readonly number[], A: number, B: number, xmid: number, scal: number): SelfStartValue",
+     "controls": [
+      {
+       "path": "input",
+       "widget": "union-input",
+       "required": true,
+       "label": "Predictor values",
+       "help": "Predictor values.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "A",
+       "widget": "number-input",
+       "required": true,
+       "label": "Lower asymptote",
+       "help": "Lower asymptote."
+      },
+      {
+       "path": "B",
+       "widget": "number-input",
+       "required": true,
+       "label": "Upper asymptote",
+       "help": "Upper asymptote."
+      },
+      {
+       "path": "xmid",
+       "widget": "number-input",
+       "required": true,
+       "label": "Transition midpoint",
+       "help": "Midpoint of the transition."
+      },
+      {
+       "path": "scal",
+       "widget": "number-input",
+       "required": true,
+       "label": "Transition scale",
+       "help": "Scale parameter controlling the transition width."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SSgompertz",
+   "description": "The Gompertz model Asym exp(-b2 b3^input) with its gradient. Equivalent to R's `SSgompertz()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(input: number | readonly number[], Asym: number, b2: number, b3: number): SelfStartValue",
+     "controls": [
+      {
+       "path": "input",
+       "widget": "union-input",
+       "required": true,
+       "label": "Predictor values",
+       "help": "Predictor values.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "Asym",
+       "widget": "number-input",
+       "required": true,
+       "label": "Upper asymptote",
+       "help": "Upper asymptote of the response."
+      },
+      {
+       "path": "b2",
+       "widget": "number-input",
+       "required": true,
+       "label": "Scale parameter b2",
+       "help": "Scale parameter inside the outer exponential."
+      },
+      {
+       "path": "b3",
+       "widget": "number-input",
+       "required": true,
+       "label": "Growth base b3",
+       "help": "Base parameter raised to the predictor; controls the growth shape."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SSlogis",
+   "description": "The logistic model Asym / (1 + exp((xmid - input) / scal)) with its gradient. Equivalent to R's `SSlogis()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(input: number | readonly number[], Asym: number, xmid: number, scal: number): SelfStartValue",
+     "controls": [
+      {
+       "path": "input",
+       "widget": "union-input",
+       "required": true,
+       "label": "Predictor values",
+       "help": "Predictor values.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "Asym",
+       "widget": "number-input",
+       "required": true,
+       "label": "Upper asymptote",
+       "help": "Upper asymptote of the response."
+      },
+      {
+       "path": "xmid",
+       "widget": "number-input",
+       "required": true,
+       "label": "Midpoint",
+       "help": "Midpoint of the logistic transition."
+      },
+      {
+       "path": "scal",
+       "widget": "number-input",
+       "required": true,
+       "label": "Scale parameter",
+       "help": "Scale parameter controlling the transition width."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SSmicmen",
+   "description": "The Michaelis-Menten model Vm input / (K + input) with its gradient. Equivalent to R's `SSmicmen()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(input: number | readonly number[], Vm: number, K: number): SelfStartValue",
+     "controls": [
+      {
+       "path": "input",
+       "widget": "union-input",
+       "required": true,
+       "label": "Predictor values",
+       "help": "Predictor values at which the Michaelis–Menten curve is evaluated.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "Vm",
+       "widget": "number-input",
+       "required": true,
+       "label": "Maximum response",
+       "help": "Maximum response (asymptote)."
+      },
+      {
+       "path": "K",
+       "widget": "number-input",
+       "required": true,
+       "label": "Michaelis constant",
+       "help": "Michaelis constant."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "SSweibull",
+   "description": "The Weibull growth model Asym - Drop exp(-exp(lrc) input^pwr) with its gradient. Equivalent to R's `SSweibull()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(input: number | readonly number[], Asym: number, Drop: number, lrc: number, pwr: number): SelfStartValue",
+     "controls": [
+      {
+       "path": "input",
+       "widget": "union-input",
+       "required": true,
+       "label": "Predictor",
+       "help": "Predictor values, typically time or dose.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "Asym",
+       "widget": "number-input",
+       "required": true,
+       "label": "Upper asymptote",
+       "help": "Upper asymptote of the response."
+      },
+      {
+       "path": "Drop",
+       "widget": "number-input",
+       "required": true,
+       "label": "Drop",
+       "help": "Difference between the upper asymptote and the lower starting level."
+      },
+      {
+       "path": "lrc",
+       "widget": "number-input",
+       "required": true,
+       "label": "Log rate parameter",
+       "help": "Log rate parameter in the exponential term."
+      },
+      {
+       "path": "pwr",
+       "widget": "number-input",
+       "required": true,
+       "label": "Power",
+       "help": "Power applied to the predictor."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "thetaMd",
+   "description": "The estimate of theta that makes the deviance equal to the residual degrees of freedom. Equivalent to R's `MASS::theta.md(y, mu, dfr, weights = )`. A fitted `glm` in place of the data is `theta.md(fit)`, with the fit's prior weights (R's takes the weights as 1 there). The deviance increases with...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmResult): ThetaResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fitted generalized linear model; its response, fitted means, and prior weights are used."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(y: Sample, mu: Sample, dfr: number, options?: ThetaOptions): ThetaResult",
+     "controls": [
+      {
+       "path": "y",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Response counts",
+       "help": "The counts, or a fitted `glm`."
+      },
+      {
+       "path": "mu",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Fitted means",
+       "help": "The means."
+      },
+      {
+       "path": "dfr",
+       "widget": "number-input",
+       "required": true,
+       "label": "Residual df",
+       "help": "The residual degrees of freedom."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.weights",
+       "widget": "numeric-vector-input",
+       "label": "Prior weights",
+       "help": "Prior weights, one per observation (non-negative). Default: 1.",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "thetaMl",
+   "description": "The maximum likelihood estimate of the shape theta of a negative binomial for given means, with its standard error. Equivalent to R's `MASS::theta.ml(y, mu, weights = )`. A fitted `glm` in place of the data is `theta.ml(fit)`, with the fit's prior weights (R's takes the weights as 1 there). The...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmResult): ThetaMlResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fitted generalized linear model; its response, fitted means, and prior weights are used."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(y: Sample, mu: Sample, options?: ThetaOptions): ThetaMlResult",
+     "controls": [
+      {
+       "path": "y",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Counts",
+       "help": "The counts (non-negative), or a fitted `glm` (its responses, fitted means and prior weights are used)."
+      },
+      {
+       "path": "mu",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Means",
+       "help": "The means (positive), one per count."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.weights",
+       "widget": "numeric-vector-input",
+       "label": "Prior weights",
+       "help": "Prior weights, one per observation (non-negative). Default: 1.",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "thetaMm",
+   "description": "The moment estimate of theta: the value at which the Pearson statistic, the sum of w (y - mu)^2 / V with the variance V = mu + mu^2 / theta, equals the residual degrees of freedom. Equivalent to R's `MASS::theta.mm(y, mu, dfr, weights = )`. A fitted `glm` in place of the data is `theta.mm(fit)`,...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmResult): ThetaResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fitted generalized linear model; its response, fitted means, and prior weights are used."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(y: Sample, mu: Sample, dfr: number, options?: ThetaOptions): ThetaResult",
+     "controls": [
+      {
+       "path": "y",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Counts",
+       "help": "The counts, or a fitted `glm`."
+      },
+      {
+       "path": "mu",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Fitted means",
+       "help": "The means."
+      },
+      {
+       "path": "dfr",
+       "widget": "number-input",
+       "required": true,
+       "label": "Residual degrees of freedom",
+       "help": "The residual degrees of freedom."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.weights",
+       "widget": "numeric-vector-input",
+       "label": "Prior weights",
+       "help": "Prior weights, one per observation (non-negative). Default: 1.",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tobit",
+   "description": "Tobit regression: a linear model for a response censored at a left and/or right limit, fitted by maximum likelihood with `survreg` on the response clipped to [left, right]. Equivalent to R's `AER::tobit()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options?: TobitOptions): TobitResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "Regression formula for the latent response and predictors."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "Data frame containing the response and predictor columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `TobitOptions`; specifies censoring limits, error distribution, weights, contrasts, and fit controls."
+      },
+      {
+       "path": "options.left",
+       "widget": "number-input",
+       "label": "Left limit",
+       "help": "Left limit: responses at or below it are left censored at it (default 0; `-Infinity` for none)."
+      },
+      {
+       "path": "options.right",
+       "widget": "number-input",
+       "label": "Right limit",
+       "help": "Right limit: responses at or above it are right censored at it (default `Infinity`, none)."
+      },
+      {
+       "path": "options.dist",
+       "widget": "select",
+       "label": "Error distribution",
+       "help": "The error distribution (survreg's): `\"gaussian\"` (default, the classical tobit model), `\"logistic\"`, `\"t\"`,\n`\"extreme\"`, or one for positive responses (`\"weibull\"`, `\"exponential\"`, `\"rayleigh\"`, `\"lognormal\"` /\n`\"loggaussian\"`, `\"loglogistic\"`), where the limits are on the scale of the response."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Degrees of freedom",
+       "help": "Degrees of freedom of the t distribution (default 4, at least 3); `parms` is the same (give one)."
+      },
+      {
+       "path": "options.parms",
+       "widget": "number-input",
+       "label": "Degrees of freedom (parms)",
+       "help": "R's name for `df` (tobit and survreg take the degrees of freedom of the t distribution as `parms`)."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Case weights",
+       "help": "Case weights, one per row of `data` (positive), or the name of a column of `data`."
+      },
+      {
+       "path": "options.contrasts",
+       "widget": "record-input",
+       "label": "Factor contrasts",
+       "help": "A contrast per factor of the formula (default treatment contrasts)."
+      },
+      {
+       "path": "options.control",
+       "widget": "group",
+       "label": "Iteration control",
+       "help": "Iteration control, as `survreg`'s."
+      },
+      {
+       "path": "options.control.maxiter",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "Maximum number of iterations. Default `30`."
+      },
+      {
+       "path": "options.control.relTolerance",
+       "widget": "number-input",
+       "label": "Relative tolerance",
+       "help": "Relative tolerance for convergence. Default `1e-9`."
+      },
+      {
+       "path": "options.control.tolerChol",
+       "widget": "number-input",
+       "label": "Cholesky tolerance",
+       "help": "Tolerance for the Cholesky decomposition of the information matrix. Default `1e-10`."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing values",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tobitSummary",
+   "description": "Summary of a `tobit` fit: the Wald table with the scale and the Wald test of the regression. Equivalent to `AER::summary.tobit()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: TobitResult): TobitSummaryResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Tobit fit",
+       "help": "Result returned by `tobit`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "worstErrors",
+   "description": "The worst relative errors of the quasi standard errors over all contrasts. They are the square roots of the extreme eigenvalues of `(C'VC)^-1 C'QC` minus 1, over a basis C of the contrasts, Q = diag(quasiVar).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(qv: QvcalcResult): [number, number]",
+     "controls": [
+      {
+       "path": "qv",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Quasi-variance result",
+       "help": "Quasi-variance result returned by `qvcalc`."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

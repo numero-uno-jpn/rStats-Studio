@@ -7,7 +7,8 @@
 1. `docs/rstats-ui/CHATGPT_BRIEF.md` (決まり)
 2. この文書
 3. `docs/rstats-ui/CHATGPT_LOG.md` (記録。前回どこまで進んだか、何で止まったか)
-4. 手本: `src/generated/bindings/tests/tTest.js`、`coxph.js`、`lm.js`、`src/generated/bindings/emmeans/emmeans.js`。直された例: `wilcoxTest.js` (形を 2 つ見せる)、`corTest.js` (2 列の枠)、`onewayTest.js`
+4. `docs/rstats-ui/metadata/README.md` (メタデータの要約の目次。関数を書くときは、その関数が載っている要約のファイルを読む)
+5. 手本: `src/generated/bindings/tests/tTest.js`、`coxph.js`、`lm.js`、`src/generated/bindings/emmeans/emmeans.js`。直された例: `wilcoxTest.js` (形を 2 つ見せる)、`corTest.js` (2 列の枠)、`onewayTest.js`
 
 ## 1. 進める順と単位
 
@@ -81,7 +82,7 @@
 |---|---|
 | N1 | データの列から使える形がない (人が手で行列や表を打つしかない) |
 | N2 | 必須の欄に Studio の部品がない (widget の名前を書く) |
-| N3 | メタデータの不整合 (`index.json` にあるのにファイルにない、など。何がどう違うかを書く) |
+| N3 | メタデータの不整合 (`FUNCTIONS.md` にあるのに要約にない、など。何がどう違うかを書く) |
 | Q1 | 欄の扱いが決まりの表にない (欄の path と widget を書く) |
 | Q2 | 分類・式の枠・見せる形の判断に迷った |
 | Q3 | その他 (具体的に) |
@@ -111,7 +112,7 @@
 
 書いた後に読み直して確かめてください。
 
-- `fn` がメタデータの `name` と同じ。`area` がメタデータのファイル名 (`.json` を除く)。フォルダーも同じ
+- `fn` がメタデータの `name` と同じ。`area` が分野の名前 (ファイルの番号なし)。フォルダーも同じ
 - `overloads[].id` がその関数の overload に実在する。`columns`・`models`・`hidden`・`formula.path` の path が、その overload の `controls[].path` に実在する
 - 式の `template` の `{枠}` と `slots` の名前が 1 対 1
 - `title`・`terms` に `en` と `ja` がある。overload が 2 つ以上なら、それぞれに `label` の `en` と `ja`

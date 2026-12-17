@@ -1,0 +1,3324 @@
+{
+ "source": "rstats-ui 0.2.0 metadata/descriptive.json (uiRole: analysis)",
+ "area": "descriptive",
+ "functions": [
+  {
+   "name": "addmargins",
+   "description": "The table with margins added: a level `\"Sum\"` on each given dimension holding the sums over it, one dimension after another (so with two the corner holds the total). Equivalent to R's `addmargins()`. One function serves all the margins.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(table: TableInput, options?: AddmarginsOptions): ContingencyTable",
+     "controls": [
+      {
+       "path": "table",
+       "widget": "object-editor",
+       "required": true,
+       "label": "Contingency table",
+       "help": "Contingency table to augment with marginal totals."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `AddmarginsOptions`; selects the margins and summary functions."
+      },
+      {
+       "path": "options.margin",
+       "widget": "union-input",
+       "label": "Margin dimensions",
+       "help": "The dimensions to add a margin to, in order (names or 1-based numbers). Default: all of them."
+      },
+      {
+       "path": "options.fun",
+       "widget": "object-editor",
+       "label": "Margin function",
+       "help": "The function of each margin, of the values along the dimension. Default: the sum."
+      },
+      {
+       "path": "options.name",
+       "widget": "text-input",
+       "label": "Margin level name",
+       "help": "The margin's level name. Default `\"Sum\"`, or the name of `fun` (as R)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "aggregate",
+   "description": "The function applied to the values of each group, as a data frame. Equivalent to R's `aggregate()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, fun: (values: number[]) => AggregateValue, options?: AggregateOptions): DataFrame",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "group",
+       "acceptedScales": [
+        "nominal",
+        "ordinal",
+        "binary"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "Formula describing the response columns and grouping variables."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "Data frame containing the formula variables."
+      },
+      {
+       "path": "fun",
+       "widget": "object-editor",
+       "required": true,
+       "label": "Summary function",
+       "help": "Function applied to each group's values in each response column."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `AggregateOptions` (the order of the groups)."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group level order",
+       "help": "The levels of grouping columns in order, keyed by their names, as R's `factor(g, levels = ...)` (values matched by\ntheir text, so `1` and `\"1\"` are one value; the empty string is missing): the groups in this order (groups\nwithout rows left out, as R's aggregate). With `by`, every label must be listed (any other is an error); with a\nformula, a label not listed is missing, its row left out, as in R."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(x: DataFrame, by: Readonly<Record<string, GroupingLabels>>, fun: (values: number[]) => AggregateValue, options?: AggregateOptions): DataFrame",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data to summarise",
+       "help": "Data frame whose numeric columns are summarised."
+      },
+      {
+       "path": "by",
+       "widget": "record-input",
+       "required": true,
+       "label": "Grouping columns",
+       "help": "Named grouping-label columns, one label per row."
+      },
+      {
+       "path": "fun",
+       "widget": "object-editor",
+       "required": true,
+       "label": "Summary function",
+       "help": "Function applied to each group's values in each response column."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group level order",
+       "help": "The levels of grouping columns in order, keyed by their names, as R's `factor(g, levels = ...)` (values matched by\ntheir text, so `1` and `\"1\"` are one value; the empty string is missing): the groups in this order (groups\nwithout rows left out, as R's aggregate). With `by`, every label must be listed (any other is an error); with a\nformula, a label not listed is missing, its row left out, as in R."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boxplotStats",
+   "description": "The statistics a box plot draws. Equivalent to R's `boxplot.stats()`. Missing values (NaN) are dropped; infinite values are values like any other (so they are outliers).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: BoxplotStatsOptions): BoxplotStatsResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample",
+       "help": "Numeric sample for the boxplot summary.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `BoxplotStatsOptions`; controls the whisker coefficient and confidence interval."
+      },
+      {
+       "path": "options.coef",
+       "widget": "number-input",
+       "label": "Whisker extent",
+       "help": "How far the whiskers reach, in hinge spreads. Default `1.5`; `0` puts them at the extremes (no outliers)."
+      },
+      {
+       "path": "options.doConf",
+       "widget": "checkbox",
+       "label": "Compute notch interval",
+       "help": "Compute the notch interval `conf`. Default `true`."
+      },
+      {
+       "path": "options.doOut",
+       "widget": "checkbox",
+       "label": "Return outliers",
+       "help": "Return the outliers `out`. Default `true`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bwNrd",
+   "description": "Scott's variation of the normal-reference bandwidth: 1.06 times the smaller of the standard deviation and the interquartile range divided by 1.34, times n^(-1/5). Equivalent to R's `bw.nrd()`. It is 0 for data whose quartiles coincide and whose standard deviation is 0 (as R).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample",
+       "help": "Numeric sample used to estimate the normal-reference bandwidth.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bwNrd0",
+   "description": "Silverman's rule-of-thumb bandwidth for a Gaussian kernel: 0.9 times the smaller of the standard deviation and the interquartile range divided by 1.34, times n^(-1/5). Equivalent to R's `bw.nrd0()`. When that spread is 0, the standard deviation is used, then |x[0]|, then 1 (so that the bandwidth...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample data",
+       "help": "Numeric sample used to estimate the normal-reference bandwidth.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "completeCases",
+   "description": "Which rows have no missing value. Equivalent to R's `complete.cases()`. One boolean per row, true when no column of any argument is missing (`null`, or `NaN` in a numeric column) in that row.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(...args: (MissingVector | DataFrame)[]): boolean[]",
+     "controls": [
+      {
+       "path": "args",
+       "widget": "array-input",
+       "required": true,
+       "label": "Data inputs",
+       "help": "Data frames (objects of equal-length columns) or arrays, all with the same number of rows."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cor",
+   "description": "Correlation of two vectors, or correlation matrix of the columns of a matrix (or between the columns of `x` and `y`). Equivalent to R's `cor()`. Pearson correlations are computed in double-double, so they can be slightly more accurate than R's (exactly 1 for perfectly correlated data).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, y: Sample, options?: CovOptions): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "data-vector-or-matrix-input",
+       "required": true,
+       "label": "First data input",
+       "help": "First numeric vector."
+      },
+      {
+       "path": "y",
+       "widget": "data-vector-or-matrix-input",
+       "required": true,
+       "label": "Second data input",
+       "help": "Optional for matrix input; otherwise supply a second vector."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Association method and missing-value policy."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Method",
+       "help": "Default `\"pearson\"`. Unambiguous abbreviations are accepted."
+      },
+      {
+       "path": "options.use",
+       "widget": "select",
+       "label": "Missing-value policy",
+       "help": "Default `\"everything\"`. Unambiguous abbreviations are accepted."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(x: Sample | readonly (readonly number[])[], y?: Sample | readonly (readonly number[])[], options?: CovOptions): number | number[][]",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "data-vector-or-matrix-input",
+       "required": true,
+       "label": "First data input",
+       "help": "First vector or matrix-like input; matrix rows are observations and columns are variables."
+      },
+      {
+       "path": "y",
+       "widget": "data-vector-or-matrix-input",
+       "label": "Second data input",
+       "help": "Optional for matrix input; otherwise supply a second vector."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Association method and missing-value policy."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Method",
+       "help": "Default `\"pearson\"`. Unambiguous abbreviations are accepted."
+      },
+      {
+       "path": "options.use",
+       "widget": "select",
+       "label": "Missing-value policy",
+       "help": "Default `\"everything\"`. Unambiguous abbreviations are accepted."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cov",
+   "description": "Covariance of two vectors, or covariance matrix of the columns of a matrix (or between the columns of `x` and `y`). Equivalent to R's `cov()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, y: Sample, options?: CovOptions): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "data-vector-or-matrix-input",
+       "required": true,
+       "label": "First data input",
+       "help": "First numeric vector."
+      },
+      {
+       "path": "y",
+       "widget": "data-vector-or-matrix-input",
+       "required": true,
+       "label": "Second data input",
+       "help": "Optional for matrix input; otherwise supply a second vector."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Association method and missing-value policy."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Method",
+       "help": "Default `\"pearson\"`. Unambiguous abbreviations are accepted."
+      },
+      {
+       "path": "options.use",
+       "widget": "select",
+       "label": "Missing-value policy",
+       "help": "Default `\"everything\"`. Unambiguous abbreviations are accepted."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(x: Sample | readonly (readonly number[])[], y?: Sample | readonly (readonly number[])[], options?: CovOptions): number | number[][]",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "data-vector-or-matrix-input",
+       "required": true,
+       "label": "First data input",
+       "help": "First vector or matrix-like input; matrix rows are observations and columns are variables."
+      },
+      {
+       "path": "y",
+       "widget": "data-vector-or-matrix-input",
+       "label": "Second data input",
+       "help": "Optional for matrix input; otherwise supply a second vector."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Association method and missing-value policy."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Method",
+       "help": "Default `\"pearson\"`. Unambiguous abbreviations are accepted."
+      },
+      {
+       "path": "options.use",
+       "widget": "select",
+       "label": "Missing-value policy",
+       "help": "Default `\"everything\"`. Unambiguous abbreviations are accepted."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cummax",
+   "description": "Running maxima. Equivalent to R's `cummax()`. `NaN` from the first `NaN` on.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample): number[]",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Values",
+       "help": "Numeric values whose cumulative maxima are returned.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cummin",
+   "description": "Running minima. Equivalent to R's `cummin()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample): number[]",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Input values",
+       "help": "Numeric values whose cumulative minima are returned.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cumprod",
+   "description": "Running products. Equivalent to R's `cumprod()`. Products beyond the double range show as ±Infinity with the right sign, as R's long double accumulator does.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample): number[]",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample values",
+       "help": "Numeric values whose cumulative product is returned.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cumsum",
+   "description": "Running sums. Equivalent to R's `cumsum()`. Each partial sum is rounded from an exact accumulator; `NaN` from the first `NaN` on.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample): number[]",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Numeric observations",
+       "help": "Numeric values to accumulate.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cusum",
+   "description": "A cusum chart: the tabular cumulative sums of the standardized group means or individual values above and below the target. The reference value is `seShift / 2`; a sum beyond the decision interval signals.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(data: QccData, options?: CusumOptions): CusumResult",
+     "controls": [
+      {
+       "path": "data",
+       "widget": "union-input",
+       "required": true,
+       "label": "Data",
+       "help": "one row per group, or individual values"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.sizes",
+       "widget": "union-input",
+       "label": "Group sizes",
+       "help": "The group sizes (individual values: 1; for a matrix the rows' numbers of values, which sizes given replace, as\nqcc)."
+      },
+      {
+       "path": "options.center",
+       "widget": "number-input",
+       "label": "Target",
+       "help": "The target (default: the center of the xbar or xbar.one chart of the data)."
+      },
+      {
+       "path": "options.stdDev",
+       "widget": "union-input",
+       "label": "Standard deviation",
+       "help": "The process standard deviation or the method that estimates it (as `qcc`)."
+      },
+      {
+       "path": "options.headStart",
+       "widget": "number-input",
+       "label": "Initial sum",
+       "help": "The initial cumulative sums, in standard errors (default 0; must be in [0, decisionInterval))."
+      },
+      {
+       "path": "options.decisionInterval",
+       "widget": "number-input",
+       "label": "Decision interval",
+       "help": "The number of standard errors at which a cumulative sum signals (default 5)."
+      },
+      {
+       "path": "options.seShift",
+       "widget": "number-input",
+       "label": "Shift to detect",
+       "help": "The shift to detect, in standard errors (default 1); the reference value is half of it."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "union-input",
+       "label": "Additional data",
+       "help": "Further groups whose sums continue those of `data`."
+      },
+      {
+       "path": "options.newsizes",
+       "widget": "union-input",
+       "label": "Additional group sizes",
+       "help": "The sizes of the groups of `newdata`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cut",
+   "description": "Interval numbers (1-based) of the values, or NaN outside the breaks. Equivalent to R's `cut(..., labels = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, breaks: number | readonly number[], options?: CutOptions): number[]",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Values",
+       "help": ""
+      },
+      {
+       "path": "breaks",
+       "widget": "union-input",
+       "required": true,
+       "label": "Breaks or interval count",
+       "help": "The break points (NaN among them is dropped, as R does; fewer than 2 left are an error), or a\nnumber of intervals (at least 2): then equal intervals over the range of `x`, widened by 1/1000 of the range at\neach end, as R does. That range must be finite."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.right",
+       "widget": "checkbox",
+       "label": "Closed on right",
+       "help": "Intervals closed on the right, (a, b] (default `true`); otherwise [a, b)."
+      },
+      {
+       "path": "options.includeLowest",
+       "widget": "checkbox",
+       "label": "Include lowest value",
+       "help": "Close the first interval on the left (or the last on the right when `right` is false). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cv",
+   "description": "Coefficient of variation sd / mean (sample standard deviation). Equivalent to `DescTools::CoefVar()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: CvOptions): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample",
+       "help": "Numeric sample.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `CvOptions`; controls the coefficient-of-variation definition and missing values."
+      },
+      {
+       "path": "options.unbiased",
+       "widget": "checkbox",
+       "label": "Small-sample correction",
+       "help": "Small-sample correction. Default `false`."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Remove NaN values",
+       "help": "Drop `NaN` (R's `NA`) before computing. Default `false`: a `NaN` gives `NaN`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "density",
+   "description": "Kernel density estimate at equally spaced points. Equivalent to R's `density()`. The same binned approximation (linear binning on a grid, convolution by FFT, linear interpolation), so the values are R's to rounding, not the exact kernel sums (those differ by up to about 1e-3 of the peak, more...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: KernelDensityOptions): KernelDensityResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample",
+       "help": "Numeric sample for kernel density estimation.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `KernelDensityOptions`; controls bandwidth, kernel, evaluation grid, and weights."
+      },
+      {
+       "path": "options.bw",
+       "widget": "union-input",
+       "label": "Bandwidth",
+       "help": "The bandwidth (the kernel's standard deviation): a positive number, or the rule `\"nrd0\"` (default, `bwNrd0`)\nor `\"nrd\"` (`bwNrd`), in any case (as R). R's `\"ucv\"`, `\"bcv\"` and `\"SJ\"` are not offered (an error)."
+      },
+      {
+       "path": "options.adjust",
+       "widget": "number-input",
+       "label": "Bandwidth adjustment",
+       "help": "The bandwidth is `adjust * bw`. Default `1`."
+      },
+      {
+       "path": "options.kernel",
+       "widget": "text-input",
+       "label": "Kernel",
+       "help": "The kernel; a unique prefix is accepted (as R). Default `\"gaussian\"`."
+      },
+      {
+       "path": "options.weights",
+       "widget": "numeric-vector-input",
+       "label": "Observation weights",
+       "help": "Weights of the observations, non-negative and finite, one per value of `x` (before missing values are removed).\nDefault: 1 / n each. As in R, weights that do not sum to 1 are used as given (with a warning), and the automatic\nbandwidth ignores the weights (with a warning, unless they are all equal). With `naRm`, the weights of the missing\nvalues are dropped and, when the weights summed to 1, the others are rescaled to sum 1 (as R).",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.n",
+       "widget": "number-input",
+       "label": "Number of points",
+       "help": "The number of equally spaced output points. Default `512`."
+      },
+      {
+       "path": "options.from",
+       "widget": "number-input",
+       "label": "Start point",
+       "help": "The first output point. Default: the smallest value minus `cut * bw`."
+      },
+      {
+       "path": "options.to",
+       "widget": "number-input",
+       "label": "End point",
+       "help": "The last output point. Default: the largest value plus `cut * bw`."
+      },
+      {
+       "path": "options.cut",
+       "widget": "number-input",
+       "label": "Cut-off (bandwidths)",
+       "help": "How many bandwidths beyond the data the default `from` and `to` reach. Default `3`."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Remove missing values",
+       "help": "Remove missing values (NaN) first. Default `false`: a missing value is an error (as R)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "diff",
+   "description": "Lagged and iterated differences. Equivalent to R's `diff()`. For a vector (empty when `lag * differences` is at least the length).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: DiffOptions): number[]",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Numeric observations",
+       "help": "Numeric sequence to difference.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `DiffOptions`; controls lag, order, and padding."
+      },
+      {
+       "path": "options.lag",
+       "widget": "number-input",
+       "label": "Lag",
+       "help": "Distance between the values subtracted. Default `1`."
+      },
+      {
+       "path": "options.differences",
+       "widget": "number-input",
+       "label": "Differences",
+       "help": "Number of times differences are taken. Default `1`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ecdf",
+   "description": "Empirical distribution function of `x`: a function returning the fraction of values at or below its argument. Equivalent to R's `ecdf()`. `NaN` values are dropped.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample): (q: number) => number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample values",
+       "help": "Numeric sample defining the empirical distribution function.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ewma",
+   "description": "An EWMA chart: the exponentially weighted moving average of the group means or individual values, started at the center. The limits are `center +- nsigmas sigma_i` with `sigma_i = sd / sqrt(n_i) sqrt(lambda / (2 - lambda) (1 - (1 - lambda)^(2 i)))`, qcc's form, with each point's own size also...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(data: QccData, options?: EwmaOptions): EwmaResult",
+     "controls": [
+      {
+       "path": "data",
+       "widget": "union-input",
+       "required": true,
+       "label": "Data",
+       "help": "one row per group, or individual values"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.sizes",
+       "widget": "union-input",
+       "label": "Group sizes",
+       "help": "The group sizes (individual values: 1; for a matrix the rows' numbers of values, which sizes given replace, as\nqcc)."
+      },
+      {
+       "path": "options.center",
+       "widget": "number-input",
+       "label": "Center line",
+       "help": "The target and starting value (default: the center of the xbar or xbar.one chart of the data)."
+      },
+      {
+       "path": "options.stdDev",
+       "widget": "union-input",
+       "label": "Standard deviation",
+       "help": "The process standard deviation or the method that estimates it (as `qcc`)."
+      },
+      {
+       "path": "options.lambda",
+       "widget": "number-input",
+       "label": "Smoothing parameter",
+       "help": "The smoothing parameter in [0, 1] (default 0.2)."
+      },
+      {
+       "path": "options.nsigmas",
+       "widget": "number-input",
+       "label": "Limit width (sigmas)",
+       "help": "The number of standard deviations of the limits (default 3)."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "union-input",
+       "label": "Additional data",
+       "help": "Further groups smoothed on from `data`."
+      },
+      {
+       "path": "options.newsizes",
+       "widget": "union-input",
+       "label": "Additional group sizes",
+       "help": "The sizes of the groups of `newdata`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ewmaSmooth",
+   "description": "EWMA smoothing of y in the order of x. It computes `z_t = lambda y_t + (1 - lambda) z_{t-1}` from `z_0 = start`. A lambda outside [0, 1] is an error, as in qcc.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly number[], y: readonly number[], options?: EwmaSmoothOptions): EwmaSmoothResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Order values",
+       "help": "Time or observation-order values."
+      },
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Measurements",
+       "help": "Measurements to smooth, parallel to `x`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `EwmaSmoothOptions`; controls the smoothing weight and initial value."
+      },
+      {
+       "path": "options.lambda",
+       "widget": "number-input",
+       "label": "Smoothing parameter",
+       "help": "The smoothing parameter (default 0.2)."
+      },
+      {
+       "path": "options.start",
+       "widget": "number-input",
+       "label": "Starting value",
+       "help": "The starting value (default: the first y in the order of x)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "findInterval",
+   "description": "For each value, the number of break points at or below it (the interval index). Equivalent to R's `findInterval()`. `vec` must be non-decreasing.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, vec: readonly number[], options?: FindIntervalOptions): number[]",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Values",
+       "help": "Numeric values to locate in the intervals."
+      },
+      {
+       "path": "vec",
+       "widget": "array-input",
+       "required": true,
+       "label": "Break points",
+       "help": "Non-decreasing numeric interval boundaries."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `FindIntervalOptions`; controls interval closure and handling of out-of-range values."
+      },
+      {
+       "path": "options.rightmostClosed",
+       "widget": "checkbox",
+       "label": "Close rightmost interval",
+       "help": "Treat the last interval as closed on the right (with `leftOpen`, the first as closed on the left)."
+      },
+      {
+       "path": "options.allInside",
+       "widget": "checkbox",
+       "label": "Map outside values inside",
+       "help": "Give 1 instead of 0 left of the first point and N - 1 instead of N at or right of the last (N = `vec.length`)."
+      },
+      {
+       "path": "options.leftOpen",
+       "widget": "checkbox",
+       "label": "Left-open intervals",
+       "help": "Intervals (v_i, v_(i+1)] instead of [v_i, v_(i+1))."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fivenum",
+   "description": "Tukey's five-number summary (minimum, lower hinge, median, upper hinge, maximum). Equivalent to R's `fivenum()`. `NaN` values are dropped.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample): [number, number, number, number, number]",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Numeric observations",
+       "help": "Numeric sample for the five-number summary.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fromRows",
+   "description": "A data frame (an object of columns) from an array of row objects, the usual shape of JSON and of parsed CSV: `[{ age: 30, score: 5 }, { age: 41, score: 7 }]` becomes `{ age: [30, 41], score: [5, 7] }`. A key that a row lacks, and `undefined`, become `null` (a missing value). Values must be...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(rows: readonly Readonly<Record<string, unknown>>[], options?: FromRowsOptions): DataFrame",
+     "controls": [
+      {
+       "path": "rows",
+       "widget": "array-input",
+       "required": true,
+       "label": "Rows",
+       "help": "Records to convert into column-oriented data-frame storage."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `FromRowsOptions`; controls column discovery and missing-value filling."
+      },
+      {
+       "path": "options.columns",
+       "widget": "array-input",
+       "label": "Columns",
+       "help": "The columns to take, in this order. Default: every key that occurs in some row, in the order of first\nappearance."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ftable",
+   "description": "A flat table: a contingency table of any dimension written as a matrix, some dimensions in the rows and the others in the columns. Equivalent to R's `ftable()`. For a table; dimensions in neither `rowVars` nor `colVars` are summed over.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(table: TableInput, options?: FtableOptions): FlatTable",
+     "controls": [
+      {
+       "path": "table",
+       "widget": "object-editor",
+       "required": true,
+       "label": "Contingency table",
+       "help": "Contingency table to flatten for display."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `FtableOptions`; controls the displayed margins and row / column arrangement."
+      },
+      {
+       "path": "options.rowVars",
+       "widget": "array-input",
+       "label": "Row variables",
+       "help": "The dimensions of the rows (names or 1-based numbers). Default: all but the column ones."
+      },
+      {
+       "path": "options.colVars",
+       "widget": "array-input",
+       "label": "Column variables",
+       "help": "The dimensions of the columns (names or 1-based numbers). Default: the last dimension, or the rest of `rowVars`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "geometricMean",
+   "description": "Geometric mean exp(mean(log x)). Equivalent to `DescTools::Gmean()` in R. NaN with a negative value, 0 with a zero.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: NaRmOptions): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Numeric observations",
+       "help": "Numeric sample; values must be non-negative.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `NaRmOptions`; controls removal of missing values."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Remove missing values",
+       "help": "Drop `NaN` (R's `NA`) before computing. Default `false`: a `NaN` gives `NaN`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hist",
+   "description": "Histogram counts. Equivalent to R's `hist(x, plot = FALSE)`. Break points (by default pretty points over the range with about Sturges' number of cells), counts, densities and cell midpoints. Non-finite values are dropped.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: HistOptions): HistResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample",
+       "help": "Numeric sample to bin.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `HistOptions`; controls breaks, inclusion rules, labels, and frequency / density output."
+      },
+      {
+       "path": "options.breaks",
+       "widget": "union-input",
+       "label": "Break points or rule",
+       "help": "Break points (finite: an infinite or NaN one is an error), a number of cells (a suggestion for pretty), or a\nrule: `\"Sturges\"` (default), `\"Scott\"` or `\"FD\"` (Freedman-Diaconis)."
+      },
+      {
+       "path": "options.right",
+       "widget": "checkbox",
+       "label": "Close cells on right",
+       "help": "Cells closed on the right, (a, b] (default `true`)."
+      },
+      {
+       "path": "options.includeLowest",
+       "widget": "checkbox",
+       "label": "Include lowest value",
+       "help": "Close the first cell on the left (the last on the right when `right` is false). Default `true`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "IQR",
+   "description": "Interquartile range, the difference of the 0.75 and 0.25 quantiles. Equivalent to R's `IQR()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: QuantileOptions): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Numeric observations",
+       "help": "Numeric sample.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `QuantileOptions`; controls quantile type and missing-value handling."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Quantile definition",
+       "help": "Hyndman and Fan's definition, 1 to 9. Default `7`."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Remove missing values",
+       "help": "Drop `NaN` (R's `NA`) before computing. Default `false`: a `NaN` gives `NaN`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "kurtosis",
+   "description": "Sample excess kurtosis. Equivalent to `e1071::kurtosis()` in R. Missing values are dropped; `{ type: 1 }` is jStat's kurtosis.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: MomentOptions): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample",
+       "help": "Numeric sample.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MomentOptions`; selects the kurtosis estimator and missing-value handling."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Estimator type",
+       "help": "e1071's type: 1, 2 or 3. Default `3`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lowess",
+   "description": "The lowess smoother. Equivalent to R's `lowess()`. It returns the points sorted by `x` with the smoothed `y`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, y: Sample, options?: LowessOptions): { x: number[]; y: number[]; }",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Predictor values (x)",
+       "help": "Numeric predictor values.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "y",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Response values (y)",
+       "help": "Numeric response values corresponding to `x`.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `LowessOptions`; controls span, robustness iterations, and interpolation step."
+      },
+      {
+       "path": "options.f",
+       "widget": "number-input",
+       "label": "Smoother span",
+       "help": "The smoother span: the fraction of the points that influence each fit. Default `2/3`; must be positive."
+      },
+      {
+       "path": "options.iter",
+       "widget": "number-input",
+       "label": "Robustifying iterations",
+       "help": "The number of robustifying iterations. Default `3`; truncated to an integer (as R)."
+      },
+      {
+       "path": "options.delta",
+       "widget": "number-input",
+       "label": "Interpolation distance",
+       "help": "Points closer than `delta` to the last fitted one are interpolated instead of fitted. Default 1% of the range\nof `x`; must be finite and non-negative."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mad",
+   "description": "Median absolute deviation, scaled. Equivalent to R's `mad()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: MadOptions): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample",
+       "help": "Numeric sample.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MadOptions`; controls the center and scaling constant."
+      },
+      {
+       "path": "options.center",
+       "widget": "number-input",
+       "label": "Centre",
+       "help": "Centre. Default: the median (`NaN` if `x` has a missing value and `naRm` is not set)."
+      },
+      {
+       "path": "options.constant",
+       "widget": "number-input",
+       "label": "Scale factor",
+       "help": "Scale factor. Default `1.4826` (consistent for the normal standard deviation)."
+      },
+      {
+       "path": "options.low",
+       "widget": "checkbox",
+       "label": "Lo-median for even n",
+       "help": "For an even count n, take the lower of the two middle absolute deviations (the \"lo-median\"): the (n / 2)-th\nsmallest. As in R, n counts the missing values unless `naRm` removed them, the k-th smallest is taken among\nthe deviations that are not missing, and fewer than k of them (or k = 0) is an error. With an odd count the\nordinary median is used."
+      },
+      {
+       "path": "options.high",
+       "widget": "checkbox",
+       "label": "Hi-median for even n",
+       "help": "For an even count n, take the higher one (the \"hi-median\"): the (n / 2 + 1)-th smallest, as for `low`. Both `low` and `high` is an error for an even count."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Remove missing values",
+       "help": "Drop `NaN` (R's `NA`) before computing. Default `false`: a `NaN` gives `NaN`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "marginTable",
+   "description": "The sums of a table over the dimensions not given; with no margin, the total as a table of no dimension (`counts` of one value). Equivalent to R's `margin.table()` and `marginSums()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(table: TableInput, margin?: readonly (string | number)[] | string | number): ContingencyTable",
+     "controls": [
+      {
+       "path": "table",
+       "widget": "object-editor",
+       "required": true,
+       "label": "Contingency table",
+       "help": "Contingency table to aggregate."
+      },
+      {
+       "path": "margin",
+       "widget": "union-input",
+       "label": "Margins to keep",
+       "help": "Margins to retain, by dimension name or index; omitted to sum over all dimensions."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mean",
+   "description": "Arithmetic mean, optionally trimmed. Equivalent to R's `mean()`. Accurate to the last bit: the sum is taken in double-double and corrected by the mean deviation, as R corrects its long double mean.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: MeanOptions): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Numeric observations",
+       "help": "Enter an ordered numeric sample.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MeanOptions`; controls trimming and missing-value handling."
+      },
+      {
+       "path": "options.trim",
+       "widget": "number-input",
+       "label": "Trim fraction",
+       "help": "Fraction trimmed from each tail before computing the mean."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Remove missing values",
+       "help": "Remove NaN values before computation."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "meanAD",
+   "description": "Mean absolute deviation from the centre. Equivalent to `DescTools::MeanAD()` in R. Missing values are dropped.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: MeanADOptions): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Numeric observations",
+       "help": "Numeric sample.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MeanADOptions`; selects the center and missing-value handling."
+      },
+      {
+       "path": "options.center",
+       "widget": "select-or-number-input",
+       "label": "Center",
+       "help": "Choose mean, median, or enter a numeric value."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "median",
+   "description": "Median of the values (the mean of the two middle ones for an even count). Equivalent to R's `median()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: NaRmOptions): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Numeric observations",
+       "help": "Enter an ordered numeric sample.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `NaRmOptions`; controls removal of missing values."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Remove missing values",
+       "help": "Remove NaN values before computation."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "medianChart",
+   "description": "The median chart (Me-R chart) of subgroups of equal size 2 to 10, with the JIS factors A4, D3, D4: medians charted around the mean median with limits `+- A4 Rbar`, ranges around Rbar with limits `D3 Rbar`, `D4 Rbar` (the procedure of ReactiveStat; not in qcc). Unequal group sizes are an error.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(values: readonly number[], groups: readonly (string | number)[]): MedianChartResult",
+     "controls": [
+      {
+       "path": "values",
+       "widget": "array-input",
+       "required": true,
+       "label": "Observations",
+       "help": "the observations",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "groups",
+       "widget": "array-input",
+       "required": true,
+       "label": "Subgroup labels",
+       "help": "the subgroup of each observation (groups in order of first appearance)",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "nominal",
+        "ordinal"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "medpolish",
+   "description": "Tukey's median polish of a two-way table: x[i][j] = overall + row[i] + col[j] + residual. Equivalent to R's `medpolish()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly (readonly number[])[], options?: MedpolishOptions): MedpolishResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Two-way table",
+       "help": "Numeric two-way table to decompose into row effects, column effects, and residuals."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MedpolishOptions`; controls missing-value handling and the iteration limit."
+      },
+      {
+       "path": "options.eps",
+       "widget": "number-input",
+       "label": "Tolerance",
+       "help": "The relative tolerance on the sum of absolute residuals. Default `0.01`."
+      },
+      {
+       "path": "options.maxiter",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "The largest number of iterations. Default `10`."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Ignore missing values",
+       "help": "Ignore missing values in the medians (their residuals stay NaN). Default `false`: an error."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "merge",
+   "description": "Join two data frames on key columns. Equivalent to R's `merge()`. For data frames: every pair of rows of x and y with equal keys (missing keys match each other; key columns of different types are compared in their common type, as R's match: text, or numbers with TRUE as 1), and with `allX` /...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: DataFrame, y: DataFrame, options?: MergeOptions): DataFrame",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "First data frame",
+       "help": "First data frame."
+      },
+      {
+       "path": "y",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Second data frame",
+       "help": "Second data frame."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MergeOptions`; specifies join keys and join type."
+      },
+      {
+       "path": "options.by",
+       "widget": "union-input",
+       "label": "Key columns",
+       "help": "The key columns, in both frames. Default: the column names common to both, in x's order."
+      },
+      {
+       "path": "options.byX",
+       "widget": "union-input",
+       "label": "Key columns of x",
+       "help": "The key columns of x. Default `by`."
+      },
+      {
+       "path": "options.byY",
+       "widget": "union-input",
+       "label": "Key columns of y",
+       "help": "The key columns of y (as many as `byX`, matched in order). Default `by`."
+      },
+      {
+       "path": "options.all",
+       "widget": "checkbox",
+       "label": "Keep unmatched rows",
+       "help": "Keep the rows of both frames that have no match. Default `false`."
+      },
+      {
+       "path": "options.allX",
+       "widget": "checkbox",
+       "label": "Keep unmatched x rows",
+       "help": "Keep the rows of x that have no match in y (y's columns missing). Default `all`."
+      },
+      {
+       "path": "options.allY",
+       "widget": "checkbox",
+       "label": "Keep unmatched y rows",
+       "help": "Keep the rows of y that have no match in x (x's columns missing). Default `all`."
+      },
+      {
+       "path": "options.sort",
+       "widget": "checkbox",
+       "label": "Sort by key",
+       "help": "Order the rows by the key. Default `true`."
+      },
+      {
+       "path": "options.suffixes",
+       "widget": "tuple-input",
+       "label": "Name suffixes",
+       "help": "Appended to the names of the non-key columns that occur in both frames. Default `[\".x\", \".y\"]`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "modes",
+   "description": "The most frequent values (all of them, in increasing order) and their frequency. Equivalent to `DescTools::Mode()` in R. Missing values are dropped; `value` is `[NaN]` and `frequency` NaN when every value occurs once.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample): { value: number[]; frequency: number; }",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Numeric observations",
+       "help": "Numeric sample for which the most frequent value or values are returned.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mqcc",
+   "description": "A multivariate control chart of Hotelling's T2. It charts T2 of subgroup means (`\"T2\"`: data a list with one matrix per variable, rows = groups) or of individual observations (`\"T2.single\"`: one row per observation, one column per variable), with the phase I limits (F for T2, Beta for T2.single)...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(data: readonly (readonly number[])[] | readonly (readonly (readonly number[])[])[], options?: MqccOptions): MqccResult",
+     "controls": [
+      {
+       "path": "data",
+       "widget": "union-input",
+       "required": true,
+       "label": "Quality data",
+       "help": "Matrix or array of subgroup matrices containing the multivariate quality-control observations."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MqccOptions`; selects the chart type, subgroup structure, and control-limit settings."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Chart type",
+       "help": "`\"T2\"` (subgrouped data, default when data is a list of matrices) or `\"T2.single\"` (one row per observation)."
+      },
+      {
+       "path": "options.center",
+       "widget": "array-input",
+       "label": "Center",
+       "help": "The center of the variables (default estimated); for `\"T2.single\"` the covariance estimated is about it."
+      },
+      {
+       "path": "options.cov",
+       "widget": "array-input",
+       "label": "Covariance matrix",
+       "help": "The covariance matrix of the variables (default estimated)."
+      },
+      {
+       "path": "options.predLimits",
+       "widget": "checkbox",
+       "label": "Prediction limits",
+       "help": "Compute the prediction (phase II) limits too (default false)."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "union-input",
+       "label": "Additional groups",
+       "help": "Further groups (rows) charted with the phase I center and covariance."
+      },
+      {
+       "path": "options.confidenceLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "The confidence level of the limits, in (0, 1) (default (1 - 0.0027)^p)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "naOmit",
+   "description": "The values that are not missing. Equivalent to R's `na.omit()`. For a vector. The complete rows of a data frame, as R's `na.omit()` for a data frame: the same columns, in order, restricted to the rows where none is missing (`null`, or `NaN` in a numeric column); see `completeCases`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly number[] | Float64Array): number[]",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Input vector",
+       "help": "Numeric or categorical vector from which missing values are omitted."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "<T extends string | boolean | number>(x: readonly (T | null)[]): T[]",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Input vector",
+       "help": "Numeric or categorical vector from which missing values are omitted."
+      }
+     ]
+    },
+    {
+     "id": "sig-03",
+     "signature": "<D extends DataFrame>(x: D): D",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Input vector",
+       "help": "Numeric or categorical vector from which missing values are omitted."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ocCurves",
+   "description": "Operating characteristic curves of a chart: the probability that a group's statistic stays within the limits after a shift of the process. For xbar: the normal model with limits `+- L` (L = nsigmas or the quantile of the chart's confidence level); R and S: for each size its own limits (with...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(chart: QccResult, options?: OcCurvesOptions): OcCurvesResult",
+     "controls": [
+      {
+       "path": "chart",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Control chart",
+       "help": "a result of `qcc`"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.n",
+       "widget": "array-input",
+       "label": "Group sizes",
+       "help": "Group sizes of the curves (xbar, R, S; default the chart's size and 1 or 2, 5, 10, 15, 20)."
+      },
+      {
+       "path": "options.c",
+       "widget": "array-input",
+       "label": "Mean or scale shifts",
+       "help": "Shifts of the mean in sigma units (xbar) or ratios of the new sigma (R, S)."
+      },
+      {
+       "path": "options.nsigmas",
+       "widget": "number-input",
+       "label": "Limit sigmas",
+       "help": "The number of sigmas of the limits (default the chart's; probability limits when the chart has them)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "paretoChart",
+   "description": "The table of a Pareto chart without the plot: frequencies in decreasing order with the cumulative frequencies and percentages. Unnamed data are named A, B, C, ...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(data: readonly number[] | Readonly<Record<string, number>>, names?: readonly string[]): ParetoChartResult",
+     "controls": [
+      {
+       "path": "data",
+       "widget": "union-input",
+       "required": true,
+       "label": "Category frequencies",
+       "help": "Category frequencies, as a numeric vector or a name-to-frequency record.",
+       "semanticRole": "frequency",
+       "acceptedScales": [
+        "count"
+       ]
+      },
+      {
+       "path": "names",
+       "widget": "array-input",
+       "label": "Category names",
+       "help": "Optional category labels corresponding to the values."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pivotLonger",
+   "description": "Reshapes a data frame from wide to long: the selected columns become rows. Equivalent to `tidyr::pivot_longer()` in R. The result has the columns not selected, a column per part of the selected names (`namesTo`), and the value column (`valuesTo`), or with `\".value\"` in `namesTo` one value column...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(data: DataFrame, options: PivotLongerOptions): DataFrame",
+     "controls": [
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Wide data frame",
+       "help": "Wide data frame to reshape into longer form."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "See `PivotLongerOptions`; selects columns to pivot and the names of the output columns."
+      },
+      {
+       "path": "options.cols",
+       "widget": "union-input",
+       "required": true,
+       "label": "Columns to pivot",
+       "help": "The columns to pivot: their names, in this order, or a test of the name (selecting in the data's order)."
+      },
+      {
+       "path": "options.namesTo",
+       "widget": "union-input",
+       "label": "Names to columns",
+       "help": "The columns to make from the names, one per part of the names. `\".value\"` marks the part that names the value\ncolumns. With `[]`, no columns are made from the names (namesSep and namesPattern are not used). Default `\"name\"`."
+      },
+      {
+       "path": "options.namesPrefix",
+       "widget": "text-input",
+       "label": "Names prefix",
+       "help": "A regular expression whose match at the start of the names is removed."
+      },
+      {
+       "path": "options.namesSep",
+       "widget": "text-input",
+       "label": "Names separator",
+       "help": "A regular expression at whose matches the names are split into the parts."
+      },
+      {
+       "path": "options.namesPattern",
+       "widget": "text-input",
+       "label": "Names pattern",
+       "help": "A regular expression whose capture groups are the parts of the names."
+      },
+      {
+       "path": "options.namesTransform",
+       "widget": "record-input",
+       "label": "Transform name parts",
+       "help": "Functions applied to the parts, by `namesTo` column (the part as a string; missing parts stay missing). Own\nproperties only: a `namesTo` column named toString has no transform unless one is given. The transform of\n`\".value\"` gives the names of the value columns, and must return strings."
+      },
+      {
+       "path": "options.valuesTo",
+       "widget": "text-input",
+       "label": "Value column name",
+       "help": "The name of the value column (without `\".value\"` in `namesTo`). Default `\"value\"`."
+      },
+      {
+       "path": "options.valuesDropNa",
+       "widget": "checkbox",
+       "label": "Drop missing value rows",
+       "help": "Drop the rows where every value column is missing. Default `false`."
+      },
+      {
+       "path": "options.colsVary",
+       "widget": "select",
+       "label": "Column variation order",
+       "help": "`\"fastest\"` (default): the pivoted columns vary within each input row; `\"slowest\"`: all rows for each column in\nturn. Any other value is an error, as in tidyr."
+      },
+      {
+       "path": "options.onWarning",
+       "widget": "object-editor",
+       "label": "Warning handler",
+       "help": "Called with each of tidyr's warnings, once per distinct warning, in order. Default: the warnings go to the handler\nof `setWarningHandler` (none by default)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pivotWider",
+   "description": "Reshapes a data frame from long to wide: the values of `namesFrom` become columns, filled from `valuesFrom`. Equivalent to `tidyr::pivot_wider()` in R. One row per combination of the id columns (in order of first appearance), the new columns in order of first appearance of their names (unless...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(data: DataFrame, options?: PivotWiderOptions): DataFrame",
+     "controls": [
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Long data",
+       "help": "Long data frame to reshape into wider form."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `PivotWiderOptions`; selects identifier, name, and value columns."
+      },
+      {
+       "path": "options.namesFrom",
+       "widget": "union-input",
+       "label": "Names from",
+       "help": "The column (or columns) whose values name the new columns (at least one). Default `\"name\"`."
+      },
+      {
+       "path": "options.valuesFrom",
+       "widget": "union-input",
+       "label": "Values from",
+       "help": "The column (or columns) whose values fill the new columns (at least one). Default `\"value\"`."
+      },
+      {
+       "path": "options.idCols",
+       "widget": "union-input",
+       "label": "ID columns",
+       "help": "The columns that identify a row of the result. Default: every column not in `namesFrom` or `valuesFrom`, in the\ndata's order; when given, the other columns are dropped (a column of `namesFrom` or `valuesFrom` is an error)."
+      },
+      {
+       "path": "options.namesPrefix",
+       "widget": "text-input",
+       "label": "Name prefix",
+       "help": "Put before each new name. Default `\"\"`."
+      },
+      {
+       "path": "options.namesSep",
+       "widget": "text-input",
+       "label": "Name separator",
+       "help": "Joins the values of several `namesFrom` columns, and a value column's name to the name. Default `\"_\"`."
+      },
+      {
+       "path": "options.namesSort",
+       "widget": "checkbox",
+       "label": "Sort names",
+       "help": "Sort the names (by the first `namesFrom` column, then the next) instead of taking them in order of appearance."
+      },
+      {
+       "path": "options.namesVary",
+       "widget": "select",
+       "label": "Name order",
+       "help": "With several `valuesFrom`: `\"fastest\"` (default) all names for each value column; `\"slowest\"` each value column\nfor each name. Any other value is an error, as in tidyr."
+      },
+      {
+       "path": "options.valuesFill",
+       "widget": "union-input",
+       "label": "Fill value",
+       "help": "The value of a cell that no row fills, or such values by value column. Default: missing. As in tidyr, it is cast\nto the type of the value column: a boolean becomes 0 or 1 in a numeric column, 0 and 1 become false and true in a\nboolean column (NaN missing); any other mix (a string with a number or a boolean) is an error."
+      },
+      {
+       "path": "options.valuesFn",
+       "widget": "union-input",
+       "label": "Summary function",
+       "help": "Summarises the values of each filled cell, or such functions by value column. As in tidyr, the results for one\nvalue column take one common type: booleans become 0 and 1 if any result is a number; strings mixed with numbers\nor booleans are an error."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ppoints",
+   "description": "The probability points (i - a) / (n + 1 - 2a), i = 1, ..., n, for Q-Q plots. Equivalent to R's `ppoints()`. `n` is the count, or an array whose length is the count (R's vector argument).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number | Sample, options?: PpointsOptions): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "union-input",
+       "required": true,
+       "label": "Number of points",
+       "help": "Number of plotting positions, or a sample whose length determines the number of positions."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `PpointsOptions`; controls the offset used in the plotting-position formula."
+      },
+      {
+       "path": "options.a",
+       "widget": "number-input",
+       "label": "Offset",
+       "help": "The offset, in [0, 1] in practice (R does not check it). Default `3/8` for n <= 10, else `1/2`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pretty",
+   "description": "About n + 1 equally spaced \"round\" values (1, 2 or 5 times a power of 10) covering the range of `x`. Equivalent to R's `pretty()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: PrettyOptions): number[]",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Values",
+       "help": "Numeric values whose range determines the pretty break sequence."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `PrettyOptions`; controls the target number of intervals and endpoint expansion."
+      },
+      {
+       "path": "options.n",
+       "widget": "number-input",
+       "label": "Number of intervals",
+       "help": "Desired number of intervals. Default `5`. Truncated towards 0 to an integer (as in R); `NaN`, a negative value\nor one of 2^31 or more in absolute value is an error (unless `x` has no finite values)."
+      },
+      {
+       "path": "options.minN",
+       "widget": "number-input",
+       "label": "Minimum intervals",
+       "help": "Minimal number of intervals. Default `n / 3` rounded down (computed from `n` before it is truncated). Truncated\ntowards 0 to an integer (as in R); `NaN`, a negative value or one greater than `n` is an error."
+      },
+      {
+       "path": "options.shrinkSml",
+       "widget": "number-input",
+       "label": "Small-range shrink factor",
+       "help": "Factor applied to the cell when the range is very small. Default `0.75`. Must be finite and positive (as in R)."
+      },
+      {
+       "path": "options.highUBias",
+       "widget": "number-input",
+       "label": "High unit bias",
+       "help": "Bias towards larger units. Default `1.5`. Must be finite and non-negative (as in R)."
+      },
+      {
+       "path": "options.u5Bias",
+       "widget": "number-input",
+       "label": "Bias towards 5",
+       "help": "Bias towards 5 over 2 times a power of 10. Default `0.5 + 1.5 * highUBias`. Must be finite and non-negative (as\nin R)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "processCapability",
+   "description": "Process capability indices of an xbar or xbar.one chart. They are Cp with Chou's limits, Cp_u and Cp_k with Bissell's (the one-sided Cp_l and Cp_u with the one-sided quantile qnorm(conf)), Cpm with Boyles's (nu = n (1 + d^2) / (1 + 2 d^2)). As qcc: with one specification limit missing, Cp, Cp_k...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(chart: QccResult, specLimits: readonly [number, number] | readonly number[], options?: ProcessCapabilityOptions): ProcessCapabilityResult",
+     "controls": [
+      {
+       "path": "chart",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Control chart",
+       "help": "an xbar or xbar.one chart (`qcc`)"
+      },
+      {
+       "path": "specLimits",
+       "widget": "union-input",
+       "required": true,
+       "label": "Specification limits",
+       "help": "[LSL, USL]; NaN for a one-sided specification"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.target",
+       "widget": "number-input",
+       "label": "Target value",
+       "help": "The target (default the middle of the specification limits)."
+      },
+      {
+       "path": "options.stdDev",
+       "widget": "number-input",
+       "label": "Within-group standard deviation",
+       "help": "The within-group standard deviation (default the chart's)."
+      },
+      {
+       "path": "options.nsigmas",
+       "widget": "number-input",
+       "label": "Number of sigmas",
+       "help": "The number of sigmas (default the chart's)."
+      },
+      {
+       "path": "options.confidenceLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "The level of the confidence intervals, in (0, 1) (default 0.95)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "prod",
+   "description": "Product of the values. Equivalent to R's `prod()`. 1 for an empty vector.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: NaRmOptions): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Numeric observations",
+       "help": "Numeric values whose product is returned.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `NaRmOptions`; controls removal of missing values."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Remove missing values",
+       "help": "Drop `NaN` (R's `NA`) before computing. Default `false`: a `NaN` gives `NaN`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "propTable",
+   "description": "The table divided by its total, or by the sums over the dimensions not given (proportions within each level of the given dimensions). Equivalent to R's `prop.table()` and `proportions()`. NaN where a sum is 0.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(table: TableInput, margin?: readonly (string | number)[] | string | number): ContingencyTable",
+     "controls": [
+      {
+       "path": "table",
+       "widget": "object-editor",
+       "required": true,
+       "label": "Contingency table",
+       "help": "Contingency table to convert to proportions."
+      },
+      {
+       "path": "margin",
+       "widget": "union-input",
+       "label": "Margin dimensions",
+       "help": "Margins over which proportions are computed, by dimension name or index."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qcc",
+   "description": "A Shewhart control chart without the plot: the charted statistics, the center, the process standard deviation, the control limits and the points out of control. The charts:",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(data: QccData, options?: QccOptions): QccResult",
+     "controls": [
+      {
+       "path": "data",
+       "widget": "union-input",
+       "required": true,
+       "label": "Data",
+       "help": "one value per group, or one row per group"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "the chart `type` and the options of qcc"
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Chart type",
+       "help": "The chart. Without it an xbar chart, with qcc's warning \"chart 'type' not specified, assuming \"xbar\"\"."
+      },
+      {
+       "path": "options.sizes",
+       "widget": "union-input",
+       "label": "Group sizes",
+       "help": "The group sizes: one number for all groups or one per group. Required for `\"p\"`, `\"np\"` and `\"u\"`. For a matrix\nthey default to the numbers of non-missing values of the rows; sizes given there are used in their place in the\ncenter, the standard deviation and the limits (the statistics are those of the rows' values), as qcc does."
+      },
+      {
+       "path": "options.center",
+       "widget": "number-input",
+       "label": "Center line",
+       "help": "The center (target) of the statistic; estimated from the data when not given."
+      },
+      {
+       "path": "options.stdDev",
+       "widget": "union-input",
+       "label": "Standard deviation method",
+       "help": "The process standard deviation, or the method that estimates it. Defaults: `\"UWAVE-R\"` for xbar (`\"RMSDF\"` when a\ngroup is larger than 25, as qcc) and R, `\"UWAVE-SD\"` for S, `\"MR\"` for xbar.one."
+      },
+      {
+       "path": "options.limits",
+       "widget": "tuple-input",
+       "label": "Fixed control limits",
+       "help": "Control limits `[LCL, UCL]` to use instead of computing them."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "union-input",
+       "label": "New data",
+       "help": "Further groups charted with the center, standard deviation and limits of `data` (qcc's `newdata`)."
+      },
+      {
+       "path": "options.newsizes",
+       "widget": "union-input",
+       "label": "New group sizes",
+       "help": "The sizes of the groups of `newdata` (default: as `sizes` when that is one number; for a matrix the numbers of\nnon-missing values of its rows)."
+      },
+      {
+       "path": "options.labels",
+       "widget": "array-input",
+       "label": "Group labels",
+       "help": "Labels of the groups (and of the groups of `newdata`, `newlabels`)."
+      },
+      {
+       "path": "options.newlabels",
+       "widget": "array-input",
+       "label": "New group labels",
+       "help": "Labels of the groups of `newdata`."
+      },
+      {
+       "path": "options.nsigmas",
+       "widget": "number-input",
+       "label": "Sigma multiplier",
+       "help": "The number of standard deviations of the limits: positive (default 3); ignored when `confidenceLevel` or `limits` is\ngiven."
+      },
+      {
+       "path": "options.confidenceLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "A probability in (0, 1): probability limits at this level instead of `nsigmas`."
+      },
+      {
+       "path": "options.runLength",
+       "widget": "number-input",
+       "label": "Run length",
+       "help": "The length of a run on one side of the center that signals: a positive integer (default 7, qcc's `run.length`\noption)."
+      },
+      {
+       "path": "options.k",
+       "widget": "number-input",
+       "label": "Moving range points",
+       "help": "The number of points of the moving ranges for xbar.one with `\"MR\"`: an integer of at least 2 (default 2, qcc's `k`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qccGroups",
+   "description": "Groups data by a sample indicator into one row per sample, for `qcc`. A missing sample identifier (`null`, `undefined` or NaN) leaves its observation out, as R's NA (1.46.0: a NaN identifier was a group of its own, as R's NaN, while `null` was left out; D1494).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(data: readonly number[], sample: readonly (number | string)[]): QccGroupsResult",
+     "controls": [
+      {
+       "path": "data",
+       "widget": "array-input",
+       "required": true,
+       "label": "Observations",
+       "help": "Individual observations to group into samples."
+      },
+      {
+       "path": "sample",
+       "widget": "array-input",
+       "required": true,
+       "label": "Sample identifiers",
+       "help": "Sample identifier for each observation in `data`.",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "nominal",
+        "ordinal"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qccOverdispersionTest",
+   "description": "The overdispersion test for binomial or Poisson counts. It refers D = var(x) / theoretical variance * (k - 1) against chi-square on k - 1 degrees of freedom; the theoretical variance is mean(size) p (1 - p) with p = sum(x) / sum(size), or mean(x).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly number[], options?: QccOverdispersionTestOptions): QccOverdispersionTestResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Observed counts",
+       "help": "Observed counts or proportions used by the overdispersion test.",
+       "semanticRole": "frequency",
+       "acceptedScales": [
+        "count",
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `QccOverdispersionTestOptions`; supplies the sample sizes and test settings."
+      },
+      {
+       "path": "options.size",
+       "widget": "union-input",
+       "label": "Sample sizes",
+       "help": "The sample sizes (binomial data)."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Data type",
+       "help": "`\"binomial\"` (default when sizes are given) or `\"poisson\"`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qqline",
+   "description": "The line of a Q-Q plot through two quantiles (the quartiles by default) of the data and of the reference distribution. Equivalent to R's `qqline()`. R draws the line and returns nothing; here its intercept and slope. Missing values are ignored.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(y: Sample, options?: QqlineOptions): { intercept: number; slope: number; }",
+     "controls": [
+      {
+       "path": "y",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample",
+       "help": "Numeric sample used to calculate the reference line.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `QqlineOptions`; selects the quantile pair used to define the line."
+      },
+      {
+       "path": "options.probs",
+       "widget": "tuple-input",
+       "label": "Probabilities",
+       "help": "The two probabilities the line passes through. Default `[0.25, 0.75]`."
+      },
+      {
+       "path": "options.qtype",
+       "widget": "number-input",
+       "label": "Quantile type",
+       "help": "The quantile type of `y` (as `quantile`). Default `7`."
+      },
+      {
+       "path": "options.distribution",
+       "widget": "object-editor",
+       "label": "Reference distribution",
+       "help": "The quantile function of the reference distribution. Default the standard normal's."
+      },
+      {
+       "path": "options.datax",
+       "widget": "checkbox",
+       "label": "Swap axes",
+       "help": "Swap the axes: the line for a plot with the data on the x axis. Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qqnorm",
+   "description": "The coordinates of a normal quantile-quantile plot: for each value, the normal quantile of its plotting position. Equivalent to R's `qqnorm(y, plot.it = FALSE)`. Missing values (NaN) keep their place with x = NaN and are not counted; infinite values are ranked as the extremes.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(y: Sample): QqnormResult",
+     "controls": [
+      {
+       "path": "y",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample",
+       "help": "Numeric sample whose normal quantiles are compared with theoretical normal scores.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "quantile",
+   "description": "Sample quantiles. Equivalent to R's `quantile()`. Without names (R's `names = FALSE`).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, probs: number, options?: QuantileOptions): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Numeric observations",
+       "help": "The data.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "probs",
+       "widget": "number-input",
+       "required": true,
+       "label": "Quantile probabilities",
+       "help": "Values from 0 to 1; defaults to minimum, quartiles, median, and maximum."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`type` (1 to 9, default 7) and `naRm`."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Quantile definition",
+       "help": "Hyndman-Fan definition, 1 through 9; default 7."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Remove missing values",
+       "help": "Drop `NaN` (R's `NA`) before computing. Default `false`: a `NaN` gives `NaN`."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(x: Sample, probs?: readonly number[], options?: QuantileOptions): number[]",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Numeric observations",
+       "help": "Ordered numeric observations.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "probs",
+       "widget": "numeric-vector-input",
+       "label": "Quantile probabilities",
+       "help": "Values from 0 to 1; defaults to minimum, quartiles, median, and maximum."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Quantile definition and missing-value handling."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Quantile definition",
+       "help": "Hyndman-Fan definition, 1 through 9; default 7."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Remove missing values",
+       "help": "Drop `NaN` (R's `NA`) before computing. Default `false`: a `NaN` gives `NaN`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "range",
+   "description": "`[min, max]` of the values. Equivalent to R's `range()`. `[NaN, NaN]` with a missing value unless `naRm`; `[Infinity, -Infinity]` for an empty vector.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: NaRmOptions): [number, number]",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Numeric observations",
+       "help": "Enter an ordered numeric sample.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `NaRmOptions`; controls removal of missing values."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Remove missing values",
+       "help": "Remove NaN values before computation."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rank",
+   "description": "Sample ranks. Equivalent to R's `rank()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: RankOptions): number[]",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Numeric observations",
+       "help": "Numeric sample to rank.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `RankOptions`; controls tie handling and missing-value placement."
+      },
+      {
+       "path": "options.tiesMethod",
+       "widget": "select",
+       "label": "Tie method",
+       "help": "Ranks of tied values. Default `\"average\"`."
+      },
+      {
+       "path": "options.naLast",
+       "widget": "select",
+       "label": "Missing-value placement",
+       "help": "Missing values: `\"last\"` (default, R's `na.last = TRUE`) ranks them after the others, `\"first\"` (`FALSE`) before\nthem, `\"keep\"` leaves them `NaN`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "scale",
+   "description": "Centre and scale the columns of a matrix (array of rows; a vector is one column). Equivalent to R's `scale()`. `center` and `scale` report the values used (R's attributes), when any.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample | readonly (readonly number[])[], options?: ScaleOptions): { scaled: number[][]; center?: number[]; scale?: number[]; }",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Data matrix",
+       "help": "Numeric vector or matrix to center and / or scale."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `ScaleOptions`; controls centering, scaling, and returned transformation parameters."
+      },
+      {
+       "path": "options.center",
+       "widget": "union-input",
+       "label": "Centre columns",
+       "help": "Subtract the column means (`true`, default), nothing (`false`) or the given values."
+      },
+      {
+       "path": "options.scale",
+       "widget": "union-input",
+       "label": "Scale columns",
+       "help": "Divide by the root mean square of each (centred) column, sqrt(sum v^2 / (n - 1)) (`true`, default: the standard\ndeviation when centred), by nothing (`false`) or by the given values."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sd",
+   "description": "Sample standard deviation (denominator n - 1). Equivalent to R's `sd()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: NaRmOptions): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Numeric observations",
+       "help": "Enter an ordered numeric sample.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `NaRmOptions`; controls removal of missing values."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Remove missing values",
+       "help": "Remove NaN values before computation."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shewhartRules",
+   "description": "The points out of control of charted statistics: those beyond the limits and those in long runs on one side of the center. The limits are one pair for all points or one per point. Each list has the points above (the upper limit, the center) first and then those below, each in time order, as qcc....",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(statistics: readonly number[], center: number | readonly number[], limits: { lcl: readonly number[]; ucl: readonly number[]; }, options?: { runLength?: number; }): QccViolations",
+     "controls": [
+      {
+       "path": "statistics",
+       "widget": "array-input",
+       "required": true,
+       "label": "Statistics",
+       "help": "Statistics plotted in time order."
+      },
+      {
+       "path": "center",
+       "widget": "union-input",
+       "required": true,
+       "label": "Center line",
+       "help": "Center line, as one value or one value per statistic."
+      },
+      {
+       "path": "limits",
+       "widget": "object-editor",
+       "required": true,
+       "label": "Control limits",
+       "help": "Lower and upper control limits, each as one value per statistic."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Set `runLength` to the length of a run on one side of the center."
+      },
+      {
+       "path": "options.runLength",
+       "widget": "number-input",
+       "label": "Run length",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "skewness",
+   "description": "Sample skewness. Equivalent to `e1071::skewness()` in R. Missing values are dropped; `{ type: 1 }` is jStat's skewness.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: MomentOptions): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample",
+       "help": "Numeric sample.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MomentOptions`; selects the skewness estimator and missing-value handling."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Skewness type",
+       "help": "e1071's type: 1, 2 or 3. Default `3`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "split",
+   "description": "The values of `x` (or the rows of a data frame) divided into groups. Equivalent to R's `split(x, f, drop, sep)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: DataFrame, f: GroupingLabels | readonly GroupingLabels[], options?: SplitOptions): Map<string, DataFrame>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Values to split",
+       "help": "Values or data-frame rows to partition into groups."
+      },
+      {
+       "path": "f",
+       "widget": "union-input",
+       "required": true,
+       "label": "Grouping labels",
+       "help": "One grouping-label vector, or one label vector per grouping factor."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.drop",
+       "widget": "checkbox",
+       "label": "Drop empty groups",
+       "help": "With several factors, leave out the combinations without a row. Default `false`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Factor levels",
+       "help": "The levels of the grouping factor in order, `{ f: [...] }` (with several factors `\"f[0]\"`, `\"f[1]\"`, ...), as R's\n`split(x, factor(f, levels = ...))` (values matched by their text; the empty string is missing): the groups in\nthis order, a listed level without rows an empty group (unless `drop`), as in R. Every label must be listed (any\nother is an error)."
+      },
+      {
+       "path": "options.sep",
+       "widget": "text-input",
+       "label": "Level separator",
+       "help": "The separator of the levels in the names of combinations. Default `\".\"`."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(x: Float64Array, f: GroupingLabels | readonly GroupingLabels[], options?: SplitOptions): Map<string, number[]>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Values to split",
+       "help": "Values or data-frame rows to partition into groups."
+      },
+      {
+       "path": "f",
+       "widget": "union-input",
+       "required": true,
+       "label": "Grouping labels",
+       "help": "One grouping-label vector, or one label vector per grouping factor."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.drop",
+       "widget": "checkbox",
+       "label": "Drop empty groups",
+       "help": "With several factors, leave out the combinations without a row. Default `false`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Factor levels",
+       "help": "The levels of the grouping factor in order, `{ f: [...] }` (with several factors `\"f[0]\"`, `\"f[1]\"`, ...), as R's\n`split(x, factor(f, levels = ...))` (values matched by their text; the empty string is missing): the groups in\nthis order, a listed level without rows an empty group (unless `drop`), as in R. Every label must be listed (any\nother is an error)."
+      },
+      {
+       "path": "options.sep",
+       "widget": "text-input",
+       "label": "Level separator",
+       "help": "The separator of the levels in the names of combinations. Default `\".\"`."
+      }
+     ]
+    },
+    {
+     "id": "sig-03",
+     "signature": "<T>(x: readonly T[], f: GroupingLabels | readonly GroupingLabels[], options?: SplitOptions): Map<string, T[]>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Values to split",
+       "help": "Values or data-frame rows to partition into groups."
+      },
+      {
+       "path": "f",
+       "widget": "union-input",
+       "required": true,
+       "label": "Grouping labels",
+       "help": "One grouping-label vector, or one label vector per grouping factor."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.drop",
+       "widget": "checkbox",
+       "label": "Drop empty groups",
+       "help": "With several factors, leave out the combinations without a row. Default `false`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Factor levels",
+       "help": "The levels of the grouping factor in order, `{ f: [...] }` (with several factors `\"f[0]\"`, `\"f[1]\"`, ...), as R's\n`split(x, factor(f, levels = ...))` (values matched by their text; the empty string is missing): the groups in\nthis order, a listed level without rows an empty group (unless `drop`), as in R. Every label must be listed (any\nother is an error)."
+      },
+      {
+       "path": "options.sep",
+       "widget": "text-input",
+       "label": "Level separator",
+       "help": "The separator of the levels in the names of combinations. Default `\".\"`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "subset",
+   "description": "The rows of a data frame that meet a condition, and optionally some of its columns. Equivalent to R's `subset()`. For a data frame: `keep` is a boolean per row or a function of the row; a missing (`null`) or non-boolean result counts as false, as R drops the rows whose condition is NA.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(data: DataFrame, keep: readonly (boolean | null)[] | ((row: DataRow) => boolean | null | undefined), options?: SubsetOptions): DataFrame",
+     "controls": [
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Source data frame",
+       "help": "Source data frame."
+      },
+      {
+       "path": "keep",
+       "widget": "union-input",
+       "required": true,
+       "label": "Row condition",
+       "help": "Row-selection mask or predicate applied to each row."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `SubsetOptions`; selects columns to retain."
+      },
+      {
+       "path": "options.select",
+       "widget": "array-input",
+       "label": "Columns to keep",
+       "help": "The columns to keep, in this order. Default: all, in their order."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sum",
+   "description": "Sum of the values. Equivalent to R's `sum()`. For a numeric vector (0 for an empty one).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: NaRmOptions): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Numeric observations",
+       "help": "Enter an ordered numeric sample.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `NaRmOptions`; controls removal of missing values."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Remove missing values",
+       "help": "Remove NaN values before computation."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "table",
+   "description": "Frequency table of the distinct values. Equivalent to R's `table()`. For one numeric vector: `values` in increasing order (NaN last when counted) with their `counts`. As in R, values with the same text (15 significant digits, as R's `as.character`) are counted as one, under the smallest of them.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: TableOptions): { values: number[]; counts: number[]; }",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Values",
+       "help": "Numeric values whose frequencies are tabulated."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `TableOptions`; controls whether missing values are counted."
+      },
+      {
+       "path": "options.useNA",
+       "widget": "select",
+       "label": "Count missing values",
+       "help": "Count missing values: `\"no\"` (default), `\"ifany\"` (when there are some) or `\"always\"`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tabulate",
+   "description": "Counts of the integers 1..nbins in `bin` (values truncated towards 0; others, NaN, infinite values and values beyond the integer range of R are not counted). Equivalent to R's `tabulate()`. `nbins` defaults to max(1, bin) and is truncated towards 0, as R does; it is the second argument or the...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(bin: Sample, nbins?: number): number[]",
+     "controls": [
+      {
+       "path": "bin",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Values",
+       "help": "Values whose integer frequencies are counted.",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "nominal",
+        "ordinal",
+        "binary"
+       ]
+      },
+      {
+       "path": "nbins",
+       "widget": "number-input",
+       "label": "Number of bins",
+       "help": "Optional number of bins; values outside 1..nbins are not counted."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(bin: Sample, options: TabulateOptions): number[]",
+     "controls": [
+      {
+       "path": "bin",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Values",
+       "help": "Values whose integer frequencies are counted."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "See `TabulateOptions`; sets the number of bins."
+      },
+      {
+       "path": "options.nbins",
+       "widget": "number-input",
+       "label": "Number of bins",
+       "help": "Number of bins. Default max(1, bin); truncated towards 0, as R does."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tapply",
+   "description": "The function applied to the values of each group. Equivalent to R's `tapply(x, index, fun)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T, R>(x: readonly T[] | Float64Array, index: GroupingLabels | readonly GroupingLabels[], fun: (values: T[]) => R, options?: TapplyOptions): TapplyResult<R>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Values",
+       "help": ""
+      },
+      {
+       "path": "index",
+       "widget": "union-input",
+       "required": true,
+       "label": "Group labels",
+       "help": ""
+      },
+      {
+       "path": "fun",
+       "widget": "object-editor",
+       "required": true,
+       "label": "Summary function",
+       "help": ""
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `TapplyOptions` (the order of the groups)."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Factor levels",
+       "help": "The levels of the grouping factor in order, `{ index: [...] }` (with several factors `\"index[0]\"`, `\"index[1]\"`,\n...), as R's `factor(g, levels = ...)` (values matched by their text, so `1` and `\"1\"` are one value; the empty\nstring is missing): every level is a cell (a level without rows gets no value, as R's NA), in this order. Every\nlabel must be listed (any other is an error)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "toRows",
+   "description": "The rows of a data frame as an array of objects, the inverse of `fromRows`: `{ age: [30, 41], score: [5, 7] }` becomes `[{ age: 30, score: 5 }, { age: 41, score: 7 }]`. Missing values stay as they are (`null`, or `NaN` in a numeric column). Not an R function. R keeps data in data frames and has...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(data: DataFrame): DataRow[]",
+     "controls": [
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "Column-oriented data frame to convert into row records."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "unique",
+   "description": "Distinct values in order of first appearance (one NaN at most). Equivalent to R's `unique()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample): number[]",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Values",
+       "help": "Numeric values whose distinct values are returned in first-occurrence order."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "variance",
+   "description": "Sample variance (denominator n - 1). Equivalent to R's `var()`. For a vector (`NaN` for fewer than 2 values); named `variance` because `var` cannot be a name in JavaScript. For matrices use `cov`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: NaRmOptions): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Numeric observations",
+       "help": "Enter an ordered numeric sample.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `NaRmOptions`; controls removal of missing values."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Remove missing values",
+       "help": "Remove NaN values before computation."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "weightedMean",
+   "description": "Weighted mean `sum(x w) / sum(w)`. Equivalent to R's `weighted.mean()`. Values with weight 0 do not enter the numerator (even if infinite or NaN), and `naRm` drops missing values of `x` with their weights.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, w: Sample, options?: NaRmOptions): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Values",
+       "help": "Numeric values to average.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "w",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Weights",
+       "help": "Nonnegative weights corresponding to `x`.",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `NaRmOptions`; controls removal of missing values."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Remove missing values",
+       "help": "Drop `NaN` (R's `NA`) before computing. Default `false`: a `NaN` gives `NaN`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "xtabs",
+   "description": "Contingency table of the rows of a data frame by the variables of a formula: `\"~ a + b\"` counts the rows, `\"n ~ a + b\"` sums the column `n` (or give `weights`). Equivalent to R's `xtabs()`. Rows with a missing value in a variable are left out unless `addNA`; string columns' levels are sorted by...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options?: XtabsOptions): ContingencyTable",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "frequency",
+       "acceptedScales": [
+        "count"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "group",
+       "acceptedScales": [
+        "nominal",
+        "ordinal",
+        "binary"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Formula",
+       "help": "Formula specifying the table dimensions and optional frequency weights."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "Data frame containing the variables named in `formula`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `XtabsOptions`; controls sparse output, missing values, and weighting."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Weights",
+       "help": "Weights to sum instead of counting rows (as a left-hand side): an array parallel to the rows, or a column's name."
+      },
+      {
+       "path": "options.addNA",
+       "widget": "checkbox",
+       "label": "Count missing values",
+       "help": "Count missing values as a level `\"NA\"`, the last (R's `addNA = TRUE`). Default `false`: such rows are left out."
+      },
+      {
+       "path": "options.dropUnusedLevels",
+       "widget": "checkbox",
+       "label": "Drop unused levels",
+       "help": "Leave out the levels with no row (R's `drop.unused.levels`; a row left out for a missing value in another factor still counts, as in R). Default `false`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Factor levels",
+       "help": "The levels of factors, by column (as `factor(x, levels = ...)`); values not among them are missing."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1804 @@
+{
+ "source": "rstats-ui 0.2.0 metadata/emmeans.json (uiRole: analysis)",
+ "area": "emmeans",
+ "functions": [
+  {
+   "name": "contrast",
+   "description": "Contrasts of estimated marginal means, as R's `contrast(emm, method)`: \"pairwise\" (\"a - b\" for every pair), \"revpairwise\", \"trt.vs.ctrl\" (each level minus the reference `ref`, default the first; \"trt.vs.ctrlk\" the last; \"dunnett\" the same), \"consec\" (each level minus the previous), \"poly\"...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(grid: EmmGrid, method?: ContrastMethod | Record<string, readonly number[]>, options?: ContrastOptions): EmmGrid",
+     "controls": [
+      {
+       "path": "grid",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Estimated marginal means",
+       "help": "A grid from `emmeans` (or any grid)."
+      },
+      {
+       "path": "method",
+       "widget": "union-input",
+       "label": "Contrast method",
+       "help": "The method, or coefficients by name (one per mean of a `by` group)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`by`, `adjust`, `ref`, `reverse`, `interaction`, `simple`, `exclude`, `include`."
+      },
+      {
+       "path": "options.by",
+       "widget": "union-input",
+       "label": "By variables",
+       "help": "The `by` variables (default: those of the grid)."
+      },
+      {
+       "path": "options.adjust",
+       "widget": "text-input",
+       "label": "P-value adjustment",
+       "help": "The default adjustment of the summaries (default: the method's)."
+      },
+      {
+       "path": "options.ref",
+       "widget": "union-input",
+       "label": "Reference level",
+       "help": "The reference level of trt.vs.ctrl, trt.vs.ctrl1, trt.vs.ctrlk and dunnett (1-based position or a label); given, it\noverrides trt.vs.ctrl1's first level and trt.vs.ctrlk's last, as emmeans. Default 1 (trt.vs.ctrlk: the last)."
+      },
+      {
+       "path": "options.reverse",
+       "widget": "checkbox",
+       "label": "Reverse pairwise differences",
+       "help": "Reverse the order of pairwise differences (pairs and pairwise only)."
+      },
+      {
+       "path": "options.interaction",
+       "widget": "union-input",
+       "label": "Interaction contrasts",
+       "help": "Interaction contrasts: one method per variable (or one for all)."
+      },
+      {
+       "path": "options.simple",
+       "widget": "union-input",
+       "label": "Simple contrast variables",
+       "help": "Simple contrasts: the variable(s) contrasted, the others becoming `by` variables."
+      },
+      {
+       "path": "options.exclude",
+       "widget": "union-input",
+       "label": "Excluded levels",
+       "help": "Levels left out of the contrasts (weight 0 in all of them): 1-based positions among the means of a `by` group,\nor their labels (R's `exclude`). Not with `include`, \"poly\", given coefficients or `interaction`."
+      },
+      {
+       "path": "options.include",
+       "widget": "union-input",
+       "label": "Included levels",
+       "help": "The levels contrasted, the others left out (R's `include`, the complement of `exclude`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "emmConfint",
+   "description": "The intervals of a grid: `emmSummary` with `infer: [true, false]`, as R's `confint(emm)`. Equivalent to `emmeans::confint.emmGrid()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(grid: EmmGrid, options?: Omit<EmmSummaryOptions, \"infer\">): EmmSummary",
+     "controls": [
+      {
+       "path": "grid",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Estimated-means grid",
+       "help": "An estimated-marginal-means grid."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Summary options other than `infer`; see `EmmSummaryOptions`."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Degrees of freedom",
+       "help": "A fixed df for every row (Infinity for asymptotic results)."
+      },
+      {
+       "path": "options.adjust",
+       "widget": "text-input",
+       "label": "Multiplicity adjustment",
+       "help": "The multiplicity adjustment: tukey, scheffe, sidak, bonferroni, dunnettx, mvt, none, holm, hochberg, hommel, BH, BY, fdr."
+      },
+      {
+       "path": "options.by",
+       "widget": "union-input",
+       "label": "By variables",
+       "help": "The `by` variables of the families (null: one family). Default: the grid's."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "The confidence level. Default 0.95."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Scale",
+       "help": "\"response\" back-transforms (the link and the response transformation); \"link\" does not."
+      },
+      {
+       "path": "options.sigma",
+       "widget": "union-input",
+       "label": "Error SD for bias adjustment",
+       "help": "The error SD σ of the bias adjustment, one value or one per row (recycled)."
+      },
+      {
+       "path": "options.biasAdjust",
+       "widget": "checkbox",
+       "label": "Bias adjustment",
+       "help": "Adjust back-transformed estimates (`type: \"response\"`) for bias (R's `bias.adjust`): h(η) + h''(η) σ²/2 with h\nthe inverse transformation, its SE |h'(η) + h'''(η) σ²/2| × SE and the interval limits the same function of the\nlimits on the linear-predictor scale (the tests are unchanged). σ is `sigma`, else the grid's (the fit's residual\nSD for lm, lmer and gaussian glm fits); without a valid σ the adjustment is skipped with R's warning. Default: the\ngrid's `biasAdjust`, else false."
+      },
+      {
+       "path": "options.null",
+       "widget": "union-input",
+       "label": "Null value",
+       "help": "The null value(s) on the linear-predictor scale. Default 0."
+      },
+      {
+       "path": "options.side",
+       "widget": "select",
+       "label": "Test side",
+       "help": "-1 (left-tailed: \"<\", \"-\", \"left\", \"nonsuperiority\"), 0 (two-sided: 2, \"=\", \"!=\", \"two-sided\", \"both\",\n\"equivalence\") or 1 (right-tailed: \">\", \"+\", \"right\", \"noninferiority\"). Default 0."
+      },
+      {
+       "path": "options.delta",
+       "widget": "number-input",
+       "label": "Equivalence margin",
+       "help": "The threshold δ of equivalence (side 0), non-inferiority (side 1) and non-superiority (side −1) tests, on the\nlinear-predictor scale (R's `delta`). Default 0 (the ordinary tests). A negative value is taken as |δ| (as R)."
+      },
+      {
+       "path": "options.crossAdjust",
+       "widget": "text-input",
+       "label": "Cross-group adjustment",
+       "help": "An adjustment across `by` groups of equal size: one of pAdjust's methods or \"sidak\"."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "emmeans",
+   "description": "Estimated marginal means: the predictions of the reference grid averaged over the variables not in `specs` (and `by`), as R's `emmeans(fit, specs, by = by, weights = weights)`. `specs` is a variable name, an array of names or a formula `\"~ A\"`, `\"~ A * B\"`, `\"~ A | B\"` (B the `by` variable), `\"~...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(object: object, specs: `~${string}` | readonly string[], options?: EmmeansOptions): EmmGrid",
+     "controls": [
+      {
+       "path": "object",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fitted model from a formula (lm, aov, glm, manova, lmer, glmer, clm, clmm, polr, coxph or\ncoxme), the result of `emmprep`, or a grid (`refGrid`, an earlier result)."
+      },
+      {
+       "path": "specs",
+       "widget": "union-input",
+       "required": true,
+       "label": "Means variables",
+       "help": "The variables of the means."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`by`, `weights` and, for a fitted model, the options of `refGrid`."
+      },
+      {
+       "path": "options.by",
+       "widget": "union-input",
+       "label": "By variables",
+       "help": "The `by` variables (conditioning, simple effects)."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Averaging weights",
+       "help": "The weights of the averaging. Default \"equal\"."
+      },
+      {
+       "path": "options.adjust",
+       "widget": "text-input",
+       "label": "Multiplicity adjustment",
+       "help": "The default multiplicity adjustment of the summaries: of the contrasts with a two-sided formula\n(`\"pairwise ~ A\"`), else of the means (as R's `adjust` given to emmeans)."
+      },
+      {
+       "path": "options.at",
+       "widget": "record-input",
+       "label": "Variable values",
+       "help": "Values of variables: factor levels or covariate values (R's `at`)."
+      },
+      {
+       "path": "options.covReduce",
+       "widget": "union-input",
+       "label": "Covariate reduction",
+       "help": "How covariates are reduced: one for all, or per covariate (others by the mean). Default \"mean\"."
+      },
+      {
+       "path": "options.covKeep",
+       "widget": "union-input",
+       "label": "Covariates kept as factors",
+       "help": "Covariates kept as factors: names, or a number n so that a covariate with at most n distinct values is kept\n(default 2, as R's `cov.keep = \"2\"`)."
+      },
+      {
+       "path": "options.nuisance",
+       "widget": "array-input",
+       "label": "Nuisance factors",
+       "help": "Factors averaged over and left out of the grid (R's `nuisance`)."
+      },
+      {
+       "path": "options.wtNuis",
+       "widget": "select",
+       "label": "Nuisance weights",
+       "help": "The weights of the nuisance factors (\"equal\" or \"proportional\"; R's `wt.nuis`). Default \"equal\"."
+      },
+      {
+       "path": "options.offset",
+       "widget": "number-input",
+       "label": "Offset",
+       "help": "An offset replacing the model's (R's `offset`, a number)."
+      },
+      {
+       "path": "options.lmerDf",
+       "widget": "select",
+       "label": "lmer df method",
+       "help": "The df method of lmer fits (R's `lmer.df`). Default \"kenward-roger\"."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Fixed df",
+       "help": "A fixed df (R's `df`), Infinity for asymptotic results."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Summary scale",
+       "help": "\"response\" makes summaries back-transform by default (R's `type`)."
+      },
+      {
+       "path": "options.regrid",
+       "widget": "select",
+       "label": "Regrid transform",
+       "help": "Regrid at once (R's `regrid`): \"response\", \"log\", \"logit\", ..."
+      },
+      {
+       "path": "options.multName",
+       "widget": "text-input",
+       "label": "Multivariate factor name",
+       "help": "The name of the factor of a multivariate response's components (R's `mult.names`). Default \"rep.meas\"."
+      },
+      {
+       "path": "options.mode",
+       "widget": "select",
+       "label": "Ordinal grid scale",
+       "help": "Ordinal fits (clm, clmm, polr): the scale of the grid, `\"latent\"` (default), `\"linear.predictor\"`, `\"cum.prob\"`,\n`\"exc.prob\"`, `\"prob\"`, `\"mean.class\"` or `\"scale\"` (clm with a scale model). Not for other fits."
+      },
+      {
+       "path": "options.rescale",
+       "widget": "tuple-input",
+       "label": "Latent rescale",
+       "help": "Ordinal fits, mode `\"latent\"`: the latent values times `rescale[1]` plus `rescale[0]`. Default [0, 1]."
+      },
+      {
+       "path": "options.nesting",
+       "widget": "union-input",
+       "label": "Nested factors",
+       "help": "Nested factors (R's `nesting`): \"B %in% A\", \"C %in% (A*B)\" (several separated by commas, or an array), a record\n`{ B: \"A\", C: [\"A\", \"B\"] }`, or null for none. Default: detected from the data (a factor whose every level occurs\nwith a single level of another) and from the terms (in an interaction, a factor without a main effect is nested\nin the term's factors that have one; a covariate with two values or more in the grid counts as a factor there, as\nR: `y ~ A + A:x` with x at two values has x %in% A)."
+      },
+      {
+       "path": "options.sigma",
+       "widget": "number-input",
+       "label": "Error SD",
+       "help": "The error SD for the bias adjustment of back-transformed estimates (R's `sigma`), replacing the fit's residual SD\n(lm, lmer and gaussian glm fits; the other fits have none)."
+      },
+      {
+       "path": "options.biasAdjust",
+       "widget": "checkbox",
+       "label": "Bias adjustment",
+       "help": "Adjust back-transformed estimates for bias by default in the summaries (R's `bias.adjust`: the summaries'\noption `biasAdjust`); with `regrid`, the regridded estimates are bias-adjusted."
+      },
+      {
+       "path": "options.multLevs",
+       "widget": "record-input",
+       "label": "Multivariate levels",
+       "help": "The factors of a multivariate response (manova fits), replacing its single factor (R's `mult.levs`): each name\nwith its levels, the combinations (the first fastest) one per response. Not with `multName`."
+      },
+      {
+       "path": "options.counterfactuals",
+       "widget": "union-input",
+       "label": "Counterfactual variables",
+       "help": "Counterfactual variables (R's `counterfactuals`, G-computation): the grid holds, for each combination of their\nlevels and of the actual levels of the factors among them (\"actual_A\"), the mean response-scale prediction of\nthe observations with those actual levels, each observation's variables set to the combination; the other\nvariables keep their observed values."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(object: object, specs: `${string}~${string}`, options?: EmmeansOptions): EmmList",
+     "controls": [
+      {
+       "path": "object",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fitted model from a formula (lm, aov, glm, manova, lmer, glmer, clm, clmm, polr, coxph or\ncoxme), the result of `emmprep`, or a grid (`refGrid`, an earlier result)."
+      },
+      {
+       "path": "specs",
+       "widget": "union-input",
+       "required": true,
+       "label": "Means variables",
+       "help": "The variables of the means."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Reference-grid construction, averaging weights, and contrast adjustment settings."
+      },
+      {
+       "path": "options.by",
+       "widget": "union-input",
+       "label": "By variables",
+       "help": "The `by` variables (conditioning, simple effects)."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Averaging weights",
+       "help": "The weights of the averaging. Default \"equal\"."
+      },
+      {
+       "path": "options.adjust",
+       "widget": "text-input",
+       "label": "Multiplicity adjustment",
+       "help": "The default multiplicity adjustment of the summaries: of the contrasts with a two-sided formula\n(`\"pairwise ~ A\"`), else of the means (as R's `adjust` given to emmeans)."
+      },
+      {
+       "path": "options.at",
+       "widget": "record-input",
+       "label": "Variable values",
+       "help": "Values of variables: factor levels or covariate values (R's `at`)."
+      },
+      {
+       "path": "options.covReduce",
+       "widget": "union-input",
+       "label": "Covariate reduction",
+       "help": "How covariates are reduced: one for all, or per covariate (others by the mean). Default \"mean\"."
+      },
+      {
+       "path": "options.covKeep",
+       "widget": "union-input",
+       "label": "Covariates kept as factors",
+       "help": "Covariates kept as factors: names, or a number n so that a covariate with at most n distinct values is kept\n(default 2, as R's `cov.keep = \"2\"`)."
+      },
+      {
+       "path": "options.nuisance",
+       "widget": "array-input",
+       "label": "Nuisance factors",
+       "help": "Factors averaged over and left out of the grid (R's `nuisance`)."
+      },
+      {
+       "path": "options.wtNuis",
+       "widget": "select",
+       "label": "Nuisance weights",
+       "help": "The weights of the nuisance factors (\"equal\" or \"proportional\"; R's `wt.nuis`). Default \"equal\"."
+      },
+      {
+       "path": "options.offset",
+       "widget": "number-input",
+       "label": "Offset",
+       "help": "An offset replacing the model's (R's `offset`, a number)."
+      },
+      {
+       "path": "options.lmerDf",
+       "widget": "select",
+       "label": "lmer df method",
+       "help": "The df method of lmer fits (R's `lmer.df`). Default \"kenward-roger\"."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Fixed df",
+       "help": "A fixed df (R's `df`), Infinity for asymptotic results."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Summary scale",
+       "help": "\"response\" makes summaries back-transform by default (R's `type`)."
+      },
+      {
+       "path": "options.regrid",
+       "widget": "select",
+       "label": "Regrid transform",
+       "help": "Regrid at once (R's `regrid`): \"response\", \"log\", \"logit\", ..."
+      },
+      {
+       "path": "options.multName",
+       "widget": "text-input",
+       "label": "Multivariate factor name",
+       "help": "The name of the factor of a multivariate response's components (R's `mult.names`). Default \"rep.meas\"."
+      },
+      {
+       "path": "options.mode",
+       "widget": "select",
+       "label": "Ordinal grid scale",
+       "help": "Ordinal fits (clm, clmm, polr): the scale of the grid, `\"latent\"` (default), `\"linear.predictor\"`, `\"cum.prob\"`,\n`\"exc.prob\"`, `\"prob\"`, `\"mean.class\"` or `\"scale\"` (clm with a scale model). Not for other fits."
+      },
+      {
+       "path": "options.rescale",
+       "widget": "tuple-input",
+       "label": "Latent rescale",
+       "help": "Ordinal fits, mode `\"latent\"`: the latent values times `rescale[1]` plus `rescale[0]`. Default [0, 1]."
+      },
+      {
+       "path": "options.nesting",
+       "widget": "union-input",
+       "label": "Nested factors",
+       "help": "Nested factors (R's `nesting`): \"B %in% A\", \"C %in% (A*B)\" (several separated by commas, or an array), a record\n`{ B: \"A\", C: [\"A\", \"B\"] }`, or null for none. Default: detected from the data (a factor whose every level occurs\nwith a single level of another) and from the terms (in an interaction, a factor without a main effect is nested\nin the term's factors that have one; a covariate with two values or more in the grid counts as a factor there, as\nR: `y ~ A + A:x` with x at two values has x %in% A)."
+      },
+      {
+       "path": "options.sigma",
+       "widget": "number-input",
+       "label": "Error SD",
+       "help": "The error SD for the bias adjustment of back-transformed estimates (R's `sigma`), replacing the fit's residual SD\n(lm, lmer and gaussian glm fits; the other fits have none)."
+      },
+      {
+       "path": "options.biasAdjust",
+       "widget": "checkbox",
+       "label": "Bias adjustment",
+       "help": "Adjust back-transformed estimates for bias by default in the summaries (R's `bias.adjust`: the summaries'\noption `biasAdjust`); with `regrid`, the regridded estimates are bias-adjusted."
+      },
+      {
+       "path": "options.multLevs",
+       "widget": "record-input",
+       "label": "Multivariate levels",
+       "help": "The factors of a multivariate response (manova fits), replacing its single factor (R's `mult.levs`): each name\nwith its levels, the combinations (the first fastest) one per response. Not with `multName`."
+      },
+      {
+       "path": "options.counterfactuals",
+       "widget": "union-input",
+       "label": "Counterfactual variables",
+       "help": "Counterfactual variables (R's `counterfactuals`, G-computation): the grid holds, for each combination of their\nlevels and of the actual levels of the factors among them (\"actual_A\"), the mean response-scale prediction of\nthe observations with those actual levels, each observation's variables set to the combination; the other\nvariables keep their observed values."
+      }
+     ]
+    },
+    {
+     "id": "sig-03",
+     "signature": "(object: object, specs: string | readonly string[], options?: EmmeansOptions): EmmGrid",
+     "controls": [
+      {
+       "path": "object",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fitted model from a formula (lm, aov, glm, manova, lmer, glmer, clm, clmm, polr, coxph or\ncoxme), the result of `emmprep`, or a grid (`refGrid`, an earlier result)."
+      },
+      {
+       "path": "specs",
+       "widget": "union-input",
+       "required": true,
+       "label": "Means variables",
+       "help": "The variables of the means."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Reference-grid construction, averaging weights, and contrast adjustment settings."
+      },
+      {
+       "path": "options.by",
+       "widget": "union-input",
+       "label": "By variables",
+       "help": "The `by` variables (conditioning, simple effects)."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Averaging weights",
+       "help": "The weights of the averaging. Default \"equal\"."
+      },
+      {
+       "path": "options.adjust",
+       "widget": "text-input",
+       "label": "Multiplicity adjustment",
+       "help": "The default multiplicity adjustment of the summaries: of the contrasts with a two-sided formula\n(`\"pairwise ~ A\"`), else of the means (as R's `adjust` given to emmeans)."
+      },
+      {
+       "path": "options.at",
+       "widget": "record-input",
+       "label": "Variable values",
+       "help": "Values of variables: factor levels or covariate values (R's `at`)."
+      },
+      {
+       "path": "options.covReduce",
+       "widget": "union-input",
+       "label": "Covariate reduction",
+       "help": "How covariates are reduced: one for all, or per covariate (others by the mean). Default \"mean\"."
+      },
+      {
+       "path": "options.covKeep",
+       "widget": "union-input",
+       "label": "Covariates kept as factors",
+       "help": "Covariates kept as factors: names, or a number n so that a covariate with at most n distinct values is kept\n(default 2, as R's `cov.keep = \"2\"`)."
+      },
+      {
+       "path": "options.nuisance",
+       "widget": "array-input",
+       "label": "Nuisance factors",
+       "help": "Factors averaged over and left out of the grid (R's `nuisance`)."
+      },
+      {
+       "path": "options.wtNuis",
+       "widget": "select",
+       "label": "Nuisance weights",
+       "help": "The weights of the nuisance factors (\"equal\" or \"proportional\"; R's `wt.nuis`). Default \"equal\"."
+      },
+      {
+       "path": "options.offset",
+       "widget": "number-input",
+       "label": "Offset",
+       "help": "An offset replacing the model's (R's `offset`, a number)."
+      },
+      {
+       "path": "options.lmerDf",
+       "widget": "select",
+       "label": "lmer df method",
+       "help": "The df method of lmer fits (R's `lmer.df`). Default \"kenward-roger\"."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Fixed df",
+       "help": "A fixed df (R's `df`), Infinity for asymptotic results."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Summary scale",
+       "help": "\"response\" makes summaries back-transform by default (R's `type`)."
+      },
+      {
+       "path": "options.regrid",
+       "widget": "select",
+       "label": "Regrid transform",
+       "help": "Regrid at once (R's `regrid`): \"response\", \"log\", \"logit\", ..."
+      },
+      {
+       "path": "options.multName",
+       "widget": "text-input",
+       "label": "Multivariate factor name",
+       "help": "The name of the factor of a multivariate response's components (R's `mult.names`). Default \"rep.meas\"."
+      },
+      {
+       "path": "options.mode",
+       "widget": "select",
+       "label": "Ordinal grid scale",
+       "help": "Ordinal fits (clm, clmm, polr): the scale of the grid, `\"latent\"` (default), `\"linear.predictor\"`, `\"cum.prob\"`,\n`\"exc.prob\"`, `\"prob\"`, `\"mean.class\"` or `\"scale\"` (clm with a scale model). Not for other fits."
+      },
+      {
+       "path": "options.rescale",
+       "widget": "tuple-input",
+       "label": "Latent rescale",
+       "help": "Ordinal fits, mode `\"latent\"`: the latent values times `rescale[1]` plus `rescale[0]`. Default [0, 1]."
+      },
+      {
+       "path": "options.nesting",
+       "widget": "union-input",
+       "label": "Nested factors",
+       "help": "Nested factors (R's `nesting`): \"B %in% A\", \"C %in% (A*B)\" (several separated by commas, or an array), a record\n`{ B: \"A\", C: [\"A\", \"B\"] }`, or null for none. Default: detected from the data (a factor whose every level occurs\nwith a single level of another) and from the terms (in an interaction, a factor without a main effect is nested\nin the term's factors that have one; a covariate with two values or more in the grid counts as a factor there, as\nR: `y ~ A + A:x` with x at two values has x %in% A)."
+      },
+      {
+       "path": "options.sigma",
+       "widget": "number-input",
+       "label": "Error SD",
+       "help": "The error SD for the bias adjustment of back-transformed estimates (R's `sigma`), replacing the fit's residual SD\n(lm, lmer and gaussian glm fits; the other fits have none)."
+      },
+      {
+       "path": "options.biasAdjust",
+       "widget": "checkbox",
+       "label": "Bias adjustment",
+       "help": "Adjust back-transformed estimates for bias by default in the summaries (R's `bias.adjust`: the summaries'\noption `biasAdjust`); with `regrid`, the regridded estimates are bias-adjusted."
+      },
+      {
+       "path": "options.multLevs",
+       "widget": "record-input",
+       "label": "Multivariate levels",
+       "help": "The factors of a multivariate response (manova fits), replacing its single factor (R's `mult.levs`): each name\nwith its levels, the combinations (the first fastest) one per response. Not with `multName`."
+      },
+      {
+       "path": "options.counterfactuals",
+       "widget": "union-input",
+       "label": "Counterfactual variables",
+       "help": "Counterfactual variables (R's `counterfactuals`, G-computation): the grid holds, for each combination of their\nlevels and of the actual levels of the factors among them (\"actual_A\"), the mean response-scale prediction of\nthe observations with those actual levels, each observation's variables set to the combination; the other\nvariables keep their observed values."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "emmprep",
+   "description": "Prepares an `rma`, `rmaMv` or `rmaGlmm` fit with a formula of moderators for `emmeans` (and the other functions of reference grids). Equivalent to `metafor::emmprep()` in R. It wraps emmeans' qdrg.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: RmaResult | RmaMvResult | RmaGlmmResult, options?: EmmprepOptions): EmmprepObject",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "union-input",
+       "required": true,
+       "label": "Model fit",
+       "help": "A fit whose moderators were a one-sided formula with `data`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "The df, sigma and the measure (for the back-transformation)."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Degrees of freedom",
+       "help": "The degrees of freedom (default: Infinity for z tests, the fit's for t tests: k - p, or the smallest of rma.mv's)."
+      },
+      {
+       "path": "options.sigma",
+       "widget": "number-input",
+       "label": "Tau (heterogeneity SD)",
+       "help": "sqrt(tau^2) for the prediction intervals and the bias adjustment (default: the fit's, when it has one tau^2)."
+      },
+      {
+       "path": "options.measure",
+       "widget": "text-input",
+       "label": "Effect-size measure",
+       "help": "The effect-size measure, for the back-transformation (type \"response\"): ratios (RR, OR, IRR, PETO) exp, PLO the\ninverse logit. Default: the fit's (rmaGlmm, or rma of an escalc result)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "emmSummary",
+   "description": "The summary of a grid: one row per row of the grid with the estimate (back-transformed with `type: \"response\"`), its standard error, df, confidence interval and/or test, as R's `summary(emm, infer, level, adjust, type, null, side)` (columns named as R's). Adjustments apply within each `by`...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(grid: EmmGrid, options?: EmmSummaryOptions): EmmSummary",
+     "controls": [
+      {
+       "path": "grid",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Reference grid",
+       "help": "A grid from `refGrid`, `emmeans`, `contrast`, `emtrends` or `regrid`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `EmmSummaryOptions`."
+      },
+      {
+       "path": "options.infer",
+       "widget": "union-input",
+       "label": "Intervals and tests",
+       "help": "[intervals, tests] (one value for both). Defaults: intervals for means, tests for contrasts."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "The confidence level. Default 0.95."
+      },
+      {
+       "path": "options.adjust",
+       "widget": "text-input",
+       "label": "Multiplicity adjustment",
+       "help": "The multiplicity adjustment: tukey, scheffe, sidak, bonferroni, dunnettx, mvt, none, holm, hochberg, hommel, BH, BY, fdr."
+      },
+      {
+       "path": "options.by",
+       "widget": "union-input",
+       "label": "Adjustment families",
+       "help": "The `by` variables of the families (null: one family). Default: the grid's."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Estimate scale",
+       "help": "\"response\" back-transforms (the link and the response transformation); \"link\" does not."
+      },
+      {
+       "path": "options.null",
+       "widget": "union-input",
+       "label": "Null value",
+       "help": "The null value(s) on the linear-predictor scale. Default 0."
+      },
+      {
+       "path": "options.side",
+       "widget": "select",
+       "label": "Test direction",
+       "help": "-1 (left-tailed: \"<\", \"-\", \"left\", \"nonsuperiority\"), 0 (two-sided: 2, \"=\", \"!=\", \"two-sided\", \"both\",\n\"equivalence\") or 1 (right-tailed: \">\", \"+\", \"right\", \"noninferiority\"). Default 0."
+      },
+      {
+       "path": "options.delta",
+       "widget": "number-input",
+       "label": "Equivalence margin",
+       "help": "The threshold δ of equivalence (side 0), non-inferiority (side 1) and non-superiority (side −1) tests, on the\nlinear-predictor scale (R's `delta`). Default 0 (the ordinary tests). A negative value is taken as |δ| (as R)."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Fixed degrees of freedom",
+       "help": "A fixed df for every row (Infinity for asymptotic results)."
+      },
+      {
+       "path": "options.crossAdjust",
+       "widget": "text-input",
+       "label": "Cross-family adjustment",
+       "help": "An adjustment across `by` groups of equal size: one of pAdjust's methods or \"sidak\"."
+      },
+      {
+       "path": "options.biasAdjust",
+       "widget": "checkbox",
+       "label": "Bias adjustment",
+       "help": "Adjust back-transformed estimates (`type: \"response\"`) for bias (R's `bias.adjust`): h(η) + h''(η) σ²/2 with h\nthe inverse transformation, its SE |h'(η) + h'''(η) σ²/2| × SE and the interval limits the same function of the\nlimits on the linear-predictor scale (the tests are unchanged). σ is `sigma`, else the grid's (the fit's residual\nSD for lm, lmer and gaussian glm fits); without a valid σ the adjustment is skipped with R's warning. Default: the\ngrid's `biasAdjust`, else false."
+      },
+      {
+       "path": "options.sigma",
+       "widget": "union-input",
+       "label": "Error SD",
+       "help": "The error SD σ of the bias adjustment, one value or one per row (recycled)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "emmTest",
+   "description": "Tests of a grid's rows (as `emmSummary` with `infer: [false, true]`), or with `joint: true` the joint Wald test of each `by` group (linearly dependent rows reduced), as R's `test(emm, joint = TRUE)`: F with df2 (the residual df; for lmer the smallest df of an orthonormal basis of the rows, as...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(grid: EmmGrid, options?: EmmTestOptions): EmmSummary",
+     "controls": [
+      {
+       "path": "grid",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Emmeans grid",
+       "help": "An estimated-marginal-means grid returned by `emmeans` or another grid constructor."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `EmmTestOptions`; `joint` requests a joint test within each `by` group."
+      },
+      {
+       "path": "options.joint",
+       "widget": "checkbox",
+       "label": "Joint test",
+       "help": "The joint (F or chi-square) test of all rows of each `by` group instead of row-wise tests."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Fixed df",
+       "help": "A fixed df for every row (Infinity for asymptotic results)."
+      },
+      {
+       "path": "options.adjust",
+       "widget": "text-input",
+       "label": "Multiplicity adjustment",
+       "help": "The multiplicity adjustment: tukey, scheffe, sidak, bonferroni, dunnettx, mvt, none, holm, hochberg, hommel, BH, BY, fdr."
+      },
+      {
+       "path": "options.by",
+       "widget": "union-input",
+       "label": "By variables",
+       "help": "The `by` variables of the families (null: one family). Default: the grid's."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "The confidence level. Default 0.95."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Scale",
+       "help": "\"response\" back-transforms (the link and the response transformation); \"link\" does not."
+      },
+      {
+       "path": "options.sigma",
+       "widget": "union-input",
+       "label": "Error SD",
+       "help": "The error SD σ of the bias adjustment, one value or one per row (recycled)."
+      },
+      {
+       "path": "options.biasAdjust",
+       "widget": "checkbox",
+       "label": "Bias adjustment",
+       "help": "Adjust back-transformed estimates (`type: \"response\"`) for bias (R's `bias.adjust`): h(η) + h''(η) σ²/2 with h\nthe inverse transformation, its SE |h'(η) + h'''(η) σ²/2| × SE and the interval limits the same function of the\nlimits on the linear-predictor scale (the tests are unchanged). σ is `sigma`, else the grid's (the fit's residual\nSD for lm, lmer and gaussian glm fits); without a valid σ the adjustment is skipped with R's warning. Default: the\ngrid's `biasAdjust`, else false."
+      },
+      {
+       "path": "options.null",
+       "widget": "union-input",
+       "label": "Null value",
+       "help": "The null value(s) on the linear-predictor scale. Default 0."
+      },
+      {
+       "path": "options.side",
+       "widget": "select",
+       "label": "Test side",
+       "help": "-1 (left-tailed: \"<\", \"-\", \"left\", \"nonsuperiority\"), 0 (two-sided: 2, \"=\", \"!=\", \"two-sided\", \"both\",\n\"equivalence\") or 1 (right-tailed: \">\", \"+\", \"right\", \"noninferiority\"). Default 0."
+      },
+      {
+       "path": "options.delta",
+       "widget": "number-input",
+       "label": "Equivalence margin",
+       "help": "The threshold δ of equivalence (side 0), non-inferiority (side 1) and non-superiority (side −1) tests, on the\nlinear-predictor scale (R's `delta`). Default 0 (the ordinary tests). A negative value is taken as |δ| (as R)."
+      },
+      {
+       "path": "options.crossAdjust",
+       "widget": "text-input",
+       "label": "Cross-group adjustment",
+       "help": "An adjustment across `by` groups of equal size: one of pAdjust's methods or \"sidak\"."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "emtrends",
+   "description": "Estimated marginal means of linear trends: the slopes of the linear predictor with respect to a numeric variable, by difference quotients of the reference-grid predictions, averaged as `emmeans`, as R's `emtrends(fit, specs, var)`. Use `pairs` or `contrast` to compare the slopes, or a two-sided...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: object, specs: `~${string}` | readonly string[], options: EmtrendsOptions): EmmGrid",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fitted model from a formula (lm, aov, glm, manova, lmer, glmer, clm, clmm, polr, coxph or coxme) or\nthe result of `emmprep`."
+      },
+      {
+       "path": "specs",
+       "widget": "union-input",
+       "required": true,
+       "label": "Trend specs",
+       "help": "The variables over which the trends are given (as in `emmeans`)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "`var` (required), `deltaVar`, `maxDegree` and the options of `emmeans`."
+      },
+      {
+       "path": "options.var",
+       "widget": "text-input",
+       "required": true,
+       "label": "Trend variable",
+       "help": "The numeric variable of the trends, or a monotone function of one such as \"log(x)\" (the chain rule)."
+      },
+      {
+       "path": "options.deltaVar",
+       "widget": "number-input",
+       "label": "Difference step",
+       "help": "The step h of the difference quotient (f(x + h) − f(x)) / h. Default 0.001 × the range of the variable."
+      },
+      {
+       "path": "options.maxDegree",
+       "widget": "number-input",
+       "label": "Maximum trend degree",
+       "help": "The highest degree of the trends (1 to 5): more than 1 adds the factor \"degree\" (Newton divided differences)."
+      },
+      {
+       "path": "options.by",
+       "widget": "union-input",
+       "label": "By variables",
+       "help": "The `by` variables (conditioning, simple effects)."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Averaging weights",
+       "help": "The weights of the averaging. Default \"equal\"."
+      },
+      {
+       "path": "options.adjust",
+       "widget": "text-input",
+       "label": "Multiplicity adjustment",
+       "help": "The default multiplicity adjustment of the summaries: of the contrasts with a two-sided formula\n(`\"pairwise ~ A\"`), else of the means (as R's `adjust` given to emmeans)."
+      },
+      {
+       "path": "options.at",
+       "widget": "record-input",
+       "label": "Variable values",
+       "help": "Values of variables: factor levels or covariate values (R's `at`)."
+      },
+      {
+       "path": "options.covReduce",
+       "widget": "union-input",
+       "label": "Covariate reduction",
+       "help": "How covariates are reduced: one for all, or per covariate (others by the mean). Default \"mean\"."
+      },
+      {
+       "path": "options.covKeep",
+       "widget": "union-input",
+       "label": "Covariates kept as factors",
+       "help": "Covariates kept as factors: names, or a number n so that a covariate with at most n distinct values is kept\n(default 2, as R's `cov.keep = \"2\"`)."
+      },
+      {
+       "path": "options.nuisance",
+       "widget": "array-input",
+       "label": "Nuisance factors",
+       "help": "Factors averaged over and left out of the grid (R's `nuisance`)."
+      },
+      {
+       "path": "options.wtNuis",
+       "widget": "select",
+       "label": "Nuisance weights",
+       "help": "The weights of the nuisance factors (\"equal\" or \"proportional\"; R's `wt.nuis`). Default \"equal\"."
+      },
+      {
+       "path": "options.offset",
+       "widget": "number-input",
+       "label": "Offset",
+       "help": "An offset replacing the model's (R's `offset`, a number)."
+      },
+      {
+       "path": "options.lmerDf",
+       "widget": "select",
+       "label": "Degrees-of-freedom method",
+       "help": "The df method of lmer fits (R's `lmer.df`). Default \"kenward-roger\"."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Fixed degrees of freedom",
+       "help": "A fixed df (R's `df`), Infinity for asymptotic results."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Summary scale",
+       "help": "\"response\" makes summaries back-transform by default (R's `type`)."
+      },
+      {
+       "path": "options.regrid",
+       "widget": "select",
+       "label": "Regrid transform",
+       "help": "Regrid at once (R's `regrid`): \"response\", \"log\", \"logit\", ..."
+      },
+      {
+       "path": "options.multName",
+       "widget": "text-input",
+       "label": "Multivariate factor name",
+       "help": "The name of the factor of a multivariate response's components (R's `mult.names`). Default \"rep.meas\"."
+      },
+      {
+       "path": "options.mode",
+       "widget": "select",
+       "label": "Ordinal model scale",
+       "help": "Ordinal fits (clm, clmm, polr): the scale of the grid, `\"latent\"` (default), `\"linear.predictor\"`, `\"cum.prob\"`,\n`\"exc.prob\"`, `\"prob\"`, `\"mean.class\"` or `\"scale\"` (clm with a scale model). Not for other fits."
+      },
+      {
+       "path": "options.rescale",
+       "widget": "tuple-input",
+       "label": "Latent rescale",
+       "help": "Ordinal fits, mode `\"latent\"`: the latent values times `rescale[1]` plus `rescale[0]`. Default [0, 1]."
+      },
+      {
+       "path": "options.nesting",
+       "widget": "union-input",
+       "label": "Nested factors",
+       "help": "Nested factors (R's `nesting`): \"B %in% A\", \"C %in% (A*B)\" (several separated by commas, or an array), a record\n`{ B: \"A\", C: [\"A\", \"B\"] }`, or null for none. Default: detected from the data (a factor whose every level occurs\nwith a single level of another) and from the terms (in an interaction, a factor without a main effect is nested\nin the term's factors that have one; a covariate with two values or more in the grid counts as a factor there, as\nR: `y ~ A + A:x` with x at two values has x %in% A)."
+      },
+      {
+       "path": "options.sigma",
+       "widget": "number-input",
+       "label": "Error standard deviation",
+       "help": "The error SD for the bias adjustment of back-transformed estimates (R's `sigma`), replacing the fit's residual SD\n(lm, lmer and gaussian glm fits; the other fits have none)."
+      },
+      {
+       "path": "options.biasAdjust",
+       "widget": "checkbox",
+       "label": "Bias-adjust back-transformed estimates",
+       "help": "Adjust back-transformed estimates for bias by default in the summaries (R's `bias.adjust`: the summaries'\noption `biasAdjust`); with `regrid`, the regridded estimates are bias-adjusted."
+      },
+      {
+       "path": "options.multLevs",
+       "widget": "record-input",
+       "label": "Multivariate factor levels",
+       "help": "The factors of a multivariate response (manova fits), replacing its single factor (R's `mult.levs`): each name\nwith its levels, the combinations (the first fastest) one per response. Not with `multName`."
+      },
+      {
+       "path": "options.counterfactuals",
+       "widget": "union-input",
+       "label": "Counterfactual variables",
+       "help": "Counterfactual variables (R's `counterfactuals`, G-computation): the grid holds, for each combination of their\nlevels and of the actual levels of the factors among them (\"actual_A\"), the mean response-scale prediction of\nthe observations with those actual levels, each observation's variables set to the combination; the other\nvariables keep their observed values."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(fit: object, specs: `${string}~${string}`, options: EmtrendsOptions): EmtrendsList",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fitted model from a formula (lm, aov, glm, manova, lmer, glmer, clm, clmm, polr, coxph or coxme) or\nthe result of `emmprep`."
+      },
+      {
+       "path": "specs",
+       "widget": "union-input",
+       "required": true,
+       "label": "Trend specs",
+       "help": "The variables over which the trends are given (as in `emmeans`)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "Required trend variable (`var`), finite-difference settings, and reference-grid options."
+      },
+      {
+       "path": "options.var",
+       "widget": "text-input",
+       "required": true,
+       "label": "Trend variable",
+       "help": "The numeric variable of the trends, or a monotone function of one such as \"log(x)\" (the chain rule)."
+      },
+      {
+       "path": "options.deltaVar",
+       "widget": "number-input",
+       "label": "Difference step",
+       "help": "The step h of the difference quotient (f(x + h) − f(x)) / h. Default 0.001 × the range of the variable."
+      },
+      {
+       "path": "options.maxDegree",
+       "widget": "number-input",
+       "label": "Maximum trend degree",
+       "help": "The highest degree of the trends (1 to 5): more than 1 adds the factor \"degree\" (Newton divided differences)."
+      },
+      {
+       "path": "options.by",
+       "widget": "union-input",
+       "label": "By variables",
+       "help": "The `by` variables (conditioning, simple effects)."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Averaging weights",
+       "help": "The weights of the averaging. Default \"equal\"."
+      },
+      {
+       "path": "options.adjust",
+       "widget": "text-input",
+       "label": "Multiplicity adjustment",
+       "help": "The default multiplicity adjustment of the summaries: of the contrasts with a two-sided formula\n(`\"pairwise ~ A\"`), else of the means (as R's `adjust` given to emmeans)."
+      },
+      {
+       "path": "options.at",
+       "widget": "record-input",
+       "label": "Variable values",
+       "help": "Values of variables: factor levels or covariate values (R's `at`)."
+      },
+      {
+       "path": "options.covReduce",
+       "widget": "union-input",
+       "label": "Covariate reduction",
+       "help": "How covariates are reduced: one for all, or per covariate (others by the mean). Default \"mean\"."
+      },
+      {
+       "path": "options.covKeep",
+       "widget": "union-input",
+       "label": "Covariates kept as factors",
+       "help": "Covariates kept as factors: names, or a number n so that a covariate with at most n distinct values is kept\n(default 2, as R's `cov.keep = \"2\"`)."
+      },
+      {
+       "path": "options.nuisance",
+       "widget": "array-input",
+       "label": "Nuisance factors",
+       "help": "Factors averaged over and left out of the grid (R's `nuisance`)."
+      },
+      {
+       "path": "options.wtNuis",
+       "widget": "select",
+       "label": "Nuisance weights",
+       "help": "The weights of the nuisance factors (\"equal\" or \"proportional\"; R's `wt.nuis`). Default \"equal\"."
+      },
+      {
+       "path": "options.offset",
+       "widget": "number-input",
+       "label": "Offset",
+       "help": "An offset replacing the model's (R's `offset`, a number)."
+      },
+      {
+       "path": "options.lmerDf",
+       "widget": "select",
+       "label": "Degrees-of-freedom method",
+       "help": "The df method of lmer fits (R's `lmer.df`). Default \"kenward-roger\"."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Fixed degrees of freedom",
+       "help": "A fixed df (R's `df`), Infinity for asymptotic results."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Summary scale",
+       "help": "\"response\" makes summaries back-transform by default (R's `type`)."
+      },
+      {
+       "path": "options.regrid",
+       "widget": "select",
+       "label": "Regrid transform",
+       "help": "Regrid at once (R's `regrid`): \"response\", \"log\", \"logit\", ..."
+      },
+      {
+       "path": "options.multName",
+       "widget": "text-input",
+       "label": "Multivariate factor name",
+       "help": "The name of the factor of a multivariate response's components (R's `mult.names`). Default \"rep.meas\"."
+      },
+      {
+       "path": "options.mode",
+       "widget": "select",
+       "label": "Ordinal model scale",
+       "help": "Ordinal fits (clm, clmm, polr): the scale of the grid, `\"latent\"` (default), `\"linear.predictor\"`, `\"cum.prob\"`,\n`\"exc.prob\"`, `\"prob\"`, `\"mean.class\"` or `\"scale\"` (clm with a scale model). Not for other fits."
+      },
+      {
+       "path": "options.rescale",
+       "widget": "tuple-input",
+       "label": "Latent rescale",
+       "help": "Ordinal fits, mode `\"latent\"`: the latent values times `rescale[1]` plus `rescale[0]`. Default [0, 1]."
+      },
+      {
+       "path": "options.nesting",
+       "widget": "union-input",
+       "label": "Nested factors",
+       "help": "Nested factors (R's `nesting`): \"B %in% A\", \"C %in% (A*B)\" (several separated by commas, or an array), a record\n`{ B: \"A\", C: [\"A\", \"B\"] }`, or null for none. Default: detected from the data (a factor whose every level occurs\nwith a single level of another) and from the terms (in an interaction, a factor without a main effect is nested\nin the term's factors that have one; a covariate with two values or more in the grid counts as a factor there, as\nR: `y ~ A + A:x` with x at two values has x %in% A)."
+      },
+      {
+       "path": "options.sigma",
+       "widget": "number-input",
+       "label": "Error standard deviation",
+       "help": "The error SD for the bias adjustment of back-transformed estimates (R's `sigma`), replacing the fit's residual SD\n(lm, lmer and gaussian glm fits; the other fits have none)."
+      },
+      {
+       "path": "options.biasAdjust",
+       "widget": "checkbox",
+       "label": "Bias-adjust back-transformed estimates",
+       "help": "Adjust back-transformed estimates for bias by default in the summaries (R's `bias.adjust`: the summaries'\noption `biasAdjust`); with `regrid`, the regridded estimates are bias-adjusted."
+      },
+      {
+       "path": "options.multLevs",
+       "widget": "record-input",
+       "label": "Multivariate factor levels",
+       "help": "The factors of a multivariate response (manova fits), replacing its single factor (R's `mult.levs`): each name\nwith its levels, the combinations (the first fastest) one per response. Not with `multName`."
+      },
+      {
+       "path": "options.counterfactuals",
+       "widget": "union-input",
+       "label": "Counterfactual variables",
+       "help": "Counterfactual variables (R's `counterfactuals`, G-computation): the grid holds, for each combination of their\nlevels and of the actual levels of the factors among them (\"actual_A\"), the mean response-scale prediction of\nthe observations with those actual levels, each observation's variables set to the combination; the other\nvariables keep their observed values."
+      }
+     ]
+    },
+    {
+     "id": "sig-03",
+     "signature": "(fit: object, specs: string | readonly string[], options: EmtrendsOptions): EmmGrid",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fitted model from a formula (lm, aov, glm, manova, lmer, glmer, clm, clmm, polr, coxph or coxme) or\nthe result of `emmprep`."
+      },
+      {
+       "path": "specs",
+       "widget": "union-input",
+       "required": true,
+       "label": "Trend specs",
+       "help": "The variables over which the trends are given (as in `emmeans`)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "Required trend variable (`var`), finite-difference settings, and reference-grid options."
+      },
+      {
+       "path": "options.var",
+       "widget": "text-input",
+       "required": true,
+       "label": "Trend variable",
+       "help": "The numeric variable of the trends, or a monotone function of one such as \"log(x)\" (the chain rule)."
+      },
+      {
+       "path": "options.deltaVar",
+       "widget": "number-input",
+       "label": "Difference step",
+       "help": "The step h of the difference quotient (f(x + h) − f(x)) / h. Default 0.001 × the range of the variable."
+      },
+      {
+       "path": "options.maxDegree",
+       "widget": "number-input",
+       "label": "Maximum trend degree",
+       "help": "The highest degree of the trends (1 to 5): more than 1 adds the factor \"degree\" (Newton divided differences)."
+      },
+      {
+       "path": "options.by",
+       "widget": "union-input",
+       "label": "By variables",
+       "help": "The `by` variables (conditioning, simple effects)."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Averaging weights",
+       "help": "The weights of the averaging. Default \"equal\"."
+      },
+      {
+       "path": "options.adjust",
+       "widget": "text-input",
+       "label": "Multiplicity adjustment",
+       "help": "The default multiplicity adjustment of the summaries: of the contrasts with a two-sided formula\n(`\"pairwise ~ A\"`), else of the means (as R's `adjust` given to emmeans)."
+      },
+      {
+       "path": "options.at",
+       "widget": "record-input",
+       "label": "Variable values",
+       "help": "Values of variables: factor levels or covariate values (R's `at`)."
+      },
+      {
+       "path": "options.covReduce",
+       "widget": "union-input",
+       "label": "Covariate reduction",
+       "help": "How covariates are reduced: one for all, or per covariate (others by the mean). Default \"mean\"."
+      },
+      {
+       "path": "options.covKeep",
+       "widget": "union-input",
+       "label": "Covariates kept as factors",
+       "help": "Covariates kept as factors: names, or a number n so that a covariate with at most n distinct values is kept\n(default 2, as R's `cov.keep = \"2\"`)."
+      },
+      {
+       "path": "options.nuisance",
+       "widget": "array-input",
+       "label": "Nuisance factors",
+       "help": "Factors averaged over and left out of the grid (R's `nuisance`)."
+      },
+      {
+       "path": "options.wtNuis",
+       "widget": "select",
+       "label": "Nuisance weights",
+       "help": "The weights of the nuisance factors (\"equal\" or \"proportional\"; R's `wt.nuis`). Default \"equal\"."
+      },
+      {
+       "path": "options.offset",
+       "widget": "number-input",
+       "label": "Offset",
+       "help": "An offset replacing the model's (R's `offset`, a number)."
+      },
+      {
+       "path": "options.lmerDf",
+       "widget": "select",
+       "label": "Degrees-of-freedom method",
+       "help": "The df method of lmer fits (R's `lmer.df`). Default \"kenward-roger\"."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Fixed degrees of freedom",
+       "help": "A fixed df (R's `df`), Infinity for asymptotic results."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Summary scale",
+       "help": "\"response\" makes summaries back-transform by default (R's `type`)."
+      },
+      {
+       "path": "options.regrid",
+       "widget": "select",
+       "label": "Regrid transform",
+       "help": "Regrid at once (R's `regrid`): \"response\", \"log\", \"logit\", ..."
+      },
+      {
+       "path": "options.multName",
+       "widget": "text-input",
+       "label": "Multivariate factor name",
+       "help": "The name of the factor of a multivariate response's components (R's `mult.names`). Default \"rep.meas\"."
+      },
+      {
+       "path": "options.mode",
+       "widget": "select",
+       "label": "Ordinal model scale",
+       "help": "Ordinal fits (clm, clmm, polr): the scale of the grid, `\"latent\"` (default), `\"linear.predictor\"`, `\"cum.prob\"`,\n`\"exc.prob\"`, `\"prob\"`, `\"mean.class\"` or `\"scale\"` (clm with a scale model). Not for other fits."
+      },
+      {
+       "path": "options.rescale",
+       "widget": "tuple-input",
+       "label": "Latent rescale",
+       "help": "Ordinal fits, mode `\"latent\"`: the latent values times `rescale[1]` plus `rescale[0]`. Default [0, 1]."
+      },
+      {
+       "path": "options.nesting",
+       "widget": "union-input",
+       "label": "Nested factors",
+       "help": "Nested factors (R's `nesting`): \"B %in% A\", \"C %in% (A*B)\" (several separated by commas, or an array), a record\n`{ B: \"A\", C: [\"A\", \"B\"] }`, or null for none. Default: detected from the data (a factor whose every level occurs\nwith a single level of another) and from the terms (in an interaction, a factor without a main effect is nested\nin the term's factors that have one; a covariate with two values or more in the grid counts as a factor there, as\nR: `y ~ A + A:x` with x at two values has x %in% A)."
+      },
+      {
+       "path": "options.sigma",
+       "widget": "number-input",
+       "label": "Error standard deviation",
+       "help": "The error SD for the bias adjustment of back-transformed estimates (R's `sigma`), replacing the fit's residual SD\n(lm, lmer and gaussian glm fits; the other fits have none)."
+      },
+      {
+       "path": "options.biasAdjust",
+       "widget": "checkbox",
+       "label": "Bias-adjust back-transformed estimates",
+       "help": "Adjust back-transformed estimates for bias by default in the summaries (R's `bias.adjust`: the summaries'\noption `biasAdjust`); with `regrid`, the regridded estimates are bias-adjusted."
+      },
+      {
+       "path": "options.multLevs",
+       "widget": "record-input",
+       "label": "Multivariate factor levels",
+       "help": "The factors of a multivariate response (manova fits), replacing its single factor (R's `mult.levs`): each name\nwith its levels, the combinations (the first fastest) one per response. Not with `multName`."
+      },
+      {
+       "path": "options.counterfactuals",
+       "widget": "union-input",
+       "label": "Counterfactual variables",
+       "help": "Counterfactual variables (R's `counterfactuals`, G-computation): the grid holds, for each combination of their\nlevels and of the actual levels of the factors among them (\"actual_A\"), the mean response-scale prediction of\nthe observations with those actual levels, each observation's variables set to the combination; the other\nvariables keep their observed values."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "jointTests",
+   "description": "Joint tests of the terms of a model: for each term, the joint test of its (interaction) contrasts among the estimated marginal means of the reference grid (covariates at their mean ± 1, so that their terms are tested), as R's `joint_tests(fit)`. Every set of the grid's variables within a term is...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: object, options?: JointTestsOptions): EmmSummary",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fitted model from a formula (lm, aov, glm, manova, lmer, glmer, clm, clmm, polr, coxph or coxme),\nthe result of `emmprep`, or a grid."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`by` and the options of `refGrid`."
+      },
+      {
+       "path": "options.by",
+       "widget": "union-input",
+       "label": "By variables",
+       "help": "`by` variables: separate tables for each of their combinations. With nesting, a `by` variable may not be nested\nor group a nested variable."
+      },
+      {
+       "path": "options.showconf",
+       "widget": "checkbox",
+       "label": "Show confounded row",
+       "help": "Add the row \"(confounded)\" where the terms' tests do not account for every estimable contrast of the grid (empty\ncells): the joint test of the rest (R's `showconf`). Default true."
+      },
+      {
+       "path": "options.at",
+       "widget": "record-input",
+       "label": "Variable values",
+       "help": "Values of variables: factor levels or covariate values (R's `at`)."
+      },
+      {
+       "path": "options.covReduce",
+       "widget": "union-input",
+       "label": "Covariate reduction",
+       "help": "How covariates are reduced: one for all, or per covariate (others by the mean). Default \"mean\"."
+      },
+      {
+       "path": "options.covKeep",
+       "widget": "union-input",
+       "label": "Covariates kept as factors",
+       "help": "Covariates kept as factors: names, or a number n so that a covariate with at most n distinct values is kept\n(default 2, as R's `cov.keep = \"2\"`)."
+      },
+      {
+       "path": "options.nuisance",
+       "widget": "array-input",
+       "label": "Nuisance factors",
+       "help": "Factors averaged over and left out of the grid (R's `nuisance`)."
+      },
+      {
+       "path": "options.wtNuis",
+       "widget": "select",
+       "label": "Nuisance weights",
+       "help": "The weights of the nuisance factors (\"equal\" or \"proportional\"; R's `wt.nuis`). Default \"equal\"."
+      },
+      {
+       "path": "options.offset",
+       "widget": "number-input",
+       "label": "Offset",
+       "help": "An offset replacing the model's (R's `offset`, a number)."
+      },
+      {
+       "path": "options.lmerDf",
+       "widget": "select",
+       "label": "Degrees-of-freedom method",
+       "help": "The df method of lmer fits (R's `lmer.df`). Default \"kenward-roger\"."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Fixed degrees of freedom",
+       "help": "A fixed df (R's `df`), Infinity for asymptotic results."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Summary scale",
+       "help": "\"response\" makes summaries back-transform by default (R's `type`)."
+      },
+      {
+       "path": "options.regrid",
+       "widget": "select",
+       "label": "Regrid transformation",
+       "help": "Regrid at once (R's `regrid`): \"response\", \"log\", \"logit\", ..."
+      },
+      {
+       "path": "options.multName",
+       "widget": "text-input",
+       "label": "Multivariate factor name",
+       "help": "The name of the factor of a multivariate response's components (R's `mult.names`). Default \"rep.meas\"."
+      },
+      {
+       "path": "options.mode",
+       "widget": "select",
+       "label": "Ordinal grid scale",
+       "help": "Ordinal fits (clm, clmm, polr): the scale of the grid, `\"latent\"` (default), `\"linear.predictor\"`, `\"cum.prob\"`,\n`\"exc.prob\"`, `\"prob\"`, `\"mean.class\"` or `\"scale\"` (clm with a scale model). Not for other fits."
+      },
+      {
+       "path": "options.rescale",
+       "widget": "tuple-input",
+       "label": "Latent rescaling",
+       "help": "Ordinal fits, mode `\"latent\"`: the latent values times `rescale[1]` plus `rescale[0]`. Default [0, 1]."
+      },
+      {
+       "path": "options.nesting",
+       "widget": "union-input",
+       "label": "Nested factors",
+       "help": "Nested factors (R's `nesting`): \"B %in% A\", \"C %in% (A*B)\" (several separated by commas, or an array), a record\n`{ B: \"A\", C: [\"A\", \"B\"] }`, or null for none. Default: detected from the data (a factor whose every level occurs\nwith a single level of another) and from the terms (in an interaction, a factor without a main effect is nested\nin the term's factors that have one; a covariate with two values or more in the grid counts as a factor there, as\nR: `y ~ A + A:x` with x at two values has x %in% A)."
+      },
+      {
+       "path": "options.sigma",
+       "widget": "number-input",
+       "label": "Error standard deviation",
+       "help": "The error SD for the bias adjustment of back-transformed estimates (R's `sigma`), replacing the fit's residual SD\n(lm, lmer and gaussian glm fits; the other fits have none)."
+      },
+      {
+       "path": "options.biasAdjust",
+       "widget": "checkbox",
+       "label": "Bias adjustment",
+       "help": "Adjust back-transformed estimates for bias by default in the summaries (R's `bias.adjust`: the summaries'\noption `biasAdjust`); with `regrid`, the regridded estimates are bias-adjusted."
+      },
+      {
+       "path": "options.multLevs",
+       "widget": "record-input",
+       "label": "Multivariate factor levels",
+       "help": "The factors of a multivariate response (manova fits), replacing its single factor (R's `mult.levs`): each name\nwith its levels, the combinations (the first fastest) one per response. Not with `multName`."
+      },
+      {
+       "path": "options.counterfactuals",
+       "widget": "union-input",
+       "label": "Counterfactual variables",
+       "help": "Counterfactual variables (R's `counterfactuals`, G-computation): the grid holds, for each combination of their\nlevels and of the actual levels of the factors among them (\"actual_A\"), the mean response-scale prediction of\nthe observations with those actual levels, each observation's variables set to the combination; the other\nvariables keep their observed values."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "kenwardRoger",
+   "description": "The Kenward-Roger approximation of an lmer fit: the adjusted covariance of the fixed effects (`vcovAdj`), the covariance of the variance parameters (`W`) and the denominator df of a hypothesis L β = 0 (`ddf(L)`), which emmeans uses for lmer fits by default. An ML fit is refitted by REML for the...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmerResult): KenwardRoger",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted lmer model",
+       "help": "The object returned by lmer (not a copy)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pairs",
+   "description": "Pairwise comparisons of estimated marginal means: `contrast` with \"pairwise\" (\"revpairwise\" with `reverse`), as R's `pairs(emm)`. Default adjustment tukey. Equivalent to `emmeans::pairs.emmGrid()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(grid: EmmGrid, options?: Omit<ContrastOptions, \"interaction\">): EmmGrid",
+     "controls": [
+      {
+       "path": "grid",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "EMMeans grid",
+       "help": "An estimated-marginal-means grid."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `ContrastOptions` (without `interaction`)."
+      },
+      {
+       "path": "options.exclude",
+       "widget": "union-input",
+       "label": "Exclude levels",
+       "help": "Levels left out of the contrasts (weight 0 in all of them): 1-based positions among the means of a `by` group,\nor their labels (R's `exclude`). Not with `include`, \"poly\", given coefficients or `interaction`."
+      },
+      {
+       "path": "options.adjust",
+       "widget": "text-input",
+       "label": "P-value adjustment",
+       "help": "The default adjustment of the summaries (default: the method's)."
+      },
+      {
+       "path": "options.by",
+       "widget": "union-input",
+       "label": "By variables",
+       "help": "The `by` variables (default: those of the grid)."
+      },
+      {
+       "path": "options.simple",
+       "widget": "union-input",
+       "label": "Simple contrasts",
+       "help": "Simple contrasts: the variable(s) contrasted, the others becoming `by` variables."
+      },
+      {
+       "path": "options.reverse",
+       "widget": "checkbox",
+       "label": "Reverse differences",
+       "help": "Reverse the order of pairwise differences (pairs and pairwise only)."
+      },
+      {
+       "path": "options.ref",
+       "widget": "union-input",
+       "label": "Reference level",
+       "help": "The reference level of trt.vs.ctrl, trt.vs.ctrl1, trt.vs.ctrlk and dunnett (1-based position or a label); given, it\noverrides trt.vs.ctrl1's first level and trt.vs.ctrlk's last, as emmeans. Default 1 (trt.vs.ctrlk: the last)."
+      },
+      {
+       "path": "options.include",
+       "widget": "union-input",
+       "label": "Include levels",
+       "help": "The levels contrasted, the others left out (R's `include`, the complement of `exclude`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "refGrid",
+   "description": "The reference grid of a fitted model: every combination of the levels of its factors with its covariates reduced (by default to their means; a covariate with at most two distinct values is kept as a factor), as R's `ref_grid(fit)`. The rows are ordered with the first variable varying fastest;...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: object, options?: RefGridOptions): EmmGrid",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fitted model from a formula (lm, aov, glm, manova, lmer, glmer, clm, clmm, polr, coxph or coxme) or\nthe result of `emmprep` (the object returned, not a copy)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `RefGridOptions`."
+      },
+      {
+       "path": "options.at",
+       "widget": "record-input",
+       "label": "Variable values",
+       "help": "Values of variables: factor levels or covariate values (R's `at`)."
+      },
+      {
+       "path": "options.covReduce",
+       "widget": "union-input",
+       "label": "Covariate reduction",
+       "help": "How covariates are reduced: one for all, or per covariate (others by the mean). Default \"mean\"."
+      },
+      {
+       "path": "options.covKeep",
+       "widget": "union-input",
+       "label": "Covariates kept as factors",
+       "help": "Covariates kept as factors: names, or a number n so that a covariate with at most n distinct values is kept\n(default 2, as R's `cov.keep = \"2\"`)."
+      },
+      {
+       "path": "options.nuisance",
+       "widget": "array-input",
+       "label": "Nuisance factors",
+       "help": "Factors averaged over and left out of the grid (R's `nuisance`)."
+      },
+      {
+       "path": "options.wtNuis",
+       "widget": "select",
+       "label": "Nuisance weights",
+       "help": "The weights of the nuisance factors (\"equal\" or \"proportional\"; R's `wt.nuis`). Default \"equal\"."
+      },
+      {
+       "path": "options.offset",
+       "widget": "number-input",
+       "label": "Offset value",
+       "help": "An offset replacing the model's (R's `offset`, a number)."
+      },
+      {
+       "path": "options.lmerDf",
+       "widget": "select",
+       "label": "lmer df method",
+       "help": "The df method of lmer fits (R's `lmer.df`). Default \"kenward-roger\"."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Fixed degrees of freedom",
+       "help": "A fixed df (R's `df`), Infinity for asymptotic results."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Default summary scale",
+       "help": "\"response\" makes summaries back-transform by default (R's `type`)."
+      },
+      {
+       "path": "options.regrid",
+       "widget": "select",
+       "label": "Regrid transform",
+       "help": "Regrid at once (R's `regrid`): \"response\", \"log\", \"logit\", ..."
+      },
+      {
+       "path": "options.multName",
+       "widget": "text-input",
+       "label": "Multivariate factor name",
+       "help": "The name of the factor of a multivariate response's components (R's `mult.names`). Default \"rep.meas\"."
+      },
+      {
+       "path": "options.mode",
+       "widget": "select",
+       "label": "Ordinal grid scale",
+       "help": "Ordinal fits (clm, clmm, polr): the scale of the grid, `\"latent\"` (default), `\"linear.predictor\"`, `\"cum.prob\"`,\n`\"exc.prob\"`, `\"prob\"`, `\"mean.class\"` or `\"scale\"` (clm with a scale model). Not for other fits."
+      },
+      {
+       "path": "options.rescale",
+       "widget": "tuple-input",
+       "label": "Latent rescale",
+       "help": "Ordinal fits, mode `\"latent\"`: the latent values times `rescale[1]` plus `rescale[0]`. Default [0, 1]."
+      },
+      {
+       "path": "options.nesting",
+       "widget": "union-input",
+       "label": "Nested factors",
+       "help": "Nested factors (R's `nesting`): \"B %in% A\", \"C %in% (A*B)\" (several separated by commas, or an array), a record\n`{ B: \"A\", C: [\"A\", \"B\"] }`, or null for none. Default: detected from the data (a factor whose every level occurs\nwith a single level of another) and from the terms (in an interaction, a factor without a main effect is nested\nin the term's factors that have one; a covariate with two values or more in the grid counts as a factor there, as\nR: `y ~ A + A:x` with x at two values has x %in% A)."
+      },
+      {
+       "path": "options.sigma",
+       "widget": "number-input",
+       "label": "Error standard deviation",
+       "help": "The error SD for the bias adjustment of back-transformed estimates (R's `sigma`), replacing the fit's residual SD\n(lm, lmer and gaussian glm fits; the other fits have none)."
+      },
+      {
+       "path": "options.biasAdjust",
+       "widget": "checkbox",
+       "label": "Bias adjustment",
+       "help": "Adjust back-transformed estimates for bias by default in the summaries (R's `bias.adjust`: the summaries'\noption `biasAdjust`); with `regrid`, the regridded estimates are bias-adjusted."
+      },
+      {
+       "path": "options.multLevs",
+       "widget": "record-input",
+       "label": "Multivariate factor levels",
+       "help": "The factors of a multivariate response (manova fits), replacing its single factor (R's `mult.levs`): each name\nwith its levels, the combinations (the first fastest) one per response. Not with `multName`."
+      },
+      {
+       "path": "options.counterfactuals",
+       "widget": "union-input",
+       "label": "Counterfactual variables",
+       "help": "Counterfactual variables (R's `counterfactuals`, G-computation): the grid holds, for each combination of their\nlevels and of the actual levels of the factors among them (\"actual_A\"), the mean response-scale prediction of\nthe observations with those actual levels, each observation's variables set to the combination; the other\nvariables keep their observed values."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "regrid",
+   "description": "A grid re-expressed on a new scale, as R's `regrid(emm, transform)`: the estimates are back-transformed (the link and the response transformation) and become the new linear scale, their covariance by the delta method, so that later means and contrasts are of the back-transformed values...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(grid: EmmGrid, options?: RegridOptions): EmmGrid",
+     "controls": [
+      {
+       "path": "grid",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Grid",
+       "help": "An estimated-marginal-means grid to re-express on another scale."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `RegridOptions`."
+      },
+      {
+       "path": "options.transform",
+       "widget": "select",
+       "label": "New scale",
+       "help": "The new scale: \"response\" (default), \"log\", \"logit\", \"probit\", \"cloglog\", \"sqrt\" or \"identity\"."
+      },
+      {
+       "path": "options.biasAdjust",
+       "widget": "checkbox",
+       "label": "Bias adjustment",
+       "help": "Bias-adjust the back-transformed estimates (R's `bias.adjust`): h(η) + h''(η) σ²/2 and its derivative, before any\nnew scale. Default false."
+      },
+      {
+       "path": "options.sigma",
+       "widget": "union-input",
+       "label": "Error SD",
+       "help": "The error SD σ of the bias adjustment (default the grid's), one value or one per row."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
