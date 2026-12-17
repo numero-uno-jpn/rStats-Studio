@@ -226,13 +226,13 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `rtriang` | 1 | 0 |  | 済 |
 | `runif` | 1 | 0 |  | 済 |
 | `rweibull` | 1 | 0 |  | 済 |
-| `rwilcox` | 1 | 0 |  |  |
-| `rWishart` | 1 | 0 | matrix-picker |  |
-| `sample` | 1 | 2 |  |  |
-| `sampleInt` | 1 | 1 |  |  |
-| `setRandomSeed` | 1 | 1 |  |  |
-| `setSeed` | 1 | 0 |  |  |
-| `setWarningHandler` | 1 | 0 |  |  |
+| `rwilcox` | 1 | 0 |  | 済 |
+| `rWishart` | 1 | 0 | matrix-picker | 対象外 |
+| `sample` | 1 | 2 |  | 済 |
+| `sampleInt` | 1 | 1 |  | 済 |
+| `setRandomSeed` | 1 | 1 |  | 済 |
+| `setSeed` | 1 | 0 |  | 済 |
+| `setWarningHandler` | 1 | 0 |  | 済 |
 
 ## emmeans (12)
 

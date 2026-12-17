@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 696 | 75 | 0 | 8 | distributions/rweibull | distributions/rwilcox |
+| 702 | 76 | 0 | 1 | distributions/setWarningHandler | descriptive/sd |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -806,3 +806,18 @@
   - distributions の関数は決まりに従い、列マッピングなし・category は describe とした。乱数生成の個数・分布パラメータ・配列引数は手入力とする。
   - RNGkind — RNG の種類を読み書きする設定関数として、任意の選択欄をそのまま表示。
 - 次: distributions/rwilcox
+
+
+## 回 51 — distributions (rwilcox..setWarningHandler)
+
+- コミット: feat: generated bindings distributions rwilcox..setWarningHandler
+- 済 (6): rwilcox, sample, sampleInt, setRandomSeed, setSeed, setWarningHandler
+- 対象外 (1):
+  - rWishart — N2: 必須の `sigma` が matrix-picker。ほかに見せられる overload がない。
+- 保留 (0)
+- 迷った判断:
+  - sample — 配列からの抽出であり d/p/q/r の分布計算ではないため、候補 x と任意の重み options.prob を列の値として選べるようにした。
+  - sampleInt — 候補数 n は数値を手入力し、任意の重み options.prob のみ列の値を選べるようにした。
+  - setRandomSeed — RNG state の array-input は手入力。列マッピングはしない。
+  - setWarningHandler — union-input は自由入力欄として表示。JSON の `null` でハンドラーを解除できる。JavaScript 関数自体はこの入力欄では作れない。
+- 次: descriptive/sd
