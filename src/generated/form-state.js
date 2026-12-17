@@ -39,7 +39,7 @@ export function controlKind(control, overload) {
   if (overload.formula?.path === control.path) return 'formula';
   if (overload.columns?.[control.path]) return overload.columns[control.path];
   if (overload.models?.[control.path]) return 'model';
-  if (control.widget === 'data-frame-picker') return 'data';
+  if (control.widget === 'data-frame-picker' || control.widget === 'data-frame-input') return 'data';
   if (control.path === 'options.levels' && overload.levels !== false) return 'levels';
   return 'form';
 }

@@ -88,7 +88,7 @@ export default {
   - `'name'`: 列の名前 1 つ (文字列) を渡す
   - `'names'`: 列の名前の配列を渡す (emmeans の `specs` のような「変数の名前」の欄)
 - **`models`**: `widget` が `model-result-picker` の欄に書く。受け取れる関数名は、その欄の `help` と関数の `description` から拾う
-- **`data-frame-picker`** の欄は書かない (Studio が「今のデータ」を自動で渡す)
+- **`data-frame-picker`・`data-frame-input`** の欄は書かない (Studio が「今のデータ」を自動で渡す)
 - **`options.levels`** は書かない (Studio がカテゴリの順とイベントの値を自動で渡す)
 - **`hidden`**: `record-input`・`union-input` で中身が関数・行列・入れ子の object になる欄、Studio の列やデータと関係がない内部の欄。迷ったら隠さない
 - 欄の表示名・説明・既定値・選択肢は書かない (rstats-ui のメタデータから 8 言語で出る)
