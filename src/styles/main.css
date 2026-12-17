@@ -881,3 +881,5 @@ details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
 }
 /* Settings heading with "Load example" (AnalysisPresetButton.vue) on the right. */
 .options-card>.card-title{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 12px}
+/* A column of the open Notebook card that is not in the current data (AnalysisVariablePicker.vue). */
+.variable-missing-name{color:var(--theme-error);text-decoration:line-through}.analysis-variable-missing{margin:4px 0 0;color:var(--theme-error);font-size:14px}

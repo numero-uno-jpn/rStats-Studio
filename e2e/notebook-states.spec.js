@@ -77,3 +77,13 @@ test('a card made from other data: the band names it and runs the same analysis 
   await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(2);
   await expect(page.locator('.card-status-band')).toHaveAttribute('data-state', 'latest');
 });
+
+test('a deleted column stays in the settings form, struck through under its name', async ({ page }) => {
+  const band = await descriptivesCard(page);
+  await page.getByRole('button', { name: 'Delete variable' }).first().click();
+  await expect(band).toHaveAttribute('data-state', 'blocked');
+  await expect(band).toContainText('the column “Score” is not in the data');
+  const picker = page.locator('.options-card .analysis-variable-picker').first();
+  await expect(picker.locator('s.variable-missing-name')).toHaveText('Score');
+  await expect(picker.locator('.analysis-variable-missing')).toHaveText('This column is not in the current data.');
+});

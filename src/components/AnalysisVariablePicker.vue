@@ -1,5 +1,6 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { cardStatusMessages } from '../i18n/app-copy.js';
 import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
 import { createTranslator } from '../i18n/messages.js';
 import { loadRStats, summarize } from '../services/rstats.js';
@@ -36,6 +37,11 @@ const typeLabel = (variable) => t(variable.type === 'number' ? 'numeric' : varia
 const valuesOf = (variable) => props.dataset.rows.map((row) => row[variable.name]);
 
 const selectedVariable = computed(() => props.variables.find((variable) => variable.id === props.modelValue) || null);
+// A column the open Notebook card used that is not in the current data (App: analysisMissingColumns):
+// kept struck through under its name at the time, not silently replaced (docs/NOTEBOOK_DATA_CHANGES.ja.md §7.1).
+const missingColumns = inject('analysisMissingColumns', null);
+const missingName = computed(() => (!selectedVariable.value && props.modelValue ? missingColumns?.value?.get(props.modelValue) ?? null : null));
+const missingNote = computed(() => (cardStatusMessages[props.locale] || cardStatusMessages.en).columnMissing);
 const isContinuous = computed(() => distributionKind(selectedVariable.value) === 'numeric');
 const isCategorical = computed(() => distributionKind(selectedVariable.value) === 'categorical');
 const values = computed(() => selectedVariable.value ? valuesOf(selectedVariable.value) : []);
@@ -173,9 +179,10 @@ onBeforeUnmount(() => {
       <button :id="id" ref="trigger" type="button" class="variable-combobox-trigger" role="combobox"
         aria-haspopup="listbox" :aria-expanded="open ? 'true' : 'false'" :aria-controls="id + '-listbox'"
         :aria-activedescendant="open && activeIndex >= 0 ? optionId(activeIndex) : undefined"
-        :aria-describedby="selectedVariable ? id + '-preview' : undefined" :data-value="modelValue"
+        :aria-describedby="selectedVariable ? id + '-preview' : missingName ? id + '-missing' : undefined" :data-value="modelValue"
         @click="open ? closeList() : openList()" @keydown="onTriggerKeydown">
-        <span class="variable-combobox-name" :class="{ 'is-placeholder': !selectedVariable }">{{ triggerLabel }}</span>
+        <s v-if="missingName" class="variable-combobox-name variable-missing-name">{{ missingName }}</s>
+        <span v-else class="variable-combobox-name" :class="{ 'is-placeholder': !selectedVariable }">{{ triggerLabel }}</span>
         <span class="variable-combobox-caret" aria-hidden="true">▾</span>
       </button>
       <ul v-if="open" :id="id + '-listbox'" ref="listbox" class="variable-combobox-list" role="listbox"
@@ -191,6 +198,7 @@ onBeforeUnmount(() => {
         </li>
       </ul>
     </div>
+    <p v-if="missingName" :id="id + '-missing'" class="analysis-variable-missing" role="note">{{ missingNote }}</p>
     <div v-if="selectedVariable" :id="id + '-preview'" class="analysis-variable-preview" role="note" :aria-live="status === 'loading' ? 'polite' : 'off'">
       <div class="analysis-variable-preview-heading">
         <strong>{{ variableName(selectedVariable) }}</strong>

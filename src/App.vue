@@ -589,6 +589,16 @@ function cardBadge(record) {
   const [className, icon, key] = CARD_BADGES[state] || CARD_BADGES.latest;
   return { className, icon, text: cardCopy.value[key], title: state === 'error' ? record.errorMessage || '' : '' };
 }
+// Columns the open card used that the current data lack (blocked or other data): the variable
+// pickers show them struck through under their names at the time (components/AnalysisVariablePicker.vue).
+const missingColumnNames = computed(() => {
+  const state = activeCardStatus.value?.state;
+  if (!['blocked', 'otherData'].includes(state)) return new Map();
+  const present = new Set(dataset.value.variables.map((variable) => variable.id));
+  return new Map((analysisResult.value?.inputSnapshot?.dataset?.variables || [])
+    .filter((variable) => !present.has(variable.id)).map((variable) => [variable.id, variable.name]));
+});
+provide('analysisMissingColumns', missingColumnNames);
 // "New card from the current data" / "Run the same analysis on the current data": the card's settings, run as a new card.
 // A card made from other data takes the current data's columns of the same names.
 async function runCardAsNew(record) {
