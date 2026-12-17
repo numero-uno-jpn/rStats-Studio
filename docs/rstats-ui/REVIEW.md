@@ -26,6 +26,7 @@
 | 5 | descriptive/subset.js | 中 | 列 | `descriptive-1.json` の `subset` sig-01 では `options.select` は「保持する列名の配列」。現在のバインディングは `keep` のみを `values` で列マッピングし、`options.select` をマッピングしていない。列名を手入力する必要があり、列選択 UI の利点を生かせていない。CHECKS の失敗は `keep` に数値列を割り当てた合成データの型不一致であり、この指摘とは別。 | `columns['options.select'] = 'names'` を追加する。 |
 | 2 | descriptive/qcc.js | 高 | 列 | `descriptive-1.json` の `qcc` sig-01 は `data: QccData` で、help は「1 グループにつき 1 値、または 1 グループにつき 1 行」と説明する。chart type を省略した既定は xbar で、行がサブグループを表す行列が必要。一方、バインディングは `columns.data: 'values'` のため単一列のベクトルしか列から渡せず、CHECKS.md の「a xbar chart needs one row per group」と整合する。少なくとも既定の xbar をデータ列から実行できる形が不足している。 | 行列の列選択を可能にする `'matrix'` の採用を検討する。ベクトルを使う xbar.one などとの両立方法は、overload の分け方を含めて決める必要がある。 |
 | 3 | tests/glm.js | 中 | その他 | `tests-2.json` の glm sig-01 では `options.levels` は因子水準を指定する `advanced-object`。一方、`CHATGPT_BRIEF.md`・`CHATGPT_BULK.md` は `options.levels` を Studio が自動で扱うためバインディングに書かないと定めている。バインディングは `hidden` に `options.levels` を明示しており、決まりとの整合性を再確認する必要がある。 | `hidden` から `options.levels` を外し、自動処理に委ねる。 |
+| 4 | tests/poissonTest.js | 高 | 列 | `tests-3.json` の poissonTest sig-01 は `x` を単一のイベント数、または 2 群比較用の `[count1, count2]` と定義し、`options.T` も単一値または 2 群分の時間基準と定義する。バインディングは両方を `'values'` にして任意のデータ列全体を渡すため、観測行ごとの長さの配列になり、CHECKS.md の「incorrect length of x」と一致する。これは標本データ列ではなく、集計済みの数値パラメータである。 | `columns.x` と `columns['options.T']` を外し、数値を手入力する欄として残す。 |
 
 ## CHECKS.md の 62 件の分類
 
@@ -54,8 +55,9 @@
 | wilcoxTOST sig-01 | 合成データ | 同等性境界は利用者が指定するパラメータ。列マッピングの対象ではなく、検査用呼び出しが境界を与えていない。 |
 | weightit sig-01 | 合成データ | 二値処置指標は論理値として渡す必要があり、検査用の 0/1 数値列は実装の型要件を満たさない。 |
 | wpCorrelation sig-01 | 合成データ | 検出力計算は `n`・`r`・`power`・`alpha` のうち 1 つを未知量として残す必要がある。これらは列ではなく利用者が入力する数値パラメータで、検査用呼び出しの指定不足。 |
+| poissonTest sig-01 | バインディングの誤り | `x` と `options.T` は単一値または 2 群分の値に限られるのに、データ列全体を `'values'` で渡している。上の指摘 #4。 |
 
-上記以外の CHECKS.md の失敗は未分類。特に `poissonTest`、`ranktest`、`rmaMh`、`rmaPeto`、`loglm`、`qcc` は metadata と binding の対応をさらに調べて確定する。残りを一括して「合成データ」とは判定しない。
+上記以外の CHECKS.md の失敗は未分類。特に `ranktest`、`rmaMh`、`rmaPeto`、`loglm` は metadata と binding の対応をさらに調べて確定する。残りを一括して「合成データ」とは判定しない。
 
 ## 対象外の見直し
 
