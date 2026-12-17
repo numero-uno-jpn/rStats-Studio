@@ -36,6 +36,9 @@
 | 10 | multivariate/cmdscale.js, multivariate/isoMDS.js, multivariate/sammon.js | 中 | モデル | `multivariate-1.json` の各 sig-01 の `input` は `DistResult` または正方非類似度行列を受ける union-input。現在は `columns.input: 'matrix'` のみで、`dist` / `asDist` が返す DistResult を選ぶ `models` がない。通常のデータ行列は一般に長方であり、距離計算の結果を後続の MDS に渡す自然な経路が欠ける。 | 各 binding に `models: { input: ['dist', 'asDist'] }` を追加し、既存の matrix 形式も残す。 |
 | 11 | multivariate/lda.js | 中 | 形 | `multivariate-1.json` の lda sig-03 は `options` が optional の `composite-input` で、help は prior probabilities、tolerance、leave-one-out CV を含むと説明する。binding は `hidden: ['options']` として全体を隠しており、利用者が事前確率・許容誤差を設定できず、さらに formula/data を受ける CV overload sig-04 も表示していない。CHATGPT_BULK の unsupported widget 一覧に composite-input は含まれず、迷ったら隠さない原則にも反する。 | sig-03 の options を隠さず表示し、同じ formula/data 形式の CV overload sig-04 も追加する。 |
 
+| 12 | regression/glmnet.js | 高 | 形 | `regression-1.json` の glmnet には scalar response (sig-01)、binomial labels (sig-02)、multinomial labels (sig-03) の 3 overload がある。binding は sig-01 だけを表示し、さらに options を hidden にしている。metadata では options に family、alpha、lambda 等の GlmnetOptions が含まれ、sig-02/03 では options が必須。現状のフォームでは family を選べず、binomial/multinomial を含む主要な利用形が使えない。 | options を表示し、対応可能な sig-02・sig-03 も追加する。 |
+| 13 | regression/glmnetPredict.js | 中 | 形 | `regression-1.json` の glmnetPredict は scalar fit の予測、multinomial fit の class 予測 (sig-02)、multinomial fit の数値予測 (sig-03) の 3 overload。binding は sig-01 と sig-03 のみで、sig-03 の options (s、type 等) を hidden にしているため、class 予測と予測スケール/ペナルティ値の選択肢が欠ける。 | sig-02 を追加し、sig-03 の options を表示する。 |
+
 ## CHECKS.md の 62 件の分類
 
 | 関数 | 判断 | 理由 |
