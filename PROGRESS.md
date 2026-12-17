@@ -3193,3 +3193,4 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Claude の機械の検査: 構文は全部正しい。分類 `timeseries` (74 件) を `time-series` に直した。`smoothing` (25)・`causal` (13) は Studio にない分類 (決まりの表に行がなかった) → ユーザーが決める。survSplit の `options.ops` がその overload にない
 - 全バインディングを呼ぶ単体テストを直した (rStats.js の全入口を読み込む)。62 件が失敗: 多くは検査用の合成データが関数の前提に合わないため。どれがバインディングの誤りかは別の ChatGPT のレビューで分ける
 - `docs/rstats-ui/CHECKS.md` (機械の検査の結果)、`REVIEW_BRIEF.md` (レビューの依頼: 書くのは `REVIEW.md` だけ。見るところ、書き方、止まる条件)
+- 分類の決定 (ユーザー、推奨どおり): 因果推論は新しい分類 `causal` (「因果推論」、8 言語。分析の一覧では生成フォームの 13 関数だけが入る)、平滑化 (25 関数) は「予測とモデル」(`models`)。決まり (`CHATGPT_BRIEF.md`) の分類の表にも足した。単体テストの失敗はレビュー待ちの 2 件 (survSplit のパス、合成データでの 62 件) だけ

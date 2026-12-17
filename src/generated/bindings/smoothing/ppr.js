@@ -2,7 +2,7 @@
 export default {
   fn: 'ppr',
   area: 'smoothing',
-  category: 'smoothing',
+  category: 'models',
   title: { en: "Projection pursuit regression", ja: "射影追跡回帰" },
   terms: { en: ["projection pursuit regression", "ridge functions", "SMART algorithm", "nonlinear regression", "ppr"], ja: ["射影追跡回帰", "リッジ関数", "SMARTアルゴリズム", "非線形回帰", "ppr"] },
   fits: true,

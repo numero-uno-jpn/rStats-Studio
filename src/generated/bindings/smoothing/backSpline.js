@@ -2,7 +2,7 @@
 export default {
   fn: 'backSpline',
   area: 'smoothing',
-  category: 'smoothing',
+  category: 'models',
   title: { en: "Inverse of a monotone interpolation spline", ja: "単調補間スプラインの逆関数" },
   terms: { en: ["inverse spline", "monotone interpolation", "back spline", "cubic Hermite", "splines"], ja: ["逆スプライン", "単調補間", "back spline", "三次Hermite", "splines"] },
   fits: true,

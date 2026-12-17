@@ -2,7 +2,7 @@
 export default {
   fn: 'ns',
   area: 'smoothing',
-  category: 'smoothing',
+  category: 'models',
   title: { en: "Natural cubic spline basis matrix", ja: "自然三次スプライン基底行列" },
   terms: { en: ["natural spline", "cubic spline basis", "linear extrapolation", "regression splines", "splines"], ja: ["自然スプライン", "三次スプライン基底", "線形外挿", "回帰スプライン", "splines"] },
   fits: true,

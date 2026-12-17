@@ -90,6 +90,13 @@ export const analysisCatalogue = [
       { id: 'quality-control', terms: ['control chart', 'Shewhart', 'CUSUM', 'EWMA', 'process control', '管理図', 'シューハート', '工程管理', '品質管理'] },
     ],
   },
+  {
+    // Propensity scores, weighting, mediation and moderation (generated analyses; docs/PROPENSITY_SCORE_PLAN.ja.md).
+    id: 'causal',
+    labelKey: 'categoryCausal',
+    icon: '⇢',
+    methods: [],
+  },
 ];
 
 export function searchAnalysisCatalogue(groups, query, translate) {

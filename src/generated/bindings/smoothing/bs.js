@@ -2,7 +2,7 @@
 export default {
   fn: 'bs',
   area: 'smoothing',
-  category: 'smoothing',
+  category: 'models',
   title: { en: "B-spline basis matrix", ja: "B スプライン基底行列" },
   terms: { en: ["B-spline basis", "piecewise polynomial", "regression splines", "knots", "splines"], ja: ["Bスプライン基底", "区分多項式", "回帰スプライン", "ノット", "splines"] },
   fits: true,

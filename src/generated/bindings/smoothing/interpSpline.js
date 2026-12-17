@@ -2,7 +2,7 @@
 export default {
   fn: 'interpSpline',
   area: 'smoothing',
-  category: 'smoothing',
+  category: 'models',
   title: { en: "Natural cubic interpolation spline", ja: "自然三次補間スプライン" },
   terms: { en: ["cubic interpolation spline", "natural spline", "interpolation", "second derivative", "splines"], ja: ["三次補間スプライン", "自然スプライン", "補間", "二階微分", "splines"] },
   fits: true,
