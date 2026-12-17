@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 11 | 0 | 0 | 768 | tests/wilcoxTest | tests/add1 |
+| 27 | 2 | 2 | 748 | tests/bootTTOST | tests/brunnerMunzelTest |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -32,3 +32,23 @@
 
 - メタデータの要約をリポジトリに入れた: `docs/rstats-ui/metadata/` (目次は `README.md`、分野ごとに 120〜160 KB のファイル)。決まり (`CHATGPT_BRIEF.md`・`CHATGPT_BULK.md`) の読み先をここに直した。外の URL は使わない
 - 再開の位置は変わらず tests/add1
+
+
+## 回 3 — tests (add1..boschlooTest)
+
+- コミット: feat: generated bindings tests add1..boschlooTest
+- 済 (16): adTest, Anova, ansariTest, aov, aovEz, aovSummary, auc, baujat, binomCI, binomDiffCI, binomDiffEquivalenceTest, binomRatioCI, blandAltman, blandAltmanRegression, blandAltmanRepeated, bootTTOST
+- 対象外 (2):
+  - binomTest — N2: 必須の `x` が `number-or-count-pair-input` で、Studio に対応する入力部品がない
+  - boschlooTest — N1: 必須の `table` は 2×2 の度数表で、単一列の値として選べるデータではない
+- 保留 (2):
+  - add1 — Q1: 必須の `fit` が `union-input`。当てはめ結果を受ける欄だが `model-result-picker` ではなく、`models` による指定可否が決まりにない
+  - anova — Q1: 必須の `fits` が追加の当てはめ結果の配列を受ける `array-input`。モデル候補の指定方法が決まりにない
+- 迷った判断:
+  - ansariTest — 式の形を先にし、2 標本の値を直接渡す形も残した。
+  - aov — 列から使える式の形を採用し、標本配列を受ける sig-01 は出さなかった。
+  - aovSummary — 3 overload とも model-result-picker なので、それぞれ選択肢として残した。
+  - aovEz — ID・応答・要因・観測要因はデータ列の名前を受けるため、name / names にした。
+  - auc、baujat — 受け取る結果を作る関数を models に指定した。
+- 再開後の変更: メタデータの要約をリポジトリ内から読む方式に変更。指定版の分野別メタデータを参照して作成。
+- 次: tests/brunnerMunzelTest

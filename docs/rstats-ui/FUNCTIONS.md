@@ -445,27 +445,27 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 
 | 関数 | overload | 列の欄 | アダプター | 状態 |
 |---|---:|---:|---|---|
-| `add1` | 1 | 0 | data-frame-picker |  |
-| `adTest` | 1 | 1 |  |  |
-| `anova` | 1 | 1 | model-result-picker |  |
-| `Anova` | 1 | 0 | model-result-picker |  |
-| `ansariTest` | 2 | 2 | record-input, data-frame-picker |  |
-| `aov` | 2 | 1 | data-frame-picker, record-input |  |
-| `aovEz` | 1 | 0 | data-frame-picker |  |
-| `aovSummary` | 3 | 0 | model-result-picker |  |
-| `auc` | 1 | 1 | model-result-picker |  |
+| `add1` | 1 | 0 | data-frame-picker | 保留 |
+| `adTest` | 1 | 1 |  | 済 |
+| `anova` | 1 | 1 | model-result-picker | 保留 |
+| `Anova` | 1 | 0 | model-result-picker | 済 |
+| `ansariTest` | 2 | 2 | record-input, data-frame-picker | 済 |
+| `aov` | 2 | 1 | data-frame-picker, record-input | 済 |
+| `aovEz` | 1 | 0 | data-frame-picker | 済 |
+| `aovSummary` | 3 | 0 | model-result-picker | 済 |
+| `auc` | 1 | 1 | model-result-picker | 済 |
 | `bartlettTest` | 2 | 1 | data-frame-picker | 済 |
-| `baujat` | 1 | 0 | model-result-picker |  |
-| `binomCI` | 1 | 0 |  |  |
-| `binomDiffCI` | 1 | 0 |  |  |
-| `binomDiffEquivalenceTest` | 1 | 0 |  |  |
-| `binomRatioCI` | 1 | 0 |  |  |
-| `binomTest` | 1 | 0 | number-or-count-pair-input |  |
-| `blandAltman` | 1 | 2 |  |  |
-| `blandAltmanRegression` | 1 | 2 |  |  |
-| `blandAltmanRepeated` | 1 | 4 |  |  |
-| `bootTTOST` | 1 | 2 |  |  |
-| `boschlooTest` | 1 | 1 |  |  |
+| `baujat` | 1 | 0 | model-result-picker | 済 |
+| `binomCI` | 1 | 0 |  | 済 |
+| `binomDiffCI` | 1 | 0 |  | 済 |
+| `binomDiffEquivalenceTest` | 1 | 0 |  | 済 |
+| `binomRatioCI` | 1 | 0 |  | 済 |
+| `binomTest` | 1 | 0 | number-or-count-pair-input | 対象外 |
+| `blandAltman` | 1 | 2 |  | 済 |
+| `blandAltmanRegression` | 1 | 2 |  | 済 |
+| `blandAltmanRepeated` | 1 | 4 |  | 済 |
+| `bootTTOST` | 1 | 2 |  | 済 |
+| `boschlooTest` | 1 | 1 |  | 対象外 |
 | `brunnerMunzelTest` | 1 | 2 |  |  |
 | `chisqTest` | 2 | 3 | numeric-vector-or-matrix-input, record-input, factor-vector-input |  |
 | `ciAuc` | 1 | 1 | model-result-picker |  |
