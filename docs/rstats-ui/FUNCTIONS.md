@@ -593,26 +593,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `metagen` | 1 | 3 |  | 済 |
 | `metainc` | 1 | 5 |  | 済 |
 | `metainf` | 1 | 0 | model-result-picker | 済 |
-| `metamean` | 1 | 3 |  |  |
-| `metaprop` | 1 | 2 |  |  |
-| `metapropGlmm` | 1 | 3 |  |  |
-| `metarate` | 1 | 2 |  |  |
-| `metareg` | 1 | 1 | model-result-picker |  |
-| `metaSubgroup` | 1 | 1 | model-result-picker |  |
-| `modelMatrix` | 1 | 0 | data-frame-picker, record-input |  |
-| `moodTest` | 2 | 2 | record-input, data-frame-picker |  |
-| `multiclassRoc` | 1 | 1 |  |  |
-| `naResid` | 1 | 1 | model-result-picker |  |
-| `netcomb` | 1 | 0 | model-result-picker |  |
-| `netconnection` | 1 | 3 |  |  |
-| `netleague` | 1 | 0 | model-result-picker |  |
-| `netmeasures` | 1 | 0 | model-result-picker |  |
-| `netmeta` | 1 | 5 |  |  |
-| `netposet` | 1 | 1 |  |  |
-| `netrank` | 1 | 0 | model-result-picker |  |
-| `netsplit` | 1 | 0 | model-result-picker |  |
-| `numDEpi` | 2 | 0 | record-input |  |
-| `oddsRatio` | 1 | 1 |  |  |
+| `metamean` | 1 | 3 |  | 済 |
+| `metaprop` | 1 | 2 |  | 済 |
+| `metapropGlmm` | 1 | 3 |  | 済 |
+| `metarate` | 1 | 2 |  | 済 |
+| `metareg` | 1 | 1 | model-result-picker | 済 |
+| `metaSubgroup` | 1 | 1 | model-result-picker | 対象外 |
+| `modelMatrix` | 1 | 0 | data-frame-picker, record-input | 済 |
+| `moodTest` | 2 | 2 | record-input, data-frame-picker | 済 |
+| `multiclassRoc` | 1 | 1 |  | 済 |
+| `naResid` | 1 | 1 | model-result-picker | 済 |
+| `netcomb` | 1 | 0 | model-result-picker | 済 |
+| `netconnection` | 1 | 3 |  | 済 |
+| `netleague` | 1 | 0 | model-result-picker | 済 |
+| `netmeasures` | 1 | 0 | model-result-picker | 済 |
+| `netmeta` | 1 | 5 |  | 済 |
+| `netposet` | 1 | 1 |  | 済 |
+| `netrank` | 1 | 0 | model-result-picker | 済 |
+| `netsplit` | 1 | 0 | model-result-picker | 済 |
+| `numDEpi` | 2 | 0 | record-input | 済 |
+| `oddsRatio` | 1 | 1 |  | 対象外 |
 | `omega` | 1 | 1 |  |  |
 | `omegaSquared` | 1 | 0 |  |  |
 | `onewayTest` | 2 | 0 | data-frame-picker | 済 |

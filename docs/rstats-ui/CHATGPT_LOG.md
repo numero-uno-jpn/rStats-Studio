@@ -209,3 +209,23 @@
   - metabin、metacont、metacor、metagen、metainc — 研究ごとの入力値をそれぞれ列から選択し、MetaResult を返すため fits を付けた。
   - metacum、metainf — MetaResult を返す関数群を models で指定。
 - 次: tests/metamean
+
+
+## 回 12 — tests (metamean..numDEpi)
+
+- コミット: feat: generated bindings tests metamean..numDEpi
+- 済 (18): metamean, metaprop, metapropGlmm, metarate, metareg, modelMatrix, moodTest, multiclassRoc, naResid, netcomb, netconnection, netleague, netmeasures, netmeta, netposet, netrank, netsplit, numDEpi
+- 対象外 (2):
+  - metaSubgroup — N3: 必須の refit は関数 callback だが widget が model-result-picker であり、当てはめ結果の選択では代用できない。
+  - oddsRatio — N1: 必須の table は 2×2 度数表で、観測行×変数列のデータ行列から作る形がない。
+- 保留 (0)
+- 迷った判断:
+  - metareg — meta-analysis の当てはめ結果を models で選び、研究ごとのモデレーター行列を matrix で指定。
+  - modelMatrix — 応答を持たない式形式 (~ predictors) とし、説明変数列を複数選択。
+  - moodTest — 2 標本の式形式 sig-02 を採用。
+  - multiclassRoc — クラス応答と単一予測スコアを列から選ぶ形を採用。
+  - naResid — fit に lm、glm、coxph を指定し、元データの行に対応する値列を渡す。
+  - netmeta — 研究ごとの効果量・標準誤差・治療対・研究 ID を列から選び、fits を付けた。
+  - netposet — 治療×アウトカムの行列を matrix で指定。
+  - numDEpi — 数値パラメータを受ける sig-01 を採用し、object-editor の pilot を受ける sig-02 は除外。
+- 次: tests/omega
