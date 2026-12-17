@@ -194,7 +194,7 @@
 - regression の残りを確認し、glmnet/glmnetPredict の options と overload 欠落を重点確認する。
 - causal は全 13 関数を確認済み。moderatedMediation の列名マッピング指摘を記録した。
 - multivariate の models/hidden の指摘を追加確認する。
-- descriptive (61 binding + 11 除外)、mixed (20 binding + 3 除外)、multivariate (18 binding + 12 除外)、causal (13 binding)、timeseries (74 binding + 27 除外) は全件確認済み。
+- descriptive (61 binding + 11 除外)、mixed (20 binding + 3 除外)、multivariate (18 binding + 12 除外)、causal (13 binding)、timeseries (74 binding + 27 除外)、distributions (125 binding + 2 除外) は全件確認済み。
 - 対象外 77 件のうち 9 件を戻す候補として特定。残る 68 件の理由を再確認し、N3 の metaSubgroup と cor/cov の widget 制約が最新 metadata と一致するか確認する。
 - distributions は `distributions-1.json` の 127 関数を確認。binding 125 件をすべて読み、残る mvrnorm・rWishart は必須 matrix-picker のため CHATGPT_LOG の N2 対象外判断が妥当と確認した。指摘 #20・#21 を追加。
 - 次は tests の残り、regression の残り、smoothing の未確認関数、emmeans の手本以外を確認し、その後 CHECKS と対象外の残件を再点検する。
