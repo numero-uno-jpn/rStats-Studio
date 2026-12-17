@@ -55,6 +55,8 @@
 | 28 | tests/gTest.js | 中 | 形 | `tests-2.json` の gTest sig-01 の `x` は度数ベクトルまたは行列形式の分割表を受ける union-input。binding は `columns.x: 'values'` のみで、ベクトルの適合度検定には使えるが、行列の分割表による独立性検定を列データから構成する経路がない。 | ベクトル形式と行列形式を別 overload として提示し、行列形式には `columns.x: 'matrix'` を設定する。 |
 | 29 | causal/moderatedMediation.js | 中 | 列 | `causal-1.json` の moderatedMediation sig-01 では `options.treat` と `options.mediator` が必須 text-input で、それぞれ処置変数・媒介変数の列名を指定する。binding は `options.moderator: 'name'` のみ設定し、treat/mediator の列名マッピングがないため、両方を手入力する必要がある。 | `columns['options.treat'] = 'name'` と `columns['options.mediator'] = 'name'` を追加する。 |
 
+| 21 | tests/predict.js | 中 | 形 | `tests-3.json` の predict sig-01 は `newdata` に MatrixInput / Sample / DataFrame を許し、formula fit では formula の元変数を持つ DataFrame を渡すと factor・poly・scale・ns・offset 等の formula 呼び出しを学習時の状態で再評価できる。binding は `columns.newdata: 'matrix'` のみで、データフレーム経路がなく、factor/変換項を含む formula fit の予測で元変数を選択する自然な方法を欠く。 | matrix 経路を残しつつ、formula fit 向けに DataFrame を指定できる別 overload / control を用意する。 |
+
 ## CHECKS.md の実行検査 62 件と静的パス検査
 
 | 関数 | 判断 | 理由 |
