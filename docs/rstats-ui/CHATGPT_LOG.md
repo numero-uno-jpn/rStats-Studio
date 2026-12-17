@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 707 | 72 | 0 | 0 | tests/mcnemarTest | 次: 次のレビュー対応 (完了確認) |
+| 707 | 72 | 0 | 0 | tests/kwManyOneDunnTest | 完了 |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -970,3 +970,20 @@
 - 表と異なる点: なし。
 - テストは実行していない。
 - 次: 完了確認 (レビュー表の全項目と状態・index・記録の整合)
+
+
+## 回 60 — optional union-input の追加監査
+
+- コミット: fix: keep string-capable optional union inputs visible
+- 変更したバインディング (1): tests/kwManyOneDunnTest
+- 対応内容:
+  - #23 — kwManyOneDunnTest の options.pAdjustMethod は文字列の調整法も受けるため、hidden から外した。kwAllPairsConoverTest・kwManyOneConoverTest も回 56 で同じ扱いに修正済み。
+- 表と異なる点:
+  - #23 — kwAllPairsDunnTest は既に表示されていた。
+  - #39 — pairwisePropTest、pairwiseTTest、pairwiseWilcoxTest はいずれも既に表示されていたため変更不要。
+  - #46 — powerFree1wayTest / rfree1way の options.prob は数値ベクトルも受けるため表示を維持。
+  - #51 — rmaMv の options.dist は距離名の文字列も受けるため表示を維持。
+  - #54 — step / stepAIC の options.scope は式文字列も受けるため表示を維持。
+  - #65 — frdAllPairsConoverTest の options.pAdjustMethod は文字列も受けるため表示を維持。
+- テストは実行していない。
+- 次: 完了確認
