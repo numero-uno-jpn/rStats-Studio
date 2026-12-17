@@ -486,3 +486,17 @@
   - rqAnova — 単一fit、分位点間の同時/個別検定、縮小モデル比較の4 overload を採用。汎用 boolean 形式は重複のため外す。
   - SSasymp 系 — predictor 列を input に渡す形を採用し、モデルパラメータは数値入力。
 - 次: regression/SSfpl
+
+
+## 回 29 — regression (SSfpl..worstErrors)
+
+- コミット: feat: generated bindings regression SSfpl..worstErrors
+- 済 (11): SSfpl, SSgompertz, SSlogis, SSmicmen, SSweibull, thetaMd, thetaMl, thetaMm, tobit, tobitSummary, worstErrors
+- 対象外 (0)
+- 保留 (0)
+- 迷った判断:
+  - thetaMd、thetaMl、thetaMm — glm の当てはめ結果を受ける形式と、度数・平均列を受ける形式の両方を採用。
+  - tobit — formula 形式を採用し、fits を付けた。
+  - worstErrors — qvcalc の結果を models で指定。
+  - SS 系 — predictor 列を input に渡し、モデルパラメータは数値入力。
+- 次: mixed/bootMerGlmer

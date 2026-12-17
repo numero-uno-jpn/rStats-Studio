@@ -398,17 +398,17 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `SSasympOrig` | 1 | 0 |  | 済 |
 | `SSbiexp` | 1 | 0 |  | 済 |
 | `SSfol` | 1 | 0 |  | 済 |
-| `SSfpl` | 1 | 0 |  |  |
-| `SSgompertz` | 1 | 0 |  |  |
-| `SSlogis` | 1 | 0 |  |  |
-| `SSmicmen` | 1 | 0 |  |  |
-| `SSweibull` | 1 | 0 |  |  |
-| `thetaMd` | 2 | 3 | model-result-picker |  |
-| `thetaMl` | 2 | 3 | model-result-picker |  |
-| `thetaMm` | 2 | 3 | model-result-picker |  |
-| `tobit` | 1 | 0 | data-frame-picker, record-input |  |
-| `tobitSummary` | 1 | 0 | model-result-picker |  |
-| `worstErrors` | 1 | 0 | model-result-picker |  |
+| `SSfpl` | 1 | 0 |  | 済 |
+| `SSgompertz` | 1 | 0 |  | 済 |
+| `SSlogis` | 1 | 0 |  | 済 |
+| `SSmicmen` | 1 | 0 |  | 済 |
+| `SSweibull` | 1 | 0 |  | 済 |
+| `thetaMd` | 2 | 3 | model-result-picker | 済 |
+| `thetaMl` | 2 | 3 | model-result-picker | 済 |
+| `thetaMm` | 2 | 3 | model-result-picker | 済 |
+| `tobit` | 1 | 0 | data-frame-picker, record-input | 済 |
+| `tobitSummary` | 1 | 0 | model-result-picker | 済 |
+| `worstErrors` | 1 | 0 | model-result-picker | 済 |
 
 ## smoothing (26)
 
