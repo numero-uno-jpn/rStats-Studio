@@ -517,3 +517,14 @@
   - glmerAnova — 単一 fit の ANOVA と、glmer/lmer/glm 複数 fit の比較を採用。
   - lmerAnova — 単一 fit の ANOVA と複数 lmer fit の比較を採用。
 - 次: mixed/lmerSummary
+
+
+## 回 32 — mixed (lmerSummary..simulateLmer)
+
+- コミット: feat: generated bindings mixed lmerSummary..simulateLmer
+- 済 (3): lmerSummary, simulateGlmer, simulateLmer
+- 対象外 (0)
+- 保留 (0)
+- 迷った判断:
+  - simulateGlmer、simulateLmer — 対応する混合モデル fit を models で指定。newdata は data-frame-picker に任せる。
+- 次: multivariate/asDist

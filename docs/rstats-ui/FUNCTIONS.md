@@ -275,9 +275,9 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `lmerAnova` | 2 | 2 | model-result-picker | 済 |
 | `lmerContest` | 3 | 0 | model-result-picker | 対象外 |
 | `lmerPredict` | 1 | 0 | model-result-picker, data-frame-picker | 済 |
-| `lmerSummary` | 1 | 0 | model-result-picker |  |
-| `simulateGlmer` | 1 | 2 | model-result-picker, data-frame-picker |  |
-| `simulateLmer` | 1 | 2 | model-result-picker, data-frame-picker |  |
+| `lmerSummary` | 1 | 0 | model-result-picker | 済 |
+| `simulateGlmer` | 1 | 2 | model-result-picker, data-frame-picker | 済 |
+| `simulateLmer` | 1 | 2 | model-result-picker, data-frame-picker | 済 |
 
 ## multivariate (30)
 
