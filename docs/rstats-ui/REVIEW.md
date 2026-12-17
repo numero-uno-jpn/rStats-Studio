@@ -6,10 +6,10 @@
 
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
-| tests (CHECKS・対象外候補を確認) | 0 / 3 / 0 | tests/stuartMaxwellTest.js |
+| tests (CHECKS・対象外候補を確認) | 2 / 4 / 0 | tests/TukeyHSD.js |
 | descriptive (全 72 関数確認) | 1 / 2 / 0 | descriptive/xtabs.js |
 | regression (CHECKS・model consumer を確認) | 4 / 2 / 0 | regression/glmnetPredict.js |
-| mixed (全 23 関数確認) | 0 / 0 / 0 | mixed/simulateLmer.js |
+| mixed (全 23 関数確認) | 0 / 1 / 0 | mixed/clmm.js |
 | multivariate (全 30 関数確認) | 0 / 3 / 0 | multivariate/silhouette.js |
 | timeseries (全 101 関数確認) | 0 / 0 / 0 | timeseries/whiteTest.js |
 | smoothing (CHECKS 対象を確認) | 0 / 0 / 0 | smoothing/periodicSpline.js |
@@ -41,6 +41,7 @@
 | 17 | tests/baujat.js | 高 | モデル | `tests-1.json` の sig-01 は `m: MetaResult` を要求する。binding の `models.m` には `rma` (`RmaResult`)、`rmaGlmm` (`RmaGlmmResult`)、`rmaMh` / `rmaPeto` (`RmaMhResult`) が含まれ、いずれも `MetaResult` ではないため誤った当てはめ結果を選べる。一方、`metainc` は `MetaResult` を返すが候補から漏れている。 | `rma`・`rmaGlmm`・`rmaMh`・`rmaPeto` を外し、`metainc` を追加する。MetaResult を返す関数だけを候補にする。 |
 | 18 | tests/TukeyHSD.js | 中 | 列 | binding の `sig-01` は `x` を標本値、`g` を群ラベルとして `values` で渡しており、渡し方自体は正しい。しかし `tests-4.json` の control `x` は `semanticRole: 'group'`、`acceptedScales: ['binary','nominal','ordinal']` となっている。x は連続量の標本なので、列選択 UI がこの尺度で絞られると通常の連続応答を選べない。逆に g には group role / categorical scales がない。 | metadata の x を response / continuous、g を group / nominal・ordinal・binary に修正する。 |
 
+| 20 | mixed/clmm.js | 中 | 列 | `mixed-1.json` の clmm sig-01 の任意欄 `options.weights` は union-input で、help は「Non-negative case weights, or the name of a data column」と説明する。現 binding は式の枠だけを定義し、この欄を列に結び付けていないため、行ごとのケース重みをデータ列から指定できない。glmer/coxme では同種の重み欄を `values` でマッピングしている。 | `columns['options.weights'] = 'values'` を追加する。 |
 | 19 | causal/moderatedMediation.js | 中 | 列 | `causal-1.json` の moderatedMediation sig-01 の `options.treat` と `options.mediator` は、それぞれ両モデル内の処置変数名・媒介変数名を指定する必須 text-input。binding は `options.moderator` のみ `'name'` で列名に結び付け、treat/mediator は未マッピングのため、利用者が変数名を手入力する必要があり、他の同型の関数 (mediate) とも不統一。 | `columns['options.treat'] = 'name'` と `columns['options.mediator'] = 'name'` を追加する。 |
 | 20 | distributions/distSummary.js | 中 | その他 | `distributions-1.json` の `distSummary` sig-01 は `params?: Record<string, number \| undefined>` を受け、help も選択した分布に応じた名前付き数値パラメータの指定を説明する。binding は `hidden: ['params']` としており、分布名は選べても平均・分散・中央値・歪度・尖度を求める対象分布のパラメータを変更できない。CHATGPT_BRIEF の hidden の条件 (関数・行列・入れ子 object) に当たらない単純な数値 record であり、任意欄なのでフォームの自由入力として表示できる。 | `hidden` から `params` を外し、record-input を表示する。 | 
 | 21 | distributions/setWarningHandler.js | 中 | 形 | `distributions-1.json` の `setWarningHandler` sig-01 は必須 `handler: WarningHandler \| null` を受け、help は警告を受け取る関数または `null` を指定すると説明する。binding は overload をそのまま表示するが、現行 `GeneratedForm.vue` は `union-input` を汎用テキスト欄として描き、JSON として `null` は入力できても JavaScript callback/function は入力できない。したがって警告ハンドラーを設定する本来の用途を生成フォームから実行できず、null による解除しかできない。 | callback を設定できる UI がない限り、この overload を分析カタログから外す (または `null` による解除専用として扱うことを明示する)。 |
@@ -189,7 +190,9 @@
 
 ## 次回の再開位置
 
-- CHECKS の 62 件は分類済み。今回 `paretoChart` と `nls` をバインディングの誤りに修正した。残りの分類も根拠を再確認する。
+- distributions は metadata 127 関数のうち binding がある 125 ファイルを全件確認。残る mvrnorm と rWishart は必須 matrix-picker のため対象外として記録済み。sample / sampleInt の列マッピングと distSummary の hidden も metadata と照合し、追加指摘なし。
+- mixed は全 23 metadata 関数 (20 binding + 3 対象外) を照合。clmm の任意重み列マッピング漏れを指摘 #20 として追加。
+- CHECKS の 62 件は分類済み。`paretoChart` は metadata の `names?: readonly string[]` に対して文字列カテゴリ列の値を渡すため合成データ側の不適合、`nls` と `loglm` はバインディングの誤り。
 - tests の残りのバインディングを FUNCTION 表の順に確認し、列・式・models・hidden・overload を照合する。
 - regression の残りを確認し、glmnet/glmnetPredict の options と overload 欠落を重点確認する。
 - causal は全 13 関数を確認済み。moderatedMediation の列名マッピング指摘を記録した。
