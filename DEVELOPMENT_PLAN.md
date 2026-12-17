@@ -198,6 +198,12 @@ rStats.js 1.45.0 と `rstats-ui` が公開されたら始めます。
 
 **完了条件**: 網羅台帳で、`/tests` の全関数が Studio の画面から使える。生成 UI で使う関数も、データの選択、実行、結果の表示、Notebook への保存ができる。
 
+**進み具合 (2026-12-18)**: rStats.js 1.46.0 と rstats-ui 0.2.0 で実施 (計画 `docs/rstats-ui/PLAN.ja.md`、ブランチ `work/rstats-ui`)。
+- 生成フォーム (`src/generated/`) とアダプタ (列、列の行列、列の名前、今のデータ、Notebook の当てはめ結果、カテゴリの順とイベントの値) ができた。8 言語の欄の文は rstats-ui のもの
+- `uiRole: analysis` の 783 関数のうち 711 関数にバインディングがある (ChatGPT が書き、別の ChatGPT がレビューし、Claude が仕組みと検査を担当)。対象外 72 関数は理由つきで `docs/rstats-ui/FUNCTIONS.md` と `CHATGPT_LOG.md` にある (コールバック、入れ子の object、Studio に部品のない行列など)
+- 網羅台帳は `docs/rstats-ui/FUNCTIONS.md` が兼ねる。検査: 全バインディングを実際に呼ぶ単体テストと、分野ごとの代表の E2E
+- 残り: API Lab の入力欄の置き換え、コールバック・入れ子の object の部品、専用画面と生成フォームの重なりの整理
+
 ### Phase 6 — リリースの準備
 
 - アクセシビリティ (キーボード操作、スクリーンリーダー)、狭い画面、大きなデータでの動作を確認する

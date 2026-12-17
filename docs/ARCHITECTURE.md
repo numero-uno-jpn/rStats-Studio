@@ -71,6 +71,7 @@ e2e/                      Playwright のテスト
 
 - 計画は `docs/rstats-ui/PLAN.ja.md`。rStats.js の関数の設定画面を rstats-ui のメタデータから作る。分析の section は `rs:<関数名>`。`analyses/registry.js` の `analysisModuleFor` と `analyses/forms.js` の `analysisFormFor` が、専用画面のない section を `src/generated/` に回す
 - 関数ごとの違いは `src/generated/bindings/<分野>/<関数名>.js` (データだけ) に書く: 見せる overload、式の枠、列で埋める欄、当てはめ結果の欄、隠す欄、分類と検索語。書き方は `docs/rstats-ui/CHATGPT_BRIEF.md`
+- 描画: `GeneratedForm.vue` が列・式・データ・当てはめ結果の欄を Studio の部品で描き、利用者が打つ欄は `GeneratedField.vue` が描く。同じ overload を 2 通りに見せる (`key`)、自由に書く式、尺度の上書き (`scales`) はバインディングで指定する
 - フォームの状態 (設定 `generatedForms[section]`) は列 ID・カード ID などの参照だけを持ち、実行の直前に `form-state.js` の `resolveCall` が列の値・データフレーム・当てはめ結果に直す。呼び出しと入力の検査は rstats-ui の `invokeUiFunction`、表示は format()
 
 ## Notebook のカードとデータの変更

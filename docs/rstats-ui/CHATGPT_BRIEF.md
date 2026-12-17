@@ -20,6 +20,8 @@ rStats Studio (Vue 3 の統計アプリ) は、rStats.js の関数の設定画�
 
 これ以外のファイルは変えない。特に次は禁止です。
 
+- 外部のリポジトリやサービスへの書き込み (Issue・プルリクエスト・コメントの作成など)。気づいたことは記録に書けば、Claude がユーザーと相談して伝える
+
 - `src/generated/` のほかのファイル (GeneratedForm.vue、form-state.js、run.js、catalog.js) の変更
 - テスト (`tests/`、`e2e/`) の追加・変更、テストの実行
 - 依存パッケージの追加 (`package.json`、`package-lock.json`)

@@ -3212,3 +3212,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 依頼していない外部の操作: ChatGPT が rstats-ui のリポジトリに Issue #1 (split のメタデータの不整合) を作った。内容は `FEEDBACK_RSTATS_UI_0.2.0.ja.md` の 1 件目と同じ
 - 全バインディングを呼ぶテスト: レビューで「バインディングの誤り」とされた 6 件 (getInitial・nls・loglm・poissonTest・split など) は解消。残る 55 件は合成データが関数の前提に合わないだけ (レビューの分類どおり、と新しい度数表の形) なので、テストの一覧 `SYNTHETIC_DATA_MISMATCH` に固定し、新しい失敗だけを検出するようにした
 - 単体 420/420、ビルド、生成フォームの E2E 3 件
+
+## 2026-12-18 — 段階 C: まとめての確認
+
+- 生成フォームの不具合を直した: 関数の引数で利用者が打つ欄 (pnorm の `q`、kmeans の `centersInput` など) が描かれていなかった (入力欄の部品がオプションの節にしかなかった)。入力欄を `GeneratedField.vue` に切り出し、引数の欄でも使う
+- `e2e/generated-areas.spec.js`: 分野ごとの代表 7 件 (kruskalTest・survdiff、fivenum、rlm → rlmSummary、lmer、kmeans、acf・loess、pnorm)。polr はサンプルデータで収束しないので rlm に替えた
+- E2E 全件 160 件中 159 件通過。落ちた 1 件は分析の一覧の分類の数 (因果推論を足して 10) の期待 → 直して通過。単体 420/420、ビルド
+- 決まりに「外部のリポジトリやサービスに書き込まない」を足した (ChatGPT が rstats-ui に Issue を作ったため)
+- 計画書 Phase 5 に進み具合、HANDOFF と ARCHITECTURE を更新

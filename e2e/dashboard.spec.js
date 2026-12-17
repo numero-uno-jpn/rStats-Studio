@@ -558,7 +558,7 @@ test('workspace panes can be collapsed and restored independently', async ({ pag
 test('analysis picker shows category cards, searches by research intent and works from the keyboard', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const panel = await openAnalysisPicker(page);
-  await expect(panel.locator('.analysis-picker-group')).toHaveCount(9);
+  await expect(panel.locator('.analysis-picker-group')).toHaveCount(10);
   await expect(panel.locator('[data-section="ttests"]')).toContainText('two groups');
   const search = panel.getByRole('searchbox');
   await expect(search).toBeFocused();

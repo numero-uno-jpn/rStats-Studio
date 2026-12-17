@@ -6,6 +6,7 @@
 import { computed, inject, ref, toRaw, watch } from 'vue';
 import { getVisibleUiControls, resolveUiDefinition, splitUiInlineCode } from '@numero-uno-jpn/rstats-ui';
 import AnalysisVariablePicker from '../components/AnalysisVariablePicker.vue';
+import GeneratedField from './GeneratedField.vue';
 import { generatedMessages } from '../i18n/app-copy.js';
 import { bindingFor, bindingText } from './catalog.js';
 import {
@@ -81,24 +82,8 @@ const optionControls = computed(() => controls.value.filter((control) => !mainCo
 
 const fieldId = (path) => 'generated-' + path.replace(/[^\w-]/g, '-');
 const help = (text) => splitUiInlineCode(text || '');
-const choicesOf = (control) => control.choices ?? (control.options ?? control.acceptedValues ?? []).map((value) => ({ value }));
 const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.value, accepted);
-const isOptional = (control) => !control.required;
 
-// Values of the free-form inputs (arrays, unions, tuples, records): JSON, or text for a union.
-const textOf = (value) => (value === undefined || value === null ? '' : typeof value === 'string' ? value : JSON.stringify(value));
-function parseText(control, text) {
-  const trimmed = text.trim();
-  if (!trimmed) return undefined;
-  try { return JSON.parse(trimmed); } catch { /* not JSON */ }
-  if (control.widget === 'array-input' || control.widget === 'numeric-vector-input') {
-    const parts = trimmed.split(/[\s,;]+/).filter(Boolean);
-    return parts.every((part) => Number.isFinite(Number(part))) ? parts.map(Number) : parts;
-  }
-  return trimmed;
-}
-const numberOf = (text) => (text === '' ? undefined : Number(text));
-const choiceValue = (control, text) => choicesOf(control).find((choice) => String(choice.value) === text)?.value;
 </script>
 
 <template>
@@ -141,6 +126,9 @@ const choiceValue = (control, text) => choicesOf(control).find((choice) => Strin
           </template>
         </fieldset>
 
+        <!-- An argument the user types (a probability, a number of clusters, ...) -->
+        <GeneratedField v-else-if="controlKind(control, overload) === 'form'" :control="control" :value="state.values[control.path]"
+          :field-id="fieldId(control.path)" :engine-default="copy.engineDefault" @update="update(control.path, $event)" />
         <div v-else class="form-field" :data-path="control.path">
           <label :for="fieldId(control.path)">{{ control.label }}<span v-if="control.required" aria-hidden="true"> *</span></label>
           <!-- A column's values or a column name -->
@@ -184,23 +172,8 @@ const choiceValue = (control, text) => choicesOf(control).find((choice) => Strin
 
       <details v-if="optionControls.length" class="analysis-advanced-options generated-options">
         <summary>{{ copy.options }}</summary>
-        <div v-for="control in optionControls" :key="control.path" class="form-field" :data-path="control.path">
-          <label v-if="control.widget === 'checkbox'" class="checkbox-field">
-            <input :id="fieldId(control.path)" type="checkbox" :checked="state.values[control.path] === true" @change="update(control.path, $event.target.checked)"> {{ control.label }}
-          </label>
-          <template v-else>
-            <label :for="fieldId(control.path)">{{ control.label }}<span v-if="control.required" aria-hidden="true"> *</span></label>
-            <select v-if="control.widget === 'select'" :id="fieldId(control.path)" :value="textOf(state.values[control.path])" @change="update(control.path, choiceValue(control, $event.target.value))">
-              <option v-if="isOptional(control) && control.defaultValue === undefined" value="">{{ copy.engineDefault }}</option>
-              <option v-for="choice in choicesOf(control)" :key="String(choice.value)" :value="String(choice.value)">{{ choice.label ?? choice.value }}</option>
-            </select>
-            <input v-else-if="control.widget === 'number-input'" :id="fieldId(control.path)" type="number" step="any" :min="control.min" :max="control.max"
-              :value="state.values[control.path] ?? ''" @change="update(control.path, numberOf($event.target.value))">
-            <input v-else :id="fieldId(control.path)" type="text" spellcheck="false" :value="textOf(state.values[control.path])"
-              @change="update(control.path, parseText(control, $event.target.value))">
-          </template>
-          <small v-if="control.help" class="form-hint"><template v-for="(part, index) in help(control.help)" :key="index"><code v-if="part.code">{{ part.text }}</code><template v-else>{{ part.text }}</template></template></small>
-        </div>
+        <GeneratedField v-for="control in optionControls" :key="control.path" :control="control" :value="state.values[control.path]"
+          :field-id="fieldId(control.path)" :engine-default="copy.engineDefault" @update="update(control.path, $event)" />
       </details>
     </template>
   </div>

@@ -2,7 +2,16 @@
 
 Updated 2026-12-16
 Repository: https://github.com/numero-uno-jpn/rStats-Studio
-Working branch: `work/vue3-dashboard-foundation` only.
+Working branch: `work/vue3-dashboard-foundation` (and `work/rstats-ui` for the rStats.js 1.46.0 / rstats-ui work, merged at milestones; see CLAUDE.md).
+
+## 2026-12-18 — Generated forms from rstats-ui (Phase 5)
+
+- Plan and status: `docs/rstats-ui/PLAN.ja.md`, `DEVELOPMENT_PLAN.md` Phase 5, `PROGRESS.md`
+- Code: `src/generated/` (GeneratedForm.vue, GeneratedField.vue, form-state.js, run.js, catalog.js, ui-metadata.js, bindings/). Sections `rs:<function>`
+- Bindings: 711 functions; rules for writing them in `docs/rstats-ui/CHATGPT_BRIEF.md`; the work log in `CHATGPT_LOG.md`; review in `REVIEW.md` and its fixes in `REVIEW_FIXES.md`
+- Tests: `tests/generated-forms.test.js` (calls every binding; known sample-data mismatches are pinned), `e2e/generated.spec.js`, `e2e/generated-areas.spec.js`
+- Feedback to send: `docs/rstats-ui/FEEDBACK_FORMAT_1.46.0.ja.md` (rStats.js format()), `FEEDBACK_RSTATS_UI_0.2.0.ja.md` (rstats-ui metadata)
+
 PR #1: https://github.com/numero-uno-jpn/rStats-Studio/pull/1 (draft, do not merge without explicit authorization)
 Preview: https://numero-uno-jpn.github.io/rStats-Studio/
 
