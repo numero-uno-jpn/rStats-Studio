@@ -6,9 +6,9 @@
 
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
-| tests (手本・CHECKS 対象を確認) | 1 / 3 / 0 | tests/zTest.js |
-| descriptive (CHECKS 対象を確認) | 3 / 1 / 0 | descriptive/paretoChart.js |
-| regression (CHECKS 対象を確認) | 3 / 0 / 0 | regression/nls.js |
+| tests (手本・CHECKS 対象を確認) | 1 / 4 / 0 | tests/zTest.js |
+| descriptive (CHECKS 対象を確認) | 2 / 1 / 0 | descriptive/subset.js |
+| regression (CHECKS 対象・model consumer を確認) | 3 / 1 / 0 | regression/nls.js |
 | mixed (CHECKS 対象を確認) | 0 / 0 / 0 | mixed/glmer.js |
 | multivariate (対象関数と CHECKS を確認) | 0 / 2 / 0 | multivariate/silhouette.js |
 | timeseries (CHECKS 対象を確認) | 0 / 0 / 0 | timeseries/holtWinters.js |
@@ -30,8 +30,10 @@
 | 7 | tests/zTest.js | 中 | 形 | `tests-5.json` の zTest sig-01 は `y?: Sample | ZTestOptions`。1 標本検定では y に options object を渡す形も許すが、binding の `columns.y: 'values'` は y を第 2 標本列として扱うため、1 標本形式で options を渡す経路を生成フォームから選びにくい。 | 1 標本形式と 2 標本形式を UI 上で選択できるようにする。可能なら overload 分割または optional y の列マッピングを再検討する。 |
 | 8 | regression/getInitial.js | 高 | 式 | `regression-1.json` の getInitial は self-starting model の式を要求する (description/help)。現 template `{response} ~ {predictors}` は通常の `y ~ x` を生成し、SSlogis 等の自己開始型関数を含まないため、CHECKS の formula needs a self-starting model と一致。 | template で自己開始型モデル項を選べるようにするか、通常の列枠では表現できない点を踏まえ、有効な SS... 式を入力できる UI にする。 |
 | 9 | regression/loglm.js | 高 | 形 | `regression-1.json` の loglm は `data` に named contingency table / nested table / DataFrame を受け、formula の group term は表の次元名または DataFrame のカテゴリ列を指す。一方、binding は `columns.data: 'matrix'` で数値列から行観測×列変数の行列を作る一方、formula は group-role のカテゴリ列名 (CHECKS では g2) を参照するため、渡された行列の次元名と式の変数が一致せず「g2 is not a dimension of the table」になる。DataFrame ルートを利用する場合と table ルートを利用する場合の表現が混在している。 | DataFrame 形式を選べる経路に統一し、formula の group 列と同じ DataFrame を渡すか、table 形式なら式を次元名/番号で組み立てる別 overload を用意する。 |
-| 10 | descriptive/paretoChart.js | 高 | 列 | `descriptive-1.json` の `paretoChart` sig-01 は `names?: readonly string[]` (カテゴリ名) を受ける。binding の `columns.names: 'values'` は選択列の値配列を渡すため、文字列配列の型要件と一致せず、CHECKS の `readonly string[]` 型エラーを直接説明する。`data` の頻度列は `'values'` でよいが、`names` は列名配列を渡す必要がある。 | `columns.names` を `'names'` に変更する。 |
-| 11 | regression/nls.js | 高 | 式 | `regression-1.json` の `nls` sig-01 は `formula` の help が「response and nonlinear mean expression」と明記し、説明も非線形最小二乗回帰。binding の `{response} ~ {predictors}` は説明変数列名を加算する通常の線形式を生成するため、非線形平均式やパラメータを含まず、CHECKS の「no free parameters were found in the formula」と整合する。 | 非線形式を直接記述できる式入力にする。通常の列選択 template では非線形項を表現できないため、template を外して利用者が式を記述できる形を検討する。 |
+| 10 | regression/nls.js | 高 | 式 | `regression-1.json` の `nls` sig-01 は `formula` の help が「response and nonlinear mean expression」と明記し、説明も非線形最小二乗回帰。binding の `{response} ~ {predictors}` は説明変数列名を加算する通常の線形式を生成するため、非線形平均式やパラメータを含まず、CHECKS の「no free parameters were found in the formula」と整合する。 | 非線形式を直接記述できる式入力にする。通常の列選択 template では非線形項を表現できないため、template を外して利用者が式を記述できる形を検討する。 |
+| 11 | tests/boschlooTest.js, diagnosticTests.js, goodmanKruskalGamma.js, lblTest.js, oddsRatio.js, stuartMaxwellTest.js | 中 | 対象外 | 6 関数はいずれも必須 `table` が `array-input` の数値度数表 (2×2、一般の行列、または正方行列)。この形は `columns.table: 'matrix'` でデータ列から構成できる。2×2 表を単一列値としては作れないという理由だけで対象外にしたのは、追加された `'matrix'` mapping を使えばよい点を見落としている。 | 各 binding を追加し、`columns: { table: 'matrix' }` を指定する。 |
+| 12 | multivariate/manovaSummary.js, princompSummary.js | 中 | 対象外 | どちらも必須入力は model-result-picker の `fit` だけ。決まりでは `models` は widget を問わず指定でき、まだ binding がない関数名も将来の選択候補として列挙できる。元の `manova` / `princomp` が現時点で対象外でも、model consumer 自体は binding を用意できる。 | `models: { fit: ['manova'] }`、`models: { fit: ['princomp'] }` を指定する。 |
+| 13 | regression/mleConfint.js, mleProfile.js, mleSummary.js | 中 | 対象外 | 3 関数とも必須入力は model-result-picker の `fit` だけ。model source の `mle` が現時点で対象外でも、決まり上は未作成の関数名を `models` に列挙できるため、consumer を対象外にする理由にはならない。 | 各 binding に `models: { fit: ['mle'] }` を指定する。 |
 
 | 10 | multivariate/cmdscale.js, multivariate/isoMDS.js, multivariate/sammon.js | 中 | モデル | `multivariate-1.json` の各 sig-01 の `input` は `DistResult` または正方非類似度行列を受ける union-input。現在は `columns.input: 'matrix'` のみで、`dist` / `asDist` が返す DistResult を選ぶ `models` がない。通常のデータ行列は一般に長方であり、距離計算の結果を後続の MDS に渡す自然な経路が欠ける。 | 各 binding に `models: { input: ['dist', 'asDist'] }` を追加し、既存の matrix 形式も残す。 |
 | 11 | multivariate/lda.js | 中 | 形 | `multivariate-1.json` の lda sig-03 は `options` が optional の `composite-input` で、help は prior probabilities、tolerance、leave-one-out CV を含むと説明する。binding は `hidden: ['options']` として全体を隠しており、利用者が事前確率・許容誤差を設定できず、さらに formula/data を受ける CV overload sig-04 も表示していない。CHATGPT_BULK の unsupported widget 一覧に composite-input は含まれず、迷ったら隠さない原則にも反する。 | sig-03 の options を隠さず表示し、同じ formula/data 形式の CV overload sig-04 も追加する。 |
@@ -71,7 +73,7 @@
 | netposet sig-01 | 合成データ | 順位行列の要素は [0, 1]。検査用一般数値行列は値域が不適合。 |
 | nls sig-01 | バインディングの誤り | 非線形平均式が必要だが、通常の `{response} ~ {predictors}` template が線形式を作り、CHECKS で自由パラメータなしとなる。上の指摘 #11。 |
 | pairwisePropTest sig-01 | 合成データ | 成功数 x は試行数 n 以下。独立した連続数値列の組合せでは制約を保証しない。 |
-| paretoChart sig-01 | バインディングの誤り | `names?: readonly string[]` に対し `columns.names: 'values'` が列値を渡すため型不一致。列名配列を渡す `'names'` が必要。 |
+| paretoChart sig-01 | 合成データ | `names` はカテゴリラベルの文字列配列であり、`columns.names: 'values'` はカテゴリ列の値を渡す指定として正しい。検査用データには文字列ラベル列がなく、数値列を割り当てた場合の型エラーと考えられる。`'names'` はデータ列名を渡すため、ここでは誤った修正になる。 |
 | periodicSpline sig-01 | 合成データ | x と y は対応する数値系列として列マッピングされている。CHECKS の失敗は入力 x の範囲が指定/default period を超えたことによるドメイン制約違反で、列の渡し方の誤りを示さない。 |
 | pivotWider sig-01 | 合成データ | namesFrom の既定列 `name` が検査用データにない。binding は列名を選ぶ指定で、metadata の列名引数と整合する。 |
 | poissonTest sig-01 | バインディングの誤り | x と options.T は 1 標本/2 標本分の集計パラメータだが、binding はデータ列全体を values として渡す。上の指摘 #5。 |
@@ -109,7 +111,7 @@
 | wpCorrelation sig-01 | 合成データ | n/r/power/alpha のうち 1 つを未知量として残す検出力計算。検査側の一律入力が不適合。 |
 | zTest sig-01 | 合成データ | 2 標本時の sigmaX/sigmaY は利用者が指定する既知標準偏差。検査呼び出しが必要な数値パラメータを渡していない。 |
 
-`paretoChart` と `nls` の分類を再検証し、いずれもバインディングの誤りに修正。`loglm` は上の指摘 #9 としてバインディングの誤りと判断。62 件はすべて分類済みだが、ほかの項目も引き続き根拠を再確認する。
+`paretoChart` は再検証の結果「合成データ」とし、以前のバインディング誤りという分類を撤回。`nls` と `loglm` は上の指摘 #10・#9 のとおりバインディングの誤り。62 件は分類済みだが、ほかの項目も引き続き根拠を再確認する。
 
 ## 対象外の見直し
 
@@ -134,23 +136,23 @@
 | cov2cor, covWt | 対象外妥当 (N2) | 必須行列入力が matrix-picker。 |
 | mahalanobis | 対象外妥当 (N2) | 必須 x/cov が vector-or-matrix-picker / matrix-picker。 |
 | manova | 対象外妥当 (N1) | 応答は cbind(y1, y2, ...) の複数列で、columnRoles の単一 response 枠では構成できない。 |
-| manovaSummary | 対象外妥当 (N1) | manova が対象外のため、Studio 内で選択可能な ManovaFit の生成元がない。 |
+| manovaSummary | 条件付き候補 | 必須 fit は model-result-picker のみ。`models: { fit: ['manova'] }` で指定可能。manova の生成 binding は別途必要。 |
 | mjca | 対象外妥当 (N2) | 必須 input がカテゴリデータ表を受ける object-editor。 |
 | princomp | 対象外妥当 (N2) | 必須 x が matrix-picker。 |
 | princompPredict | 対象外妥当 (N2) | 必須 newdata が vector-or-matrix-picker。 |
-| princompSummary | 対象外妥当 (N1) | princomp が対象外のため、Studio 内に選択可能な PrincompResult の生成元がない。 |
+| princompSummary | 条件付き候補 | 必須 fit は model-result-picker のみ。`models: { fit: ['princomp'] }` で指定可能。princomp の生成 binding は別途必要。 |
 | promax, varimax | 対象外妥当 (N2) | 必須 x が因子負荷量行列を受ける matrix-picker。 |
 | mle | 対象外妥当 (N2) | 必須 minuslogl callback と options.start が object-editor。 |
-| mleConfint, mleProfile, mleSummary | 対象外妥当 (N1) | mle が対象外のため、Studio 内で選択できる MleFit の生成元がない。 |
+| mleConfint, mleProfile, mleSummary | 条件付き候補 | 必須 fit は model-result-picker のみ。`models: { fit: ['mle'] }` で指定可能。mle の生成 binding は別途必要。 |
 | negativeBinomial | 対象外妥当 (N1) | glm family specification を返す補助関数で、単独のデータ分析ではなく、現行 Studio の glm family 欄へ結果を接続する経路もない。 |
 | seContrast | 対象外妥当 (N1) | 必須 contrast は係数の対比ベクトル/指示行列で、観測データ列の行列とは意味が異なる。 |
 | nknotsSmspl | 対象外妥当 (N1) | 観測データを分析せず、n から内部 knot 数を返す数値補助関数。 |
 | binomTest | 対象外妥当 (N2) | 必須 x が number-or-count-pair-input。 |
-| boschlooTest | 対象外妥当 (N1) | 必須 table は 2×2 度数表で、単一列値から構成できない。 |
+| boschlooTest | 対象外の判断を見直す | 必須 table は 2×2 度数表 (`array-input`)。行を群、列をイベント/非イベントとする集計済みデータなら `columns.table: 'matrix'` で渡せる。 |
 | chisqTest | 対象外妥当 (N2) | 両 overload の必須 x が numeric-vector-or-matrix-input。 |
-| diagnosticTests | 対象外妥当 (N1) | 必須 table は 2×2 度数表。 |
+| diagnosticTests | 対象外の判断を見直す | 必須 table は 2×2 度数表 (`array-input`)。`columns.table: 'matrix'` で渡せる。 |
 | fisherTest | 対象外妥当 (N2) | 必須 x が contingency-table-input。 |
-| goodmanKruskalGamma, lblTest, oddsRatio, stuartMaxwellTest | 対象外妥当 (N1) | 必須 table はカテゴリ度数表であり、観測行×変数列のデータ行列とは別形式。 |
+| goodmanKruskalGamma, lblTest, oddsRatio, stuartMaxwellTest | 対象外の判断を見直す | 必須 table は行・列カテゴリの度数行列 (`array-input`)。`columns.table: 'matrix'` で、行が行カテゴリ、列が列カテゴリの集計済みデータを渡せる。 |
 | mantelhaenTest | 対象外妥当 (N1) | 必須 strata は層ごとの二次元度数表を積み重ねた三次元配列。 |
 | mauchlyTest | 対象外妥当 (N2) | 必須 y が matrix-picker。 |
 | metaSubgroup | 対象外妥当 (N3) | 必須 refit は callback 関数だが widget が model-result-picker。メタデータの型と widget が不整合。現状は列/モデル選択で callback を代替できず、対象外判断は妥当だが metadata 修正が必要。 |
