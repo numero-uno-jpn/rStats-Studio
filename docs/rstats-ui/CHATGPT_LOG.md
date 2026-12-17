@@ -455,3 +455,18 @@
   - glmnetPredict — scalar と multinomial numeric prediction の2形式を採用し、composite-input 必須の class 形式は採用しない。
   - loglin、loglm — 分割表の数値行列を matrix で指定。
 - 次: regression/modelTables
+
+
+## 回 27 — regression (modelTables..polrVcov)
+
+- コミット: feat: generated bindings regression modelTables..polrVcov
+- 済 (19): modelTables, multinom, multinomAnova, multinomConfint, multinomPredict, multinomSummary, multinomVcov, nls, nlsAnova, nlsConfint, nlsPredict, nlsSummary, nlsVcov, polr, polrAnova, polrConfint, polrPredict, polrSummary, polrVcov
+- 対象外 (1):
+  - negativeBinomial — N1: 負の二項 family specification を返す補助関数で、単独の列データ分析ではなく、現行 Studio の glm 入力に渡せる対応欄もない。
+- 保留 (0)
+- 迷った判断:
+  - modelTables — lm の当てはめ結果を選択。
+  - multinom、nls、polr — それぞれ formula 形式で当てはめ、fits を付けた。
+  - 各 Anova 関数 — 対応するモデル結果を複数 models で指定。
+  - glmnet 系の抽出・予測関数 — glmnet の当てはめ結果を models で指定。
+- 次: regression/proj

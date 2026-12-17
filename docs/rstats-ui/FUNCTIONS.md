@@ -358,26 +358,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `mleConfint` | 1 | 1 | model-result-picker | 対象外 |
 | `mleProfile` | 1 | 1 | model-result-picker | 対象外 |
 | `mleSummary` | 1 | 0 | model-result-picker | 対象外 |
-| `modelTables` | 1 | 1 | data-frame-picker |  |
-| `multinom` | 1 | 0 | data-frame-picker, record-input |  |
-| `multinomAnova` | 1 | 1 |  |  |
-| `multinomConfint` | 1 | 0 | model-result-picker |  |
-| `multinomPredict` | 1 | 0 | model-result-picker, data-frame-picker |  |
-| `multinomSummary` | 1 | 0 | model-result-picker |  |
-| `multinomVcov` | 1 | 0 | model-result-picker |  |
-| `negativeBinomial` | 1 | 0 |  |  |
-| `nls` | 1 | 0 | data-frame-picker, record-input |  |
-| `nlsAnova` | 1 | 1 |  |  |
-| `nlsConfint` | 1 | 1 | model-result-picker |  |
-| `nlsPredict` | 1 | 0 | model-result-picker, data-frame-picker |  |
-| `nlsSummary` | 1 | 0 | model-result-picker |  |
-| `nlsVcov` | 1 | 0 | model-result-picker |  |
-| `polr` | 1 | 2 | data-frame-picker, record-input |  |
-| `polrAnova` | 1 | 1 |  |  |
-| `polrConfint` | 1 | 0 | model-result-picker |  |
-| `polrPredict` | 1 | 1 | model-result-picker, data-frame-picker |  |
-| `polrSummary` | 1 | 0 | model-result-picker |  |
-| `polrVcov` | 1 | 0 | model-result-picker |  |
+| `modelTables` | 1 | 1 | data-frame-picker | 済 |
+| `multinom` | 1 | 0 | data-frame-picker, record-input | 済 |
+| `multinomAnova` | 1 | 1 |  | 済 |
+| `multinomConfint` | 1 | 0 | model-result-picker | 済 |
+| `multinomPredict` | 1 | 0 | model-result-picker, data-frame-picker | 済 |
+| `multinomSummary` | 1 | 0 | model-result-picker | 済 |
+| `multinomVcov` | 1 | 0 | model-result-picker | 済 |
+| `negativeBinomial` | 1 | 0 |  | 対象外 |
+| `nls` | 1 | 0 | data-frame-picker, record-input | 済 |
+| `nlsAnova` | 1 | 1 |  | 済 |
+| `nlsConfint` | 1 | 1 | model-result-picker | 済 |
+| `nlsPredict` | 1 | 0 | model-result-picker, data-frame-picker | 済 |
+| `nlsSummary` | 1 | 0 | model-result-picker | 済 |
+| `nlsVcov` | 1 | 0 | model-result-picker | 済 |
+| `polr` | 1 | 2 | data-frame-picker, record-input | 済 |
+| `polrAnova` | 1 | 1 |  | 済 |
+| `polrConfint` | 1 | 0 | model-result-picker | 済 |
+| `polrPredict` | 1 | 1 | model-result-picker, data-frame-picker | 済 |
+| `polrSummary` | 1 | 0 | model-result-picker | 済 |
+| `polrVcov` | 1 | 0 | model-result-picker | 済 |
 | `proj` | 2 | 0 | model-result-picker |  |
 | `psiBisquare` | 1 | 0 |  |  |
 | `psiHampel` | 1 | 0 |  |  |
