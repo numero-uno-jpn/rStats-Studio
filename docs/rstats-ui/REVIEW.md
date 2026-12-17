@@ -22,6 +22,7 @@
 | # | ファイル | 重さ | 種類 | 内容 | 直し方の案 |
 |---:|---|---|---|---|---|
 | 1 | descriptive/paretoChart.js | 高 | 列 | `descriptive-1.json` の `paretoChart` sig-01 は `names?: readonly string[]` で、help も度数データに対応するカテゴリラベルを受ける欄と説明している。一方、バインディングは `columns.names: 'values'` としている。CHECKS.md の失敗「readonly string[] を期待する names[0] に合わない」もこの欄の型の不一致と整合する。値列を渡す指定ではなく、列名の配列を渡す指定である。 | `columns.names` を `'names'` に変更する。 |
+| 2 | tests/glm.js | 中 | その他 | `tests-2.json` の glm sig-01 では `options.levels` は因子水準を指定する `record-input`。一方、`CHATGPT_BRIEF.md`・`CHATGPT_BULK.md` は `options.levels` を Studio が自動で扱うためバインディングに書かないと定めている。glm の `hidden` に `options.levels` を列挙しており、決まりと不整合。 | `hidden` から `options.levels` を外す。 |
 
 ## CHECKS.md の 62 件の分類
 
