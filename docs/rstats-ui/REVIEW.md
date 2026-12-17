@@ -2,18 +2,18 @@
 
 ## 状況
 
-このファイルは継続作業中の記録です。全分野の 1〜6 はまだ完了していません。未確認のファイル・指摘を「問題なし」とは扱っていません。テストは実行していません。
+このレビューは継続中。全分野の 1〜6 は未完了であり、未確認のファイル・CHECKS 項目・対象外関数を「問題なし」とは扱わない。テストは実行していない。
 
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
-| tests (手本・CHECKS 対象を中心に確認) | 2 / 2 / 0 | tests/zTest.js |
-| descriptive (CHECKS 対象と関連ファイルを再確認) | 3 / 1 / 0 | descriptive/subset.js |
+| tests (手本・CHECKS 対象を確認) | 2 / 2 / 0 | tests/zTest.js |
+| descriptive (CHECKS 対象を確認) | 2 / 1 / 0 | descriptive/subset.js |
 | regression (CHECKS 対象を確認) | 1 / 0 / 0 | regression/getInitial.js |
-| mixed | 未確認 | — |
-| multivariate (抜き取り確認) | 0 / 0 / 0 | multivariate/lda.js |
-| timeseries (CHECKS 対象を中心に確認) | 0 / 0 / 0 | timeseries/runsTest.js |
-| smoothing (抜き取り確認) | 0 / 0 / 0 | smoothing/splineDesign.js |
-| causal (CHECKS 対象を中心に確認) | 0 / 0 / 0 | causal/weightit.js |
+| mixed (CHECKS 対象を確認) | 0 / 0 / 0 | mixed/glmer.js |
+| multivariate (CHECKS 対象を確認) | 0 / 0 / 0 | multivariate/sammon.js |
+| timeseries (CHECKS 対象を確認) | 0 / 0 / 0 | timeseries/holtWinters.js |
+| smoothing (CHECKS 対象を確認) | 0 / 0 / 0 | smoothing/splineDesign.js |
+| causal (CHECKS 対象を確認) | 0 / 0 / 0 | causal/weightit.js |
 | emmeans | 手本のみ確認 | emmeans/emmeans.js |
 | distributions | 未確認 | — |
 
@@ -21,76 +21,95 @@
 
 | # | ファイル | 重さ | 種類 | 内容 | 直し方の案 |
 |---:|---|---|---|---|---|
-| 1 | descriptive/split.js | 高 | 形 | `descriptive-1.json` の `split` sig-02 は `x: Float64Array`、sig-03 は `x: readonly T[]` を受ける。一方、両 overload の `x` control は `data-frame-picker` であり、バインディングは `f` しか列マッピングしていない。そのため Studio はデータフレーム全体を `x` に渡し、CHECKS.md の「x (expected array, got object)」と一致する。sig-01 は `x: DataFrame` なので現在の扱いでよい。 | sig-02・sig-03 では `x` を列の値として選べるようにし、`columns.x: 'values'` を指定する。sig-01 の `x` はデータフレームのままにする。 |
-| 4 | descriptive/qcc.js | 高 | 列 | `descriptive-1.json` の `qcc` sig-01 は `data: QccData`。help は「1 グループにつき 1 値、または 1 グループにつき 1 行」とし、既定 chart type は xbar。現在の `columns.data: 'values'` は単一列のベクトルしか渡さず、既定の xbar が必要とするサブグループ行列を列選択から構成できない。CHECKS の xbar エラーと整合する。なお xbar.one のベクトル形は利用可能なため、単純な置換では両方の使い勝手を損なう。 | `data` に行列を渡す `'matrix'` の選択肢を含める方法を検討する。Studio の単一 overload でベクトルと行列をどう提示できるかを確認し、必要ならメタデータ側の overload 分割を検討する。 |
-| 5 | descriptive/subset.js | 中 | 列 | `descriptive-1.json` の `subset` sig-01 では `options.select` は「保持する列名の配列」。現在のバインディングは `keep` のみを `values` で列マッピングし、`options.select` をマッピングしていない。列名を手入力する必要があり、列選択 UI の利点を生かせていない。CHECKS の失敗は `keep` に数値列を割り当てた合成データの型不一致であり、この指摘とは別。 | `columns['options.select'] = 'names'` を追加する。 |
-| 6 | tests/poissonTest.js | 高 | 列 | `tests-3.json` の `poissonTest` sig-01 は `x: number | readonly number[]` (1 件または 2 件のイベント数) と `options.T` (対応する 1 件または 2 件の曝露時間) を受ける。help も `[count1, count2]` と明記する。これらは観測ごとの標本列ではなく、1 標本/2 標本の少数の集計パラメータであるため、`columns.x` と `columns.options.T` に `'values'` を指定するとデータ列全体 (例: 15 行) が渡り、CHECKS の「incorrect length of x」と整合する。 | `x` と `options.T` の列マッピングを外し、数値/配列の手入力欄として提示する。 |
-| 7 | tests/zTest.js | 中 | 形 | `tests-5.json` の `zTest` sig-01 は `y?: Sample | ZTestOptions` とし、1 標本検定では `y` に options object を渡す形も許す。現在 `columns.y: 'values'` を指定しているため、`y` が第 2 標本列として固定され、1 標本形式で options を渡す経路が生成フォームから利用しにくい。 | 1 標本形式と 2 標本形式を UI 上で選択できるようにする。可能なら overload の分割または optional `y` の列マッピングを再検討する。 |
-| 8 | regression/getInitial.js | 高 | 式 | `regression-1.json` の `getInitial` は self-starting model の式を要求する (help/description にも明記)。現在の template `{response} ~ {predictors}` は `y ~ x` の通常の線形式になり、自己開始型関数 (`SSlogis` 等) を含まないため、そのまま実行すると「formula needs a self-starting model」になる。CHECKS の失敗と一致する。 | template で self-starting model を選べるようにするか、通常の列枠では表現できないことを明示し、手入力で有効な `SS...` 式を指定できるフォーム設計にする。 |
-| 2 | descriptive/qcc.js | 高 | 列 | `descriptive-1.json` の `qcc` sig-01 は `data: QccData` で、help は「1 グループにつき 1 値、または 1 グループにつき 1 行」と説明する。chart type を省略した既定は xbar で、行がサブグループを表す行列が必要。一方、バインディングは `columns.data: 'values'` のため単一列のベクトルしか列から渡せず、CHECKS.md の「a xbar chart needs one row per group」と整合する。少なくとも既定の xbar をデータ列から実行できる形が不足している。 | 行列の列選択を可能にする `'matrix'` の採用を検討する。ベクトルを使う xbar.one などとの両立方法は、overload の分け方を含めて決める必要がある。 |
-| 3 | tests/glm.js | 中 | その他 | `tests-2.json` の glm sig-01 では `options.levels` は因子水準を指定する `advanced-object`。一方、`CHATGPT_BRIEF.md`・`CHATGPT_BULK.md` は `options.levels` を Studio が自動で扱うためバインディングに書かないと定めている。バインディングは `hidden` に `options.levels` を明示しており、決まりとの整合性を再確認する必要がある。 | `hidden` から `options.levels` を外し、自動処理に委ねる。 |
-| 4 | tests/poissonTest.js | 高 | 列 | `tests-3.json` の poissonTest sig-01 は `x` を単一のイベント数、または 2 群比較用の `[count1, count2]` と定義し、`options.T` も単一値または 2 群分の時間基準と定義する。バインディングは両方を `'values'` にして任意のデータ列全体を渡すため、観測行ごとの長さの配列になり、CHECKS.md の「incorrect length of x」と一致する。これは標本データ列ではなく、集計済みの数値パラメータである。 | `columns.x` と `columns['options.T']` を外し、数値を手入力する欄として残す。 |
+| 1 | descriptive/split.js | 高 | 形 | `descriptive-1.json` の `split` sig-02 は `x: Float64Array`、sig-03 は `x: readonly T[]`。両 overload の control は `data-frame-picker` だが、binding は `f` しか列マッピングしていないため、x に DataFrame 全体が渡る。CHECKS の expected array / got object と一致。sig-01 は `x: DataFrame` なので現状のままでよい。 | sig-02・sig-03 に `columns.x: 'values'` を追加する。 |
+| 2 | descriptive/qcc.js | 高 | 列 | `descriptive-1.json` の `qcc` sig-01 は `data: QccData`。help は「1 グループにつき 1 値、または 1 グループにつき 1 行」、chart type の既定は xbar。現在の `columns.data: 'values'` は単一列ベクトルしか渡さず、既定 xbar 用のサブグループ行列を列選択から構成できない。CHECKS の xbar エラーと整合する。xbar.one のベクトル形もあるため、単純置換では双方を満たせない。 | 行列を選ぶ経路を含める方法を検討する。Studio の単一 overload で vector/matrix の両方を提示できるか確認し、必要なら metadata の overload 分割を検討する。 |
+| 3 | descriptive/subset.js | 中 | 列 | `descriptive-1.json` の `subset` sig-01 の `options.select` は保持する列名の配列。binding は `keep` のみ列マッピングし、`options.select` は未指定のため、列名を手入力する必要がある。CHECKS の keep 型エラーは数値列を割り当てた合成データ側の問題であり、この指摘とは別。 | `columns['options.select'] = 'names'` を追加する。 |
+| 4 | tests/glm.js | 中 | その他 | `tests-2.json` の glm sig-01 で `options.levels` は Studio が自動処理する欄だが、binding が `hidden` に明示している。CHATGPT_BRIEF/BULK の決まりと不整合。 | `hidden` から `options.levels` を外す。 |
+| 5 | tests/poissonTest.js | 高 | 列 | `tests-3.json` の `poissonTest` sig-01 は `x` が単一または 2 群分のイベント数、`options.T` が対応する曝露時間。標本の各観測値ではなく集計済みの 1〜2 個の数値パラメータである。binding が両方を `'values'` にして任意の列全体を渡すため、CHECKS の incorrect length of x と一致。 | `columns.x` と `columns['options.T']` を外し、数値/配列の手入力欄にする。 |
+| 6 | tests/survSplit.js | 高 | その他 | `tests-4.json` の survSplit sig-01 に `options.ops` control は存在しないのに、binding が `hidden: ['options.ops']` と指定。CHECKS のパス検査で検出済み。 | 無効な hidden path を削除する。 |
+| 7 | tests/zTest.js | 中 | 形 | `tests-5.json` の zTest sig-01 は `y?: Sample | ZTestOptions`。1 標本検定では y に options object を渡す形も許すが、binding の `columns.y: 'values'` は y を第 2 標本列として扱うため、1 標本形式で options を渡す経路を生成フォームから選びにくい。 | 1 標本形式と 2 標本形式を UI 上で選択できるようにする。可能なら overload 分割または optional y の列マッピングを再検討する。 |
+| 8 | regression/getInitial.js | 高 | 式 | `regression-1.json` の getInitial は self-starting model の式を要求する (description/help)。現 template `{response} ~ {predictors}` は通常の `y ~ x` を生成し、SSlogis 等の自己開始型関数を含まないため、CHECKS の formula needs a self-starting model と一致。 | template で自己開始型モデル項を選べるようにするか、通常の列枠では表現できない点を踏まえ、有効な SS... 式を入力できる UI にする。 |
 
 ## CHECKS.md の 62 件の分類
 
 | 関数 | 判断 | 理由 |
 |---|---|---|
-| split sig-02 | バインディングの誤り | `x` がベクトル型なのにデータフレーム全体が渡る。上の指摘 #1。 |
-| split sig-03 | バインディングの誤り | `x` が配列型なのにデータフレーム全体が渡る。上の指摘 #1。 |
-| qcc sig-01 | バインディングの誤り (高) | 既定の xbar が必要とする群ごとの行列を単一列ベクトルで渡せない。上の指摘 #4。 |
-| subset sig-01 | 合成データ | `keep` は真偽値または null の配列、または行述語関数。検査用の連続数値列を割り当てた場合の型不一致であり、values マッピング自体は適切。`options.select` の未マッピングは別途指摘 #5。 |
-| split sig-03 | バインディングの誤り | `x` が配列型なのにデータフレーム全体が渡る。上の指摘 #1。 |
-| paretoChart sig-01 | 合成データ | `names` はカテゴリ名の文字列配列。`columns.names: 'values'` はデータ列の値を渡す指定として適切で、検査用データに文字列のカテゴリ列がないための型エラーと判断する。前回の「`'names'` に変更」という指摘は誤りとして撤回する。 |
-| clogit sig-01 | 合成データ | `y` は症例を示す 0/1・1/2・真偽値でなければならず、検査用の連続値は条件を満たさない。共変量 `x` は行列、`strata` は列の値という指定自体は metadata と一致する。 |
-| cochranQTest sig-01 | 合成データ | 必須の `y` はブロックを行、処置を列とする 0/1 行列。検査用データは二値行列の値域を満たさない。 |
-| free1way sig-01 | 合成データ | `options.event` は打ち切りを表す真偽値配列。検査用データの 0/1 数値列では TypeScript の boolean 配列に合わない。欄を列から渡す判断は適切。 |
-| glm sig-01 | 合成データ (暫定) | metadata は応答を数値とし、検査用の連続応答は binomial の成功数・二値応答としては不適合。既定 family と検査データの組合せを含めて追加確認が必要。 |
-| kappa2 sig-01 | 合成データ | 2 評定者の評定を列方向に並べた n×2 行列が必要。検査用データはこの形式ではない。 |
-| match sig-01 | 合成データ | 処置指標は論理値である必要があり、検査用の 0/1 数値列は実装が要求する型と一致しない。 |
-| metabin sig-01 | 合成データ | 成功数は各群の総数以下でなければならない。検査用の独立した連続数値列にはこの制約がない。 |
-| metacor sig-01 | 合成データ | 相関係数は [-1, 1] に入る必要がある。検査用の連続数値列はこの範囲を保証しない。 |
-| mcnemarTest sig-01 | 合成データ | 対応する 2 標本は同じ 2 水準以上のカテゴリを持つ必要がある。検査用の連続列は各値が別水準になり条件を満たさない。 |
-| netposet sig-01 | 合成データ | 順位行列の全要素は [0, 1]。検査用の一般数値行列は値域を満たさない。 |
-| rmst2 sig-01 | 合成データ | `arm` は 0/1 の 2 群が必要。検査用の 3 群列では条件を満たさない。 |
-| runsTest sig-01 | 合成データ | 検定対象はちょうど 2 種類の値を取る系列。検査用の連続値列はこの前提を満たさない。 |
-| tmergeCounts sig-01 | 合成データ | `tmerge` が返したデータフレームに付く操作履歴を読む関数であり、通常の合成データフレームでは必要な属性がない。 |
-| tTOST sig-01 | 合成データ | 同等性境界 `eqb` または上下限は利用者が指定するパラメータ。列マッピングの対象ではなく、検査用呼び出しが境界を与えていない。 |
-| wilcoxTOST sig-01 | 合成データ | 同等性境界は利用者が指定するパラメータ。列マッピングの対象ではなく、検査用呼び出しが境界を与えていない。 |
-| weightit sig-01 | 合成データ | 二値処置指標は論理値として渡す必要があり、検査用の 0/1 数値列は実装の型要件を満たさない。 |
-| wpCorrelation sig-01 | 合成データ | 検出力計算は `n`・`r`・`power`・`alpha` のうち 1 つを未知量として残す必要がある。これらは列ではなく利用者が入力する数値パラメータで、検査用呼び出しの指定不足。 |
-| poissonTest sig-01 | バインディングの誤り | `x` と `options.T` は単一値または 2 群分の値に限られるのに、データ列全体を `'values'` で渡している。上の指摘 #4。 |
-
-| asDist sig-01 | 合成データ | 必須入力は正方行列。検査用の 15×3 行列は形が不適合。 |
-| betareg sig-01 | 合成データ | 応答は (0, 1) の比率。検査用の連続応答は範囲外。 |
-| cmdscale sig-01 | 合成データ | 距離行列は正方行列が必要。検査用行列は 15×3。 |
-| cvGlmnet sig-01 | 合成データ | 応答のクラス水準と fold ごとの整数割当が必要。検査用の連続応答・一般数値列はその前提を満たさない。binding は `x`・`y`・`options.foldid` をそれぞれ matrix / values / values で指定している。 |
-| frdAllPairsConoverTest sig-02 | 合成データ | 1 ブロック内に各処置が 1 回ずつ現れる完全ブロック計画が必要。検査用データの block と groups の組合せはこの条件を保証しない。 |
+| acf2Ar sig-01 | 合成データ | Yule–Walker 法に使える正定値の自己相関列が必要。任意の連続列から作った値は自己相関列として正定値を保証しない。 |
+| asDist sig-01 | 合成データ | 正方行列が必要。一般の観測×変数行列は正方とは限らない。 |
+| betareg sig-01 | 合成データ | 応答は (0, 1) 内の比率。検査用連続列はこの範囲を保証しない。formula/response の列指定自体は合っている。 |
+| clogit sig-01 | 合成データ | 症例指標 y は 0/1、1/2、または boolean。検査用連続値は条件を満たさない。 |
+| cmdscale sig-01 | 合成データ | 距離行列は正方行列。検査用行列は一般の観測×変数行列。 |
+| cochranQTest sig-01 | 合成データ | ブロック×処置の 0/1 行列が必要。検査用の連続行列は値域が不適合。 |
+| cvGlmnet sig-01 | 合成データ | foldid の列が検査データにない。二項 family を用いる場合の levels も合成データの応答では満たせない。foldid の列マッピング自体は存在する。 |
+| frdAllPairsConoverTest sig-02 | 合成データ | 反復のない完全ブロック計画が必要。検査データは各 block×group に 1 観測ずつの構造を保証しない。 |
 | frdAllPairsNemenyiTest sig-02 | 合成データ | 同上。 |
 | frdManyOneNemenyiTest sig-02 | 合成データ | 同上。 |
-| getInitial sig-01 | 合成データ | 必須の式は自己開始モデル (SSlogis など) を含む必要がある。検査用の一般的な線形式では条件を満たさない。 |
-| holtWinters sig-01 | 合成データ | 季節成分を推定するには周期情報と複数周期の観測が必要。検査用系列にはその時系列属性・周期がない。 |
-| isoMDS sig-01 | 合成データ | 距離行列は正方行列が必要。検査用行列は 15×3。 |
-| lda sig-03 | 合成データ | クラス内で定数となる説明変数があるという失敗。検査用データのクラスと説明変数の組合せに依存し、binding の式の形そのものの誤りとは確認できない。 |
-| periodicSpline sig-01 | 合成データ | x の範囲は 1 周期未満でなければならない。検査用の x と既定周期の組合せが条件を満たさない。 |
-| propTest sig-01 | 合成データ | 成功数は試行数以下でなければならない。検査用の独立した数値列はこの関係を保証しない。 |
-| propTrendTest sig-01 | 合成データ | 成功数は試行数以下でなければならない。検査用の独立した数値列はこの関係を保証しない。 |
-| rmaMv sig-01 | 合成データ | `V` は k×k の標本共分散行列または対応するベクトル。検査用の 15×3 行列は正方行列でない。 |
-| sammon sig-01 | 合成データ | 距離行列は正方行列が必要。検査用行列は 15×3。 |
-| splineDesign sig-01 | 合成データ | 評価点 x はノット列の有効範囲内である必要がある。検査用の x がノット範囲外。 |
-| subset sig-01 | 合成データ | `keep` は行ごとの boolean 配列。検査用データには数値列しかなく、boolean 条件列がない。 |
-| zTest sig-01 | 合成データ | 既知標準偏差 `sigmaX` (2 標本なら `sigmaY` も) は利用者が入力する数値パラメータ。検査用呼び出しが必須値を与えていない。 |
-上記以外の CHECKS.md の失敗は未分類。特に `ranktest`、`rmaMh`、`rmaPeto`、`loglm` は metadata と binding の対応をさらに調べて確定する。残りを一括して「合成データ」とは判定しない。
+| free1way sig-01 | 合成データ | `options.event` は boolean 配列。検査データの 0/1 数値列は TypeScript の boolean 配列に一致しない。列マッピングの意図は適切。 |
+| getInitial sig-01 | バインディングの誤り | self-starting model 項を要求する関数に、通常の `response ~ predictors` template を与えている。上の指摘 #8。 |
+| glm sig-01 | 合成データ (暫定) | 検査データの連続応答と既定 family の組合せが不適合と考えられる。family と response の許容範囲を追加照合する。 |
+| glmer sig-01 | 合成データ | 検査は Gaussian identity を指定し、実装は線形混合モデルには lmer を使うよう警告する。formula/column mapping の誤りを示すものではない。 |
+| holtWinters sig-01 | 合成データ | 季節成分の推定には周期が 1 より大きく、複数周期を含む系列が必要。検査データは既定 frequency=1 で季節成分なし/周期不足。 |
+| isoMDS sig-01 | 合成データ | 正方非類似度行列が必要。検査用行列は一般の観測×変数行列。 |
+| kappa2 sig-01 | 合成データ | 2 評定者の評定を列にした n×2 行列が必要。検査データはこの形でない。 |
+| lda sig-03 | 合成データ | 検査用データでは一部変数が群内で定数となり、LDA の共分散推定条件を満たさない。 |
+| loglm sig-01 | 未確定 | `g2` が表の次元にないという失敗。formula の group 枠と data matrix の次元名の関係を追加照合する。 |
+| match sig-01 | 合成データ | 処置指標は boolean として要求され、検査用の 0/1 数値列は実装の型要件に一致しない。 |
+| mcnemarTest sig-01 | 合成データ | 対応する 2 標本は同じ 2 水準以上のカテゴリが必要。連続列はカテゴリの対応構造を満たさない。 |
+| metabin sig-01 | 合成データ | 成功数は各群の総数以下。独立した連続数値列はこの制約を保証しない。 |
+| metacor sig-01 | 合成データ | 相関係数は [-1, 1]。検査用連続列はこの範囲を保証しない。 |
+| netposet sig-01 | 合成データ | 順位行列の要素は [0, 1]。検査用一般数値行列は値域が不適合。 |
+| pairwisePropTest sig-01 | 合成データ | 成功数 x は試行数 n 以下。独立した連続数値列の組合せでは制約を保証しない。 |
+| paretoChart sig-01 | 合成データ | names はカテゴリ名の文字列配列。'values' は列の値を渡す指定として適切で、検査データに文字列カテゴリ列がない。以前の「names に変更」という指摘は誤りとして撤回。 |
+| periodicSpline sig-01 | 未確定 | x の範囲が period を超えるという失敗。metadata の既定 period と検査用 x の実際の割当を照合し、現時点では断定しない。 |
+| pivotWider sig-01 | 合成データ | namesFrom の既定列 `name` が検査用データにない。binding は列名を選ぶ指定で、metadata の列名引数と整合する。 |
+| poissonTest sig-01 | バインディングの誤り | x と options.T は 1 標本/2 標本分の集計パラメータだが、binding はデータ列全体を values として渡す。上の指摘 #5。 |
+| powerAnovaTest sig-01 | 合成データ | 検出力計算では groups/n/between.var/within.var/power/sig.level のうち 1 つを未知量として残す必要がある。これらは手入力パラメータで列マッピングはない。検査側の一律入力が不適合。 |
+| powerPropTest sig-01 | 合成データ | n/p1/p2/power/sig.level のうち 1 つを未知量として残す必要がある。 |
+| powerTTest sig-01 | 合成データ | n/delta/sd/power/sig.level のうち 1 つを未知量として残す必要がある。 |
+| propTest sig-01 | 合成データ | 成功数 x は試行数 n 以下。検査用の独立数値列はこの制約を保証しない。 |
+| propTrendTest sig-01 | 合成データ | 成功数 x は n 以下。検査用の独立数値列は制約を保証しない。 |
+| pwr2p2nTest sig-01 | 合成データ | 検出力計算の引数のうち 1 つを未知量として残す必要がある。列マッピングの欠落ではない。 |
+| pwr2pTest sig-01 | 合成データ | 同上。 |
+| pwrAnovaTest sig-01 | 合成データ | 同上。 |
+| pwrF2Test sig-01 | 合成データ | 同上。 |
+| pwrNormTest sig-01 | 合成データ | 同上。 |
+| pwrPTest sig-01 | 合成データ | 同上。 |
+| pwrRTest sig-01 | 合成データ | 同上。 |
+| pwrT2nTest sig-01 | 合成データ | 同上。 |
+| pwrTTest sig-01 | 合成データ | 同上。 |
+| qcc sig-01 | バインディングの誤り (高) | 既定 xbar が必要とする群ごとのサブグループ行列を、単一列ベクトルのマッピングでは渡せない。上の指摘 #2。 |
+| ranktest sig-01 | 合成データ | vi または sei の標本分散/標準誤差列が検査データにない。binding は vi を values としてマッピングしているため、列の欠如によるもの。 |
+| rmaMh sig-01 | 合成データ | 2×2 表セル数 (ai/bi/ci/di または ai/ci/n1i/n2i)、またはイベント数・人時間列が必要。binding は各代替欄を列マッピングしているが、検査データに適合する集計列がない。 |
+| rmaMv sig-01 | 合成データ | V は分散ベクトルまたは k×k 共分散行列。binding は matrix を指定しているが、検査データの一般的な観測×変数行列は通常正方ではない。 |
+| rmaPeto sig-01 | 合成データ | 2×2 表セル数の列が必要。binding は代替欄を列マッピングしているが、検査データに適合する集計列がない。 |
+| rmst2 sig-01 | 合成データ | arm は 0/1 の 2 群が必要。検査データは 3 群。 |
+| runsTest sig-01 | 合成データ | 検定対象系列はちょうど 2 種類の値。連続値列はこの前提を満たさない。 |
+| sammon sig-01 | 合成データ | 正方非類似度行列が必要。検査用行列は一般の観測×変数行列。 |
+| splineDesign sig-01 | 合成データ | x は内側ノットの範囲内にある必要がある。検査用の x と knots の組合せでは境界条件を満たさない。 |
+| split sig-02 | バインディングの誤り | x がベクトル型なのに DataFrame 全体が渡る。上の指摘 #1。 |
+| split sig-03 | バインディングの誤り | x が配列型なのに DataFrame 全体が渡る。上の指摘 #1。 |
+| subset sig-01 | 合成データ | keep は boolean/null 配列または row predicate。検査用連続数値列の割当による型不一致。values mapping 自体は適切。options.select 未マッピングは別途指摘 #3。 |
+| tmergeCounts sig-01 | 合成データ | tmerge が返す DataFrame に付く操作履歴を読む関数で、通常の合成 DataFrame に必要な属性がない。 |
+| tTOST sig-01 | 合成データ | 同等性境界は利用者が指定する数値パラメータ。検査呼び出しが境界を渡していない。 |
+| survSplit sig-01 | バインディングの誤り | overload に存在しない `options.ops` を hidden に指定。CHECKS の path 検査で検出済み。上の指摘 #6。 |
+| weightit sig-01 | 合成データ | 処置指標 tr は二値/boolean。検査用 0/1 数値列が実装の型要件に一致しない。 |
+| wilcoxTOST sig-01 | 合成データ | 同等性境界は利用者が指定する数値パラメータ。検査呼び出しが境界を渡していない。 |
+| wpCorrelation sig-01 | 合成データ | n/r/power/alpha のうち 1 つを未知量として残す検出力計算。検査側の一律入力が不適合。 |
+| zTest sig-01 | 合成データ | 2 標本時の sigmaX/sigmaY は利用者が指定する既知標準偏差。検査呼び出しが必要な数値パラメータを渡していない。 |
+
+未分類・要追加確認: `loglm`、`periodicSpline`。上表は現時点で根拠を確認できた項目のみ。62 件のうち表にない項目は、未確認として次回以降に照合する。
 
 ## 対象外の見直し
 
 | 関数 | 判断 | 書ける形 |
 |---|---|---|
-| 77 件を一覧確認。個々の metadata の signature / controls と対象外理由を全件照合する作業は未完了。 | 未完了 | 次回、対象外一覧を先頭から再確認する。 |
+| 対象外 77 件 | 未完了 | 個々の metadata signature / controls と N1〜N3 理由の全件照合は未着手。 |
 
 ## 次回の再開位置
 
-- CHECKS.md の未分類項目 (特に loglm、acf2Ar、betareg、getInitial、glmer、pairwisePropTest、periodicSpline、splineDesign) と関連 metadata/binding を照合する。
-- 次に descriptive、regression、mixed、multivariate、timeseries、smoothing、causal、emmeans、distributions の順に、見るところ 1〜6 を完了させる。
-- 対象外 77 件は、列の値・行列・当てはめ結果・式で実現できる形がないかを全件再判定する。
-- 1〜6 の全分野が終わった後に限り、7 の目立つ名称・検索語・分類を確認する。
+- CHECKS の未分類 2 件 (`loglm`、`periodicSpline`) を追加調査し、残りの失敗も 62 件すべてに対して最終照合する。
+- tests の全バインディングを FUNCTION 表の順に確認し、列・式・models・hidden・overload を照合する。
+- 続いて descriptive、regression、mixed、multivariate、timeseries、smoothing、causal、emmeans、distributions の順に 1〜6 を完了する。
+- 対象外 77 件を全件再評価する。
+- 全分野の 1〜6 完了後に限り、7 の名称・検索語・分類を確認する。
 - テストは実行しない。変更対象は引き続きこの REVIEW.md のみ。
