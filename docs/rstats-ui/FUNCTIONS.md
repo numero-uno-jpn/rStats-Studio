@@ -434,12 +434,12 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `predictSpline` | 1 | 1 |  | 済 |
 | `runmed` | 1 | 1 |  | 済 |
 | `smoothEnds` | 1 | 1 |  | 済 |
-| `smoothSpline` | 1 | 3 |  |  |
-| `splineDesign` | 1 | 2 |  |  |
-| `splineKnots` | 1 | 0 |  |  |
-| `splineOrder` | 1 | 0 |  |  |
-| `supsmu` | 1 | 3 |  |  |
-| `tukeySmooth` | 1 | 1 |  |  |
+| `smoothSpline` | 1 | 3 |  | 済 |
+| `splineDesign` | 1 | 2 |  | 済 |
+| `splineKnots` | 1 | 0 |  | 済 |
+| `splineOrder` | 1 | 0 |  | 済 |
+| `supsmu` | 1 | 3 |  | 済 |
+| `tukeySmooth` | 1 | 1 |  | 済 |
 
 ## tests (288)
 

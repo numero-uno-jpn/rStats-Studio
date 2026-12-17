@@ -682,3 +682,17 @@
   - backSpline、polySpline — interpSpline/periodicSpline の結果を models で指定し、変換結果も fits にする。
   - predictLoess、predictBasis、predictSpline — 対応するモデル結果を models で指定。
 - 次: smoothing/smoothSpline
+
+
+## 回 42 — smoothing (smoothSpline..tukeySmooth)
+
+- コミット: feat: generated bindings smoothing smoothSpline..tukeySmooth
+- 済 (6): smoothSpline, splineDesign, splineKnots, splineOrder, supsmu, tukeySmooth
+- 対象外 (0)
+- 保留 (0)
+- 迷った判断:
+  - smoothSpline — x/y と任意の重み列を指定し、後続の predictSmoothSpline 用に fits を付けた。
+  - splineDesign — knots と評価点 x をそれぞれ列から指定。
+  - splineKnots、splineOrder — spline object を models で指定。
+  - supsmu — x/y と任意の観測重み列を指定。
+- 次: causal/balTab
