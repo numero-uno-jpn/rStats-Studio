@@ -1,6 +1,8 @@
 // Every binding of a generated form (one file per rStats.js function; docs/rstats-ui/CHATGPT_BRIEF.md).
 // tests/generated-forms.test.js checks that each file under bindings/ is listed here.
+import add1 from './tests/add1.js';
 import adTest from './tests/adTest.js';
+import anova from './tests/anova.js';
 import Anova from './tests/Anova.js';
 import ansariTest from './tests/ansariTest.js';
 import aov from './tests/aov.js';
@@ -20,6 +22,10 @@ import bootTTOST from './tests/bootTTOST.js';
 import brunnerMunzelTest from './tests/brunnerMunzelTest.js';
 import ciAuc from './tests/ciAuc.js';
 import ciCoords from './tests/ciCoords.js';
+import clogit from './tests/clogit.js';
+import cochranQTest from './tests/cochranQTest.js';
+import coefci from './tests/coefci.js';
+import coeftest from './tests/coeftest.js';
 import cohenES from './tests/cohenES.js';
 import cohensD from './tests/cohensD.js';
 import confint from './tests/confint.js';
@@ -34,10 +40,13 @@ import coxNis from './tests/coxNis.js';
 import coxph from './tests/coxph.js';
 import coxphResiduals from './tests/coxphResiduals.js';
 import coxZph from './tests/coxZph.js';
+import cronbachAlpha from './tests/cronbachAlpha.js';
+import crr from './tests/crr.js';
 import cuminc from './tests/cuminc.js';
 import cvmTest from './tests/cvmTest.js';
 import decompDesign from './tests/decompDesign.js';
 import discomb from './tests/discomb.js';
+import drop1 from './tests/drop1.js';
 import dunnTest from './tests/dunnTest.js';
 import emmeans from './emmeans/emmeans.js';
 import flignerTest from './tests/flignerTest.js';
@@ -51,4 +60,4 @@ import tTest from './tests/tTest.js';
 import varTest from './tests/varTest.js';
 import wilcoxTest from './tests/wilcoxTest.js';
 
-export const bindings = [adTest, Anova, ansariTest, aov, aovEz, aovSummary, auc, bartlettTest, baujat, binomCI, binomDiffCI, binomDiffEquivalenceTest, binomRatioCI, blandAltman, blandAltmanRegression, blandAltmanRepeated, bootTTOST, brunnerMunzelTest, ciAuc, ciCoords, cohenES, cohensD, confint, confintRma, confintRmaMv, coords, corTest, covRoc, coxEquality, coxEquivalence, coxNis, coxph, coxphResiduals, coxZph, cuminc, cvmTest, decompDesign, discomb, dunnTest, emmeans, flignerTest, friedmanTest, kruskalTest, lm, onewayTest, pairwiseTTest, shapiroTest, tTest, varTest, wilcoxTest];
+export const bindings = [add1, adTest, anova, Anova, ansariTest, aov, aovEz, aovSummary, auc, bartlettTest, baujat, binomCI, binomDiffCI, binomDiffEquivalenceTest, binomRatioCI, blandAltman, blandAltmanRegression, blandAltmanRepeated, bootTTOST, brunnerMunzelTest, ciAuc, ciCoords, clogit, cochranQTest, coefci, coeftest, cohenES, cohensD, confint, confintRma, confintRmaMv, coords, corTest, covRoc, coxEquality, coxEquivalence, coxNis, coxph, coxphResiduals, coxZph, cronbachAlpha, crr, cuminc, cvmTest, decompDesign, discomb, drop1, dunnTest, emmeans, flignerTest, friedmanTest, kruskalTest, lm, onewayTest, pairwiseTTest, shapiroTest, tTest, varTest, wilcoxTest];

@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 46 | 8 | 5 | 720 | tests/drop1 | tests/dscfAllPairsTest |
+| 55 | 4 | 0 | 720 | tests/drop1 | tests/dscfAllPairsTest |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -109,3 +109,20 @@
 - `cohensD.js` の `'Cohen's d'` が構文エラーだった (`'` を含む文字列)。直した。自己点検に足した
 - 決まり (`CHATGPT_BRIEF.md`・`CHATGPT_BULK.md`) を直した。保留の 5 件 (add1、anova、coefci、coeftest、drop1) は書き直してよい
 - 再開の位置は tests/dscfAllPairsTest。その前に、上の保留 5 件と、行列が理由の対象外を見直す
+
+
+## 回 6 — tests (再判定: add1..drop1)
+
+- コミット: feat: generated bindings tests add1..drop1
+- 済 (9): add1, anova, clogit, cochranQTest, coefci, coeftest, cronbachAlpha, crr, drop1
+- 対象外 (0)
+- 保留 (0)
+- Claude の対応 (回 5 の後) による再判定:
+  - add1、drop1 — `fit` は `union-input` だが、`models` で `lm`・`glm` を指定。
+  - anova — `fit` に `lm`・`aov`、複数の `fits` に `{ kinds: ['lm', 'aov'], multiple: true }` を指定。
+  - coefci、coeftest — `fit` に `lm`・`glm` を指定。
+  - clogit — 共変量 `x` を `matrix` に変更。
+  - cochranQTest — ブロックを行、処置を列とする `y` を `matrix` に変更。
+  - cronbachAlpha — 項目行列 `x` を `matrix` に変更。
+  - crr — 必須の `cov1` と任意の `options.cov2` を `matrix` に変更。関数欄 `options.tf` は隠した。
+- 次: tests/dscfAllPairsTest

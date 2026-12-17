@@ -445,9 +445,9 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 
 | 関数 | overload | 列の欄 | アダプター | 状態 |
 |---|---:|---:|---|---|
-| `add1` | 1 | 0 | data-frame-picker | 保留 |
+| `add1` | 1 | 0 | data-frame-picker | 済 |
 | `adTest` | 1 | 1 |  | 済 |
-| `anova` | 1 | 1 | model-result-picker | 保留 |
+| `anova` | 1 | 1 | model-result-picker | 済 |
 | `Anova` | 1 | 0 | model-result-picker | 済 |
 | `ansariTest` | 2 | 2 | record-input, data-frame-picker | 済 |
 | `aov` | 2 | 1 | data-frame-picker, record-input | 済 |
@@ -470,10 +470,10 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `chisqTest` | 2 | 3 | numeric-vector-or-matrix-input, record-input, factor-vector-input | 対象外 |
 | `ciAuc` | 1 | 1 | model-result-picker | 済 |
 | `ciCoords` | 1 | 2 | model-result-picker | 済 |
-| `clogit` | 1 | 3 | record-input | 対象外 |
-| `cochranQTest` | 1 | 1 | record-input | 対象外 |
-| `coefci` | 1 | 0 |  | 保留 |
-| `coeftest` | 1 | 0 |  | 保留 |
+| `clogit` | 1 | 3 | record-input | 済 |
+| `cochranQTest` | 1 | 1 | record-input | 済 |
+| `coefci` | 1 | 0 |  | 済 |
+| `coeftest` | 1 | 0 |  | 済 |
 | `cohenES` | 2 | 0 |  | 済 |
 | `cohensD` | 1 | 2 |  | 済 |
 | `confint` | 1 | 0 | model-result-picker | 済 |
@@ -488,14 +488,14 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `coxph` | 2 | 13 | record-input, data-frame-picker | 手本 |
 | `coxphResiduals` | 1 | 0 | model-result-picker | 済 |
 | `coxZph` | 1 | 0 | model-result-picker | 済 |
-| `cronbachAlpha` | 1 | 1 |  | 対象外 |
-| `crr` | 1 | 7 |  | 対象外 |
+| `cronbachAlpha` | 1 | 1 |  | 済 |
+| `crr` | 1 | 7 |  | 済 |
 | `cuminc` | 1 | 4 | record-input | 済 |
 | `cvmTest` | 1 | 1 |  | 済 |
 | `decompDesign` | 1 | 0 | model-result-picker | 済 |
 | `diagnosticTests` | 1 | 1 |  | 対象外 |
 | `discomb` | 1 | 5 |  | 済 |
-| `drop1` | 1 | 0 | data-frame-picker | 保留 |
+| `drop1` | 1 | 0 | data-frame-picker | 済 |
 | `dscfAllPairsTest` | 1 | 2 | record-input |  |
 | `dunnettTest` | 1 | 2 | record-input |  |
 | `dunnTest` | 1 | 2 | record-input | 済 |
