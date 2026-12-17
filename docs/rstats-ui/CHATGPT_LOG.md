@@ -297,3 +297,12 @@
   - seSpPPVNPV — 時間・イベント・マーカー・評価時点と追加共変量行列を列から指定。
   - ssizeCT、ssizeEpi — 数値パラメータ形式 sig-01 を採用し、pilot object-editor 形式は採用しない。
 - 次: tests/step
+
+
+## 回 17 — 修正 (options.levels)
+
+- コミット: fix: omit automatic options.levels in tests bindings
+- 修正した関数 (20): frdManyOneNemenyiTest, free1way, gamesHowellTest, glhtDunnett, kappa2, ksTest, kwAllPairsConoverTest, kwAllPairsDunnTest, kwAllPairsNemenyiTest, kwManyOneConoverTest, kwManyOneDunnTest, manyOneUTest, mcnemarTest, modelMatrix, moodTest, pageTest, pairwiseWilcoxTest, rmst2, scheffeTest, shirleyWilliamsTest
+- 理由: CHATGPT_BRIEF.md の決まりに従い、Studio が自動処理する options.levels は hidden にも記述しない。
+- 状態数の変更なし (227 済 / 12 対象外 / 0 保留 / 540 残り)。
+- 次: tests/step

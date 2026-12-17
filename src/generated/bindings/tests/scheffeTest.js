@@ -5,5 +5,5 @@ export default {
   category: 'compare',
   title: { en: "Scheffé all-pairs test", ja: "Scheffé 全ペア検定" },
   terms: { en: ["Scheffe test", "all-pairs comparison", "ANOVA", "equal variances", "multiple comparisons"], ja: ["Scheffé検定", "全ペア比較", "分散分析", "等分散", "多重比較"] },
-  overloads: [{ id: 'sig-01', columns: { x: 'values', g: 'values' }, hidden: ['options.levels'] }],
+  overloads: [{ id: 'sig-01', columns: { x: 'values', g: 'values' } }],
 };
