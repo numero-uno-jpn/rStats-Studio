@@ -930,3 +930,19 @@
 - 表と異なる点: なし。
 - テストは実行していない。
 - 次: #45 (model-result-picker の連鎖に必要な fits の全件監査と追加)
+
+
+## 回 58 — レビューの対応 (#45, #64, #66)
+
+- コミット: fix: complete model-result binding chains
+- 変更したバインディング (12): emmeans/emmprep, refGrid, emmeans, emtrends, contrast, pairs, regrid; tests/Anova.upper, cuminc, escalc, metareg, predictRma
+- 対応内容:
+  - #45 — emmeans 系 7 関数に fits: true を追加し、中間の推定周辺平均グリッドを後続の関数へ渡せるようにした。
+  - #64 — Anova、cuminc、escalc に fits: true を追加。aovSummary は前回 #16 で対応済み。
+  - #66 — metareg に fits: true を追加し、predictRma.models.object に metareg を追加。
+- 表と異なる点:
+  - #45 — dist/asDist はすでに fits: true。
+  - #17/#45 — MetaResult を返す metagen、metabin、metacont、metacor、metainc、metamean、metaprop、metarate はすでに fits: true。新たな変更は不要。
+  - #64 — aovSummary はすでに前回の #16 で fits: true を追加済み。
+- テストは実行していない。
+- 次: #47 (tests/propTest 以降)

@@ -5,5 +5,6 @@ export default {
   category: 'meta-analysis',
   title: { en: "Meta-regression", ja: "メタ回帰" },
   terms: { en: ["meta-regression", "study moderators", "effect estimates", "meta-analysis", "moderator matrix"], ja: ["メタ回帰", "研究モデレーター", "効果量", "メタアナリシス", "モデレーター行列"] },
+  fits: true,
   overloads: [{ id: 'sig-01', models: { m: ['metabin', 'metacont', 'metacor', 'metagen', 'metainc', 'metamean', 'metaprop', 'metarate'] }, columns: { mods: 'matrix' } }],
 };

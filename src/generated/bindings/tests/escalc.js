@@ -8,6 +8,7 @@ export default {
     en: ['effect size', 'sampling variance', 'meta-analysis', 'risk ratio', 'mean difference', 'correlation'],
     ja: ['効果量', '標本分散', 'メタ解析', 'リスク比', '平均差', '相関'],
   },
+  fits: true,
   overloads: [
     {
       id: 'sig-01',

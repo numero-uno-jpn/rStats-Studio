@@ -8,6 +8,7 @@ export default {
     en: ['type II', 'type III', 'analysis of variance', 'linear model', 'term tests'],
     ja: ['タイプ II', 'タイプ III', '分散分析', '線形モデル', '項の検定'],
   },
+  fits: true,
   overloads: [
     {
       id: 'sig-01',

@@ -8,6 +8,7 @@ export default {
     en: ['emmeans', 'marginal means', 'least squares means', 'adjusted means', 'post hoc'],
     ja: ['推定周辺平均', '調整平均', '最小二乗平均', '多重比較'],
   },
+  fits: true,
   overloads: [
     {
       id: 'sig-03',

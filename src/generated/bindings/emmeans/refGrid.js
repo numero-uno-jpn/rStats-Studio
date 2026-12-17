@@ -5,5 +5,6 @@ export default {
   category: 'models',
   title: { en: "Reference grid of a fitted model", ja: "当てはめモデルの参照グリッド" },
   terms: { en: ["reference grid","estimated marginal means","factor combinations","covariate reduction","marginal means"], ja: ["参照グリッド","推定周辺平均","因子の組合せ","共変量の縮約","調整平均"] },
+  fits: true,
   overloads: [{"id":"sig-01","models":{"fit":["lm","aov","glm","manova","lmer","glmer","clm","clmm","polr","coxph","coxme","emmprep"]},"columns":{"options.nuisance":"names"},"hidden":["options.at","options.multLevs","options.counterfactuals","options.nesting"]}],
 };

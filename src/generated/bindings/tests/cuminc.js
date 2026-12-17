@@ -8,6 +8,7 @@ export default {
     en: ['cumulative incidence', 'competing risks', 'Gray test', 'Aalen-Johansen', 'event probability'],
     ja: ['累積発生', '競合リスク', 'グレイ検定', 'アーレン・ヨハンセン', 'イベント確率'],
   },
+  fits: true,
   overloads: [
     {
       id: 'sig-01',
