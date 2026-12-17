@@ -838,4 +838,4 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `tslm` | 1 | 1 |  | 済 |
 | `tsoutliers` | 1 | 1 |  | 済 |
 | `tsSmooth` | 1 | 0 | model-result-picker | 済 |
-| `whiteTest` | 1 | 1 |  |  |
+| `whiteTest` | 1 | 1 |  | 済 |

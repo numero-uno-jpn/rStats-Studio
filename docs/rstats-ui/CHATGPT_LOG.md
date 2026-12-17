@@ -657,3 +657,12 @@
   - tsdiag — structTS/arima/arima0 の fit を models で指定。
   - tsSmooth — structTS の fit を models で指定。
 - 次: timeseries/whiteTest
+
+
+## 回 40 — timeseries (whiteTest)
+
+- コミット: feat: generated bindings timeseries whiteTest..whiteTest
+- 済 (1): whiteTest
+- 対象外 (0)
+- 保留 (0)
+- 次: smoothing/anovaLoess
