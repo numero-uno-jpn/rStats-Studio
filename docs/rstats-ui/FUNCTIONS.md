@@ -557,7 +557,7 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `kappa2` | 1 | 1 | record-input |  |
 | `kappamFleiss` | 1 | 1 |  |  |
 | `kendallW` | 1 | 1 |  |  |
-| `kruskalTest` | 2 | 1 | data-frame-picker |  |
+| `kruskalTest` | 2 | 1 | data-frame-picker | 済 |
 | `ksTest` | 2 | 1 | numeric-vector-or-cdf-input, record-input, data-frame-input |  |
 | `kwAllPairsConoverTest` | 1 | 2 | record-input |  |
 | `kwAllPairsDunnTest` | 1 | 2 | record-input |  |
