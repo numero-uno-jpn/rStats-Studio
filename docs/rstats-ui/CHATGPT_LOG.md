@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 74 | 5 | 0 | 700 | tests/frdAllPairsConoverTest | tests/frdAllPairsNemenyiTest |
+| 93 | 5 | 0 | 681 | tests/glmInfluenceMeasures | tests/glmPredict |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -142,3 +142,21 @@
   - factanal — 観測行・変数列のデータ行列 `x` を `matrix` にした。共分散行列を受ける任意の `options.covmat` は列から作る行列ではないため指定しない。
   - frdAllPairsConoverTest — ブロック×群の行列 overload ではなく、応答・群・ブロックを列から選ぶ `sig-02` を採用した。
 - 次: tests/frdAllPairsNemenyiTest
+
+
+## 回 8 — tests (frdAllPairsNemenyiTest..glmInfluenceMeasures)
+
+- コミット: feat: generated bindings tests frdAllPairsNemenyiTest..glmInfluenceMeasures
+- 済 (19): frdAllPairsNemenyiTest, frdManyOneNemenyiTest, free1way, free1wayConfint, free1waySummary, gamesHowellTest, genqInterval, glhtDunnett, glm, glmAnova, glmConfint, glmCooksDistance, glmCovratio, glmDfbeta, glmDfbetas, glmDffits, glmHatvalues, glmInfluence, glmInfluenceMeasures
+- 対象外 (0)
+- 保留 (0)
+- 迷った判断:
+  - frdAllPairsNemenyiTest、frdManyOneNemenyiTest — 行列を直接受ける sig-01 ではなく、応答・群・ブロックを列から選ぶ sig-02 を採用。後者の任意の options.levels は非表示。
+  - free1way — 応答・群・ブロック・イベント・重みを列から選択。グループ順、帰無仮説のシフト、関数/オブジェクト指定の任意欄は非表示。
+  - free1wayConfint、free1waySummary — free1way の当てはめ結果を models で指定。
+  - gamesHowellTest、glhtDunnett — 応答と群を列から選び、任意の群順指定は非表示。
+  - genqInterval — 研究効果量・分散・重みをそれぞれ列から選択。
+  - glm — 式形式 sig-01 を採用し、行列/ベクトル形式 sig-02 は採用しない。重み・offset は列から選び、内部オブジェクトや初期係数の欄は非表示。
+  - glmAnova — 複数の glm 当てはめ結果を models で選択 (multiple: true)。
+  - glmConfint、glmCooksDistance、glmCovratio、glmDfbeta、glmDfbetas、glmDffits、glmHatvalues、glmInfluence、glmInfluenceMeasures — glm の当てはめ結果を models で指定。
+- 次: tests/glmPredict

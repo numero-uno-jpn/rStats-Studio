@@ -518,26 +518,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `fisherTest` | 1 | 0 | contingency-table-input | 対象外 |
 | `flignerTest` | 2 | 1 | data-frame-picker | 済 |
 | `frdAllPairsConoverTest` | 2 | 4 | record-input | 済 |
-| `frdAllPairsNemenyiTest` | 2 | 4 |  |  |
-| `frdManyOneNemenyiTest` | 2 | 4 | record-input |  |
-| `free1way` | 1 | 5 | record-input |  |
-| `free1wayConfint` | 1 | 0 | model-result-picker |  |
-| `free1waySummary` | 1 | 0 | model-result-picker |  |
+| `frdAllPairsNemenyiTest` | 2 | 4 |  | 済 |
+| `frdManyOneNemenyiTest` | 2 | 4 | record-input | 済 |
+| `free1way` | 1 | 5 | record-input | 済 |
+| `free1wayConfint` | 1 | 0 | model-result-picker | 済 |
+| `free1waySummary` | 1 | 0 | model-result-picker | 済 |
 | `friedmanTest` | 2 | 1 | data-frame-picker | 済 |
-| `gamesHowellTest` | 1 | 2 | record-input |  |
-| `genqInterval` | 1 | 3 |  |  |
-| `glhtDunnett` | 1 | 2 | record-input |  |
-| `glm` | 2 | 6 | data-frame-picker, vector-or-column, select-or-object, matrix-picker, vector-or-matrix-picker |  |
-| `glmAnova` | 1 | 0 |  |  |
-| `glmConfint` | 1 | 1 | model-result-picker |  |
-| `glmCooksDistance` | 1 | 0 | model-result-picker |  |
-| `glmCovratio` | 1 | 0 | model-result-picker |  |
-| `glmDfbeta` | 1 | 0 | model-result-picker |  |
-| `glmDfbetas` | 1 | 0 | model-result-picker |  |
-| `glmDffits` | 1 | 0 | model-result-picker |  |
-| `glmHatvalues` | 1 | 0 | model-result-picker |  |
-| `glmInfluence` | 1 | 0 | model-result-picker |  |
-| `glmInfluenceMeasures` | 1 | 0 | model-result-picker |  |
+| `gamesHowellTest` | 1 | 2 | record-input | 済 |
+| `genqInterval` | 1 | 3 |  | 済 |
+| `glhtDunnett` | 1 | 2 | record-input | 済 |
+| `glm` | 2 | 6 | data-frame-picker, vector-or-column, select-or-object, matrix-picker, vector-or-matrix-picker | 済 |
+| `glmAnova` | 1 | 0 |  | 済 |
+| `glmConfint` | 1 | 1 | model-result-picker | 済 |
+| `glmCooksDistance` | 1 | 0 | model-result-picker | 済 |
+| `glmCovratio` | 1 | 0 | model-result-picker | 済 |
+| `glmDfbeta` | 1 | 0 | model-result-picker | 済 |
+| `glmDfbetas` | 1 | 0 | model-result-picker | 済 |
+| `glmDffits` | 1 | 0 | model-result-picker | 済 |
+| `glmHatvalues` | 1 | 0 | model-result-picker | 済 |
+| `glmInfluence` | 1 | 0 | model-result-picker | 済 |
+| `glmInfluenceMeasures` | 1 | 0 | model-result-picker | 済 |
 | `glmPredict` | 1 | 1 | model-result-picker |  |
 | `glmResiduals` | 2 | 0 | model-result-picker |  |
 | `glmRstandard` | 1 | 0 | model-result-picker |  |
