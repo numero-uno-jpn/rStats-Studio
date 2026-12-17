@@ -106,26 +106,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 
 | 関数 | overload | 列の欄 | アダプター | 状態 |
 |---|---:|---:|---|---|
-| `darcsine` | 1 | 1 |  |  |
-| `dbeta` | 1 | 1 |  |  |
-| `dbinom` | 1 | 1 |  |  |
-| `dcauchy` | 1 | 1 |  |  |
-| `dchisq` | 1 | 1 |  |  |
-| `dexp` | 1 | 1 |  |  |
-| `df` | 1 | 1 |  |  |
-| `dgamma` | 1 | 1 |  |  |
-| `dgeom` | 1 | 0 |  |  |
-| `dhyper` | 1 | 0 |  |  |
-| `dinvgamma` | 1 | 1 |  |  |
-| `distSummary` | 1 | 0 | record-input |  |
-| `dkumar` | 1 | 1 |  |  |
-| `dlaplace` | 1 | 1 |  |  |
-| `dlnorm` | 1 | 1 |  |  |
-| `dlogis` | 1 | 1 |  |  |
-| `dmultinom` | 1 | 2 |  |  |
-| `dnbinom` | 1 | 0 |  |  |
-| `dnorm` | 1 | 1 |  |  |
-| `dpareto` | 1 | 1 |  |  |
+| `darcsine` | 1 | 1 |  | 済 |
+| `dbeta` | 1 | 1 |  | 済 |
+| `dbinom` | 1 | 1 |  | 済 |
+| `dcauchy` | 1 | 1 |  | 済 |
+| `dchisq` | 1 | 1 |  | 済 |
+| `dexp` | 1 | 1 |  | 済 |
+| `df` | 1 | 1 |  | 済 |
+| `dgamma` | 1 | 1 |  | 済 |
+| `dgeom` | 1 | 0 |  | 済 |
+| `dhyper` | 1 | 0 |  | 済 |
+| `dinvgamma` | 1 | 1 |  | 済 |
+| `distSummary` | 1 | 0 | record-input | 済 |
+| `dkumar` | 1 | 1 |  | 済 |
+| `dlaplace` | 1 | 1 |  | 済 |
+| `dlnorm` | 1 | 1 |  | 済 |
+| `dlogis` | 1 | 1 |  | 済 |
+| `dmultinom` | 1 | 2 |  | 済 |
+| `dnbinom` | 1 | 0 |  | 済 |
+| `dnorm` | 1 | 1 |  | 済 |
+| `dpareto` | 1 | 1 |  | 済 |
 | `dpois` | 1 | 1 |  |  |
 | `dsignrank` | 1 | 0 |  |  |
 | `dt` | 1 | 1 |  |  |

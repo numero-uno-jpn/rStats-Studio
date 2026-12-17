@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 577 | 74 | 0 | 128 | emmeans/regrid | distributions/darcsine |
+| 597 | 74 | 0 | 108 | distributions/dpareto | distributions/dpois |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -730,3 +730,16 @@
   - refGrid — 当てはめ結果または emmprep の結果を受ける。nuisance は列名で指定し、任意の record/object 入力を隠した。
   - regrid — 推定周辺平均グリッドを受け、sigma は数値列からも選択可能にした。
 - 次: distributions/darcsine
+
+
+## 回 45 — distributions (darcsine..dpareto)
+
+- コミット: feat: generated bindings distributions darcsine..dpareto
+- 済 (20): darcsine, dbeta, dbinom, dcauchy, dchisq, dexp, df, dgamma, dgeom, dhyper, dinvgamma, distSummary, dkumar, dlaplace, dlnorm, dlogis, dmultinom, dnbinom, dnorm, dpareto
+- 対象外 (0)
+- 保留 (0)
+- 迷った判断:
+  - distributions の関数は決まりに従い、すべて列マッピングなし・category は describe とした。分布の引数は利用者が数値や配列を直接入力する。
+  - dgeom、dhyper、dnbinom の x は union-input、dmultinom の x と prob は array-input だが、いずれも分布パラメータなので列からは選ばない。
+  - distSummary — 任意の params は object を受ける record-input のため非表示。
+- 次: distributions/dpois
