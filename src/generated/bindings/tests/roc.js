@@ -1,0 +1,10 @@
+// rStats.js roc (rstats-ui metadata: tests-4.json).
+export default {
+  fn: 'roc',
+  area: 'tests',
+  category: 'relationships',
+  title: { en: "Receiver operating characteristic curve", ja: "受信者動作特性 (ROC) 曲線" },
+  terms: { en: ["ROC curve", "AUC", "sensitivity", "specificity", "binary classification"], ja: ["ROC曲線", "AUC", "感度", "特異度", "二値分類"] },
+  fits: true,
+  overloads: [{ id: 'sig-02', formula: { path: 'formula', template: '{response} ~ {predictor}', slots: { response: { role: 'response', label: { en: 'Outcome', ja: '結果の列' } }, predictor: { role: 'predictor', label: { en: 'Predictor', ja: '予測スコアの列' } } } } }],
+};

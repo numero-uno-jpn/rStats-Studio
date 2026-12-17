@@ -665,26 +665,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `rfree1way` | 1 | 0 |  | 済 |
 | `rma` | 1 | 1 | data-frame-picker | 済 |
 | `rmaGlmm` | 1 | 15 | data-frame-picker | 済 |
-| `rmaMh` | 1 | 11 |  |  |
-| `rmaMv` | 1 | 8 | data-frame-picker, record-input |  |
-| `rmaPeto` | 1 | 7 |  |  |
-| `rmst2` | 1 | 4 | record-input |  |
-| `robustRma` | 1 | 1 |  |  |
-| `roc` | 3 | 4 | data-frame-picker |  |
-| `rocTest` | 2 | 6 | model-result-picker |  |
-| `scheffePostHoc` | 1 | 3 |  |  |
-| `scheffeTest` | 1 | 2 | record-input |  |
-| `selectionDesign` | 1 | 0 |  |  |
-| `seSpPPVNPV` | 1 | 5 |  |  |
-| `sfTest` | 1 | 1 |  |  |
+| `rmaMh` | 1 | 11 |  | 済 |
+| `rmaMv` | 1 | 8 | data-frame-picker, record-input | 済 |
+| `rmaPeto` | 1 | 7 |  | 済 |
+| `rmst2` | 1 | 4 | record-input | 済 |
+| `robustRma` | 1 | 1 |  | 済 |
+| `roc` | 3 | 4 | data-frame-picker | 済 |
+| `rocTest` | 2 | 6 | model-result-picker | 済 |
+| `scheffePostHoc` | 1 | 3 |  | 済 |
+| `scheffeTest` | 1 | 2 | record-input | 済 |
+| `selectionDesign` | 1 | 0 |  | 済 |
+| `seSpPPVNPV` | 1 | 5 |  | 済 |
+| `sfTest` | 1 | 1 |  | 済 |
 | `shapiroTest` | 1 | 1 |  | 済 |
-| `shirleyWilliamsTest` | 1 | 2 | record-input |  |
-| `smoothRoc` | 1 | 0 | model-result-picker |  |
-| `ssizeCT` | 2 | 0 | record-input |  |
-| `ssizeEpi` | 2 | 0 | record-input |  |
-| `ssizeEpiInt` | 1 | 0 |  |  |
-| `ssizePaired2x2` | 1 | 0 |  |  |
-| `ssizeStratify` | 1 | 3 |  |  |
+| `shirleyWilliamsTest` | 1 | 2 | record-input | 済 |
+| `smoothRoc` | 1 | 0 | model-result-picker | 済 |
+| `ssizeCT` | 2 | 0 | record-input | 済 |
+| `ssizeEpi` | 2 | 0 | record-input | 済 |
+| `ssizeEpiInt` | 1 | 0 |  | 済 |
+| `ssizePaired2x2` | 1 | 0 |  | 済 |
+| `ssizeStratify` | 1 | 3 |  | 済 |
 | `step` | 1 | 0 | data-frame-picker |  |
 | `stepAIC` | 1 | 0 | data-frame-picker |  |
 | `stuartMaxwellTest` | 1 | 1 |  |  |

@@ -1,0 +1,9 @@
+// rStats.js selectionDesign (rstats-ui metadata: tests-4.json).
+export default {
+  fn: 'selectionDesign',
+  area: 'tests',
+  category: 'compare',
+  title: { en: "Randomized phase II selection design", ja: "無作為化第 II 相選択デザイン" },
+  terms: { en: ["phase II", "selection design", "multiple arms", "best arm", "response rate"], ja: ["第II相", "選択デザイン", "複数群", "最良群", "奏効率"] },
+  overloads: [{ id: 'sig-01' }],
+};

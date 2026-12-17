@@ -279,3 +279,21 @@
   - rmaGlmm — 選択した効果尺度に対応するイベント・非イベント・標本数・人時間の列を選択可能にした。
   - 検出力関数 — 数値設計パラメータの入力であり、データ列にはマッピングしない。
 - 次: tests/rmaMh
+
+
+## 回 16 — tests (rmaMh..ssizeStratify)
+
+- コミット: feat: generated bindings tests rmaMh..ssizeStratify
+- 済 (19): rmaMh, rmaMv, rmaPeto, rmst2, robustRma, roc, rocTest, scheffePostHoc, scheffeTest, selectionDesign, seSpPPVNPV, sfTest, shirleyWilliamsTest, smoothRoc, ssizeCT, ssizeEpi, ssizeEpiInt, ssizePaired2x2, ssizeStratify
+- 対象外 (0)
+- 保留 (0)
+- 迷った判断:
+  - rmaMh、rmaPeto — 研究ごとのイベント・非イベント・標本数または人時間を列から選択。
+  - rmaMv — 効果量と標本共分散行列を列から指定。任意の相関行列 record は非表示。
+  - rmst2 — 時間・イベント・群・共変量を列から選択し、カテゴリの順序指定 record は非表示。
+  - robustRma — rma/rmaMv の当てはめ結果とクラスタ列を指定。
+  - roc — response/predictor の式形式 sig-02 を採用。オブジェクトエディター形式は採用しない。
+  - rocTest、smoothRoc — roc の当てはめ結果を models で選択。
+  - seSpPPVNPV — 時間・イベント・マーカー・評価時点と追加共変量行列を列から指定。
+  - ssizeCT、ssizeEpi — 数値パラメータ形式 sig-01 を採用し、pilot object-editor 形式は採用しない。
+- 次: tests/step
