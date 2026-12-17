@@ -283,26 +283,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 
 | 関数 | overload | 列の欄 | アダプター | 状態 |
 |---|---:|---:|---|---|
-| `asDist` | 1 | 1 |  |  |
-| `ca` | 1 | 0 |  |  |
-| `caCoord` | 1 | 1 | model-result-picker |  |
-| `cancor` | 1 | 2 |  |  |
-| `caSummary` | 1 | 0 | model-result-picker |  |
-| `ckmeans` | 1 | 1 |  |  |
-| `classIntervals` | 1 | 3 |  |  |
-| `cmdscale` | 1 | 0 |  |  |
-| `cov2cor` | 1 | 0 | matrix-picker |  |
-| `covWt` | 1 | 1 | matrix-picker |  |
-| `cutree` | 1 | 0 | model-result-picker |  |
-| `dist` | 1 | 1 |  |  |
-| `hclust` | 1 | 1 | model-result-picker |  |
-| `isoMDS` | 1 | 1 |  |  |
-| `kmeans` | 1 | 0 |  |  |
-| `lda` | 4 | 2 | data-frame-picker |  |
-| `ldaPredict` | 1 | 1 | model-result-picker |  |
-| `mahalanobis` | 1 | 0 | vector-or-matrix-picker, matrix-picker |  |
-| `manova` | 1 | 0 | data-frame-picker |  |
-| `manovaSummary` | 1 | 0 | model-result-picker |  |
+| `asDist` | 1 | 1 |  | 済 |
+| `ca` | 1 | 0 |  | 済 |
+| `caCoord` | 1 | 1 | model-result-picker | 済 |
+| `cancor` | 1 | 2 |  | 対象外 |
+| `caSummary` | 1 | 0 | model-result-picker | 済 |
+| `ckmeans` | 1 | 1 |  | 済 |
+| `classIntervals` | 1 | 3 |  | 済 |
+| `cmdscale` | 1 | 0 |  | 済 |
+| `cov2cor` | 1 | 0 | matrix-picker | 対象外 |
+| `covWt` | 1 | 1 | matrix-picker | 対象外 |
+| `cutree` | 1 | 0 | model-result-picker | 済 |
+| `dist` | 1 | 1 |  | 済 |
+| `hclust` | 1 | 1 | model-result-picker | 済 |
+| `isoMDS` | 1 | 1 |  | 済 |
+| `kmeans` | 1 | 0 |  | 済 |
+| `lda` | 4 | 2 | data-frame-picker | 済 |
+| `ldaPredict` | 1 | 1 | model-result-picker | 済 |
+| `mahalanobis` | 1 | 0 | vector-or-matrix-picker, matrix-picker | 対象外 |
+| `manova` | 1 | 0 | data-frame-picker | 対象外 |
+| `manovaSummary` | 1 | 0 | model-result-picker | 対象外 |
 | `mjca` | 1 | 0 |  |  |
 | `naiveBayes` | 2 | 1 | data-frame-picker, record-input |  |
 | `naiveBayesPredict` | 2 | 0 | model-result-picker |  |

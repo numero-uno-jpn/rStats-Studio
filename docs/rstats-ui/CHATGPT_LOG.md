@@ -528,3 +528,23 @@
 - 迷った判断:
   - simulateGlmer、simulateLmer — 対応する混合モデル fit を models で指定。newdata は data-frame-picker に任せる。
 - 次: multivariate/asDist
+
+
+## 回 33 — multivariate (asDist..manovaSummary)
+
+- コミット: feat: generated bindings multivariate asDist..manovaSummary
+- 済 (14): asDist, ca, caCoord, caSummary, ckmeans, classIntervals, cmdscale, cutree, dist, hclust, isoMDS, kmeans, lda, ldaPredict
+- 対象外 (6):
+  - cancor — N2: 必須の x/y が vector-or-matrix-input。
+  - cov2cor — N2: 必須の V が matrix-picker。
+  - covWt — N2: 必須の x が matrix-picker。
+  - mahalanobis — N2: 必須の x/cov が vector-or-matrix-picker/matrix-picker。
+  - manova — N1: cbind による複数応答を columnRoles から式の応答欄として構成できない。
+  - manovaSummary — N1: manova が対象外のため、Studio 内で選択できる ManovaFit の生成元がない。
+- 保留 (0)
+- 迷った判断:
+  - asDist、ca、dist — 数値行列を matrix で指定し、DistResult/CaFit を返す関数は fits を付けた。
+  - hclust — dist/asDist の結果を models で選択。
+  - cmdscale、isoMDS — 非類似度行列の matrix 形式を採用。
+  - lda — vector-or-matrix-picker の形式ではなく、式形式 sig-03 を採用。
+- 次: multivariate/mjca

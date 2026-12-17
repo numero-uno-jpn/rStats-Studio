@@ -1,0 +1,9 @@
+// rStats.js cmdscale (rstats-ui metadata: multivariate-1.json).
+export default {
+  fn: 'cmdscale',
+  area: 'multivariate',
+  category: 'multivariate',
+  title: { en: "Classical multidimensional scaling", ja: "古典的多次元尺度構成法" },
+  terms: { en: ["classical MDS", "metric multidimensional scaling", "distance matrix", "eigenvalues", "Cailliez correction"], ja: ["古典的MDS", "計量多次元尺度構成法", "距離行列", "固有値", "Cailliez補正"] },
+  overloads: [{ id: 'sig-01', columns: { input: 'matrix' } }],
+};
