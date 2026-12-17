@@ -9,7 +9,7 @@ import AnalysisVariablePicker from '../components/AnalysisVariablePicker.vue';
 import { generatedMessages } from '../i18n/app-copy.js';
 import { bindingFor, bindingText } from './catalog.js';
 import {
-  compatibleVariables, controlKind, createFormState, formulaNames, levelEntries, overloadBinding, slotScales, stateFormula, variableScales,
+  compatibleVariables, controlKind, createFormState, formulaNames, levelEntries, modelSpec, overloadBinding, slotScales, stateFormula, variableScales,
 } from './form-state.js';
 import { functionMetadata, notebookModels } from './run.js';
 import { loadUiManifest, loadUiTranslator } from './ui-metadata.js';
@@ -61,13 +61,15 @@ const scales = computed(() => variableScales(dataset.value));
 const formula = computed(() => (state.value && overload.value ? stateFormula(state.value, overload.value, names.value) : ''));
 const formulaEdited = computed(() => typeof state.value?.formula === 'string');
 const models = computed(() => notebookModels(analysisHistory.value, locale.value));
+const modelsFor = (path) => models.value.filter((item) => modelSpec(overload.value, path).kinds.includes(item.fitClass));
 const levels = computed(() => (state.value && overloadMetadata.value ? levelEntries(overloadMetadata.value, overload.value, state.value, dataset.value) : []));
 
 // The controls shown: those whose conditions hold, without groups, hidden ones and `levels` (shown below).
 const controls = computed(() => {
   if (!definition.value || !state.value) return [];
   const hidden = new Set(overload.value.hidden ?? []);
-  const context = models.value.find((model) => model.id === state.value.values[Object.keys(overload.value.models ?? {})[0]]?.card);
+  const first = state.value.values[Object.keys(overload.value.models ?? {})[0]];
+  const context = models.value.find((model) => model.id === (first?.card ?? first?.cards?.[0]));
   return getVisibleUiControls(definition.value, state.value.values, context ? { fitClass: context.fitClass } : {})
     .filter((control) => control.widget !== 'group' && !hidden.has(control.path) && controlKind(control, overload.value) !== 'levels')
     .filter((control) => !control.requiresAdapter || controlKind(control, overload.value) !== 'form' || control.widget === 'record-input');
@@ -145,17 +147,21 @@ const choiceValue = (control, text) => choicesOf(control).find((choice) => Strin
           <AnalysisVariablePicker v-if="['values', 'name'].includes(controlKind(control, overload))" :id="fieldId(control.path)"
             :model-value="state.values[control.path]?.column || ''" :variables="variablesFor(control.acceptedScales)" :dataset="dataset" :locale="locale"
             :allow-empty="true" :empty-label="copy.chooseColumn" @update:model-value="update(control.path, $event ? { column: $event } : undefined)" />
-          <select v-else-if="controlKind(control, overload) === 'names'" :id="fieldId(control.path)" multiple :value="state.values[control.path]?.columns || []"
+          <select v-else-if="['names', 'matrix'].includes(controlKind(control, overload))" :id="fieldId(control.path)" multiple :value="state.values[control.path]?.columns || []"
             @change="update(control.path, $event.target.selectedOptions.length ? { columns: [...$event.target.selectedOptions].map((option) => option.value) } : undefined)">
             <option v-for="variable in dataset.variables" :key="variable.id" :value="variable.id">{{ variable.label || variable.name }}</option>
           </select>
           <p v-else-if="controlKind(control, overload) === 'data'" :id="fieldId(control.path)" class="generated-data">{{ copy.currentData }}</p>
           <template v-else-if="controlKind(control, overload) === 'model'">
-            <select :id="fieldId(control.path)" :value="state.values[control.path]?.card || ''" @change="update(control.path, $event.target.value ? { card: $event.target.value } : undefined)">
-              <option value="">{{ copy.chooseModel }}</option>
-              <option v-for="model in models.filter((item) => overload.models[control.path].includes(item.fitClass))" :key="model.id" :value="model.id">{{ model.label }}</option>
+            <select v-if="modelSpec(overload, control.path).multiple" :id="fieldId(control.path)" multiple :value="state.values[control.path]?.cards || []"
+              @change="update(control.path, $event.target.selectedOptions.length ? { cards: [...$event.target.selectedOptions].map((option) => option.value) } : undefined)">
+              <option v-for="model in modelsFor(control.path)" :key="model.id" :value="model.id">{{ model.label }}</option>
             </select>
-            <small v-if="!models.some((item) => overload.models[control.path].includes(item.fitClass))" class="form-hint">{{ copy.noModels.replace('{kinds}', overload.models[control.path].join(', ')) }}</small>
+            <select v-else :id="fieldId(control.path)" :value="state.values[control.path]?.card || ''" @change="update(control.path, $event.target.value ? { card: $event.target.value } : undefined)">
+              <option value="">{{ copy.chooseModel }}</option>
+              <option v-for="model in modelsFor(control.path)" :key="model.id" :value="model.id">{{ model.label }}</option>
+            </select>
+            <small v-if="!modelsFor(control.path).length" class="form-hint">{{ copy.noModels.replace('{kinds}', modelSpec(overload, control.path).kinds.join(', ')) }}</small>
           </template>
           <small v-if="control.help" class="form-hint"><template v-for="(part, index) in help(control.help)" :key="index"><code v-if="part.code">{{ part.text }}</code><template v-else>{{ part.text }}</template></template></small>
         </div>

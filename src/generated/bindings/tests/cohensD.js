@@ -3,9 +3,9 @@ export default {
   fn: 'cohensD',
   area: 'tests',
   category: 'compare',
-  title: { en: 'Cohen's d', ja: 'Cohen の d' },
+  title: { en: "Cohen's d", ja: 'Cohen の d' },
   terms: {
-    en: ['Cohen's d', 'standardized mean difference', 'effect size', 'paired samples', 'Hedges correction'],
+    en: ["Cohen's d", 'standardized mean difference', 'effect size', 'paired samples', 'Hedges correction'],
     ja: ['Cohenのd', '標準化平均差', '効果量', '対応のある標本', 'Hedges補正'],
   },
   overloads: [

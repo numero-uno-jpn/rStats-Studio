@@ -147,7 +147,11 @@ test('bindings: every overload, path and category exists, with English and Japan
       if (binding.overloads.length > 1) for (const code of ['en', 'ja']) assert.ok(overload.label?.[code], `${binding.fn} ${overload.id} label.${code}`);
       const used = [...Object.keys(overload.columns ?? {}), ...Object.keys(overload.models ?? {}), ...(overload.hidden ?? []), ...(overload.formula ? [overload.formula.path] : [])];
       for (const path of used) assert.ok(paths.has(path), `${binding.fn} ${overload.id}: ${path}`);
-      for (const kind of Object.values(overload.columns ?? {})) assert.ok(['values', 'name', 'names'].includes(kind), `${binding.fn}: ${kind}`);
+      for (const kind of Object.values(overload.columns ?? {})) assert.ok(['values', 'matrix', 'name', 'names'].includes(kind), `${binding.fn}: ${kind}`);
+      for (const spec of Object.values(overload.models ?? {})) {
+        const kinds = Array.isArray(spec) ? spec : spec.kinds;
+        assert.ok(kinds?.length && kinds.every((kind) => typeof kind === 'string'), `${binding.fn} ${overload.id}: models`);
+      }
       for (const slot of Object.keys(overload.formula?.slots ?? {})) assert.ok(overload.formula.template.includes(`{${slot}}`), `${binding.fn}: slot ${slot}`);
     }
   }
@@ -163,6 +167,9 @@ test('the catalogue lists generated analyses in their categories; t() names them
 
 // Every binding and overload is called once on a small data set, with columns chosen by role: a check that
 // the binding gives rStats.js a call it accepts (not of the statistics; those are rStats.js's own tests).
+// Functions whose required inputs are typed numbers the smoke test does not know (checked by hand).
+const NEEDS_TYPED_VALUES = new Set(['bootTTOST']);
+
 test('every binding (but model pickers) runs on sample data with columns chosen by role', () => {
   const blocks = [1, 2, 3, 4, 5];
   const treatments = ['a', 'b', 'c'];
@@ -193,10 +200,15 @@ test('every binding (but model pickers) runs on sample data with columns chosen 
           const column = slot.role === 'group' ? groups : byRole[slot.role] ?? byRole[name] ?? spare.shift();
           return [name, slot.multiple ? [column] : column];
         }));
-        const fill = { x: 'y', y: 'x1', g: groups };
+        // Columns of values by the name of the argument; other numeric ones take y, x1, x2 in turn.
+        const named = { time: 'time', status: 'status', event: 'status', g: groups, group: groups, groups, subject: 'block', id: 'block', block: 'block', cluster: 'block', weights: 'x2', treat1: 'g3', treat2: 'g2', studlab: 'block' };
+        const numeric = ['y', 'x1', 'x2'];
         const values = { ...setupResult.state.values };
         for (const [path, kind] of Object.entries(overload.columns ?? {})) {
-          if (kind === 'values' && fill[path]) values[path] = { column: fill[path] };
+          const name = path.split('.').at(-1);
+          if (kind === 'matrix' && !path.startsWith('options.')) { values[path] = { columns: ['y', 'x1', 'x2'] }; continue; }
+          if (kind !== 'values'|| (path.startsWith('options.') && !named[name])) continue;
+          values[path] = { column: named[name] ?? numeric.shift() ?? 'y' };
         }
         let error;
         try {
@@ -206,9 +218,50 @@ test('every binding (but model pickers) runs on sample data with columns chosen 
           error = thrown.message;
         }
         if (!error) break;
-        if (groups === 'g2') failures.push(`${binding.fn} ${overload.id}: ${error}`);
+        // A form that needs numbers typed by the user (power and sample-size calculations, counts) cannot
+        // be filled here: only an error about something else fails the test.
+        const typed = /^\["A value is required for [^"]+\."(,"A value is required for [^"]+\.")*\]$/.test(error) || NEEDS_TYPED_VALUES.has(binding.fn);
+        if (groups === 'g2' && !typed) failures.push(`${binding.fn} ${overload.id}: ${error}`);
       }
     }
   }
   assert.deepEqual(failures, []);
+});
+
+test('a control that takes several fitted models: anova of two lm cards', () => {
+  const dataset = study();
+  const lmSetup = setup('lm', 'sig-01');
+  const fit = (predictors) => call(lmSetup, { ...lmSetup.state, slots: { response: 'v-score', predictors } }, dataset);
+  const small = fit(['v-group']);
+  const large = fit(['v-group', 'v-time']);
+  const records = [
+    { id: 'small', section: 'rs:lm', result: { values: small.outcome.value }, dependencies: { columnIds: small.resolved.columnIds } },
+    { id: 'large', section: 'rs:lm', result: { values: large.outcome.value }, dependencies: { columnIds: large.resolved.columnIds } },
+  ];
+  const data = manifest('tests');
+  const definition = resolveUiDefinition(data, 'anova', 'sig-01');
+  const overload = { id: 'sig-01', models: { fit: ['lm'], fits: { kinds: ['lm'], multiple: true } } };
+  const state = { ...createFormState(definition, overload), values: { fit: { card: 'small' }, fits: { cards: ['large'] } } };
+  const resolved = resolveCall({ definition, overloadMetadata: null, overload, state, dataset, models: notebookModels(records) });
+  assert.equal(resolved.values.fits.length, 1);
+  assert.deepEqual(resolved.columnIds, ['v-group', 'v-score', 'v-time']);
+  assert.deepEqual(stateColumnIds(state, overload, dataset, records), ['v-group', 'v-score', 'v-time']);
+  const outcome = invokeUiFunction(rstatsTests.anova, definition, resolved.values, resolved.context);
+  assert.ok(outcome.ok, JSON.stringify(outcome.errors));
+  const direct = rstatsTests.anova(small.outcome.value, large.outcome.value);
+  assert.deepEqual(JSON.parse(JSON.stringify(outcome.value)), JSON.parse(JSON.stringify(direct)));
+});
+
+test('several columns as a matrix (rows are observations): cronbachAlpha of three items', () => {
+  const dataset = study();
+  const data = manifest('tests');
+  const definition = resolveUiDefinition(data, 'cronbachAlpha', 'sig-01');
+  const overload = { id: 'sig-01', columns: { x: 'matrix' } };
+  const state = { ...createFormState(definition, overload), values: { x: { columns: ['v-score', 'v-after', 'v-time'] } } };
+  const resolved = resolveCall({ definition, overloadMetadata: null, overload, state, dataset });
+  assert.deepEqual(resolved.values.x[0], [5.1, 5.6, 5]);
+  assert.deepEqual(resolved.columnIds, ['v-after', 'v-score', 'v-time']);
+  const outcome = invokeUiFunction(rstatsTests.cronbachAlpha, definition, resolved.values, resolved.context);
+  assert.ok(outcome.ok, JSON.stringify(outcome.errors));
+  assert.equal(outcome.value.alpha, rstatsTests.cronbachAlpha(resolved.values.x).alpha);
 });

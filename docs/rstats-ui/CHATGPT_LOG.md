@@ -100,3 +100,12 @@
 - 条件: 1 (Q1 が 5 件)
 - 詳しく: 既存の add1、anova、coefci、coeftest の 4 件に drop1 が加わり、必須の当てはめ結果入力が `union-input` の場合に `models` で指定できるかという Q1 が 5 件になった。決まりの追加が必要なため、これ以上進めない。
 - 再開の位置: tests/dscfAllPairsTest
+
+## Claude の対応 (回 5 の後)
+
+- Q1 への答え: `models` は widget を問わず、当てはめ結果を受ける欄に書ける (Studio は `models` を widget より先に見る)。add1・coefci・coeftest・drop1 はこれで書ける
+- anova の `...fits` のような、複数の当てはめ結果を受ける欄のために `models: { fits: { kinds: ['lm'], multiple: true } }` を足した (Studio で複数のカードを選べる)
+- 列を並べた行列の欄のために `columns` の `'matrix'` を足した。回 4・5 で N1 にした cronbachAlpha (項目の行列)、crr (`cov1` 共変量の行列) などは、これで書ける。前の回の対象外のうち行列が理由のものは、再開のときに見直して書き直す
+- `cohensD.js` の `'Cohen's d'` が構文エラーだった (`'` を含む文字列)。直した。自己点検に足した
+- 決まり (`CHATGPT_BRIEF.md`・`CHATGPT_BULK.md`) を直した。保留の 5 件 (add1、anova、coefci、coeftest、drop1) は書き直してよい
+- 再開の位置は tests/dscfAllPairsTest。その前に、上の保留 5 件と、行列が理由の対象外を見直す

@@ -34,7 +34,10 @@ export function overloadBinding(binding, overloadId) {
   return binding.overloads.find((item) => item.id === overloadId) ?? binding.overloads[0];
 }
 
-/** How a control is filled: 'values' (a column's values), 'name' / 'names' (column names), 'data', 'model', 'levels', 'formula' or 'form'. */
+/**
+ * How a control is filled: 'values' (a column's values), 'matrix' (several columns as rows of values), 'name' / 'names'
+ * (column names), 'data', 'model', 'levels', 'formula' or 'form'.
+ */
 export function controlKind(control, overload) {
   if (overload.formula?.path === control.path) return 'formula';
   if (overload.columns?.[control.path]) return overload.columns[control.path];
@@ -42,6 +45,16 @@ export function controlKind(control, overload) {
   if (control.widget === 'data-frame-picker' || control.widget === 'data-frame-input') return 'data';
   if (control.path === 'options.levels' && overload.levels !== false) return 'levels';
   return 'form';
+}
+
+/**
+ * The fitted models a control accepts: `models: { fit: ['lm', 'glm'] }` (one card) or
+ * `models: { fits: { kinds: ['lm'], multiple: true } }` (any number of cards, for a rest parameter or an array).
+ */
+export function modelSpec(overload, path) {
+  const spec = overload.models?.[path];
+  if (!spec) return null;
+  return Array.isArray(spec) ? { kinds: spec, multiple: false } : { kinds: spec.kinds ?? [], multiple: Boolean(spec.multiple) };
 }
 
 /** A new form state: the documented defaults of the overload's own controls (not the data, columns or fits). */
@@ -164,22 +177,29 @@ export function resolveCall({ definition, overloadMetadata, overload, state, dat
     const stored = state.values?.[control.path];
     if (kind === 'form') {
       if (stored !== undefined) values[control.path] = stored;
-    } else if (kind === 'values' || kind === 'name' || kind === 'names') {
-      const ids = [kind === 'names' ? stored?.columns : stored?.column].flat().filter(Boolean);
+    } else if (['values', 'matrix', 'name', 'names'].includes(kind)) {
+      const ids = [['names', 'matrix'].includes(kind) ? stored?.columns : stored?.column].flat().filter(Boolean);
       if (!ids.length) continue;
       if (ids.some((id) => !variableById.has(id))) { problems.push({ path: control.path, code: 'columnMissing' }); continue; }
       ids.forEach((id) => columnIds.add(id));
-      values[control.path] = kind === 'values' ? columnValues(ids[0]) : kind === 'name' ? names.get(ids[0]) : ids.map((id) => names.get(id));
+      if (kind === 'matrix') {
+        const columns = ids.map(columnValues);
+        values[control.path] = dataset.rows.map((_, row) => columns.map((column) => column[row]));
+      } else {
+        values[control.path] = kind === 'values' ? columnValues(ids[0]) : kind === 'name' ? names.get(ids[0]) : ids.map((id) => names.get(id));
+      }
     } else if (kind === 'data') {
       wholeData = !overload.formula;
       values[control.path] = Object.fromEntries(dataset.variables.map((variable) => [names.get(variable.id), columnValues(variable.id)]));
     } else if (kind === 'model') {
-      const model = models.find((item) => item.id === stored?.card);
-      if (!stored?.card) continue;
-      if (!model) { problems.push({ path: control.path, code: 'modelMissing' }); continue; }
-      values[control.path] = model.value;
-      fitClass = model.fitClass;
-      (model.columnIds ?? []).forEach((id) => columnIds.add(id));
+      const multiple = modelSpec(overload, control.path).multiple;
+      const ids = multiple ? stored?.cards ?? [] : [stored?.card].filter(Boolean);
+      if (!ids.length) continue;
+      const chosen = ids.map((id) => models.find((item) => item.id === id));
+      if (chosen.some((model) => !model)) { problems.push({ path: control.path, code: 'modelMissing' }); continue; }
+      values[control.path] = multiple ? chosen.map((model) => model.value) : chosen[0].value;
+      fitClass ??= chosen[0].fitClass;
+      chosen.forEach((model) => (model.columnIds ?? []).forEach((id) => columnIds.add(id)));
     } else if (kind === 'formula') {
       const formula = stateFormula(state, overload, names);
       if (!formula) continue;
@@ -203,7 +223,9 @@ export function stateColumnIds(state, overload, dataset, records = []) {
   const ids = new Set();
   for (const value of Object.values(state?.values ?? {})) {
     [value?.column, value?.columns].flat().filter(Boolean).forEach((id) => ids.add(id));
-    if (value?.card) (records.find((record) => record.id === value.card)?.dependencies?.columnIds ?? []).forEach((id) => ids.add(id));
+    for (const card of [value?.card, value?.cards].flat().filter(Boolean)) {
+      (records.find((record) => record.id === card)?.dependencies?.columnIds ?? []).forEach((id) => ids.add(id));
+    }
   }
   if (overload?.formula) {
     if (typeof state.formula === 'string') formulaColumnIds(state.formula, formulaNames(dataset.variables)).forEach((id) => ids.add(id));

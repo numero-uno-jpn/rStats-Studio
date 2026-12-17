@@ -79,7 +79,8 @@ export default {
     },
   },
   columns: { x: 'values', 'options.weights': 'values', specs: 'names' },
-  models: { object: ['lm', 'glm'] },              // model-result-picker の欄と、受け取れる当てはめ結果の関数名
+  models: { object: ['lm', 'glm'] },              // 当てはめ結果を受ける欄と、受け取れる当てはめ結果の関数名
+  // 複数の当てはめ結果を受ける欄 (`...fits` のような残りの引数や配列): models: { fits: { kinds: ['lm'], multiple: true } }
   hidden: ['options.contrasts'],                  // Studio で出さない欄
 }
 ```
@@ -90,7 +91,8 @@ export default {
   - `'values'`: 列の値の配列を渡す (`numeric-vector-input`、`array-input` で、データの 1 列に当たる欄。重み・ID・群など)
   - `'name'`: 列の名前 1 つ (文字列) を渡す
   - `'names'`: 列の名前の配列を渡す (emmeans の `specs` のような「変数の名前」の欄)
-- **`models`**: `widget` が `model-result-picker` の欄に書く。受け取れる関数名は、その欄の `help` と関数の `description` から拾う
+  - `'matrix'`: 複数の列を選び、行ごとの数の配列 (行が観測、列が変数) を渡す (`readonly (readonly number[])[]` の欄。項目の行列、共変量の行列など)
+- **`models`**: 当てはめ結果 (rStats.js の別の関数の結果) を受ける欄に書く。widget は問わない (`model-result-picker` のほか、`union-input`・`array-input` などでも、`help` や `signature` から当てはめ結果を受けるとわかる欄)。受け取れる関数名は、その欄の `help` と関数の `description` から拾う。複数を受ける欄は `{ kinds: [...], multiple: true }`
 - **`data-frame-picker`・`data-frame-input`** の欄は書かない (Studio が「今のデータ」を自動で渡す)
 - **`options.levels`** は書かない (Studio がカテゴリの順とイベントの値を自動で渡す)
 - **`hidden`**: `record-input`・`union-input` で中身が関数・行列・入れ子の object になる欄、Studio の列やデータと関係がない内部の欄。迷ったら隠さない

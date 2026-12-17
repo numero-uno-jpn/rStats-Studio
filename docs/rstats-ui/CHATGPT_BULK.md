@@ -26,7 +26,8 @@
 | 変数の名前を受ける欄 (`specs`、`by`、`vars` など、文字列や文字列の配列) | `'name'` (1 つ) か `'names'` (複数) |
 | 式 (`text-input` や `formula-input` の `formula`) | `formula` の枠 (`columnRoles` の役割) |
 | `data-frame-picker`、`data-frame-input` | 書かない (今のデータが入る) |
-| `model-result-picker` | `models` に受け取れる関数名を書く。当てはめ結果を返す関数 (`lm`、`glm`、`coxph`、`lmer`、`arima` など) には `fits: true` |
+| 当てはめ結果を受ける欄 (`model-result-picker` のほか、`help`・`signature` から当てはめ結果を受けるとわかる `union-input`・`array-input` など) | `models` に受け取れる関数名を書く。複数を受ける欄 (`...fits` などの残りの引数、配列) は `{ kinds: [...], multiple: true }`。当てはめ結果を返す関数 (`lm`、`glm`、`coxph`、`lmer`、`arima` など) には `fits: true` |
+| データの列を並べた行列の欄 (`readonly (readonly number[])[]`。行が観測、列が変数: 項目の行列、共変量の行列など) | `columns` で `'matrix'` (利用者が複数の列を選ぶ) |
 | `options.levels` | 書かない (Studio が自動で渡す) |
 | **必須**の欄の widget が `matrix-picker`、`vector-or-matrix-picker`、`data-vector-or-matrix-input`、`numeric-vector-or-matrix-input`、`contingency-table-input`、`number-or-count-pair-input`、`numeric-vector-or-cdf-input`、`numeric-vector-or-options-input`、`select-or-object`、`select-or-number-input`、関数や object を受ける `record-input` | その overload は見せない。**ほかに見せられる overload がなければ、その関数は「対象外」** (記録の理由 N2) |
 | **任意**の欄で上の widget | `hidden` に入れる |
@@ -117,6 +118,7 @@
 - 式の `template` の `{枠}` と `slots` の名前が 1 対 1
 - `title`・`terms` に `en` と `ja` がある。overload が 2 つ以上なら、それぞれに `label` の `en` と `ja`
 - `index.js` の import は 1 行に 1 文、配列にも足した、アルファベット順。`\n` という文字が入っていない
+- 文字列の中に `'` があるときは `"..."` で囲んでいる (`"Cohen's d"`。`'Cohen's d'` は構文エラーになる)
 - 統計の計算・整形・テストを書いていない。決まりの「触ってよいファイル」以外を変えていない
 
 ## 7. 報告 (会話の最後に)

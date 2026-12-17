@@ -3179,3 +3179,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - `docs/rstats-ui/CHATGPT_BULK.md`: 進める順 (tests から distributions まで)、1 コミット 20 関数まで、欄ごとの扱いの表 (アダプターのない widget が必須なら「対象外」)、状態の値 (`済`・`対象外`・`保留`)、記録の形、止まる条件 (同じ記号の保留 5 件など)、再開のしかた、自己点検、報告
 - `docs/rstats-ui/CHATGPT_LOG.md`: 記録 (先頭に全体の状況の表、回ごとに追記)。回 1・2 を Claude が書いた
 - 分布の関数は列を使わない計算の画面にし、分類は仮に「データの記述」(127 関数。分類を分けるかは後で決める)
+
+## 2026-12-17 — ChatGPT の一括作業: 回 3〜5 と Q1 への対応
+
+- ChatGPT は tests の先頭から 3 コミット分 (済 46・対象外 8・保留 5 前後) を書き、Q1 (当てはめ結果を受ける欄が `model-result-picker` でない) が 5 件で止まった
+- 対応: `models` は widget を問わないと決まりに明記 (仕組みはもとから widget より先に見ていた)。複数の当てはめ結果を受ける欄 (`anova` の `...fits`) のために `models: { fits: { kinds, multiple: true } }` を足した。列を並べた行列の欄 (cronbachAlpha の項目、crr の共変量) のために `columns` の `'matrix'` を足した。どちらも単体テストで直接の呼び出しと比べた
+- ChatGPT の `cohensD.js` に構文エラー (`'Cohen's d'`) → 直し、自己点検に足した
+- 全バインディングを呼ぶ単体テストを直した (引数の名前で列を選ぶ、人が数を打つ欄だけが足りない場合は失敗にしない)。単体 419/419、生成フォームの E2E 3 件
