@@ -682,7 +682,7 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `smoothRoc` | 1 | 0 | model-result-picker | 済 |
 | `ssizeCT` | 2 | 0 | record-input | 済 |
 | `ssizeEpi` | 2 | 0 | record-input | 済 |
-| `ssizeEpiInt` | 1 | 0 |  | 済 |
+| `ssizeEpiInt` | 1 | 0 |  | 対象外 |
 | `ssizePaired2x2` | 1 | 0 |  | 済 |
 | `ssizeStratify` | 1 | 3 |  | 済 |
 | `step` | 1 | 0 | data-frame-picker | 済 |
@@ -704,8 +704,8 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `timeROCAucDiff` | 1 | 0 |  | 済 |
 | `timeROCCompare` | 1 | 0 |  | 済 |
 | `timeROCConfint` | 1 | 0 |  | 済 |
-| `tmerge` | 1 | 0 | data-frame-picker, record-input | 済 |
-| `tmergeCounts` | 1 | 0 | data-frame-picker | 済 |
+| `tmerge` | 1 | 0 | data-frame-picker, record-input | 対象外 |
+| `tmergeCounts` | 1 | 0 | data-frame-picker | 対象外 |
 | `tost` | 1 | 2 |  | 済 |
 | `trimfill` | 1 | 0 | model-result-picker | 済 |
 | `tsumTOST` | 1 | 0 |  | 対象外 |

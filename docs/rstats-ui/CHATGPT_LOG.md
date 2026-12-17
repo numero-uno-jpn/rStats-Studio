@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 710 | 69 | 0 | 0 | emmeans/emmeans | 次: 次のレビュー対応 (#45) |
+| 707 | 72 | 0 | 0 | tests/mcnemarTest | 次: 次のレビュー対応 (完了確認) |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -946,3 +946,27 @@
   - #64 — aovSummary はすでに前回の #16 で fits: true を追加済み。
 - テストは実行していない。
 - 次: #47 (tests/propTest 以降)
+
+
+## 回 59 — レビューの対応 (#47..#63)
+
+- コミット: fix: apply rstats-ui binding review fixes #47..#63
+- 変更したバインディング (16): tests/propTest, quadeTest, roc, rocTest, scheffePostHoc, rmaMv, survfitCoxph, friedmanTest, frdAllPairsConoverTest, frdAllPairsNemenyiTest, frdManyOneNemenyiTest, mcnemarTest, timeseries/whiteTest; tests/tmerge, tmergeCounts, ssizeEpiInt (削除)
+- 状態変更 (3): tmerge、tmergeCounts、ssizeEpiInt (済 → 対象外、N2)
+- 対応内容:
+  - #47 — propTest に同じ sig-01 の度数表 variant を追加。
+  - #48 — quadeTest に sig-01 の blocks×treatments matrix variant を追加。
+  - #49 — roc に response/predictor の値を直接渡す sig-01 を追加。
+  - #50 — rocTest に response と 2 つの predictor を values で渡す sig-02 を追加。
+  - #52 — scheffePostHoc の options.contrasts を表示。
+  - #53 — rmaMv に V を values とする variances variant を追加。
+  - #55 — rma、rmaGlmm、rmaMv の mods は既存の matrix 指定を維持。
+  - #56 — survfitCoxph の options.newdata を両 overload とも data に変更。
+  - #57–58 — tmerge は第 2 データフレーム入力、tmergeCounts は前回 tmerge の属性付き結果入力が必要なため対象外。
+  - #59 — whiteTest の日本語 title を修正。
+  - #61 — Friedman / Conover / Nemenyi 系 4 関数に sig-01 の matrix variant を追加。Conover の pAdjustMethod は文字列入力可能なため表示を維持。
+  - #62 — mcnemarTest に同じ sig-01 の度数表 variant を追加。
+  - #63 — ssizeEpiInt は必須 covariates がネストした object 仕様のため対象外。
+- 表と異なる点: なし。
+- テストは実行していない。
+- 次: 完了確認 (レビュー表の全項目と状態・index・記録の整合)

@@ -3,7 +3,7 @@ export default {
   fn: 'whiteTest',
   area: 'timeseries',
   category: 'time-series',
-  title: { en: 'White test for neglected nonlinearity', ja: '非考慮非線形性の White 検定' },
+  title: { en: 'White test for neglected nonlinearity', ja: '無視された非線形性の White 検定' },
   terms: {
     en: ['White test', 'neural network test', 'nonlinearity', 'time series', 'autoregressive lags'],
     ja: ['White検定', 'ニューラルネットワーク検定', '非線形性', '時系列', '自己回帰ラグ'],

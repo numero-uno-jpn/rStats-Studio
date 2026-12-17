@@ -6,5 +6,8 @@ export default {
   title: { en: "Receiver operating characteristic curve", ja: "受信者動作特性 (ROC) 曲線" },
   terms: { en: ["ROC curve", "AUC", "sensitivity", "specificity", "binary classification"], ja: ["ROC曲線", "AUC", "感度", "特異度", "二値分類"] },
   fits: true,
-  overloads: [{ id: 'sig-02', formula: { path: 'formula', template: '{response} ~ {predictor}', slots: { response: { role: 'response', label: { en: 'Outcome', ja: '結果の列' } }, predictor: { role: 'predictor', label: { en: 'Predictor', ja: '予測スコアの列' } } } } }],
+  overloads: [
+    { id: 'sig-01', label: { en: 'Response and predictor values', ja: '応答と予測値' }, columns: { response: 'values', predictor: 'values' } },
+    { id: 'sig-02', label: { en: 'Formula', ja: '式' }, formula: { path: 'formula', template: '{response} ~ {predictor}', slots: { response: { role: 'response', label: { en: 'Outcome', ja: '結果の列' } }, predictor: { role: 'predictor', label: { en: 'Predictor', ja: '予測スコアの列' } } } } },
+  ],
 };
