@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 703 | 76 | 0 | 0 | descriptive/sd | 完了 |
+| 702 | 77 | 0 | 0 | descriptive/sd | 完了 |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -831,3 +831,14 @@
 - 保留 (0)
 - 判断: 標本標準偏差。x は数値標本なので列の値を受け、options.naRm は通常のチェックボックスとして表示。
 - 次: 完了 (FUNCTIONS.md の未処理行なし)
+
+
+## 回 53 — 進捗表の整合修正 (shewhartRules)
+
+- コミット: docs: reconcile shewhartRules excluded status
+- 済 (0)
+- 対象外 (1):
+  - shewhartRules — N2: 必須の `limits` が object-editor。ほかに見せられる overload がない。
+- 保留 (0)
+- 判断: 回23の記録とメタデータに合わせ、FUNCTIONS.md のアダプター欄を `object-editor`、状態欄を `対象外` に修正。バインディングは作らず、index.js にも追加しない。
+- 次: 完了

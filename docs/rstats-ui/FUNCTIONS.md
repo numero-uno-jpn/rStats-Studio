@@ -88,7 +88,7 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `rank` | 1 | 1 |  | 済 |
 | `scale` | 1 | 0 |  | 済 |
 | `sd` | 1 | 1 |  | 済 |
-| `shewhartRules` | 1 | 1 | 対象外 | 済 |
+| `shewhartRules` | 1 | 1 | object-editor | 対象外 |
 | `skewness` | 1 | 1 |  | 済 |
 | `split` | 3 | 0 | data-frame-picker, record-input | 済 |
 | `subset` | 1 | 1 | data-frame-picker | 済 |
