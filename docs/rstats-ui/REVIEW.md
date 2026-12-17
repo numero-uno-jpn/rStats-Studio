@@ -6,7 +6,7 @@
 
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
-| tests (前半 Anova〜propTest を確認、後半も確認済み) | 4 / 21 / 0 | tests/propTest.js |
+| tests (前半 Anova〜propTest を確認、後半も確認済み) | 4 / 25 / 0 | tests/propTest.js |
 | descriptive (全 72 関数確認) | 1 / 2 / 0 | descriptive/xtabs.js |
 | regression (全 91 関数確認) | 4 / 2 / 0 | regression/worstErrors.js |
 | mixed (全 23 関数確認) | 0 / 1 / 0 | mixed/clmm.js |
@@ -14,7 +14,7 @@
 | timeseries (全 101 関数確認) | 0 / 0 / 0 | timeseries/whiteTest.js |
 | smoothing (全 25 binding・対象外 1 件を確認) | 0 / 2 / 0 | smoothing/tukeySmooth.js |
 | causal (全 13 関数確認) | 0 / 1 / 0 | causal/weightSummary.js |
-| emmeans (全 12 関数・11 binding を確認) | 1 / 2 / 0 | emmeans/regrid.js |
+| emmeans (全 12 関数・11 binding を確認) | 0 / 3 / 0 | emmeans/regrid.js |
 | distributions (全 127 関数・125 binding と対象外 2 件を確認) | 0 / 2 / 0 | distributions/setWarningHandler.js |
 
 ## 指摘
@@ -77,7 +77,7 @@
 | 41 | emmeans/emmeans.js | 中 | モデル | `emmeans-1.json` の sig-01/sig-02/sig-03 の `object` は「fitted model、`emmprep` の結果、または grid (`refGrid`・以前の結果)」を受ける。binding の `models.object` は `lm`・`aov`・`glm`・`manova`・`lmer`・`glmer`・`clm`・`clmm`・`polr`・`coxph`・`coxme` のみで、`emmprep`、`refGrid`、既存の `emmeans` / `emtrends` / `contrast` / `pairs` / `regrid` の結果が候補にない。したがって、メタ解析の `emmprep` 経由やグリッドから別の marginal means を計算する連鎖利用ができない。 | `models.object` に `emmprep`、`refGrid`、`emmeans`、`emtrends`、`contrast`、`pairs`、`regrid` を追加する。 |
 
 
-| 44 | emmeans/emmprep.js, emmeans/refGrid.js, emmeans/emmeans.js, emmeans/emtrends.js, emmeans/contrast.js, emmeans/pairs.js, emmeans/regrid.js | 高 | モデル | これらの結果オブジェクトは他の emmeans 関数の `models` に実際に列挙されている (refGrid/emtrends/jointTests が emmprep、contrast/pairs/regrid が refGrid・emmeans・emtrends 等を受ける)。しかし各 binding に `fits: true` がない。CHATGPT_BRIEF の「他の関数の models に名前が出てくるのに fits がない関数を探す」という基準に該当し、モデル選択 UI で結果を後続関数へ渡せない可能性が高い。 | 7 関数に `fits: true` を付け、model-result-picker で中間結果を選択できるようにする。 |
+| 44 | emmeans/emmprep.js, emmeans/refGrid.js, emmeans/emmeans.js, emmeans/emtrends.js, emmeans/contrast.js, emmeans/pairs.js, emmeans/regrid.js | 中 | モデル | これらの結果オブジェクトは他の emmeans 関数の `models` に実際に列挙されている (refGrid/emtrends/jointTests が emmprep、contrast/pairs/regrid が refGrid・emmeans・emtrends 等を受ける)。しかし各 binding に `fits: true` がない。CHATGPT_BRIEF の「他の関数の models に名前が出てくるのに fits がない関数を探す」という基準に該当し、モデル選択 UI で結果を後続関数へ渡せない可能性が高い。 | 7 関数に `fits: true` を付け、model-result-picker で中間結果を選択できるようにする。 |
 
 | 41 | tests/powerEpiInt.js | 中 | widget | `tests-3.json` の sig-01 は必須 `covariates` が複数の nested object 形状を取る `union-input`。現行フォームは JSON テキストとして入力できるが、CHATGPT_BULK の required union-input object の除外条件に該当し、統計研究者向けの列・数値入力フォームとしては構造化 covariates を手で JSON 化させる設計になる。 | この binding は対象外に戻すか、専用の構造化入力 UI が実装されるまで表示しない。 |
 | 42 | tests/powerFree1wayTest.js | 中 | hidden | `tests-3.json` の optional `options.prob` は、単一ブロックの確率 vector またはブロック別の nested probability matrix を受ける `union-input`。後者は matrix/nested array であり、optional union-input の hidden 規則に該当するが、binding は表示したままにしている。 | `hidden: ['options.prob']` を追加する。 |
@@ -240,6 +240,7 @@
 - tests は前半 binding を `Anova` から `onewayTest` まで確認し、後半の `stuartMaxwellTest` から `zTest` も既確認。`pAdjust` から `propTest` まで確認済み。次は `rma` 以降 `stuartMaxwellTest` の直前までを確認する。`crr` の cov2/tf の条件付き不整合 (#19)、coxph の strata slot (#20)、coxphResiduals の collapse 列 (#21)、free1way の数値オプション (#22)、Dunn の callback 調整関数の hidden 漏れ (#23)、評価時点の列マッピング (#27)、G 検定の表形式 overload 欠落 (#28) を記録。CHECKS・対象外の最終再点検は未完了。
 - smoothing は metadata 26 関数のうち binding 25 件をすべて確認し、nknotsSmspl の対象外理由も確認。ksmooth の評価点列と splineDesign のノット列のマッピング誤り (#38・#39) を記録。
 - emmeans は手本を含む 12 関数の binding を確認。emmConfint / emmSummary / emmTest / regrid の grid 行別 sigma を元データ列から渡す不整合 (#40)、emmeans が emmprep と既存 grid の model 候補を欠く問題 (#41) を記録。
+- 追加で emmeans 系の結果生成関数 7 件に `fits: true` がなく、後続関数の model-result-picker から選択できない問題 (#44) を確認。各関数自体の実行ではなく連鎖利用の欠落なので severity は中とした。
 - 次は tests の 270 binding と metadata の全 overload を突き合わせ、列・overload・models・hidden を再点検する。その後 CHECKS 62 件と対象外 77 件の残件を再確認する。
 - 全分野の 1〜6 完了後に限り、7 の名称・検索語・分類を確認する。
 - テストは実行しない。変更対象は引き続きこの REVIEW.md のみ。
