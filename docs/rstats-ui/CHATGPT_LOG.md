@@ -404,3 +404,19 @@
   - processCapability、ocCurves — qcc の当てはめ結果を models で指定。
   - quantile — 1確率/複数確率の2 overload を採用。
 - 次: descriptive/skewness
+
+
+## 回 24 — descriptive (skewness..xtabs)
+
+- コミット: feat: generated bindings descriptive skewness..xtabs
+- 済 (11): skewness, split, subset, sum, table, tabulate, toRows, unique, variance, weightedMean, xtabs
+- 対象外 (1):
+  - tapply — N2: 必須の fun が object-editor。
+- 保留 (0)
+- 迷った判断:
+  - split — data-frame-picker で現在データを受け、グループ列を values で指定する3戻り型の overload を採用。
+  - subset — data-frame-picker と行選択マスク列を指定。
+  - tabulate — nbins の直接指定形式と options 形式の両方を採用。
+  - toRows — data-frame-picker で現在のデータを受ける。
+  - xtabs — 行数を数える式形式 (~ dimensions) を採用し、任意の重み列も指定。
+- 次: regression/alias

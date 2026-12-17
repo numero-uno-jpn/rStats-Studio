@@ -89,18 +89,18 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `scale` | 1 | 0 |  | 済 |
 | `sd` | 1 | 1 |  |  |
 | `shewhartRules` | 1 | 1 | 対象外 | 済 |
-| `skewness` | 1 | 1 |  |  |
-| `split` | 3 | 0 | data-frame-picker, record-input |  |
-| `subset` | 1 | 1 | data-frame-picker |  |
-| `sum` | 1 | 1 |  |  |
-| `table` | 1 | 1 |  |  |
-| `tabulate` | 2 | 2 |  |  |
-| `tapply` | 1 | 0 | record-input |  |
-| `toRows` | 1 | 0 | data-frame-picker |  |
-| `unique` | 1 | 1 |  |  |
-| `variance` | 1 | 1 |  |  |
-| `weightedMean` | 1 | 2 |  |  |
-| `xtabs` | 1 | 0 | data-frame-picker, record-input |  |
+| `skewness` | 1 | 1 |  | 済 |
+| `split` | 3 | 0 | data-frame-picker, record-input | 済 |
+| `subset` | 1 | 1 | data-frame-picker | 済 |
+| `sum` | 1 | 1 |  | 済 |
+| `table` | 1 | 1 |  | 済 |
+| `tabulate` | 2 | 2 |  | 済 |
+| `tapply` | 1 | 0 | record-input | 対象外 |
+| `toRows` | 1 | 0 | data-frame-picker | 済 |
+| `unique` | 1 | 1 |  | 済 |
+| `variance` | 1 | 1 |  | 済 |
+| `weightedMean` | 1 | 2 |  | 済 |
+| `xtabs` | 1 | 0 | data-frame-picker, record-input | 済 |
 
 ## distributions (127)
 
