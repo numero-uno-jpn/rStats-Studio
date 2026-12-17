@@ -7,13 +7,13 @@
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
 | tests (CHECKS・対象外候補を確認) | 0 / 3 / 0 | tests/stuartMaxwellTest.js |
-| descriptive (CHECKS・対象外候補を確認) | 1 / 2 / 0 | descriptive/subset.js |
+| descriptive (全 72 関数確認) | 1 / 2 / 0 | descriptive/xtabs.js |
 | regression (CHECKS・model consumer を確認) | 4 / 2 / 0 | regression/glmnetPredict.js |
-| mixed (CHECKS 対象を確認) | 0 / 0 / 0 | mixed/glmer.js |
-| multivariate (対象関数と CHECKS を確認) | 0 / 3 / 0 | multivariate/lda.js |
+| mixed (全 23 関数確認) | 0 / 0 / 0 | mixed/simulateLmer.js |
+| multivariate (全 30 関数確認) | 0 / 3 / 0 | multivariate/silhouette.js |
 | timeseries (CHECKS 対象を確認) | 0 / 0 / 0 | timeseries/holtWinters.js |
 | smoothing (CHECKS 対象を確認) | 0 / 0 / 0 | smoothing/periodicSpline.js |
-| causal (全 13 関数を確認) | 0 / 1 / 0 | causal/weightSummary.js |
+| causal (全 13 関数確認) | 0 / 1 / 0 | causal/weightSummary.js |
 | emmeans | 手本のみ確認 | emmeans/emmeans.js |
 | distributions | 未確認 | — |
 
@@ -188,11 +188,11 @@
 ## 次回の再開位置
 
 - CHECKS の 62 件は分類済み。今回 `paretoChart` と `nls` をバインディングの誤りに修正した。残りの分類も根拠を再確認する。
-- tests の全バインディングの残りを FUNCTION 表の順に確認し、列・式・models・hidden・overload を照合する。
+- tests の残りのバインディングを FUNCTION 表の順に確認し、列・式・models・hidden・overload を照合する。
 - regression の残りを確認し、glmnet/glmnetPredict の options と overload 欠落を重点確認する。
 - causal は全 13 関数を確認済み。moderatedMediation の列名マッピング指摘を記録した。
 - multivariate の models/hidden の指摘を追加確認する。
-- 続いて descriptive、regression、mixed、multivariate、timeseries、smoothing、causal、emmeans、distributions の順に 1〜6 を完了する。
+- descriptive (61 binding + 11 除外)、mixed (20 binding + 3 除外)、multivariate (18 binding + 12 除外)、causal (13 binding) は全件確認済み。
 - 対象外 77 件のうち 9 件を戻す候補として特定。残る 68 件の理由を再確認し、N3 の metaSubgroup と cor/cov の widget 制約が最新 metadata と一致するか確認する。
 - 全分野の 1〜6 完了後に限り、7 の名称・検索語・分類を確認する。
 - テストは実行しない。変更対象は引き続きこの REVIEW.md のみ。
