@@ -14,7 +14,7 @@
 | timeseries (全 101 関数確認) | 0 / 0 / 0 | timeseries/whiteTest.js |
 | smoothing (全 25 binding・対象外 1 件を確認) | 0 / 2 / 0 | smoothing/tukeySmooth.js |
 | causal (全 13 関数確認) | 0 / 1 / 0 | causal/weightSummary.js |
-| emmeans (全 12 関数・11 binding を確認) | 0 / 2 / 0 | emmeans/regrid.js |
+| emmeans (全 12 関数・11 binding を確認) | 1 / 2 / 0 | emmeans/regrid.js |
 | distributions (全 127 関数・125 binding と対象外 2 件を確認) | 0 / 2 / 0 | distributions/setWarningHandler.js |
 
 ## 指摘
@@ -77,7 +77,7 @@
 | 41 | emmeans/emmeans.js | 中 | モデル | `emmeans-1.json` の sig-01/sig-02/sig-03 の `object` は「fitted model、`emmprep` の結果、または grid (`refGrid`・以前の結果)」を受ける。binding の `models.object` は `lm`・`aov`・`glm`・`manova`・`lmer`・`glmer`・`clm`・`clmm`・`polr`・`coxph`・`coxme` のみで、`emmprep`、`refGrid`、既存の `emmeans` / `emtrends` / `contrast` / `pairs` / `regrid` の結果が候補にない。したがって、メタ解析の `emmprep` 経由やグリッドから別の marginal means を計算する連鎖利用ができない。 | `models.object` に `emmprep`、`refGrid`、`emmeans`、`emtrends`、`contrast`、`pairs`、`regrid` を追加する。 |
 
 
-| 42 | emmeans/emmprep.js, emmeans/refGrid.js, emmeans/emmeans.js, emmeans/emtrends.js, emmeans/contrast.js, emmeans/pairs.js, emmeans/regrid.js | 高 | モデル | これらの結果オブジェクトは他の emmeans 関数の `models` に実際に列挙されている (refGrid/emtrends/jointTests が emmprep、contrast/pairs/regrid が refGrid・emmeans・emtrends 等を受ける)。しかし各 binding に `fits: true` がない。CHATGPT_BRIEF の「他の関数の models に名前が出てくるのに fits がない関数を探す」という基準に該当し、モデル選択 UI で結果を後続関数へ渡せない可能性が高い。 | 7 関数に `fits: true` を付け、model-result-picker で中間結果を選択できるようにする。 |
+| 44 | emmeans/emmprep.js, emmeans/refGrid.js, emmeans/emmeans.js, emmeans/emtrends.js, emmeans/contrast.js, emmeans/pairs.js, emmeans/regrid.js | 高 | モデル | これらの結果オブジェクトは他の emmeans 関数の `models` に実際に列挙されている (refGrid/emtrends/jointTests が emmprep、contrast/pairs/regrid が refGrid・emmeans・emtrends 等を受ける)。しかし各 binding に `fits: true` がない。CHATGPT_BRIEF の「他の関数の models に名前が出てくるのに fits がない関数を探す」という基準に該当し、モデル選択 UI で結果を後続関数へ渡せない可能性が高い。 | 7 関数に `fits: true` を付け、model-result-picker で中間結果を選択できるようにする。 |
 
 | 41 | tests/powerEpiInt.js | 中 | widget | `tests-3.json` の sig-01 は必須 `covariates` が複数の nested object 形状を取る `union-input`。現行フォームは JSON テキストとして入力できるが、CHATGPT_BULK の required union-input object の除外条件に該当し、統計研究者向けの列・数値入力フォームとしては構造化 covariates を手で JSON 化させる設計になる。 | この binding は対象外に戻すか、専用の構造化入力 UI が実装されるまで表示しない。 |
 | 42 | tests/powerFree1wayTest.js | 中 | hidden | `tests-3.json` の optional `options.prob` は、単一ブロックの確率 vector またはブロック別の nested probability matrix を受ける `union-input`。後者は matrix/nested array であり、optional union-input の hidden 規則に該当するが、binding は表示したままにしている。 | `hidden: ['options.prob']` を追加する。 |
