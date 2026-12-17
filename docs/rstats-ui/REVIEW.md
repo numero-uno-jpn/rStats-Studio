@@ -6,7 +6,7 @@
 
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
-| tests (前半 Anova〜propTest を確認、後半も確認済み) | 4 / 25 / 0 | tests/propTest.js |
+| tests (前半 Anova〜rfree1way を確認、後半も確認済み) | 4 / 27 / 0 | tests/rfree1way.js |
 | descriptive (全 72 関数確認) | 1 / 2 / 0 | descriptive/xtabs.js |
 | regression (全 91 関数確認) | 4 / 2 / 0 | regression/worstErrors.js |
 | mixed (全 23 関数確認) | 0 / 1 / 0 | mixed/clmm.js |
@@ -80,8 +80,11 @@
 | 44 | emmeans/emmprep.js, emmeans/refGrid.js, emmeans/emmeans.js, emmeans/emtrends.js, emmeans/contrast.js, emmeans/pairs.js, emmeans/regrid.js | 中 | モデル | これらの結果オブジェクトは他の emmeans 関数の `models` に実際に列挙されている (refGrid/emtrends/jointTests が emmprep、contrast/pairs/regrid が refGrid・emmeans・emtrends 等を受ける)。しかし各 binding に `fits: true` がない。CHATGPT_BRIEF の「他の関数の models に名前が出てくるのに fits がない関数を探す」という基準に該当し、モデル選択 UI で結果を後続関数へ渡せない可能性が高い。 | 7 関数に `fits: true` を付け、model-result-picker で中間結果を選択できるようにする。 |
 
 | 41 | tests/powerEpiInt.js | 中 | widget | `tests-3.json` の sig-01 は必須 `covariates` が複数の nested object 形状を取る `union-input`。現行フォームは JSON テキストとして入力できるが、CHATGPT_BULK の required union-input object の除外条件に該当し、統計研究者向けの列・数値入力フォームとしては構造化 covariates を手で JSON 化させる設計になる。 | この binding は対象外に戻すか、専用の構造化入力 UI が実装されるまで表示しない。 |
-| 42 | tests/powerFree1wayTest.js | 中 | hidden | `tests-3.json` の optional `options.prob` は、単一ブロックの確率 vector またはブロック別の nested probability matrix を受ける `union-input`。後者は matrix/nested array であり、optional union-input の hidden 規則に該当するが、binding は表示したままにしている。 | `hidden: ['options.prob']` を追加する。 |
+| 42 | tests/powerFree1wayTest.js, rfree1way.js | 中 | hidden | `tests-3.json` の optional `options.prob` は、単一ブロックの確率 vector またはブロック別の nested probability matrix を受ける `union-input`。後者は matrix/nested array であり、optional union-input の hidden 規則に該当するが、両 binding は表示したままにしている。 | `hidden: ['options.prob']` を追加する。 |
 | 43 | tests/propTest.js | 中 | 形 | `tests-3.json` の propTest sig-01 の `x` は成功数 vector だけでなく、各群の成功/失敗数を並べた度数行列も受ける union-input。binding は `columns.x: 'values'` と `columns.n: 'values'` の vector 経路のみで、行列形式の 2×2 表をデータ列から構成する経路がない。gTest と同様、分割表を使う検定形をフォームから選べない。 | vector 形式と matrix 形式を別の binding overload として提示し、行列形式は `columns.x: 'matrix'`、`n` は省略する。 |
+
+| 45 | tests/propTrendTest.js | 中 | overload | `tests-3.json` の propTrendTest sig-02 は sig-01 と同じ数値 vector x/n を受け、group score を `options.score` に置く代替 overload。options は group、score は numeric-vector-input で、いずれも通常入力として扱えるが、binding は直接引数の sig-01 だけを表示している。 | sig-02 を追加し、`columns.x`・`columns.n`・`columns['options.score']` に `values` を指定する。 |
+| 46 | tests/quadeTest.js | 中 | overload | `tests-3.json` の Quade sig-01 は blocks×treatments の数値行列を受ける `array-input`。行がブロック、列が処置という明確な matrix 形で、`columns.y: 'matrix'` で渡せるが、binding は formula/data-frame-picker の sig-02 だけを表示している。 | sig-01 を追加し、`columns.y: 'matrix'` を指定する。 |
 
 ## CHECKS.md の実行検査 62 件と静的パス検査
 
@@ -237,7 +240,7 @@
 - descriptive (61 binding + 11 除外)、regression (85 binding + 6 除外)、mixed (20 binding + 3 除外)、multivariate (18 binding + 12 除外)、causal (13 binding)、timeseries (74 binding + 27 除外)、smoothing (25 binding + 1 除外)、distributions (125 binding + 2 除外) は全件確認済み。
 - 対象外 77 件のうち 9 件を戻す候補として特定。残る 68 件の理由を再確認し、N3 の metaSubgroup と cor/cov の widget 制約が最新 metadata と一致するか確認する。
 - distributions は `distributions-1.json` の 127 関数を確認。binding 125 件をすべて読み、残る mvrnorm・rWishart は必須 matrix-picker のため CHATGPT_LOG の N2 対象外判断が妥当と確認した。指摘 #25・#26 を追加。
-- tests は前半 binding を `Anova` から `onewayTest` まで確認し、後半の `stuartMaxwellTest` から `zTest` も既確認。`pAdjust` から `propTest` まで確認済み。次は `rma` 以降 `stuartMaxwellTest` の直前までを確認する。`crr` の cov2/tf の条件付き不整合 (#19)、coxph の strata slot (#20)、coxphResiduals の collapse 列 (#21)、free1way の数値オプション (#22)、Dunn の callback 調整関数の hidden 漏れ (#23)、評価時点の列マッピング (#27)、G 検定の表形式 overload 欠落 (#28) を記録。CHECKS・対象外の最終再点検は未完了。
+- tests は前半 binding を `Anova` から `onewayTest` まで確認し、後半の `stuartMaxwellTest` から `zTest` も既確認。`pAdjust` から `rfree1way` まで確認済み。次は `rma` 以降 `stuartMaxwellTest` の直前までを確認する。`crr` の cov2/tf の条件付き不整合 (#19)、coxph の strata slot (#20)、coxphResiduals の collapse 列 (#21)、free1way の数値オプション (#22)、Dunn の callback 調整関数の hidden 漏れ (#23)、評価時点の列マッピング (#27)、G 検定の表形式 overload 欠落 (#28) を記録。CHECKS・対象外の最終再点検は未完了。
 - smoothing は metadata 26 関数のうち binding 25 件をすべて確認し、nknotsSmspl の対象外理由も確認。ksmooth の評価点列と splineDesign のノット列のマッピング誤り (#38・#39) を記録。
 - emmeans は手本を含む 12 関数の binding を確認。emmConfint / emmSummary / emmTest / regrid の grid 行別 sigma を元データ列から渡す不整合 (#40)、emmeans が emmprep と既存 grid の model 候補を欠く問題 (#41) を記録。
 - 追加で emmeans 系の結果生成関数 7 件に `fits: true` がなく、後続関数の model-result-picker から選択できない問題 (#44) を確認。各関数自体の実行ではなく連鎖利用の欠落なので severity は中とした。
