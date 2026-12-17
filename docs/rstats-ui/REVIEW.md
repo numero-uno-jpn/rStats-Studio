@@ -6,7 +6,7 @@
 
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
-| tests (前半・中盤・後半の binding を確認) | 4 / 30 / 0 | tests/stepAIC.js |
+| tests (前半・中盤・後半の binding を確認) | 4 / 34 / 0 | tests/zTest.js |
 | descriptive (全 72 関数確認) | 1 / 2 / 0 | descriptive/xtabs.js |
 | regression (全 91 関数確認) | 4 / 2 / 0 | regression/worstErrors.js |
 | mixed (全 23 関数確認) | 0 / 1 / 0 | mixed/clmm.js |
@@ -49,7 +49,7 @@
 | 24 | mixed/clmm.js | 中 | 列 | `mixed-1.json` の clmm sig-01 の任意欄 `options.weights` は union-input で、help は「Non-negative case weights, or the name of a data column」と説明する。現 binding は式の枠だけを定義し、この欄を列に結び付けていないため、行ごとのケース重みをデータ列から指定できない。glmer/coxme では同種の重み欄を `values` でマッピングしている。 | `columns['options.weights'] = 'values'` を追加する。 |
 | 25 | distributions/distSummary.js | 中 | その他 | `distributions-1.json` の distSummary sig-01 は `params?: Record<string, number | undefined>` を受け、help は選択した分布に応じた名前付き数値パラメータを指定できると説明する。binding は `hidden: ['params']` としており、分布名は選べても平均・分散・中央値・歪度・尖度を求める分布パラメータを変更できない。これは関数・行列・入れ子 object ではない単純な数値 record で、CHATGPT_BRIEF の hidden 条件に該当しない。 | `hidden` から `params` を外し、record-input を表示する。 |
 | 26 | distributions/setWarningHandler.js | 中 | 形 | `distributions-1.json` の `setWarningHandler` sig-01 は必須 `handler: WarningHandler \| null` を受け、help は警告を受け取る関数または `null` を指定すると説明する。binding は overload をそのまま表示するが、現行 `GeneratedForm.vue` は `union-input` を汎用テキスト欄として描き、JSON として `null` は入力できても JavaScript callback/function は入力できない。したがって警告ハンドラーを設定する本来の用途を生成フォームから実行できず、null による解除しかできない。 | callback を設定できる UI がない限り、この overload を分析カタログから外す (または `null` による解除専用として扱うことを明示する)。 |
-| 27 | tests/timepoints.js, tests/timeROC.js, tests/survfitCoxph.js, tests/seSpPPVNPV.js | 中 | 列 | `tests-4.json` で `timepoints.times` は「Evaluation times」、`timeROC.options.times` は「Evaluation times (required; used as given)」、`survfitCoxph.options.times` は「Times at which to read the curves」、`seSpPPVNPV.options.times` は「Evaluation times」と説明される。いずれも解析対象者ごとの観測時間ではなく、曲線を評価・出力する時点を指定する数値パラメータである。それにもかかわらず binding は4関数とも `columns: ... 'values'` としており、データ列から選ばせる。これは CHATGPT_BULK §2 の「人が数を打つ欄 (確率・分位点・パラメータ・回数・閾値など) は何も書かない」に反する。 | 3関数とも `times` の列マッピングを外し、配列入力欄で評価時点を直接指定できるようにする。 |
+| 27 | tests/timepoints.js, tests/timeROC.js, tests/survfitCoxph.js, tests/seSpPPVNPV.js | 中 | 列 | `tests-4.json` で `timepoints.times` は「Evaluation times」、`timeROC.options.times` は「Evaluation times (required; used as given)」、`survfitCoxph.options.times` は「Times at which to read the curves」、`seSpPPVNPV.options.times` は「Evaluation times」と説明される。いずれも解析対象者ごとの観測時間ではなく、曲線を評価・出力する時点を指定する数値パラメータである。それにもかかわらず binding は4関数とも `columns: ... 'values'` としており、データ列から選ばせる。これは CHATGPT_BULK §2 の「人が数を打つ欄 (確率・分位点・パラメータ・回数・閾値など) は何も書かない」に反する。 | 4関数とも `times` の列マッピングを外し、配列入力欄で評価時点を直接指定できるようにする。 |
 
 
 | 28 | tests/gTest.js | 中 | 形 | `tests-2.json` の gTest sig-01 の `x` は度数ベクトルまたは行列形式の分割表を受ける union-input。binding は `columns.x: 'values'` のみで、ベクトルの適合度検定には使えるが、行列の分割表による独立性検定を列データから構成する経路がない。 | ベクトル形式と行列形式を別 overload として提示し、行列形式には `columns.x: 'matrix'` を設定する。 |
@@ -89,6 +89,11 @@
 | 53 | tests/rmaMv.js | 中 | 形 | `tests-4.json` の sig-01 で必須 `V` は study ごとの標本分散 vector、または k×k の標本誤差 covariance matrix を受ける union-input。binding の `columns.V: 'matrix'` は複数列選択から行×列行列を作るため、study ごとの分散 vector を渡す経路が失われる。 | vector 形式を使える別 control / overload を設けるか、単一列を vector として渡せるようにする。 |
 | 54 | tests/step.js, tests/stepAIC.js | 中 | hidden | `tests-4.json` の両 sig-01 の optional `options.scope` は、formula string または `{ lower, upper }` の nested object を受ける union-input。binding はこの欄を表示しているが、CHATGPT_BULK の optional union-input のうち nested object を含むものは hidden にする決まりに該当する。 | 両 binding に `hidden: ['options.scope']` を追加する。 |
 | 55 | tests/rma.js, tests/rmaGlmm.js, tests/rmaMv.js | 中 | 形 | 各 metadata の `options.mods` は formula (with data)・numeric vector・matrix を受ける union-input。binding は3関数とも `columns['maybeOptions.mods']` または `columns['options.mods'] = 'matrix'` を指定し、GeneratedForm では該当欄が matrix の複数列 picker に固定される。formula なら扱えるカテゴリ moderator や交互作用、data を使う式指定ができず、より表現力の高い supported path を失っている。 | formula 形式を優先する別 overload/control を用意し、matrix 形式も必要なら選択可能な別経路として残す。 |
+| 56 | tests/ssizeEpiInt.js | 中 | widget | `tests-4.json` の sig-01 は必須 `covariates: EpiIntCovariates` を受け、help は `{ p, G, rho2 }`、`{ p00, p01, p10, p11 }`、`{ mya, myb, myc, myd }` の nested object 形状を指定する。binding はこの必須 union-input をそのまま表示し、現行フォームでは JSON を手入力する必要があるため、CHATGPT_BULK の required union-input object の除外条件に該当する。 | この overload は対象外に戻すか、構造化入力 UI が用意されるまで表示しない。 |
+| 57 | tests/survfitCoxph.js | 中 | 形 | sig-02 の `options.newdata` は metadata で `data-frame-picker` (formula fit の変数を持つ DataFrame) だが、binding は `columns['options.newdata']: 'matrix'` を指定する。GeneratedForm はこの mapping により DataFrame 全体ではなく列選択から行列を作るため、factor・式変換を含む Cox formula fit の newdata 契約と型が合わない。sig-01 の `newdata` は array-input の共変量プロフィール行列なので matrix mapping が適切だが、sig-02 には適用できない。 | sig-02 の `options.newdata` mapping を外し、data-frame-picker から現在の DataFrame を渡す。sig-01 の matrix mapping は残す。 |
+| 58 | tests/tmerge.js | 中 | widget | `tests-4.json` の必須 `data1` と `data2` はそれぞれ別の DataFrame (base data と time-dependent operation data) を受ける `data-frame-picker`。しかし GeneratedForm の `data-frame-picker` は現在の dataset を自動で渡すだけで、別々の DataFrame を選ぶ UI ではない。両欄に同じ dataset が渡るため、別表を使う通常の tmerge workflow をフォームで構成できない。 | 2 つの DataFrame を個別に選択できる picker がない限り、この overload を対象外にするか、複数データセット入力に対応する。 |
+| 59 | tests/tmergeCounts.js | 中 | モデル | `tests-4.json` の必須 `x` は `tmerge` が返した DataFrame で、tmerge 操作履歴属性を読む。binding は `data-frame-picker` のみで、GeneratedForm では現在の dataset が渡されるため、直前の `tmerge` 結果を model-result-picker 等で選択する経路がない。CHECKS の属性欠如は通常の合成 DataFrame を渡した結果だが、現行 binding のままでは tmerge の出力を続けて集計する想定利用もフォームから指定できない。 | DataFrame の分析結果を選択できる result picker を用意するか、tmerge 結果を current dataset に引き継ぐ明示的な workflow を追加する。 |
+
 
 
 ## CHECKS.md の実行検査 62 件と静的パス検査
@@ -244,7 +249,7 @@
 - descriptive (61 binding + 11 除外)、regression (85 binding + 6 除外)、mixed (20 binding + 3 除外)、multivariate (18 binding + 12 除外)、causal (13 binding)、timeseries (74 binding + 27 除外)、smoothing (25 binding + 1 除外)、distributions (125 binding + 2 除外) は全件確認済み。
 - 対象外 77 件のうち 9 件を戻す候補として特定。残る 68 件の理由を再確認し、N3 の metaSubgroup と cor/cov の widget 制約が最新 metadata と一致するか確認する。
 - distributions は `distributions-1.json` の 127 関数を確認。binding 125 件をすべて読み、残る mvrnorm・rWishart は必須 matrix-picker のため CHATGPT_LOG の N2 対象外判断が妥当と確認した。指摘 #25・#26 を追加。
-- tests は `rma` から `stepAIC` までの中間部分を metadata と照合。`rmaMv` の V vector 経路 (#51)、`ssizeEpiInt` の必須 nested union-input (#52)、step 系の nested scope (#53)、rma 系 moderator formula の matrix picker 固定 (#54) を追加。`propTrendTest`、`quadeTest`、`roc`、`rocTest` の overload 欠落と `rmaMv.options.dist` の hidden 漏れも #45〜#49 に記録済み。次は `stuartMaxwellTest` 以降の既確認部分を metadata と照合し、続けて `Anova` から `propTest` までを再点検する。CHECKS・対象外の最終再点検は未完了。
+- tests の metadata は `rma` から `zTest` までの後半も照合。`survfitCoxph` の fit overload に対する DataFrame/matrix mapping の不一致 (#57)、tmerge の複数 DataFrame picker 不足 (#58)、tmergeCounts の tmerge 結果 DataFrame の受け渡し不足 (#59) を追加。`ssizeEpiInt` の必須 nested union-input (#56) も記録。残る tests は `Anova` から `propTest` までの metadata を再点検する。CHECKS・対象外の最終再点検は未完了。
 - smoothing は metadata 26 関数のうち binding 25 件をすべて確認し、nknotsSmspl の対象外理由も確認。ksmooth の評価点列と splineDesign のノット列のマッピング誤り (#38・#39) を記録。
 - emmeans は手本を含む 12 関数の binding を確認。emmConfint / emmSummary / emmTest / regrid の grid 行別 sigma を元データ列から渡す不整合 (#40)、emmeans が emmprep と既存 grid の model 候補を欠く問題 (#41) を記録。
 - 追加で emmeans 系の結果生成関数 7 件に `fits: true` がなく、後続関数の model-result-picker から選択できない問題 (#44) を確認。各関数自体の実行ではなく連鎖利用の欠落なので severity は中とした。
