@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 702 | 77 | 0 | 0 | descriptive/sd | 完了 |
+| 711 | 68 | 0 | 0 | tests/stuartMaxwellTest | 次: 次のレビュー対応 (#14) |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -852,3 +852,28 @@
 - 保留 (0)
 - 判断: index.js が `./descriptive/line.js` を参照していたが、実ファイルは `src/generated/bindings/regression/line.js`。binding の `area` も `regression` であるため import path を修正。
 - 次: 完了
+
+
+## 回 55 — レビューの対応 (#1..#16、前半)
+
+- コミット: fix: apply rstats-ui binding review fixes #1..#16
+- 変更したバインディング (20): descriptive/split, qcc, subset; tests/glm, survSplit, boschlooTest, diagnosticTests, goodmanKruskalGamma, lblTest, oddsRatio, stuartMaxwellTest; regression/getInitial, nls, loglm, seContrast, glmnet, glmnetPredict; multivariate/manova, manovaSummary, cmdscale
+- 状態変更 (9): boschlooTest, diagnosticTests, goodmanKruskalGamma, lblTest, oddsRatio, stuartMaxwellTest, manova, manovaSummary, seContrast (対象外 → 済)
+- 対応内容:
+  - #1 split — sig-02・sig-03 を除外。metadata が x を data-frame-picker としている不整合を残し、rstats-ui 側への報告対象とした。
+  - #2 qcc — 同じ sig-01 に subgroups variant を追加し、data を matrix として渡す。
+  - #3 subset — options.select を names として渡す。
+  - #4 glm — options.levels と options.start を hidden から外した。options.contrasts と options.link は維持。
+  - #5 survSplit — hidden の options.ops を削除。
+  - #6 getInitial、#7 nls — formula を自由入力に変更。nls の options.start は表示する。
+  - #8 loglm — data は Studio の現データフレームに任せ、columns.data を削除。
+  - #9 — 6 つの度数表関数を対象外から戻し、table を matrix として指定。
+  - #10 — manova の cbind 応答式と fits、manovaSummary の models.fit を追加。
+  - #11 — seContrast の fit 候補と contrast 行列を追加。
+  - #12–13 — glmnet の任意 options composite を表示し、glmnetPredict の sig-03 でも options を表示。
+  - #14 — cmdscale に距離モデルを受ける dist variant を追加。isoMDS・sammon と dist/asDist の fits は次回以降の表順で処理する。
+- 表と異なる点:
+  - #4 glm — options.link は必須ではない select-or-object でなく、現 binding では hidden に含めていたが、指示表は levels/start のみを外す指定。ここでは表にない変更を避け、link は hidden のままにした。
+  - #12–13 — glmnetPredict の sig-02 は必須 composite-input のため、元の binding に含まれていない。変更は sig-03 の hidden 解除に限定。
+- テストは実行していない。
+- 次: #14 (multivariate/isoMDS, sammon; dist, asDist fits)

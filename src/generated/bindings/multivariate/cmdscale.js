@@ -5,5 +5,8 @@ export default {
   category: 'multivariate',
   title: { en: "Classical multidimensional scaling", ja: "古典的多次元尺度構成法" },
   terms: { en: ["classical MDS", "metric multidimensional scaling", "distance matrix", "eigenvalues", "Cailliez correction"], ja: ["古典的MDS", "計量多次元尺度構成法", "距離行列", "固有値", "Cailliez補正"] },
-  overloads: [{ id: 'sig-01', columns: { input: 'matrix' } }],
+  overloads: [
+    { id: 'sig-01', label: { en: 'Distance matrix', ja: '距離行列' }, columns: { input: 'matrix' } },
+    { id: 'sig-01', key: 'dist', label: { en: 'Distance result', ja: '距離オブジェクト' }, models: { input: ['dist', 'asDist'] } },
+  ],
 };

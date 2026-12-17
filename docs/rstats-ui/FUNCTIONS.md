@@ -301,8 +301,8 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `lda` | 4 | 2 | data-frame-picker | 済 |
 | `ldaPredict` | 1 | 1 | model-result-picker | 済 |
 | `mahalanobis` | 1 | 0 | vector-or-matrix-picker, matrix-picker | 対象外 |
-| `manova` | 1 | 0 | data-frame-picker | 対象外 |
-| `manovaSummary` | 1 | 0 | model-result-picker | 対象外 |
+| `manova` | 1 | 0 | data-frame-picker | 済 |
+| `manovaSummary` | 1 | 0 | model-result-picker | 済 |
 | `mjca` | 1 | 0 |  | 対象外 |
 | `naiveBayes` | 2 | 1 | data-frame-picker, record-input | 済 |
 | `naiveBayesPredict` | 2 | 0 | model-result-picker | 済 |
@@ -392,7 +392,7 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `rqPredict` | 1 | 0 | model-result-picker, data-frame-picker | 済 |
 | `rqPredictInterval` | 1 | 0 | model-result-picker, data-frame-picker | 済 |
 | `rqSummary` | 1 | 0 | model-result-picker | 済 |
-| `seContrast` | 1 | 1 |  | 対象外 |
+| `seContrast` | 1 | 1 |  | 済 |
 | `SSasymp` | 1 | 0 |  | 済 |
 | `SSasympOff` | 1 | 0 |  | 済 |
 | `SSasympOrig` | 1 | 0 |  | 済 |
@@ -465,7 +465,7 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `blandAltmanRegression` | 1 | 2 |  | 済 |
 | `blandAltmanRepeated` | 1 | 4 |  | 済 |
 | `bootTTOST` | 1 | 2 |  | 済 |
-| `boschlooTest` | 1 | 1 |  | 対象外 |
+| `boschlooTest` | 1 | 1 |  | 済 |
 | `brunnerMunzelTest` | 1 | 2 |  | 済 |
 | `chisqTest` | 2 | 3 | numeric-vector-or-matrix-input, record-input, factor-vector-input | 対象外 |
 | `ciAuc` | 1 | 1 | model-result-picker | 済 |
@@ -493,7 +493,7 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `cuminc` | 1 | 4 | record-input | 済 |
 | `cvmTest` | 1 | 1 |  | 済 |
 | `decompDesign` | 1 | 0 | model-result-picker | 済 |
-| `diagnosticTests` | 1 | 1 |  | 対象外 |
+| `diagnosticTests` | 1 | 1 |  | 済 |
 | `discomb` | 1 | 5 |  | 済 |
 | `drop1` | 1 | 0 | data-frame-picker | 済 |
 | `dscfAllPairsTest` | 1 | 2 | record-input | 済 |
@@ -543,7 +543,7 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `glmRstandard` | 1 | 0 | model-result-picker | 済 |
 | `glmRstudent` | 1 | 0 | model-result-picker | 済 |
 | `glmSummary` | 1 | 0 | model-result-picker | 済 |
-| `goodmanKruskalGamma` | 1 | 1 |  | 対象外 |
+| `goodmanKruskalGamma` | 1 | 1 |  | 済 |
 | `grubbsTest` | 1 | 1 |  | 済 |
 | `gsdesignBinomial` | 1 | 1 |  | 済 |
 | `gsdesignNormal` | 1 | 1 |  | 済 |
@@ -564,7 +564,7 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `kwAllPairsNemenyiTest` | 1 | 2 | record-input | 済 |
 | `kwManyOneConoverTest` | 1 | 2 | record-input | 済 |
 | `kwManyOneDunnTest` | 1 | 2 | record-input | 済 |
-| `lblTest` | 1 | 3 |  | 対象外 |
+| `lblTest` | 1 | 3 |  | 済 |
 | `leveneTest` | 1 | 2 |  | 済 |
 | `lillieTest` | 1 | 1 |  | 済 |
 | `lm` | 2 | 1 | data-frame-picker, record-input, vector-or-matrix-picker | 手本 |
@@ -612,7 +612,7 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `netrank` | 1 | 0 | model-result-picker | 済 |
 | `netsplit` | 1 | 0 | model-result-picker | 済 |
 | `numDEpi` | 2 | 0 | record-input | 済 |
-| `oddsRatio` | 1 | 1 |  | 対象外 |
+| `oddsRatio` | 1 | 1 |  | 済 |
 | `omega` | 1 | 1 |  | 済 |
 | `omegaSquared` | 1 | 0 |  | 済 |
 | `onewayTest` | 2 | 0 | data-frame-picker | 済 |
@@ -687,7 +687,7 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `ssizeStratify` | 1 | 3 |  | 済 |
 | `step` | 1 | 0 | data-frame-picker | 済 |
 | `stepAIC` | 1 | 0 | data-frame-picker | 済 |
-| `stuartMaxwellTest` | 1 | 1 |  | 対象外 |
+| `stuartMaxwellTest` | 1 | 1 |  | 済 |
 | `survdiff` | 1 | 3 | record-input | 済 |
 | `survfit` | 3 | 9 | record-input, data-frame-picker, model-result-picker | 済 |
 | `survfitCoxph` | 2 | 10 | record-input, model-result-picker | 済 |
