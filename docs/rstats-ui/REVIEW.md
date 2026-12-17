@@ -39,6 +39,8 @@
 | 12 | regression/glmnet.js | 高 | 形 | `regression-1.json` の glmnet には scalar response (sig-01)、binomial labels (sig-02)、multinomial labels (sig-03) の 3 overload がある。binding は sig-01 だけを表示し、さらに options を hidden にしている。metadata では options に family、alpha、lambda 等の GlmnetOptions が含まれ、sig-02/03 では options が必須。現状のフォームでは family を選べず、binomial/multinomial を含む主要な利用形が使えない。 | options を表示し、対応可能な sig-02・sig-03 も追加する。 |
 | 13 | regression/glmnetPredict.js | 中 | 形 | `regression-1.json` の glmnetPredict は scalar fit の予測、multinomial fit の class 予測 (sig-02)、multinomial fit の数値予測 (sig-03) の 3 overload。binding は sig-01 と sig-03 のみで、sig-03 の options (s、type 等) を hidden にしているため、class 予測と予測スケール/ペナルティ値の選択肢が欠ける。 | sig-02 を追加し、sig-03 の options を表示する。 |
 
+| 14 | regression/nls.js | 高 | 式 | `regression-1.json` の nls sig-01 は非線形モデル式と必要に応じた named start values を受ける。binding の template `{response} ~ {predictors}` は通常の `y ~ x` を生成し、自由なモデルパラメータを含まないため CHECKS の「no free parameters were found in the formula」と一致する。さらに `options.start` を hidden にしており、自己開始型でない非線形式に必要な初期値も指定できない。 | 非線形モデル項を指定できる式 UI と named start values の入力経路を用意する。表現できない場合は、現状の template のまま通常の nls フォームとして公開しない。 |
+
 ## CHECKS.md の 62 件の分類
 
 | 関数 | 判断 | 理由 |
