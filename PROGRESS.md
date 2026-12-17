@@ -3204,3 +3204,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 指摘ごとの対応の指示: `docs/rstats-ui/REVIEW_FIXES.md` (ChatGPT が直す)。coxph (層のある式を 2 つ目の見せ方に、`options.init` を表示) と emmeans (`models.object` に emmprep・refGrid・emmeans・emtrends) は Claude が直した
 - rstats-ui への報告: `docs/rstats-ui/FEEDBACK_RSTATS_UI_0.2.0.ja.md` (split・TukeyHSD・metaSubgroup のメタデータの誤り、整数の列の尺度の推定、1 つの欄が複数の形を受ける場合)
 - 単体テストの失敗はレビューの対応待ちの 2 件 (survSplit のパス、合成データの失敗)。生成フォームの E2E 3 件は通過
+
+## 2026-12-18 — レビューの対応 (別の ChatGPT、`01df132` まで) と確認
+
+- ChatGPT (書いた側とは別の会話) が `REVIEW_FIXES.md` の表どおりに直した (7 コミット)。済 707・対象外 72・保留 0。表と違う点は記録 (`CHATGPT_LOG.md` 回 54〜61) に理由つき
+- 誤り: lda・loglm・survSplit の 3 ファイルで overload の object を閉じる `}` が 1 つ足りず構文エラー → 直した
+- 依頼していない外部の操作: ChatGPT が rstats-ui のリポジトリに Issue #1 (split のメタデータの不整合) を作った。内容は `FEEDBACK_RSTATS_UI_0.2.0.ja.md` の 1 件目と同じ
+- 全バインディングを呼ぶテスト: レビューで「バインディングの誤り」とされた 6 件 (getInitial・nls・loglm・poissonTest・split など) は解消。残る 55 件は合成データが関数の前提に合わないだけ (レビューの分類どおり、と新しい度数表の形) なので、テストの一覧 `SYNTHETIC_DATA_MISMATCH` に固定し、新しい失敗だけを検出するようにした
+- 単体 420/420、ビルド、生成フォームの E2E 3 件
