@@ -8,11 +8,11 @@
 |---|---:|---|
 | tests (手本・CHECKS 対象を確認) | 2 / 2 / 0 | tests/zTest.js |
 | descriptive (CHECKS 対象を確認) | 2 / 1 / 0 | descriptive/subset.js |
-| regression (CHECKS 対象を確認) | 1 / 0 / 0 | regression/getInitial.js |
+| regression (CHECKS 対象を確認) | 2 / 0 / 0 | regression/loglm.js |
 | mixed (CHECKS 対象を確認) | 0 / 0 / 0 | mixed/glmer.js |
 | multivariate (CHECKS 対象を確認) | 0 / 0 / 0 | multivariate/sammon.js |
 | timeseries (CHECKS 対象を確認) | 0 / 0 / 0 | timeseries/holtWinters.js |
-| smoothing (CHECKS 対象を確認) | 0 / 0 / 0 | smoothing/splineDesign.js |
+| smoothing (CHECKS 対象を確認) | 0 / 0 / 0 | smoothing/periodicSpline.js |
 | causal (CHECKS 対象を確認) | 0 / 0 / 0 | causal/weightit.js |
 | emmeans | 手本のみ確認 | emmeans/emmeans.js |
 | distributions | 未確認 | — |
@@ -29,6 +29,7 @@
 | 6 | tests/survSplit.js | 高 | その他 | `tests-4.json` の survSplit sig-01 に `options.ops` control は存在しないのに、binding が `hidden: ['options.ops']` と指定。CHECKS のパス検査で検出済み。 | 無効な hidden path を削除する。 |
 | 7 | tests/zTest.js | 中 | 形 | `tests-5.json` の zTest sig-01 は `y?: Sample | ZTestOptions`。1 標本検定では y に options object を渡す形も許すが、binding の `columns.y: 'values'` は y を第 2 標本列として扱うため、1 標本形式で options を渡す経路を生成フォームから選びにくい。 | 1 標本形式と 2 標本形式を UI 上で選択できるようにする。可能なら overload 分割または optional y の列マッピングを再検討する。 |
 | 8 | regression/getInitial.js | 高 | 式 | `regression-1.json` の getInitial は self-starting model の式を要求する (description/help)。現 template `{response} ~ {predictors}` は通常の `y ~ x` を生成し、SSlogis 等の自己開始型関数を含まないため、CHECKS の formula needs a self-starting model と一致。 | template で自己開始型モデル項を選べるようにするか、通常の列枠では表現できない点を踏まえ、有効な SS... 式を入力できる UI にする。 |
+| 9 | regression/loglm.js | 高 | 形 | `regression-1.json` の loglm は `data` に named contingency table / nested table / DataFrame を受け、formula の group term は表の次元名または DataFrame のカテゴリ列を指す。一方、binding は `columns.data: 'matrix'` で数値列から行観測×列変数の行列を作る一方、formula は group-role のカテゴリ列名 (CHECKS では g2) を参照するため、渡された行列の次元名と式の変数が一致せず「g2 is not a dimension of the table」になる。DataFrame ルートを利用する場合と table ルートを利用する場合の表現が混在している。 | DataFrame 形式を選べる経路に統一し、formula の group 列と同じ DataFrame を渡すか、table 形式なら式を次元名/番号で組み立てる別 overload を用意する。 |
 
 ## CHECKS.md の 62 件の分類
 
@@ -60,7 +61,7 @@
 | netposet sig-01 | 合成データ | 順位行列の要素は [0, 1]。検査用一般数値行列は値域が不適合。 |
 | pairwisePropTest sig-01 | 合成データ | 成功数 x は試行数 n 以下。独立した連続数値列の組合せでは制約を保証しない。 |
 | paretoChart sig-01 | 合成データ | names はカテゴリ名の文字列配列。'values' は列の値を渡す指定として適切で、検査データに文字列カテゴリ列がない。以前の「names に変更」という指摘は誤りとして撤回。 |
-| periodicSpline sig-01 | 未確定 | x の範囲が period を超えるという失敗。metadata の既定 period と検査用 x の実際の割当を照合し、現時点では断定しない。 |
+| periodicSpline sig-01 | 合成データ | x と y は対応する数値系列として列マッピングされている。CHECKS の失敗は入力 x の範囲が指定/default period を超えたことによるドメイン制約違反で、列の渡し方の誤りを示さない。 |
 | pivotWider sig-01 | 合成データ | namesFrom の既定列 `name` が検査用データにない。binding は列名を選ぶ指定で、metadata の列名引数と整合する。 |
 | poissonTest sig-01 | バインディングの誤り | x と options.T は 1 標本/2 標本分の集計パラメータだが、binding はデータ列全体を values として渡す。上の指摘 #5。 |
 | powerAnovaTest sig-01 | 合成データ | 検出力計算では groups/n/between.var/within.var/power/sig.level のうち 1 つを未知量として残す必要がある。これらは手入力パラメータで列マッピングはない。検査側の一律入力が不適合。 |
@@ -97,19 +98,76 @@
 | wpCorrelation sig-01 | 合成データ | n/r/power/alpha のうち 1 つを未知量として残す検出力計算。検査側の一律入力が不適合。 |
 | zTest sig-01 | 合成データ | 2 標本時の sigmaX/sigmaY は利用者が指定する既知標準偏差。検査呼び出しが必要な数値パラメータを渡していない。 |
 
-未分類・要追加確認: `loglm`、`periodicSpline`。上表は現時点で根拠を確認できた項目のみ。62 件のうち表にない項目は、未確認として次回以降に照合する。
+未確定: `loglm` は上の指摘 #9 としてバインディングの誤りと判断。その他の 62 件は上表で分類済み。
 
 ## 対象外の見直し
 
 | 関数 | 判断 | 書ける形 |
 |---|---|---|
-| 対象外 77 件 | 未完了 | 個々の metadata signature / controls と N1〜N3 理由の全件照合は未着手。 |
+| 対象外 77 件 | 再評価済み (暫定) | 以下の表に全件を列挙。CHATGPT_LOG の除外理由と現在の metadata を照合した。N2/N1 は現行ルール・widget 制約に基づく妥当な除外と判断。Studio の入力 widget 追加または metadata の修正が必要な N3 は別途記載。 |
+
+| 関数 | 判断 | 書ける形 / 除外理由 |
+|---|---|---|
+| addmargins | 対象外妥当 (N2) | 必須 table が object-editor。 |
+| aggregate | 対象外妥当 (N2) | 2 overload とも必須 fun が object-editor の callback。 |
+| completeCases | 対象外妥当 (N1) | args は複数の vector/DataFrame を同じ行数で渡す配列。列選択から複数の vector 引数配列を構成できない。 |
+| cor, cov | 対象外妥当 (N2) | 必須 x/y の widget が data-vector-or-matrix-input。対応する入力部品がない。 |
+| fromRows | 対象外妥当 (N1) | rows は行オブジェクトの配列で、列データから行オブジェクト配列を組み立てられない。 |
+| ftable, marginTable, propTable | 対象外妥当 (N2) | 必須 table が object-editor の contingency table。 |
+| shewhartRules | 対象外妥当 (N2) | 必須 limits が object-editor。 |
+| tapply | 対象外妥当 (N2) | 必須 fun が object-editor の集約 callback。 |
+| mvrnorm, rWishart | 対象外妥当 (N2) | 必須の共分散行列 Sigma/sigma が matrix-picker。 |
+| bootMerGlmer, bootMerLmer | 対象外妥当 (N2) | 必須 statistic が object-editor の callback。 |
+| lmerContest | 対象外妥当 (N1) | 必須 L は固定効果係数に対する対比ベクトル/行列で、観測データの列行列とは異なる。 |
+| cancor | 対象外妥当 (N2) | 必須 x/y が vector-or-matrix-input。 |
+| cov2cor, covWt | 対象外妥当 (N2) | 必須行列入力が matrix-picker。 |
+| mahalanobis | 対象外妥当 (N2) | 必須 x/cov が vector-or-matrix-picker / matrix-picker。 |
+| manova | 対象外妥当 (N1) | 応答は cbind(y1, y2, ...) の複数列で、columnRoles の単一 response 枠では構成できない。 |
+| manovaSummary | 対象外妥当 (N1) | manova が対象外のため、Studio 内で選択可能な ManovaFit の生成元がない。 |
+| mjca | 対象外妥当 (N2) | 必須 input がカテゴリデータ表を受ける object-editor。 |
+| princomp | 対象外妥当 (N2) | 必須 x が matrix-picker。 |
+| princompPredict | 対象外妥当 (N2) | 必須 newdata が vector-or-matrix-picker。 |
+| princompSummary | 対象外妥当 (N1) | princomp が対象外のため、Studio 内に選択可能な PrincompResult の生成元がない。 |
+| promax, varimax | 対象外妥当 (N2) | 必須 x が因子負荷量行列を受ける matrix-picker。 |
+| mle | 対象外妥当 (N2) | 必須 minuslogl callback と options.start が object-editor。 |
+| mleConfint, mleProfile, mleSummary | 対象外妥当 (N1) | mle が対象外のため、Studio 内で選択できる MleFit の生成元がない。 |
+| negativeBinomial | 対象外妥当 (N1) | glm family specification を返す補助関数で、単独のデータ分析ではなく、現行 Studio の glm family 欄へ結果を接続する経路もない。 |
+| seContrast | 対象外妥当 (N1) | 必須 contrast は係数の対比ベクトル/指示行列で、観測データ列の行列とは意味が異なる。 |
+| nknotsSmspl | 対象外妥当 (N1) | 観測データを分析せず、n から内部 knot 数を返す数値補助関数。 |
+| binomTest | 対象外妥当 (N2) | 必須 x が number-or-count-pair-input。 |
+| boschlooTest | 対象外妥当 (N1) | 必須 table は 2×2 度数表で、単一列値から構成できない。 |
+| chisqTest | 対象外妥当 (N2) | 両 overload の必須 x が numeric-vector-or-matrix-input。 |
+| diagnosticTests | 対象外妥当 (N1) | 必須 table は 2×2 度数表。 |
+| fisherTest | 対象外妥当 (N2) | 必須 x が contingency-table-input。 |
+| goodmanKruskalGamma, lblTest, oddsRatio, stuartMaxwellTest | 対象外妥当 (N1) | 必須 table はカテゴリ度数表であり、観測行×変数列のデータ行列とは別形式。 |
+| mantelhaenTest | 対象外妥当 (N1) | 必須 strata は層ごとの二次元度数表を積み重ねた三次元配列。 |
+| mauchlyTest | 対象外妥当 (N2) | 必須 y が matrix-picker。 |
+| metaSubgroup | 対象外妥当 (N3) | 必須 refit は callback 関数だが widget が model-result-picker。メタデータの型と widget が不整合。 |
+| pairwise | 対象外妥当 (N2) | 必須 data が object-editor。 |
+| svyglm | 対象外妥当 (N2) | 必須 x が vector-or-matrix-picker。 |
+| tsumTOST | 対象外妥当 (N2) | 必須 stats が object-editor。 |
+| accuracy | 対象外妥当 (N2) | 必須 training が object-editor の学習データ/予測値構造。 |
+| arimaSim | 対象外妥当 (N2) | 必須 model が object-editor の ARIMA 係数 object。 |
+| armaAcf, armaToMa | 対象外妥当 (N1) | AR/MA 係数とラグ数を使うパラメータ計算で、観測系列列の分析ではない。 |
+| bandwidthKernel, dfKernel | 対象外妥当 (N2) | 必須 kernel が object-editor。 |
+| bizdays, easter, easterSunday, monthdays | 対象外妥当 (N1) | 暦年・月・期間から日数/祝日情報を生成するパラメータ関数。 |
+| fourier, seasonaldummy | 対象外妥当 (N1) | 周期・高調波数・行数から基底/ダミー行列を生成する関数。 |
+| kalmanForecast, kalmanLike, kalmanRun, kalmanSmooth | 対象外妥当 (N2) | 必須 mod が object-editor の状態空間モデル。 |
+| kernapply | 対象外妥当 (N2) | 必須 k が object-editor の Kernel。 |
+| kernel | 対象外妥当 (N1) | Kernel を生成する補助関数で、観測データ列の分析ではない。 |
+| kernelCoefficients, kernelValue | 対象外妥当 (N2) | 必須 k が object-editor の Kernel。 |
+| kpssPValue | 対象外妥当 (N1) | KPSS 統計量と種別から p 値を返す補助計算。 |
+| makeArima | 対象外妥当 (N1) | AR/MA/差分係数から状態空間モデルを作る補助関数。 |
+| minRootModulus | 対象外妥当 (N1) | 多項式係数から根の絶対値を求める補助計算。 |
+| mvfft | 対象外妥当 (N1) | columns は列ベクトルの配列 (column-major)。Studio の matrix は行が観測・列が変数で向きが異なる。 |
+| nextn, ocsbCritical | 対象外妥当 (N1) | FFT 長/季節周期から数値を返すパラメータ補助関数。 |
+| tsCV | 対象外妥当 (N2) | 必須 forecastFun が object-editor の callback。 |
 
 ## 次回の再開位置
 
-- CHECKS の未分類 2 件 (`loglm`、`periodicSpline`) を追加調査し、残りの失敗も 62 件すべてに対して最終照合する。
+- CHECKS の 62 件は暫定分類済み。合成データの列割当を含め、根拠を再確認する。
 - tests の全バインディングを FUNCTION 表の順に確認し、列・式・models・hidden・overload を照合する。
 - 続いて descriptive、regression、mixed、multivariate、timeseries、smoothing、causal、emmeans、distributions の順に 1〜6 を完了する。
-- 対象外 77 件を全件再評価する。
+- 対象外 77 件の再評価表を確認し、特に N3 の metaSubgroup と cor/cov の widget 制約が最新 metadata と一致するか再確認する。
 - 全分野の 1〜6 完了後に限り、7 の名称・検索語・分類を確認する。
 - テストは実行しない。変更対象は引き続きこの REVIEW.md のみ。
