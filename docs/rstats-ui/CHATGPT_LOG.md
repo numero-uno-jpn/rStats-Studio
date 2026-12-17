@@ -586,3 +586,21 @@
   - ccf、convolve — 2系列をそれぞれ列から指定。
   - checkresiduals — 残差列を直接指定。
 - 次: timeseries/cpgram
+
+
+## 回 36 — timeseries (cpgram..holtWinters)
+
+- コミット: feat: generated bindings timeseries cpgram..holtWinters
+- 済 (16): cpgram, croston, cvLm, decompose, diffinv, dmTest, ets, fft, findfrequency, forecast, forecastArima, forecastEts, forecastFromArima, forecastStlm, holt, holtWinters
+- 対象外 (4):
+  - dfKernel — N2: 必須の k が object-editor。
+  - easter、easterSunday — N1: 年・月・期間から暦日を生成するパラメータ関数で、観測系列列を使わない。
+  - fourier — N1: 周期・高調波数・行数から Fourier 基底を生成するパラメータ関数で、観測系列列を使わない。
+- 保留 (0)
+- 迷った判断:
+  - cvLm — 説明変数行列と応答列を指定。
+  - dmTest — 2つの予測誤差系列を指定。
+  - ets、holt、holtWinters、croston — 系列列からモデルを当てはめ、fits を付けた。
+  - forecast — 生の系列列を直接渡す形式を採用。fit 専用の予測は専用関数に分ける。
+  - forecastEts、forecastFromArima、forecastStlm — 対応するモデル fit を models で指定。
+- 次: timeseries/lag

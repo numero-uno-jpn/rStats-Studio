@@ -1,0 +1,9 @@
+// rStats.js diffinv (rstats-ui metadata: timeseries-1.json).
+export default {
+  fn: 'diffinv',
+  area: 'timeseries',
+  category: 'timeseries',
+  title: { en: "Inverse of differencing", ja: "差分の逆変換" },
+  terms: { en: ["inverse differencing", "cumulative sums", "lag", "integrated series", "time series"], ja: ["差分の逆変換", "累積和", "ラグ", "積分系列", "時系列"] },
+  overloads: [{ id: 'sig-01', columns: { x: 'values' } }],
+};

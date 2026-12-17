@@ -758,26 +758,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `ccf` | 1 | 0 |  | 済 |
 | `checkresiduals` | 1 | 1 |  | 済 |
 | `convolve` | 1 | 2 |  | 済 |
-| `cpgram` | 1 | 1 |  |  |
-| `croston` | 1 | 1 |  |  |
-| `cvLm` | 1 | 2 |  |  |
-| `decompose` | 1 | 2 |  |  |
-| `dfKernel` | 1 | 0 |  |  |
-| `diffinv` | 1 | 2 |  |  |
-| `dmTest` | 1 | 2 |  |  |
-| `easter` | 1 | 0 |  |  |
-| `easterSunday` | 1 | 0 |  |  |
-| `ets` | 1 | 1 |  |  |
-| `fft` | 1 | 0 |  |  |
-| `findfrequency` | 1 | 1 |  |  |
-| `forecast` | 1 | 1 |  |  |
-| `forecastArima` | 1 | 3 |  |  |
-| `forecastEts` | 1 | 1 | model-result-picker |  |
-| `forecastFromArima` | 1 | 2 | model-result-picker |  |
-| `forecastStlm` | 1 | 1 | model-result-picker |  |
-| `fourier` | 1 | 0 |  |  |
-| `holt` | 1 | 2 |  |  |
-| `holtWinters` | 1 | 2 |  |  |
+| `cpgram` | 1 | 1 |  | 済 |
+| `croston` | 1 | 1 |  | 済 |
+| `cvLm` | 1 | 2 |  | 済 |
+| `decompose` | 1 | 2 |  | 済 |
+| `dfKernel` | 1 | 0 |  | 対象外 |
+| `diffinv` | 1 | 2 |  | 済 |
+| `dmTest` | 1 | 2 |  | 済 |
+| `easter` | 1 | 0 |  | 対象外 |
+| `easterSunday` | 1 | 0 |  | 対象外 |
+| `ets` | 1 | 1 |  | 済 |
+| `fft` | 1 | 0 |  | 済 |
+| `findfrequency` | 1 | 1 |  | 済 |
+| `forecast` | 1 | 1 |  | 済 |
+| `forecastArima` | 1 | 3 |  | 済 |
+| `forecastEts` | 1 | 1 | model-result-picker | 済 |
+| `forecastFromArima` | 1 | 2 | model-result-picker | 済 |
+| `forecastStlm` | 1 | 1 | model-result-picker | 済 |
+| `fourier` | 1 | 0 |  | 対象外 |
+| `holt` | 1 | 2 |  | 済 |
+| `holtWinters` | 1 | 2 |  | 済 |
 | `hw` | 1 | 2 |  |  |
 | `invBoxCox` | 1 | 1 |  |  |
 | `jarqueBeraTest` | 1 | 1 |  |  |
