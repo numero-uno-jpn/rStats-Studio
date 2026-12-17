@@ -666,3 +666,19 @@
 - 対象外 (0)
 - 保留 (0)
 - 次: smoothing/anovaLoess
+
+
+## 回 41 — smoothing (anovaLoess..smoothEnds)
+
+- コミット: feat: generated bindings smoothing anovaLoess..smoothEnds
+- 済 (19): anovaLoess, backSpline, bs, interpSpline, isoreg, ksmooth, loess, loessSmooth, ns, periodicSpline, polySpline, ppr, pprPredict, predictBasis, predictLoess, predictSmoothSpline, predictSpline, runmed, smoothEnds
+- 対象外 (1):
+  - nknotsSmspl — N1: knot 数を n から決める内部パラメータ関数で、観測列を分析しない。
+- 保留 (0)
+- 迷った判断:
+  - loess — union-input の x 行列と y 列を選ぶ sig-01 を採用。sig-02 は formula columnRoles がないため採用しない。
+  - ppr — formula sig-02 を採用し、fits を付けた。
+  - bs、ns、interpSpline、periodicSpline — 基底/スプライン結果を後続予測関数で使うため fits を付けた。
+  - backSpline、polySpline — interpSpline/periodicSpline の結果を models で指定し、変換結果も fits にする。
+  - predictLoess、predictBasis、predictSpline — 対応するモデル結果を models で指定。
+- 次: smoothing/smoothSpline

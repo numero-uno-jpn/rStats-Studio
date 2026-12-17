@@ -414,26 +414,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 
 | 関数 | overload | 列の欄 | アダプター | 状態 |
 |---|---:|---:|---|---|
-| `anovaLoess` | 1 | 1 |  |  |
-| `backSpline` | 1 | 0 |  |  |
-| `bs` | 1 | 2 |  |  |
-| `interpSpline` | 1 | 2 |  |  |
-| `isoreg` | 1 | 2 |  |  |
-| `ksmooth` | 1 | 3 |  |  |
-| `loess` | 2 | 7 | data-frame-picker |  |
-| `loessSmooth` | 1 | 2 |  |  |
-| `nknotsSmspl` | 1 | 0 |  |  |
-| `ns` | 1 | 2 |  |  |
-| `periodicSpline` | 1 | 2 |  |  |
-| `polySpline` | 1 | 0 |  |  |
-| `ppr` | 2 | 4 | data-frame-picker |  |
-| `pprPredict` | 1 | 1 | model-result-picker |  |
-| `predictBasis` | 1 | 1 | model-result-picker |  |
-| `predictLoess` | 1 | 0 | model-result-picker |  |
-| `predictSmoothSpline` | 1 | 1 | model-result-picker |  |
-| `predictSpline` | 1 | 1 |  |  |
-| `runmed` | 1 | 1 |  |  |
-| `smoothEnds` | 1 | 1 |  |  |
+| `anovaLoess` | 1 | 1 |  | 済 |
+| `backSpline` | 1 | 0 |  | 済 |
+| `bs` | 1 | 2 |  | 済 |
+| `interpSpline` | 1 | 2 |  | 済 |
+| `isoreg` | 1 | 2 |  | 済 |
+| `ksmooth` | 1 | 3 |  | 済 |
+| `loess` | 2 | 7 | data-frame-picker | 済 |
+| `loessSmooth` | 1 | 2 |  | 済 |
+| `nknotsSmspl` | 1 | 0 |  | 対象外 |
+| `ns` | 1 | 2 |  | 済 |
+| `periodicSpline` | 1 | 2 |  | 済 |
+| `polySpline` | 1 | 0 |  | 済 |
+| `ppr` | 2 | 4 | data-frame-picker | 済 |
+| `pprPredict` | 1 | 1 | model-result-picker | 済 |
+| `predictBasis` | 1 | 1 | model-result-picker | 済 |
+| `predictLoess` | 1 | 0 | model-result-picker | 済 |
+| `predictSmoothSpline` | 1 | 1 | model-result-picker | 済 |
+| `predictSpline` | 1 | 1 |  | 済 |
+| `runmed` | 1 | 1 |  | 済 |
+| `smoothEnds` | 1 | 1 |  | 済 |
 | `smoothSpline` | 1 | 3 |  |  |
 | `splineDesign` | 1 | 2 |  |  |
 | `splineKnots` | 1 | 0 |  |  |
