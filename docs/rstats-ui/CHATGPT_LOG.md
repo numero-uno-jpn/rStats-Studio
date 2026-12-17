@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 55 | 4 | 0 | 720 | tests/drop1 | tests/dscfAllPairsTest |
+| 74 | 5 | 0 | 700 | tests/frdAllPairsConoverTest | tests/frdAllPairsNemenyiTest |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -126,3 +126,19 @@
   - cronbachAlpha — 項目行列 `x` を `matrix` に変更。
   - crr — 必須の `cov1` と任意の `options.cov2` を `matrix` に変更。関数欄 `options.tf` は隠した。
 - 次: tests/dscfAllPairsTest
+
+
+## 回 7 — tests (dscfAllPairsTest..frdAllPairsConoverTest)
+
+- コミット: feat: generated bindings tests dscfAllPairsTest..frdAllPairsConoverTest
+- 済 (19): dscfAllPairsTest, dunnettTest, epiSsequb, epiSsequc, epiSsninfb, epiSsninfc, epiSssimpleestb, epiSssimpleestc, epiSssupb, epiSssupc, epsilonSquared, escalc, esH, esW1, esW2, etaSquared, extractAIC, factanal, frdAllPairsConoverTest
+- 対象外 (1):
+  - fisherTest — N2: 必須の `x` が `contingency-table-input`。Studio のデータ列から作る入力部品がない
+- 保留 (0)
+- 迷った判断:
+  - epsilonSquared、etaSquared — `model` は ANOVA 表または対応する当てはめ結果・要約を受けるため、`anova`、`Anova`、`aov`、`aovSummary`、`lm` を候補にした。
+  - escalc — 研究ごとの数値配列を受ける 19 欄をそれぞれ `values` にした。
+  - esW1、esW2 — 確率ベクトル・分割表のセル確率は観測値の列ではないため、列マッピングを付けない。
+  - factanal — 観測行・変数列のデータ行列 `x` を `matrix` にした。共分散行列を受ける任意の `options.covmat` は列から作る行列ではないため指定しない。
+  - frdAllPairsConoverTest — ブロック×群の行列 overload ではなく、応答・群・ブロックを列から選ぶ `sig-02` を採用した。
+- 次: tests/frdAllPairsNemenyiTest

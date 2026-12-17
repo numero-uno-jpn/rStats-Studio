@@ -496,28 +496,28 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `diagnosticTests` | 1 | 1 |  | 対象外 |
 | `discomb` | 1 | 5 |  | 済 |
 | `drop1` | 1 | 0 | data-frame-picker | 済 |
-| `dscfAllPairsTest` | 1 | 2 | record-input |  |
-| `dunnettTest` | 1 | 2 | record-input |  |
+| `dscfAllPairsTest` | 1 | 2 | record-input | 済 |
+| `dunnettTest` | 1 | 2 | record-input | 済 |
 | `dunnTest` | 1 | 2 | record-input | 済 |
-| `epiSsequb` | 1 | 0 |  |  |
-| `epiSsequc` | 1 | 0 |  |  |
-| `epiSsninfb` | 1 | 0 |  |  |
-| `epiSsninfc` | 1 | 0 |  |  |
-| `epiSssimpleestb` | 1 | 0 |  |  |
-| `epiSssimpleestc` | 1 | 0 |  |  |
-| `epiSssupb` | 1 | 0 |  |  |
-| `epiSssupc` | 1 | 0 |  |  |
-| `epsilonSquared` | 1 | 0 |  |  |
-| `escalc` | 1 | 19 |  |  |
-| `esH` | 1 | 0 |  |  |
-| `esW1` | 1 | 2 |  |  |
-| `esW2` | 1 | 1 |  |  |
-| `etaSquared` | 1 | 0 |  |  |
-| `extractAIC` | 1 | 0 |  |  |
-| `factanal` | 1 | 2 |  |  |
-| `fisherTest` | 1 | 0 | contingency-table-input |  |
+| `epiSsequb` | 1 | 0 |  | 済 |
+| `epiSsequc` | 1 | 0 |  | 済 |
+| `epiSsninfb` | 1 | 0 |  | 済 |
+| `epiSsninfc` | 1 | 0 |  | 済 |
+| `epiSssimpleestb` | 1 | 0 |  | 済 |
+| `epiSssimpleestc` | 1 | 0 |  | 済 |
+| `epiSssupb` | 1 | 0 |  | 済 |
+| `epiSssupc` | 1 | 0 |  | 済 |
+| `epsilonSquared` | 1 | 0 |  | 済 |
+| `escalc` | 1 | 19 |  | 済 |
+| `esH` | 1 | 0 |  | 済 |
+| `esW1` | 1 | 2 |  | 済 |
+| `esW2` | 1 | 1 |  | 済 |
+| `etaSquared` | 1 | 0 |  | 済 |
+| `extractAIC` | 1 | 0 |  | 済 |
+| `factanal` | 1 | 2 |  | 済 |
+| `fisherTest` | 1 | 0 | contingency-table-input | 対象外 |
 | `flignerTest` | 2 | 1 | data-frame-picker | 済 |
-| `frdAllPairsConoverTest` | 2 | 4 | record-input |  |
+| `frdAllPairsConoverTest` | 2 | 4 | record-input | 済 |
 | `frdAllPairsNemenyiTest` | 2 | 4 |  |  |
 | `frdManyOneNemenyiTest` | 2 | 4 | record-input |  |
 | `free1way` | 1 | 5 | record-input |  |

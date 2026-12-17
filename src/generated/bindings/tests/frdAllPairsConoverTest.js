@@ -1,0 +1,12 @@
+// rStats.js frdAllPairsConoverTest (rstats-ui metadata: tests-2.json).
+export default {
+  fn: 'frdAllPairsConoverTest',
+  area: 'tests',
+  category: 'compare',
+  title: { en: "Conover's all-pairs test for Friedman ranks", ja: 'フリードマン順位のコノバー全ペア検定' },
+  terms: {
+    en: ['Conover test', 'Friedman test', 'all-pairs comparison', 'blocked design', 'rank sums', 'multiple comparisons'],
+    ja: ['コノバー検定', 'フリードマン検定', '全ペア比較', 'ブロック計画', '順位和', '多重比較'],
+  },
+  overloads: [{ id: 'sig-02', columns: { y: 'values', groups: 'values', blocks: 'values' } }],
+};
