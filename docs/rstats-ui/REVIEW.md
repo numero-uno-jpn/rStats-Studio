@@ -8,7 +8,7 @@
 |---|---:|---|
 | tests (後半・CHECKS・対象外候補を確認) | 2 / 5 / 0 | tests/timepoints.js |
 | descriptive (全 72 関数確認) | 1 / 2 / 0 | descriptive/xtabs.js |
-| regression (CHECKS・model consumer を確認) | 4 / 2 / 0 | regression/glmnetPredict.js |
+| regression (全 91 関数確認) | 4 / 2 / 0 | regression/worstErrors.js |
 | mixed (全 23 関数確認) | 0 / 1 / 0 | mixed/clmm.js |
 | multivariate (全 30 関数確認) | 0 / 3 / 0 | multivariate/silhouette.js |
 | timeseries (全 101 関数確認) | 0 / 0 / 0 | timeseries/whiteTest.js |
@@ -198,7 +198,7 @@
 - regression の残りを確認し、glmnet/glmnetPredict の options と overload 欠落を重点確認する。
 - causal は全 13 関数を確認済み。moderatedMediation の列名マッピング指摘を記録した。
 - multivariate の models/hidden の指摘を追加確認する。
-- descriptive (61 binding + 11 除外)、mixed (20 binding + 3 除外)、multivariate (18 binding + 12 除外)、causal (13 binding)、timeseries (74 binding + 27 除外)、distributions (125 binding + 2 除外) は全件確認済み。
+- descriptive (61 binding + 11 除外)、regression (85 binding + 6 除外)、mixed (20 binding + 3 除外)、multivariate (18 binding + 12 除外)、causal (13 binding)、timeseries (74 binding + 27 除外)、distributions (125 binding + 2 除外) は全件確認済み。
 - 対象外 77 件のうち 9 件を戻す候補として特定。残る 68 件の理由を再確認し、N3 の metaSubgroup と cor/cov の widget 制約が最新 metadata と一致するか確認する。
 - distributions は `distributions-1.json` の 127 関数を確認。binding 125 件をすべて読み、残る mvrnorm・rWishart は必須 matrix-picker のため CHATGPT_LOG の N2 対象外判断が妥当と確認した。指摘 #21・#22 を追加。
 - tests は `stuartMaxwellTest` 以降の後半 binding を `zTest` まで確認。`timepoints`・`timeROC`・`survfitCoxph` の評価時点を列から選ばせている問題 (#23) を追加。tests 全体の前半 binding と CHECKS・対象外の最終再点検は未完了。
