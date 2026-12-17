@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 710 | 69 | 0 | 0 | causal/moderatedMediation | 次: 次のレビュー対応 (#30) |
+| 710 | 69 | 0 | 0 | emmeans/emmeans | 次: 次のレビュー対応 (#45) |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -908,3 +908,25 @@
   - #23・#65 — Claude の指示に従い、optional union-input の pAdjustMethod は表示した。レビュー原案の hidden 指示は採用しない。
 - テストは実行していない。
 - 次: #30 (tests/ranktest、regtest、rma、predict、ほか)
+
+
+## 回 57 — レビューの対応 (#30..#44)
+
+- コミット: fix: apply rstats-ui binding review fixes #30..#44
+- 変更したバインディング (16): tests/ranktest, regtest, rma, predict, moodTest, pageTest, polychor, poissonTest, omega; smoothing/ksmooth, splineDesign; emmeans/emmConfint, emmSummary, emmTest, regrid, emmeans
+- 対応内容:
+  - #30–31 — ranktest に rma fit variant を追加し、options.sei を表示して values にマッピング。
+  - #32 — regtest に rma fit variant を追加。
+  - #33 — rma に escalc result variant を追加。
+  - #34 — predict に DataFrame を newdata とする variant を追加。
+  - #35 — moodTest に 2 標本 values variant を追加。
+  - #36 — pageTest に blocks×treatments matrix variant と long-form values variant を追加。
+  - #37 — polychor に度数表 matrix variant (sig-02) を追加。
+  - #38 — poissonTest の集計済み x/T を列マッピングから外した。
+  - #40 — omega の options.covmat を表示。
+  - #41–42 — ksmooth の xPoints と splineDesign の knots を列マッピングから外した。
+  - #43 — emmConfint、emmSummary、emmTest、regrid の options.sigma を列マッピングから外した。
+  - #44 — emmeans の models.object に contrast、pairs、regrid を追加。
+- 表と異なる点: なし。
+- テストは実行していない。
+- 次: #45 (model-result-picker の連鎖に必要な fits の全件監査と追加)

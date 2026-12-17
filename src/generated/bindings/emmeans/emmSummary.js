@@ -5,5 +5,5 @@ export default {
   category: 'describe',
   title: { en: "Summary of estimated marginal means", ja: "推定周辺平均の要約" },
   terms: { en: ["estimated marginal means","summary","standard errors","confidence intervals","hypothesis tests"], ja: ["推定周辺平均","要約","標準誤差","信頼区間","仮説検定"] },
-  overloads: [{"id":"sig-01","models":{"grid":["refGrid","emmeans","emtrends","contrast","pairs","regrid"]},"columns":{"options.by":"names","options.sigma":"values"}}],
+  overloads: [{"id":"sig-01","models":{"grid":["refGrid","emmeans","emtrends","contrast","pairs","regrid"]},"columns":{"options.by":"names"}}],
 };

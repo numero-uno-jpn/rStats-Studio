@@ -5,5 +5,8 @@ export default {
   category: 'relationships',
   title: { en: "Polychoric correlation", ja: "ポリコリック相関" },
   terms: { en: ["polychoric correlation", "ordinal variables", "latent bivariate normal", "categorical association"], ja: ["ポリコリック相関", "順序変数", "潜在二変量正規", "カテゴリ関連"] },
-  overloads: [{ id: 'sig-04', columns: { x: 'values', y: 'values' } }],
+  overloads: [
+    { id: 'sig-02', label: { en: 'Contingency table', ja: '分割表' }, columns: { table: 'matrix' } },
+    { id: 'sig-04', label: { en: 'Two ordinal variables', ja: '2 つの順序変数' }, columns: { x: 'values', y: 'values' } },
+  ],
 };

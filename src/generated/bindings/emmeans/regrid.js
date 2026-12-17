@@ -8,5 +8,5 @@ export default {
     en: ['regrid', 'response scale', 'link scale', 'back transformation', 'delta method'],
     ja: ['再グリッド化', '応答尺度', 'リンク尺度', '逆変換', 'デルタ法'],
   },
-  overloads: [{ id: 'sig-01', models: { grid: ['refGrid', 'emmeans', 'emtrends', 'contrast', 'pairs', 'regrid'] }, columns: { 'options.sigma': 'values' } }],
+  overloads: [{ id: 'sig-01', models: { grid: ['refGrid', 'emmeans', 'emtrends', 'contrast', 'pairs', 'regrid'] } }],
 };

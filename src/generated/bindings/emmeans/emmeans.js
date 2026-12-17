@@ -12,7 +12,7 @@ export default {
     {
       id: 'sig-03',
       label: { en: 'Means of a fitted model', ja: '当てはめたモデルの平均' },
-      models: { object: ['lm', 'aov', 'glm', 'manova', 'lmer', 'glmer', 'clm', 'clmm', 'polr', 'coxph', 'coxme', 'emmprep', 'refGrid', 'emmeans', 'emtrends'] },
+      models: { object: ['lm', 'aov', 'glm', 'manova', 'lmer', 'glmer', 'clm', 'clmm', 'polr', 'coxph', 'coxme', 'emmprep', 'refGrid', 'emmeans', 'emtrends', 'contrast', 'pairs', 'regrid'] },
       columns: { specs: 'names', 'options.by': 'names', 'options.nuisance': 'names' },
       hidden: ['options.at', 'options.multLevs', 'options.counterfactuals', 'options.nesting'],
     },
