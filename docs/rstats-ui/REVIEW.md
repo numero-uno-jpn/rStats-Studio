@@ -2,18 +2,18 @@
 
 ## 状況
 
-このコミットは会話の作業量上限に近づいた時点の中間記録です。全分野の 1〜6 は未完了であり、未確認のファイル・指摘を「問題なし」とは扱っていません。テストは実行していません。
+このファイルは継続作業中の記録です。全分野の 1〜6 はまだ完了していません。未確認のファイル・指摘を「問題なし」とは扱っていません。テストは実行していません。
 
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
-| tests (抜き取り確認) | 0 / 1 / 0 | tests/zTest.js |
-| descriptive (抜き取り確認) | 1 / 0 / 0 | descriptive/split.js |
-| regression (抜き取り確認) | 0 / 0 / 0 | regression/betareg.js |
+| tests (手本・CHECKS 対象を中心に確認) | 0 / 1 / 0 | tests/zTest.js |
+| descriptive (CHECKS 対象を中心に確認) | 2 / 0 / 0 | descriptive/subset.js |
+| regression (一部確認) | 0 / 0 / 0 | regression/loglm.js |
 | mixed | 未確認 | — |
 | multivariate (抜き取り確認) | 0 / 0 / 0 | multivariate/lda.js |
-| timeseries | 未確認 | — |
+| timeseries (CHECKS 対象を中心に確認) | 0 / 0 / 0 | timeseries/runsTest.js |
 | smoothing (抜き取り確認) | 0 / 0 / 0 | smoothing/splineDesign.js |
-| causal (抜き取り確認) | 0 / 0 / 0 | causal/weightit.js |
+| causal (CHECKS 対象を中心に確認) | 0 / 0 / 0 | causal/weightit.js |
 | emmeans | 手本のみ確認 | emmeans/emmeans.js |
 | distributions | 未確認 | — |
 
@@ -21,16 +21,36 @@
 
 | # | ファイル | 重さ | 種類 | 内容 | 直し方の案 |
 |---:|---|---|---|---|---|
-| 1 | descriptive/paretoChart.js | 高 | 列 | `descriptive-1.json` の `paretoChart` sig-01 は `names?: readonly string[]` で、help も度数データに対応するカテゴリラベルを受ける欄と説明している。一方、バインディングは `columns.names: 'values'` としている。CHECKS.md の失敗「readonly string[] を期待する names[0] に合わない」もこの欄の型の不一致と整合する。値列を渡す指定ではなく、列名の配列を渡す指定である。 | `columns.names` を `'names'` に変更する。 |
-| 2 | tests/glm.js | 中 | その他 | `tests-2.json` の glm sig-01 では `options.levels` は因子水準を指定する `record-input`。一方、`CHATGPT_BRIEF.md`・`CHATGPT_BULK.md` は `options.levels` を Studio が自動で扱うためバインディングに書かないと定めている。glm の `hidden` に `options.levels` を列挙しており、決まりと不整合。 | `hidden` から `options.levels` を外す。 |
+| 1 | descriptive/split.js | 高 | 形 | `descriptive-1.json` の `split` sig-02 は `x: Float64Array)、sig-03 は `x: readonly T[]` を受ける。一方、両 overload の `x` control は `data-frame-picker` であり、バインディングは `f` しか列マッピングしていない。そのため Studio はデータフレーム全体を `x` に渡し、CHECKS.md の「x (expected array, got object)」と一致する。sig-01 は `x: DataFrame` なので現在の扱いでよい。 | sig-02・sig-03 では `x` を列の値として選べるようにし、`columns.x: 'values'` を指定する。sig-01 の `x` はデータフレームのままにする。 |
+| 2 | descriptive/qcc.js | 高 | 列 | `descriptive-1.json` の `qcc` sig-01 は `data: QccData` で、help は「1 グループにつき 1 値、または 1 グループにつき 1 行」と説明する。chart type を省略した既定は xbar で、行がサブグループを表す行列が必要。一方、バインディングは `columns.data: 'values'` のため単一列のベクトルしか列から渡せず、CHECKS.md の「a xbar chart needs one row per group」と整合する。少なくとも既定の xbar をデータ列から実行できる形が不足している。 | 行列の列選択を可能にする `'matrix'` の採用を検討する。ベクトルを使う xbar.one などとの両立方法は、overload の分け方を含めて決める必要がある。 |
+| 3 | tests/glm.js | 中 | その他 | `tests-2.json` の glm sig-01 では `options.levels` は因子水準を指定する `advanced-object`。一方、`CHATGPT_BRIEF.md`・`CHATGPT_BULK.md` は `options.levels` を Studio が自動で扱うためバインディングに書かないと定めている。バインディングは `hidden` に `options.levels` を明示しており、決まりとの整合性を再確認する必要がある。 | `hidden` から `options.levels` を外し、自動処理に委ねる。 |
 
 ## CHECKS.md の 62 件の分類
 
 | 関数 | 判断 | 理由 |
 |---|---|---|
-| paretoChart sig-01 | バインディングの誤り | `names` はカテゴリ名の配列であり、`'values'` ではなく `'names'` が必要。上の指摘 #1。 |
+| split sig-02 | バインディングの誤り | `x` がベクトル型なのにデータフレーム全体が渡る。上の指摘 #1。 |
+| split sig-03 | バインディングの誤り | `x` が配列型なのにデータフレーム全体が渡る。上の指摘 #1。 |
+| paretoChart sig-01 | 合成データ | `names` はカテゴリ名の文字列配列で、`columns.names: 'values'` はデータ列の値を渡す指定として正しい。検査用データには文字列のカテゴリ列がなく、数値列を割り当てた場合の型エラーと考えられる。前回の「'names' に変更」という指摘は誤りとして撤回する。 |
+| clogit sig-01 | 合成データ | `y` は症例を示す 0/1・1/2・真偽値でなければならず、検査用の連続値は条件を満たさない。共変量 `x` は行列、`strata` は列の値という指定自体は metadata と一致する。 |
+| cochranQTest sig-01 | 合成データ | 必須の `y` はブロックを行、処置を列とする 0/1 行列。検査用データは二値行列の値域を満たさない。 |
+| free1way sig-01 | 合成データ | `options.event` は打ち切りを表す真偽値配列。検査用データの 0/1 数値列では TypeScript の boolean 配列に合わない。欄を列から渡す判断は適切。 |
+| glm sig-01 | 合成データ (暫定) | metadata は応答を数値とし、検査用の連続応答は binomial の成功数・二値応答としては不適合。既定 family と検査データの組合せを含めて追加確認が必要。 |
+| kappa2 sig-01 | 合成データ | 2 評定者の評定を列方向に並べた n×2 行列が必要。検査用データはこの形式ではない。 |
+| match sig-01 | 合成データ | 処置指標は論理値である必要があり、検査用の 0/1 数値列は実装が要求する型と一致しない。 |
+| metabin sig-01 | 合成データ | 成功数は各群の総数以下でなければならない。検査用の独立した連続数値列にはこの制約がない。 |
+| metacor sig-01 | 合成データ | 相関係数は [-1, 1] に入る必要がある。検査用の連続数値列はこの範囲を保証しない。 |
+| mcnemarTest sig-01 | 合成データ | 対応する 2 標本は同じ 2 水準以上のカテゴリを持つ必要がある。検査用の連続列は各値が別水準になり条件を満たさない。 |
+| netposet sig-01 | 合成データ | 順位行列の全要素は [0, 1]。検査用の一般数値行列は値域を満たさない。 |
+| rmst2 sig-01 | 合成データ | `arm` は 0/1 の 2 群が必要。検査用の 3 群列では条件を満たさない。 |
+| runsTest sig-01 | 合成データ | 検定対象はちょうど 2 種類の値を取る系列。検査用の連続値列はこの前提を満たさない。 |
+| tmergeCounts sig-01 | 合成データ | `tmerge` が返したデータフレームに付く操作履歴を読む関数であり、通常の合成データフレームでは必要な属性がない。 |
+| tTOST sig-01 | 合成データ | 同等性境界 `eqb` または上下限は利用者が指定するパラメータ。列マッピングの対象ではなく、検査用呼び出しが境界を与えていない。 |
+| wilcoxTOST sig-01 | 合成データ | 同等性境界は利用者が指定するパラメータ。列マッピングの対象ではなく、検査用呼び出しが境界を与えていない。 |
+| weightit sig-01 | 合成データ | 二値処置指標は論理値として渡す必要があり、検査用の 0/1 数値列は実装の型要件を満たさない。 |
+| wpCorrelation sig-01 | 合成データ | 検出力計算は `n`・`r`・`power`・`alpha` のうち 1 つを未知量として残す必要がある。これらは列ではなく利用者が入力する数値パラメータで、検査用呼び出しの指定不足。 |
 
-残り 61 件は未分類。現時点で内容を確認できた例では、0/1 応答を要求する Cochran Q・clogit、二値処置を要求する weightit、2×2 表のセル数の整合性を要求する比率検定・メタ解析、平方距離行列を要求する多次元尺度構成法など、合成データの性質が関数の前提を満たさない可能性が高い。ただし、個々のバインディングを照合したうえでの確定分類ではないため、残りを一括して「合成データ」とは判定しない。
+上記以外の CHECKS.md の失敗は未分類。特に `poissonTest`、`ranktest`、`rmaMh`、`rmaPeto`、`loglm`、`qcc` は metadata と binding の対応をさらに調べて確定する。残りを一括して「合成データ」とは判定しない。
 
 ## 対象外の見直し
 
@@ -40,9 +60,8 @@
 
 ## 次回の再開位置
 
-- まず tests 分野の未確認ファイルと CHECKS.md の残り 61 件を確認する。
+- tests 分野の未確認ファイルと CHECKS.md の未分類項目を確認する。
 - 次に descriptive、regression、mixed、multivariate、timeseries、smoothing、causal、emmeans、distributions の順に、見るところ 1〜6 を完了させる。
-- CHECKS.md の各失敗は、metadata と該当 binding の両方を確認してから分類する。
-- 対象外 77 件は、列の値・行列・当てはめ結果・式で実現できる形がないかを再判定する。
+- 対象外 77 件は、列の値・行列・当てはめ結果・式で実現できる形がないかを全件再判定する。
 - 1〜6 の全分野が終わった後に限り、7 の目立つ名称・検索語・分類を確認する。
 - テストは実行しない。変更対象は引き続きこの REVIEW.md のみ。
