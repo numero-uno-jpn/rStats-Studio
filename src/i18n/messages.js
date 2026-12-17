@@ -1,3 +1,4 @@
+import { generatedSectionLabel } from '../generated/catalog.js';
 export const supportedLocales = [
   { code:'en', label:'English' }, { code:'ja', label:'日本語' }, { code:'zh', label:'简体中文' }, { code:'ko', label:'한국어' },
   { code:'es', label:'Español' }, { code:'de', label:'Deutsch' }, { code:'fr', label:'Français' }, { code:'pt-BR', label:'Português (Brasil)' },
@@ -1443,7 +1444,8 @@ for (const [code, entries] of Object.entries(ordinalRegressionMessages)) Object.
 
 export function createTranslator(locale) {
   const dictionary = translations[locale] || en;
-  return (key) => dictionary[key] ?? en[key] ?? key;
+  // A generated analysis (`rs:<function name>`) is named by its binding (src/generated/catalog.js).
+  return (key) => dictionary[key] ?? en[key] ?? generatedSectionLabel(key, locale) ?? key;
 }
 
 const localeInvariantKeys = new Set(["apiLab","nonparametricConover","nonparametricNemenyi","correlationPearson","correlationSpearman","correlationKendall","survivalCtypeNA","survivalCtypeFH","survivalStypeKM","auc","anovaGamesHowell","anovaTukey","variables","predictor","anova","reportVariables","lillieforsTest","cvmTest","sfTest","fitNormal","regression","correlationExactNo","correlationExactYes","distribution","cumincCause","coefficient","autocovariance","rocDirection","scaleLinear","variable","inspector","nominal","ordinal","n","q1","q3","min","max","median","stratum","lag","p","global","no","zStatistic","multivariateManova","text","term","etsOptional"]);

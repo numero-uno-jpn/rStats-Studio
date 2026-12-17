@@ -26,6 +26,8 @@ import StationarityForm from './stationarity/Form.vue';
 import SurvivalForm from './survival/Form.vue';
 import TscvForm from './tscv/Form.vue';
 import TtestsForm from './ttests/Form.vue';
+import GeneratedForm from '../generated/GeneratedForm.vue';
+import { bindingFor } from '../generated/catalog.js';
 
 /** Settings form component for each analysis section (rendered in App.vue's options card). */
 export const analysisForms = {
@@ -58,3 +60,8 @@ export const analysisForms = {
   'tscv': TscvForm,
   'ttests': TtestsForm,
 };
+
+/** The settings form of a section: a dedicated form, or the generated one for `rs:<function name>`. */
+export function analysisFormFor(section) {
+  return analysisForms[section] ?? (bindingFor(section) ? GeneratedForm : null);
+}

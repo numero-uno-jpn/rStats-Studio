@@ -1,0 +1,162 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { invokeUiFunction, resolveUiDefinition } from '@numero-uno-jpn/rstats-ui';
+import * as rstatsTests from '@numero-uno-jpn/rstats/tests';
+import * as rstatsEmmeans from '@numero-uno-jpn/rstats/emmeans';
+import { bindings } from '../src/generated/bindings/index.js';
+import { bindingFor, catalogueWithGenerated, generatedSectionLabel } from '../src/generated/catalog.js';
+import { createFormState, formulaNames, overloadBinding, resolveCall, stateColumnIds } from '../src/generated/form-state.js';
+import { entryPointOf, functionMetadata, notebookModels } from '../src/generated/run.js';
+import { analysisCatalogue } from '../src/data/analysis-catalogue.js';
+import { createTranslator } from '../src/i18n/messages.js';
+
+const metadataDir = new URL('../node_modules/@numero-uno-jpn/rstats-ui/metadata/', import.meta.url);
+const manifest = (area) => JSON.parse(readFileSync(new URL(area + '.json', metadataDir), 'utf8'));
+const apis = { tests: rstatsTests, emmeans: rstatsEmmeans };
+
+function study() {
+  const score = [5.1, 4.8, 6.2, 5.9, 7.1, 6.8, 7.4, 6.9, 5.5, 6.1];
+  const after = [5.6, 5.0, 6.0, 6.4, 7.5, 7.2, 7.1, 7.4, 6.0, 6.5];
+  const group = ['a', 'a', 'a', 'a', 'a', 'b', 'b', 'b', 'b', 'b'];
+  const time = [5, 8, 3, 9, 12, 4, 7, 10, 6, 11];
+  const status = ['dead', 'alive', 'dead', 'alive', 'dead', 'dead', 'alive', 'dead', 'dead', 'alive'];
+  return {
+    id: 'study',
+    variables: [
+      { id: 'v-score', name: 'score', type: 'number', role: 'continuous' },
+      { id: 'v-after', name: 'score after', type: 'number', role: 'continuous' },
+      { id: 'v-group', name: 'group', type: 'text', role: 'nominal', levels: ['b', 'a'] },
+      { id: 'v-time', name: 'time', type: 'number', role: 'continuous' },
+      { id: 'v-status', name: 'status', type: 'text', role: 'nominal' },
+    ],
+    rows: score.map((value, index) => ({
+      __rowId: 'r' + index, score: value, 'score after': after[index], group: group[index], time: time[index], status: status[index],
+    })),
+  };
+}
+
+// The binding, definition and a fresh state of one generated section.
+function setup(fn, overloadId) {
+  const binding = bindingFor('rs:' + fn);
+  const data = manifest(binding.area);
+  const overload = overloadBinding(binding, overloadId);
+  const definition = resolveUiDefinition(data, fn, overload.id);
+  const metadata = functionMetadata(data, fn);
+  const overloadMetadata = metadata.overloads.find((item) => item.id === overload.id);
+  return { binding, overload, definition, metadata, overloadMetadata, state: createFormState(definition, overload) };
+}
+function call(setupResult, state, dataset, models = []) {
+  const { binding, overload, definition, metadata, overloadMetadata } = setupResult;
+  const resolved = resolveCall({ definition, overloadMetadata, overload, state, dataset, models });
+  const outcome = invokeUiFunction(apis[entryPointOf(metadata)][binding.fn], definition, resolved.values, resolved.context);
+  return { resolved, outcome };
+}
+
+test('formula names: syntactic names stay; others get a stand-in usable in a formula', () => {
+  const names = formulaNames([
+    { id: 'a', name: 'score' }, { id: 'b', name: '体重 kg' }, { id: 'c', name: '1st' }, { id: 'd', name: '体重.kg' }, { id: 'e', name: 'sepal.length' },
+  ]);
+  assert.deepEqual([...names.values()], ['score', '体重.kg', 'X1st', '体重.kg.2', 'sepal.length']);
+});
+
+test('tTest, two groups: the slots build the formula; the group order of the data definition is passed as levels', () => {
+  const setupResult = setup('tTest', 'sig-02');
+  const dataset = study();
+  const state = { ...setupResult.state, slots: { response: 'v-score', group: 'v-group' } };
+  const { resolved, outcome } = call(setupResult, state, dataset);
+  assert.equal(resolved.values.formula, 'score ~ group');
+  assert.deepEqual(resolved.values['options.levels'], { group: ['b', 'a'] });
+  assert.deepEqual(resolved.columnIds, ['v-group', 'v-score']);
+  assert.ok(outcome.ok, JSON.stringify(outcome.errors));
+  const direct = rstatsTests.tTest('score ~ group', { score: dataset.rows.map((row) => row.score), group: dataset.rows.map((row) => row.group) }, { levels: { group: ['b', 'a'] } });
+  assert.equal(outcome.value.statistic, direct.statistic);
+  assert.ok(outcome.value.statistic > 0, 'group b (higher scores) is the first sample');
+  assert.deepEqual(stateColumnIds(state, setupResult.overload, dataset), ['v-group', 'v-score']);
+});
+
+test('tTest, paired: two columns of values (one with a space in its name)', () => {
+  const setupResult = setup('tTest', 'sig-01');
+  const dataset = study();
+  const state = { ...setupResult.state, values: { ...setupResult.state.values, x: { column: 'v-score' }, y: { column: 'v-after' }, 'options.paired': true } };
+  const { resolved, outcome } = call(setupResult, state, dataset);
+  assert.ok(outcome.ok, JSON.stringify(outcome.errors));
+  const direct = rstatsTests.tTest(dataset.rows.map((row) => row.score), dataset.rows.map((row) => row['score after']), { paired: true });
+  assert.equal(outcome.value.statistic, direct.statistic);
+  assert.deepEqual(resolved.columnIds, ['v-after', 'v-score']);
+});
+
+test('a column that is no longer in the data is a problem, not a call with a missing value', () => {
+  const setupResult = setup('tTest', 'sig-01');
+  const dataset = study();
+  const state = { ...setupResult.state, values: { x: { column: 'v-gone' } } };
+  const resolved = resolveCall({ ...setupResult, state, dataset });
+  assert.deepEqual(resolved.problems, [{ path: 'x', code: 'columnMissing' }]);
+  assert.equal(resolved.values.x, undefined);
+});
+
+test('coxph: Surv(time, event) from the slots, the event value as binary levels', () => {
+  const setupResult = setup('coxph', 'sig-02');
+  const dataset = study();
+  const state = { ...setupResult.state, slots: { time: 'v-time', event: 'v-status', covariates: ['v-score'] }, levels: { 'v-status': ['alive', 'dead'] } };
+  const { resolved, outcome } = call(setupResult, state, dataset);
+  assert.equal(resolved.values.formula, 'Surv(time, status) ~ score');
+  assert.deepEqual(resolved.values['options.levels'], { status: ['alive', 'dead'] });
+  assert.ok(outcome.ok, JSON.stringify(outcome.errors));
+  const coded = { time: dataset.rows.map((row) => row.time), status: dataset.rows.map((row) => (row.status === 'dead' ? 1 : 0)), score: dataset.rows.map((row) => row.score) };
+  assert.equal(outcome.value.coefficients[0], rstatsTests.coxph('Surv(time, status) ~ score', coded).coefficients[0]);
+});
+
+test('emmeans of an lm card: the model comes from the Notebook, specs are column names', () => {
+  const lmSetup = setup('lm', 'sig-01');
+  const dataset = study();
+  const lmState = { ...lmSetup.state, slots: { response: 'v-score', predictors: ['v-group', 'v-time'] } };
+  const lm = call(lmSetup, lmState, dataset);
+  assert.ok(lm.outcome.ok, JSON.stringify(lm.outcome.errors));
+  const records = [{ id: 'card-lm', section: 'rs:lm', result: { values: lm.outcome.value }, dependencies: { columnIds: lm.resolved.columnIds } }];
+  const models = notebookModels(records);
+  assert.deepEqual(models.map((model) => [model.id, model.fitClass]), [['card-lm', 'lm']]);
+  const emmSetup = setup('emmeans', 'sig-03');
+  const state = { ...emmSetup.state, values: { ...emmSetup.state.values, object: { card: 'card-lm' }, specs: { columns: ['v-group'] } } };
+  const { resolved, outcome } = call(emmSetup, state, dataset, models);
+  assert.deepEqual(resolved.context, { fitClass: 'lm' });
+  assert.deepEqual(resolved.columnIds, ['v-group', 'v-score', 'v-time']);
+  assert.ok(outcome.ok, JSON.stringify(outcome.errors));
+  assert.equal(outcome.value.emmean?.length ?? outcome.value.grid?.length ?? 2, 2);
+  assert.deepEqual(resolveCall({ ...emmSetup, state, dataset, models: [] }).problems, [{ path: 'object', code: 'modelMissing' }]);
+});
+
+test('bindings: every overload, path and category exists, with English and Japanese text', () => {
+  const categories = new Set(analysisCatalogue.map((group) => group.id));
+  const listed = new Set(bindings.map((binding) => `${binding.area}/${binding.fn}.js`));
+  const dir = new URL('../src/generated/bindings/', import.meta.url);
+  for (const area of readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory())) {
+    for (const file of readdirSync(new URL(area.name + '/', dir))) assert.ok(listed.has(`${area.name}/${file}`), `${area.name}/${file} is not in bindings/index.js`);
+  }
+  for (const binding of bindings) {
+    const metadata = functionMetadata(manifest(binding.area), binding.fn);
+    assert.ok(metadata, `${binding.fn} is in metadata/${binding.area}.json`);
+    assert.equal(metadata.uiRole, 'analysis', binding.fn);
+    assert.ok(categories.has(binding.category), `${binding.fn}: category ${binding.category}`);
+    for (const field of ['title', 'terms']) for (const code of ['en', 'ja']) assert.ok(binding[field]?.[code]?.length, `${binding.fn}.${field}.${code}`);
+    assert.ok(binding.overloads.length, binding.fn);
+    for (const overload of binding.overloads) {
+      const found = metadata.overloads.find((item) => item.id === overload.id);
+      assert.ok(found, `${binding.fn} ${overload.id}`);
+      const paths = new Set(found.controls.map((control) => control.path));
+      for (const code of ['en', 'ja']) assert.ok(overload.label?.[code], `${binding.fn} ${overload.id} label.${code}`);
+      const used = [...Object.keys(overload.columns ?? {}), ...Object.keys(overload.models ?? {}), ...(overload.hidden ?? []), ...(overload.formula ? [overload.formula.path] : [])];
+      for (const path of used) assert.ok(paths.has(path), `${binding.fn} ${overload.id}: ${path}`);
+      for (const kind of Object.values(overload.columns ?? {})) assert.ok(['values', 'name', 'names'].includes(kind), `${binding.fn}: ${kind}`);
+      for (const slot of Object.keys(overload.formula?.slots ?? {})) assert.ok(overload.formula.template.includes(`{${slot}}`), `${binding.fn}: slot ${slot}`);
+    }
+  }
+});
+
+test('the catalogue lists generated analyses in their categories; t() names them', () => {
+  const compare = catalogueWithGenerated(analysisCatalogue).find((group) => group.id === 'compare');
+  assert.ok(compare.methods.some((method) => method.id === 'rs:tTest' && method.terms.includes('t検定')));
+  assert.equal(generatedSectionLabel('rs:tTest', 'ja'), 't 検定 (tTest)');
+  assert.equal(createTranslator('de')('rs:coxph'), 'Cox proportional hazards model (coxph)');
+  assert.equal(createTranslator('en')('rs:unknown'), 'rs:unknown');
+});

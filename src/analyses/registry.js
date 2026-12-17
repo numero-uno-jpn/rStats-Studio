@@ -1,4 +1,6 @@
 import { run as arimaRun } from './arima/run.js';
+import { bindingFor } from '../generated/catalog.js';
+import { run as generatedRun } from '../generated/run.js';
 import { format as arimaFormat } from './arima/format.js';
 import { run as blandAltmanRun } from './bland-altman/run.js';
 import { run as correlationRegressionRun } from './correlation-regression/run.js';
@@ -78,7 +80,15 @@ export const analysisRegistry = {
   'ttests': { run: ttestsRun },
 };
 
+// Generated analyses (sections `rs:<function name>`, src/generated/) share one module.
+const generatedModule = { run: generatedRun };
+
+/** The run/format module of a section: a dedicated analysis or a generated one. */
+export function analysisModuleFor(section) {
+  return analysisRegistry[section] ?? (bindingFor(section) ? generatedModule : undefined);
+}
+
 export function formatAnalysisResult(section, result, code, api) {
-  const format = analysisRegistry[section]?.format;
+  const format = analysisModuleFor(section)?.format;
   return format ? format(result, code, { api }) : api.formatResult(result.values, code);
 }

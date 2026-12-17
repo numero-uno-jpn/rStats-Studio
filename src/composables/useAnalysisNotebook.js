@@ -1,6 +1,8 @@
 import { computed, nextTick, ref, toRaw, watch } from 'vue';
 import { RSTATS_ENGINE_NAME, RSTATS_ENGINE_VERSION, STUDIO_VERSION, loadRStats } from '../services/rstats.js';
-import { analysisRegistry, formatAnalysisResult } from '../analyses/registry.js';
+import { analysisModuleFor, formatAnalysisResult } from '../analyses/registry.js';
+import { bindingFor } from '../generated/catalog.js';
+import { overloadBinding, stateColumnIds } from '../generated/form-state.js';
 import { compareAnalysisResults } from '../services/analysis-comparison.js';
 import { createAnalysisDependencies, markAffectedNotebookBlocksStale, mergeRecalculationQueue, withRowFilterDependencies } from '../services/analysis-dependencies.js';
 import { buildAnalysisDataset } from '../services/data-definitions.js';
@@ -170,10 +172,16 @@ export function useAnalysisNotebook(ctx) {
       : snapshotAnalysisOptions(analysisOptionRefs, toRaw);
     const getOption = (name) => executionOptions[name];
     const startingDatasetRevision = executionDataset.revision;
+    const generatedBinding = bindingFor(executionSection);
+    const generatedState = executionOptions.generatedForms?.[executionSection];
     const executionDependencies = createAnalysisDependencies({
       section: executionSection,
       options: executionOptions,
       dataset: executionDataset,
+      ...(generatedBinding ? {
+        columnIds: stateColumnIds(generatedState, overloadBinding(generatedBinding, generatedState?.overloadId), executionDataset, analysisHistory.value),
+        rowOrderSensitive: generatedBinding.rowOrder ?? generatedBinding.area === 'timeseries',
+      } : {}),
     });
     let filterColumnNames = [];
     try {
@@ -234,11 +242,11 @@ export function useAnalysisNotebook(ctx) {
       const executionLocale = localeOverride || locale.value;
       const rs = api.core;
       let result;
-      const analysisModule = analysisRegistry[executionSection];
+      const analysisModule = analysisModuleFor(executionSection);
       if (analysisModule) {
         result = await analysisModule.run({
           executionDataset, getOption, rs, t, api, locale, executionLocale, executionSection, executionOptions,
-          numericColumnVariables, forecastCompareAvailableMethods,
+          numericColumnVariables, forecastCompareAvailableMethods, notebookRecords: analysisHistory.value,
         });
       } else {
         throw new Error(t('comingSoon'));

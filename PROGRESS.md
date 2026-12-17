@@ -3144,5 +3144,18 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
   - テスト: 単体 408/408。関係する E2E (生存時間・Cox・GLM・競合リスク・ARIMA・ETS・メタ分析・群の比較など) 期待文 8 か所を新しい format() に合わせ、すべて通過
 - `docs/rstats-ui/FUNCTIONS.md`: rstats-ui の `uiRole: "analysis"` の 783 関数の一覧 (分野ごと、overload の数、列の欄の数、アダプターが要る widget、状態)
 
+- A4〜A7 (2026-12-17): 生成フォーム
+  - `src/generated/`: `GeneratedForm.vue` (rstats-ui の欄を Studio の見た目で描く。表示の条件は `getVisibleUiControls`、文は rstats-ui の 8 言語)、`form-state.js` (保存できる状態と、呼び出しの値への変換)、`run.js` (`invokeUiFunction` で rStats.js を呼ぶ。入力エラーは `formatUiInputError`)、`catalog.js` (分析の名前・カタログ)、`ui-metadata.js` (メタデータと言語のファイルを分野ごとに必要なときだけ読む)、`bindings/` (関数ごとのデータだけのファイル)
+  - 状態は参照だけを持つ: 列は列 ID、データフレームは「今のデータ」、当てはめ結果はカード ID。式は列を選ぶ枠 (バインディングの `template`) から作り、直接書くこともできる。列名は式で読める名前にする (空白などを含む名前は `.` に置き換えた別名。rStats.js の式はバッククォートを受けない)
+  - `levels`: 式の列のカテゴリの順 (データの定義の順) とイベントの値を、rstats-ui の `contractArguments` の levels の鍵と役割から自動で渡す。フォームで基準のカテゴリ・イベントの値を選べる
+  - 列の候補: rstats-ui の尺度の推定 (`inferColumnScales`) に Studio の測定の水準 (連続・名義・順序) を足して絞る。rstats-ui は整数の得点・年齢を count とだけ推定するため
+  - Notebook のカード: section は `rs:<関数名>`、設定は新しい設定 `generatedForms`、依存する列は状態から求める (`stateColumnIds`)。表示は format() のまま。名前は `t('rs:tTest')` → 「t 検定 (tTest)」(`createTranslator` が catalog.js を引く)
+  - 当てはめ結果の欄: `fits: true` のバインディングのカードを候補にし、選んだカードの関数名を `fitClass` として渡す (emmeans の lmerDf などの表示の条件が効く)
+  - 手本のバインディング 4 つ: tTest (式の 2 群と、列の値の 1 標本・対応あり)、coxph (`Surv()` の式、共変量の複数選択、重み・ID の列)、lm (`fits`)、emmeans (当てはめ結果と列の名前)
+  - 新しい文言 `generatedMessages` (20 個): en・ja は手で、ほか 6 言語は OpenRouter の Haiku 5.5
+  - テスト: 単体 `tests/generated-forms.test.js` 8 件 (実際のメタデータと rStats.js で呼び出し、直接の呼び出しと結果が同じか。バインディングの形の検査を含む)。E2E `e2e/generated.spec.js` 3 件 (tTest 2 群と対応あり、coxph、lm のカードから emmeans)。単体 416/416
+  - 限られていること: 専用画面のカード (回帰・GLM・Cox) は当てはめ結果の候補にしない (内部の列名 `v1` などを使っているため)。ファイルから読み込んだカードの当てはめ結果は JSON の写しなので、emmeans などで使えないことがある (そのときはモデルのカードを計算し直す)。バインディングの文 (名前・overload・枠) は英語と日本語だけで、ほかの言語では英語を出す
+- `docs/rstats-ui/CHATGPT_BRIEF.md` (ChatGPT への決まり)、`PROMPT_TEMPLATE.md` (依頼の型)。ChatGPT はリポジトリしか読めないので、メタデータは jsDelivr の rstats-ui@0.2.0 から読ませる
+
 ### 次
-- A4: 生成フォームの仕組み (`src/generated/`)、A5 カタログ、A6 バインディングの形、A7 サンプル 3 つ (tTest・coxph・emmeans)
+- ユーザーに手本の画面を見てもらう。その後 ChatGPT に 1 関数だけ頼む

@@ -67,6 +67,12 @@ e2e/                      Playwright のテスト
 - データ編集から Notebook への依存は一方向です。データを変えると `markBlocksStale` (データを書き換える前) と `scheduleRecalculation` (書き換えた後) を呼び、影響を受けるブロックに古い印を付けて再計算を予約します。
 - composable の戻り値は `const` なので、呼び出し順に意味があります。依存先の定義より後ろ、かつセットアップ中にその状態を読むコード (watch など) より前で呼びます。
 
+## 生成フォーム (rstats-ui)
+
+- 計画は `docs/rstats-ui/PLAN.ja.md`。rStats.js の関数の設定画面を rstats-ui のメタデータから作る。分析の section は `rs:<関数名>`。`analyses/registry.js` の `analysisModuleFor` と `analyses/forms.js` の `analysisFormFor` が、専用画面のない section を `src/generated/` に回す
+- 関数ごとの違いは `src/generated/bindings/<分野>/<関数名>.js` (データだけ) に書く: 見せる overload、式の枠、列で埋める欄、当てはめ結果の欄、隠す欄、分類と検索語。書き方は `docs/rstats-ui/CHATGPT_BRIEF.md`
+- フォームの状態 (設定 `generatedForms[section]`) は列 ID・カード ID などの参照だけを持ち、実行の直前に `form-state.js` の `resolveCall` が列の値・データフレーム・当てはめ結果に直す。呼び出しと入力の検査は rstats-ui の `invokeUiFunction`、表示は format()
+
 ## Notebook のカードとデータの変更
 
 - 仕様は `docs/NOTEBOOK_DATA_CHANGES.ja.md`。カードは計算に使ったデータの「署名」(`services/analysis-signature.js`: 使った列の ID・型・役割・定義、行の条件、値。列名は含めない) を持つ。データが変わるたびに `classifyCard` で状態 (最新 / 計算中 / 古い / 計算できない / 別のデータ / 失敗) を判定し直し、固定していない「古い」カードだけを自動で計算し直す (`useAnalysisNotebook.js` の `reclassifyCards`)。署名のない古いカードは、今までどおりデータ変更の差分で判定する

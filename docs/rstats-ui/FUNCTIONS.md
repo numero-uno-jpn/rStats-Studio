@@ -567,7 +567,7 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `lblTest` | 1 | 3 |  |  |
 | `leveneTest` | 1 | 2 |  |  |
 | `lillieTest` | 1 | 1 |  |  |
-| `lm` | 2 | 1 | data-frame-picker, record-input, vector-or-matrix-picker |  |
+| `lm` | 2 | 1 | data-frame-picker, record-input, vector-or-matrix-picker | 手本 |
 | `lmCooksDistance` | 1 | 0 | model-result-picker |  |
 | `lmCovratio` | 1 | 0 | model-result-picker |  |
 | `lmDfbeta` | 1 | 0 | model-result-picker |  |

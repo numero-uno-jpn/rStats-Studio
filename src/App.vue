@@ -44,8 +44,9 @@ import { classifyCard } from './services/analysis-signature.js';
 import { columnMappingByName, FORMULA_SECTIONS, remapOptionColumns } from './services/column-mapping.js';
 import ResumeDialog from './components/ResumeDialog.vue';
 import { useWorkSession } from './composables/useWorkSession.js';
-import { analysisRegistry } from './analyses/registry.js';
-import { analysisForms } from './analyses/forms.js';
+import { analysisModuleFor } from './analyses/registry.js';
+import { analysisFormFor } from './analyses/forms.js';
+import { catalogueWithGenerated } from './generated/catalog.js';
 import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, paneResizeLabelMessages, paneToggleLabelMessages, provenanceLabelMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages, uiMessages, dataMenuMessages, aboutMessages, sampleDataMessages, workMessages, cardStatusMessages } from './i18n/app-copy.js';
 
 const dataset = ref(createSampleDataset());
@@ -248,7 +249,7 @@ const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦',label:dataMenuCopy.value.overview},{id:'chart',icon:'◩',label:dataMenuCopy.value.chart}] },
 ]);
 const visibleAnalysisGroups = computed(() => searchAnalysisCatalogue(
-  analysisCatalogue,
+  catalogueWithGenerated(analysisCatalogue),
   analysisSearch.value,
   (id) => t(id),
 ).map((group) => ({ ...group, label: t(group.labelKey) })));
@@ -687,7 +688,7 @@ provide('analysisContext', {
   ...analysisOptionState,
   dataset: analysisChoiceDataset, locale, t, numericVariables, numericColumnVariables, categoricalVariables, nonparametricGroupCount,
   regressionFactorVariables, cumincStatusLevels, coxProfileVariables, coxProfileLevels, coxProfileFormulaSupported,
-  addCoxSurvivalProfile, removeCoxSurvivalProfile, buildCoxFormula, buildGlmFormula,
+  addCoxSurvivalProfile, removeCoxSurvivalProfile, buildCoxFormula, buildGlmFormula, section, analysisHistory,
 });
 onMounted(()=>{
   try {
@@ -892,9 +893,9 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <aside class="options-card">
         <div class="card-title"><div><span class="eyebrow">{{ t('options') }}</span><h2>{{ t(section) }}</h2></div><AnalysisPresetButton :presets="currentPresets" :busy="presetBusy" :label="sampleDataCopy.loadExample" :menu-label="sampleDataCopy.exampleMenuLabel" @choose="loadPreset" />
           <InfoTip :label="interfaceTip('loadExample').label" :text="interfaceTip('loadExample').text" /></div>
-        <component v-if="analysisForms[section]" :is="analysisForms[section]" />
+        <component v-if="analysisFormFor(section)" :is="analysisFormFor(section)" :key="section" />
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
-        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||presetBusy||!analysisRegistry[section]" @click="runAndShowResults">{{ t('run') }} <span>→</span></button>
+        <button class="button button-primary run-button" :disabled="analysisStatus==='running'||presetBusy||!analysisModuleFor(section)" @click="runAndShowResults">{{ t('run') }} <span>→</span></button>
       </aside>
       <div class="results-card">
         <p class="sr-only" aria-live="polite">{{ runStatusAnnouncement }}</p>

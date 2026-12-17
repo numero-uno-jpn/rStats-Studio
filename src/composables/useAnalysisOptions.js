@@ -7,6 +7,8 @@ import { computed, ref, watch } from 'vue';
  * Do not rename them.
  */
 export function useAnalysisOptions(dataset) {
+  // Generated forms (src/generated/): the form state of each section `rs:<function name>`.
+  const generatedForms = ref({});
   const analysisVariable = ref('score');
   const outcomeVariable = ref('score');
   const groupVariable = ref('group');
@@ -357,6 +359,7 @@ export function useAnalysisOptions(dataset) {
     }
   });
   const analysisOptionRefs = {
+    generatedForms,
     analysisVariable,
     outcomeVariable,
     groupVariable,
