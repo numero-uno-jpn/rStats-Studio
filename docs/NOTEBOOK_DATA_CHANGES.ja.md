@@ -1,6 +1,8 @@
 # Research Notebook とデータの変更 — 仕様
 
-2026-12-16 作成。2026-12-17 に「8. 決めたこと」をすべてユーザーが決めた (どれも推奨どおり)。未実装。
+2026-12-16 作成。2026-12-17 に「8. 決めたこと」をすべてユーザーが決めた (どれも推奨どおり)。
+
+**実装 (2026-12-17、9 章の 1〜5 すべて)**: 署名と状態の判定 (`services/analysis-signature.js`)、結果の上の状態の帯 (`components/CardStatusBand.vue`) と一覧のバッジ、計算できなくなったときのトースト、設定フォームでの参照切れ (`AnalysisVariablePicker.vue` のみ。通常のドロップダウンの欄と「使わない列」は対象外)、データの版の保存と「作成時のデータを読み込む」(`services/dataset-versions.js`。プロジェクトファイルには任意の欄 `datasetVersions` として足し、形の版は上げていない)、「列を対応づける」(`components/ColumnMappingDialog.vue`、`services/column-mapping.js`)。
 
 ## 1. 目的
 

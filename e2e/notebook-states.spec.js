@@ -87,3 +87,51 @@ test('a deleted column stays in the settings form, struck through under its name
   await expect(picker.locator('s.variable-missing-name')).toHaveText('Score');
   await expect(picker.locator('.analysis-variable-missing')).toHaveText('This column is not in the current data.');
 });
+
+async function importCsv(page, csv) {
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({ name: 'other.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await page.getByRole('dialog').getByRole('button', { name: 'Import data' }).click();
+}
+const heading = (page) => page.locator('.analysis-worksheet-heading');
+
+test('load the data a card was made from: after a deleted column, and after other data', async ({ page }) => {
+  const band = await descriptivesCard(page);
+  await page.getByRole('button', { name: 'Delete variable' }).first().click();
+  await expect(band).toHaveAttribute('data-state', 'blocked');
+  await band.getByRole('button', { name: 'Load the data it was made from' }).click();
+  await page.locator('.app-dialog').getByRole('button', { name: 'Load' }).click();
+  await expect(band).toHaveAttribute('data-state', 'latest');
+  await expect(page.locator('.app-toast[data-tone="success"]')).toContainText('Loaded the data this card was made from.');
+
+  await importCsv(page, ['Score,Group', '1,A', '2,B'].join('\n'));
+  await expect(heading(page)).toContainText('2 rows');
+  await selectAnalysis(page, 'descriptives');
+  await page.locator('#research-notebook .notebook-block-open').first().click();
+  await expect(band).toHaveAttribute('data-state', 'otherData');
+  await band.getByRole('button', { name: 'Load the data it was made from' }).click();
+  await page.locator('.app-dialog').getByRole('button', { name: 'Load' }).click();
+  await expect(heading(page)).toContainText('24 rows');
+  await expect(band).toHaveAttribute('data-state', 'latest');
+  // Undo goes back to the imported data.
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('Control+z');
+  await expect(heading(page)).toContainText('2 rows');
+});
+
+test('match columns: a card runs on data whose column has another name, as a new card', async ({ page }) => {
+  await descriptivesCard(page);
+  await importCsv(page, ['Points,Team', '10,A', '12,B', '9,A', '15,B'].join('\n'));
+  await selectAnalysis(page, 'descriptives');
+  await page.locator('#research-notebook .notebook-block-open').first().click();
+  const band = page.locator('.card-status-band');
+  await expect(band).toHaveAttribute('data-state', 'otherData');
+  await expect(band.getByRole('button', { name: 'Run the same analysis on the current data' })).toHaveCount(0);
+  await band.getByRole('button', { name: 'Match columns' }).click();
+  const dialog = page.locator('.column-mapping-dialog');
+  await expect(dialog.getByRole('button', { name: 'Match and compute' })).toBeDisabled();
+  await dialog.getByLabel('Column in the current data: Score').selectOption({ label: 'Points' });
+  await dialog.getByRole('button', { name: 'Match and compute' }).click();
+  await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(2);
+  await expect(page.locator('.card-status-band')).toHaveAttribute('data-state', 'latest');
+  await expect(page.locator('.rstats-formatted-output').first()).toContainText('11.5');
+});

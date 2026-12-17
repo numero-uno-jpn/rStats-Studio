@@ -10,8 +10,10 @@ const props = defineProps({
   status: { type: Object, required: true },
   locale: { type: String, default: 'en' },
   formatDate: { type: Function, required: true },
+  // The data the card was made from is available (a saved version or its input snapshot).
+  canLoadCreation: { type: Boolean, default: false },
 });
-const emit = defineEmits(['unfix', 'new-card', 'compare', 'run-on-current', 'review-settings']);
+const emit = defineEmits(['unfix', 'new-card', 'compare', 'run-on-current', 'review-settings', 'load-creation', 'map-columns']);
 const copy = computed(() => cardStatusMessages[props.locale] || cardStatusMessages.en);
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
 
@@ -21,10 +23,10 @@ const view = computed(() => {
   const c = copy.value;
   const fixed = Boolean(props.record.fixed);
   if (state === 'running') return { tone: 'info', icon: '↻', text: c.running };
-  if (state === 'blocked') return { tone: 'error', icon: '✕', text: c.blocked, reasons: reasons.map((reason) => fill(c[REASON_KEYS[reason.kind]] || reason.kind, { name: reason.name })), note: c.createdData };
+  if (state === 'blocked') return { tone: 'error', icon: '✕', text: c.blocked, reasons: reasons.map((reason) => fill(c[REASON_KEYS[reason.kind]] || reason.kind, { name: reason.name })), note: c.createdData, loadCreation: props.canLoadCreation, mapColumns: true };
   if (state === 'otherData') {
     const snapshot = props.record.inputSnapshot?.dataset;
-    return { tone: 'warning', icon: '⧉', text: fill(c.otherData, { name: snapshot?.name || '—', date: props.formatDate(props.record.createdAt) }), runOnCurrent: canRunOnCurrent };
+    return { tone: 'warning', icon: '⧉', text: fill(c.otherData, { name: snapshot?.name || '—', date: props.formatDate(props.record.createdAt) }), runOnCurrent: canRunOnCurrent, loadCreation: props.canLoadCreation, mapColumns: true };
   }
   if (state === 'error') return { tone: 'error', icon: '✕', text: fill(c.error, { message: props.record.errorMessage || '' }), review: true };
   if (state === 'stale') return fixed ? { tone: 'warning', icon: '⚠', text: c.staleFixed, newCard: true, compare: Boolean(props.record.inputSnapshot && props.record.result) } : { tone: 'info', icon: '↻', text: c.staleLive };
@@ -39,10 +41,12 @@ const view = computed(() => {
       <p class="card-status-text">{{ view.text }}</p>
       <ul v-if="view.reasons?.length" class="card-status-reasons"><li v-for="reason in view.reasons" :key="reason">{{ reason }}</li></ul>
       <p v-if="view.note" class="card-status-note">{{ view.note }}</p>
-      <div v-if="view.newCard || view.compare || view.runOnCurrent || view.review" class="card-status-actions">
+      <div v-if="view.newCard || view.compare || view.runOnCurrent || view.review || view.loadCreation || view.mapColumns" class="card-status-actions">
         <button v-if="view.newCard" type="button" class="ui-button ui-button--secondary card-status-new" @click="emit('new-card')">{{ copy.newCard }}</button>
         <button v-if="view.compare" type="button" class="ui-button ui-button--secondary card-status-compare" @click="emit('compare')">{{ copy.compare }}</button>
         <button v-if="view.runOnCurrent" type="button" class="ui-button ui-button--secondary card-status-run" @click="emit('run-on-current')">{{ copy.runOnCurrent }}</button>
+        <button v-if="view.loadCreation" type="button" class="ui-button ui-button--secondary card-status-load" @click="emit('load-creation')">{{ copy.loadCreation }}</button>
+        <button v-if="view.mapColumns" type="button" class="ui-button ui-button--secondary card-status-map" @click="emit('map-columns')">{{ copy.mapColumns }}</button>
         <button v-if="view.review" type="button" class="ui-button ui-button--secondary card-status-review" @click="emit('review-settings')">{{ copy.reviewSettings }}</button>
       </div>
     </div>

@@ -8,6 +8,7 @@ import { parseRowFilter } from '../services/row-filter.js';
 import { createAnalysisExport } from '../services/analysis-export.js';
 import { createAnalysisInputSnapshot } from '../services/analysis-input-snapshot.js';
 import { analysisSignature, classifyCard } from '../services/analysis-signature.js';
+import { addVersion } from '../services/dataset-versions.js';
 import { createNotebookFailurePatch, duplicateNotebookBlock as duplicateBlock, isNotebookBackgroundExecutionCurrent, isNotebookExecutionCurrent, moveNotebookBlock as moveBlock, removeNotebookBlock, replaceNotebookBlock, restoreAnalysisOptions, snapshotAnalysisOptions, updateNotebookBlock } from '../services/notebook.js';
 import { supportedLocales } from '../i18n/messages.js';
 import { validateDataset } from '../data/validation.js';
@@ -29,6 +30,8 @@ export function useAnalysisNotebook(ctx) {
   } = ctx;
   const analysisResult = ref(null);
   const analysisHistory = ref([]);
+  // The data each card was computed from, once per version (services/dataset-versions.js).
+  const datasetVersions = ref({});
   const analysisError = ref('');
   const analysisStatus = ref('idle');
   const draggedNotebookBlockId = ref(null);
@@ -268,6 +271,8 @@ export function useAnalysisNotebook(ctx) {
       }
       const timestamp = new Date().toISOString();
       const savedOptions = structuredClone(executionOptions);
+      const version = addVersion(datasetVersions.value, toRaw(sourceDataset), analysisHistory.value, { dependencies: rowFilterDependencies, recordId: targetRecordId });
+      datasetVersions.value = version.versions;
       const dependencies = rowFilterDependencies;
       const record = existing
         ? {
@@ -285,6 +290,7 @@ export function useAnalysisNotebook(ctx) {
             inputSnapshot: executionInputSnapshot,
             signature: executionSignature,
             errorSignature: null,
+            datasetVersion: version.key,
             recalculated: background,
             dataDefinitions,
             datasetId: executionDataset.id,
@@ -307,6 +313,7 @@ export function useAnalysisNotebook(ctx) {
             inputSnapshot: executionInputSnapshot,
             signature: executionSignature,
             errorSignature: null,
+            datasetVersion: version.key,
             dataDefinitions,
             datasetId: executionDataset.id,
             status: 'latest',
@@ -327,7 +334,7 @@ export function useAnalysisNotebook(ctx) {
       if (existing) {
         analysisHistory.value = replaceNotebookBlock(analysisHistory.value, targetRecordId, {
           revision: record.revision, inputRevision: record.inputRevision, resultRevision: record.resultRevision, updatedAt: record.updatedAt, engineName: record.engineName, engineVersion: record.engineVersion, studioVersion: record.studioVersion, locale: record.locale, options: record.options, result: record.result,
-          dependencies: record.dependencies, inputSnapshot: record.inputSnapshot, signature: record.signature, errorSignature: null, recalculated: record.recalculated, dataDefinitions: record.dataDefinitions, datasetId: record.datasetId, status: record.status, statusBeforeRun: null, fixedAtRevision: record.fixedAtRevision, staleRevision: null,
+          dependencies: record.dependencies, inputSnapshot: record.inputSnapshot, signature: record.signature, errorSignature: null, datasetVersion: record.datasetVersion, recalculated: record.recalculated, dataDefinitions: record.dataDefinitions, datasetId: record.datasetId, status: record.status, statusBeforeRun: null, fixedAtRevision: record.fixedAtRevision, staleRevision: null,
         });
       } else {
         analysisHistory.value = [record, ...analysisHistory.value];
@@ -687,6 +694,7 @@ export function useAnalysisNotebook(ctx) {
   function copyResults(){if(analysisResult.value)navigator.clipboard?.writeText(analysisResult.value.result.formattedByLocale?.[locale.value] ?? analysisResult.value.result.formatted ?? '');}
   function printResults(){window.print();}
   return {
+    datasetVersions,
     analysisResult, analysisHistory, analysisError, analysisStatus, stale,
     draggedNotebookBlockId, dragOverNotebookBlockId,
     interruptForegroundRun, clearActiveResult, markBlocksStale, scheduleRecalculation,

@@ -67,6 +67,13 @@ e2e/                      Playwright のテスト
 - データ編集から Notebook への依存は一方向です。データを変えると `markBlocksStale` (データを書き換える前) と `scheduleRecalculation` (書き換えた後) を呼び、影響を受けるブロックに古い印を付けて再計算を予約します。
 - composable の戻り値は `const` なので、呼び出し順に意味があります。依存先の定義より後ろ、かつセットアップ中にその状態を読むコード (watch など) より前で呼びます。
 
+## Notebook のカードとデータの変更
+
+- 仕様は `docs/NOTEBOOK_DATA_CHANGES.ja.md`。カードは計算に使ったデータの「署名」(`services/analysis-signature.js`: 使った列の ID・型・役割・定義、行の条件、値。列名は含めない) を持つ。データが変わるたびに `classifyCard` で状態 (最新 / 計算中 / 古い / 計算できない / 別のデータ / 失敗) を判定し直し、固定していない「古い」カードだけを自動で計算し直す (`useAnalysisNotebook.js` の `reclassifyCards`)。署名のない古いカードは、今までどおりデータ変更の差分で判定する
+- カードの最新の状態は保存せず、表示のたびに判定する (`App.vue` の `cardStates`)。結果の上の帯 (`CardStatusBand.vue`) と一覧のバッジに出す
+- 計算に使ったデータは版ごとに 1 回だけ保存する (`services/dataset-versions.js`。内容の署名で重複を除き、どのカードも使わない版は消し、合計 50MB を超えたら古い版から使った列だけに縮める)。プロジェクトファイルと IndexedDB の保存に含まれる。「作成時のデータを読み込む」はこの版を `commitDatasetChange` で戻す (Undo できる)
+- 別のデータで作ったカードを今のデータで動かすときは、列を名前で対応づけて設定の列 ID を置き換える (`services/column-mapping.js`)。名前が合わなければ「列を対応づける」で選ぶ。GLM・Cox の式は組み立て直す
+
 ## 保存と再開
 
 - 保存の単位は「作業」(データ、Notebook、変更履歴、レポートの下書き。中身は `.rstatsproj` と同じプロジェクト)。ブラウザへの保存は利用者の操作 (Notebook のペインの「作業 ▾」の「このブラウザに保存」) か、作業ごとに選ぶ自動保存 (既定オフ) だけで行う。黙って保存しない (共用 PC のため)

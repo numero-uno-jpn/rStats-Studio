@@ -2,6 +2,7 @@ import { ref, toRaw } from 'vue';
 import { STUDIO_VERSION } from '../services/rstats.js';
 import { appendDatasetAuditEntry, createDatasetAuditEntry } from '../services/dataset-audit.js';
 import { createProjectSnapshot, parseProjectSnapshot } from '../services/project-file.js';
+import { pruneVersions } from '../services/dataset-versions.js';
 import { normalizeNotebookBlocksOnLoad } from '../services/notebook.js';
 import { serializeCsv, serializeTsv } from '../data/csv.js';
 import { supportedLocales } from '../i18n/messages.js';
@@ -16,7 +17,7 @@ import { resetUndoDomain } from './useUndoHistory.js';
 export function useProjectFiles(ctx) {
   const {
     analysisError, analysisHistory, analysisResult, analysisStatus, applyDatasetDefaults, dataset,
-    datasetAudit, datasetHistory, enqueueNotebookRecalculations, locale, refreshSelectedSummary, setLocale, t,
+    datasetAudit, datasetHistory, datasetVersions, enqueueNotebookRecalculations, locale, refreshSelectedSummary, setLocale, t,
   } = ctx;
   const includeSourceRowNames = ref(false);
 
@@ -51,7 +52,10 @@ export function useProjectFiles(ctx) {
   }
 
   function currentProject() {
-    return createProjectSnapshot(dataset.value, analysisHistory.value, { locale: locale.value, studioVersion: STUDIO_VERSION, datasetHistory: datasetHistory.value, datasetAudit: datasetAudit.value, reports: reportDrafts.value });
+    return createProjectSnapshot(dataset.value, analysisHistory.value, {
+      locale: locale.value, studioVersion: STUDIO_VERSION, datasetHistory: datasetHistory.value, datasetAudit: datasetAudit.value, reports: reportDrafts.value,
+      datasetVersions: pruneVersions(datasetVersions.value, analysisHistory.value),
+    });
   }
 
   /** Downloads the work as a .rstatsproj file; true when it was written. */
@@ -91,6 +95,7 @@ export function useProjectFiles(ctx) {
       : (project.datasetAudit || []);
     analysisHistory.value = normalizeNotebookBlocksOnLoad(project.notebook, { datasetId: dataset.value.id, revision: dataset.value.revision });
     reportDrafts.value = Array.isArray(project.reports) ? project.reports : [];
+    datasetVersions.value = project.datasetVersions || {};
     if (supportedLocales.some((item) => item.code === project.preferences.locale)) setLocale(project.preferences.locale);
     applyDatasetDefaults(dataset.value);
     analysisResult.value = null;

@@ -37,6 +37,9 @@ import SampleDataDialog from './components/SampleDataDialog.vue';
 import ReportFigureCapture from './components/ReportFigureCapture.vue';
 import WorkMenu from './components/WorkMenu.vue';
 import CardStatusBand from './components/CardStatusBand.vue';
+import ColumnMappingDialog from './components/ColumnMappingDialog.vue';
+import { creationDataset } from './services/dataset-versions.js';
+import { confirmDialog, notify } from './composables/useNotifications.js';
 import { classifyCard } from './services/analysis-signature.js';
 import { columnMappingByName, FORMULA_SECTIONS, remapOptionColumns } from './services/column-mapping.js';
 import ResumeDialog from './components/ResumeDialog.vue';
@@ -312,7 +315,7 @@ const {
   recordNotebookOrderChange, restoreNotebookOrder, moveNotebookBlock,
   startNotebookBlockDrag, reorderNotebookBlockOnDragEnter, dropNotebookBlock, endNotebookBlockDrag,
   rerunNotebookBlock, compareNotebookBlock, openComparisonSource, formatComparisonValue, openHistory,
-  formatDate, downloadResults, copyResults, printResults,
+  formatDate, downloadResults, copyResults, printResults, datasetVersions,
 } = useAnalysisNotebook({
   ...analysisOptionState, closeMobileNavigation, closeNotebookPanel, dataset, locale, notebookCopy,
   numericColumnVariables, section, t,
@@ -332,7 +335,7 @@ const {
   saveReportDrafts, currentProject, downloadProject, importProjectFile, applyProject,
 } = useProjectFiles({
   analysisError, analysisHistory, analysisResult, analysisStatus, applyDatasetDefaults, dataset, datasetAudit,
-  datasetHistory, enqueueNotebookRecalculations, locale, refreshSelectedSummary, setLocale, t,
+  datasetHistory, datasetVersions, enqueueNotebookRecalculations, locale, refreshSelectedSummary, setLocale, t,
 });
 // The work in this tab and its saves in this browser ("Work" menu in the Notebook pane).
 const workSession = useWorkSession({ analysisHistory, applyProject, currentProject, dataset, locale, reportDrafts, t });
@@ -600,11 +603,12 @@ const missingColumnNames = computed(() => {
 });
 provide('analysisMissingColumns', missingColumnNames);
 // "New card from the current data" / "Run the same analysis on the current data": the card's settings, run as a new card.
-// A card made from other data takes the current data's columns of the same names.
-async function runCardAsNew(record) {
+// A card made from other data takes the current data's columns of the same names, or the columns
+// chosen in "Match columns" (mapping: card column id → current column id).
+async function runCardAsNew(record, mapping = null) {
   openHistory(record);
-  if (record.datasetId && record.datasetId !== dataset.value.id) {
-    const { options } = remapOptionColumns(record.options, columnMappingByName(record, dataset.value));
+  if (mapping || (record.datasetId && record.datasetId !== dataset.value.id)) {
+    const { options } = remapOptionColumns(record.options, mapping ?? columnMappingByName(record, dataset.value));
     for (const [key, value] of Object.entries(options)) {
       if (analysisOptionState.analysisOptionRefs[key]) analysisOptionState.analysisOptionRefs[key].value = structuredClone(toRaw(value));
     }
@@ -613,6 +617,28 @@ async function runCardAsNew(record) {
   }
   await nextTick();
   await runAndShowResults();
+}
+// "Load the data it was made from" (docs/NOTEBOOK_DATA_CHANGES.ja.md §7.4): replaces the data through the
+// change history (Undo goes back); cards made from that data become current again.
+const canLoadCreation = computed(() => Boolean(analysisResult.value && creationDataset(analysisResult.value, datasetVersions.value)));
+async function loadCreationData(record) {
+  const found = creationDataset(record, datasetVersions.value);
+  if (!found) return;
+  const confirmed = await confirmDialog({
+    title: cardCopy.value.loadTitle, message: cardCopy.value.loadMessage,
+    confirmLabel: cardCopy.value.loadConfirm, cancelLabel: cardCopy.value.cancel,
+  });
+  if (!confirmed) return;
+  commitDatasetChange(found.dataset, { auditAction: 'replace' });
+  openHistory(analysisHistory.value.find((item) => item.id === record.id) || record);
+  notify(found.reduced ? cardCopy.value.loadedReduced : cardCopy.value.loaded, { tone: found.reduced ? 'warning' : 'success' });
+}
+// "Match columns": choose current columns for the card's columns, then run as a new card.
+const mappingRecord = ref(null);
+function applyColumnMapping(mapping) {
+  const record = mappingRecord.value;
+  mappingRecord.value = null;
+  if (record) void runCardAsNew(record, mapping);
 }
 function reviewCardSettings() {
   document.querySelector('.options-card select, .options-card input, .options-card textarea, .options-card button')?.focus();
@@ -873,7 +899,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <div class="results-card">
         <p class="sr-only" aria-live="polite">{{ runStatusAnnouncement }}</p>
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button><button class="button button-secondary" @click="printResults">{{ t('printResults') }}</button></div></div>
-        <CardStatusBand v-if="analysisResult && activeCardStatus" :record="analysisResult" :status="activeCardStatus" :locale="locale" :format-date="formatDate" @unfix="toggleNotebookFixed()" @new-card="runCardAsNew(analysisResult)" @compare="compareNotebookBlock()" @run-on-current="runCardAsNew(analysisResult)" @review-settings="reviewCardSettings" />
+        <CardStatusBand v-if="analysisResult && activeCardStatus" :record="analysisResult" :status="activeCardStatus" :locale="locale" :format-date="formatDate" :can-load-creation="canLoadCreation" @load-creation="loadCreationData(analysisResult)" @map-columns="mappingRecord = analysisResult" @unfix="toggleNotebookFixed()" @new-card="runCardAsNew(analysisResult)" @compare="compareNotebookBlock()" @run-on-current="runCardAsNew(analysisResult)" @review-settings="reviewCardSettings" />
         <div v-if="analysisResult" class="notebook-editor">
           <label>{{ notebookCopy.title }}<input :value="analysisResult.title || analysisResult.label" maxlength="160" @input="updateNotebookField('title',$event.target.value)"></label>
           <details class="notebook-notes" :open="Boolean(analysisResult.comment)"><summary>{{ notebookCopy.comment }}</summary><label class="sr-only" for="notebook-comment">{{ notebookCopy.comment }}</label><textarea id="notebook-comment" :value="analysisResult.comment || ''" rows="4" :placeholder="notebookCopy.placeholder" @input="updateNotebookField('comment',$event.target.value)"></textarea></details>
@@ -1005,6 +1031,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
   </div>
 <div class="pane-resizer right-pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-valuemin="260" :aria-valuemax="460" :aria-valuenow="paneSizes.right" :aria-label="paneResizeLabels.right" @pointerdown="startPaneResize('right',$event)" @keydown="resizePaneWithKeyboard('right',$event)"></div>
 <AppToastHost :locale="locale" />
+<ColumnMappingDialog :open="Boolean(mappingRecord)" :record="mappingRecord" :dataset="dataset" :locale="locale" :type-label="(variable) => t(variable.type)" @apply="applyColumnMapping" @close="mappingRecord = null" />
 <ResumeDialog :open="resumeOpen" :works="savedWorks" :current-id="workId" :locale="locale" @open-work="workSession.resumeWork($event)" @rename="(work, name) => workSession.renameSavedWork(work, name)" @delete="workSession.deleteSavedWork($event)" @close="resumeOpen = false" />
 <SampleDataDialog :open="sampleDialogOpen" :busy="presetBusy" :locale="locale" @open="openSampleDataset" @close="sampleDialogOpen = false" />
 <AppDialogHost :locale="locale" />

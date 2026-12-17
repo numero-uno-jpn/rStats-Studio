@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { addVersion, creationDataset, datasetVersionKey, pruneVersions, reduceToColumns } from '../src/services/dataset-versions.js';
+import { createProjectSnapshot, parseProjectSnapshot } from '../src/services/project-file.js';
+
+function dataset(scores = [1, 2, 3], id = 'data-1') {
+  return {
+    id, name: 'Study', revision: 0,
+    variables: [{ id: 'score', name: 'Score', type: 'number', role: 'continuous' }, { id: 'note', name: 'Note', type: 'text', role: 'nominal' }],
+    rows: scores.map((score, index) => ({ __rowId: 'r' + index, Score: score, Note: 'x'.repeat(200) })),
+  };
+}
+const card = (id, key, columnIds = ['score']) => ({ id, datasetVersion: key, dependencies: { datasetWide: false, columnIds } });
+
+test('the same data is kept once; another content is a new version', () => {
+  const first = addVersion({}, dataset(), [], { dependencies: { columnIds: ['score'] }, recordId: 'a' });
+  const again = addVersion(first.versions, { ...dataset(), revision: 5 }, [card('a', first.key)], { dependencies: { columnIds: ['score'] }, recordId: 'b' });
+  assert.equal(again.key, first.key, 'the revision number is not part of the content');
+  assert.equal(Object.keys(again.versions).length, 1);
+  const edited = addVersion(again.versions, dataset([1, 2, 4]), [card('a', first.key), card('b', first.key)], { dependencies: { columnIds: ['score'] }, recordId: 'c' });
+  assert.notEqual(edited.key, first.key);
+  assert.equal(Object.keys(edited.versions).length, 2);
+});
+
+test('a version no card refers to is dropped; a recalculated card lets go of its old version', () => {
+  const first = addVersion({}, dataset(), [], { dependencies: { columnIds: ['score'] }, recordId: 'a' });
+  const second = addVersion(first.versions, dataset([9, 9, 9]), [card('a', first.key)], { dependencies: { columnIds: ['score'] }, recordId: 'a' });
+  assert.deepEqual(Object.keys(second.versions), [second.key]);
+});
+
+test('above the limit, the oldest versions keep only the columns their cards used', () => {
+  const a = datasetVersionKey(dataset([1, 2, 3]));
+  const b = datasetVersionKey(dataset([4, 5, 6]));
+  const versions = {
+    [a]: { dataset: dataset([1, 2, 3]), savedAt: '2026-01-01', reduced: false },
+    [b]: { dataset: dataset([4, 5, 6]), savedAt: '2026-02-01', reduced: false },
+  };
+  const pruned = pruneVersions(versions, [card('x', a), card('y', b)], 1500);
+  assert.equal(pruned[a].reduced, true);
+  assert.deepEqual(pruned[a].dataset.variables.map((v) => v.id), ['score']);
+  assert.deepEqual(pruned[a].dataset.rows[0], { __rowId: 'r0', Score: 1 });
+  assert.equal(pruned[b].reduced, false, 'the newer version is kept whole when that is enough');
+});
+
+test('the data a card was made from: its version, or its input snapshot (reduced) for older cards', () => {
+  const key = datasetVersionKey(dataset());
+  const versions = { [key]: { dataset: dataset(), savedAt: '2026-01-01', reduced: false } };
+  assert.equal(creationDataset(card('a', key), versions).reduced, false);
+  assert.equal(creationDataset(card('a', key), versions).dataset.rows.length, 3);
+  const older = { inputSnapshot: { dataset: reduceToColumns(dataset(), ['score']) } };
+  const fallback = creationDataset(older, versions);
+  assert.equal(fallback.reduced, true);
+  assert.deepEqual(fallback.dataset.variables.map((v) => v.id), ['score']);
+  assert.equal(creationDataset({}, versions), null);
+});
+
+test('project files carry the versions; files without them still open', () => {
+  const key = datasetVersionKey(dataset());
+  const project = createProjectSnapshot(dataset(), [], { datasetVersions: { [key]: { dataset: dataset(), savedAt: '2026-01-01', reduced: false } } });
+  const parsed = parseProjectSnapshot(JSON.parse(JSON.stringify(project)));
+  assert.equal(parsed.datasetVersions[key].dataset.rows.length, 3);
+  const { datasetVersions: _omit, integrity: _integrity, ...older } = project;
+  assert.deepEqual(parseProjectSnapshot(older).datasetVersions, {});
+  assert.throws(() => parseProjectSnapshot({ ...older, datasetVersions: { bad: { savedAt: 1 } } }));
+});

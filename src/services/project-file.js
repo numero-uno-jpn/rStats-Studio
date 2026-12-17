@@ -139,8 +139,10 @@ export function createProjectSnapshot(dataset, notebook = [], {
   datasetHistory = { undo: [], redo: [] },
   datasetAudit = [],
   reports = [],
+  datasetVersions = {},
 } = {}) {
   assertDataset(dataset);
+  assertDatasetVersions(datasetVersions);
   if (!Array.isArray(notebook)) throw new TypeError('Project notebook must be an array.');
   if (!datasetHistory || !Array.isArray(datasetHistory.undo) || !Array.isArray(datasetHistory.redo)) {
     throw new TypeError('Project dataset history must contain undo and redo arrays.');
@@ -166,6 +168,8 @@ export function createProjectSnapshot(dataset, notebook = [], {
     datasetHistory: cloneJson(datasetHistory),
     datasetAudit: cloneJson(datasetAudit),
     reports: cloneJson(reports),
+    // Optional (added 2026-12-17): the data each card was computed from (services/dataset-versions.js).
+    datasetVersions: cloneJson(datasetVersions),
     manifest: {
       schemaVersion: PROJECT_SCHEMA_VERSION,
       createdAt: exportedAt,
@@ -180,6 +184,14 @@ export function createProjectSnapshot(dataset, notebook = [], {
   };
   project.integrity = { algorithm: 'fnv1a-64', checksum: projectChecksum(project) };
   return project;
+}
+
+function assertDatasetVersions(versions) {
+  if (!versions || typeof versions !== 'object' || Array.isArray(versions)) throw new TypeError('Project dataset versions must be an object.');
+  for (const version of Object.values(versions)) {
+    if (!version || typeof version !== 'object' || typeof version.savedAt !== 'string') throw new TypeError('Project dataset version is malformed.');
+    assertDataset(version.dataset);
+  }
 }
 
 function migrateLegacyProject(value) {
@@ -248,6 +260,8 @@ export function parseProjectSnapshot(value) {
   assertDatasetAudit(project.datasetAudit);
   if (!project.reports) project.reports = [];
   assertReports(project.reports);
+  if (!project.datasetVersions) project.datasetVersions = {};
+  assertDatasetVersions(project.datasetVersions);
   if (!project.preferences || typeof project.preferences !== 'object') project.preferences = { locale: 'en' };
   if (typeof project.preferences.locale !== 'string' || !project.preferences.locale) project.preferences.locale = 'en';
   return project;
