@@ -642,3 +642,18 @@
   - predictAr、predictArima、predictHoltWinters — 対応する fit を models で指定。
   - remainder、seasadj、seasonalComponent — mstl/stl 分解結果を models で指定。
 - 次: timeseries/ses
+
+
+## 回 39 — timeseries (ses..tsSmooth)
+
+- コミット: feat: generated bindings timeseries ses..tsSmooth
+- 済 (19): ses, snaive, specAr, specPgram, specTaper, spectrum, stl, stlf, stlm, structTS, terasvirtaTest, thetaf, trendcycle, tsclean, tsdiag, tsFilter, tslm, tsoutliers, tsSmooth
+- 対象外 (1):
+  - tsCV — N2: 必須の forecastFun が object-editor の callback 関数。
+- 保留 (0)
+- 迷った判断:
+  - specPgram、spectrum — 観測行×変数列の matrix を採用し、optional な kernel object は非表示。
+  - stl、stlm、structTS — 時系列列からモデル/分解を作り、後続関数用に fits を付けた。
+  - tsdiag — structTS/arima/arima0 の fit を models で指定。
+  - tsSmooth — structTS の fit を models で指定。
+- 次: timeseries/whiteTest

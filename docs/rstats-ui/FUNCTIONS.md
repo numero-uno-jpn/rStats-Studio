@@ -818,24 +818,24 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `seasadj` | 1 | 0 | model-result-picker | 済 |
 | `seasonalComponent` | 1 | 0 | model-result-picker | 済 |
 | `seasonaldummy` | 1 | 0 |  | 対象外 |
-| `ses` | 1 | 2 |  |  |
-| `snaive` | 1 | 2 |  |  |
-| `specAr` | 1 | 0 |  |  |
-| `specPgram` | 1 | 1 |  |  |
-| `specTaper` | 1 | 1 |  |  |
-| `spectrum` | 1 | 1 |  |  |
-| `stl` | 1 | 1 |  |  |
-| `stlf` | 1 | 2 |  |  |
-| `stlm` | 1 | 1 |  |  |
-| `structTS` | 1 | 3 |  |  |
-| `terasvirtaTest` | 1 | 1 |  |  |
-| `thetaf` | 1 | 2 |  |  |
-| `trendcycle` | 1 | 0 | model-result-picker |  |
-| `tsclean` | 1 | 1 |  |  |
-| `tsCV` | 1 | 1 |  |  |
-| `tsdiag` | 1 | 0 |  |  |
-| `tsFilter` | 1 | 3 |  |  |
-| `tslm` | 1 | 1 |  |  |
-| `tsoutliers` | 1 | 1 |  |  |
-| `tsSmooth` | 1 | 0 | model-result-picker |  |
+| `ses` | 1 | 2 |  | 済 |
+| `snaive` | 1 | 2 |  | 済 |
+| `specAr` | 1 | 0 |  | 済 |
+| `specPgram` | 1 | 1 |  | 済 |
+| `specTaper` | 1 | 1 |  | 済 |
+| `spectrum` | 1 | 1 |  | 済 |
+| `stl` | 1 | 1 |  | 済 |
+| `stlf` | 1 | 2 |  | 済 |
+| `stlm` | 1 | 1 |  | 済 |
+| `structTS` | 1 | 3 |  | 済 |
+| `terasvirtaTest` | 1 | 1 |  | 済 |
+| `thetaf` | 1 | 2 |  | 済 |
+| `trendcycle` | 1 | 0 | model-result-picker | 済 |
+| `tsclean` | 1 | 1 |  | 済 |
+| `tsCV` | 1 | 1 |  | 対象外 |
+| `tsdiag` | 1 | 0 |  | 済 |
+| `tsFilter` | 1 | 3 |  | 済 |
+| `tslm` | 1 | 1 |  | 済 |
+| `tsoutliers` | 1 | 1 |  | 済 |
+| `tsSmooth` | 1 | 0 | model-result-picker | 済 |
 | `whiteTest` | 1 | 1 |  |  |
