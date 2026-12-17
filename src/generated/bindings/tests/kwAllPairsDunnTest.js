@@ -5,5 +5,5 @@ export default {
   category: 'compare',
   title: { en: "Dunn all-pairs test after Kruskal–Wallis", ja: "Kruskal–Wallis 後の Dunn 全ペア検定" },
   terms: { en: ["Dunn test", "Kruskal Wallis", "all-pairs comparison", "mean ranks", "adjusted p-values"], ja: ["Dunn検定", "Kruskal–Wallis検定", "全ペア比較", "平均順位", "調整済みp値"] },
-  overloads: [{ id: 'sig-01', columns: { x: 'values', g: 'values' }, hidden: ['options.levels'] }],
+  overloads: [{ id: 'sig-01', columns: { x: 'values', g: 'values' } }],
 };
