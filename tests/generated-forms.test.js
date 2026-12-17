@@ -13,7 +13,9 @@ import { createTranslator } from '../src/i18n/messages.js';
 
 const metadataDir = new URL('../node_modules/@numero-uno-jpn/rstats-ui/metadata/', import.meta.url);
 const manifest = (area) => JSON.parse(readFileSync(new URL(area + '.json', metadataDir), 'utf8'));
-const apis = { tests: rstatsTests, emmeans: rstatsEmmeans };
+// Every rStats.js entry point a binding may need (the subpath of each function: ./tests, ./timeseries, …).
+const apis = Object.fromEntries(await Promise.all(['tests', 'emmeans', 'descriptive', 'regression', 'mixed', 'multivariate', 'timeseries', 'smoothing', 'causal', 'distributions']
+  .map(async (entry) => [entry, await import('@numero-uno-jpn/rstats/' + entry)])));
 
 function study() {
   const score = [5.1, 4.8, 6.2, 5.9, 7.1, 6.8, 7.4, 6.9, 5.5, 6.1];

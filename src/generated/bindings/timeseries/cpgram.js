@@ -2,7 +2,7 @@
 export default {
   fn: 'cpgram',
   area: 'timeseries',
-  category: 'timeseries',
+  category: 'time-series',
   title: { en: "Cumulative periodogram with a white-noise reference band", ja: "白色雑音の基準帯付き累積ピリオドグラム" },
   terms: { en: ["cumulative periodogram", "white noise", "Kolmogorov Smirnov band", "spectral analysis", "R cpgram"], ja: ["累積ピリオドグラム", "白色雑音", "Kolmogorov–Smirnov帯", "スペクトル解析", "R cpgram"] },
   overloads: [{ id: 'sig-01', columns: { x: 'values' } }],

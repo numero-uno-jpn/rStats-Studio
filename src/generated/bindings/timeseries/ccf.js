@@ -2,7 +2,7 @@
 export default {
   fn: 'ccf',
   area: 'timeseries',
-  category: 'timeseries',
+  category: 'time-series',
   title: { en: "Cross-correlation and cross-covariance", ja: "相互相関と相互共分散" },
   terms: { en: ["cross correlation", "cross covariance", "CCF", "lagged association", "time series"], ja: ["相互相関", "相互共分散", "CCF", "ラグ関連", "時系列"] },
   overloads: [{ id: 'sig-01', columns: { xInput: 'values', yInput: 'values' } }],

@@ -2,7 +2,7 @@
 export default {
   fn: 'poTest',
   area: 'timeseries',
-  category: 'timeseries',
+  category: 'time-series',
   title: { en: "Phillips–Ouliaris cointegration test", ja: "Phillips–Ouliaris 共和分検定" },
   terms: { en: ["Phillips Ouliaris", "cointegration", "unit root", "multivariate time series", "residual test"], ja: ["Phillips–Ouliaris", "共和分", "単位根", "多変量時系列", "残差検定"] },
   overloads: [{ id: 'sig-01', columns: { x: 'matrix' } }],

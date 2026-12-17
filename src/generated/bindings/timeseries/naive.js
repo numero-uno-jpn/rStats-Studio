@@ -2,7 +2,7 @@
 export default {
   fn: 'naive',
   area: 'timeseries',
-  category: 'timeseries',
+  category: 'time-series',
   title: { en: "Naive time-series forecast", ja: "ナイーブ時系列予測" },
   terms: { en: ["naive forecast", "random walk", "last observation", "prediction intervals", "forecast"], ja: ["ナイーブ予測", "ランダムウォーク", "最終観測値", "予測区間", "forecast"] },
   overloads: [{ id: 'sig-01', columns: { y: 'values' } }],

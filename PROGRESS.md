@@ -3186,3 +3186,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 対応: `models` は widget を問わないと決まりに明記 (仕組みはもとから widget より先に見ていた)。複数の当てはめ結果を受ける欄 (`anova` の `...fits`) のために `models: { fits: { kinds, multiple: true } }` を足した。列を並べた行列の欄 (cronbachAlpha の項目、crr の共変量) のために `columns` の `'matrix'` を足した。どちらも単体テストで直接の呼び出しと比べた
 - ChatGPT の `cohensD.js` に構文エラー (`'Cohen's d'`) → 直し、自己点検に足した
 - 全バインディングを呼ぶ単体テストを直した (引数の名前で列を選ぶ、人が数を打つ欄だけが足りない場合は失敗にしない)。単体 419/419、生成フォームの E2E 3 件
+
+## 2026-12-17 — ChatGPT の一括作業の完了と機械の検査 (`055b913` まで)
+
+- ChatGPT が全関数を終えた: 済 702・対象外 77・保留 0 (手本 4 を除く)
+- Claude の機械の検査: 構文は全部正しい。分類 `timeseries` (74 件) を `time-series` に直した。`smoothing` (25)・`causal` (13) は Studio にない分類 (決まりの表に行がなかった) → ユーザーが決める。survSplit の `options.ops` がその overload にない
+- 全バインディングを呼ぶ単体テストを直した (rStats.js の全入口を読み込む)。62 件が失敗: 多くは検査用の合成データが関数の前提に合わないため。どれがバインディングの誤りかは別の ChatGPT のレビューで分ける
+- `docs/rstats-ui/CHECKS.md` (機械の検査の結果)、`REVIEW_BRIEF.md` (レビューの依頼: 書くのは `REVIEW.md` だけ。見るところ、書き方、止まる条件)

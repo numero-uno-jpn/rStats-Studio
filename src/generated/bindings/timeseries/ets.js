@@ -2,7 +2,7 @@
 export default {
   fn: 'ets',
   area: 'timeseries',
-  category: 'timeseries',
+  category: 'time-series',
   title: { en: "Exponential smoothing state-space model", ja: "指数平滑状態空間モデル" },
   terms: { en: ["ETS", "exponential smoothing", "state space", "AICc", "seasonal forecasting", "forecast"], ja: ["ETS", "指数平滑", "状態空間", "AICc", "季節予測", "forecast"] },
   fits: true,

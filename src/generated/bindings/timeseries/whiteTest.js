@@ -2,7 +2,7 @@
 export default {
   fn: 'whiteTest',
   area: 'timeseries',
-  category: 'timeseries',
+  category: 'time-series',
   title: { en: 'White test for neglected nonlinearity', ja: '非考慮非線形性の White 検定' },
   terms: {
     en: ['White test', 'neural network test', 'nonlinearity', 'time series', 'autoregressive lags'],

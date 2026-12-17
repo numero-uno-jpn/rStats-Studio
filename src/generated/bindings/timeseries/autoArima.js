@@ -2,7 +2,7 @@
 export default {
   fn: 'autoArima',
   area: 'timeseries',
-  category: 'timeseries',
+  category: 'time-series',
   title: { en: "Automatic ARIMA model selection", ja: "自動 ARIMA モデル選択" },
   terms: { en: ["auto.arima", "automatic forecasting", "AICc", "differencing", "seasonal ARIMA", "forecast"], ja: ["auto.arima", "自動予測", "AICc", "差分", "季節ARIMA", "forecast"] },
   fits: true,

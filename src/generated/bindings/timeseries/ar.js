@@ -2,7 +2,7 @@
 export default {
   fn: 'ar',
   area: 'timeseries',
-  category: 'timeseries',
+  category: 'time-series',
   title: { en: "Autoregressive model selected by AIC", ja: "AIC による自己回帰モデル選択" },
   terms: { en: ["autoregressive model", "AR process", "Yule Walker", "Burg", "AIC order selection"], ja: ["自己回帰モデル", "AR過程", "Yule–Walker", "Burg", "AIC次数選択"] },
   fits: true,

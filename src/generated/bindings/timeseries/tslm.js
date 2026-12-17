@@ -2,7 +2,7 @@
 export default {
   fn: 'tslm',
   area: 'timeseries',
-  category: 'timeseries',
+  category: 'time-series',
   title: { en: "Linear regression with trend and seasonal indicators", ja: "トレンド・季節指標を用いた線形回帰" },
   terms: { en: ["time-series linear model", "trend", "seasonal dummies", "regression", "forecast"], ja: ["時系列線形モデル", "トレンド", "季節ダミー", "回帰", "forecast"] },
   fits: true,

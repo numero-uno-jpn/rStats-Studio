@@ -2,7 +2,7 @@
 export default {
   fn: 'boxCoxLambda',
   area: 'timeseries',
-  category: 'timeseries',
+  category: 'time-series',
   title: { en: "Select a Box–Cox transformation parameter", ja: "Box–Cox 変換パラメータの選択" },
   terms: { en: ["Box Cox lambda", "Guerrero method", "profile likelihood", "variance stabilization", "forecast"], ja: ["Box–Coxのλ", "Guerrero法", "プロファイル尤度", "分散安定化", "forecast"] },
   overloads: [{ id: 'sig-01', columns: { x: 'values' } }],

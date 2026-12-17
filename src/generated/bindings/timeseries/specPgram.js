@@ -2,7 +2,7 @@
 export default {
   fn: 'specPgram',
   area: 'timeseries',
-  category: 'timeseries',
+  category: 'time-series',
   title: { en: "Smoothed periodogram and spectral coherence", ja: "平滑化ピリオドグラムとスペクトル・コヒーレンス" },
   terms: { en: ["periodogram", "spectral density", "coherence", "phase", "Daniell smoother", "frequency domain"], ja: ["ピリオドグラム", "スペクトル密度", "コヒーレンス", "位相", "Daniell平滑", "周波数領域"] },
   overloads: [{ id: 'sig-01', columns: { x: 'matrix' }, hidden: ['options.kernel'] }],
