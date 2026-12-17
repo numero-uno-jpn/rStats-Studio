@@ -191,3 +191,21 @@
   - kwAllPairsConoverTest、kwManyOneConoverTest — 関数も受けられる pAdjustMethod は非表示。Dunn 系も群順の任意指定を非表示。
   - lm の診断関数 — lm の当てはめ結果を models で受ける。
 - 次: tests/logTOST
+
+
+## 回 11 — tests (logTOST..metainf)
+
+- コミット: feat: generated bindings tests logTOST..metainf
+- 済 (13): logTOST, manyOneUTest, mcnemarSampleSize, mcnemarTest, mcreg, metabias, metabin, metacont, metacor, metacum, metagen, metainc, metainf
+- 対象外 (2):
+  - mantelhaenTest — N1: 必須の strata は層ごとの二次元度数表を積み重ねた三次元配列で、列から構成する形がない。
+  - mauchlyTest — N2: 必須の y が matrix-picker。列選択による matrix マッピングではこの必須 widget を置き換えられない。
+- 保留 (0)
+- 迷った判断:
+  - logTOST — 2 標本を列から選択。
+  - manyOneUTest — 応答と群を列から選び、群順および関数を受ける pAdjustMethod は非表示。
+  - mcnemarTest — 分割表形式ではなく、対応する2標本の列形式を採用。
+  - metabias — meta-analysis の当てはめ結果を models で受け、Harbord/Peters 用の各群イベント数も列から選択。
+  - metabin、metacont、metacor、metagen、metainc — 研究ごとの入力値をそれぞれ列から選択し、MetaResult を返すため fits を付けた。
+  - metacum、metainf — MetaResult を返す関数群を models で指定。
+- 次: tests/metamean

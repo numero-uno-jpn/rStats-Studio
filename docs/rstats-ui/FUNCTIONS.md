@@ -578,21 +578,21 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `lmInfluenceMeasures` | 1 | 0 | model-result-picker | 済 |
 | `lmRstandard` | 1 | 0 | model-result-picker | 済 |
 | `lmRstudent` | 1 | 0 | model-result-picker | 済 |
-| `logTOST` | 1 | 2 |  |  |
-| `mantelhaenTest` | 1 | 1 |  |  |
-| `manyOneUTest` | 1 | 2 | record-input |  |
-| `mauchlyTest` | 1 | 1 | matrix-picker, data-frame-picker |  |
-| `mcnemarSampleSize` | 1 | 0 |  |  |
-| `mcnemarTest` | 1 | 0 | record-input |  |
-| `mcreg` | 1 | 2 |  |  |
-| `metabias` | 1 | 4 | model-result-picker |  |
-| `metabin` | 1 | 5 |  |  |
-| `metacont` | 1 | 7 |  |  |
-| `metacor` | 1 | 2 |  |  |
-| `metacum` | 1 | 0 | model-result-picker |  |
-| `metagen` | 1 | 3 |  |  |
-| `metainc` | 1 | 5 |  |  |
-| `metainf` | 1 | 0 | model-result-picker |  |
+| `logTOST` | 1 | 2 |  | 済 |
+| `mantelhaenTest` | 1 | 1 |  | 対象外 |
+| `manyOneUTest` | 1 | 2 | record-input | 済 |
+| `mauchlyTest` | 1 | 1 | matrix-picker, data-frame-picker | 対象外 |
+| `mcnemarSampleSize` | 1 | 0 |  | 済 |
+| `mcnemarTest` | 1 | 0 | record-input | 済 |
+| `mcreg` | 1 | 2 |  | 済 |
+| `metabias` | 1 | 4 | model-result-picker | 済 |
+| `metabin` | 1 | 5 |  | 済 |
+| `metacont` | 1 | 7 |  | 済 |
+| `metacor` | 1 | 2 |  | 済 |
+| `metacum` | 1 | 0 | model-result-picker | 済 |
+| `metagen` | 1 | 3 |  | 済 |
+| `metainc` | 1 | 5 |  | 済 |
+| `metainf` | 1 | 0 | model-result-picker | 済 |
 | `metamean` | 1 | 3 |  |  |
 | `metaprop` | 1 | 2 |  |  |
 | `metapropGlmm` | 1 | 3 |  |  |
