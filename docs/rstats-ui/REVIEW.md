@@ -241,6 +241,6 @@
 - smoothing は metadata 26 関数のうち binding 25 件をすべて確認し、nknotsSmspl の対象外理由も確認。ksmooth の評価点列と splineDesign のノット列のマッピング誤り (#38・#39) を記録。
 - emmeans は手本を含む 12 関数の binding を確認。emmConfint / emmSummary / emmTest / regrid の grid 行別 sigma を元データ列から渡す不整合 (#40)、emmeans が emmprep と既存 grid の model 候補を欠く問題 (#41) を記録。
 - 追加で emmeans 系の結果生成関数 7 件に `fits: true` がなく、後続関数の model-result-picker から選択できない問題 (#44) を確認。各関数自体の実行ではなく連鎖利用の欠落なので severity は中とした。
-- 次は tests の 270 binding と metadata の全 overload を突き合わせ、列・overload・models・hidden を再点検する。その後 CHECKS 62 件と対象外 77 件の残件を再確認する。
+- tests の 270 binding ファイルは全件読了。metadata の overload / 列型 / models / hidden を全件照合し、CHECKS 62 件と対象外 77 件の残件を再確認する。
 - 全分野の 1〜6 完了後に限り、7 の名称・検索語・分類を確認する。
 - テストは実行しない。変更対象は引き続きこの REVIEW.md のみ。
