@@ -255,26 +255,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 
 | 関数 | overload | 列の欄 | アダプター | 状態 |
 |---|---:|---:|---|---|
-| `bootMerGlmer` | 1 | 0 | model-result-picker |  |
-| `bootMerLmer` | 1 | 0 | model-result-picker |  |
-| `clmm` | 1 | 1 | data-frame-picker, record-input |  |
-| `clmmAnova` | 1 | 1 |  |  |
-| `clmmPredict` | 1 | 0 | model-result-picker, data-frame-picker |  |
-| `clmmSummary` | 1 | 0 | model-result-picker |  |
-| `clmmVcov` | 1 | 0 | model-result-picker |  |
-| `confintGlmer` | 1 | 0 | model-result-picker |  |
-| `confintLmer` | 1 | 0 | model-result-picker |  |
-| `coxme` | 1 | 2 | data-frame-picker, record-input |  |
-| `coxmeAnova` | 1 | 1 |  |  |
-| `coxmePredict` | 1 | 0 | model-result-picker |  |
-| `glmer` | 1 | 2 | data-frame-picker, record-input |  |
-| `glmerAnova` | 2 | 2 | model-result-picker |  |
-| `glmerPredict` | 1 | 0 | model-result-picker, data-frame-picker |  |
-| `glmerSummary` | 1 | 0 | model-result-picker |  |
-| `lmer` | 1 | 0 | data-frame-picker, record-input |  |
-| `lmerAnova` | 2 | 2 | model-result-picker |  |
-| `lmerContest` | 3 | 0 | model-result-picker |  |
-| `lmerPredict` | 1 | 0 | model-result-picker, data-frame-picker |  |
+| `bootMerGlmer` | 1 | 0 | model-result-picker | 対象外 |
+| `bootMerLmer` | 1 | 0 | model-result-picker | 対象外 |
+| `clmm` | 1 | 1 | data-frame-picker, record-input | 済 |
+| `clmmAnova` | 1 | 1 |  | 済 |
+| `clmmPredict` | 1 | 0 | model-result-picker, data-frame-picker | 済 |
+| `clmmSummary` | 1 | 0 | model-result-picker | 済 |
+| `clmmVcov` | 1 | 0 | model-result-picker | 済 |
+| `confintGlmer` | 1 | 0 | model-result-picker | 済 |
+| `confintLmer` | 1 | 0 | model-result-picker | 済 |
+| `coxme` | 1 | 2 | data-frame-picker, record-input | 済 |
+| `coxmeAnova` | 1 | 1 |  | 済 |
+| `coxmePredict` | 1 | 0 | model-result-picker | 済 |
+| `glmer` | 1 | 2 | data-frame-picker, record-input | 済 |
+| `glmerAnova` | 2 | 2 | model-result-picker | 済 |
+| `glmerPredict` | 1 | 0 | model-result-picker, data-frame-picker | 済 |
+| `glmerSummary` | 1 | 0 | model-result-picker | 済 |
+| `lmer` | 1 | 0 | data-frame-picker, record-input | 済 |
+| `lmerAnova` | 2 | 2 | model-result-picker | 済 |
+| `lmerContest` | 3 | 0 | model-result-picker | 対象外 |
+| `lmerPredict` | 1 | 0 | model-result-picker, data-frame-picker | 済 |
 | `lmerSummary` | 1 | 0 | model-result-picker |  |
 | `simulateGlmer` | 1 | 2 | model-result-picker, data-frame-picker |  |
 | `simulateLmer` | 1 | 2 | model-result-picker, data-frame-picker |  |

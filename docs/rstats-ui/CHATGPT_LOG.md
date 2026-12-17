@@ -500,3 +500,20 @@
   - worstErrors — qvcalc の結果を models で指定。
   - SS 系 — predictor 列を input に渡し、モデルパラメータは数値入力。
 - 次: mixed/bootMerGlmer
+
+
+## 回 31 — mixed (bootMerGlmer..lmerPredict)
+
+- コミット: feat: generated bindings mixed bootMerGlmer..lmerPredict
+- 済 (17): clmm, clmmAnova, clmmPredict, clmmSummary, clmmVcov, confintGlmer, confintLmer, coxme, coxmeAnova, coxmePredict, glmer, glmerAnova, glmerPredict, glmerSummary, lmer, lmerAnova, lmerPredict
+- 対象外 (3):
+  - bootMerGlmer、bootMerLmer — N2: 必須の statistic が object-editor で、統計量 callback を列から構成できない。
+  - lmerContest — N1: 必須の L は固定効果係数に対する対比ベクトル/行列で、観測データ列の行列ではない。
+- 保留 (0)
+- 迷った判断:
+  - clmm、glmer、lmer、coxme — random intercept を含む式形式を採用し、fits を付けた。
+  - clmmAnova — clmm/clm の複数 fit を指定。
+  - coxmeAnova — coxme/coxph の複数 fit を指定。
+  - glmerAnova — 単一 fit の ANOVA と、glmer/lmer/glm 複数 fit の比較を採用。
+  - lmerAnova — 単一 fit の ANOVA と複数 lmer fit の比較を採用。
+- 次: mixed/lmerSummary

@@ -1,0 +1,10 @@
+// rStats.js glmer (rstats-ui metadata: mixed-1.json).
+export default {
+  fn: 'glmer',
+  area: 'mixed',
+  category: 'models',
+  title: { en: "Generalized linear mixed-effects model", ja: "一般化線形混合効果モデル" },
+  terms: { en: ["GLMM", "generalized linear mixed model", "random effects", "lme4", "binary outcome", "count data"], ja: ["GLMM", "一般化線形混合モデル", "ランダム効果", "lme4", "二値アウトカム", "カウントデータ"] },
+  fits: true,
+  overloads: [{ id: 'sig-01', formula: { path: 'formula', template: '{response} ~ {predictors} + (1 | {group})', slots: { response: { role: 'response', label: { en: 'Outcome', ja: '応答' } }, predictors: { role: 'predictor', multiple: true, label: { en: 'Fixed predictors', ja: '固定効果の説明変数' } }, group: { role: 'group', label: { en: 'Grouping factor', ja: '群化因子' } } } }, columns: { 'options.weights': 'values', 'options.offset': 'values' }, hidden: ['options.contrasts'] }],
+};
