@@ -275,7 +275,7 @@ import lda from './multivariate/lda.js';
 import ldaPredict from './multivariate/ldaPredict.js';
 import leveneTest from './tests/leveneTest.js';
 import lillieTest from './tests/lillieTest.js';
-import line from './descriptive/line.js';
+import line from './regression/line.js';
 import lm from './tests/lm.js';
 import lmCooksDistance from './tests/lmCooksDistance.js';
 import lmCovratio from './tests/lmCovratio.js';

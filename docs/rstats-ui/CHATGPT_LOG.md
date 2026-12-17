@@ -842,3 +842,13 @@
 - 保留 (0)
 - 判断: 回23の記録とメタデータに合わせ、FUNCTIONS.md のアダプター欄を `object-editor`、状態欄を `対象外` に修正。バインディングは作らず、index.js にも追加しない。
 - 次: 完了
+
+
+## 回 54 — index.js の既存 import 修正 (line)
+
+- コミット: fix: correct line binding import path
+- 済 (0)
+- 対象外 (0)
+- 保留 (0)
+- 判断: index.js が `./descriptive/line.js` を参照していたが、実ファイルは `src/generated/bindings/regression/line.js`。binding の `area` も `regression` であるため import path を修正。
+- 次: 完了
