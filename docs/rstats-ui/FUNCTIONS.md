@@ -454,7 +454,7 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `aovEz` | 1 | 0 | data-frame-picker |  |
 | `aovSummary` | 3 | 0 | model-result-picker |  |
 | `auc` | 1 | 1 | model-result-picker |  |
-| `bartlettTest` | 2 | 1 | data-frame-picker |  |
+| `bartlettTest` | 2 | 1 | data-frame-picker | 済 |
 | `baujat` | 1 | 0 | model-result-picker |  |
 | `binomCI` | 1 | 0 |  |  |
 | `binomDiffCI` | 1 | 0 |  |  |
@@ -480,7 +480,7 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `confintRma` | 1 | 0 | model-result-picker |  |
 | `confintRmaMv` | 1 | 0 | model-result-picker |  |
 | `coords` | 1 | 1 | model-result-picker |  |
-| `corTest` | 2 | 2 | data-frame-input |  |
+| `corTest` | 2 | 2 | data-frame-input | 済 |
 | `covRoc` | 1 | 1 | model-result-picker |  |
 | `coxEquality` | 1 | 0 |  |  |
 | `coxEquivalence` | 1 | 0 |  |  |
@@ -498,7 +498,7 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `drop1` | 1 | 0 | data-frame-picker |  |
 | `dscfAllPairsTest` | 1 | 2 | record-input |  |
 | `dunnettTest` | 1 | 2 | record-input |  |
-| `dunnTest` | 1 | 2 | record-input |  |
+| `dunnTest` | 1 | 2 | record-input | 済 |
 | `epiSsequb` | 1 | 0 |  |  |
 | `epiSsequc` | 1 | 0 |  |  |
 | `epiSsninfb` | 1 | 0 |  |  |
@@ -516,14 +516,14 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `extractAIC` | 1 | 0 |  |  |
 | `factanal` | 1 | 2 |  |  |
 | `fisherTest` | 1 | 0 | contingency-table-input |  |
-| `flignerTest` | 2 | 1 | data-frame-picker |  |
+| `flignerTest` | 2 | 1 | data-frame-picker | 済 |
 | `frdAllPairsConoverTest` | 2 | 4 | record-input |  |
 | `frdAllPairsNemenyiTest` | 2 | 4 |  |  |
 | `frdManyOneNemenyiTest` | 2 | 4 | record-input |  |
 | `free1way` | 1 | 5 | record-input |  |
 | `free1wayConfint` | 1 | 0 | model-result-picker |  |
 | `free1waySummary` | 1 | 0 | model-result-picker |  |
-| `friedmanTest` | 2 | 1 | data-frame-picker |  |
+| `friedmanTest` | 2 | 1 | data-frame-picker | 済 |
 | `gamesHowellTest` | 1 | 2 | record-input |  |
 | `genqInterval` | 1 | 3 |  |  |
 | `glhtDunnett` | 1 | 2 | record-input |  |
@@ -615,12 +615,12 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `oddsRatio` | 1 | 1 |  |  |
 | `omega` | 1 | 1 |  |  |
 | `omegaSquared` | 1 | 0 |  |  |
-| `onewayTest` | 2 | 0 | data-frame-picker |  |
+| `onewayTest` | 2 | 0 | data-frame-picker | 済 |
 | `pAdjust` | 1 | 1 |  |  |
 | `pageTest` | 3 | 4 | record-input, data-frame-picker |  |
 | `pairwise` | 1 | 0 |  |  |
 | `pairwisePropTest` | 1 | 2 |  |  |
-| `pairwiseTTest` | 1 | 2 | record-input |  |
+| `pairwiseTTest` | 1 | 2 | record-input | 済 |
 | `pairwiseWilcoxTest` | 1 | 2 | record-input |  |
 | `partialR` | 1 | 1 |  |  |
 | `pearsonTest` | 1 | 1 |  |  |
@@ -677,7 +677,7 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `selectionDesign` | 1 | 0 |  |  |
 | `seSpPPVNPV` | 1 | 5 |  |  |
 | `sfTest` | 1 | 1 |  |  |
-| `shapiroTest` | 1 | 1 |  |  |
+| `shapiroTest` | 1 | 1 |  | 済 |
 | `shirleyWilliamsTest` | 1 | 2 | record-input |  |
 | `smoothRoc` | 1 | 0 | model-result-picker |  |
 | `ssizeCT` | 2 | 0 | record-input |  |
@@ -723,11 +723,11 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `twoSampleSurvivalEquivalence` | 1 | 0 |  |  |
 | `twoSampleSurvivalNis` | 1 | 0 |  |  |
 | `varRoc` | 1 | 1 | model-result-picker |  |
-| `varTest` | 2 | 2 | record-input, data-frame-picker |  |
+| `varTest` | 2 | 2 | record-input, data-frame-picker | 済 |
 | `vcalc` | 1 | 12 |  |  |
 | `vcovCL` | 1 | 0 |  |  |
 | `vcovHC` | 1 | 0 |  |  |
-| `wilcoxTest` | 2 | 1 | numeric-vector-or-options-input, record-input, data-frame-input |  |
+| `wilcoxTest` | 2 | 1 | numeric-vector-or-options-input, record-input, data-frame-input | 済 |
 | `wilcoxTOST` | 1 | 2 |  |  |
 | `williamsTest` | 1 | 2 | record-input |  |
 | `wpCorrelation` | 1 | 0 |  |  |
