@@ -7,8 +7,8 @@
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
 | tests (手本・CHECKS 対象を確認) | 1 / 3 / 0 | tests/zTest.js |
-| descriptive (CHECKS 対象を確認) | 2 / 1 / 0 | descriptive/subset.js |
-| regression (CHECKS 対象を確認) | 2 / 0 / 0 | regression/loglm.js |
+| descriptive (CHECKS 対象を確認) | 3 / 1 / 0 | descriptive/paretoChart.js |
+| regression (CHECKS 対象を確認) | 3 / 0 / 0 | regression/nls.js |
 | mixed (CHECKS 対象を確認) | 0 / 0 / 0 | mixed/glmer.js |
 | multivariate (CHECKS 対象を確認) | 0 / 0 / 0 | multivariate/sammon.js |
 | timeseries (CHECKS 対象を確認) | 0 / 0 / 0 | timeseries/holtWinters.js |
@@ -30,6 +30,8 @@
 | 7 | tests/zTest.js | 中 | 形 | `tests-5.json` の zTest sig-01 は `y?: Sample | ZTestOptions`。1 標本検定では y に options object を渡す形も許すが、binding の `columns.y: 'values'` は y を第 2 標本列として扱うため、1 標本形式で options を渡す経路を生成フォームから選びにくい。 | 1 標本形式と 2 標本形式を UI 上で選択できるようにする。可能なら overload 分割または optional y の列マッピングを再検討する。 |
 | 8 | regression/getInitial.js | 高 | 式 | `regression-1.json` の getInitial は self-starting model の式を要求する (description/help)。現 template `{response} ~ {predictors}` は通常の `y ~ x` を生成し、SSlogis 等の自己開始型関数を含まないため、CHECKS の formula needs a self-starting model と一致。 | template で自己開始型モデル項を選べるようにするか、通常の列枠では表現できない点を踏まえ、有効な SS... 式を入力できる UI にする。 |
 | 9 | regression/loglm.js | 高 | 形 | `regression-1.json` の loglm は `data` に named contingency table / nested table / DataFrame を受け、formula の group term は表の次元名または DataFrame のカテゴリ列を指す。一方、binding は `columns.data: 'matrix'` で数値列から行観測×列変数の行列を作る一方、formula は group-role のカテゴリ列名 (CHECKS では g2) を参照するため、渡された行列の次元名と式の変数が一致せず「g2 is not a dimension of the table」になる。DataFrame ルートを利用する場合と table ルートを利用する場合の表現が混在している。 | DataFrame 形式を選べる経路に統一し、formula の group 列と同じ DataFrame を渡すか、table 形式なら式を次元名/番号で組み立てる別 overload を用意する。 |
+| 10 | descriptive/paretoChart.js | 高 | 列 | `descriptive-1.json` の `paretoChart` sig-01 は `names?: readonly string[]` (カテゴリ名) を受ける。binding の `columns.names: 'values'` は選択列の値配列を渡すため、文字列配列の型要件と一致せず、CHECKS の `readonly string[]` 型エラーを直接説明する。`data` の頻度列は `'values'` でよいが、`names` は列名配列を渡す必要がある。 | `columns.names` を `'names'` に変更する。 |
+| 11 | regression/nls.js | 高 | 式 | `regression-1.json` の `nls` sig-01 は `formula` の help が「response and nonlinear mean expression」と明記し、説明も非線形最小二乗回帰。binding の `{response} ~ {predictors}` は説明変数列名を加算する通常の線形式を生成するため、非線形平均式やパラメータを含まず、CHECKS の「no free parameters were found in the formula」と整合する。 | 非線形式を直接記述できる式入力にする。通常の列選択 template では非線形項を表現できないため、template を外して利用者が式を記述できる形を検討する。 |
 
 ## CHECKS.md の 62 件の分類
 
@@ -59,8 +61,9 @@
 | metabin sig-01 | 合成データ | 成功数は各群の総数以下。独立した連続数値列はこの制約を保証しない。 |
 | metacor sig-01 | 合成データ | 相関係数は [-1, 1]。検査用連続列はこの範囲を保証しない。 |
 | netposet sig-01 | 合成データ | 順位行列の要素は [0, 1]。検査用一般数値行列は値域が不適合。 |
+| nls sig-01 | バインディングの誤り | 非線形平均式が必要だが、通常の `{response} ~ {predictors}` template が線形式を作り、CHECKS で自由パラメータなしとなる。上の指摘 #11。 |
 | pairwisePropTest sig-01 | 合成データ | 成功数 x は試行数 n 以下。独立した連続数値列の組合せでは制約を保証しない。 |
-| paretoChart sig-01 | 合成データ | names はカテゴリ名の文字列配列。'values' は列の値を渡す指定として適切で、検査データに文字列カテゴリ列がない。以前の「names に変更」という指摘は誤りとして撤回。 |
+| paretoChart sig-01 | バインディングの誤り | `names?: readonly string[]` に対し `columns.names: 'values'` が列値を渡すため型不一致。列名配列を渡す `'names'` が必要。 |
 | periodicSpline sig-01 | 合成データ | x と y は対応する数値系列として列マッピングされている。CHECKS の失敗は入力 x の範囲が指定/default period を超えたことによるドメイン制約違反で、列の渡し方の誤りを示さない。 |
 | pivotWider sig-01 | 合成データ | namesFrom の既定列 `name` が検査用データにない。binding は列名を選ぶ指定で、metadata の列名引数と整合する。 |
 | poissonTest sig-01 | バインディングの誤り | x と options.T は 1 標本/2 標本分の集計パラメータだが、binding はデータ列全体を values として渡す。上の指摘 #5。 |
@@ -98,7 +101,7 @@
 | wpCorrelation sig-01 | 合成データ | n/r/power/alpha のうち 1 つを未知量として残す検出力計算。検査側の一律入力が不適合。 |
 | zTest sig-01 | 合成データ | 2 標本時の sigmaX/sigmaY は利用者が指定する既知標準偏差。検査呼び出しが必要な数値パラメータを渡していない。 |
 
-未確定: `loglm` は上の指摘 #9 としてバインディングの誤りと判断。その他の 62 件は上表で分類済み。
+`paretoChart` と `nls` の分類を再検証し、いずれもバインディングの誤りに修正。`loglm` は上の指摘 #9 としてバインディングの誤りと判断。62 件はすべて分類済みだが、ほかの項目も引き続き根拠を再確認する。
 
 ## 対象外の見直し
 
@@ -165,7 +168,7 @@
 
 ## 次回の再開位置
 
-- CHECKS の 62 件は暫定分類済み。合成データの列割当を含め、根拠を再確認する。
+- CHECKS の 62 件は分類済み。今回 `paretoChart` と `nls` をバインディングの誤りに修正した。残りの分類も根拠を再確認する。
 - tests の全バインディングを FUNCTION 表の順に確認し、列・式・models・hidden・overload を照合する。
 - 続いて descriptive、regression、mixed、multivariate、timeseries、smoothing、causal、emmeans、distributions の順に 1〜6 を完了する。
 - 対象外 77 件の再評価表を確認し、特に N3 の metaSubgroup と cor/cov の widget 制約が最新 metadata と一致するか再確認する。
