@@ -338,26 +338,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `cvGlmnet` | 2 | 9 | record-input | 済 |
 | `dummyCoef` | 1 | 0 | model-result-picker, data-frame-picker, record-input | 済 |
 | `geeAnova` | 1 | 0 | model-result-picker | 済 |
-| `geeglm` | 1 | 0 | data-frame-picker, record-input |  |
-| `geePredict` | 1 | 1 | model-result-picker, data-frame-picker |  |
-| `geeQIC` | 1 | 0 | model-result-picker |  |
-| `geeSummary` | 1 | 0 | model-result-picker |  |
-| `geeVcov` | 1 | 0 | model-result-picker |  |
-| `getInitial` | 1 | 0 | data-frame-picker |  |
-| `glmNb` | 2 | 3 | data-frame-picker, record-input, vector-or-matrix-picker |  |
-| `glmNbAnova` | 1 | 1 |  |  |
-| `glmnet` | 3 | 6 |  |  |
-| `glmnetCoef` | 2 | 0 | model-result-picker |  |
-| `glmnetPredict` | 3 | 4 | model-result-picker |  |
-| `line` | 1 | 2 |  |  |
-| `loglin` | 1 | 2 |  |  |
-| `loglm` | 1 | 1 | record-input |  |
-| `loglmAnova` | 1 | 1 |  |  |
-| `loglmResiduals` | 1 | 0 | model-result-picker |  |
-| `mle` | 1 | 0 |  |  |
-| `mleConfint` | 1 | 1 | model-result-picker |  |
-| `mleProfile` | 1 | 1 | model-result-picker |  |
-| `mleSummary` | 1 | 0 | model-result-picker |  |
+| `geeglm` | 1 | 0 | data-frame-picker, record-input | 済 |
+| `geePredict` | 1 | 1 | model-result-picker, data-frame-picker | 済 |
+| `geeQIC` | 1 | 0 | model-result-picker | 済 |
+| `geeSummary` | 1 | 0 | model-result-picker | 済 |
+| `geeVcov` | 1 | 0 | model-result-picker | 済 |
+| `getInitial` | 1 | 0 | data-frame-picker | 済 |
+| `glmNb` | 2 | 3 | data-frame-picker, record-input, vector-or-matrix-picker | 済 |
+| `glmNbAnova` | 1 | 1 |  | 済 |
+| `glmnet` | 3 | 6 |  | 済 |
+| `glmnetCoef` | 2 | 0 | model-result-picker | 済 |
+| `glmnetPredict` | 3 | 4 | model-result-picker | 済 |
+| `line` | 1 | 2 |  | 済 |
+| `loglin` | 1 | 2 |  | 済 |
+| `loglm` | 1 | 1 | record-input | 済 |
+| `loglmAnova` | 1 | 1 |  | 済 |
+| `loglmResiduals` | 1 | 0 | model-result-picker | 済 |
+| `mle` | 1 | 0 |  | 対象外 |
+| `mleConfint` | 1 | 1 | model-result-picker | 対象外 |
+| `mleProfile` | 1 | 1 | model-result-picker | 対象外 |
+| `mleSummary` | 1 | 0 | model-result-picker | 対象外 |
 | `modelTables` | 1 | 1 | data-frame-picker |  |
 | `multinom` | 1 | 0 | data-frame-picker, record-input |  |
 | `multinomAnova` | 1 | 1 |  |  |

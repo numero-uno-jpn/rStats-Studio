@@ -438,3 +438,20 @@
   - cvGlmnet — 予測子行列、応答、fold ID、重み、offset を列から選択。composite-input の overload は採用しない。
   - geeAnova — geeglm の当てはめ結果を models で指定。
 - 次: regression/geeglm
+
+
+## 回 26 — regression (geeglm..mleSummary)
+
+- コミット: feat: generated bindings regression geeglm..mleSummary
+- 済 (16): geeglm, geePredict, geeQIC, geeSummary, geeVcov, getInitial, glmNb, glmNbAnova, glmnet, glmnetCoef, glmnetPredict, line, loglin, loglm, loglmAnova, loglmResiduals
+- 対象外 (4):
+  - mle — N2: 必須の minuslogl と options.start が object-editor で、データ列から構成できない。
+  - mleConfint、mleProfile、mleSummary — mle が対象外のため、Studio 内で選択できる MleFit の生成元がない。
+- 保留 (0)
+- 迷った判断:
+  - geeglm — formula 形式を採用し、クラスター ID と wave は列名 name、重み・offset は values で指定。
+  - glmNb — formula 形式 sig-01 を採用し、vector-or-matrix-picker の sig-02 は採用しない。
+  - glmnet — x 行列と y 列を使う sig-01 を採用し、composite-input 必須の overload は採用しない。
+  - glmnetPredict — scalar と multinomial numeric prediction の2形式を採用し、composite-input 必須の class 形式は採用しない。
+  - loglin、loglm — 分割表の数値行列を matrix で指定。
+- 次: regression/modelTables
