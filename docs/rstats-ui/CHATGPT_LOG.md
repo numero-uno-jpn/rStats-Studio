@@ -987,3 +987,15 @@
   - #65 — frdAllPairsConoverTest の options.pAdjustMethod は文字列も受けるため表示を維持。
 - テストは実行していない。
 - 次: 完了確認
+
+
+## 回 61 — split のメタデータ不整合を rstats-ui に報告
+
+- コミット: docs: record split metadata issue
+- 対応:
+  - #1 — `numero-uno-jpn/rstats-ui` に [Issue #1](https://github.com/numero-uno-jpn/rstats-ui/issues/1) を作成。
+  - `split` の sig-02 (`Float64Array`) と sig-03 (`readonly T[]`) の `x` が、sig-01 (`DataFrame`) と同じ `data-frame-picker` として定義されている不整合を報告。
+  - sig-01 の `data-frame-picker` は維持し、sig-02 は数値ベクトル用、sig-03 は汎用配列用の対応 widget にするよう依頼。
+- rStats-Studio 側の binding は変更していない。メタデータ修正後に sig-02・sig-03 の追加を再検討する。
+- テストは実行していない。
+- 次: rstats-ui の Issue #1 の修正を待ち、メタデータ更新後に split binding を再確認
