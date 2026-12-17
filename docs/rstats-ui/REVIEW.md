@@ -6,7 +6,7 @@
 
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
-| tests (前半 Anova〜rfree1way を確認、後半も確認済み) | 4 / 27 / 0 | tests/rfree1way.js |
+| tests (前半 Anova〜shapiroTest を確認、後半も確認済み) | 4 / 31 / 0 | tests/shapiroTest.js |
 | descriptive (全 72 関数確認) | 1 / 2 / 0 | descriptive/xtabs.js |
 | regression (全 91 関数確認) | 4 / 2 / 0 | regression/worstErrors.js |
 | mixed (全 23 関数確認) | 0 / 1 / 0 | mixed/clmm.js |
@@ -85,6 +85,11 @@
 
 | 45 | tests/propTrendTest.js | 中 | overload | `tests-3.json` の propTrendTest sig-02 は sig-01 と同じ数値 vector x/n を受け、group score を `options.score` に置く代替 overload。options は group、score は numeric-vector-input で、いずれも通常入力として扱えるが、binding は直接引数の sig-01 だけを表示している。 | sig-02 を追加し、`columns.x`・`columns.n`・`columns['options.score']` に `values` を指定する。 |
 | 46 | tests/quadeTest.js | 中 | overload | `tests-3.json` の Quade sig-01 は blocks×treatments の数値行列を受ける `array-input`。行がブロック、列が処置という明確な matrix 形で、`columns.y: 'matrix'` で渡せるが、binding は formula/data-frame-picker の sig-02 だけを表示している。 | sig-01 を追加し、`columns.y: 'matrix'` を指定する。 |
+
+| 47 | tests/roc.js | 中 | overload | `tests-4.json` の roc sig-01 は response vector と predictor vector の直接入力形式で、response はラベル値、predictor は数値列。両方とも `values` mapping で列から渡せるが、binding は formula/data-frame-picker の sig-02 だけを表示している。sig-03 は必須 object-editor なので対象外でよい。 | sig-01 を追加し、`columns: { response: 'values', predictor: 'values' }` を指定する。 |
+| 48 | tests/rocTest.js | 中 | overload | `tests-4.json` の rocTest sig-02 は response と 2 本の predictor の vector を受ける直接形式で、すべて `values` mapping で渡せる。binding は既存 ROC model 2 個を選ぶ sig-01 のみで、直接 2 標本を比較する supported overload を落としている。 | sig-02 を追加し、`columns: { response: 'values', predictor1: 'values', predictor2: 'values' }` を指定する。 |
+| 49 | tests/rmaMv.js | 中 | hidden | `tests-4.json` の optional `options.dist` は距離構造の指定で、文字列の距離名のほか距離行列も受ける `union-input`。binding は `options.R` の record-input は hidden にしている一方、行列 branch を含む `options.dist` は表示したまま。optional union-input に matrix を含む場合の hidden 規則と不整合。 | `hidden` に `options.dist` を追加する。 |
+| 50 | tests/scheffePostHoc.js | 中 | hidden | `tests-4.json` の optional `options.contrasts` は levels×contrasts の行列だが widget は `array-input`。GeneratedForm は array-input を JSON 配列として編集でき、CHATGPT_BULK の hidden 対象である matrix-picker / nested object の union・record input ではない。binding が hidden にしているため、全ペア以外の任意 contrast を指定できない。 | `hidden` から `options.contrasts` を外す。 |
 
 ## CHECKS.md の実行検査 62 件と静的パス検査
 
