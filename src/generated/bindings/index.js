@@ -1,5 +1,6 @@
 // Every binding of a generated form (one file per rStats.js function; docs/rstats-ui/CHATGPT_BRIEF.md).
-// tests/generated-forms.test.js checks that each file under bindings/ is listed here.
+// tests/generated-forms.test.js checks that each file under bindings/ is listed here. A function whose name differs
+// from another only in case (Anova / anova, ICC / icc) has the file <name>.upper.js, for case-insensitive file systems.
 import acf from './timeseries/acf.js';
 import acf2Ar from './timeseries/acf2Ar.js';
 import add1 from './tests/add1.js';
@@ -7,7 +8,7 @@ import adfTest from './timeseries/adfTest.js';
 import adTest from './tests/adTest.js';
 import alias from './regression/alias.js';
 import anova from './tests/anova.js';
-import Anova from './tests/Anova.js';
+import Anova from './tests/Anova.upper.js';
 import anovaLoess from './smoothing/anovaLoess.js';
 import ansariTest from './tests/ansariTest.js';
 import aov from './tests/aov.js';
@@ -245,7 +246,7 @@ import holt from './timeseries/holt.js';
 import holtWinters from './timeseries/holtWinters.js';
 import hw from './timeseries/hw.js';
 import icc from './tests/icc.js';
-import ICC from './tests/ICC.js';
+import ICC from './tests/ICC.upper.js';
 import interpSpline from './smoothing/interpSpline.js';
 import invBoxCox from './timeseries/invBoxCox.js';
 import IQR from './descriptive/IQR.js';

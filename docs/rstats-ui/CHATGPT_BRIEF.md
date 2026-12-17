@@ -11,7 +11,7 @@ rStats Studio (Vue 3 の統計アプリ) は、rStats.js の関数の設定画�
 
 ## 触ってよいファイル
 
-- 追加: `src/generated/bindings/<分野>/<関数名>.js` (1 関数 1 ファイル)
+- 追加: `src/generated/bindings/<分野>/<関数名>.js` (1 関数 1 ファイル。名前が大文字小文字だけ違う関数があるとき (`Anova` と `anova`) は、大文字を含むほうを `<関数名>.upper.js` にする。Windows ではファイル名の大文字小文字が区別されず、2 つのファイルが重なる)
 - 変更: `src/generated/bindings/index.js` (import と配列に 1 行ずつ足す。アルファベット順)
   - import は 1 行に 1 つ。本当の改行で区切る。`\n` という 2 文字をファイルに書かない (前の回にこれで構文エラーになった)
   - 書き終えたら、`index.js` を読み直して、どの行も `import ... from '...';` の 1 文だけか確かめる

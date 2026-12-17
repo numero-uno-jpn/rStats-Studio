@@ -130,7 +130,10 @@ test('emmeans of an lm card: the model comes from the Notebook, specs are column
 
 test('bindings: every overload, path and category exists, with English and Japanese text', () => {
   const categories = new Set(analysisCatalogue.map((group) => group.id));
-  const listed = new Set(bindings.map((binding) => `${binding.area}/${binding.fn}.js`));
+  const indexText = readFileSync(new URL('../src/generated/bindings/index.js', import.meta.url), 'utf8');
+  const listed = new Set([...indexText.matchAll(/from '\.\/([^']+)';/g)].map((match) => match[1]));
+  const lower = [...listed].map((file) => file.toLowerCase());
+  assert.equal(new Set(lower).size, lower.length, 'two binding files differ only in case (use <name>.upper.js)');
   const dir = new URL('../src/generated/bindings/', import.meta.url);
   for (const area of readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory())) {
     for (const file of readdirSync(new URL(area.name + '/', dir))) assert.ok(listed.has(`${area.name}/${file}`), `${area.name}/${file} is not in bindings/index.js`);
