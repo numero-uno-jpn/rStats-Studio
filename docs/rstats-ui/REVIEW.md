@@ -6,11 +6,11 @@
 
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
-| tests (手本・CHECKS 対象を確認) | 1 / 4 / 0 | tests/zTest.js |
-| descriptive (CHECKS 対象を確認) | 2 / 1 / 0 | descriptive/subset.js |
-| regression (CHECKS 対象・model consumer を確認) | 3 / 1 / 0 | regression/nls.js |
+| tests (CHECKS・対象外候補を確認) | 0 / 3 / 0 | tests/stuartMaxwellTest.js |
+| descriptive (CHECKS・対象外候補を確認) | 1 / 2 / 0 | descriptive/subset.js |
+| regression (CHECKS・model consumer を確認) | 4 / 2 / 0 | regression/glmnetPredict.js |
 | mixed (CHECKS 対象を確認) | 0 / 0 / 0 | mixed/glmer.js |
-| multivariate (対象関数と CHECKS を確認) | 0 / 2 / 0 | multivariate/silhouette.js |
+| multivariate (対象関数と CHECKS を確認) | 0 / 3 / 0 | multivariate/lda.js |
 | timeseries (CHECKS 対象を確認) | 0 / 0 / 0 | timeseries/holtWinters.js |
 | smoothing (CHECKS 対象を確認) | 0 / 0 / 0 | smoothing/periodicSpline.js |
 | causal (CHECKS 対象を確認) | 0 / 0 / 0 | causal/weightit.js |
@@ -33,6 +33,11 @@
 | 10 | multivariate/manova.js, multivariate/manovaSummary.js | 中 | 対象外 | manova は `data-frame-picker` の DataFrame と formula を受け、help に `cbind(y1, y2, y3) ~ group + covariate` の例がある。columnRoles は predictor のみだが、response1/response2 の role を省いた 2 つの列枠を作り、`cbind({response1}, {response2}) ~ {predictors}` とすれば少なくとも 2 応答の有効な式を生成できる。manovaSummary は manova の結果を model-result-picker で受けるため、models で接続可能。 | manova に `fits: true` と 2 応答枠を持つ式 overload を作り、manovaSummary に `models: { fit: ['manova'] }` を指定する形を検討し、両方を対象外から戻す。 |
 | 11 | regression/seContrast.js | 中 | 対象外 | seContrast は `fit: LmFormulaResult | AovStrataFit` と `contrast: readonly (readonly boolean[])[] | readonly (readonly number[])[]` を受ける。fit は union-input だが決まりでは models は widget を問わず使える。contrast は観測行に対する重みを列とする行列として `'matrix'` で構成可能 (help は「columns of weights on the rows」)。 | `models.fit` に `lm` と `aov`、`columns.contrast: 'matrix'` を指定する形を検討し、対象外から戻す。 |
 
+| 12 | regression/glmnet.js | 高 | 形 | `regression-1.json` の glmnet は Gaussian/binomial/Poisson の scalar overload (sig-01)、binomial label overload (sig-02)、multinomial label overload (sig-03) を持つ。binding は sig-01 のみを表示し、options を hidden にしている。options は `composite-input` で family、alpha、lambda 等の設定を含み、sig-02/03 では必須。現状は family を変更できず、binomial/multinomial の主な使い方がフォームから失われている。 | options を表示し、sig-02・sig-03 も追加する。 |
+| 13 | regression/glmnetPredict.js | 中 | 形 | `regression-1.json` の glmnetPredict は scalar fit の予測、multinomial fit の class 予測 (sig-02)、multinomial fit の数値予測 (sig-03) を持つ。binding は sig-01 と sig-03 のみで、sig-03 の options (s、type 等) を hidden にしているため、class 予測と予測スケール/ペナルティ値の選択肢が欠ける。 | sig-02 を追加し、sig-03 の options を表示する。 |
+| 14 | multivariate/cmdscale.js, multivariate/isoMDS.js, multivariate/sammon.js | 中 | モデル | `multivariate-1.json` の各 sig-01 の `input` は `DistResult` または正方非類似度行列を受ける union-input。現在は `columns.input: 'matrix'` のみで、`dist` / `asDist` が返す DistResult を選ぶ `models` がない。通常のデータ行列は一般に長方であり、距離計算の結果を後続の MDS に渡す自然な経路が欠ける。 | 各 binding に `models: { input: ['dist', 'asDist'] }` を追加し、既存の matrix 形式も残す。 |
+| 15 | multivariate/lda.js | 中 | 形 | `multivariate-1.json` の lda sig-03 は `options` が optional の `composite-input` で、help は prior probabilities、tolerance、leave-one-out CV を含むと説明する。binding は `hidden: ['options']` として全体を隠しており、利用者が事前確率・許容誤差を設定できず、さらに formula/data を受ける CV overload sig-04 も表示していない。CHATGPT_BULK の unsupported widget 一覧に composite-input は含まれず、迷ったら隠さない原則にも反する。 | sig-03 の options を隠さず表示し、同じ formula/data 形式の CV overload sig-04 も追加する。 |
+
 ## CHECKS.md の実行検査 62 件と静的パス検査
 
 | 関数 | 判断 | 理由 |
@@ -48,7 +53,7 @@
 | frdAllPairsNemenyiTest sig-02 | 合成データ | 同上。 |
 | frdManyOneNemenyiTest sig-02 | 合成データ | 同上。 |
 | free1way sig-01 | 合成データ | `options.event` は boolean 配列。検査データの 0/1 数値列は TypeScript の boolean 配列に一致しない。列マッピングの意図は適切。 |
-| getInitial sig-01 | バインディングの誤り | self-starting model 項を要求する関数に、通常の `response ~ predictors` template を与えている。上の指摘 #8。 |
+| getInitial sig-01 | バインディングの誤り | self-starting model 項を要求する関数に、通常の `response ~ predictors` template を与えている。上の指摘 #6。 |
 | glm sig-01 | 合成データ (暫定) | 検査データの連続応答と既定 family の組合せが不適合と考えられる。family と response の許容範囲を追加照合する。 |
 | glmer sig-01 | 合成データ | 検査は Gaussian identity を指定し、実装は線形混合モデルには lmer を使うよう警告する。formula/column mapping の誤りを示すものではない。 |
 | holtWinters sig-01 | 合成データ | 季節成分の推定には周期が 1 より大きく、複数周期を含む系列が必要。検査データは既定 frequency=1 で季節成分なし/周期不足。 |
@@ -62,7 +67,7 @@
 | metacor sig-01 | 合成データ | 相関係数は [-1, 1]。検査用連続列はこの範囲を保証しない。 |
 | netposet sig-01 | 合成データ | 順位行列の要素は [0, 1]。検査用一般数値行列は値域が不適合。 |
 | nls sig-01 | バインディングの誤り | 通常の `response ~ predictors` 式には非線形パラメータがなく、`options.start` も hidden。CHECKS の free parameters がないという失敗と整合。上の指摘 #7。 |
-| nls sig-01 | バインディングの誤り | 非線形平均式が必要だが、通常の `{response} ~ {predictors}` template が線形式を作り、CHECKS で自由パラメータなしとなる。上の指摘 #11。 |
+
 | pairwisePropTest sig-01 | 合成データ | 成功数 x は試行数 n 以下。独立した連続数値列の組合せでは制約を保証しない。 |
 | paretoChart sig-01 | 合成データ | `names` はカテゴリラベルの文字列配列であり、`columns.names: 'values'` はカテゴリ列の値を渡す指定として正しい。検査用データには文字列ラベル列がなく、数値列を割り当てた場合の型エラーと考えられる。`'names'` はデータ列名を渡すため、ここでは誤った修正になる。 |
 | periodicSpline sig-01 | 合成データ | x と y は対応する数値系列として列マッピングされている。CHECKS の失敗は入力 x の範囲が指定/default period を超えたことによるドメイン制約違反で、列の渡し方の誤りを示さない。 |
@@ -178,7 +183,9 @@
 ## 次回の再開位置
 
 - CHECKS の 62 件は分類済み。今回 `paretoChart` と `nls` をバインディングの誤りに修正した。残りの分類も根拠を再確認する。
-- tests の全バインディングを FUNCTION 表の順に確認し、列・式・models・hidden・overload を照合する。
+- tests の全バインディングの残りを FUNCTION 表の順に確認し、列・式・models・hidden・overload を照合する。
+- regression の残りを確認し、glmnet/glmnetPredict の options と overload 欠落を重点確認する。
+- multivariate の models/hidden の指摘を追加確認する。
 - 続いて descriptive、regression、mixed、multivariate、timeseries、smoothing、causal、emmeans、distributions の順に 1〜6 を完了する。
 - 対象外 77 件のうち 9 件を戻す候補として特定。残る 68 件の理由を再確認し、N3 の metaSubgroup と cor/cov の widget 制約が最新 metadata と一致するか確認する。
 - 全分野の 1〜6 完了後に限り、7 の名称・検索語・分類を確認する。
