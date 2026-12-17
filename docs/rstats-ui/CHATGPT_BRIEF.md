@@ -67,7 +67,7 @@ export default {
 ```js
 {
   id: 'sig-02',                                   // メタデータの overload の ID
-  label: { en: '...', ja: '...' },                // overload が 2 つ以上のときに選ぶ名前
+  label: { en: '...', ja: '...' },                // overload が 2 つ以上のときだけ書く (選ぶときの名前)
   formula: {                                       // 式の欄 (text-input の formula) があるときだけ
     path: 'formula',
     template: '{response} ~ {group}',              // {枠の名前} が列の名前に置き換わる。複数の列は " + " でつながる

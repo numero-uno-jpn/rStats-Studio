@@ -14,9 +14,10 @@ export default {
       label: { en: 'Formula', ja: '式' },
       formula: {
         path: 'formula',
-        template: '~ {variables}',
+        template: '~ {x} + {y}',
         slots: {
-          variables: { role: 'predictor', multiple: true, label: { en: 'Variables', ja: '変数' } },
+          x: { role: 'predictor', label: { en: 'First variable', ja: '1 つ目の列' } },
+          y: { role: 'predictor', label: { en: 'Second variable', ja: '2 つ目の列' } },
         },
       },
     },

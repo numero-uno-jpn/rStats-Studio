@@ -3,7 +3,7 @@ export default {
   fn: 'flignerTest',
   area: 'tests',
   category: 'compare',
-  title: { en: "Fligner-Killeen test", ja: 'フリグナー・キリーン検定' },
+  title: { en: 'Fligner–Killeen test', ja: 'フリグナー・キリーン検定' },
   terms: {
     en: ['Fligner-Killeen', 'homogeneity of variance', 'median-based', 'robust variance test'],
     ja: ['フリグナー・キリーン検定', '等分散性', '中央値に基づく', '頑健な分散検定'],

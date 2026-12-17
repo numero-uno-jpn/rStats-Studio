@@ -144,7 +144,7 @@ test('bindings: every overload, path and category exists, with English and Japan
       const found = metadata.overloads.find((item) => item.id === overload.id);
       assert.ok(found, `${binding.fn} ${overload.id}`);
       const paths = new Set(found.controls.map((control) => control.path));
-      for (const code of ['en', 'ja']) assert.ok(overload.label?.[code], `${binding.fn} ${overload.id} label.${code}`);
+      if (binding.overloads.length > 1) for (const code of ['en', 'ja']) assert.ok(overload.label?.[code], `${binding.fn} ${overload.id} label.${code}`);
       const used = [...Object.keys(overload.columns ?? {}), ...Object.keys(overload.models ?? {}), ...(overload.hidden ?? []), ...(overload.formula ? [overload.formula.path] : [])];
       for (const path of used) assert.ok(paths.has(path), `${binding.fn} ${overload.id}: ${path}`);
       for (const kind of Object.values(overload.columns ?? {})) assert.ok(['values', 'name', 'names'].includes(kind), `${binding.fn}: ${kind}`);
@@ -159,4 +159,56 @@ test('the catalogue lists generated analyses in their categories; t() names them
   assert.equal(generatedSectionLabel('rs:tTest', 'ja'), 't 検定 (tTest)');
   assert.equal(createTranslator('de')('rs:coxph'), 'Cox proportional hazards model (coxph)');
   assert.equal(createTranslator('en')('rs:unknown'), 'rs:unknown');
+});
+
+// Every binding and overload is called once on a small data set, with columns chosen by role: a check that
+// the binding gives rStats.js a call it accepts (not of the statistics; those are rStats.js's own tests).
+test('every binding (but model pickers) runs on sample data with columns chosen by role', () => {
+  const blocks = [1, 2, 3, 4, 5];
+  const treatments = ['a', 'b', 'c'];
+  const rows = blocks.flatMap((block) => treatments.map((treatment, index) => ({ block, treatment, index })))
+    .map(({ block, treatment, index }, row) => ({
+      __rowId: 'r' + row, y: 10 + block * 1.3 + index * 2.1 + ((row * 7) % 5) / 3, x1: 3 + ((row * 5) % 7) / 2, x2: 1 + ((row * 3) % 11) / 4,
+      g3: treatment, g2: row % 2 ? 'p' : 'q', block: 'B' + block, time: 2 + ((row * 4) % 9), status: row % 3 ? 1 : 0,
+    }));
+  const dataset = {
+    id: 'smoke',
+    variables: [
+      { id: 'y', name: 'y', type: 'number', role: 'continuous' }, { id: 'x1', name: 'x1', type: 'number', role: 'continuous' },
+      { id: 'x2', name: 'x2', type: 'number', role: 'continuous' }, { id: 'g3', name: 'g3', type: 'text', role: 'nominal' },
+      { id: 'g2', name: 'g2', type: 'text', role: 'nominal' }, { id: 'block', name: 'block', type: 'text', role: 'nominal' },
+      { id: 'time', name: 'time', type: 'number', role: 'continuous' }, { id: 'status', name: 'status', type: 'integer', role: 'nominal' },
+    ],
+    rows,
+  };
+  const byRole = { response: 'y', time: 'time', event: 'status', block: 'block' };
+  const failures = [];
+  for (const binding of bindings.filter((item) => !item.overloads.some((overload) => overload.models))) {
+    for (const overload of binding.overloads) {
+      // A slot without a role in a template after "|" is the block; other columns: x1, x2 in turn.
+      const spare = ['x1', 'x2'];
+      for (const groups of ['g3', 'g2']) {
+        const setupResult = setup(binding.fn, overload.id);
+        const slots = Object.fromEntries(Object.entries(overload.formula?.slots ?? {}).map(([name, slot]) => {
+          const column = slot.role === 'group' ? groups : byRole[slot.role] ?? byRole[name] ?? spare.shift();
+          return [name, slot.multiple ? [column] : column];
+        }));
+        const fill = { x: 'y', y: 'x1', g: groups };
+        const values = { ...setupResult.state.values };
+        for (const [path, kind] of Object.entries(overload.columns ?? {})) {
+          if (kind === 'values' && fill[path]) values[path] = { column: fill[path] };
+        }
+        let error;
+        try {
+          const { outcome } = call(setupResult, { ...setupResult.state, values, slots }, dataset);
+          if (outcome.ok) { error = null; } else error = JSON.stringify(outcome.errors.map((item) => item.message));
+        } catch (thrown) {
+          error = thrown.message;
+        }
+        if (!error) break;
+        if (groups === 'g2') failures.push(`${binding.fn} ${overload.id}: ${error}`);
+      }
+    }
+  }
+  assert.deepEqual(failures, []);
 });

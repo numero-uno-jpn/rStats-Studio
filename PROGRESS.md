@@ -3165,3 +3165,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - バインディングは決まりどおり (式の形だけを見せ、列の値の形は外した。分類・検索語・枠の役割も適切)。実際のメタデータと rStats.js で呼び出せることを確かめた
 - 誤り: `bindings/index.js` の import 2 行が、文字の `\n` でつながって 1 行になり構文エラー。直した。決まりに「import は 1 行に 1 つ、`\n` を文字で書かない、書いた後に読み直す」を足した。題名の人名の対を en dash に (`Kruskal–Wallis test`)
 - 同じ時に、`data-frame-input` の欄 (wilcoxTest・corTest などの式の形) も「今のデータ」として扱うように直した
+
+## 2026-12-17 — ChatGPT の 2 回目: tests の 10 関数 (`dc17729`)
+
+- wilcoxTest・varTest・onewayTest・bartlettTest・flignerTest・friedmanTest・pairwiseTTest・dunnTest・corTest・shapiroTest。私の前回の修正 (決まりの追記) を push する前に作業したので、前の決まりのまま。`index.js` は今回は正しかった
+- 直したところ: onewayTest の群の枠が複数の列になっていた (oneway.test は群が 1 つ) → 1 つに。corTest の式が何列でも選べた → `~ {x} + {y}` の 2 枠に。wilcoxTest に列の値の形 (1 標本・対応あり、符号付順位) を足した (検索語にはあったのに形がなかった)。人名の対を en dash に
+- overload が 1 つのときの `label` は要らないことにした (決まりとテストを直した)
+- 単体テストに、全バインディングの全 overload を役割で列を選んで実際に呼ぶ検査を足した (当てはめ結果を選ぶものを除く)。15 個すべて通過。単体 417/417

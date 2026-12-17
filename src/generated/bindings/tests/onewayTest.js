@@ -14,10 +14,10 @@ export default {
       label: { en: 'Formula', ja: '式' },
       formula: {
         path: 'formula',
-        template: '{response} ~ {groups}',
+        template: '{response} ~ {group}',
         slots: {
           response: { role: 'response', label: { en: 'Outcome', ja: '結果の列' } },
-          groups: { role: 'group', multiple: true, label: { en: 'Grouping variables', ja: '群分けの列' } },
+          group: { role: 'group', label: { en: 'Group', ja: '群の列' } },
         },
       },
     },

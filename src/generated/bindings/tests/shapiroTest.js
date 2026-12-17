@@ -3,7 +3,7 @@ export default {
   fn: 'shapiroTest',
   area: 'tests',
   category: 'describe',
-  title: { en: 'Shapiro-Wilk test', ja: 'シャピロ・ウィルク検定' },
+  title: { en: 'Shapiro–Wilk test', ja: 'シャピロ・ウィルク検定' },
   terms: {
     en: ['Shapiro-Wilk', 'normality', 'normal distribution', 'distribution test'],
     ja: ['シャピロ・ウィルク検定', '正規性', '正規分布', '分布の検定'],

@@ -11,7 +11,7 @@ export default {
   overloads: [
     {
       id: 'sig-02',
-      label: { en: 'Formula', ja: '式' },
+      label: { en: 'Two groups (outcome by group)', ja: '2 群 (結果の列を群の列で分ける)' },
       formula: {
         path: 'formula',
         template: '{response} ~ {group}',
@@ -20,6 +20,11 @@ export default {
           group: { role: 'group', label: { en: 'Group', ja: '群の列' } },
         },
       },
+    },
+    {
+      id: 'sig-01',
+      label: { en: 'One sample or two columns (paired)', ja: '1 標本、または 2 つの列 (対応あり)' },
+      columns: { x: 'values', y: 'values' },
     },
   ],
 };
