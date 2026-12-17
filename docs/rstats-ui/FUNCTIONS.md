@@ -538,25 +538,25 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `glmHatvalues` | 1 | 0 | model-result-picker | 済 |
 | `glmInfluence` | 1 | 0 | model-result-picker | 済 |
 | `glmInfluenceMeasures` | 1 | 0 | model-result-picker | 済 |
-| `glmPredict` | 1 | 1 | model-result-picker |  |
-| `glmResiduals` | 2 | 0 | model-result-picker |  |
-| `glmRstandard` | 1 | 0 | model-result-picker |  |
-| `glmRstudent` | 1 | 0 | model-result-picker |  |
-| `glmSummary` | 1 | 0 | model-result-picker |  |
-| `goodmanKruskalGamma` | 1 | 1 |  |  |
-| `grubbsTest` | 1 | 1 |  |  |
-| `gsdesignBinomial` | 1 | 1 |  |  |
-| `gsdesignNormal` | 1 | 1 |  |  |
-| `gsdesignSurvival` | 1 | 1 |  |  |
-| `gTest` | 1 | 1 |  |  |
-| `hedgesG` | 1 | 2 |  |  |
-| `heterogeneityIntervals` | 1 | 0 |  |  |
-| `icc` | 1 | 1 |  |  |
-| `ICC` | 1 | 1 |  |  |
-| `jonckheereTest` | 1 | 3 |  |  |
-| `kappa2` | 1 | 1 | record-input |  |
-| `kappamFleiss` | 1 | 1 |  |  |
-| `kendallW` | 1 | 1 |  |  |
+| `glmPredict` | 1 | 1 | model-result-picker | 済 |
+| `glmResiduals` | 2 | 0 | model-result-picker | 済 |
+| `glmRstandard` | 1 | 0 | model-result-picker | 済 |
+| `glmRstudent` | 1 | 0 | model-result-picker | 済 |
+| `glmSummary` | 1 | 0 | model-result-picker | 済 |
+| `goodmanKruskalGamma` | 1 | 1 |  | 対象外 |
+| `grubbsTest` | 1 | 1 |  | 済 |
+| `gsdesignBinomial` | 1 | 1 |  | 済 |
+| `gsdesignNormal` | 1 | 1 |  | 済 |
+| `gsdesignSurvival` | 1 | 1 |  | 済 |
+| `gTest` | 1 | 1 |  | 済 |
+| `hedgesG` | 1 | 2 |  | 済 |
+| `heterogeneityIntervals` | 1 | 0 |  | 済 |
+| `icc` | 1 | 1 |  | 済 |
+| `ICC` | 1 | 1 |  | 済 |
+| `jonckheereTest` | 1 | 3 |  | 済 |
+| `kappa2` | 1 | 1 | record-input | 済 |
+| `kappamFleiss` | 1 | 1 |  | 済 |
+| `kendallW` | 1 | 1 |  | 済 |
 | `kruskalTest` | 2 | 1 | data-frame-picker | 済 |
 | `ksTest` | 2 | 1 | numeric-vector-or-cdf-input, record-input, data-frame-input |  |
 | `kwAllPairsConoverTest` | 1 | 2 | record-input |  |

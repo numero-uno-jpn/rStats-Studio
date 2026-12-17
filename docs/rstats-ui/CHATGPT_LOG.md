@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 93 | 5 | 0 | 681 | tests/glmInfluenceMeasures | tests/glmPredict |
+| 111 | 6 | 0 | 662 | tests/kendallW | tests/ksTest |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -160,3 +160,20 @@
   - glmAnova — 複数の glm 当てはめ結果を models で選択 (multiple: true)。
   - glmConfint、glmCooksDistance、glmCovratio、glmDfbeta、glmDfbetas、glmDffits、glmHatvalues、glmInfluence、glmInfluenceMeasures — glm の当てはめ結果を models で指定。
 - 次: tests/glmPredict
+
+
+## 回 9 — tests (glmPredict..kendallW)
+
+- コミット: feat: generated bindings tests glmPredict..kendallW
+- 済 (18): glmPredict, glmResiduals, glmRstandard, glmRstudent, glmSummary, grubbsTest, gsdesignBinomial, gsdesignNormal, gsdesignSurvival, gTest, hedgesG, heterogeneityIntervals, icc, ICC, jonckheereTest, kappa2, kappamFleiss, kendallW
+- 対象外 (1):
+  - goodmanKruskalGamma — N1: 必須の table は行・列が分類の度数表。観測行×変数列のデータ行列とは意味が異なり、列選択から度数表を構成する形がない。
+- 保留 (0)
+- 迷った判断:
+  - glmPredict — fit は glm の当てはめ結果。任意の options.newdata は行列またはデータフレームを直接受けるため非表示。
+  - glmResiduals — type を直接受ける sig-01 を採用。
+  - gsdesignBinomial、gsdesignNormal、gsdesignSurvival、heterogeneityIntervals — 入力は計画上の情報割合や数値パラメータであり、観測データ列としてマッピングしない。
+  - gTest — x は度数ベクトルの形を列から渡せるよう values にした。分割表形式そのものは列から作らない。
+  - icc、ICC、kappa2、kappamFleiss、kendallW — 評価者×対象の行列を matrix で選択。
+  - jonckheereTest — 応答値と順序群を列から選択。
+- 次: tests/ksTest
