@@ -567,3 +567,22 @@
   - sammon — 非類似度行列を matrix で指定。
   - silhouette — クラスタコード列と dist/asDist の結果を指定。
 - 次: timeseries/accuracy
+
+
+## 回 35 — timeseries (accuracy..convolve)
+
+- コミット: feat: generated bindings timeseries accuracy..convolve
+- 済 (14): acf, acf2Ar, adfTest, ar, arima, arima0, arimaorder, autoArima, boxCox, boxCoxLambda, boxTest, ccf, checkresiduals, convolve
+- 対象外 (6):
+  - accuracy — N2: 必須の training が object-editor。
+  - arimaSim — N2: 必須の model が object-editor。
+  - armaAcf、armaToMa — N1: AR/MA 係数とラグ数の数値パラメータ計算で、観測系列列を入力する関数ではない。
+  - bandwidthKernel — N2: 必須の kernel が object-editor。
+  - bizdays — N1: 年・月・期間等の暦パラメータから営業日数を生成する関数で、観測データ列を使わない。
+- 保留 (0)
+- 迷った判断:
+  - acf、adfTest、ar、arima、arima0、autoArima — 時系列の1列を values で指定。
+  - arimaorder — arima/arima0/autoArima の fit を models で指定。
+  - ccf、convolve — 2系列をそれぞれ列から指定。
+  - checkresiduals — 残差列を直接指定。
+- 次: timeseries/cpgram

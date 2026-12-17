@@ -738,26 +738,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 
 | 関数 | overload | 列の欄 | アダプター | 状態 |
 |---|---:|---:|---|---|
-| `accuracy` | 1 | 2 |  |  |
-| `acf` | 1 | 0 |  |  |
-| `acf2Ar` | 1 | 1 |  |  |
-| `adfTest` | 1 | 1 |  |  |
-| `ar` | 1 | 1 |  |  |
-| `arima` | 1 | 5 |  |  |
-| `arima0` | 1 | 1 |  |  |
-| `arimaorder` | 1 | 0 | model-result-picker |  |
-| `arimaSim` | 1 | 2 |  |  |
-| `armaAcf` | 1 | 2 |  |  |
-| `armaToMa` | 1 | 2 |  |  |
-| `autoArima` | 1 | 3 |  |  |
-| `bandwidthKernel` | 1 | 0 |  |  |
-| `bizdays` | 1 | 0 |  |  |
-| `boxCox` | 1 | 1 |  |  |
-| `boxCoxLambda` | 1 | 1 |  |  |
-| `boxTest` | 1 | 1 |  |  |
-| `ccf` | 1 | 0 |  |  |
-| `checkresiduals` | 1 | 1 |  |  |
-| `convolve` | 1 | 2 |  |  |
+| `accuracy` | 1 | 2 |  | 対象外 |
+| `acf` | 1 | 0 |  | 済 |
+| `acf2Ar` | 1 | 1 |  | 済 |
+| `adfTest` | 1 | 1 |  | 済 |
+| `ar` | 1 | 1 |  | 済 |
+| `arima` | 1 | 5 |  | 済 |
+| `arima0` | 1 | 1 |  | 済 |
+| `arimaorder` | 1 | 0 | model-result-picker | 済 |
+| `arimaSim` | 1 | 2 |  | 対象外 |
+| `armaAcf` | 1 | 2 |  | 対象外 |
+| `armaToMa` | 1 | 2 |  | 対象外 |
+| `autoArima` | 1 | 3 |  | 済 |
+| `bandwidthKernel` | 1 | 0 |  | 対象外 |
+| `bizdays` | 1 | 0 |  | 対象外 |
+| `boxCox` | 1 | 1 |  | 済 |
+| `boxCoxLambda` | 1 | 1 |  | 済 |
+| `boxTest` | 1 | 1 |  | 済 |
+| `ccf` | 1 | 0 |  | 済 |
+| `checkresiduals` | 1 | 1 |  | 済 |
+| `convolve` | 1 | 2 |  | 済 |
 | `cpgram` | 1 | 1 |  |  |
 | `croston` | 1 | 1 |  |  |
 | `cvLm` | 1 | 2 |  |  |
