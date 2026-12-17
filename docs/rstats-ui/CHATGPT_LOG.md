@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 597 | 74 | 0 | 108 | distributions/dpareto | distributions/dpois |
+| 616 | 75 | 0 | 88 | distributions/pf | distributions/pgamma |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -743,3 +743,18 @@
   - dgeom、dhyper、dnbinom の x は union-input、dmultinom の x と prob は array-input だが、いずれも分布パラメータなので列からは選ばない。
   - distSummary — 任意の params は object を受ける record-input のため非表示。
 - 次: distributions/dpois
+
+
+## 回 46 — distributions (dpois..pf)
+
+- コミット: feat: generated bindings distributions dpois..pf
+- 済 (19): dpois, dsignrank, dt, dtriang, dunif, dweibull, dwilcox, getRandomSeed, nextRNGStream, nextRNGSubStream, parcsine, pbeta, pbinom, pbirthday, pbvnorm, pcauchy, pchisq, pexp, pf
+- 対象外 (1):
+  - mvrnorm — N2: 必須の `Sigma` が matrix-picker。ほかに見せられる overload がない。
+- 保留 (0)
+- 迷った判断:
+  - distributions の関数は決まりに従い、列マッピングなし・category は describe とした。引数は利用者が数値や配列を直接入力する。
+  - getRandomSeed — 引数のない RNG 状態取得関数として、入力欄なしのバインディングを作成。
+  - nextRNGStream、nextRNGSubStream — RNG state の array-input を手入力する形とし、列マッピングはしない。
+  - pbvnorm — lower/upper の union-input は2要素の境界値を手入力する形とした。
+- 次: distributions/pgamma

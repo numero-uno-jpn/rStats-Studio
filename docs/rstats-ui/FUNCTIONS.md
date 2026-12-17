@@ -126,26 +126,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `dnbinom` | 1 | 0 |  | 済 |
 | `dnorm` | 1 | 1 |  | 済 |
 | `dpareto` | 1 | 1 |  | 済 |
-| `dpois` | 1 | 1 |  |  |
-| `dsignrank` | 1 | 0 |  |  |
-| `dt` | 1 | 1 |  |  |
-| `dtriang` | 1 | 1 |  |  |
-| `dunif` | 1 | 1 |  |  |
-| `dweibull` | 1 | 1 |  |  |
-| `dwilcox` | 1 | 0 |  |  |
-| `getRandomSeed` | 1 | 0 |  |  |
-| `mvrnorm` | 1 | 1 | matrix-picker |  |
-| `nextRNGStream` | 1 | 1 |  |  |
-| `nextRNGSubStream` | 1 | 1 |  |  |
-| `parcsine` | 1 | 1 |  |  |
-| `pbeta` | 1 | 1 |  |  |
-| `pbinom` | 1 | 1 |  |  |
-| `pbirthday` | 1 | 0 |  |  |
-| `pbvnorm` | 1 | 0 |  |  |
-| `pcauchy` | 1 | 1 |  |  |
-| `pchisq` | 1 | 1 |  |  |
-| `pexp` | 1 | 1 |  |  |
-| `pf` | 1 | 1 |  |  |
+| `dpois` | 1 | 1 |  | 済 |
+| `dsignrank` | 1 | 0 |  | 済 |
+| `dt` | 1 | 1 |  | 済 |
+| `dtriang` | 1 | 1 |  | 済 |
+| `dunif` | 1 | 1 |  | 済 |
+| `dweibull` | 1 | 1 |  | 済 |
+| `dwilcox` | 1 | 0 |  | 済 |
+| `getRandomSeed` | 1 | 0 |  | 済 |
+| `mvrnorm` | 1 | 1 | matrix-picker | 対象外 |
+| `nextRNGStream` | 1 | 1 |  | 済 |
+| `nextRNGSubStream` | 1 | 1 |  | 済 |
+| `parcsine` | 1 | 1 |  | 済 |
+| `pbeta` | 1 | 1 |  | 済 |
+| `pbinom` | 1 | 1 |  | 済 |
+| `pbirthday` | 1 | 0 |  | 済 |
+| `pbvnorm` | 1 | 0 |  | 済 |
+| `pcauchy` | 1 | 1 |  | 済 |
+| `pchisq` | 1 | 1 |  | 済 |
+| `pexp` | 1 | 1 |  | 済 |
+| `pf` | 1 | 1 |  | 済 |
 | `pgamma` | 1 | 1 |  |  |
 | `pgeom` | 1 | 0 |  |  |
 | `phyper` | 1 | 0 |  |  |
