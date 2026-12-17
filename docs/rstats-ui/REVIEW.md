@@ -11,7 +11,7 @@
 | regression (CHECKS・model consumer を確認) | 4 / 2 / 0 | regression/glmnetPredict.js |
 | mixed (全 23 関数確認) | 0 / 0 / 0 | mixed/simulateLmer.js |
 | multivariate (全 30 関数確認) | 0 / 3 / 0 | multivariate/silhouette.js |
-| timeseries (CHECKS 対象を確認) | 0 / 0 / 0 | timeseries/holtWinters.js |
+| timeseries (全 101 関数確認) | 0 / 0 / 0 | timeseries/whiteTest.js |
 | smoothing (CHECKS 対象を確認) | 0 / 0 / 0 | smoothing/periodicSpline.js |
 | causal (全 13 関数確認) | 0 / 1 / 0 | causal/weightSummary.js |
 | emmeans | 手本のみ確認 | emmeans/emmeans.js |
@@ -192,7 +192,7 @@
 - regression の残りを確認し、glmnet/glmnetPredict の options と overload 欠落を重点確認する。
 - causal は全 13 関数を確認済み。moderatedMediation の列名マッピング指摘を記録した。
 - multivariate の models/hidden の指摘を追加確認する。
-- descriptive (61 binding + 11 除外)、mixed (20 binding + 3 除外)、multivariate (18 binding + 12 除外)、causal (13 binding) は全件確認済み。
+- descriptive (61 binding + 11 除外)、mixed (20 binding + 3 除外)、multivariate (18 binding + 12 除外)、causal (13 binding)、timeseries (74 binding + 27 除外) は全件確認済み。
 - 対象外 77 件のうち 9 件を戻す候補として特定。残る 68 件の理由を再確認し、N3 の metaSubgroup と cor/cov の widget 制約が最新 metadata と一致するか確認する。
 - 全分野の 1〜6 完了後に限り、7 の名称・検索語・分類を確認する。
 - テストは実行しない。変更対象は引き続きこの REVIEW.md のみ。
