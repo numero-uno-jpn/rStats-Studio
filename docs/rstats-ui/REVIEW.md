@@ -6,7 +6,7 @@
 
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
-| tests (前半・中盤・後半の binding を確認) | 4 / 39 / 0 | tests/zTest.js |
+| tests (前半・中盤・後半の binding を確認) | 4 / 40 / 0 | tests/zTest.js |
 | descriptive (全 72 関数確認) | 1 / 2 / 0 | descriptive/xtabs.js |
 | regression (全 91 関数確認) | 4 / 2 / 0 | regression/worstErrors.js |
 | mixed (全 23 関数確認) | 0 / 1 / 0 | mixed/clmm.js |
@@ -99,6 +99,7 @@
 | 63 | tests/ssizeEpiInt.js | 中 | widget | `tests-4.json` の sig-01 は必須 `covariates: EpiIntCovariates` を受け、help は `{ p, G, rho2 }`、`{ p00, p01, p10, p11 }`、`{ mya, myb, myc, myd }` の nested object 形状を指定する。binding はこの必須 union-input をそのまま表示し、現行フォームでは JSON object の手入力が必要となる。これは同じ構造の `powerEpiInt` と同様、CHATGPT_BULK の required union-input object の除外条件に該当する。 | この overload は対象外に戻すか、構造化入力 UI が用意されるまで表示しない。 |
 | 64 | tests/Anova.upper.js, tests/aovSummary.js, tests/cuminc.js, tests/escalc.js | 中 | モデル | これらの binding は `fits: true` がないが、出力は他関数の `model-result-picker` で実際に要求される。Anova / aovSummary は `epsilonSquared`・`etaSquared`・`omegaSquared` の `AnovaEffectSizeModel` 候補、cuminc は `timepoints.fit` の `CumincResult` 候補、escalc は `rma.yi` の `EscalcResult` 候補である。fits がないため、後続関数の picker にこれらの結果が出ない。 | 4 binding に `fits: true` を付ける。escalc については指摘 #33 の `models.yi: ['escalc']` も併せて必要。 |
 | 65 | tests/frdAllPairsConoverTest.js | 中 | hidden | `tests-2.json` の optional `options.pAdjustMethod` は `"single-step"` または `pAdjust` の調整法を受ける union-input で、関数による p 値調整も許す。binding はこの欄を表示したままにしており、同じ `ConoverTestOptions` を使う `kwAllPairsConoverTest` / `kwManyOneConoverTest` では hidden にしている扱いと不整合。 | `hidden: ['options.pAdjustMethod']` を追加する。 |
+| 66 | tests/metareg.js, tests/predictRma.js | 中 | モデル | `tests-3.json` の metareg は moderator matrix から `RmaResult` を返すメタ回帰 fit だが、binding に `fits: true` がない。また predictRma の `object: RmaResult` は `models.object: ['rma']` のみで、metareg の結果を受け取る候補に含めていない。メタ回帰で推定した moderator 効果を新しい moderator 値で予測する自然な連鎖がフォームから選べない。 | metareg に `fits: true` を付け、predictRma の `models.object` に `metareg` を追加する (実行時の RmaResult 互換性を確認したうえで)。 |
 
 
 
@@ -252,5 +253,6 @@
 - 7 の名称・検索語・category は目立つ項目を確認。大半は適切で、`timeseries/whiteTest.js` の日本語 title のみ改善候補として指摘 #59 に記録した。
 - tests の最終クロスチェックで、coxph の数値初期値 hidden (#60)、Friedman 系 matrix overload の欠落 (#61)、McNemar の度数表 overload の欠落 (#62)、ssizeEpiInt の必須 nested union-input (#63)、後続 model picker に必要な fits の欠落 (#64) を追加。
 - 追加クロスチェックで、Friedman 系の Conover binding における関数型 p 調整欄の hidden 漏れ (#65) を記録。
-- 指摘は計 65 件 (高 9 / 中 55 / 低 1)。CHECKS・対象外・名称/検索語の再確認を含め、レビュー記録を整理した。
+- 追加で、metareg が返す RmaResult を predictRma へ渡せないモデル連鎖 (#66) を記録。
+- 指摘は計 66 件 (高 9 / 中 56 / 低 1)。CHECKS・対象外・名称/検索語の再確認を含め、レビュー記録を整理した。
 - 変更対象は `docs/rstats-ui/REVIEW.md` のみ。実装ファイル・metadata・binding は変更していない。テストも実行していない。
