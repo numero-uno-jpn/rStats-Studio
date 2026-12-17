@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 27 | 2 | 2 | 748 | tests/bootTTOST | tests/brunnerMunzelTest |
+| 42 | 5 | 4 | 728 | tests/coxZph | tests/cronbachAlpha |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -52,3 +52,22 @@
   - auc、baujat — 受け取る結果を作る関数を models に指定した。
 - 再開後の変更: メタデータの要約をリポジトリ内から読む方式に変更。指定版の分野別メタデータを参照して作成。
 - 次: tests/brunnerMunzelTest
+
+
+## 回 4 — tests (brunnerMunzelTest..coxZph)
+
+- コミット: feat: generated bindings tests brunnerMunzelTest..coxZph
+- 済 (15): brunnerMunzelTest, ciAuc, ciCoords, cohenES, cohensD, confint, confintRma, confintRmaMv, coords, covRoc, coxEquality, coxEquivalence, coxNis, coxphResiduals, coxZph
+- 対象外 (3):
+  - chisqTest — N2: どちらの overload も必須の `x` が `numeric-vector-or-matrix-input` で、対応する入力部品がない
+  - clogit — N1: 必須の共変量 `x` が行列で、単一列の値から渡せる形ではない
+  - cochranQTest — N1: 必須の `y` はブロック×処置の二次元配列で、単一列の値として選べない
+- 保留 (2):
+  - coefci — Q1: 必須の `fit` が `union-input` で `model-result-picker` ではない。`models` による指定可否が決まりにない
+  - coeftest — Q1: 必須の `fit` が `union-input` で `model-result-picker` ではない。`models` による指定可否が決まりにない
+- 迷った判断:
+  - ciAuc、ciCoords、coords、covRoc — ROC の当てはめ結果を受けるため `models` に `roc` を指定。
+  - confint、confintRma、confintRmaMv、coxphResiduals、coxZph — 各 `model-result-picker` の help に示された当てはめ関数を `models` に指定。
+  - coxphResiduals — `options.collapse` はグループ列も受けられるため、任意欄だが列の値として指定可能な場合に備え `columns` には加えず、モデル入力以外は既定フォームに委ねた。
+  - coxZph — 関数や項のグループ指定を含む任意の `options.transform` と `options.terms` は `hidden` にした。
+- 次: tests/cronbachAlpha

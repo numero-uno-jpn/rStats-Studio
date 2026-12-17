@@ -466,28 +466,28 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `blandAltmanRepeated` | 1 | 4 |  | 済 |
 | `bootTTOST` | 1 | 2 |  | 済 |
 | `boschlooTest` | 1 | 1 |  | 対象外 |
-| `brunnerMunzelTest` | 1 | 2 |  |  |
-| `chisqTest` | 2 | 3 | numeric-vector-or-matrix-input, record-input, factor-vector-input |  |
-| `ciAuc` | 1 | 1 | model-result-picker |  |
-| `ciCoords` | 1 | 2 | model-result-picker |  |
-| `clogit` | 1 | 3 | record-input |  |
-| `cochranQTest` | 1 | 1 | record-input |  |
-| `coefci` | 1 | 0 |  |  |
-| `coeftest` | 1 | 0 |  |  |
-| `cohenES` | 2 | 0 |  |  |
-| `cohensD` | 1 | 2 |  |  |
-| `confint` | 1 | 0 | model-result-picker |  |
-| `confintRma` | 1 | 0 | model-result-picker |  |
-| `confintRmaMv` | 1 | 0 | model-result-picker |  |
-| `coords` | 1 | 1 | model-result-picker |  |
+| `brunnerMunzelTest` | 1 | 2 |  | 済 |
+| `chisqTest` | 2 | 3 | numeric-vector-or-matrix-input, record-input, factor-vector-input | 対象外 |
+| `ciAuc` | 1 | 1 | model-result-picker | 済 |
+| `ciCoords` | 1 | 2 | model-result-picker | 済 |
+| `clogit` | 1 | 3 | record-input | 対象外 |
+| `cochranQTest` | 1 | 1 | record-input | 対象外 |
+| `coefci` | 1 | 0 |  | 保留 |
+| `coeftest` | 1 | 0 |  | 保留 |
+| `cohenES` | 2 | 0 |  | 済 |
+| `cohensD` | 1 | 2 |  | 済 |
+| `confint` | 1 | 0 | model-result-picker | 済 |
+| `confintRma` | 1 | 0 | model-result-picker | 済 |
+| `confintRmaMv` | 1 | 0 | model-result-picker | 済 |
+| `coords` | 1 | 1 | model-result-picker | 済 |
 | `corTest` | 2 | 2 | data-frame-input | 済 |
-| `covRoc` | 1 | 1 | model-result-picker |  |
-| `coxEquality` | 1 | 0 |  |  |
-| `coxEquivalence` | 1 | 0 |  |  |
-| `coxNis` | 1 | 0 |  |  |
+| `covRoc` | 1 | 1 | model-result-picker | 済 |
+| `coxEquality` | 1 | 0 |  | 済 |
+| `coxEquivalence` | 1 | 0 |  | 済 |
+| `coxNis` | 1 | 0 |  | 済 |
 | `coxph` | 2 | 13 | record-input, data-frame-picker | 手本 |
-| `coxphResiduals` | 1 | 0 | model-result-picker |  |
-| `coxZph` | 1 | 0 | model-result-picker |  |
+| `coxphResiduals` | 1 | 0 | model-result-picker | 済 |
+| `coxZph` | 1 | 0 | model-result-picker | 済 |
 | `cronbachAlpha` | 1 | 1 |  |  |
 | `crr` | 1 | 7 |  |  |
 | `cuminc` | 1 | 4 | record-input |  |
