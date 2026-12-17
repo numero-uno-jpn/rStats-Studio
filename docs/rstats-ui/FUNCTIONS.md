@@ -778,26 +778,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `fourier` | 1 | 0 |  | 対象外 |
 | `holt` | 1 | 2 |  | 済 |
 | `holtWinters` | 1 | 2 |  | 済 |
-| `hw` | 1 | 2 |  |  |
-| `invBoxCox` | 1 | 1 |  |  |
-| `jarqueBeraTest` | 1 | 1 |  |  |
-| `kalmanForecast` | 1 | 0 |  |  |
-| `kalmanLike` | 1 | 1 |  |  |
-| `kalmanRun` | 1 | 1 |  |  |
-| `kalmanSmooth` | 1 | 1 |  |  |
-| `kernapply` | 3 | 3 |  |  |
-| `kernel` | 1 | 0 |  |  |
-| `kernelCoefficients` | 1 | 0 |  |  |
-| `kernelValue` | 1 | 0 |  |  |
-| `kpssPValue` | 1 | 0 |  |  |
-| `kpssStatistic` | 1 | 1 |  |  |
-| `kpssTest` | 1 | 1 |  |  |
-| `ma` | 1 | 1 |  |  |
-| `makeArima` | 1 | 3 |  |  |
-| `meanf` | 1 | 2 |  |  |
-| `minRootModulus` | 1 | 1 |  |  |
-| `monthdays` | 1 | 0 |  |  |
-| `mstl` | 1 | 1 |  |  |
+| `hw` | 1 | 2 |  | 済 |
+| `invBoxCox` | 1 | 1 |  | 済 |
+| `jarqueBeraTest` | 1 | 1 |  | 済 |
+| `kalmanForecast` | 1 | 0 |  | 対象外 |
+| `kalmanLike` | 1 | 1 |  | 対象外 |
+| `kalmanRun` | 1 | 1 |  | 対象外 |
+| `kalmanSmooth` | 1 | 1 |  | 対象外 |
+| `kernapply` | 3 | 3 |  | 対象外 |
+| `kernel` | 1 | 0 |  | 対象外 |
+| `kernelCoefficients` | 1 | 0 |  | 対象外 |
+| `kernelValue` | 1 | 0 |  | 対象外 |
+| `kpssPValue` | 1 | 0 |  | 対象外 |
+| `kpssStatistic` | 1 | 1 |  | 済 |
+| `kpssTest` | 1 | 1 |  | 済 |
+| `ma` | 1 | 1 |  | 済 |
+| `makeArima` | 1 | 3 |  | 対象外 |
+| `meanf` | 1 | 2 |  | 済 |
+| `minRootModulus` | 1 | 1 |  | 対象外 |
+| `monthdays` | 1 | 0 |  | 対象外 |
+| `mstl` | 1 | 1 |  | 済 |
 | `mvfft` | 1 | 1 |  |  |
 | `naInterp` | 1 | 1 |  |  |
 | `naive` | 1 | 2 |  |  |

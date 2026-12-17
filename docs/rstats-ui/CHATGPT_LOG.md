@@ -603,4 +603,25 @@
   - ets、holt、holtWinters、croston — 系列列からモデルを当てはめ、fits を付けた。
   - forecast — 生の系列列を直接渡す形式を採用。fit 専用の予測は専用関数に分ける。
   - forecastEts、forecastFromArima、forecastStlm — 対応するモデル fit を models で指定。
-- 次: timeseries/lag
+- 次: timeseries/hw
+
+
+## 回 37 — timeseries (hw..mstl)
+
+- コミット: feat: generated bindings timeseries hw..mstl
+- 済 (8): hw, invBoxCox, jarqueBeraTest, kpssStatistic, kpssTest, ma, meanf, mstl
+- 対象外 (12):
+  - kalmanForecast、kalmanLike、kalmanRun、kalmanSmooth — N2: 必須の mod が object-editor。
+  - kernapply — N2: 必須の k が object-editor。
+  - kernel — N1: カーネル係数/名称を作る補助関数で、時系列観測列の分析ではない。
+  - kernelCoefficients、kernelValue — N2: 必須の k が object-editor。
+  - kpssPValue — N1: KPSS 統計量と種別から p 値を返す補助計算。
+  - makeArima — N1: AR/MA/差分係数から状態空間モデルを作る補助関数で、観測系列列を使わない。
+  - minRootModulus — N1: 多項式係数から根の絶対値を求める補助計算。
+  - monthdays — N1: 暦年・期間から月日数を生成するパラメータ関数。
+- 保留 (0)
+- 迷った判断:
+  - hw、meanf — 系列列を直接受ける予測形式を採用。
+  - invBoxCox — 変換値と任意の予測分散を列から指定。
+  - mstl — 季節分解対象系列を列から指定。
+- 次: timeseries/mvfft
