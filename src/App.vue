@@ -8,7 +8,6 @@ import ReportBuilder from './components/ReportBuilder.vue';
 import { formatPValue } from './services/statistical-format.js';
 import AnalysisResultsPanels from './components/AnalysisResultsPanels.vue';
 import RowFilterBar from './components/RowFilterBar.vue';
-import VariableDefinitionsEditor from './components/VariableDefinitionsEditor.vue';
 import ExcludedColumnsPanel from './components/ExcludedColumnsPanel.vue';
 import ComputedColumnDialog from './components/ComputedColumnDialog.vue';
 import AnalysisPicker from './components/AnalysisPicker.vue';
@@ -27,7 +26,8 @@ import { useAnalysisOptions } from './composables/useAnalysisOptions.js';
 import { useTheme } from './composables/useTheme.js';
 import { useProjectFiles } from './composables/useProjectFiles.js';
 import { useAnalysisChoices } from './composables/useAnalysisChoices.js';
-import { useColumnSummary } from './composables/useColumnSummary.js';
+import { closeVariableInspector, openVariableInspector, useVariableInspector } from './composables/useVariableInspector.js';
+import VariableInspectorDialog from './components/VariableInspectorDialog.vue';
 import { useDataImport } from './composables/useDataImport.js';
 import { useDatasetEditing } from './composables/useDatasetEditing.js';
 import { useAnalysisNotebook } from './composables/useAnalysisNotebook.js';
@@ -47,7 +47,7 @@ import { useWorkSession } from './composables/useWorkSession.js';
 import { analysisModuleFor } from './analyses/registry.js';
 import { analysisFormFor } from './analyses/forms.js';
 import { catalogueWithGenerated } from './generated/catalog.js';
-import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, paneResizeLabelMessages, paneToggleLabelMessages, provenanceLabelMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages, uiMessages, dataMenuMessages, aboutMessages, sampleDataMessages, workMessages, cardStatusMessages } from './i18n/app-copy.js';
+import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, paneResizeLabelMessages, paneToggleLabelMessages, variableInspectorMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages, uiMessages, dataMenuMessages, aboutMessages, sampleDataMessages, workMessages, cardStatusMessages } from './i18n/app-copy.js';
 
 const dataset = ref(createSampleDataset());
 const exportRowNamesLabel = computed(() => exportRowNamesLabels[locale.value] || 'Include source row names');
@@ -218,32 +218,16 @@ const aboutCopy = computed(() => aboutMessages[locale.value] || aboutMessages.en
 // API Lab: the rStats.js demo, which calls every function from a generated form.
 const RSTATS_DEMO_URL = 'https://numero-uno-jpn.github.io/rStats.js/demo/';
 const selectedVariable = computed(() => dataset.value.variables.find((v) => v.id === selectedVariableId.value));
-const {
-  selectedSummary, selectedNormality, selectedFrequencySummary, selectedRowRange, summaryStatus,
-  onWorksheetRange, refreshSelectedSummary,
-} = useColumnSummary({
-  dataset, selectedVariable, selectedVariableId,
-});
-const selectedVariableValues = computed(() => {
-  if (!selectedVariable.value) return [];
-  const rows = selectedRowRange.value ? dataset.value.rows.slice(selectedRowRange.value.startRow, selectedRowRange.value.endRow + 1) : dataset.value.rows;
-  return rows.map((row) => row[selectedVariable.value.name]);
-});
-const selectedLevels = computed(() => selectedVariable.value && selectedVariable.value.role !== 'continuous' && selectedVariable.value.role !== 'id' ? [...new Set(dataset.value.rows.map((row) => row[selectedVariable.value.name]).filter((value) => value !== null && value !== ''))].slice(0, 30) : []);
-const provenanceLabels = computed(() => provenanceLabelMessages[locale.value] || {});
-const selectedImportAnnotations = computed(() => {
-  const id = selectedVariable.value?.id;
-  if (!id) return [];
-  return dataset.value.rows.flatMap((row) => {
-    const metadata = row.__importMeta?.[id];
-    return metadata ? [{ row: row.__sourceRowName ?? row.__rowId, metadata }] : [];
-  });
-});
-const selectedOriginalMissingTags = computed(() => {
-  const tags = selectedVariable.value?.source?.originalMissingTags;
-  return Array.isArray(tags) ? [...new Set(tags.filter((tag) => tag !== null && tag !== undefined && tag !== ""))].slice(0, 30) : [];
-});
-const sourceRowNamePreview = computed(() => dataset.value.rows.filter((row) => row.__sourceRowName !== undefined).slice(0, 20));
+const selectedVariableValues = computed(() => (selectedVariable.value ? dataset.value.rows.map((row) => row[selectedVariable.value.name]) : []));
+// Column details (components/VariableInspectorDialog.vue): opening it selects the column; switching the column
+// inside selects it and shows it in the worksheet.
+const { inspectorOpen, inspectorVariableId } = useVariableInspector();
+const inspectorCopy = computed(() => variableInspectorMessages[locale.value] || variableInspectorMessages.en);
+watch(inspectorVariableId, (id) => { if (id && inspectorOpen.value) selectedVariableId.value = id; });
+function showInspectedColumn(id) {
+  openVariableInspector(id);
+  worksheetRef.value?.revealCell(id);
+}
 
 const navGroups = computed(() => [
   { label:'workspace', items:[{id:'data',icon:'▦',label:dataMenuCopy.value.overview},{id:'chart',icon:'◩',label:dataMenuCopy.value.chart}] },
@@ -336,7 +320,7 @@ const {
   saveReportDrafts, currentProject, downloadProject, importProjectFile, applyProject,
 } = useProjectFiles({
   analysisError, analysisHistory, analysisResult, analysisStatus, applyDatasetDefaults, dataset, datasetAudit,
-  datasetHistory, datasetVersions, enqueueNotebookRecalculations, locale, refreshSelectedSummary, setLocale, t,
+  datasetHistory, datasetVersions, enqueueNotebookRecalculations, locale, setLocale, t,
 });
 // The work in this tab and its saves in this browser ("Work" menu in the Notebook pane).
 const workSession = useWorkSession({ analysisHistory, applyProject, currentProject, dataset, locale, reportDrafts, t });
@@ -373,7 +357,6 @@ function applyRowFilter(expression) {
 // The centre shows the chosen analysis, or (from the Data menu) the data overview or the chart.
 const centerView = computed(() => (['data', 'variables'].includes(section.value) ? 'overview' : section.value === 'chart' ? 'chart' : 'analysis'));
 const dataMenuCopy = computed(() => dataMenuMessages[locale.value] || dataMenuMessages.en);
-const variableDetailsOpen = ref(true);
 function onDataMenuAction(id) {
   const actions = {
     'export-csv': exportCsv, 'export-tsv': exportTsv,
@@ -703,7 +686,7 @@ watch(paneSizes, (sizes) => {
   try { localStorage.setItem('rStatsStudioPaneSizes', JSON.stringify(sizes)); } catch {}
 }, { deep: true });
 onBeforeUnmount(() => stopPaneResize());
-onMounted(()=>{document.documentElement.lang=locale.value;updateMobileViewport();window.addEventListener('resize',updateMobileViewport);window.addEventListener('keydown',handleGlobalKeydown);refreshSelectedSummary();void workSession.start().then(()=>{if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);});});
+onMounted(()=>{document.documentElement.lang=locale.value;updateMobileViewport();window.addEventListener('resize',updateMobileViewport);window.addEventListener('keydown',handleGlobalKeydown);void workSession.start().then(()=>{if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);});});
 onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);window.removeEventListener('resize',updateMobileViewport);});
 </script>
 
@@ -802,35 +785,14 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <aside class="analysis-worksheet-pane" :aria-label="t('dataTitle')">
         <div class="analysis-worksheet-heading"><div><span class="eyebrow">{{ t('workspace') }}</span><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><DataMenu v-model:include-row-names="includeSourceRowNames" :locale="locale" :t="t" :history-label="notebookCopy.history" :expand-label="dataPaneToggleLabel" :show-row-names-toggle="dataset.rows.some(row => row.__sourceRowName !== undefined)" :row-names-label="exportRowNamesLabel" @action="onDataMenuAction" @import-data="importDataFile" /><InfoTip :label="interfaceTip('dataMenu').label" :text="interfaceTip('dataMenu').text" /></div>
         <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="analysis-row-filter" @apply="applyRowFilter" />
-        <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @select-range="onWorksheetRange" @reorder-variables="onVariableReorder" @insert-variable="insertVariable" @delete-variable="deleteVariable" @convert-variable="convertVariableValues" @set-role="(id, role) => updateVariableRole(role, id)" @exclude-variable="(id) => setVariablesExcluded([id], true)" @compute-variable="openComputedColumnDialog"/>
+        <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @inspect-variable="(id) => { onVariableSelect(id); openVariableInspector(id); }" @reorder-variables="onVariableReorder" @insert-variable="insertVariable" @delete-variable="deleteVariable" @convert-variable="convertVariableValues" @set-role="(id, role) => updateVariableRole(role, id)" @exclude-variable="(id) => setVariablesExcluded([id], true)" @compute-variable="openComputedColumnDialog"/>
         <ExcludedColumnsPanel :variables="dataset.variables" :locale="locale" @set="setVariablesExcluded" />
-        <details class="data-variable-details" :open="variableDetailsOpen" @toggle="variableDetailsOpen = $event.target.open">
-    <summary class="variable-details-summary">{{ dataMenuCopy.variableDetails }}<span v-if="selectedVariable">: {{ selectedVariable.label || selectedVariable.name }}</span></summary>
-    <template v-if="selectedVariable">
-      <div class="variable-symbol">ƒ</div>
-      <label class="inspector-control"><span>{{ t('variableName') }}</span><input class="inspector-input" :value="selectedVariable.name" @change="handleVariableNameChange"></label>
-      <p class="variable-label">{{ selectedVariable.label }}</p>
-      <label class="inspector-control"><span>{{ t('type') }}</span><select :value="selectedVariable.type" @change="updateVariableType($event.target.value)"><option value="number">{{ t('numeric') }}</option><option value="integer">{{ t('integer') }}</option><option value="factor">{{ t('factor') }}</option><option value="text">{{ t('text') }}</option></select></label>
-      <label class="inspector-control"><span>{{ t('role') }}</span><select :value="selectedVariable.role" @change="updateVariableRole($event.target.value)"><option value="id">{{ t('id') }}</option><option value="nominal">{{ t('nominal') }}</option><option value="ordinal">{{ t('ordinal') }}</option><option value="continuous" :disabled="!['number', 'integer'].includes(selectedVariable.type)">{{ t('continuous') }}</option></select></label>
-      <VariableDefinitionsEditor :key="selectedVariable.id" :variable="selectedVariable" :rows="dataset.rows" :locale="locale" @update="updateVariableDefinition" />
-      <button class="button button-danger delete-variable" @click="deleteVariable()" :disabled="dataset.variables.length <= 1">{{ t('deleteVariable') }}</button>
-      
-<div v-if="selectedLevels.length" class="level-list"><span>{{ t('frequencies') }}</span><div v-for="level in selectedLevels" :key="level">{{ level }}</div></div>
-<details v-if="selectedVariable.source || selectedImportAnnotations.length || sourceRowNamePreview.length" class="import-provenance">
-  <summary>{{ provenanceLabels.title }}</summary>
-  <dl v-if="selectedVariable.source" class="provenance-fields">
-    <template v-if="selectedVariable.sourceName"><dt>{{ provenanceLabels.sourceName }}</dt><dd>{{ selectedVariable.sourceName }}</dd></template>
-    <template v-if="selectedVariable.source.type"><dt>{{ provenanceLabels.sourceType }}</dt><dd>{{ selectedVariable.source.type }}</dd></template>
-    <template v-if="selectedVariable.source.format"><dt>{{ provenanceLabels.format }}</dt><dd>{{ selectedVariable.source.format }}</dd></template>
-    <template v-if="selectedVariable.source.valueLabels"><dt>{{ provenanceLabels.valueLabels }}</dt><dd><pre>{{ JSON.stringify(selectedVariable.source.valueLabels, null, 2) }}</pre><p class="provenance-more">{{ provenanceLabels.valueLabelsNote }}</p></dd></template>
-  </dl>
-  <section v-if="selectedOriginalMissingTags.length"><h4>{{ provenanceLabels.missingTags }}</h4><ul><li v-for="tag in selectedOriginalMissingTags" :key="String(tag)">{{ tag }}</li></ul></section>
-  <section v-if="selectedImportAnnotations.length"><h4>{{ provenanceLabels.cellNotes }}</h4><ul><li v-for="(item,index) in selectedImportAnnotations.slice(0,20)" :key="index">{{ provenanceLabels.row }} {{ item.row }}: <code>{{ JSON.stringify(item.metadata) }}</code></li></ul><p v-if="selectedImportAnnotations.length>20" class="provenance-more">{{ provenanceLabels.more }} ({{ selectedImportAnnotations.length-20 }})</p></section>
-  <section v-if="sourceRowNamePreview.length"><h4>{{ provenanceLabels.rowNames }}</h4><ul><li v-for="(row,index) in sourceRowNamePreview" :key="row.__rowId">{{ index+1 }}. {{ row.__sourceRowName }}</li></ul><p v-if="dataset.rows.filter(row => row.__sourceRowName !== undefined).length>20" class="provenance-more">+{{ dataset.rows.filter(row => row.__sourceRowName !== undefined).length-20 }}</p></section>
-</details>
-    </template>
-    <div v-else class="inspector-empty">{{ t('noSelection') }}</div>
-        </details>
+        <div v-if="selectedVariable" class="selected-column-bar">
+          <span class="selected-column-bar-label">{{ inspectorCopy.selectedColumn }}</span>
+          <strong>{{ selectedVariable.label || selectedVariable.name }}</strong>
+          <ColumnMiniDistribution v-if="selectedVariable.role !== 'id'" :key="selectedVariable.id + ':' + dataset.revision" :kind="['number','integer'].includes(selectedVariable.type) && selectedVariable.role==='continuous' ? 'numeric' : 'categorical'" :values="selectedVariableValues" :locale="locale" :label="selectedVariable.label || selectedVariable.name" />
+          <button type="button" class="ui-button ui-button--secondary selected-column-details" @click="openVariableInspector(selectedVariable.id)">{{ inspectorCopy.open }}</button>
+        </div>
       </aside>
       <div class="centre-pane">
       <nav class="analysis-top-nav" :aria-label="t('workspace')">
@@ -842,38 +804,10 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       </nav>
       <section v-if="centerView==='overview'" class="data-centre data-overview" :aria-label="dataMenuCopy.overview">
         <h2 class="data-centre-title">{{ dataMenuCopy.overview }}</h2>
-        <div v-if="selectedVariable" class="worksheet-stat-summary">
-          <div class="worksheet-stat-heading"><strong>{{ selectedVariable.label || selectedVariable.name }}</strong><span>{{ t('columnSummary') }}</span><ColumnMiniDistribution v-if="selectedVariable.role !== 'id'" :kind="['number','integer'].includes(selectedVariable.type) && selectedVariable.role==='continuous' ? 'numeric' : 'categorical'" :values="selectedVariableValues" :locale="locale" :label="selectedVariable.label || selectedVariable.name" /></div>
-          <p v-if="selectedRowRange" class="worksheet-selection-meta">{{ t('selectedRows') }} {{ selectedRowRange.endRow - selectedRowRange.startRow + 1 }}</p>
-          <div v-if="summaryStatus==='loading'" class="worksheet-stat-loading">{{ t('calculating') }}</div>
-          <div v-else-if="selectedSummary" class="worksheet-stat-grid">
-            <div v-for="key in ['n','missing','invalid','mean','sd','median','min','q1','q3','max','iqr','mad','skewness','kurtosis','outlierCount']" :key="key"><span>{{ t(key) }}</span><strong>{{ ['n','missing','invalid'].includes(key) ? selectedSummary[key] : formatNumber(selectedSummary[key]) }}</strong></div>
-          </div>
-          <div v-if="selectedNormality" class="worksheet-normality">
-            <strong>{{ t('normalitySuiteTitle') }}</strong>
-            <p>{{ t('n') }} = {{ selectedNormality.n }} · {{ t('missing') }} = {{ selectedNormality.missing }} · {{ t('invalid') }} = {{ selectedNormality.invalid }}</p>
-            <div class="normality-test-grid">
-              <div v-for="item in selectedNormality.tests" :key="item.id">
-                <span>{{ t(item.labelKey) }}</span>
-                <span v-if="item.available">{{ item.result.statisticName }} = {{ formatNumber(item.result.statistic) }} · {{ t('p') }} = {{ formatPValue(item.result.pValue, locale) }}<small v-if="item.result.warnings?.length">{{ t('normalityApproximationWarning') }}</small></span>
-                <span v-else>{{ t(item.reason === 'constant' ? 'normalityConstant' : 'normalityTestSampleSize') }}</span>
-              </div>
-            </div>
-            <p>{{ t('normalitySuiteHint') }}</p>
-          </div>
-          <div v-else-if="summaryStatus==='error'" class="worksheet-stat-loading">{{ t('summaryError') }}</div>
-          <div v-else-if="selectedFrequencySummary" class="worksheet-stat-grid">
-            <div><span>{{ t('n') }}</span><strong>{{ selectedFrequencySummary.n }}</strong></div>
-            <div><span>{{ t('missing') }}</span><strong>{{ selectedFrequencySummary.missing }}</strong></div>
-            <div><span>{{ t('unique') }}</span><strong>{{ selectedFrequencySummary.rows.length }}</strong></div>
-            <div v-for="row in selectedFrequencySummary.rows.slice(0,3)" :key="row.level"><span>{{ row.level }}</span><strong>{{ row.count }}</strong></div>
-          </div>
-          <div v-else class="worksheet-stat-loading">{{ t('selectNumericSummary') }}</div>
-        </div>
         <section class="column-overview" :aria-label="t('variables')">
           <div class="column-overview-header"><strong>{{ t('variables') }}</strong><span>{{ visibleVariables.length }}</span></div>
           <div class="column-overview-grid">
-            <ColumnOverviewItem v-for="variable in visibleVariables" :key="variable.id" :variable="variable" :rows="dataset.rows" :dataset-revision="dataset.revision" :locale="locale" :selected="selectedVariableId===variable.id" @select="onVariableSelect" />
+            <ColumnOverviewItem v-for="variable in visibleVariables" :key="variable.id" :variable="variable" :rows="dataset.rows" :dataset-revision="dataset.revision" :locale="locale" :selected="selectedVariableId===variable.id" @select="(id) => { onVariableSelect(id); openVariableInspector(id); }" />
           </div>
         </section>
       </section>
@@ -1036,6 +970,11 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 <ResumeDialog :open="resumeOpen" :works="savedWorks" :current-id="workId" :locale="locale" @open-work="workSession.resumeWork($event)" @rename="(work, name) => workSession.renameSavedWork(work, name)" @delete="workSession.deleteSavedWork($event)" @close="resumeOpen = false" />
 <SampleDataDialog :open="sampleDialogOpen" :busy="presetBusy" :locale="locale" @open="openSampleDataset" @close="sampleDialogOpen = false" />
 <AppDialogHost :locale="locale" />
+<VariableInspectorDialog :open="inspectorOpen" :dataset="dataset" :variable-id="inspectorVariableId" :locale="locale" @close="closeVariableInspector()"
+  @select="showInspectedColumn" @reveal="({ variableId, rowId }) => worksheetRef?.revealCell(variableId, rowId)"
+  @rename="updateVariableName" @set-type="updateVariableType" @set-role="(role) => updateVariableRole(role, inspectorVariableId)"
+  @update-definition="(patch) => updateVariableDefinition(patch, inspectorVariableId)" @set-excluded="(excluded) => setVariablesExcluded([inspectorVariableId], excluded)"
+  @delete="deleteVariable(inspectorVariableId)" />
 <ComputedColumnDialog :open="computedColumnDialog.open" :dataset="dataset" :locale="locale" :default-name="computedColumnDialog.name" @create="createComputedColumn" @close="computedColumnDialog.open = false" />
 <ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :dataset="dataset" :locale="locale" :capture-figures="captureReportFigures" @close="reportBuilderOpen=false" @save="saveReportDrafts" />
 <ReportFigureCapture ref="reportFigureCapture" :panel-props="{ applyStationarityToArima, dataset, formatDate, formatNumber, formatPvalue: formatPValue, locale, notebookCopy, percentageWidth, regressionCoefficientRows, t }" />

@@ -7,7 +7,7 @@ import { jspreadsheetDictionaries } from '../i18n/jspreadsheet.js';
 import { mergeWorksheetRows } from '../services/worksheet-sync.js';
 import { formatTemporalValue } from '../services/temporal-display.js';
 import { isUserMissing } from '../services/data-definitions.js';
-import { worksheetEditMessages } from '../i18n/app-copy.js';
+import { variableInspectorMessages, worksheetEditMessages } from '../i18n/app-copy.js';
 import 'jsuites/dist/jsuites.css';
 import 'jspreadsheet-ce/dist/jspreadsheet.css';
 import 'jspreadsheet-ce/dist/jspreadsheet.themes.css';
@@ -26,8 +26,9 @@ const worksheetRegionLabel = computed(() => ({
 // Column operations change the dataset's variables, so they go to the parent; row operations
 // edit the grid and are synchronised like typing.
 const emit = defineEmits(['change', 'select-variable', 'select-range', 'reorder-variables',
-  'insert-variable', 'delete-variable', 'convert-variable', 'exclude-variable', 'compute-variable', 'set-role']);
+  'insert-variable', 'delete-variable', 'convert-variable', 'exclude-variable', 'compute-variable', 'set-role', 'inspect-variable']);
 const menuCopy = computed(() => worksheetEditMessages[props.locale] || worksheetEditMessages.en);
+const inspectorCopy = computed(() => variableInspectorMessages[props.locale] || variableInspectorMessages.en);
 const host = ref(null);
 let jspreadsheet = null;
 let jspreadsheetPromise = null;
@@ -163,6 +164,8 @@ function contextMenu(instance, colIndex, rowIndex, event, items, role) {
   if (variable) {
     const position = x - 1;
     menu.push(
+      { title: inspectorCopy.value.open, onclick: () => emit('inspect-variable', variable.id) },
+      { type: 'line' },
       { title: copy.insertColumnLeft, onclick: () => emit('insert-variable', { position }) },
       { title: copy.insertColumnRight, onclick: () => emit('insert-variable', { position: position + 1 }) },
       { title: copy.computeColumn, onclick: () => emit('compute-variable', { position: position + 1 }) },
@@ -244,6 +247,10 @@ function clearSearch() {
 }
 function goToMatch({ x, y }) {
   searchOpen.value = false;
+  selectAndScroll(x, y);
+}
+// Select a cell and scroll only the grid's own box to it (column details: a column or a value).
+function selectAndScroll(x, y) {
   if (!worksheetInstance) return;
   worksheetInstance.updateSelectionFromCoords(x, y, x, y);
   // Scroll only the grid's own scroll box (scrollIntoView would also move the page and the pane).
@@ -365,7 +372,19 @@ function insertRow() {
   syncFromInstance(worksheetInstance);
 }
 
-defineExpose({ insertRow });
+/**
+ * Show a column (its first row) or one of its cells: select it and scroll the grid to it when it is out of
+ * view. Grid column = data column + 1 (column 0 holds the hidden row ids).
+ */
+function revealCell(variableId, rowId = null) {
+  const column = props.dataset.variables.findIndex((variable) => variable.id === variableId);
+  if (column < 0) return;
+  const row = rowId === null ? 0 : props.dataset.rows.findIndex((item) => item.__rowId === rowId);
+  if (row < 0) return;
+  selectAndScroll(column + 1, row);
+}
+
+defineExpose({ insertRow, revealCell });
 </script>
 
 <template>

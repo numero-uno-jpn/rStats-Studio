@@ -17,7 +17,7 @@ import { resetUndoDomain } from './useUndoHistory.js';
 export function useProjectFiles(ctx) {
   const {
     analysisError, analysisHistory, analysisResult, analysisStatus, applyDatasetDefaults, dataset,
-    datasetAudit, datasetHistory, datasetVersions, enqueueNotebookRecalculations, locale, refreshSelectedSummary, setLocale, t,
+    datasetAudit, datasetHistory, datasetVersions, enqueueNotebookRecalculations, locale, setLocale, t,
   } = ctx;
   const includeSourceRowNames = ref(false);
 
@@ -102,7 +102,6 @@ export function useProjectFiles(ctx) {
     analysisError.value = '';
     analysisStatus.value = 'idle';
     enqueueNotebookRecalculations(analysisHistory.value.filter((record) => record.status === 'stale' && !record.fixed && record.datasetId === dataset.value.id).map((record) => record.id));
-    refreshSelectedSummary();
   }
 
   /** A .rstatsproj file chosen by the user; true when it was loaded. */

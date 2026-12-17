@@ -67,6 +67,12 @@ e2e/                      Playwright のテスト
 - データ編集から Notebook への依存は一方向です。データを変えると `markBlocksStale` (データを書き換える前) と `scheduleRecalculation` (書き換えた後) を呼び、影響を受けるブロックに古い印を付けて再計算を予約します。
 - composable の戻り値は `const` なので、呼び出し順に意味があります。依存先の定義より後ろ、かつセットアップ中にその状態を読むコード (watch など) より前で呼びます。
 
+## 列の詳細 (モーダル)
+
+- `components/VariableInspectorDialog.vue` が列の要約・確かめたい値・定義と設定・取り込みの情報を 1 つにまとめる。開くのは `composables/useVariableInspector.js` の `openVariableInspector(id)` (どの部品からでも呼べる。ダイアログは App.vue に 1 つ)
+- 要約は `useColumnSummary` を列全体で使う。確かめたい値は `services/notable-values.js` (外れ値は rStats.js の `boxplotStats`)。設定の変更は App.vue 経由で `useDatasetEditing` の関数に渡る (Undo が効く)
+- ワークシートの列・セルを見せるのは `Worksheet.vue` の `revealCell(variableId, rowId)` (選択して、グリッドの中だけをスクロール)
+
 ## 生成フォーム (rstats-ui)
 
 - 計画は `docs/rstats-ui/PLAN.ja.md`。rStats.js の関数の設定画面を rstats-ui のメタデータから作る。分析の section は `rs:<関数名>`。`analyses/registry.js` の `analysisModuleFor` と `analyses/forms.js` の `analysisFormFor` が、専用画面のない section を `src/generated/` に回す

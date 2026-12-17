@@ -375,9 +375,11 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
   expect(project.dataset.importMetadata.options.delimited.rowNames).toBe(1);
   expect(project.dataset.rows.map((row) => row.__sourceRowName)).toEqual(['case-A','case-B','case-C','case-D','case-E','case-F']);
   await page.locator('.worksheet-host').getByText('patient_code', { exact: true }).click();
-  const provenance = page.locator('.import-provenance');
+  await page.locator('.selected-column-details').click();
+  const provenance = page.locator('dialog.variable-inspector .import-provenance');
   await expect(provenance).toContainText('Import provenance');
   await expect(provenance).toContainText('case-A');
+  await page.keyboard.press('Escape');
   // A checkbox item in the Data menu; it stays open after toggling.
   await page.getByRole('button', { name: 'Data menu' }).click();
   const includeRowNames = page.getByRole('menuitemcheckbox', { name: 'Include source row names' });
@@ -494,11 +496,13 @@ test('worksheet controls add a variable, rename it, and preserve the project loc
   await dataMenu(page, 'Add variable');
   await expect(workspace).toContainText(/8 Variables/);
 
-  const variableName = page.locator('.inspector-input');
+  await page.locator('.selected-column-details').click();
+  const variableName = page.locator('dialog.variable-inspector .inspector-input');
   await expect(variableName).toHaveValue('Variable 8');
   await variableName.fill('Notes');
   await variableName.press('Tab');
   await expect(variableName).toHaveValue('Notes');
+  await page.keyboard.press('Escape');
 
   await saveInBrowser(page);
   await page.reload();
@@ -608,9 +612,10 @@ test('frequency analysis renders a structured table with valid and missing count
 test('worksheet displays the complete descriptive summary and localizes its measures', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await setUiLocale(page, 'en');
-  const summary = page.locator('.worksheet-stat-summary');
+  await page.locator('.selected-column-details').click();
+  const summary = page.locator('dialog.variable-inspector');
   const grid = summary.locator('.worksheet-stat-grid');
-  await expect(summary).toContainText('Column summary');
+  await expect(summary).toContainText('Distribution and summary');
   for (const label of ['Mean', 'SD', 'Median', 'Minimum', 'Q1', 'Q3', 'IQR', 'MAD', 'Skewness', 'Excess kurtosis', 'Outliers', 'Missing values']) {
     await expect(grid).toContainText(label);
   }
@@ -624,8 +629,10 @@ test('worksheet displays the complete descriptive summary and localizes its meas
   await expect(normality).toContainText('Lilliefors');
   await expect(normality).toContainText('Cramér–von Mises');
   await expect(normality).toContainText('Shapiro–Francia');
+  await page.keyboard.press('Escape');
   await setUiLocale(page, 'ja');
-  await expect(summary).toContainText('列の基礎統計量');
+  await page.locator('.selected-column-details').click();
+  await expect(summary).toContainText('分布と要約');
   await expect(normality).toContainText('Shapiro–Wilk正規性検定');
   await expect(normality).toContainText('正規性の証明ではなく');
   await expect(normality).toContainText('Lilliefors検定');
@@ -634,6 +641,7 @@ test('worksheet displays the complete descriptive summary and localizes its meas
   for (const label of ['平均', '標準偏差', '第1四分位数', '第3四分位数', '四分位範囲', '中央絶対偏差', '歪度', '超過尖度', '外れ値数']) {
     await expect(grid).toContainText(label);
   }
+  await page.keyboard.press('Escape');
   await searchAnalyses(page, 'summary');
   await selectAnalysis(page, 'descriptives');
   await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
@@ -3392,12 +3400,13 @@ test('messages appear as wide bottom-centre toasts without repeats, and a delete
 test('variable details define missing codes and category order without changing the data', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.locator('.column-overview .column-overview-item').filter({ hasText: 'Outcome score' }).click();
-  const details = page.locator('.data-variable-details');
+  const details = page.locator('dialog.variable-inspector');
   await details.getByLabel('Value treated as missing').fill('18');
   await details.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(details.locator('.missing-code-list')).toContainText('18');
   await expect(details.locator('.variable-user-missing-count')).toHaveText('2');
   await expect(page.locator('.worksheet-host td.worksheet-user-missing')).toHaveCount(2);
+  await page.keyboard.press('Escape');
 
   await selectAnalysis(page, 'descriptives');
   await page.getByRole('button', { name: /Run analysis/ }).click();
@@ -3442,10 +3451,11 @@ test('columns not used are hidden from the worksheet and the analysis variable l
 test('the category order defined in variable details orders the frequency table', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await page.locator('.column-overview .column-overview-item').filter({ hasText: 'Synthetic ordinal' }).click();
-  const details = page.locator('.data-variable-details');
+  const details = page.locator('dialog.variable-inspector');
   await details.getByRole('button', { name: 'Move up: High' }).click();
   await details.getByRole('button', { name: 'Move up: High' }).click();
   await expect(details.locator('.level-order-list li')).toHaveText([/High/, /Low/, /Medium/]);
+  await page.keyboard.press('Escape');
 
   await selectAnalysis(page, 'frequencies');
   await chooseVariable(page, 'frequency-variable', 'severity');
@@ -3670,7 +3680,7 @@ test('on a phone the worksheet pane and the data overview each take the full wid
 });
 
 test('on a wide screen the page does not scroll; the centre and side panes scroll on their own', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1440, height: 560 });
   await page.goto('/rStats-Studio/');
   await expect(page.locator('.data-overview')).toBeVisible();
   const sizes = await page.evaluate(() => ({ page: document.scrollingElement.scrollHeight, viewport: innerHeight }));

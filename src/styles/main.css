@@ -883,3 +883,41 @@ details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
 .options-card>.card-title{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 12px}
 /* A column of the open Notebook card that is not in the current data (AnalysisVariablePicker.vue). */
 .variable-missing-name{color:var(--theme-error);text-decoration:line-through}.analysis-variable-missing{margin:4px 0 0;color:var(--theme-error);font-size:14px}
+
+/* Column details (components/VariableInspectorDialog.vue). On a wide screen the dialog sits to the right, so
+   the worksheet behind it stays visible when a value is shown in it; the backdrop is light for the same reason. */
+.variable-inspector{margin:auto;max-height:calc(100vh - 2rem)}
+.variable-inspector::backdrop{background:rgb(0 0 0 / .18)}
+@media (min-width:1100px){.variable-inspector{margin:1rem 1rem 1rem auto;width:min(64rem,calc(100vw - 30rem))}}
+.variable-inspector-body{display:flex;flex-direction:column;max-height:calc(100vh - 2rem)}
+.variable-inspector-header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--theme-border)}
+.variable-inspector-header h2{margin:2px 0;font-size:22px}
+.variable-inspector-header h2:focus{outline:none}
+.variable-inspector-meta{margin:0;color:var(--theme-text-secondary);font-size:14px}
+.variable-inspector-nav{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px}
+.variable-inspector-layout{display:grid;grid-template-columns:14rem 1fr;min-height:0;flex:1}
+.variable-inspector-columns{display:flex;flex-direction:column;gap:8px;padding:12px;border-right:1px solid var(--theme-border);overflow:auto}
+.variable-inspector-columns ul{margin:0;padding:0;list-style:none}
+.variable-inspector-columns li button{width:100%;padding:6px 8px;border:0;border-radius:6px;background:none;color:var(--theme-text-primary);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.variable-inspector-columns li button:hover{background:var(--theme-bg-secondary)}
+.variable-inspector-columns li button[aria-current=true]{background:color-mix(in srgb,var(--theme-brand-primary) 14%,var(--theme-bg-primary));font-weight:700}
+.variable-inspector-columns li button.excluded{color:var(--theme-text-secondary);text-decoration:line-through}
+.variable-inspector-sections{display:flex;flex-direction:column;gap:20px;padding:16px 20px;overflow:auto}
+.variable-inspector-section h3{margin:0 0 8px;font-size:18px}
+.variable-inspector-section h4{margin:8px 0 4px;font-size:15px}
+.variable-inspector-chart .column-mini-distribution{width:240px;height:160px;flex-basis:240px}
+.variable-inspector-notable ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.variable-inspector-cell{padding:4px 8px;border:1px solid var(--theme-border);border-radius:6px;background:var(--theme-bg-primary);color:var(--theme-text-primary);font:inherit;font-size:14px;cursor:pointer}
+.variable-inspector-cell:hover{border-color:var(--theme-brand-primary)}
+.variable-inspector-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:12px;margin-bottom:12px}
+.variable-inspector-frequencies{margin-top:12px}
+@media (max-width:720px){.variable-inspector-layout{grid-template-columns:1fr}.variable-inspector-columns{border-right:0;border-bottom:1px solid var(--theme-border);max-height:10rem}}
+/* The selected column under the worksheet, with the button that opens its details. */
+.selected-column-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--theme-border);font-size:14px}
+.selected-column-bar-label{color:var(--theme-text-secondary)}
+.selected-column-bar .column-mini-distribution{width:38.4px;height:25.6px;flex-basis:38.4px}
+.selected-column-details{margin-left:auto}
+/* The small details button of a column picker's candidate, and the one in its preview. */
+.variable-combobox-inspect{flex:none;width:28px;height:28px;padding:0;border:1px solid var(--theme-border);border-radius:50%;background:var(--theme-bg-primary);color:var(--theme-brand-primary);font-size:15px;line-height:1;cursor:pointer}
+.variable-combobox-inspect:hover{border-color:var(--theme-brand-primary)}
+.variable-preview-inspect{justify-self:start;padding:2px 8px;border:1px solid var(--theme-border);border-radius:6px;background:var(--theme-bg-primary);color:var(--theme-brand-primary);font:inherit;font-size:14px;cursor:pointer}

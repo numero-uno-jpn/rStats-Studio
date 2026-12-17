@@ -1,0 +1,84 @@
+import { test, expect } from '@playwright/test';
+
+// Column details (components/VariableInspectorDialog.vue): one dialog, opened from the worksheet's right-click
+// menu, the selected-column bar, the column pickers of the analysis settings and the data overview cards.
+// SHOT_DIR (optional) saves screenshots for review.
+const dialog = (page) => page.locator('dialog.variable-inspector');
+async function shot(page, name) {
+  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/${name}.png` });
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.goto('/rStats-Studio/');
+});
+
+test('the right-click menu and the selected-column bar open the details; the summary is of the whole column', async ({ page }) => {
+  await page.locator('.worksheet-host thead tr:first-child td[data-x="4"]').click({ button: 'right' });
+  await page.locator('.jcontextmenu').getByText('Column details…', { exact: true }).click();
+  await expect(dialog(page)).toBeVisible();
+  await expect(dialog(page).locator('#variable-inspector-title')).toHaveText('Outcome score');
+  await expect(dialog(page).locator('.worksheet-stat-grid')).toContainText('Mean');
+  await expect(dialog(page).locator('.worksheet-normality')).toContainText('Shapiro');
+  await shot(page, 'inspector-numeric');
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+
+  await expect(page.locator('.selected-column-bar')).toContainText('Outcome score');
+  await page.locator('.selected-column-details').click();
+  await expect(dialog(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.selected-column-details')).toBeFocused();
+});
+
+test('switching the column in the details selects it in the worksheet; a value shows its cell', async ({ page }) => {
+  await page.locator('.selected-column-details').click();
+  await dialog(page).locator('.variable-inspector-columns').getByRole('button', { name: 'Treatment group' }).click();
+  await expect(dialog(page).locator('#variable-inspector-title')).toHaveText('Treatment group');
+  await expect(dialog(page).locator('.variable-inspector-frequencies')).toContainText('Control');
+  await expect(page.locator('.selected-column-bar')).toContainText('Treatment group');
+  await shot(page, 'inspector-categorical');
+  await dialog(page).getByRole('button', { name: 'Next column →' }).click();
+  await expect(dialog(page).locator('#variable-inspector-title')).toHaveText('Age (years)');
+  const largest = dialog(page).locator('.variable-inspector-notable[data-kind="max"] .variable-inspector-cell').first();
+  await expect(largest).toHaveText('Row 15: 63');
+  await largest.click();
+  await expect(page.locator('.worksheet-host td.highlight-selected')).toHaveText('63');
+});
+
+test('definitions are changed in the details and undone like any data change', async ({ page }) => {
+  await page.locator('.selected-column-details').click();
+  await dialog(page).locator('.variable-inspector-columns').getByRole('button', { name: 'Age (years)' }).click();
+  await dialog(page).getByLabel('Measurement level').selectOption('ordinal');
+  await expect(dialog(page).locator('.variable-inspector-meta')).toContainText('Ordinal');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Control+z');
+  await page.locator('.selected-column-details').click();
+  await expect(dialog(page).locator('.variable-inspector-meta')).toContainText('Continuous');
+});
+
+test('a column picker opens the details from a candidate (button or "i") and from its preview', async ({ page }) => {
+  const button = page.locator('.analysis-picker-button:visible').first();
+  await button.click();
+  await page.locator('.analysis-picker-panel:visible [data-section="ttests"]').click();
+  await page.locator('#outcome-variable').click();
+  const age = page.locator('#outcome-variable-listbox [role="option"][data-value="age"]');
+  await age.locator('.variable-combobox-inspect').click();
+  await expect(dialog(page).locator('#variable-inspector-title')).toHaveText('Age (years)');
+  await shot(page, 'inspector-from-picker');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#outcome-variable')).toHaveAttribute('data-value', 'score', { timeout: 2000 });
+
+  await page.locator('#outcome-variable').focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('i');
+  await expect(dialog(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.locator('.variable-preview-inspect').first().click();
+  await expect(dialog(page).locator('#variable-inspector-title')).toHaveText('Outcome score');
+});
+
+test('a card of the data overview opens the details', async ({ page }) => {
+  await page.locator('.column-overview-grid button').filter({ hasText: 'Follow-up' }).first().click();
+  await expect(dialog(page).locator('#variable-inspector-title')).toHaveText('Follow-up (months)');
+});

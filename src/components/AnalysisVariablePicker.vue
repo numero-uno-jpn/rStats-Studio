@@ -1,6 +1,7 @@
 <script setup>
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { cardStatusMessages } from '../i18n/app-copy.js';
+import { cardStatusMessages, variableInspectorMessages } from '../i18n/app-copy.js';
+import { openVariableInspector } from '../composables/useVariableInspector.js';
 import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
 import { createTranslator } from '../i18n/messages.js';
 import { loadRStats, summarize } from '../services/rstats.js';
@@ -92,6 +93,15 @@ function choose(option) {
   if (option.value !== props.modelValue) emit('update:modelValue', option.value);
   closeList({ focus: true });
 }
+// Column details (components/VariableInspectorDialog.vue) of a candidate: the small button next to its mini
+// distribution, or "i" on the active candidate while the list is open.
+const inspectorCopy = computed(() => variableInspectorMessages[props.locale] || variableInspectorMessages.en);
+const inspectLabel = (option) => inspectorCopy.value.openFor.replace('{name}', option.label);
+function inspect(option) {
+  if (!option?.variable) return;
+  closeList();
+  openVariableInspector(option.variable.id);
+}
 function onTriggerKeydown(event) {
   const key = event.key;
   if (!open.value) {
@@ -107,6 +117,7 @@ function onTriggerKeydown(event) {
   else if (key === 'End') { event.preventDefault(); activeIndex.value = options.value.length; moveActive(-1); }
   else if (key === 'Enter' || key === ' ') { event.preventDefault(); choose(options.value[activeIndex.value]); }
   else if (key === 'Escape') { event.preventDefault(); closeList(); }
+  else if (key === 'i' || key === 'I') { event.preventDefault(); inspect(options.value[activeIndex.value]); }
   else if (key === 'Tab') closeList();
 }
 function onDocumentPointerDown(event) {
@@ -195,6 +206,8 @@ onBeforeUnmount(() => {
           <ColumnMiniDistribution v-if="distributionKind(option.variable)" :values="valuesOf(option.variable)"
             :kind="distributionKind(option.variable)" :locale="locale" :label="option.label" />
           <small v-else-if="option.variable" class="variable-combobox-option-type">{{ typeLabel(option.variable) }}</small>
+          <button v-if="option.variable" type="button" class="variable-combobox-inspect" tabindex="-1" :aria-label="inspectLabel(option)" :title="inspectLabel(option)"
+            @pointerdown.stop.prevent @click.stop="inspect(option)">ⓘ</button>
         </li>
       </ul>
     </div>
@@ -203,6 +216,7 @@ onBeforeUnmount(() => {
       <div class="analysis-variable-preview-heading">
         <strong>{{ variableName(selectedVariable) }}</strong>
         <small>{{ typeLabel(selectedVariable) }} · {{ t(selectedVariable.role) }}</small>
+        <button type="button" class="variable-preview-inspect" @click="openVariableInspector(selectedVariable.id)">{{ inspectorCopy.open }}</button>
       </div>
       <ColumnMiniDistribution v-if="status === 'ready' && (isContinuous || isCategorical)" :values="values"
         :frequency-rows="categoricalSummary?.rows" :kind="isContinuous ? 'numeric' : 'categorical'" :locale="locale" :label="variableName(selectedVariable)" />

@@ -80,7 +80,8 @@ test('a card made from other data: the band names it and runs the same analysis 
 
 test('a deleted column stays in the settings form, struck through under its name', async ({ page }) => {
   const band = await descriptivesCard(page);
-  await page.getByRole('button', { name: 'Delete variable' }).first().click();
+  await page.locator('.selected-column-details').click();
+  await page.locator('dialog.variable-inspector').getByRole('button', { name: 'Delete variable' }).click();
   await expect(band).toHaveAttribute('data-state', 'blocked');
   await expect(band).toContainText('the column “Score” is not in the data');
   const picker = page.locator('.options-card .analysis-variable-picker').first();
@@ -96,7 +97,8 @@ const heading = (page) => page.locator('.analysis-worksheet-heading');
 
 test('load the data a card was made from: after a deleted column, and after other data', async ({ page }) => {
   const band = await descriptivesCard(page);
-  await page.getByRole('button', { name: 'Delete variable' }).first().click();
+  await page.locator('.selected-column-details').click();
+  await page.locator('dialog.variable-inspector').getByRole('button', { name: 'Delete variable' }).click();
   await expect(band).toHaveAttribute('data-state', 'blocked');
   await band.getByRole('button', { name: 'Load the data it was made from' }).click();
   await page.locator('.app-dialog').getByRole('button', { name: 'Load' }).click();

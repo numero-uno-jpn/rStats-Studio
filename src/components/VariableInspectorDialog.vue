@@ -1,0 +1,233 @@
+<script setup>
+// Column details: everything about one column of the data in one dialog (the distribution and summary, the
+// values worth a look, the definition and settings, where the data came from), opened from every place a
+// column appears (composables/useVariableInspector.js). Changes go through App's data editing (Undo works).
+// Switching the column or choosing a value asks App to show it in the worksheet ('reveal').
+import { computed, nextTick, ref, watch } from 'vue';
+import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
+import VariableDefinitionsEditor from './VariableDefinitionsEditor.vue';
+import { provenanceLabelMessages, variableInspectorMessages } from '../i18n/app-copy.js';
+import { createTranslator } from '../i18n/messages.js';
+import { useColumnSummary } from '../composables/useColumnSummary.js';
+import { loadRStatsArea } from '../services/rstats-areas.js';
+import { notableValues } from '../services/notable-values.js';
+import { formatPValue } from '../services/statistical-format.js';
+
+const props = defineProps({
+  open: { type: Boolean, default: false },
+  dataset: { type: Object, required: true },
+  variableId: { type: String, default: null },
+  locale: { type: String, default: 'en' },
+});
+const emit = defineEmits(['close', 'select', 'reveal', 'rename', 'set-type', 'set-role', 'update-definition', 'set-excluded', 'delete']);
+const copy = computed(() => variableInspectorMessages[props.locale] || variableInspectorMessages.en);
+const provenance = computed(() => provenanceLabelMessages[props.locale] || provenanceLabelMessages.en || {});
+const t = computed(() => createTranslator(props.locale));
+const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
+
+const datasetRef = computed(() => props.dataset);
+const variable = computed(() => props.dataset.variables.find((item) => item.id === props.variableId) ?? null);
+const variableIdRef = computed(() => props.variableId);
+const name = (item) => item.label || item.name;
+const isNumeric = computed(() => ['number', 'integer'].includes(variable.value?.type));
+const isContinuous = computed(() => isNumeric.value && variable.value?.role === 'continuous');
+const values = computed(() => (variable.value ? props.dataset.rows.map((row) => row[variable.value.name]) : []));
+
+// The summary of the whole column (not of a selected range of the worksheet).
+const { selectedSummary: summary, selectedNormality: normality, selectedFrequencySummary: frequencies, summaryStatus, refreshSelectedSummary } = useColumnSummary({
+  dataset: datasetRef, selectedVariable: variable, selectedVariableId: variableIdRef,
+});
+const STAT_KEYS = ['n', 'missing', 'invalid', 'mean', 'sd', 'median', 'min', 'q1', 'q3', 'max', 'iqr', 'mad', 'skewness', 'kurtosis', 'outlierCount'];
+const formatNumber = (value) => (Number.isFinite(value) ? new Intl.NumberFormat(props.locale, { maximumFractionDigits: 4 }).format(value) : '—');
+
+// Values worth a look (outliers from rStats.js boxplotStats).
+const notable = ref(null);
+let notableRequest = 0;
+async function refreshNotable() {
+  const request = ++notableRequest;
+  if (!variable.value) { notable.value = null; return; }
+  let boxplotStats = null;
+  if (isNumeric.value) {
+    try { boxplotStats = (await loadRStatsArea('descriptive')).boxplotStats; } catch { /* listed without outliers */ }
+  }
+  if (request === notableRequest) notable.value = notableValues(variable.value, props.dataset.rows, boxplotStats);
+}
+const notableGroups = computed(() => {
+  const found = notable.value;
+  if (!found) return [];
+  return [
+    { id: 'missing', label: copy.value.missingCells, items: found.missing, total: found.missingCount },
+    ...(isNumeric.value ? [
+      { id: 'min', label: copy.value.minimum, items: found.min, total: found.min.length },
+      { id: 'max', label: copy.value.maximum, items: found.max, total: found.max.length },
+      { id: 'outliers', label: copy.value.outliers, items: found.outliers, total: found.outlierCount },
+    ] : []),
+  ];
+});
+const shownValue = (value) => (value === null || value === undefined || value === '' ? 'NA' : String(value));
+
+// Where the data came from (import).
+const importAnnotations = computed(() => {
+  const id = variable.value?.id;
+  if (!id) return [];
+  return props.dataset.rows.flatMap((row) => {
+    const metadata = row.__importMeta?.[id];
+    return metadata ? [{ row: row.__sourceRowName ?? row.__rowId, metadata }] : [];
+  });
+});
+const originalMissingTags = computed(() => {
+  const tags = variable.value?.source?.originalMissingTags;
+  return Array.isArray(tags) ? [...new Set(tags.filter((tag) => tag !== null && tag !== undefined && tag !== ''))].slice(0, 30) : [];
+});
+const rowNames = computed(() => props.dataset.rows.filter((row) => row.__sourceRowName !== undefined));
+const hasProvenance = computed(() => Boolean(variable.value?.source || importAnnotations.value.length || rowNames.value.length));
+
+// Other columns: previous / next, or chosen from the list (filtered by name).
+const columnQuery = ref('');
+const index = computed(() => props.dataset.variables.findIndex((item) => item.id === props.variableId));
+const listedColumns = computed(() => {
+  const query = columnQuery.value.trim().toLocaleLowerCase();
+  return props.dataset.variables.filter((item) => !query || `${item.name} ${item.label || ''}`.toLocaleLowerCase().includes(query));
+});
+function step(delta) {
+  const next = props.dataset.variables[index.value + delta];
+  if (next) emit('select', next.id);
+}
+
+watch(() => [props.open, props.variableId, props.dataset.revision], () => {
+  if (!props.open) return;
+  if (!variable.value) { emit('close'); return; }
+  void refreshSelectedSummary();
+  void refreshNotable();
+});
+
+const element = ref(null);
+const heading = ref(null);
+let opener = null;
+watch(() => props.open, async (open) => {
+  if (open) {
+    opener = document.activeElement;
+    columnQuery.value = '';
+    await nextTick();
+    if (!element.value?.open) element.value?.showModal();
+    heading.value?.focus();
+  } else if (element.value?.open) {
+    element.value.close();
+    if (opener?.isConnected) opener.focus();
+    opener = null;
+  }
+}, { immediate: true });
+function onNameChange(event) {
+  emit('rename', event.target.value);
+  event.target.value = variable.value?.name ?? '';
+}
+</script>
+
+<template>
+  <dialog ref="element" class="variable-inspector w-[min(64rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 font-sans text-fg"
+    :aria-labelledby="'variable-inspector-title'" @cancel.prevent="emit('close')">
+    <div v-if="variable" class="variable-inspector-body">
+      <header class="variable-inspector-header">
+        <div>
+          <span class="eyebrow">{{ copy.title }}</span>
+          <h2 id="variable-inspector-title" ref="heading" tabindex="-1">{{ name(variable) }}</h2>
+          <p class="variable-inspector-meta"><code>{{ variable.name }}</code> · {{ t(variable.type === 'number' ? 'numeric' : variable.type) }} · {{ t(variable.role) }}<span v-if="variable.excluded"> · {{ copy.excludedNote }}</span></p>
+        </div>
+        <div class="variable-inspector-nav">
+          <button type="button" class="ui-button ui-button--secondary" :disabled="index <= 0" @click="step(-1)">{{ copy.previous }}</button>
+          <button type="button" class="ui-button ui-button--secondary" :disabled="index >= dataset.variables.length - 1" @click="step(1)">{{ copy.next }}</button>
+          <button type="button" class="ui-button ui-button--secondary" @click="emit('close')">{{ copy.close }}</button>
+        </div>
+      </header>
+
+      <div class="variable-inspector-layout">
+        <nav class="variable-inspector-columns" :aria-label="copy.columns">
+          <input v-model="columnQuery" type="search" class="ui-input" :placeholder="copy.findColumn" :aria-label="copy.findColumn">
+          <ul>
+            <li v-for="item in listedColumns" :key="item.id">
+              <button type="button" :aria-current="item.id === variable.id ? 'true' : undefined" :class="{ excluded: item.excluded }" @click="emit('select', item.id)">{{ name(item) }}</button>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="variable-inspector-sections">
+          <section class="variable-inspector-section" aria-labelledby="variable-inspector-summary">
+            <h3 id="variable-inspector-summary">{{ copy.distribution }}</h3>
+            <div v-if="variable.role !== 'id'" class="variable-inspector-chart">
+              <ColumnMiniDistribution :key="variable.id + ':' + dataset.revision" :kind="isContinuous ? 'numeric' : 'categorical'" :values="values" :locale="locale" :label="name(variable)" />
+            </div>
+            <p v-if="summaryStatus === 'loading'" class="form-hint">{{ t('calculating') }}</p>
+            <p v-else-if="summaryStatus === 'error'" class="form-hint">{{ t('summaryError') }}</p>
+            <div v-if="summary" class="worksheet-stat-grid">
+              <div v-for="key in STAT_KEYS" :key="key"><span>{{ t(key) }}</span><strong>{{ ['n', 'missing', 'invalid'].includes(key) ? summary[key] : formatNumber(summary[key]) }}</strong></div>
+            </div>
+            <div v-if="normality" class="worksheet-normality">
+              <strong>{{ t('normalitySuiteTitle') }}</strong>
+              <div class="normality-test-grid">
+                <div v-for="item in normality.tests" :key="item.id">
+                  <span>{{ t(item.labelKey) }}</span>
+                  <span v-if="item.available">{{ item.result.statisticName }} = {{ formatNumber(item.result.statistic) }} · {{ t('p') }} = {{ formatPValue(item.result.pValue, locale) }}<small v-if="item.result.warnings?.length">{{ t('normalityApproximationWarning') }}</small></span>
+                  <span v-else>{{ t(item.reason === 'constant' ? 'normalityConstant' : 'normalityTestSampleSize') }}</span>
+                </div>
+              </div>
+              <p class="form-hint">{{ t('normalitySuiteHint') }}</p>
+            </div>
+            <table v-if="frequencies" class="result-table variable-inspector-frequencies">
+              <caption>{{ copy.categoryCounts }}</caption>
+              <thead><tr><th>{{ t('category') }}</th><th>{{ t('count') }}</th></tr></thead>
+              <tbody>
+                <tr v-for="row in frequencies.rows" :key="row.level"><td>{{ row.level }}</td><td>{{ row.count }}</td></tr>
+                <tr><td>{{ t('missing') }}</td><td>{{ frequencies.missing }}</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section class="variable-inspector-section" aria-labelledby="variable-inspector-notable">
+            <h3 id="variable-inspector-notable">{{ copy.notable }}</h3>
+            <p class="form-hint">{{ copy.notableHint }}</p>
+            <div v-for="group in notableGroups" :key="group.id" class="variable-inspector-notable" :data-kind="group.id">
+              <h4>{{ group.label }} <span>({{ group.total }})</span></h4>
+              <p v-if="!group.items.length" class="form-hint">{{ copy.none }}</p>
+              <ul v-else>
+                <li v-for="item in group.items" :key="group.id + item.rowId">
+                  <button type="button" class="variable-inspector-cell" @click="emit('reveal', { variableId: variable.id, rowId: item.rowId })">{{ copy.row }} {{ item.index + 1 }}: {{ shownValue(item.value) }}</button>
+                </li>
+              </ul>
+              <p v-if="group.total > group.items.length" class="form-hint">{{ fill(copy.more, { count: group.total - group.items.length }) }}</p>
+            </div>
+          </section>
+
+          <section class="variable-inspector-section" aria-labelledby="variable-inspector-definition">
+            <h3 id="variable-inspector-definition">{{ copy.definition }}</h3>
+            <p v-if="variable.label" class="variable-label">{{ t('label') }}: {{ variable.label }}</p>
+            <div class="variable-inspector-fields">
+              <label class="inspector-control"><span>{{ t('variableName') }}</span><input class="inspector-input" :value="variable.name" @change="onNameChange"></label>
+              <label class="inspector-control"><span>{{ t('type') }}</span>
+                <select :value="variable.type" @change="emit('set-type', $event.target.value)"><option value="number">{{ t('numeric') }}</option><option value="integer">{{ t('integer') }}</option><option value="factor">{{ t('factor') }}</option><option value="text">{{ t('text') }}</option></select>
+              </label>
+              <label class="inspector-control"><span>{{ t('role') }}</span>
+                <select :value="variable.role" @change="emit('set-role', $event.target.value)"><option value="id">{{ t('id') }}</option><option value="nominal">{{ t('nominal') }}</option><option value="ordinal">{{ t('ordinal') }}</option><option value="continuous" :disabled="!isNumeric">{{ t('continuous') }}</option></select>
+              </label>
+            </div>
+            <VariableDefinitionsEditor :key="variable.id" :variable="variable" :rows="dataset.rows" :locale="locale" @update="emit('update-definition', $event)" />
+            <label class="checkbox-field"><input type="checkbox" :checked="Boolean(variable.excluded)" @change="emit('set-excluded', $event.target.checked)"> {{ copy.exclude }}</label>
+            <button type="button" class="ui-button ui-button--danger delete-variable" :disabled="dataset.variables.length <= 1" @click="emit('delete')">{{ t('deleteVariable') }}</button>
+          </section>
+
+          <section v-if="hasProvenance" class="variable-inspector-section import-provenance" aria-labelledby="variable-inspector-provenance">
+            <h3 id="variable-inspector-provenance">{{ provenance.title }}</h3>
+            <dl v-if="variable.source" class="provenance-fields">
+              <template v-if="variable.sourceName"><dt>{{ provenance.sourceName }}</dt><dd>{{ variable.sourceName }}</dd></template>
+              <template v-if="variable.source.type"><dt>{{ provenance.sourceType }}</dt><dd>{{ variable.source.type }}</dd></template>
+              <template v-if="variable.source.format"><dt>{{ provenance.format }}</dt><dd>{{ variable.source.format }}</dd></template>
+              <template v-if="variable.source.valueLabels"><dt>{{ provenance.valueLabels }}</dt><dd><pre>{{ JSON.stringify(variable.source.valueLabels, null, 2) }}</pre><p class="provenance-more">{{ provenance.valueLabelsNote }}</p></dd></template>
+            </dl>
+            <section v-if="originalMissingTags.length"><h4>{{ provenance.missingTags }}</h4><ul><li v-for="tag in originalMissingTags" :key="String(tag)">{{ tag }}</li></ul></section>
+            <section v-if="importAnnotations.length"><h4>{{ provenance.cellNotes }}</h4><ul><li v-for="(item, number) in importAnnotations.slice(0, 20)" :key="number">{{ provenance.row }} {{ item.row }}: <code>{{ JSON.stringify(item.metadata) }}</code></li></ul><p v-if="importAnnotations.length > 20" class="provenance-more">{{ provenance.more }} ({{ importAnnotations.length - 20 }})</p></section>
+            <section v-if="rowNames.length"><h4>{{ provenance.rowNames }}</h4><ul><li v-for="(row, number) in rowNames.slice(0, 20)" :key="row.__rowId">{{ number + 1 }}. {{ row.__sourceRowName }}</li></ul><p v-if="rowNames.length > 20" class="provenance-more">+{{ rowNames.length - 20 }}</p></section>
+          </section>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</template>
