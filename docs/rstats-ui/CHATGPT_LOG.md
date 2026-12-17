@@ -264,3 +264,18 @@
   - propTest、propTrendTest — 成功数・試行数 (および傾向スコア) を列から選択。
   - power 系関数 — 入力は設計・検出力計算のパラメータであり、観測データ列としてマッピングしない。
 - 次: tests/pwrNormTest
+
+
+## 回 15 — tests (pwrNormTest..rmaGlmm)
+
+- コミット: feat: generated bindings tests pwrNormTest..rmaGlmm
+- 済 (12): pwrNormTest, pwrPTest, pwrRTest, pwrT2nTest, pwrTTest, qgrubbs, quadeTest, ranktest, regtest, rfree1way, rma, rmaGlmm
+- 対象外 (0)
+- 保留 (0)
+- 迷った判断:
+  - quadeTest — 行列形式ではなく、応答・処置・ブロックを含む式形式 sig-02 を採用。
+  - ranktest、regtest — 研究効果量と分散/標準誤差を列から渡す形式を採用。
+  - rma — 研究効果量・分散・任意重み・モデレーター行列を列から選択。
+  - rmaGlmm — 選択した効果尺度に対応するイベント・非イベント・標本数・人時間の列を選択可能にした。
+  - 検出力関数 — 数値設計パラメータの入力であり、データ列にはマッピングしない。
+- 次: tests/rmaMh

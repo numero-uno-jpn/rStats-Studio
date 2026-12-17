@@ -653,18 +653,18 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `pwrAnovaTest` | 1 | 0 |  | 済 |
 | `pwrChisqTest` | 1 | 0 |  | 済 |
 | `pwrF2Test` | 1 | 0 |  | 済 |
-| `pwrNormTest` | 1 | 0 |  |  |
-| `pwrPTest` | 1 | 0 |  |  |
-| `pwrRTest` | 1 | 0 |  |  |
-| `pwrT2nTest` | 1 | 0 |  |  |
-| `pwrTTest` | 1 | 0 |  |  |
-| `qgrubbs` | 1 | 0 |  |  |
-| `quadeTest` | 2 | 1 | data-frame-picker |  |
-| `ranktest` | 1 | 2 |  |  |
-| `regtest` | 1 | 1 |  |  |
-| `rfree1way` | 1 | 0 |  |  |
-| `rma` | 1 | 1 | data-frame-picker |  |
-| `rmaGlmm` | 1 | 15 | data-frame-picker |  |
+| `pwrNormTest` | 1 | 0 |  | 済 |
+| `pwrPTest` | 1 | 0 |  | 済 |
+| `pwrRTest` | 1 | 0 |  | 済 |
+| `pwrT2nTest` | 1 | 0 |  | 済 |
+| `pwrTTest` | 1 | 0 |  | 済 |
+| `qgrubbs` | 1 | 0 |  | 済 |
+| `quadeTest` | 2 | 1 | data-frame-picker | 済 |
+| `ranktest` | 1 | 2 |  | 済 |
+| `regtest` | 1 | 1 |  | 済 |
+| `rfree1way` | 1 | 0 |  | 済 |
+| `rma` | 1 | 1 | data-frame-picker | 済 |
+| `rmaGlmm` | 1 | 15 | data-frame-picker | 済 |
 | `rmaMh` | 1 | 11 |  |  |
 | `rmaMv` | 1 | 8 | data-frame-picker, record-input |  |
 | `rmaPeto` | 1 | 7 |  |  |
