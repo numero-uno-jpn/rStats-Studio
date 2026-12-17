@@ -6,7 +6,7 @@
 
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
-| tests (前半 Anova〜stepAIC を確認、後半も確認済み) | 4 / 35 / 0 | tests/stepAIC.js |
+| tests (前半・中盤・後半の binding を確認) | 4 / 34 / 0 | tests/stepAIC.js |
 | descriptive (全 72 関数確認) | 1 / 2 / 0 | descriptive/xtabs.js |
 | regression (全 91 関数確認) | 4 / 2 / 0 | regression/worstErrors.js |
 | mixed (全 23 関数確認) | 0 / 1 / 0 | mixed/clmm.js |
@@ -87,9 +87,8 @@
 | 51 | tests/rmaMv.js | 中 | hidden | `tests-4.json` の optional `options.dist` は距離構造の指定で、文字列の距離名のほか距離行列も受ける `union-input`。binding は `options.R` の record-input は hidden にしている一方、行列 branch を含む `options.dist` は表示したまま。optional union-input に matrix を含む場合の hidden 規則と不整合。 | `hidden` に `options.dist` を追加する。 |
 | 52 | tests/scheffePostHoc.js | 中 | hidden | `tests-4.json` の optional `options.contrasts` は levels×contrasts の行列だが widget は `array-input`。GeneratedForm は array-input を JSON 配列として編集でき、CHATGPT_BULK の hidden 対象である matrix-picker / nested object の union・record input ではない。binding が hidden にしているため、全ペア以外の任意 contrast を指定できない。 | `hidden` から `options.contrasts` を外す。 |
 | 53 | tests/rmaMv.js | 中 | 形 | `tests-4.json` の sig-01 で必須 `V` は study ごとの標本分散 vector、または k×k の標本誤差 covariance matrix を受ける union-input。binding の `columns.V: 'matrix'` は複数列選択から行×列行列を作るため、study ごとの分散 vector を渡す経路が失われる。 | vector 形式を使える別 control / overload を設けるか、単一列を vector として渡せるようにする。 |
-| 54 | tests/ssizeEpiInt.js | 中 | widget | `tests-4.json` の sig-01 は必須 `covariates: EpiIntCovariates` を受け、help は `{ p, G, rho2 }`、`{ p00, p01, p10, p11 }`、`{ mya, myb, myc, myd }` の nested object 形状を指定する。binding はこの必須 union-input をそのまま表示し、現行フォームでは JSON を手入力する必要があるため、CHATGPT_BULK の required union-input object の除外条件に該当する。 | この overload は対象外に戻すか、構造化入力 UI が用意されるまで表示しない。 |
-| 55 | tests/step.js, tests/stepAIC.js | 中 | hidden | `tests-4.json` の両 sig-01 の optional `options.scope` は、formula string または `{ lower, upper }` の nested object を受ける union-input。binding はこの欄を表示しているが、CHATGPT_BULK の optional union-input のうち nested object を含むものは hidden にする決まりに該当する。 | 両 binding に `hidden: ['options.scope']` を追加する。 |
-| 56 | tests/rma.js, tests/rmaGlmm.js, tests/rmaMv.js | 中 | 形 | 各 metadata の `options.mods` は formula (with data)・numeric vector・matrix を受ける union-input。binding は3関数とも `columns['maybeOptions.mods']` または `columns['options.mods'] = 'matrix'` を指定し、GeneratedForm では該当欄が matrix の複数列 picker に固定される。formula なら扱えるカテゴリ moderator や交互作用、data を使う式指定ができず、より表現力の高い supported path を失っている。 | formula 形式を優先する別 overload/control を用意し、matrix 形式も必要なら選択可能な別経路として残す。 |
+| 54 | tests/step.js, tests/stepAIC.js | 中 | hidden | `tests-4.json` の両 sig-01 の optional `options.scope` は、formula string または `{ lower, upper }` の nested object を受ける union-input。binding はこの欄を表示しているが、CHATGPT_BULK の optional union-input のうち nested object を含むものは hidden にする決まりに該当する。 | 両 binding に `hidden: ['options.scope']` を追加する。 |
+| 55 | tests/rma.js, tests/rmaGlmm.js, tests/rmaMv.js | 中 | 形 | 各 metadata の `options.mods` は formula (with data)・numeric vector・matrix を受ける union-input。binding は3関数とも `columns['maybeOptions.mods']` または `columns['options.mods'] = 'matrix'` を指定し、GeneratedForm では該当欄が matrix の複数列 picker に固定される。formula なら扱えるカテゴリ moderator や交互作用、data を使う式指定ができず、より表現力の高い supported path を失っている。 | formula 形式を優先する別 overload/control を用意し、matrix 形式も必要なら選択可能な別経路として残す。 |
 
 
 ## CHECKS.md の実行検査 62 件と静的パス検査
