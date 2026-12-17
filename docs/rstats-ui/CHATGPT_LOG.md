@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 636 | 75 | 0 | 68 | distributions/punif | distributions/pweibull |
+| 656 | 75 | 0 | 48 | distributions/qmvt | distributions/qnbinom |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -771,3 +771,14 @@
   - pmvnorm、pmvt — lower/upper と任意の corr/sigma を配列入力で指定する。必須の matrix-picker ではないため採用。
   - psmirnov — N3: sig-02 は signature の q が readonly number[] なのに widget が number-input。整合する sig-01 (q が number) のみ採用。
 - 次: distributions/pweibull
+
+
+## 回 48 — distributions (pweibull..qmvt)
+
+- コミット: feat: generated bindings distributions pweibull..qmvt
+- 済 (20): pweibull, pwilcox, qarcsine, qbeta, qbinom, qbirthday, qcauchy, qchisq, qexp, qf, qgamma, qgeom, qhyper, qinvgamma, qkumar, qlaplace, qlnorm, qlogis, qmvnorm, qmvt
+- 対象外 (0)
+- 保留 (0)
+- 迷った判断:
+  - distributions の関数は決まりに従い、列マッピングなし・category は describe とした。q 系の分位点関数と多変量分布の配列パラメータも手入力とする。
+- 次: distributions/qnbinom

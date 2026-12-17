@@ -166,26 +166,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `ptriang` | 1 | 1 |  | 済 |
 | `ptukey` | 1 | 0 |  | 済 |
 | `punif` | 1 | 1 |  | 済 |
-| `pweibull` | 1 | 1 |  |  |
-| `pwilcox` | 1 | 0 |  |  |
-| `qarcsine` | 1 | 1 |  |  |
-| `qbeta` | 1 | 1 |  |  |
-| `qbinom` | 1 | 1 |  |  |
-| `qbirthday` | 1 | 0 |  |  |
-| `qcauchy` | 1 | 1 |  |  |
-| `qchisq` | 1 | 1 |  |  |
-| `qexp` | 1 | 1 |  |  |
-| `qf` | 1 | 1 |  |  |
-| `qgamma` | 1 | 1 |  |  |
-| `qgeom` | 1 | 0 |  |  |
-| `qhyper` | 1 | 0 |  |  |
-| `qinvgamma` | 1 | 1 |  |  |
-| `qkumar` | 1 | 1 |  |  |
-| `qlaplace` | 1 | 1 |  |  |
-| `qlnorm` | 1 | 1 |  |  |
-| `qlogis` | 1 | 1 |  |  |
-| `qmvnorm` | 1 | 2 |  |  |
-| `qmvt` | 1 | 2 |  |  |
+| `pweibull` | 1 | 1 |  | 済 |
+| `pwilcox` | 1 | 0 |  | 済 |
+| `qarcsine` | 1 | 1 |  | 済 |
+| `qbeta` | 1 | 1 |  | 済 |
+| `qbinom` | 1 | 1 |  | 済 |
+| `qbirthday` | 1 | 0 |  | 済 |
+| `qcauchy` | 1 | 1 |  | 済 |
+| `qchisq` | 1 | 1 |  | 済 |
+| `qexp` | 1 | 1 |  | 済 |
+| `qf` | 1 | 1 |  | 済 |
+| `qgamma` | 1 | 1 |  | 済 |
+| `qgeom` | 1 | 0 |  | 済 |
+| `qhyper` | 1 | 0 |  | 済 |
+| `qinvgamma` | 1 | 1 |  | 済 |
+| `qkumar` | 1 | 1 |  | 済 |
+| `qlaplace` | 1 | 1 |  | 済 |
+| `qlnorm` | 1 | 1 |  | 済 |
+| `qlogis` | 1 | 1 |  | 済 |
+| `qmvnorm` | 1 | 2 |  | 済 |
+| `qmvt` | 1 | 2 |  | 済 |
 | `qnbinom` | 1 | 0 |  |  |
 | `qnorm` | 1 | 1 |  |  |
 | `qpareto` | 1 | 1 |  |  |
