@@ -6,7 +6,7 @@
 
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
-| tests (CHECKS・対象外候補を確認) | 2 / 4 / 0 | tests/TukeyHSD.js |
+| tests (後半・CHECKS・対象外候補を確認) | 2 / 5 / 0 | tests/timepoints.js |
 | descriptive (全 72 関数確認) | 1 / 2 / 0 | descriptive/xtabs.js |
 | regression (CHECKS・model consumer を確認) | 4 / 2 / 0 | regression/glmnetPredict.js |
 | mixed (全 23 関数確認) | 0 / 1 / 0 | mixed/clmm.js |
@@ -43,9 +43,9 @@
 
 | 20 | mixed/clmm.js | 中 | 列 | `mixed-1.json` の clmm sig-01 の任意欄 `options.weights` は union-input で、help は「Non-negative case weights, or the name of a data column」と説明する。現 binding は式の枠だけを定義し、この欄を列に結び付けていないため、行ごとのケース重みをデータ列から指定できない。glmer/coxme では同種の重み欄を `values` でマッピングしている。 | `columns['options.weights'] = 'values'` を追加する。 |
 | 19 | causal/moderatedMediation.js | 中 | 列 | `causal-1.json` の moderatedMediation sig-01 の `options.treat` と `options.mediator` は、それぞれ両モデル内の処置変数名・媒介変数名を指定する必須 text-input。binding は `options.moderator` のみ `'name'` で列名に結び付け、treat/mediator は未マッピングのため、利用者が変数名を手入力する必要があり、他の同型の関数 (mediate) とも不統一。 | `columns['options.treat'] = 'name'` と `columns['options.mediator'] = 'name'` を追加する。 |
-| 20 | distributions/distSummary.js | 中 | その他 | `distributions-1.json` の `distSummary` sig-01 は `params?: Record<string, number \| undefined>` を受け、help も選択した分布に応じた名前付き数値パラメータの指定を説明する。binding は `hidden: ['params']` としており、分布名は選べても平均・分散・中央値・歪度・尖度を求める対象分布のパラメータを変更できない。CHATGPT_BRIEF の hidden の条件 (関数・行列・入れ子 object) に当たらない単純な数値 record であり、任意欄なのでフォームの自由入力として表示できる。 | `hidden` から `params` を外し、record-input を表示する。 | 
-| 21 | distributions/setWarningHandler.js | 中 | 形 | `distributions-1.json` の `setWarningHandler` sig-01 は必須 `handler: WarningHandler \| null` を受け、help は警告を受け取る関数または `null` を指定すると説明する。binding は overload をそのまま表示するが、現行 `GeneratedForm.vue` は `union-input` を汎用テキスト欄として描き、JSON として `null` は入力できても JavaScript callback/function は入力できない。したがって警告ハンドラーを設定する本来の用途を生成フォームから実行できず、null による解除しかできない。 | callback を設定できる UI がない限り、この overload を分析カタログから外す (または `null` による解除専用として扱うことを明示する)。 |
-| 22 | tests/timepoints.js, tests/timeROC.js, tests/survfitCoxph.js | 中 | 列 | `tests-4.json` で `timepoints.times` は「Evaluation times」、`timeROC.options.times` は「Evaluation times (required; used as given)」、`survfitCoxph.options.times` は「Times at which to read the curves」と説明される。いずれも解析対象者ごとの観測時間ではなく、曲線を評価・出力する時点を指定する数値パラメータである。それにもかかわらず binding は3関数とも `columns: ... 'values'` としており、データ列から選ばせる。これは CHATGPT_BULK §2 の「人が数を打つ欄 (確率・分位点・パラメータ・回数・閾値など) は何も書かない」に反する。 | 3関数とも `times` の列マッピングを外し、配列入力欄で評価時点を直接指定できるようにする。 |
+| 21 | distributions/distSummary.js | 中 | その他 | `distributions-1.json` の `distSummary` sig-01 は `params?: Record<string, number \| undefined>` を受け、help も選択した分布に応じた名前付き数値パラメータの指定を説明する。binding は `hidden: ['params']` としており、分布名は選べても平均・分散・中央値・歪度・尖度を求める対象分布のパラメータを変更できない。CHATGPT_BRIEF の hidden の条件 (関数・行列・入れ子 object) に当たらない単純な数値 record であり、任意欄なのでフォームの自由入力として表示できる。 | `hidden` から `params` を外し、record-input を表示する。 | 
+| 22 | distributions/setWarningHandler.js | 中 | 形 | `distributions-1.json` の `setWarningHandler` sig-01 は必須 `handler: WarningHandler \| null` を受け、help は警告を受け取る関数または `null` を指定すると説明する。binding は overload をそのまま表示するが、現行 `GeneratedForm.vue` は `union-input` を汎用テキスト欄として描き、JSON として `null` は入力できても JavaScript callback/function は入力できない。したがって警告ハンドラーを設定する本来の用途を生成フォームから実行できず、null による解除しかできない。 | callback を設定できる UI がない限り、この overload を分析カタログから外す (または `null` による解除専用として扱うことを明示する)。 |
+| 23 | tests/timepoints.js, tests/timeROC.js, tests/survfitCoxph.js | 中 | 列 | `tests-4.json` で `timepoints.times` は「Evaluation times」、`timeROC.options.times` は「Evaluation times (required; used as given)」、`survfitCoxph.options.times` は「Times at which to read the curves」と説明される。いずれも解析対象者ごとの観測時間ではなく、曲線を評価・出力する時点を指定する数値パラメータである。それにもかかわらず binding は3関数とも `columns: ... 'values'` としており、データ列から選ばせる。これは CHATGPT_BULK §2 の「人が数を打つ欄 (確率・分位点・パラメータ・回数・閾値など) は何も書かない」に反する。 | 3関数とも `times` の列マッピングを外し、配列入力欄で評価時点を直接指定できるようにする。 |
 
 ## CHECKS.md の実行検査 62 件と静的パス検査
 
@@ -200,8 +200,8 @@
 - multivariate の models/hidden の指摘を追加確認する。
 - descriptive (61 binding + 11 除外)、mixed (20 binding + 3 除外)、multivariate (18 binding + 12 除外)、causal (13 binding)、timeseries (74 binding + 27 除外)、distributions (125 binding + 2 除外) は全件確認済み。
 - 対象外 77 件のうち 9 件を戻す候補として特定。残る 68 件の理由を再確認し、N3 の metaSubgroup と cor/cov の widget 制約が最新 metadata と一致するか確認する。
-- distributions は `distributions-1.json` の 127 関数を確認。binding 125 件をすべて読み、残る mvrnorm・rWishart は必須 matrix-picker のため CHATGPT_LOG の N2 対象外判断が妥当と確認した。指摘 #20・#21 を追加。
-- tests は `stuartMaxwellTest` 以降の後半 binding を `zTest` まで確認。`timepoints`・`timeROC`・`survfitCoxph` の評価時点を列から選ばせている問題 (#22) を追加。tests 全体の前半 binding と CHECKS・対象外の最終再点検は未完了。
+- distributions は `distributions-1.json` の 127 関数を確認。binding 125 件をすべて読み、残る mvrnorm・rWishart は必須 matrix-picker のため CHATGPT_LOG の N2 対象外判断が妥当と確認した。指摘 #21・#22 を追加。
+- tests は `stuartMaxwellTest` 以降の後半 binding を `zTest` まで確認。`timepoints`・`timeROC`・`survfitCoxph` の評価時点を列から選ばせている問題 (#23) を追加。tests 全体の前半 binding と CHECKS・対象外の最終再点検は未完了。
 - 次は regression の残り、smoothing の未確認関数、emmeans の手本以外を確認し、その後 CHECKS と対象外の残件を再点検する。
 - 全分野の 1〜6 完了後に限り、7 の名称・検索語・分類を確認する。
 - テストは実行しない。変更対象は引き続きこの REVIEW.md のみ。
