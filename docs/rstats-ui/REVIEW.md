@@ -53,6 +53,7 @@
 
 
 | 28 | tests/gTest.js | 中 | 形 | `tests-2.json` の gTest sig-01 の `x` は度数ベクトルまたは行列形式の分割表を受ける union-input。binding は `columns.x: 'values'` のみで、ベクトルの適合度検定には使えるが、行列の分割表による独立性検定を列データから構成する経路がない。 | ベクトル形式と行列形式を別 overload として提示し、行列形式には `columns.x: 'matrix'` を設定する。 |
+| 29 | causal/moderatedMediation.js | 中 | 列 | `causal-1.json` の moderatedMediation sig-01 では `options.treat` と `options.mediator` が必須 text-input で、それぞれ処置変数・媒介変数の列名を指定する。binding は `options.moderator: 'name'` のみ設定し、treat/mediator の列名マッピングがないため、両方を手入力する必要がある。 | `columns['options.treat'] = 'name'` と `columns['options.mediator'] = 'name'` を追加する。 |
 
 ## CHECKS.md の実行検査 62 件と静的パス検査
 
