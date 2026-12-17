@@ -625,3 +625,20 @@
   - invBoxCox — 変換値と任意の予測分散を列から指定。
   - mstl — 季節分解対象系列を列から指定。
 - 次: timeseries/mvfft
+
+
+## 回 38 — timeseries (mvfft..seasonaldummy)
+
+- コミット: feat: generated bindings timeseries mvfft..seasonaldummy
+- 済 (16): naInterp, naive, ndiffs, nsdiffs, ocsbTest, pacf, poTest, ppTest, predictAr, predictArima, predictHoltWinters, remainder, runsTest, rwf, seasadj, seasonalComponent
+- 対象外 (4):
+  - mvfft — N1: 必須の columns は列ベクトルの配列 (column-major) で、Studio の matrix は行観測×列変数の形。
+  - nextn — N1: FFT 長の整数パラメータ計算で、観測系列を入力しない。
+  - ocsbCritical — N1: 季節周期から臨界値を返す補助計算。
+  - seasonaldummy — N1: 周期・行数からダミー行列を生成するパラメータ関数。
+- 保留 (0)
+- 迷った判断:
+  - poTest — 多変量時系列の観測行×変数列行列を matrix で指定。
+  - predictAr、predictArima、predictHoltWinters — 対応する fit を models で指定。
+  - remainder、seasadj、seasonalComponent — mstl/stl 分解結果を models で指定。
+- 次: timeseries/ses

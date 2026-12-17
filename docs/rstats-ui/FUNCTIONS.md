@@ -798,26 +798,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `minRootModulus` | 1 | 1 |  | 対象外 |
 | `monthdays` | 1 | 0 |  | 対象外 |
 | `mstl` | 1 | 1 |  | 済 |
-| `mvfft` | 1 | 1 |  |  |
-| `naInterp` | 1 | 1 |  |  |
-| `naive` | 1 | 2 |  |  |
-| `ndiffs` | 1 | 1 |  |  |
-| `nextn` | 1 | 1 |  |  |
-| `nsdiffs` | 1 | 1 |  |  |
-| `ocsbCritical` | 1 | 0 |  |  |
-| `ocsbTest` | 1 | 1 |  |  |
-| `pacf` | 1 | 0 |  |  |
-| `poTest` | 1 | 1 |  |  |
-| `ppTest` | 1 | 1 |  |  |
-| `predictAr` | 1 | 0 | model-result-picker |  |
-| `predictArima` | 1 | 1 | model-result-picker |  |
-| `predictHoltWinters` | 1 | 0 | model-result-picker |  |
-| `remainder` | 1 | 0 | model-result-picker |  |
-| `runsTest` | 1 | 1 |  |  |
-| `rwf` | 1 | 2 |  |  |
-| `seasadj` | 1 | 0 | model-result-picker |  |
-| `seasonalComponent` | 1 | 0 | model-result-picker |  |
-| `seasonaldummy` | 1 | 0 |  |  |
+| `mvfft` | 1 | 1 |  | 対象外 |
+| `naInterp` | 1 | 1 |  | 済 |
+| `naive` | 1 | 2 |  | 済 |
+| `ndiffs` | 1 | 1 |  | 済 |
+| `nextn` | 1 | 1 |  | 対象外 |
+| `nsdiffs` | 1 | 1 |  | 済 |
+| `ocsbCritical` | 1 | 0 |  | 対象外 |
+| `ocsbTest` | 1 | 1 |  | 済 |
+| `pacf` | 1 | 0 |  | 済 |
+| `poTest` | 1 | 1 |  | 済 |
+| `ppTest` | 1 | 1 |  | 済 |
+| `predictAr` | 1 | 0 | model-result-picker | 済 |
+| `predictArima` | 1 | 1 | model-result-picker | 済 |
+| `predictHoltWinters` | 1 | 0 | model-result-picker | 済 |
+| `remainder` | 1 | 0 | model-result-picker | 済 |
+| `runsTest` | 1 | 1 |  | 済 |
+| `rwf` | 1 | 2 |  | 済 |
+| `seasadj` | 1 | 0 | model-result-picker | 済 |
+| `seasonalComponent` | 1 | 0 | model-result-picker | 済 |
+| `seasonaldummy` | 1 | 0 |  | 対象外 |
 | `ses` | 1 | 2 |  |  |
 | `snaive` | 1 | 2 |  |  |
 | `specAr` | 1 | 0 |  |  |
