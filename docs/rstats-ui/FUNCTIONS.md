@@ -146,26 +146,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `pchisq` | 1 | 1 |  | 済 |
 | `pexp` | 1 | 1 |  | 済 |
 | `pf` | 1 | 1 |  | 済 |
-| `pgamma` | 1 | 1 |  |  |
-| `pgeom` | 1 | 0 |  |  |
-| `phyper` | 1 | 0 |  |  |
-| `pinvgamma` | 1 | 1 |  |  |
-| `pkumar` | 1 | 1 |  |  |
-| `plaplace` | 1 | 1 |  |  |
-| `plnorm` | 1 | 1 |  |  |
-| `plogis` | 1 | 1 |  |  |
-| `pmvnorm` | 1 | 4 |  |  |
-| `pmvt` | 1 | 4 |  |  |
-| `pnbinom` | 1 | 0 |  |  |
-| `pnorm` | 1 | 1 |  |  |
-| `ppareto` | 1 | 1 |  |  |
-| `ppois` | 1 | 1 |  |  |
-| `psignrank` | 1 | 0 |  |  |
-| `psmirnov` | 2 | 4 |  |  |
-| `pt` | 1 | 1 |  |  |
-| `ptriang` | 1 | 1 |  |  |
-| `ptukey` | 1 | 0 |  |  |
-| `punif` | 1 | 1 |  |  |
+| `pgamma` | 1 | 1 |  | 済 |
+| `pgeom` | 1 | 0 |  | 済 |
+| `phyper` | 1 | 0 |  | 済 |
+| `pinvgamma` | 1 | 1 |  | 済 |
+| `pkumar` | 1 | 1 |  | 済 |
+| `plaplace` | 1 | 1 |  | 済 |
+| `plnorm` | 1 | 1 |  | 済 |
+| `plogis` | 1 | 1 |  | 済 |
+| `pmvnorm` | 1 | 4 |  | 済 |
+| `pmvt` | 1 | 4 |  | 済 |
+| `pnbinom` | 1 | 0 |  | 済 |
+| `pnorm` | 1 | 1 |  | 済 |
+| `ppareto` | 1 | 1 |  | 済 |
+| `ppois` | 1 | 1 |  | 済 |
+| `psignrank` | 1 | 0 |  | 済 |
+| `psmirnov` | 2 | 4 |  | 済 |
+| `pt` | 1 | 1 |  | 済 |
+| `ptriang` | 1 | 1 |  | 済 |
+| `ptukey` | 1 | 0 |  | 済 |
+| `punif` | 1 | 1 |  | 済 |
 | `pweibull` | 1 | 1 |  |  |
 | `pwilcox` | 1 | 0 |  |  |
 | `qarcsine` | 1 | 1 |  |  |

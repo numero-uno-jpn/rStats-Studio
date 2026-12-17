@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 616 | 75 | 0 | 88 | distributions/pf | distributions/pgamma |
+| 636 | 75 | 0 | 68 | distributions/punif | distributions/pweibull |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -758,3 +758,16 @@
   - nextRNGStream、nextRNGSubStream — RNG state の array-input を手入力する形とし、列マッピングはしない。
   - pbvnorm — lower/upper の union-input は2要素の境界値を手入力する形とした。
 - 次: distributions/pgamma
+
+
+## 回 47 — distributions (pgamma..punif)
+
+- コミット: feat: generated bindings distributions pgamma..punif
+- 済 (20): pgamma, pgeom, phyper, pinvgamma, pkumar, plaplace, plnorm, plogis, pmvnorm, pmvt, pnbinom, pnorm, ppareto, ppois, psignrank, psmirnov, pt, ptriang, ptukey, punif
+- 対象外 (0)
+- 保留 (0)
+- 迷った判断:
+  - distributions の関数は決まりに従い、列マッピングなし・category は describe とした。配列を含む引数も、分布パラメータとして手入力する。
+  - pmvnorm、pmvt — lower/upper と任意の corr/sigma を配列入力で指定する。必須の matrix-picker ではないため採用。
+  - psmirnov — N3: sig-02 は signature の q が readonly number[] なのに widget が number-input。整合する sig-01 (q が number) のみ採用。
+- 次: distributions/pweibull
