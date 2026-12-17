@@ -229,3 +229,21 @@
   - netposet — 治療×アウトカムの行列を matrix で指定。
   - numDEpi — 数値パラメータを受ける sig-01 を採用し、object-editor の pilot を受ける sig-02 は除外。
 - 次: tests/omega
+
+
+## 回 13 — tests (omega..powerEpi)
+
+- コミット: feat: generated bindings tests omega..powerEpi
+- 済 (16): omega, omegaSquared, pAdjust, pageTest, pairwisePropTest, pairwiseWilcoxTest, partialR, pearsonTest, pgrubbs, ph2simon, ph2single, poissonTest, polychor, polyserial, powerAnovaTest, powerCT, powerEpi
+- 対象外 (1):
+  - pairwise — N2: 必須の data が object-editor で、列から組み立てる入力部品がない。
+- 保留 (0)
+- 迷った判断:
+  - omega — 観測行×変数列のデータ行列を matrix で指定し、任意の共分散行列は非表示。
+  - omegaSquared — ANOVA 表および対応する当てはめ結果・要約を models で指定。
+  - pageTest — 行列形式ではなく、処置・ブロックを含む式形式 sig-03 を採用。
+  - partialR — 観測行×変数列の行列を matrix で指定。
+  - polychor — 度数表形式ではなく、2つの順序変数を列から選ぶ sig-04 を採用。
+  - polyserial — 数値変数と順序変数を列から選ぶ sig-02 を採用。
+  - powerCT、powerEpi — 数値パラメータ形式 sig-01 を採用し、object-editor の pilot 形式は採用しない。
+- 次: tests/powerEpiInt

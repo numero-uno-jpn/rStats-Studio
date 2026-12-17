@@ -613,26 +613,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `netsplit` | 1 | 0 | model-result-picker | 済 |
 | `numDEpi` | 2 | 0 | record-input | 済 |
 | `oddsRatio` | 1 | 1 |  | 対象外 |
-| `omega` | 1 | 1 |  |  |
-| `omegaSquared` | 1 | 0 |  |  |
+| `omega` | 1 | 1 |  | 済 |
+| `omegaSquared` | 1 | 0 |  | 済 |
 | `onewayTest` | 2 | 0 | data-frame-picker | 済 |
-| `pAdjust` | 1 | 1 |  |  |
-| `pageTest` | 3 | 4 | record-input, data-frame-picker |  |
-| `pairwise` | 1 | 0 |  |  |
-| `pairwisePropTest` | 1 | 2 |  |  |
+| `pAdjust` | 1 | 1 |  | 済 |
+| `pageTest` | 3 | 4 | record-input, data-frame-picker | 済 |
+| `pairwise` | 1 | 0 |  | 対象外 |
+| `pairwisePropTest` | 1 | 2 |  | 済 |
 | `pairwiseTTest` | 1 | 2 | record-input | 済 |
-| `pairwiseWilcoxTest` | 1 | 2 | record-input |  |
-| `partialR` | 1 | 1 |  |  |
-| `pearsonTest` | 1 | 1 |  |  |
-| `pgrubbs` | 1 | 0 |  |  |
-| `ph2simon` | 1 | 0 |  |  |
-| `ph2single` | 1 | 0 |  |  |
-| `poissonTest` | 1 | 0 |  |  |
-| `polychor` | 4 | 6 |  |  |
-| `polyserial` | 2 | 4 |  |  |
-| `powerAnovaTest` | 1 | 0 |  |  |
-| `powerCT` | 2 | 0 | record-input |  |
-| `powerEpi` | 2 | 0 | record-input |  |
+| `pairwiseWilcoxTest` | 1 | 2 | record-input | 済 |
+| `partialR` | 1 | 1 |  | 済 |
+| `pearsonTest` | 1 | 1 |  | 済 |
+| `pgrubbs` | 1 | 0 |  | 済 |
+| `ph2simon` | 1 | 0 |  | 済 |
+| `ph2single` | 1 | 0 |  | 済 |
+| `poissonTest` | 1 | 0 |  | 済 |
+| `polychor` | 4 | 6 |  | 済 |
+| `polyserial` | 2 | 4 |  | 済 |
+| `powerAnovaTest` | 1 | 0 |  | 済 |
+| `powerCT` | 2 | 0 | record-input | 済 |
+| `powerEpi` | 2 | 0 | record-input | 済 |
 | `powerEpiInt` | 1 | 0 |  |  |
 | `powerFree1wayTest` | 1 | 0 |  |  |
 | `powerPaired2x2` | 1 | 0 |  |  |
