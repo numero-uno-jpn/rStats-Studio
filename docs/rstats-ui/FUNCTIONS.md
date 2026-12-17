@@ -11,19 +11,19 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 
 | 関数 | overload | 列の欄 | アダプター | 状態 |
 |---|---:|---:|---|---|
-| `balTab` | 1 | 2 | data-frame-picker, model-result-picker, record-input |  |
-| `johnsonNeyman` | 1 | 0 | data-frame-picker |  |
-| `match` | 1 | 2 | record-input |  |
-| `matchWeights` | 1 | 0 | model-result-picker |  |
-| `mediate` | 1 | 0 | data-frame-picker, record-input |  |
-| `mediationMonteCarlo` | 1 | 0 |  |  |
-| `moderatedMediation` | 1 | 0 | data-frame-picker |  |
-| `simSlopes` | 1 | 0 | data-frame-picker |  |
-| `sobelTest` | 1 | 0 |  |  |
-| `tableOneSmd` | 1 | 2 | record-input |  |
-| `trimWeights` | 2 | 2 | model-result-picker, record-input |  |
-| `weightit` | 1 | 1 | data-frame-picker, record-input |  |
-| `weightSummary` | 1 | 0 | model-result-picker |  |
+| `balTab` | 1 | 2 | data-frame-picker, model-result-picker, record-input | 済 |
+| `johnsonNeyman` | 1 | 0 | data-frame-picker | 済 |
+| `match` | 1 | 2 | record-input | 済 |
+| `matchWeights` | 1 | 0 | model-result-picker | 済 |
+| `mediate` | 1 | 0 | data-frame-picker, record-input | 済 |
+| `mediationMonteCarlo` | 1 | 0 |  | 済 |
+| `moderatedMediation` | 1 | 0 | data-frame-picker | 済 |
+| `simSlopes` | 1 | 0 | data-frame-picker | 済 |
+| `sobelTest` | 1 | 0 |  | 済 |
+| `tableOneSmd` | 1 | 2 | record-input | 済 |
+| `trimWeights` | 2 | 2 | model-result-picker, record-input | 済 |
+| `weightit` | 1 | 1 | data-frame-picker, record-input | 済 |
+| `weightSummary` | 1 | 0 | model-result-picker | 済 |
 
 ## descriptive (72)
 

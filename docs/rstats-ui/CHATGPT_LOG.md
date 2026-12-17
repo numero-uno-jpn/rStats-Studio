@@ -696,3 +696,19 @@
   - splineKnots、splineOrder — spline object を models で指定。
   - supsmu — x/y と任意の観測重み列を指定。
 - 次: causal/balTab
+
+
+## 回 43 — causal (balTab..weightSummary)
+
+- コミット: feat: generated bindings causal balTab..weightSummary
+- 済 (13): balTab, johnsonNeyman, match, matchWeights, mediate, mediationMonteCarlo, moderatedMediation, simSlopes, sobelTest, tableOneSmd, trimWeights, weightit, weightSummary
+- 対象外 (0)
+- 保留 (0)
+- 迷った判断:
+  - balTab — 処置列を values、共変量は data-frame-picker、match/weightit 結果を optional models で指定。
+  - johnsonNeyman、simSlopes — lm/glm の fit と predictor/moderator の列名を指定。
+  - match、weightit — 処置列と共変量データを列から指定し、fits を付けた。
+  - mediate、moderatedMediation — mediator/outcome モデルと列名の treat/mediator/moderator を指定。
+  - trimWeights — model-result-picker の sig-01 のみ採用。vector overload は object-editor。
+  - weightSummary — weightit/trimWeights の結果を models で指定。
+- 次: emmeans/contrast
