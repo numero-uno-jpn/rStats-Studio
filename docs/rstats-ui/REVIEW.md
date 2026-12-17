@@ -215,7 +215,7 @@
 - distributions は metadata 127 関数のうち binding がある 125 ファイルを全件確認。残る mvrnorm と rWishart は必須 matrix-picker のため対象外として記録済み。sample / sampleInt の列マッピングと distSummary の hidden も metadata と照合し、追加指摘なし。
 - mixed は全 23 metadata 関数 (20 binding + 3 対象外) を照合。clmm の任意重み列マッピング漏れを指摘 #24 として追加。
 - CHECKS の 62 件は分類済み。`paretoChart` は metadata の `names?: readonly string[]` に対して文字列カテゴリ列の値を渡すため合成データ側の不適合、`nls` と `loglm` はバインディングの誤り。
-- tests の残りのバインディングを FUNCTION 表の順に確認し、列・式・models・hidden・overload を照合する。
+- tests の 270 binding ファイルは全件読了。次に全件の metadata との対応 (列の型、overload、models、hidden) を再点検する。
 - regression の残りを確認し、glmnet/glmnetPredict の options と overload 欠落を重点確認する。
 - causal は全 13 関数を確認済み。moderatedMediation の列名マッピング指摘を記録した。
 - multivariate の models/hidden の指摘を追加確認する。
