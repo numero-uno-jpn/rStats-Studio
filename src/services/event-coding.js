@@ -1,6 +1,7 @@
 // Event coding for survival-type analyses: the user chooses which observed value of the
-// status column means "event"; the analysis then passes 1 for that value, 0 for the other
-// value and leaves missing values missing. The source data is never rewritten.
+// status column means "event"; the analysis passes the column as it is with rStats.js's
+// `levels` ([other value, event value]), and missing values stay missing. The source data is
+// never rewritten.
 // (Same approach as ReactiveStat's column-value-picker: suggest only a recognised value,
 // never fall back to the first value.)
 
@@ -29,29 +30,23 @@ export function suggestEventValue(values) {
   return match === undefined ? null : String(match);
 }
 
-/**
- * Convert one status value: 1 for the event value, 0 for any other value, null when missing.
- * eventValue is compared as text, so 1 and "1" match.
- */
-export function toEventIndicator(value, eventValue) {
-  if (isMissing(value)) return null;
-  return String(value) === String(eventValue) ? 1 : 0;
-}
+// Stands for "not the event" when every observed status value is the event (levels needs two values).
+const NO_OTHER_VALUE = '\u0000not-event';
 
 /**
- * Check a status column against an event value and return the indicator vector.
+ * The `levels` pair rStats.js 1.46.0 takes for a status column: [<0 value>, <1 value>], the chosen
+ * event value last, each as observed in the data (so 1 and "1" match).
  * Throws an Error with `code` = 'eventValueRequired' | 'statusTooManyValues' | 'eventValueNotObserved'.
  */
-export function codeEvents(values, eventValue) {
-  const observed = [...new Set(values.filter((value) => !isMissing(value)).map(String))];
+export function eventLevels(values, eventValue) {
+  const observed = distinctValues(values.map((value) => ({ value })), 'value');
   if (observed.length > 2) throw Object.assign(new Error('statusTooManyValues'), { code: 'statusTooManyValues' });
   if (eventValue === undefined || eventValue === null || eventValue === '') {
     throw Object.assign(new Error('eventValueRequired'), { code: 'eventValueRequired' });
   }
-  if (!observed.includes(String(eventValue))) {
-    throw Object.assign(new Error('eventValueNotObserved'), { code: 'eventValueNotObserved' });
-  }
-  return values.map((value) => toEventIndicator(value, eventValue));
+  const event = observed.find((value) => String(value) === String(eventValue));
+  if (event === undefined) throw Object.assign(new Error('eventValueNotObserved'), { code: 'eventValueNotObserved' });
+  return [observed.find((value) => value !== event) ?? NO_OTHER_VALUE, event];
 }
 
 /**

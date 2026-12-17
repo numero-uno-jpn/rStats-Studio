@@ -1,4 +1,3 @@
-import { formatMetaCumulativeSummary } from './format.js';
 import { rowHasNumber } from '../shared.js';
 import { variableChecks } from '../require-variables.js';
 
@@ -20,12 +19,11 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     if (typeof av === 'number' && typeof bv === 'number') return av - bv;
     return String(av).localeCompare(String(bv), locale.value, { numeric: true });
   });
-  const metaOptions = { methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod') };
+  const studyLabels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== '' ? String(item.row[study.name]) : 'Study ' + (i + 1));
+  const metaOptions = { methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod'), studlab: studyLabels };
   const overall = api.tests.metagen(paired.map((item) => item.effect), paired.map((item) => item.se), metaOptions);
   const cumulative = api.tests.metacum(overall, { pooled: getOption('metaCumulativePooled') });
-  const studyLabels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== '' ? String(item.row[study.name]) : 'Study ' + (i + 1));
   const orderName = order ? (order.label || order.name) : '';
-  result = { kind: 'meta-cumulative', values: overall, cumulative, studyLabels, pooled: getOption('metaCumulativePooled'), exponentiate: getOption('metaCumulativeExponentiate'), orderName,
-    formatted: formatMetaCumulativeSummary(overall, cumulative, studyLabels, locale.value, getOption('metaCumulativePooled'), getOption('metaCumulativeExponentiate'), orderName) };
+  result = { kind: 'meta-cumulative', values: overall, cumulative, studyLabels, pooled: getOption('metaCumulativePooled'), exponentiate: getOption('metaCumulativeExponentiate'), orderName };
   return result;
 }

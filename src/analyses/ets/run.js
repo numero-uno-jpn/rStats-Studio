@@ -1,7 +1,5 @@
 import { createAnalysisSeed, isValidAnalysisSeed } from '../../services/analysis-seed.js';
-import { formatEtsSummary } from './format.js';
 import { loadRStatsPlot, loadRStatsTimeSeries } from '../../services/rstats.js';
-import { supportedLocales } from '../../i18n/messages.js';
 
 export async function run({ executionDataset, executionOptions, getOption, locale, t }) {
   let result;
@@ -61,7 +59,6 @@ export async function run({ executionDataset, executionOptions, getOption, local
   const plotData = plotApi.forecastPlotData(values, forecast, { start:1, frequency });
   const orderName = orderVariable ? (orderVariable.label || orderVariable.name) : t('arimaWorksheetOrder');
   result = { kind:'ets', values:fit, forecast, plotData, diagnostics, orderName,
-    randomness: { seed, seedProvided: true, simulationUsed: !Array.isArray(forecast.variance), generator: 'rStats.js' },
-    formattedByLocale:Object.fromEntries(supportedLocales.map(({ code }) => [code, formatEtsSummary(fit, forecast, code, orderName)])) };
+    randomness: { seed, seedProvided: true, simulationUsed: !Array.isArray(forecast.variance), generator: 'rStats.js' } };
   return result;
 }

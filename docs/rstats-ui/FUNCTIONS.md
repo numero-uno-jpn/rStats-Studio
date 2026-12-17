@@ -1,0 +1,841 @@
+# rstats-ui の分析関数の一覧 (Studio のバインディングの対象)
+
+rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`uiRole: "analysis"` の関数だけ (783 関数)。分野ごと。
+
+- 欄: 関数名 / overload の数 / 列を選ぶ欄の数 (数のベクトル・配列など) / アダプターが要る widget / 状態
+- 状態: `手本` (Claude が作ったサンプル) / `済` / 空欄 (未着手)。ChatGPT はバインディングを作ったら `済` にする
+- 同じ関数が複数の分野に出るときは、最初の分野だけに載せる
+
+
+## causal (13)
+
+| 関数 | overload | 列の欄 | アダプター | 状態 |
+|---|---:|---:|---|---|
+| `balTab` | 1 | 2 | data-frame-picker, model-result-picker, record-input |  |
+| `johnsonNeyman` | 1 | 0 | data-frame-picker |  |
+| `match` | 1 | 2 | record-input |  |
+| `matchWeights` | 1 | 0 | model-result-picker |  |
+| `mediate` | 1 | 0 | data-frame-picker, record-input |  |
+| `mediationMonteCarlo` | 1 | 0 |  |  |
+| `moderatedMediation` | 1 | 0 | data-frame-picker |  |
+| `simSlopes` | 1 | 0 | data-frame-picker |  |
+| `sobelTest` | 1 | 0 |  |  |
+| `tableOneSmd` | 1 | 2 | record-input |  |
+| `trimWeights` | 2 | 2 | model-result-picker, record-input |  |
+| `weightit` | 1 | 1 | data-frame-picker, record-input |  |
+| `weightSummary` | 1 | 0 | model-result-picker |  |
+
+## descriptive (72)
+
+| 関数 | overload | 列の欄 | アダプター | 状態 |
+|---|---:|---:|---|---|
+| `addmargins` | 1 | 0 |  |  |
+| `aggregate` | 2 | 0 | data-frame-picker, record-input |  |
+| `boxplotStats` | 1 | 1 |  |  |
+| `bwNrd` | 1 | 1 |  |  |
+| `bwNrd0` | 1 | 1 |  |  |
+| `completeCases` | 1 | 1 |  |  |
+| `cor` | 2 | 0 | data-vector-or-matrix-input |  |
+| `cov` | 2 | 0 | data-vector-or-matrix-input |  |
+| `cummax` | 1 | 1 |  |  |
+| `cummin` | 1 | 1 |  |  |
+| `cumprod` | 1 | 1 |  |  |
+| `cumsum` | 1 | 1 |  |  |
+| `cusum` | 1 | 0 |  |  |
+| `cut` | 1 | 1 |  |  |
+| `cv` | 1 | 1 |  |  |
+| `density` | 1 | 2 |  |  |
+| `diff` | 1 | 1 |  |  |
+| `ecdf` | 1 | 1 |  |  |
+| `ewma` | 1 | 0 |  |  |
+| `ewmaSmooth` | 1 | 2 |  |  |
+| `findInterval` | 1 | 2 |  |  |
+| `fivenum` | 1 | 1 |  |  |
+| `fromRows` | 1 | 2 |  |  |
+| `ftable` | 1 | 2 |  |  |
+| `geometricMean` | 1 | 1 |  |  |
+| `hist` | 1 | 1 |  |  |
+| `IQR` | 1 | 1 |  |  |
+| `kurtosis` | 1 | 1 |  |  |
+| `lowess` | 1 | 2 |  |  |
+| `mad` | 1 | 1 |  |  |
+| `marginTable` | 1 | 0 |  |  |
+| `mean` | 1 | 1 |  |  |
+| `meanAD` | 1 | 1 | select-or-number-input |  |
+| `median` | 1 | 1 |  |  |
+| `medianChart` | 1 | 2 |  |  |
+| `medpolish` | 1 | 1 |  |  |
+| `merge` | 1 | 0 | data-frame-picker |  |
+| `modes` | 1 | 1 |  |  |
+| `mqcc` | 1 | 2 |  |  |
+| `naOmit` | 3 | 0 |  |  |
+| `ocCurves` | 1 | 2 | model-result-picker |  |
+| `paretoChart` | 1 | 1 |  |  |
+| `pivotLonger` | 1 | 0 | data-frame-picker, record-input |  |
+| `pivotWider` | 1 | 0 | data-frame-picker |  |
+| `ppoints` | 1 | 0 |  |  |
+| `pretty` | 1 | 1 |  |  |
+| `processCapability` | 1 | 0 | model-result-picker |  |
+| `prod` | 1 | 1 |  |  |
+| `propTable` | 1 | 0 |  |  |
+| `qcc` | 1 | 2 |  |  |
+| `qccGroups` | 1 | 2 |  |  |
+| `qccOverdispersionTest` | 1 | 1 |  |  |
+| `qqline` | 1 | 1 |  |  |
+| `qqnorm` | 1 | 1 |  |  |
+| `quantile` | 2 | 3 |  |  |
+| `range` | 1 | 1 |  |  |
+| `rank` | 1 | 1 |  |  |
+| `scale` | 1 | 0 |  |  |
+| `sd` | 1 | 1 |  |  |
+| `shewhartRules` | 1 | 1 |  |  |
+| `skewness` | 1 | 1 |  |  |
+| `split` | 3 | 0 | data-frame-picker, record-input |  |
+| `subset` | 1 | 1 | data-frame-picker |  |
+| `sum` | 1 | 1 |  |  |
+| `table` | 1 | 1 |  |  |
+| `tabulate` | 2 | 2 |  |  |
+| `tapply` | 1 | 0 | record-input |  |
+| `toRows` | 1 | 0 | data-frame-picker |  |
+| `unique` | 1 | 1 |  |  |
+| `variance` | 1 | 1 |  |  |
+| `weightedMean` | 1 | 2 |  |  |
+| `xtabs` | 1 | 0 | data-frame-picker, record-input |  |
+
+## distributions (127)
+
+| 関数 | overload | 列の欄 | アダプター | 状態 |
+|---|---:|---:|---|---|
+| `darcsine` | 1 | 1 |  |  |
+| `dbeta` | 1 | 1 |  |  |
+| `dbinom` | 1 | 1 |  |  |
+| `dcauchy` | 1 | 1 |  |  |
+| `dchisq` | 1 | 1 |  |  |
+| `dexp` | 1 | 1 |  |  |
+| `df` | 1 | 1 |  |  |
+| `dgamma` | 1 | 1 |  |  |
+| `dgeom` | 1 | 0 |  |  |
+| `dhyper` | 1 | 0 |  |  |
+| `dinvgamma` | 1 | 1 |  |  |
+| `distSummary` | 1 | 0 | record-input |  |
+| `dkumar` | 1 | 1 |  |  |
+| `dlaplace` | 1 | 1 |  |  |
+| `dlnorm` | 1 | 1 |  |  |
+| `dlogis` | 1 | 1 |  |  |
+| `dmultinom` | 1 | 2 |  |  |
+| `dnbinom` | 1 | 0 |  |  |
+| `dnorm` | 1 | 1 |  |  |
+| `dpareto` | 1 | 1 |  |  |
+| `dpois` | 1 | 1 |  |  |
+| `dsignrank` | 1 | 0 |  |  |
+| `dt` | 1 | 1 |  |  |
+| `dtriang` | 1 | 1 |  |  |
+| `dunif` | 1 | 1 |  |  |
+| `dweibull` | 1 | 1 |  |  |
+| `dwilcox` | 1 | 0 |  |  |
+| `getRandomSeed` | 1 | 0 |  |  |
+| `mvrnorm` | 1 | 1 | matrix-picker |  |
+| `nextRNGStream` | 1 | 1 |  |  |
+| `nextRNGSubStream` | 1 | 1 |  |  |
+| `parcsine` | 1 | 1 |  |  |
+| `pbeta` | 1 | 1 |  |  |
+| `pbinom` | 1 | 1 |  |  |
+| `pbirthday` | 1 | 0 |  |  |
+| `pbvnorm` | 1 | 0 |  |  |
+| `pcauchy` | 1 | 1 |  |  |
+| `pchisq` | 1 | 1 |  |  |
+| `pexp` | 1 | 1 |  |  |
+| `pf` | 1 | 1 |  |  |
+| `pgamma` | 1 | 1 |  |  |
+| `pgeom` | 1 | 0 |  |  |
+| `phyper` | 1 | 0 |  |  |
+| `pinvgamma` | 1 | 1 |  |  |
+| `pkumar` | 1 | 1 |  |  |
+| `plaplace` | 1 | 1 |  |  |
+| `plnorm` | 1 | 1 |  |  |
+| `plogis` | 1 | 1 |  |  |
+| `pmvnorm` | 1 | 4 |  |  |
+| `pmvt` | 1 | 4 |  |  |
+| `pnbinom` | 1 | 0 |  |  |
+| `pnorm` | 1 | 1 |  |  |
+| `ppareto` | 1 | 1 |  |  |
+| `ppois` | 1 | 1 |  |  |
+| `psignrank` | 1 | 0 |  |  |
+| `psmirnov` | 2 | 4 |  |  |
+| `pt` | 1 | 1 |  |  |
+| `ptriang` | 1 | 1 |  |  |
+| `ptukey` | 1 | 0 |  |  |
+| `punif` | 1 | 1 |  |  |
+| `pweibull` | 1 | 1 |  |  |
+| `pwilcox` | 1 | 0 |  |  |
+| `qarcsine` | 1 | 1 |  |  |
+| `qbeta` | 1 | 1 |  |  |
+| `qbinom` | 1 | 1 |  |  |
+| `qbirthday` | 1 | 0 |  |  |
+| `qcauchy` | 1 | 1 |  |  |
+| `qchisq` | 1 | 1 |  |  |
+| `qexp` | 1 | 1 |  |  |
+| `qf` | 1 | 1 |  |  |
+| `qgamma` | 1 | 1 |  |  |
+| `qgeom` | 1 | 0 |  |  |
+| `qhyper` | 1 | 0 |  |  |
+| `qinvgamma` | 1 | 1 |  |  |
+| `qkumar` | 1 | 1 |  |  |
+| `qlaplace` | 1 | 1 |  |  |
+| `qlnorm` | 1 | 1 |  |  |
+| `qlogis` | 1 | 1 |  |  |
+| `qmvnorm` | 1 | 2 |  |  |
+| `qmvt` | 1 | 2 |  |  |
+| `qnbinom` | 1 | 0 |  |  |
+| `qnorm` | 1 | 1 |  |  |
+| `qpareto` | 1 | 1 |  |  |
+| `qpois` | 1 | 1 |  |  |
+| `qsignrank` | 1 | 0 |  |  |
+| `qsmirnov` | 2 | 4 |  |  |
+| `qt` | 1 | 1 |  |  |
+| `qtriang` | 1 | 1 |  |  |
+| `qtukey` | 1 | 0 |  |  |
+| `qunif` | 1 | 1 |  |  |
+| `qweibull` | 1 | 1 |  |  |
+| `qwilcox` | 1 | 0 |  |  |
+| `r2dtable` | 1 | 2 |  |  |
+| `rarcsine` | 1 | 0 |  |  |
+| `rbeta` | 1 | 0 |  |  |
+| `rbinom` | 1 | 0 |  |  |
+| `rcauchy` | 1 | 0 |  |  |
+| `rchisq` | 1 | 0 |  |  |
+| `rexp` | 1 | 0 |  |  |
+| `rf` | 1 | 0 |  |  |
+| `rgamma` | 1 | 0 |  |  |
+| `rgeom` | 1 | 0 |  |  |
+| `rhyper` | 1 | 0 |  |  |
+| `rinvgamma` | 1 | 0 |  |  |
+| `rkumar` | 1 | 0 |  |  |
+| `rlaplace` | 1 | 0 |  |  |
+| `rlnorm` | 1 | 0 |  |  |
+| `rlogis` | 1 | 0 |  |  |
+| `rmultinom` | 1 | 1 |  |  |
+| `rnbinom` | 1 | 0 |  |  |
+| `RNGkind` | 1 | 0 |  |  |
+| `rnorm` | 1 | 0 |  |  |
+| `rpareto` | 1 | 0 |  |  |
+| `rpois` | 1 | 0 |  |  |
+| `rsignrank` | 1 | 0 |  |  |
+| `rsmirnov` | 1 | 2 |  |  |
+| `rt` | 1 | 0 |  |  |
+| `rtriang` | 1 | 0 |  |  |
+| `runif` | 1 | 0 |  |  |
+| `rweibull` | 1 | 0 |  |  |
+| `rwilcox` | 1 | 0 |  |  |
+| `rWishart` | 1 | 0 | matrix-picker |  |
+| `sample` | 1 | 2 |  |  |
+| `sampleInt` | 1 | 1 |  |  |
+| `setRandomSeed` | 1 | 1 |  |  |
+| `setSeed` | 1 | 0 |  |  |
+| `setWarningHandler` | 1 | 0 |  |  |
+
+## emmeans (12)
+
+| 関数 | overload | 列の欄 | アダプター | 状態 |
+|---|---:|---:|---|---|
+| `contrast` | 1 | 0 | model-result-picker |  |
+| `emmConfint` | 1 | 0 | model-result-picker |  |
+| `emmeans` | 3 | 3 | model-result-picker, record-input | 手本 |
+| `emmprep` | 1 | 0 |  |  |
+| `emmSummary` | 1 | 0 | model-result-picker |  |
+| `emmTest` | 1 | 0 | model-result-picker |  |
+| `emtrends` | 3 | 3 | model-result-picker, record-input |  |
+| `jointTests` | 1 | 1 | model-result-picker, record-input |  |
+| `kenwardRoger` | 1 | 0 | model-result-picker |  |
+| `pairs` | 1 | 0 | model-result-picker |  |
+| `refGrid` | 1 | 1 | model-result-picker, record-input |  |
+| `regrid` | 1 | 0 | model-result-picker |  |
+
+## mixed (23)
+
+| 関数 | overload | 列の欄 | アダプター | 状態 |
+|---|---:|---:|---|---|
+| `bootMerGlmer` | 1 | 0 | model-result-picker |  |
+| `bootMerLmer` | 1 | 0 | model-result-picker |  |
+| `clmm` | 1 | 1 | data-frame-picker, record-input |  |
+| `clmmAnova` | 1 | 1 |  |  |
+| `clmmPredict` | 1 | 0 | model-result-picker, data-frame-picker |  |
+| `clmmSummary` | 1 | 0 | model-result-picker |  |
+| `clmmVcov` | 1 | 0 | model-result-picker |  |
+| `confintGlmer` | 1 | 0 | model-result-picker |  |
+| `confintLmer` | 1 | 0 | model-result-picker |  |
+| `coxme` | 1 | 2 | data-frame-picker, record-input |  |
+| `coxmeAnova` | 1 | 1 |  |  |
+| `coxmePredict` | 1 | 0 | model-result-picker |  |
+| `glmer` | 1 | 2 | data-frame-picker, record-input |  |
+| `glmerAnova` | 2 | 2 | model-result-picker |  |
+| `glmerPredict` | 1 | 0 | model-result-picker, data-frame-picker |  |
+| `glmerSummary` | 1 | 0 | model-result-picker |  |
+| `lmer` | 1 | 0 | data-frame-picker, record-input |  |
+| `lmerAnova` | 2 | 2 | model-result-picker |  |
+| `lmerContest` | 3 | 0 | model-result-picker |  |
+| `lmerPredict` | 1 | 0 | model-result-picker, data-frame-picker |  |
+| `lmerSummary` | 1 | 0 | model-result-picker |  |
+| `simulateGlmer` | 1 | 2 | model-result-picker, data-frame-picker |  |
+| `simulateLmer` | 1 | 2 | model-result-picker, data-frame-picker |  |
+
+## multivariate (30)
+
+| 関数 | overload | 列の欄 | アダプター | 状態 |
+|---|---:|---:|---|---|
+| `asDist` | 1 | 1 |  |  |
+| `ca` | 1 | 0 |  |  |
+| `caCoord` | 1 | 1 | model-result-picker |  |
+| `cancor` | 1 | 2 |  |  |
+| `caSummary` | 1 | 0 | model-result-picker |  |
+| `ckmeans` | 1 | 1 |  |  |
+| `classIntervals` | 1 | 3 |  |  |
+| `cmdscale` | 1 | 0 |  |  |
+| `cov2cor` | 1 | 0 | matrix-picker |  |
+| `covWt` | 1 | 1 | matrix-picker |  |
+| `cutree` | 1 | 0 | model-result-picker |  |
+| `dist` | 1 | 1 |  |  |
+| `hclust` | 1 | 1 | model-result-picker |  |
+| `isoMDS` | 1 | 1 |  |  |
+| `kmeans` | 1 | 0 |  |  |
+| `lda` | 4 | 2 | data-frame-picker |  |
+| `ldaPredict` | 1 | 1 | model-result-picker |  |
+| `mahalanobis` | 1 | 0 | vector-or-matrix-picker, matrix-picker |  |
+| `manova` | 1 | 0 | data-frame-picker |  |
+| `manovaSummary` | 1 | 0 | model-result-picker |  |
+| `mjca` | 1 | 0 |  |  |
+| `naiveBayes` | 2 | 1 | data-frame-picker, record-input |  |
+| `naiveBayesPredict` | 2 | 0 | model-result-picker |  |
+| `princomp` | 1 | 0 | matrix-picker |  |
+| `princompPredict` | 1 | 0 | model-result-picker, vector-or-matrix-picker |  |
+| `princompSummary` | 1 | 0 | model-result-picker |  |
+| `promax` | 1 | 0 | matrix-picker |  |
+| `sammon` | 1 | 1 |  |  |
+| `silhouette` | 1 | 1 | model-result-picker |  |
+| `varimax` | 1 | 0 | matrix-picker |  |
+
+## regression (91)
+
+| 関数 | overload | 列の欄 | アダプター | 状態 |
+|---|---:|---:|---|---|
+| `alias` | 1 | 0 | model-result-picker |  |
+| `betareg` | 1 | 0 | data-frame-picker, record-input |  |
+| `betaregConfint` | 1 | 0 | model-result-picker |  |
+| `betaregPredict` | 1 | 0 | model-result-picker, data-frame-picker |  |
+| `betaregResiduals` | 1 | 0 | model-result-picker |  |
+| `betaregSummary` | 1 | 0 | model-result-picker |  |
+| `btAbilities` | 1 | 0 | model-result-picker |  |
+| `btm` | 1 | 1 | data-frame-picker, record-input |  |
+| `clm` | 1 | 1 | data-frame-picker, record-input |  |
+| `clmAnova` | 1 | 1 | model-result-picker |  |
+| `clmConfint` | 1 | 0 | model-result-picker |  |
+| `clmNominalTest` | 1 | 1 | model-result-picker |  |
+| `clmPredict` | 1 | 0 | model-result-picker, data-frame-picker |  |
+| `clmScaleTest` | 1 | 1 | model-result-picker |  |
+| `clmSummary` | 1 | 0 | model-result-picker |  |
+| `clmVcov` | 1 | 0 | model-result-picker |  |
+| `countsToBinomial` | 1 | 2 |  |  |
+| `cvGlmnet` | 2 | 9 | record-input |  |
+| `dummyCoef` | 1 | 0 | model-result-picker, data-frame-picker, record-input |  |
+| `geeAnova` | 1 | 0 | model-result-picker |  |
+| `geeglm` | 1 | 0 | data-frame-picker, record-input |  |
+| `geePredict` | 1 | 1 | model-result-picker, data-frame-picker |  |
+| `geeQIC` | 1 | 0 | model-result-picker |  |
+| `geeSummary` | 1 | 0 | model-result-picker |  |
+| `geeVcov` | 1 | 0 | model-result-picker |  |
+| `getInitial` | 1 | 0 | data-frame-picker |  |
+| `glmNb` | 2 | 3 | data-frame-picker, record-input, vector-or-matrix-picker |  |
+| `glmNbAnova` | 1 | 1 |  |  |
+| `glmnet` | 3 | 6 |  |  |
+| `glmnetCoef` | 2 | 0 | model-result-picker |  |
+| `glmnetPredict` | 3 | 4 | model-result-picker |  |
+| `line` | 1 | 2 |  |  |
+| `loglin` | 1 | 2 |  |  |
+| `loglm` | 1 | 1 | record-input |  |
+| `loglmAnova` | 1 | 1 |  |  |
+| `loglmResiduals` | 1 | 0 | model-result-picker |  |
+| `mle` | 1 | 0 |  |  |
+| `mleConfint` | 1 | 1 | model-result-picker |  |
+| `mleProfile` | 1 | 1 | model-result-picker |  |
+| `mleSummary` | 1 | 0 | model-result-picker |  |
+| `modelTables` | 1 | 1 | data-frame-picker |  |
+| `multinom` | 1 | 0 | data-frame-picker, record-input |  |
+| `multinomAnova` | 1 | 1 |  |  |
+| `multinomConfint` | 1 | 0 | model-result-picker |  |
+| `multinomPredict` | 1 | 0 | model-result-picker, data-frame-picker |  |
+| `multinomSummary` | 1 | 0 | model-result-picker |  |
+| `multinomVcov` | 1 | 0 | model-result-picker |  |
+| `negativeBinomial` | 1 | 0 |  |  |
+| `nls` | 1 | 0 | data-frame-picker, record-input |  |
+| `nlsAnova` | 1 | 1 |  |  |
+| `nlsConfint` | 1 | 1 | model-result-picker |  |
+| `nlsPredict` | 1 | 0 | model-result-picker, data-frame-picker |  |
+| `nlsSummary` | 1 | 0 | model-result-picker |  |
+| `nlsVcov` | 1 | 0 | model-result-picker |  |
+| `polr` | 1 | 2 | data-frame-picker, record-input |  |
+| `polrAnova` | 1 | 1 |  |  |
+| `polrConfint` | 1 | 0 | model-result-picker |  |
+| `polrPredict` | 1 | 1 | model-result-picker, data-frame-picker |  |
+| `polrSummary` | 1 | 0 | model-result-picker |  |
+| `polrVcov` | 1 | 0 | model-result-picker |  |
+| `proj` | 2 | 0 | model-result-picker |  |
+| `psiBisquare` | 1 | 0 |  |  |
+| `psiHampel` | 1 | 0 |  |  |
+| `psiHuber` | 1 | 0 |  |  |
+| `qvcalc` | 1 | 0 |  |  |
+| `replications` | 1 | 0 | data-frame-picker |  |
+| `rlm` | 1 | 0 | data-frame-picker |  |
+| `rlmSummary` | 1 | 0 | model-result-picker |  |
+| `rlmVcov` | 1 | 0 | model-result-picker |  |
+| `rq` | 1 | 0 | data-frame-picker, record-input |  |
+| `rqAnova` | 5 | 0 | model-result-picker |  |
+| `rqPredict` | 1 | 0 | model-result-picker, data-frame-picker |  |
+| `rqPredictInterval` | 1 | 0 | model-result-picker, data-frame-picker |  |
+| `rqSummary` | 1 | 0 | model-result-picker |  |
+| `seContrast` | 1 | 1 |  |  |
+| `SSasymp` | 1 | 0 |  |  |
+| `SSasympOff` | 1 | 0 |  |  |
+| `SSasympOrig` | 1 | 0 |  |  |
+| `SSbiexp` | 1 | 0 |  |  |
+| `SSfol` | 1 | 0 |  |  |
+| `SSfpl` | 1 | 0 |  |  |
+| `SSgompertz` | 1 | 0 |  |  |
+| `SSlogis` | 1 | 0 |  |  |
+| `SSmicmen` | 1 | 0 |  |  |
+| `SSweibull` | 1 | 0 |  |  |
+| `thetaMd` | 2 | 3 | model-result-picker |  |
+| `thetaMl` | 2 | 3 | model-result-picker |  |
+| `thetaMm` | 2 | 3 | model-result-picker |  |
+| `tobit` | 1 | 0 | data-frame-picker, record-input |  |
+| `tobitSummary` | 1 | 0 | model-result-picker |  |
+| `worstErrors` | 1 | 0 | model-result-picker |  |
+
+## smoothing (26)
+
+| 関数 | overload | 列の欄 | アダプター | 状態 |
+|---|---:|---:|---|---|
+| `anovaLoess` | 1 | 1 |  |  |
+| `backSpline` | 1 | 0 |  |  |
+| `bs` | 1 | 2 |  |  |
+| `interpSpline` | 1 | 2 |  |  |
+| `isoreg` | 1 | 2 |  |  |
+| `ksmooth` | 1 | 3 |  |  |
+| `loess` | 2 | 7 | data-frame-picker |  |
+| `loessSmooth` | 1 | 2 |  |  |
+| `nknotsSmspl` | 1 | 0 |  |  |
+| `ns` | 1 | 2 |  |  |
+| `periodicSpline` | 1 | 2 |  |  |
+| `polySpline` | 1 | 0 |  |  |
+| `ppr` | 2 | 4 | data-frame-picker |  |
+| `pprPredict` | 1 | 1 | model-result-picker |  |
+| `predictBasis` | 1 | 1 | model-result-picker |  |
+| `predictLoess` | 1 | 0 | model-result-picker |  |
+| `predictSmoothSpline` | 1 | 1 | model-result-picker |  |
+| `predictSpline` | 1 | 1 |  |  |
+| `runmed` | 1 | 1 |  |  |
+| `smoothEnds` | 1 | 1 |  |  |
+| `smoothSpline` | 1 | 3 |  |  |
+| `splineDesign` | 1 | 2 |  |  |
+| `splineKnots` | 1 | 0 |  |  |
+| `splineOrder` | 1 | 0 |  |  |
+| `supsmu` | 1 | 3 |  |  |
+| `tukeySmooth` | 1 | 1 |  |  |
+
+## tests (288)
+
+| 関数 | overload | 列の欄 | アダプター | 状態 |
+|---|---:|---:|---|---|
+| `add1` | 1 | 0 | data-frame-picker |  |
+| `adTest` | 1 | 1 |  |  |
+| `anova` | 1 | 1 | model-result-picker |  |
+| `Anova` | 1 | 0 | model-result-picker |  |
+| `ansariTest` | 2 | 2 | record-input, data-frame-picker |  |
+| `aov` | 2 | 1 | data-frame-picker, record-input |  |
+| `aovEz` | 1 | 0 | data-frame-picker |  |
+| `aovSummary` | 3 | 0 | model-result-picker |  |
+| `auc` | 1 | 1 | model-result-picker |  |
+| `bartlettTest` | 2 | 1 | data-frame-picker |  |
+| `baujat` | 1 | 0 | model-result-picker |  |
+| `binomCI` | 1 | 0 |  |  |
+| `binomDiffCI` | 1 | 0 |  |  |
+| `binomDiffEquivalenceTest` | 1 | 0 |  |  |
+| `binomRatioCI` | 1 | 0 |  |  |
+| `binomTest` | 1 | 0 | number-or-count-pair-input |  |
+| `blandAltman` | 1 | 2 |  |  |
+| `blandAltmanRegression` | 1 | 2 |  |  |
+| `blandAltmanRepeated` | 1 | 4 |  |  |
+| `bootTTOST` | 1 | 2 |  |  |
+| `boschlooTest` | 1 | 1 |  |  |
+| `brunnerMunzelTest` | 1 | 2 |  |  |
+| `chisqTest` | 2 | 3 | numeric-vector-or-matrix-input, record-input, factor-vector-input |  |
+| `ciAuc` | 1 | 1 | model-result-picker |  |
+| `ciCoords` | 1 | 2 | model-result-picker |  |
+| `clogit` | 1 | 3 | record-input |  |
+| `cochranQTest` | 1 | 1 | record-input |  |
+| `coefci` | 1 | 0 |  |  |
+| `coeftest` | 1 | 0 |  |  |
+| `cohenES` | 2 | 0 |  |  |
+| `cohensD` | 1 | 2 |  |  |
+| `confint` | 1 | 0 | model-result-picker |  |
+| `confintRma` | 1 | 0 | model-result-picker |  |
+| `confintRmaMv` | 1 | 0 | model-result-picker |  |
+| `coords` | 1 | 1 | model-result-picker |  |
+| `corTest` | 2 | 2 | data-frame-input |  |
+| `covRoc` | 1 | 1 | model-result-picker |  |
+| `coxEquality` | 1 | 0 |  |  |
+| `coxEquivalence` | 1 | 0 |  |  |
+| `coxNis` | 1 | 0 |  |  |
+| `coxph` | 2 | 13 | record-input, data-frame-picker | 手本 |
+| `coxphResiduals` | 1 | 0 | model-result-picker |  |
+| `coxZph` | 1 | 0 | model-result-picker |  |
+| `cronbachAlpha` | 1 | 1 |  |  |
+| `crr` | 1 | 7 |  |  |
+| `cuminc` | 1 | 4 | record-input |  |
+| `cvmTest` | 1 | 1 |  |  |
+| `decompDesign` | 1 | 0 | model-result-picker |  |
+| `diagnosticTests` | 1 | 1 |  |  |
+| `discomb` | 1 | 5 |  |  |
+| `drop1` | 1 | 0 | data-frame-picker |  |
+| `dscfAllPairsTest` | 1 | 2 | record-input |  |
+| `dunnettTest` | 1 | 2 | record-input |  |
+| `dunnTest` | 1 | 2 | record-input |  |
+| `epiSsequb` | 1 | 0 |  |  |
+| `epiSsequc` | 1 | 0 |  |  |
+| `epiSsninfb` | 1 | 0 |  |  |
+| `epiSsninfc` | 1 | 0 |  |  |
+| `epiSssimpleestb` | 1 | 0 |  |  |
+| `epiSssimpleestc` | 1 | 0 |  |  |
+| `epiSssupb` | 1 | 0 |  |  |
+| `epiSssupc` | 1 | 0 |  |  |
+| `epsilonSquared` | 1 | 0 |  |  |
+| `escalc` | 1 | 19 |  |  |
+| `esH` | 1 | 0 |  |  |
+| `esW1` | 1 | 2 |  |  |
+| `esW2` | 1 | 1 |  |  |
+| `etaSquared` | 1 | 0 |  |  |
+| `extractAIC` | 1 | 0 |  |  |
+| `factanal` | 1 | 2 |  |  |
+| `fisherTest` | 1 | 0 | contingency-table-input |  |
+| `flignerTest` | 2 | 1 | data-frame-picker |  |
+| `frdAllPairsConoverTest` | 2 | 4 | record-input |  |
+| `frdAllPairsNemenyiTest` | 2 | 4 |  |  |
+| `frdManyOneNemenyiTest` | 2 | 4 | record-input |  |
+| `free1way` | 1 | 5 | record-input |  |
+| `free1wayConfint` | 1 | 0 | model-result-picker |  |
+| `free1waySummary` | 1 | 0 | model-result-picker |  |
+| `friedmanTest` | 2 | 1 | data-frame-picker |  |
+| `gamesHowellTest` | 1 | 2 | record-input |  |
+| `genqInterval` | 1 | 3 |  |  |
+| `glhtDunnett` | 1 | 2 | record-input |  |
+| `glm` | 2 | 6 | data-frame-picker, vector-or-column, select-or-object, matrix-picker, vector-or-matrix-picker |  |
+| `glmAnova` | 1 | 0 |  |  |
+| `glmConfint` | 1 | 1 | model-result-picker |  |
+| `glmCooksDistance` | 1 | 0 | model-result-picker |  |
+| `glmCovratio` | 1 | 0 | model-result-picker |  |
+| `glmDfbeta` | 1 | 0 | model-result-picker |  |
+| `glmDfbetas` | 1 | 0 | model-result-picker |  |
+| `glmDffits` | 1 | 0 | model-result-picker |  |
+| `glmHatvalues` | 1 | 0 | model-result-picker |  |
+| `glmInfluence` | 1 | 0 | model-result-picker |  |
+| `glmInfluenceMeasures` | 1 | 0 | model-result-picker |  |
+| `glmPredict` | 1 | 1 | model-result-picker |  |
+| `glmResiduals` | 2 | 0 | model-result-picker |  |
+| `glmRstandard` | 1 | 0 | model-result-picker |  |
+| `glmRstudent` | 1 | 0 | model-result-picker |  |
+| `glmSummary` | 1 | 0 | model-result-picker |  |
+| `goodmanKruskalGamma` | 1 | 1 |  |  |
+| `grubbsTest` | 1 | 1 |  |  |
+| `gsdesignBinomial` | 1 | 1 |  |  |
+| `gsdesignNormal` | 1 | 1 |  |  |
+| `gsdesignSurvival` | 1 | 1 |  |  |
+| `gTest` | 1 | 1 |  |  |
+| `hedgesG` | 1 | 2 |  |  |
+| `heterogeneityIntervals` | 1 | 0 |  |  |
+| `icc` | 1 | 1 |  |  |
+| `ICC` | 1 | 1 |  |  |
+| `jonckheereTest` | 1 | 3 |  |  |
+| `kappa2` | 1 | 1 | record-input |  |
+| `kappamFleiss` | 1 | 1 |  |  |
+| `kendallW` | 1 | 1 |  |  |
+| `kruskalTest` | 2 | 1 | data-frame-picker |  |
+| `ksTest` | 2 | 1 | numeric-vector-or-cdf-input, record-input, data-frame-input |  |
+| `kwAllPairsConoverTest` | 1 | 2 | record-input |  |
+| `kwAllPairsDunnTest` | 1 | 2 | record-input |  |
+| `kwAllPairsNemenyiTest` | 1 | 2 | record-input |  |
+| `kwManyOneConoverTest` | 1 | 2 | record-input |  |
+| `kwManyOneDunnTest` | 1 | 2 | record-input |  |
+| `lblTest` | 1 | 3 |  |  |
+| `leveneTest` | 1 | 2 |  |  |
+| `lillieTest` | 1 | 1 |  |  |
+| `lm` | 2 | 1 | data-frame-picker, record-input, vector-or-matrix-picker |  |
+| `lmCooksDistance` | 1 | 0 | model-result-picker |  |
+| `lmCovratio` | 1 | 0 | model-result-picker |  |
+| `lmDfbeta` | 1 | 0 | model-result-picker |  |
+| `lmDfbetas` | 1 | 0 | model-result-picker |  |
+| `lmDffits` | 1 | 0 | model-result-picker |  |
+| `lmHatvalues` | 1 | 0 | model-result-picker |  |
+| `lmInfluence` | 1 | 0 | model-result-picker |  |
+| `lmInfluenceMeasures` | 1 | 0 | model-result-picker |  |
+| `lmRstandard` | 1 | 0 | model-result-picker |  |
+| `lmRstudent` | 1 | 0 | model-result-picker |  |
+| `logTOST` | 1 | 2 |  |  |
+| `mantelhaenTest` | 1 | 1 |  |  |
+| `manyOneUTest` | 1 | 2 | record-input |  |
+| `mauchlyTest` | 1 | 1 | matrix-picker, data-frame-picker |  |
+| `mcnemarSampleSize` | 1 | 0 |  |  |
+| `mcnemarTest` | 1 | 0 | record-input |  |
+| `mcreg` | 1 | 2 |  |  |
+| `metabias` | 1 | 4 | model-result-picker |  |
+| `metabin` | 1 | 5 |  |  |
+| `metacont` | 1 | 7 |  |  |
+| `metacor` | 1 | 2 |  |  |
+| `metacum` | 1 | 0 | model-result-picker |  |
+| `metagen` | 1 | 3 |  |  |
+| `metainc` | 1 | 5 |  |  |
+| `metainf` | 1 | 0 | model-result-picker |  |
+| `metamean` | 1 | 3 |  |  |
+| `metaprop` | 1 | 2 |  |  |
+| `metapropGlmm` | 1 | 3 |  |  |
+| `metarate` | 1 | 2 |  |  |
+| `metareg` | 1 | 1 | model-result-picker |  |
+| `metaSubgroup` | 1 | 1 | model-result-picker |  |
+| `modelMatrix` | 1 | 0 | data-frame-picker, record-input |  |
+| `moodTest` | 2 | 2 | record-input, data-frame-picker |  |
+| `multiclassRoc` | 1 | 1 |  |  |
+| `naResid` | 1 | 1 | model-result-picker |  |
+| `netcomb` | 1 | 0 | model-result-picker |  |
+| `netconnection` | 1 | 3 |  |  |
+| `netleague` | 1 | 0 | model-result-picker |  |
+| `netmeasures` | 1 | 0 | model-result-picker |  |
+| `netmeta` | 1 | 5 |  |  |
+| `netposet` | 1 | 1 |  |  |
+| `netrank` | 1 | 0 | model-result-picker |  |
+| `netsplit` | 1 | 0 | model-result-picker |  |
+| `numDEpi` | 2 | 0 | record-input |  |
+| `oddsRatio` | 1 | 1 |  |  |
+| `omega` | 1 | 1 |  |  |
+| `omegaSquared` | 1 | 0 |  |  |
+| `onewayTest` | 2 | 0 | data-frame-picker |  |
+| `pAdjust` | 1 | 1 |  |  |
+| `pageTest` | 3 | 4 | record-input, data-frame-picker |  |
+| `pairwise` | 1 | 0 |  |  |
+| `pairwisePropTest` | 1 | 2 |  |  |
+| `pairwiseTTest` | 1 | 2 | record-input |  |
+| `pairwiseWilcoxTest` | 1 | 2 | record-input |  |
+| `partialR` | 1 | 1 |  |  |
+| `pearsonTest` | 1 | 1 |  |  |
+| `pgrubbs` | 1 | 0 |  |  |
+| `ph2simon` | 1 | 0 |  |  |
+| `ph2single` | 1 | 0 |  |  |
+| `poissonTest` | 1 | 0 |  |  |
+| `polychor` | 4 | 6 |  |  |
+| `polyserial` | 2 | 4 |  |  |
+| `powerAnovaTest` | 1 | 0 |  |  |
+| `powerCT` | 2 | 0 | record-input |  |
+| `powerEpi` | 2 | 0 | record-input |  |
+| `powerEpiInt` | 1 | 0 |  |  |
+| `powerFree1wayTest` | 1 | 0 |  |  |
+| `powerPaired2x2` | 1 | 0 |  |  |
+| `powerPropTest` | 1 | 0 |  |  |
+| `powerRocTest` | 4 | 4 | model-result-picker |  |
+| `powerStratify` | 1 | 3 |  |  |
+| `powerTTest` | 1 | 0 |  |  |
+| `predict` | 1 | 0 | model-result-picker |  |
+| `predictCrr` | 1 | 2 | model-result-picker |  |
+| `predictRma` | 1 | 0 | model-result-picker |  |
+| `predictRmaMv` | 1 | 2 | model-result-picker |  |
+| `profileRmaMv` | 1 | 0 | model-result-picker |  |
+| `propTest` | 1 | 0 |  |  |
+| `propTrendTest` | 2 | 6 |  |  |
+| `pWeightedChisq` | 1 | 1 |  |  |
+| `pwr2p2nTest` | 1 | 0 |  |  |
+| `pwr2pTest` | 1 | 0 |  |  |
+| `pwrAnovaTest` | 1 | 0 |  |  |
+| `pwrChisqTest` | 1 | 0 |  |  |
+| `pwrF2Test` | 1 | 0 |  |  |
+| `pwrNormTest` | 1 | 0 |  |  |
+| `pwrPTest` | 1 | 0 |  |  |
+| `pwrRTest` | 1 | 0 |  |  |
+| `pwrT2nTest` | 1 | 0 |  |  |
+| `pwrTTest` | 1 | 0 |  |  |
+| `qgrubbs` | 1 | 0 |  |  |
+| `quadeTest` | 2 | 1 | data-frame-picker |  |
+| `ranktest` | 1 | 2 |  |  |
+| `regtest` | 1 | 1 |  |  |
+| `rfree1way` | 1 | 0 |  |  |
+| `rma` | 1 | 1 | data-frame-picker |  |
+| `rmaGlmm` | 1 | 15 | data-frame-picker |  |
+| `rmaMh` | 1 | 11 |  |  |
+| `rmaMv` | 1 | 8 | data-frame-picker, record-input |  |
+| `rmaPeto` | 1 | 7 |  |  |
+| `rmst2` | 1 | 4 | record-input |  |
+| `robustRma` | 1 | 1 |  |  |
+| `roc` | 3 | 4 | data-frame-picker |  |
+| `rocTest` | 2 | 6 | model-result-picker |  |
+| `scheffePostHoc` | 1 | 3 |  |  |
+| `scheffeTest` | 1 | 2 | record-input |  |
+| `selectionDesign` | 1 | 0 |  |  |
+| `seSpPPVNPV` | 1 | 5 |  |  |
+| `sfTest` | 1 | 1 |  |  |
+| `shapiroTest` | 1 | 1 |  |  |
+| `shirleyWilliamsTest` | 1 | 2 | record-input |  |
+| `smoothRoc` | 1 | 0 | model-result-picker |  |
+| `ssizeCT` | 2 | 0 | record-input |  |
+| `ssizeEpi` | 2 | 0 | record-input |  |
+| `ssizeEpiInt` | 1 | 0 |  |  |
+| `ssizePaired2x2` | 1 | 0 |  |  |
+| `ssizeStratify` | 1 | 3 |  |  |
+| `step` | 1 | 0 | data-frame-picker |  |
+| `stepAIC` | 1 | 0 | data-frame-picker |  |
+| `stuartMaxwellTest` | 1 | 1 |  |  |
+| `survdiff` | 1 | 3 | record-input |  |
+| `survfit` | 3 | 9 | record-input, data-frame-picker, model-result-picker |  |
+| `survfitCoxph` | 2 | 10 | record-input, model-result-picker |  |
+| `survivalROC` | 1 | 4 | record-input |  |
+| `survreg` | 2 | 10 | record-input, data-frame-picker |  |
+| `survregPredict` | 1 | 3 | model-result-picker, data-frame-picker |  |
+| `survregResiduals` | 1 | 0 | model-result-picker |  |
+| `survSplit` | 1 | 1 | data-frame-picker, record-input |  |
+| `svyglm` | 1 | 2 | vector-or-matrix-picker, record-input |  |
+| `tamhaneT2Test` | 1 | 1 | record-input |  |
+| `timepoints` | 1 | 1 | model-result-picker |  |
+| `timeROC` | 1 | 5 |  |  |
+| `timeROCAucCurve` | 1 | 0 |  |  |
+| `timeROCAucDiff` | 1 | 0 |  |  |
+| `timeROCCompare` | 1 | 0 |  |  |
+| `timeROCConfint` | 1 | 0 |  |  |
+| `tmerge` | 1 | 0 | data-frame-picker, record-input |  |
+| `tmergeCounts` | 1 | 0 | data-frame-picker |  |
+| `tost` | 1 | 2 |  |  |
+| `trimfill` | 1 | 0 | model-result-picker |  |
+| `tsumTOST` | 1 | 0 |  |  |
+| `tTest` | 2 | 1 | record-input, data-frame-picker | 手本 |
+| `tTOST` | 1 | 2 |  |  |
+| `TukeyHSD` | 1 | 0 | record-input |  |
+| `tukeyTest` | 1 | 2 | record-input |  |
+| `twoSampleMeanEquality` | 1 | 0 |  |  |
+| `twoSampleMeanEquivalence` | 1 | 0 |  |  |
+| `twoSampleMeanNis` | 1 | 0 |  |  |
+| `twoSampleProportionEquality` | 1 | 0 |  |  |
+| `twoSampleProportionEquivalence` | 1 | 0 |  |  |
+| `twoSampleProportionNis` | 1 | 0 |  |  |
+| `twoSampleSurvivalEquality` | 1 | 0 |  |  |
+| `twoSampleSurvivalEquivalence` | 1 | 0 |  |  |
+| `twoSampleSurvivalNis` | 1 | 0 |  |  |
+| `varRoc` | 1 | 1 | model-result-picker |  |
+| `varTest` | 2 | 2 | record-input, data-frame-picker |  |
+| `vcalc` | 1 | 12 |  |  |
+| `vcovCL` | 1 | 0 |  |  |
+| `vcovHC` | 1 | 0 |  |  |
+| `wilcoxTest` | 2 | 1 | numeric-vector-or-options-input, record-input, data-frame-input |  |
+| `wilcoxTOST` | 1 | 2 |  |  |
+| `williamsTest` | 1 | 2 | record-input |  |
+| `wpCorrelation` | 1 | 0 |  |  |
+| `wpRmanova` | 1 | 0 |  |  |
+| `zTest` | 1 | 1 |  |  |
+
+## timeseries (101)
+
+| 関数 | overload | 列の欄 | アダプター | 状態 |
+|---|---:|---:|---|---|
+| `accuracy` | 1 | 2 |  |  |
+| `acf` | 1 | 0 |  |  |
+| `acf2Ar` | 1 | 1 |  |  |
+| `adfTest` | 1 | 1 |  |  |
+| `ar` | 1 | 1 |  |  |
+| `arima` | 1 | 5 |  |  |
+| `arima0` | 1 | 1 |  |  |
+| `arimaorder` | 1 | 0 | model-result-picker |  |
+| `arimaSim` | 1 | 2 |  |  |
+| `armaAcf` | 1 | 2 |  |  |
+| `armaToMa` | 1 | 2 |  |  |
+| `autoArima` | 1 | 3 |  |  |
+| `bandwidthKernel` | 1 | 0 |  |  |
+| `bizdays` | 1 | 0 |  |  |
+| `boxCox` | 1 | 1 |  |  |
+| `boxCoxLambda` | 1 | 1 |  |  |
+| `boxTest` | 1 | 1 |  |  |
+| `ccf` | 1 | 0 |  |  |
+| `checkresiduals` | 1 | 1 |  |  |
+| `convolve` | 1 | 2 |  |  |
+| `cpgram` | 1 | 1 |  |  |
+| `croston` | 1 | 1 |  |  |
+| `cvLm` | 1 | 2 |  |  |
+| `decompose` | 1 | 2 |  |  |
+| `dfKernel` | 1 | 0 |  |  |
+| `diffinv` | 1 | 2 |  |  |
+| `dmTest` | 1 | 2 |  |  |
+| `easter` | 1 | 0 |  |  |
+| `easterSunday` | 1 | 0 |  |  |
+| `ets` | 1 | 1 |  |  |
+| `fft` | 1 | 0 |  |  |
+| `findfrequency` | 1 | 1 |  |  |
+| `forecast` | 1 | 1 |  |  |
+| `forecastArima` | 1 | 3 |  |  |
+| `forecastEts` | 1 | 1 | model-result-picker |  |
+| `forecastFromArima` | 1 | 2 | model-result-picker |  |
+| `forecastStlm` | 1 | 1 | model-result-picker |  |
+| `fourier` | 1 | 0 |  |  |
+| `holt` | 1 | 2 |  |  |
+| `holtWinters` | 1 | 2 |  |  |
+| `hw` | 1 | 2 |  |  |
+| `invBoxCox` | 1 | 1 |  |  |
+| `jarqueBeraTest` | 1 | 1 |  |  |
+| `kalmanForecast` | 1 | 0 |  |  |
+| `kalmanLike` | 1 | 1 |  |  |
+| `kalmanRun` | 1 | 1 |  |  |
+| `kalmanSmooth` | 1 | 1 |  |  |
+| `kernapply` | 3 | 3 |  |  |
+| `kernel` | 1 | 0 |  |  |
+| `kernelCoefficients` | 1 | 0 |  |  |
+| `kernelValue` | 1 | 0 |  |  |
+| `kpssPValue` | 1 | 0 |  |  |
+| `kpssStatistic` | 1 | 1 |  |  |
+| `kpssTest` | 1 | 1 |  |  |
+| `ma` | 1 | 1 |  |  |
+| `makeArima` | 1 | 3 |  |  |
+| `meanf` | 1 | 2 |  |  |
+| `minRootModulus` | 1 | 1 |  |  |
+| `monthdays` | 1 | 0 |  |  |
+| `mstl` | 1 | 1 |  |  |
+| `mvfft` | 1 | 1 |  |  |
+| `naInterp` | 1 | 1 |  |  |
+| `naive` | 1 | 2 |  |  |
+| `ndiffs` | 1 | 1 |  |  |
+| `nextn` | 1 | 1 |  |  |
+| `nsdiffs` | 1 | 1 |  |  |
+| `ocsbCritical` | 1 | 0 |  |  |
+| `ocsbTest` | 1 | 1 |  |  |
+| `pacf` | 1 | 0 |  |  |
+| `poTest` | 1 | 1 |  |  |
+| `ppTest` | 1 | 1 |  |  |
+| `predictAr` | 1 | 0 | model-result-picker |  |
+| `predictArima` | 1 | 1 | model-result-picker |  |
+| `predictHoltWinters` | 1 | 0 | model-result-picker |  |
+| `remainder` | 1 | 0 | model-result-picker |  |
+| `runsTest` | 1 | 1 |  |  |
+| `rwf` | 1 | 2 |  |  |
+| `seasadj` | 1 | 0 | model-result-picker |  |
+| `seasonalComponent` | 1 | 0 | model-result-picker |  |
+| `seasonaldummy` | 1 | 0 |  |  |
+| `ses` | 1 | 2 |  |  |
+| `snaive` | 1 | 2 |  |  |
+| `specAr` | 1 | 0 |  |  |
+| `specPgram` | 1 | 1 |  |  |
+| `specTaper` | 1 | 1 |  |  |
+| `spectrum` | 1 | 1 |  |  |
+| `stl` | 1 | 1 |  |  |
+| `stlf` | 1 | 2 |  |  |
+| `stlm` | 1 | 1 |  |  |
+| `structTS` | 1 | 3 |  |  |
+| `terasvirtaTest` | 1 | 1 |  |  |
+| `thetaf` | 1 | 2 |  |  |
+| `trendcycle` | 1 | 0 | model-result-picker |  |
+| `tsclean` | 1 | 1 |  |  |
+| `tsCV` | 1 | 1 |  |  |
+| `tsdiag` | 1 | 0 |  |  |
+| `tsFilter` | 1 | 3 |  |  |
+| `tslm` | 1 | 1 |  |  |
+| `tsoutliers` | 1 | 1 |  |  |
+| `tsSmooth` | 1 | 0 | model-result-picker |  |
+| `whiteTest` | 1 | 1 |  |  |

@@ -1,5 +1,5 @@
 import { loadRStatsPlot } from '../../services/rstats.js';
-import { codeEvents, storedEventValue } from '../../services/event-coding.js';
+import { eventLevels, storedEventValue } from '../../services/event-coding.js';
 
 export async function run({ api, executionDataset, executionOptions, getOption, locale, t }) {
   let result;
@@ -33,11 +33,12 @@ export async function run({ api, executionDataset, executionOptions, getOption, 
   if (valid.length < 2) throw new Error(t('chartNeedsTwoObservations'));
   if (weight && valid.some((row) => Number(row[weight.name]) < 0)) throw new Error(t('survivalWeightsInvalid'));
   const times = valid.map((row) => Number(row[time.name]));
-  // Status: the chosen event value is 1 and the other value 0, judged on the rows analysed
-  // (services/event-coding.js); the data are not rewritten.
-  let events;
+  // Status: passed as observed, with levels [other value, chosen event value] judged on the rows
+  // analysed (services/event-coding.js); the data are not rewritten.
+  const events = valid.map((row) => row[status.name]);
+  let statusLevels;
   try {
-    events = codeEvents(valid.map((row) => row[status.name]), storedEventValue(executionOptions, 'survivalEventValue'));
+    statusLevels = eventLevels(events, storedEventValue(executionOptions, 'survivalEventValue'));
   } catch (error) {
     throw new Error(error.code ? t(error.code) : error.message);
   }
@@ -66,10 +67,11 @@ export async function run({ api, executionDataset, executionOptions, getOption, 
     confType: getOption('survivalConfType'),
     confInt,
     scale,
+    levels: { status: statusLevels },
   };
   const fit = api.tests.survfit(times, events, options);
   const comparison = groups && !comparisonUnsupported && new Set(groups).size >= 2
-    ? api.tests.survdiff(times, events, groups, { rho })
+    ? api.tests.survdiff(times, events, groups, { rho, levels: { status: statusLevels } })
     : null;
   const comparisonUnavailable = Boolean(grouping && !comparison);
   const comparisonUnavailableReason = comparisonUnsupported

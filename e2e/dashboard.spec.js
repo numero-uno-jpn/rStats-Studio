@@ -1250,7 +1250,7 @@ test('competing risks displays cumulative incidence and Gray tests', async ({ pa
   await page.locator('#cuminc-group-variable').selectOption('group');
   await page.locator('#cuminc-times').fill('0, 1');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Cumulative incidence by cause and group', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Gray tests:', { timeout: 15000 });
   await expect(page.locator('.survival-plot-host svg[role="img"]').first()).toBeVisible();
   await expect(page.locator('.cuminc-result-details')).toContainText('Gray tests');
   await expect(page.locator('.cuminc-result-details')).toContainText('Cumulative incidence at requested times');
@@ -1258,7 +1258,7 @@ test('competing risks displays cumulative incidence and Gray tests', async ({ pa
   await setUiLocale(page, 'ja');
   await expect(page.locator('.survival-plot')).toContainText('累積発生率曲線');
   await expect(page.locator('.cuminc-result-details')).toContainText('Gray検定');
-  await expect(page.locator('.rstats-formatted-output')).toContainText('累積発生率');
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Gray 検定');
 });
 
 test('survival and Cox options survive Notebook persistence and reload', async ({ page }) => {
@@ -1535,7 +1535,7 @@ test('generalized linear model builds a formula and renders coefficients and res
   await selectAnalysis(page, 'glm');
   await expect(page.locator('#glm-formula')).toHaveValue('v4 ~ v3');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Generalized linear model', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Family:', { timeout: 15000 });
   const results = page.locator('.glm-results');
   await expect(results).toBeVisible();
   await expect(results.locator('.glm-table').first().locator('tbody tr')).toHaveCount(2);
@@ -1578,7 +1578,7 @@ test('GLM advanced options pass through to rStats.js and execute a weighted offs
   await page.locator('#glm-epsilon').fill('0.000001');
   await page.locator('#glm-maxit').fill('80');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Generalized linear model', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Family:', { timeout: 15000 });
   await expect(page.locator('.glm-results')).toBeVisible();
   await expect(page.locator('.glm-table').first().locator('thead th')).toHaveCount(7);
   expect(await page.locator('.glm-anova-table tbody tr').count()).toBeGreaterThan(1);
@@ -1595,7 +1595,7 @@ test('GLM exposes quasi and negative-binomial families with engine-defined optio
   await page.locator('#glm-family').selectOption('quasi');
   await page.locator('#glm-quasi-variance').selectOption('mu^2');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Generalized linear model', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Family:', { timeout: 15000 });
   await page.locator('#glm-family').selectOption('negative.binomial');
   await page.locator('#glm-link').selectOption('log');
   await expect(page.locator('#glm-link')).toHaveValue('log');
@@ -1691,7 +1691,7 @@ test('subgroup meta-analysis pools categorical study groups and reports between-
   await expect(page.locator('#meta-subgroup-se-variable')).toHaveValue('se');
   await expect(page.locator('#meta-subgroup-variable')).toHaveValue('subgroup');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Q.b.random', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Between groups (random effects)', { timeout: 15000 });
   const results = page.locator('.meta-subgroup-results');
   await expect(results).toBeVisible();
   await expect(results.locator('.meta-subgroup-table tbody tr')).toHaveCount(3);
@@ -1737,7 +1737,7 @@ test('meta-analysis influence diagnostics show leave-one-out estimates and Bauja
   await expect(page.locator('#meta-influence-se-variable')).toHaveValue('se');
   await expect(page.locator('#meta-influence-study-variable')).toHaveValue('study');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Meta-analysis influence diagnostics', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Omitting Study A', { timeout: 15000 });
   const results = page.locator('.meta-influence-results');
   await expect(results).toBeVisible();
   await expect(results.locator('.meta-influence-loo-table tbody tr')).toHaveCount(8);
@@ -1760,7 +1760,7 @@ test('cumulative meta-analysis respects selected study order and displays cumula
   await expect(page.locator('#meta-cumulative-study-variable')).toHaveValue('study');
   await page.locator('#meta-cumulative-order-variable').selectOption('study');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('Cumulative meta-analysis', { timeout: 15000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Adding Study', { timeout: 15000 });
   const results = page.locator('.meta-cumulative-results');
   await expect(results).toBeVisible();
   await expect(results.locator('.meta-cumulative-table tbody tr')).toHaveCount(8);
@@ -1785,7 +1785,7 @@ test('ARIMA workflow fits a seasonal model and renders forecast intervals', asyn
   await expect.poll(async () => (await page.locator('.rstats-formatted-output').count()) + (await page.locator('.error-banner').count()), { timeout: 20000 }).toBeGreaterThan(0);
   const runError = page.locator('.error-banner');
   if (await runError.count()) throw new Error('ARIMA analysis failed: ' + (await runError.textContent()));
-  await expect(page.locator('.rstats-formatted-output')).toContainText('ARIMA forecasting');
+  await expect(page.locator('.rstats-formatted-output')).toContainText('log likelihood');
   const results = page.locator('.arima-results');
   await expect(results).toBeVisible();
   await expect(results.locator('.arima-forecast-table tbody tr')).toHaveCount(12);
@@ -1811,7 +1811,7 @@ test('ARIMA workflow fits a seasonal model and renders forecast intervals', asyn
   await page.locator('#arima-max-seasonal-p').fill('1');
   await page.locator('#arima-max-seasonal-q').fill('1');
   await page.getByRole('button', { name: /Run analysis/ }).click();
-  await expect(page.locator('.rstats-formatted-output')).toContainText('ARIMA forecasting', { timeout: 20000 });
+  await expect(page.locator('.rstats-formatted-output')).toContainText('log likelihood', { timeout: 20000 });
   await expect(results.locator('.arima-search-trace')).toBeVisible();
   await expect.poll(async () => results.locator('.arima-trace-table tbody tr').count()).toBeGreaterThan(0);
   await setUiLocale(page, 'ja');

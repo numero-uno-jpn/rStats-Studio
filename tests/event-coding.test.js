@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { codeEvents, distinctValues, storedEventValue, suggestEventValue, toEventIndicator } from '../src/services/event-coding.js';
+import { distinctValues, eventLevels, storedEventValue, suggestEventValue } from '../src/services/event-coding.js';
 
 test('distinct values keep first-appearance order and skip missing values', () => {
   const rows = [{ s: 'alive' }, { s: '' }, { s: 'dead' }, { s: null }, { s: 'alive' }, { s: NaN }];
@@ -16,19 +16,17 @@ test('only recognised values are suggested as the event; never the first value b
   assert.equal(suggestEventValue([2, 3]), null);
 });
 
-test('event indicator: chosen value is 1, the other value 0, missing stays missing', () => {
-  assert.equal(toEventIndicator('dead', 'dead'), 1);
-  assert.equal(toEventIndicator('alive', 'dead'), 0);
-  assert.equal(toEventIndicator(1, '1'), 1);
-  assert.equal(toEventIndicator('', 'dead'), null);
-  assert.deepEqual(codeEvents(['dead', 'alive', null, 'dead'], 'dead'), [1, 0, null, 1]);
-  assert.deepEqual(codeEvents([2, 1, 1], '2'), [1, 0, 0]);
+test('event levels: the other value first, the chosen value last, as observed in the data', () => {
+  assert.deepEqual(eventLevels(['dead', 'alive', null, 'dead'], 'dead'), ['alive', 'dead']);
+  assert.deepEqual(eventLevels([2, 1, 1], '2'), [1, 2]);
+  assert.deepEqual(eventLevels([1, 1], '1')[1], 1, 'only events observed: a stand-in value takes the other place');
+  assert.notEqual(eventLevels([1, 1], '1')[0], 1);
 });
 
-test('codeEvents rejects a missing choice, an unobserved value and more than two values', () => {
-  assert.throws(() => codeEvents([0, 1], ''), { code: 'eventValueRequired' });
-  assert.throws(() => codeEvents([0, 1], 'dead'), { code: 'eventValueNotObserved' });
-  assert.throws(() => codeEvents([0, 1, 2], '1'), { code: 'statusTooManyValues' });
+test('eventLevels rejects a missing choice, an unobserved value and more than two values', () => {
+  assert.throws(() => eventLevels([0, 1], ''), { code: 'eventValueRequired' });
+  assert.throws(() => eventLevels([0, 1], 'dead'), { code: 'eventValueNotObserved' });
+  assert.throws(() => eventLevels([0, 1, 2], '1'), { code: 'statusTooManyValues' });
 });
 
 test('records saved before the option existed keep 1 = event', () => {

@@ -10,6 +10,7 @@ import { format as cumincFormat } from './cuminc/format.js';
 import { run as decompositionRun } from './decomposition/run.js';
 import { run as descriptivesRun } from './descriptives/run.js';
 import { run as etsRun } from './ets/run.js';
+import { format as etsFormat } from './ets/format.js';
 import { run as forecastComparisonRun } from './forecast-comparison/run.js';
 import { run as frequenciesRun } from './frequencies/run.js';
 import { run as glmRun } from './glm/run.js';
@@ -55,7 +56,7 @@ export const analysisRegistry = {
   'cuminc': { run: cumincRun, format: cumincFormat },
   'decomposition': { run: decompositionRun },
   'descriptives': { run: descriptivesRun },
-  'ets': { run: etsRun },
+  'ets': { run: etsRun, format: etsFormat },
   'forecast-comparison': { run: forecastComparisonRun },
   'frequencies': { run: frequenciesRun },
   'glm': { run: glmRun, format: glmFormat },

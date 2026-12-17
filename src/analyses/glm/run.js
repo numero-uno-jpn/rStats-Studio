@@ -1,6 +1,5 @@
 import { orderedLevels } from '../../services/data-definitions.js';
 import { buildCalibrationPlotData } from '../shared.js';
-import { formatGlmSummary } from './format.js';
 import { toAnalysisData } from '../../services/analysisData.js';
 import { variableChecks } from '../require-variables.js';
 
@@ -90,6 +89,6 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     } catch (error) { anovaError = error.message || String(error); }
   }
   const calibration = buildCalibrationPlotData(fit.fittedValues, fit.y, rs);
-  result = { kind: 'glm', values: summary, fit, confint, confintError, anova, anovaError, calibrationData: calibration.points, calibrationSmooth: calibration.smooth, formatted: formatGlmSummary(fit, summary, locale.value) };
+  result = { kind: 'glm', values: summary, fit, confint, confintError, anova, anovaError, calibrationData: calibration.points, calibrationSmooth: calibration.smooth };
   return result;
 }

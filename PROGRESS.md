@@ -3131,3 +3131,18 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 ### 次
 - push (ユーザーの確認後)
+
+## 2026-12-17 — rStats.js 1.46.0 と rstats-ui 0.2.0 への作り直し: 段階 A1〜A3 (計画: `docs/rstats-ui/PLAN.ja.md`)
+
+- A1・A2 (`2468b0e`): ブランチ `work/rstats-ui` を work から切った (CLAUDE.md に例外を記載)。`@numero-uno-jpn/rstats` 1.46.0、`@numero-uno-jpn/rstats-ui` 0.2.0 (版は固定)。CDN から読む版も 1.46.0。単体 408/408、E2E 全件 150 件中 149 件通過 (失敗 1 件はサブグループのメタ分析の期待文。format() が内部の名前 `Q.b.random` をやめたため、期待を新しい見出しに直した)
+- A3: 1.46.0 の取り込み
+  - 生存時間・Cox: イベントの値を 1/0 に直して渡すのをやめ、列をそのまま `levels: { status: [他方の値, イベントの値] }` で渡す (`services/event-coding.js` の `codeEvents` → `eventLevels`)。観測された値がイベントだけのときは、他方に使われない代わりの値を置く (`levels` は 2 値が必須。format() にラベルは出ない)
+  - ANOVA (Tukey・Games-Howell) と Kruskal-Wallis (Dunn・Conover・Nemenyi) の多重比較に、群の順 (列のカテゴリの順) を `levels: { g }` で渡す
+  - Studio 独自の結果の整形 6 つをすべて format() に戻した (ユーザーの指示「いったん全部戻すが、フィードバックする文章を用意する」)。GLM は当てはめと要約、競合リスクは当てはめと指定時点の推定値、ARIMA・ETS は当てはめと予測、影響分析・累積は metainf・metacum (研究名は `studlab` で渡す)。ETS の独自の整形は以前から上書きされて使われていなかった。メタ分析の「指数変換」は他のメタ分析と同じく図と表だけに効く
+  - rStats.js へのフィードバック: `docs/rstats-ui/FEEDBACK_FORMAT_1.46.0.ja.md` (glmSummary に逸脱度・AIC がない、timepoints が生の行列、metacum の 1 行目の NaN、stats の arima を forecastFromArima に渡すと NaN、sm なしの指数変換)
+  - 気づいた点 (Studio 側、未対応): GLM・Cox の format() の式の行に Studio の内部の列名 (`v4 ~ v3`) が出る。式を列の本当の名前で組み立てる形にするかは、生成フォーム (A4) で式を扱うときに合わせて決める
+  - テスト: 単体 408/408。関係する E2E (生存時間・Cox・GLM・競合リスク・ARIMA・ETS・メタ分析・群の比較など) 期待文 8 か所を新しい format() に合わせ、すべて通過
+- `docs/rstats-ui/FUNCTIONS.md`: rstats-ui の `uiRole: "analysis"` の 783 関数の一覧 (分野ごと、overload の数、列の欄の数、アダプターが要る widget、状態)
+
+### 次
+- A4: 生成フォームの仕組み (`src/generated/`)、A5 カタログ、A6 バインディングの形、A7 サンプル 3 つ (tTest・coxph・emmeans)

@@ -1,4 +1,3 @@
-import { formatMetaInfluenceSummary } from './format.js';
 import { loadRStatsPlot } from '../../services/rstats.js';
 import { rowHasNumber } from '../shared.js';
 import { variableChecks } from '../require-variables.js';
@@ -15,7 +14,8 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
   if (paired.some((item) => item.se <= 0)) throw new Error(t('metaRegressionPositiveSe'));
   const yi = paired.map((item) => item.effect);
   const seValues = paired.map((item) => item.se);
-  const metaOptions = { methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod') };
+  const studyLabels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== '' ? String(item.row[study.name]) : 'Study ' + (i + 1));
+  const metaOptions = { methodTau: getOption('metaTauMethod'), methodTauCi: getOption('metaTauCiMethod'), methodRandomCi: getOption('metaRandomCiMethod'), studlab: studyLabels };
   const overall = api.tests.metagen(yi, seValues, metaOptions);
   const influence = api.tests.metainf(overall, { pooled: getOption('metaInfluencePooled') });
   const plotApi = await loadRStatsPlot();
@@ -26,8 +26,6 @@ export async function run({ api, executionDataset, executionLocale, getOption, l
     x: baujatPlotData.layers.studies.map((point) => point.x),
     y: baujatPlotData.layers.studies.map((point) => point.y),
   };
-  const studyLabels = paired.map((item, i) => study && item.row[study.name] !== null && item.row[study.name] !== '' ? String(item.row[study.name]) : 'Study ' + (i + 1));
-  result = { kind: 'meta-influence', values: overall, influence, baujat, baujatPlotData, studyLabels, pooled: getOption('metaInfluencePooled'), exponentiate: getOption('metaInfluenceExponentiate'),
-    formatted: formatMetaInfluenceSummary(overall, influence, baujat, studyLabels, locale.value, getOption('metaInfluencePooled'), getOption('metaInfluenceExponentiate')) };
+  result = { kind: 'meta-influence', values: overall, influence, baujat, baujatPlotData, studyLabels, pooled: getOption('metaInfluencePooled'), exponentiate: getOption('metaInfluenceExponentiate') };
   return result;
 }

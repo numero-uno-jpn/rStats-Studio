@@ -119,13 +119,15 @@ export function runAnovaAnalysis({
     ...summarize(groupedValues.get(label), descriptive),
   }));
   const valuesResult = tests.onewayTest(cleanValues, cleanGroups, { varEqual: Boolean(varEqual) });
+  // The group order (the column's category order) sets the direction of the pairs (rStats.js `levels`).
+  const groupLevels = { levels: { g: labels } };
   let postHocResult = null;
   if (postHoc === 'games-howell') {
     if (typeof tests.gamesHowellTest !== 'function') throw new TypeError(translate('anovaApiUnavailable'));
-    postHocResult = tests.gamesHowellTest(cleanValues, cleanGroups);
+    postHocResult = tests.gamesHowellTest(cleanValues, cleanGroups, groupLevels);
   } else if (postHoc === 'tukey') {
     if (typeof tests.tukeyTest !== 'function') throw new TypeError(translate('anovaApiUnavailable'));
-    postHocResult = tests.tukeyTest(cleanValues, cleanGroups);
+    postHocResult = tests.tukeyTest(cleanValues, cleanGroups, groupLevels);
   }
 
   return {

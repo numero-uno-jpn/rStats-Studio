@@ -128,17 +128,19 @@ export function runNonparametricAnalysis({
 
   if (!['none', 'dunn', 'conover', 'nemenyi'].includes(postHoc)) throw new RangeError('Choose Dunn, Conover, Nemenyi, or no post-hoc test.');
   const valuesResult = api.kruskalTest(cleanValues, cleanGroups);
+  // The group order (the column's category order) sets the direction of the pairs (rStats.js `levels`).
+  const groupLevels = { g: levels };
   let postHocResult = null;
   if (postHoc === 'dunn') {
     if (typeof api.kwAllPairsDunnTest !== 'function') throw new TypeError('The Dunn post-hoc API is not available.');
-    postHocResult = api.kwAllPairsDunnTest(cleanValues, cleanGroups, { pAdjustMethod: pAdjustMethod === 'auto' ? 'holm' : pAdjustMethod });
+    postHocResult = api.kwAllPairsDunnTest(cleanValues, cleanGroups, { pAdjustMethod: pAdjustMethod === 'auto' ? 'holm' : pAdjustMethod, levels: groupLevels });
   } else if (postHoc === 'conover') {
     if (typeof api.kwAllPairsConoverTest !== 'function') throw new TypeError('The Conover post-hoc API is not available.');
     if (cleanValues.length <= levels.length) throw new RangeError('Conover comparisons require positive within-group degrees of freedom; add observations or choose Dunn/Nemenyi.');
-    postHocResult = api.kwAllPairsConoverTest(cleanValues, cleanGroups, { pAdjustMethod: pAdjustMethod === 'auto' ? 'single-step' : pAdjustMethod });
+    postHocResult = api.kwAllPairsConoverTest(cleanValues, cleanGroups, { pAdjustMethod: pAdjustMethod === 'auto' ? 'single-step' : pAdjustMethod, levels: groupLevels });
   } else if (postHoc === 'nemenyi') {
     if (typeof api.kwAllPairsNemenyiTest !== 'function') throw new TypeError('The Nemenyi post-hoc API is not available.');
-    postHocResult = api.kwAllPairsNemenyiTest(cleanValues, cleanGroups, { dist: nemenyiDist });
+    postHocResult = api.kwAllPairsNemenyiTest(cleanValues, cleanGroups, { dist: nemenyiDist, levels: groupLevels });
   }
 
   return {

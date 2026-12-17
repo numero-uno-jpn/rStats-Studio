@@ -1,6 +1,6 @@
 import { loadRStatsPlot } from '../../services/rstats.js';
 import { toAnalysisData } from '../../services/analysisData.js';
-import { codeEvents, storedEventValue } from '../../services/event-coding.js';
+import { eventLevels, storedEventValue } from '../../services/event-coding.js';
 
 export async function run({ api, executionDataset, executionOptions, getOption, locale, t }) {
   let result;
@@ -10,13 +10,14 @@ export async function run({ api, executionDataset, executionOptions, getOption, 
   const analysisFrame = toAnalysisData(executionDataset);
   const formulaData = Object.fromEntries(executionDataset.variables.map((variable, index) => ['v' + (index + 1), analysisFrame.data[analysisFrame.keyFor(variable.id)]]));
   const formula = getOption('coxFormula');
-  // The status inside Surv(...) (its last argument): the chosen event value is 1 and the other
-  // value 0 (services/event-coding.js); the data are not rewritten.
+  // The status inside Surv(...) (its last argument): passed as observed, with levels [other value,
+  // chosen event value] (services/event-coding.js); the data are not rewritten.
   const survArguments = formula.match(/\bSurv\s*\(([^)]*)\)/i)?.[1].split(',').map((part) => part.trim());
   const statusAlias = survArguments?.[survArguments.length - 1];
+  const levels = {};
   if (statusAlias && /^v\d+$/.test(statusAlias) && formulaData[statusAlias]) {
     try {
-      formulaData[statusAlias] = codeEvents(formulaData[statusAlias], storedEventValue(executionOptions, 'coxEventValue'));
+      levels[statusAlias] = eventLevels(formulaData[statusAlias], storedEventValue(executionOptions, 'coxEventValue'));
     } catch (error) {
       throw new Error(error.code ? t(error.code) : error.message);
     }
@@ -26,6 +27,7 @@ export async function run({ api, executionDataset, executionOptions, getOption, 
     confLevel,
     robust: getOption('coxRobust'),
     naAction: 'omit',
+    levels,
   });
   const plotApi = await loadRStatsPlot();
   const plotData = plotApi.coxphForestData(fit);

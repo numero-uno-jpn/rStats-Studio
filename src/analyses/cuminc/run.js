@@ -1,4 +1,3 @@
-import { formatCumincSummary } from './format.js';
 import { loadRStatsPlot } from '../../services/rstats.js';
 
 export async function run({ api, executionDataset, getOption, locale, t }) {
@@ -63,7 +62,6 @@ export async function run({ api, executionDataset, getOption, locale, t }) {
     if (!requestedTimes.length || requestedTimes.some((value) => !Number.isFinite(value) || value < 0)) throw new Error(t('coxSurvivalTimesInvalid'));
     timepoints = api.tests.timepoints(fit, requestedTimes);
   }
-  const formatted = formatCumincSummary(curveSummaries, fit.tests || [], timepoints, locale.value);
-  result = { kind: 'cuminc', values: fit, plotData, plotFit: { warnings: fit.warnings, medianRows: [] }, curveSummaries, tests: fit.tests || [], timepoints, formatted };
+  result = { kind: 'cuminc', values: fit, plotData, plotFit: { warnings: fit.warnings, medianRows: [] }, curveSummaries, tests: fit.tests || [], timepoints };
   return result;
 }
