@@ -14,7 +14,7 @@
 | timeseries (全 101 関数確認) | 0 / 0 / 0 | timeseries/whiteTest.js |
 | smoothing (全 25 binding・対象外 1 件を確認) | 0 / 2 / 0 | smoothing/tukeySmooth.js |
 | causal (全 13 関数確認) | 0 / 1 / 0 | causal/weightSummary.js |
-| emmeans (全 12 関数・11 binding を確認) | 0 / 1 / 0 | emmeans/regrid.js |
+| emmeans (全 12 関数・11 binding を確認) | 0 / 2 / 0 | emmeans/regrid.js |
 | distributions (全 127 関数・125 binding と対象外 2 件を確認) | 0 / 2 / 0 | distributions/setWarningHandler.js |
 
 ## 指摘
@@ -74,6 +74,7 @@
 | 38 | smoothing/ksmooth.js | 中 | 列 | `smoothing-1.json` の sig-01 の `options.xPoints` は「Evaluation points」で、`nPoints`・`rangeX` を置き換える評価グリッドの数値配列。観測ごとの値ではなく利用者が指定する評価位置なのに、binding は `columns['options.xPoints']: 'values'` として元データ列を流用する。列の行数・順序が評価グリッドの意図と一致する保証がなく、CHATGPT_BULK §2 の数値パラメータを列にしない原則と不整合。 | `options.xPoints` の列マッピングを外し、評価点配列を直接入力する欄にする。 |
 | 39 | smoothing/splineDesign.js | 中 | 列 | `smoothing-1.json` の sig-01 の `knots` は「Non-decreasing knot sequence defining the B-spline basis」であり、観測行ごとのデータではなく基底を定義するノット列。binding は `columns.knots: 'values'` として一般のデータ列を渡すため、ノットの非減少条件・基底の境界構造を利用者が意図して指定できない。 | `columns.knots` を外し、ノット列を直接入力する欄にする。 |
 | 40 | emmeans/emmConfint.js, emmeans/emmSummary.js, emmeans/emmTest.js, emmeans/regrid.js | 中 | 列 | `emmeans-1.json` の各 sig-01 の `options.sigma` はバイアス補正に使う誤差 SD で、grid の各行に対する値を受ける (emmConfint は「one value or one per row」、regrid も「one value or one per row」)。しかし binding は4関数とも `columns['options.sigma']: 'values'` として現在の解析データの列を渡す。入力元データの行と推定周辺平均 grid の行は一般に対応しないため、同じ長さであっても別の行の SD を割り当てるおそれがある。 | `options.sigma` の列マッピングを外し、単一値または grid 行順の値配列を直接指定させる。 |
+| 41 | emmeans/emmeans.js | 中 | モデル | `emmeans-1.json` の sig-01/sig-02/sig-03 の `object` は「fitted model、`emmprep` の結果、または grid (`refGrid`・以前の結果)」を受ける。binding の `models.object` は `lm`・`aov`・`glm`・`manova`・`lmer`・`glmer`・`clm`・`clmm`・`polr`・`coxph`・`coxme` のみで、`emmprep`、`refGrid`、既存の `emmeans` / `emtrends` / `contrast` / `pairs` / `regrid` の結果が候補にない。したがって、メタ解析の `emmprep` 経由やグリッドから別の marginal means を計算する連鎖利用ができない。 | `models.object` に `emmprep`、`refGrid`、`emmeans`、`emtrends`、`contrast`、`pairs`、`regrid` を追加する。 |
 
 
 ## CHECKS.md の実行検査 62 件と静的パス検査
@@ -232,7 +233,7 @@
 - distributions は `distributions-1.json` の 127 関数を確認。binding 125 件をすべて読み、残る mvrnorm・rWishart は必須 matrix-picker のため CHATGPT_LOG の N2 対象外判断が妥当と確認した。指摘 #25・#26 を追加。
 - tests は前半 binding を `Anova` から `onewayTest` まで確認し、後半の `stuartMaxwellTest` から `zTest` も既確認。`pAdjust` から `powerAnovaTest` まで確認済み。次は `powerCT` 以降 `stuartMaxwellTest` の直前までを確認する。`crr` の cov2/tf の条件付き不整合 (#19)、coxph の strata slot (#20)、coxphResiduals の collapse 列 (#21)、free1way の数値オプション (#22)、Dunn の callback 調整関数の hidden 漏れ (#23)、評価時点の列マッピング (#27)、G 検定の表形式 overload 欠落 (#28) を記録。CHECKS・対象外の最終再点検は未完了。
 - smoothing は metadata 26 関数のうち binding 25 件をすべて確認し、nknotsSmspl の対象外理由も確認。ksmooth の評価点列と splineDesign のノット列のマッピング誤り (#38・#39) を記録。
-- emmeans は手本を含む 12 関数の binding を確認。emmConfint / emmSummary / emmTest / regrid の grid 行別 sigma を元データ列から渡す不整合 (#40) を記録。
+- emmeans は手本を含む 12 関数の binding を確認。emmConfint / emmSummary / emmTest / regrid の grid 行別 sigma を元データ列から渡す不整合 (#40)、emmeans が emmprep と既存 grid の model 候補を欠く問題 (#41) を記録。
 - 次は tests の 270 binding と metadata の全 overload を突き合わせ、列・overload・models・hidden を再点検する。その後 CHECKS 62 件と対象外 77 件の残件を再確認する。
 - 全分野の 1〜6 完了後に限り、7 の名称・検索語・分類を確認する。
 - テストは実行しない。変更対象は引き続きこの REVIEW.md のみ。
