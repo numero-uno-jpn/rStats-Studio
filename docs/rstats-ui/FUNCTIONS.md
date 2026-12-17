@@ -558,26 +558,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `kappamFleiss` | 1 | 1 |  | 済 |
 | `kendallW` | 1 | 1 |  | 済 |
 | `kruskalTest` | 2 | 1 | data-frame-picker | 済 |
-| `ksTest` | 2 | 1 | numeric-vector-or-cdf-input, record-input, data-frame-input |  |
-| `kwAllPairsConoverTest` | 1 | 2 | record-input |  |
-| `kwAllPairsDunnTest` | 1 | 2 | record-input |  |
-| `kwAllPairsNemenyiTest` | 1 | 2 | record-input |  |
-| `kwManyOneConoverTest` | 1 | 2 | record-input |  |
-| `kwManyOneDunnTest` | 1 | 2 | record-input |  |
-| `lblTest` | 1 | 3 |  |  |
-| `leveneTest` | 1 | 2 |  |  |
-| `lillieTest` | 1 | 1 |  |  |
+| `ksTest` | 2 | 1 | numeric-vector-or-cdf-input, record-input, data-frame-input | 済 |
+| `kwAllPairsConoverTest` | 1 | 2 | record-input | 済 |
+| `kwAllPairsDunnTest` | 1 | 2 | record-input | 済 |
+| `kwAllPairsNemenyiTest` | 1 | 2 | record-input | 済 |
+| `kwManyOneConoverTest` | 1 | 2 | record-input | 済 |
+| `kwManyOneDunnTest` | 1 | 2 | record-input | 済 |
+| `lblTest` | 1 | 3 |  | 対象外 |
+| `leveneTest` | 1 | 2 |  | 済 |
+| `lillieTest` | 1 | 1 |  | 済 |
 | `lm` | 2 | 1 | data-frame-picker, record-input, vector-or-matrix-picker | 手本 |
-| `lmCooksDistance` | 1 | 0 | model-result-picker |  |
-| `lmCovratio` | 1 | 0 | model-result-picker |  |
-| `lmDfbeta` | 1 | 0 | model-result-picker |  |
-| `lmDfbetas` | 1 | 0 | model-result-picker |  |
-| `lmDffits` | 1 | 0 | model-result-picker |  |
-| `lmHatvalues` | 1 | 0 | model-result-picker |  |
-| `lmInfluence` | 1 | 0 | model-result-picker |  |
-| `lmInfluenceMeasures` | 1 | 0 | model-result-picker |  |
-| `lmRstandard` | 1 | 0 | model-result-picker |  |
-| `lmRstudent` | 1 | 0 | model-result-picker |  |
+| `lmCooksDistance` | 1 | 0 | model-result-picker | 済 |
+| `lmCovratio` | 1 | 0 | model-result-picker | 済 |
+| `lmDfbeta` | 1 | 0 | model-result-picker | 済 |
+| `lmDfbetas` | 1 | 0 | model-result-picker | 済 |
+| `lmDffits` | 1 | 0 | model-result-picker | 済 |
+| `lmHatvalues` | 1 | 0 | model-result-picker | 済 |
+| `lmInfluence` | 1 | 0 | model-result-picker | 済 |
+| `lmInfluenceMeasures` | 1 | 0 | model-result-picker | 済 |
+| `lmRstandard` | 1 | 0 | model-result-picker | 済 |
+| `lmRstudent` | 1 | 0 | model-result-picker | 済 |
 | `logTOST` | 1 | 2 |  |  |
 | `mantelhaenTest` | 1 | 1 |  |  |
 | `manyOneUTest` | 1 | 2 | record-input |  |

@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 111 | 6 | 0 | 662 | tests/kendallW | tests/ksTest |
+| 129 | 7 | 0 | 643 | tests/lmRstudent | tests/lmSummary |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -177,3 +177,17 @@
   - icc、ICC、kappa2、kappamFleiss、kendallW — 評価者×対象の行列を matrix で選択。
   - jonckheereTest — 応答値と順序群を列から選択。
 - 次: tests/ksTest
+
+
+## 回 10 — tests (ksTest..lmRstudent)
+
+- コミット: feat: generated bindings tests ksTest..lmRstudent
+- 済 (18): ksTest, kwAllPairsConoverTest, kwAllPairsDunnTest, kwAllPairsNemenyiTest, kwManyOneConoverTest, kwManyOneDunnTest, leveneTest, lillieTest, lmCooksDistance, lmCovratio, lmDfbeta, lmDfbetas, lmDffits, lmHatvalues, lmInfluence, lmInfluenceMeasures, lmRstandard, lmRstudent
+- 対象外 (1):
+  - lblTest — N1: 必須の table は順序分類の度数表。観測行×変数列のデータ行列とは意味が異なり、列選択から度数表を構成する形がない。
+- 保留 (0)
+- 迷った判断:
+  - ksTest — CDF/標本を受ける sig-01 ではなく、2 標本の式形式 sig-02 を採用。formula と data の列は Studio に渡し、群順の任意指定は非表示。
+  - kwAllPairsConoverTest、kwManyOneConoverTest — 関数も受けられる pAdjustMethod は非表示。Dunn 系も群順の任意指定を非表示。
+  - lm の診断関数 — lm の当てはめ結果を models で受ける。
+- 次: tests/logTOST
