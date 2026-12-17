@@ -470,3 +470,19 @@
   - 各 Anova 関数 — 対応するモデル結果を複数 models で指定。
   - glmnet 系の抽出・予測関数 — glmnet の当てはめ結果を models で指定。
 - 次: regression/proj
+
+
+## 回 28 — regression (proj..SSfol)
+
+- コミット: feat: generated bindings regression proj..SSfol
+- 済 (19): proj, psiBisquare, psiHampel, psiHuber, qvcalc, replications, rlm, rlmSummary, rlmVcov, rq, rqAnova, rqPredict, rqPredictInterval, rqSummary, SSasymp, SSasympOff, SSasympOrig, SSbiexp, SSfol
+- 対象外 (1):
+  - seContrast — N1: 必須の contrast は係数ベクトル/指示行列で、データ列の観測行×変数行列とは意味が異なる。
+- 保留 (0)
+- 迷った判断:
+  - proj — LmFormulaResult を受ける sig-01 を採用。AovStrataFit の生成元はこの領域にない。
+  - qvcalc — btAbilities の当てはめ結果を models で指定。
+  - rlm、rq — formula 形式を採用し、fits を付けた。
+  - rqAnova — 単一fit、分位点間の同時/個別検定、縮小モデル比較の4 overload を採用。汎用 boolean 形式は重複のため外す。
+  - SSasymp 系 — predictor 列を input に渡す形を採用し、モデルパラメータは数値入力。
+- 次: regression/SSfpl

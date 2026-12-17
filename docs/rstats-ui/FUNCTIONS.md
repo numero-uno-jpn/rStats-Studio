@@ -378,26 +378,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `polrPredict` | 1 | 1 | model-result-picker, data-frame-picker | 済 |
 | `polrSummary` | 1 | 0 | model-result-picker | 済 |
 | `polrVcov` | 1 | 0 | model-result-picker | 済 |
-| `proj` | 2 | 0 | model-result-picker |  |
-| `psiBisquare` | 1 | 0 |  |  |
-| `psiHampel` | 1 | 0 |  |  |
-| `psiHuber` | 1 | 0 |  |  |
-| `qvcalc` | 1 | 0 |  |  |
-| `replications` | 1 | 0 | data-frame-picker |  |
-| `rlm` | 1 | 0 | data-frame-picker |  |
-| `rlmSummary` | 1 | 0 | model-result-picker |  |
-| `rlmVcov` | 1 | 0 | model-result-picker |  |
-| `rq` | 1 | 0 | data-frame-picker, record-input |  |
-| `rqAnova` | 5 | 0 | model-result-picker |  |
-| `rqPredict` | 1 | 0 | model-result-picker, data-frame-picker |  |
-| `rqPredictInterval` | 1 | 0 | model-result-picker, data-frame-picker |  |
-| `rqSummary` | 1 | 0 | model-result-picker |  |
-| `seContrast` | 1 | 1 |  |  |
-| `SSasymp` | 1 | 0 |  |  |
-| `SSasympOff` | 1 | 0 |  |  |
-| `SSasympOrig` | 1 | 0 |  |  |
-| `SSbiexp` | 1 | 0 |  |  |
-| `SSfol` | 1 | 0 |  |  |
+| `proj` | 2 | 0 | model-result-picker | 済 |
+| `psiBisquare` | 1 | 0 |  | 済 |
+| `psiHampel` | 1 | 0 |  | 済 |
+| `psiHuber` | 1 | 0 |  | 済 |
+| `qvcalc` | 1 | 0 |  | 済 |
+| `replications` | 1 | 0 | data-frame-picker | 済 |
+| `rlm` | 1 | 0 | data-frame-picker | 済 |
+| `rlmSummary` | 1 | 0 | model-result-picker | 済 |
+| `rlmVcov` | 1 | 0 | model-result-picker | 済 |
+| `rq` | 1 | 0 | data-frame-picker, record-input | 済 |
+| `rqAnova` | 5 | 0 | model-result-picker | 済 |
+| `rqPredict` | 1 | 0 | model-result-picker, data-frame-picker | 済 |
+| `rqPredictInterval` | 1 | 0 | model-result-picker, data-frame-picker | 済 |
+| `rqSummary` | 1 | 0 | model-result-picker | 済 |
+| `seContrast` | 1 | 1 |  | 対象外 |
+| `SSasymp` | 1 | 0 |  | 済 |
+| `SSasympOff` | 1 | 0 |  | 済 |
+| `SSasympOrig` | 1 | 0 |  | 済 |
+| `SSbiexp` | 1 | 0 |  | 済 |
+| `SSfol` | 1 | 0 |  | 済 |
 | `SSfpl` | 1 | 0 |  |  |
 | `SSgompertz` | 1 | 0 |  |  |
 | `SSlogis` | 1 | 0 |  |  |
