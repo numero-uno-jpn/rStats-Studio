@@ -33,7 +33,7 @@
 | 10 | multivariate/manova.js, multivariate/manovaSummary.js | 中 | 対象外 | manova は `data-frame-picker` の DataFrame と formula を受け、help に `cbind(y1, y2, y3) ~ group + covariate` の例がある。columnRoles は predictor のみだが、response1/response2 の role を省いた 2 つの列枠を作り、`cbind({response1}, {response2}) ~ {predictors}` とすれば少なくとも 2 応答の有効な式を生成できる。manovaSummary は manova の結果を model-result-picker で受けるため、models で接続可能。 | manova に `fits: true` と 2 応答枠を持つ式 overload を作り、manovaSummary に `models: { fit: ['manova'] }` を指定する形を検討し、両方を対象外から戻す。 |
 | 11 | regression/seContrast.js | 中 | 対象外 | seContrast は `fit: LmFormulaResult | AovStrataFit` と `contrast: readonly (readonly boolean[])[] | readonly (readonly number[])[]` を受ける。fit は union-input だが決まりでは models は widget を問わず使える。contrast は観測行に対する重みを列とする行列として `'matrix'` で構成可能 (help は「columns of weights on the rows」)。 | `models.fit` に `lm` と `aov`、`columns.contrast: 'matrix'` を指定する形を検討し、対象外から戻す。 |
 
-## CHECKS.md の 62 件の分類
+## CHECKS.md の実行検査 62 件と静的パス検査
 
 | 関数 | 判断 | 理由 |
 |---|---|---|
