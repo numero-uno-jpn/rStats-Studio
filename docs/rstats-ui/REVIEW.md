@@ -6,7 +6,7 @@
 
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
-| tests (前半 Anova〜shapiroTest を確認、後半も確認済み) | 4 / 31 / 0 | tests/shapiroTest.js |
+| tests (前半 Anova〜stepAIC を確認、後半も確認済み) | 4 / 35 / 0 | tests/stepAIC.js |
 | descriptive (全 72 関数確認) | 1 / 2 / 0 | descriptive/xtabs.js |
 | regression (全 91 関数確認) | 4 / 2 / 0 | regression/worstErrors.js |
 | mixed (全 23 関数確認) | 0 / 1 / 0 | mixed/clmm.js |
@@ -90,6 +90,11 @@
 | 48 | tests/rocTest.js | 中 | overload | `tests-4.json` の rocTest sig-02 は response と 2 本の predictor の vector を受ける直接形式で、すべて `values` mapping で渡せる。binding は既存 ROC model 2 個を選ぶ sig-01 のみで、直接 2 標本を比較する supported overload を落としている。 | sig-02 を追加し、`columns: { response: 'values', predictor1: 'values', predictor2: 'values' }` を指定する。 |
 | 49 | tests/rmaMv.js | 中 | hidden | `tests-4.json` の optional `options.dist` は距離構造の指定で、文字列の距離名のほか距離行列も受ける `union-input`。binding は `options.R` の record-input は hidden にしている一方、行列 branch を含む `options.dist` は表示したまま。optional union-input に matrix を含む場合の hidden 規則と不整合。 | `hidden` に `options.dist` を追加する。 |
 | 50 | tests/scheffePostHoc.js | 中 | hidden | `tests-4.json` の optional `options.contrasts` は levels×contrasts の行列だが widget は `array-input`。GeneratedForm は array-input を JSON 配列として編集でき、CHATGPT_BULK の hidden 対象である matrix-picker / nested object の union・record input ではない。binding が hidden にしているため、全ペア以外の任意 contrast を指定できない。 | `hidden` から `options.contrasts` を外す。 |
+| 51 | tests/rmaMv.js | 中 | 形 | `tests-4.json` の sig-01 で必須 `V` は study ごとの標本分散 vector、または k×k の標本誤差 covariance matrix を受ける union-input。binding の `columns.V: 'matrix'` は複数列選択から行×列行列を作るため、study ごとの分散 vector を渡す経路が失われる。 | vector 形式を使える別 control / overload を設けるか、単一列を vector として渡せるようにする。 |
+| 52 | tests/ssizeEpiInt.js | 中 | widget | `tests-4.json` の sig-01 は必須 `covariates: EpiIntCovariates` を受け、help は `{ p, G, rho2 }`、`{ p00, p01, p10, p11 }`、`{ mya, myb, myc, myd }` の nested object 形状を指定する。binding はこの必須 union-input をそのまま表示し、現行フォームでは JSON を手入力する必要があるため、CHATGPT_BULK の required union-input object の除外条件に該当する。 | この overload は対象外に戻すか、構造化入力 UI が用意されるまで表示しない。 |
+| 53 | tests/step.js, tests/stepAIC.js | 中 | hidden | `tests-4.json` の両 sig-01 の optional `options.scope` は、formula string または `{ lower, upper }` の nested object を受ける union-input。binding はこの欄を表示しているが、CHATGPT_BULK の optional union-input のうち nested object を含むものは hidden にする決まりに該当する。 | 両 binding に `hidden: ['options.scope']` を追加する。 |
+| 54 | tests/rma.js, tests/rmaGlmm.js, tests/rmaMv.js | 中 | 形 | 各 metadata の `options.mods` は formula (with data)・numeric vector・matrix を受ける union-input。binding は3関数とも `columns['maybeOptions.mods']` または `columns['options.mods'] = 'matrix'` を指定し、GeneratedForm では該当欄が matrix の複数列 picker に固定される。formula なら扱えるカテゴリ moderator や交互作用、data を使う式指定ができず、より表現力の高い supported path を失っている。 | formula 形式を優先する別 overload/control を用意し、matrix 形式も必要なら選択可能な別経路として残す。 |
+
 
 ## CHECKS.md の実行検査 62 件と静的パス検査
 
@@ -245,7 +250,7 @@
 - descriptive (61 binding + 11 除外)、regression (85 binding + 6 除外)、mixed (20 binding + 3 除外)、multivariate (18 binding + 12 除外)、causal (13 binding)、timeseries (74 binding + 27 除外)、smoothing (25 binding + 1 除外)、distributions (125 binding + 2 除外) は全件確認済み。
 - 対象外 77 件のうち 9 件を戻す候補として特定。残る 68 件の理由を再確認し、N3 の metaSubgroup と cor/cov の widget 制約が最新 metadata と一致するか確認する。
 - distributions は `distributions-1.json` の 127 関数を確認。binding 125 件をすべて読み、残る mvrnorm・rWishart は必須 matrix-picker のため CHATGPT_LOG の N2 対象外判断が妥当と確認した。指摘 #25・#26 を追加。
-- tests は前半 binding を `Anova` から `onewayTest` まで確認し、後半の `stuartMaxwellTest` から `zTest` も既確認。`pAdjust` から `rfree1way` まで確認済み。次は `rma` 以降 `stuartMaxwellTest` の直前までを確認する。`crr` の cov2/tf の条件付き不整合 (#19)、coxph の strata slot (#20)、coxphResiduals の collapse 列 (#21)、free1way の数値オプション (#22)、Dunn の callback 調整関数の hidden 漏れ (#23)、評価時点の列マッピング (#27)、G 検定の表形式 overload 欠落 (#28) を記録。CHECKS・対象外の最終再点検は未完了。
+- tests は `rma` から `stepAIC` までの中間部分を metadata と照合。`rmaMv` の V vector 経路 (#51)、`ssizeEpiInt` の必須 nested union-input (#52)、step 系の nested scope (#53)、rma 系 moderator formula の matrix picker 固定 (#54) を追加。`propTrendTest`、`quadeTest`、`roc`、`rocTest` の overload 欠落と `rmaMv.options.dist` の hidden 漏れも #45〜#49 に記録済み。次は `stuartMaxwellTest` 以降の既確認部分を metadata と照合し、続けて `Anova` から `propTest` までを再点検する。CHECKS・対象外の最終再点検は未完了。
 - smoothing は metadata 26 関数のうち binding 25 件をすべて確認し、nknotsSmspl の対象外理由も確認。ksmooth の評価点列と splineDesign のノット列のマッピング誤り (#38・#39) を記録。
 - emmeans は手本を含む 12 関数の binding を確認。emmConfint / emmSummary / emmTest / regrid の grid 行別 sigma を元データ列から渡す不整合 (#40)、emmeans が emmprep と既存 grid の model 候補を欠く問題 (#41) を記録。
 - 追加で emmeans 系の結果生成関数 7 件に `fits: true` がなく、後続関数の model-result-picker から選択できない問題 (#44) を確認。各関数自体の実行ではなく連鎖利用の欠落なので severity は中とした。
