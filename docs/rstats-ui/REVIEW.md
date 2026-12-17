@@ -77,6 +77,8 @@
 | 41 | emmeans/emmeans.js | 中 | モデル | `emmeans-1.json` の sig-01/sig-02/sig-03 の `object` は「fitted model、`emmprep` の結果、または grid (`refGrid`・以前の結果)」を受ける。binding の `models.object` は `lm`・`aov`・`glm`・`manova`・`lmer`・`glmer`・`clm`・`clmm`・`polr`・`coxph`・`coxme` のみで、`emmprep`、`refGrid`、既存の `emmeans` / `emtrends` / `contrast` / `pairs` / `regrid` の結果が候補にない。したがって、メタ解析の `emmprep` 経由やグリッドから別の marginal means を計算する連鎖利用ができない。 | `models.object` に `emmprep`、`refGrid`、`emmeans`、`emtrends`、`contrast`、`pairs`、`regrid` を追加する。 |
 
 
+| 42 | emmeans/emmprep.js, emmeans/refGrid.js, emmeans/emmeans.js, emmeans/emtrends.js, emmeans/contrast.js, emmeans/pairs.js, emmeans/regrid.js | 高 | モデル | これらの結果オブジェクトは他の emmeans 関数の `models` に実際に列挙されている (refGrid/emtrends/jointTests が emmprep、contrast/pairs/regrid が refGrid・emmeans・emtrends 等を受ける)。しかし各 binding に `fits: true` がない。CHATGPT_BRIEF の「他の関数の models に名前が出てくるのに fits がない関数を探す」という基準に該当し、モデル選択 UI で結果を後続関数へ渡せない可能性が高い。 | 7 関数に `fits: true` を付け、model-result-picker で中間結果を選択できるようにする。 |
+
 ## CHECKS.md の実行検査 62 件と静的パス検査
 
 | 関数 | 判断 | 理由 |
