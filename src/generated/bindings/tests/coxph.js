@@ -23,7 +23,25 @@ export default {
         },
       },
       columns: { 'options.weights': 'values', 'options.id': 'values' },
-      hidden: ['options.tt', 'options.contrasts', 'options.init'],
+      hidden: ['options.tt', 'options.contrasts'],
+    },
+    {
+      // The same overload with strata: a separate baseline hazard per stratum (not a covariate).
+      id: 'sig-02',
+      key: 'strata',
+      label: { en: 'Formula with strata', ja: '層のある式' },
+      formula: {
+        path: 'formula',
+        template: 'Surv({time}, {event}) ~ {covariates} + strata({strata})',
+        slots: {
+          time: { role: 'time', label: { en: 'Time', ja: '時間の列' } },
+          event: { role: 'event', label: { en: 'Event', ja: 'イベントの列' } },
+          covariates: { multiple: true, label: { en: 'Covariates', ja: '共変量' } },
+          strata: { role: 'strata', label: { en: 'Strata', ja: '層の列' } },
+        },
+      },
+      columns: { 'options.weights': 'values', 'options.id': 'values' },
+      hidden: ['options.tt', 'options.contrasts'],
     },
   ],
 };

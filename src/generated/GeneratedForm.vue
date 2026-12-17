@@ -9,7 +9,7 @@ import AnalysisVariablePicker from '../components/AnalysisVariablePicker.vue';
 import { generatedMessages } from '../i18n/app-copy.js';
 import { bindingFor, bindingText } from './catalog.js';
 import {
-  compatibleVariables, controlKind, createFormState, formulaNames, levelEntries, modelSpec, overloadBinding, slotScales, stateFormula, variableScales,
+  compatibleVariables, controlKind, createFormState, formulaNames, levelEntries, modelSpec, overloadBinding, overloadKey, slotScales, stateFormula, variableScales,
 } from './form-state.js';
 import { functionMetadata, notebookModels } from './run.js';
 import { loadUiManifest, loadUiTranslator } from './ui-metadata.js';
@@ -44,7 +44,7 @@ function setState(next) {
 }
 // A new form (or one for another overload) starts from the overload's documented defaults.
 watch(definition, (current) => {
-  if (current && (!state.value || state.value.overloadId !== overload.value.id)) setState(createFormState(current, overload.value));
+  if (current && (!state.value || state.value.overloadId !== overloadKey(overload.value))) setState(createFormState(current, overload.value));
 }, { immediate: true });
 
 function chooseOverload(id) {
@@ -109,8 +109,8 @@ const choiceValue = (control, text) => choicesOf(control).find((choice) => Strin
       <p class="form-hint generated-source">{{ copy.source.replace('{fn}', binding.fn) }}</p>
       <div v-if="binding.overloads.length > 1" class="form-field">
         <label :for="fieldId('overload')">{{ copy.overload }}</label>
-        <select :id="fieldId('overload')" :value="overload.id" @change="chooseOverload($event.target.value)">
-          <option v-for="item in binding.overloads" :key="item.id" :value="item.id">{{ bindingText(item.label, locale) }}</option>
+        <select :id="fieldId('overload')" :value="overloadKey(overload)" @change="chooseOverload($event.target.value)">
+          <option v-for="item in binding.overloads" :key="overloadKey(item)" :value="overloadKey(item)">{{ bindingText(item.label, locale) }}</option>
         </select>
       </div>
 
@@ -137,7 +137,7 @@ const choiceValue = (control, text) => choicesOf(control).find((choice) => Strin
               <input :id="fieldId(control.path)" type="text" spellcheck="false" :value="state.formula" @change="setState({ ...state, formula: $event.target.value })">
               <small class="form-hint">{{ copy.formulaNames }} <code v-for="variable in dataset.variables" :key="variable.id" class="generated-name">{{ names.get(variable.id) }}</code></small>
             </div>
-            <button type="button" class="button button-secondary" @click="setState({ ...state, formula: null })">{{ copy.useSlots }}</button>
+            <button v-if="overload.formula.template" type="button" class="button button-secondary" @click="setState({ ...state, formula: null })">{{ copy.useSlots }}</button>
           </template>
         </fieldset>
 
@@ -145,12 +145,13 @@ const choiceValue = (control, text) => choicesOf(control).find((choice) => Strin
           <label :for="fieldId(control.path)">{{ control.label }}<span v-if="control.required" aria-hidden="true"> *</span></label>
           <!-- A column's values or a column name -->
           <AnalysisVariablePicker v-if="['values', 'name'].includes(controlKind(control, overload))" :id="fieldId(control.path)"
-            :model-value="state.values[control.path]?.column || ''" :variables="variablesFor(control.acceptedScales)" :dataset="dataset" :locale="locale"
+            :model-value="state.values[control.path]?.column || ''" :variables="variablesFor(overload.scales?.[control.path] ?? control.acceptedScales)" :dataset="dataset" :locale="locale"
             :allow-empty="true" :empty-label="copy.chooseColumn" @update:model-value="update(control.path, $event ? { column: $event } : undefined)" />
           <select v-else-if="['names', 'matrix'].includes(controlKind(control, overload))" :id="fieldId(control.path)" multiple :value="state.values[control.path]?.columns || []"
             @change="update(control.path, $event.target.selectedOptions.length ? { columns: [...$event.target.selectedOptions].map((option) => option.value) } : undefined)">
             <option v-for="variable in dataset.variables" :key="variable.id" :value="variable.id">{{ variable.label || variable.name }}</option>
           </select>
+          <!-- The formula of an overload with no template is written in the text field from the start (see below). -->
           <p v-else-if="controlKind(control, overload) === 'data'" :id="fieldId(control.path)" class="generated-data">{{ copy.currentData }}</p>
           <template v-else-if="controlKind(control, overload) === 'model'">
             <select v-if="modelSpec(overload, control.path).multiple" :id="fieldId(control.path)" multiple :value="state.values[control.path]?.cards || []"

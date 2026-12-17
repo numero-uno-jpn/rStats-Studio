@@ -3195,3 +3195,12 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - `docs/rstats-ui/CHECKS.md` (機械の検査の結果)、`REVIEW_BRIEF.md` (レビューの依頼: 書くのは `REVIEW.md` だけ。見るところ、書き方、止まる条件)
 - 分類の決定 (ユーザー、推奨どおり): 因果推論は新しい分類 `causal` (「因果推論」、8 言語。分析の一覧では生成フォームの 13 関数だけが入る)、平滑化 (25 関数) は「予測とモデル」(`models`)。決まり (`CHATGPT_BRIEF.md`) の分類の表にも足した。単体テストの失敗はレビュー待ちの 2 件 (survSplit のパス、合成データでの 62 件) だけ
 - ファイル名の重なり: rStats.js に大文字小文字だけが違う関数 (`anova`・`Anova`、`icc`・`ICC`) があり、Windows では 2 つのファイルが 1 つに重なっていた (作業ツリーに身に覚えのない変更として見えた)。大文字を含むほうを `Anova.upper.js`・`ICC.upper.js` にし、決まりとテスト (index.js の import から一覧を作り、大文字小文字だけ違うファイルを検出) に足した
+
+## 2026-12-17 — レビュー (別の ChatGPT、`5f35f0c`) と対応の指示
+
+- レビュー: 指摘 66 件 (高 9・中 56・低 1)、機械の検査の 62 件の分類 (バインディングの誤り 6 件、ほかは検査用の合成データが合わないだけ)、対象外 77 件の見直し (9 件は書ける)。`docs/rstats-ui/REVIEW.md`
+- 仕組みを足した (Claude): 同じ overload を 2 通りに見せる `key` (ベクトルと度数表など)、`template` のない自由な式 (nls・getInitial)、尺度の上書き `scales`、列の欄に今のデータを渡す `'data'`。単体テストで nls の自由な式、`key` の選択を確かめた
+- 決まりを変えた: 文字列・数・数の配列も受ける `union-input`・`composite-input` は隠さない (p 値の調整法の名前を打てるように。レビューの「隠す」案は採らない)。人が打つ数の配列 (時点・ノットなど) は列にしない
+- 指摘ごとの対応の指示: `docs/rstats-ui/REVIEW_FIXES.md` (ChatGPT が直す)。coxph (層のある式を 2 つ目の見せ方に、`options.init` を表示) と emmeans (`models.object` に emmprep・refGrid・emmeans・emtrends) は Claude が直した
+- rstats-ui への報告: `docs/rstats-ui/FEEDBACK_RSTATS_UI_0.2.0.ja.md` (split・TukeyHSD・metaSubgroup のメタデータの誤り、整数の列の尺度の推定、1 つの欄が複数の形を受ける場合)
+- 単体テストの失敗はレビューの対応待ちの 2 件 (survSplit のパス、合成データの失敗)。生成フォームの E2E 3 件は通過

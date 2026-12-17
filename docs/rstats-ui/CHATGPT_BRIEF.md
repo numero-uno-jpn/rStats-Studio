@@ -95,7 +95,16 @@ export default {
 - **`models`**: 当てはめ結果 (rStats.js の別の関数の結果) を受ける欄に書く。widget は問わない (`model-result-picker` のほか、`union-input`・`array-input` などでも、`help` や `signature` から当てはめ結果を受けるとわかる欄)。受け取れる関数名は、その欄の `help` と関数の `description` から拾う。複数を受ける欄は `{ kinds: [...], multiple: true }`
 - **`data-frame-picker`・`data-frame-input`** の欄は書かない (Studio が「今のデータ」を自動で渡す)
 - **`options.levels`** は書かない (Studio がカテゴリの順とイベントの値を自動で渡す)
-- **`hidden`**: `record-input`・`union-input` で中身が関数・行列・入れ子の object になる欄、Studio の列やデータと関係がない内部の欄。迷ったら隠さない
+- **`hidden`**: 関数・入れ子の object・Studio に部品のない行列**しか**受けない任意の欄と、Studio の列やデータと関係がない内部の欄。`union-input`・`composite-input`・`record-input` でも、文字列・数・数の配列も受けるなら隠さない (利用者が名前や数を打てる。p 値の調整法の名前など)。迷ったら隠さない
+- **人が打つ数の配列は列にしない**: 評価する時点・評価点・ノット・既知の標準偏差など、観測ごとの値でない配列は `columns` に書かない
+- **同じ overload を 2 通りに見せる** (`key`): 1 つの欄がベクトルと度数表の両方を受けるときなど。同じ `id` をもう一度書き、`key` (英小文字の短い名前) と `label` を付ける
+  ```js
+  { id: 'sig-01', label: { en: 'Counts', ja: '度数' }, columns: { x: 'values' } },
+  { id: 'sig-01', key: 'table', label: { en: 'Table of counts', ja: '度数表' }, columns: { x: 'matrix' } },
+  ```
+- **自由に書く式**: 列の枠から作れない式 (nls の非線形式、getInitial の自己開始モデル) は `formula: { path: 'formula' }` (`template` なし)。利用者が式を書く
+- **尺度の上書き**: メタデータの `acceptedScales` が明らかに誤っている列の欄だけ `scales: { x: ['continuous'] }` を書き、記録に理由を書く
+- **`'data'`**: data-frame-picker ではないが、データフレームも受ける欄 (`newdata` など) に今のデータを渡すときは `columns: { newdata: 'data' }`
 - 欄の表示名・説明・既定値・選択肢は書かない (rstats-ui のメタデータから 8 言語で出る)
 
 ### Studio の分類 (`category`)

@@ -29,9 +29,16 @@ export function formulaNames(variables) {
   return names;
 }
 
-/** The overload of a binding by its ID (the first one when the ID is unknown). */
-export function overloadBinding(binding, overloadId) {
-  return binding.overloads.find((item) => item.id === overloadId) ?? binding.overloads[0];
+/**
+ * The key of an overload entry of a binding: its `key`, or the overload ID. An entry with a `key` shows the same
+ * rStats.js overload in another way (a union argument as a column of values in one entry, as a table of counts in
+ * another).
+ */
+export const overloadKey = (overload) => overload.key ?? overload.id;
+
+/** The overload entry of a binding by its key (the first one when the key is unknown). */
+export function overloadBinding(binding, key) {
+  return binding.overloads.find((item) => overloadKey(item) === key) ?? binding.overloads[0];
 }
 
 /**
@@ -70,7 +77,8 @@ export function createFormState(definition, overload) {
     }
   };
   visit(definition.initialValues, '');
-  return { overloadId: overload.id, values, slots: {}, formula: null, levels: {} };
+  // A formula without a template is written by the user (nls, getInitial): it starts empty, in the text field.
+  return { overloadId: overloadKey(overload), values, slots: {}, formula: overload.formula && !overload.formula.template ? '' : null, levels: {} };
 }
 
 /** The formula of a template such as "Surv({time}, {event}) ~ {covariates}"; '' while a slot is empty. */
@@ -88,6 +96,7 @@ export function formulaFromSlots(template, slots, names) {
 export function stateFormula(state, overload, names) {
   if (!overload.formula) return '';
   if (typeof state.formula === 'string') return state.formula;
+  if (!overload.formula.template) return '';
   return formulaFromSlots(overload.formula.template, state.slots, names);
 }
 

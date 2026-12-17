@@ -145,6 +145,8 @@ test('bindings: every overload, path and category exists, with English and Japan
     assert.ok(categories.has(binding.category), `${binding.fn}: category ${binding.category}`);
     for (const field of ['title', 'terms']) for (const code of ['en', 'ja']) assert.ok(binding[field]?.[code]?.length, `${binding.fn}.${field}.${code}`);
     assert.ok(binding.overloads.length, binding.fn);
+    const keys = binding.overloads.map((overload) => overload.key ?? overload.id);
+    assert.equal(new Set(keys).size, keys.length, `${binding.fn}: an overload shown twice needs a distinct key`);
     for (const overload of binding.overloads) {
       const found = metadata.overloads.find((item) => item.id === overload.id);
       assert.ok(found, `${binding.fn} ${overload.id}`);
@@ -152,12 +154,13 @@ test('bindings: every overload, path and category exists, with English and Japan
       if (binding.overloads.length > 1) for (const code of ['en', 'ja']) assert.ok(overload.label?.[code], `${binding.fn} ${overload.id} label.${code}`);
       const used = [...Object.keys(overload.columns ?? {}), ...Object.keys(overload.models ?? {}), ...(overload.hidden ?? []), ...(overload.formula ? [overload.formula.path] : [])];
       for (const path of used) assert.ok(paths.has(path), `${binding.fn} ${overload.id}: ${path}`);
-      for (const kind of Object.values(overload.columns ?? {})) assert.ok(['values', 'matrix', 'name', 'names'].includes(kind), `${binding.fn}: ${kind}`);
+      for (const kind of Object.values(overload.columns ?? {})) assert.ok(['values', 'matrix', 'name', 'names', 'data'].includes(kind), `${binding.fn}: ${kind}`);
       for (const spec of Object.values(overload.models ?? {})) {
         const kinds = Array.isArray(spec) ? spec : spec.kinds;
         assert.ok(kinds?.length && kinds.every((kind) => typeof kind === 'string'), `${binding.fn} ${overload.id}: models`);
       }
-      for (const slot of Object.keys(overload.formula?.slots ?? {})) assert.ok(overload.formula.template.includes(`{${slot}}`), `${binding.fn}: slot ${slot}`);
+      for (const slot of Object.keys(overload.formula?.slots ?? {})) assert.ok(overload.formula.template?.includes(`{${slot}}`), `${binding.fn}: slot ${slot}`);
+      for (const path of Object.keys(overload.scales ?? {})) assert.ok(paths.has(path), `${binding.fn} ${overload.id}: scales ${path}`);
     }
   }
 });
@@ -200,7 +203,7 @@ test('every binding (but model pickers) runs on sample data with columns chosen 
       // A slot without a role in a template after "|" is the block; other columns: x1, x2 in turn.
       const spare = ['x1', 'x2'];
       for (const groups of ['g3', 'g2']) {
-        const setupResult = setup(binding.fn, overload.id);
+        const setupResult = setup(binding.fn, overload.key ?? overload.id);
         const slots = Object.fromEntries(Object.entries(overload.formula?.slots ?? {}).map(([name, slot]) => {
           const column = slot.role === 'group' ? groups : byRole[slot.role] ?? byRole[name] ?? spare.shift();
           return [name, slot.multiple ? [column] : column];
@@ -269,4 +272,24 @@ test('several columns as a matrix (rows are observations): cronbachAlpha of thre
   const outcome = invokeUiFunction(rstatsTests.cronbachAlpha, definition, resolved.values, resolved.context);
   assert.ok(outcome.ok, JSON.stringify(outcome.errors));
   assert.equal(outcome.value.alpha, rstatsTests.cronbachAlpha(resolved.values.x).alpha);
+});
+
+test('an overload shown twice (by key) and a formula written by the user', () => {
+  const binding = { fn: 'x', overloads: [{ id: 'sig-01', columns: { x: 'values' } }, { id: 'sig-01', key: 'table', columns: { x: 'matrix' } }] };
+  assert.equal(overloadBinding(binding, 'table').columns.x, 'matrix');
+  assert.equal(overloadBinding(binding, 'sig-01').columns.x, 'values');
+  const data = manifest('regression');
+  const definition = resolveUiDefinition(data, 'nls', 'sig-01');
+  const overload = { id: 'sig-01', formula: { path: 'formula' } };
+  const state = createFormState(definition, overload);
+  assert.equal(state.formula, '', 'no template: the formula starts as text');
+  const dataset = {
+    variables: [{ id: 'v-x', name: 'x', type: 'number', role: 'continuous' }, { id: 'v-y', name: 'y', type: 'number', role: 'continuous' }],
+    rows: [1, 2, 3, 4, 5, 6, 7, 8].map((x) => ({ x, y: 2 * Math.exp(0.3 * x) * (1 + ((x * 7) % 3 - 1) / 50) })),
+  };
+  const written = { ...state, formula: 'y ~ a * exp(b * x)', values: { ...state.values, 'options.start': { a: 1, b: 0.2 } } };
+  const resolved = resolveCall({ definition, overloadMetadata: null, overload, state: written, dataset });
+  assert.deepEqual(resolved.columnIds, ['v-x', 'v-y']);
+  const outcome = invokeUiFunction(apis.regression.nls, definition, resolved.values, resolved.context);
+  assert.ok(outcome.ok, JSON.stringify(outcome.errors));
 });
