@@ -186,26 +186,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `qlogis` | 1 | 1 |  | 済 |
 | `qmvnorm` | 1 | 2 |  | 済 |
 | `qmvt` | 1 | 2 |  | 済 |
-| `qnbinom` | 1 | 0 |  |  |
-| `qnorm` | 1 | 1 |  |  |
-| `qpareto` | 1 | 1 |  |  |
-| `qpois` | 1 | 1 |  |  |
-| `qsignrank` | 1 | 0 |  |  |
-| `qsmirnov` | 2 | 4 |  |  |
-| `qt` | 1 | 1 |  |  |
-| `qtriang` | 1 | 1 |  |  |
-| `qtukey` | 1 | 0 |  |  |
-| `qunif` | 1 | 1 |  |  |
-| `qweibull` | 1 | 1 |  |  |
-| `qwilcox` | 1 | 0 |  |  |
-| `r2dtable` | 1 | 2 |  |  |
-| `rarcsine` | 1 | 0 |  |  |
-| `rbeta` | 1 | 0 |  |  |
-| `rbinom` | 1 | 0 |  |  |
-| `rcauchy` | 1 | 0 |  |  |
-| `rchisq` | 1 | 0 |  |  |
-| `rexp` | 1 | 0 |  |  |
-| `rf` | 1 | 0 |  |  |
+| `qnbinom` | 1 | 0 |  | 済 |
+| `qnorm` | 1 | 1 |  | 済 |
+| `qpareto` | 1 | 1 |  | 済 |
+| `qpois` | 1 | 1 |  | 済 |
+| `qsignrank` | 1 | 0 |  | 済 |
+| `qsmirnov` | 2 | 4 |  | 済 |
+| `qt` | 1 | 1 |  | 済 |
+| `qtriang` | 1 | 1 |  | 済 |
+| `qtukey` | 1 | 0 |  | 済 |
+| `qunif` | 1 | 1 |  | 済 |
+| `qweibull` | 1 | 1 |  | 済 |
+| `qwilcox` | 1 | 0 |  | 済 |
+| `r2dtable` | 1 | 2 |  | 済 |
+| `rarcsine` | 1 | 0 |  | 済 |
+| `rbeta` | 1 | 0 |  | 済 |
+| `rbinom` | 1 | 0 |  | 済 |
+| `rcauchy` | 1 | 0 |  | 済 |
+| `rchisq` | 1 | 0 |  | 済 |
+| `rexp` | 1 | 0 |  | 済 |
+| `rf` | 1 | 0 |  | 済 |
 | `rgamma` | 1 | 0 |  |  |
 | `rgeom` | 1 | 0 |  |  |
 | `rhyper` | 1 | 0 |  |  |

@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 656 | 75 | 0 | 48 | distributions/qmvt | distributions/qnbinom |
+| 676 | 75 | 0 | 28 | distributions/rf | distributions/rgamma |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -782,3 +782,15 @@
 - 迷った判断:
   - distributions の関数は決まりに従い、列マッピングなし・category は describe とした。q 系の分位点関数と多変量分布の配列パラメータも手入力とする。
 - 次: distributions/qnbinom
+
+
+## 回 49 — distributions (qnbinom..rf)
+
+- コミット: feat: generated bindings distributions qnbinom..rf
+- 済 (20): qnbinom, qnorm, qpareto, qpois, qsignrank, qsmirnov, qt, qtriang, qtukey, qunif, qweibull, qwilcox, r2dtable, rarcsine, rbeta, rbinom, rcauchy, rchisq, rexp, rf
+- 対象外 (0)
+- 保留 (0)
+- 迷った判断:
+  - distributions の関数は決まりに従い、列マッピングなし・category は describe とした。r 系の乱数生成関数も、生成数や分布パラメータを手入力する形。
+  - qsmirnov — N3: sig-02 は signature の p が readonly number[] なのに widget が number-input。整合する sig-01 (p が number) のみ採用。
+- 次: distributions/rgamma
