@@ -1,5 +1,5 @@
 // Every binding of a generated form (one file per rStats.js function; docs/rstats-ui/CHATGPT_BRIEF.md).
-// tests/generated-bindings.test.js checks that each file under bindings/ is listed here.
+// tests/generated-forms.test.js checks that each file under bindings/ is listed here.
 import bartlettTest from './tests/bartlettTest.js';
 import corTest from './tests/corTest.js';
 import coxph from './tests/coxph.js';

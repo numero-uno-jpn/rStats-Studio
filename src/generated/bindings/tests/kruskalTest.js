@@ -3,7 +3,7 @@ export default {
   fn: 'kruskalTest',
   area: 'tests',
   category: 'compare',
-  title: { en: 'Kruskal-Wallis test', ja: 'クラスカル・ウォリス検定' },
+  title: { en: 'Kruskal–Wallis test', ja: 'クラスカル・ウォリス検定' },
   terms: {
     en: ['kruskal-wallis', 'rank sum test', 'nonparametric', 'independent groups', 'group comparison'],
     ja: ['クラスカル・ウォリス検定', '順位和検定', 'ノンパラメトリック', '独立した群', '群間比較'],

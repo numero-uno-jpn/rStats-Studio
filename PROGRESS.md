@@ -3159,3 +3159,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 
 ### 次
 - ユーザーに手本の画面を見てもらう。その後 ChatGPT に 1 関数だけ頼む
+
+## 2026-12-17 — ChatGPT の 1 回目: kruskalTest (`fc5c184`)
+
+- バインディングは決まりどおり (式の形だけを見せ、列の値の形は外した。分類・検索語・枠の役割も適切)。実際のメタデータと rStats.js で呼び出せることを確かめた
+- 誤り: `bindings/index.js` の import 2 行が、文字の `\n` でつながって 1 行になり構文エラー。直した。決まりに「import は 1 行に 1 つ、`\n` を文字で書かない、書いた後に読み直す」を足した。題名の人名の対を en dash に (`Kruskal–Wallis test`)
+- 同じ時に、`data-frame-input` の欄 (wilcoxTest・corTest などの式の形) も「今のデータ」として扱うように直した
