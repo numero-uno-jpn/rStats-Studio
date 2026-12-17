@@ -49,26 +49,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `ecdf` | 1 | 1 |  | 済 |
 | `ewma` | 1 | 0 |  | 済 |
 | `ewmaSmooth` | 1 | 2 |  | 済 |
-| `findInterval` | 1 | 2 |  |  |
-| `fivenum` | 1 | 1 |  |  |
-| `fromRows` | 1 | 2 |  |  |
-| `ftable` | 1 | 2 |  |  |
-| `geometricMean` | 1 | 1 |  |  |
-| `hist` | 1 | 1 |  |  |
-| `IQR` | 1 | 1 |  |  |
-| `kurtosis` | 1 | 1 |  |  |
-| `lowess` | 1 | 2 |  |  |
-| `mad` | 1 | 1 |  |  |
-| `marginTable` | 1 | 0 |  |  |
-| `mean` | 1 | 1 |  |  |
-| `meanAD` | 1 | 1 | select-or-number-input |  |
-| `median` | 1 | 1 |  |  |
-| `medianChart` | 1 | 2 |  |  |
-| `medpolish` | 1 | 1 |  |  |
-| `merge` | 1 | 0 | data-frame-picker |  |
-| `modes` | 1 | 1 |  |  |
-| `mqcc` | 1 | 2 |  |  |
-| `naOmit` | 3 | 0 |  |  |
+| `findInterval` | 1 | 2 |  | 済 |
+| `fivenum` | 1 | 1 |  | 済 |
+| `fromRows` | 1 | 2 |  | 対象外 |
+| `ftable` | 1 | 2 |  | 対象外 |
+| `geometricMean` | 1 | 1 |  | 済 |
+| `hist` | 1 | 1 |  | 済 |
+| `IQR` | 1 | 1 |  | 済 |
+| `kurtosis` | 1 | 1 |  | 済 |
+| `lowess` | 1 | 2 |  | 済 |
+| `mad` | 1 | 1 |  | 済 |
+| `marginTable` | 1 | 0 |  | 対象外 |
+| `mean` | 1 | 1 |  | 済 |
+| `meanAD` | 1 | 1 | select-or-number-input | 済 |
+| `median` | 1 | 1 |  | 済 |
+| `medianChart` | 1 | 2 |  | 済 |
+| `medpolish` | 1 | 1 |  | 済 |
+| `merge` | 1 | 0 | data-frame-picker | 済 |
+| `modes` | 1 | 1 |  | 済 |
+| `mqcc` | 1 | 2 |  | 済 |
+| `naOmit` | 3 | 0 |  | 済 |
 | `ocCurves` | 1 | 2 | model-result-picker |  |
 | `paretoChart` | 1 | 1 |  |  |
 | `pivotLonger` | 1 | 0 | data-frame-picker, record-input |  |

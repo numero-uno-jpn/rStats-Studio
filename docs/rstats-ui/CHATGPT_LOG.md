@@ -371,3 +371,19 @@
   - density — 観測値と任意の重みを列から選択。
   - ewmaSmooth — 時点と測定値をそれぞれ列から選択。
 - 次: descriptive/findInterval
+
+
+## 回 22 — descriptive (findInterval..naOmit)
+
+- コミット: feat: generated bindings descriptive findInterval..naOmit
+- 済 (17): findInterval, fivenum, geometricMean, hist, IQR, kurtosis, lowess, mad, mean, meanAD, median, medianChart, medpolish, merge, modes, mqcc, naOmit
+- 対象外 (3):
+  - fromRows — N1: 必須の rows はオブジェクト配列で、列選択から行オブジェクト配列を構成できない。
+  - ftable、marginTable — N2: 必須の table が object-editor。
+- 保留 (0)
+- 迷った判断:
+  - medpolish — 二元配置数値表を matrix で指定。
+  - mqcc — 個別観測の多変量行列形式を matrix で指定。群ごとの行列配列形式にはしない。
+  - merge — 2 つの data-frame-picker を Studio に渡す。
+  - naOmit — 数値ベクトルとカテゴリベクトルの2 overload を採用し、DataFrame overload は採用しない。
+- 次: descriptive/ocCurves
