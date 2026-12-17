@@ -34,6 +34,10 @@ import coxNis from './tests/coxNis.js';
 import coxph from './tests/coxph.js';
 import coxphResiduals from './tests/coxphResiduals.js';
 import coxZph from './tests/coxZph.js';
+import cuminc from './tests/cuminc.js';
+import cvmTest from './tests/cvmTest.js';
+import decompDesign from './tests/decompDesign.js';
+import discomb from './tests/discomb.js';
 import dunnTest from './tests/dunnTest.js';
 import emmeans from './emmeans/emmeans.js';
 import flignerTest from './tests/flignerTest.js';
@@ -47,4 +51,4 @@ import tTest from './tests/tTest.js';
 import varTest from './tests/varTest.js';
 import wilcoxTest from './tests/wilcoxTest.js';
 
-export const bindings = [adTest, Anova, ansariTest, aov, aovEz, aovSummary, auc, bartlettTest, baujat, binomCI, binomDiffCI, binomDiffEquivalenceTest, binomRatioCI, blandAltman, blandAltmanRegression, blandAltmanRepeated, bootTTOST, brunnerMunzelTest, ciAuc, ciCoords, cohenES, cohensD, confint, confintRma, confintRmaMv, coords, corTest, covRoc, coxEquality, coxEquivalence, coxNis, coxph, coxphResiduals, coxZph, dunnTest, emmeans, flignerTest, friedmanTest, kruskalTest, lm, onewayTest, pairwiseTTest, shapiroTest, tTest, varTest, wilcoxTest];
+export const bindings = [adTest, Anova, ansariTest, aov, aovEz, aovSummary, auc, bartlettTest, baujat, binomCI, binomDiffCI, binomDiffEquivalenceTest, binomRatioCI, blandAltman, blandAltmanRegression, blandAltmanRepeated, bootTTOST, brunnerMunzelTest, ciAuc, ciCoords, cohenES, cohensD, confint, confintRma, confintRmaMv, coords, corTest, covRoc, coxEquality, coxEquivalence, coxNis, coxph, coxphResiduals, coxZph, cuminc, cvmTest, decompDesign, discomb, dunnTest, emmeans, flignerTest, friedmanTest, kruskalTest, lm, onewayTest, pairwiseTTest, shapiroTest, tTest, varTest, wilcoxTest];

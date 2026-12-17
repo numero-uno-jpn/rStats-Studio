@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 42 | 5 | 4 | 728 | tests/coxZph | tests/cronbachAlpha |
+| 46 | 8 | 5 | 720 | tests/drop1 | tests/dscfAllPairsTest |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -77,3 +77,26 @@
 - 条件: 4 (この会話で書ける量の終わりに近づいた)
 - 詳しく: tests 分野の先頭から 2 コミット分 (計 40 関数を確認し、31 関数に状態を付けた。前の回を含め今回の累計は 42 済・5 対象外・4 保留) を処理したところで、この会話で安全に続けられる作業量の区切りとした。テストは実行していない。
 - 再開の位置: tests/cronbachAlpha
+
+
+## 回 5 — tests (cronbachAlpha..drop1)
+
+- コミット: feat: generated bindings tests cronbachAlpha..drop1
+- 済 (4): cuminc, cvmTest, decompDesign, discomb
+- 対象外 (3):
+  - cronbachAlpha — N1: 必須の `x` は行列 (行が対象者、列が項目) で、データの単一列から渡せる形がない
+  - crr — N1: 必須の `cov1` が共変量行列で、データの列をそのまま渡す形がない
+  - diagnosticTests — N1: 必須の `table` は 2×2 の度数表で、データの単一列から渡せる形がない
+- 保留 (1):
+  - drop1 — Q1: 必須の `fit` が `union-input`。当てはめ結果を受ける欄だが `model-result-picker` ではなく、`models` による指定可否が決まりにない
+- 迷った判断:
+  - cuminc — `time`・`status` に加え、任意の `options.group`・`options.strata` もデータ列から選べるようにした。`options.levels` は Studio が自動で扱うため指定しない。
+  - decompDesign — `fit` の help に従い、`netmeta` の当てはめ結果を指定した。
+  - discomb — 5 つの観測単位の配列をそれぞれデータ列として渡す形にした。
+- 次: tests/dscfAllPairsTest
+
+## 止まった理由 (回 5 の後)
+
+- 条件: 1 (Q1 が 5 件)
+- 詳しく: 既存の add1、anova、coefci、coeftest の 4 件に drop1 が加わり、必須の当てはめ結果入力が `union-input` の場合に `models` で指定できるかという Q1 が 5 件になった。決まりの追加が必要なため、これ以上進めない。
+- 再開の位置: tests/dscfAllPairsTest

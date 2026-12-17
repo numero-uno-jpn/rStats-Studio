@@ -488,14 +488,14 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `coxph` | 2 | 13 | record-input, data-frame-picker | 手本 |
 | `coxphResiduals` | 1 | 0 | model-result-picker | 済 |
 | `coxZph` | 1 | 0 | model-result-picker | 済 |
-| `cronbachAlpha` | 1 | 1 |  |  |
-| `crr` | 1 | 7 |  |  |
-| `cuminc` | 1 | 4 | record-input |  |
-| `cvmTest` | 1 | 1 |  |  |
-| `decompDesign` | 1 | 0 | model-result-picker |  |
-| `diagnosticTests` | 1 | 1 |  |  |
-| `discomb` | 1 | 5 |  |  |
-| `drop1` | 1 | 0 | data-frame-picker |  |
+| `cronbachAlpha` | 1 | 1 |  | 対象外 |
+| `crr` | 1 | 7 |  | 対象外 |
+| `cuminc` | 1 | 4 | record-input | 済 |
+| `cvmTest` | 1 | 1 |  | 済 |
+| `decompDesign` | 1 | 0 | model-result-picker | 済 |
+| `diagnosticTests` | 1 | 1 |  | 対象外 |
+| `discomb` | 1 | 5 |  | 済 |
+| `drop1` | 1 | 0 | data-frame-picker | 保留 |
 | `dscfAllPairsTest` | 1 | 2 | record-input |  |
 | `dunnettTest` | 1 | 2 | record-input |  |
 | `dunnTest` | 1 | 2 | record-input | 済 |
