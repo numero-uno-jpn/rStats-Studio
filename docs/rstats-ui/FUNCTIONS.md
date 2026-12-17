@@ -633,26 +633,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `powerAnovaTest` | 1 | 0 |  | 済 |
 | `powerCT` | 2 | 0 | record-input | 済 |
 | `powerEpi` | 2 | 0 | record-input | 済 |
-| `powerEpiInt` | 1 | 0 |  |  |
-| `powerFree1wayTest` | 1 | 0 |  |  |
-| `powerPaired2x2` | 1 | 0 |  |  |
-| `powerPropTest` | 1 | 0 |  |  |
-| `powerRocTest` | 4 | 4 | model-result-picker |  |
-| `powerStratify` | 1 | 3 |  |  |
-| `powerTTest` | 1 | 0 |  |  |
-| `predict` | 1 | 0 | model-result-picker |  |
-| `predictCrr` | 1 | 2 | model-result-picker |  |
-| `predictRma` | 1 | 0 | model-result-picker |  |
-| `predictRmaMv` | 1 | 2 | model-result-picker |  |
-| `profileRmaMv` | 1 | 0 | model-result-picker |  |
-| `propTest` | 1 | 0 |  |  |
-| `propTrendTest` | 2 | 6 |  |  |
-| `pWeightedChisq` | 1 | 1 |  |  |
-| `pwr2p2nTest` | 1 | 0 |  |  |
-| `pwr2pTest` | 1 | 0 |  |  |
-| `pwrAnovaTest` | 1 | 0 |  |  |
-| `pwrChisqTest` | 1 | 0 |  |  |
-| `pwrF2Test` | 1 | 0 |  |  |
+| `powerEpiInt` | 1 | 0 |  | 済 |
+| `powerFree1wayTest` | 1 | 0 |  | 済 |
+| `powerPaired2x2` | 1 | 0 |  | 済 |
+| `powerPropTest` | 1 | 0 |  | 済 |
+| `powerRocTest` | 4 | 4 | model-result-picker | 済 |
+| `powerStratify` | 1 | 3 |  | 済 |
+| `powerTTest` | 1 | 0 |  | 済 |
+| `predict` | 1 | 0 | model-result-picker | 済 |
+| `predictCrr` | 1 | 2 | model-result-picker | 済 |
+| `predictRma` | 1 | 0 | model-result-picker | 済 |
+| `predictRmaMv` | 1 | 2 | model-result-picker | 済 |
+| `profileRmaMv` | 1 | 0 | model-result-picker | 済 |
+| `propTest` | 1 | 0 |  | 済 |
+| `propTrendTest` | 2 | 6 |  | 済 |
+| `pWeightedChisq` | 1 | 1 |  | 済 |
+| `pwr2p2nTest` | 1 | 0 |  | 済 |
+| `pwr2pTest` | 1 | 0 |  | 済 |
+| `pwrAnovaTest` | 1 | 0 |  | 済 |
+| `pwrChisqTest` | 1 | 0 |  | 済 |
+| `pwrF2Test` | 1 | 0 |  | 済 |
 | `pwrNormTest` | 1 | 0 |  |  |
 | `pwrPTest` | 1 | 0 |  |  |
 | `pwrRTest` | 1 | 0 |  |  |

@@ -247,3 +247,20 @@
   - polyserial — 数値変数と順序変数を列から選ぶ sig-02 を採用。
   - powerCT、powerEpi — 数値パラメータ形式 sig-01 を採用し、object-editor の pilot 形式は採用しない。
 - 次: tests/powerEpiInt
+
+
+## 回 14 — tests (powerEpiInt..pwrF2Test)
+
+- コミット: feat: generated bindings tests powerEpiInt..pwrF2Test
+- 済 (20): powerEpiInt, powerFree1wayTest, powerPaired2x2, powerPropTest, powerRocTest, powerStratify, powerTTest, predict, predictCrr, predictRma, predictRmaMv, profileRmaMv, propTest, propTrendTest, pWeightedChisq, pwr2p2nTest, pwr2pTest, pwrAnovaTest, pwrChisqTest, pwrF2Test
+- 対象外 (0)
+- 保留 (0)
+- 迷った判断:
+  - powerRocTest — 数値パラメータ形式と、1本/2本の観測 ROC 曲線を受ける形式を採用。binormal parameter object の sig-04 は採用しない。
+  - predict — lm の当てはめ結果を選び、新しい説明変数行列を matrix で指定。
+  - predictCrr — crr の当てはめ結果と新しい共変量行列を指定。
+  - predictRma、predictRmaMv — rma/rmaMv の当てはめ結果と、モデレーター行列を指定。
+  - profileRmaMv — rmaMv の当てはめ結果を指定。
+  - propTest、propTrendTest — 成功数・試行数 (および傾向スコア) を列から選択。
+  - power 系関数 — 入力は設計・検出力計算のパラメータであり、観測データ列としてマッピングしない。
+- 次: tests/pwrNormTest
