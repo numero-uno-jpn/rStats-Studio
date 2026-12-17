@@ -318,26 +318,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 
 | 関数 | overload | 列の欄 | アダプター | 状態 |
 |---|---:|---:|---|---|
-| `alias` | 1 | 0 | model-result-picker |  |
-| `betareg` | 1 | 0 | data-frame-picker, record-input |  |
-| `betaregConfint` | 1 | 0 | model-result-picker |  |
-| `betaregPredict` | 1 | 0 | model-result-picker, data-frame-picker |  |
-| `betaregResiduals` | 1 | 0 | model-result-picker |  |
-| `betaregSummary` | 1 | 0 | model-result-picker |  |
-| `btAbilities` | 1 | 0 | model-result-picker |  |
-| `btm` | 1 | 1 | data-frame-picker, record-input |  |
-| `clm` | 1 | 1 | data-frame-picker, record-input |  |
-| `clmAnova` | 1 | 1 | model-result-picker |  |
-| `clmConfint` | 1 | 0 | model-result-picker |  |
-| `clmNominalTest` | 1 | 1 | model-result-picker |  |
-| `clmPredict` | 1 | 0 | model-result-picker, data-frame-picker |  |
-| `clmScaleTest` | 1 | 1 | model-result-picker |  |
-| `clmSummary` | 1 | 0 | model-result-picker |  |
-| `clmVcov` | 1 | 0 | model-result-picker |  |
-| `countsToBinomial` | 1 | 2 |  |  |
-| `cvGlmnet` | 2 | 9 | record-input |  |
-| `dummyCoef` | 1 | 0 | model-result-picker, data-frame-picker, record-input |  |
-| `geeAnova` | 1 | 0 | model-result-picker |  |
+| `alias` | 1 | 0 | model-result-picker | 済 |
+| `betareg` | 1 | 0 | data-frame-picker, record-input | 済 |
+| `betaregConfint` | 1 | 0 | model-result-picker | 済 |
+| `betaregPredict` | 1 | 0 | model-result-picker, data-frame-picker | 済 |
+| `betaregResiduals` | 1 | 0 | model-result-picker | 済 |
+| `betaregSummary` | 1 | 0 | model-result-picker | 済 |
+| `btAbilities` | 1 | 0 | model-result-picker | 済 |
+| `btm` | 1 | 1 | data-frame-picker, record-input | 済 |
+| `clm` | 1 | 1 | data-frame-picker, record-input | 済 |
+| `clmAnova` | 1 | 1 | model-result-picker | 済 |
+| `clmConfint` | 1 | 0 | model-result-picker | 済 |
+| `clmNominalTest` | 1 | 1 | model-result-picker | 済 |
+| `clmPredict` | 1 | 0 | model-result-picker, data-frame-picker | 済 |
+| `clmScaleTest` | 1 | 1 | model-result-picker | 済 |
+| `clmSummary` | 1 | 0 | model-result-picker | 済 |
+| `clmVcov` | 1 | 0 | model-result-picker | 済 |
+| `countsToBinomial` | 1 | 2 |  | 済 |
+| `cvGlmnet` | 2 | 9 | record-input | 済 |
+| `dummyCoef` | 1 | 0 | model-result-picker, data-frame-picker, record-input | 済 |
+| `geeAnova` | 1 | 0 | model-result-picker | 済 |
 | `geeglm` | 1 | 0 | data-frame-picker, record-input |  |
 | `geePredict` | 1 | 1 | model-result-picker, data-frame-picker |  |
 | `geeQIC` | 1 | 0 | model-result-picker |  |

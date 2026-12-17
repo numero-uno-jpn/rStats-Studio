@@ -420,3 +420,21 @@
   - toRows — data-frame-picker で現在のデータを受ける。
   - xtabs — 行数を数える式形式 (~ dimensions) を採用し、任意の重み列も指定。
 - 次: regression/alias
+
+
+## 回 25 — regression (alias..geeAnova)
+
+- コミット: feat: generated bindings regression alias..geeAnova
+- 済 (20): alias, betareg, betaregConfint, betaregPredict, betaregResiduals, betaregSummary, btAbilities, btm, clm, clmAnova, clmConfint, clmNominalTest, clmPredict, clmScaleTest, clmSummary, clmVcov, countsToBinomial, cvGlmnet, dummyCoef, geeAnova
+- 対象外 (0)
+- 保留 (0)
+- 迷った判断:
+  - betareg、clm — formula 形式を採用し、fits を付けた。
+  - betaregConfint、betaregPredict、betaregResiduals、betaregSummary — betareg の当てはめ結果を models で指定。
+  - btAbilities — btm の当てはめ結果を models で指定。
+  - btm — contest data-frame-picker と、勝敗/プレイヤー列名を names/name で指定。contest-level callback record は非表示。
+  - clmAnova — 1つの clm fit と複数の clm/clmm fit を models で指定。
+  - countsToBinomial — ペア勝数表を matrix、行列ラベルを names で指定。
+  - cvGlmnet — 予測子行列、応答、fold ID、重み、offset を列から選択。composite-input の overload は採用しない。
+  - geeAnova — geeglm の当てはめ結果を models で指定。
+- 次: regression/geeglm
