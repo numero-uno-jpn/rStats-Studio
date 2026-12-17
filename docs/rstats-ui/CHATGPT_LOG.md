@@ -548,3 +548,22 @@
   - cmdscale、isoMDS — 非類似度行列の matrix 形式を採用。
   - lda — vector-or-matrix-picker の形式ではなく、式形式 sig-03 を採用。
 - 次: multivariate/mjca
+
+
+## 回 34 — multivariate (mjca..varimax)
+
+- コミット: feat: generated bindings multivariate mjca..varimax
+- 済 (4): naiveBayes, naiveBayesPredict, sammon, silhouette
+- 対象外 (6):
+  - mjca — N2: 必須の input が object-editor。
+  - princomp — N2: 必須の x が matrix-picker。
+  - princompPredict — N2: 必須の newdata が vector-or-matrix-picker。
+  - princompSummary — N1: princomp が対象外のため、Studio 内に選択可能な PrincompResult の生成元がない。
+  - promax、varimax — N2: 必須の x が matrix-picker。
+- 保留 (0)
+- 迷った判断:
+  - naiveBayes — formula 形式 sig-01 を採用し、fits を付けた。
+  - naiveBayesPredict — class 予測の sig-02 を採用し、新規観測の行列を matrix で指定。
+  - sammon — 非類似度行列を matrix で指定。
+  - silhouette — クラスタコード列と dist/asDist の結果を指定。
+- 次: timeseries/accuracy

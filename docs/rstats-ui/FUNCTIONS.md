@@ -303,16 +303,16 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `mahalanobis` | 1 | 0 | vector-or-matrix-picker, matrix-picker | 対象外 |
 | `manova` | 1 | 0 | data-frame-picker | 対象外 |
 | `manovaSummary` | 1 | 0 | model-result-picker | 対象外 |
-| `mjca` | 1 | 0 |  |  |
-| `naiveBayes` | 2 | 1 | data-frame-picker, record-input |  |
-| `naiveBayesPredict` | 2 | 0 | model-result-picker |  |
-| `princomp` | 1 | 0 | matrix-picker |  |
-| `princompPredict` | 1 | 0 | model-result-picker, vector-or-matrix-picker |  |
-| `princompSummary` | 1 | 0 | model-result-picker |  |
-| `promax` | 1 | 0 | matrix-picker |  |
-| `sammon` | 1 | 1 |  |  |
-| `silhouette` | 1 | 1 | model-result-picker |  |
-| `varimax` | 1 | 0 | matrix-picker |  |
+| `mjca` | 1 | 0 |  | 対象外 |
+| `naiveBayes` | 2 | 1 | data-frame-picker, record-input | 済 |
+| `naiveBayesPredict` | 2 | 0 | model-result-picker | 済 |
+| `princomp` | 1 | 0 | matrix-picker | 対象外 |
+| `princompPredict` | 1 | 0 | model-result-picker, vector-or-matrix-picker | 対象外 |
+| `princompSummary` | 1 | 0 | model-result-picker | 対象外 |
+| `promax` | 1 | 0 | matrix-picker | 対象外 |
+| `sammon` | 1 | 1 |  | 済 |
+| `silhouette` | 1 | 1 | model-result-picker | 済 |
+| `varimax` | 1 | 0 | matrix-picker | 対象外 |
 
 ## regression (91)
 
