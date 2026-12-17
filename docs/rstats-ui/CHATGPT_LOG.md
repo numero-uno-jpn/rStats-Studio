@@ -340,3 +340,17 @@
   - TukeyHSD、tukeyTest — 標本と群の列を渡す形式を採用。
   - 4 つの twoSample 標本サイズ関数 — 全入力が設計パラメータなので列マッピングしない。
 - 次: tests/twoSampleProportionEquivalence
+
+
+## 回 20 — tests (twoSampleProportionEquivalence..zTest)
+
+- コミット: feat: generated bindings tests twoSampleProportionEquivalence..zTest
+- 済 (14): twoSampleProportionEquivalence, twoSampleProportionNis, twoSampleSurvivalEquality, twoSampleSurvivalEquivalence, twoSampleSurvivalNis, varRoc, vcalc, vcovCL, vcovHC, wilcoxTOST, williamsTest, wpCorrelation, wpRmanova, zTest
+- 対象外 (0)
+- 保留 (0)
+- 迷った判断:
+  - varRoc — roc の当てはめ結果を models で指定。
+  - vcalc — 効果量分散とクラスタ等の研究構造を列から指定。複雑な相関行列 rvars は非表示。
+  - vcovCL、vcovHC — lm/glm の当てはめ結果を models で指定。
+  - wpCorrelation、wpRmanova および標本サイズ関数 — 設計パラメータ入力なので列マッピングしない。
+- tests 領域の次: descriptive/addmargins

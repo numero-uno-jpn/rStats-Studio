@@ -717,22 +717,22 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `twoSampleMeanEquivalence` | 1 | 0 |  | 済 |
 | `twoSampleMeanNis` | 1 | 0 |  | 済 |
 | `twoSampleProportionEquality` | 1 | 0 |  | 済 |
-| `twoSampleProportionEquivalence` | 1 | 0 |  |  |
-| `twoSampleProportionNis` | 1 | 0 |  |  |
-| `twoSampleSurvivalEquality` | 1 | 0 |  |  |
-| `twoSampleSurvivalEquivalence` | 1 | 0 |  |  |
-| `twoSampleSurvivalNis` | 1 | 0 |  |  |
-| `varRoc` | 1 | 1 | model-result-picker |  |
+| `twoSampleProportionEquivalence` | 1 | 0 |  | 済 |
+| `twoSampleProportionNis` | 1 | 0 |  | 済 |
+| `twoSampleSurvivalEquality` | 1 | 0 |  | 済 |
+| `twoSampleSurvivalEquivalence` | 1 | 0 |  | 済 |
+| `twoSampleSurvivalNis` | 1 | 0 |  | 済 |
+| `varRoc` | 1 | 1 | model-result-picker | 済 |
 | `varTest` | 2 | 2 | record-input, data-frame-picker | 済 |
-| `vcalc` | 1 | 12 |  |  |
-| `vcovCL` | 1 | 0 |  |  |
-| `vcovHC` | 1 | 0 |  |  |
+| `vcalc` | 1 | 12 |  | 済 |
+| `vcovCL` | 1 | 0 |  | 済 |
+| `vcovHC` | 1 | 0 |  | 済 |
 | `wilcoxTest` | 2 | 1 | numeric-vector-or-options-input, record-input, data-frame-input | 済 |
-| `wilcoxTOST` | 1 | 2 |  |  |
-| `williamsTest` | 1 | 2 | record-input |  |
-| `wpCorrelation` | 1 | 0 |  |  |
-| `wpRmanova` | 1 | 0 |  |  |
-| `zTest` | 1 | 1 |  |  |
+| `wilcoxTOST` | 1 | 2 |  | 済 |
+| `williamsTest` | 1 | 2 | record-input | 済 |
+| `wpCorrelation` | 1 | 0 |  | 済 |
+| `wpRmanova` | 1 | 0 |  | 済 |
+| `zTest` | 1 | 1 |  | 済 |
 
 ## timeseries (101)
 
