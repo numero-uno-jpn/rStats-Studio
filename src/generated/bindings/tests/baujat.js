@@ -11,7 +11,7 @@ export default {
   overloads: [
     {
       id: 'sig-01',
-      models: { m: ['rma', 'rmaGlmm', 'rmaMh', 'rmaPeto', 'metabin', 'metacont', 'metacor', 'metagen', 'metamean', 'metaprop', 'metarate'] },
+      models: { m: ['metagen', 'metabin', 'metacont', 'metainc', 'metaprop', 'metamean', 'metarate', 'metacor'] },
     }
   ],
 };

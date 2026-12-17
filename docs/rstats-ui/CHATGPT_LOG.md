@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 711 | 68 | 0 | 0 | tests/stuartMaxwellTest | 次: 次のレビュー対応 (#14) |
+| 710 | 69 | 0 | 0 | causal/moderatedMediation | 次: 次のレビュー対応 (#30) |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -877,3 +877,34 @@
   - #12–13 — glmnetPredict の sig-02 は必須 composite-input のため、元の binding に含まれていない。変更は sig-03 の hidden 解除に限定。
 - テストは実行していない。
 - 次: #14 (multivariate/isoMDS, sammon; dist, asDist fits)
+
+
+## 回 56 — レビューの対応 (#14..#29)
+
+- コミット: fix: apply rstats-ui binding review fixes #14..#29
+- 変更したバインディング (20): multivariate/isoMDS, sammon, lda; tests/aovSummary, baujat, TukeyHSD, crr, coxphResiduals, free1way, kwAllPairsConoverTest, kwManyOneConoverTest, timepoints, timeROC, survfitCoxph, seSpPPVNPV, gTest; mixed/clmm; distributions/distSummary, setWarningHandler (削除); causal/moderatedMediation
+- 状態変更 (1): setWarningHandler (済 → 対象外、N2: 必須 handler が関数)
+- 対応内容:
+  - #14 — isoMDS と sammon に同じ sig-01 の dist variant を追加。dist/asDist は既に fits: true のため変更不要。
+  - #15 — lda の任意 options を表示。
+  - #16 — aovSummary の fit 候補を aov のみに限定し、後続 picker 用に fits: true を追加。
+  - #17 — baujat の受け入れ先を MetaResult を返すメタ解析関数に限定。候補の生成関数は既に fits: true。
+  - #18 — TukeyHSD の x に continuous 尺度を指定。
+  - #19 — crr の options.cov2 を列選択から外し hidden に移動。
+  - #20・#60 — coxph の strata variant と options.init の表示は、この作業開始時点ですでに反映済み。変更不要。
+  - #21 — coxphResiduals の options.collapse を values に追加。
+  - #22 — free1way の options.mu と options.MPL_Jeffreys を表示。
+  - #23・#65 — Conover の pAdjustMethod は文字列も受けるため hidden にせず表示。
+  - #24 — clmm の options.weights を values に追加。
+  - #25 — distSummary の params を表示。
+  - #26 — setWarningHandler は必須 handler が関数のため対象外に変更し、binding と index 登録を削除。
+  - #27 — timepoints、timeROC、survfitCoxph、seSpPPVNPV の評価時点配列を列マッピングから削除。
+  - #28 — gTest に度数表 matrix variant を追加。
+  - #29 — moderatedMediation の treat と mediator を列名選択に追加。
+- 表と異なる点:
+  - #14 — dist/asDist はすでに fits: true。
+  - #17 — MetaResult を返す候補 (metagen、metabin、metacont、metainc、metaprop、metamean、metarate、metacor) は既に fits: true。
+  - #20・#60 — coxph は strata variant と options.init 表示が既に実装済み。
+  - #23・#65 — Claude の指示に従い、optional union-input の pAdjustMethod は表示した。レビュー原案の hidden 指示は採用しない。
+- テストは実行していない。
+- 次: #30 (tests/ranktest、regtest、rma、predict、ほか)

@@ -12,6 +12,7 @@ export default {
     {
       id: 'sig-01',
       models: { fit: ['coxph'] },
+      columns: { 'options.collapse': 'values' },
     }
   ],
 };

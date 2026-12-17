@@ -5,5 +5,8 @@ export default {
   category: 'relationships',
   title: { en: "Likelihood-ratio G test", ja: "尤度比 G 検定" },
   terms: { en: ["G test", "likelihood ratio", "contingency table", "independence", "goodness of fit"], ja: ["G検定", "尤度比", "分割表", "独立性", "適合度"] },
-  overloads: [{ id: 'sig-01', columns: { x: 'values' } }],
+  overloads: [
+    { id: 'sig-01', label: { en: 'Observed values', ja: '観測値' }, columns: { x: 'values' } },
+    { id: 'sig-01', key: 'table', label: { en: 'Contingency table', ja: '分割表' }, columns: { x: 'matrix' } },
+  ],
 };

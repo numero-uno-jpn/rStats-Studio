@@ -16,10 +16,9 @@ export default {
         time: 'values',
         status: 'values',
         cov1: 'matrix',
-        'options.cov2': 'matrix',
         'options.cengroup': 'values',
       },
-      hidden: ['options.tf'],
+      hidden: ['options.tf', 'options.cov2'],
     },
   ],
 };

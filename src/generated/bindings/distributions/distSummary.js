@@ -5,5 +5,5 @@ export default {
   category: 'describe',
   title: { en: "Distribution summary", ja: "分布の要約" },
   terms: { en: ["distribution summary","mean","variance","median","skewness","kurtosis"], ja: ["分布の要約","平均","分散","中央値","歪度","尖度"] },
-  overloads: [{ id: 'sig-01', hidden: ['params'] }],
+  overloads: [{ id: 'sig-01' }],
 };

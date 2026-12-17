@@ -6,5 +6,5 @@ export default {
   title: { en: "Cumulative link mixed model", ja: "累積リンク混合モデル" },
   terms: { en: ["ordinal mixed model", "cumulative link", "random effects", "ordered response", "ordinal regression"], ja: ["順序混合モデル", "累積リンク", "ランダム効果", "順序応答", "順序回帰"] },
   fits: true,
-  overloads: [{ id: 'sig-01', formula: { path: 'formula', template: '{response} ~ {predictors} + (1 | {group})', slots: { response: { role: 'response', label: { en: 'Ordered outcome', ja: '順序応答' } }, predictors: { role: 'predictor', multiple: true, label: { en: 'Fixed predictors', ja: '固定効果の説明変数' } }, group: { role: 'group', label: { en: 'Grouping factor', ja: '群化因子' } } } }, hidden: ['options.contrasts'] }],
+  overloads: [{ id: 'sig-01', formula: { path: 'formula', template: '{response} ~ {predictors} + (1 | {group})', slots: { response: { role: 'response', label: { en: 'Ordered outcome', ja: '順序応答' } }, predictors: { role: 'predictor', multiple: true, label: { en: 'Fixed predictors', ja: '固定効果の説明変数' } }, group: { role: 'group', label: { en: 'Grouping factor', ja: '群化因子' } } } }, columns: { 'options.weights': 'values' }, hidden: ['options.contrasts'] }],
 };

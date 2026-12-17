@@ -232,7 +232,7 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `sampleInt` | 1 | 1 |  | 済 |
 | `setRandomSeed` | 1 | 1 |  | 済 |
 | `setSeed` | 1 | 0 |  | 済 |
-| `setWarningHandler` | 1 | 0 |  | 済 |
+| `setWarningHandler` | 1 | 0 | union-input | 対象外 |
 
 ## emmeans (12)
 
