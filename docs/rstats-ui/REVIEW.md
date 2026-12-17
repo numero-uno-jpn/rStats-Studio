@@ -6,7 +6,7 @@
 
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
-| tests (手本・CHECKS 対象を確認) | 2 / 2 / 0 | tests/zTest.js |
+| tests (手本・CHECKS 対象を確認) | 1 / 3 / 0 | tests/zTest.js |
 | descriptive (CHECKS 対象を確認) | 2 / 1 / 0 | descriptive/subset.js |
 | regression (CHECKS 対象を確認) | 2 / 0 / 0 | regression/loglm.js |
 | mixed (CHECKS 対象を確認) | 0 / 0 / 0 | mixed/glmer.js |
@@ -26,7 +26,7 @@
 | 3 | descriptive/subset.js | 中 | 列 | `descriptive-1.json` の `subset` sig-01 の `options.select` は保持する列名の配列。binding は `keep` のみ列マッピングし、`options.select` は未指定のため、列名を手入力する必要がある。CHECKS の keep 型エラーは数値列を割り当てた合成データ側の問題であり、この指摘とは別。 | `columns['options.select'] = 'names'` を追加する。 |
 | 4 | tests/glm.js | 中 | その他 | `tests-2.json` の glm sig-01 で `options.levels` は Studio が自動処理する欄だが、binding が `hidden` に明示している。CHATGPT_BRIEF/BULK の決まりと不整合。 | `hidden` から `options.levels` を外す。 |
 | 5 | tests/poissonTest.js | 高 | 列 | `tests-3.json` の `poissonTest` sig-01 は `x` が単一または 2 群分のイベント数、`options.T` が対応する曝露時間。標本の各観測値ではなく集計済みの 1〜2 個の数値パラメータである。binding が両方を `'values'` にして任意の列全体を渡すため、CHECKS の incorrect length of x と一致。 | `columns.x` と `columns['options.T']` を外し、数値/配列の手入力欄にする。 |
-| 6 | tests/survSplit.js | 高 | その他 | `tests-4.json` の survSplit sig-01 に `options.ops` control は存在しないのに、binding が `hidden: ['options.ops']` と指定。CHECKS のパス検査で検出済み。 | 無効な hidden path を削除する。 |
+| 6 | tests/survSplit.js | 中 | その他 | `tests-4.json` の survSplit sig-01 に `options.ops` control は存在しないのに、binding が `hidden: ['options.ops']` と指定。CHECKS のパス検査で検出済み。 | 無効な hidden path を削除する。 |
 | 7 | tests/zTest.js | 中 | 形 | `tests-5.json` の zTest sig-01 は `y?: Sample | ZTestOptions`。1 標本検定では y に options object を渡す形も許すが、binding の `columns.y: 'values'` は y を第 2 標本列として扱うため、1 標本形式で options を渡す経路を生成フォームから選びにくい。 | 1 標本形式と 2 標本形式を UI 上で選択できるようにする。可能なら overload 分割または optional y の列マッピングを再検討する。 |
 | 8 | regression/getInitial.js | 高 | 式 | `regression-1.json` の getInitial は self-starting model の式を要求する (description/help)。現 template `{response} ~ {predictors}` は通常の `y ~ x` を生成し、SSlogis 等の自己開始型関数を含まないため、CHECKS の formula needs a self-starting model と一致。 | template で自己開始型モデル項を選べるようにするか、通常の列枠では表現できない点を踏まえ、有効な SS... 式を入力できる UI にする。 |
 | 9 | regression/loglm.js | 高 | 形 | `regression-1.json` の loglm は `data` に named contingency table / nested table / DataFrame を受け、formula の group term は表の次元名または DataFrame のカテゴリ列を指す。一方、binding は `columns.data: 'matrix'` で数値列から行観測×列変数の行列を作る一方、formula は group-role のカテゴリ列名 (CHECKS では g2) を参照するため、渡された行列の次元名と式の変数が一致せず「g2 is not a dimension of the table」になる。DataFrame ルートを利用する場合と table ルートを利用する場合の表現が混在している。 | DataFrame 形式を選べる経路に統一し、formula の group 列と同じ DataFrame を渡すか、table 形式なら式を次元名/番号で組み立てる別 overload を用意する。 |
@@ -142,7 +142,7 @@
 | goodmanKruskalGamma, lblTest, oddsRatio, stuartMaxwellTest | 対象外妥当 (N1) | 必須 table はカテゴリ度数表であり、観測行×変数列のデータ行列とは別形式。 |
 | mantelhaenTest | 対象外妥当 (N1) | 必須 strata は層ごとの二次元度数表を積み重ねた三次元配列。 |
 | mauchlyTest | 対象外妥当 (N2) | 必須 y が matrix-picker。 |
-| metaSubgroup | 対象外妥当 (N3) | 必須 refit は callback 関数だが widget が model-result-picker。メタデータの型と widget が不整合。 |
+| metaSubgroup | 対象外妥当 (N3) | 必須 refit は callback 関数だが widget が model-result-picker。メタデータの型と widget が不整合。現状は列/モデル選択で callback を代替できず、対象外判断は妥当だが metadata 修正が必要。 |
 | pairwise | 対象外妥当 (N2) | 必須 data が object-editor。 |
 | svyglm | 対象外妥当 (N2) | 必須 x が vector-or-matrix-picker。 |
 | tsumTOST | 対象外妥当 (N2) | 必須 stats が object-editor。 |
