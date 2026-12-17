@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 702 | 76 | 0 | 1 | distributions/setWarningHandler | descriptive/sd |
+| 703 | 76 | 0 | 0 | descriptive/sd | 完了 |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -821,3 +821,13 @@
   - setRandomSeed — RNG state の array-input は手入力。列マッピングはしない。
   - setWarningHandler — union-input は自由入力欄として表示。JSON の `null` でハンドラーを解除できる。JavaScript 関数自体はこの入力欄では作れない。
 - 次: descriptive/sd
+
+
+## 回 52 — descriptive (sd)
+
+- コミット: feat: generated bindings descriptive sd
+- 済 (1): sd
+- 対象外 (0)
+- 保留 (0)
+- 判断: 標本標準偏差。x は数値標本なので列の値を受け、options.naRm は通常のチェックボックスとして表示。
+- 次: 完了 (FUNCTIONS.md の未処理行なし)
