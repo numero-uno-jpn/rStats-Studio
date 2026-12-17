@@ -685,26 +685,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `ssizeEpiInt` | 1 | 0 |  | 済 |
 | `ssizePaired2x2` | 1 | 0 |  | 済 |
 | `ssizeStratify` | 1 | 3 |  | 済 |
-| `step` | 1 | 0 | data-frame-picker |  |
-| `stepAIC` | 1 | 0 | data-frame-picker |  |
-| `stuartMaxwellTest` | 1 | 1 |  |  |
-| `survdiff` | 1 | 3 | record-input |  |
-| `survfit` | 3 | 9 | record-input, data-frame-picker, model-result-picker |  |
-| `survfitCoxph` | 2 | 10 | record-input, model-result-picker |  |
-| `survivalROC` | 1 | 4 | record-input |  |
-| `survreg` | 2 | 10 | record-input, data-frame-picker |  |
-| `survregPredict` | 1 | 3 | model-result-picker, data-frame-picker |  |
-| `survregResiduals` | 1 | 0 | model-result-picker |  |
-| `survSplit` | 1 | 1 | data-frame-picker, record-input |  |
-| `svyglm` | 1 | 2 | vector-or-matrix-picker, record-input |  |
-| `tamhaneT2Test` | 1 | 1 | record-input |  |
-| `timepoints` | 1 | 1 | model-result-picker |  |
-| `timeROC` | 1 | 5 |  |  |
-| `timeROCAucCurve` | 1 | 0 |  |  |
-| `timeROCAucDiff` | 1 | 0 |  |  |
-| `timeROCCompare` | 1 | 0 |  |  |
-| `timeROCConfint` | 1 | 0 |  |  |
-| `tmerge` | 1 | 0 | data-frame-picker, record-input |  |
+| `step` | 1 | 0 | data-frame-picker | 済 |
+| `stepAIC` | 1 | 0 | data-frame-picker | 済 |
+| `stuartMaxwellTest` | 1 | 1 |  | 対象外 |
+| `survdiff` | 1 | 3 | record-input | 済 |
+| `survfit` | 3 | 9 | record-input, data-frame-picker, model-result-picker | 済 |
+| `survfitCoxph` | 2 | 10 | record-input, model-result-picker | 済 |
+| `survivalROC` | 1 | 4 | record-input | 済 |
+| `survreg` | 2 | 10 | record-input, data-frame-picker | 済 |
+| `survregPredict` | 1 | 3 | model-result-picker, data-frame-picker | 済 |
+| `survregResiduals` | 1 | 0 | model-result-picker | 済 |
+| `survSplit` | 1 | 1 | data-frame-picker, record-input | 済 |
+| `svyglm` | 1 | 2 | vector-or-matrix-picker, record-input | 対象外 |
+| `tamhaneT2Test` | 1 | 1 | record-input | 済 |
+| `timepoints` | 1 | 1 | model-result-picker | 済 |
+| `timeROC` | 1 | 5 |  | 済 |
+| `timeROCAucCurve` | 1 | 0 |  | 済 |
+| `timeROCAucDiff` | 1 | 0 |  | 済 |
+| `timeROCCompare` | 1 | 0 |  | 済 |
+| `timeROCConfint` | 1 | 0 |  | 済 |
+| `tmerge` | 1 | 0 | data-frame-picker, record-input | 済 |
 | `tmergeCounts` | 1 | 0 | data-frame-picker |  |
 | `tost` | 1 | 2 |  |  |
 | `trimfill` | 1 | 0 | model-result-picker |  |

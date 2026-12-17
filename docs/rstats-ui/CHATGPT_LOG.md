@@ -306,3 +306,22 @@
 - 理由: CHATGPT_BRIEF.md の決まりに従い、Studio が自動処理する options.levels は hidden にも記述しない。
 - 状態数の変更なし (227 済 / 12 対象外 / 0 保留 / 540 残り)。
 - 次: tests/step
+
+
+## 回 18 — tests (step..tmerge)
+
+- コミット: feat: generated bindings tests step..tmerge
+- 済 (18): step, stepAIC, survdiff, survfit, survfitCoxph, survivalROC, survreg, survregPredict, survregResiduals, survSplit, tamhaneT2Test, timepoints, timeROC, timeROCAucCurve, timeROCAucDiff, timeROCCompare, timeROCConfint, tmerge
+- 対象外 (2):
+  - stuartMaxwellTest — N1: 必須の table は正方度数表で、観測行×変数列のデータから列選択だけで構成できない。
+  - svyglm — N2: 必須の x が vector-or-matrix-picker。
+- 保留 (0)
+- 迷った判断:
+  - step、stepAIC — 開始モデルを lm/glm の当てはめ結果から選び、data-frame-picker は Studio の現在データに任せる。
+  - survfit — formula と Cox fit の2形式を採用。
+  - survfitCoxph — 生データの共変量行列形式と既存 Cox fit 形式を採用。
+  - survreg — formula sig-02 を採用し、fits を付けた。
+  - survSplit — cut は時点パラメータなので列にしない。ops の record は非表示。
+  - timeROC — 時間・イベント・マーカー・評価時点・追加マーカー行列を列から指定。
+  - tmerge — data1/data2 は data-frame-picker、ID と既存の開始・終了列名を name で指定。
+- 次: tests/tmergeCounts
