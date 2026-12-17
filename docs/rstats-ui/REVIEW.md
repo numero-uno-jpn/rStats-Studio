@@ -6,7 +6,7 @@
 
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
-| tests (後半・CHECKS・model consumer を確認) | 3 / 10 / 0 | tests/gTest.js |
+| tests (前半 Anova〜onewayTest を確認、後半も確認済み) | 3 / 13 / 0 | tests/onewayTest.js |
 | descriptive (全 72 関数確認) | 1 / 2 / 0 | descriptive/xtabs.js |
 | regression (全 91 関数確認) | 4 / 2 / 0 | regression/worstErrors.js |
 | mixed (全 23 関数確認) | 0 / 1 / 0 | mixed/clmm.js |
@@ -56,6 +56,11 @@
 | 29 | causal/moderatedMediation.js | 中 | 列 | `causal-1.json` の moderatedMediation sig-01 では `options.treat` と `options.mediator` が必須 text-input で、それぞれ処置変数・媒介変数の列名を指定する。binding は `options.moderator: 'name'` のみ設定し、treat/mediator の列名マッピングがないため、両方を手入力する必要がある。 | `columns['options.treat'] = 'name'` と `columns['options.mediator'] = 'name'` を追加する。 |
 
 | 21 | tests/predict.js | 中 | 形 | `tests-3.json` の predict sig-01 は `newdata` に MatrixInput / Sample / DataFrame を許し、formula fit では formula の元変数を持つ DataFrame を渡すと factor・poly・scale・ns・offset 等の formula 呼び出しを学習時の状態で再評価できる。binding は `columns.newdata: 'matrix'` のみで、データフレーム経路がなく、factor/変換項を含む formula fit の予測で元変数を選択する自然な方法を欠く。 | matrix 経路を残しつつ、formula fit 向けに DataFrame を指定できる別 overload / control を用意する。 |
+
+| 29 | tests/moodTest.js | 中 | overload | `tests-3.json` の moodTest sig-01 は数値の標本 x/y を受ける単純な 2 標本形式で、両方とも列の値 (`values`) から渡せる。binding は formula/data-frame-picker の sig-02 だけを表示しており、直接 2 標本を比較する supported overload を落としている。 | sig-01 を追加し、`columns: { x: 'values', y: 'values' }` を指定する。 |
+| 30 | tests/metabias.js | 中 | overload | `tests-4.json` の metabias sig-01 は `method: string` と `k: number` のみを受ける手入力可能な overload だが、binding は model-result-picker の sig-02 だけを表示している。必須欄に object/function/unsupported widget はなく、CHATGPT_BULK の対象外条件に当たらない。 | sig-01 を追加する。 |
+| 31 | tests/metabias.js, metacum.js, metainf.js | 中 | モデル | 3 binding の `models.fit` は MetaResult を返す関数群を列挙しているが、`metainc` が抜けている。metadata 上 `metainc` の戻り値は MetaResult で、`metabias`・`metacum`・`metainf` の fit 型を満たす。 | 3 binding の `models.fit` に `metainc` を追加する。 |
+
 
 ## CHECKS.md の実行検査 62 件と静的パス検査
 
@@ -211,7 +216,7 @@
 - descriptive (61 binding + 11 除外)、regression (85 binding + 6 除外)、mixed (20 binding + 3 除外)、multivariate (18 binding + 12 除外)、causal (13 binding)、timeseries (74 binding + 27 除外)、smoothing (25 binding + 1 除外)、distributions (125 binding + 2 除外) は全件確認済み。
 - 対象外 77 件のうち 9 件を戻す候補として特定。残る 68 件の理由を再確認し、N3 の metaSubgroup と cor/cov の widget 制約が最新 metadata と一致するか確認する。
 - distributions は `distributions-1.json` の 127 関数を確認。binding 125 件をすべて読み、残る mvrnorm・rWishart は必須 matrix-picker のため CHATGPT_LOG の N2 対象外判断が妥当と確認した。指摘 #25・#26 を追加。
-- tests は前半 binding を `Anova` から `mcnemarTest` まで確認し、後半の `stuartMaxwellTest` から `zTest` も既確認。間の残りを続けて確認する。`crr` の cov2/tf の条件付き不整合 (#19)、coxph の strata slot (#20)、coxphResiduals の collapse 列 (#21)、free1way の数値オプション (#22)、Dunn の callback 調整関数の hidden 漏れ (#23)、評価時点の列マッピング (#27)、G 検定の表形式 overload 欠落 (#28) を記録。CHECKS・対象外の最終再点検は未完了。
+- tests は前半 binding を `Anova` から `onewayTest` まで確認し、後半の `stuartMaxwellTest` から `zTest` も既確認。次は `pAdjust` 以降 `stuartMaxwellTest` の直前までを確認する。`crr` の cov2/tf の条件付き不整合 (#19)、coxph の strata slot (#20)、coxphResiduals の collapse 列 (#21)、free1way の数値オプション (#22)、Dunn の callback 調整関数の hidden 漏れ (#23)、評価時点の列マッピング (#27)、G 検定の表形式 overload 欠落 (#28) を記録。CHECKS・対象外の最終再点検は未完了。
 - 次は regression の残り、smoothing の未確認関数、emmeans の手本以外を確認し、その後 CHECKS と対象外の残件を再点検する。
 - 全分野の 1〜6 完了後に限り、7 の名称・検索語・分類を確認する。
 - テストは実行しない。変更対象は引き続きこの REVIEW.md のみ。
