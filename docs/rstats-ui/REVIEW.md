@@ -1,9 +1,3 @@
-| 23 | tests/crr.js | 高 | hidden | `tests-2.json` の crr では `options.cov2` が time-dependent covariate matrix、`options.tf` がその時間変換関数で、cov2 を指定すると tf が必要になる。binding は `options.cov2: 'matrix'` を表示する一方、関数である `options.tf` を hidden にしているため、cov2 を選んだ場合に実行可能な入力を完成できない。 | 関数入力を表示できないなら `options.cov2` も hidden にし、cov1 のみの経路に限定する。 |
-| 24 | tests/coxph.js | 中 | 式 | `tests-1.json` の coxph formula overload の `columnRoles` には `strata` の formula-call-argument role があるが、binding template は `Surv({time}, {event}) ~ {covariates}` のみで strata slot がない。層別 Cox モデルを通常の共変量として入れると別のモデルになり、strata の列を正しい形で選択できない。 | strata term を任意に追加できる formula 枠、または層別用 overload を用意する。任意 term を安全に表現できない場合は、未対応であることを明記する。 |
-| 25 | tests/coxphResiduals.js | 中 | 列 | `tests-1.json` の `options.collapse` は boolean または各行の group labels 配列。後者はデータ列の値で渡せるが、binding は `models.fit` のみで列マッピングがないため、残差を群単位にまとめる利用法をフォームから指定できない。 | `columns['options.collapse'] = 'values'` を追加し、fit の cluster を使う boolean 経路も残す。 |
-| 26 | tests/free1way.js | 中 | hidden | `tests-2.json` の `options.mu` は帰無仮説下の群別シフト (数値または数値配列)、`options.MPL_Jeffreys` は boolean または数値。どちらも optional な単純な数値/真偽値入力で、function・matrix・nested object ではないのに binding が hidden にしている。 | `hidden` から `options.mu` と `options.MPL_Jeffreys` を外す。 |
-| 27 | tests/kappa2.js | 中 | hidden | `tests-2.json` の `options.levels` は optional な `record-input` で、`{ ratings: [...] }` という nested object を要求する。CHATGPT_BULK の規則ではこの種の object を受ける optional record-input は hidden にする対象だが、binding は表示したままにしている。 | `hidden: ['options.levels']` を追加する。 |
-| 28 | tests/kwAllPairsDunnTest.js | 中 | hidden | `tests-2.json` の `options.pAdjustMethod` は union-input で、名前付き調整法のほか `pAdjust` 関数も受ける。Conover 版 binding は同じ欄を hidden にしているが、Dunn 版は表示したまま。関数を受ける optional union-input を表示するのは CHATGPT_BULK の hidden 規則と不整合。 | `hidden: ['options.pAdjustMethod']` を追加する。 |
 # 生成フォームのバインディングのレビュー
 
 ## 状況
@@ -12,16 +6,13 @@
 
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
-| tests (後半・CHECKS・対象外候補を確認) | 2 / 5 / 0 | tests/timepoints.js |
 | descriptive (全 72 関数確認) | 1 / 2 / 0 | descriptive/xtabs.js |
 | regression (全 91 関数確認) | 4 / 2 / 0 | regression/worstErrors.js |
-| mixed (全 23 関数確認) | 0 / 1 / 0 | mixed/clmm.js |
 | multivariate (全 30 関数確認) | 0 / 3 / 0 | multivariate/silhouette.js |
 | timeseries (全 101 関数確認) | 0 / 0 / 0 | timeseries/whiteTest.js |
 | smoothing (CHECKS 対象を確認) | 0 / 0 / 0 | smoothing/periodicSpline.js |
 | causal (全 13 関数確認) | 0 / 1 / 0 | causal/weightSummary.js |
 | emmeans | 手本のみ確認 | emmeans/emmeans.js |
-| distributions (全 127 関数・125 binding と対象外 2 件を確認) | 0 / 2 / 0 | distributions/setWarningHandler.js |
 
 ## 指摘
 
@@ -46,14 +37,16 @@
 | 16 | tests/aovSummary.js | 高 | モデル | `tests-1.json` の sig-01 は `fit: AovStrataFit` を要求するが、binding は `models.fit: ['aov', 'lm']`。`lm` は `LmFormulaResult` を返し、型が一致しない。また現在の `aov` binding は `{response} ~ {predictors}` の通常式のみで、`Error()` を含む層別 fit (`AovStrataFit`) を生成できないため、この overload は Studio 内で実行可能なモデルを選べない。 | sig-01 を外すか、aov の式で `Error()` を指定できる形を追加し、その場合だけ `aov` を model 候補にする。 |
 | 17 | tests/baujat.js | 高 | モデル | `tests-1.json` の sig-01 は `m: MetaResult` を要求する。binding の `models.m` には `rma` (`RmaResult`)、`rmaGlmm` (`RmaGlmmResult`)、`rmaMh` / `rmaPeto` (`RmaMhResult`) が含まれ、いずれも `MetaResult` ではないため誤った当てはめ結果を選べる。一方、`metainc` は `MetaResult` を返すが候補から漏れている。 | `rma`・`rmaGlmm`・`rmaMh`・`rmaPeto` を外し、`metainc` を追加する。MetaResult を返す関数だけを候補にする。 |
 | 18 | tests/TukeyHSD.js | 中 | 列 | binding の `sig-01` は `x` を標本値、`g` を群ラベルとして `values` で渡しており、渡し方自体は正しい。しかし `tests-4.json` の control `x` は `semanticRole: 'group'`、`acceptedScales: ['binary','nominal','ordinal']` となっている。x は連続量の標本なので、列選択 UI がこの尺度で絞られると通常の連続応答を選べない。逆に g には group role / categorical scales がない。 | metadata の x を response / continuous、g を group / nominal・ordinal・binary に修正する。 |
+| 19 | tests/crr.js | 高 | hidden | `tests-2.json` の crr では `options.cov2` が time-dependent covariate matrix、`options.tf` がその時間変換関数で、cov2 を指定すると tf が必要になる。binding は `options.cov2: 'matrix'` を表示する一方、関数である `options.tf` を hidden にしているため、cov2 を選んだ場合に実行可能な入力を完成できない。 | 関数入力を表示できないなら `options.cov2` も hidden にし、cov1 のみの経路に限定する。 |
+| 20 | tests/coxph.js | 中 | 式 | `tests-1.json` の coxph formula overload の `columnRoles` には `strata` の formula-call-argument role があるが、binding template は `Surv({time}, {event}) ~ {covariates}` のみで strata slot がない。層別 Cox モデルを通常の共変量として入れると別のモデルになり、strata の列を正しい形で選択できない。 | strata term を任意に追加できる formula 枠、または層別用 overload を用意する。任意 term を安全に表現できない場合は、未対応であることを明記する。 |
+| 21 | tests/coxphResiduals.js | 中 | 列 | `tests-1.json` の `options.collapse` は boolean または各行の group labels 配列。後者はデータ列の値で渡せるが、binding は `models.fit` のみで列マッピングがないため、残差を群単位にまとめる利用法をフォームから指定できない。 | `columns['options.collapse'] = 'values'` を追加し、fit の cluster を使う boolean 経路も残す。 |
+| 22 | tests/free1way.js | 中 | 形 | `tests-2.json` の free1way sig-01 は `options.mu` (帰無仮説の群別シフト) と `options.MPL_Jeffreys` (Jeffreys 事前分布による罰則) を optional union-input として提供。binding は両方を hidden にしているが、どちらも関数やネストした object ではなく、数値/配列または boolean/数値の単純な値で、CHATGPT_BULK の unsupported widget 一覧にも generic union-input は含まれない。特に MPL_Jeffreys を選べないのは推定法の選択肢を失う。 | 両項目を hidden から外し、union-input の自由入力として表示する。 |
+| 23 | tests/kwAllPairsDunnTest.js | 中 | hidden | `tests-2.json` の `options.pAdjustMethod` は union-input で、名前付き調整法のほか `pAdjust` 関数も受ける。Conover 版 binding は同じ欄を hidden にしているが、Dunn 版は表示したまま。関数を受ける optional union-input を表示するのは CHATGPT_BULK の hidden 規則と不整合。 | `hidden: ['options.pAdjustMethod']` を追加する。 |
 
 | 20 | mixed/clmm.js | 中 | 列 | `mixed-1.json` の clmm sig-01 の任意欄 `options.weights` は union-input で、help は「Non-negative case weights, or the name of a data column」と説明する。現 binding は式の枠だけを定義し、この欄を列に結び付けていないため、行ごとのケース重みをデータ列から指定できない。glmer/coxme では同種の重み欄を `values` でマッピングしている。 | `columns['options.weights'] = 'values'` を追加する。 |
-| 19 | causal/moderatedMediation.js | 中 | 列 | `causal-1.json` の moderatedMediation sig-01 の `options.treat` と `options.mediator` は、それぞれ両モデル内の処置変数名・媒介変数名を指定する必須 text-input。binding は `options.moderator` のみ `'name'` で列名に結び付け、treat/mediator は未マッピングのため、利用者が変数名を手入力する必要があり、他の同型の関数 (mediate) とも不統一。 | `columns['options.treat'] = 'name'` と `columns['options.mediator'] = 'name'` を追加する。 |
-| 21 | distributions/distSummary.js | 中 | その他 | `distributions-1.json` の `distSummary` sig-01 は `params?: Record<string, number \| undefined>` を受け、help も選択した分布に応じた名前付き数値パラメータの指定を説明する。binding は `hidden: ['params']` としており、分布名は選べても平均・分散・中央値・歪度・尖度を求める対象分布のパラメータを変更できない。CHATGPT_BRIEF の hidden の条件 (関数・行列・入れ子 object) に当たらない単純な数値 record であり、任意欄なのでフォームの自由入力として表示できる。 | `hidden` から `params` を外し、record-input を表示する。 | 
 | 22 | distributions/setWarningHandler.js | 中 | 形 | `distributions-1.json` の `setWarningHandler` sig-01 は必須 `handler: WarningHandler \| null` を受け、help は警告を受け取る関数または `null` を指定すると説明する。binding は overload をそのまま表示するが、現行 `GeneratedForm.vue` は `union-input` を汎用テキスト欄として描き、JSON として `null` は入力できても JavaScript callback/function は入力できない。したがって警告ハンドラーを設定する本来の用途を生成フォームから実行できず、null による解除しかできない。 | callback を設定できる UI がない限り、この overload を分析カタログから外す (または `null` による解除専用として扱うことを明示する)。 |
 | 23 | tests/timepoints.js, tests/timeROC.js, tests/survfitCoxph.js | 中 | 列 | `tests-4.json` で `timepoints.times` は「Evaluation times」、`timeROC.options.times` は「Evaluation times (required; used as given)」、`survfitCoxph.options.times` は「Times at which to read the curves」と説明される。いずれも解析対象者ごとの観測時間ではなく、曲線を評価・出力する時点を指定する数値パラメータである。それにもかかわらず binding は3関数とも `columns: ... 'values'` としており、データ列から選ばせる。これは CHATGPT_BULK §2 の「人が数を打つ欄 (確率・分位点・パラメータ・回数・閾値など) は何も書かない」に反する。 | 3関数とも `times` の列マッピングを外し、配列入力欄で評価時点を直接指定できるようにする。 |
 
-| 24 | tests/free1way.js | 中 | 形 | `tests-2.json` の free1way sig-01 は `options.mu` (帰無仮説の群別シフト) と `options.MPL_Jeffreys` (Jeffreys 事前分布による罰則) を optional union-input として提供。binding は両方を hidden にしているが、どちらも関数やネストした object ではなく、数値/配列または boolean/数値の単純な値で、CHATGPT_BULK の unsupported widget 一覧にも generic union-input は含まれない。特に MPL_Jeffreys を選べないのは推定法の選択肢を失う。 | 両項目を hidden から外し、union-input の自由入力として表示する。 |
 
 | 20 | tests/gTest.js | 中 | 形 | `tests-2.json` の gTest sig-01 の `x` は度数ベクトルまたは行列形式の分割表を受ける union-input。binding は `columns.x: 'values'` のみで、ベクトルの適合度検定には使えるが、行列の分割表による独立性検定を列データから構成する経路がない。 | ベクトル形式と行列形式を別 overload として提示し、行列形式には `columns.x: 'matrix'` を設定する。 |
 
@@ -211,7 +204,7 @@
 - descriptive (61 binding + 11 除外)、regression (85 binding + 6 除外)、mixed (20 binding + 3 除外)、multivariate (18 binding + 12 除外)、causal (13 binding)、timeseries (74 binding + 27 除外)、smoothing (25 binding + 1 除外)、distributions (125 binding + 2 除外) は全件確認済み。
 - 対象外 77 件のうち 9 件を戻す候補として特定。残る 68 件の理由を再確認し、N3 の metaSubgroup と cor/cov の widget 制約が最新 metadata と一致するか確認する。
 - distributions は `distributions-1.json` の 127 関数を確認。binding 125 件をすべて読み、残る mvrnorm・rWishart は必須 matrix-picker のため CHATGPT_LOG の N2 対象外判断が妥当と確認した。指摘 #21・#22 を追加。
-- tests は `stuartMaxwellTest` 以降の後半 binding を `zTest` まで確認。`timepoints`・`timeROC`・`survfitCoxph` の評価時点を列から選ばせている問題 (#23) と、free1way の単純な数値/真偽値オプションを不必要に hidden にした問題 (#24) を追加。tests 全体の前半 binding と CHECKS・対象外の最終再点検は未完了。
+- tests は前半 binding を `Anova` から `mcnemarTest` まで確認し、後半の `stuartMaxwellTest` から `zTest` も既確認。間の残りを続けて確認する。`crr` の cov2/tf の条件付き不整合 (#19)、coxph の strata slot (#20)、coxphResiduals の collapse 列 (#21)、free1way の数値オプション (#22)、Dunn 多対一調整関数の hidden 漏れ (#23)、評価時点の列マッピング (#28) を記録。CHECKS・対象外の最終再点検は未完了。
 - 次は regression の残り、smoothing の未確認関数、emmeans の手本以外を確認し、その後 CHECKS と対象外の残件を再点検する。
 - 全分野の 1〜6 完了後に限り、7 の名称・検索語・分類を確認する。
 - テストは実行しない。変更対象は引き続きこの REVIEW.md のみ。
