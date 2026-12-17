@@ -53,6 +53,8 @@
 | 22 | distributions/setWarningHandler.js | 中 | 形 | `distributions-1.json` の `setWarningHandler` sig-01 は必須 `handler: WarningHandler \| null` を受け、help は警告を受け取る関数または `null` を指定すると説明する。binding は overload をそのまま表示するが、現行 `GeneratedForm.vue` は `union-input` を汎用テキスト欄として描き、JSON として `null` は入力できても JavaScript callback/function は入力できない。したがって警告ハンドラーを設定する本来の用途を生成フォームから実行できず、null による解除しかできない。 | callback を設定できる UI がない限り、この overload を分析カタログから外す (または `null` による解除専用として扱うことを明示する)。 |
 | 23 | tests/timepoints.js, tests/timeROC.js, tests/survfitCoxph.js | 中 | 列 | `tests-4.json` で `timepoints.times` は「Evaluation times」、`timeROC.options.times` は「Evaluation times (required; used as given)」、`survfitCoxph.options.times` は「Times at which to read the curves」と説明される。いずれも解析対象者ごとの観測時間ではなく、曲線を評価・出力する時点を指定する数値パラメータである。それにもかかわらず binding は3関数とも `columns: ... 'values'` としており、データ列から選ばせる。これは CHATGPT_BULK §2 の「人が数を打つ欄 (確率・分位点・パラメータ・回数・閾値など) は何も書かない」に反する。 | 3関数とも `times` の列マッピングを外し、配列入力欄で評価時点を直接指定できるようにする。 |
 
+| 17 | tests/free1way.js | 中 | 形 | `tests-2.json` の free1way sig-01 は `options.mu` (帰無仮説の群別シフト) と `options.MPL_Jeffreys` (Jeffreys 事前分布による罰則) を optional union-input として提供。binding は両方を hidden にしているが、どちらも関数やネストした object ではなく、数値/配列または boolean/数値の単純な値で、CHATGPT_BULK の unsupported widget 一覧にも generic union-input は含まれない。特に MPL_Jeffreys を選べないのは推定法の選択肢を失う。 | 両項目を hidden から外し、union-input の自由入力として表示する。 |
+
 ## CHECKS.md の実行検査 62 件と静的パス検査
 
 | 関数 | 判断 | 理由 |
