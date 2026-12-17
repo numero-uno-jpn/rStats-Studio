@@ -6,7 +6,7 @@
 
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
-| tests (前半・中盤・後半の binding を確認) | 4 / 33 / 0 | tests/zTest.js |
+| tests (前半・中盤・後半の binding を確認) | 4 / 38 / 0 | tests/zTest.js |
 | descriptive (全 72 関数確認) | 1 / 2 / 0 | descriptive/xtabs.js |
 | regression (全 91 関数確認) | 4 / 2 / 0 | regression/worstErrors.js |
 | mixed (全 23 関数確認) | 0 / 1 / 0 | mixed/clmm.js |
@@ -93,6 +93,12 @@
 | 57 | tests/tmerge.js | 中 | widget | `tests-4.json` の必須 `data1` と `data2` はそれぞれ別の DataFrame (base data と time-dependent operation data) を受ける `data-frame-picker`。しかし GeneratedForm の `data-frame-picker` は現在の dataset を自動で渡すだけで、別々の DataFrame を選ぶ UI ではない。両欄に同じ dataset が渡るため、別表を使う通常の tmerge workflow をフォームで構成できない。 | 2 つの DataFrame を個別に選択できる picker がない限り、この overload を対象外にするか、複数データセット入力に対応する。 |
 | 58 | tests/tmergeCounts.js | 中 | モデル | `tests-4.json` の必須 `x` は `tmerge` が返した DataFrame で、tmerge 操作履歴属性を読む。binding は `data-frame-picker` のみで、GeneratedForm では現在の dataset が渡されるため、直前の `tmerge` 結果を model-result-picker 等で選択する経路がない。CHECKS の属性欠如は通常の合成 DataFrame を渡した結果だが、現行 binding のままでは tmerge の出力を続けて集計する想定利用もフォームから指定できない。 | DataFrame の分析結果を選択できる result picker を用意するか、tmerge 結果を current dataset に引き継ぐ明示的な workflow を追加する。 |
 | 59 | timeseries/whiteTest.js | 低 | 名称 | 英語 title は “White test for neglected nonlinearity” だが、日本語 title の「非考慮非線形性」は日本語として不自然で、検定対象も読み取りにくい。terms の「非線形性」「White検定」は適切なので title のみ整える。 | 「未考慮の非線形性に対する White 検定」などに変更する。 |
+| 60 | tests/coxph.js | 中 | hidden | `tests-1.json` の optional `options.init` は初期回帰係数の数値 vector を受ける `array-input`。binding は `options.tt` (callback)・`options.contrasts` (record) と一緒に hidden にしているが、`options.init` は単純な数値配列であり、CHATGPT_BULK の hidden 条件に当たらない。初期値を指定して収束を調整する supported path が隠れている。 | `hidden` から `options.init` だけを外し、callback と contrasts は hidden のままにする。 |
+| 61 | tests/friedmanTest.js, tests/frdAllPairsConoverTest.js, tests/frdAllPairsNemenyiTest.js, tests/frdManyOneNemenyiTest.js | 中 | overload | 各 metadata に blocks×treatments/groups の行列を受ける `array-input` overload (friedmanTest sig-01、frd 系 sig-01) があるが、binding は long-form vector または formula の overload だけを表示している。行列は `columns.y: 'matrix'` で現在のデータ列から構成できるため、CHATGPT_BULK の supported matrix mapping に該当する。 | 各 binding に matrix overload を追加し、`columns.y: 'matrix'` を指定する。 |
+| 62 | tests/mcnemarTest.js | 中 | overload | `tests-2.json` の sig-01 の `x` は対応標本 vector だけでなく、正方度数表 (array of rows) も受ける。binding は `columns.x: 'values'` と `columns.y: 'values'` の paired-sample 経路のみで、事前集計済みの McNemar/Bowker 度数表を `columns.x: 'matrix'` で渡す経路がない。 | matrix 入力用の binding overload を追加し、`columns.x: 'matrix'` を指定して `y` を省略する。 |
+| 63 | tests/ssizeEpiInt.js | 中 | widget | `tests-4.json` の sig-01 は必須 `covariates: EpiIntCovariates` を受け、help は `{ p, G, rho2 }`、`{ p00, p01, p10, p11 }`、`{ mya, myb, myc, myd }` の nested object 形状を指定する。binding はこの必須 union-input をそのまま表示し、現行フォームでは JSON object の手入力が必要となる。これは同じ構造の `powerEpiInt` と同様、CHATGPT_BULK の required union-input object の除外条件に該当する。 | この overload は対象外に戻すか、構造化入力 UI が用意されるまで表示しない。 |
+| 64 | tests/Anova.upper.js, tests/aovSummary.js, tests/cuminc.js, tests/escalc.js | 中 | モデル | これらの binding は `fits: true` がないが、出力は他関数の `model-result-picker` で実際に要求される。Anova / aovSummary は `epsilonSquared`・`etaSquared`・`omegaSquared` の `AnovaEffectSizeModel` 候補、cuminc は `timepoints.fit` の `CumincResult` 候補、escalc は `rma.yi` の `EscalcResult` 候補である。fits がないため、後続関数の picker にこれらの結果が出ない。 | 4 binding に `fits: true` を付ける。escalc については指摘 #33 の `models.yi: ['escalc']` も併せて必要。 |
+
 
 
 
@@ -243,5 +249,6 @@
 - tests は 270 binding を確認。CHECKS 62 件は全件分類済みで、未確定項目は残していない。
 - 対象外 77 件は `FUNCTIONS.md` と照合し、68 件の除外理由と 9 件の復帰候補を再評価。77 件すべての名称が一致し、追加候補は見つからなかった。9 件は復帰候補として記録しただけで、binding 自体は変更していない。
 - 7 の名称・検索語・category は目立つ項目を確認。大半は適切で、`timeseries/whiteTest.js` の日本語 title のみ改善候補として指摘 #59 に記録した。
-- 指摘は計 59 件 (高 9 / 中 49 / 低 1)。CHECKS・対象外・名称/検索語の再確認を含め、レビュー記録を整理した。
+- tests の最終クロスチェックで、coxph の数値初期値 hidden (#60)、Friedman 系 matrix overload の欠落 (#61)、McNemar の度数表 overload の欠落 (#62)、ssizeEpiInt の必須 nested union-input (#63)、後続 model picker に必要な fits の欠落 (#64) を追加。
+- 指摘は計 64 件 (高 9 / 中 54 / 低 1)。CHECKS・対象外・名称/検索語の再確認を含め、レビュー記録を整理した。
 - 変更対象は `docs/rstats-ui/REVIEW.md` のみ。実装ファイル・metadata・binding は変更していない。テストも実行していない。
