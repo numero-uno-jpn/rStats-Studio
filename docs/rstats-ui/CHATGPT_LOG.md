@@ -325,3 +325,18 @@
   - timeROC — 時間・イベント・マーカー・評価時点・追加マーカー行列を列から指定。
   - tmerge — data1/data2 は data-frame-picker、ID と既存の開始・終了列名を name で指定。
 - 次: tests/tmergeCounts
+
+
+## 回 19 — tests (tmergeCounts..twoSampleProportionEquality)
+
+- コミット: feat: generated bindings tests tmergeCounts..twoSampleProportionEquality
+- 済 (10): tmergeCounts, tost, trimfill, tTOST, TukeyHSD, tukeyTest, twoSampleMeanEquality, twoSampleMeanEquivalence, twoSampleMeanNis, twoSampleProportionEquality
+- 対象外 (1):
+  - tsumTOST — N2: 必須の stats が object-editor。
+- 保留 (0)
+- 迷った判断:
+  - tmergeCounts — data-frame-picker から tmerge の結果データを受ける。列マッピングは不要。
+  - trimfill — MetaResult を返す関数群を models で指定。
+  - TukeyHSD、tukeyTest — 標本と群の列を渡す形式を採用。
+  - 4 つの twoSample 標本サイズ関数 — 全入力が設計パラメータなので列マッピングしない。
+- 次: tests/twoSampleProportionEquivalence

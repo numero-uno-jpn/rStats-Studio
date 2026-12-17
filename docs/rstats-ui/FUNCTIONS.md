@@ -705,18 +705,18 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `timeROCCompare` | 1 | 0 |  | 済 |
 | `timeROCConfint` | 1 | 0 |  | 済 |
 | `tmerge` | 1 | 0 | data-frame-picker, record-input | 済 |
-| `tmergeCounts` | 1 | 0 | data-frame-picker |  |
-| `tost` | 1 | 2 |  |  |
-| `trimfill` | 1 | 0 | model-result-picker |  |
-| `tsumTOST` | 1 | 0 |  |  |
+| `tmergeCounts` | 1 | 0 | data-frame-picker | 済 |
+| `tost` | 1 | 2 |  | 済 |
+| `trimfill` | 1 | 0 | model-result-picker | 済 |
+| `tsumTOST` | 1 | 0 |  | 対象外 |
 | `tTest` | 2 | 1 | record-input, data-frame-picker | 手本 |
-| `tTOST` | 1 | 2 |  |  |
-| `TukeyHSD` | 1 | 0 | record-input |  |
-| `tukeyTest` | 1 | 2 | record-input |  |
-| `twoSampleMeanEquality` | 1 | 0 |  |  |
-| `twoSampleMeanEquivalence` | 1 | 0 |  |  |
-| `twoSampleMeanNis` | 1 | 0 |  |  |
-| `twoSampleProportionEquality` | 1 | 0 |  |  |
+| `tTOST` | 1 | 2 |  | 済 |
+| `TukeyHSD` | 1 | 0 | record-input | 済 |
+| `tukeyTest` | 1 | 2 | record-input | 済 |
+| `twoSampleMeanEquality` | 1 | 0 |  | 済 |
+| `twoSampleMeanEquivalence` | 1 | 0 |  | 済 |
+| `twoSampleMeanNis` | 1 | 0 |  | 済 |
+| `twoSampleProportionEquality` | 1 | 0 |  | 済 |
 | `twoSampleProportionEquivalence` | 1 | 0 |  |  |
 | `twoSampleProportionNis` | 1 | 0 |  |  |
 | `twoSampleSurvivalEquality` | 1 | 0 |  |  |
