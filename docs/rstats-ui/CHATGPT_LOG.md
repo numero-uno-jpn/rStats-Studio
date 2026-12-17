@@ -387,3 +387,20 @@
   - merge — 2 つの data-frame-picker を Studio に渡す。
   - naOmit — 数値ベクトルとカテゴリベクトルの2 overload を採用し、DataFrame overload は採用しない。
 - 次: descriptive/ocCurves
+
+
+## 回 23 — descriptive (ocCurves..shewhartRules)
+
+- コミット: feat: generated bindings descriptive ocCurves..shewhartRules
+- 済 (18): ocCurves, paretoChart, pivotLonger, pivotWider, ppoints, pretty, processCapability, prod, qcc, qccGroups, qccOverdispersionTest, qqline, qqnorm, quantile, range, rank, scale
+- 対象外 (2):
+  - propTable — N2: 必須の table が object-editor。
+  - shewhartRules — N2: 必須の limits が object-editor。
+- 保留 (0)
+- 迷った判断:
+  - pivotLonger — cols は列名配列 names で指定し、関数 callback/警告 callback は非表示。
+  - pivotWider — namesFrom、valuesFrom、idCols は列名配列 names で指定し、集約 callback は非表示。
+  - qcc — 個別観測値形式を採用し、qcc 結果を返すため fits を付けた。
+  - processCapability、ocCurves — qcc の当てはめ結果を models で指定。
+  - quantile — 1確率/複数確率の2 overload を採用。
+- 次: descriptive/skewness

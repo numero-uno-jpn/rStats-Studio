@@ -69,26 +69,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `modes` | 1 | 1 |  | 済 |
 | `mqcc` | 1 | 2 |  | 済 |
 | `naOmit` | 3 | 0 |  | 済 |
-| `ocCurves` | 1 | 2 | model-result-picker |  |
-| `paretoChart` | 1 | 1 |  |  |
-| `pivotLonger` | 1 | 0 | data-frame-picker, record-input |  |
-| `pivotWider` | 1 | 0 | data-frame-picker |  |
-| `ppoints` | 1 | 0 |  |  |
-| `pretty` | 1 | 1 |  |  |
-| `processCapability` | 1 | 0 | model-result-picker |  |
-| `prod` | 1 | 1 |  |  |
-| `propTable` | 1 | 0 |  |  |
-| `qcc` | 1 | 2 |  |  |
-| `qccGroups` | 1 | 2 |  |  |
-| `qccOverdispersionTest` | 1 | 1 |  |  |
-| `qqline` | 1 | 1 |  |  |
-| `qqnorm` | 1 | 1 |  |  |
-| `quantile` | 2 | 3 |  |  |
-| `range` | 1 | 1 |  |  |
-| `rank` | 1 | 1 |  |  |
-| `scale` | 1 | 0 |  |  |
+| `ocCurves` | 1 | 2 | model-result-picker | 済 |
+| `paretoChart` | 1 | 1 |  | 済 |
+| `pivotLonger` | 1 | 0 | data-frame-picker, record-input | 済 |
+| `pivotWider` | 1 | 0 | data-frame-picker | 済 |
+| `ppoints` | 1 | 0 |  | 済 |
+| `pretty` | 1 | 1 |  | 済 |
+| `processCapability` | 1 | 0 | model-result-picker | 済 |
+| `prod` | 1 | 1 |  | 済 |
+| `propTable` | 1 | 0 |  | 対象外 |
+| `qcc` | 1 | 2 |  | 済 |
+| `qccGroups` | 1 | 2 |  | 済 |
+| `qccOverdispersionTest` | 1 | 1 |  | 済 |
+| `qqline` | 1 | 1 |  | 済 |
+| `qqnorm` | 1 | 1 |  | 済 |
+| `quantile` | 2 | 3 |  | 済 |
+| `range` | 1 | 1 |  | 済 |
+| `rank` | 1 | 1 |  | 済 |
+| `scale` | 1 | 0 |  | 済 |
 | `sd` | 1 | 1 |  |  |
-| `shewhartRules` | 1 | 1 |  |  |
+| `shewhartRules` | 1 | 1 | 対象外 | 済 |
 | `skewness` | 1 | 1 |  |  |
 | `split` | 3 | 0 | data-frame-picker, record-input |  |
 | `subset` | 1 | 1 | data-frame-picker |  |

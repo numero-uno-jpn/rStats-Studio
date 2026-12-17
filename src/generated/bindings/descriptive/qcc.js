@@ -1,0 +1,10 @@
+// rStats.js qcc (rstats-ui metadata: descriptive-1.json).
+export default {
+  fn: 'qcc',
+  area: 'descriptive',
+  category: 'quality',
+  title: { en: "Shewhart control chart", ja: "Shewhart 管理図" },
+  terms: { en: ["qcc", "Shewhart chart", "control limits", "process monitoring", "xbar chart", "p chart"], ja: ["qcc", "Shewhart管理図", "管理限界", "工程監視", "xbar管理図", "p管理図"] },
+  fits: true,
+  overloads: [{ id: 'sig-01', columns: { data: 'values', 'options.newdata': 'values', 'options.sizes': 'values', 'options.labels': 'values', 'options.newlabels': 'values' } }],
+};
