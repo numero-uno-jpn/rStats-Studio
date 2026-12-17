@@ -15,7 +15,8 @@ rStats Studio (Vue 3 の統計アプリ) は、rStats.js の関数の設定画�
 - 変更: `src/generated/bindings/index.js` (import と配列に 1 行ずつ足す。アルファベット順)
   - import は 1 行に 1 つ。本当の改行で区切る。`\n` という 2 文字をファイルに書かない (前の回にこれで構文エラーになった)
   - 書き終えたら、`index.js` を読み直して、どの行も `import ... from '...';` の 1 文だけか確かめる
-- 変更: `docs/rstats-ui/FUNCTIONS.md` (作った関数の「状態」の欄を `済` にする)
+- 変更: `docs/rstats-ui/FUNCTIONS.md` (作った関数の「状態」の欄を `済` などにする)
+- 変更: `docs/rstats-ui/CHATGPT_LOG.md` (一括作業の記録。`CHATGPT_BULK.md` の 4 節)
 
 これ以外のファイルは変えない。特に次は禁止です。
 
