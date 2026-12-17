@@ -11,7 +11,7 @@
 | regression (全 91 関数確認) | 4 / 2 / 0 | regression/worstErrors.js |
 | mixed (全 23 関数確認) | 0 / 1 / 0 | mixed/clmm.js |
 | multivariate (全 30 関数確認) | 0 / 3 / 0 | multivariate/silhouette.js |
-| timeseries (全 101 関数確認) | 0 / 0 / 0 | timeseries/whiteTest.js |
+| timeseries (全 101 関数確認) | 0 / 0 / 1 | timeseries/whiteTest.js |
 | smoothing (全 25 binding・対象外 1 件を確認) | 0 / 2 / 0 | smoothing/tukeySmooth.js |
 | causal (全 13 関数確認) | 0 / 1 / 0 | causal/weightSummary.js |
 | emmeans (全 12 関数・11 binding を確認) | 0 / 3 / 0 | emmeans/regrid.js |
@@ -92,6 +92,7 @@
 | 56 | tests/survfitCoxph.js | 中 | 形 | sig-02 の `options.newdata` は metadata で `data-frame-picker` (formula fit の変数を持つ DataFrame) だが、binding は `columns['options.newdata']: 'matrix'` を指定する。GeneratedForm はこの mapping により DataFrame 全体ではなく列選択から行列を作るため、factor・式変換を含む Cox formula fit の newdata 契約と型が合わない。sig-01 の `newdata` は array-input の共変量プロフィール行列なので matrix mapping が適切だが、sig-02 には適用できない。 | sig-02 の `options.newdata` mapping を外し、data-frame-picker から現在の DataFrame を渡す。sig-01 の matrix mapping は残す。 |
 | 57 | tests/tmerge.js | 中 | widget | `tests-4.json` の必須 `data1` と `data2` はそれぞれ別の DataFrame (base data と time-dependent operation data) を受ける `data-frame-picker`。しかし GeneratedForm の `data-frame-picker` は現在の dataset を自動で渡すだけで、別々の DataFrame を選ぶ UI ではない。両欄に同じ dataset が渡るため、別表を使う通常の tmerge workflow をフォームで構成できない。 | 2 つの DataFrame を個別に選択できる picker がない限り、この overload を対象外にするか、複数データセット入力に対応する。 |
 | 58 | tests/tmergeCounts.js | 中 | モデル | `tests-4.json` の必須 `x` は `tmerge` が返した DataFrame で、tmerge 操作履歴属性を読む。binding は `data-frame-picker` のみで、GeneratedForm では現在の dataset が渡されるため、直前の `tmerge` 結果を model-result-picker 等で選択する経路がない。CHECKS の属性欠如は通常の合成 DataFrame を渡した結果だが、現行 binding のままでは tmerge の出力を続けて集計する想定利用もフォームから指定できない。 | DataFrame の分析結果を選択できる result picker を用意するか、tmerge 結果を current dataset に引き継ぐ明示的な workflow を追加する。 |
+| 59 | timeseries/whiteTest.js | 低 | 名称 | 英語 title は “White test for neglected nonlinearity” だが、日本語 title の「非考慮非線形性」は日本語として不自然で、検定対象も読み取りにくい。terms の「非線形性」「White検定」は適切なので title のみ整える。 | 「未考慮の非線形性に対する White 検定」などに変更する。 |
 
 
 
@@ -169,7 +170,7 @@
 
 | 関数 | 判断 | 書ける形 |
 |---|---|---|
-| 対象外 68 件 | 再評価済み (暫定) | 77 件のうち 9 件は matrix / formula / models で実現できる候補として下記に分離。残る 68 件は CHATGPT_LOG の理由と metadata を照合し、現行ルール上は対象外妥当と判断。 |
+| 対象外 68 件 | 再評価済み | 77 件のうち 9 件は matrix / formula / models で実現できる候補として下記に分離。残る 68 件は CHATGPT_LOG の理由と metadata を照合し、現行ルール上は対象外妥当と判断。 |
 
 | 関数 | 判断 | 書ける形 / 除外理由 |
 |---|---|---|
@@ -236,22 +237,11 @@
 | manovaSummary | 対象外の誤り | `models: { fit: ['manova'] }`。 |
 | seContrast | 対象外の誤り | `models.fit: ['lm', 'aov']` と `columns.contrast: 'matrix'`。 |
 
-## 次回の再開位置
+## 最終確認
 
-- distributions は metadata 127 関数のうち binding がある 125 ファイルを全件確認。残る mvrnorm と rWishart は必須 matrix-picker のため対象外として記録済み。sample / sampleInt の列マッピングは妥当。distSummary の flat numeric params を hidden にしている点は指摘 #25。
-- mixed は全 23 metadata 関数 (20 binding + 3 対象外) を照合。clmm の任意重み列マッピング漏れを指摘 #24 として追加。
-- CHECKS の 62 件は分類済み。glm は metadata の success-count 指定と連続応答の衝突を合成データ側の不適合として整理し、poissonTest は集計値を行データ列にした binding error と判断。`paretoChart` は metadata の `names?: readonly string[]` に対して文字列カテゴリ列の値を渡すため合成データ側の不適合、`nls` と `loglm` はバインディングの誤り。
-- tests の 270 binding ファイルを全件読了。全件の metadata との対応 (列の型、overload、models、hidden) を照合し、残る指摘候補の真偽を確定する。
-- regression は全 91 関数 (85 binding + 6 対象外) を確認済み。glmnet/glmnetPredict の options と overload 欠落は指摘 #12・#13 に記録。
-- causal は全 13 関数を確認済み。moderatedMediation の列名マッピング指摘を記録した。
-- multivariate は全 30 関数 (18 binding + 12 対象外) を確認済み。cmdscale/isoMDS/sammon の DistResult 接続、lda の options、対象外候補を確認。
-- descriptive (61 binding + 11 除外)、regression (85 binding + 6 除外)、mixed (20 binding + 3 除外)、multivariate (18 binding + 12 除外)、causal (13 binding)、timeseries (74 binding + 27 除外)、smoothing (25 binding + 1 除外)、distributions (125 binding + 2 除外) は全件確認済み。
-- 対象外 77 件のうち 9 件を戻す候補として特定。残る 68 件の理由を再確認中。N3 の metaSubgroup は callback と model-result-picker の型不整合、cor/cov は必須 data-vector-or-matrix-input のため対象外妥当と確認。
-- distributions は `distributions-1.json` の 127 関数を確認。binding 125 件をすべて読み、残る mvrnorm・rWishart は必須 matrix-picker のため CHATGPT_LOG の N2 対象外判断が妥当と確認した。指摘 #25・#26 を追加。
-- tests の metadata は `rma` から `zTest` までの後半も照合。`survfitCoxph` の fit overload に対する DataFrame/matrix mapping の不一致 (#57)、tmerge の複数 DataFrame picker 不足 (#58)、tmergeCounts の tmerge 結果 DataFrame の受け渡し不足 (#59) を追加。`ssizeEpiInt` は required union-input が JSON object を受け取れるため、対象外指摘にはしない。残る tests は `Anova` から `propTest` までの metadata を再点検する。CHECKS・対象外の最終再点検は未完了。
-- smoothing は metadata 26 関数のうち binding 25 件をすべて確認し、nknotsSmspl の対象外理由も確認。ksmooth の評価点列と splineDesign のノット列のマッピング誤り (#38・#39) を記録。
-- emmeans は手本を含む 12 関数の binding を確認。emmConfint / emmSummary / emmTest / regrid の grid 行別 sigma を元データ列から渡す不整合 (#40)、emmeans が emmprep と既存 grid の model 候補を欠く問題 (#41) を記録。
-- 追加で emmeans 系の結果生成関数 7 件に `fits: true` がなく、後続関数の model-result-picker から選択できない問題 (#44) を確認。各関数自体の実行ではなく連鎖利用の欠落なので severity は中とした。
-- tests の 270 binding ファイルは全件読了。metadata の overload / 列型 / models / hidden を全件照合し、CHECKS 62 件と対象外 77 件の残件を再確認する。
-- 全分野の 1〜6 完了後に限り、7 の名称・検索語・分類を確認する。
-- テストは実行しない。変更対象は引き続きこの REVIEW.md のみ。
+- 全分野のレビュー項目 1〜6 を完了。全 binding と metadata の対応、overload、columns、models、hidden、formula、category を確認した。
+- tests は 270 binding を確認。CHECKS 62 件は全件分類済みで、未確定項目は残していない。
+- 対象外 77 件は `FUNCTIONS.md` と照合し、68 件の除外理由と 9 件の復帰候補を再評価。77 件すべての名称が一致し、追加候補は見つからなかった。9 件は復帰候補として記録しただけで、binding 自体は変更していない。
+- 7 の名称・検索語・category は目立つ項目を確認。大半は適切で、`timeseries/whiteTest.js` の日本語 title のみ改善候補として指摘 #59 に記録した。
+- 指摘は計 59 件 (高 9 / 中 49 / 低 1)。CHECKS・対象外・名称/検索語の再確認を含め、レビュー記録を整理した。
+- 変更対象は `docs/rstats-ui/REVIEW.md` のみ。実装ファイル・metadata・binding は変更していない。テストも実行していない。
