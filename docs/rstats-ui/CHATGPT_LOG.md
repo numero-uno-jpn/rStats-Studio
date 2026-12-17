@@ -6,7 +6,7 @@
 
 | 済 | 対象外 | 保留 | 残り | 最後に書いた関数 | 次に始める関数 |
 |---:|---:|---:|---:|---|---|
-| 676 | 75 | 0 | 28 | distributions/rf | distributions/rgamma |
+| 696 | 75 | 0 | 8 | distributions/rweibull | distributions/rwilcox |
 
 (済は ChatGPT が書いて Claude が確かめた 11 関数。手本の 4 関数は含めない)
 
@@ -794,3 +794,15 @@
   - distributions の関数は決まりに従い、列マッピングなし・category は describe とした。r 系の乱数生成関数も、生成数や分布パラメータを手入力する形。
   - qsmirnov — N3: sig-02 は signature の p が readonly number[] なのに widget が number-input。整合する sig-01 (p が number) のみ採用。
 - 次: distributions/rgamma
+
+
+## 回 50 — distributions (rgamma..rweibull)
+
+- コミット: feat: generated bindings distributions rgamma..rweibull
+- 済 (20): rgamma, rgeom, rhyper, rinvgamma, rkumar, rlaplace, rlnorm, rlogis, rmultinom, rnbinom, RNGkind, rnorm, rpareto, rpois, rsignrank, rsmirnov, rt, rtriang, runif, rweibull
+- 対象外 (0)
+- 保留 (0)
+- 迷った判断:
+  - distributions の関数は決まりに従い、列マッピングなし・category は describe とした。乱数生成の個数・分布パラメータ・配列引数は手入力とする。
+  - RNGkind — RNG の種類を読み書きする設定関数として、任意の選択欄をそのまま表示。
+- 次: distributions/rwilcox

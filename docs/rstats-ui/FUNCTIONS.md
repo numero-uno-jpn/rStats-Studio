@@ -206,26 +206,26 @@ rstats-ui 0.2.0 のメタデータ (rStats.js 1.46.0) から作った一覧。`u
 | `rchisq` | 1 | 0 |  | 済 |
 | `rexp` | 1 | 0 |  | 済 |
 | `rf` | 1 | 0 |  | 済 |
-| `rgamma` | 1 | 0 |  |  |
-| `rgeom` | 1 | 0 |  |  |
-| `rhyper` | 1 | 0 |  |  |
-| `rinvgamma` | 1 | 0 |  |  |
-| `rkumar` | 1 | 0 |  |  |
-| `rlaplace` | 1 | 0 |  |  |
-| `rlnorm` | 1 | 0 |  |  |
-| `rlogis` | 1 | 0 |  |  |
-| `rmultinom` | 1 | 1 |  |  |
-| `rnbinom` | 1 | 0 |  |  |
-| `RNGkind` | 1 | 0 |  |  |
-| `rnorm` | 1 | 0 |  |  |
-| `rpareto` | 1 | 0 |  |  |
-| `rpois` | 1 | 0 |  |  |
-| `rsignrank` | 1 | 0 |  |  |
-| `rsmirnov` | 1 | 2 |  |  |
-| `rt` | 1 | 0 |  |  |
-| `rtriang` | 1 | 0 |  |  |
-| `runif` | 1 | 0 |  |  |
-| `rweibull` | 1 | 0 |  |  |
+| `rgamma` | 1 | 0 |  | 済 |
+| `rgeom` | 1 | 0 |  | 済 |
+| `rhyper` | 1 | 0 |  | 済 |
+| `rinvgamma` | 1 | 0 |  | 済 |
+| `rkumar` | 1 | 0 |  | 済 |
+| `rlaplace` | 1 | 0 |  | 済 |
+| `rlnorm` | 1 | 0 |  | 済 |
+| `rlogis` | 1 | 0 |  | 済 |
+| `rmultinom` | 1 | 1 |  | 済 |
+| `rnbinom` | 1 | 0 |  | 済 |
+| `RNGkind` | 1 | 0 |  | 済 |
+| `rnorm` | 1 | 0 |  | 済 |
+| `rpareto` | 1 | 0 |  | 済 |
+| `rpois` | 1 | 0 |  | 済 |
+| `rsignrank` | 1 | 0 |  | 済 |
+| `rsmirnov` | 1 | 2 |  | 済 |
+| `rt` | 1 | 0 |  | 済 |
+| `rtriang` | 1 | 0 |  | 済 |
+| `runif` | 1 | 0 |  | 済 |
+| `rweibull` | 1 | 0 |  | 済 |
 | `rwilcox` | 1 | 0 |  |  |
 | `rWishart` | 1 | 0 | matrix-picker |  |
 | `sample` | 1 | 2 |  |  |
