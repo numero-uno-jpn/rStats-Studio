@@ -6,9 +6,9 @@
 
 | 見た分野 | 指摘の数 (高 / 中 / 低) | 最後に見たファイル |
 |---|---:|---|
-| tests (手本・CHECKS 対象を中心に確認) | 0 / 1 / 0 | tests/zTest.js |
-| descriptive (CHECKS 対象を中心に確認) | 2 / 0 / 0 | descriptive/subset.js |
-| regression (一部確認) | 0 / 0 / 0 | regression/loglm.js |
+| tests (手本・CHECKS 対象を中心に確認) | 1 / 1 / 0 | tests/survSplit.js |
+| descriptive (CHECKS 対象と関連ファイルを再確認) | 3 / 0 / 0 | descriptive/subset.js |
+| regression (CHECKS 対象を確認) | 0 / 0 / 0 | regression/getInitial.js |
 | mixed | 未確認 | — |
 | multivariate (抜き取り確認) | 0 / 0 / 0 | multivariate/lda.js |
 | timeseries (CHECKS 対象を中心に確認) | 0 / 0 / 0 | timeseries/runsTest.js |
@@ -21,7 +21,9 @@
 
 | # | ファイル | 重さ | 種類 | 内容 | 直し方の案 |
 |---:|---|---|---|---|---|
-| 1 | descriptive/split.js | 高 | 形 | `descriptive-1.json` の `split` sig-02 は `x: Float64Array)、sig-03 は `x: readonly T[]` を受ける。一方、両 overload の `x` control は `data-frame-picker` であり、バインディングは `f` しか列マッピングしていない。そのため Studio はデータフレーム全体を `x` に渡し、CHECKS.md の「x (expected array, got object)」と一致する。sig-01 は `x: DataFrame` なので現在の扱いでよい。 | sig-02・sig-03 では `x` を列の値として選べるようにし、`columns.x: 'values'` を指定する。sig-01 の `x` はデータフレームのままにする。 |
+| 1 | descriptive/split.js | 高 | 形 | `descriptive-1.json` の `split` sig-02 は `x: Float64Array`、sig-03 は `x: readonly T[]` を受ける。一方、両 overload の `x` control は `data-frame-picker` であり、バインディングは `f` しか列マッピングしていない。そのため Studio はデータフレーム全体を `x` に渡し、CHECKS.md の「x (expected array, got object)」と一致する。sig-01 は `x: DataFrame` なので現在の扱いでよい。 | sig-02・sig-03 では `x` を列の値として選べるようにし、`columns.x: 'values'` を指定する。sig-01 の `x` はデータフレームのままにする。 |
+| 4 | descriptive/qcc.js | 高 | 列 | `descriptive-1.json` の `qcc` sig-01 は `data: QccData`。help は「1 グループにつき 1 値、または 1 グループにつき 1 行」とし、既定 chart type は xbar。現在の `columns.data: 'values'` は単一列のベクトルしか渡さず、既定の xbar が必要とするサブグループ行列を列選択から構成できない。CHECKS の xbar エラーと整合する。なお xbar.one のベクトル形は利用可能なため、単純な置換では両方の使い勝手を損なう。 | `data` に行列を渡す `'matrix'` の選択肢を含める方法を検討する。Studio の単一 overload でベクトルと行列をどう提示できるかを確認し、必要ならメタデータ側の overload 分割を検討する。 |
+| 5 | descriptive/subset.js | 中 | 列 | `descriptive-1.json` の `subset` sig-01 では `options.select` は「保持する列名の配列」。現在のバインディングは `keep` のみを `values` で列マッピングし、`options.select` をマッピングしていない。列名を手入力する必要があり、列選択 UI の利点を生かせていない。CHECKS の失敗は `keep` に数値列を割り当てた合成データの型不一致であり、この指摘とは別。 | `columns['options.select'] = 'names'` を追加する。 |
 | 2 | descriptive/qcc.js | 高 | 列 | `descriptive-1.json` の `qcc` sig-01 は `data: QccData` で、help は「1 グループにつき 1 値、または 1 グループにつき 1 行」と説明する。chart type を省略した既定は xbar で、行がサブグループを表す行列が必要。一方、バインディングは `columns.data: 'values'` のため単一列のベクトルしか列から渡せず、CHECKS.md の「a xbar chart needs one row per group」と整合する。少なくとも既定の xbar をデータ列から実行できる形が不足している。 | 行列の列選択を可能にする `'matrix'` の採用を検討する。ベクトルを使う xbar.one などとの両立方法は、overload の分け方を含めて決める必要がある。 |
 | 3 | tests/glm.js | 中 | その他 | `tests-2.json` の glm sig-01 では `options.levels` は因子水準を指定する `advanced-object`。一方、`CHATGPT_BRIEF.md`・`CHATGPT_BULK.md` は `options.levels` を Studio が自動で扱うためバインディングに書かないと定めている。バインディングは `hidden` に `options.levels` を明示しており、決まりとの整合性を再確認する必要がある。 | `hidden` から `options.levels` を外し、自動処理に委ねる。 |
 
@@ -31,7 +33,10 @@
 |---|---|---|
 | split sig-02 | バインディングの誤り | `x` がベクトル型なのにデータフレーム全体が渡る。上の指摘 #1。 |
 | split sig-03 | バインディングの誤り | `x` が配列型なのにデータフレーム全体が渡る。上の指摘 #1。 |
-| paretoChart sig-01 | 合成データ | `names` はカテゴリ名の文字列配列で、`columns.names: 'values'` はデータ列の値を渡す指定として正しい。検査用データには文字列のカテゴリ列がなく、数値列を割り当てた場合の型エラーと考えられる。前回の「'names' に変更」という指摘は誤りとして撤回する。 |
+| qcc sig-01 | バインディングの誤り (高) | 既定の xbar が必要とする群ごとの行列を単一列ベクトルで渡せない。上の指摘 #4。 |
+| subset sig-01 | 合成データ | `keep` は真偽値または null の配列、または行述語関数。検査用の連続数値列を割り当てた場合の型不一致であり、values マッピング自体は適切。`options.select` の未マッピングは別途指摘 #5。 |
+| split sig-03 | バインディングの誤り | `x` が配列型なのにデータフレーム全体が渡る。上の指摘 #1。 |
+| paretoChart sig-01 | 合成データ | `names` はカテゴリ名の文字列配列。`columns.names: 'values'` はデータ列の値を渡す指定として適切で、検査用データに文字列のカテゴリ列がないための型エラーと判断する。前回の「`'names'` に変更」という指摘は誤りとして撤回する。 |
 | clogit sig-01 | 合成データ | `y` は症例を示す 0/1・1/2・真偽値でなければならず、検査用の連続値は条件を満たさない。共変量 `x` は行列、`strata` は列の値という指定自体は metadata と一致する。 |
 | cochranQTest sig-01 | 合成データ | 必須の `y` はブロックを行、処置を列とする 0/1 行列。検査用データは二値行列の値域を満たさない。 |
 | free1way sig-01 | 合成データ | `options.event` は打ち切りを表す真偽値配列。検査用データの 0/1 数値列では TypeScript の boolean 配列に合わない。欄を列から渡す判断は適切。 |
@@ -60,7 +65,7 @@
 
 ## 次回の再開位置
 
-- tests 分野の未確認ファイルと CHECKS.md の未分類項目を確認する。
+- CHECKS.md の未分類項目 (特に loglm、ranktest、rmaMh/rmaPeto、poissonTest) と関連 metadata/binding を照合する。
 - 次に descriptive、regression、mixed、multivariate、timeseries、smoothing、causal、emmeans、distributions の順に、見るところ 1〜6 を完了させる。
 - 対象外 77 件は、列の値・行列・当てはめ結果・式で実現できる形がないかを全件再判定する。
 - 1〜6 の全分野が終わった後に限り、7 の目立つ名称・検索語・分類を確認する。
