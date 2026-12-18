@@ -1,10 +1,10 @@
 <script setup>
-// Analysis picker: a button with the current analysis that opens a panel of category cards,
-// each listing its analyses with what they need from the data. The search box filters by name,
-// synonym or research intent (data/analysis-catalogue.js). Keyboard: the search box gets focus,
-// ↓/↑ move through the analyses, Enter chooses, Escape closes and returns to the button.
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
-import { analysisNeedMessages } from '../i18n/app-copy.js';
+// Analysis picker: a button with the current analysis that opens a dialog over the whole app (not clipped by
+// the centre pane) with category cards, each listing its analyses with what they need from the data. The search
+// box filters by name, synonym or research intent (data/analysis-catalogue.js). Keyboard: the search box gets
+// focus, ↓/↑ move through the analyses, Enter chooses, Escape or a click outside closes and returns to the button.
+import { computed, nextTick, ref } from 'vue';
+import { analysisNeedMessages, variableInspectorMessages } from '../i18n/app-copy.js';
 
 const props = defineProps({
   section: { type: String, required: true },
@@ -22,15 +22,18 @@ const trigger = ref(null);
 const searchInput = ref(null);
 const panel = ref(null);
 const needs = computed(() => analysisNeedMessages[props.locale] || analysisNeedMessages.en);
+const closeLabel = computed(() => (variableInspectorMessages[props.locale] || variableInspectorMessages.en).close);
 const triggerLabel = computed(() => (['data', 'variables', 'chart'].includes(props.section) ? props.t('chooseAnalysis') : props.t(props.section)));
 
 async function show() {
   open.value = true;
   await nextTick();
+  if (!panel.value?.open) panel.value?.showModal();
   searchInput.value?.focus();
 }
 function hide({ focusTrigger = true } = {}) {
   if (!open.value) return;
+  if (panel.value?.open) panel.value.close();
   open.value = false;
   if (focusTrigger) trigger.value?.focus();
 }
@@ -64,14 +67,10 @@ function onKeydown(event) {
     if (first) { event.preventDefault(); choose(first.dataset.section); }
   }
 }
-function onDocumentPointer(event) {
-  if (open.value && host.value && !host.value.contains(event.target)) hide({ focusTrigger: false });
+// A click on the backdrop reaches the dialog element itself (its content covers the rest).
+function onPanelClick(event) {
+  if (event.target === panel.value) hide();
 }
-watch(open, (value) => {
-  if (value) document.addEventListener('pointerdown', onDocumentPointer, true);
-  else document.removeEventListener('pointerdown', onDocumentPointer, true);
-});
-onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPointer, true));
 </script>
 
 <template>
@@ -85,8 +84,13 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
       </span>
       <span aria-hidden="true" class="text-fg-muted">{{ open ? '▴' : '▾' }}</span>
     </button>
-    <div v-if="open" :id="idPrefix + '-panel'" ref="panel" role="dialog" :aria-label="t('analysisArea')"
-      class="analysis-picker-panel absolute left-0 top-full z-[60] mt-1 flex max-h-[70vh] w-[min(60rem,calc(100vw-1rem))] flex-col gap-3 overflow-y-auto rounded-xl border border-line bg-surface p-4 shadow-xl">
+    <dialog v-if="open" :id="idPrefix + '-panel'" ref="panel" :aria-label="t('analysisArea')"
+      class="analysis-picker-panel m-auto h-[85vh] w-[min(64rem,calc(100vw-2rem))] flex-col gap-3 overflow-y-auto rounded-xl border border-line bg-surface p-4 text-fg shadow-xl open:flex"
+      @cancel.prevent="hide()" @click="onPanelClick">
+      <div class="flex items-center justify-between gap-2">
+        <strong class="text-lg">{{ t('analysisArea') }}</strong>
+        <button type="button" class="ui-button ui-button--secondary" @click="hide()">{{ closeLabel }}</button>
+      </div>
       <label class="flex flex-col gap-1 text-sm font-bold">{{ t('searchAnalyses') }}
         <input :id="idPrefix + '-search'" ref="searchInput" :value="search" type="search" autocomplete="off" :placeholder="t('searchAnalyses')"
           class="ui-input min-h-11 text-base font-normal" @input="emit('update:search', $event.target.value)">
@@ -110,10 +114,11 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
           </ul>
         </section>
       </div>
-    </div>
+    </dialog>
   </div>
 </template>
 
 <style scoped>
 .analysis-picker-item:focus-visible, .analysis-picker-button:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.analysis-picker-panel::backdrop { background: rgb(0 0 0 / .25); }
 </style>

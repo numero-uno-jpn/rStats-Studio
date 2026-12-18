@@ -37,7 +37,7 @@ function rename(work, event) {
 <template>
   <dialog ref="element" class="resume-dialog m-auto w-[min(44rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 font-sans text-fg"
     aria-labelledby="resume-title" @cancel.prevent="emit('close')">
-    <div v-if="open" class="flex max-h-[85vh] flex-col gap-3 p-6">
+    <div v-if="open" class="flex h-[min(36rem,85vh)] flex-col gap-3 p-6">
       <h2 id="resume-title" class="m-0 text-xl font-bold leading-snug">{{ copy.resumeTitle }}</h2>
       <p class="m-0 ui-help">{{ works.length ? copy.resumeIntro : copy.resumeEmpty }}</p>
       <ul v-if="works.length" class="resume-list m-0 flex min-h-0 list-none flex-col gap-2 overflow-auto p-0">

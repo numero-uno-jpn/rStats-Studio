@@ -615,7 +615,6 @@ export const cardStatusMessages = {
 export const generatedMessages = {
   en: {
     loading: 'Loading the form…',
-    source: 'This form is generated from the rStats.js function {fn} (rstats-ui).',
     overload: 'Form of the function',
     chooseColumn: 'Choose a column',
     formulaIncomplete: 'Choose the columns to build the formula.',
@@ -637,7 +636,6 @@ export const generatedMessages = {
   },
   ja: {
     loading: 'フォームを読み込んでいます…',
-    source: 'このフォームは rStats.js の関数 {fn} から作っています (rstats-ui)。',
     overload: '関数の形',
     chooseColumn: '列を選んでください',
     formulaIncomplete: '列を選ぶと式ができます。',
@@ -659,7 +657,6 @@ export const generatedMessages = {
   },
   zh: {
     loading: "正在加载表单…",
-    source: "此表单由 rStats.js 函数 {fn}（rstats-ui）生成。",
     overload: "函数的表单形式",
     chooseColumn: "选择一列",
     formulaIncomplete: "请选择用于构建公式的列。",
@@ -681,7 +678,6 @@ export const generatedMessages = {
   },
   ko: {
     loading: "양식을 불러오는 중…",
-    source: "이 양식은 rStats.js 함수 {fn}(rstats-ui)에서 생성되었습니다.",
     overload: "함수의 양식",
     chooseColumn: "열 선택",
     formulaIncomplete: "수식을 만들려면 열을 선택하세요.",
@@ -703,7 +699,6 @@ export const generatedMessages = {
   },
   es: {
     loading: "Cargando el formulario…",
-    source: "Este formulario se genera a partir de la función {fn} de rStats.js (rstats-ui).",
     overload: "Forma de la función",
     chooseColumn: "Elija una columna",
     formulaIncomplete: "Elija las columnas para construir la fórmula.",
@@ -725,7 +720,6 @@ export const generatedMessages = {
   },
   de: {
     loading: "Formular wird geladen …",
-    source: "Dieses Formular wird aus der rStats.js-Funktion {fn} (rstats-ui) erzeugt.",
     overload: "Formular der Funktion",
     chooseColumn: "Spalte auswählen",
     formulaIncomplete: "Wählen Sie die Spalten aus, um die Formel zu erstellen.",
@@ -747,7 +741,6 @@ export const generatedMessages = {
   },
   fr: {
     loading: "Chargement du formulaire…",
-    source: "Ce formulaire est généré à partir de la fonction rStats.js {fn} (rstats-ui).",
     overload: "Forme de la fonction",
     chooseColumn: "Choisir une colonne",
     formulaIncomplete: "Choisir les colonnes pour construire la formule.",
@@ -769,7 +762,6 @@ export const generatedMessages = {
   },
   'pt-BR': {
     loading: "Carregando o formulário…",
-    source: "Este formulário é gerado a partir da função {fn} do rStats.js (rstats-ui).",
     overload: "Formulário da função",
     chooseColumn: "Escolha uma coluna",
     formulaIncomplete: "Escolha as colunas para montar a fórmula.",

@@ -91,7 +91,6 @@ const variablesFor = (accepted) => compatibleVariables(dataset.value, scales.val
     <p v-if="loadError" class="error-banner" role="alert">{{ loadError }}</p>
     <p v-else-if="!definition" class="form-hint">{{ copy.loading }}</p>
     <template v-else-if="state">
-      <p class="form-hint generated-source">{{ copy.source.replace('{fn}', binding.fn) }}</p>
       <div v-if="binding.overloads.length > 1" class="form-field">
         <label :for="fieldId('overload')">{{ copy.overload }}</label>
         <select :id="fieldId('overload')" :value="overloadKey(overload)" @change="chooseOverload($event.target.value)">

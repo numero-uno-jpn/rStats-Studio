@@ -10,7 +10,7 @@ async function openGenerated(page, fn) {
   const panel = page.locator('.analysis-picker-panel:visible').first();
   await panel.getByRole('searchbox').fill(fn);
   await panel.locator(`[data-section="rs:${fn}"]`).click();
-  await expect(page.locator(`.generated-form[data-function="${fn}"] .generated-source`)).toBeVisible();
+  await expect(page.locator(`.generated-form[data-function="${fn}"] .form-field`).first()).toBeVisible();
 }
 async function chooseVariable(page, id, value) {
   await page.locator('#' + id).click();

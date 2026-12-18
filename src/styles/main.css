@@ -889,7 +889,7 @@ details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
    behind it can still be seen when a value is shown in it. */
 .variable-inspector{margin:auto;max-height:calc(100vh - 2rem);overflow:hidden}
 .variable-inspector::backdrop{background:rgb(0 0 0 / .18)}
-.variable-inspector-body{display:flex;flex-direction:column;max-height:calc(100vh - 2rem - 2px)}
+.variable-inspector-body{display:flex;flex-direction:column;height:min(52rem,calc(100vh - 2rem - 2px))}
 .variable-inspector-header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--theme-border)}
 .variable-inspector-header h2{margin:2px 0;font-size:22px}
 .variable-inspector-header h2:focus{outline:none}

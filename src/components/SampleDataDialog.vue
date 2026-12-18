@@ -63,7 +63,7 @@ const sourceUrl = computed(() => (selected.value?.sourceDoi ? 'https://doi.org/'
 <template>
   <dialog ref="element" class="sample-data-dialog m-auto w-[min(56rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 font-sans text-fg"
     aria-labelledby="sample-data-title" @cancel.prevent="emit('close')">
-    <div v-if="open" class="flex max-h-[85vh] flex-col gap-3 p-6">
+    <div v-if="open" class="flex h-[min(44rem,85vh)] flex-col gap-3 p-6">
       <h2 id="sample-data-title" class="m-0 text-xl font-bold leading-snug">{{ copy.title }}</h2><InfoTip :label="help.label" :text="help.text" />
       <p class="m-0 ui-help">{{ copy.intro }}</p>
       <p v-if="status==='loading'" class="m-0" role="status">{{ copy.loadingCatalog }}</p>
