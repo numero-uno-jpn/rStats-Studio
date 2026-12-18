@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 398 | 15 | 347 | nls | regression/nlsAnova |
+| 398 | 16 | 346 | nlsAnova | regression/nlsConfint |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -663,3 +663,13 @@
 - 新しいデータ: なし
 - 迷ったこと: self-start-logistic を再利用し、response ~ SSlogis(dose, Asym, xmid, scal) の自己開始型非線形回帰を例にした。初期値の手入力は不要。
 - 次: regression/nlsAnova
+
+
+## 回 60 — regression (nlsAnova..nlsAnova)
+
+- コミット: docs: mark nlsAnova preset unavailable
+- 済 (形 0): なし
+- なし (形 1): nlsAnova sig-01 — 2つ以上の異なる入れ子 nls モデルが必要だが、models の複数指定は同じ nls 登録例を複製するだけで、異なる式のモデルを作れないため。
+- 新しいデータ: なし
+- 迷ったこと: 実装も2モデル未満を拒否し、同じ式・データの複製では残差自由度差がなく比較できない。
+- 次: regression/nlsConfint
