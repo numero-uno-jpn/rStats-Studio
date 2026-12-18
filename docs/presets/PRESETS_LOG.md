@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 381 | 8 | 371 | geeAnova | regression/geePredict |
+| 382 | 8 | 370 | geePredict | regression/geeQIC |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -443,3 +443,13 @@
 - 新しいデータ: なし
 - 迷ったこと: geeAnova は options を省略した項別 Wald 検定の形にし、geeglm の例を先に追加した。longitudinal-mixed の subject_id と time を cluster / wave に指定し、outcome ~ time + treatment、AR(1) 作業相関を使用。モデル比較用の2つ目の当てはめを同じ例から重複選択しないよう、geeAnova は fit のみを受け、options は省略。
 - 次: regression/geePredict
+
+
+## 回 38 — regression (geePredict..geePredict)
+
+- コミット: feat: presets regression geePredict
+- 済 (形 1): geePredict sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 予測用の newdata は任意なので、geeglm の依存モデルを longitudinal-mixed の同じデータで作り、当てはめデータ上の周辺予測を例にした。
+- 次: regression/geeQIC
