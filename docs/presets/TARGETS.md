@@ -95,15 +95,15 @@
 | `tests/glmCovratio.js` | sig-01 | 済 |
 | `tests/glmDfbeta.js` | sig-01 | 済 |
 | `tests/glmDfbetas.js` | sig-01 | 済 |
-| `tests/glmDffits.js` | sig-01 |  |
-| `tests/glmHatvalues.js` | sig-01 |  |
-| `tests/glmInfluence.js` | sig-01 |  |
-| `tests/glmInfluenceMeasures.js` | sig-01 |  |
-| `tests/glmPredict.js` | sig-01 |  |
-| `tests/glmResiduals.js` | sig-01 |  |
-| `tests/glmRstandard.js` | sig-01 |  |
-| `tests/glmRstudent.js` | sig-01 |  |
-| `tests/glmSummary.js` | sig-01 |  |
+| `tests/glmDffits.js` | sig-01 | 済 |
+| `tests/glmHatvalues.js` | sig-01 | 済 |
+| `tests/glmInfluence.js` | sig-01 | 済 |
+| `tests/glmInfluenceMeasures.js` | sig-01 | 済 |
+| `tests/glmPredict.js` | sig-01 | 済 |
+| `tests/glmResiduals.js` | sig-01 | 済 |
+| `tests/glmRstandard.js` | sig-01 | 済 |
+| `tests/glmRstudent.js` | sig-01 | 済 |
+| `tests/glmSummary.js` | sig-01 | 済 |
 | `tests/goodmanKruskalGamma.js` | sig-01 |  |
 | `tests/grubbsTest.js` | sig-01 |  |
 | `tests/gsdesignBinomial.js` | sig-01 |  |

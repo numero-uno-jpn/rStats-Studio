@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 104 | 3 | 653 | glmDfbetas | tests/glmDffits |
+| 113 | 4 | 643 | glmSummary | tests/goodmanKruskalGamma |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -149,3 +149,13 @@
 - 新しいデータ: なし
 - 迷ったこと: free1way の2つの要約関数は同じ palmer-penguins の free1way 例を依存モデルとして参照。friedmanTest は matched-binary-tests の3つの反復二値応答を行列形に、症例・対照のペアをブロックにした式形にも例示。Games–Howell と Dunnett は独立3群の体重を比較。glm は乳がん診断ラベルを応答とする二項ロジスティック回帰を作り、関連する要約・診断関数は同じ glm 例を参照。
 - 次: tests/glmDffits
+
+
+## 回 11 — tests (glmDffits..glmSummary)
+
+- コミット: feat: presets tests glmDffits..glmSummary
+- 済 (形 10): glmDffits sig-01、glmHatvalues sig-01、glmInfluence sig-01、glmInfluenceMeasures sig-01、glmPredict sig-01、glmResiduals sig-01・sig-02、glmRstandard sig-01、glmRstudent sig-01、glmSummary sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: すべて前回の glm 例 (breast-cancer-wisconsin-diagnostic、二項 family、Diagnosis ~ radius1 + texture1) を依存モデルとして使う。glmResiduals は型指定と options 指定の両 overload に別々の例を設定。
+- 次: tests/goodmanKruskalGamma
