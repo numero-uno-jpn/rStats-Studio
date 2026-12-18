@@ -385,3 +385,11 @@
 - 修復: 基準コミット 94c19b46034ad35389eacd60d12b54e342254735 の既存定義を復元し、追加した example だけを残した。
 - 進捗数: 375 済 / 8 なし / 377 残り (変更なし)
 - 次: regression/clmVcov
+
+
+## 修復回 3 — tests (partialR..powerTTest)
+
+- コミット: fix: restore tests binding metadata, retain examples (partialR..powerTTest)
+- 修復: 基準コミット 94c19b46034ad35389eacd60d12b54e342254735 の既存定義を復元し、追加した example だけを残した。
+- 進捗数: 375 済 / 8 なし / 377 残り (変更なし)
+- 次: regression/clmVcov
