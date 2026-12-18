@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 392 | 11 | 357 | loglin | regression/loglm |
+| 392 | 12 | 356 | loglm | regression/loglmAnova |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -563,3 +563,13 @@
 - 新しいデータ: なし
 - 迷ったこと: independent-proportion-table の events / non_events を2×2行列として渡し、margin [[1], [2]] の独立モデルを指定。
 - 次: regression/loglm
+
+
+## 回 50 — regression (loglm..loglm)
+
+- コミット: docs: mark loglm preset unavailable
+- 済 (形 0): なし
+- なし (形 1): loglm sig-01 — 必須の data は名前付き次元を持つ table または度数列を含むデータフレームだが、バインディングに data の列指定がない。式テンプレートも左辺なしの ~ {group} なのでデータフレーム形には使えず、table オブジェクトの JSON 手入力が必要となるため。
+- 新しいデータ: なし
+- 迷ったこと: loglm の実装はデータフレーム形なら度数列を左辺に要求し、table 形なら右辺だけの式を許すが、例から table を列として渡す仕組みがバインディングにない。
+- 次: regression/loglmAnova
