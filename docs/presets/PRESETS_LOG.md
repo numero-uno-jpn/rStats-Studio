@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 404 | 17 | 339 | polrConfint | regression/polrPredict |
+| 405 | 17 | 338 | polrPredict | regression/polrSummary |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -743,3 +743,13 @@
 - 新しいデータ: なし
 - 迷ったこと: polr の student-performance 例を依存モデルとして使用し、計算負荷を抑えるため Wald 区間を指定。
 - 次: regression/polrPredict
+
+
+## 回 68 — regression (polrPredict..polrPredict)
+
+- コミット: feat: preset regression polrPredict
+- 済 (形 1): polrPredict sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: polr の student-performance 例を依存モデルとして使用し、学習データ上の順序カテゴリ確率を出力。
+- 次: regression/polrSummary
