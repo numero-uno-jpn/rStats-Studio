@@ -381,7 +381,7 @@
 | `regression/geeQIC.js` | sig-01 | 済 |
 | `regression/geeSummary.js` | sig-01 | 済 |
 | `regression/geeVcov.js` | sig-01 | 済 |
-| `regression/getInitial.js` | sig-01 |  |
+| `regression/getInitial.js` | sig-01 | 済 |
 | `regression/glmNb.js` | sig-01 |  |
 | `regression/glmNbAnova.js` | sig-01 |  |
 | `regression/glmnet.js` | sig-01 |  |
