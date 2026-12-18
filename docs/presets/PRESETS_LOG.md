@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 355 | 8 | 397 | tabulate | descriptive/tapply |
+| 360 | 8 | 392 | xtabs | regression/alias |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -349,3 +349,13 @@
 - 新しいデータ: なし
 - 迷ったこと: scale は評価者3列を行列として標準化。split は penguins を種別に分割。subset は dose-response の32行に対応する真偽マスクで抽出。tabulate はビン数を直接指定する形と options 形を作成。
 - 次: descriptive/tapply
+
+
+## 回 31 — descriptive (toRows..xtabs)
+
+- コミット: feat: presets descriptive toRows..xtabs
+- 済 (形 5): toRows sig-01、unique sig-01、variance sig-01、weightedMean sig-01、xtabs sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: toRows は penguins データフレーム全体、unique は種のカテゴリ、weightedMean は体重を翼長で重み付け、xtabs は種×性別の2次元度数表を使用。
+- 次: regression/alias

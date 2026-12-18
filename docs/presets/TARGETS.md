@@ -346,11 +346,11 @@
 | `descriptive/sum.js` | sig-01 | 済 |
 | `descriptive/table.js` | sig-01 | 済 |
 | `descriptive/tabulate.js` | sig-01, sig-02 | 済 |
-| `descriptive/toRows.js` | sig-01 |  |
-| `descriptive/unique.js` | sig-01 |  |
-| `descriptive/variance.js` | sig-01 |  |
-| `descriptive/weightedMean.js` | sig-01 |  |
-| `descriptive/xtabs.js` | sig-01 |  |
+| `descriptive/toRows.js` | sig-01 | 済 |
+| `descriptive/unique.js` | sig-01 | 済 |
+| `descriptive/variance.js` | sig-01 | 済 |
+| `descriptive/weightedMean.js` | sig-01 | 済 |
+| `descriptive/xtabs.js` | sig-01 | 済 |
 
 ## regression (86)
 
