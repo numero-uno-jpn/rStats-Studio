@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 55 | 3 | 702 | coxZph | tests/cronbachAlpha |
+| 67 | 3 | 690 | dunnTest | tests/epiSsequb |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -105,3 +105,13 @@
 - 新しいデータ: なし
 - 迷ったこと: Cox の標本サイズ 3 関数は数値入力だけなので、同じ群割合・イベント確率で等性・同等性・非劣性の異なる仮説を示す値を設定。残差と比例ハザード検定は既存の coxph の survival-cohort 例を参照。
 - 次: tests/cronbachAlpha
+
+
+## 回 8 — tests (cronbachAlpha..dunnTest、netmeta は依存例)
+
+- コミット: feat: presets tests cronbachAlpha..dunnTest
+- 済 (形 12): cronbachAlpha sig-01、crr sig-01、cuminc sig-01、cvmTest sig-01、decompDesign sig-01、diagnosticTests sig-01、discomb sig-01、drop1 sig-01、dscfAllPairsTest sig-01、dunnettTest sig-01、dunnTest sig-01、netmeta sig-01 (decompDesign の依存)
+- なし (形 0): なし
+- 新しいデータ: `competing-risks-cohort` (打ち切り・2 種類のイベント、処置群と年齢を含む 24 人の合成コホート)
+- 迷ったこと: crr と cuminc は競合リスクを扱うため、単一イベントの survival-cohort を流用せず 0/1/2 の状態を持つ合成データを作成。diagnosticTests は対応検査表を参照値と検査結果の 2×2 表として使用。netmeta は decompDesign の依存例として先に追加。
+- 次: tests/epiSsequb

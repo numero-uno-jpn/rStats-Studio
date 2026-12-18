@@ -12,6 +12,7 @@ export default {
     {
       id: 'sig-01',
       columns: { x: 'matrix' },
+      example: { data: { sample: 'iris' }, columns: { x: ['sepal.length', 'sepal.width', 'petal.length', 'petal.width'] } },
     },
   ],
 };

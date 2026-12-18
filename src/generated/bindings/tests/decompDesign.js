@@ -12,6 +12,7 @@ export default {
     {
       id: 'sig-01',
       models: { fit: ['netmeta'] },
+      example: { data: { builtin: 'network-meta' }, models: { fit: 'netmeta' } },
     },
   ],
 };

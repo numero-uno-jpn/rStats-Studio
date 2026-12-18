@@ -50,17 +50,17 @@
 | `tests/coxph.js` | sig-02, sig-02/strata | 手本 |
 | `tests/coxphResiduals.js` | sig-01 | 済 |
 | `tests/coxZph.js` | sig-01 | 済 |
-| `tests/cronbachAlpha.js` | sig-01 |  |
-| `tests/crr.js` | sig-01 |  |
-| `tests/cuminc.js` | sig-01 |  |
-| `tests/cvmTest.js` | sig-01 |  |
-| `tests/decompDesign.js` | sig-01 |  |
-| `tests/diagnosticTests.js` | sig-01 |  |
-| `tests/discomb.js` | sig-01 |  |
-| `tests/drop1.js` | sig-01 |  |
-| `tests/dscfAllPairsTest.js` | sig-01 |  |
-| `tests/dunnettTest.js` | sig-01 |  |
-| `tests/dunnTest.js` | sig-01 |  |
+| `tests/cronbachAlpha.js` | sig-01 | 済 |
+| `tests/crr.js` | sig-01 | 済 |
+| `tests/cuminc.js` | sig-01 | 済 |
+| `tests/cvmTest.js` | sig-01 | 済 |
+| `tests/decompDesign.js` | sig-01 | 済 |
+| `tests/diagnosticTests.js` | sig-01 | 済 |
+| `tests/discomb.js` | sig-01 | 済 |
+| `tests/drop1.js` | sig-01 | 済 |
+| `tests/dscfAllPairsTest.js` | sig-01 | 済 |
+| `tests/dunnettTest.js` | sig-01 | 済 |
+| `tests/dunnTest.js` | sig-01 | 済 |
 | `tests/epiSsequb.js` | sig-01 |  |
 | `tests/epiSsequc.js` | sig-01 |  |
 | `tests/epiSsninfb.js` | sig-01 |  |
@@ -165,7 +165,7 @@
 | `tests/netconnection.js` | sig-01 |  |
 | `tests/netleague.js` | sig-01 |  |
 | `tests/netmeasures.js` | sig-01 |  |
-| `tests/netmeta.js` | sig-01 |  |
+| `tests/netmeta.js` | sig-01 | 済 |
 | `tests/netposet.js` | sig-01 |  |
 | `tests/netrank.js` | sig-01 |  |
 | `tests/netsplit.js` | sig-01 |  |
