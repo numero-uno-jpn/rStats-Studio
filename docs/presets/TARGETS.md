@@ -406,7 +406,7 @@
 | `regression/nlsSummary.js` | sig-01 | 済 |
 | `regression/nlsVcov.js` | sig-01 | 済 |
 | `regression/polr.js` | sig-01 | 済 |
-| `regression/polrAnova.js` | sig-01 |  |
+| `regression/polrAnova.js` | sig-01 | なし |
 | `regression/polrConfint.js` | sig-01 |  |
 | `regression/polrPredict.js` | sig-01 |  |
 | `regression/polrSummary.js` | sig-01 |  |
