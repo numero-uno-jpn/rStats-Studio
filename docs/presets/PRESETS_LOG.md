@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 127 | 4 | 629 | kendallW | tests/heterogeneityIntervals |
+| 137 | 4 | 619 | lillieTest | tests/lmCooksDistance |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -169,3 +169,13 @@
 - 新しいデータ: `rater-agreement` (20 人を 3 人の評価者が 5 段階で評価した合成データ。ICC、Cohen/Fleiss の κ、Kendall の W に使用)
 - 迷ったこと: Goodman–Kruskal gamma と G 検定の表形には paired-test-agreement の 2×2 度数を使用。G 検定の度数ベクトル形は meta-binary の Treatment events。群逐次デザイン 3 関数は必須の情報割合・効果量を指定。ICC と評価者間一致の関数には、同じ対象を複数評価者が評価した専用の合成データを作成。
 - 次: tests/heterogeneityIntervals
+
+
+## 回 13 — tests (heterogeneityIntervals..lillieTest)
+
+- コミット: feat: presets tests heterogeneityIntervals..lillieTest
+- 済 (形 10): heterogeneityIntervals sig-01、ksTest sig-02、kwAllPairsConoverTest sig-01、kwAllPairsDunnTest sig-01、kwAllPairsNemenyiTest sig-01、kwManyOneConoverTest sig-01、kwManyOneDunnTest sig-01、lblTest sig-01、leveneTest sig-01、lillieTest sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: Kruskal–Wallis 後の全ペア・多対一比較は palmer-penguins の体重と種を使い、種の順を明示。ksTest は性別 2 群の体重分布を式形で比較。lblTest は paired-test-agreement の順序付き 2×2 表を使う。
+- 次: tests/lmCooksDistance

@@ -111,7 +111,7 @@
 | `tests/gsdesignSurvival.js` | sig-01 | 済 |
 | `tests/gTest.js` | sig-01, sig-01/table | 済 |
 | `tests/hedgesG.js` | sig-01 | 済 |
-| `tests/heterogeneityIntervals.js` | sig-01 |  |
+| `tests/heterogeneityIntervals.js` | sig-01 | 済 |
 | `tests/icc.js` | sig-01 | 済 |
 | `tests/ICC.upper.js` | sig-01 | 済 |
 | `tests/jonckheereTest.js` | sig-01 | 済 |
@@ -119,15 +119,15 @@
 | `tests/kappamFleiss.js` | sig-01 | 済 |
 | `tests/kendallW.js` | sig-01 | 済 |
 | `tests/kruskalTest.js` | sig-02 | 手本 |
-| `tests/ksTest.js` | sig-02 |  |
-| `tests/kwAllPairsConoverTest.js` | sig-01 |  |
-| `tests/kwAllPairsDunnTest.js` | sig-01 |  |
-| `tests/kwAllPairsNemenyiTest.js` | sig-01 |  |
-| `tests/kwManyOneConoverTest.js` | sig-01 |  |
-| `tests/kwManyOneDunnTest.js` | sig-01 |  |
-| `tests/lblTest.js` | sig-01 |  |
-| `tests/leveneTest.js` | sig-01 |  |
-| `tests/lillieTest.js` | sig-01 |  |
+| `tests/ksTest.js` | sig-02 | 済 |
+| `tests/kwAllPairsConoverTest.js` | sig-01 | 済 |
+| `tests/kwAllPairsDunnTest.js` | sig-01 | 済 |
+| `tests/kwAllPairsNemenyiTest.js` | sig-01 | 済 |
+| `tests/kwManyOneConoverTest.js` | sig-01 | 済 |
+| `tests/kwManyOneDunnTest.js` | sig-01 | 済 |
+| `tests/lblTest.js` | sig-01 | 済 |
+| `tests/leveneTest.js` | sig-01 | 済 |
+| `tests/lillieTest.js` | sig-01 | 済 |
 | `tests/lm.js` | sig-01 | 手本 |
 | `tests/lmCooksDistance.js` | sig-01 |  |
 | `tests/lmCovratio.js` | sig-01 |  |
