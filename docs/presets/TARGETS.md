@@ -19,11 +19,11 @@
 | `tests/aovSummary.js` | sig-01, sig-02, sig-03 | なし |
 | `tests/auc.js` | sig-01 | なし |
 | `tests/bartlettTest.js` | sig-02 | 済 |
-| `tests/baujat.js` | sig-01 |  |
-| `tests/binomCI.js` | sig-01 |  |
-| `tests/binomDiffCI.js` | sig-01 |  |
-| `tests/binomDiffEquivalenceTest.js` | sig-01 |  |
-| `tests/binomRatioCI.js` | sig-01 |  |
+| `tests/baujat.js` | sig-01 | 済 |
+| `tests/binomCI.js` | sig-01 | 済 |
+| `tests/binomDiffCI.js` | sig-01 | 済 |
+| `tests/binomDiffEquivalenceTest.js` | sig-01 | 済 |
+| `tests/binomRatioCI.js` | sig-01 | 済 |
 | `tests/blandAltman.js` | sig-01 |  |
 | `tests/blandAltmanRegression.js` | sig-01 |  |
 | `tests/blandAltmanRepeated.js` | sig-01 |  |
@@ -149,7 +149,7 @@
 | `tests/metacont.js` | sig-01 |  |
 | `tests/metacor.js` | sig-01 |  |
 | `tests/metacum.js` | sig-01 |  |
-| `tests/metagen.js` | sig-01 |  |
+| `tests/metagen.js` | sig-01 | 済 |
 | `tests/metainc.js` | sig-01 |  |
 | `tests/metainf.js` | sig-01 |  |
 | `tests/metamean.js` | sig-01 |  |

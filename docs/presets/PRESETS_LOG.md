@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 20 | 3 | 737 | bartlettTest | tests の表で状態が空欄の次のファイル (baujat) |
+| 26 | 3 | 731 | binomRatioCI | tests/blandAltman |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -25,3 +25,13 @@
 - 新しいデータ: なし
 - 迷ったこと: anova は同じ palmer-penguins データの入れ子モデルを比較する例にした (aov: body_mass_g ~ species、lm: body_mass_g ~ flipper_length_mm + species)。add1 は既存 lm の式にない bill_depth_mm を追加候補にした。
 - 次: tests/baujat
+
+
+## 回 2 — tests (baujat..binomRatioCI)
+
+- コミット: feat: presets tests baujat..binomRatioCI
+- 済 (形 6): baujat sig-01、binomCI sig-01、binomDiffCI sig-01、binomDiffEquivalenceTest sig-01、binomRatioCI sig-01、metagen sig-01 (baujat の依存)
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: baujat は依存する metagen に例がなかったため、meta-analysis サンプルの log_odds_ratio_cc / standard_error_cc / study_id を使う metagen の例を先に追加した。metagen は表の順より先に依存例として処理。
+- 次: tests/blandAltman
