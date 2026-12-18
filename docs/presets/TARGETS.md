@@ -375,8 +375,8 @@
 | `regression/countsToBinomial.js` | sig-01 | 済 |
 | `regression/cvGlmnet.js` | sig-01 | 済 |
 | `regression/dummyCoef.js` | sig-01 | 済 |
-| `regression/geeAnova.js` | sig-01 |  |
-| `regression/geeglm.js` | sig-01 |  |
+| `regression/geeAnova.js` | sig-01 | 済 |
+| `regression/geeglm.js` | sig-01 | 済 |
 | `regression/geePredict.js` | sig-01 |  |
 | `regression/geeQIC.js` | sig-01 |  |
 | `regression/geeSummary.js` | sig-01 |  |
