@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 399 | 16 | 345 | nlsConfint | regression/nlsPredict |
+| 400 | 16 | 344 | nlsPredict | regression/nlsSummary |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -683,3 +683,13 @@
 - 新しいデータ: なし
 - 迷ったこと: nls の self-start-logistic 例を依存モデルとして使い、プロファイル計算の負荷を避けて Wald 区間を明示。
 - 次: regression/nlsPredict
+
+
+## 回 62 — regression (nlsPredict..nlsPredict)
+
+- コミット: feat: preset regression nlsPredict
+- 済 (形 1): nlsPredict sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: nls の self-start-logistic 例を依存モデルとして使用。必須 options.newdata は data-frame-picker なので、例で読み込んだ現在のデータフレームが渡る。
+- 次: regression/nlsSummary
