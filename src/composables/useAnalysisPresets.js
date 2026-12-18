@@ -74,16 +74,20 @@ export function useAnalysisPresets(ctx) {
     };
     const target = section.value;
     const modelCards = {};
-    for (const [path, fn] of Object.entries(preset.generated.example.models ?? {})) {
-      const model = generatedPresets('rs:' + fn)[0];
-      if (!model) throw new Error('No example for the fitted model: ' + fn);
-      const state = await formFor(model.generated.binding, model.generated.overload, model.generated.example, {});
-      section.value = model.section;
-      setForm(model.section, state);
-      await runAnalysis();
-      modelCards[path] = analysisResult.value?.id;
-      section.value = target;
-      if (!modelCards[path]) throw new Error(analysisError.value || 'The fitted model could not be made: ' + fn);
+    for (const [path, names] of Object.entries(preset.generated.example.models ?? {})) {
+      modelCards[path] = [];
+      for (const fn of [names].flat()) {
+        const model = generatedPresets('rs:' + fn)[0];
+        if (!model) throw new Error('No example for the fitted model: ' + fn);
+        const state = await formFor(model.generated.binding, model.generated.overload, model.generated.example, {});
+        section.value = model.section;
+        setForm(model.section, state);
+        await runAnalysis();
+        const card = analysisResult.value?.id;
+        section.value = target;
+        if (!card) throw new Error(analysisError.value || 'The fitted model could not be made: ' + fn);
+        modelCards[path].push(card);
+      }
     }
     const state = await formFor(preset.generated.binding, preset.generated.overload, preset.generated.example, modelCards);
     setForm(target, state);

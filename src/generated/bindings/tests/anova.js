@@ -15,7 +15,7 @@ export default {
         fit: ['lm', 'aov'],
         fits: { kinds: ['lm', 'aov'], multiple: true },
       },
-      example: { data: { sample: 'palmer-penguins' }, models: { fit: 'aov', fits: { kinds: ['lm'], multiple: true } } },
+      example: { data: { sample: 'palmer-penguins' }, models: { fit: 'aov', fits: ['lm'] } },
     },
   ],
 };

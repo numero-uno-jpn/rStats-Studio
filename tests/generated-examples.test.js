@@ -37,14 +37,18 @@ async function exampleData(data) {
 async function runExample({ binding, overload, example }, dataset, depth = 0) {
   const records = [];
   const modelCards = {};
-  for (const [path, fn] of Object.entries(example.models ?? {})) {
+  for (const [path, names] of Object.entries(example.models ?? {})) {
     if (depth > 3) throw new Error('fitted models refer to each other');
-    const model = generatedPresets('rs:' + fn)[0];
-    if (!model) throw new Error(`models.${path}: ${fn} has no example`);
-    const value = await runExample(model.generated, dataset, depth + 1);
-    const id = 'card-' + fn;
-    records.push({ id, section: 'rs:' + fn, result: { values: value }, dependencies: { columnIds: [] } });
-    modelCards[path] = id;
+    modelCards[path] = [];
+    for (const fn of [names].flat()) {
+      if (typeof fn !== 'string') throw new Error(`models.${path}: write the name of a function (or a list of names), not ${JSON.stringify(fn)}`);
+      const model = generatedPresets('rs:' + fn)[0];
+      if (!model) throw new Error(`models.${path}: ${fn} has no example`);
+      const value = await runExample(model.generated, dataset, depth + 1);
+      const id = `card-${path}-${modelCards[path].length}-${fn}`;
+      records.push({ id, section: 'rs:' + fn, result: { values: value }, dependencies: { columnIds: [] } });
+      modelCards[path].push(id);
+    }
   }
   const data = manifest(binding.area);
   const definition = resolveUiDefinition(data, binding.fn, overload.id);

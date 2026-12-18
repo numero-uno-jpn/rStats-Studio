@@ -46,7 +46,8 @@ export function generatedPresetLabel(preset, locale, dataName) {
 
 /**
  * The form state of an example for loaded data: the overload's defaults, then the example's slots, columns
- * (names → IDs), typed values, levels (by column) and fitted models (`modelCards`: control path → card ID).
+ * (names → IDs), typed values, levels (by column) and fitted models (`modelCards`: control path → card ID, or a
+ * list of card IDs for a control that takes several models).
  * Throws missingExampleColumn for a column that is not in the data.
  */
 export function exampleFormState({ definition, overload, example, variables, modelCards = {} }) {
@@ -66,8 +67,9 @@ export function exampleFormState({ definition, overload, example, variables, mod
   }
   for (const [path, value] of Object.entries(example.values ?? {})) state.values[path] = value;
   for (const [name, levels] of Object.entries(example.levels ?? {})) state.levels[idOf(name)] = levels;
-  for (const [path, card] of Object.entries(modelCards)) {
-    state.values[path] = modelSpec(overload, path)?.multiple ? { cards: [card] } : { card };
+  for (const [path, cards] of Object.entries(modelCards)) {
+    const list = [cards].flat();
+    state.values[path] = modelSpec(overload, path)?.multiple ? { cards: list } : { card: list[0] };
   }
   return state;
 }

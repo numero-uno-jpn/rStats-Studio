@@ -25,3 +25,9 @@
 - 新しいデータ: なし
 - 迷ったこと: anova は同じ palmer-penguins データの入れ子モデルを比較する例にした (aov: body_mass_g ~ species、lm: body_mass_g ~ flipper_length_mm + species)。add1 は既存 lm の式にない bill_depth_mm を追加候補にした。
 - 次: tests/baujat
+
+## Claude の対応 (回 1 の後)
+
+- テスト: 全部の例を読み込んで rStats.js で呼ぶ検査で、anova sig-01 が落ちた。例の `models.fits` にバインディングの書き方 (`{ kinds: ['lm'], multiple: true }`) が写されていた → 関数の名前の配列 `['lm']` に直した。例の `models` に名前の配列も書けるようにし、決まりに「値は関数の名前か名前の配列だけ」と書いた
+- auc sig-01 の「なし」(roc に例がない) は決まりに反する。表の順が後でも、当てはめる関数 (roc) の例を先に書いてから auc に書く (決まりに明記した)。次の回で直す
+- ほかの例は意味が通っている (adTest は体重の正規性、bartlettTest は種ごとの体重、aovEz は縦断データの時点と処置など)。ansariTest sig-01 と aovSummary sig-01 の「なし」は妥当
