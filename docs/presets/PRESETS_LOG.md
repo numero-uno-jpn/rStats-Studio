@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 384 | 8 | 368 | geeSummary | regression/geeVcov |
+| 385 | 8 | 367 | geeVcov | regression/getInitial |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -473,3 +473,13 @@
 - 新しいデータ: なし
 - 迷ったこと: geeSummary は geeglm の当てはめ結果だけで実行でき、予約済みの options は binding で隠しているため、同じ longitudinal-mixed の依存モデルのみを指定。
 - 次: regression/geeVcov
+
+
+## 回 41 — regression (geeVcov..geeVcov)
+
+- コミット: feat: preset regression geeVcov
+- 済 (形 1): geeVcov sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: geeVcov は options.type に "robust" または "naive" を受ける。例では既定と同じ robust sandwich 共分散を明示し、geeglm の longitudinal-mixed 例を参照。
+- 次: regression/getInitial
