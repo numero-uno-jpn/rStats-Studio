@@ -408,7 +408,7 @@
 | `regression/polr.js` | sig-01 | 済 |
 | `regression/polrAnova.js` | sig-01 | なし |
 | `regression/polrConfint.js` | sig-01 | 済 |
-| `regression/polrPredict.js` | sig-01 |  |
+| `regression/polrPredict.js` | sig-01 | 済 |
 | `regression/polrSummary.js` | sig-01 |  |
 | `regression/polrVcov.js` | sig-01 |  |
 | `regression/proj.js` | sig-01 |  |
