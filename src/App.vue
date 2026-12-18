@@ -790,7 +790,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <div v-if="selectedVariable" class="selected-column-bar">
           <span class="selected-column-bar-label">{{ inspectorCopy.selectedColumn }}</span>
           <strong>{{ selectedVariable.label || selectedVariable.name }}</strong>
-          <ColumnMiniDistribution v-if="selectedVariable.role !== 'id'" :key="selectedVariable.id + ':' + dataset.revision" :kind="['number','integer'].includes(selectedVariable.type) && selectedVariable.role==='continuous' ? 'numeric' : 'categorical'" :values="selectedVariableValues" :locale="locale" :label="selectedVariable.label || selectedVariable.name" />
+          <ColumnMiniDistribution v-if="selectedVariable.role !== 'id'" :key="selectedVariable.id + ':' + dataset.revision" :variable="selectedVariable" :kind="['number','integer'].includes(selectedVariable.type) && selectedVariable.role==='continuous' ? 'numeric' : 'categorical'" :values="selectedVariableValues" :locale="locale" :label="selectedVariable.label || selectedVariable.name" />
           <button type="button" class="ui-button ui-button--secondary selected-column-details" @click="openVariableInspector(selectedVariable.id)">{{ inspectorCopy.open }}</button>
         </div>
       </aside>

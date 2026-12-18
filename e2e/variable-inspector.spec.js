@@ -125,3 +125,15 @@ test('a column header sorts the rows: ascending, then descending; the arrow show
   await expect(sort).toHaveAttribute('aria-label', 'Sort ascending: Age');
   await shot(page, 'worksheet-sorted');
 });
+
+test('ordered categories keep their order after the rows are sorted, shaded light to dark', async ({ page }) => {
+  const card = page.locator('.column-overview-item').filter({ hasText: 'Synthetic ordinal' });
+  await page.locator('.worksheet-host thead tr:first-child td[data-x="3"] .worksheet-header-sort').click();
+  await page.locator('.worksheet-host thead tr:first-child td[data-x="3"] .worksheet-header-sort').click();
+  await expect(card).toContainText(/Low: 8.*Medium: 8.*High: 8/);
+  const shades = await card.locator('.column-mini-distribution rect').evaluateAll((rects) => rects.map((rect) => Number(rect.getAttribute('fill-opacity'))));
+  expect(shades).toEqual([0.65, 0.825, 1]);
+  await card.click();
+  await expect(dialog(page).locator('.variable-inspector-frequencies tbody tr td:first-child')).toHaveText(['Low', 'Medium', 'High', 'Missing values']);
+  await shot(page, 'inspector-ordinal');
+});

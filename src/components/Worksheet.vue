@@ -154,7 +154,7 @@ function decorateHeaders(element) {
       wrapper.append(host);
       const state = reactive({ values: columnValues(variable.name) });
       const label = variable.label || variable.name;
-      const app = createApp({ render: () => h(ColumnMiniDistribution, { values: state.values, kind, locale: props.locale, label }) });
+      const app = createApp({ render: () => h(ColumnMiniDistribution, { values: state.values, kind, locale: props.locale, label, variable }) });
       app.mount(host);
       headerMinis.push({ app, state, name: variable.name });
     }

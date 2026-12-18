@@ -75,14 +75,14 @@ export function ecdfNormalSpec(Plot, context, data) {
   };
 }
 
-/** data: { rows: [{ level, count }], xLabel, yLabel } (in the order given) */
+/** data: { rows: [{ level, count, shade }], xLabel, yLabel } (in the order given; shade 0.65-1 for ordered categories) */
 export function categoryCountsSpec(Plot, context, data) {
   return {
     marginLeft: 48, marginBottom: 52, grid: true,
     x: { label: data.xLabel, domain: data.rows.map((row) => String(row.level)), tickRotate: data.rows.length > 8 ? -35 : 0 },
     y: { label: data.yLabel, nice: true },
     marks: [
-      Plot.barY(data.rows, { x: (row) => String(row.level), y: 'count', fill: categorical(context), tip: true }),
+      Plot.barY(data.rows, { x: (row) => String(row.level), y: 'count', fill: categorical(context), fillOpacity: (row) => row.shade ?? 1, tip: true }),
       Plot.ruleY([0]),
     ],
   };

@@ -203,7 +203,7 @@ onBeforeUnmount(() => {
           :aria-selected="option.value === modelValue ? 'true' : 'false'" :aria-disabled="option.disabled ? 'true' : undefined"
           :data-value="option.value" @pointerdown.prevent @click="choose(option)" @pointermove="activeIndex = option.disabled ? activeIndex : index">
           <span class="variable-combobox-option-name">{{ option.label }}</span>
-          <ColumnMiniDistribution v-if="distributionKind(option.variable)" :values="valuesOf(option.variable)"
+          <ColumnMiniDistribution v-if="distributionKind(option.variable)" :variable="option.variable" :values="valuesOf(option.variable)"
             :kind="distributionKind(option.variable)" :locale="locale" :label="option.label" />
           <small v-else-if="option.variable" class="variable-combobox-option-type">{{ typeLabel(option.variable) }}</small>
           <button v-if="option.variable" type="button" class="variable-combobox-inspect" tabindex="-1" :aria-label="inspectLabel(option)" :title="inspectLabel(option)"
@@ -216,7 +216,7 @@ onBeforeUnmount(() => {
       <div class="analysis-variable-preview-heading">
         <small>{{ typeLabel(selectedVariable) }} · {{ t(selectedVariable.role) }}</small>
       </div>
-      <ColumnMiniDistribution v-if="status === 'ready' && (isContinuous || isCategorical)" :values="values"
+      <ColumnMiniDistribution v-if="status === 'ready' && (isContinuous || isCategorical)" :variable="selectedVariable" :values="values"
         :frequency-rows="categoricalSummary?.rows" :kind="isContinuous ? 'numeric' : 'categorical'" :locale="locale" :label="variableName(selectedVariable)" />
       <button type="button" class="variable-combobox-inspect variable-preview-inspect" :aria-label="inspectorCopy.openFor.replace('{name}', variableName(selectedVariable))"
         :title="inspectorCopy.openFor.replace('{name}', variableName(selectedVariable))" @click="openVariableInspector(selectedVariable.id)">ⓘ</button>

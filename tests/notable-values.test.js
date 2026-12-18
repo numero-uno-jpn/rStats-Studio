@@ -36,3 +36,13 @@ test('a text column lists missing cells only; long lists are cut but counted', (
   assert.equal(many.missing.length, NOTABLE_LIMIT);
   assert.equal(many.missingCount, NOTABLE_LIMIT + 5);
 });
+
+test('category order: a defined order, an ordinal column in natural order, else none; shades from 0.65 to 1', async () => {
+  const { categoryLevels, orderFrequencyRows, orderedShade } = await import('../src/services/frequencies.js');
+  assert.deepEqual(categoryLevels({ role: 'ordinal' }, [3, 1, '', 2, 10, 1]), ['1', '2', '3', '10']);
+  assert.deepEqual(categoryLevels({ role: 'ordinal', levels: ['Low', 'Medium', 'High'] }, ['High', 'Low']), ['Low', 'Medium', 'High']);
+  assert.equal(categoryLevels({ role: 'nominal' }, ['b', 'a']), null);
+  const rows = [{ level: 'High', count: 8 }, { level: 'Low', count: 8 }, { level: 'Medium', count: 8 }];
+  assert.deepEqual(orderFrequencyRows(rows, ['Low', 'Medium', 'High']).map((row) => row.level), ['Low', 'Medium', 'High']);
+  assert.deepEqual([0, 1, 2].map((index) => orderedShade(index, 3)), [0.65, 0.825, 1]);
+});

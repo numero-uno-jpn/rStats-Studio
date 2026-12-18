@@ -12,6 +12,7 @@ import { useColumnSummary } from '../composables/useColumnSummary.js';
 import { loadRStatsArea } from '../services/rstats-areas.js';
 import { notableValues } from '../services/notable-values.js';
 import { formatPValue } from '../services/statistical-format.js';
+import { categoryLevels, orderFrequencyRows } from '../services/frequencies.js';
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -36,6 +37,12 @@ const values = computed(() => (variable.value ? props.dataset.rows.map((row) => 
 // The summary of the whole column (not of a selected range of the worksheet).
 const { selectedSummary: summary, selectedNormality: normality, selectedFrequencySummary: frequencies, summaryStatus, refreshSelectedSummary } = useColumnSummary({
   dataset: datasetRef, selectedVariable: variable, selectedVariableId: variableIdRef,
+});
+// Category counts in the column's order (a defined order, or an ordinal column's), else as counted.
+const orderedFrequencies = computed(() => {
+  if (!frequencies.value) return null;
+  const levels = categoryLevels(variable.value, values.value);
+  return levels ? orderFrequencyRows(frequencies.value.rows, levels) : frequencies.value.rows;
 });
 const STAT_KEYS = ['n', 'missing', 'invalid', 'mean', 'sd', 'variance', 'median', 'min', 'q1', 'q3', 'max', 'iqr', 'mad', 'skewness', 'kurtosis', 'outlierCount'];
 const formatPercent = (count, total) => (total ? new Intl.NumberFormat(props.locale, { style: 'percent', maximumFractionDigits: 1 }).format(count / total) : '—');
@@ -168,7 +175,7 @@ function onNameChange(event) {
           <section class="variable-inspector-section" aria-labelledby="variable-inspector-summary">
             <h3 id="variable-inspector-summary">{{ copy.distribution }}</h3>
             <VariableDistributionCharts v-if="variable.role !== 'id'" :values="values" :label="name(variable)" :continuous="isContinuous"
-              :frequencies="frequencies?.rows ?? null" :locale="locale" />
+              :frequencies="orderedFrequencies" :ordered="variable.role === 'ordinal'" :locale="locale" />
             <p v-if="summaryStatus === 'loading'" class="form-hint">{{ t('calculating') }}</p>
             <p v-else-if="summaryStatus === 'error'" class="form-hint">{{ t('summaryError') }}</p>
             <div v-if="summary" class="worksheet-stat-grid">
@@ -189,7 +196,7 @@ function onNameChange(event) {
               <caption>{{ copy.categoryCounts }}</caption>
               <thead><tr><th>{{ t('category') }}</th><th>{{ t('count') }}</th><th>{{ t('percent') }}</th></tr></thead>
               <tbody>
-                <tr v-for="row in frequencies.rows" :key="row.level"><td>{{ row.level }}</td><td>{{ row.count }}</td><td>{{ formatPercent(row.count, frequencies.n) }}</td></tr>
+                <tr v-for="row in orderedFrequencies" :key="row.level"><td>{{ row.level }}</td><td>{{ row.count }}</td><td>{{ formatPercent(row.count, frequencies.n) }}</td></tr>
                 <tr><td>{{ t('missing') }}</td><td>{{ frequencies.missing }}</td><td></td></tr>
               </tbody>
             </table>

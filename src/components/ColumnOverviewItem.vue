@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
 import { createTranslator } from '../i18n/messages.js';
 import { loadRStats, summarize } from '../services/rstats.js';
-import { buildFrequencyTable } from '../services/frequencies.js';
+import { buildFrequencyTable, categoryLevels, orderFrequencyRows } from '../services/frequencies.js';
 
 const props = defineProps({
   variable: { type: Object, required: true },
@@ -30,8 +30,12 @@ const isCategorical = computed(() => props.variable.role !== 'id'
   && (['nominal', 'ordinal'].includes(props.variable.role) || ['factor', 'text'].includes(props.variable.type)));
 const kind = computed(() => isContinuous.value ? 'numeric' : 'categorical');
 const values = computed(() => props.rows.map((row) => row[props.variable.name]));
-const topCategories = computed(() => (categoricalSummary.value?.rows || [])
-  .slice().sort((a, b) => b.count - a.count).slice(0, 3));
+// An ordered column lists its categories in order (up to 5); others the 3 most frequent.
+const topCategories = computed(() => {
+  const rows = categoricalSummary.value?.rows || [];
+  const levels = categoryLevels(props.variable, values.value);
+  return levels ? orderFrequencyRows(rows, levels).slice(0, 5) : rows.slice().sort((a, b) => b.count - a.count).slice(0, 3);
+});
 function formatNumber(value) {
   return value === null || value === undefined || !Number.isFinite(value)
     ? '—'
@@ -95,7 +99,7 @@ onBeforeUnmount(() => {
       <strong>{{ label }}</strong>
       <small>{{ t(variable.type === 'number' ? 'numeric' : variable.type) }} · {{ t(variable.role) }}</small>
     </span>
-    <ColumnMiniDistribution v-if="status === 'ready' && (isContinuous || isCategorical)" :values="values"
+    <ColumnMiniDistribution v-if="status === 'ready' && (isContinuous || isCategorical)" :variable="variable" :values="values"
       :frequency-rows="categoricalSummary?.rows" :kind="kind" :locale="locale" :label="label" />
     <span v-if="status === 'loading' || status === 'idle'" class="column-overview-status">{{ t('calculating') }}</span>
     <span v-else-if="status === 'error'" class="column-overview-status">{{ t('summaryError') }}</span>

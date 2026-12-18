@@ -9,6 +9,7 @@ import { boxPointsSpec, categoryCountsSpec, ecdfNormalSpec, histogramNormalSpec,
 import { variableInspectorMessages } from '../i18n/app-copy.js';
 import { createTranslator } from '../i18n/messages.js';
 import { loadRStats, loadRStatsPlot } from '../services/rstats.js';
+import { orderedShade } from '../services/frequencies.js';
 
 const props = defineProps({
   values: { type: Array, required: true },
@@ -16,6 +17,8 @@ const props = defineProps({
   continuous: { type: Boolean, default: false },
   // [{ level, count }] for categories (the frequency table of the column details).
   frequencies: { type: Array, default: null },
+  // An ordinal column: the bars are shaded from light (first category) to dark (last).
+  ordered: { type: Boolean, default: false },
   locale: { type: String, default: 'en' },
 });
 const copy = computed(() => variableInspectorMessages[props.locale] || variableInspectorMessages.en);
@@ -84,7 +87,8 @@ const ecdfSpec = computed(() => {
   return (Plot, context) => ecdfNormalSpec(Plot, context, data);
 });
 const countsSpec = computed(() => {
-  const data = { rows: props.frequencies ?? [], xLabel: props.label, yLabel: t.value('count') };
+  const rows = (props.frequencies ?? []).map((row, index, all) => ({ ...row, shade: props.ordered ? orderedShade(index, all.length) : 1 }));
+  const data = { rows, xLabel: props.label, yLabel: t.value('count') };
   return (Plot, context) => categoryCountsSpec(Plot, context, data);
 });
 const histogramTable = computed(() => ({

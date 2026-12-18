@@ -67,3 +67,15 @@ for (const [name, values] of Object.entries(themes)) {
     assert.deepEqual(failures, []);
   });
 }
+
+// Ordered categories are shaded from 65 % (first) to 100 % (last) of the categorical colour
+// (services/frequencies.js orderedShade): the lightest bar keeps 3:1 against the background.
+test('the lightest shade of ordered categories keeps 3:1 in every theme', () => {
+  const failures = [];
+  for (const [name, values] of Object.entries(themes)) {
+    const lightest = mix(values, ['theme-chart-categorical', 65, 'theme-bg-primary']);
+    const ratio = contrast(lightest, values['theme-bg-primary']);
+    if (ratio < 3) failures.push(`${name}: ${ratio.toFixed(2)}`);
+  }
+  assert.deepEqual(failures, []);
+});

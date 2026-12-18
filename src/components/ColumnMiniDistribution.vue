@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { loadRStats, loadRStatsPlot, summarize } from '../services/rstats.js';
-import { buildFrequencyTable } from '../services/frequencies.js';
+import { buildFrequencyTable, categoryLevels, orderedShade, orderFrequencyRows } from '../services/frequencies.js';
 import { createTranslator } from '../i18n/messages.js';
 
 const props = defineProps({
@@ -10,6 +10,8 @@ const props = defineProps({
   label: { type: String, default: '' },
   kind: { type: String, default: 'numeric' },
   frequencyRows: { type: Array, default: null },
+  // The column (optional): its category order and whether it is ordinal (bars in that order, shaded by it).
+  variable: { type: Object, default: null },
 });
 // Drawing box: width is 1.5 x height (the CSS box has the same ratio).
 const WIDTH = 48;
@@ -75,7 +77,11 @@ async function refresh() {
         missing = summary.missing;
       }
       const sorted = rows.slice().sort((a, b) => b.count - a.count);
-      bars.value = sorted.slice(0, 12);
+      // Ordered categories (a defined order, or an ordinal column) in their order; others by count.
+      const levels = categoryLevels(props.variable, props.values);
+      const ordinal = props.variable?.role === 'ordinal';
+      const shown = (levels ? orderFrequencyRows(rows, levels) : sorted).slice(0, 12);
+      bars.value = shown.map((row, index) => ({ ...row, shade: ordinal ? orderedShade(index, shown.length) : 1 }));
       const n = rows.reduce((total, row) => total + (Number(row.count) || 0), 0);
       stats.value = { kind: 'categorical', n, missing, levels: rows.length, top: sorted.slice(0, 5) };
       status.value = bars.value.length ? 'ready' : 'empty';
@@ -104,7 +110,7 @@ async function refresh() {
     status.value = 'unavailable';
   }
 }
-watch(() => [props.values, props.kind, props.frequencyRows], refresh, { deep: true, immediate: true });
+watch(() => [props.values, props.kind, props.frequencyRows, props.variable?.role, props.variable?.levels], refresh, { deep: true, immediate: true });
 </script>
 
 <template>
@@ -117,6 +123,7 @@ watch(() => [props.values, props.kind, props.frequencyRows], refresh, { deep: tr
         :y="HEIGHT - 1 - (Number(bar.count) / maxCount) * (HEIGHT - 3)"
         :width="Math.max(0.5, barWidth - 0.5)"
         :height="(Number(bar.count) / maxCount) * (HEIGHT - 3)"
+        :fill-opacity="bar.shade ?? 1"
         rx="0.4" />
     </svg>
     <span v-else-if="status === 'unavailable'" class="column-mini-distribution-message">{{ copy.unavailable }}</span>
