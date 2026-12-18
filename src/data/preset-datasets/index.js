@@ -18,8 +18,9 @@ import pairedComparisons from './paired-comparisons.js';
 import pairedComparisonCounts from './paired-comparison-counts.js';
 import glmnetCrossValidation from './glmnet-cross-validation.js';
 import selfStartLogistic from './self-start-logistic.js';
+import standardizedResidualGrid from './standardized-residual-grid.js';
 
-export const presetDatasets = Object.fromEntries([pairedTestAgreement, pairedMeasurements, independentProportionTable, matchedBinaryTests, metaAnalysisVarianceData, competingRisksCohort, raterAgreement, metaContinuousStudies, treatmentRankings, doseResponse, longObservations, betaProportions, pairedComparisons, pairedComparisonCounts, glmnetCrossValidation, selfStartLogistic].map((item) => [item.id, item]));
+export const presetDatasets = Object.fromEntries([pairedTestAgreement, pairedMeasurements, independentProportionTable, matchedBinaryTests, metaAnalysisVarianceData, competingRisksCohort, raterAgreement, metaContinuousStudies, treatmentRankings, doseResponse, longObservations, betaProportions, pairedComparisons, pairedComparisonCounts, glmnetCrossValidation, selfStartLogistic, standardizedResidualGrid].map((item) => [item.id, item]));
 
 /** A preset dataset as Studio data (new IDs; a numeric column without a role gets the default role). */
 export function presetDatasetToData(definition, locale = 'en') {
