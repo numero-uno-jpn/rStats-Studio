@@ -1,0 +1,767 @@
+# プリセットの対象の一覧
+
+生成フォームのバインディング (`src/generated/bindings/`) すべて (711 ファイル、形は 760)。分野の順は `PRESETS_BRIEF.md` の 2 節。Claude がスクリプトで作った。
+
+- 形: バインディングの `overloads` の見せ方 (`id`、2 つ目以降の見せ方は `id/key`)。**形ごとに例を 1 つ**
+- 状態: `手本` (Claude) / `済` / `なし` (例を作れない。理由は記録に) / 空欄 (未着手)。ChatGPT が書いたら `済` か `なし` にする
+
+## tests (276)
+
+| ファイル | 形 | 状態 |
+|---|---|---|
+| `tests/add1.js` | sig-01 |  |
+| `tests/adTest.js` | sig-01 |  |
+| `tests/anova.js` | sig-01 |  |
+| `tests/Anova.upper.js` | sig-01 |  |
+| `tests/ansariTest.js` | sig-02, sig-01 |  |
+| `tests/aov.js` | sig-02 |  |
+| `tests/aovEz.js` | sig-01 |  |
+| `tests/aovSummary.js` | sig-01, sig-02, sig-03 |  |
+| `tests/auc.js` | sig-01 |  |
+| `tests/bartlettTest.js` | sig-02 |  |
+| `tests/baujat.js` | sig-01 |  |
+| `tests/binomCI.js` | sig-01 |  |
+| `tests/binomDiffCI.js` | sig-01 |  |
+| `tests/binomDiffEquivalenceTest.js` | sig-01 |  |
+| `tests/binomRatioCI.js` | sig-01 |  |
+| `tests/blandAltman.js` | sig-01 |  |
+| `tests/blandAltmanRegression.js` | sig-01 |  |
+| `tests/blandAltmanRepeated.js` | sig-01 |  |
+| `tests/bootTTOST.js` | sig-01 |  |
+| `tests/boschlooTest.js` | sig-01 |  |
+| `tests/brunnerMunzelTest.js` | sig-01 |  |
+| `tests/ciAuc.js` | sig-01 |  |
+| `tests/ciCoords.js` | sig-01 |  |
+| `tests/clogit.js` | sig-01 |  |
+| `tests/cochranQTest.js` | sig-01 |  |
+| `tests/coefci.js` | sig-01 |  |
+| `tests/coeftest.js` | sig-01 |  |
+| `tests/cohenES.js` | sig-01, sig-02 |  |
+| `tests/cohensD.js` | sig-01 |  |
+| `tests/confint.js` | sig-01 |  |
+| `tests/confintRma.js` | sig-01 |  |
+| `tests/confintRmaMv.js` | sig-01 |  |
+| `tests/coords.js` | sig-01 |  |
+| `tests/corTest.js` | sig-02 |  |
+| `tests/covRoc.js` | sig-01 |  |
+| `tests/coxEquality.js` | sig-01 |  |
+| `tests/coxEquivalence.js` | sig-01 |  |
+| `tests/coxNis.js` | sig-01 |  |
+| `tests/coxph.js` | sig-02, sig-02/strata | 手本 |
+| `tests/coxphResiduals.js` | sig-01 |  |
+| `tests/coxZph.js` | sig-01 |  |
+| `tests/cronbachAlpha.js` | sig-01 |  |
+| `tests/crr.js` | sig-01 |  |
+| `tests/cuminc.js` | sig-01 |  |
+| `tests/cvmTest.js` | sig-01 |  |
+| `tests/decompDesign.js` | sig-01 |  |
+| `tests/diagnosticTests.js` | sig-01 |  |
+| `tests/discomb.js` | sig-01 |  |
+| `tests/drop1.js` | sig-01 |  |
+| `tests/dscfAllPairsTest.js` | sig-01 |  |
+| `tests/dunnettTest.js` | sig-01 |  |
+| `tests/dunnTest.js` | sig-01 |  |
+| `tests/epiSsequb.js` | sig-01 |  |
+| `tests/epiSsequc.js` | sig-01 |  |
+| `tests/epiSsninfb.js` | sig-01 |  |
+| `tests/epiSsninfc.js` | sig-01 |  |
+| `tests/epiSssimpleestb.js` | sig-01 |  |
+| `tests/epiSssimpleestc.js` | sig-01 |  |
+| `tests/epiSssupb.js` | sig-01 |  |
+| `tests/epiSssupc.js` | sig-01 |  |
+| `tests/epsilonSquared.js` | sig-01 |  |
+| `tests/escalc.js` | sig-01 |  |
+| `tests/esH.js` | sig-01 |  |
+| `tests/esW1.js` | sig-01 |  |
+| `tests/esW2.js` | sig-01 |  |
+| `tests/etaSquared.js` | sig-01 |  |
+| `tests/extractAIC.js` | sig-01 |  |
+| `tests/factanal.js` | sig-01 |  |
+| `tests/flignerTest.js` | sig-02 |  |
+| `tests/frdAllPairsConoverTest.js` | sig-01, sig-02 |  |
+| `tests/frdAllPairsNemenyiTest.js` | sig-01, sig-02 |  |
+| `tests/frdManyOneNemenyiTest.js` | sig-01, sig-02 |  |
+| `tests/free1way.js` | sig-01 |  |
+| `tests/free1wayConfint.js` | sig-01 |  |
+| `tests/free1waySummary.js` | sig-01 |  |
+| `tests/friedmanTest.js` | sig-01, sig-02 |  |
+| `tests/gamesHowellTest.js` | sig-01 |  |
+| `tests/genqInterval.js` | sig-01 |  |
+| `tests/glhtDunnett.js` | sig-01 |  |
+| `tests/glm.js` | sig-01 |  |
+| `tests/glmAnova.js` | sig-01 |  |
+| `tests/glmConfint.js` | sig-01 |  |
+| `tests/glmCooksDistance.js` | sig-01 |  |
+| `tests/glmCovratio.js` | sig-01 |  |
+| `tests/glmDfbeta.js` | sig-01 |  |
+| `tests/glmDfbetas.js` | sig-01 |  |
+| `tests/glmDffits.js` | sig-01 |  |
+| `tests/glmHatvalues.js` | sig-01 |  |
+| `tests/glmInfluence.js` | sig-01 |  |
+| `tests/glmInfluenceMeasures.js` | sig-01 |  |
+| `tests/glmPredict.js` | sig-01 |  |
+| `tests/glmResiduals.js` | sig-01 |  |
+| `tests/glmRstandard.js` | sig-01 |  |
+| `tests/glmRstudent.js` | sig-01 |  |
+| `tests/glmSummary.js` | sig-01 |  |
+| `tests/goodmanKruskalGamma.js` | sig-01 |  |
+| `tests/grubbsTest.js` | sig-01 |  |
+| `tests/gsdesignBinomial.js` | sig-01 |  |
+| `tests/gsdesignNormal.js` | sig-01 |  |
+| `tests/gsdesignSurvival.js` | sig-01 |  |
+| `tests/gTest.js` | sig-01, sig-01/table |  |
+| `tests/hedgesG.js` | sig-01 |  |
+| `tests/heterogeneityIntervals.js` | sig-01 |  |
+| `tests/icc.js` | sig-01 |  |
+| `tests/ICC.upper.js` | sig-01 |  |
+| `tests/jonckheereTest.js` | sig-01 |  |
+| `tests/kappa2.js` | sig-01 |  |
+| `tests/kappamFleiss.js` | sig-01 |  |
+| `tests/kendallW.js` | sig-01 |  |
+| `tests/kruskalTest.js` | sig-02 | 手本 |
+| `tests/ksTest.js` | sig-02 |  |
+| `tests/kwAllPairsConoverTest.js` | sig-01 |  |
+| `tests/kwAllPairsDunnTest.js` | sig-01 |  |
+| `tests/kwAllPairsNemenyiTest.js` | sig-01 |  |
+| `tests/kwManyOneConoverTest.js` | sig-01 |  |
+| `tests/kwManyOneDunnTest.js` | sig-01 |  |
+| `tests/lblTest.js` | sig-01 |  |
+| `tests/leveneTest.js` | sig-01 |  |
+| `tests/lillieTest.js` | sig-01 |  |
+| `tests/lm.js` | sig-01 | 手本 |
+| `tests/lmCooksDistance.js` | sig-01 |  |
+| `tests/lmCovratio.js` | sig-01 |  |
+| `tests/lmDfbeta.js` | sig-01 |  |
+| `tests/lmDfbetas.js` | sig-01 |  |
+| `tests/lmDffits.js` | sig-01 |  |
+| `tests/lmHatvalues.js` | sig-01 |  |
+| `tests/lmInfluence.js` | sig-01 |  |
+| `tests/lmInfluenceMeasures.js` | sig-01 |  |
+| `tests/lmRstandard.js` | sig-01 |  |
+| `tests/lmRstudent.js` | sig-01 |  |
+| `tests/logTOST.js` | sig-01 |  |
+| `tests/manyOneUTest.js` | sig-01 |  |
+| `tests/mcnemarSampleSize.js` | sig-01 |  |
+| `tests/mcnemarTest.js` | sig-01, sig-01/table |  |
+| `tests/mcreg.js` | sig-01 |  |
+| `tests/metabias.js` | sig-01 |  |
+| `tests/metabin.js` | sig-01 |  |
+| `tests/metacont.js` | sig-01 |  |
+| `tests/metacor.js` | sig-01 |  |
+| `tests/metacum.js` | sig-01 |  |
+| `tests/metagen.js` | sig-01 |  |
+| `tests/metainc.js` | sig-01 |  |
+| `tests/metainf.js` | sig-01 |  |
+| `tests/metamean.js` | sig-01 |  |
+| `tests/metaprop.js` | sig-01 |  |
+| `tests/metapropGlmm.js` | sig-01 |  |
+| `tests/metarate.js` | sig-01 |  |
+| `tests/metareg.js` | sig-01 |  |
+| `tests/modelMatrix.js` | sig-01 |  |
+| `tests/moodTest.js` | sig-01, sig-02 |  |
+| `tests/multiclassRoc.js` | sig-01 |  |
+| `tests/naResid.js` | sig-01 |  |
+| `tests/netcomb.js` | sig-01 |  |
+| `tests/netconnection.js` | sig-01 |  |
+| `tests/netleague.js` | sig-01 |  |
+| `tests/netmeasures.js` | sig-01 |  |
+| `tests/netmeta.js` | sig-01 |  |
+| `tests/netposet.js` | sig-01 |  |
+| `tests/netrank.js` | sig-01 |  |
+| `tests/netsplit.js` | sig-01 |  |
+| `tests/numDEpi.js` | sig-01 |  |
+| `tests/oddsRatio.js` | sig-01 |  |
+| `tests/omega.js` | sig-01 |  |
+| `tests/omegaSquared.js` | sig-01 |  |
+| `tests/onewayTest.js` | sig-02 |  |
+| `tests/pAdjust.js` | sig-01 |  |
+| `tests/pageTest.js` | sig-01, sig-02, sig-03 |  |
+| `tests/pairwisePropTest.js` | sig-01 |  |
+| `tests/pairwiseTTest.js` | sig-01 |  |
+| `tests/pairwiseWilcoxTest.js` | sig-01 |  |
+| `tests/partialR.js` | sig-01 |  |
+| `tests/pearsonTest.js` | sig-01 |  |
+| `tests/pgrubbs.js` | sig-01 |  |
+| `tests/ph2simon.js` | sig-01 |  |
+| `tests/ph2single.js` | sig-01 |  |
+| `tests/poissonTest.js` | sig-01 |  |
+| `tests/polychor.js` | sig-02, sig-04 |  |
+| `tests/polyserial.js` | sig-02 |  |
+| `tests/powerAnovaTest.js` | sig-01 |  |
+| `tests/powerCT.js` | sig-01 |  |
+| `tests/powerEpi.js` | sig-01 |  |
+| `tests/powerEpiInt.js` | sig-01 |  |
+| `tests/powerFree1wayTest.js` | sig-01 |  |
+| `tests/powerPaired2x2.js` | sig-01 |  |
+| `tests/powerPropTest.js` | sig-01 |  |
+| `tests/powerRocTest.js` | sig-01, sig-02, sig-03 |  |
+| `tests/powerStratify.js` | sig-01 |  |
+| `tests/powerTTest.js` | sig-01 |  |
+| `tests/predict.js` | sig-01, sig-01/data |  |
+| `tests/predictCrr.js` | sig-01 |  |
+| `tests/predictRma.js` | sig-01 |  |
+| `tests/predictRmaMv.js` | sig-01 |  |
+| `tests/profileRmaMv.js` | sig-01 |  |
+| `tests/propTest.js` | sig-01, sig-01/table |  |
+| `tests/propTrendTest.js` | sig-01 |  |
+| `tests/pWeightedChisq.js` | sig-01 |  |
+| `tests/pwr2p2nTest.js` | sig-01 |  |
+| `tests/pwr2pTest.js` | sig-01 |  |
+| `tests/pwrAnovaTest.js` | sig-01 |  |
+| `tests/pwrChisqTest.js` | sig-01 |  |
+| `tests/pwrF2Test.js` | sig-01 |  |
+| `tests/pwrNormTest.js` | sig-01 |  |
+| `tests/pwrPTest.js` | sig-01 |  |
+| `tests/pwrRTest.js` | sig-01 |  |
+| `tests/pwrT2nTest.js` | sig-01 |  |
+| `tests/pwrTTest.js` | sig-01 | 手本 |
+| `tests/qgrubbs.js` | sig-01 |  |
+| `tests/quadeTest.js` | sig-01, sig-02 |  |
+| `tests/ranktest.js` | sig-01, sig-01/fit |  |
+| `tests/regtest.js` | sig-01, sig-01/fit |  |
+| `tests/rfree1way.js` | sig-01 |  |
+| `tests/rma.js` | sig-01, sig-01/escalc |  |
+| `tests/rmaGlmm.js` | sig-01 |  |
+| `tests/rmaMh.js` | sig-01 |  |
+| `tests/rmaMv.js` | sig-01, sig-01/variances |  |
+| `tests/rmaPeto.js` | sig-01 |  |
+| `tests/rmst2.js` | sig-01 |  |
+| `tests/robustRma.js` | sig-01 |  |
+| `tests/roc.js` | sig-01, sig-02 |  |
+| `tests/rocTest.js` | sig-01, sig-02 |  |
+| `tests/scheffePostHoc.js` | sig-01 |  |
+| `tests/scheffeTest.js` | sig-01 |  |
+| `tests/selectionDesign.js` | sig-01 |  |
+| `tests/seSpPPVNPV.js` | sig-01 |  |
+| `tests/sfTest.js` | sig-01 |  |
+| `tests/shapiroTest.js` | sig-01 |  |
+| `tests/shirleyWilliamsTest.js` | sig-01 |  |
+| `tests/smoothRoc.js` | sig-01 |  |
+| `tests/ssizeCT.js` | sig-01 |  |
+| `tests/ssizeEpi.js` | sig-01 |  |
+| `tests/ssizePaired2x2.js` | sig-01 |  |
+| `tests/ssizeStratify.js` | sig-01 |  |
+| `tests/step.js` | sig-01 |  |
+| `tests/stepAIC.js` | sig-01 |  |
+| `tests/stuartMaxwellTest.js` | sig-01 |  |
+| `tests/survdiff.js` | sig-01 |  |
+| `tests/survfit.js` | sig-02, sig-03 |  |
+| `tests/survfitCoxph.js` | sig-01, sig-02 |  |
+| `tests/survivalROC.js` | sig-01 |  |
+| `tests/survreg.js` | sig-02 |  |
+| `tests/survregPredict.js` | sig-01 |  |
+| `tests/survregResiduals.js` | sig-01 |  |
+| `tests/survSplit.js` | sig-01 |  |
+| `tests/tamhaneT2Test.js` | sig-01 |  |
+| `tests/timepoints.js` | sig-01 |  |
+| `tests/timeROC.js` | sig-01 |  |
+| `tests/timeROCAucCurve.js` | sig-01 |  |
+| `tests/timeROCAucDiff.js` | sig-01 |  |
+| `tests/timeROCCompare.js` | sig-01 |  |
+| `tests/timeROCConfint.js` | sig-01 |  |
+| `tests/tost.js` | sig-01 |  |
+| `tests/trimfill.js` | sig-01 |  |
+| `tests/tTest.js` | sig-02, sig-01 | 手本 |
+| `tests/tTOST.js` | sig-01 |  |
+| `tests/TukeyHSD.js` | sig-01 |  |
+| `tests/tukeyTest.js` | sig-01 |  |
+| `tests/twoSampleMeanEquality.js` | sig-01 |  |
+| `tests/twoSampleMeanEquivalence.js` | sig-01 |  |
+| `tests/twoSampleMeanNis.js` | sig-01 |  |
+| `tests/twoSampleProportionEquality.js` | sig-01 |  |
+| `tests/twoSampleProportionEquivalence.js` | sig-01 |  |
+| `tests/twoSampleProportionNis.js` | sig-01 |  |
+| `tests/twoSampleSurvivalEquality.js` | sig-01 |  |
+| `tests/twoSampleSurvivalEquivalence.js` | sig-01 |  |
+| `tests/twoSampleSurvivalNis.js` | sig-01 |  |
+| `tests/varRoc.js` | sig-01 |  |
+| `tests/varTest.js` | sig-02 |  |
+| `tests/vcalc.js` | sig-01 |  |
+| `tests/vcovCL.js` | sig-01 |  |
+| `tests/vcovHC.js` | sig-01 |  |
+| `tests/wilcoxTest.js` | sig-02, sig-01 |  |
+| `tests/wilcoxTOST.js` | sig-01 |  |
+| `tests/williamsTest.js` | sig-01 |  |
+| `tests/wpCorrelation.js` | sig-01 |  |
+| `tests/wpRmanova.js` | sig-01 |  |
+| `tests/zTest.js` | sig-01 |  |
+
+## descriptive (61)
+
+| ファイル | 形 | 状態 |
+|---|---|---|
+| `descriptive/boxplotStats.js` | sig-01 |  |
+| `descriptive/bwNrd.js` | sig-01 |  |
+| `descriptive/bwNrd0.js` | sig-01 |  |
+| `descriptive/cummax.js` | sig-01 |  |
+| `descriptive/cummin.js` | sig-01 |  |
+| `descriptive/cumprod.js` | sig-01 |  |
+| `descriptive/cumsum.js` | sig-01 |  |
+| `descriptive/cusum.js` | sig-01 |  |
+| `descriptive/cut.js` | sig-01 |  |
+| `descriptive/cv.js` | sig-01 |  |
+| `descriptive/density.js` | sig-01 |  |
+| `descriptive/diff.js` | sig-01 |  |
+| `descriptive/ecdf.js` | sig-01 |  |
+| `descriptive/ewma.js` | sig-01 |  |
+| `descriptive/ewmaSmooth.js` | sig-01 |  |
+| `descriptive/findInterval.js` | sig-01 |  |
+| `descriptive/fivenum.js` | sig-01 |  |
+| `descriptive/geometricMean.js` | sig-01 |  |
+| `descriptive/hist.js` | sig-01 |  |
+| `descriptive/IQR.js` | sig-01 |  |
+| `descriptive/kurtosis.js` | sig-01 |  |
+| `descriptive/lowess.js` | sig-01 |  |
+| `descriptive/mad.js` | sig-01 |  |
+| `descriptive/mean.js` | sig-01 |  |
+| `descriptive/meanAD.js` | sig-01 |  |
+| `descriptive/median.js` | sig-01 |  |
+| `descriptive/medianChart.js` | sig-01 |  |
+| `descriptive/medpolish.js` | sig-01 |  |
+| `descriptive/merge.js` | sig-01 |  |
+| `descriptive/modes.js` | sig-01 |  |
+| `descriptive/mqcc.js` | sig-01 |  |
+| `descriptive/naOmit.js` | sig-01, sig-02 |  |
+| `descriptive/ocCurves.js` | sig-01 |  |
+| `descriptive/paretoChart.js` | sig-01 |  |
+| `descriptive/pivotLonger.js` | sig-01 |  |
+| `descriptive/pivotWider.js` | sig-01 |  |
+| `descriptive/ppoints.js` | sig-01 |  |
+| `descriptive/pretty.js` | sig-01 |  |
+| `descriptive/processCapability.js` | sig-01 |  |
+| `descriptive/prod.js` | sig-01 |  |
+| `descriptive/qcc.js` | sig-01, sig-01/subgroups |  |
+| `descriptive/qccGroups.js` | sig-01 |  |
+| `descriptive/qccOverdispersionTest.js` | sig-01 |  |
+| `descriptive/qqline.js` | sig-01 |  |
+| `descriptive/qqnorm.js` | sig-01 |  |
+| `descriptive/quantile.js` | sig-01, sig-02 |  |
+| `descriptive/range.js` | sig-01 |  |
+| `descriptive/rank.js` | sig-01 |  |
+| `descriptive/scale.js` | sig-01 |  |
+| `descriptive/sd.js` | sig-01 |  |
+| `descriptive/skewness.js` | sig-01 |  |
+| `descriptive/split.js` | sig-01 |  |
+| `descriptive/subset.js` | sig-01 |  |
+| `descriptive/sum.js` | sig-01 |  |
+| `descriptive/table.js` | sig-01 |  |
+| `descriptive/tabulate.js` | sig-01, sig-02 |  |
+| `descriptive/toRows.js` | sig-01 |  |
+| `descriptive/unique.js` | sig-01 |  |
+| `descriptive/variance.js` | sig-01 |  |
+| `descriptive/weightedMean.js` | sig-01 |  |
+| `descriptive/xtabs.js` | sig-01 |  |
+
+## regression (86)
+
+| ファイル | 形 | 状態 |
+|---|---|---|
+| `regression/alias.js` | sig-01 |  |
+| `regression/betareg.js` | sig-01 |  |
+| `regression/betaregConfint.js` | sig-01 |  |
+| `regression/betaregPredict.js` | sig-01 |  |
+| `regression/betaregResiduals.js` | sig-01 |  |
+| `regression/betaregSummary.js` | sig-01 |  |
+| `regression/btAbilities.js` | sig-01 |  |
+| `regression/btm.js` | sig-01 |  |
+| `regression/clm.js` | sig-01 |  |
+| `regression/clmAnova.js` | sig-01 |  |
+| `regression/clmConfint.js` | sig-01 |  |
+| `regression/clmNominalTest.js` | sig-01 |  |
+| `regression/clmPredict.js` | sig-01 |  |
+| `regression/clmScaleTest.js` | sig-01 |  |
+| `regression/clmSummary.js` | sig-01 |  |
+| `regression/clmVcov.js` | sig-01 |  |
+| `regression/countsToBinomial.js` | sig-01 |  |
+| `regression/cvGlmnet.js` | sig-01 |  |
+| `regression/dummyCoef.js` | sig-01 |  |
+| `regression/geeAnova.js` | sig-01 |  |
+| `regression/geeglm.js` | sig-01 |  |
+| `regression/geePredict.js` | sig-01 |  |
+| `regression/geeQIC.js` | sig-01 |  |
+| `regression/geeSummary.js` | sig-01 |  |
+| `regression/geeVcov.js` | sig-01 |  |
+| `regression/getInitial.js` | sig-01 |  |
+| `regression/glmNb.js` | sig-01 |  |
+| `regression/glmNbAnova.js` | sig-01 |  |
+| `regression/glmnet.js` | sig-01 |  |
+| `regression/glmnetCoef.js` | sig-01, sig-02 |  |
+| `regression/glmnetPredict.js` | sig-01, sig-03 |  |
+| `regression/line.js` | sig-01 |  |
+| `regression/loglin.js` | sig-01 |  |
+| `regression/loglm.js` | sig-01 |  |
+| `regression/loglmAnova.js` | sig-01 |  |
+| `regression/loglmResiduals.js` | sig-01 |  |
+| `regression/modelTables.js` | sig-01 |  |
+| `regression/multinom.js` | sig-01 |  |
+| `regression/multinomAnova.js` | sig-01 |  |
+| `regression/multinomConfint.js` | sig-01 |  |
+| `regression/multinomPredict.js` | sig-01 |  |
+| `regression/multinomSummary.js` | sig-01 |  |
+| `regression/multinomVcov.js` | sig-01 |  |
+| `regression/nls.js` | sig-01 |  |
+| `regression/nlsAnova.js` | sig-01 |  |
+| `regression/nlsConfint.js` | sig-01 |  |
+| `regression/nlsPredict.js` | sig-01 |  |
+| `regression/nlsSummary.js` | sig-01 |  |
+| `regression/nlsVcov.js` | sig-01 |  |
+| `regression/polr.js` | sig-01 |  |
+| `regression/polrAnova.js` | sig-01 |  |
+| `regression/polrConfint.js` | sig-01 |  |
+| `regression/polrPredict.js` | sig-01 |  |
+| `regression/polrSummary.js` | sig-01 |  |
+| `regression/polrVcov.js` | sig-01 |  |
+| `regression/proj.js` | sig-01 |  |
+| `regression/psiBisquare.js` | sig-01 |  |
+| `regression/psiHampel.js` | sig-01 |  |
+| `regression/psiHuber.js` | sig-01 |  |
+| `regression/qvcalc.js` | sig-01 |  |
+| `regression/replications.js` | sig-01 |  |
+| `regression/rlm.js` | sig-01 |  |
+| `regression/rlmSummary.js` | sig-01 |  |
+| `regression/rlmVcov.js` | sig-01 |  |
+| `regression/rq.js` | sig-01 |  |
+| `regression/rqAnova.js` | sig-01, sig-02, sig-03, sig-05 |  |
+| `regression/rqPredict.js` | sig-01 |  |
+| `regression/rqPredictInterval.js` | sig-01 |  |
+| `regression/rqSummary.js` | sig-01 |  |
+| `regression/seContrast.js` | sig-01 |  |
+| `regression/SSasymp.js` | sig-01 |  |
+| `regression/SSasympOff.js` | sig-01 |  |
+| `regression/SSasympOrig.js` | sig-01 |  |
+| `regression/SSbiexp.js` | sig-01 |  |
+| `regression/SSfol.js` | sig-01 |  |
+| `regression/SSfpl.js` | sig-01 |  |
+| `regression/SSgompertz.js` | sig-01 |  |
+| `regression/SSlogis.js` | sig-01 |  |
+| `regression/SSmicmen.js` | sig-01 |  |
+| `regression/SSweibull.js` | sig-01 |  |
+| `regression/thetaMd.js` | sig-01, sig-02 |  |
+| `regression/thetaMl.js` | sig-01, sig-02 |  |
+| `regression/thetaMm.js` | sig-01, sig-02 |  |
+| `regression/tobit.js` | sig-01 |  |
+| `regression/tobitSummary.js` | sig-01 |  |
+| `regression/worstErrors.js` | sig-01 |  |
+
+## mixed (20)
+
+| ファイル | 形 | 状態 |
+|---|---|---|
+| `mixed/clmm.js` | sig-01 |  |
+| `mixed/clmmAnova.js` | sig-01 |  |
+| `mixed/clmmPredict.js` | sig-01 |  |
+| `mixed/clmmSummary.js` | sig-01 |  |
+| `mixed/clmmVcov.js` | sig-01 |  |
+| `mixed/confintGlmer.js` | sig-01 |  |
+| `mixed/confintLmer.js` | sig-01 |  |
+| `mixed/coxme.js` | sig-01 |  |
+| `mixed/coxmeAnova.js` | sig-01 |  |
+| `mixed/coxmePredict.js` | sig-01 |  |
+| `mixed/glmer.js` | sig-01 |  |
+| `mixed/glmerAnova.js` | sig-01, sig-02 |  |
+| `mixed/glmerPredict.js` | sig-01 |  |
+| `mixed/glmerSummary.js` | sig-01 |  |
+| `mixed/lmer.js` | sig-01 |  |
+| `mixed/lmerAnova.js` | sig-01, sig-02 |  |
+| `mixed/lmerPredict.js` | sig-01 |  |
+| `mixed/lmerSummary.js` | sig-01 |  |
+| `mixed/simulateGlmer.js` | sig-01 |  |
+| `mixed/simulateLmer.js` | sig-01 |  |
+
+## multivariate (20)
+
+| ファイル | 形 | 状態 |
+|---|---|---|
+| `multivariate/asDist.js` | sig-01 |  |
+| `multivariate/ca.js` | sig-01 |  |
+| `multivariate/caCoord.js` | sig-01 |  |
+| `multivariate/caSummary.js` | sig-01 |  |
+| `multivariate/ckmeans.js` | sig-01 |  |
+| `multivariate/classIntervals.js` | sig-01 |  |
+| `multivariate/cmdscale.js` | sig-01, sig-01/dist |  |
+| `multivariate/cutree.js` | sig-01 |  |
+| `multivariate/dist.js` | sig-01 |  |
+| `multivariate/hclust.js` | sig-01 |  |
+| `multivariate/isoMDS.js` | sig-01, sig-01/dist |  |
+| `multivariate/kmeans.js` | sig-01 |  |
+| `multivariate/lda.js` | sig-03 |  |
+| `multivariate/ldaPredict.js` | sig-01 |  |
+| `multivariate/manova.js` | sig-01 |  |
+| `multivariate/manovaSummary.js` | sig-01 |  |
+| `multivariate/naiveBayes.js` | sig-01 |  |
+| `multivariate/naiveBayesPredict.js` | sig-02 |  |
+| `multivariate/sammon.js` | sig-01, sig-01/dist |  |
+| `multivariate/silhouette.js` | sig-01 |  |
+
+## timeseries (74)
+
+| ファイル | 形 | 状態 |
+|---|---|---|
+| `timeseries/acf.js` | sig-01 |  |
+| `timeseries/acf2Ar.js` | sig-01 |  |
+| `timeseries/adfTest.js` | sig-01 |  |
+| `timeseries/ar.js` | sig-01 |  |
+| `timeseries/arima.js` | sig-01 |  |
+| `timeseries/arima0.js` | sig-01 |  |
+| `timeseries/arimaorder.js` | sig-01 |  |
+| `timeseries/autoArima.js` | sig-01 |  |
+| `timeseries/boxCox.js` | sig-01 |  |
+| `timeseries/boxCoxLambda.js` | sig-01 |  |
+| `timeseries/boxTest.js` | sig-01 |  |
+| `timeseries/ccf.js` | sig-01 |  |
+| `timeseries/checkresiduals.js` | sig-01 |  |
+| `timeseries/convolve.js` | sig-01 |  |
+| `timeseries/cpgram.js` | sig-01 |  |
+| `timeseries/croston.js` | sig-01 |  |
+| `timeseries/cvLm.js` | sig-01 |  |
+| `timeseries/decompose.js` | sig-01 |  |
+| `timeseries/diffinv.js` | sig-01 |  |
+| `timeseries/dmTest.js` | sig-01 |  |
+| `timeseries/ets.js` | sig-01 |  |
+| `timeseries/fft.js` | sig-01 |  |
+| `timeseries/findfrequency.js` | sig-01 |  |
+| `timeseries/forecast.js` | sig-01 |  |
+| `timeseries/forecastArima.js` | sig-01 |  |
+| `timeseries/forecastEts.js` | sig-01 |  |
+| `timeseries/forecastFromArima.js` | sig-01 |  |
+| `timeseries/forecastStlm.js` | sig-01 |  |
+| `timeseries/holt.js` | sig-01 |  |
+| `timeseries/holtWinters.js` | sig-01 |  |
+| `timeseries/hw.js` | sig-01 |  |
+| `timeseries/invBoxCox.js` | sig-01 |  |
+| `timeseries/jarqueBeraTest.js` | sig-01 |  |
+| `timeseries/kpssStatistic.js` | sig-01 |  |
+| `timeseries/kpssTest.js` | sig-01 |  |
+| `timeseries/ma.js` | sig-01 |  |
+| `timeseries/meanf.js` | sig-01 |  |
+| `timeseries/mstl.js` | sig-01 |  |
+| `timeseries/naInterp.js` | sig-01 |  |
+| `timeseries/naive.js` | sig-01 |  |
+| `timeseries/ndiffs.js` | sig-01 |  |
+| `timeseries/nsdiffs.js` | sig-01 |  |
+| `timeseries/ocsbTest.js` | sig-01 |  |
+| `timeseries/pacf.js` | sig-01 |  |
+| `timeseries/poTest.js` | sig-01 |  |
+| `timeseries/ppTest.js` | sig-01 |  |
+| `timeseries/predictAr.js` | sig-01 |  |
+| `timeseries/predictArima.js` | sig-01 |  |
+| `timeseries/predictHoltWinters.js` | sig-01 |  |
+| `timeseries/remainder.js` | sig-01 |  |
+| `timeseries/runsTest.js` | sig-01 |  |
+| `timeseries/rwf.js` | sig-01 |  |
+| `timeseries/seasadj.js` | sig-01 |  |
+| `timeseries/seasonalComponent.js` | sig-01 |  |
+| `timeseries/ses.js` | sig-01 |  |
+| `timeseries/snaive.js` | sig-01 |  |
+| `timeseries/specAr.js` | sig-01 |  |
+| `timeseries/specPgram.js` | sig-01 |  |
+| `timeseries/specTaper.js` | sig-01 |  |
+| `timeseries/spectrum.js` | sig-01 |  |
+| `timeseries/stl.js` | sig-01 |  |
+| `timeseries/stlf.js` | sig-01 |  |
+| `timeseries/stlm.js` | sig-01 |  |
+| `timeseries/structTS.js` | sig-01 |  |
+| `timeseries/terasvirtaTest.js` | sig-01 |  |
+| `timeseries/thetaf.js` | sig-01 |  |
+| `timeseries/trendcycle.js` | sig-01 |  |
+| `timeseries/tsclean.js` | sig-01 |  |
+| `timeseries/tsdiag.js` | sig-01 |  |
+| `timeseries/tsFilter.js` | sig-01 |  |
+| `timeseries/tslm.js` | sig-01 |  |
+| `timeseries/tsoutliers.js` | sig-01 |  |
+| `timeseries/tsSmooth.js` | sig-01 |  |
+| `timeseries/whiteTest.js` | sig-01 |  |
+
+## smoothing (25)
+
+| ファイル | 形 | 状態 |
+|---|---|---|
+| `smoothing/anovaLoess.js` | sig-01 |  |
+| `smoothing/backSpline.js` | sig-01 |  |
+| `smoothing/bs.js` | sig-01 |  |
+| `smoothing/interpSpline.js` | sig-01 |  |
+| `smoothing/isoreg.js` | sig-01 |  |
+| `smoothing/ksmooth.js` | sig-01 |  |
+| `smoothing/loess.js` | sig-01 |  |
+| `smoothing/loessSmooth.js` | sig-01 |  |
+| `smoothing/ns.js` | sig-01 |  |
+| `smoothing/periodicSpline.js` | sig-01 |  |
+| `smoothing/polySpline.js` | sig-01 |  |
+| `smoothing/ppr.js` | sig-02 |  |
+| `smoothing/pprPredict.js` | sig-01 |  |
+| `smoothing/predictBasis.js` | sig-01 |  |
+| `smoothing/predictLoess.js` | sig-01 |  |
+| `smoothing/predictSmoothSpline.js` | sig-01 |  |
+| `smoothing/predictSpline.js` | sig-01 |  |
+| `smoothing/runmed.js` | sig-01 |  |
+| `smoothing/smoothEnds.js` | sig-01 |  |
+| `smoothing/smoothSpline.js` | sig-01 |  |
+| `smoothing/splineDesign.js` | sig-01 |  |
+| `smoothing/splineKnots.js` | sig-01 |  |
+| `smoothing/splineOrder.js` | sig-01 |  |
+| `smoothing/supsmu.js` | sig-01 |  |
+| `smoothing/tukeySmooth.js` | sig-01 |  |
+
+## causal (13)
+
+| ファイル | 形 | 状態 |
+|---|---|---|
+| `causal/balTab.js` | sig-01 |  |
+| `causal/johnsonNeyman.js` | sig-01 |  |
+| `causal/match.js` | sig-01 |  |
+| `causal/matchWeights.js` | sig-01 |  |
+| `causal/mediate.js` | sig-01 |  |
+| `causal/mediationMonteCarlo.js` | sig-01 |  |
+| `causal/moderatedMediation.js` | sig-01 |  |
+| `causal/simSlopes.js` | sig-01 |  |
+| `causal/sobelTest.js` | sig-01 |  |
+| `causal/tableOneSmd.js` | sig-01 |  |
+| `causal/trimWeights.js` | sig-01 |  |
+| `causal/weightit.js` | sig-01 |  |
+| `causal/weightSummary.js` | sig-01 |  |
+
+## emmeans (12)
+
+| ファイル | 形 | 状態 |
+|---|---|---|
+| `emmeans/contrast.js` | sig-01 |  |
+| `emmeans/emmConfint.js` | sig-01 |  |
+| `emmeans/emmeans.js` | sig-03 | 手本 |
+| `emmeans/emmprep.js` | sig-01 |  |
+| `emmeans/emmSummary.js` | sig-01 |  |
+| `emmeans/emmTest.js` | sig-01 |  |
+| `emmeans/emtrends.js` | sig-01, sig-02, sig-03 |  |
+| `emmeans/jointTests.js` | sig-01 |  |
+| `emmeans/kenwardRoger.js` | sig-01 |  |
+| `emmeans/pairs.js` | sig-01 |  |
+| `emmeans/refGrid.js` | sig-01 |  |
+| `emmeans/regrid.js` | sig-01 |  |
+
+## distributions (124)
+
+| ファイル | 形 | 状態 |
+|---|---|---|
+| `distributions/darcsine.js` | sig-01 |  |
+| `distributions/dbeta.js` | sig-01 |  |
+| `distributions/dbinom.js` | sig-01 |  |
+| `distributions/dcauchy.js` | sig-01 |  |
+| `distributions/dchisq.js` | sig-01 |  |
+| `distributions/dexp.js` | sig-01 |  |
+| `distributions/df.js` | sig-01 |  |
+| `distributions/dgamma.js` | sig-01 |  |
+| `distributions/dgeom.js` | sig-01 |  |
+| `distributions/dhyper.js` | sig-01 |  |
+| `distributions/dinvgamma.js` | sig-01 |  |
+| `distributions/distSummary.js` | sig-01 |  |
+| `distributions/dkumar.js` | sig-01 |  |
+| `distributions/dlaplace.js` | sig-01 |  |
+| `distributions/dlnorm.js` | sig-01 |  |
+| `distributions/dlogis.js` | sig-01 |  |
+| `distributions/dmultinom.js` | sig-01 |  |
+| `distributions/dnbinom.js` | sig-01 |  |
+| `distributions/dnorm.js` | sig-01 |  |
+| `distributions/dpareto.js` | sig-01 |  |
+| `distributions/dpois.js` | sig-01 |  |
+| `distributions/dsignrank.js` | sig-01 |  |
+| `distributions/dt.js` | sig-01 |  |
+| `distributions/dtriang.js` | sig-01 |  |
+| `distributions/dunif.js` | sig-01 |  |
+| `distributions/dweibull.js` | sig-01 |  |
+| `distributions/dwilcox.js` | sig-01 |  |
+| `distributions/getRandomSeed.js` | sig-01 |  |
+| `distributions/nextRNGStream.js` | sig-01 |  |
+| `distributions/nextRNGSubStream.js` | sig-01 |  |
+| `distributions/parcsine.js` | sig-01 |  |
+| `distributions/pbeta.js` | sig-01 |  |
+| `distributions/pbinom.js` | sig-01 |  |
+| `distributions/pbirthday.js` | sig-01 |  |
+| `distributions/pbvnorm.js` | sig-01 |  |
+| `distributions/pcauchy.js` | sig-01 |  |
+| `distributions/pchisq.js` | sig-01 |  |
+| `distributions/pexp.js` | sig-01 |  |
+| `distributions/pf.js` | sig-01 |  |
+| `distributions/pgamma.js` | sig-01 |  |
+| `distributions/pgeom.js` | sig-01 |  |
+| `distributions/phyper.js` | sig-01 |  |
+| `distributions/pinvgamma.js` | sig-01 |  |
+| `distributions/pkumar.js` | sig-01 |  |
+| `distributions/plaplace.js` | sig-01 |  |
+| `distributions/plnorm.js` | sig-01 |  |
+| `distributions/plogis.js` | sig-01 |  |
+| `distributions/pmvnorm.js` | sig-01 |  |
+| `distributions/pmvt.js` | sig-01 |  |
+| `distributions/pnbinom.js` | sig-01 |  |
+| `distributions/pnorm.js` | sig-01 |  |
+| `distributions/ppareto.js` | sig-01 |  |
+| `distributions/ppois.js` | sig-01 |  |
+| `distributions/psignrank.js` | sig-01 |  |
+| `distributions/psmirnov.js` | sig-01 |  |
+| `distributions/pt.js` | sig-01 |  |
+| `distributions/ptriang.js` | sig-01 |  |
+| `distributions/ptukey.js` | sig-01 |  |
+| `distributions/punif.js` | sig-01 |  |
+| `distributions/pweibull.js` | sig-01 |  |
+| `distributions/pwilcox.js` | sig-01 |  |
+| `distributions/qarcsine.js` | sig-01 |  |
+| `distributions/qbeta.js` | sig-01 |  |
+| `distributions/qbinom.js` | sig-01 |  |
+| `distributions/qbirthday.js` | sig-01 |  |
+| `distributions/qcauchy.js` | sig-01 |  |
+| `distributions/qchisq.js` | sig-01 |  |
+| `distributions/qexp.js` | sig-01 |  |
+| `distributions/qf.js` | sig-01 |  |
+| `distributions/qgamma.js` | sig-01 |  |
+| `distributions/qgeom.js` | sig-01 |  |
+| `distributions/qhyper.js` | sig-01 |  |
+| `distributions/qinvgamma.js` | sig-01 |  |
+| `distributions/qkumar.js` | sig-01 |  |
+| `distributions/qlaplace.js` | sig-01 |  |
+| `distributions/qlnorm.js` | sig-01 |  |
+| `distributions/qlogis.js` | sig-01 |  |
+| `distributions/qmvnorm.js` | sig-01 |  |
+| `distributions/qmvt.js` | sig-01 |  |
+| `distributions/qnbinom.js` | sig-01 |  |
+| `distributions/qnorm.js` | sig-01 |  |
+| `distributions/qpareto.js` | sig-01 |  |
+| `distributions/qpois.js` | sig-01 |  |
+| `distributions/qsignrank.js` | sig-01 |  |
+| `distributions/qsmirnov.js` | sig-01 |  |
+| `distributions/qt.js` | sig-01 |  |
+| `distributions/qtriang.js` | sig-01 |  |
+| `distributions/qtukey.js` | sig-01 |  |
+| `distributions/qunif.js` | sig-01 |  |
+| `distributions/qweibull.js` | sig-01 |  |
+| `distributions/qwilcox.js` | sig-01 |  |
+| `distributions/r2dtable.js` | sig-01 |  |
+| `distributions/rarcsine.js` | sig-01 |  |
+| `distributions/rbeta.js` | sig-01 |  |
+| `distributions/rbinom.js` | sig-01 |  |
+| `distributions/rcauchy.js` | sig-01 |  |
+| `distributions/rchisq.js` | sig-01 |  |
+| `distributions/rexp.js` | sig-01 |  |
+| `distributions/rf.js` | sig-01 |  |
+| `distributions/rgamma.js` | sig-01 |  |
+| `distributions/rgeom.js` | sig-01 |  |
+| `distributions/rhyper.js` | sig-01 |  |
+| `distributions/rinvgamma.js` | sig-01 |  |
+| `distributions/rkumar.js` | sig-01 |  |
+| `distributions/rlaplace.js` | sig-01 |  |
+| `distributions/rlnorm.js` | sig-01 |  |
+| `distributions/rlogis.js` | sig-01 |  |
+| `distributions/rmultinom.js` | sig-01 |  |
+| `distributions/rnbinom.js` | sig-01 |  |
+| `distributions/RNGkind.js` | sig-01 |  |
+| `distributions/rnorm.js` | sig-01 |  |
+| `distributions/rpareto.js` | sig-01 |  |
+| `distributions/rpois.js` | sig-01 |  |
+| `distributions/rsignrank.js` | sig-01 |  |
+| `distributions/rsmirnov.js` | sig-01 |  |
+| `distributions/rt.js` | sig-01 |  |
+| `distributions/rtriang.js` | sig-01 |  |
+| `distributions/runif.js` | sig-01 |  |
+| `distributions/rweibull.js` | sig-01 |  |
+| `distributions/rwilcox.js` | sig-01 |  |
+| `distributions/sample.js` | sig-01 |  |
+| `distributions/sampleInt.js` | sig-01 |  |
+| `distributions/setRandomSeed.js` | sig-01 |  |
+| `distributions/setSeed.js` | sig-01 |  |

@@ -1,0 +1,26 @@
+// Small datasets made for the examples of the generated analyses (docs/presets/PRESETS_BRIEF.md), used only when
+// no rStats.js sample dataset and no built-in dataset fits. Each file holds the data itself (no code): name,
+// description, how it was made, what was checked, the variables and the rows (arrays in the variables' order).
+import { defaultNumericRole } from '../../services/column-role.js';
+import pairedTestAgreement from './paired-test-agreement.js';
+
+export const presetDatasets = Object.fromEntries([pairedTestAgreement].map((item) => [item.id, item]));
+
+/** A preset dataset as Studio data (new IDs; a numeric column without a role gets the default role). */
+export function presetDatasetToData(definition, locale = 'en') {
+  const name = definition.name?.[locale] ?? definition.name?.en ?? definition.id;
+  const variables = definition.variables.map((variable, index) => {
+    const values = definition.rows.map((row) => row[index]);
+    const numeric = ['number', 'integer'].includes(variable.type);
+    return {
+      id: crypto.randomUUID(), name: variable.name, label: variable.label ?? variable.name, type: variable.type,
+      role: variable.role ?? (numeric ? defaultNumericRole(values) : 'nominal'),
+      ...(variable.levels ? { levels: variable.levels } : {}),
+    };
+  });
+  const rows = definition.rows.map((row, rowIndex) => Object.fromEntries([
+    ['__rowId', String(rowIndex + 1)],
+    ...variables.map((variable, index) => [variable.name, row[index] ?? null]),
+  ]));
+  return { id: crypto.randomUUID(), name, revision: 0, variables, rows };
+}

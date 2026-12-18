@@ -3247,3 +3247,13 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - ワークシートの見出しで並べ替え (ユーザーの要望): 見出しの名前の右に小さなボタン (↕ / ▲ / ▼)。押すたびに昇順・降順。見出しのほかの部分は今までどおり列を選ぶ。右クリックの並べ替えも矢印に反映。仕様書 §4.2a。E2E 1 件を足し、全件 167 件通過
 - 気づいた点 (未対応): 並べ替えた後、順序カテゴリの列のカード (データの概要) のカテゴリの並びが、定義した順ではなくデータに出てくる順になる (前からの振る舞い)
 - カテゴリの並びと濃淡 (ユーザーの承認): 順を定義した列・順序カテゴリはその順 (順序カテゴリで順の定義がなければ値の自然な順)、名義は件数の多い順。順序カテゴリの棒は 65%〜100% の濃さ (いちばん薄くても背景と 3:1 以上、4 つのテーマで単体テスト)。ミニヒストグラムすべて・概要のカード・列の詳細に当てた。行を並べ替えてもカテゴリの並びが変わらない (前は変わっていた)。仕様書 §4.3。単体 429/429、E2E 全件 168 件通過
+
+## 2026-12-19 — 生成フォームの分析のプリセット: 段階 A (ブランチ `work/presets`、計画 `docs/presets/PLAN.ja.md`)
+
+- ユーザーの決定: 例は各関数のバインディングの中 (`overloads[].example`)、形ごとに 1 つ。データは既存のもの (rStats.js のサンプル 12 個、組み込み 11 個) を優先し、どうしても必要なら ChatGPT が新しいデータを作って中身も確かめる (最後にユーザーが確認)
+- 仕組み: `src/generated/examples.js` (例 → メニューのプリセット、データを読んだ後のフォームの状態)、`src/data/preset-datasets/` (例のために作ったデータ。データそのものだけの .js と目次)、`analysis-presets.js` の `presetsFor`・`presetLabel`・`presetDataName`、`useAnalysisPresets.js` (生成フォームの例の読み込み。当てはめ結果を使う例は、その関数の例を先にカードとして実行してから選ぶ)
+- 不具合を 2 つ直した: 生成フォームで数値の列の欠測を `null` で渡していた (rstats-ui の型の検査で落ちる → `NaN` に)。例から作ったフォームの状態に reactive な入れ子が残り、計算の前の写しで落ちた (→ 素の JSON に)
+- 手本の例 10 形: tTest 2、coxph 2 (層つき)、lm、emmeans (lm のカード)、kruskalTest、pwrTTest (データなし)、mcnemarTest の度数表 (新しいデータ `paired-test-agreement`)
+- 資料: `docs/presets/PRESETS_BRIEF.md` (決まり)、`DATASETS.md` (使えるデータの列・型・尺度・値。スクリプトで作った)、`TARGETS.md` (711 ファイル、形 760 の状態の一覧)、`PRESETS_LOG.md`、`PROMPT.md`
+- テスト: `tests/generated-examples.test.js` (全部の例を読み込んで rStats.js で呼ぶ。サンプルは `tests/helpers/sample-data.js` が初回にダウンロードして `node_modules/.cache` に置く。オフラインでは飛ばす。1 つの形に `example` が 2 つ書かれていないかも検査)。E2E `e2e/presets.spec.js` に 3 件 (サンプルデータ、モデルの連鎖、作ったデータとデータなし)。単体 431/431、プリセットの E2E 11 件。全件の E2E は CI に任せる (ユーザーの指示)
+- CLAUDE.md に `work/presets` の例外を足した

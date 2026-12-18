@@ -20,11 +20,13 @@ export default {
           group: { role: 'group', label: { en: 'Group', ja: '群の列' } },
         },
       },
+      example: { data: { sample: 'palmer-penguins' }, slots: { response: 'body_mass_g', group: 'sex' }, levels: { sex: ['female', 'male'] } },
     },
     {
       id: 'sig-01',
       label: { en: 'One sample or two columns (paired)', ja: '1 標本、または 2 つの列 (対応あり)' },
       columns: { x: 'values', y: 'values' },
+      example: { label: { en: 'One sample: is the mean bill length 44 mm?', ja: '1 標本: くちばしの長さの平均は 44 mm か' }, data: { sample: 'palmer-penguins' }, columns: { x: 'bill_length_mm' }, values: { 'options.mu': 44 } },
     },
   ],
 };

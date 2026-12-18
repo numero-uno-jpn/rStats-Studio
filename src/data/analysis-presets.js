@@ -3,6 +3,8 @@ import {
   createCrostonSampleDataset, createEtsSampleDataset, createMetaRegressionSampleDataset, createMetaSampleDataset,
   createMetaSubgroupSampleDataset, createNetworkMetaSampleDataset, createSpectrumSampleDataset, createTslmSampleDataset,
 } from './sample.js';
+import { presetDatasets } from './preset-datasets/index.js';
+import { generatedPresetLabel, generatedPresets } from '../generated/examples.js';
 
 /**
  * Examples for each analysis ("Load example" above the settings form). Each preset names its data
@@ -223,8 +225,9 @@ export const analysisPresets = [
     } },
 ];
 
+/** The examples of a section: the presets above, or those of a generated analysis (its bindings' examples). */
 export function presetsFor(section) {
-  return analysisPresets.filter((preset) => preset.section === section);
+  return [...analysisPresets.filter((preset) => preset.section === section), ...generatedPresets(section)];
 }
 
 /** Column names a preset refers to (settings, then column overrides), in order, without repeats. */
@@ -239,13 +242,19 @@ export function presetColumns(preset) {
   return [...new Set(names)];
 }
 
-export function presetDataName(preset) {
+export function presetDataName(preset, locale = 'en') {
+  if (!preset.data) return '';
   if (preset.data.sample) return sampleDatasetNames[preset.data.sample] || preset.data.sample;
+  if (preset.data.dataset) {
+    const name = presetDatasets[preset.data.dataset]?.name;
+    return name?.[locale] ?? name?.en ?? preset.data.dataset;
+  }
   return builtinDatasets[preset.data.builtin]?.().name ?? preset.data.builtin;
 }
 
 /** Menu label: the translated example label, or "<data name> — <first columns>". */
-export function presetLabel(preset, t) {
+export function presetLabel(preset, t, locale = 'en') {
+  if (preset.generated) return generatedPresetLabel(preset, locale, presetDataName(preset, locale));
   if (preset.labelKey) return t(preset.labelKey);
   const columns = presetColumns(preset);
   const shown = columns.slice(0, 3).join(', ') + (columns.length > 3 ? ', …' : '');

@@ -16,6 +16,7 @@ export default {
       models: { object: ['lm', 'aov', 'glm', 'manova', 'lmer', 'glmer', 'clm', 'clmm', 'polr', 'coxph', 'coxme', 'emmprep', 'refGrid', 'emmeans', 'emtrends', 'contrast', 'pairs', 'regrid'] },
       columns: { specs: 'names', 'options.by': 'names', 'options.nuisance': 'names' },
       hidden: ['options.at', 'options.multLevs', 'options.counterfactuals', 'options.nesting'],
+      example: { label: { en: 'Mean body mass by species, from the linear model', ja: '線形モデルから種ごとの体重の平均' }, data: { sample: 'palmer-penguins' }, models: { object: 'lm' }, columns: { specs: ['species'] } },
     },
   ],
 };
