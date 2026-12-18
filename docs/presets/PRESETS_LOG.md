@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 389 | 10 | 361 | glmnetCoef | regression/glmnetPredict |
+| 390 | 11 | 359 | glmnetPredict | regression/line |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -533,3 +533,13 @@
 - 新しいデータ: なし
 - 迷ったこと: sig-01 は iris を使う glmnet の数値応答モデルを参照。sig-02 に同じスカラー結果を渡すと型・意味が異なるため例を作らない。
 - 次: regression/glmnetPredict
+
+
+## 回 47 — regression (glmnetPredict..glmnetPredict)
+
+- コミット: feat: preset regression glmnetPredict scalar
+- 済 (形 1): glmnetPredict sig-01
+- なし (形 1): glmnetPredict sig-03 — 多項モデルの予測には GlmnetMultinomialResult が必要だが、Studio の glmnet バインディングは数値応答の sig-01 だけを公開し、多項モデルの依存例を作れない。
+- 新しいデータ: なし
+- 迷ったこと: sig-01 は glmnet と同じ iris の説明変数3列を newx に指定。sig-03 にスカラー結果を渡すことはできないため例を作らない。
+- 次: regression/line
