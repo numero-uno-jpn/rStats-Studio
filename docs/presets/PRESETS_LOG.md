@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 344 | 8 | 408 | quantile | descriptive/range |
+| 355 | 8 | 397 | tabulate | descriptive/tapply |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -339,3 +339,13 @@
 - 新しいデータ: long-observations (8 対象者×2 条件の縦長対応測定データ。pivotWider に使用)
 - 迷ったこと: processCapability は xbar.one の qcc 結果と規格限界を接続。qccGroups は標本 ID で観測値をまとめ、qccOverdispersionTest は二項度数と標本サイズを指定。Q-Q 関数は同じ体重標本を用い、quantile は単一・複数確率の両形を作成。
 - 次: descriptive/range
+
+
+## 回 30 — descriptive (range..tabulate)
+
+- コミット: feat: presets descriptive range..tabulate
+- 済 (形 11): range sig-01、rank sig-01、scale sig-01、sd sig-01、skewness sig-01、split sig-01、subset sig-01、sum sig-01、table sig-01、tabulate sig-01・sig-02
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: scale は評価者3列を行列として標準化。split は penguins を種別に分割。subset は dose-response の32行に対応する真偽マスクで抽出。tabulate はビン数を直接指定する形と options 形を作成。
+- 次: descriptive/tapply

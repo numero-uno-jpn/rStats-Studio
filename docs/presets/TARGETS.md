@@ -336,16 +336,16 @@
 | `descriptive/qqline.js` | sig-01 | 済 |
 | `descriptive/qqnorm.js` | sig-01 | 済 |
 | `descriptive/quantile.js` | sig-01, sig-02 | 済 |
-| `descriptive/range.js` | sig-01 |  |
-| `descriptive/rank.js` | sig-01 |  |
-| `descriptive/scale.js` | sig-01 |  |
-| `descriptive/sd.js` | sig-01 |  |
-| `descriptive/skewness.js` | sig-01 |  |
-| `descriptive/split.js` | sig-01 |  |
-| `descriptive/subset.js` | sig-01 |  |
-| `descriptive/sum.js` | sig-01 |  |
-| `descriptive/table.js` | sig-01 |  |
-| `descriptive/tabulate.js` | sig-01, sig-02 |  |
+| `descriptive/range.js` | sig-01 | 済 |
+| `descriptive/rank.js` | sig-01 | 済 |
+| `descriptive/scale.js` | sig-01 | 済 |
+| `descriptive/sd.js` | sig-01 | 済 |
+| `descriptive/skewness.js` | sig-01 | 済 |
+| `descriptive/split.js` | sig-01 | 済 |
+| `descriptive/subset.js` | sig-01 | 済 |
+| `descriptive/sum.js` | sig-01 | 済 |
+| `descriptive/table.js` | sig-01 | 済 |
+| `descriptive/tabulate.js` | sig-01, sig-02 | 済 |
 | `descriptive/toRows.js` | sig-01 |  |
 | `descriptive/unique.js` | sig-01 |  |
 | `descriptive/variance.js` | sig-01 |  |
