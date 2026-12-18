@@ -97,6 +97,13 @@
 - roc.js: 1 つの形に `example` が 2 つ書かれている (形ごとに 1 つに)
 
 
+## 再開時の修正 — Claude の確認 (回 5 の後)
+
+- 修正 (形 7): boschlooTest sig-01 (度数表の列名を配列に変更)、clogit sig-01 (共変量行列を列名配列に変更)、cochranQTest sig-01 (二値応答行列を列名配列に変更)、rmaMv sig-01・sig-01/variances (V の列名を配列に変更)、ciCoords sig-01 (必須の閾値 x に `"best"` を指定)、roc sig-02 (式の形の example を overload 直下に移し、各形 1 つに整理)。
+- 依存の修正: auc sig-01 — roc sig-01 の例を使うように追加。以前の「なし」は解消。
+- 新しいデータ: なし
+
+
 ## 回 7 — tests (coxEquality..coxZph)
 
 - コミット: feat: presets tests coxEquality..coxZph
@@ -125,3 +132,10 @@
 - 新しいデータ: なし
 - 迷ったこと: Friedman 系 3 関数は matched-binary-tests の 3 つの反復二値応答を行列形に、症例対照のマッチドペアを縦長形に使った。epiR の標本サイズ関数は標本サイズを求めるため n を空け、目標検出力を指定。
 - 次: tests/free1wayConfint
+
+
+## 停止 — tests/free1wayConfint の前
+
+- 止まった理由: 会話で書ける量の終わりに近づいたため、今回の作業をここで区切る。
+- 再開位置: `tests/free1wayConfint.js`。次は free1way の依存例を使い、tests の表順で続ける。
+- テスト: 実行していない。
