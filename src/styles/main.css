@@ -773,7 +773,10 @@
 
 /* Worksheet header: the filter row sticks below the title row; titles carry a mini distribution. */
 .worksheet-host thead tr:nth-child(2)>td{top:var(--worksheet-title-row-height,0px)}
-.worksheet-header-cell{display:flex;align-items:center;justify-content:center;gap:1em}
+.worksheet-header-cell{display:flex;align-items:center;justify-content:center;gap:6px}
+.worksheet-header-sort{flex:none;width:20px;height:20px;padding:0;border:0;border-radius:4px;background:none;color:var(--theme-text-secondary);font-size:12px;line-height:1;cursor:pointer}
+.worksheet-header-sort:hover,.worksheet-header-sort:focus-visible{background:var(--theme-bg-secondary);color:var(--theme-text-primary)}
+.worksheet-header-sort:not([data-sort=none]){color:var(--theme-brand-primary);font-weight:700}
 .worksheet-header-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .worksheet-header-mini{flex:none;display:inline-flex;width:38.4px;height:25.6px}
 .worksheet-header-mini .column-mini-distribution,.variable-combobox-option .column-mini-distribution{width:38.4px;height:25.6px;flex-basis:38.4px}

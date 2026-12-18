@@ -61,7 +61,8 @@ const hasMissingDefinition = (variable) => Boolean(variable.missingCodes?.length
 // little padding; between 64 and 220px.
 const textWidth = (text) => [...String(text)].reduce((sum, char) => sum + (/[ᄀ-￯]/u.test(char) ? 14 : 7.5), 0);
 function columnWidth(variable) {
-  const header = textWidth(variable.name) + (distributionKind(variable) ? 44 : 0) + 20;
+  // The name, the mini distribution's box and the sort button (with the gaps between them).
+  const header = textWidth(variable.name) + (distributionKind(variable) ? 44 : 0) + 24 + 20;
   let content = 0;
   for (const row of props.dataset.rows.slice(0, 200)) {
     const value = row[variable.name];
@@ -140,26 +141,78 @@ function decorateHeaders(element) {
   props.dataset.variables.forEach((variable, index) => {
     const kind = distributionKind(variable);
     const cell = titleRow.querySelector('td[data-x="' + (index + 1) + '"]');
-    if (!kind || !cell || variable.excluded) return;
+    if (!cell || variable.excluded) return;
     const name = document.createElement('span');
     name.className = 'worksheet-header-name';
-    name.textContent = cell.textContent;
-    const host = document.createElement('span');
-    host.className = 'worksheet-header-mini';
+    name.textContent = variable.name;
     const wrapper = document.createElement('span');
     wrapper.className = 'worksheet-header-cell';
-    wrapper.append(name, host);
+    wrapper.append(name);
+    if (kind) {
+      const host = document.createElement('span');
+      host.className = 'worksheet-header-mini';
+      wrapper.append(host);
+      const state = reactive({ values: columnValues(variable.name) });
+      const label = variable.label || variable.name;
+      const app = createApp({ render: () => h(ColumnMiniDistribution, { values: state.values, kind, locale: props.locale, label }) });
+      app.mount(host);
+      headerMinis.push({ app, state, name: variable.name });
+    }
+    wrapper.append(sortButton(variable));
     cell.replaceChildren(wrapper);
-    const state = reactive({ values: columnValues(variable.name) });
-    const label = variable.label || variable.name;
-    const app = createApp({ render: () => h(ColumnMiniDistribution, { values: state.values, kind, locale: props.locale, label }) });
-    app.mount(host);
-    headerMinis.push({ app, state, name: variable.name });
   });
   updateHeaderOffset(element);
 }
+
+// Sorting from the header: a small button after the name sorts the rows by the column, ascending first, then
+// descending on the next press. The arrow stays on the sorted column until the rows change otherwise. A press
+// on the rest of the header still selects the column.
+const sortState = { variableId: null, direction: null };
+let sorting = false;
+function sortButton(variable) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'worksheet-header-sort';
+  button.dataset.variableId = variable.id;
+  // Jspreadsheet selects the column on mousedown in the header; the button only sorts.
+  for (const type of ['mousedown', 'pointerdown', 'dblclick']) button.addEventListener(type, (event) => event.stopPropagation());
+  button.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const next = sortState.variableId === variable.id && sortState.direction === 'asc' ? 'desc' : 'asc';
+    sortColumn(variable.id, next);
+  });
+  showSortState(button, variable);
+  return button;
+}
+function showSortState(button, variable) {
+  const direction = sortState.variableId === variable.id ? sortState.direction : null;
+  const copy = menuCopy.value;
+  button.textContent = direction === 'asc' ? '▲' : direction === 'desc' ? '▼' : '↕';
+  button.dataset.sort = direction ?? 'none';
+  const next = direction === 'asc' ? copy.sortDescending : copy.sortAscending;
+  button.setAttribute('aria-label', next + ': ' + variable.name);
+  button.title = next;
+}
+function refreshSortButtons() {
+  for (const button of host.value?.querySelectorAll('.worksheet-header-sort') ?? []) {
+    const variable = props.dataset.variables.find((item) => item.id === button.dataset.variableId);
+    if (variable) showSortState(button, variable);
+  }
+}
+function sortColumn(variableId, direction) {
+  const column = props.dataset.variables.findIndex((variable) => variable.id === variableId);
+  if (column < 0 || !worksheetInstance) return;
+  sortState.variableId = variableId;
+  sortState.direction = direction;
+  sorting = true;
+  worksheetInstance.orderBy(column + 1, direction === 'desc' ? 1 : 0);
+  refreshSortButtons();
+}
 watch(() => props.dataset.revision, () => {
   for (const mini of headerMinis) mini.state.values = columnValues(mini.name);
+  // A change other than our own sort (an edit, undo, a new column) may break the order: drop the arrow.
+  if (sorting) sorting = false;
+  else if (sortState.variableId) { sortState.variableId = null; sortState.direction = null; refreshSortButtons(); }
 });
 
 // Right-click menu (replaces Jspreadsheet's default). Grid column x is data column x - 1
@@ -182,8 +235,8 @@ function contextMenu(instance, colIndex, rowIndex, event, items, role) {
       { title: copy.insertColumnRight, onclick: () => emit('insert-variable', { position: position + 1 }) },
       { title: copy.computeColumn, onclick: () => emit('compute-variable', { position: position + 1 }) },
       { type: 'line' },
-      { title: copy.sortAscending, onclick: () => instance.orderBy(x, 0) },
-      { title: copy.sortDescending, onclick: () => instance.orderBy(x, 1) },
+      { title: copy.sortAscending, onclick: () => sortColumn(variable.id, 'asc') },
+      { title: copy.sortDescending, onclick: () => sortColumn(variable.id, 'desc') },
       { type: 'line' },
       ['number', 'integer'].includes(variable.type)
         ? { title: copy.convertToText, onclick: () => emit('convert-variable', variable.id, 'text') }

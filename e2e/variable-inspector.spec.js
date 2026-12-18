@@ -110,3 +110,18 @@ test('a card of the data overview opens the details', async ({ page }) => {
   await page.locator('.column-overview-grid button').filter({ hasText: 'Follow-up' }).first().click();
   await expect(dialog(page).locator('#variable-inspector-title')).toHaveText('Follow-up (months)');
 });
+
+test('a column header sorts the rows: ascending, then descending; the arrow shows the order', async ({ page }) => {
+  const ageHeader = page.locator('.worksheet-host thead tr:first-child td[data-x="3"]');
+  const sort = ageHeader.locator('.worksheet-header-sort');
+  const firstAge = page.locator('.worksheet-host tbody tr:first-child td[data-x="3"]');
+  await expect(sort).toHaveText('↕');
+  await sort.click();
+  await expect(firstAge).toHaveText('33');
+  await expect(sort).toHaveText('▲');
+  await sort.click();
+  await expect(firstAge).toHaveText('63');
+  await expect(sort).toHaveText('▼');
+  await expect(sort).toHaveAttribute('aria-label', 'Sort ascending: Age');
+  await shot(page, 'worksheet-sorted');
+});
