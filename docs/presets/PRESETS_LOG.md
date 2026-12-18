@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 401 | 16 | 343 | nlsSummary | regression/nlsVcov |
+| 402 | 16 | 342 | nlsVcov | regression/normal |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -703,3 +703,13 @@
 - 新しいデータ: なし
 - 迷ったこと: nls の self-start-logistic 例を依存モデルとして使用。要約関数に追加の入力はない。
 - 次: regression/nlsVcov
+
+
+## 回 64 — regression (nlsVcov..nlsVcov)
+
+- コミット: feat: preset regression nlsVcov
+- 済 (形 1): nlsVcov sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: nls の self-start-logistic 例を依存モデルとして使用。共分散行列の抽出に追加入力はない。
+- 次: regression/normal
