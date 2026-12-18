@@ -11,6 +11,7 @@ export default {
   overloads: [
     {
       id: 'sig-01',
+      example: { values: { alpha: 0.05, beta: 0.2, loghr: 0.1, p1: 0.5, d: 0.4, delta: 0.3 } },
     }
   ],
 };

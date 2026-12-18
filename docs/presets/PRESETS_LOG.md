@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 50 | 3 | 707 | auc | tests/coxEquality |
+| 55 | 3 | 702 | coxZph | tests/cronbachAlpha |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -95,3 +95,13 @@
 - `columns` に欄の種類の名前 `'matrix'` を書いていた (列の名前の配列にする): boschlooTest (`table`)、clogit (`x`)、cochranQTest (`y`)、rmaMv (`V`、両方の形)。confintRmaMv は rmaMv の例を使うので rmaMv を直せば通る
 - ciCoords sig-01: 必須の欄 `x` の値がない (`values` に書く)
 - roc.js: 1 つの形に `example` が 2 つ書かれている (形ごとに 1 つに)
+
+
+## 回 7 — tests (coxEquality..coxZph)
+
+- コミット: feat: presets tests coxEquality..coxZph
+- 済 (形 5): coxEquality sig-01、coxEquivalence sig-01、coxNis sig-01、coxphResiduals sig-01、coxZph sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: Cox の標本サイズ 3 関数は数値入力だけなので、同じ群割合・イベント確率で等性・同等性・非劣性の異なる仮説を示す値を設定。残差と比例ハザード検定は既存の coxph の survival-cohort 例を参照。
+- 次: tests/cronbachAlpha

@@ -44,12 +44,12 @@
 | `tests/coords.js` | sig-01 | 済 |
 | `tests/corTest.js` | sig-02 | 済 |
 | `tests/covRoc.js` | sig-01 | なし |
-| `tests/coxEquality.js` | sig-01 |  |
-| `tests/coxEquivalence.js` | sig-01 |  |
-| `tests/coxNis.js` | sig-01 |  |
+| `tests/coxEquality.js` | sig-01 | 済 |
+| `tests/coxEquivalence.js` | sig-01 | 済 |
+| `tests/coxNis.js` | sig-01 | 済 |
 | `tests/coxph.js` | sig-02, sig-02/strata | 手本 |
-| `tests/coxphResiduals.js` | sig-01 |  |
-| `tests/coxZph.js` | sig-01 |  |
+| `tests/coxphResiduals.js` | sig-01 | 済 |
+| `tests/coxZph.js` | sig-01 | 済 |
 | `tests/cronbachAlpha.js` | sig-01 |  |
 | `tests/crr.js` | sig-01 |  |
 | `tests/cuminc.js` | sig-01 |  |
