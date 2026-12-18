@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 37 | 3 | 720 | cochranQTest | tests/coefci |
+| 42 | 3 | 715 | confint | tests/confintRma |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -55,3 +55,13 @@
 - 新しいデータ: `matched-binary-tests` (10 組の対応症例対照、3 つの二値反復応答、独立した 2 群の数値標本)
 - 迷ったこと: ciAuc と ciCoords の依存である roc は、二値診断と連続予測値のある breast-cancer-wisconsin-diagnostic を使用し、roc の式と列の形の両方に例を追加した。clogit は各 matched_set に症例 1・対照 1 を置き、cochranQTest は同一対象の 3 処置応答を行列にした。brunnerMunzelTest の 2 標本は独立標本として別々の列に置き、行位置を対応と解釈しないことをデータ説明に明記。
 - 次: tests/coefci
+
+
+## 回 5 — tests (coefci..confint)
+
+- コミット: feat: presets tests coefci..confint
+- 済 (形 6): coefci sig-01、coeftest sig-01、cohenES sig-01・sig-02、cohensD sig-01、confint sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: coefci / coeftest / confint は手本の lm 例と同じ palmer-penguins データで当てはめ結果を参照する。cohensD は paired-measurements を使い、対応のある 2 測定値として指定。
+- 次: tests/confintRma

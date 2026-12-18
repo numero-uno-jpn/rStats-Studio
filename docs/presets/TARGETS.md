@@ -34,11 +34,11 @@
 | `tests/ciCoords.js` | sig-01 | 済 |
 | `tests/clogit.js` | sig-01 | 済 |
 | `tests/cochranQTest.js` | sig-01 | 済 |
-| `tests/coefci.js` | sig-01 |  |
-| `tests/coeftest.js` | sig-01 |  |
-| `tests/cohenES.js` | sig-01, sig-02 |  |
-| `tests/cohensD.js` | sig-01 |  |
-| `tests/confint.js` | sig-01 |  |
+| `tests/coefci.js` | sig-01 | 済 |
+| `tests/coeftest.js` | sig-01 | 済 |
+| `tests/cohenES.js` | sig-01, sig-02 | 済 |
+| `tests/cohensD.js` | sig-01 | 済 |
+| `tests/confint.js` | sig-01 | 済 |
 | `tests/confintRma.js` | sig-01 |  |
 | `tests/confintRmaMv.js` | sig-01 |  |
 | `tests/coords.js` | sig-01 |  |
