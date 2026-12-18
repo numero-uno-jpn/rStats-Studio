@@ -12,6 +12,7 @@ export default {
     {
       id: 'sig-01',
       models: { curve: ['roc'] },
+      example: { data: { sample: 'breast-cancer-wisconsin-diagnostic' }, models: { curve: 'roc' } },
     }
   ],
 };

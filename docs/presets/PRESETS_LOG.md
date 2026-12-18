@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 42 | 3 | 715 | confint | tests/confintRma |
+| 49 | 4 | 707 | rmaMv | tests/coxEquality |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -65,3 +65,13 @@
 - 新しいデータ: なし
 - 迷ったこと: coefci / coeftest / confint は手本の lm 例と同じ palmer-penguins データで当てはめ結果を参照する。cohensD は paired-measurements を使い、対応のある 2 測定値として指定。
 - 次: tests/confintRma
+
+
+## 回 6 — tests (confintRma..covRoc)
+
+- コミット: feat: presets tests confintRma..covRoc
+- 済 (形 7): confintRma sig-01、confintRmaMv sig-01、coords sig-01、corTest sig-02、rma sig-01・sig-01/escalc、rmaMv sig-01・sig-01/variances、escalc sig-01 (依存例)
+- なし (形 1): covRoc sig-01 — 2 つの異なる ROC 結果を必要とするが、同じ roc 関数の 2 つの独立した予測列の結果をモデル欄に別々に事前設定する方法がなく、同じ ROC 結果を 2 回選ぶ例では共分散の意味がない。
+- 新しいデータ: `meta-analysis-variance-data` (2 つの効果量、標本分散、正定値の 2×2 標本共分散行列)
+- 迷ったこと: confintRma / confintRmaMv の依存を満たすため rma / rmaMv を先に追加した。rma の escalc 形も escalc の例を追加して満たした。rmaMv は共分散行列形と標本分散形の両方に同じ 2 効果量データを使い、共分散行列の対称性・正定値性を checked に記載。
+- 次: tests/coxEquality
