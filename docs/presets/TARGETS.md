@@ -398,7 +398,7 @@
 | `regression/multinomConfint.js` | sig-01 | 済 |
 | `regression/multinomPredict.js` | sig-01 | 済 |
 | `regression/multinomSummary.js` | sig-01 | 済 |
-| `regression/multinomVcov.js` | sig-01 |  |
+| `regression/multinomVcov.js` | sig-01 | 済 |
 | `regression/nls.js` | sig-01 |  |
 | `regression/nlsAnova.js` | sig-01 |  |
 | `regression/nlsConfint.js` | sig-01 |  |
