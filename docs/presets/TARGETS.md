@@ -172,19 +172,19 @@
 | `tests/numDEpi.js` | sig-01 | 済 |
 | `tests/oddsRatio.js` | sig-01 | 済 |
 | `tests/omega.js` | sig-01 | 済 |
-| `tests/omegaSquared.js` | sig-01 |  |
-| `tests/onewayTest.js` | sig-02 |  |
-| `tests/pAdjust.js` | sig-01 |  |
-| `tests/pageTest.js` | sig-01, sig-02, sig-03 |  |
-| `tests/pairwisePropTest.js` | sig-01 |  |
-| `tests/pairwiseTTest.js` | sig-01 |  |
-| `tests/pairwiseWilcoxTest.js` | sig-01 |  |
-| `tests/partialR.js` | sig-01 |  |
-| `tests/pearsonTest.js` | sig-01 |  |
-| `tests/pgrubbs.js` | sig-01 |  |
-| `tests/ph2simon.js` | sig-01 |  |
-| `tests/ph2single.js` | sig-01 |  |
-| `tests/poissonTest.js` | sig-01 |  |
+| `tests/omegaSquared.js` | sig-01 | 済 |
+| `tests/onewayTest.js` | sig-02 | 済 |
+| `tests/pAdjust.js` | sig-01 | 済 |
+| `tests/pageTest.js` | sig-01, sig-02, sig-03 | 済 |
+| `tests/pairwisePropTest.js` | sig-01 | 済 |
+| `tests/pairwiseTTest.js` | sig-01 | 済 |
+| `tests/pairwiseWilcoxTest.js` | sig-01 | 済 |
+| `tests/partialR.js` | sig-01 | 済 |
+| `tests/pearsonTest.js` | sig-01 | 済 |
+| `tests/pgrubbs.js` | sig-01 | 済 |
+| `tests/ph2simon.js` | sig-01 | 済 |
+| `tests/ph2single.js` | sig-01 | 済 |
+| `tests/poissonTest.js` | sig-01 | 済 |
 | `tests/polychor.js` | sig-02, sig-04 |  |
 | `tests/polyserial.js` | sig-02 |  |
 | `tests/powerAnovaTest.js` | sig-01 |  |

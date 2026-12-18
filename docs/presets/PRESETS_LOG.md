@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 179 | 5 | 576 | omega | tests/omegaSquared |
+| 194 | 5 | 561 | poissonTest | tests/polychor |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -209,3 +209,13 @@
 - 新しいデータ: treatment-rankings (4 治療×3 アウトカムの 0〜1 の合成順位スコア。netposet に使用)
 - 迷ったこと: ネットワークメタ分析の後処理 6 関数は既存 netmeta の network-meta 例を共用。netconnection は同じデータの研究内治療ペアを直接受ける。multiclassRoc は penguins の3種をクラス、くちばし長を予測値にした。omega は3評価者の順序尺度得点を数値行列として使う。
 - 次: tests/omegaSquared
+
+
+## 回 17 — tests (omegaSquared..poissonTest)
+
+- コミット: feat: presets tests omegaSquared..poissonTest
+- 済 (形 15): omegaSquared sig-01、onewayTest sig-02、pAdjust sig-01、pageTest sig-01・sig-02・sig-03、pairwisePropTest sig-01、pairwiseTTest sig-01、pairwiseWilcoxTest sig-01、partialR sig-01、pearsonTest sig-01、pgrubbs sig-01、ph2simon sig-01、ph2single sig-01、poissonTest sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: omegaSquared は既存 aov の penguins 例を参照。Page 検定は matched-binary-tests の反復二値応答を行列形・縦長形・式形に展開。partialR と omega は同じ rater-agreement 行列を使い、omega は 1 因子を指定。Poisson 検定は2群のイベント数と人時間を与えた。
+- 次: tests/polychor
