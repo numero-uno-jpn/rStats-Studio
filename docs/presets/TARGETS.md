@@ -371,7 +371,7 @@
 | `regression/clmPredict.js` | sig-01 | 済 |
 | `regression/clmScaleTest.js` | sig-01 | 済 |
 | `regression/clmSummary.js` | sig-01 | 済 |
-| `regression/clmVcov.js` | sig-01 |  |
+| `regression/clmVcov.js` | sig-01 | 済 |
 | `regression/countsToBinomial.js` | sig-01 |  |
 | `regression/cvGlmnet.js` | sig-01 |  |
 | `regression/dummyCoef.js` | sig-01 |  |
