@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 392 | 12 | 356 | loglm | regression/loglmAnova |
+| 392 | 13 | 355 | loglmAnova | regression/loglmResiduals |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -573,3 +573,13 @@
 - 新しいデータ: なし
 - 迷ったこと: loglm の実装はデータフレーム形なら度数列を左辺に要求し、table 形なら右辺だけの式を許すが、例から table を列として渡す仕組みがバインディングにない。
 - 次: regression/loglmAnova
+
+
+## 回 51 — regression (loglmAnova..loglmAnova)
+
+- コミット: docs: mark loglmAnova preset unavailable
+- 済 (形 0): なし
+- なし (形 1): loglmAnova sig-01 — 2つ以上の loglm 結果が必要だが、依存する loglm は必須 data を例から列指定できず、table JSON の手入力が必要なため例を作れない。
+- 新しいデータ: なし
+- 迷ったこと: 実装は1モデルでも飽和モデルとの比較を返すが、バインディングのメタデータは2つ以上を要求する。いずれにしても loglm の依存例を作れないため対象外。
+- 次: regression/loglmResiduals
