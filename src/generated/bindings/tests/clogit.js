@@ -13,6 +13,7 @@ export default {
     {
       id: 'sig-01',
       columns: { y: 'values', x: 'matrix', strata: 'values' },
+      example: { data: { dataset: 'matched-binary-tests' }, columns: { y: 'case', x: 'matrix', strata: 'matched_set' } },
     },
   ],
 };
