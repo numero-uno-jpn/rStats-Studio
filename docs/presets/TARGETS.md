@@ -82,19 +82,19 @@
 | `tests/frdAllPairsNemenyiTest.js` | sig-01, sig-02 | 済 |
 | `tests/frdManyOneNemenyiTest.js` | sig-01, sig-02 | 済 |
 | `tests/free1way.js` | sig-01 | 済 |
-| `tests/free1wayConfint.js` | sig-01 |  |
-| `tests/free1waySummary.js` | sig-01 |  |
-| `tests/friedmanTest.js` | sig-01, sig-02 |  |
-| `tests/gamesHowellTest.js` | sig-01 |  |
-| `tests/genqInterval.js` | sig-01 |  |
-| `tests/glhtDunnett.js` | sig-01 |  |
-| `tests/glm.js` | sig-01 |  |
-| `tests/glmAnova.js` | sig-01 |  |
-| `tests/glmConfint.js` | sig-01 |  |
-| `tests/glmCooksDistance.js` | sig-01 |  |
-| `tests/glmCovratio.js` | sig-01 |  |
-| `tests/glmDfbeta.js` | sig-01 |  |
-| `tests/glmDfbetas.js` | sig-01 |  |
+| `tests/free1wayConfint.js` | sig-01 | 済 |
+| `tests/free1waySummary.js` | sig-01 | 済 |
+| `tests/friedmanTest.js` | sig-01, sig-02 | 済 |
+| `tests/gamesHowellTest.js` | sig-01 | 済 |
+| `tests/genqInterval.js` | sig-01 | 済 |
+| `tests/glhtDunnett.js` | sig-01 | 済 |
+| `tests/glm.js` | sig-01 | 済 |
+| `tests/glmAnova.js` | sig-01 | 済 |
+| `tests/glmConfint.js` | sig-01 | 済 |
+| `tests/glmCooksDistance.js` | sig-01 | 済 |
+| `tests/glmCovratio.js` | sig-01 | 済 |
+| `tests/glmDfbeta.js` | sig-01 | 済 |
+| `tests/glmDfbetas.js` | sig-01 | 済 |
 | `tests/glmDffits.js` | sig-01 |  |
 | `tests/glmHatvalues.js` | sig-01 |  |
 | `tests/glmInfluence.js` | sig-01 |  |

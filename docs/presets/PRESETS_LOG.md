@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 90 | 3 | 667 | free1way | tests/free1wayConfint |
+| 104 | 3 | 653 | glmDfbetas | tests/glmDffits |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -139,3 +139,13 @@
 - 止まった理由: 会話で書ける量の終わりに近づいたため、今回の作業をここで区切る。
 - 再開位置: `tests/free1wayConfint.js`。次は free1way の依存例を使い、tests の表順で続ける。
 - テスト: 実行していない。
+
+
+## 回 10 — tests (free1wayConfint..glmDfbetas)
+
+- コミット: feat: presets tests free1wayConfint..glmDfbetas
+- 済 (形 14): free1wayConfint sig-01、free1waySummary sig-01、friedmanTest sig-01・sig-02、gamesHowellTest sig-01、glhtDunnett sig-01、glm sig-01、glmAnova sig-01、glmConfint sig-01、glmCooksDistance sig-01、glmCovratio sig-01、glmDfbeta sig-01、glmDfbetas sig-01
+- なし (形 1): genqInterval sig-01 — 必須の研究重み a と対応する効果量 y・標本分散 v を同時に持つ既存データがなく、適切な重みを既存列から流用できない。新しいデータを作る対象にするか Claude と確認が必要なため、例を追加せず保留。
+- 新しいデータ: なし
+- 迷ったこと: free1way の2つの要約関数は同じ palmer-penguins の free1way 例を依存モデルとして参照。friedmanTest は matched-binary-tests の3つの反復二値応答を行列形に、症例・対照のペアをブロックにした式形にも例示。Games–Howell と Dunnett は独立3群の体重を比較。glm は乳がん診断ラベルを応答とする二項ロジスティック回帰を作り、関連する要約・診断関数は同じ glm 例を参照。
+- 次: tests/glmDffits

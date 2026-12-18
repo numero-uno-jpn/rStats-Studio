@@ -6,5 +6,5 @@ export default {
   title: { en: "Generalized linear model", ja: "一般化線形モデル" },
   terms: { en: ["GLM", "generalized linear regression", "logistic regression", "Poisson regression", "binomial", "link function"], ja: ["一般化線形モデル", "GLM", "ロジスティック回帰", "ポアソン回帰", "二項回帰", "リンク関数"] },
   fits: true,
-  overloads: [{ id: 'sig-01', formula: { path: 'formula', template: '{response} ~ {predictors}', slots: { response: { role: 'response', label: { en: 'Outcome', ja: '目的変数' } }, predictors: { role: 'predictor', multiple: true, label: { en: 'Predictors', ja: '説明変数' } } } }, columns: { 'options.weights': 'values', 'options.offset': 'values' }, hidden: ['options.contrasts', 'options.link'] }],
+  overloads: [{ id: 'sig-01', formula: { path: 'formula', template: '{response} ~ {predictors}', slots: { response: { role: 'response', label: { en: 'Outcome', ja: '目的変数' } }, predictors: { role: 'predictor', multiple: true, label: { en: 'Predictors', ja: '説明変数' } } } }, columns: { 'options.weights': 'values', 'options.offset': 'values' }, hidden: ['options.contrasts', 'options.link'], example: { data: { sample: 'breast-cancer-wisconsin-diagnostic' }, slots: { response: 'Diagnosis', predictors: ['radius1', 'texture1'] }, values: { 'options.family': 'binomial' }, levels: { Diagnosis: ['B', 'M'] } } }],
 };
