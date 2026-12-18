@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 382 | 8 | 370 | geePredict | regression/geeQIC |
+| 383 | 8 | 369 | geeQIC | regression/geeSummary |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -453,3 +453,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 予測用の newdata は任意なので、geeglm の依存モデルを longitudinal-mixed の同じデータで作り、当てはめデータ上の周辺予測を例にした。
 - 次: regression/geeQIC
+
+
+## 回 39 — regression (geeQIC..geeQIC)
+
+- コミット: feat: preset regression geeQIC
+- 済 (形 1): geeQIC sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: geeQIC は geeglm の当てはめ結果のみを受けるため、geePredict / geeAnova と同じ longitudinal-mixed の GEE 例を参照。
+- 次: regression/geeSummary
