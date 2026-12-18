@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 137 | 4 | 619 | lillieTest | tests/lmCooksDistance |
+| 152 | 4 | 604 | mcnemarTest | tests/mcreg |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -179,3 +179,13 @@
 - 新しいデータ: なし
 - 迷ったこと: Kruskal–Wallis 後の全ペア・多対一比較は palmer-penguins の体重と種を使い、種の順を明示。ksTest は性別 2 群の体重分布を式形で比較。lblTest は paired-test-agreement の順序付き 2×2 表を使う。
 - 次: tests/lmCooksDistance
+
+
+## 回 14 — tests (lmCooksDistance..mcnemarTest)
+
+- コミット: feat: presets tests lmCooksDistance..mcnemarTest
+- 済 (形 15): lmCooksDistance sig-01、lmCovratio sig-01、lmDfbeta sig-01、lmDfbetas sig-01、lmDffits sig-01、lmHatvalues sig-01、lmInfluence sig-01、lmInfluenceMeasures sig-01、lmRstandard sig-01、lmRstudent sig-01、logTOST sig-01、manyOneUTest sig-01、mcnemarSampleSize sig-01、mcnemarTest sig-01・sig-01/table
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 線形モデルの診断 10 関数は手本の lm 例と同じ palmer-penguins のモデルを参照。logTOST は paired-measurements の正の対応測定値を対数比で比較。McNemar は matched-binary-tests の2つの二値応答を個票形に、paired-test-agreement を度数表形に使用。
+- 次: tests/mcreg

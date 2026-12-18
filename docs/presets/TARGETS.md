@@ -129,20 +129,20 @@
 | `tests/leveneTest.js` | sig-01 | 済 |
 | `tests/lillieTest.js` | sig-01 | 済 |
 | `tests/lm.js` | sig-01 | 手本 |
-| `tests/lmCooksDistance.js` | sig-01 |  |
-| `tests/lmCovratio.js` | sig-01 |  |
-| `tests/lmDfbeta.js` | sig-01 |  |
-| `tests/lmDfbetas.js` | sig-01 |  |
-| `tests/lmDffits.js` | sig-01 |  |
-| `tests/lmHatvalues.js` | sig-01 |  |
-| `tests/lmInfluence.js` | sig-01 |  |
-| `tests/lmInfluenceMeasures.js` | sig-01 |  |
-| `tests/lmRstandard.js` | sig-01 |  |
-| `tests/lmRstudent.js` | sig-01 |  |
-| `tests/logTOST.js` | sig-01 |  |
-| `tests/manyOneUTest.js` | sig-01 |  |
-| `tests/mcnemarSampleSize.js` | sig-01 |  |
-| `tests/mcnemarTest.js` | sig-01, sig-01/table |  |
+| `tests/lmCooksDistance.js` | sig-01 | 済 |
+| `tests/lmCovratio.js` | sig-01 | 済 |
+| `tests/lmDfbeta.js` | sig-01 | 済 |
+| `tests/lmDfbetas.js` | sig-01 | 済 |
+| `tests/lmDffits.js` | sig-01 | 済 |
+| `tests/lmHatvalues.js` | sig-01 | 済 |
+| `tests/lmInfluence.js` | sig-01 | 済 |
+| `tests/lmInfluenceMeasures.js` | sig-01 | 済 |
+| `tests/lmRstandard.js` | sig-01 | 済 |
+| `tests/lmRstudent.js` | sig-01 | 済 |
+| `tests/logTOST.js` | sig-01 | 済 |
+| `tests/manyOneUTest.js` | sig-01 | 済 |
+| `tests/mcnemarSampleSize.js` | sig-01 | 済 |
+| `tests/mcnemarTest.js` | sig-01, sig-01/table | 済 |
 | `tests/mcreg.js` | sig-01 |  |
 | `tests/metabias.js` | sig-01 |  |
 | `tests/metabin.js` | sig-01 |  |
