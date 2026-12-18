@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 393 | 15 | 352 | multinomAnova | regression/multinomConfint |
+| 394 | 15 | 351 | multinomConfint | regression/multinomPredict |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -613,3 +613,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 実装も2モデル未満をエラーにする。異なるモデルを用意できないので同一モデルを比較する例は作らない。
 - 次: regression/multinomConfint
+
+
+## 回 55 — regression (multinomConfint..multinomConfint)
+
+- コミット: feat: preset regression multinomConfint
+- 済 (形 1): multinomConfint sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: multinom の iris 例を依存モデルとして使用し、既定の95% Wald信頼区間を求める。
+- 次: regression/multinomPredict
