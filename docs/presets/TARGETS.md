@@ -388,7 +388,7 @@
 | `regression/glmnetCoef.js` | sig-01, sig-02 | 済 |
 | `regression/glmnetPredict.js` | sig-01, sig-03 | 済 |
 | `regression/line.js` | sig-01 | 済 |
-| `regression/loglin.js` | sig-01 |  |
+| `regression/loglin.js` | sig-01 | 済 |
 | `regression/loglm.js` | sig-01 |  |
 | `regression/loglmAnova.js` | sig-01 |  |
 | `regression/loglmResiduals.js` | sig-01 |  |
