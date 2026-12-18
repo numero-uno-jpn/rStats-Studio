@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 391 | 11 | 358 | line | regression/loglin |
+| 392 | 11 | 357 | loglin | regression/loglm |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -553,3 +553,13 @@
 - 新しいデータ: なし
 - 迷ったこと: Tukey のロバスト直線に、連続で同順位のない dose と response を持つ self-start-logistic を使用。曲線状の用量反応に対する抵抗性のある直線傾向の要約例とした。
 - 次: regression/loglin
+
+
+## 回 49 — regression (loglin..loglin)
+
+- コミット: feat: preset regression loglin
+- 済 (形 1): loglin sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: independent-proportion-table の events / non_events を2×2行列として渡し、margin [[1], [2]] の独立モデルを指定。
+- 次: regression/loglm
