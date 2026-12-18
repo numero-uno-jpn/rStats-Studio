@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 390 | 11 | 359 | glmnetPredict | regression/line |
+| 391 | 11 | 358 | line | regression/loglin |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -543,3 +543,13 @@
 - 新しいデータ: なし
 - 迷ったこと: sig-01 は glmnet と同じ iris の説明変数3列を newx に指定。sig-03 にスカラー結果を渡すことはできないため例を作らない。
 - 次: regression/line
+
+
+## 回 48 — regression (line..line)
+
+- コミット: feat: preset regression line
+- 済 (形 1): line sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: Tukey のロバスト直線に、連続で同順位のない dose と response を持つ self-start-logistic を使用。曲線状の用量反応に対する抵抗性のある直線傾向の要約例とした。
+- 次: regression/loglin
