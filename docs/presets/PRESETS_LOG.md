@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 392 | 14 | 354 | loglmResiduals | regression/multinom |
+| 393 | 14 | 353 | multinom | regression/multinomAnova |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -593,3 +593,13 @@
 - 新しいデータ: なし
 - 迷ったこと: loglmAnova と同じ loglm 依存の制約。loglin の結果は loglmResiduals の要求する LoglmResult ではないため代用しない。
 - 次: regression/multinom
+
+
+## 回 53 — regression (multinom..multinom)
+
+- コミット: feat: preset regression multinom
+- 済 (形 1): multinom sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: iris の3種を名義応答とし、完全分離を避けるため花弁測定ではなく sepal.length / sepal.width の2列を説明変数にした。
+- 次: regression/multinomAnova
