@@ -12,10 +12,12 @@ export default {
     {
       id: 'sig-01',
       label: { en: 'Direct arguments', ja: '直接指定' },
+      example: { values: { test: 'anov', size: 'medium' } },
     },
     {
       id: 'sig-02',
       label: { en: 'Options object', ja: 'オプション指定' },
+      example: { values: { test: 'anov', 'options.size': 'medium' } },
     }
   ],
 };

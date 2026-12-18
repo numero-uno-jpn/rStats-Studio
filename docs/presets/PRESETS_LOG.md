@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 20 | 3 | 737 | bartlettTest | tests の表で状態が空欄の次のファイル (baujat) |
+| 42 | 3 | 715 | confint | tests/confintRma |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -25,6 +25,46 @@
 - 新しいデータ: なし
 - 迷ったこと: anova は同じ palmer-penguins データの入れ子モデルを比較する例にした (aov: body_mass_g ~ species、lm: body_mass_g ~ flipper_length_mm + species)。add1 は既存 lm の式にない bill_depth_mm を追加候補にした。
 - 次: tests/baujat
+
+
+## 回 2 — tests (baujat..binomRatioCI)
+
+- コミット: feat: presets tests baujat..binomRatioCI
+- 済 (形 6): baujat sig-01、binomCI sig-01、binomDiffCI sig-01、binomDiffEquivalenceTest sig-01、binomRatioCI sig-01、metagen sig-01 (baujat の依存)
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: baujat は依存する metagen に例がなかったため、meta-analysis サンプルの log_odds_ratio_cc / standard_error_cc / study_id を使う metagen の例を先に追加した。metagen は表の順より先に依存例として処理。
+- 次: tests/blandAltman
+
+
+## 回 3 — tests (blandAltman..boschlooTest)
+
+- コミット: feat: presets tests blandAltman..boschlooTest
+- 済 (形 5): blandAltman sig-01、blandAltmanRegression sig-01、blandAltmanRepeated sig-01、bootTTOST sig-01、boschlooTest sig-01
+- なし (形 0): なし
+- 新しいデータ: `paired-measurements` (10 対象、各 2 回の 2 測定法の連続値)、`independent-proportion-table` (独立 2 群の成功・非成功の 2×2 度数)
+- 迷ったこと: Bland–Altman 系 3 関数は同一対象・同一機会の 2 測定法が必要なため、異なる測定量の既存列を流用せず合成データを作った。反復測定版は subject_id で各対象 2 行を対応付ける。Boschloo は独立 2 群の表が必要で、対応ありの paired-test-agreement は流用せず別データにした。
+- 次: tests/brunnerMunzelTest
+
+
+## 回 4 — tests (brunnerMunzelTest..cochranQTest)
+
+- コミット: feat: presets tests brunnerMunzelTest..cochranQTest
+- 済 (形 6): brunnerMunzelTest sig-01、ciAuc sig-01、ciCoords sig-01、clogit sig-01、cochranQTest sig-01、roc sig-01・sig-02 (ciAuc / ciCoords の依存)
+- なし (形 0): なし
+- 新しいデータ: `matched-binary-tests` (10 組の対応症例対照、3 つの二値反復応答、独立した 2 群の数値標本)
+- 迷ったこと: ciAuc と ciCoords の依存である roc は、二値診断と連続予測値のある breast-cancer-wisconsin-diagnostic を使用し、roc の式と列の形の両方に例を追加した。clogit は各 matched_set に症例 1・対照 1 を置き、cochranQTest は同一対象の 3 処置応答を行列にした。brunnerMunzelTest の 2 標本は独立標本として別々の列に置き、行位置を対応と解釈しないことをデータ説明に明記。
+- 次: tests/coefci
+
+
+## 回 5 — tests (coefci..confint)
+
+- コミット: feat: presets tests coefci..confint
+- 済 (形 6): coefci sig-01、coeftest sig-01、cohenES sig-01・sig-02、cohensD sig-01、confint sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: coefci / coeftest / confint は手本の lm 例と同じ palmer-penguins データで当てはめ結果を参照する。cohensD は paired-measurements を使い、対応のある 2 測定値として指定。
+- 次: tests/confintRma
 
 ## Claude の対応 (回 1 の後)
 

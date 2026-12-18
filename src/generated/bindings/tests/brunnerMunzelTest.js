@@ -12,6 +12,7 @@ export default {
     {
       id: 'sig-01',
       columns: { x: 'values', y: 'values' },
+      example: { data: { dataset: 'matched-binary-tests' }, columns: { x: 'sample_a', y: 'sample_b' } },
     }
   ],
 };

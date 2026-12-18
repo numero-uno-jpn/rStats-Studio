@@ -11,6 +11,7 @@ export default {
   overloads: [
     {
       id: 'sig-01',
+      example: { values: { x1: 48, n1: 60, x2: 46, n2: 58, 'options.margin': 0.15 } },
     }
   ],
 };

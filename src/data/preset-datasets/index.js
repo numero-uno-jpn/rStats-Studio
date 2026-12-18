@@ -3,8 +3,11 @@
 // description, how it was made, what was checked, the variables and the rows (arrays in the variables' order).
 import { defaultNumericRole } from '../../services/column-role.js';
 import pairedTestAgreement from './paired-test-agreement.js';
+import pairedMeasurements from './paired-measurements.js';
+import independentProportionTable from './independent-proportion-table.js';
+import matchedBinaryTests from './matched-binary-tests.js';
 
-export const presetDatasets = Object.fromEntries([pairedTestAgreement].map((item) => [item.id, item]));
+export const presetDatasets = Object.fromEntries([pairedTestAgreement, pairedMeasurements, independentProportionTable, matchedBinaryTests].map((item) => [item.id, item]));
 
 /** A preset dataset as Studio data (new IDs; a numeric column without a role gets the default role). */
 export function presetDatasetToData(definition, locale = 'en') {

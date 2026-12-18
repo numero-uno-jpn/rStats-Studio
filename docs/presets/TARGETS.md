@@ -19,26 +19,26 @@
 | `tests/aovSummary.js` | sig-01, sig-02, sig-03 | なし |
 | `tests/auc.js` | sig-01 | なし |
 | `tests/bartlettTest.js` | sig-02 | 済 |
-| `tests/baujat.js` | sig-01 |  |
-| `tests/binomCI.js` | sig-01 |  |
-| `tests/binomDiffCI.js` | sig-01 |  |
-| `tests/binomDiffEquivalenceTest.js` | sig-01 |  |
-| `tests/binomRatioCI.js` | sig-01 |  |
-| `tests/blandAltman.js` | sig-01 |  |
-| `tests/blandAltmanRegression.js` | sig-01 |  |
-| `tests/blandAltmanRepeated.js` | sig-01 |  |
-| `tests/bootTTOST.js` | sig-01 |  |
-| `tests/boschlooTest.js` | sig-01 |  |
-| `tests/brunnerMunzelTest.js` | sig-01 |  |
-| `tests/ciAuc.js` | sig-01 |  |
-| `tests/ciCoords.js` | sig-01 |  |
-| `tests/clogit.js` | sig-01 |  |
-| `tests/cochranQTest.js` | sig-01 |  |
-| `tests/coefci.js` | sig-01 |  |
-| `tests/coeftest.js` | sig-01 |  |
-| `tests/cohenES.js` | sig-01, sig-02 |  |
-| `tests/cohensD.js` | sig-01 |  |
-| `tests/confint.js` | sig-01 |  |
+| `tests/baujat.js` | sig-01 | 済 |
+| `tests/binomCI.js` | sig-01 | 済 |
+| `tests/binomDiffCI.js` | sig-01 | 済 |
+| `tests/binomDiffEquivalenceTest.js` | sig-01 | 済 |
+| `tests/binomRatioCI.js` | sig-01 | 済 |
+| `tests/blandAltman.js` | sig-01 | 済 |
+| `tests/blandAltmanRegression.js` | sig-01 | 済 |
+| `tests/blandAltmanRepeated.js` | sig-01 | 済 |
+| `tests/bootTTOST.js` | sig-01 | 済 |
+| `tests/boschlooTest.js` | sig-01 | 済 |
+| `tests/brunnerMunzelTest.js` | sig-01 | 済 |
+| `tests/ciAuc.js` | sig-01 | 済 |
+| `tests/ciCoords.js` | sig-01 | 済 |
+| `tests/clogit.js` | sig-01 | 済 |
+| `tests/cochranQTest.js` | sig-01 | 済 |
+| `tests/coefci.js` | sig-01 | 済 |
+| `tests/coeftest.js` | sig-01 | 済 |
+| `tests/cohenES.js` | sig-01, sig-02 | 済 |
+| `tests/cohensD.js` | sig-01 | 済 |
+| `tests/confint.js` | sig-01 | 済 |
 | `tests/confintRma.js` | sig-01 |  |
 | `tests/confintRmaMv.js` | sig-01 |  |
 | `tests/coords.js` | sig-01 |  |
@@ -149,7 +149,7 @@
 | `tests/metacont.js` | sig-01 |  |
 | `tests/metacor.js` | sig-01 |  |
 | `tests/metacum.js` | sig-01 |  |
-| `tests/metagen.js` | sig-01 |  |
+| `tests/metagen.js` | sig-01 | 済 |
 | `tests/metainc.js` | sig-01 |  |
 | `tests/metainf.js` | sig-01 |  |
 | `tests/metamean.js` | sig-01 |  |
@@ -227,7 +227,7 @@
 | `tests/rmaPeto.js` | sig-01 |  |
 | `tests/rmst2.js` | sig-01 |  |
 | `tests/robustRma.js` | sig-01 |  |
-| `tests/roc.js` | sig-01, sig-02 |  |
+| `tests/roc.js` | sig-01, sig-02 | 済 |
 | `tests/rocTest.js` | sig-01, sig-02 |  |
 | `tests/scheffePostHoc.js` | sig-01 |  |
 | `tests/scheffeTest.js` | sig-01 |  |
