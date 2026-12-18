@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 400 | 16 | 344 | nlsPredict | regression/nlsSummary |
+| 401 | 16 | 343 | nlsSummary | regression/nlsVcov |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -693,3 +693,13 @@
 - 新しいデータ: なし
 - 迷ったこと: nls の self-start-logistic 例を依存モデルとして使用。必須 options.newdata は data-frame-picker なので、例で読み込んだ現在のデータフレームが渡る。
 - 次: regression/nlsSummary
+
+
+## 回 63 — regression (nlsSummary..nlsSummary)
+
+- コミット: feat: preset regression nlsSummary
+- 済 (形 1): nlsSummary sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: nls の self-start-logistic 例を依存モデルとして使用。要約関数に追加の入力はない。
+- 次: regression/nlsVcov
