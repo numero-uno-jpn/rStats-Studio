@@ -384,7 +384,7 @@
 | `regression/getInitial.js` | sig-01 | 済 |
 | `regression/glmNb.js` | sig-01 | 済 |
 | `regression/glmNbAnova.js` | sig-01 | なし |
-| `regression/glmnet.js` | sig-01 |  |
+| `regression/glmnet.js` | sig-01 | 済 |
 | `regression/glmnetCoef.js` | sig-01, sig-02 |  |
 | `regression/glmnetPredict.js` | sig-01, sig-03 |  |
 | `regression/line.js` | sig-01 |  |
