@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 386 | 8 | 366 | getInitial | regression/glmNb |
+| 387 | 8 | 365 | glmNb | regression/glmNbAnova |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -493,3 +493,13 @@
 - 新しいデータ: self-start-logistic (30 個の異なる用量に対する上限漸近型の合成応答。SSlogis の初期値計算に使用)
 - 迷ったこと: 既存 dose-response はほぼ直線的でロジスティック形状を示さないため流用せず、SSlogis に合う漸近曲線の合成データを作成。自由式欄 formula に response ~ SSlogis(dose, Asym, xmid, scal) を指定。
 - 次: regression/glmNb
+
+
+## 回 43 — regression (glmNb..glmNb)
+
+- コミット: feat: preset regression glmNb
+- 済 (形 1): glmNb sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: student-performance の absences を計数応答に使用。649件で平均3.66、標本分散21.54 (分散/平均5.89) と過分散があり、age・studytime・failures を説明変数にした。
+- 次: regression/glmNbAnova
