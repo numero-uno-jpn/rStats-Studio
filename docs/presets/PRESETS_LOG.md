@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 168 | 4 | 588 | moodTest | tests/multiclassRoc |
+| 179 | 5 | 576 | omega | tests/omegaSquared |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -199,3 +199,13 @@
 - 新しいデータ: `meta-continuous-studies` (8 件の合成研究の 2 群平均・標準偏差と相関係数・標本サイズ。metacont、metamean、metacor に使用)
 - 迷ったこと: 二値・発生率のメタ分析は meta-binary を使用し、metacum / metainf / metabias は metabin の依存例を同じデータで参照。メタ回帰は meta-regression 組み込みデータを使うため metagen の例も同じデータに更新。mcreg は同一対象の2測定法を使い、Mood 検定は独立標本形と式形を両方設定。
 - 次: tests/multiclassRoc
+
+
+## 回 16 — tests (multiclassRoc..omega)
+
+- コミット: feat: presets tests multiclassRoc..omega
+- 済 (形 11): multiclassRoc sig-01、netcomb sig-01、netconnection sig-01、netleague sig-01、netmeasures sig-01、netposet sig-01、netrank sig-01、netsplit sig-01、numDEpi sig-01、oddsRatio sig-01、omega sig-01
+- なし (形 1): naResid sig-01 — 必須の当てはめ結果が naAction: "exclude" で実際に行を除外した例が必要だが、既存の当てはめ関数の例に同じデータ・除外行の形がなく、同じデータのモデル例を用意できない。
+- 新しいデータ: treatment-rankings (4 治療×3 アウトカムの 0〜1 の合成順位スコア。netposet に使用)
+- 迷ったこと: ネットワークメタ分析の後処理 6 関数は既存 netmeta の network-meta 例を共用。netconnection は同じデータの研究内治療ペアを直接受ける。multiclassRoc は penguins の3種をクラス、くちばし長を予測値にした。omega は3評価者の順序尺度得点を数値行列として使う。
+- 次: tests/omegaSquared

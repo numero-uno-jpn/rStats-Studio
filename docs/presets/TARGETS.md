@@ -159,19 +159,19 @@
 | `tests/metareg.js` | sig-01 | 済 |
 | `tests/modelMatrix.js` | sig-01 | 済 |
 | `tests/moodTest.js` | sig-01, sig-02 | 済 |
-| `tests/multiclassRoc.js` | sig-01 |  |
-| `tests/naResid.js` | sig-01 |  |
-| `tests/netcomb.js` | sig-01 |  |
-| `tests/netconnection.js` | sig-01 |  |
-| `tests/netleague.js` | sig-01 |  |
-| `tests/netmeasures.js` | sig-01 |  |
+| `tests/multiclassRoc.js` | sig-01 | 済 |
+| `tests/naResid.js` | sig-01 | なし |
+| `tests/netcomb.js` | sig-01 | 済 |
+| `tests/netconnection.js` | sig-01 | 済 |
+| `tests/netleague.js` | sig-01 | 済 |
+| `tests/netmeasures.js` | sig-01 | 済 |
 | `tests/netmeta.js` | sig-01 | 済 |
-| `tests/netposet.js` | sig-01 |  |
-| `tests/netrank.js` | sig-01 |  |
-| `tests/netsplit.js` | sig-01 |  |
-| `tests/numDEpi.js` | sig-01 |  |
-| `tests/oddsRatio.js` | sig-01 |  |
-| `tests/omega.js` | sig-01 |  |
+| `tests/netposet.js` | sig-01 | 済 |
+| `tests/netrank.js` | sig-01 | 済 |
+| `tests/netsplit.js` | sig-01 | 済 |
+| `tests/numDEpi.js` | sig-01 | 済 |
+| `tests/oddsRatio.js` | sig-01 | 済 |
+| `tests/omega.js` | sig-01 | 済 |
 | `tests/omegaSquared.js` | sig-01 |  |
 | `tests/onewayTest.js` | sig-02 |  |
 | `tests/pAdjust.js` | sig-01 |  |

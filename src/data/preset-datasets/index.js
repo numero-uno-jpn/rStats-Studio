@@ -10,8 +10,9 @@ import metaAnalysisVarianceData from './meta-analysis-variance-data.js';
 import competingRisksCohort from './competing-risks-cohort.js';
 import raterAgreement from './rater-agreement.js';
 import metaContinuousStudies from './meta-continuous-studies.js';
+import treatmentRankings from './treatment-rankings.js';
 
-export const presetDatasets = Object.fromEntries([pairedTestAgreement, pairedMeasurements, independentProportionTable, matchedBinaryTests, metaAnalysisVarianceData, competingRisksCohort, raterAgreement, metaContinuousStudies].map((item) => [item.id, item]));
+export const presetDatasets = Object.fromEntries([pairedTestAgreement, pairedMeasurements, independentProportionTable, matchedBinaryTests, metaAnalysisVarianceData, competingRisksCohort, raterAgreement, metaContinuousStudies, treatmentRankings].map((item) => [item.id, item]));
 
 /** A preset dataset as Studio data (new IDs; a numeric column without a role gets the default role). */
 export function presetDatasetToData(definition, locale = 'en') {
