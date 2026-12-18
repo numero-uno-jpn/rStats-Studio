@@ -377,7 +377,7 @@
 | `regression/dummyCoef.js` | sig-01 | 済 |
 | `regression/geeAnova.js` | sig-01 | 済 |
 | `regression/geeglm.js` | sig-01 | 済 |
-| `regression/geePredict.js` | sig-01 |  |
+| `regression/geePredict.js` | sig-01 | 済 |
 | `regression/geeQIC.js` | sig-01 |  |
 | `regression/geeSummary.js` | sig-01 |  |
 | `regression/geeVcov.js` | sig-01 |  |
