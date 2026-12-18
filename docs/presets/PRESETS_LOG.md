@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 408 | 17 | 335 | proj | regression/psiBisquare |
+| 411 | 17 | 332 | psiHuber | regression/qvcalc |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -783,3 +783,13 @@
 - 新しいデータ: なし
 - 迷ったこと: proj の LmFormulaResult には tests/lm の既存 palmer-penguins 例を使用。モデルとデータを一致させた。
 - 次: regression/psiBisquare
+
+
+## 回 72 — regression (psiBisquare..psiHuber)
+
+- コミット: feat: preset regression psiHuber
+- 済 (形 3): psiBisquare sig-01、psiHampel sig-01、psiHuber sig-01
+- なし (形 0): なし
+- 新しいデータ: standardized-residual-grid (標準化残差の -9〜9 の整数グリッド。3種類の ψ 関数で共有)
+- 迷ったこと: 3関数とも同じ標準化残差ベクトルを受け取るため、Hampel の切点 2/4/8 と bisquare の既定切点4.685を含む対称グリッドを作り、各関数の既定 tuning constant を使う。
+- 次: regression/qvcalc
