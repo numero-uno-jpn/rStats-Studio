@@ -245,21 +245,21 @@
 | `tests/stepAIC.js` | sig-01 | 済 |
 | `tests/stuartMaxwellTest.js` | sig-01 | 済 |
 | `tests/survdiff.js` | sig-01 | 済 |
-| `tests/survfit.js` | sig-02, sig-03 |  |
-| `tests/survfitCoxph.js` | sig-01, sig-02 |  |
-| `tests/survivalROC.js` | sig-01 |  |
-| `tests/survreg.js` | sig-02 |  |
-| `tests/survregPredict.js` | sig-01 |  |
-| `tests/survregResiduals.js` | sig-01 |  |
-| `tests/survSplit.js` | sig-01 |  |
-| `tests/tamhaneT2Test.js` | sig-01 |  |
-| `tests/timepoints.js` | sig-01 |  |
-| `tests/timeROC.js` | sig-01 |  |
-| `tests/timeROCAucCurve.js` | sig-01 |  |
-| `tests/timeROCAucDiff.js` | sig-01 |  |
-| `tests/timeROCCompare.js` | sig-01 |  |
-| `tests/timeROCConfint.js` | sig-01 |  |
-| `tests/tost.js` | sig-01 |  |
+| `tests/survfit.js` | sig-02, sig-03 | 済 |
+| `tests/survfitCoxph.js` | sig-01, sig-02 | 済 |
+| `tests/survivalROC.js` | sig-01 | 済 |
+| `tests/survreg.js` | sig-02 | 済 |
+| `tests/survregPredict.js` | sig-01 | 済 |
+| `tests/survregResiduals.js` | sig-01 | 済 |
+| `tests/survSplit.js` | sig-01 | 済 |
+| `tests/tamhaneT2Test.js` | sig-01 | 済 |
+| `tests/timepoints.js` | sig-01 | 済 |
+| `tests/timeROC.js` | sig-01 | 済 |
+| `tests/timeROCAucCurve.js` | sig-01 | 済 |
+| `tests/timeROCAucDiff.js` | sig-01 | なし |
+| `tests/timeROCCompare.js` | sig-01 | なし |
+| `tests/timeROCConfint.js` | sig-01 | 済 |
+| `tests/tost.js` | sig-01 | 済 |
 | `tests/trimfill.js` | sig-01 |  |
 | `tests/tTest.js` | sig-02, sig-01 | 手本 |
 | `tests/tTOST.js` | sig-01 |  |

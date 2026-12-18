@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 259 | 5 | 496 | survdiff | tests/tTest |
+| 273 | 7 | 480 | tost | tests/trimfill |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -269,3 +269,13 @@
 - 新しいデータ: dose-response (4 用量群に各 8 件、合計 32 件の合成応答。Shirley–Williams 傾向検定に使用)
 - 迷ったこと: Scheffé の2関数は penguins の3種の体重を比較。Shirley–Williams は対照群と3段階の用量群を持つ専用合成データを作成。時間依存感度等は competing-risks-cohort、RMST・survdiff は survival-cohort を使用。step/stepAIC は共通 lm 例を参照。
 - 次: tests/tTest
+
+
+## 回 23 — tests (survfit..tost)
+
+- コミット: feat: presets tests survfit..tost
+- 済 (形 14): survfit sig-02・sig-03、survfitCoxph sig-01・sig-02、survivalROC sig-01、survreg sig-02、survregPredict sig-01、survregResiduals sig-01、survSplit sig-01、tamhaneT2Test sig-01、timepoints sig-01、timeROC sig-01、timeROCAucCurve sig-01、timeROCConfint sig-01、tost sig-01
+- なし (形 2): timeROCAucDiff sig-01、timeROCCompare sig-01 — 同一対象・同一時点で別々のマーカーから作成した timeROC 結果 2 件が必要だが、既存 timeROC の対象形は 1 つで、2つの異なるマーカーを参照する独立したモデル例を構成できない。単一の結果を両引数に流用する例は不適切なため作らない。
+- 新しいデータ: なし
+- 迷ったこと: survfit と survfitCoxph は formula / Cox モデルの各形を例示。survivalROC は survival-cohort のバイオマーカーを使い、timeROC は competing-risks-cohort で iid を有効にして AUC の後処理に接続。tost は paired-measurements の対応測定を対数ではなく元尺度で比較。
+- 次: tests/trimfill
