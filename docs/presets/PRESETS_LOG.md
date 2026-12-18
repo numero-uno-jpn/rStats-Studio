@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 298 | 7 | 455 | zTest | descriptive/summary |
+| 316 | 7 | 437 | geometricMean | descriptive/hist |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -299,3 +299,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 2比率・2ハザード率の標本サイズ関数は、同等性・非劣性の仮説に整合する真の差とマージンを指定。varRoc は既存 roc、vcovCL/HC は既存 lm を参照。vcalc は2研究×2アウトカムのクラスタ・観測・相関を明示した配列入力。Wilcoxon は式形と対応2標本形を両方設定。
 - 次: descriptive/summary
+
+
+## 回 26 — descriptive (boxplotStats..geometricMean)
+
+- コミット: feat: presets descriptive boxplotStats..geometricMean
+- 済 (形 18): boxplotStats sig-01、bwNrd sig-01、bwNrd0 sig-01、cummax sig-01、cummin sig-01、cumprod sig-01、cumsum sig-01、cusum sig-01、cut sig-01、cv sig-01、density sig-01、diff sig-01、ecdf sig-01、ewma sig-01、ewmaSmooth sig-01、findInterval sig-01、fivenum sig-01、geometricMean sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: EWMA/CUSUM 管理図は数値列の配列を直接与えて中心・標準偏差等を明示。EWMA 平滑化は順序値と観測値の配列を与える。その他の分布・要約関数は penguins の体重を使用し、積・差分は小さな正数列・数列を直接与える。
+- 次: descriptive/hist

@@ -290,24 +290,24 @@
 
 | ファイル | 形 | 状態 |
 |---|---|---|
-| `descriptive/boxplotStats.js` | sig-01 |  |
-| `descriptive/bwNrd.js` | sig-01 |  |
-| `descriptive/bwNrd0.js` | sig-01 |  |
-| `descriptive/cummax.js` | sig-01 |  |
-| `descriptive/cummin.js` | sig-01 |  |
-| `descriptive/cumprod.js` | sig-01 |  |
-| `descriptive/cumsum.js` | sig-01 |  |
-| `descriptive/cusum.js` | sig-01 |  |
-| `descriptive/cut.js` | sig-01 |  |
-| `descriptive/cv.js` | sig-01 |  |
-| `descriptive/density.js` | sig-01 |  |
-| `descriptive/diff.js` | sig-01 |  |
-| `descriptive/ecdf.js` | sig-01 |  |
-| `descriptive/ewma.js` | sig-01 |  |
-| `descriptive/ewmaSmooth.js` | sig-01 |  |
-| `descriptive/findInterval.js` | sig-01 |  |
-| `descriptive/fivenum.js` | sig-01 |  |
-| `descriptive/geometricMean.js` | sig-01 |  |
+| `descriptive/boxplotStats.js` | sig-01 | 済 |
+| `descriptive/bwNrd.js` | sig-01 | 済 |
+| `descriptive/bwNrd0.js` | sig-01 | 済 |
+| `descriptive/cummax.js` | sig-01 | 済 |
+| `descriptive/cummin.js` | sig-01 | 済 |
+| `descriptive/cumprod.js` | sig-01 | 済 |
+| `descriptive/cumsum.js` | sig-01 | 済 |
+| `descriptive/cusum.js` | sig-01 | 済 |
+| `descriptive/cut.js` | sig-01 | 済 |
+| `descriptive/cv.js` | sig-01 | 済 |
+| `descriptive/density.js` | sig-01 | 済 |
+| `descriptive/diff.js` | sig-01 | 済 |
+| `descriptive/ecdf.js` | sig-01 | 済 |
+| `descriptive/ewma.js` | sig-01 | 済 |
+| `descriptive/ewmaSmooth.js` | sig-01 | 済 |
+| `descriptive/findInterval.js` | sig-01 | 済 |
+| `descriptive/fivenum.js` | sig-01 | 済 |
+| `descriptive/geometricMean.js` | sig-01 | 済 |
 | `descriptive/hist.js` | sig-01 |  |
 | `descriptive/IQR.js` | sig-01 |  |
 | `descriptive/kurtosis.js` | sig-01 |  |
