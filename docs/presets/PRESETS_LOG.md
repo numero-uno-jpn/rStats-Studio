@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 377 | 8 | 375 | countsToBinomial | regression/cvGlmnet |
+| 378 | 8 | 374 | cvGlmnet | regression/dummyCoef |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -413,3 +413,13 @@
 - 新しいデータ: paired-comparison-counts (4 人の勝者×敗者の正方勝数表。6 ペア各10試合、合計60試合)
 - 迷ったこと: 既存 paired-comparisons は1試合1行のため、正方表を要求する countsToBinomial には流用せず、同じ4人の合成勝数表を別データにした。table と levels は同じ列順 a, b, c, d を指定し、行が勝者・列が敗者という関数の定義に合わせた。
 - 次: regression/cvGlmnet
+
+
+## 回 35 — regression (cvGlmnet..cvGlmnet)
+
+- コミット: feat: presets regression cvGlmnet
+- 済 (形 1): cvGlmnet sig-01
+- なし (形 0): なし
+- 新しいデータ: glmnet-cross-validation (30 観測、連続説明変数2列・連続応答・5 fold。各 fold 6 観測)
+- 迷ったこと: cvGlmnet の数値応答では foldid が必須で、実装は3 fold以上を要求する。既存データには適切な fold 割当列がないため、時系列や既存群を fold として流用せず、均等で順序に依存しない fold 割当を持つ小規模な合成回帰データを作成。
+- 次: regression/dummyCoef
