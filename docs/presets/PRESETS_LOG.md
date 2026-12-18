@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 406 | 17 | 337 | polrSummary | regression/polrVcov |
+| 407 | 17 | 336 | polrVcov | regression/proj |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -763,3 +763,13 @@
 - 新しいデータ: なし
 - 迷ったこと: polr の student-performance 例を依存モデルとして使用。要約関数に追加入力はない。
 - 次: regression/polrVcov
+
+
+## 回 70 — regression (polrVcov..polrVcov)
+
+- コミット: feat: preset regression polrVcov
+- 済 (形 1): polrVcov sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: polr の student-performance 例を依存モデルとして使用。共分散行列の抽出に追加入力はない。
+- 次: regression/proj
