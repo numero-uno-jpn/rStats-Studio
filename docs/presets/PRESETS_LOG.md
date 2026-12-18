@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 387 | 9 | 364 | glmNbAnova | regression/glmnet |
+| 388 | 9 | 363 | glmnet | regression/glmnetCoef |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -513,3 +513,13 @@
 - 新しいデータ: なし
 - 迷ったこと: プリセット生成コードで同じ関数名を複数指定した場合の挙動を確認し、異なるモデル構成を与えられないことを確かめた。
 - 次: regression/glmnet
+
+
+## 回 45 — regression (glmnet..glmnet)
+
+- コミット: feat: preset regression glmnet
+- 済 (形 1): glmnet sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: iris の欠測のない4測定列から、petal.length を応答、残る3測定列を説明変数にした Gaussian glmnet の基本例。
+- 次: regression/glmnetCoef
