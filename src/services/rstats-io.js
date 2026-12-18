@@ -1,3 +1,5 @@
+import { defaultNumericRole } from './column-role.js';
+
 const VERSION = '1.46.0';
 const CDN = 'https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@' + VERSION;
 let ioPromise;
@@ -98,7 +100,8 @@ export function makeVariables(parsed, kind, options = {}) {
         sourceName: meta.name,
         label: meta.label || meta.name,
         type: numeric ? (values.some((v) => v !== null && !Number.isInteger(v)) ? 'number' : 'integer') : 'text',
-        role: numeric && !labelled ? 'continuous' : temporal ? 'ordinal' : 'nominal',
+        // Numeric columns: continuous or nominal by their values (services/column-role.js, as ReactiveStat).
+        role: numeric && !labelled ? defaultNumericRole(values) : temporal ? 'ordinal' : 'nominal',
         source: sourceMetadata(meta),
         ...(options.statistical?.userNa === true ? importedMissingDefinitions(meta.userMissing, numeric) : {}),
       };
@@ -114,7 +117,7 @@ export function makeVariables(parsed, kind, options = {}) {
       sourceName: meta.name,
       label: meta.name,
       type,
-      role: numeric ? 'continuous' : temporal ? 'ordinal' : 'nominal',
+      role: numeric ? defaultNumericRole(parsed.data[meta.name] || []) : temporal ? 'ordinal' : 'nominal',
       source: sourceMetadata(meta),
       ...(!numeric && importedLevels(parsed.levels?.[meta.name]) ? { levels: importedLevels(parsed.levels[meta.name]) } : {}),
     };

@@ -1,3 +1,4 @@
+import { defaultNumericRole } from '../services/column-role.js';
 import { computed, ref, toRaw } from 'vue';
 import { appendDatasetAuditEntry, createDatasetAuditEntry, filterDatasetAuditEntries } from '../services/dataset-audit.js';
 import { diffVariableMetadata, diffWorksheetRows } from '../services/analysis-dependencies.js';
@@ -264,8 +265,8 @@ export function useDatasetEditing(ctx) {
   }
 
   // A new column at position (default: last). values: one value per row (default: empty).
-  function insertVariable({ position = dataset.value.variables.length, name = unusedVariableName(), type = 'text',
-    role = ['number', 'integer'].includes(type) ? 'continuous' : 'nominal', values = null, derivedFrom = null } = {}) {
+  function insertVariable({ position = dataset.value.variables.length, name = unusedVariableName(), type = 'text', values = null,
+    role = ['number', 'integer'].includes(type) ? defaultNumericRole(values ?? []) : 'nominal', derivedFrom = null } = {}) {
     const variable = { id: crypto.randomUUID(), name, type, role, label: name, ...(derivedFrom ? { derivedFrom } : {}) };
     const variables = dataset.value.variables.slice();
     variables.splice(Math.max(0, Math.min(position, variables.length)), 0, variable);
@@ -310,7 +311,7 @@ export function useDatasetEditing(ctx) {
     const convert = nextType === 'number' ? toNumber : (value) => (value === null || value === undefined || value === '' ? null : String(value));
     const values = dataset.value.rows.map((row) => convert(row[variable.name]));
     const type = nextType === 'number' ? (values.every((value) => value === null || Number.isInteger(value)) ? 'integer' : 'number') : 'text';
-    const role = ['id', 'ordinal'].includes(variable.role) ? variable.role : (type === 'text' ? 'nominal' : 'continuous');
+    const role = ['id', 'ordinal'].includes(variable.role) ? variable.role : (type === 'text' ? 'nominal' : defaultNumericRole(values));
     commitDatasetChange({
       ...dataset.value,
       variables: dataset.value.variables.map((item) => item.id === variable.id ? { ...item, type, role } : item),
@@ -386,7 +387,7 @@ export function useDatasetEditing(ctx) {
       }
     }
     // id and ordinal are kept (an ordinal scale may be stored as numbers or as text).
-    const role = ['id', 'ordinal'].includes(variable.role) ? variable.role : (['number', 'integer'].includes(nextType) ? 'continuous' : 'nominal');
+    const role = ['id', 'ordinal'].includes(variable.role) ? variable.role : (['number', 'integer'].includes(nextType) ? defaultNumericRole(values) : 'nominal');
     const rows = dataset.value.rows.map((row) => {
       const value = row[variable.name];
       const converted = value === null || value === '' ? null :

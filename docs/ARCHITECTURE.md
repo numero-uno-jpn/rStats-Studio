@@ -72,6 +72,7 @@ e2e/                      Playwright のテスト
 - `components/VariableInspectorDialog.vue` が列の要約・確かめたい値・定義と設定・取り込みの情報を 1 つにまとめる。開くのは `composables/useVariableInspector.js` の `openVariableInspector(id)` (どの部品からでも呼べる。ダイアログは App.vue に 1 つ)
 - 要約は `useColumnSummary` を列全体で使う。確かめたい値は `services/notable-values.js` (外れ値は rStats.js の `boxplotStats`)。設定の変更は App.vue 経由で `useDatasetEditing` の関数に渡る (Undo が効く)
 - ワークシートの列・セルを見せるのは `Worksheet.vue` の `revealCell(variableId, rowId)` (選択して、グリッドの中だけをスクロール)
+- 列の尺度の初期値: 数値の列は `services/column-role.js` の `defaultNumericRole` (ReactiveStat と同じ決まり。仕様書 §4.3)。読み込み (`rstats-io.js` の `makeVariables`) と列の追加・変換 (`useDatasetEditing.js`) で使う
 
 ## 生成フォーム (rstats-ui)
 
