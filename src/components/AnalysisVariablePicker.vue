@@ -214,12 +214,12 @@ onBeforeUnmount(() => {
     <p v-if="missingName" :id="id + '-missing'" class="analysis-variable-missing" role="note">{{ missingNote }}</p>
     <div v-if="selectedVariable" :id="id + '-preview'" class="analysis-variable-preview" role="note" :aria-live="status === 'loading' ? 'polite' : 'off'">
       <div class="analysis-variable-preview-heading">
-        <strong>{{ variableName(selectedVariable) }}</strong>
         <small>{{ typeLabel(selectedVariable) }} · {{ t(selectedVariable.role) }}</small>
-        <button type="button" class="variable-preview-inspect" @click="openVariableInspector(selectedVariable.id)">{{ inspectorCopy.open }}</button>
       </div>
       <ColumnMiniDistribution v-if="status === 'ready' && (isContinuous || isCategorical)" :values="values"
         :frequency-rows="categoricalSummary?.rows" :kind="isContinuous ? 'numeric' : 'categorical'" :locale="locale" :label="variableName(selectedVariable)" />
+      <button type="button" class="variable-combobox-inspect variable-preview-inspect" :aria-label="inspectorCopy.openFor.replace('{name}', variableName(selectedVariable))"
+        :title="inspectorCopy.openFor.replace('{name}', variableName(selectedVariable))" @click="openVariableInspector(selectedVariable.id)">ⓘ</button>
       <span v-if="status === 'loading'" class="analysis-variable-preview-status">{{ t('calculating') }}</span>
       <span v-else-if="status === 'error'" class="analysis-variable-preview-status">{{ t('summaryError') }}</span>
       <span v-else-if="status === 'unsupported'" class="analysis-variable-preview-status">—</span>

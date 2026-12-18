@@ -494,14 +494,15 @@
 .analysis-variable-picker{display:grid;gap:7px;min-width:0}
 .analysis-variable-picker>select{width:100%;min-width:0}
 .analysis-variable-preview{
-  display:grid;grid-template-columns:minmax(0,1fr) 48px;grid-template-rows:auto auto;
+  display:grid;grid-template-columns:minmax(0,1fr) 48px 28px;grid-template-rows:auto auto;
   align-items:center;gap:4px 8px;min-width:0;padding:7px 8px;
   border:1px solid var(--theme-border);border-radius:6px;background:var(--theme-bg-secondary);
 }
 .analysis-variable-preview-heading{display:grid;gap:3px;min-width:0}
 .analysis-variable-preview-heading strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--theme-text-primary);font-size:14px}
 .analysis-variable-preview-heading small{color:var(--theme-text-secondary);font-size:14px}
-.analysis-variable-preview .column-mini-distribution{grid-column:2;grid-row:1 / span 2;width:48px;flex-basis:48px}
+.analysis-variable-preview .column-mini-distribution{grid-column:2;grid-row:1;width:48px;flex-basis:48px}
+.analysis-variable-preview .variable-preview-inspect{grid-column:3;grid-row:1}
 .analysis-variable-preview-metrics{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:3px 9px;color:var(--theme-text-secondary);font-size:14px;line-height:1.4}
 .analysis-variable-preview-status{grid-column:1 / -1;color:var(--theme-text-secondary);font-size:14px}
 
@@ -920,4 +921,3 @@ details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
 /* The small details button of a column picker's candidate, and the one in its preview. */
 .variable-combobox-inspect{flex:none;width:28px;height:28px;padding:0;border:1px solid var(--theme-border);border-radius:50%;background:var(--theme-bg-primary);color:var(--theme-brand-primary);font-size:15px;line-height:1;cursor:pointer}
 .variable-combobox-inspect:hover{border-color:var(--theme-brand-primary)}
-.variable-preview-inspect{justify-self:start;padding:2px 8px;border:1px solid var(--theme-border);border-radius:6px;background:var(--theme-bg-primary);color:var(--theme-brand-primary);font:inherit;font-size:14px;cursor:pointer}
