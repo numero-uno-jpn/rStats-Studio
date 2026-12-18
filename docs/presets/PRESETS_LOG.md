@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 403 | 16 | 341 | polr | regression/polrAnova |
+| 403 | 17 | 340 | polrAnova | regression/polrConfint |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -723,3 +723,13 @@
 - 新しいデータ: なし
 - 迷ったこと: student-performance の health (1〜5、各水準に十分な件数) を順序応答に使用。columnRoles で ordinal にし、options.levels に順序を明示。age・absences・G3 を説明変数とした。
 - 次: regression/polrAnova
+
+
+## 回 66 — regression (polrAnova..polrAnova)
+
+- コミット: docs: mark polrAnova preset unavailable
+- 済 (形 0): なし
+- なし (形 1): polrAnova sig-01 — 2つ以上の異なる入れ子 polr モデルが必要だが、models の複数指定は同じ polr 登録例を複製するだけで、異なる式のモデルを作れないため。
+- 新しいデータ: なし
+- 迷ったこと: 実装も1モデルではエラーにする。異なるモデルを用意できないので同一モデルの比較は行わない。
+- 次: regression/polrConfint
