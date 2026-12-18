@@ -5,7 +5,7 @@
 import { isUserMissing } from './data-definitions.js';
 
 /** At most this many cells of each kind are listed (the counts are always complete). */
-export const NOTABLE_LIMIT = 50;
+export const NOTABLE_LIMIT = 5;
 
 const isBlank = (value) => value === null || value === undefined || value === ''
   || (typeof value === 'number' && Number.isNaN(value));
@@ -22,14 +22,18 @@ export function notableValues(variable, rows, boxplotStats = null) {
   });
   const result = {
     missingCount: missing.length, missing: missing.slice(0, NOTABLE_LIMIT),
-    min: [], max: [], outlierCount: 0, outliers: [],
+    minCount: 0, min: [], maxCount: 0, max: [], outlierCount: 0, outliers: [],
   };
   if (!numbers.length) return result;
   let min = Infinity;
   let max = -Infinity;
   for (const { value } of numbers) { if (value < min) min = value; if (value > max) max = value; }
-  result.min = numbers.filter((item) => item.value === min).slice(0, NOTABLE_LIMIT);
-  result.max = numbers.filter((item) => item.value === max).slice(0, NOTABLE_LIMIT);
+  const smallest = numbers.filter((item) => item.value === min);
+  const largest = numbers.filter((item) => item.value === max);
+  Object.assign(result, {
+    minCount: smallest.length, min: smallest.slice(0, NOTABLE_LIMIT),
+    maxCount: largest.length, max: largest.slice(0, NOTABLE_LIMIT),
+  });
   if (boxplotStats && numbers.length >= 2) {
     const out = new Set(boxplotStats(numbers.map((item) => item.value)).out);
     const outliers = numbers.filter((item) => out.has(item.value));

@@ -162,3 +162,22 @@ test('spectrum charts: no fixed colours; log scale drops non-positive densities'
   assert.equal(density.y.type, 'log');
   assert.equal(density.marks[0].data.length, 1);
 });
+
+test('column details charts: normal curves are optional; no fixed colours; categories keep their order', async () => {
+  const { boxPointsSpec, categoryCountsSpec, ecdfNormalSpec, histogramNormalSpec, normalQqSpec } = await import('../src/charts/variable-distribution.js');
+  const colored = { ...context, colors: { series: ['var(--a)', 'var(--b)'] } };
+  const bars = [{ x0: 0, x1: 1, count: 2 }, { x0: 1, x1: 2, count: 3 }];
+  const normal = [{ x: 0, y: 1 }, { x: 2, y: 1 }];
+  const withNormal = histogramNormalSpec(Plot, colored, { bars, normal, xLabel: 'x', yLabel: 'n' });
+  const withoutNormal = histogramNormalSpec(Plot, colored, { bars, normal: null, xLabel: 'x', yLabel: 'n' });
+  assert.equal(withNormal.marks.filter((mark) => mark.mark === 'line').length, 1);
+  assert.equal(withoutNormal.marks.filter((mark) => mark.mark === 'line').length, 0);
+  assert.equal(withNormal.marks.find((mark) => mark.mark === 'line').options.stroke, 'var(--b)', 'the normal curve takes the theme colour');
+  const ecdf = ecdfNormalSpec(Plot, colored, { steps: [{ x: 0, y: 0.5 }], normal: null, xLabel: 'x', yLabel: 'F' });
+  assert.deepEqual(ecdf.y.domain, [0, 1]);
+  const qq = normalQqSpec(Plot, colored, { points: [{ x: 0, y: 1 }], line: normal, xLabel: 'z', yLabel: 'x' });
+  const box = boxPointsSpec(Plot, colored, { box: { lower: 0, q1: 1, median: 2, q3: 3, upper: 4 }, outliers: [9], points: [{ value: 1, offset: 0.2 }], mean: 2, sd: 1, xLabel: 'x' });
+  const counts = categoryCountsSpec(Plot, colored, { rows: [{ level: 'High', count: 3 }, { level: 'Low', count: 5 }], xLabel: 'Severity', yLabel: 'n' });
+  assert.deepEqual(counts.x.domain, ['High', 'Low']);
+  for (const spec of [withNormal, ecdf, qq, box, counts]) assert.equal(hasFixedColour(spec), false);
+});

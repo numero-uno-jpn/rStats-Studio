@@ -921,3 +921,17 @@ details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
 /* The small details button of a column picker's candidate, and the one in its preview. */
 .variable-combobox-inspect{flex:none;width:28px;height:28px;padding:0;border:1px solid var(--theme-border);border-radius:50%;background:var(--theme-bg-primary);color:var(--theme-brand-primary);font-size:15px;line-height:1;cursor:pointer}
 .variable-combobox-inspect:hover{border-color:var(--theme-brand-primary)}
+/* Charts of one column in the column details (components/VariableDistributionCharts.vue). */
+.variable-distribution{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.variable-distribution-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;font-size:14px}
+.variable-distribution-controls select{margin-left:6px}
+.variable-distribution-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:900px){.variable-distribution-grid{grid-template-columns:1fr}}
+.variable-inspector-more{align-self:center;color:var(--theme-text-secondary);font-size:14px}
+.variable-inspector-cell[aria-pressed=true]{border-color:var(--theme-brand-primary);background:color-mix(in srgb,var(--theme-brand-primary) 10%,var(--theme-bg-primary))}
+.variable-inspector-row{margin-top:12px;padding:12px;border:1px solid var(--theme-border);border-radius:8px;background:var(--theme-bg-secondary)}
+.variable-inspector-row h4{margin:0 0 6px}
+.variable-inspector-row table{margin-bottom:10px}
+.variable-inspector-row tr.is-current{font-weight:700;background:color-mix(in srgb,var(--theme-brand-primary) 10%,var(--theme-bg-primary))}
+.variable-distribution-chart{margin:0;min-width:0}
+.variable-distribution-chart figcaption{margin-bottom:2px;font-size:14px;font-weight:700}

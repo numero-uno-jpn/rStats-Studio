@@ -22,6 +22,9 @@ test('outliers are the values rStats.js boxplotStats puts in `out`, with their r
   assert.deepEqual(found.outliers.map((item) => item.index), [5, 6, 9]);
   assert.equal(found.outlierCount, 3);
   assert.deepEqual(found.max.map((item) => item.index), [5, 9], 'every row with the largest value');
+  assert.equal(found.maxCount, 2);
+  const repeated = notableValues(variable, rows(Array.from({ length: 12 }, () => 7)), boxplotStats);
+  assert.deepEqual([repeated.minCount, repeated.min.length], [12, NOTABLE_LIMIT], 'the count is complete, the list is cut');
 });
 
 test('a text column lists missing cells only; long lists are cut but counted', () => {

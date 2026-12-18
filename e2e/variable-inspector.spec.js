@@ -42,8 +42,32 @@ test('switching the column in the details selects it in the worksheet; a value s
   await expect(dialog(page).locator('#variable-inspector-title')).toHaveText('Age (years)');
   const largest = dialog(page).locator('.variable-inspector-notable[data-kind="max"] .variable-inspector-cell').first();
   await expect(largest).toHaveText('Row 15: 63');
+  // The row is shown in the dialog; "Show in the worksheet" closes it and selects the cell.
   await largest.click();
+  const row = dialog(page).locator('.variable-inspector-row');
+  await expect(row).toContainText('Row 15');
+  await expect(row.locator('tr.is-current')).toContainText('63');
+  await row.getByRole('button', { name: 'Show in the worksheet' }).click();
+  await expect(dialog(page)).toBeHidden();
   await expect(page.locator('.worksheet-host td.highlight-selected')).toHaveText('63');
+});
+
+test('a continuous column has four charts with the normal distribution to compare; long lists end in "more"', async ({ page }) => {
+  await page.locator('.selected-column-details').click();
+  await dialog(page).locator('.variable-inspector-columns').getByRole('button', { name: 'Age (years)' }).click();
+  for (const name of ['histogram', 'qq', 'box', 'ecdf']) await expect(dialog(page).locator(`.variable-chart-${name} svg`).first()).toBeVisible();
+  await expect(dialog(page)).toContainText('Line: the normal distribution with the mean and SD of the data.');
+  await dialog(page).locator('.variable-distribution-normal').uncheck();
+  await expect(dialog(page)).not.toContainText('Line: the normal distribution with the mean and SD of the data.');
+  await dialog(page).locator('.variable-distribution-bins').selectOption('fine');
+  await expect(dialog(page).locator('.variable-chart-histogram svg').first()).toBeVisible();
+  await expect(dialog(page).locator('.worksheet-stat-grid')).toContainText('Variance');
+  await shot(page, 'inspector-charts');
+  await dialog(page).locator('.variable-inspector-columns').getByRole('button', { name: /Event indicator/ }).click();
+  const smallest = dialog(page).locator('.variable-inspector-notable[data-kind="min"]');
+  await expect(smallest.locator('.variable-inspector-cell')).toHaveCount(5);
+  await expect(smallest.locator('.variable-inspector-more')).toHaveText('… 4 more');
+  await expect(dialog(page).locator('.variable-chart-counts svg').first()).toBeVisible();
 });
 
 test('definitions are changed in the details and undone like any data change', async ({ page }) => {

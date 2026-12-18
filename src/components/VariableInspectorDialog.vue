@@ -4,7 +4,7 @@
 // column appears (composables/useVariableInspector.js). Changes go through App's data editing (Undo works).
 // Switching the column or choosing a value asks App to show it in the worksheet ('reveal').
 import { computed, nextTick, ref, watch } from 'vue';
-import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
+import VariableDistributionCharts from './VariableDistributionCharts.vue';
 import VariableDefinitionsEditor from './VariableDefinitionsEditor.vue';
 import { provenanceLabelMessages, variableInspectorMessages } from '../i18n/app-copy.js';
 import { createTranslator } from '../i18n/messages.js';
@@ -12,6 +12,7 @@ import { useColumnSummary } from '../composables/useColumnSummary.js';
 import { loadRStatsArea } from '../services/rstats-areas.js';
 import { notableValues } from '../services/notable-values.js';
 import { formatPValue } from '../services/statistical-format.js';
+import { loadRStats, runGrubbsOutlierTest } from '../services/rstats.js';
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -37,20 +38,43 @@ const values = computed(() => (variable.value ? props.dataset.rows.map((row) => 
 const { selectedSummary: summary, selectedNormality: normality, selectedFrequencySummary: frequencies, summaryStatus, refreshSelectedSummary } = useColumnSummary({
   dataset: datasetRef, selectedVariable: variable, selectedVariableId: variableIdRef,
 });
-const STAT_KEYS = ['n', 'missing', 'invalid', 'mean', 'sd', 'median', 'min', 'q1', 'q3', 'max', 'iqr', 'mad', 'skewness', 'kurtosis', 'outlierCount'];
+const STAT_KEYS = ['n', 'missing', 'invalid', 'mean', 'sd', 'variance', 'median', 'min', 'q1', 'q3', 'max', 'iqr', 'mad', 'skewness', 'kurtosis', 'outlierCount'];
+const formatPercent = (count, total) => (total ? new Intl.NumberFormat(props.locale, { style: 'percent', maximumFractionDigits: 1 }).format(count / total) : '—');
 const formatNumber = (value) => (Number.isFinite(value) ? new Intl.NumberFormat(props.locale, { maximumFractionDigits: 4 }).format(value) : '—');
 
 // Values worth a look (outliers from rStats.js boxplotStats).
 const notable = ref(null);
 let notableRequest = 0;
+const grubbs = ref(null);
+// The row of a value chosen in "values worth a look": shown in the dialog (not behind it); "Show in the
+// worksheet" closes the dialog and selects the cell.
+const chosenRow = ref(null);
+const chosenRowValues = computed(() => {
+  const row = chosenRow.value && props.dataset.rows.find((item) => item.__rowId === chosenRow.value.rowId);
+  return row ? props.dataset.variables.map((item) => ({ id: item.id, name: name(item), value: row[item.name] })) : [];
+});
+function showInWorksheet() {
+  const chosen = chosenRow.value;
+  emit('close');
+  if (chosen) emit('reveal', { variableId: variable.value?.id, rowId: chosen.rowId });
+}
 async function refreshNotable() {
   const request = ++notableRequest;
+  chosenRow.value = null;
+  grubbs.value = null;
   if (!variable.value) { notable.value = null; return; }
   let boxplotStats = null;
   if (isNumeric.value) {
     try { boxplotStats = (await loadRStatsArea('descriptive')).boxplotStats; } catch { /* listed without outliers */ }
   }
   if (request === notableRequest) notable.value = notableValues(variable.value, props.dataset.rows, boxplotStats);
+  if (isContinuous.value) {
+    try {
+      const api = await loadRStats();
+      const result = runGrubbsOutlierTest(values.value, api.tests, api.core);
+      if (request === notableRequest && result.available) grubbs.value = result;
+    } catch { /* not shown */ }
+  }
 }
 const notableGroups = computed(() => {
   const found = notable.value;
@@ -58,8 +82,8 @@ const notableGroups = computed(() => {
   return [
     { id: 'missing', label: copy.value.missingCells, items: found.missing, total: found.missingCount },
     ...(isNumeric.value ? [
-      { id: 'min', label: copy.value.minimum, items: found.min, total: found.min.length },
-      { id: 'max', label: copy.value.maximum, items: found.max, total: found.max.length },
+      { id: 'min', label: copy.value.minimum, items: found.min, total: found.minCount },
+      { id: 'max', label: copy.value.maximum, items: found.max, total: found.maxCount },
       { id: 'outliers', label: copy.value.outliers, items: found.outliers, total: found.outlierCount },
     ] : []),
   ];
@@ -153,13 +177,12 @@ function onNameChange(event) {
         <div class="variable-inspector-sections">
           <section class="variable-inspector-section" aria-labelledby="variable-inspector-summary">
             <h3 id="variable-inspector-summary">{{ copy.distribution }}</h3>
-            <div v-if="variable.role !== 'id'" class="variable-inspector-chart">
-              <ColumnMiniDistribution :key="variable.id + ':' + dataset.revision" :kind="isContinuous ? 'numeric' : 'categorical'" :values="values" :locale="locale" :label="name(variable)" />
-            </div>
+            <VariableDistributionCharts v-if="variable.role !== 'id'" :values="values" :label="name(variable)" :continuous="isContinuous"
+              :frequencies="frequencies?.rows ?? null" :locale="locale" />
             <p v-if="summaryStatus === 'loading'" class="form-hint">{{ t('calculating') }}</p>
             <p v-else-if="summaryStatus === 'error'" class="form-hint">{{ t('summaryError') }}</p>
             <div v-if="summary" class="worksheet-stat-grid">
-              <div v-for="key in STAT_KEYS" :key="key"><span>{{ t(key) }}</span><strong>{{ ['n', 'missing', 'invalid'].includes(key) ? summary[key] : formatNumber(summary[key]) }}</strong></div>
+              <div v-for="key in STAT_KEYS" :key="key"><span>{{ key === 'variance' ? copy.variance : t(key) }}</span><strong>{{ ['n', 'missing', 'invalid'].includes(key) ? summary[key] : formatNumber(summary[key]) }}</strong></div>
             </div>
             <div v-if="normality" class="worksheet-normality">
               <strong>{{ t('normalitySuiteTitle') }}</strong>
@@ -174,10 +197,10 @@ function onNameChange(event) {
             </div>
             <table v-if="frequencies" class="result-table variable-inspector-frequencies">
               <caption>{{ copy.categoryCounts }}</caption>
-              <thead><tr><th>{{ t('category') }}</th><th>{{ t('count') }}</th></tr></thead>
+              <thead><tr><th>{{ t('category') }}</th><th>{{ t('count') }}</th><th>{{ t('percent') }}</th></tr></thead>
               <tbody>
-                <tr v-for="row in frequencies.rows" :key="row.level"><td>{{ row.level }}</td><td>{{ row.count }}</td></tr>
-                <tr><td>{{ t('missing') }}</td><td>{{ frequencies.missing }}</td></tr>
+                <tr v-for="row in frequencies.rows" :key="row.level"><td>{{ row.level }}</td><td>{{ row.count }}</td><td>{{ formatPercent(row.count, frequencies.n) }}</td></tr>
+                <tr><td>{{ t('missing') }}</td><td>{{ frequencies.missing }}</td><td></td></tr>
               </tbody>
             </table>
           </section>
@@ -190,10 +213,21 @@ function onNameChange(event) {
               <p v-if="!group.items.length" class="form-hint">{{ copy.none }}</p>
               <ul v-else>
                 <li v-for="item in group.items" :key="group.id + item.rowId">
-                  <button type="button" class="variable-inspector-cell" @click="emit('reveal', { variableId: variable.id, rowId: item.rowId })">{{ copy.row }} {{ item.index + 1 }}: {{ shownValue(item.value) }}</button>
+                  <button type="button" class="variable-inspector-cell" :aria-pressed="chosenRow?.rowId === item.rowId ? 'true' : 'false'"
+                    @click="chosenRow = { rowId: item.rowId, index: item.index }">{{ copy.row }} {{ item.index + 1 }}: {{ shownValue(item.value) }}</button>
                 </li>
+                <li v-if="group.total > group.items.length" class="variable-inspector-more">{{ fill(copy.more, { count: group.total - group.items.length }) }}</li>
               </ul>
-              <p v-if="group.total > group.items.length" class="form-hint">{{ fill(copy.more, { count: group.total - group.items.length }) }}</p>
+              <p v-if="group.id === 'outliers' && grubbs" class="form-hint variable-inspector-grubbs">{{ t('grubbsTitle') }}: G = {{ formatNumber(grubbs.result.statistic) }} · {{ t('p') }} = {{ formatPValue(grubbs.result.pValue, locale) }} ({{ t('grubbsCandidate') }}: {{ formatNumber(grubbs.testedValue) }})</p>
+            </div>
+            <div v-if="chosenRow && chosenRowValues.length" class="variable-inspector-row">
+              <h4>{{ copy.row }} {{ chosenRow.index + 1 }}</h4>
+              <table class="result-table">
+                <tbody>
+                  <tr v-for="cell in chosenRowValues" :key="cell.id" :class="{ 'is-current': cell.id === variable.id }"><th scope="row">{{ cell.name }}</th><td>{{ shownValue(cell.value) }}</td></tr>
+                </tbody>
+              </table>
+              <button type="button" class="ui-button ui-button--secondary variable-inspector-show" @click="showInWorksheet">{{ copy.showInWorksheet }}</button>
             </div>
           </section>
 
