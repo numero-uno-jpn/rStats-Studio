@@ -973,8 +973,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 <VariableInspectorDialog :open="inspectorOpen" :dataset="dataset" :variable-id="inspectorVariableId" :locale="locale" @close="closeVariableInspector()"
   @select="showInspectedColumn" @reveal="({ variableId, rowId }) => worksheetRef?.revealCell(variableId, rowId)"
   @rename="updateVariableName" @set-type="updateVariableType" @set-role="(role) => updateVariableRole(role, inspectorVariableId)"
-  @update-definition="(patch) => updateVariableDefinition(patch, inspectorVariableId)" @set-excluded="(excluded) => setVariablesExcluded([inspectorVariableId], excluded)"
-  @delete="deleteVariable(inspectorVariableId)" />
+  @update-definition="(patch) => updateVariableDefinition(patch, inspectorVariableId)" @set-excluded="(excluded) => setVariablesExcluded([inspectorVariableId], excluded)" />
 <ComputedColumnDialog :open="computedColumnDialog.open" :dataset="dataset" :locale="locale" :default-name="computedColumnDialog.name" @create="createComputedColumn" @close="computedColumnDialog.open = false" />
 <ReportBuilder :open="reportBuilderOpen" :reports="reportDrafts" :blocks="analysisHistory" :dataset="dataset" :locale="locale" :capture-figures="captureReportFigures" @close="reportBuilderOpen=false" @save="saveReportDrafts" />
 <ReportFigureCapture ref="reportFigureCapture" :panel-props="{ applyStationarityToArima, dataset, formatDate, formatNumber, formatPvalue: formatPValue, locale, notebookCopy, percentageWidth, regressionCoefficientRows, t }" />

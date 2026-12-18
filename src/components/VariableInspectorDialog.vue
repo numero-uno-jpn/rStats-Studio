@@ -12,7 +12,6 @@ import { useColumnSummary } from '../composables/useColumnSummary.js';
 import { loadRStatsArea } from '../services/rstats-areas.js';
 import { notableValues } from '../services/notable-values.js';
 import { formatPValue } from '../services/statistical-format.js';
-import { loadRStats, runGrubbsOutlierTest } from '../services/rstats.js';
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -20,7 +19,7 @@ const props = defineProps({
   variableId: { type: String, default: null },
   locale: { type: String, default: 'en' },
 });
-const emit = defineEmits(['close', 'select', 'reveal', 'rename', 'set-type', 'set-role', 'update-definition', 'set-excluded', 'delete']);
+const emit = defineEmits(['close', 'select', 'reveal', 'rename', 'set-type', 'set-role', 'update-definition', 'set-excluded']);
 const copy = computed(() => variableInspectorMessages[props.locale] || variableInspectorMessages.en);
 const provenance = computed(() => provenanceLabelMessages[props.locale] || provenanceLabelMessages.en || {});
 const t = computed(() => createTranslator(props.locale));
@@ -45,7 +44,6 @@ const formatNumber = (value) => (Number.isFinite(value) ? new Intl.NumberFormat(
 // Values worth a look (outliers from rStats.js boxplotStats).
 const notable = ref(null);
 let notableRequest = 0;
-const grubbs = ref(null);
 // The row of a value chosen in "values worth a look": shown in the dialog (not behind it); "Show in the
 // worksheet" closes the dialog and selects the cell.
 const chosenRow = ref(null);
@@ -61,20 +59,12 @@ function showInWorksheet() {
 async function refreshNotable() {
   const request = ++notableRequest;
   chosenRow.value = null;
-  grubbs.value = null;
   if (!variable.value) { notable.value = null; return; }
   let boxplotStats = null;
   if (isNumeric.value) {
     try { boxplotStats = (await loadRStatsArea('descriptive')).boxplotStats; } catch { /* listed without outliers */ }
   }
   if (request === notableRequest) notable.value = notableValues(variable.value, props.dataset.rows, boxplotStats);
-  if (isContinuous.value) {
-    try {
-      const api = await loadRStats();
-      const result = runGrubbsOutlierTest(values.value, api.tests, api.core);
-      if (request === notableRequest && result.available) grubbs.value = result;
-    } catch { /* not shown */ }
-  }
 }
 const notableGroups = computed(() => {
   const found = notable.value;
@@ -218,7 +208,6 @@ function onNameChange(event) {
                 </li>
                 <li v-if="group.total > group.items.length" class="variable-inspector-more">{{ fill(copy.more, { count: group.total - group.items.length }) }}</li>
               </ul>
-              <p v-if="group.id === 'outliers' && grubbs" class="form-hint variable-inspector-grubbs">{{ t('grubbsTitle') }}: G = {{ formatNumber(grubbs.result.statistic) }} · {{ t('p') }} = {{ formatPValue(grubbs.result.pValue, locale) }} ({{ t('grubbsCandidate') }}: {{ formatNumber(grubbs.testedValue) }})</p>
             </div>
             <div v-if="chosenRow && chosenRowValues.length" class="variable-inspector-row">
               <h4>{{ copy.row }} {{ chosenRow.index + 1 }}</h4>
@@ -245,7 +234,6 @@ function onNameChange(event) {
             </div>
             <VariableDefinitionsEditor :key="variable.id" :variable="variable" :rows="dataset.rows" :locale="locale" @update="emit('update-definition', $event)" />
             <label class="checkbox-field"><input type="checkbox" :checked="Boolean(variable.excluded)" @change="emit('set-excluded', $event.target.checked)"> {{ copy.exclude }}</label>
-            <button type="button" class="ui-button ui-button--danger delete-variable" :disabled="dataset.variables.length <= 1" @click="emit('delete')">{{ t('deleteVariable') }}</button>
           </section>
 
           <section v-if="hasProvenance" class="variable-inspector-section import-provenance" aria-labelledby="variable-inspector-provenance">

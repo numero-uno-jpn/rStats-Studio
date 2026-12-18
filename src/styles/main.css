@@ -935,3 +935,9 @@ details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
 .variable-inspector-row tr.is-current{font-weight:700;background:color-mix(in srgb,var(--theme-brand-primary) 10%,var(--theme-bg-primary))}
 .variable-distribution-chart{margin:0;min-width:0}
 .variable-distribution-chart figcaption{margin-bottom:2px;font-size:14px;font-weight:700}
+/* Missing values as rules, each with the cells it makes missing (components/VariableDefinitionsEditor.vue). */
+.variable-missing-total{font-size:15px}
+.variable-missing-rule{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--theme-border);border-radius:8px;background:var(--theme-bg-primary)}
+.variable-missing-rule-head{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:14px}
+.variable-missing-rule-count{flex:none;font-weight:400;color:var(--theme-text-secondary)}
+.variable-missing-rule-count span{font-weight:700;color:var(--theme-text-primary)}

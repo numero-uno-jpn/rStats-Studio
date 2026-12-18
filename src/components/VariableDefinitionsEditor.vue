@@ -34,10 +34,23 @@ const categorical = computed(() => props.variable.role !== 'id'
 const codes = computed(() => props.variable.missingCodes || []);
 const blankCount = computed(() => values.value.filter(isBlank).length);
 const userMissingCount = computed(() => values.value.filter((value) => isUserMissing(props.variable, value)).length);
-const suggestedCodes = computed(() => {
-  const present = new Set(values.value.filter((value) => !isBlank(value)).map((value) => String(value).trim()));
-  return COMMON_CODES.filter((code) => present.has(code) && !codes.value.includes(code));
+// How many cells each code or the range makes missing (compared as text, as isUserMissing does).
+const valueCounts = computed(() => {
+  const counts = new Map();
+  for (const value of values.value) {
+    if (isBlank(value)) continue;
+    const text = String(value).trim();
+    counts.set(text, (counts.get(text) ?? 0) + 1);
+  }
+  return counts;
 });
+const codeCount = (code) => valueCounts.value.get(String(code).trim()) ?? 0;
+const rangeCount = computed(() => {
+  const range = props.variable.missingRange;
+  if (!range || !numeric.value) return 0;
+  return values.value.filter((value) => !isBlank(value) && Number.isFinite(Number(value)) && Number(value) >= range.low && Number(value) <= range.high).length;
+});
+const suggestedCodes = computed(() => COMMON_CODES.filter((code) => valueCounts.value.has(code) && !codes.value.includes(code)));
 const codeDraft = ref('');
 function addCode(code = codeDraft.value) {
   const text = String(code).trim();
@@ -117,38 +130,49 @@ function onDrop(index) {
 
 <template>
   <div class="variable-definitions flex flex-col gap-4 font-sans text-fg">
-    <section class="flex flex-col gap-2" :aria-labelledby="idBase + '-missing'">
-      <h3 :id="idBase + '-missing'" class="m-0 ui-section-title">{{ copy.missingTitle }}</h3><InfoTip :label="help('missingCodes').label" :text="help('missingCodes').text" />
+    <!-- Missing values as three rules, like SPSS's missing values and jamovi / JASP: empty cells are always
+         missing; values (codes) and, for numbers, a range can be added. Each rule shows how many cells it makes
+         missing. Nothing rewrites the data. -->
+    <section class="variable-missing flex flex-col gap-2" :aria-labelledby="idBase + '-missing'">
+      <div class="flex items-center gap-2"><h3 :id="idBase + '-missing'" class="m-0 ui-section-title">{{ copy.missingTitle }}</h3><InfoTip :label="help('missingCodes').label" :text="help('missingCodes').text" /></div>
+      <p class="m-0 variable-missing-total"><strong>{{ fill(copy.totalMissing, { n: blankCount + userMissingCount, rows: values.length }) }}</strong></p>
       <p class="m-0 ui-help">{{ copy.missingHelp }}</p>
-      <dl class="m-0 grid grid-cols-[auto_auto] justify-start gap-x-4 gap-y-1 text-xs">
-        <dt class="text-fg-muted">{{ copy.blankCount }}</dt><dd class="m-0 variable-blank-count font-bold">{{ blankCount }}</dd>
-        <dt class="text-fg-muted">{{ copy.userMissingCount }}</dt><dd class="m-0 variable-user-missing-count font-bold">{{ userMissingCount }}</dd>
-      </dl>
-      <ul v-if="codes.length" class="m-0 list-none p-0 missing-code-list flex flex-wrap gap-2" :aria-label="copy.missingTitle">
-        <li v-for="code in codes" :key="code" class="inline-flex items-center gap-1 rounded-full border border-line bg-surface-2 py-0.5 pl-3 pr-1 text-xs">
-          <code class="font-mono">{{ code }}</code>
-          <button type="button" class="ui-icon-button size-7 border-transparent" :aria-label="copy.remove + ': ' + code" @click="removeCode(code)">×</button>
+      <ol class="m-0 flex list-none flex-col gap-2 p-0">
+        <li class="variable-missing-rule">
+          <div class="variable-missing-rule-head"><span>1. {{ copy.blankRuleTitle }}</span><span class="variable-missing-rule-count"><span class="variable-blank-count">{{ blankCount }}</span> {{ copy.cells }}</span></div>
+          <p class="m-0 ui-help">{{ copy.blankRuleText }}</p>
         </li>
-      </ul>
-      <form class="flex flex-wrap items-center gap-2" @submit.prevent="addCode()">
-        <label class="sr-only" :for="idBase + '-code'">{{ copy.codeInput }}</label>
-        <input :id="idBase + '-code'" v-model="codeDraft" class="ui-input w-32" type="text" autocomplete="off" :placeholder="copy.codePlaceholder">
-        <button type="submit" class="ui-button ui-button--secondary ui-button--dense" :disabled="!codeDraft.trim()">{{ copy.add }}</button>
-      </form>
-      <div v-if="suggestedCodes.length" class="flex flex-wrap items-center gap-2">
-        <span class="ui-help">{{ copy.suggested }}</span>
-        <button v-for="code in suggestedCodes" :key="code" type="button" class="ui-chip missing-code-suggestion" @click="addCode(code)">+ <code class="font-mono">{{ code }}</code></button>
-      </div>
-      <fieldset v-if="numeric" class="m-0 flex flex-col gap-2 border-0 p-0">
-        <legend class="mb-1 text-xs font-bold">{{ copy.rangeTitle }}</legend>
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="flex items-center gap-1 text-xs">{{ copy.rangeLow }}<input :id="idBase + '-range-low'" v-model="rangeLow" class="ui-input w-20" type="text" inputmode="decimal" :aria-invalid="rangeError ? 'true' : 'false'"></label>
-          <label class="flex items-center gap-1 text-xs">{{ copy.rangeHigh }}<input :id="idBase + '-range-high'" v-model="rangeHigh" class="ui-input w-20" type="text" inputmode="decimal" :aria-invalid="rangeError ? 'true' : 'false'"></label>
-          <button type="button" class="ui-button ui-button--secondary ui-button--dense" @click="applyRange">{{ copy.applyRange }}</button>
-          <button v-if="variable.missingRange" type="button" class="ui-button ui-button--text ui-button--dense" @click="clearRange">{{ copy.clearRange }}</button>
-        </div>
-        <p v-if="rangeError" class="m-0 text-xs text-danger" role="alert">{{ copy.rangeInvalid }}</p>
-      </fieldset>
+        <li class="variable-missing-rule">
+          <div class="variable-missing-rule-head"><span>2. {{ copy.codesTitle }}</span><span class="variable-missing-rule-count"><span class="variable-user-missing-count">{{ userMissingCount }}</span> {{ copy.cells }}</span></div>
+          <p class="m-0 ui-help">{{ copy.codesHelp }}</p>
+          <ul v-if="codes.length" class="m-0 list-none p-0 missing-code-list flex flex-wrap gap-2" :aria-label="copy.codesTitle">
+            <li v-for="code in codes" :key="code" class="inline-flex items-center gap-1 rounded-full border border-line bg-surface-2 py-0.5 pl-3 pr-1 text-xs">
+              <code class="font-mono">{{ code }}</code><span class="text-fg-muted">({{ codeCount(code) }})</span>
+              <button type="button" class="ui-icon-button size-7 border-transparent" :aria-label="copy.remove + ': ' + code" @click="removeCode(code)">×</button>
+            </li>
+          </ul>
+          <form class="flex flex-wrap items-center gap-2" @submit.prevent="addCode()">
+            <label class="sr-only" :for="idBase + '-code'">{{ copy.codeInput }}</label>
+            <input :id="idBase + '-code'" v-model="codeDraft" class="ui-input w-32" type="text" autocomplete="off" :placeholder="copy.codePlaceholder">
+            <button type="submit" class="ui-button ui-button--secondary ui-button--dense" :disabled="!codeDraft.trim()">{{ copy.add }}</button>
+          </form>
+          <div v-if="suggestedCodes.length" class="flex flex-wrap items-center gap-2">
+            <span class="ui-help">{{ copy.suggested }}</span>
+            <button v-for="code in suggestedCodes" :key="code" type="button" class="ui-chip missing-code-suggestion" @click="addCode(code)">+ <code class="font-mono">{{ code }}</code> ({{ codeCount(code) }})</button>
+          </div>
+        </li>
+        <li v-if="numeric" class="variable-missing-rule">
+          <div class="variable-missing-rule-head"><span>3. {{ copy.rangeTitle }}</span><span class="variable-missing-rule-count">{{ rangeCount }} {{ copy.cells }}</span></div>
+          <p class="m-0 ui-help">{{ copy.rangeHelp }}</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-1 text-xs">{{ copy.rangeLow }}<input :id="idBase + '-range-low'" v-model="rangeLow" class="ui-input w-20" type="text" inputmode="decimal" :aria-invalid="rangeError ? 'true' : 'false'"></label>
+            <label class="flex items-center gap-1 text-xs">{{ copy.rangeHigh }}<input :id="idBase + '-range-high'" v-model="rangeHigh" class="ui-input w-20" type="text" inputmode="decimal" :aria-invalid="rangeError ? 'true' : 'false'"></label>
+            <button type="button" class="ui-button ui-button--secondary ui-button--dense" @click="applyRange">{{ copy.applyRange }}</button>
+            <button v-if="variable.missingRange" type="button" class="ui-button ui-button--text ui-button--dense" @click="clearRange">{{ copy.clearRange }}</button>
+          </div>
+          <p v-if="rangeError" class="m-0 text-xs text-danger" role="alert">{{ copy.rangeInvalid }}</p>
+        </li>
+      </ol>
     </section>
 
     <section v-if="categorical" class="flex flex-col gap-2" :aria-labelledby="idBase + '-levels'">

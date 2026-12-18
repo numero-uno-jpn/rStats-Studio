@@ -21,6 +21,8 @@ test('the right-click menu and the selected-column bar open the details; the sum
   await expect(dialog(page).locator('.worksheet-stat-grid')).toContainText('Mean');
   await expect(dialog(page).locator('.worksheet-normality')).toContainText('Shapiro');
   await shot(page, 'inspector-numeric');
+  await dialog(page).locator('.variable-missing').scrollIntoViewIfNeeded();
+  await shot(page, 'inspector-missing');
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeHidden();
 
