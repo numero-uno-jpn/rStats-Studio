@@ -884,11 +884,10 @@ details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
 /* A column of the open Notebook card that is not in the current data (AnalysisVariablePicker.vue). */
 .variable-missing-name{color:var(--theme-error);text-decoration:line-through}.analysis-variable-missing{margin:4px 0 0;color:var(--theme-error);font-size:14px}
 
-/* Column details (components/VariableInspectorDialog.vue). On a wide screen the dialog sits to the right, so
-   the worksheet behind it stays visible when a value is shown in it; the backdrop is light for the same reason. */
+/* Column details (components/VariableInspectorDialog.vue), centred. The backdrop is light so that the worksheet
+   behind it can still be seen when a value is shown in it. */
 .variable-inspector{margin:auto;max-height:calc(100vh - 2rem)}
 .variable-inspector::backdrop{background:rgb(0 0 0 / .18)}
-@media (min-width:1100px){.variable-inspector{margin:1rem 1rem 1rem auto;width:min(64rem,calc(100vw - 30rem))}}
 .variable-inspector-body{display:flex;flex-direction:column;max-height:calc(100vh - 2rem)}
 .variable-inspector-header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--theme-border)}
 .variable-inspector-header h2{margin:2px 0;font-size:22px}
