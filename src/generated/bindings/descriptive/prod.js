@@ -1,9 +1,7 @@
 // rStats.js prod (rstats-ui metadata: descriptive-1.json).
 export default {
-  fn: 'prod',
-  area: 'descriptive',
-  category: 'describe',
-  title: { en: "Product of values", ja: "値の積" },
-  terms: { en: ["product", "multiplication", "aggregate product", "numeric sample"], ja: ["積", "乗積", "総積", "数値標本"] },
-  overloads: [{ id: 'sig-01', columns: { x: 'values' } }],
+  fn: 'prod', area: 'descriptive', category: 'describe',
+  title: { en: "Product of numeric values", ja: "数値の積" },
+  terms: { en: ["product", "multiplication", "numeric vector", "cumulative product"], ja: ["積", "乗算", "数値ベクトル", "累積積"] },
+  overloads: [{ id: 'sig-01', columns: { x: 'values' }, example: { values: { x: [1.02, 0.98, 1.05, 1.01] } }],
 };

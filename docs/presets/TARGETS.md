@@ -325,17 +325,17 @@
 | `descriptive/ocCurves.js` | sig-01 | 済 |
 | `descriptive/paretoChart.js` | sig-01 | 済 |
 | `descriptive/pivotLonger.js` | sig-01 | 済 |
-| `descriptive/pivotWider.js` | sig-01 |  |
-| `descriptive/ppoints.js` | sig-01 |  |
-| `descriptive/pretty.js` | sig-01 |  |
-| `descriptive/processCapability.js` | sig-01 |  |
-| `descriptive/prod.js` | sig-01 |  |
+| `descriptive/pivotWider.js` | sig-01 | 済 |
+| `descriptive/ppoints.js` | sig-01 | 済 |
+| `descriptive/pretty.js` | sig-01 | 済 |
+| `descriptive/processCapability.js` | sig-01 | 済 |
+| `descriptive/prod.js` | sig-01 | 済 |
 | `descriptive/qcc.js` | sig-01, sig-01/subgroups | 済 |
-| `descriptive/qccGroups.js` | sig-01 |  |
-| `descriptive/qccOverdispersionTest.js` | sig-01 |  |
-| `descriptive/qqline.js` | sig-01 |  |
-| `descriptive/qqnorm.js` | sig-01 |  |
-| `descriptive/quantile.js` | sig-01, sig-02 |  |
+| `descriptive/qccGroups.js` | sig-01 | 済 |
+| `descriptive/qccOverdispersionTest.js` | sig-01 | 済 |
+| `descriptive/qqline.js` | sig-01 | 済 |
+| `descriptive/qqnorm.js` | sig-01 | 済 |
+| `descriptive/quantile.js` | sig-01, sig-02 | 済 |
 | `descriptive/range.js` | sig-01 |  |
 | `descriptive/rank.js` | sig-01 |  |
 | `descriptive/scale.js` | sig-01 |  |

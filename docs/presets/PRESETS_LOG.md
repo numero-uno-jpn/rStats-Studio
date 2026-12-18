@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 333 | 8 | 419 | qcc | descriptive/pivotWider |
+| 344 | 8 | 408 | quantile | descriptive/range |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -329,3 +329,13 @@
 - 新しいデータ: なし
 - 迷ったこと: medianChart は dose-response の4群を等サイズのサブグループとして使用。medpolish と mqcc は rater-agreement の3列行列。naOmit は数値とカテゴリの欠測例を別々に用意。ocCurves は qcc の個別値管理図に接続。Pareto はカテゴリ別度数を直接指定。
 - 次: descriptive/pivotWider
+
+
+## 回 29 — descriptive (pivotWider..quantile)
+
+- コミット: feat: presets descriptive pivotWider..quantile
+- 済 (形 11): pivotWider sig-01、ppoints sig-01、pretty sig-01、processCapability sig-01、prod sig-01、qccGroups sig-01、qccOverdispersionTest sig-01、qqline sig-01、qqnorm sig-01、quantile sig-01・sig-02
+- なし (形 0): なし
+- 新しいデータ: long-observations (8 対象者×2 条件の縦長対応測定データ。pivotWider に使用)
+- 迷ったこと: processCapability は xbar.one の qcc 結果と規格限界を接続。qccGroups は標本 ID で観測値をまとめ、qccOverdispersionTest は二項度数と標本サイズを指定。Q-Q 関数は同じ体重標本を用い、quantile は単一・複数確率の両形を作成。
+- 次: descriptive/range
