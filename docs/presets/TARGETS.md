@@ -86,7 +86,7 @@
 | `tests/free1waySummary.js` | sig-01 | 済 |
 | `tests/friedmanTest.js` | sig-01, sig-02 | 済 |
 | `tests/gamesHowellTest.js` | sig-01 | 済 |
-| `tests/genqInterval.js` | sig-01 | 済 |
+| `tests/genqInterval.js` | sig-01 | なし |
 | `tests/glhtDunnett.js` | sig-01 | 済 |
 | `tests/glm.js` | sig-01 | 済 |
 | `tests/glmAnova.js` | sig-01 | 済 |
@@ -104,20 +104,20 @@
 | `tests/glmRstandard.js` | sig-01 | 済 |
 | `tests/glmRstudent.js` | sig-01 | 済 |
 | `tests/glmSummary.js` | sig-01 | 済 |
-| `tests/goodmanKruskalGamma.js` | sig-01 |  |
-| `tests/grubbsTest.js` | sig-01 |  |
-| `tests/gsdesignBinomial.js` | sig-01 |  |
-| `tests/gsdesignNormal.js` | sig-01 |  |
-| `tests/gsdesignSurvival.js` | sig-01 |  |
-| `tests/gTest.js` | sig-01, sig-01/table |  |
-| `tests/hedgesG.js` | sig-01 |  |
+| `tests/goodmanKruskalGamma.js` | sig-01 | 済 |
+| `tests/grubbsTest.js` | sig-01 | 済 |
+| `tests/gsdesignBinomial.js` | sig-01 | 済 |
+| `tests/gsdesignNormal.js` | sig-01 | 済 |
+| `tests/gsdesignSurvival.js` | sig-01 | 済 |
+| `tests/gTest.js` | sig-01, sig-01/table | 済 |
+| `tests/hedgesG.js` | sig-01 | 済 |
 | `tests/heterogeneityIntervals.js` | sig-01 |  |
-| `tests/icc.js` | sig-01 |  |
-| `tests/ICC.upper.js` | sig-01 |  |
-| `tests/jonckheereTest.js` | sig-01 |  |
-| `tests/kappa2.js` | sig-01 |  |
-| `tests/kappamFleiss.js` | sig-01 |  |
-| `tests/kendallW.js` | sig-01 |  |
+| `tests/icc.js` | sig-01 | 済 |
+| `tests/ICC.upper.js` | sig-01 | 済 |
+| `tests/jonckheereTest.js` | sig-01 | 済 |
+| `tests/kappa2.js` | sig-01 | 済 |
+| `tests/kappamFleiss.js` | sig-01 | 済 |
+| `tests/kendallW.js` | sig-01 | 済 |
 | `tests/kruskalTest.js` | sig-02 | 手本 |
 | `tests/ksTest.js` | sig-02 |  |
 | `tests/kwAllPairsConoverTest.js` | sig-01 |  |

@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 113 | 4 | 643 | glmSummary | tests/goodmanKruskalGamma |
+| 127 | 4 | 629 | kendallW | tests/heterogeneityIntervals |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -159,3 +159,13 @@
 - 新しいデータ: なし
 - 迷ったこと: すべて前回の glm 例 (breast-cancer-wisconsin-diagnostic、二項 family、Diagnosis ~ radius1 + texture1) を依存モデルとして使う。glmResiduals は型指定と options 指定の両 overload に別々の例を設定。
 - 次: tests/goodmanKruskalGamma
+
+
+## 回 12 — tests (goodmanKruskalGamma..kendallW)
+
+- コミット: feat: presets tests goodmanKruskalGamma..kendallW
+- 済 (形 14): goodmanKruskalGamma sig-01、grubbsTest sig-01、gsdesignBinomial sig-01、gsdesignNormal sig-01、gsdesignSurvival sig-01、gTest sig-01・sig-01/table、hedgesG sig-01、icc sig-01、ICC sig-01、jonckheereTest sig-01、kappa2 sig-01、kappamFleiss sig-01、kendallW sig-01
+- なし (形 0): なし
+- 新しいデータ: `rater-agreement` (20 人を 3 人の評価者が 5 段階で評価した合成データ。ICC、Cohen/Fleiss の κ、Kendall の W に使用)
+- 迷ったこと: Goodman–Kruskal gamma と G 検定の表形には paired-test-agreement の 2×2 度数を使用。G 検定の度数ベクトル形は meta-binary の Treatment events。群逐次デザイン 3 関数は必須の情報割合・効果量を指定。ICC と評価者間一致の関数には、同じ対象を複数評価者が評価した専用の合成データを作成。
+- 次: tests/heterogeneityIntervals
