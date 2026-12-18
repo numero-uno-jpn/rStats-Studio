@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 393 | 14 | 353 | multinom | regression/multinomAnova |
+| 393 | 15 | 352 | multinomAnova | regression/multinomConfint |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -603,3 +603,13 @@
 - 新しいデータ: なし
 - 迷ったこと: iris の3種を名義応答とし、完全分離を避けるため花弁測定ではなく sepal.length / sepal.width の2列を説明変数にした。
 - 次: regression/multinomAnova
+
+
+## 回 54 — regression (multinomAnova..multinomAnova)
+
+- コミット: docs: mark multinomAnova preset unavailable
+- 済 (形 0): なし
+- なし (形 1): multinomAnova sig-01 — 2つ以上の異なる入れ子 multinom モデルが必要だが、models の複数指定は同じ関数の最初の登録例を複製するだけで、異なる式のモデルを作れないため。
+- 新しいデータ: なし
+- 迷ったこと: 実装も2モデル未満をエラーにする。異なるモデルを用意できないので同一モデルを比較する例は作らない。
+- 次: regression/multinomConfint
