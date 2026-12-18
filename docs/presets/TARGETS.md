@@ -310,27 +310,27 @@
 | `descriptive/geometricMean.js` | sig-01 | 済 |
 | `descriptive/hist.js` | sig-01 | 済 |
 | `descriptive/IQR.js` | sig-01 | 済 |
-| `descriptive/kurtosis.js` | sig-01 |  |
-| `descriptive/lowess.js` | sig-01 |  |
-| `descriptive/mad.js` | sig-01 |  |
-| `descriptive/mean.js` | sig-01 |  |
-| `descriptive/meanAD.js` | sig-01 |  |
-| `descriptive/median.js` | sig-01 |  |
-| `descriptive/medianChart.js` | sig-01 |  |
-| `descriptive/medpolish.js` | sig-01 |  |
-| `descriptive/merge.js` | sig-01 |  |
-| `descriptive/modes.js` | sig-01 |  |
-| `descriptive/mqcc.js` | sig-01 |  |
-| `descriptive/naOmit.js` | sig-01, sig-02 |  |
-| `descriptive/ocCurves.js` | sig-01 |  |
-| `descriptive/paretoChart.js` | sig-01 |  |
-| `descriptive/pivotLonger.js` | sig-01 |  |
+| `descriptive/kurtosis.js` | sig-01 | 済 |
+| `descriptive/lowess.js` | sig-01 | 済 |
+| `descriptive/mad.js` | sig-01 | 済 |
+| `descriptive/mean.js` | sig-01 | 済 |
+| `descriptive/meanAD.js` | sig-01 | 済 |
+| `descriptive/median.js` | sig-01 | 済 |
+| `descriptive/medianChart.js` | sig-01 | 済 |
+| `descriptive/medpolish.js` | sig-01 | 済 |
+| `descriptive/merge.js` | sig-01 | なし |
+| `descriptive/modes.js` | sig-01 | 済 |
+| `descriptive/mqcc.js` | sig-01 | 済 |
+| `descriptive/naOmit.js` | sig-01, sig-02 | 済 |
+| `descriptive/ocCurves.js` | sig-01 | 済 |
+| `descriptive/paretoChart.js` | sig-01 | 済 |
+| `descriptive/pivotLonger.js` | sig-01 | 済 |
 | `descriptive/pivotWider.js` | sig-01 |  |
 | `descriptive/ppoints.js` | sig-01 |  |
 | `descriptive/pretty.js` | sig-01 |  |
 | `descriptive/processCapability.js` | sig-01 |  |
 | `descriptive/prod.js` | sig-01 |  |
-| `descriptive/qcc.js` | sig-01, sig-01/subgroups |  |
+| `descriptive/qcc.js` | sig-01, sig-01/subgroups | 済 |
 | `descriptive/qccGroups.js` | sig-01 |  |
 | `descriptive/qccOverdispersionTest.js` | sig-01 |  |
 | `descriptive/qqline.js` | sig-01 |  |

@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 318 | 7 | 435 | IQR | descriptive/kurtosis |
+| 333 | 8 | 419 | qcc | descriptive/pivotWider |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -319,3 +319,13 @@
 - 新しいデータ: なし
 - 迷ったこと: hist は Freedman–Diaconis の階級幅規則を明示。IQR は同じ penguins の体重を使う。
 - 次: descriptive/kurtosis
+
+
+## 回 28 — descriptive (kurtosis..pivotLonger; qcc)
+
+- コミット: feat: presets descriptive kurtosis..pivotLonger
+- 済 (形 15): kurtosis sig-01、lowess sig-01、mad sig-01、mean sig-01、meanAD sig-01、median sig-01、medianChart sig-01、medpolish sig-01、modes sig-01、mqcc sig-01、naOmit sig-01・sig-02、ocCurves sig-01、paretoChart sig-01、pivotLonger sig-01、qcc sig-01・sig-01/subgroups
+- なし (形 1): merge sig-01 — 2 つの独立したデータフレームを同時に用意する必要があり、現行の例データ指定では2つの入力データフレームを別々に指定できない。
+- 新しいデータ: なし
+- 迷ったこと: medianChart は dose-response の4群を等サイズのサブグループとして使用。medpolish と mqcc は rater-agreement の3列行列。naOmit は数値とカテゴリの欠測例を別々に用意。ocCurves は qcc の個別値管理図に接続。Pareto はカテゴリ別度数を直接指定。
+- 次: descriptive/pivotWider
