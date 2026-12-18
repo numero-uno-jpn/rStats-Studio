@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 398 | 16 | 346 | nlsAnova | regression/nlsConfint |
+| 399 | 16 | 345 | nlsConfint | regression/nlsPredict |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -673,3 +673,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 実装も2モデル未満を拒否し、同じ式・データの複製では残差自由度差がなく比較できない。
 - 次: regression/nlsConfint
+
+
+## 回 61 — regression (nlsConfint..nlsConfint)
+
+- コミット: feat: preset regression nlsConfint
+- 済 (形 1): nlsConfint sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: nls の self-start-logistic 例を依存モデルとして使い、プロファイル計算の負荷を避けて Wald 区間を明示。
+- 次: regression/nlsPredict
