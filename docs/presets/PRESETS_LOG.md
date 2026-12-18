@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 375 | 8 | 377 | clmSummary | regression/clmVcov |
+| 376 | 8 | 376 | clmVcov | regression/countsToBinomial |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -393,3 +393,13 @@
 - 修復: 基準コミット 94c19b46034ad35389eacd60d12b54e342254735 の既存定義を復元し、追加した example だけを残した。
 - 進捗数: 375 済 / 8 なし / 377 残り (変更なし)
 - 次: regression/clmVcov
+
+
+## 回 33 — regression (clmVcov..clmVcov)
+
+- コミット: feat: presets regression clmVcov
+- 済 (形 1): clmVcov sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: clmSummary / clmConfint と同じ dose-response の clm 依存例を使用。
+- 次: regression/countsToBinomial
