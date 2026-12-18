@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 203 | 5 | 552 | powerPaired2x2 | tests/powerPropTest |
+| 219 | 5 | 536 | pWeightedChisq | tests/pwr2p2nTest |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -229,3 +229,13 @@
 - 新しいデータ: なし
 - 迷ったこと: polychor は対応検査の2×2表と matched-binary-tests の二値順序変数を使用。polyserial は同じ評価者データの一方を数値スコア、他方を順序カテゴリとして使用。生存・検出力関数は要求された効果量・イベント割合・共変量情報を指定。
 - 次: tests/powerPropTest
+
+
+## 回 19 — tests (powerPropTest..pWeightedChisq)
+
+- コミット: feat: presets tests powerPropTest..pWeightedChisq
+- 済 (形 16): powerPropTest sig-01、powerRocTest sig-01・sig-02・sig-03、powerStratify sig-01、powerTTest sig-01、predict sig-01・sig-01/data、predictCrr sig-01、predictRma sig-01、predictRmaMv sig-01、profileRmaMv sig-01、propTest sig-01・sig-01/table、propTrendTest sig-01、pWeightedChisq sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: powerRocTest の2曲線形が異なる ROC 結果を選べるよう、roc の式形の例を radius1 から texture1 に変更し、同じ乳がんデータから異なる2曲線を作る。predict の行列形・データフレーム形を満たすため、lm の例を数値説明変数2列に変更 (flipper_length_mm と bill_length_mm)。predictRma は meta-regression の metareg 結果、predictRmaMv と profileRmaMv は rmaMv の例を参照。
+- 次: tests/pwr2p2nTest

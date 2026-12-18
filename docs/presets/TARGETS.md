@@ -193,18 +193,18 @@
 | `tests/powerEpiInt.js` | sig-01 | 済 |
 | `tests/powerFree1wayTest.js` | sig-01 | 済 |
 | `tests/powerPaired2x2.js` | sig-01 | 済 |
-| `tests/powerPropTest.js` | sig-01 |  |
-| `tests/powerRocTest.js` | sig-01, sig-02, sig-03 |  |
-| `tests/powerStratify.js` | sig-01 |  |
-| `tests/powerTTest.js` | sig-01 |  |
-| `tests/predict.js` | sig-01, sig-01/data |  |
-| `tests/predictCrr.js` | sig-01 |  |
-| `tests/predictRma.js` | sig-01 |  |
-| `tests/predictRmaMv.js` | sig-01 |  |
-| `tests/profileRmaMv.js` | sig-01 |  |
-| `tests/propTest.js` | sig-01, sig-01/table |  |
-| `tests/propTrendTest.js` | sig-01 |  |
-| `tests/pWeightedChisq.js` | sig-01 |  |
+| `tests/powerPropTest.js` | sig-01 | 済 |
+| `tests/powerRocTest.js` | sig-01, sig-02, sig-03 | 済 |
+| `tests/powerStratify.js` | sig-01 | 済 |
+| `tests/powerTTest.js` | sig-01 | 済 |
+| `tests/predict.js` | sig-01, sig-01/data | 済 |
+| `tests/predictCrr.js` | sig-01 | 済 |
+| `tests/predictRma.js` | sig-01 | 済 |
+| `tests/predictRmaMv.js` | sig-01 | 済 |
+| `tests/profileRmaMv.js` | sig-01 | 済 |
+| `tests/propTest.js` | sig-01, sig-01/table | 済 |
+| `tests/propTrendTest.js` | sig-01 | 済 |
+| `tests/pWeightedChisq.js` | sig-01 | 済 |
 | `tests/pwr2p2nTest.js` | sig-01 |  |
 | `tests/pwr2pTest.js` | sig-01 |  |
 | `tests/pwrAnovaTest.js` | sig-01 |  |
