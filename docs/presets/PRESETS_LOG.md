@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 394 | 15 | 351 | multinomConfint | regression/multinomPredict |
+| 395 | 15 | 350 | multinomPredict | regression/multinomSummary |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -623,3 +623,13 @@
 - 新しいデータ: なし
 - 迷ったこと: multinom の iris 例を依存モデルとして使用し、既定の95% Wald信頼区間を求める。
 - 次: regression/multinomPredict
+
+
+## 回 56 — regression (multinomPredict..multinomPredict)
+
+- コミット: feat: preset regression multinomPredict
+- 済 (形 1): multinomPredict sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: multinom の iris 例を依存モデルとして使用し、newdata を省略して学習データ上のクラス確率を出力する。
+- 次: regression/multinomSummary
