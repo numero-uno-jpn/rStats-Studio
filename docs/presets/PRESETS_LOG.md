@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 316 | 7 | 437 | geometricMean | descriptive/hist |
+| 318 | 7 | 435 | IQR | descriptive/kurtosis |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -309,3 +309,13 @@
 - 新しいデータ: なし
 - 迷ったこと: EWMA/CUSUM 管理図は数値列の配列を直接与えて中心・標準偏差等を明示。EWMA 平滑化は順序値と観測値の配列を与える。その他の分布・要約関数は penguins の体重を使用し、積・差分は小さな正数列・数列を直接与える。
 - 次: descriptive/hist
+
+
+## 回 27 — descriptive (hist..IQR)
+
+- コミット: feat: presets descriptive hist..IQR
+- 済 (形 2): hist sig-01、IQR sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: hist は Freedman–Diaconis の階級幅規則を明示。IQR は同じ penguins の体重を使う。
+- 次: descriptive/kurtosis

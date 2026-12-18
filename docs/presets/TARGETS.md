@@ -308,8 +308,8 @@
 | `descriptive/findInterval.js` | sig-01 | 済 |
 | `descriptive/fivenum.js` | sig-01 | 済 |
 | `descriptive/geometricMean.js` | sig-01 | 済 |
-| `descriptive/hist.js` | sig-01 |  |
-| `descriptive/IQR.js` | sig-01 |  |
+| `descriptive/hist.js` | sig-01 | 済 |
+| `descriptive/IQR.js` | sig-01 | 済 |
 | `descriptive/kurtosis.js` | sig-01 |  |
 | `descriptive/lowess.js` | sig-01 |  |
 | `descriptive/mad.js` | sig-01 |  |
