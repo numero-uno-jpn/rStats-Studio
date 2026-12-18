@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 395 | 15 | 350 | multinomPredict | regression/multinomSummary |
+| 396 | 15 | 349 | multinomSummary | regression/multinomVcov |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -633,3 +633,13 @@
 - 新しいデータ: なし
 - 迷ったこと: multinom の iris 例を依存モデルとして使用し、newdata を省略して学習データ上のクラス確率を出力する。
 - 次: regression/multinomSummary
+
+
+## 回 57 — regression (multinomSummary..multinomSummary)
+
+- コミット: feat: preset regression multinomSummary
+- 済 (形 1): multinomSummary sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: multinom の iris 例を依存モデルとして使用。要約関数に追加の必須入力はない。
+- 次: regression/multinomVcov
