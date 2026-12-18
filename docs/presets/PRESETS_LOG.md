@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 273 | 7 | 480 | tost | tests/trimfill |
+| 281 | 7 | 472 | twoSampleProportionEquality | tests/twoSampleProportionEquivalence |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -279,3 +279,13 @@
 - 新しいデータ: なし
 - 迷ったこと: survfit と survfitCoxph は formula / Cox モデルの各形を例示。survivalROC は survival-cohort のバイオマーカーを使い、timeROC は competing-risks-cohort で iid を有効にして AUC の後処理に接続。tost は paired-measurements の対応測定を対数ではなく元尺度で比較。
 - 次: tests/trimfill
+
+
+## 回 24 — tests (trimfill..twoSampleProportionEquality)
+
+- コミット: feat: presets tests trimfill..twoSampleProportionEquality
+- 済 (形 8): trimfill sig-01、tTOST sig-01、TukeyHSD sig-01、tukeyTest sig-01、twoSampleMeanEquality sig-01、twoSampleMeanEquivalence sig-01、twoSampleMeanNis sig-01、twoSampleProportionEquality sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: trimfill は meta-binary の metabin 結果を参照。Tukey 系は penguins の体重と種を使用。tTOST は対応測定を使い、標準化同等性境界を指定。標本サイズ関数は必要なすべての数値引数を直接指定。
+- 次: tests/twoSampleProportionEquivalence

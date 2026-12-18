@@ -260,15 +260,15 @@
 | `tests/timeROCCompare.js` | sig-01 | なし |
 | `tests/timeROCConfint.js` | sig-01 | 済 |
 | `tests/tost.js` | sig-01 | 済 |
-| `tests/trimfill.js` | sig-01 |  |
+| `tests/trimfill.js` | sig-01 | 済 |
 | `tests/tTest.js` | sig-02, sig-01 | 手本 |
-| `tests/tTOST.js` | sig-01 |  |
-| `tests/TukeyHSD.js` | sig-01 |  |
-| `tests/tukeyTest.js` | sig-01 |  |
-| `tests/twoSampleMeanEquality.js` | sig-01 |  |
-| `tests/twoSampleMeanEquivalence.js` | sig-01 |  |
-| `tests/twoSampleMeanNis.js` | sig-01 |  |
-| `tests/twoSampleProportionEquality.js` | sig-01 |  |
+| `tests/tTOST.js` | sig-01 | 済 |
+| `tests/TukeyHSD.js` | sig-01 | 済 |
+| `tests/tukeyTest.js` | sig-01 | 済 |
+| `tests/twoSampleMeanEquality.js` | sig-01 | 済 |
+| `tests/twoSampleMeanEquivalence.js` | sig-01 | 済 |
+| `tests/twoSampleMeanNis.js` | sig-01 | 済 |
+| `tests/twoSampleProportionEquality.js` | sig-01 | 済 |
 | `tests/twoSampleProportionEquivalence.js` | sig-01 |  |
 | `tests/twoSampleProportionNis.js` | sig-01 |  |
 | `tests/twoSampleSurvivalEquality.js` | sig-01 |  |
