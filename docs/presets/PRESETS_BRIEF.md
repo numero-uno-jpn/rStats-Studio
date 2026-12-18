@@ -44,6 +44,8 @@ rStats Studio (Vue 3 の統計アプリ) の分析には「例を読み込む」
 ```
 
 - **列の名前は `DATASETS.md` のとおりに** (大文字小文字も同じ)。存在しない列はテストで落ちる
+- **`columns` の値は列の名前**。バインディングの欄の種類 (`'matrix'`、`'values'`、`'names'`) を写さない。行列 (`matrix`) の欄は、行列の列にする列の名前の配列: `columns: { table: ['after_positive', 'after_negative'] }`
+- 必須の欄は、列・式・当てはめ結果で埋まらなければ `values` に書く (書かないとテストで「値が必要」と落ちる)
 - **データの選び方の順**
   1. rStats.js のサンプルデータ (`{ sample: '<id>' }`): 12 個。分析の意味に合う列を選ぶ。数万行のデータ (metro-interstate-traffic-volume、bank-marketing) は重いので、ほかに合うものがあればそちらを使う
   2. アプリの組み込みデータ (`{ builtin: '<名前>' }`): メタ分析・時系列などの 11 個

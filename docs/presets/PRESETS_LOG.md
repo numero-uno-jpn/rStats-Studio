@@ -88,3 +88,10 @@
 - 止まった理由: 作業中に `work/presets` の先端が同時更新され、コミット・ブランチ更新処理がエラーになった。確認時の HEAD はマージコミット `51f56a7e71e24bd674b8d7003c37726d3c200083` (親に本作業の直前の `307c697e` を含む)。競合する変更を上書きしないため、ここで停止。
 - 再開位置: `tests/coxEquality.js`。現在の TARGETS.md では coxEquality 以降は未着手。
 - テスト: 実行していない。
+
+## Claude の確認 (回 5 の後) — 再開したら最初に直すもの
+
+全部の例を読み込んで呼ぶテストで落ちた 7 件。決まりの 3 節も直した。
+- `columns` に欄の種類の名前 `'matrix'` を書いていた (列の名前の配列にする): boschlooTest (`table`)、clogit (`x`)、cochranQTest (`y`)、rmaMv (`V`、両方の形)。confintRmaMv は rmaMv の例を使うので rmaMv を直せば通る
+- ciCoords sig-01: 必須の欄 `x` の値がない (`values` に書く)
+- roc.js: 1 つの形に `example` が 2 つ書かれている (形ごとに 1 つに)
