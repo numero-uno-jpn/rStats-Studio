@@ -61,27 +61,27 @@
 | `tests/dscfAllPairsTest.js` | sig-01 | 済 |
 | `tests/dunnettTest.js` | sig-01 | 済 |
 | `tests/dunnTest.js` | sig-01 | 済 |
-| `tests/epiSsequb.js` | sig-01 |  |
-| `tests/epiSsequc.js` | sig-01 |  |
-| `tests/epiSsninfb.js` | sig-01 |  |
-| `tests/epiSsninfc.js` | sig-01 |  |
-| `tests/epiSssimpleestb.js` | sig-01 |  |
-| `tests/epiSssimpleestc.js` | sig-01 |  |
-| `tests/epiSssupb.js` | sig-01 |  |
-| `tests/epiSssupc.js` | sig-01 |  |
-| `tests/epsilonSquared.js` | sig-01 |  |
+| `tests/epiSsequb.js` | sig-01 | 済 |
+| `tests/epiSsequc.js` | sig-01 | 済 |
+| `tests/epiSsninfb.js` | sig-01 | 済 |
+| `tests/epiSsninfc.js` | sig-01 | 済 |
+| `tests/epiSssimpleestb.js` | sig-01 | 済 |
+| `tests/epiSssimpleestc.js` | sig-01 | 済 |
+| `tests/epiSssupb.js` | sig-01 | 済 |
+| `tests/epiSssupc.js` | sig-01 | 済 |
+| `tests/epsilonSquared.js` | sig-01 | 済 |
 | `tests/escalc.js` | sig-01 | 済 |
-| `tests/esH.js` | sig-01 |  |
-| `tests/esW1.js` | sig-01 |  |
-| `tests/esW2.js` | sig-01 |  |
-| `tests/etaSquared.js` | sig-01 |  |
-| `tests/extractAIC.js` | sig-01 |  |
-| `tests/factanal.js` | sig-01 |  |
-| `tests/flignerTest.js` | sig-02 |  |
-| `tests/frdAllPairsConoverTest.js` | sig-01, sig-02 |  |
-| `tests/frdAllPairsNemenyiTest.js` | sig-01, sig-02 |  |
-| `tests/frdManyOneNemenyiTest.js` | sig-01, sig-02 |  |
-| `tests/free1way.js` | sig-01 |  |
+| `tests/esH.js` | sig-01 | 済 |
+| `tests/esW1.js` | sig-01 | 済 |
+| `tests/esW2.js` | sig-01 | 済 |
+| `tests/etaSquared.js` | sig-01 | 済 |
+| `tests/extractAIC.js` | sig-01 | 済 |
+| `tests/factanal.js` | sig-01 | 済 |
+| `tests/flignerTest.js` | sig-02 | 済 |
+| `tests/frdAllPairsConoverTest.js` | sig-01, sig-02 | 済 |
+| `tests/frdAllPairsNemenyiTest.js` | sig-01, sig-02 | 済 |
+| `tests/frdManyOneNemenyiTest.js` | sig-01, sig-02 | 済 |
+| `tests/free1way.js` | sig-01 | 済 |
 | `tests/free1wayConfint.js` | sig-01 |  |
 | `tests/free1waySummary.js` | sig-01 |  |
 | `tests/friedmanTest.js` | sig-01, sig-02 |  |

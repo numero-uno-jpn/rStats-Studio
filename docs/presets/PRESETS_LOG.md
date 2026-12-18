@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 67 | 3 | 690 | dunnTest | tests/epiSsequb |
+| 90 | 3 | 667 | free1way | tests/free1wayConfint |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -115,3 +115,13 @@
 - 新しいデータ: `competing-risks-cohort` (打ち切り・2 種類のイベント、処置群と年齢を含む 24 人の合成コホート)
 - 迷ったこと: crr と cuminc は競合リスクを扱うため、単一イベントの survival-cohort を流用せず 0/1/2 の状態を持つ合成データを作成。diagnosticTests は対応検査表を参照値と検査結果の 2×2 表として使用。netmeta は decompDesign の依存例として先に追加。
 - 次: tests/epiSsequb
+
+
+## 回 9 — tests (epiSsequb..free1way)
+
+- コミット: feat: presets tests epiSsequb..free1way
+- 済 (形 23): epiSsequb sig-01、epiSsequc sig-01、epiSsninfb sig-01、epiSsninfc sig-01、epiSssimpleestb sig-01、epiSssimpleestc sig-01、epiSssupb sig-01、epiSssupc sig-01、epsilonSquared sig-01、esH sig-01、esW1 sig-01、esW2 sig-01、etaSquared sig-01、extractAIC sig-01、factanal sig-01、flignerTest sig-02、frdAllPairsConoverTest sig-01・sig-02、frdAllPairsNemenyiTest sig-01・sig-02、frdManyOneNemenyiTest sig-01・sig-02、free1way sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: Friedman 系 3 関数は matched-binary-tests の 3 つの反復二値応答を行列形に、症例対照のマッチドペアを縦長形に使った。epiR の標本サイズ関数は標本サイズを求めるため n を空け、目標検出力を指定。
+- 次: tests/free1wayConfint

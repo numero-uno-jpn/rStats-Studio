@@ -8,7 +8,7 @@ export default {
   },
   license: 'CC0-1.0 (synthetic, made for rStats Studio)',
   made: 'All 24 rows were written by hand. status is 0 for censoring, 1 for the event of interest, and 2 for the competing event. Treatment is balanced across groups; treatment_score is its numeric 0/1 coding for regression.',
-  checked: '24 observations; all follow-up times are positive and finite. status contains 8 censored, 9 cause-1 and 7 cause-2 observations. Both treatment groups have 12 participants; treatment_score agrees with treatment_group. age_years ranges from 42 to 71.',
+  checked: '24 observations; all follow-up times are positive and finite. status contains 7 censored, 9 cause-1 and 8 cause-2 observations. Both treatment groups have 12 participants; treatment_score agrees with treatment_group. age_years ranges from 42 to 71.',
   variables: [
     { name: 'follow_up_time', type: 'number', role: 'continuous' },
     { name: 'status', type: 'integer', role: 'nominal', levels: [0, 1, 2] },
