@@ -412,9 +412,9 @@
 | `regression/polrSummary.js` | sig-01 | 済 |
 | `regression/polrVcov.js` | sig-01 | 済 |
 | `regression/proj.js` | sig-01 | 済 |
-| `regression/psiBisquare.js` | sig-01 |  |
-| `regression/psiHampel.js` | sig-01 |  |
-| `regression/psiHuber.js` | sig-01 |  |
+| `regression/psiBisquare.js` | sig-01 | 済 |
+| `regression/psiHampel.js` | sig-01 | 済 |
+| `regression/psiHuber.js` | sig-01 | 済 |
 | `regression/qvcalc.js` | sig-01 |  |
 | `regression/replications.js` | sig-01 |  |
 | `regression/rlm.js` | sig-01 |  |
