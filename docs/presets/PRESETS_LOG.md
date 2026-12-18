@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 378 | 8 | 374 | cvGlmnet | regression/dummyCoef |
+| 379 | 8 | 373 | dummyCoef | regression/geeAnova |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -423,3 +423,13 @@
 - 新しいデータ: glmnet-cross-validation (30 観測、連続説明変数2列・連続応答・5 fold。各 fold 6 観測)
 - 迷ったこと: cvGlmnet の数値応答では foldid が必須で、実装は3 fold以上を要求する。既存データには適切な fold 割当列がないため、時系列や既存群を fold として流用せず、均等で順序に依存しない fold 割当を持つ小規模な合成回帰データを作成。
 - 次: regression/dummyCoef
+
+
+## 回 36 — regression (dummyCoef..dummyCoef)
+
+- コミット: feat: presets regression dummyCoef
+- 済 (形 1): dummyCoef sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 必須の lm 結果とデータフレームは、手本の tests/lm が使う palmer-penguins の同じ例を参照する。モデルのデータと関数に渡すデータを一致させた。
+- 次: regression/geeAnova
