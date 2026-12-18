@@ -369,3 +369,11 @@
 - 新しいデータ: beta-proportions (24 件の 0–1 内の合成比率。betareg に使用); paired-comparisons (4 プレイヤーの16対戦の合成勝敗。btm と btAbilities に使用)
 - 迷ったこと: betareg は応答が厳密に (0,1) 内の合成比率を使用。clm は dose-response の順序付き dose を応答にする。clmAnova は1モデル表の Type II 指定を rest オプションで渡す。Bradley–Terry は player1/player2 と各勝数の対戦データを使う。
 - 次: regression/clmVcov
+
+
+## 修復回 1 — tests (TukeyHSD..naResid)
+
+- コミット: fix: restore tests binding metadata, retain examples (TukeyHSD..naResid)
+- 修復: 基準コミット 94c19b46034ad35389eacd60d12b54e342254735 の既存定義を復元し、今回追加した example だけを overload に戻した。naResid は元の定義のまま。
+- 進捗数: 375 済 / 8 なし / 377 残り (変更なし)
+- 次: regression/clmVcov
