@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 397 | 15 | 348 | multinomVcov | regression/nls |
+| 398 | 15 | 347 | nls | regression/nlsAnova |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -653,3 +653,13 @@
 - 新しいデータ: なし
 - 迷ったこと: multinom の iris 例を依存モデルとして使用。係数共分散の抽出に追加入力は不要。
 - 次: regression/nls
+
+
+## 回 59 — regression (nls..nls)
+
+- コミット: feat: preset regression nls
+- 済 (形 1): nls sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: self-start-logistic を再利用し、response ~ SSlogis(dose, Asym, xmid, scal) の自己開始型非線形回帰を例にした。初期値の手入力は不要。
+- 次: regression/nlsAnova
