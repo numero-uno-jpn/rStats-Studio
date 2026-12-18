@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 26 | 3 | 731 | binomRatioCI | tests/blandAltman |
+| 31 | 3 | 726 | boschlooTest | tests/brunnerMunzelTest |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -35,3 +35,13 @@
 - 新しいデータ: なし
 - 迷ったこと: baujat は依存する metagen に例がなかったため、meta-analysis サンプルの log_odds_ratio_cc / standard_error_cc / study_id を使う metagen の例を先に追加した。metagen は表の順より先に依存例として処理。
 - 次: tests/blandAltman
+
+
+## 回 3 — tests (blandAltman..boschlooTest)
+
+- コミット: feat: presets tests blandAltman..boschlooTest
+- 済 (形 5): blandAltman sig-01、blandAltmanRegression sig-01、blandAltmanRepeated sig-01、bootTTOST sig-01、boschlooTest sig-01
+- なし (形 0): なし
+- 新しいデータ: `paired-measurements` (10 対象、各 2 回の 2 測定法の連続値)、`independent-proportion-table` (独立 2 群の成功・非成功の 2×2 度数)
+- 迷ったこと: Bland–Altman 系 3 関数は同一対象・同一機会の 2 測定法が必要なため、異なる測定量の既存列を流用せず合成データを作った。反復測定版は subject_id で各対象 2 行を対応付ける。Boschloo は独立 2 群の表が必要で、対応ありの paired-test-agreement は流用せず別データにした。
+- 次: tests/brunnerMunzelTest

@@ -24,11 +24,11 @@
 | `tests/binomDiffCI.js` | sig-01 | 済 |
 | `tests/binomDiffEquivalenceTest.js` | sig-01 | 済 |
 | `tests/binomRatioCI.js` | sig-01 | 済 |
-| `tests/blandAltman.js` | sig-01 |  |
-| `tests/blandAltmanRegression.js` | sig-01 |  |
-| `tests/blandAltmanRepeated.js` | sig-01 |  |
-| `tests/bootTTOST.js` | sig-01 |  |
-| `tests/boschlooTest.js` | sig-01 |  |
+| `tests/blandAltman.js` | sig-01 | 済 |
+| `tests/blandAltmanRegression.js` | sig-01 | 済 |
+| `tests/blandAltmanRepeated.js` | sig-01 | 済 |
+| `tests/bootTTOST.js` | sig-01 | 済 |
+| `tests/boschlooTest.js` | sig-01 | 済 |
 | `tests/brunnerMunzelTest.js` | sig-01 |  |
 | `tests/ciAuc.js` | sig-01 |  |
 | `tests/ciCoords.js` | sig-01 |  |

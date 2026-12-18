@@ -12,6 +12,7 @@ export default {
     {
       id: 'sig-01',
       columns: { x: 'values', y: 'values', subject: 'values', 'options.ySubject': 'values' },
+      example: { data: { dataset: 'paired-measurements' }, columns: { x: 'method_a', y: 'method_b', subject: 'subject_id' } },
     }
   ],
 };
