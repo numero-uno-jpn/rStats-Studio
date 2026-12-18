@@ -215,20 +215,20 @@
 | `tests/pwrRTest.js` | sig-01 | 済 |
 | `tests/pwrT2nTest.js` | sig-01 | 済 |
 | `tests/pwrTTest.js` | sig-01 | 手本 |
-| `tests/qgrubbs.js` | sig-01 |  |
-| `tests/quadeTest.js` | sig-01, sig-02 |  |
-| `tests/ranktest.js` | sig-01, sig-01/fit |  |
-| `tests/regtest.js` | sig-01, sig-01/fit |  |
-| `tests/rfree1way.js` | sig-01 |  |
+| `tests/qgrubbs.js` | sig-01 | 済 |
+| `tests/quadeTest.js` | sig-01, sig-02 | 済 |
+| `tests/ranktest.js` | sig-01, sig-01/fit | 済 |
+| `tests/regtest.js` | sig-01, sig-01/fit | 済 |
+| `tests/rfree1way.js` | sig-01 | 済 |
 | `tests/rma.js` | sig-01, sig-01/escalc | 済 |
-| `tests/rmaGlmm.js` | sig-01 |  |
-| `tests/rmaMh.js` | sig-01 |  |
+| `tests/rmaGlmm.js` | sig-01 | 済 |
+| `tests/rmaMh.js` | sig-01 | 済 |
 | `tests/rmaMv.js` | sig-01, sig-01/variances | 済 |
-| `tests/rmaPeto.js` | sig-01 |  |
-| `tests/rmst2.js` | sig-01 |  |
-| `tests/robustRma.js` | sig-01 |  |
+| `tests/rmaPeto.js` | sig-01 | 済 |
+| `tests/rmst2.js` | sig-01 | 済 |
+| `tests/robustRma.js` | sig-01 | 済 |
 | `tests/roc.js` | sig-01, sig-02 | 済 |
-| `tests/rocTest.js` | sig-01, sig-02 |  |
+| `tests/rocTest.js` | sig-01, sig-02 | 済 |
 | `tests/scheffePostHoc.js` | sig-01 |  |
 | `tests/scheffeTest.js` | sig-01 |  |
 | `tests/selectionDesign.js` | sig-01 |  |

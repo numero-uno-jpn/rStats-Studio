@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 228 | 5 | 527 | pwrT2nTest | tests/qgrubbs |
+| 243 | 5 | 512 | rocTest | tests/scheffePostHoc |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -249,3 +249,13 @@
 - 新しいデータ: なし
 - 迷ったこと: いずれも数値パラメータのみの検出力関数。解く量 (power) を空け、効果量・標本サイズ・有意水準などを指定。
 - 次: tests/qgrubbs
+
+
+## 回 21 — tests (qgrubbs..rocTest)
+
+- コミット: feat: presets tests qgrubbs..rocTest
+- 済 (形 15): qgrubbs sig-01、quadeTest sig-01・sig-02、ranktest sig-01・sig-01/fit、regtest sig-01・sig-01/fit、rfree1way sig-01、rmaGlmm sig-01、rmaMh sig-01、rmaPeto sig-01、rmst2 sig-01、robustRma sig-01、rocTest sig-01・sig-02
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: Quade 検定は matched-binary-tests を行列形とペアブロックの式形に使用。ranktest/regtest の2形は meta-analysis-variance-data の効果量・分散および rma 依存結果を使用。Mantel–Haenszel 系は meta-binary の 2×2 度数を用い、RMST は survival-cohort の追跡時間・イベント・治療群を使う。rocTest は2種類の予測スコアからの曲線を比較。
+- 次: tests/scheffePostHoc
