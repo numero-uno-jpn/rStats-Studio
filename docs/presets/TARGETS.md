@@ -411,7 +411,7 @@
 | `regression/polrPredict.js` | sig-01 | 済 |
 | `regression/polrSummary.js` | sig-01 | 済 |
 | `regression/polrVcov.js` | sig-01 | 済 |
-| `regression/proj.js` | sig-01 |  |
+| `regression/proj.js` | sig-01 | 済 |
 | `regression/psiBisquare.js` | sig-01 |  |
 | `regression/psiHampel.js` | sig-01 |  |
 | `regression/psiHuber.js` | sig-01 |  |
