@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 281 | 7 | 472 | twoSampleProportionEquality | tests/twoSampleProportionEquivalence |
+| 298 | 7 | 455 | zTest | descriptive/summary |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -289,3 +289,13 @@
 - 新しいデータ: なし
 - 迷ったこと: trimfill は meta-binary の metabin 結果を参照。Tukey 系は penguins の体重と種を使用。tTOST は対応測定を使い、標準化同等性境界を指定。標本サイズ関数は必要なすべての数値引数を直接指定。
 - 次: tests/twoSampleProportionEquivalence
+
+
+## 回 25 — tests (twoSampleProportionEquivalence..zTest)
+
+- コミット: feat: presets tests twoSampleProportionEquivalence..zTest
+- 済 (形 17): twoSampleProportionEquivalence sig-01、twoSampleProportionNis sig-01、twoSampleSurvivalEquality sig-01、twoSampleSurvivalEquivalence sig-01、twoSampleSurvivalNis sig-01、varRoc sig-01、varTest sig-02、vcalc sig-01、vcovCL sig-01、vcovHC sig-01、wilcoxTest sig-02・sig-01、wilcoxTOST sig-01、williamsTest sig-01、wpCorrelation sig-01、wpRmanova sig-01、zTest sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 2比率・2ハザード率の標本サイズ関数は、同等性・非劣性の仮説に整合する真の差とマージンを指定。varRoc は既存 roc、vcovCL/HC は既存 lm を参照。vcalc は2研究×2アウトカムのクラスタ・観測・相関を明示した配列入力。Wilcoxon は式形と対応2標本形を両方設定。
+- 次: descriptive/summary

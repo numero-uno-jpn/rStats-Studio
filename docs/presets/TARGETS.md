@@ -269,22 +269,22 @@
 | `tests/twoSampleMeanEquivalence.js` | sig-01 | 済 |
 | `tests/twoSampleMeanNis.js` | sig-01 | 済 |
 | `tests/twoSampleProportionEquality.js` | sig-01 | 済 |
-| `tests/twoSampleProportionEquivalence.js` | sig-01 |  |
-| `tests/twoSampleProportionNis.js` | sig-01 |  |
-| `tests/twoSampleSurvivalEquality.js` | sig-01 |  |
-| `tests/twoSampleSurvivalEquivalence.js` | sig-01 |  |
-| `tests/twoSampleSurvivalNis.js` | sig-01 |  |
-| `tests/varRoc.js` | sig-01 |  |
-| `tests/varTest.js` | sig-02 |  |
-| `tests/vcalc.js` | sig-01 |  |
-| `tests/vcovCL.js` | sig-01 |  |
-| `tests/vcovHC.js` | sig-01 |  |
-| `tests/wilcoxTest.js` | sig-02, sig-01 |  |
-| `tests/wilcoxTOST.js` | sig-01 |  |
-| `tests/williamsTest.js` | sig-01 |  |
-| `tests/wpCorrelation.js` | sig-01 |  |
-| `tests/wpRmanova.js` | sig-01 |  |
-| `tests/zTest.js` | sig-01 |  |
+| `tests/twoSampleProportionEquivalence.js` | sig-01 | 済 |
+| `tests/twoSampleProportionNis.js` | sig-01 | 済 |
+| `tests/twoSampleSurvivalEquality.js` | sig-01 | 済 |
+| `tests/twoSampleSurvivalEquivalence.js` | sig-01 | 済 |
+| `tests/twoSampleSurvivalNis.js` | sig-01 | 済 |
+| `tests/varRoc.js` | sig-01 | 済 |
+| `tests/varTest.js` | sig-02 | 済 |
+| `tests/vcalc.js` | sig-01 | 済 |
+| `tests/vcovCL.js` | sig-01 | 済 |
+| `tests/vcovHC.js` | sig-01 | 済 |
+| `tests/wilcoxTest.js` | sig-02, sig-01 | 済 |
+| `tests/wilcoxTOST.js` | sig-01 | 済 |
+| `tests/williamsTest.js` | sig-01 | 済 |
+| `tests/wpCorrelation.js` | sig-01 | 済 |
+| `tests/wpRmanova.js` | sig-01 | 済 |
+| `tests/zTest.js` | sig-01 | 済 |
 
 ## descriptive (61)
 
