@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 392 | 13 | 355 | loglmAnova | regression/loglmResiduals |
+| 392 | 14 | 354 | loglmResiduals | regression/multinom |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -583,3 +583,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 実装は1モデルでも飽和モデルとの比較を返すが、バインディングのメタデータは2つ以上を要求する。いずれにしても loglm の依存例を作れないため対象外。
 - 次: regression/loglmResiduals
+
+
+## 回 52 — regression (loglmResiduals..loglmResiduals)
+
+- コミット: docs: mark loglmResiduals preset unavailable
+- 済 (形 0): なし
+- なし (形 1): loglmResiduals sig-01 — 必須の loglm 当てはめ結果が必要だが、loglm は必須 data を例から列指定できず、依存モデルの例を作れないため。
+- 新しいデータ: なし
+- 迷ったこと: loglmAnova と同じ loglm 依存の制約。loglin の結果は loglmResiduals の要求する LoglmResult ではないため代用しない。
+- 次: regression/multinom
