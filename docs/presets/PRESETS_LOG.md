@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 376 | 8 | 376 | clmVcov | regression/countsToBinomial |
+| 377 | 8 | 375 | countsToBinomial | regression/cvGlmnet |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -403,3 +403,13 @@
 - 新しいデータ: なし
 - 迷ったこと: clmSummary / clmConfint と同じ dose-response の clm 依存例を使用。
 - 次: regression/countsToBinomial
+
+
+## 回 34 — regression (countsToBinomial..countsToBinomial)
+
+- コミット: feat: presets regression countsToBinomial
+- 済 (形 1): countsToBinomial sig-01
+- なし (形 0): なし
+- 新しいデータ: paired-comparison-counts (4 人の勝者×敗者の正方勝数表。6 ペア各10試合、合計60試合)
+- 迷ったこと: 既存 paired-comparisons は1試合1行のため、正方表を要求する countsToBinomial には流用せず、同じ4人の合成勝数表を別データにした。table と levels は同じ列順 a, b, c, d を指定し、行が勝者・列が敗者という関数の定義に合わせた。
+- 次: regression/cvGlmnet
