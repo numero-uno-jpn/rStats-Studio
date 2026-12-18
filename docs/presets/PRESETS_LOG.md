@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 402 | 16 | 342 | nlsVcov | regression/normal |
+| 402 | 16 | 342 | nlsVcov | regression/polr |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -712,4 +712,4 @@
 - なし (形 0): なし
 - 新しいデータ: なし
 - 迷ったこと: nls の self-start-logistic 例を依存モデルとして使用。共分散行列の抽出に追加入力はない。
-- 次: regression/normal
+- 次: regression/polr
