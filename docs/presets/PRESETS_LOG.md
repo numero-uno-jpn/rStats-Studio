@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 152 | 4 | 604 | mcnemarTest | tests/mcreg |
+| 168 | 4 | 588 | moodTest | tests/multiclassRoc |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -189,3 +189,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 線形モデルの診断 10 関数は手本の lm 例と同じ palmer-penguins のモデルを参照。logTOST は paired-measurements の正の対応測定値を対数比で比較。McNemar は matched-binary-tests の2つの二値応答を個票形に、paired-test-agreement を度数表形に使用。
 - 次: tests/mcreg
+
+
+## 回 15 — tests (mcreg..moodTest)
+
+- コミット: feat: presets tests mcreg..moodTest
+- 済 (形 16): mcreg sig-01、metabias sig-01、metabin sig-01、metacont sig-01、metacor sig-01、metacum sig-01、metainc sig-01、metainf sig-01、metamean sig-01、metaprop sig-01、metapropGlmm sig-01、metarate sig-01、metareg sig-01、modelMatrix sig-01、moodTest sig-01・sig-02
+- なし (形 0): なし
+- 新しいデータ: `meta-continuous-studies` (8 件の合成研究の 2 群平均・標準偏差と相関係数・標本サイズ。metacont、metamean、metacor に使用)
+- 迷ったこと: 二値・発生率のメタ分析は meta-binary を使用し、metacum / metainf / metabias は metabin の依存例を同じデータで参照。メタ回帰は meta-regression 組み込みデータを使うため metagen の例も同じデータに更新。mcreg は同一対象の2測定法を使い、Mood 検定は独立標本形と式形を両方設定。
+- 次: tests/multiclassRoc

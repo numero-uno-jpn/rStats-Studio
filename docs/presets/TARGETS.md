@@ -143,22 +143,22 @@
 | `tests/manyOneUTest.js` | sig-01 | 済 |
 | `tests/mcnemarSampleSize.js` | sig-01 | 済 |
 | `tests/mcnemarTest.js` | sig-01, sig-01/table | 済 |
-| `tests/mcreg.js` | sig-01 |  |
-| `tests/metabias.js` | sig-01 |  |
-| `tests/metabin.js` | sig-01 |  |
-| `tests/metacont.js` | sig-01 |  |
-| `tests/metacor.js` | sig-01 |  |
-| `tests/metacum.js` | sig-01 |  |
+| `tests/mcreg.js` | sig-01 | 済 |
+| `tests/metabias.js` | sig-01 | 済 |
+| `tests/metabin.js` | sig-01 | 済 |
+| `tests/metacont.js` | sig-01 | 済 |
+| `tests/metacor.js` | sig-01 | 済 |
+| `tests/metacum.js` | sig-01 | 済 |
 | `tests/metagen.js` | sig-01 | 済 |
-| `tests/metainc.js` | sig-01 |  |
-| `tests/metainf.js` | sig-01 |  |
-| `tests/metamean.js` | sig-01 |  |
-| `tests/metaprop.js` | sig-01 |  |
-| `tests/metapropGlmm.js` | sig-01 |  |
-| `tests/metarate.js` | sig-01 |  |
-| `tests/metareg.js` | sig-01 |  |
-| `tests/modelMatrix.js` | sig-01 |  |
-| `tests/moodTest.js` | sig-01, sig-02 |  |
+| `tests/metainc.js` | sig-01 | 済 |
+| `tests/metainf.js` | sig-01 | 済 |
+| `tests/metamean.js` | sig-01 | 済 |
+| `tests/metaprop.js` | sig-01 | 済 |
+| `tests/metapropGlmm.js` | sig-01 | 済 |
+| `tests/metarate.js` | sig-01 | 済 |
+| `tests/metareg.js` | sig-01 | 済 |
+| `tests/modelMatrix.js` | sig-01 | 済 |
+| `tests/moodTest.js` | sig-01, sig-02 | 済 |
 | `tests/multiclassRoc.js` | sig-01 |  |
 | `tests/naResid.js` | sig-01 |  |
 | `tests/netcomb.js` | sig-01 |  |
