@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 243 | 5 | 512 | rocTest | tests/scheffePostHoc |
+| 259 | 5 | 496 | survdiff | tests/tTest |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -259,3 +259,13 @@
 - 新しいデータ: なし
 - 迷ったこと: Quade 検定は matched-binary-tests を行列形とペアブロックの式形に使用。ranktest/regtest の2形は meta-analysis-variance-data の効果量・分散および rma 依存結果を使用。Mantel–Haenszel 系は meta-binary の 2×2 度数を用い、RMST は survival-cohort の追跡時間・イベント・治療群を使う。rocTest は2種類の予測スコアからの曲線を比較。
 - 次: tests/scheffePostHoc
+
+
+## 回 22 — tests (scheffePostHoc..survdiff)
+
+- コミット: feat: presets tests scheffePostHoc..survdiff
+- 済 (形 16): scheffePostHoc sig-01、scheffeTest sig-01、selectionDesign sig-01、seSpPPVNPV sig-01、sfTest sig-01、shapiroTest sig-01、shirleyWilliamsTest sig-01、smoothRoc sig-01、ssizeCT sig-01、ssizeEpi sig-01、ssizePaired2x2 sig-01、ssizeStratify sig-01、step sig-01、stepAIC sig-01、stuartMaxwellTest sig-01、survdiff sig-01
+- なし (形 0): なし
+- 新しいデータ: dose-response (4 用量群に各 8 件、合計 32 件の合成応答。Shirley–Williams 傾向検定に使用)
+- 迷ったこと: Scheffé の2関数は penguins の3種の体重を比較。Shirley–Williams は対照群と3段階の用量群を持つ専用合成データを作成。時間依存感度等は competing-risks-cohort、RMST・survdiff は survival-cohort を使用。step/stepAIC は共通 lm 例を参照。
+- 次: tests/tTest

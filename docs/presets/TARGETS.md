@@ -229,22 +229,22 @@
 | `tests/robustRma.js` | sig-01 | 済 |
 | `tests/roc.js` | sig-01, sig-02 | 済 |
 | `tests/rocTest.js` | sig-01, sig-02 | 済 |
-| `tests/scheffePostHoc.js` | sig-01 |  |
-| `tests/scheffeTest.js` | sig-01 |  |
-| `tests/selectionDesign.js` | sig-01 |  |
-| `tests/seSpPPVNPV.js` | sig-01 |  |
-| `tests/sfTest.js` | sig-01 |  |
-| `tests/shapiroTest.js` | sig-01 |  |
-| `tests/shirleyWilliamsTest.js` | sig-01 |  |
-| `tests/smoothRoc.js` | sig-01 |  |
-| `tests/ssizeCT.js` | sig-01 |  |
-| `tests/ssizeEpi.js` | sig-01 |  |
-| `tests/ssizePaired2x2.js` | sig-01 |  |
-| `tests/ssizeStratify.js` | sig-01 |  |
-| `tests/step.js` | sig-01 |  |
-| `tests/stepAIC.js` | sig-01 |  |
-| `tests/stuartMaxwellTest.js` | sig-01 |  |
-| `tests/survdiff.js` | sig-01 |  |
+| `tests/scheffePostHoc.js` | sig-01 | 済 |
+| `tests/scheffeTest.js` | sig-01 | 済 |
+| `tests/selectionDesign.js` | sig-01 | 済 |
+| `tests/seSpPPVNPV.js` | sig-01 | 済 |
+| `tests/sfTest.js` | sig-01 | 済 |
+| `tests/shapiroTest.js` | sig-01 | 済 |
+| `tests/shirleyWilliamsTest.js` | sig-01 | 済 |
+| `tests/smoothRoc.js` | sig-01 | 済 |
+| `tests/ssizeCT.js` | sig-01 | 済 |
+| `tests/ssizeEpi.js` | sig-01 | 済 |
+| `tests/ssizePaired2x2.js` | sig-01 | 済 |
+| `tests/ssizeStratify.js` | sig-01 | 済 |
+| `tests/step.js` | sig-01 | 済 |
+| `tests/stepAIC.js` | sig-01 | 済 |
+| `tests/stuartMaxwellTest.js` | sig-01 | 済 |
+| `tests/survdiff.js` | sig-01 | 済 |
 | `tests/survfit.js` | sig-02, sig-03 |  |
 | `tests/survfitCoxph.js` | sig-01, sig-02 |  |
 | `tests/survivalROC.js` | sig-01 |  |
