@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 405 | 17 | 338 | polrPredict | regression/polrSummary |
+| 406 | 17 | 337 | polrSummary | regression/polrVcov |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -753,3 +753,13 @@
 - 新しいデータ: なし
 - 迷ったこと: polr の student-performance 例を依存モデルとして使用し、学習データ上の順序カテゴリ確率を出力。
 - 次: regression/polrSummary
+
+
+## 回 69 — regression (polrSummary..polrSummary)
+
+- コミット: feat: preset regression polrSummary
+- 済 (形 1): polrSummary sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: polr の student-performance 例を依存モデルとして使用。要約関数に追加入力はない。
+- 次: regression/polrVcov
