@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 396 | 15 | 349 | multinomSummary | regression/multinomVcov |
+| 397 | 15 | 348 | multinomVcov | regression/nls |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -643,3 +643,13 @@
 - 新しいデータ: なし
 - 迷ったこと: multinom の iris 例を依存モデルとして使用。要約関数に追加の必須入力はない。
 - 次: regression/multinomVcov
+
+
+## 回 58 — regression (multinomVcov..multinomVcov)
+
+- コミット: feat: preset regression multinomVcov
+- 済 (形 1): multinomVcov sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: multinom の iris 例を依存モデルとして使用。係数共分散の抽出に追加入力は不要。
+- 次: regression/nls
