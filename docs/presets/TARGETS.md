@@ -402,7 +402,7 @@
 | `regression/nls.js` | sig-01 | 済 |
 | `regression/nlsAnova.js` | sig-01 | なし |
 | `regression/nlsConfint.js` | sig-01 | 済 |
-| `regression/nlsPredict.js` | sig-01 |  |
+| `regression/nlsPredict.js` | sig-01 | 済 |
 | `regression/nlsSummary.js` | sig-01 |  |
 | `regression/nlsVcov.js` | sig-01 |  |
 | `regression/polr.js` | sig-01 |  |
