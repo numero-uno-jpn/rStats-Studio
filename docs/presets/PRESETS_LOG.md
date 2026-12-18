@@ -377,3 +377,11 @@
 - 修復: 基準コミット 94c19b46034ad35389eacd60d12b54e342254735 の既存定義を復元し、今回追加した example だけを overload に戻した。naResid は元の定義のまま。
 - 進捗数: 375 済 / 8 なし / 377 残り (変更なし)
 - 次: regression/clmVcov
+
+
+## 修復回 2 — tests (netcomb..pairwiseWilcoxTest)
+
+- コミット: fix: restore tests binding metadata, retain examples (netcomb..pairwiseWilcoxTest)
+- 修復: 基準コミット 94c19b46034ad35389eacd60d12b54e342254735 の既存定義を復元し、追加した example だけを残した。
+- 進捗数: 375 済 / 8 なし / 377 残り (変更なし)
+- 次: regression/clmVcov
