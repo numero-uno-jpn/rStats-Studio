@@ -57,6 +57,7 @@ test('a continuous column has four charts with the normal distribution to compar
   await dialog(page).locator('.variable-inspector-columns').getByRole('button', { name: 'Age (years)' }).click();
   for (const name of ['histogram', 'qq', 'box', 'ecdf']) await expect(dialog(page).locator(`.variable-chart-${name} svg`).first()).toBeVisible();
   await expect(dialog(page)).toContainText('Line: the normal distribution with the mean and SD of the data.');
+  await shot(page, 'inspector-charts-normal');
   await dialog(page).locator('.variable-distribution-normal').uncheck();
   await expect(dialog(page)).not.toContainText('Line: the normal distribution with the mean and SD of the data.');
   await dialog(page).locator('.variable-distribution-bins').selectOption('fine');
@@ -68,6 +69,7 @@ test('a continuous column has four charts with the normal distribution to compar
   await expect(smallest.locator('.variable-inspector-cell')).toHaveCount(5);
   await expect(smallest.locator('.variable-inspector-more')).toHaveText('… 4 more');
   await expect(dialog(page).locator('.variable-chart-counts svg').first()).toBeVisible();
+  await shot(page, 'inspector-counts');
 });
 
 test('definitions are changed in the details and undone like any data change', async ({ page }) => {

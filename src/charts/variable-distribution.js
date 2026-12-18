@@ -4,6 +4,9 @@
 // from rStats.js dnorm / pnorm; these functions only lay them out (colours come from PlotChart's context).
 
 const accent = (context) => context.colors?.series?.[1] ?? 'currentColor';
+// The same colours as the mini histograms of the worksheet: numeric green, categorical blue.
+const numeric = (context) => context.colors?.numeric || 'currentColor';
+const categorical = (context) => context.colors?.categorical || 'currentColor';
 
 /** data: { bars: [{ x0, x1, count }], normal: [{ x, y }] | null (as counts), xLabel, yLabel } */
 export function histogramNormalSpec(Plot, context, data) {
@@ -12,7 +15,7 @@ export function histogramNormalSpec(Plot, context, data) {
     x: { label: data.xLabel, nice: true },
     y: { label: data.yLabel, nice: true },
     marks: [
-      Plot.rectY(data.bars, { x1: 'x0', x2: 'x1', y: 'count', fill: 'currentColor', fillOpacity: 0.55, insetLeft: 0.5, insetRight: 0.5, tip: true }),
+      Plot.rectY(data.bars, { x1: 'x0', x2: 'x1', y: 'count', fill: numeric(context), fillOpacity: 0.85, insetLeft: 0.5, insetRight: 0.5, tip: true }),
       ...(data.normal ? [Plot.line(data.normal, { x: 'x', y: 'y', stroke: accent(context), strokeWidth: 2 })] : []),
       Plot.ruleY([0]),
     ],
@@ -27,7 +30,7 @@ export function normalQqSpec(Plot, context, data) {
     y: { label: data.yLabel, nice: true },
     marks: [
       Plot.line(data.line, { x: 'x', y: 'y', stroke: accent(context), strokeWidth: 1.5 }),
-      Plot.dot(data.points, { x: 'x', y: 'y', fill: 'currentColor', r: 2.5, tip: true }),
+      Plot.dot(data.points, { x: 'x', y: 'y', fill: numeric(context), r: 2.5, tip: true }),
     ],
   };
 }
@@ -47,9 +50,9 @@ export function boxPointsSpec(Plot, context, data) {
     y: { domain: [-1.6, 1.6], axis: null },
     marks: [
       Plot.ruleY([0], { x1: box.lower, x2: box.upper, stroke: 'currentColor' }),
-      Plot.rect(band, { x1: 'x1', x2: 'x2', y1: -0.7, y2: 0.7, fill: 'currentColor', fillOpacity: 0.12, stroke: 'currentColor' }),
+      Plot.rect(band, { x1: 'x1', x2: 'x2', y1: -0.7, y2: 0.7, fill: numeric(context), fillOpacity: 0.15, stroke: numeric(context) }),
       Plot.ruleX([box.median], { y1: -0.7, y2: 0.7, stroke: 'currentColor', strokeWidth: 2 }),
-      Plot.dot(data.points, { x: 'value', y: (d) => d.offset * 0.6, r: 2, fill: 'currentColor', fillOpacity: 0.5, tip: true }),
+      Plot.dot(data.points, { x: 'value', y: (d) => d.offset * 0.6, r: 2, fill: numeric(context), fillOpacity: 0.7, tip: true }),
       Plot.dot(data.outliers.map((value) => ({ value })), { x: 'value', y: 0, r: 3.5, stroke: accent(context), strokeWidth: 1.5 }),
       ...meanSd.flatMap((item) => [
         Plot.ruleY([1.15], { x1: item.x1, x2: item.x2, stroke: accent(context), strokeWidth: 1.5 }),
@@ -67,7 +70,7 @@ export function ecdfNormalSpec(Plot, context, data) {
     y: { label: data.yLabel, domain: [0, 1] },
     marks: [
       ...(data.normal ? [Plot.line(data.normal, { x: 'x', y: 'y', stroke: accent(context), strokeWidth: 2 })] : []),
-      Plot.line(data.steps, { x: 'x', y: 'y', curve: 'step-after', stroke: 'currentColor', tip: true }),
+      Plot.line(data.steps, { x: 'x', y: 'y', curve: 'step-after', stroke: numeric(context), strokeWidth: 1.5, tip: true }),
     ],
   };
 }
@@ -79,7 +82,7 @@ export function categoryCountsSpec(Plot, context, data) {
     x: { label: data.xLabel, domain: data.rows.map((row) => String(row.level)), tickRotate: data.rows.length > 8 ? -35 : 0 },
     y: { label: data.yLabel, nice: true },
     marks: [
-      Plot.barY(data.rows, { x: (row) => String(row.level), y: 'count', fill: 'currentColor', fillOpacity: 0.7, tip: true }),
+      Plot.barY(data.rows, { x: (row) => String(row.level), y: 'count', fill: categorical(context), tip: true }),
       Plot.ruleY([0]),
     ],
   };

@@ -9,6 +9,9 @@ function read(style) {
     background: value('--theme-bg-primary'),
     axis: value('--theme-chart-axis'),
     muted: value('--theme-text-secondary'),
+    // The colours of a column's distribution (the mini histograms): numeric green, categorical blue.
+    numeric: value('--theme-chart-numeric'),
+    categorical: value('--theme-chart-categorical'),
     series: Array.from({ length: SERIES_COUNT }, (_, index) => value('--theme-chart-series-' + (index + 1))),
   };
 }
