@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 387 | 8 | 365 | glmNb | regression/glmNbAnova |
+| 387 | 9 | 364 | glmNbAnova | regression/glmnet |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -503,3 +503,13 @@
 - 新しいデータ: なし
 - 迷ったこと: student-performance の absences を計数応答に使用。649件で平均3.66、標本分散21.54 (分散/平均5.89) と過分散があり、age・studytime・failures を説明変数にした。
 - 次: regression/glmNbAnova
+
+
+## 回 44 — regression (glmNbAnova..glmNbAnova)
+
+- コミット: docs: mark glmNbAnova preset unavailable
+- 済 (形 0): なし
+- なし (形 1): glmNbAnova sig-01 — 2つ以上の異なる入れ子 glmNb モデルが必要だが、プリセットの models 指定は関数名だけで、同じ関数を複数指定しても最初の登録例を同じ設定で複製する。異なる式の2モデルを作れず、同一モデルの比較は無意味なため。
+- 新しいデータ: なし
+- 迷ったこと: プリセット生成コードで同じ関数名を複数指定した場合の挙動を確認し、異なるモデル構成を与えられないことを確かめた。
+- 次: regression/glmnet
