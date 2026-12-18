@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 385 | 8 | 367 | geeVcov | regression/getInitial |
+| 386 | 8 | 366 | getInitial | regression/glmNb |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -483,3 +483,13 @@
 - 新しいデータ: なし
 - 迷ったこと: geeVcov は options.type に "robust" または "naive" を受ける。例では既定と同じ robust sandwich 共分散を明示し、geeglm の longitudinal-mixed 例を参照。
 - 次: regression/getInitial
+
+
+## 回 42 — regression (getInitial..getInitial)
+
+- コミット: feat: preset regression getInitial
+- 済 (形 1): getInitial sig-01
+- なし (形 0): なし
+- 新しいデータ: self-start-logistic (30 個の異なる用量に対する上限漸近型の合成応答。SSlogis の初期値計算に使用)
+- 迷ったこと: 既存 dose-response はほぼ直線的でロジスティック形状を示さないため流用せず、SSlogis に合う漸近曲線の合成データを作成。自由式欄 formula に response ~ SSlogis(dose, Asym, xmid, scal) を指定。
+- 次: regression/glmNb
