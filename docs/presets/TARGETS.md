@@ -17,7 +17,7 @@
 | `tests/aov.js` | sig-02 | 済 |
 | `tests/aovEz.js` | sig-01 | 済 |
 | `tests/aovSummary.js` | sig-01, sig-02, sig-03 | なし |
-| `tests/auc.js` | sig-01 | なし |
+| `tests/auc.js` | sig-01 | 済 |
 | `tests/bartlettTest.js` | sig-02 | 済 |
 | `tests/baujat.js` | sig-01 | 済 |
 | `tests/binomCI.js` | sig-01 | 済 |
