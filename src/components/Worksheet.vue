@@ -56,6 +56,19 @@ const missingCellTitle = computed(() => ({
 }[props.locale] || 'Treated as missing in analyses'));
 const hasMissingDefinition = (variable) => Boolean(variable.missingCodes?.length || variable.missingRange);
 
+// Column width from what it shows: the header (name, and the mini distribution's box) and the longest of the
+// first values, about 7.5px per character at the worksheet's 14px (twice for full-width characters), with a
+// little padding; between 64 and 220px.
+const textWidth = (text) => [...String(text)].reduce((sum, char) => sum + (/[ᄀ-￯]/u.test(char) ? 14 : 7.5), 0);
+function columnWidth(variable) {
+  const header = textWidth(variable.name) + (distributionKind(variable) ? 44 : 0) + 20;
+  let content = 0;
+  for (const row of props.dataset.rows.slice(0, 200)) {
+    const value = row[variable.name];
+    if (value !== null && value !== undefined) content = Math.max(content, textWidth(value));
+  }
+  return Math.round(Math.max(64, Math.min(220, Math.max(header, content + 18))));
+}
 function configData() {
   const names = props.dataset.variables.map((v) => v.name);
   return {
@@ -70,8 +83,7 @@ function configData() {
         return {
           type: numeric ? 'numeric' : 'text',
           title: v.name,
-          // Columns with a header mini distribution get room for its 48px box.
-          width: Math.max(112, Math.min(220, v.name.length * 12 + 64)) + (distributionKind(v) ? 46 : 0),
+          width: columnWidth(v),
           ...(renderTemporal || hasMissingDefinition(v) ? {
             render: (cell, value) => {
               if (renderTemporal) renderTemporalCell(cell, value, temporalType, props.locale);
