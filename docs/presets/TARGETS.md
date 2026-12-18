@@ -395,7 +395,7 @@
 | `regression/modelTables.js` | sig-01 |  |
 | `regression/multinom.js` | sig-01 | 済 |
 | `regression/multinomAnova.js` | sig-01 | なし |
-| `regression/multinomConfint.js` | sig-01 |  |
+| `regression/multinomConfint.js` | sig-01 | 済 |
 | `regression/multinomPredict.js` | sig-01 |  |
 | `regression/multinomSummary.js` | sig-01 |  |
 | `regression/multinomVcov.js` | sig-01 |  |
