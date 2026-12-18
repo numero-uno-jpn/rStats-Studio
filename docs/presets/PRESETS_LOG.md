@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 379 | 8 | 373 | dummyCoef | regression/geeAnova |
+| 381 | 8 | 371 | geeAnova | regression/geePredict |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -433,3 +433,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 必須の lm 結果とデータフレームは、手本の tests/lm が使う palmer-penguins の同じ例を参照する。モデルのデータと関数に渡すデータを一致させた。
 - 次: regression/geeAnova
+
+
+## 回 37 — regression (geeAnova..geeglm、geeglm は依存例)
+
+- コミット: feat: preset regression geeAnova
+- 済 (形 2): geeAnova sig-01、geeglm sig-01 (geeAnova の依存)
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: geeAnova は options を省略した項別 Wald 検定の形にし、geeglm の例を先に追加した。longitudinal-mixed の subject_id と time を cluster / wave に指定し、outcome ~ time + treatment、AR(1) 作業相関を使用。モデル比較用の2つ目の当てはめを同じ例から重複選択しないよう、geeAnova は fit のみを受け、options は省略。
+- 次: regression/geePredict
