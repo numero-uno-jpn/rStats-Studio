@@ -185,14 +185,14 @@
 | `tests/ph2simon.js` | sig-01 | 済 |
 | `tests/ph2single.js` | sig-01 | 済 |
 | `tests/poissonTest.js` | sig-01 | 済 |
-| `tests/polychor.js` | sig-02, sig-04 |  |
-| `tests/polyserial.js` | sig-02 |  |
-| `tests/powerAnovaTest.js` | sig-01 |  |
-| `tests/powerCT.js` | sig-01 |  |
-| `tests/powerEpi.js` | sig-01 |  |
-| `tests/powerEpiInt.js` | sig-01 |  |
-| `tests/powerFree1wayTest.js` | sig-01 |  |
-| `tests/powerPaired2x2.js` | sig-01 |  |
+| `tests/polychor.js` | sig-02, sig-04 | 済 |
+| `tests/polyserial.js` | sig-02 | 済 |
+| `tests/powerAnovaTest.js` | sig-01 | 済 |
+| `tests/powerCT.js` | sig-01 | 済 |
+| `tests/powerEpi.js` | sig-01 | 済 |
+| `tests/powerEpiInt.js` | sig-01 | 済 |
+| `tests/powerFree1wayTest.js` | sig-01 | 済 |
+| `tests/powerPaired2x2.js` | sig-01 | 済 |
 | `tests/powerPropTest.js` | sig-01 |  |
 | `tests/powerRocTest.js` | sig-01, sig-02, sig-03 |  |
 | `tests/powerStratify.js` | sig-01 |  |

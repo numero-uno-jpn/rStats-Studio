@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 194 | 5 | 561 | poissonTest | tests/polychor |
+| 203 | 5 | 552 | powerPaired2x2 | tests/powerPropTest |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -219,3 +219,13 @@
 - 新しいデータ: なし
 - 迷ったこと: omegaSquared は既存 aov の penguins 例を参照。Page 検定は matched-binary-tests の反復二値応答を行列形・縦長形・式形に展開。partialR と omega は同じ rater-agreement 行列を使い、omega は 1 因子を指定。Poisson 検定は2群のイベント数と人時間を与えた。
 - 次: tests/polychor
+
+
+## 回 18 — tests (polychor..powerPaired2x2)
+
+- コミット: feat: presets tests polychor..powerPaired2x2
+- 済 (形 9): polychor sig-02・sig-04、polyserial sig-02、powerAnovaTest sig-01、powerCT sig-01、powerEpi sig-01、powerEpiInt sig-01、powerFree1wayTest sig-01、powerPaired2x2 sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: polychor は対応検査の2×2表と matched-binary-tests の二値順序変数を使用。polyserial は同じ評価者データの一方を数値スコア、他方を順序カテゴリとして使用。生存・検出力関数は要求された効果量・イベント割合・共変量情報を指定。
+- 次: tests/powerPropTest
