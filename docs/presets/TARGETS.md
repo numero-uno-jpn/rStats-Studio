@@ -39,11 +39,11 @@
 | `tests/cohenES.js` | sig-01, sig-02 | 済 |
 | `tests/cohensD.js` | sig-01 | 済 |
 | `tests/confint.js` | sig-01 | 済 |
-| `tests/confintRma.js` | sig-01 |  |
-| `tests/confintRmaMv.js` | sig-01 |  |
-| `tests/coords.js` | sig-01 |  |
-| `tests/corTest.js` | sig-02 |  |
-| `tests/covRoc.js` | sig-01 |  |
+| `tests/confintRma.js` | sig-01 | 済 |
+| `tests/confintRmaMv.js` | sig-01 | 済 |
+| `tests/coords.js` | sig-01 | 済 |
+| `tests/corTest.js` | sig-02 | 済 |
+| `tests/covRoc.js` | sig-01 | なし |
 | `tests/coxEquality.js` | sig-01 |  |
 | `tests/coxEquivalence.js` | sig-01 |  |
 | `tests/coxNis.js` | sig-01 |  |
@@ -70,7 +70,7 @@
 | `tests/epiSssupb.js` | sig-01 |  |
 | `tests/epiSssupc.js` | sig-01 |  |
 | `tests/epsilonSquared.js` | sig-01 |  |
-| `tests/escalc.js` | sig-01 |  |
+| `tests/escalc.js` | sig-01 | 済 |
 | `tests/esH.js` | sig-01 |  |
 | `tests/esW1.js` | sig-01 |  |
 | `tests/esW2.js` | sig-01 |  |
@@ -220,10 +220,10 @@
 | `tests/ranktest.js` | sig-01, sig-01/fit |  |
 | `tests/regtest.js` | sig-01, sig-01/fit |  |
 | `tests/rfree1way.js` | sig-01 |  |
-| `tests/rma.js` | sig-01, sig-01/escalc |  |
+| `tests/rma.js` | sig-01, sig-01/escalc | 済 |
 | `tests/rmaGlmm.js` | sig-01 |  |
 | `tests/rmaMh.js` | sig-01 |  |
-| `tests/rmaMv.js` | sig-01, sig-01/variances |  |
+| `tests/rmaMv.js` | sig-01, sig-01/variances | 済 |
 | `tests/rmaPeto.js` | sig-01 |  |
 | `tests/rmst2.js` | sig-01 |  |
 | `tests/robustRma.js` | sig-01 |  |

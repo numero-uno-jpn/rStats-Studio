@@ -12,6 +12,7 @@ export default {
     {
       id: 'sig-01',
       models: { object: ['rma'] },
+      example: { data: { dataset: 'meta-analysis-variance-data' }, models: { object: 'rma' } },
     }
   ],
 };
