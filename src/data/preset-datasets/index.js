@@ -13,8 +13,10 @@ import metaContinuousStudies from './meta-continuous-studies.js';
 import treatmentRankings from './treatment-rankings.js';
 import doseResponse from './dose-response.js';
 import longObservations from './long-observations.js';
+import betaProportions from './beta-proportions.js';
+import pairedComparisons from './paired-comparisons.js';
 
-export const presetDatasets = Object.fromEntries([pairedTestAgreement, pairedMeasurements, independentProportionTable, matchedBinaryTests, metaAnalysisVarianceData, competingRisksCohort, raterAgreement, metaContinuousStudies, treatmentRankings, doseResponse, longObservations].map((item) => [item.id, item]));
+export const presetDatasets = Object.fromEntries([pairedTestAgreement, pairedMeasurements, independentProportionTable, matchedBinaryTests, metaAnalysisVarianceData, competingRisksCohort, raterAgreement, metaContinuousStudies, treatmentRankings, doseResponse, longObservations, betaProportions, pairedComparisons].map((item) => [item.id, item]));
 
 /** A preset dataset as Studio data (new IDs; a numeric column without a role gets the default role). */
 export function presetDatasetToData(definition, locale = 'en') {

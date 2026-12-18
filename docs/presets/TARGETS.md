@@ -356,21 +356,21 @@
 
 | ファイル | 形 | 状態 |
 |---|---|---|
-| `regression/alias.js` | sig-01 |  |
-| `regression/betareg.js` | sig-01 |  |
-| `regression/betaregConfint.js` | sig-01 |  |
-| `regression/betaregPredict.js` | sig-01 |  |
-| `regression/betaregResiduals.js` | sig-01 |  |
-| `regression/betaregSummary.js` | sig-01 |  |
-| `regression/btAbilities.js` | sig-01 |  |
-| `regression/btm.js` | sig-01 |  |
-| `regression/clm.js` | sig-01 |  |
-| `regression/clmAnova.js` | sig-01 |  |
-| `regression/clmConfint.js` | sig-01 |  |
-| `regression/clmNominalTest.js` | sig-01 |  |
-| `regression/clmPredict.js` | sig-01 |  |
-| `regression/clmScaleTest.js` | sig-01 |  |
-| `regression/clmSummary.js` | sig-01 |  |
+| `regression/alias.js` | sig-01 | 済 |
+| `regression/betareg.js` | sig-01 | 済 |
+| `regression/betaregConfint.js` | sig-01 | 済 |
+| `regression/betaregPredict.js` | sig-01 | 済 |
+| `regression/betaregResiduals.js` | sig-01 | 済 |
+| `regression/betaregSummary.js` | sig-01 | 済 |
+| `regression/btAbilities.js` | sig-01 | 済 |
+| `regression/btm.js` | sig-01 | 済 |
+| `regression/clm.js` | sig-01 | 済 |
+| `regression/clmAnova.js` | sig-01 | 済 |
+| `regression/clmConfint.js` | sig-01 | 済 |
+| `regression/clmNominalTest.js` | sig-01 | 済 |
+| `regression/clmPredict.js` | sig-01 | 済 |
+| `regression/clmScaleTest.js` | sig-01 | 済 |
+| `regression/clmSummary.js` | sig-01 | 済 |
 | `regression/clmVcov.js` | sig-01 |  |
 | `regression/countsToBinomial.js` | sig-01 |  |
 | `regression/cvGlmnet.js` | sig-01 |  |

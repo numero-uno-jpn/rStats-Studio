@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 360 | 8 | 392 | xtabs | regression/alias |
+| 375 | 8 | 377 | clmSummary | regression/clmVcov |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -359,3 +359,13 @@
 - 新しいデータ: なし
 - 迷ったこと: toRows は penguins データフレーム全体、unique は種のカテゴリ、weightedMean は体重を翼長で重み付け、xtabs は種×性別の2次元度数表を使用。
 - 次: regression/alias
+
+
+## 回 32 — regression (alias..clmSummary)
+
+- コミット: feat: presets regression alias..clmSummary
+- 済 (形 15): alias sig-01、betareg sig-01、betaregConfint sig-01、betaregPredict sig-01、betaregResiduals sig-01、betaregSummary sig-01、btAbilities sig-01、btm sig-01、clm sig-01、clmAnova sig-01、clmConfint sig-01、clmNominalTest sig-01、clmPredict sig-01、clmScaleTest sig-01、clmSummary sig-01
+- なし (形 0): なし
+- 新しいデータ: beta-proportions (24 件の 0–1 内の合成比率。betareg に使用); paired-comparisons (4 プレイヤーの16対戦の合成勝敗。btm と btAbilities に使用)
+- 迷ったこと: betareg は応答が厳密に (0,1) 内の合成比率を使用。clm は dose-response の順序付き dose を応答にする。clmAnova は1モデル表の Type II 指定を rest オプションで渡す。Bradley–Terry は player1/player2 と各勝数の対戦データを使う。
+- 次: regression/clmVcov
