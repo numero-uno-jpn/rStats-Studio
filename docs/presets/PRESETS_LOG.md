@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 388 | 9 | 363 | glmnet | regression/glmnetCoef |
+| 389 | 10 | 361 | glmnetCoef | regression/glmnetPredict |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -523,3 +523,13 @@
 - 新しいデータ: なし
 - 迷ったこと: iris の欠測のない4測定列から、petal.length を応答、残る3測定列を説明変数にした Gaussian glmnet の基本例。
 - 次: regression/glmnetCoef
+
+
+## 回 46 — regression (glmnetCoef..glmnetCoef)
+
+- コミット: feat: preset regression glmnetCoef scalar
+- 済 (形 1): glmnetCoef sig-01
+- なし (形 1): glmnetCoef sig-02 — 多項モデルの係数抽出には GlmnetMultinomialResult が必要だが、Studio の glmnet バインディングは数値応答の sig-01 だけを公開し、多項モデルの依存例を作れない。
+- 新しいデータ: なし
+- 迷ったこと: sig-01 は iris を使う glmnet の数値応答モデルを参照。sig-02 に同じスカラー結果を渡すと型・意味が異なるため例を作らない。
+- 次: regression/glmnetPredict
