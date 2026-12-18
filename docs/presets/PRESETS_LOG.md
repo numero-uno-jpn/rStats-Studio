@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 219 | 5 | 536 | pWeightedChisq | tests/pwr2p2nTest |
+| 228 | 5 | 527 | pwrT2nTest | tests/qgrubbs |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -239,3 +239,13 @@
 - 新しいデータ: なし
 - 迷ったこと: powerRocTest の2曲線形が異なる ROC 結果を選べるよう、roc の式形の例を radius1 から texture1 に変更し、同じ乳がんデータから異なる2曲線を作る。predict の行列形・データフレーム形を満たすため、lm の例を数値説明変数2列に変更 (flipper_length_mm と bill_length_mm)。predictRma は meta-regression の metareg 結果、predictRmaMv と profileRmaMv は rmaMv の例を参照。
 - 次: tests/pwr2p2nTest
+
+
+## 回 20 — tests (pwr2p2nTest..pwrT2nTest)
+
+- コミット: feat: presets tests pwr2p2nTest..pwrT2nTest
+- 済 (形 9): pwr2p2nTest sig-01、pwr2pTest sig-01、pwrAnovaTest sig-01、pwrChisqTest sig-01、pwrF2Test sig-01、pwrNormTest sig-01、pwrPTest sig-01、pwrRTest sig-01、pwrT2nTest sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: いずれも数値パラメータのみの検出力関数。解く量 (power) を空け、効果量・標本サイズ・有意水準などを指定。
+- 次: tests/qgrubbs

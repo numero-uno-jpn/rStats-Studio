@@ -205,15 +205,15 @@
 | `tests/propTest.js` | sig-01, sig-01/table | 済 |
 | `tests/propTrendTest.js` | sig-01 | 済 |
 | `tests/pWeightedChisq.js` | sig-01 | 済 |
-| `tests/pwr2p2nTest.js` | sig-01 |  |
-| `tests/pwr2pTest.js` | sig-01 |  |
-| `tests/pwrAnovaTest.js` | sig-01 |  |
-| `tests/pwrChisqTest.js` | sig-01 |  |
-| `tests/pwrF2Test.js` | sig-01 |  |
-| `tests/pwrNormTest.js` | sig-01 |  |
-| `tests/pwrPTest.js` | sig-01 |  |
-| `tests/pwrRTest.js` | sig-01 |  |
-| `tests/pwrT2nTest.js` | sig-01 |  |
+| `tests/pwr2p2nTest.js` | sig-01 | 済 |
+| `tests/pwr2pTest.js` | sig-01 | 済 |
+| `tests/pwrAnovaTest.js` | sig-01 | 済 |
+| `tests/pwrChisqTest.js` | sig-01 | 済 |
+| `tests/pwrF2Test.js` | sig-01 | 済 |
+| `tests/pwrNormTest.js` | sig-01 | 済 |
+| `tests/pwrPTest.js` | sig-01 | 済 |
+| `tests/pwrRTest.js` | sig-01 | 済 |
+| `tests/pwrT2nTest.js` | sig-01 | 済 |
 | `tests/pwrTTest.js` | sig-01 | 手本 |
 | `tests/qgrubbs.js` | sig-01 |  |
 | `tests/quadeTest.js` | sig-01, sig-02 |  |
