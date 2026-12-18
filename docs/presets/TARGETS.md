@@ -9,16 +9,16 @@
 
 | ファイル | 形 | 状態 |
 |---|---|---|
-| `tests/add1.js` | sig-01 |  |
-| `tests/adTest.js` | sig-01 |  |
-| `tests/anova.js` | sig-01 |  |
-| `tests/Anova.upper.js` | sig-01 |  |
-| `tests/ansariTest.js` | sig-02, sig-01 |  |
-| `tests/aov.js` | sig-02 |  |
-| `tests/aovEz.js` | sig-01 |  |
-| `tests/aovSummary.js` | sig-01, sig-02, sig-03 |  |
-| `tests/auc.js` | sig-01 |  |
-| `tests/bartlettTest.js` | sig-02 |  |
+| `tests/add1.js` | sig-01 | 済 |
+| `tests/adTest.js` | sig-01 | 済 |
+| `tests/anova.js` | sig-01 | 済 |
+| `tests/Anova.upper.js` | sig-01 | 済 |
+| `tests/ansariTest.js` | sig-02, sig-01 | なし |
+| `tests/aov.js` | sig-02 | 済 |
+| `tests/aovEz.js` | sig-01 | 済 |
+| `tests/aovSummary.js` | sig-01, sig-02, sig-03 | なし |
+| `tests/auc.js` | sig-01 | なし |
+| `tests/bartlettTest.js` | sig-02 | 済 |
 | `tests/baujat.js` | sig-01 |  |
 | `tests/binomCI.js` | sig-01 |  |
 | `tests/binomDiffCI.js` | sig-01 |  |

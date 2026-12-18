@@ -20,6 +20,7 @@ export default {
           predictors: { role: 'predictor', multiple: true, label: { en: 'Predictors', ja: '説明変数' } },
         },
       },
+      example: { data: { sample: 'palmer-penguins' }, slots: { response: 'body_mass_g', predictors: ['species'] } },
     }
   ],
 };

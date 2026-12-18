@@ -12,6 +12,7 @@ export default {
     {
       id: 'sig-01',
       columns: { 'options.id': 'name', 'options.dv': 'name', 'options.between': 'names', 'options.within': 'names', 'options.observed': 'names' },
+      example: { data: { sample: 'longitudinal-mixed' }, columns: { 'options.id': 'subject_id', 'options.dv': 'outcome', 'options.between': ['treatment'], 'options.within': ['time'] } },
     }
   ],
 };
