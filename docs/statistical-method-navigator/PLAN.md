@@ -135,3 +135,42 @@ This is an initial taxonomy, not a claim that every candidate is already exposed
 1. Finish extracting and cross-checking the complete public method inventory from the source README and guide chapters.
 2. Inspect the Studio's actual file structure and current app implementation to decide the smallest maintainable integration point.
 3. Draft the first version of the method metadata and question/branch schema before writing the UI.
+
+
+## Revised architecture — data-aware, evidence-backed navigator
+
+The navigator starts only after a dataset has been loaded and profiled. The profile is an input to question construction, not a substitute for scientific context. See [RESEARCH-LANDSCAPE.md](RESEARCH-LANDSCAPE.md) for the initial comparator/literature survey and anti-HARKing safeguards.
+
+### Non-negotiable design constraints
+
+1. **Profile first, ask purpose second.** At entry, compute a data dictionary and descriptive profile for every column: inferred measurement role (with confidence and user override), valid/missing n, unique levels, orderedness where known, distribution summaries, and potential identifier/time/event structure. The profile must be visible and correctable.
+2. **Separate observation from interpretation.** Numeric storage does not imply a continuous measurement; integer codes do not imply ordinal scores; repeated IDs do not prove a repeated-measures design. Ask the user to confirm ambiguous semantic roles.
+3. **Ask only questions that profile + design cannot answer.** Examples include primary outcome, target estimand, intervention/exposure role, randomization, unit of assignment, pairing, repeated-measure semantics, censoring, confounders, and analysis-plan timing.
+4. **No significance-seeking.** Never rank methods, variables, subgroups, cut-points, transformations, or models by observed p-value, effect direction, or effect magnitude. Do not offer “find significant results” workflows.
+5. **Protect confirmatory status.** Record whether hypotheses/outcomes/contrasts/exclusions/transformations were specified before outcome inspection. Clearly label post hoc analyses as exploratory unless independent prior specification is documented. Preserve a decision log.
+6. **Do not use pretest gatekeeping.** No Shapiro-Wilk → Student/Welch decision tree and no Levene/Bartlett → Student/Welch gate. For a two-independent-group mean difference, Welch is the default candidate when the estimand/design support it. Distribution diagnostics inform robustness and interpretation, not a binary p-value switch.
+7. **Explain estimands.** Do not describe rank tests as interchangeable median tests. Explain what quantity / hypothesis each candidate addresses, and when alternatives answer a different question.
+8. **Permit abstention.** The engine may return insufficient design information, unsupported implementation, or need for expert review. It must not force a recommendation.
+9. **Reproducibility.** Every recommendation must be reconstructible from versioned method knowledge, dataset profile, user-confirmed answers, and rule-engine version.
+
+### Knowledge model before UI
+
+Build three separate structured datasets:
+- `dataset-profile`: computed facts, inference confidence, provenance, and user overrides.
+- `study-context`: user-confirmed scientific purpose, estimand, design, preregistration/analysis-plan status, and causal/predictive intent.
+- `method-knowledge`: evidence-backed method entries with eligibility constraints, estimand, assumptions, diagnostics, effect measures, alternatives, implementation API/version, and citations.
+
+The engine is a constraint-and-evidence system rather than a fixed flowchart:
+- hard constraints remove incompatible candidates;
+- targeted questions resolve missing facts that materially affect eligibility;
+- soft evidence orders defensible candidates without using observed significance;
+- every inclusion/exclusion has a human-readable reason and source;
+- the same answer/profile/version tuple must reproduce the same result.
+
+### Revised immediate sequence
+
+1. Finish source survey and inspect the Statistical Decision Tree project, Smart Data Analysis V2, stat4med, Statsplorer/VisTa, and ChooseMyStat directly.
+2. Complete a claim-to-source matrix and method knowledge schema before authoring recommendations.
+3. Audit rStats.js exports and version compatibility, and only then populate a first verified method subset.
+4. Create representative synthetic dataset profiles and test the decision engine against prespecified scenarios before building the UI.
+5. Implement data profiling and user correction controls; then the adaptive navigator; then the result/handoff.
