@@ -1369,13 +1369,14 @@
       "whenToUse": [
         "Use for prognostic markers with time-to-event outcomes and right censoring.",
         "Specify the evaluation time and whether competing events are present.",
-        "For cumulative/dynamic timeROC, cases have experienced the event of interest by time t and controls remain event-free beyond t; with competing risks, choose the control definition explicitly."
+        "For cumulative/dynamic timeROC, cases have the event of interest strictly before t and controls remain event-free strictly beyond t; with competing risks, choose the control definition explicitly."
       ],
       "assumptions": [
         "Follow-up time, event indicator and marker values must be correctly coded.",
         "The method's censoring weights and case/control definitions must match the scientific estimand.",
         "With competing risks, definitions of controls and predictive values depend on the competing-event framework.",
-        "Censoring weights may be marginal Kaplan–Meier, Cox or Aalen; iid standard errors are available only with marginal weights. Comparing two timeROC curves requires the same subjects and evaluation times."
+        "Censoring weights may be marginal Kaplan–Meier, Cox or Aalen; iid standard errors are available only with marginal weights. Comparing two timeROC curves requires the same subjects and evaluation times.",
+        "The seSpPPVNPV rule is marker > cutpoint; the marker direction and event coding must match the intended clinical decision rule. Event-time ties at the evaluation time need careful handling."
       ],
       "interpretation": [
         "A time-dependent AUC summarizes discrimination at a specified time horizon.",
