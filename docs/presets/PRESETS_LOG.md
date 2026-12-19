@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 440 | 21 | 299 | worstErrors | mixed/clmm |
+| 441 | 21 | 298 | clmm | mixed/clmmAnova |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1043,3 +1043,13 @@
 - 新しいデータ: なし
 - 迷ったこと: qvcalc の paired-comparisons 例を依存結果として使用し、同じ Bradley–Terry 準分散結果から最大相対誤差を計算。
 - 次: mixed/clmm
+
+
+## 回 98 — mixed (clmm..clmm)
+
+- コミット: feat: preset mixed clmm
+- 済 (形 1): clmm sig-01
+- なし (形 0): なし
+- 新しいデータ: ordinal-longitudinal (longitudinal-mixed の反復構造を保ち、連続応答を5段階にカテゴリ化。120 subject、539行、各水準ほぼ均等)
+- 迷ったこと: subject_id をランダム切片群、time と treatment を固定効果に使用。rating は順序応答で、options.levels に [1,2,3,4,5] を明示。
+- 次: mixed/clmmAnova
