@@ -295,3 +295,12 @@
 - Added exactness thresholds and work-limit caveats to the KS distribution test. Confirmed Grubbs type 10 selects the most distant value from the mean, chooses the high value on a tie, and requires at least two finite observations.
 - Reviewed the variance/scale family: the F and Bartlett tests rely on normality; Levene defaults to median-centred deviations; Fligner–Killeen is median-centred and rank-based; Ansari–Bradley and Mood are two-sample scale tests. Added Bartlett's direct contract source and corrected the inventory's earlier erroneous 'Mood median test' candidate.
 - Next: review effect-size and association measures, then continue into regression/model families and diagnostic tools.
+
+
+## 2026-12-20 — Step 33: review of association and effect-size concepts
+
+- Reviewed Pearson/Spearman/Kendall correlation, partial correlation, polychoric/polyserial correlation, Goodman–Kruskal gamma, Cohen's d/Hedges' g, ANOVA effect sizes, categorical effect sizes and binary risk/odds measures against their public contracts.
+- Clarified that corTest tests a zero population correlation; partialR returns only a coefficient from a complete finite matrix; and Goodman–Kruskal gamma supplies an asymptotic standard error/Wald interval but no test of gamma = 0.
+- Added the latent-normal/threshold model and category-coding evidence for polychoric/polyserial methods. Clarified that esW1/esW2 validate individual probability entries but do not validate that the supplied probabilities sum to one.
+- Corrected the scope of `effect.odds-risk-rate`: its exports calculate binary risk differences, risk ratios and odds ratios, not rate ratios. Documented the exact 2×2 orientation and the distinct default interval methods (Wilson, Agresti–Caffo, Katz log and mid-p); rate ratios remain under the Poisson-rate concept.
+- Next: review diagnostic-accuracy and agreement concepts, then proceed through regression/model families. Structural validation will be repeated after this batch.
