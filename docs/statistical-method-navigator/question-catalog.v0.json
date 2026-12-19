@@ -670,6 +670,213 @@
         "en": "For symmetric equivalence use a positive margin. For asymmetric or ratio equivalence provide both lower and upper bounds. For a two-proportion risk difference the margin must be between 0 and 1. If no defensible margin is available, do not run an equivalence test.",
         "ja": "対称同等性では正のマージンを指定します。非対称または比率の同等性では下限と上限の両方を指定します。2群比率差のマージンは0と1の間です。妥当な根拠のあるマージンがなければ同等性検定を実行しないでください。"
       }
+    },
+    {
+      "id": "analysis-purpose",
+      "prompt": {
+        "en": "What do you want to establish from this dataset?",
+        "ja": "このデータから、何を明らかにしたいですか？"
+      },
+      "help": {
+        "en": "Options are filtered using the observed columns and measurement types. This selects the research goal, not a statistical test.",
+        "ja": "観測された列と測定尺度に基づいて選択肢を絞ります。ここで選ぶのは研究目的であり、統計検定そのものではありません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.analysisPurpose",
+      "optionsSource": "profile.analysisPurposeCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 200
+    },
+    {
+      "id": "research-question",
+      "prompt": {
+        "en": "Describe the scientific question in one or two sentences.",
+        "ja": "科学的に知りたいことを1～2文で記述してください。"
+      },
+      "help": {
+        "en": "State the target population, outcome, and the comparison or relationship of interest if known. Avoid naming a test unless it was prespecified.",
+        "ja": "分かる範囲で対象集団、アウトカム、比較・関連の対象を記述してください。事前に決めていない限り、検定名を指定する必要はありません。"
+      },
+      "answerType": "text",
+      "studyContextPath": "studyContext.researchQuestion",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 195
+    },
+    {
+      "id": "primary-outcome-column",
+      "prompt": {
+        "en": "Which column is the primary outcome for this question?",
+        "ja": "この研究課題の主要アウトカムはどの列ですか？"
+      },
+      "help": {
+        "en": "Candidates are based on observed measurement types and data quality. Column names are only hints; confirm the scientific role.",
+        "ja": "観測された測定尺度とデータ品質から候補を提示します。列名は手掛かりにすぎないため、科学的な役割を確認してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.primaryOutcome.columnId",
+      "optionsSource": "profile.outcomeCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 190
+    },
+    {
+      "id": "grouping-variable",
+      "prompt": {
+        "en": "Which column defines the groups or conditions to compare?",
+        "ja": "比較する群・条件を定義する列はどれですか？"
+      },
+      "help": {
+        "en": "Only categorical or ordered candidates are shown. If there is no grouping variable, leave this unanswered; one-sample and association questions may not need one.",
+        "ja": "カテゴリー型・順序型の候補だけを表示します。群を定義する列がない場合は回答せず、1標本や関連の分析に進めます。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.design.groupColumnId",
+      "optionsSource": "profile.groupingCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 180
+    },
+    {
+      "id": "estimand-kind",
+      "prompt": {
+        "en": "What quantity matters scientifically?",
+        "ja": "科学的に重要なのは、どの量の差・関係ですか？"
+      },
+      "help": {
+        "en": "The choices depend on the outcome's measurement type. For example, a mean difference, a rank/location shift, and a proportion difference are different estimands and can lead to different methods.",
+        "ja": "アウトカムの測定尺度に応じて選択肢を提示します。平均差、順位・位置のシフト、割合の差は異なる推定対象であり、選ぶ手法も異なります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.estimand.kind",
+      "optionsSource": "profile.estimandCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 175
+    },
+    {
+      "id": "study-design-dependence",
+      "prompt": {
+        "en": "How are the observations related across groups or conditions?",
+        "ja": "群・条件間の観測値は、どのような関係にありますか？"
+      },
+      "help": {
+        "en": "The data profile may suggest repeated units, but it cannot prove independence or pairing. Choose the design from how observations were collected.",
+        "ja": "データプロファイルから反復単位を推測できる場合がありますが、独立性や対応関係を証明するものではありません。実際の収集計画に基づいて選んでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.design.dependence",
+      "options": [
+        {
+          "value": "independent-units",
+          "label": {
+            "en": "Independent units",
+            "ja": "独立した対象"
+          }
+        },
+        {
+          "value": "paired",
+          "label": {
+            "en": "Paired observations",
+            "ja": "対応のある観測"
+          }
+        },
+        {
+          "value": "repeated-within-unit",
+          "label": {
+            "en": "Repeated measurements within the same unit",
+            "ja": "同一対象内の反復測定"
+          }
+        },
+        {
+          "value": "clustered",
+          "label": {
+            "en": "Clustered observations",
+            "ja": "クラスター化された観測"
+          }
+        },
+        {
+          "value": "nested",
+          "label": {
+            "en": "Nested or hierarchical observations",
+            "ja": "入れ子・階層構造"
+          }
+        },
+        {
+          "value": "time-series",
+          "label": {
+            "en": "Time series",
+            "ja": "時系列"
+          }
+        },
+        {
+          "value": "multiple",
+          "label": {
+            "en": "Multiple or mixed dependence structures",
+            "ja": "複数・混合の依存構造"
+          }
+        },
+        {
+          "value": "unknown",
+          "label": {
+            "en": "Not yet known",
+            "ja": "まだ分からない"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 170
+    },
+    {
+      "id": "paired-unit-confirmation",
+      "prompt": {
+        "en": "Are the paired observations genuinely linked to the same unit?",
+        "ja": "対応する観測値は、実際に同一対象に紐付いていますか？"
+      },
+      "help": {
+        "en": "Confirm using a participant, specimen, matched-set, or other unit identifier. Row order alone is not sufficient.",
+        "ja": "参加者、検体、マッチドセットなどの識別子で確認してください。行順だけでは不十分です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.design.pairingConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, the same units are linked",
+            "ja": "はい、同一対象で対応付けられている"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No or not verified",
+            "ja": "いいえ、または確認できていない"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 165
+    },
+    {
+      "id": "paired-unit-id-column",
+      "prompt": {
+        "en": "Which column identifies the paired or repeated unit?",
+        "ja": "対応・反復の単位を識別する列はどれですか？"
+      },
+      "help": {
+        "en": "Select a verified unit ID if the dataset is in long format. In wide format, each row may already represent one unit; do not invent an ID column.",
+        "ja": "縦長形式の場合は、確認済みの対象IDを選択してください。横長形式では1行が1対象を表す場合があるため、存在しないID列を作らないでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.design.unitIdColumnId",
+      "optionsSource": "profile.unitIdCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 160
     }
   ]
 }
