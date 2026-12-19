@@ -67,7 +67,8 @@
             "other",
             "unsure",
             "distributional-difference",
-            "rank-based-comparison"
+            "rank-based-comparison",
+            "signed-rank-location-shift"
           ]
         },
         "description": {
@@ -78,6 +79,9 @@
         },
         "timeHorizon": {
           "type": "string"
+        },
+        "referenceValue": {
+          "type": "number"
         }
       },
       "required": [
@@ -119,6 +123,18 @@
         "categoryCount": {
           "type": "integer",
           "minimum": 1
+        },
+        "knownPopulationSD": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "expectedSuccessesAtReference": {
+          "type": "number",
+          "minimum": 0
+        },
+        "expectedFailuresAtReference": {
+          "type": "number",
+          "minimum": 0
         }
       }
     },
@@ -277,6 +293,21 @@
         },
         "additiveBlockEffectsConfirmed": {
           "type": "boolean"
+        },
+        "comparisonStructure": {
+          "enum": [
+            "one-sample-vs-reference",
+            "two-independent-groups",
+            "paired-two-conditions",
+            "multiple-independent-groups",
+            "complete-block",
+            "other",
+            "unsure"
+          ]
+        },
+        "sampleSize": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
