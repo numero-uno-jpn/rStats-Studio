@@ -65,3 +65,5 @@
 - Retained `power.trial` as a concise overview and added focused records for mean precision, proportion precision, survival/event-rate planning, paired-binary planning and phase-II/group-sequential designs.
 - The new records distinguish the output units (participants, arm size, pairs, events, precision) and the assumptions that differ across designs.
 - Updated English explanations, structured metadata, export mappings and the inventory. All records remain draft pending method-by-method option review.
+
+- Post-change structural/cross-reference check: **150 concepts**, **150 English entries**, **923 export records**, **148 unique method concept IDs**; no duplicate IDs, missing translations, broken related references, unknown exports, missing inventory rows or unmapped method exports. All records remain draft.
