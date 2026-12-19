@@ -196,8 +196,13 @@ export function getOutcomeMeasurementOptions(profile, studyContext = {}) {
   if (column.storageType === "number") {
     types.add("continuous");
     if (typeof min === "number" && min > 0) types.add("positive-continuous");
-    if (Number.isInteger(min) && Number.isInteger(max) && min >= 0) types.add("count");
-    if ((column.nUnique || 0) <= 10) types.add("ordinal");
+    const levels = column.observedLevels || [];
+    const smallIntegerCodes = levels.length === column.nUnique && levels.length > 0 && levels.every(Number.isInteger) && levels.length <= 10;
+    if (smallIntegerCodes) {
+      types.add("nominal");
+      types.add("ordinal");
+    }
+    if (inferred === "count") types.add("count");
     if (column.nUnique === 2) types.add("binary");
   } else if (column.storageType === "string") {
     types.add("nominal");
