@@ -159,6 +159,26 @@ test("does not use repeated rows as independent sample size without a verified u
   assert.equal(withId.design.sampleSize, 4);
 });
 
+
+test("does not offer continuous scale for a two-level numeric outcome", () => {
+  const binaryProfile = { ...profile, columns: [{
+    id: "column:event", name: "event", storageType: "number", inferredMeasurement: "binary",
+    nValid: 8, nMissing: 0, nUnique: 2, observedLevels: [0,1],
+    numericSummary: { min: 0, max: 1 }, possibleIdentifierSignals: [], distributionSignals: []
+  }] };
+  const options = getOutcomeMeasurementOptions(binaryProfile, { primaryOutcome: { columnId: "column:event" } });
+  assert.equal(options.some(x => x.value === "continuous"), false);
+  assert.equal(options.some(x => x.value === "binary"), true);
+});
+
+test("a hard global abstention suppresses every method candidate", () => {
+  const methods = [{ id: "m1", implementation: { status: "implemented" } }];
+  const rules = [{ id: "global-gate", action: "abstain", hardConstraint: true, priority: 100, when: { path: "studyContext.scaleConfirmed", op: "eq", value: false } }];
+  const result = buildRecommendations(methods, rules, { scaleConfirmed: false });
+  assert.equal(result.recommendations.length, 0);
+  assert.equal(result.abstentions.length, 1);
+});
+
 test("abstention rules suppress otherwise preferred methods and keep methods non-runnable until integrated", () => {
   const methods = [{ id: "m1", implementation: { status: "needs-integration" } }];
   const rules = [
