@@ -1149,6 +1149,15 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
+            "op": "in",
+            "value": [
+              "quade",
+              "either",
+              "unsure"
+            ]
           }
         ]
       },
@@ -1167,7 +1176,7 @@
         "quade-additivity-unknown-do-not-assume"
       ],
       "status": "source-checked",
-      "notes": "If the user answers no, exclude Quade and retain eligible methods such as Friedman. Never infer additivity from observed block ranges or choose by p-value."
+      "notes": "Ask about additive block effects only when Quade or either rank omnibus procedure is being considered. Do not ask when the user explicitly selected Friedman; if additivity is false, exclude Quade without repeating the question."
     }
   ],
   "selectionPolicy": {
