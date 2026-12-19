@@ -148,9 +148,7 @@
     "id": "model.survival.kaplan_meier",
     "topic": "Survival analysis",
     "exports": [
-      "survfit",
-      "survPlotData",
-      "survTableData"
+      "survfit"
     ],
     "related": [
       "test.survival.log_rank",
@@ -177,7 +175,8 @@
         "A non-negative follow-up time for each unit.",
         "An event/censor indicator with explicit coding.",
         "Censoring should be independent of the event time, at least conditional on any variables used to define strata or groups.",
-        "State the time origin and units; delayed entry or time-varying records require an appropriate counting-process representation."
+        "State the time origin and units; delayed entry or time-varying records require an appropriate counting-process representation.",
+        "survfit also supports counting-process start/stop data, integer case weights, pointwise intervals and restricted means; its coxph-fit prediction overload has additional restrictions."
       ]
     },
     "sourceRefs": [
@@ -190,11 +189,16 @@
         "path": "docs/guide/16-levels.md",
         "section": "1. The event of survival data given by its labels",
         "purpose": "Explicit event coding."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/survfit.json",
+        "section": "semantics",
+        "purpose": "Kaplan-Meier/exponential cumulative hazard, Nelson-Aalen/Fleming-Harrington options and counting-process forms."
       }
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Check censoring assumptions and supported Surv forms in API reference; separate cumulative hazard estimator if warranted.",
+      "statisticalReview": "Verify the distinction between Kaplan-Meier, exponential cumulative-hazard, Nelson-Aalen and Fleming-Harrington options, plus risk-set handling for counting-process data.",
       "languageReview": "English pilot draft."
     }
   },
@@ -4089,6 +4093,477 @@
     "review": {
       "status": "draft",
       "statisticalReview": "Verify the convergence criterion and exact missing-value handling; distinguish from log-linear models of counts.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.survival.log_rank",
+    "topic": "Survival analysis",
+    "exports": [
+      "survdiff"
+    ],
+    "related": [
+      "model.survival.kaplan_meier",
+      "model.survival.cox",
+      "test.survival.gray"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent participant followed from a common time origin, assigned to one of at least two groups.",
+      "outcome": {
+        "role": "Follow-up time and event/censor indicator",
+        "measurement": "time_to_event",
+        "coding": "Specify the event code and censor code consistently."
+      },
+      "predictors": [
+        {
+          "role": "Group membership",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "The G-rho family compares survival curves across independent groups; rho = 0 is the log-rank test.",
+      "requirements": [
+        "At least two distinct groups must remain after rows with missing time, status or group are removed.",
+        "Censoring should be non-informative within the groups under comparison.",
+        "rho = 0 gives the log-rank test; other rho values weight event times by the pooled Kaplan-Meier survival just before each time raised to rho.",
+        "The log-rank test is most sensitive to alternatives with broadly proportional hazards; weighted variants can emphasize different parts of follow-up."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/survdiff.json",
+        "section": "semantics",
+        "purpose": "G-rho family, rho=0 log-rank and missing-row behavior."
+      },
+      {
+        "path": "docs/guide/04-survival.md",
+        "section": "2. Comparing survival curves",
+        "purpose": "Log-rank comparison and assumptions."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the supported rho range and interpretation of weighted alternatives.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.survival.cox",
+    "topic": "Survival analysis",
+    "exports": [
+      "coxph"
+    ],
+    "related": [
+      "model.survival.kaplan_meier",
+      "model.survival.time-dependent",
+      "model.survival.frailty",
+      "test.survival.ph"
+    ],
+    "dataContract": {
+      "observationalUnit": "One participant with a follow-up time, event/censor indicator and covariates; one row per subject for ordinary right-censored data.",
+      "outcome": {
+        "role": "Follow-up time and event/censor indicator",
+        "measurement": "time_to_event",
+        "coding": "Accepts 0/1, 1/2 or logical status coding; state which code means the event."
+      },
+      "predictors": [
+        {
+          "role": "Continuous or categorical covariates",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Optional strata or cluster identifier",
+          "measurement": "categorical_nominal",
+          "optional": true
+        }
+      ],
+      "dependence": "independent",
+      "design": "The Cox proportional-hazards model relates the hazard to predictors through an exponential relative-risk function while leaving the baseline hazard unspecified.",
+      "requirements": [
+        "Specify a time origin, follow-up time and event/censor coding.",
+        "The proportional-hazards assumption means predictor hazard ratios are constant over time unless time-varying effects are included.",
+        "The default tie method is Efron; other tie handling changes estimates when event times tie.",
+        "Rows missing time, status, covariates, weights, strata, cluster or ID are dropped.",
+        "When cluster, repeated events by ID or non-integer weights trigger robust variance, z/p/interval/Wald inference uses robust standard errors; likelihood-ratio and score tests still ignore clustering.",
+        "The model supports strata and cluster terms; strata have separate baseline hazards and no coefficient."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/coxph.json",
+        "section": "semantics",
+        "purpose": "Right-censored Surv form, event coding, strata/cluster, ties and robust variance."
+      },
+      {
+        "path": "docs/guide/04-survival.md",
+        "section": "3. Cox regression",
+        "purpose": "Hazard ratios and proportional-hazards interpretation."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify status coding, robust variance triggers and the different model-based se versus robust inference fields in returned output.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.survival.time-dependent",
+    "topic": "Survival analysis",
+    "exports": [
+      "coxph",
+      "tmerge",
+      "survSplit"
+    ],
+    "related": [
+      "model.survival.cox",
+      "model.survival.frailty"
+    ],
+    "dataContract": {
+      "observationalUnit": "One subject's at-risk interval with start time, stop time, event status and covariate values valid over that interval.",
+      "outcome": {
+        "role": "Start/stop interval and event indicator",
+        "measurement": "time_to_event",
+        "coding": "Each row represents an interval; an event occurs at the interval stop when status indicates the event."
+      },
+      "predictors": [
+        {
+          "role": "Time-varying covariate values",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Subject identifier",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "repeated",
+      "design": "Counting-process Cox regression represents time-dependent covariates or multiple intervals per subject using start/stop risk intervals; time-varying coefficients can be specified separately.",
+      "requirements": [
+        "The risk set at time t includes rows with start < t and stop >= t.",
+        "Intervals for the same subject must be non-overlapping and ordered; use an ID to preserve subject-level event/censor interpretation.",
+        "Time-dependent covariates must be measured before or at the start of the interval in a way that avoids using future information.",
+        "A time-varying covariate changes the predictor value over time; a time-varying coefficient changes the effect of a predictor over time—these are different models.",
+        "The coxph time-transform option splits data at event times and changes the computational data expansion."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/coxph.json",
+        "section": "semantics",
+        "purpose": "Counting-process Surv(start, stop, status), risk-set convention and tt option."
+      },
+      {
+        "path": "docs/guide/04-survival.md",
+        "section": "Time-dependent covariates",
+        "purpose": "Counting-process representation and time-varying predictors."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify tmerge/survSplit input conventions, interval boundaries and time-transform behavior.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.survival.frailty",
+    "topic": "Survival analysis",
+    "exports": [
+      "coxme"
+    ],
+    "related": [
+      "model.survival.cox",
+      "model.mixed.linear"
+    ],
+    "dataContract": {
+      "observationalUnit": "One subject with a survival outcome and one or more nested/crossed grouping factors for random effects.",
+      "outcome": {
+        "role": "Follow-up time and event/censor indicator",
+        "measurement": "time_to_event"
+      },
+      "predictors": [
+        {
+          "role": "Fixed-effect covariates",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Grouping factors with Gaussian random effects",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "hierarchical",
+      "design": "A Cox mixed-effects model adds Gaussian random effects to the proportional-hazards model to represent cluster-specific or frailty variation.",
+      "requirements": [
+        "Specify the survival outcome, fixed effects and grouping factors for random effects.",
+        "Random effects represent latent group-level risk differences; the resulting effects are conditional on those random effects.",
+        "The model uses a partial-likelihood approximation; the sparse approximation is the default and differs from coxph's time-tie handling.",
+        "Event times are compared exactly; times within rounding tolerance are not merged into ties as in coxph.",
+        "Monotone partial likelihood can produce a warning that a coefficient may be infinite; the returned value in that case is not a converged estimate."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/mixed/coxme.json",
+        "section": "semantics",
+        "purpose": "Gaussian random effects, sparse approximation, exact tie handling and monotone-likelihood warning."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify nested/crossed random-effect syntax and how random-effect variances are parameterized.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.survival.competing",
+    "topic": "Survival analysis",
+    "exports": [
+      "crr",
+      "cuminc"
+    ],
+    "related": [
+      "model.survival.kaplan_meier",
+      "test.survival.gray",
+      "model.survival.cox"
+    ],
+    "dataContract": {
+      "observationalUnit": "One subject followed from a common time origin until the event of interest, a competing event or censoring.",
+      "outcome": {
+        "role": "Follow-up time and event type",
+        "measurement": "time_to_event",
+        "coding": "Use one code for censoring, one for the event of interest and distinct codes for competing event causes."
+      },
+      "predictors": [
+        {
+          "role": "Optional group or covariates",
+          "measurement": "categorical_nominal",
+          "optional": true
+        }
+      ],
+      "dependence": "independent",
+      "design": "Competing-risk methods estimate cause-specific cumulative incidence and/or model the Fine–Gray subdistribution hazard for a specified event cause.",
+      "requirements": [
+        "Competing events prevent the event of interest from occurring and must not automatically be treated as ordinary independent censoring when estimating absolute risk.",
+        "The cumulative incidence function uses the Aalen–Johansen estimator; Gray's test compares it across groups.",
+        "Fine–Gray regression models the subdistribution hazard and uses censoring weights; its hazard ratio is not a cause-specific hazard ratio.",
+        "Specify the event of interest, censor code, competing event codes and group/covariate definitions.",
+        "The censoring distribution and its estimation affect Fine–Gray weights."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/crr.json",
+        "section": "semantics",
+        "purpose": "Fine-Gray subdistribution hazard, censoring weights and sandwich variance."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/cuminc.json",
+        "section": "semantics",
+        "purpose": "Aalen-Johansen cumulative incidence and competing-event coding."
+      },
+      {
+        "path": "docs/guide/04-survival.md",
+        "section": "Competing risks",
+        "purpose": "Cumulative incidence, Gray test and Fine-Gray model."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Check whether cause-specific Cox is available separately and keep its interpretation distinct from Fine-Gray.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.survival.gray",
+    "topic": "Survival analysis",
+    "exports": [
+      "cuminc"
+    ],
+    "related": [
+      "model.survival.competing",
+      "test.survival.log_rank"
+    ],
+    "dataContract": {
+      "observationalUnit": "One subject with follow-up time, event type and group assignment.",
+      "outcome": {
+        "role": "Follow-up time and event type",
+        "measurement": "time_to_event",
+        "coding": "Specify censoring code and event-of-interest cause; all other event codes are competing causes."
+      },
+      "predictors": [
+        {
+          "role": "Group being compared",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Gray's weighted test compares cumulative-incidence functions for a specified cause across at least two independent groups.",
+      "requirements": [
+        "At least two groups are required to compute Gray's test; without a group only cumulative-incidence curves are returned.",
+        "Specify the cause of interest and censor code; other event codes are competing causes.",
+        "rho controls the weight G(t-)^rho in Gray's test and has no effect on the cumulative-incidence curves.",
+        "The method uses the Aalen–Johansen cumulative-incidence estimator and a competing-risk variance correction."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/cuminc.json",
+        "section": "semantics",
+        "purpose": "Gray's test rho weighting and Aalen-Johansen estimator."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify group/strata options and tie-time variance corrections.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.survival.parametric",
+    "topic": "Survival analysis",
+    "exports": [
+      "survreg"
+    ],
+    "related": [
+      "model.survival.cox",
+      "model.survival.kaplan_meier"
+    ],
+    "dataContract": {
+      "observationalUnit": "One subject with a survival time and event/censoring interval.",
+      "outcome": {
+        "role": "Observed survival time and censoring status",
+        "measurement": "time_to_event",
+        "coding": "Right, left or interval censoring is supported; counting-process start/stop data are not."
+      },
+      "predictors": [
+        {
+          "role": "Continuous or categorical covariates",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Optional strata with separate log-scales",
+          "measurement": "categorical_nominal",
+          "optional": true
+        }
+      ],
+      "dependence": "independent",
+      "design": "Parametric survival regression specifies a distribution for log survival time and models its location through covariates; it is commonly interpreted as an accelerated failure-time model.",
+      "requirements": [
+        "Choose a parametric distribution; Weibull is the default, with extreme-value, logistic, Gaussian and t families supported.",
+        "Right, left and interval censoring are supported; counting-process start/stop data are not.",
+        "Strata can have separate log-scales, subject to restrictions on fixed scale options.",
+        "The AFT interpretation describes how covariates accelerate or decelerate survival time, not a Cox hazard ratio.",
+        "Rows with missing time, status or predictors are dropped."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/survreg.json",
+        "section": "semantics",
+        "purpose": "Censoring types, default Weibull distribution and supported families."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify scale parameterization and interpretation for each supported family; distinguish AFT time ratios from hazard ratios.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.survival.rmst",
+    "topic": "Survival analysis",
+    "exports": [
+      "rmst2"
+    ],
+    "related": [
+      "model.survival.kaplan_meier",
+      "test.survival.log_rank"
+    ],
+    "dataContract": {
+      "observationalUnit": "One subject in one of two treatment arms with follow-up time and event/censor status.",
+      "outcome": {
+        "role": "Follow-up time and event/censor indicator",
+        "measurement": "time_to_event"
+      },
+      "predictors": [
+        {
+          "role": "Two-arm treatment indicator coded 0/1",
+          "measurement": "categorical_nominal"
+        },
+        {
+          "role": "Optional baseline covariates for adjustment",
+          "measurement": "quantitative_continuous",
+          "optional": true
+        }
+      ],
+      "dependence": "independent",
+      "design": "Restricted mean survival time is the area under the survival curve up to a prespecified horizon tau; restricted mean time lost is tau minus RMST.",
+      "requirements": [
+        "Specify a common time horizon tau for both arms; if omitted, the implementation uses the largest follow-up time allowed by both arms.",
+        "The treatment-arm indicator must be coded 0/1 at times up to tau.",
+        "Unadjusted arm estimates use Kaplan–Meier curves; covariate adjustment uses Tian, Zhao and Wei estimating equations.",
+        "Rows with missing time, status, arm or covariates are omitted; invalid status codes are dropped with a warning.",
+        "Interpret the contrast only over the chosen tau; changing tau changes the estimand."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/rmst2.json",
+        "section": "semantics",
+        "purpose": "RMST/RMTL definitions, tau default and covariate-adjusted equations."
+      },
+      {
+        "path": "docs/guide/04-survival.md",
+        "section": "Restricted mean survival time",
+        "purpose": "RMST horizon and interpretation."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the exact set of arm contrasts and CI/p-value outputs; document tau selection carefully.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.survival.ph",
+    "topic": "Survival analysis",
+    "exports": [
+      "coxZph"
+    ],
+    "related": [
+      "model.survival.cox",
+      "model.survival.time-dependent"
+    ],
+    "dataContract": {
+      "observationalUnit": "The rows retained by a fitted Cox model, with event times and covariate values.",
+      "outcome": {
+        "role": "Fitted Cox model and its scaled Schoenfeld residuals",
+        "measurement": "none"
+      },
+      "predictors": [
+        {
+          "role": "Cox model terms tested for time trends",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Tests the proportional-hazards assumption by assessing whether scaled Schoenfeld residuals show a systematic relationship with transformed time.",
+      "requirements": [
+        "Fit a Cox model first; the test uses the rows retained by that fit and does not refit it.",
+        "A global test and term-level tests are available; multi-column terms are grouped by default.",
+        "The test uses the score test of Grambsch and Therneau.",
+        "Robust or clustered variances from the original Cox fit are not used by this diagnostic.",
+        "The time transformation changes the pattern being assessed and should be reported."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/cox-zph.json",
+        "section": "semantics",
+        "purpose": "Grambsch-Therneau score test, global/term tests and robust variance behavior."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify default transform and term grouping options; clarify that this is a PH diagnostic rather than a general goodness-of-fit test.",
       "languageReview": "English draft."
     }
   }
