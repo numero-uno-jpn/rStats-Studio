@@ -114,3 +114,6 @@ The English dataset now has 106 unique concepts. Causal coverage includes neares
 
 
 The English dataset now has 116 unique concepts. Multivariate coverage includes PCA, Mahalanobis distance, clustering, MDS, factor analysis, LDA, naive Bayes, canonical correlation, correspondence analysis and MANOVA.
+
+
+The English dataset now has 122 unique concepts. Process-control coverage distinguishes Shewhart, CUSUM/EWMA, multivariate Hotelling T-squared charts, count overdispersion, Pareto prioritization and process capability.
