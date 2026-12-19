@@ -3280,7 +3280,8 @@
         "The variables and distance measure should reflect the notion of similarity relevant to the problem.",
         "Feature scaling is important when units or variances differ.",
         "K-means uses initial centers and can converge to local solutions; multiple starts and a fixed seed improve reproducibility.",
-        "Hierarchical clustering depends on the linkage method and dissimilarity matrix."
+        "Hierarchical clustering depends on the linkage method and dissimilarity matrix.",
+        "hclust expects a condensed dissimilarity object; convert a square distance matrix with asDist() first. K-means supports Hartigan–Wong, Lloyd, Forgy and MacQueen algorithms; Hartigan–Wong requires fewer clusters than observations."
       ],
       "interpretation": [
         "Cluster labels are arbitrary identifiers; they do not have an inherent order.",
@@ -3290,7 +3291,8 @@
       "cautions": [
         "Clusters can change with scaling, distance, linkage, number of clusters and initialization.",
         "K-means assumes a centroid-based geometry and is sensitive to outliers.",
-        "A good silhouette score does not prove that the clusters correspond to real populations."
+        "A good silhouette score does not prove that the clusters correspond to real populations.",
+        "Hartigan–Wong k-means can fail if a cluster becomes empty; try multiple starts or another algorithm when appropriate."
       ],
       "alternatives": [
         "Use discriminant analysis when class labels are already known and prediction is the goal.",
@@ -3310,7 +3312,8 @@
       "assumptions": [
         "The input is a valid dissimilarity structure.",
         "The target dimension is smaller than the number of objects.",
-        "Non-metric MDS and Sammon mapping require an initial configuration when the input has missing distances or when the algorithm needs a starting point."
+        "Non-metric MDS and Sammon mapping require an initial configuration when the input has missing distances or when the algorithm needs a starting point.",
+        "Classical cmdscale defaults to two dimensions and requires k between 1 and n−1; negative eigenvalues can indicate non-Euclidean dissimilarities."
       ],
       "interpretation": [
         "Distances between points in the map approximate the input dissimilarities.",
@@ -3378,7 +3381,8 @@
       "cautions": [
         "LDA is sensitive to outliers and departures from the common-covariance assumption.",
         "A high training accuracy does not guarantee good prediction on new data.",
-        "The current implementation supports the moment method only."
+        "The current implementation supports the moment method only.",
+        "Class levels declared but absent from the training data remain in the level list and produce warnings; ensure every intended class is represented."
       ],
       "alternatives": [
         "Use quadratic discriminant analysis when class covariance matrices differ and sufficient data are available.",
@@ -3408,7 +3412,8 @@
       "cautions": [
         "Strong dependence among predictors can make the posterior probabilities poorly calibrated.",
         "Normality of numeric predictors within each class may be unrealistic.",
-        "A high classification accuracy does not imply that the posterior probabilities are well calibrated."
+        "A high classification accuracy does not imply that the posterior probabilities are well calibrated.",
+        "A numeric predictor with zero or near-zero within-class standard deviation can make the class-specific normal density degenerate."
       ],
       "alternatives": [
         "Use LDA when a common covariance model is appropriate.",
@@ -3487,7 +3492,8 @@
         "The multivariate response is appropriately modelled with a common within-group covariance structure and multivariate residual distribution.",
         "Observations are independent.",
         "The current implementation uses sequential Type I sums of squares, so formula term order changes the tested hypotheses.",
-        "The response must include at least two quantitative columns."
+        "The response must include at least two quantitative columns.",
+        "The implementation uses sequential Type I terms and requires sufficient rank in both the model and residual matrices; missing response rows are omitted but infinite responses are rejected."
       ],
       "interpretation": [
         "Pillai, Wilks, Hotelling–Lawley and Roy statistics summarize the multivariate evidence in different ways.",
