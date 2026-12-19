@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 522 | 23 | 215 | naInterp | timeseries/ndiffs |
+| 524 | 23 | 213 | nsdiffs | timeseries/naive |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1688,3 +1688,13 @@
 - 新しいデータ: `monthly-seasonal-gaps` (36か月、3周期、欠測3点)
 - 迷ったこと: 既存データには欠測がないため、欠測補間用の固定データを作成。月次の季節パターンと年ごとの水準上昇を持たせ、5・17・28か月目だけを null にして frequency=12 を指定。
 - 次: timeseries/ndiffs
+
+
+## 回 161 — timeseries (ndiffs..nsdiffs)
+
+- コミット: feat: presets timeseries ndiffs..nsdiffs
+- 済 (形 2): ndiffs sig-01、nsdiffs sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: ndiffs は組み込み arima の月次系列に KPSS・trend 帰無仮説、最大2回の差分を選択。nsdiffs は季節性のある tslm 系列に frequency=12、OCSB、最大1回を指定。
+- 次: timeseries/naive

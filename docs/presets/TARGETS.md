@@ -537,8 +537,8 @@
 | `timeseries/mstl.js` | sig-01 |  |
 | `timeseries/naInterp.js` | sig-01 | 済 |
 | `timeseries/naive.js` | sig-01 |  |
-| `timeseries/ndiffs.js` | sig-01 |  |
-| `timeseries/nsdiffs.js` | sig-01 |  |
+| `timeseries/ndiffs.js` | sig-01 | 済 |
+| `timeseries/nsdiffs.js` | sig-01 | 済 |
 | `timeseries/ocsbTest.js` | sig-01 |  |
 | `timeseries/pacf.js` | sig-01 |  |
 | `timeseries/poTest.js` | sig-01 |  |
