@@ -487,8 +487,8 @@
       ],
       "interpretation": [
         "The estimate is the relative effect P(X < Y) + 0.5 P(X = Y).",
-        "The null value is one half; values on either side indicate which sample tends to have larger observations.",
-        "Follow the function's documented alternative direction carefully: the label greater refers to the specified sample ordering, not simply a larger numerical relative-effect estimate."
+        "An estimate below 0.5 indicates that X tends to have larger observations than Y; an estimate above 0.5 indicates that X tends to have smaller observations than Y.",
+        "The default two-sided test assesses a relative effect of one half. The alternative 'greater' means X tends to be larger than Y, so it corresponds to a relative-effect estimate below one half."
       ],
       "cautions": [
         "This is not the same null hypothesis as equality of medians or equality of full distributions.",
