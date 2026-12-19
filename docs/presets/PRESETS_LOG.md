@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 415 | 17 | 328 | rlmSummary | regression/rlmVcov |
+| 416 | 17 | 327 | rlmVcov | regression/rq |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -833,3 +833,13 @@
 - 新しいデータ: なし
 - 迷ったこと: rlm の numerical-stress 例を依存モデルとして使用。予約済み options は binding で隠している。
 - 次: regression/rlmVcov
+
+
+## 回 77 — regression (rlmVcov..rlmVcov)
+
+- コミット: feat: preset regression rlmVcov
+- 済 (形 1): rlmVcov sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: rlm の numerical-stress 例を依存モデルとして使用。係数共分散の抽出に追加入力はない。
+- 次: regression/rq
