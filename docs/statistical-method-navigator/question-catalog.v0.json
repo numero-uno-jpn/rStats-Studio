@@ -810,9 +810,14 @@
             ]
           },
           {
-            "path": "studyContext.primaryOutcome.columnId",
-            "op": "exists",
-            "value": true
+            "path": "studyContext.design.comparisonStructure",
+            "op": "in",
+            "value": [
+              "two-independent-groups",
+              "multiple-independent-groups",
+              "paired-two-conditions",
+              "complete-block"
+            ]
           },
           {
             "not": {
@@ -990,6 +995,16 @@
             ]
           },
           {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "in",
+            "value": [
+              "two-independent-groups",
+              "multiple-independent-groups",
+              "paired-two-conditions",
+              "complete-block"
+            ]
+          },
+          {
             "path": "studyContext.design.groupColumnId",
             "op": "exists",
             "value": true
@@ -1096,6 +1111,48 @@
           {
             "not": {
               "path": "studyContext.design.unitIdColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "comparison-structure",
+      "stage": "intake",
+      "priority": 185,
+      "prompt": {
+        "en": "What is the comparison structure in the study?",
+        "ja": "研究の比較構造はどれですか？"
+      },
+      "help": {
+        "en": "Options are generated from the observed group candidates and repeated-unit/time signals. Select the structure supported by how the study was conducted; the data layout alone cannot establish independence or pairing.",
+        "ja": "観測された群候補と反復単位・時点のシグナルから選択肢を生成します。データの並びだけでは独立性や対応関係は確定できないため、研究の実施方法に基づいて選んでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.design.comparisonStructure",
+      "optionsSource": "profile.comparisonStructureCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "test-hypothesis",
+              "estimate"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.columnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.design.comparisonStructure",
               "op": "exists",
               "value": true
             }
