@@ -6611,5 +6611,136 @@
       "statisticalReview": "The concept intentionally groups several classical calculation families for navigation. Verify exact test type, allocation, effect-size definition, solved parameter and sample-size unit for each export; do not transfer assumptions from one family to another.",
       "languageReview": "English source draft; distinguish power, sample size, standardized effect size and observed effect estimates."
     }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "smoothing.loess-kernel",
+    "topic": "Smoothing and exploratory trends",
+    "exports": [
+      "lowess",
+      "ksmooth",
+      "loess",
+      "supsmu"
+    ],
+    "related": [
+      "smoothing.spline-isotonic",
+      "describe.distribution-visual"
+    ],
+    "dataContract": {
+      "observationalUnit": "One measured unit with a quantitative response observed at one value of a quantitative predictor; local regression may use several quantitative predictors.",
+      "outcome": {
+        "role": "Quantitative response to be smoothed or locally predicted",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Quantitative predictor or predictors that define local neighbourhoods and the evaluation locations",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Exploratory nonparametric smoothing using local polynomial regression, kernel-weighted local averages, LOWESS or a variable-span super smoother. The fitted curve describes a trend in the observed data and is not automatically a causal or inferential model.",
+      "requirements": [
+        "Provide paired quantitative predictor and response values; for multivariable LOESS, provide the predictor matrix and consider scaling because distances define local neighbourhoods.",
+        "Choose the smoother and its tuning parameters (span/fraction, degree, kernel, bandwidth, iterations or cross-validation span) according to the intended amount of local adaptation.",
+        "Inspect the distribution and range of predictor values; sparse regions and boundary locations can produce unstable or highly local fits.",
+        "Account for missing and infinite values according to the selected function: some smoothers omit pairs, while others reject missing values.",
+        "When the predictor has tied values, check the selected smoother's tie handling; cross-validated span selection may have additional restrictions."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/smoothing/loess.json",
+        "section": "semantics",
+        "purpose": "Local polynomial regression, multivariable behavior, missing-row handling and fit statistics."
+      },
+      {
+        "path": "spec/rstats-cs/functions/smoothing/ksmooth.json",
+        "section": "semantics",
+        "purpose": "Kernel regression, bandwidth and evaluation-grid behavior."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/supsmu.json",
+        "section": "semantics",
+        "purpose": "Variable-span super smoother and cross-validation behavior."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/lowess.json",
+        "section": "semantics",
+        "purpose": "LOWESS defaults and missing-value behavior."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Review tuning-parameter interpretation and boundary behavior for each smoother; local fits are descriptive and do not by themselves supply valid inferential uncertainty or causal interpretation.",
+      "languageReview": "English source draft; distinguish local regression from kernel regression and avoid describing a smoother as a regression model with automatically valid standard errors."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "smoothing.spline-isotonic",
+    "topic": "Smoothing and shape-constrained methods",
+    "exports": [
+      "interpSpline",
+      "isoreg",
+      "runmed",
+      "smoothSpline",
+      "tukeySmooth"
+    ],
+    "related": [
+      "smoothing.loess-kernel",
+      "model.robust"
+    ],
+    "dataContract": {
+      "observationalUnit": "One measured unit with a quantitative response and, where applicable, an ordered quantitative predictor; for a two-way table smoother, the input is a numeric table.",
+      "outcome": {
+        "role": "Quantitative response or ordered sequence to be interpolated, smoothed or fitted under a shape constraint",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Quantitative or ordered predictor values; some methods use observation order alone",
+          "measurement": "quantitative_continuous",
+          "optional": true
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "A collection of curve-fitting and robust smoothing procedures: penalized cubic smoothing splines, natural cubic interpolation splines, monotone isotonic regression, running medians and Tukey's running-median smoothers.",
+      "requirements": [
+        "Choose the method according to the goal: smoothing balances fit and roughness, interpolation passes through the supplied points, isotonic regression imposes monotonicity, and running-median methods target local robust trends.",
+        "For smoothing splines, select spar/lambda, a target effective degrees of freedom, or a cross-validation criterion; weights and repeated x values affect the fit.",
+        "For interpolation splines, supply ordered x-y pairs with distinct predictor values as required; natural boundary conditions imply linear extrapolation beyond the boundary knots.",
+        "For isotonic regression, the monotonic direction is part of the scientific constraint; the fitted values are least-squares estimates under that order restriction.",
+        "For running medians and Tukey smoothers, select an appropriate span and end rule; some methods require or internally adjust to an odd span.",
+        "Do not treat interpolation or shape-constrained fitting as a substitute for uncertainty modelling, and inspect sensitivity to tuning choices and boundary behavior."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/11-splines-anova-free1way.md",
+        "section": "1. Splines",
+        "purpose": "Natural spline basis and interpolation examples, including boundary behavior."
+      },
+      {
+        "path": "spec/rstats-cs/functions/smoothing/smooth-spline.json",
+        "section": "semantics",
+        "purpose": "Cubic smoothing spline, smoothing parameter, degrees of freedom and cross-validation."
+      },
+      {
+        "path": "spec/rstats-cs/functions/smoothing/isoreg.json",
+        "section": "semantics",
+        "purpose": "Monotone least-squares regression by the pool-adjacent-violators algorithm."
+      },
+      {
+        "path": "spec/rstats-cs/functions/smoothing/tukey-smooth.json",
+        "section": "semantics",
+        "purpose": "Tukey running-median smoothers, end rules and twicing."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "The concept combines several distinct curve-fitting objectives for navigation. Keep interpolation, smoothing, monotone regression and robust running medians explicitly differentiated; verify each method's tuning, tie and boundary conventions before approval.",
+      "languageReview": "English source draft; use precise terms for interpolation, smoothing splines, isotonic regression and running medians."
+    }
   }
 ]
