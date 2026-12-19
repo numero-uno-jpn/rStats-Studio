@@ -628,7 +628,7 @@
           },
           "type": "single-select",
           "studyContextPath": "studyContext.estimand.equivalenceScale",
-          "required": true,
+          "required": false,
           "options": [
             {
               "value": "raw-difference",
@@ -675,7 +675,7 @@
           },
           "type": "text",
           "studyContextPath": "studyContext.estimand.equivalenceMarginSource",
-          "required": true
+          "required": false
         }
       ],
       "validationNote": {
