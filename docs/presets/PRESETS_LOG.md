@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 413 | 17 | 330 | replications | regression/rlm |
+| 414 | 17 | 329 | rlm | regression/rlmSummary |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -813,3 +813,13 @@
 - 新しいデータ: なし
 - 迷ったこと: student-performance の school / sex / address を名義因子として、3主効果の反復数を求める。
 - 次: regression/rlm
+
+
+## 回 75 — regression (rlm..rlm)
+
+- コミット: feat: preset regression rlm
+- 済 (形 1): rlm sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: numerical-stress の response は既知の外れ値2件と欠測4件を含む。極端な尺度の列は避け、response ~ x とし、既定の Huber M 推定を使用。
+- 次: regression/rlmSummary
