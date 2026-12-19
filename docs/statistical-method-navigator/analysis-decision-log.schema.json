@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://emuyn.net/rstats-studio/statistical-method-navigator/analysis-decision-log.schema.json",
+  "title": "Analysis decision log",
+  "type": "object",
+  "required": ["logVersion", "analysisId", "entries"],
+  "properties": {
+    "logVersion": { "type": "string" },
+    "analysisId": { "type": "string" },
+    "datasetProfileVersion": { "type": "string" },
+    "knowledgeVersion": { "type": "string" },
+    "ruleEngineVersion": { "type": "string" },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "decisionType", "decision", "timing", "classification", "reason", "recordedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "decisionType": {
+            "enum": ["primary-outcome", "secondary-outcome", "predictor", "covariate", "subgroup", "cut-point", "contrast", "exclusion", "missing-data", "outlier", "transformation", "model-specification", "stopping-rule", "multiplicity", "distributional-assumption", "other"]
+          },
+          "decision": { "type": "string" },
+          "timing": {
+            "enum": ["specified-before-outcome-inspection", "specified-after-outcome-inspection", "changed-after-results", "not-known"]
+          },
+          "classification": { "enum": ["confirmatory-prespecified", "exploratory-post-hoc", "sensitivity-prespecified", "sensitivity-post-hoc", "descriptive", "unknown"] },
+          "reason": { "type": "string" },
+          "analysisPlanReference": { "type": "string" },
+          "supportingRationale": { "type": "string" },
+          "changedFromEntryId": { "type": "string" },
+          "affectedColumnIds": { "type": "array", "items": { "type": "string" } },
+          "recordedAt": { "type": "string", "format": "date-time" },
+          "userDeclared": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
