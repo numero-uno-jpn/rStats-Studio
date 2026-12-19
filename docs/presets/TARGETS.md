@@ -514,7 +514,7 @@
 | `timeseries/cpgram.js` | sig-01 | 済 |
 | `timeseries/croston.js` | sig-01 | 済 |
 | `timeseries/cvLm.js` | sig-01 | 済 |
-| `timeseries/decompose.js` | sig-01 |  |
+| `timeseries/decompose.js` | sig-01 | 済 |
 | `timeseries/diffinv.js` | sig-01 |  |
 | `timeseries/dmTest.js` | sig-01 |  |
 | `timeseries/ets.js` | sig-01 |  |

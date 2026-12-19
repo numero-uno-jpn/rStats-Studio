@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 500 | 23 | 237 | cvLm | timeseries/decompose |
+| 501 | 23 | 236 | decompose | timeseries/diffinv |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1517,3 +1517,13 @@
 - 新しいデータ: なし
 - 迷ったこと: iris の3測定値 (Sepal.Length, Sepal.Width, Petal.Length) を予測行列、Petal.Width を応答として、欠損のない150観測で線形モデルの交差検証・情報量規準を計算する例とした。
 - 次: timeseries/decompose
+
+
+## 回 144 — timeseries (decompose..decompose)
+
+- コミット: feat: presets timeseries decompose
+- 済 (形 1): decompose sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 組み込み tslm は60か月の月次トレンド・季節系列で、12か月周期が5回分ある。古典的分解の必要条件を満たすため、frequency=12、additive を指定。
+- 次: timeseries/diffinv
