@@ -3777,7 +3777,7 @@
         },
         {
           "id": "competing-risk-definition",
-          "kind": "estimand",
+          "kind": "model",
           "description": "With competing events, the definition of controls (event-free only versus including competing events) changes the AUC estimand.",
           "checkLimit": "The two definitions must not be selected based on the more favourable AUC."
         },
