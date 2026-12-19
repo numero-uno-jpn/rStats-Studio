@@ -3478,12 +3478,23 @@
             "value": true
           },
           {
-            "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
-            "op": "in",
-            "value": [
-              "parametric-tost",
-              "either",
-              "unsure"
+            "any": [
+              {
+                "not": {
+                  "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+                  "op": "exists",
+                  "value": true
+                }
+              },
+              {
+                "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+                "op": "in",
+                "value": [
+                  "parametric-tost",
+                  "either",
+                  "unsure"
+                ]
+              }
             ]
           },
           {
@@ -3672,11 +3683,6 @@
             "value": true
           },
           {
-            "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
-            "op": "eq",
-            "value": "log-tost"
-          },
-          {
             "path": "studyContext.estimand.equivalenceMarginConfirmed",
             "op": "eq",
             "value": true
@@ -3767,11 +3773,6 @@
             "path": "studyContext.estimand.locationShiftModelConfirmed",
             "op": "eq",
             "value": true
-          },
-          {
-            "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
-            "op": "eq",
-            "value": "wilcox-tost"
           },
           {
             "path": "studyContext.estimand.equivalenceMarginConfirmed",
@@ -3868,11 +3869,6 @@
             "path": "studyContext.design.numberOfGroups",
             "op": "eq",
             "value": 2
-          },
-          {
-            "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
-            "op": "eq",
-            "value": "binomial-difference"
           },
           {
             "path": "studyContext.estimand.equivalenceMargin",
