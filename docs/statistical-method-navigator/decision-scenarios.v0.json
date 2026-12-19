@@ -5816,6 +5816,156 @@
         "tamhane-t2-all-pairs-unequal-variance-means"
       ],
       "rationale": "Tamhane T2 is an all-pairs method; it must not be selected for a treatment-versus-control-only family."
+    },
+    {
+      "id": "classical-oneway-anova-common-variance",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 90
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 3,
+        "commonVarianceAssumed": true
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "Omnibus comparison of population group means."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "multiple-independent-groups",
+          "numberOfGroups": 3,
+          "sampleSize": 90,
+          "commonVarianceAssumed": true
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "omnibus"
+      },
+      "expectedIncluded": [
+        "classical-one-way-anova-equal-variance"
+      ],
+      "forbidden": [
+        "prefer-welch-when-common-variance-is-confirmed"
+      ],
+      "rationale": "The target is an omnibus mean comparison among independent groups and a common within-group variance model is explicitly accepted."
+    },
+    {
+      "id": "welch-oneway-when-heterogeneous-variance",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 90
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 3,
+        "commonVarianceAssumed": false
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "Omnibus comparison of population group means."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "multiple-independent-groups",
+          "numberOfGroups": 3,
+          "sampleSize": 90,
+          "commonVarianceAssumed": false
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "omnibus"
+      },
+      "expectedIncluded": [
+        "welch-one-way-means"
+      ],
+      "expectedNotIncluded": [
+        "classical-one-way-anova-equal-variance"
+      ],
+      "rationale": "The target is an omnibus mean comparison but equal variances are not assumed; use Welch one-way rather than pooled-variance ANOVA."
     }
   ]
 }
