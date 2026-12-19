@@ -14,7 +14,8 @@
       "assumptions": [
         "Observations are independent within and between groups.",
         "The outcome is quantitative; for small samples, the group distributions should be reasonably compatible with the t-based model.",
-        "rStats.js defaults to Welch's two-sample test, which does not assume equal population variances. Set varEqual=true to request the pooled-variance Student test, which does assume equal variances."
+        "rStats.js defaults to Welch's two-sample test, which does not assume equal population variances. Set varEqual=true to request the pooled-variance Student test, which does assume equal variances.",
+        "Choose the lower-tailed, upper-tailed or two-sided alternative to match a prespecified scientific question; a one-sided alternative produces a one-sided confidence interval."
       ],
       "interpretation": [
         "The result reports the sample mean in each group; the test statistic and confidence interval concern mean(x) − mean(y), using the groups in the supplied order.",
@@ -25,7 +26,8 @@
         "Do not use the independent-groups test for before-and-after measurements or matched pairs.",
         "A non-significant result does not show that the means are equal.",
         "Check the units and group order before interpreting the sign.",
-        "Do not select the pooled Student test merely because a preliminary variance test is non-significant; consider the design and robustness of Welch's method."
+        "Do not select the pooled Student test merely because a preliminary variance test is non-significant; consider the design and robustness of Welch's method.",
+        "Do not choose a one-sided alternative after seeing the direction of the observed result; the direction must be prespecified."
       ],
       "alternatives": [
         "For paired measurements, use a paired t-test on within-pair differences.",
@@ -43,7 +45,8 @@
       ],
       "assumptions": [
         "Pairs are correctly matched and independent of other pairs.",
-        "The differences, rather than the two sets of raw measurements separately, should be reasonably compatible with the t-based model, especially in small samples."
+        "The differences, rather than the two sets of raw measurements separately, should be reasonably compatible with the t-based model, especially in small samples.",
+        "Choose the lower-tailed, upper-tailed or two-sided alternative to match a prespecified scientific question; a one-sided alternative produces a one-sided confidence interval."
       ],
       "interpretation": [
         "The estimate is the mean of the within-pair differences in the chosen order.",
@@ -52,7 +55,8 @@
       "cautions": [
         "Do not treat the two measurements in a pair as independent observations.",
         "Pairing does not remove confounding or other design bias.",
-        "A non-significant result is not evidence of equivalence."
+        "A non-significant result is not evidence of equivalence.",
+        "Do not choose a one-sided alternative after seeing the direction of the observed result; the direction must be prespecified."
       ],
       "alternatives": [
         "For two unrelated groups, use an independent two-sample test.",
@@ -163,7 +167,8 @@
       "assumptions": [
         "Observations are independent and representative of the target population.",
         "For small samples, the outcome distribution should not be severely incompatible with the t model; large outliers can strongly affect the mean and test.",
-        "The reference value and one- or two-sided alternative should be specified before interpreting the result."
+        "The reference value and one- or two-sided alternative should be specified before interpreting the result.",
+        "Choose the lower-tailed, upper-tailed or two-sided alternative to match a prespecified scientific question; a one-sided alternative produces a one-sided confidence interval."
       ],
       "interpretation": [
         "The estimate is the sample mean. The null value is the reference mean against which that sample mean is tested.",
@@ -172,7 +177,8 @@
       ],
       "cautions": [
         "Do not use this procedure for paired before-and-after measurements without first forming within-pair differences.",
-        "A non-significant result does not establish that the population mean equals the reference value."
+        "A non-significant result does not establish that the population mean equals the reference value.",
+        "Do not choose a one-sided alternative after seeing the direction of the observed result; the direction must be prespecified."
       ],
       "alternatives": [
         "For two independent groups, use a two-sample procedure.",
@@ -825,13 +831,15 @@
       "interpretation": [
         "The estimate is the observed proportion of successes.",
         "The exact binomial test returns a Clopper–Pearson confidence interval; the p-value is calculated under the specified null probability.",
-        "The confidence interval and p-value address uncertainty in the population proportion, not the probability that the null is true."
+        "The confidence interval and p-value address uncertainty in the population proportion, not the probability that the null is true.",
+        "The exact two-sided binomial p-value uses probability ordering, and one-sided alternatives produce one-sided Clopper–Pearson intervals."
       ],
       "cautions": [
         "A proportion is meaningless without its denominator.",
         "The chi-square approximation can be inaccurate with small expected counts; inspect warnings.",
         "A non-significant result does not show that the proportion equals the null value.",
-        "Both the exact binomial test and the one-group propTest form default the null proportion to 0.5 when p is omitted; supply the intended reference proportion explicitly when it differs."
+        "Both the exact binomial test and the one-group propTest form default the null proportion to 0.5 when p is omitted; supply the intended reference proportion explicitly when it differs.",
+        "The exact two-sided p-value is not calculated by simply doubling the smaller one-sided tail."
       ],
       "alternatives": [
         "Use a two- or multi-group procedure to compare independent proportions.",
@@ -861,7 +869,8 @@
       "cautions": [
         "Do not use independent-group tests for before-and-after measurements on the same units.",
         "Report the numerator and denominator, not just a percentage.",
-        "A significant result does not by itself describe the magnitude or practical importance of the difference."
+        "A significant result does not by itself describe the magnitude or practical importance of the difference.",
+        "The omnibus propTest supports directional alternatives only for one or two groups when p is omitted; a multi-group equality test is two-sided."
       ],
       "alternatives": [
         "Use McNemar's test for paired binary outcomes at two conditions.",
@@ -3772,7 +3781,8 @@
         "Do not use a z test merely because a sample is large. If the population standard deviation is estimated from the sample, a t procedure is generally appropriate.",
         "The two-sample form assumes independent groups; use a paired procedure for matched or before-and-after observations.",
         "The implementation drops NaN observations and requires at least three non-missing observations in each sample.",
-        "The result depends on the supplied population standard deviation. An incorrect value can materially distort the standard error, p-value and interval."
+        "The result depends on the supplied population standard deviation. An incorrect value can materially distort the standard error, p-value and interval.",
+        "A one-sided alternative produces an interval with an infinite open endpoint; report the direction and confidence level."
       ],
       "alternatives": [
         "Use a one-sample or independent-samples t test when the population standard deviation is unknown and must be estimated.",
