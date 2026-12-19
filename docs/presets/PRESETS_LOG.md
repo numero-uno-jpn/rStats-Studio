@@ -1323,3 +1323,11 @@
 - 新しいデータ: なし
 - 迷ったこと: iris の Species をクラス、4測定値を数値説明変数とする Gaussian naive Bayes を作成。naiveBayesPredict は同じデータの4測定列を newdata 行列として使い、学習標本のクラスを予測する。
 - 次: multivariate/sammon
+
+
+## 回 125 の補正 — naiveBayes
+
+- コミット: fix: presets multivariate naiveBayes example
+- 補正: `naiveBayes` の example が overload オブジェクトの外に出ていたため、sig-01 内に移動。対象形数・全体件数は変更なし。
+- 確認: example が formula と同じ overload オブジェクト内にあり、`slots` が Species と4測定列を指定する。
+- 次: multivariate/sammon
