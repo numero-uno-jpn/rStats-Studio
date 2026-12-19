@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 426 | 18 | 316 | SSasympOff | regression/SSasympOrig |
+| 427 | 18 | 315 | SSasympOrig | regression/SSbiexp |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -923,3 +923,13 @@
 - 新しいデータ: なし
 - 迷ったこと: SSasymp と同じ dose を input にし、Asym=100、lrc=log(0.4)、c0=0 のオフセット付き漸近曲線を評価。
 - 次: regression/SSasympOrig
+
+
+## 回 86 — regression (SSasympOrig..SSasympOrig)
+
+- コミット: feat: preset regression SSasympOrig
+- 済 (形 1): SSasympOrig sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: SSasymp と同じ dose を input にし、Asym=100、lrc=log(0.4) の原点通過漸近曲線を評価。
+- 次: regression/SSbiexp
