@@ -42,3 +42,13 @@
 - Every one of the 923 catalogue entries now has a preliminary disposition: 423 method exports, 354 support exports and 146 context-only exports; 0 remain unclassified. The 423 method exports map to 86 semantic concept IDs.
 - Checked that every method export has at least one concept ID, all 86 mapped IDs appear in `INVENTORY.md`, and the dispositions sum to 923. Corrected a duplicate mapping for `survfit`.
 - This closes the **first-pass inventory stage** only. It does not mean the 86 concepts or their statistical descriptions have received final review. The next stage is to tighten the schema and pilot records, then audit the 86 concepts for granularity, data contracts, and statistical claims before authoring the full English set.
+
+## 2026-12-20 — Step 6: schema and English pilot cross-check
+
+- Added two representative pilot concepts that the API audit showed were missing from the initial sample: one-sample t testing and categorical goodness-of-fit. This preserves the distinction between one-sample, paired and independent t designs, and between goodness-of-fit and contingency-table independence.
+- Updated the export-to-concept mapping for `tTest`, `chisqTest`, `gTest` and `propTest` to reflect their multiple supported questions.
+- Added the conventional normal random-effects distribution assumption to the meta-analysis pilot.
+- Replaced branch-specific schema IDs with stable URNs.
+- Ran an in-session structural/cross-file validation pass: all four JSON data/schema files parsed; 9 concept records matched 9 English entries; all related IDs resolved in the inventory; all exports existed in the 923-entry rStats.js catalogue; all 423 method exports had valid concept IDs; and the 923 audit dispositions summed correctly. No validation errors were found.
+- This was not yet a full Draft 2020-12 JSON Schema engine run, nor a repeatable repository test. The README records that distinction and the checks still required.
+- Next: add a repeatable validator, inspect the 88 concept groupings for over-broad/under-specified entries, and review pilot statistical content against individual API contracts and primary statistical sources before expanding English authoring.
