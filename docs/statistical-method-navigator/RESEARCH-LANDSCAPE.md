@@ -498,3 +498,22 @@ Small-study effects:
 - Trim-and-fill imputes hypothetical studies under a symmetry model. It is a sensitivity analysis, not a definitive correction. Always report original and adjusted estimates side by side and explain the model's assumptions.
 
 Product implication: before recommending meta-analysis, ask whether the user has raw group summaries, event/person-time counts, or precomputed TE/SE; verify study independence and effect-scale compatibility; clarify common versus random target; and preserve a priori effect-measure and moderator decisions.
+
+
+## 21. Sample-size planning, precision, and post-hoc power
+
+- Hoenig & Heisey (2001), *The Abuse of Power: The Pervasive Fallacy of Power Calculations for Data Analysis*: https://doi.org/10.1198/000313001300339897
+  - Observed/post-hoc power calculated from the observed effect and p-value is not useful evidence about a completed study; report the effect and confidence interval instead.
+- Lakens (2022), *Sample Size Justification*: https://doi.org/10.1525/collabra.33267
+  - Prospective sample-size justification should make the target effect, power/precision criterion, and assumptions transparent.
+- The rStats.js v1.43.0 root entry provides:
+  - `powerTTest`: one-sample, paired, or classical equal-variance two-sample t-test planning. For paired data the SD must be the SD of paired differences.
+  - `powerPropTest`: approximate two-independent-proportion planning with equal group sizes.
+  - `pwrRTest`: Fisher-z power for Pearson correlation, not Spearman/Kendall.
+  - `powerPaired2x2` and `ssizePaired2x2`: exact McNemar planning based on discordant-pair probabilities.
+  - `epiSssimpleestc` and `epiSssimpleestb`: precision-based sample size for estimating a mean or proportion, not hypothesis-test power.
+- Important mismatch: `powerTTest(type: "two.sample")` and `powerAnovaTest` implement classical equal-variance t/ANOVA calculations. They are not exact power calculations for Welch's two-sample or Welch's one-way procedures. The navigator must not silently use them for its Welch defaults. A Welch-specific calculation or transparent simulation is needed; if unavailable, say so.
+- The same distinction applies to paired versus independent proportions: `powerPropTest` is not for paired binary data; exact McNemar power uses discordant-pair probabilities.
+- For future-study planning, use a smallest meaningful effect selected independently of the current observed effect. Pilot data may inform nuisance parameters (e.g., SD or baseline event rate) only after the user confirms its relevance. Show sensitivity over plausible assumptions.
+- For completed studies, report estimates, confidence intervals, and precision. Do not show observed power as a quality label or use it to retroactively justify a result.
+- API sources: https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/power.ts ; https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/pwr.ts ; https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/sampleSize.ts ; https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/sampleSizeExtra.ts
