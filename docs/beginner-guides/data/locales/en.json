@@ -3622,8 +3622,8 @@
         "The sampling distribution of the test statistic is adequately represented by the normal distribution. Normal populations give the exact normal reference distribution; with non-normal populations, adequacy depends on sample size and distributional behavior."
       ],
       "interpretation": [
-        "The z statistic expresses the observed departure from the null mean or mean difference in units of its known standard error.",
-        "The p-value measures how unusual a statistic at least as extreme would be under the null hypothesis and the specified alternative.",
+        "The z statistic expresses the observed departure from the null mean, or from the hypothesized difference mean(x) − mean(y), in units of its known standard error.",
+        "In the two-sample form, the reported estimate and confidence interval are for mean(x) − mean(y); the p-value measures how unusual a statistic at least as extreme would be under the null hypothesis and specified alternative.",
         "The confidence interval estimates the population mean or difference; a one-sided alternative produces a one-sided interval with an unbounded endpoint."
       ],
       "cautions": [
