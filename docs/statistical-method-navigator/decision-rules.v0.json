@@ -38,6 +38,16 @@
             "path": "studyContext.roleBindings.groupColumnIds",
             "op": "exists",
             "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "eq",
+            "value": 2
           }
         ]
       },
@@ -81,6 +91,11 @@
             "path": "studyContext.design.unitIdColumnIds",
             "op": "exists",
             "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
           }
         ]
       },
@@ -120,9 +135,9 @@
             "value": "paired"
           },
           {
-            "path": "studyContext.measurementContext.categoryOrderConfirmed",
-            "op": "neq",
-            "value": true
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
           }
         ]
       },
@@ -165,6 +180,11 @@
             "path": "studyContext.measurementContext.categoryOrderConfirmed",
             "op": "eq",
             "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "ordinal"
           }
         ]
       },
@@ -201,6 +221,16 @@
             "path": "studyContext.design.dependence",
             "op": "eq",
             "value": "independent-units"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "nominal"
+          },
+          {
+            "path": "studyContext.primaryOutcome.categoryCount",
+            "op": "gte",
+            "value": 3
           }
         ]
       },
@@ -242,6 +272,11 @@
             "path": "studyContext.roleBindings.referenceStandardColumnId",
             "op": "exists",
             "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.indexTestMeasurementType",
+            "op": "eq",
+            "value": "continuous"
           }
         ]
       },
@@ -283,6 +318,11 @@
             "path": "studyContext.roleBindings.measurementMethodColumnIds",
             "op": "exists",
             "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
           }
         ]
       },
@@ -370,6 +410,11 @@
             "path": "studyContext.design.dependence",
             "op": "eq",
             "value": "independent-units"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "count"
           }
         ]
       },
@@ -406,9 +451,18 @@
             "value": "chosen-after-inspection"
           },
           {
-            "path": "studyContext.analysisPlan.analysisPlanStatus",
-            "op": "eq",
-            "value": "not-written"
+            "all": [
+              {
+                "path": "studyContext.analysisPlan.analysisPlanStatus",
+                "op": "eq",
+                "value": "not-written"
+              },
+              {
+                "path": "studyContext.analysisPlan.profileInspectionTiming",
+                "op": "eq",
+                "value": "viewed-before-plan"
+              }
+            ]
           }
         ]
       },
@@ -430,47 +484,34 @@
       "status": "source-checked"
     },
     {
-      "id": "no-posthoc-power",
-      "version": "0.1",
-      "action": "exclude",
-      "methodIds": [
-        "prospective-power-paired-mean",
-        "prospective-power-two-proportions",
-        "prospective-power-correlation",
-        "precision-sample-size-mean",
-        "precision-sample-size-proportion",
-        "exact-mcnemar-power-sample-size"
-      ],
+      "id": "completed-data-observed-power-abstention",
+      "version": "0.2",
+      "action": "abstain",
       "when": {
         "all": [
           {
             "path": "studyContext.analysisPurpose",
             "op": "eq",
-            "value": "plan-study"
+            "value": "interpret-current-data"
           },
           {
-            "path": "studyContext.design.studyType",
-            "op": "neq",
-            "value": "other"
-          },
-          {
-            "path": "studyContext.analysisPlan.analysisPlanStatus",
+            "path": "studyContext.analysisPlan.requestedPlanningOutput",
             "op": "eq",
-            "value": "not-written"
+            "value": "observed-power"
           },
           {
-            "path": "studyContext.analysisMode",
+            "path": "studyContext.analysisPlan.studyStatus",
             "op": "eq",
-            "value": "exploratory"
+            "value": "completed-study"
           }
         ]
       },
       "reason": {
-        "en": "Do not use observed power to evaluate a completed analysis. Prospective planning requires a future study, prespecified smallest meaningful effect, and justified nuisance parameters.",
-        "ja": "完了した解析の評価に観測後検出力を使わない。事前の計画には将来研究、最小重要効果、妥当な補助パラメータが必要。"
+        "en": "Do not calculate observed power from a completed study's observed effect and p-value. Report the effect estimate, confidence interval, and precision instead.",
+        "ja": "完了した研究の観測効果量やp値から観測後検出力を計算しない。効果量、信頼区間、推定精度を示す。"
       },
       "severity": "critical",
-      "hardConstraint": false,
+      "hardConstraint": true,
       "priority": 100,
       "evidenceRefs": [
         "https://doi.org/10.1198/000313001300339897",
@@ -479,6 +520,98 @@
       "testCaseIds": [
         "posthoc-observed-power-request"
       ],
+      "status": "source-checked"
+    },
+    {
+      "id": "future-study-power-needs-prespecified-effect",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "smallest-meaningful-effect-and-nuisance-parameters",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "plan-study"
+          },
+          {
+            "path": "studyContext.analysisPlan.requestedPlanningOutput",
+            "op": "eq",
+            "value": "prospective-power"
+          },
+          {
+            "path": "studyContext.analysisPlan.studyStatus",
+            "op": "eq",
+            "value": "future-study"
+          },
+          {
+            "not": {
+              "path": "studyContext.analysisPlan.smallestMeaningfulEffect",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Before prospective power or sample-size planning, ask for a smallest meaningful effect chosen independently of the current observed effect and a justified nuisance-parameter source.",
+        "ja": "事前の検出力・サンプルサイズ設計の前に、観測された効果量とは独立に定めた最小重要効果と、補助パラメータの根拠を確認する。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 100,
+      "evidenceRefs": [
+        "SAMPLE-SIZE-GOVERNANCE.md",
+        "https://doi.org/10.1525/collabra.33267"
+      ],
+      "testCaseIds": [
+        "plan-paired-mean-future-study",
+        "plan-two-independent-proportions"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "welch-oneway-independent-groups",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "welch-one-way-means"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          }
+        ]
+      },
+      "reason": {
+        "en": "For independent groups with a continuous outcome and a mean-comparison target, Welch one-way is the default candidate when equal variances are not assured; do not use Levene/Bartlett as a gate.",
+        "ja": "連続アウトカムの独立3群以上で平均比較を行う場合、等分散を仮定しないWelch一元配置を基本候補とし、Levene/Bartlett検定で切り替えない。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 100,
+      "evidenceRefs": [
+        "welch-one-way-means"
+      ],
+      "testCaseIds": [],
       "status": "source-checked"
     }
   ]
