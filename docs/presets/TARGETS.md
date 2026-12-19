@@ -549,7 +549,7 @@
 | `timeseries/remainder.js` | sig-01 | 済 |
 | `timeseries/runsTest.js` | sig-01 | 済 |
 | `timeseries/rwf.js` | sig-01 | 済 |
-| `timeseries/seasadj.js` | sig-01 |  |
+| `timeseries/seasadj.js` | sig-01 | 済 |
 | `timeseries/seasonalComponent.js` | sig-01 | 済 |
 | `timeseries/ses.js` | sig-01 | 済 |
 | `timeseries/snaive.js` | sig-01 | 済 |
