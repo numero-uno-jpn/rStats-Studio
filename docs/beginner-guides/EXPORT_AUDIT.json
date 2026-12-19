@@ -1375,7 +1375,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "smoothing.robust"
+        "model.medpolish"
       ],
       "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
@@ -7068,7 +7068,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "smoothing.robust"
+        "model.resistant-line"
       ],
       "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
@@ -8674,7 +8674,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "smoothing.spline-isotonic"
+        "model.projection-pursuit"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -10180,7 +10180,7 @@
     "method": 396,
     "context_only": 146,
     "support": 381,
-    "uniqueMethodConceptIds": 115,
+    "uniqueMethodConceptIds": 117,
     "methodWithoutConceptId": 0,
     "reviewedAt": "2026-12-20",
     "note": "All exports have preliminary dispositions; semantic groupings are refined against API contracts and guide evidence."
