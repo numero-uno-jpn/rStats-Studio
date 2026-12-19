@@ -3197,7 +3197,8 @@
         },
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",
-          "primaryComparisonFamilySpecified": "yes"
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankOmnibusProcedure": "friedman"
         },
         "contextVersion": "0.1",
         "analysisMode": "confirmatory",
@@ -3276,7 +3277,8 @@
         },
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",
-          "primaryComparisonFamilySpecified": "yes"
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankOmnibusProcedure": "friedman"
         },
         "contextVersion": "0.1",
         "analysisMode": "confirmatory",
@@ -3354,7 +3356,8 @@
         },
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",
-          "primaryComparisonFamilySpecified": "yes"
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankOmnibusProcedure": "friedman"
         },
         "contextVersion": "0.1",
         "analysisMode": "confirmatory",
@@ -3438,7 +3441,8 @@
         },
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",
-          "primaryComparisonFamilySpecified": "yes"
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankOmnibusProcedure": "quade"
         },
         "analysisPlan": {
           "hypothesisTiming": "specified-before-outcome-inspection",
@@ -3518,7 +3522,8 @@
         },
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",
-          "primaryComparisonFamilySpecified": "yes"
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankOmnibusProcedure": "quade"
         },
         "analysisPlan": {
           "hypothesisTiming": "specified-before-outcome-inspection",
@@ -3602,7 +3607,8 @@
         },
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",
-          "primaryComparisonFamilySpecified": "yes"
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankOmnibusProcedure": "quade"
         },
         "analysisPlan": {
           "hypothesisTiming": "specified-before-outcome-inspection",
