@@ -3522,7 +3522,8 @@
       "assumptions": [
         "The process observations are collected in time order and subgrouping reflects the process structure.",
         "Phase I data represent a stable baseline; phase II data are compared with the fixed baseline limits.",
-        "The chart type and variance estimator must match the data and subgroup size."
+        "The chart type and variance estimator must match the data and subgroup size.",
+        "qcc defaults to an Xbar chart; its default sigma estimator is UWAVE-R for Xbar/R, UWAVE-SD for S and moving range for Xbar.one. For Xbar groups larger than 25, the default switches to RMSDF and R-chart limits are unavailable."
       ],
       "interpretation": [
         "The center line is the estimated process center; control limits represent expected process variation under the chart model.",
@@ -3551,7 +3552,8 @@
       "assumptions": [
         "The target center and process standard deviation are estimated from a stable baseline.",
         "Observations or subgroup means are in time order.",
-        "The reference value, decision interval, lambda and control limits are selected for the shift size and false-alarm tradeoff."
+        "The reference value, decision interval, lambda and control limits are selected for the shift size and false-alarm tradeoff.",
+        "The CUSUM center defaults to the Xbar or Xbar.one chart center and headStart defaults to zero. EWMA limits use each subgroup's own size, including unequal subgroup sizes."
       ],
       "interpretation": [
         "CUSUM adds standardized deviations above and below the target; a cumulative sum crossing the decision interval signals.",
@@ -3580,7 +3582,8 @@
       "assumptions": [
         "The monitored variables have a meaningful joint covariance structure.",
         "Phase I data provide a stable center and covariance estimate.",
-        "The reference limits rely on the specified F or Beta distribution for the chart type."
+        "The reference limits rely on the specified F or Beta distribution for the chart type.",
+        "The default confidence level is (1 − 0.0027)^p for p monitored variables; phase II prediction limits are computed only when requested."
       ],
       "interpretation": [
         "Each plotted T-squared value is a covariance-adjusted squared distance from the baseline center.",
@@ -3646,7 +3649,8 @@
       "cautions": [
         "A Pareto chart shows frequency, not severity, cost or causal importance.",
         "The largest category is not automatically the best improvement target if its impact or preventability is low.",
-        "The chart does not establish why a category occurs."
+        "The chart does not establish why a category occurs.",
+        "Missing frequencies are rejected; unnamed input vectors are labelled A, B, C, … in input order before frequency sorting."
       ],
       "alternatives": [
         "Use a cause-and-effect investigation to identify mechanisms.",
@@ -3675,7 +3679,8 @@
       "cautions": [
         "A high capability index does not prove the process is stable.",
         "Control limits and specification limits answer different questions.",
-        "The function currently requires an Xbar or Xbar.one chart and has specific behavior when one specification limit is missing."
+        "The function currently requires an Xbar or Xbar.one chart and has specific behavior when one specification limit is missing.",
+        "With one specification limit missing, Cp, Cpk and Cpm are undefined and only one-sided indices are meaningful; expected fractions below 1e−4 are reported as zero."
       ],
       "alternatives": [
         "Use control charts to assess stability over time.",
