@@ -134,3 +134,13 @@ The concept IDs above are semantic grouping keys, not promises that every row wi
 ## API catalogue reconciliation
 
 The rStats-CS catalogue contains 923 public-function contract entries. See `API_COVERAGE.md` for area counts and triage, and `EXPORT_AUDIT.json` for the complete entry-by-entry checklist. The 923 entries are not 923 distinct methods. Final coverage requires a reviewed disposition for every export and a many-to-many mapping from method exports to semantic concept IDs. No entry is yet considered reconciled merely because its area appears in this inventory.
+
+
+| `test.mood` | Mood's median test for comparing two independent samples | two independent quantitative/ordinal samples; rank/median interpretation and continuity/tie handling | README tests; API function description | Candidate |
+| `test.poisson.rate` | Exact Poisson test of one rate or comparison of two rates; `poissonTest` | event counts and exposure/person-time; rate ratio/difference; independent Poisson processes | README tests; API function description | Candidate |
+| `test.z` | One- or two-sample z test with known population standard deviation; `zTest` | quantitative outcome; one sample or two independent groups; known SD; sidedness | README tests; API function description | Distinguish known-variance z test from estimated-variance t test |
+| `multivariate.factor-analysis` | Maximum-likelihood factor analysis; `factanal` | multivariate quantitative matrix or covariance matrix; latent factors; factor-number and rotation choices | README multivariate; API function description | Candidate |
+| `multivariate.distance` | Mahalanobis distance for multivariate outlier assessment; `mahalanobis` | multivariate quantitative observations; reference centre and covariance matrix; distributional calibration | README multivariate; guide 7 | Distinguish distance calculation from PCA/clustering |
+| `model.free1way` | Semiparametric one-way shift model; `free1way` | independent groups; quantitative/ordinal response; link-defined latent shift; group allocation | README tests; guide 11 | Distinct from a generic rank test; links to Wilcoxon/van der Waerden/Savage procedures |
+| `timeseries.missing-data` | Interpolation of missing time-series observations; `naInterp` | ordered series; missing time points; frequency/regularity; interpolation assumptions | README time series; API function description | Separate imputation from missingness handling in cross-sectional data |
+| `timeseries.outlier-cleaning` | Time-series outlier detection and cleaning; `tsoutliers`, `tsclean` | ordered series; trend/seasonality model; outlier types and replacement/interpolation | README time series; API function description | Explain detection and replacement separately |
