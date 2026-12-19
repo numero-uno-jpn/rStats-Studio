@@ -967,7 +967,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "causal.interaction"
+        "model.interaction-probing"
       ],
       "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
@@ -978,8 +978,10 @@
       "spec": "functions/causal/match-weights.json",
       "catalogStatus": "scaffold",
       "decision": "support",
-      "conceptIds": [],
-      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
+      "conceptIds": [
+        "causal.weighting"
+      ],
+      "rationale": "Weight calculation, trimming or summary helper attached to propensity-score/balancing-weight analysis."
     },
     {
       "id": "rstats.causal.match",
@@ -1037,7 +1039,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "causal.interaction"
+        "model.interaction-probing"
       ],
       "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
@@ -1070,8 +1072,10 @@
       "spec": "functions/causal/trim-weights.json",
       "catalogStatus": "scaffold",
       "decision": "support",
-      "conceptIds": [],
-      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
+      "conceptIds": [
+        "causal.weighting"
+      ],
+      "rationale": "Weight calculation, trimming or summary helper attached to propensity-score/balancing-weight analysis."
     },
     {
       "id": "rstats.causal.weight-summary",
@@ -1080,8 +1084,10 @@
       "spec": "functions/causal/weight-summary.json",
       "catalogStatus": "scaffold",
       "decision": "support",
-      "conceptIds": [],
-      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
+      "conceptIds": [
+        "causal.weighting"
+      ],
+      "rationale": "Weight calculation, trimming or summary helper attached to propensity-score/balancing-weight analysis."
     },
     {
       "id": "rstats.causal.weightit",
