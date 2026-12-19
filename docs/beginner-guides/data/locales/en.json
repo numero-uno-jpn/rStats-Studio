@@ -658,32 +658,63 @@
     },
     {
       "id": "test.variance",
-      "title": "Tests for equality of group variances or scales",
-      "summary": "Assesses whether the variability or scale of a quantitative outcome is comparable across independent groups.",
-      "question": "Do the groups have similar variability, or is there evidence that their scales differ?",
+      "title": "Tests of equality of group variances",
+      "summary": "Assesses whether a quantitative outcome has the same variance across independent groups.",
+      "question": "Is the population variance comparable across the groups?",
       "whenToUse": [
-        "Use before or alongside a group-comparison model when the variance structure is relevant to the analysis.",
+        "Use when a variance-homogeneity question is relevant to the planned analysis and the selected test's assumptions match the design.",
         "Choose the procedure based on the number of groups and the distributional assumptions that are defensible."
       ],
       "assumptions": [
+        "The observations are independent within and between groups.",
         "The ordinary F variance-ratio test compares two normal populations.",
-        "Bartlett's test compares several normal populations and is sensitive to departures from normality.",
+        "Bartlett's test compares two or more normal populations and is sensitive to departures from normality.",
         "Levene's test compares absolute deviations from a group centre; the rStats.js default centre is the median.",
-        "Fligner–Killeen is rank-based; Ansari–Bradley and Mood's tests address scale differences for two samples under their own conditions."
+        "Fligner–Killeen is rank-based and more robust to non-normality than Bartlett's test."
       ],
       "interpretation": [
-        "A small p-value is evidence against the specified equality-of-scale or equality-of-variance null.",
+        "A small p-value is evidence against the specified equality-of-variance null.",
         "A non-significant result does not prove that group variances are equal.",
         "The statistic and degrees of freedom depend on the selected test."
       ],
       "cautions": [
         "Do not choose a test solely from a preliminary normality test; consider the design and robustness of the planned analysis.",
-        "A variance test is not a test of equality of means or medians.",
+        "A variance test is not a test of equality of means, medians or all aspects of the distributions.",
         "A test with low power may fail to detect practically important variance differences."
       ],
       "alternatives": [
         "Use Welch's two-sample or one-way methods when equal variances should not be assumed.",
         "Use robust regression or a model with an appropriate variance structure when heteroscedasticity is part of the scientific problem."
+      ]
+    },
+    {
+      "id": "test.scale.two-sample",
+      "title": "Two-sample tests of scale",
+      "summary": "Compares the spread of a quantitative outcome between two independent samples using rank-based scale procedures.",
+      "question": "Do two independent populations differ in scale or spread, under the assumptions of the selected procedure?",
+      "whenToUse": [
+        "Use Ansari–Bradley or Mood's test when the target is a two-sample scale comparison rather than a difference in means.",
+        "Choose the procedure with attention to its location and distributional conditions."
+      ],
+      "assumptions": [
+        "The two samples are independent.",
+        "The procedures compare exactly two samples and do not test equality of means.",
+        "Ansari–Bradley is based on pooled ranks and its optional scale-ratio interval is formed with both locations taken as zero; the interval can be undefined when sample locations differ.",
+        "Mood's test uses ranks of deviations from the combined median and has its own tie and sample-size behavior."
+      ],
+      "interpretation": [
+        "A small p-value is evidence against the selected test's null hypothesis of equal scale.",
+        "The tests do not establish that the full distributions differ only in scale; interpret results in light of their location and shape conditions.",
+        "The optional Ansari–Bradley estimate and interval concern the ratio of scales, not a mean difference."
+      ],
+      "cautions": [
+        "Do not use these two-sample tests as general multi-group variance tests.",
+        "A scale difference is not the same as a difference in means or medians.",
+        "Check ties, sample sizes and whether a scale-ratio interval is defined."
+      ],
+      "alternatives": [
+        "Use Levene or Fligner–Killeen when comparing variability across two or more independent groups.",
+        "Use Welch's test when the scientific target is a difference in means under unequal variances."
       ]
     },
     {
@@ -2993,32 +3024,60 @@
     },
     {
       "id": "agreement.reliability",
-      "title": "Intraclass correlation and internal consistency",
-      "summary": "Measures reliability of quantitative ratings or internal consistency among questionnaire items using design-specific coefficients.",
-      "question": "How much of the observed score variation reflects stable differences among subjects rather than raters, occasions or measurement error?",
+      "title": "Intraclass correlation coefficient (ICC)",
+      "summary": "Quantifies the reliability of quantitative ratings or repeated measurements using a model that matches the rater design.",
+      "question": "How much of the observed variation reflects differences between subjects rather than rater or measurement error?",
       "whenToUse": [
-        "Use ICC for repeated quantitative ratings or measurements, selecting a model that matches the rater/occasion design.",
-        "Use Cronbach's alpha or McDonald's omega for internal consistency among scale items."
+        "Use ICC for quantitative ratings of the same subjects by multiple raters or across repeated occasions.",
+        "Choose the model, consistency/agreement target and single/average-rating form to match the intended reliability question."
       ],
       "assumptions": [
-        "ICC depends on whether raters are fixed or random, whether one or average ratings are used, and whether consistency or absolute agreement is desired.",
-        "Cronbach's alpha and omega describe internal consistency under their own measurement-model assumptions.",
-        "The subject/item and rater/occasion identifiers must be correctly structured."
+        "Rows are subjects and columns are raters in the ratings matrix.",
+        "The one-way or two-way model and fixed/random rater interpretation must match the sampling design.",
+        "Consistency and absolute agreement are different targets; systematic rater offsets count against absolute agreement.",
+        "The ICC variants have different missing-data behavior; check the selected function and estimation path."
       ],
       "interpretation": [
-        "An ICC is a variance-ratio measure; different ICC models estimate different reliability targets.",
-        "Cronbach's alpha summarizes item covariance under a tau-equivalence interpretation; omega uses a factor model and can accommodate unequal item loadings.",
+        "An ICC is a variance-ratio measure; its value depends on the model, target and whether it describes one rating or an average.",
         "Confidence intervals are important because reliability estimates can be imprecise in small samples."
       ],
       "cautions": [
-        "A high ICC or alpha does not establish validity or absence of systematic bias.",
-        "Alpha is not a universal measure of unidimensionality.",
-        "Consistency ICC can be high even when raters have a systematic offset; use absolute-agreement ICC when that matters.",
-        "Missing-data handling differs: ICC variants and internal-consistency functions do not all accept missing ratings in the same way; check the selected function and ICC estimation path."
+        "A high ICC does not establish validity or absence of systematic bias.",
+        "Consistency ICC can be high even when raters have a systematic offset; use an absolute-agreement form when that matters.",
+        "The irr-style icc rejects missing ratings; the psych-style ICC accepts missing ratings only on its REML path."
       ],
       "alternatives": [
         "Use categorical kappa for nominal ratings.",
         "Use Bland–Altman analysis for absolute agreement between two continuous measurement methods."
+      ]
+    },
+    {
+      "id": "agreement.internal-consistency",
+      "title": "Internal consistency of a multi-item scale",
+      "summary": "Describes how consistently a set of questionnaire or test items varies across respondents, using alpha or omega coefficients.",
+      "question": "How strongly do the items behave as a coherent scale in this sample?",
+      "whenToUse": [
+        "Use Cronbach's alpha or McDonald's omega when several items are intended to measure a common construct.",
+        "Choose and report the coefficient and its model assumptions; omega is based on a factor model."
+      ],
+      "assumptions": [
+        "Rows represent respondents and columns represent items.",
+        "Cronbach's alpha summarizes item covariance and is most interpretable under a suitable common-factor/tau-equivalence structure.",
+        "McDonald's omega depends on the fitted factor model, factor count, rotation and item correlations.",
+        "Missing-data handling differs between alpha and omega; check the selected function."
+      ],
+      "interpretation": [
+        "Alpha and omega summarize internal consistency, not test–retest stability or agreement between raters.",
+        "Omega total and omega hierarchical describe different sources of reliable variance under the factor model."
+      ],
+      "cautions": [
+        "A high alpha does not prove that a scale is unidimensional or valid.",
+        "Adding redundant items can raise alpha without improving measurement quality.",
+        "Ordinal item coding and missing-data handling can affect the correlation matrix and coefficient."
+      ],
+      "alternatives": [
+        "Use factor analysis to examine dimensionality and item structure.",
+        "Use ICC for reliability of quantitative ratings across raters or occasions."
       ]
     },
     {
