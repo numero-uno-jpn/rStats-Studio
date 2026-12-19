@@ -204,3 +204,12 @@
 - Kept the record in `draft`: this is a broad navigation concept spanning materially different estimands and formulas, so its grouping and individual output conventions require continued review rather than being treated as one universal calculation.
 - Cross-file checks: 124 unique concepts, 124 unique English entries, full ID parity, all 38 export mappings, inventory ID and audit references confirmed. 9 mapped concept IDs remain without records.
 - Next: author and review the classical power-analysis family, then move to smoothing and time-series methods.
+
+
+## 2026-12-20 — Step 23: classical power and sample-size calculations
+
+- Reviewed the sample-size guide and public contracts for noncentral-t, arcsine, one-way ANOVA, chi-squared, correlation and general-linear-model power calculations.
+- Added `power.classical` and its English explanation, mapping 16 public method exports. The explanation distinguishes test designs, standardized effect-size scales, balanced versus unequal allocation, solved quantities and per-group versus total sample-size conventions.
+- Kept the entry in `draft`: the family intentionally groups related planning tools for navigation, but each function's effect-size definition and output convention still needs method-level verification.
+- Cross-file checks: 125 unique concepts, 125 unique English entries, full ID parity, all 16 audit mappings, inventory ID and audit references confirmed. 8 mapped concept IDs remain without records.
+- Next: begin smoothing concepts, distinguishing local regression/kernel smoothers from spline/isotonic and robust running smoothers; then cover time-series methods.
