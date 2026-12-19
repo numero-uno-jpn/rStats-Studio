@@ -304,3 +304,12 @@
 - Added the latent-normal/threshold model and category-coding evidence for polychoric/polyserial methods. Clarified that esW1/esW2 validate individual probability entries but do not validate that the supplied probabilities sum to one.
 - Corrected the scope of `effect.odds-risk-rate`: its exports calculate binary risk differences, risk ratios and odds ratios, not rate ratios. Documented the exact 2×2 orientation and the distinct default interval methods (Wilson, Agresti–Caffo, Katz log and mid-p); rate ratios remain under the Poisson-rate concept.
 - Next: review diagnostic-accuracy and agreement concepts, then proceed through regression/model families. Structural validation will be repeated after this batch.
+
+
+## 2026-12-20 — Step 34: review of diagnostic accuracy and agreement methods
+
+- Reviewed binary diagnostic accuracy, ordinary/multiclass ROC, time-dependent ROC, kappa/Kendall concordance, ICC/internal consistency, Bland–Altman and method-comparison regression against the public contracts.
+- Clarified the diagnostic 2×2 orientation (test status in rows, disease status in columns), optional prevalence-adjusted predictive values, ROC control/case level order and median-based automatic direction, half-credit for marker ties, and the distinct AUC-versus-whole-curve comparison methods.
+- Added the timeROC cumulative/dynamic case/control definitions, both competing-risk control definitions, censoring-weight options, iid restriction, same-subject/time comparison requirement and the strict event-time boundary at t. Also recorded the marker > cutpoint rule for time-dependent Se/Sp/PPV/NPV.
+- Clarified agreement-method conventions: Bland–Altman x−y versus reversed mode, repeated-measurement structure and regression-variant interval limitation; ICC/Kendall/Fleiss missingness and tie options; and Deming's errorRatio = variance(reference x)/variance(test y).
+- Next: continue through the regression and generalized-model families, checking the estimand, outcome scale, link, dependence structure and model-specific limitations. Structural validation will be rerun after the next batch.
