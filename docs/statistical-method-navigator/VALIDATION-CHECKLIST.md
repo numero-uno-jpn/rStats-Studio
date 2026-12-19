@@ -1,0 +1,50 @@
+# Navigator validation checklist
+
+This checklist is for the dedicated `work/chatgpt/statistical-method-navigator-20261220` work branch. It separates source-level checks from checks requiring a real browser. A checked box means the named check was actually executed; source inspection alone is not a pass.
+
+## Automated Node checks
+
+Run from the repository root with Node 22 or later:
+
+```sh
+node --test navigator/dataset-profile.test.mjs navigator/decision-engine.test.mjs navigator/decision-catalog.test.mjs
+```
+
+Record the Node version, command, exit code, test count, and failures. Do not describe isolated assertion-shim execution as a Node test-runner pass.
+
+## Browser smoke test
+
+Use the feature branch served from the repository root. Do not use the deployed `main` site as evidence for feature-branch behavior.
+
+- [ ] Initial sample loads and the Navigator profile is populated.
+- [ ] Profile row/column counts, missingness, unique counts, and numeric summaries match the visible source data.
+- [ ] CSV import refreshes the profile without uploading rows.
+- [ ] Editing a cell refreshes the profile and clears stale answers whose meaning depended on the old dataset.
+- [ ] Language-only switching preserves answers and the current question.
+- [ ] The first question is appropriate to the loaded profile; columns are offered with observed measurement/storage information.
+- [ ] Ambiguous numeric codes, ordinal order, event level, pairing, and unit identifiers require confirmation rather than being silently inferred.
+- [ ] Dynamic options are restricted to eligible observed columns/levels.
+- [ ] Not sure/skip, Back, and Restart work and do not leave stale recommendations.
+- [ ] Recommendations show estimand, reasons, assumptions, cautions, evidence, and implementation status.
+- [ ] Unsupported or non-integrated methods are never presented as executable.
+- [ ] A hard constraint produces a clear abstention rather than a forced recommendation.
+- [ ] Quade/Friedman questions ask about prespecification and additive block effects; observed p-values do not select the procedure.
+- [ ] Existing non-Navigator worksheets still work.
+- [ ] Keyboard navigation, focus visibility, labels, and narrow viewport layout are usable.
+
+## Static-hosting path checks
+
+- [ ] Serve the repository root at `/` and confirm all catalog JSON requests resolve.
+- [ ] Serve the repository under a non-root path and confirm relative module/catalog paths still resolve.
+- [ ] Simulate a failed catalog fetch and confirm the UI reports a recoverable error rather than showing an empty or misleading shortlist.
+
+## Statistical validation boundary
+
+- [ ] For each runnable method, verify the exact pinned rStats.js export and argument contract.
+- [ ] Compare representative outputs against independent reference values, including edge cases and missing-data behavior.
+- [ ] Confirm that suitability, public API availability, and Studio execution status remain distinct.
+- [ ] Do not infer statistical correctness from catalog/schema tests or a successful browser render.
+
+## Execution record
+
+No checks are marked passed in this document at creation time. Append dated records with environment, exact commands/actions, outcomes, and relevant commit SHA after actual execution.

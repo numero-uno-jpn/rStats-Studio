@@ -581,3 +581,30 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Checked the JavaScript module syntax after integration. The UI has not yet been exercised in a real browser, and the Node test runner has not been run. Browser QA, accessibility checks, deployed static-file path verification, and actual method execution remain open tasks.
 
 - Rule-linkage audit: 32 of 86 method records currently have at least one prefer/include route; 54 are source-documented knowledge records without a recommendation rule. All 32 routed methods still have implementation.status needs-integration, so zero are currently executable in Studio. The UI now discloses this 32/86 routing coverage rather than implying all catalog methods are selectable.
+
+### Step 39 — Quade/Friedman selection and prespecification safeguards (2026-12-20)
+- Audited the existing Quade and Friedman rules against the actual study-context schema, adaptive question catalog, and three Quade scenarios. Found that the rule set could make Quade appear only when an internal preference field was already populated, but no user-facing question collected that preference; the confirmed-Quade scenario also still named Friedman as its primary method.
+- Added an adaptive question that asks whether Friedman or Quade was prespecified, or whether all design-eligible procedures should be shown. The question explicitly prohibits choosing by observed p-values.
+- Changed routing so explicitly prespecified Quade is preferred only when complete blocks and additive block effects are both confirmed. If neither method was prespecified, Friedman remains primary and Quade is shown as an alternative only after additive block effects are confirmed. If Quade's additional assumption is unsupported, Friedman remains eligible rather than disappearing.
+- Added a positive scenario for the “show all eligible procedures” choice and corrected the explicit-Quade scenario's expected primary method.
+- Added `navigator/decision-catalog.test.mjs` with five integration tests covering explicit Quade preference, both-method display, fallback to Friedman when additivity is unsupported, and both adaptive questions.
+- Cross-catalog checks on the work branch: **86 methods, 54 rules, 25 questions, 131 scenarios**; no duplicate IDs, unresolved method/question/scenario references, or broken rule-to-question links. A direct rule-logic check passed all four routing cases (explicit Quade, either, unsupported additivity, and unknown additivity).
+- Runtime verification limitation: attempted to clone the dedicated branch to run `node --test`, but the execution environment could not resolve github.com. The new Node test file is committed but has **not** been executed; no browser QA or independent statistical simulation was performed in this step.
+- Commits:
+  - rules and procedure preference: `5745121a1d6b3b9e009fb84c3e2e101d02e5e99c`
+  - question catalog: `fe43c29b2cd8463dd0bd42d048c5280c4adca6bf`
+  - scenarios: `ffe1687f78a3750716982e8a8cfcdb5ea0108314`
+  - Quade/Friedman fallback correction: `5bb082f4407d36dfba36a9fe67ae3d7d473900ee`
+  - catalog integration tests: `0334b968e713f9c98edd74d58f86d3dd21fa4e9a`
+- Next: execute the committed Node tests in an environment with repository access, then validate the adaptive sequence and recommendation display in a browser. Do not treat catalog integrity checks as a substitute for runtime or statistical validation.
+
+- Follow-up test hardening: added a dedicated `quade-procedure-unspecified-ask` scenario and linked the prespecification ask rule to that exact fixture; the integration test now consumes the fixture directly instead of deleting a field ad hoc. Final catalog counts for this step: **86 methods, 54 rules, 25 questions, 132 scenarios**. All rule/method/question/scenario references and ID uniqueness checks remain clean; direct rule evaluation confirms the procedure-selection ask fires for the new fixture.
+- Follow-up commits: scenario `477e889872d37fe24049d7bb345db83a7aac2e52`; rule linkage `4c627b49a9868e5092375733b38c163f1eabdbde`; test fixture use `669077572817831986a4ed19f2ab681e3fbd06ac`.
+
+
+### Step 40 — Validation checklist and honest test boundaries (2026-12-20)
+- Added `VALIDATION-CHECKLIST.md` to make the remaining verification reproducible: exact Node test command, browser smoke checks, static-hosting path checks, accessibility checks, and statistical-reference checks.
+- The checklist explicitly distinguishes source/schema inspection and isolated assertion-shim execution from a real Node test-runner pass, browser QA, and independent statistical validation. No unchecked item is represented as passed.
+- Current catalog remains 86 methods, 54 rules, 25 questions, and 132 scenarios. The five Quade/Friedman integration test cases and the dataset-profile/decision-engine test suites are present in the branch, but have not been run with the Node test runner in this environment. No browser session or independent statistical simulation has been performed.
+- Commit: checklist `f741307ed6f0afb22b4335f64dd41a4fe27d8fe3`.
+- Next: run the exact Node test command in an environment with repository access; fix any failures before further recommendation expansion. Then perform the browser smoke test against this feature branch.
