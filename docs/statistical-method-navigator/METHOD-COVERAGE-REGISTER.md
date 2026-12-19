@@ -6,7 +6,7 @@ This register tracks coverage of the rStats.js v1.43.0 public guide and API area
 
 | rStats.js guide | Main method families / concepts | Current knowledge coverage | Remaining audit/work |
 |---|---|---|---|
-| 01 Comparing groups | Welch/Student/paired means, one-way ANOVA, rank tests, post-hoc contrasts | Welch two-group, one-sample t/z, paired t, Welch one-way, one-sample Wilcoxon signed-rank, Wilcoxon rank-sum, Brunner–Munzel, paired Wilcoxon; Kruskal–Wallis/Friedman/Quade omnibus; Tukey/Games–Howell/Tamhane T2/Dunnett; Dunn/Conover/Nemenyi/DSCF all-pairs; Dunn/Conover/Steel many-to-one (source-checked; not integrated) | Classical ANOVA as conditional alternative; heteroscedastic many-to-one control procedure not exported; equivalence/non-inferiority; numerical reference/simulation checks |
+| 01 Comparing groups | Welch/Student/paired means, one-way ANOVA, rank tests, post-hoc contrasts | Welch two-group, one-sample t/z, paired t, classical one-way ANOVA, Welch one-way, one-sample Wilcoxon signed-rank, Wilcoxon rank-sum, Brunner–Munzel, paired Wilcoxon; Kruskal–Wallis/Friedman/Quade omnibus; Tukey/Games–Howell/Tamhane T2/Dunnett; Dunn/Conover/Nemenyi/DSCF all-pairs; Dunn/Conover/Steel many-to-one (source-checked; not integrated) | Heteroscedastic many-to-one control procedure not exported; equivalence/non-inferiority; numerical reference/simulation checks |
 | 02 Models and estimated marginal means | Linear models, covariate adjustment, GLM, contrasts, EMMs, mixed models | Multiple linear, binary logistic, Poisson, negative-binomial, multinomial; linear mixed model and GLMM (source-checked; not integrated); GEE (source-checked; not integrated) | EMMs/contrasts; ANCOVA; factorial models/interactions; fuller GEE diagnostics; mixed-model inference/edge cases and prediction validation |
 | 03 Ordinal responses | Cumulative link/proportional odds, diagnostics, predicted category probabilities, random effects | Cumulative-link ordinal regression; multinomial nominal outcome | Partial proportional odds choices; ordinal mixed models; sparse-category behavior and post-estimation contrasts |
 | 04 Survival | Kaplan–Meier, log-rank, Cox, time-varying effects, frailty, time-dependent covariates, competing risks | Kaplan–Meier/log-rank, Cox PH, RMST, time-dependent ROC | Cause-specific and subdistribution hazards; cumulative incidence; time-varying effects; frailty; recurrent events; competing-risk ROC definitions |
@@ -29,7 +29,7 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 
 | Public area | User-facing families | Coverage status |
 |---|---|---|
-| root / tests | Hypothesis tests, regression core, survival, meta-analysis, diagnostic accuracy, power | Partially covered; 78 entries include a substantial core |
+| root / tests | Hypothesis tests, regression core, survival, meta-analysis, diagnostic accuracy, power | Partially covered; 79 entries include a substantial core |
 | regression | Robust, ordinal, multinomial, quantile, GEE, beta, Tobit, negative-binomial, penalized models | Partially covered (ordinal, multinomial, NB, GEE) |
 | mixed | Linear/generalized mixed models, repeated/clustered data | Partially covered (linear mixed model and GLMM source-checked; integration and validation pending) |
 | multivariate | PCA and multivariate methods | Not yet covered |
@@ -42,7 +42,7 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 
 ## Priority order for next inventory passes
 
-1. Complete mixed-model/GEE API and runtime validation; then audit whether any heteroscedastic many-to-one control procedure is available, and continue classical ANOVA/equivalence families.
+1. Complete mixed-model/GEE API and runtime validation; heteroscedastic many-to-one control procedure is not exported in v1.43.0; continue equivalence/non-inferiority families.
 2. Causal inference and propensity-score weighting (high risk of misinterpretation; strong need for estimand and overlap diagnostics).
 3. Missing data and multiple imputation (methodological evidence and profile/governance rules reviewed; no verified executable imputation method entry yet).
 4. Contingency tables, exact tests, and PCA/influence diagnostics; rank post-hoc all-pairs families are inventoried but still need simulation/reference checks.
@@ -103,7 +103,7 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Extended the study-context schema with rank-based estimand kinds, requested comparison scope, and explicit complete-block confirmation.
 - Added five scenarios covering Kruskal–Wallis, the mean-estimand/Welch distinction, Friedman complete blocks, unknown completeness, and confirmed incomplete blocks.
 - Seven newly introduced study-context fixtures pass the study-context schema; the ask/prefer predicates match their intended scenarios, and a clear omnibus request does not trigger a post-hoc scope question.
-- Current totals: 78 methods, 41 rules, and 121 scenarios.
+- Current totals: 79 methods, 42 rules, and 123 scenarios.
 
 
 ### Quade weighted-rank update (2026-12-20)
@@ -161,3 +161,11 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Added rules requiring explicit selection of Steel for rank many-to-one and Tamhane T2 for heteroscedastic all-pairs means. Added scenarios proving Tamhane T2 is not used for many-to-one families.
 - Verified that the current rStats.js v1.43.0 public exports do not include a Tamhane-Dunnett heteroscedastic control procedure or `kwManyOneNdwTest`; neither is registered as an available method.
 - Current totals: 78 methods, 41 rules, and 121 scenarios.
+
+
+### Classical one-way ANOVA / Welch routing update (2026-12-20)
+
+- Added classical one-way ANOVA as a separate method record using `onewayTest(..., { varEqual: true })` and `aov`/`aovSummary` for model/table workflows. The direct `onewayTest` API defaults to Welch, so the pooled-variance option must be explicit.
+- Updated the decision rules so classical ANOVA is preferred only when a common-variance model is explicitly accepted; Welch one-way is used when common variance is false or unspecified. The Welch rule is also limited to an explicit omnibus scope.
+- Added positive/negative scenarios for common-variance and heterogeneous-variance cases. The rules now separate mean estimand, variance model, and comparison scope rather than switching from a normality-test result.
+- Current totals: 79 methods, 42 rules, and 123 scenarios.
