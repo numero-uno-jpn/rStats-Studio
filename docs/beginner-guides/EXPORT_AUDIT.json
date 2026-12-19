@@ -9134,7 +9134,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.autocorrelation"
+        "timeseries.stationarity"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -9318,7 +9318,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.autocorrelation"
+        "timeseries.spectral"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -9564,7 +9564,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.autocorrelation"
+        "test.normality-distribution"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -9682,7 +9682,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.autocorrelation"
+        "timeseries.stationarity"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -9832,7 +9832,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.autocorrelation"
+        "timeseries.stationarity"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -9856,7 +9856,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.autocorrelation"
+        "timeseries.cointegration"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -9868,7 +9868,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.autocorrelation"
+        "timeseries.stationarity"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -9920,7 +9920,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.autocorrelation"
+        "test.sequence-randomness"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -9998,7 +9998,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.autocorrelation"
+        "timeseries.spectral"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -10010,7 +10010,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.autocorrelation"
+        "timeseries.spectral"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -10032,7 +10032,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.autocorrelation"
+        "timeseries.spectral"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -10104,7 +10104,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.autocorrelation"
+        "timeseries.nonlinearity"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -10218,7 +10218,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.autocorrelation"
+        "timeseries.nonlinearity"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     }
@@ -10228,7 +10228,7 @@
     "method": 383,
     "context_only": 146,
     "support": 394,
-    "uniqueMethodConceptIds": 134,
+    "uniqueMethodConceptIds": 139,
     "methodWithoutConceptId": 0,
     "reviewedAt": "2026-12-20",
     "note": "All exports have preliminary dispositions; concept granularity and statistical content remain under review."
