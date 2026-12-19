@@ -988,33 +988,31 @@
     },
     {
       "id": "test.posthoc.all-pairs",
-      "title": "All-pairs post-hoc comparisons",
-      "summary": "Compares every pair of groups after or alongside a multi-group analysis, using a procedure suited to the design and assumptions.",
-      "question": "Which pairs of groups differ, while accounting for the full family of pairwise comparisons?",
+      "title": "All-pairs comparisons of group means",
+      "summary": "Compares every pair of independent group means using a parametric procedure that matches the variance assumptions.",
+      "question": "Which pairs of independent group means differ, while accounting for the family of comparisons?",
       "whenToUse": [
-        "Use when the scientific question requires all pairwise group comparisons.",
-        "Choose Tukey/Tukey–Kramer for pooled-variance mean comparisons, Games–Howell for unequal-variance means, or a rank-based procedure after a rank analysis."
+        "Use for all pairwise mean comparisons in a multi-group design.",
+        "Choose pooled-variance procedures such as Tukey/Tukey–Kramer or Scheffe when their model assumptions are defensible; use Games–Howell or Tamhane T2 for unequal variances."
       ],
       "assumptions": [
-        "The method must match the parent design: independent groups and blocked/repeated designs require different procedures.",
-        "Tukey-type procedures use a pooled variance model; Games–Howell uses pair-specific Welch standard errors and degrees of freedom.",
-        "Rank-based procedures compare ranks and may target a different estimand from mean differences.",
+        "Groups are independent and the response is quantitative.",
+        "Pooled-variance and unequal-variance procedures use different standard errors and reference distributions.",
         "The family consists of all pairs among the selected groups."
       ],
       "interpretation": [
-        "Each reported contrast compares one pair of groups in the specified order.",
+        "Each contrast estimates a difference between two group means.",
         "Adjusted p-values or simultaneous intervals account for the set of pairwise comparisons under the selected procedure.",
-        "Report the estimated difference and interval when available, not only whether the p-value crosses a threshold."
+        "Report the estimated mean difference and interval when available."
       ],
       "cautions": [
-        "Do not apply a method designed for independent groups to repeated or matched observations.",
-        "Do not treat all rank post-hoc procedures as interchangeable; their null hypotheses and adjustments differ.",
-        "The omnibus test does not identify which pairs differ.",
-        "Dunn's stepwise adjustments do not enforce monotonicity like pAdjust; Conover's default single-step method uses the studentized range, and Nemenyi's default Tukey method is not tie-corrected."
+        "Do not apply these methods to paired or blocked data.",
+        "Do not use a pooled-variance procedure when its variance assumptions are not defensible.",
+        "A significant omnibus test does not identify which pairs differ."
       ],
       "alternatives": [
-        "Use a many-to-one procedure when every treatment is compared only with a common control.",
-        "Use planned contrasts when only a small set of comparisons was specified in advance."
+        "Use rank-based all-pairs methods when the target and assumptions call for rank comparisons.",
+        "Use a many-to-one procedure when every treatment is compared only with a common control."
       ]
     },
     {
@@ -4280,6 +4278,89 @@
       "alternatives": [
         "Use ACF/Box tests for serial correlation in quantitative series.",
         "Use a suitable categorical model when the question concerns changes in transition probabilities."
+      ]
+    },
+    {
+      "id": "test.posthoc.rank-all-pairs",
+      "title": "All-pairs rank comparisons for independent groups",
+      "summary": "Compares all pairs of independent groups using rank-based procedures.",
+      "question": "Which independent groups differ in their rank-based outcome distributions or relative effects?",
+      "whenToUse": [
+        "Use after or alongside a multi-group rank analysis when all pairwise group comparisons are relevant.",
+        "Choose among DSCF, Dunn, Conover or Nemenyi based on the target and the procedure's assumptions."
+      ],
+      "assumptions": [
+        "Groups are independent; blocked or repeated designs require a different procedure.",
+        "Rank methods do not generally estimate pairwise mean differences.",
+        "Tie handling and p-value adjustment depend on the selected method."
+      ],
+      "interpretation": [
+        "Each comparison concerns a rank-based statistic or relative effect, not automatically a difference in medians.",
+        "Adjusted p-values account for the defined family under the chosen procedure."
+      ],
+      "cautions": [
+        "Do not treat DSCF, Dunn, Conover and Nemenyi as interchangeable.",
+        "Do not use independent-group procedures for repeated measurements.",
+        "The omnibus test and post-hoc comparisons answer different questions."
+      ],
+      "alternatives": [
+        "Use parametric all-pairs mean comparisons when the mean estimand and model assumptions are appropriate.",
+        "Use Friedman post-hoc procedures for complete-block designs."
+      ]
+    },
+    {
+      "id": "test.posthoc.blocked-all-pairs",
+      "title": "All-pairs comparisons after a Friedman test",
+      "summary": "Compares treatment conditions pairwise using within-block ranks after a complete-block Friedman design.",
+      "question": "Which treatment conditions differ when the same blocks or subjects receive every treatment?",
+      "whenToUse": [
+        "Use after a Friedman analysis when all treatment pairs need follow-up comparisons.",
+        "Use only when each block contains one observation for every treatment."
+      ],
+      "assumptions": [
+        "Blocks are independent of one another and treatments are observed within each block.",
+        "The methods use within-block ranks; observations are not independent across treatments within a block.",
+        "Conover and Nemenyi use different statistics and p-value constructions."
+      ],
+      "interpretation": [
+        "The comparisons concern differences in treatment mean ranks across blocks.",
+        "The p-values account for the all-pairs family under the selected method."
+      ],
+      "cautions": [
+        "Do not use independent-group rank post-hoc tests for repeated or blocked observations.",
+        "Incomplete blocks or multiple observations per block-treatment cell require a method that matches that design."
+      ],
+      "alternatives": [
+        "Use independent-group rank post-hoc procedures after Kruskal–Wallis.",
+        "Use planned contrasts for a small prespecified set of treatment comparisons."
+      ]
+    },
+    {
+      "id": "test.posthoc.pairwise-wilcox",
+      "title": "Pairwise Wilcoxon tests for independent or paired groups",
+      "summary": "Runs pairwise Wilcoxon rank-sum or signed-rank tests, with a specified p-value adjustment.",
+      "question": "Which pairs differ under the independent-sample or paired-sample rank test?",
+      "whenToUse": [
+        "Use for multiple pairwise comparisons when the Wilcoxon rank-sum or signed-rank target matches the design.",
+        "Set the paired option explicitly to match independent groups or matched repeated observations."
+      ],
+      "assumptions": [
+        "Independent mode requires independent groups; paired mode requires correctly aligned measurements from the same subjects or matched pairs.",
+        "The exact/permutation calculation changes when ties or zero differences are present.",
+        "The comparison family and adjustment method should be prespecified."
+      ],
+      "interpretation": [
+        "Each pair has its own rank-based test; the reported p-values are adjusted for the selected family.",
+        "The method reported in the result reflects the final pairwise comparison and may not summarize every pair when sample sizes differ."
+      ],
+      "cautions": [
+        "Do not set paired mode unless rows are correctly matched.",
+        "Ties and zero differences affect exact calculations.",
+        "A rank-test result is not automatically a difference in medians."
+      ],
+      "alternatives": [
+        "Use Friedman post-hoc procedures for complete-block all-pairs comparisons.",
+        "Use parametric pairwise t tests when the mean estimand and model assumptions are appropriate."
       ]
     }
   ]
