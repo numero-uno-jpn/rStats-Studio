@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 735 | 25 | 0 | modelTables | 完了 (全体監査済み) |
+| 733 | 27 | 0 | 全760形の内容監査 | 静的監査済み (4形は schema 修正待ち) |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -2321,3 +2321,815 @@
 | `mixed/lmer.js` | sig-01 | 修正済 | longitudinal-mixed の outcome ~ time + treatment + (1|subject_id)。time の実値は0..4だが初期尺度 nominal のため、columnRoles で continuous を明示。 |
 | `regression/modelTables.js` | sig-01 | 妥当 | 同じ palmer-penguins の lm fit から nominal な species 効果表を作成。 |
 | `tests/lm.js` | sig-01 | 妥当 | modelTables の依存 fit。連続測定値と species の因子項を含み、交互作用も保持。 |
+
+
+## 最終内容監査 — 全760形を個別確認
+
+- 対象: `TARGETS.md` の711ファイル・760形すべて。各形を1行ずつ記録し、example の有無にかかわらず判定した。
+- 方法: binding の example と overload の入力欄、DATASETS の列名・型・尺度、該当する metadata、依存 fit のデータ・応答・説明変数、統計手法の前提、パラメータの値域を照合。修正したものは修正後の定義を再読した。
+- 結果: 妥当（静的）729形、保留4形、例なし27形。保留4形は causal の weightit/balTab およびそれらに依存する trimWeights/weightSummary。理由は binding.columns の covariates mapping 欠落で、PRESETS_BRIEF 1節が example 以外の欄の変更を禁じるため、ここでは修正せず別作業として明示した。
+- 実行制約: PRESETS_BRIEF 6節に従い、テスト・関数実行は一切行っていない。したがって「妥当」は静的確認の判定であり、実行成功の保証ではない。
+- 新規データ: `diagnostic-accuracy-table` を1件追加。基準陽性/陰性各50例、TP=45、FN=5、FP=10、TN=40。感度0.90、特異度0.80。独立性を仮定する検定・オッズ比に使う `independent-proportion-table` とは異なり、診断精度の基準表として作成。
+
+### 全形の判定一覧
+
+| ファイル | 形 | 判定 | 個別確認・保留理由 |
+|---|---|---|---|
+| `tests/add1.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/adTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/anova.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/Anova.upper.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/ansariTest.js` | sig-02 | 妥当（静的） | 同じ中央値0、異なる散布度、重複値なしの2標本を追加。 |
+| `tests/ansariTest.js` | sig-01 | 妥当（静的） | 同じ中央値0、異なる散布度、重複値なしの2標本を追加。 |
+| `tests/aov.js` | sig-02 | 妥当（静的） | lm との入れ子比較で完全ケースが一致するよう、aov 側にも bill_length_mm・flipper_length_mm・bill_depth_mm・species を指定。 |
+| `tests/aovEz.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/aovSummary.js` | sig-01 | なし | 層別 (Error strata) fit を作る式の例がなく、依存 aov の例も通常のモデル。 |
+| `tests/aovSummary.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/aovSummary.js` | sig-03 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/auc.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/bartlettTest.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/baujat.js` | sig-01 | 妥当（静的） | 依存 metagen fit と同じ meta-regression 組み込みデータを使用。 |
+| `tests/binomCI.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/binomDiffCI.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/binomDiffEquivalenceTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/binomRatioCI.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/blandAltman.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/blandAltmanRegression.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/blandAltmanRepeated.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/bootTTOST.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/boschlooTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/brunnerMunzelTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/ciAuc.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/ciCoords.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/clogit.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/cochranQTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/coefci.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/coeftest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/cohenES.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/cohenES.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/cohensD.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/confint.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/confintRma.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/confintRmaMv.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/coords.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/corTest.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/covRoc.js` | sig-01 | なし | 異なる2つの ROC 結果が必要だが、同じ roc 例を2回使っても共分散推定の意味がない。別マーカーの独立 fit を事前指定できない。 |
+| `tests/coxEquality.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/coxEquivalence.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/coxNis.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/coxph.js` | sig-02 | 妥当（手本・静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/coxph.js` | sig-02/strata | 妥当（手本・静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/coxphResiduals.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/coxZph.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/cronbachAlpha.js` | sig-01 | 妥当（静的） | 異なる花形質ではなく、同一科目の3時点成績 G1/G2/G3 を尺度項目として使用。 |
+| `tests/crr.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/cuminc.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/cvmTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/decompDesign.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/diagnosticTests.js` | sig-01 | 妥当（静的） | before/after 治療表ではなく、基準疾患状態×指標検査結果の 2×2 合成表を使用。 |
+| `tests/discomb.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/drop1.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/dscfAllPairsTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/dunnettTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/dunnTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/epiSsequb.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/epiSsequc.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/epiSsninfb.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/epiSsninfc.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/epiSssimpleestb.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/epiSssimpleestc.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/epiSssupb.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/epiSssupc.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/epsilonSquared.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/escalc.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/esH.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/esW1.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/esW2.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/etaSquared.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/extractAIC.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/factanal.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/flignerTest.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/frdAllPairsConoverTest.js` | sig-01 | 妥当（静的） | 二値反復応答を避け、同一対象の連続2測定 method_a/method_b を使用。 |
+| `tests/frdAllPairsConoverTest.js` | sig-02 | 妥当（静的） | 二値反復応答を避け、同一対象の連続2測定 method_a/method_b を使用。 |
+| `tests/frdAllPairsNemenyiTest.js` | sig-01 | 妥当（静的） | 二値反復応答を避け、同一対象の連続2測定 method_a/method_b を使用。 |
+| `tests/frdAllPairsNemenyiTest.js` | sig-02 | 妥当（静的） | 二値反復応答を避け、同一対象の連続2測定 method_a/method_b を使用。 |
+| `tests/frdManyOneNemenyiTest.js` | sig-01 | 妥当（静的） | 二値反復応答を避け、同一対象の連続2測定 method_a/method_b を使用。 |
+| `tests/frdManyOneNemenyiTest.js` | sig-02 | 妥当（静的） | 二値反復応答を避け、同一対象の連続2測定 method_a/method_b を使用。 |
+| `tests/free1way.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/free1wayConfint.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/free1waySummary.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/friedmanTest.js` | sig-01 | 妥当（静的） | 行列形は連続2測定、long形は matched_set 内の連続 risk_score を使用。 |
+| `tests/friedmanTest.js` | sig-02 | 妥当（静的） | 行列形は連続2測定、long形は matched_set 内の連続 risk_score を使用。 |
+| `tests/gamesHowellTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/genqInterval.js` | sig-01 | 妥当（静的） | 同じ長さの y/v/a を直接指定し、a は正の逆分散重み、level=0.95。 |
+| `tests/glhtDunnett.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/glm.js` | sig-01 | 妥当（静的） | glm の mediator fit と GLM 診断依存を palmer-penguins の Gaussian model に統一。mediate の lm outcome fit と同一データで response/mediator が整合。 |
+| `tests/glmAnova.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/glmConfint.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/glmCooksDistance.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/glmCovratio.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/glmDfbeta.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/glmDfbetas.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/glmDffits.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/glmHatvalues.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/glmInfluence.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/glmInfluenceMeasures.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/glmPredict.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/glmResiduals.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/glmRstandard.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/glmRstudent.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/glmSummary.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/goodmanKruskalGamma.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/grubbsTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/gsdesignBinomial.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/gsdesignNormal.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/gsdesignSurvival.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/gTest.js` | sig-01 | 妥当（静的） | 対応あり before/after 表を避け、独立2群の成功・非成功表を使用。 |
+| `tests/gTest.js` | sig-01/table | 妥当（静的） | 対応あり before/after 表を避け、独立2群の成功・非成功表を使用。 |
+| `tests/hedgesG.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/heterogeneityIntervals.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/icc.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/ICC.upper.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/jonckheereTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/kappa2.js` | sig-01 | 妥当（静的） | ratings 列ではない誤った levels override を除去し、データセットの列別 levels を使用。 |
+| `tests/kappamFleiss.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/kendallW.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/kruskalTest.js` | sig-02 | 妥当（手本・静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/ksTest.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/kwAllPairsConoverTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/kwAllPairsDunnTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/kwAllPairsNemenyiTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/kwManyOneConoverTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/kwManyOneDunnTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/lblTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/leveneTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/lillieTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/lm.js` | sig-01 | 妥当（手本・静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/lmCooksDistance.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/lmCovratio.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/lmDfbeta.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/lmDfbetas.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/lmDffits.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/lmHatvalues.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/lmInfluence.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/lmInfluenceMeasures.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/lmRstandard.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/lmRstudent.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/logTOST.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/manyOneUTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/mcnemarSampleSize.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/mcnemarTest.js` | sig-01 | 妥当（静的） | 入力 path 名 x/y ではなく実列名でなかった levels override を除去し、データセットの二値 levels を使用。 |
+| `tests/mcnemarTest.js` | sig-01/table | 妥当（静的） | 入力 path 名 x/y ではなく実列名でなかった levels override を除去し、データセットの二値 levels を使用。 |
+| `tests/mcreg.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/metabias.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/metabin.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/metacont.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/metacor.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/metacum.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/metagen.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/metainc.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/metainf.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/metamean.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/metaprop.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/metapropGlmm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/metarate.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/metareg.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/modelMatrix.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/moodTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/moodTest.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/multiclassRoc.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/naResid.js` | sig-01 | なし | fit が除外した行を復元するには、その fit の完全ケース数に対応する値ベクトルが必要。現在の lm/glm/coxph 例と整合する値列を例から構成できない。 |
+| `tests/netcomb.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/netconnection.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/netleague.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/netmeasures.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/netmeta.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/netposet.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/netrank.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/netsplit.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/numDEpi.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/oddsRatio.js` | sig-01 | 妥当（静的） | 対応あり before/after 表を避け、独立2群の 2×2 表を使用。 |
+| `tests/omega.js` | sig-01 | 妥当（静的） | 同一科目の3時点成績 G1/G2/G3 を項目行列として使用。 |
+| `tests/omegaSquared.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/onewayTest.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/pAdjust.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/pageTest.js` | sig-01 | 妥当（静的） | 二値反復応答を避けて連続測定を使用し、long 形の levels は実列 case に対応。 |
+| `tests/pageTest.js` | sig-02 | 妥当（静的） | 二値反復応答を避けて連続測定を使用し、long 形の levels は実列 case に対応。 |
+| `tests/pageTest.js` | sig-03 | 妥当（静的） | 二値反復応答を避けて連続測定を使用し、long 形の levels は実列 case に対応。 |
+| `tests/pairwisePropTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/pairwiseTTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/pairwiseWilcoxTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/partialR.js` | sig-01 | 妥当（静的） | 学生成績 G1/G2 と欠席数を使い、成績間の偏相関を欠席数で調整。 |
+| `tests/pearsonTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/pgrubbs.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/ph2simon.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/ph2single.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/poissonTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/polychor.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/polychor.js` | sig-04 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/polyserial.js` | sig-02 | 妥当（静的） | 連続 G1 と順序 studytime を組み合わせ、polyserial の変数型要件に合わせた。 |
+| `tests/powerAnovaTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/powerCT.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/powerEpi.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/powerEpiInt.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/powerFree1wayTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/powerPaired2x2.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/powerPropTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/powerRocTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/powerRocTest.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/powerRocTest.js` | sig-03 | なし | 異なる2つの ROC 結果が必要だが、同じ roc 例を2回使っても検出力計算として意味がない。 |
+| `tests/powerStratify.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/powerTTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/predict.js` | sig-01 | なし | 既存 lm fit は因子 species と交互作用を含む。必要なモデル行列を作れない単純な数値 matrix では列構成が一致しない。 |
+| `tests/predict.js` | sig-01/data | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/predictCrr.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/predictRma.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/predictRmaMv.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/profileRmaMv.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/propTest.js` | sig-01 | 妥当（静的） | 対応あり before/after 表を避け、独立2群の成功・非成功表を使用。 |
+| `tests/propTest.js` | sig-01/table | 妥当（静的） | 対応あり before/after 表を避け、独立2群の成功・非成功表を使用。 |
+| `tests/propTrendTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/pWeightedChisq.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/pwr2p2nTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/pwr2pTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/pwrAnovaTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/pwrChisqTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/pwrF2Test.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/pwrNormTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/pwrPTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/pwrRTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/pwrT2nTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/pwrTTest.js` | sig-01 | 妥当（手本・静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/qgrubbs.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/quadeTest.js` | sig-01 | 妥当（静的） | 二値反復応答を避け、連続の対応測定を使用。 |
+| `tests/quadeTest.js` | sig-02 | 妥当（静的） | 二値反復応答を避け、連続の対応測定を使用。 |
+| `tests/ranktest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/ranktest.js` | sig-01/fit | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/regtest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/regtest.js` | sig-01/fit | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/rfree1way.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/rma.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/rma.js` | sig-01/escalc | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/rmaGlmm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/rmaMh.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/rmaMv.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/rmaMv.js` | sig-01/variances | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/rmaPeto.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/rmst2.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/robustRma.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/roc.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/roc.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/rocTest.js` | sig-01 | なし | 異なる2つの ROC 結果が必要だが、同じ roc 例を2回使っても比較として意味がない。 |
+| `tests/rocTest.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/scheffePostHoc.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/scheffeTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/selectionDesign.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/seSpPPVNPV.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/sfTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/shapiroTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/shirleyWilliamsTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/smoothRoc.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/ssizeCT.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/ssizeEpi.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/ssizePaired2x2.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/ssizeStratify.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/step.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/stepAIC.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/stuartMaxwellTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/survdiff.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/survfit.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/survfit.js` | sig-03 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/survfitCoxph.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/survfitCoxph.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/survivalROC.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/survreg.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/survregPredict.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/survregResiduals.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/survSplit.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/tamhaneT2Test.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/timepoints.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/timeROC.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/timeROCAucCurve.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/timeROCAucDiff.js` | sig-01 | なし | 同一対象・同一時点で異なるマーカーから作った timeROC 結果が2つ必要。独立した2 fitを指定できない。 |
+| `tests/timeROCCompare.js` | sig-01 | なし | 同一対象・同一時点で異なるマーカーから作った timeROC 結果が2つ必要。独立した2 fitを指定できない。 |
+| `tests/timeROCConfint.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/tost.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/trimfill.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/tTest.js` | sig-02 | 妥当（手本・静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/tTest.js` | sig-01 | 妥当（手本・静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/tTOST.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/TukeyHSD.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/tukeyTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/twoSampleMeanEquality.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/twoSampleMeanEquivalence.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/twoSampleMeanNis.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/twoSampleProportionEquality.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/twoSampleProportionEquivalence.js` | sig-01 | 妥当（静的） | p1−p2 と true difference delta を一致させた。 |
+| `tests/twoSampleProportionNis.js` | sig-01 | 妥当（静的） | p1−p2 と delta の向きを一致させた。 |
+| `tests/twoSampleSurvivalEquality.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/twoSampleSurvivalEquivalence.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/twoSampleSurvivalNis.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/varRoc.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/varTest.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/vcalc.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/vcovCL.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/vcovHC.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/wilcoxTest.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/wilcoxTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/wilcoxTOST.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/williamsTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/wpCorrelation.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/wpRmanova.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `tests/zTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/boxplotStats.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/bwNrd.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/bwNrd0.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/cummax.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/cummin.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/cumprod.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/cumsum.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/cusum.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/cut.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/cv.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/density.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/diff.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/ecdf.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/ewma.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/ewmaSmooth.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/findInterval.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/fivenum.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/geometricMean.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/hist.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/IQR.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/kurtosis.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/lowess.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/mad.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/mean.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/meanAD.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/median.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/medianChart.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/medpolish.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/merge.js` | sig-01 | なし | 結合対象となる2つの独立データフレームを、1つの example の data 欄から別々に指定できない。 |
+| `descriptive/modes.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/mqcc.js` | sig-01 | 妥当（静的） | 順序評定値ではなく、10観測×3変数の連続工程測定行列を使用。 |
+| `descriptive/naOmit.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/naOmit.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/ocCurves.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/paretoChart.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/pivotLonger.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/pivotWider.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/ppoints.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/pretty.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/processCapability.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/prod.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/qcc.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/qcc.js` | sig-01/subgroups | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/qccGroups.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/qccOverdispersionTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/qqline.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/qqnorm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/quantile.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/quantile.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/range.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/rank.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/scale.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/sd.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/skewness.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/split.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/subset.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/sum.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/table.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/tabulate.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/tabulate.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/toRows.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/unique.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/variance.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `descriptive/weightedMean.js` | sig-01 | 妥当（静的） | 体重をフリッパー長で重み付けする不自然な例を、明示的な正の重みベクトルに変更。 |
+| `descriptive/xtabs.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/alias.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/betareg.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/betaregConfint.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/betaregPredict.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/betaregResiduals.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/betaregSummary.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/btAbilities.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/btm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/clm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/clmAnova.js` | sig-01 | 妥当（静的） | 依存 clm と同じ ordinal-longitudinal データに統一。 |
+| `regression/clmConfint.js` | sig-01 | 妥当（静的） | 依存 clm と同じ ordinal-longitudinal データに統一。 |
+| `regression/clmNominalTest.js` | sig-01 | 妥当（静的） | 依存 clm と同じ ordinal-longitudinal データに統一。 |
+| `regression/clmPredict.js` | sig-01 | 妥当（静的） | 依存 clm と同じ ordinal-longitudinal データに統一。 |
+| `regression/clmScaleTest.js` | sig-01 | 妥当（静的） | 依存 clm と同じ ordinal-longitudinal データに統一。 |
+| `regression/clmSummary.js` | sig-01 | 妥当（静的） | 依存 clm と同じ ordinal-longitudinal データに統一。 |
+| `regression/clmVcov.js` | sig-01 | 妥当（静的） | 依存 clm と同じ ordinal-longitudinal データに統一。 |
+| `regression/countsToBinomial.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/cvGlmnet.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/dummyCoef.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/geeAnova.js` | sig-01 | 妥当（静的） | 依存 geeglm と同じ custom dataset を参照。 |
+| `regression/geeglm.js` | sig-01 | 妥当（静的） | custom dataset longitudinal-mixed を sample ではなく dataset として参照。 |
+| `regression/geePredict.js` | sig-01 | 妥当（静的） | 依存 geeglm と同じ custom dataset を参照。 |
+| `regression/geeQIC.js` | sig-01 | 妥当（静的） | 依存 geeglm と同じ custom dataset を参照。 |
+| `regression/geeSummary.js` | sig-01 | 妥当（静的） | 依存 geeglm と同じ custom dataset を参照。 |
+| `regression/geeVcov.js` | sig-01 | 妥当（静的） | 依存 geeglm と同じ custom dataset を参照。 |
+| `regression/getInitial.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/glmNb.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/glmNbAnova.js` | sig-01 | なし | 2つ以上の異なる入れ子 glmNb モデルが必要。同じ関数の登録例を複製しても別の式にならない。 |
+| `regression/glmnet.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/glmnetCoef.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/glmnetCoef.js` | sig-02 | なし | 多項 glmnet fit が必要だが、glmnet の登録例はスカラー応答モデルのみ。 |
+| `regression/glmnetPredict.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/glmnetPredict.js` | sig-03 | なし | 多項 glmnet fit が必要だが、glmnet の登録例はスカラー応答モデルのみ。 |
+| `regression/line.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/loglin.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/loglm.js` | sig-01 | なし | 必須の分割表データを example の列選択で指定できず、table JSON の直接入力が必要。 |
+| `regression/loglmAnova.js` | sig-01 | なし | 複数の loglm fit が必要だが、loglm 自体に適切な分割表例を構成できない。 |
+| `regression/loglmResiduals.js` | sig-01 | なし | 必須の loglm fit を依存例として作れない。loglin の結果は要求型と異なる。 |
+| `regression/modelTables.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/multinom.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/multinomAnova.js` | sig-01 | なし | 2つ以上の異なる入れ子 multinom モデルが必要。同じ登録例の複製では比較にならない。 |
+| `regression/multinomConfint.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/multinomPredict.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/multinomSummary.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/multinomVcov.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/nls.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/nlsAnova.js` | sig-01 | なし | 2つ以上の異なる入れ子 nls モデルが必要。同じ登録例の複製では比較にならない。 |
+| `regression/nlsConfint.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/nlsPredict.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/nlsSummary.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/nlsVcov.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/polr.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/polrAnova.js` | sig-01 | なし | 2つ以上の異なる入れ子 polr モデルが必要。同じ登録例の複製では比較にならない。 |
+| `regression/polrConfint.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/polrPredict.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/polrSummary.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/polrVcov.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/proj.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/psiBisquare.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/psiHampel.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/psiHuber.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/qvcalc.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/replications.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/rlm.js` | sig-01 | 妥当（静的） | custom numerical-stress を sample ではなく dataset として参照。 |
+| `regression/rlmSummary.js` | sig-01 | 妥当（静的） | 依存 rlm と同じ custom dataset を参照。 |
+| `regression/rlmVcov.js` | sig-01 | 妥当（静的） | 依存 rlm と同じ custom dataset を参照。 |
+| `regression/rq.js` | sig-01 | 妥当（静的） | custom numerical-stress を sample ではなく dataset として参照。 |
+| `regression/rqAnova.js` | sig-01 | 妥当（静的） | 依存 rq と同じ custom dataset を参照。 |
+| `regression/rqAnova.js` | sig-02 | 妥当（静的） | 依存 rq と同じ custom dataset を参照。 |
+| `regression/rqAnova.js` | sig-03 | 妥当（静的） | 依存 rq と同じ custom dataset を参照。 |
+| `regression/rqAnova.js` | sig-05 | なし | 異なる入れ子 rq fit が2つ必要。同じ登録例を複製しても縮小モデルにならない。 |
+| `regression/rqPredict.js` | sig-01 | 妥当（静的） | 依存 rq と同じ custom dataset を参照。 |
+| `regression/rqPredictInterval.js` | sig-01 | 妥当（静的） | 依存 rq と同じ custom dataset を参照。 |
+| `regression/rqSummary.js` | sig-01 | 妥当（静的） | 依存 rq と同じ custom dataset を参照。 |
+| `regression/seContrast.js` | sig-01 | なし | lm fit は palmer-penguins の完全ケースに基づく一方、対比ベクトルは12観測の別データ。観測数・対応が一致しない。 |
+| `regression/SSasymp.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/SSasympOff.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/SSasympOrig.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/SSbiexp.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/SSfol.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/SSfpl.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/SSgompertz.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/SSlogis.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/SSmicmen.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/SSweibull.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/thetaMd.js` | sig-01 | なし | 負の二項 GLM fit が必要。共通 glm 例は Gaussian で、glmNb はこの欄の許容 fit 種別ではない。 |
+| `regression/thetaMd.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/thetaMl.js` | sig-01 | なし | 負の二項 GLM fit が必要。共通 glm 例は Gaussian で、glmNb はこの欄の許容 fit 種別ではない。 |
+| `regression/thetaMl.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/thetaMm.js` | sig-01 | なし | 負の二項 GLM fit が必要。共通 glm 例は Gaussian で、glmNb はこの欄の許容 fit 種別ではない。 |
+| `regression/thetaMm.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/tobit.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/tobitSummary.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `regression/worstErrors.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `mixed/clmm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `mixed/clmmAnova.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `mixed/clmmPredict.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `mixed/clmmSummary.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `mixed/clmmVcov.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `mixed/confintGlmer.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `mixed/confintLmer.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `mixed/coxme.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `mixed/coxmeAnova.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `mixed/coxmePredict.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `mixed/glmer.js` | sig-01 | 妥当（静的） | longitudinal-mixed の time を連続共変量として明示。 |
+| `mixed/glmerAnova.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `mixed/glmerAnova.js` | sig-02 | なし | 異なる2つ以上の混合モデルが必要だが、現在の例形式では同じ関数の別式 fit を作れない。 |
+| `mixed/glmerPredict.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `mixed/glmerSummary.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `mixed/lmer.js` | sig-01 | 妥当（静的） | longitudinal-mixed の time は初期尺度 nominal。emtrends の傾きに必要なため columnRoles で continuous を明示。 |
+| `mixed/lmerAnova.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `mixed/lmerAnova.js` | sig-02 | なし | 異なる2つ以上の混合モデルが必要だが、現在の例形式では同じ関数の別式 fit を作れない。 |
+| `mixed/lmerPredict.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `mixed/lmerSummary.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `mixed/simulateGlmer.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `mixed/simulateLmer.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/asDist.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/ca.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/caCoord.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/caSummary.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/ckmeans.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/classIntervals.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/cmdscale.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/cmdscale.js` | sig-01/dist | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/cutree.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/dist.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/hclust.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/isoMDS.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/isoMDS.js` | sig-01/dist | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/kmeans.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/lda.js` | sig-03 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/ldaPredict.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/manova.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/manovaSummary.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/naiveBayes.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/naiveBayesPredict.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/sammon.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/sammon.js` | sig-01/dist | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `multivariate/silhouette.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/acf.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/acf2Ar.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/adfTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/ar.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/arima.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/arima0.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/arimaorder.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/autoArima.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/boxCox.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/boxCoxLambda.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/boxTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/ccf.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/checkresiduals.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/convolve.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/cpgram.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/croston.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/cvLm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/decompose.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/diffinv.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/dmTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/ets.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/fft.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/findfrequency.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/forecast.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/forecastArima.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/forecastEts.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/forecastFromArima.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/forecastStlm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/holt.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/holtWinters.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/hw.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/invBoxCox.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/jarqueBeraTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/kpssStatistic.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/kpssTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/ma.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/meanf.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/mstl.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/naInterp.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/naive.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/ndiffs.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/nsdiffs.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/ocsbTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/pacf.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/poTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/ppTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/predictAr.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/predictArima.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/predictHoltWinters.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/remainder.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/runsTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/rwf.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/seasadj.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/seasonalComponent.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/ses.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/snaive.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/specAr.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/specPgram.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/specTaper.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/spectrum.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/stl.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/stlf.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/stlm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/structTS.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/terasvirtaTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/thetaf.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/trendcycle.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/tsclean.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/tsdiag.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/tsFilter.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/tslm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/tsoutliers.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/tsSmooth.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `timeseries/whiteTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/anovaLoess.js` | sig-01 | なし | 異なる平滑化設定の複数 loess fit が必要だが、同じ fit の重複しか事前指定できず比較として無意味。 |
+| `smoothing/backSpline.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/bs.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/interpSpline.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/isoreg.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/ksmooth.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/loess.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/loessSmooth.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/ns.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/periodicSpline.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/polySpline.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/ppr.js` | sig-02 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/pprPredict.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/predictBasis.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/predictLoess.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/predictSmoothSpline.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/predictSpline.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/runmed.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/smoothEnds.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/smoothSpline.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/splineDesign.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/splineKnots.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/splineOrder.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/supsmu.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `smoothing/tukeySmooth.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `causal/balTab.js` | sig-01 | 保留 | 必須 covariates の列指定が example にある一方、binding.columns に covariates の mapping がない。weightit 依存も同じ制約を受ける。 |
+| `causal/johnsonNeyman.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `causal/match.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `causal/matchWeights.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `causal/mediate.js` | sig-01 | 妥当（静的） | 媒介モデルの応答 flipper_length_mm と結果モデルの body_mass_g が同一 palmer-penguins データ上で整合。 |
+| `causal/mediationMonteCarlo.js` | sig-01 | 妥当（静的） | 媒介モデルと結果モデルの共通データ・係数関係を再確認。 |
+| `causal/moderatedMediation.js` | sig-01 | 妥当（静的） | 両モデルに treatment・mediator・moderator が含まれる同一 palmer-penguins データで整合。 |
+| `causal/simSlopes.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `causal/sobelTest.js` | sig-01 | 妥当（静的） | 媒介モデルと結果モデルの共通データ・係数関係を再確認。 |
+| `causal/tableOneSmd.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `causal/trimWeights.js` | sig-01 | 保留 | 依存 weightit の covariates 入力 mapping が binding 側に欠けており、依存 fit を確実に構成できるか未確認。 |
+| `causal/weightit.js` | sig-01 | 保留 | 必須 covariates の列指定が example にある一方、binding.columns に covariates の mapping がない。PRESETS_BRIEF 1節は example 以外の欄の変更を禁じるため、schema 修正待ち。 |
+| `causal/weightSummary.js` | sig-01 | 保留 | example が weightit fit に依存するが、weightit の covariates 入力 mapping が binding 側に欠けており未確認。 |
+| `emmeans/contrast.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `emmeans/emmConfint.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `emmeans/emmeans.js` | sig-03 | 妥当（手本・静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `emmeans/emmprep.js` | sig-01 | なし | 依存する rma の moderators 入力は matrix 選択で、emmprep が要求する moderators の一側数式と data を持つ fit を構成できない。 |
+| `emmeans/emmSummary.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `emmeans/emmTest.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `emmeans/emtrends.js` | sig-01 | 妥当（静的） | 依存 lmer の time を continuous にした後、傾き変数として整合を再確認。 |
+| `emmeans/emtrends.js` | sig-02 | 妥当（静的） | 依存 lmer の time を continuous にした後、傾き変数として整合を再確認。 |
+| `emmeans/emtrends.js` | sig-03 | 妥当（静的） | 依存 lmer の time を continuous にした後、傾き変数として整合を再確認。 |
+| `emmeans/jointTests.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `emmeans/kenwardRoger.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `emmeans/pairs.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `emmeans/refGrid.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `emmeans/regrid.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/darcsine.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dbeta.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dbinom.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dcauchy.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dchisq.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dexp.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/df.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dgamma.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dgeom.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dhyper.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dinvgamma.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/distSummary.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dkumar.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dlaplace.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dlnorm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dlogis.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dmultinom.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dnbinom.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dnorm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dpareto.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dpois.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dsignrank.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dt.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dtriang.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dunif.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dweibull.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/dwilcox.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/getRandomSeed.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/nextRNGStream.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/nextRNGSubStream.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/parcsine.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/pbeta.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/pbinom.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/pbirthday.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/pbvnorm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/pcauchy.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/pchisq.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/pexp.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/pf.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/pgamma.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/pgeom.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/phyper.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/pinvgamma.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/pkumar.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/plaplace.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/plnorm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/plogis.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/pmvnorm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/pmvt.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/pnbinom.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/pnorm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/ppareto.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/ppois.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/psignrank.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/psmirnov.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/pt.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/ptriang.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/ptukey.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/punif.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/pweibull.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/pwilcox.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qarcsine.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qbeta.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qbinom.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qbirthday.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qcauchy.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qchisq.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qexp.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qf.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qgamma.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qgeom.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qhyper.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qinvgamma.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qkumar.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qlaplace.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qlnorm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qlogis.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qmvnorm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qmvt.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qnbinom.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qnorm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qpareto.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qpois.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qsignrank.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qsmirnov.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qt.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qtriang.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qtukey.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qunif.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qweibull.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/qwilcox.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/r2dtable.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rarcsine.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rbeta.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rbinom.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rcauchy.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rchisq.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rexp.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rf.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rgamma.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rgeom.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rhyper.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rinvgamma.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rkumar.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rlaplace.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rlnorm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rlogis.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rmultinom.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rnbinom.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/RNGkind.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rnorm.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rpareto.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rpois.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rsignrank.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rsmirnov.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rt.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rtriang.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/runif.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rweibull.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/rwilcox.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/sample.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/sampleInt.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/setRandomSeed.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+| `distributions/setSeed.js` | sig-01 | 妥当（静的） | 当該 shape の example を個別に確認。入力欄・データ列・値域・統計上の用途・依存 fit の整合を照合。 |
+
+### 主な修正・再確認の記録
+
+| 対象 | 対応 |
+|---|---|
+| `tests/aov.js` | 入れ子モデルの完全ケースを一致させるため aov の説明変数を拡張。 |
+| `tests/glm.js と GLM 診断群` | Gaussian GLM と診断群を palmer-penguins に統一し、mediate 系の mediator/outcome モデルも同じデータに整合。 |
+| `tests/diagnosticTests.js + diagnostic-accuracy-table` | 基準疾患状態と検査結果の合成2×2表を追加。 |
+| `tests/cronbachAlpha.js / omega.js / partialR.js / polyserial.js` | 尺度・相関の変数型と意味を修正。 |
+| `tests/frdAllPairs* / friedmanTest.js / pageTest.js / quadeTest.js` | 二値反復応答を避け、連続の対応測定・risk_score に変更。 |
+| `tests/gTest.js / oddsRatio.js / propTest.js` | 独立性・2群比率の検定に独立2群の2×2表を使用。 |
+| `tests/baujat.js` | metagen の依存データを一致。 |
+| `tests/kappa2.js / mcnemarTest.js` | levels の誤った path 指定を除去。 |
+| `tests/twoSampleProportionNis.js / twoSampleProportionEquivalence.js` | 群の比率と真の差 delta の向きを一致。 |
+| `tests/ansariTest.js / genqInterval.js` | 未設定だった数値入力例を追加。 |
+| `descriptive/weightedMean.js / mqcc.js` | 重みの意味と多変量管理図の連続データを修正。 |
+| `mixed/lmer.js / glmer.js / emmeans/emtrends.js` | time を連続変数として明示し、傾き推定と混合モデルの前提を整合。 |
+| `regression/clm*` | clm 依存例のデータを ordinal-longitudinal に統一。 |
+| `regression/geeglm / gee*` | longitudinal-mixed を custom dataset として参照。 |
+| `regression/rlm* / rq*` | numerical-stress を custom dataset として参照。 |
+| `regression/rqPredictInterval.js` | 予測区間を出す interval 設定に修正。 |
+| `causal/* mediation` | 媒介モデルと結果モデルの共通データ、応答・媒介・処置・調整変数の整合を再確認。 |
+| `causal/weightit.js / balTab.js` | covariates の binding.columns mapping 欠落を発見。PRESETS_BRIEF 1節に従い example 以外は変更せず、4依存形を保留。 |
+
+### 保留4形
+
+| ファイル | 形 | 保留理由 |
+|---|---|---|
+| `causal/weightit.js` | sig-01 | 必須 covariates の列指定が example にある一方、binding.columns に covariates の mapping がない。PRESETS_BRIEF 1節は example 以外の欄の変更を禁じるため、schema 修正待ち。 |
+| `causal/balTab.js` | sig-01 | 必須 covariates の列指定が example にある一方、binding.columns に covariates の mapping がない。weightit 依存も同じ制約を受ける。 |
+| `causal/trimWeights.js` | sig-01 | 依存 weightit の covariates 入力 mapping が binding 側に欠けており、依存 fit を確実に構成できるか未確認。 |
+| `causal/weightSummary.js` | sig-01 | example が weightit fit に依存するが、weightit の covariates 入力 mapping が binding 側に欠けており未確認。 |
+
+### 最終集計の補正
+
+- 旧集計 735済・25なしから、監査で example を追加した genqInterval と ansariTest の形を反映し、重複 ROC 比較・predict matrix・seContrast の形を「なし」に再分類した。最終は **733済・27なし・残り0**。
+- 733済には手本8形を含む。上の内容監査ではそのうち4形を binding schema の制約で保留とし、静的妥当と混同しない。
+- 最後の記録: 全760形の個別監査。次: binding schema の covariates mapping 4形の別修正後に再確認。
