@@ -135,7 +135,8 @@
       "requirements": [
         "A table of observed counts, not percentages alone.",
         "Independent observational units for the usual tests.",
-        "For Pearson chi-square, expected cell counts affect the quality of the approximation; exact alternatives may be preferable for sparse 2x2 tables."
+        "For Pearson chi-square, expected cell counts affect the quality of the approximation; exact alternatives may be preferable for sparse 2x2 tables.",
+        "Fisher's exact test supports fixed-margin contingency tables; Boschloo's exact unconditional test is specifically for a 2 × 2 table of two independent binomial samples."
       ]
     },
     "sourceRefs": [
@@ -148,6 +149,16 @@
         "path": "README.md",
         "section": "Contingency tables and proportions",
         "purpose": "Test family inventory."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/fisher-test.json",
+        "section": "semantics",
+        "purpose": "Fixed-margin exact test for 2 × 2 and larger contingency tables."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/boschloo-test.json",
+        "section": "semantics",
+        "purpose": "Exact unconditional test restricted to two independent binomial samples in a 2 × 2 table."
       }
     ],
     "review": {
@@ -1335,7 +1346,8 @@
         "Provide the number of successes and total trials, or successes and failures.",
         "Trials should be independent with a common success probability under the binomial model.",
         "The exact binomial test returns a Clopper–Pearson confidence interval; a chi-square approximation is available through the proportion-test interface.",
-        "Define success explicitly; reversing success and failure changes the reported proportion and alternative direction."
+        "Define success explicitly; reversing success and failure changes the reported proportion and alternative direction.",
+        "When propTest is used for one group and no null proportion p is supplied, the null proportion defaults to 0.5; specify p explicitly when another reference value is intended."
       ]
     },
     "sourceRefs": [
@@ -1352,7 +1364,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify whether all propTest one-sample interval methods and default null values should be presented together or as separate variants.",
+      "statisticalReview": "The contracts distinguish exact binomial inference (binomTest) from the chi-square approximation (propTest); propTest's one-group null defaults to 0.5 when p is omitted. Review the interval methods before approval.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -1389,7 +1401,8 @@
         "Provide successes and total trials for each group, or a table of successes and failures.",
         "Groups consist of independent observational units; matched or repeated binary outcomes require a paired procedure.",
         "The chi-square approximation can be unreliable when expected counts are small; inspect warnings and consider an exact method.",
-        "For multiple groups, the omnibus equality test and subsequent pairwise comparisons are separate inferential steps."
+        "For multiple groups, the omnibus equality test and subsequent pairwise comparisons are separate inferential steps.",
+        "pairwisePropTest adjusts the pairwise p-values for multiplicity; its default adjustment is Holm."
       ]
     },
     "sourceRefs": [
@@ -1406,7 +1419,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify pairwisePropTest adjustment defaults and propTest's multi-group df/contrast behavior.",
+      "statisticalReview": "The contracts confirm the omnibus propTest and pairwisePropTest are separate steps; pairwisePropTest defaults to Holm adjustment. Review the remaining contrast and expected-count conventions before approval.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -1492,7 +1505,8 @@
         "Groups must be independent.",
         "The order and numeric scores assigned to groups should be prespecified and scientifically meaningful.",
         "The outcome must be binary, with successes and denominators available for each group.",
-        "The trend test is not a general test of all possible differences among proportions."
+        "The trend test is not a general test of all possible differences among proportions.",
+        "propTrendTest defaults to equally spaced scores 1, 2, …, k; use explicit scores when group spacing is not equal."
       ]
     },
     "sourceRefs": [
@@ -1504,7 +1518,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Check the exact trend statistic, score defaults and continuity/approximation options in the API contract.",
+      "statisticalReview": "The public contract confirms a chi-square trend test with default scores 1, 2, …, k and requires at least two distinct non-missing scores. Review remaining approximation details before approval.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -1539,7 +1553,7 @@
       "requirements": [
         "Provide non-negative integer event counts and positive exposure/time bases.",
         "The Poisson model assumes events arise at a constant rate over the specified exposure under the null and that counts are independent.",
-        "For two groups, the rate ratio is defined by the order of the two counts and their exposure times.",
+        "For two groups, r is the hypothesized rate ratio (default 1); the reported ratio and interval follow the order of the two counts and their exposure times. The time base T defaults to 1 (or [1, 1] for two counts).",
         "If event counts are overdispersed or clustered, a simple Poisson rate test may understate uncertainty."
       ]
     },
