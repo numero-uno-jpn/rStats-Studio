@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 417 | 17 | 326 | rq | regression/rqAnova |
+| 420 | 18 | 322 | rqAnova | regression/rqPredict |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -853,3 +853,13 @@
 - 新しいデータ: なし
 - 迷ったこと: numerical-stress の response ~ x を使い、既知の外れ値を含むデータに中央値分位点 (tau=0.5) を当てる。
 - 次: regression/rqAnova
+
+
+## 回 79 — regression (rqAnova..rqAnova)
+
+- コミット: feat: preset rqAnova multi-quantile tests
+- 済 (形 3): rqAnova sig-01、sig-02、sig-03
+- なし (形 1): rqAnova sig-05 — 2つの異なる入れ子 rq モデルが必要だが、同じ rq 登録例を複製するだけでは異なる式を作れない。
+- 新しいデータ: なし
+- 迷ったこと: sig-01〜03 の依存先として rq の例を tau=[0.25, 0.5, 0.75] に変更。実装上、sig-01 は複数tauの同時 Wald 検定、sig-02/03 は joint=true/false。sig-05 は単一tauの異なる入れ子モデルが必要なため対象外。
+- 次: regression/rqPredict
