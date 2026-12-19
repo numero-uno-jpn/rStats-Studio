@@ -243,3 +243,18 @@ This is a design hypothesis, not a novelty claim. It needs further comparison wi
 - The review enumerates researcher degrees of freedom across hypothesis formulation, design, data collection, analysis, and reporting. It describes preregistration as specifying the hypothesis, data-collection plan, analyses, and reporting in advance; it emphasizes plans being specific, precise, and exhaustive.
 - Particularly relevant analysis freedoms include ad hoc handling of missing data, preprocessing, assumption violations, outliers, selecting among outcome measures, and trying additional hypotheses or analysis paths.
 - Implementation implications: the navigator should log (rather than silently resolve) decisions about missing data, transformations, outliers, exclusions, and multiple outcomes; it should distinguish prespecified analysis from exploratory follow-up; and it should never use the observed results to recommend the next method or outcome.
+
+
+## 10. Foundational sources on HARKing and undisclosed flexibility
+
+- Kerr, N. L. (1998). *HARKing: Hypothesizing After the Results are Known*. Personality and Social Psychology Review, 2(3), 196–217. https://doi.org/10.1207/s15327957pspr0203_4
+  - Defines HARKing as presenting a post hoc hypothesis informed by results as though it had been specified a priori.
+  - Product implication: the UI must never silently reclassify a hypothesis formulated after result inspection as confirmatory. It should support honest exploratory reporting rather than forbid exploration.
+- Simmons, J. P., Nelson, L. D., & Simonsohn, U. (2011). *False-Positive Psychology: Undisclosed Flexibility in Data Collection and Analysis Allows Presenting Anything as Significant*. Psychological Science, 22(11), 1359–1366. https://doi.org/10.1177/0956797611417632
+  - Shows how undisclosed flexibility in data collection, analysis, and reporting inflates false-positive findings.
+  - Product implication: analysis-history logging should include stopping/data collection decisions where available, outcome and contrast choices, covariates, exclusions, transformations, and the set of analyses run. The UI must not sort alternatives by observed p-values or surface “best-looking” results.
+- Lakens, D. (2019). *The value of preregistration for psychological science: A conceptual analysis*. https://doi.org/10.24602/sjpr.62.3_221
+  - A conceptual analysis of preregistration and its role in transparently evaluating the evidential value of tests. It also cautions against treating preregistration as a magic quality badge.
+  - Product implication: record the status and timing of plans, but do not imply that preregistration alone validates design, data quality, or analysis.
+
+These sources complement Wicherts et al. (2016). Together they motivate a neutral, non-punitive distinction between confirmatory and exploratory work, plus an audit trail for researcher degrees of freedom.
