@@ -8,5 +8,5 @@ export default {
     en: ['White test', 'neural network test', 'nonlinearity', 'time series', 'autoregressive lags'],
     ja: ['White検定', 'ニューラルネットワーク検定', '非線形性', '時系列', '自己回帰ラグ'],
   },
-  overloads: [{ id: 'sig-01', columns: { x: 'values' } }],
+  overloads: [{ id: 'sig-01', columns: { x: 'values' }, example: { data: { dataset: 'monthly-white-noise-residuals' }, columns: { x: 'residual' }, values: { 'options.lag': 2, 'options.q': 10, 'options.qstar': 2, 'options.scale': true, 'options.seed': 20261219 } } }],
 };

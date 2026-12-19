@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 556 | 23 | 181 | tsSmooth | timeseries/whiteTest |
+| 557 | 23 | 180 | whiteTest | smoothing/anovaLoess |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1839,3 +1839,13 @@
 - 新しいデータ: `monthly-seasonal-outliers` (36か月、月18に単独の高い外れ値)
 - 迷ったこと: tsoutliers には欠測だけの回160データではなく、外れ値が明確な新系列を用意。基準季節値18–26に対して月18のみ55。tsSmooth は回173の structTS fit を同じ組み込み系列で再利用。
 - 次: timeseries/whiteTest
+
+
+## 回 176 — timeseries (whiteTest..whiteTest)
+
+- コミット: feat: presets timeseries whiteTest
+- 済 (形 1): whiteTest sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (回139の monthly-white-noise-residuals を再利用)
+- 迷ったこと: White のニューラルネットワーク検定は初期重みが乱数に依存するため seed=20261219 を指定。48残差、2ラグ、hidden units=10、保持主成分=2で再現可能な検定例にした。
+- 次: smoothing/anovaLoess

@@ -570,7 +570,7 @@
 | `timeseries/tslm.js` | sig-01 | 済 |
 | `timeseries/tsoutliers.js` | sig-01 | 済 |
 | `timeseries/tsSmooth.js` | sig-01 | 済 |
-| `timeseries/whiteTest.js` | sig-01 |  |
+| `timeseries/whiteTest.js` | sig-01 | 済 |
 
 ## smoothing (25)
 
