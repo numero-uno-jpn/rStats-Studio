@@ -1440,8 +1440,7 @@
       "cautions": [
         "Time-dependent AUC is not the same as ordinary binary-outcome AUC.",
         "Changing the evaluation time changes the estimand and can change the result.",
-        "Competing events should not automatically be treated as ordinary censoring.",
-        "Do not treat a competing event as ordinary censoring without checking the chosen control definition."
+        "Competing events should not automatically be treated as ordinary censoring."
       ],
       "alternatives": [
         "Use standard ROC analysis for a fixed binary reference outcome without censoring.",
@@ -2422,9 +2421,9 @@
       ],
       "alternatives": [
         "Use a parametric AFT model when a parametric survival-time distribution is appropriate.",
-        "Use Fine–Gray regression for a subdistribution-hazard question with competing risks.",
+        "Use Fine–Gray regression when the subdistribution-hazard estimand is the target in the presence of competing risks.",
         "Use a time-dependent Cox model when covariates or effects change over follow-up.",
-        "Use cumulative-incidence estimation or Fine–Gray regression when the target is absolute event probability or a subdistribution-hazard association in the presence of competing risks."
+        "Use cumulative-incidence estimation when the target is the absolute probability of an event in the presence of competing risks."
       ]
     },
     {
@@ -2513,9 +2512,8 @@
         "Specify the event of interest and competing causes explicitly."
       ],
       "alternatives": [
-        "Use cause-specific Cox regression when the cause-specific hazard is the scientific estimand.",
-        "Use Gray's test to compare cumulative-incidence curves across groups.",
-        "Use a cause-specific Cox model when the estimand is the instantaneous cause-specific hazard; treating other causes as censored does not estimate cumulative incidence."
+        "Use cause-specific Cox regression when the instantaneous cause-specific hazard is the scientific estimand; censoring other event types does not estimate cumulative incidence.",
+        "Use Gray's test to compare cumulative-incidence curves across groups."
       ]
     },
     {
