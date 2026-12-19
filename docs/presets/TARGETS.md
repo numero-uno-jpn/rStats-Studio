@@ -454,9 +454,9 @@
 | `mixed/clmmVcov.js` | sig-01 | 済 |
 | `mixed/confintGlmer.js` | sig-01 | 済 |
 | `mixed/confintLmer.js` | sig-01 | 済 |
-| `mixed/coxme.js` | sig-01 |  |
-| `mixed/coxmeAnova.js` | sig-01 |  |
-| `mixed/coxmePredict.js` | sig-01 |  |
+| `mixed/coxme.js` | sig-01 | 済 |
+| `mixed/coxmeAnova.js` | sig-01 | 済 |
+| `mixed/coxmePredict.js` | sig-01 | 済 |
 | `mixed/glmer.js` | sig-01 | 済 |
 | `mixed/glmerAnova.js` | sig-01, sig-02 | 済 |
 | `mixed/glmerPredict.js` | sig-01 | 済 |

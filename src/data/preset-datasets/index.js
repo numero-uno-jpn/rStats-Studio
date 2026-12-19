@@ -8,6 +8,7 @@ import independentProportionTable from './independent-proportion-table.js';
 import matchedBinaryTests from './matched-binary-tests.js';
 import metaAnalysisVarianceData from './meta-analysis-variance-data.js';
 import competingRisksCohort from './competing-risks-cohort.js';
+import coxmeClinicSurvival from './coxme-clinic-survival.js';
 import raterAgreement from './rater-agreement.js';
 import metaContinuousStudies from './meta-continuous-studies.js';
 import treatmentRankings from './treatment-rankings.js';
@@ -24,7 +25,7 @@ import negativeBinomialTheta from './negative-binomial-theta.js';
 import tobitLeftCensored from './tobit-left-censored.js';
 import ordinalLongitudinal from './ordinal-longitudinal.js';
 
-export const presetDatasets = Object.fromEntries([pairedTestAgreement, pairedMeasurements, independentProportionTable, matchedBinaryTests, metaAnalysisVarianceData, competingRisksCohort, raterAgreement, metaContinuousStudies, treatmentRankings, doseResponse, longObservations, betaProportions, pairedComparisons, pairedComparisonCounts, glmnetCrossValidation, selfStartLogistic, standardizedResidualGrid, seContrastDemo, negativeBinomialTheta, tobitLeftCensored, ordinalLongitudinal].map((item) => [item.id, item]));
+export const presetDatasets = Object.fromEntries([pairedTestAgreement, pairedMeasurements, independentProportionTable, matchedBinaryTests, metaAnalysisVarianceData, competingRisksCohort, coxmeClinicSurvival, raterAgreement, metaContinuousStudies, treatmentRankings, doseResponse, longObservations, betaProportions, pairedComparisons, pairedComparisonCounts, glmnetCrossValidation, selfStartLogistic, standardizedResidualGrid, seContrastDemo, negativeBinomialTheta, tobitLeftCensored, ordinalLongitudinal].map((item) => [item.id, item]));
 
 /** A preset dataset as Studio data (new IDs; a numeric column without a role gets the default role). */
 export function presetDatasetToData(definition, locale = 'en') {
