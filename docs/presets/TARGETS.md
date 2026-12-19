@@ -425,7 +425,7 @@
 | `regression/rqPredict.js` | sig-01 | 済 |
 | `regression/rqPredictInterval.js` | sig-01 | 済 |
 | `regression/rqSummary.js` | sig-01 | 済 |
-| `regression/seContrast.js` | sig-01 |  |
+| `regression/seContrast.js` | sig-01 | 済 |
 | `regression/SSasymp.js` | sig-01 |  |
 | `regression/SSasympOff.js` | sig-01 |  |
 | `regression/SSasympOrig.js` | sig-01 |  |
