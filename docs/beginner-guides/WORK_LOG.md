@@ -275,5 +275,5 @@
 - Updated the export audit and inventory for the split. Confirmed each of the three exports maps to the correct concept and that the new concept has an English entry.
 - Reviewed Mood's public contract: `moodTest` is Mood's two-sample test of scale, not a Mood median test. Removed the unsupported `test.mood` inventory candidate and folded the scale-test description into `test.variance`, alongside Ansari–Bradley.
 - Refined Grubbs' test description to state that type 10 selects the value farthest from the sample mean (highest on a tie), while `opposite` selects the other end.
-- Cross-file checks: concept/English parity holds; all 132? [updated count to be checked in coverage refresh] method concept mappings resolve; the trend exports, inventory rows and Mood correction are consistent.
+- Cross-file checks: concept/English parity holds; all 133 mapped method concept IDs resolve; the trend exports, inventory rows and Mood correction are consistent.
 - Next: continue with the categorical and rate-test family, then refresh the coverage snapshot and rerun the structural validator-equivalent pass.
