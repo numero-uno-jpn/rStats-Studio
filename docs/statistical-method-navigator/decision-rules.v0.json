@@ -734,6 +734,258 @@
       ],
       "status": "source-checked",
       "notes": "This asks only when requestedComparisonScope is absent or unsure. If the user has explicitly selected omnibus, all-pairs, many-to-one, or selected contrasts, do not ask this question again. It does not automatically run post-hoc tests."
+    },
+    {
+      "id": "kruskal-wallis-independent-rank-omnibus",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "kruskal-wallis-independent-groups"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "distributional-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous"
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "omnibus"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The user has specified an omnibus distribution/rank comparison for at least three confirmed independent groups and an ordinal or continuous outcome. Kruskal–Wallis is a rank-based distributional omnibus test; it is not a generic median test or a fallback selected by a normality test.",
+        "ja": "3群以上の独立性が確認され、順序型または連続型アウトカムについて分布・順位の包括的比較が目的として指定されています。Kruskal–Wallis検定は順位に基づく分布の包括的検定であり、一般的な中央値検定や正規性検定後の代替手段ではありません。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 110,
+      "evidenceRefs": [
+        "kruskal-wallis-independent-groups",
+        "https://doi.org/10.1080/01621459.1952.10483441"
+      ],
+      "testCaseIds": [
+        "kruskal-wallis-independent-ordinal-three-groups"
+      ],
+      "status": "source-checked",
+      "notes": "Only recommend for the explicit distributional/rank estimand and omnibus scope. If the estimand is a mean difference, the Welch one-way rule should take precedence."
+    },
+    {
+      "id": "friedman-confirmed-complete-block-rank-omnibus",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "friedman-complete-block-omnibus"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous"
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "omnibus"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The user has confirmed a paired, unreplicated complete-block design with one observation per treatment in every independent block and an omnibus rank-based target. Friedman is eligible; its matrix and formula interfaces have different missing-block handling, which must be disclosed.",
+        "ja": "各独立ブロックで各処置を1回ずつ観測する、対応あり・反復なしの完全ブロック計画が確認され、順位に基づく包括的比較が目的です。Friedman検定を候補とします。行列形式と数式形式では欠測ブロックの扱いが異なるため明示します。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 115,
+      "evidenceRefs": [
+        "friedman-complete-block-omnibus",
+        "https://doi.org/10.1080/01621459.1937.10503522"
+      ],
+      "testCaseIds": [
+        "friedman-complete-block-ordinal-three-treatments"
+      ],
+      "status": "source-checked",
+      "notes": "Do not recommend until completeBlockConfirmed is true. Do not infer pairing or complete blocks from row order/equal sample sizes."
+    },
+    {
+      "id": "friedman-complete-block-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "complete-block-structure-confirmation",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "not": {
+              "path": "studyContext.design.completeBlockConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Paired data alone do not establish a Friedman complete-block design. Confirm that every independent block has exactly one non-missing observation for every treatment before recommending the test.",
+        "ja": "対応ありデータであることだけではFriedman検定の完全ブロック計画は確認できません。検定を推奨する前に、各独立ブロックで各処置の非欠測観測がちょうど1つずつ存在するか確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 120,
+      "evidenceRefs": [
+        "friedman-complete-block-omnibus",
+        "https://doi.org/10.1080/01621459.1937.10503522"
+      ],
+      "testCaseIds": [
+        "friedman-complete-block-confirmation-needed"
+      ],
+      "status": "source-checked",
+      "notes": "If the user confirms incomplete blocks, do not ask repeatedly and do not recommend Friedman; route to a method that can represent the actual missing/longitudinal structure or expert review."
     }
   ],
   "selectionPolicy": {
