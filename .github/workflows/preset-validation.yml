@@ -91,3 +91,6 @@ jobs:
             git commit -m "fix: repair generated preset binding syntax"
             git push origin HEAD:work/presets
           fi
+
+      - name: Run generated preset examples
+        run: node --test tests/generated-examples.test.js
