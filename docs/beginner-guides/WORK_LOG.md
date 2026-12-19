@@ -313,3 +313,12 @@
 - Added the timeROC cumulative/dynamic case/control definitions, both competing-risk control definitions, censoring-weight options, iid restriction, same-subject/time comparison requirement and the strict event-time boundary at t. Also recorded the marker > cutpoint rule for time-dependent Se/Sp/PPV/NPV.
 - Clarified agreement-method conventions: Bland–Altman x−y versus reversed mode, repeated-measurement structure and regression-variant interval limitation; ICC/Kendall/Fleiss missingness and tie options; and Deming's errorRatio = variance(reference x)/variance(test y).
 - Next: continue through the regression and generalized-model families, checking the estimand, outcome scale, link, dependence structure and model-specific limitations. Structural validation will be rerun after the next batch.
+
+
+## 2026-12-20 — Step 35: review of core regression and ANOVA concepts
+
+- Reviewed linear regression, one-/factorial ANOVA, repeated-measures ANOVA, estimated marginal means, GLM, logistic, Poisson, quasi-Poisson, Gamma and negative-binomial concepts against their public contracts.
+- Clarified ANOVA API distinctions: `anova(fit)` is sequential Type I; `Anova` defaults to Type II and supports Type III (contrast-dependent); `onewayTest` defaults to Welch and only uses pooled variance when requested; formula `aov` supports one `Error()` term with separate error strata.
+- Corrected the GLM framework description so quasi families are treated as mean/variance specifications without a full likelihood, not ordinary probability distributions; documented that the generic `glm` default family is Gaussian.
+- Confirmed aovEz defaults (Type III, Greenhouse–Geisser, generalized eta squared), emmeans' equal-weight default, Gamma's inverse-link default, and negative-binomial theta estimation/Poisson limit from the public specs.
+- Next: review mixed models, GEE, ordinal/multinomial models and robust/quantile regression, with special attention to dependence structures, link functions and estimand interpretation.
