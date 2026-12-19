@@ -464,3 +464,37 @@ Method distinctions:
 - If the categories have a meaningful order, cumulative-link ordinal regression may use that structure more efficiently; do not choose nominal versus ordinal based only on how the values are stored.
 - rStats.js `multinom` is in the public `/regression` subpath; it accepts an explicit level order/reference category and returns category probabilities. Sparse categories and separation need careful diagnostics.
 - Product implication: ask whether categories are genuinely unordered and select the reference category before inspecting results. Do not collapse categories or choose a baseline to improve significance.
+
+
+## 20. Meta-analysis: effect measure, model, dependence, and small-study effects
+
+Core guidance and methods:
+- Cochrane Handbook, Chapter 10: https://training.cochrane.org/handbook/current/chapter-10
+- PRISMA 2020: https://doi.org/10.1136/bmj.n71
+- DerSimonian & Laird (1986), random-effects model: https://doi.org/10.1016/0197-2456(86)90046-2
+- Higgins & Thompson (2002), heterogeneity measures: https://doi.org/10.1002/sim.1186
+- Hartung & Knapp (2001), inference for overall effects: https://doi.org/10.1002/sim.791
+- Borenstein et al. (2009), *Introduction to Meta-Analysis*: https://doi.org/10.1002/9780470743386
+
+Effect-specific API distinctions in rStats.js v1.43.0:
+- `metagen(TE, seTE)`: generic inverse-variance pooling of precomputed, harmonized effects and standard errors; common and random effects, tau² estimators, Hartung–Knapp intervals, heterogeneity intervals, and prediction intervals.
+- `metacont`: two-arm continuous outcomes; MD, SMD (Hedges-corrected), or ratio of means. MD retains original units; SMD is justified when the same construct is measured on different scales, not because it gives a more favourable result.
+- `metabin`: two-arm binary outcomes; RR, OR, or RD; Mantel–Haenszel, inverse variance, or Peto; zero-cell handling and continuity correction are explicit options. These choices affect the estimand and must be prespecified.
+- `metaprop` / `metapropGlmm`: single-arm proportions using transformed inverse variance or a random-intercept binomial GLMM. Extreme proportions and small denominators require care.
+- `metacor`: correlations, Fisher z transformation by default; studies must measure comparable construct pairs and correlation types.
+- `metarate` / `metainc`: single-arm rates or two-arm incidence-rate comparisons using person-time; do not confuse incidence rate with cumulative risk.
+
+Model and dependence rules:
+- Common-effect versus random-effects is a scientific target/model decision, not a switch triggered by the Q-test p-value or an I² cutoff.
+- Report tau² and its uncertainty, I²/H with intervals, and a prediction interval when estimable. I² is relative inconsistency, not the absolute magnitude or clinical importance of heterogeneity.
+- Multiple outcomes, time points, arms, or reports from the same study are correlated. Do not treat them as independent rows in an ordinary univariate meta-analysis; use a multivariate/multilevel approach or a prespecified selection rule.
+- Meta-regression is a study-level observational analysis, vulnerable to ecological bias and confounding. Thompson & Higgins (2002): https://doi.org/10.1002/sim.1187; Higgins & Thompson (2004): https://doi.org/10.1002/sim.1752. Prespecify moderators and avoid screening all study characteristics.
+
+Small-study effects:
+- Egger et al. (1997): https://doi.org/10.1136/bmj.315.7109.629
+- Sterne et al. (2011): https://doi.org/10.1136/bmj.d4002
+- Duval & Tweedie (2000), trim-and-fill: https://doi.org/10.1111/j.0006-341X.2000.00455.x
+- Funnel asymmetry is not proof of publication bias; heterogeneity, methodological differences, and chance can also cause asymmetry. A non-significant test does not rule out bias. The rStats.js implementation technically allows `metabias` with three studies, but power is poor with small k.
+- Trim-and-fill imputes hypothetical studies under a symmetry model. It is a sensitivity analysis, not a definitive correction. Always report original and adjusted estimates side by side and explain the model's assumptions.
+
+Product implication: before recommending meta-analysis, ask whether the user has raw group summaries, event/person-time counts, or precomputed TE/SE; verify study independence and effect-scale compatibility; clarify common versus random target; and preserve a priori effect-measure and moderator decisions.
