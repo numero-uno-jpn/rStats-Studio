@@ -7,7 +7,7 @@ This register tracks coverage of the rStats.js v1.43.0 public guide and API area
 | rStats.js guide | Main method families / concepts | Current knowledge coverage | Remaining audit/work |
 |---|---|---|---|
 | 01 Comparing groups | Welch/Student/paired means, one-way ANOVA, rank tests, post-hoc contrasts | Welch two-group, paired t, Welch one-way, Wilcoxon rank-sum, Brunner–Munzel, paired Wilcoxon | One-sample tests; classical ANOVA as conditional alternative; Kruskal–Wallis, Friedman, Quade; Games–Howell/Tukey/Dunnett; rank post-hoc procedures; equivalence/non-inferiority |
-| 02 Models and estimated marginal means | Linear models, covariate adjustment, GLM, contrasts, EMMs, mixed models | Multiple linear, binary logistic, Poisson, negative-binomial, multinomial | EMMs/contrasts; ANCOVA; factorial models/interactions; GEE; linear/generalized mixed models; model diagnostics and prediction validation |
+| 02 Models and estimated marginal means | Linear models, covariate adjustment, GLM, contrasts, EMMs, mixed models | Multiple linear, binary logistic, Poisson, negative-binomial, multinomial; linear mixed model and GLMM (source-checked; not integrated); GEE (source-checked; not integrated) | EMMs/contrasts; ANCOVA; factorial models/interactions; fuller GEE diagnostics; mixed-model inference/edge cases and prediction validation |
 | 03 Ordinal responses | Cumulative link/proportional odds, diagnostics, predicted category probabilities, random effects | Cumulative-link ordinal regression; multinomial nominal outcome | Partial proportional odds choices; ordinal mixed models; sparse-category behavior and post-estimation contrasts |
 | 04 Survival | Kaplan–Meier, log-rank, Cox, time-varying effects, frailty, time-dependent covariates, competing risks | Kaplan–Meier/log-rank, Cox PH, RMST, time-dependent ROC | Cause-specific and subdistribution hazards; cumulative incidence; time-varying effects; frailty; recurrent events; competing-risk ROC definitions |
 | 05 Meta-analysis | Generic/continuous/binary/proportion/rate/correlation pooling, heterogeneity, moderators, multilevel/multivariate, publication bias | metagen, metacont, metabin, metaprop/GLMM, metacor, metarate/metainc, meta-regression, funnel asymmetry, trim-and-fill | Multilevel/multivariate correlated effects; network meta-analysis; subgroup analysis; influence/cumulative analyses; sparse-event edge cases |
@@ -29,9 +29,9 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 
 | Public area | User-facing families | Coverage status |
 |---|---|---|
-| root / tests | Hypothesis tests, regression core, survival, meta-analysis, diagnostic accuracy, power | Partially covered; 52 entries include a substantial core |
-| regression | Robust, ordinal, multinomial, quantile, GEE, beta, Tobit, negative-binomial, penalized models | Partially covered (ordinal, multinomial, NB only) |
-| mixed | Linear/generalized mixed models, repeated/clustered data | Not yet covered |
+| root / tests | Hypothesis tests, regression core, survival, meta-analysis, diagnostic accuracy, power | Partially covered; 55 entries include a substantial core |
+| regression | Robust, ordinal, multinomial, quantile, GEE, beta, Tobit, negative-binomial, penalized models | Partially covered (ordinal, multinomial, NB, GEE) |
+| mixed | Linear/generalized mixed models, repeated/clustered data | Partially covered (linear mixed model and GLMM source-checked; integration and validation pending) |
 | multivariate | PCA and multivariate methods | Not yet covered |
 | timeseries | Time-series and forecasting | Not yet covered |
 | smoothing | LOESS, splines, kernels, isotonic and robust smoothers | Not yet covered |
@@ -42,7 +42,7 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 
 ## Priority order for next inventory passes
 
-1. Repeated measures, mixed models, GEE, and post-hoc comparisons (high-frequency novice workflows and dependence risks).
+1. Complete mixed-model and GEE validation/integration research; then post-hoc comparisons (high-frequency novice workflows and dependence risks).
 2. Causal inference and propensity-score weighting (high risk of misinterpretation; strong need for estimand and overlap diagnostics).
 3. Missing data and multiple imputation (must ask about missingness mechanism and preserve sensitivity analysis).
 4. Contingency tables, exact tests, post-hoc rank tests, and PCA/influence diagnostics.
@@ -56,3 +56,11 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Each record must have a data pattern, estimand, design requirements, assumptions, diagnostics, effect measure/uncertainty, alternatives, anti-misuse guidance, source citations, and exact API/version.
 - Complex methods remain “expert review needed” until edge cases and simulation/reference checks exist.
 - “Not covered” is an explicit state, not a reason to fill the gap from memory.
+
+
+## 2026-12-20 audit update
+
+- Added source-checked knowledge entries for linear mixed-effects models (`lmer`), generalized linear mixed models (`glmer`), and marginal generalized estimating equations (`geeglm`) against the exact rStats.js v1.43.0 public subpaths.
+- Confirmed `lmer`/`glmer` are exported by `@numero-uno-jpn/rstats/mixed`; `geeglm` is exported by `@numero-uno-jpn/rstats/regression`. None is loaded by the current Studio root-only import, so all remain `needs-integration`.
+- Added three prespecified scenarios distinguishing subject-specific conditional mixed-model targets from population-average GEE targets, including a case that must ask the user which estimand is intended.
+- New method count: 55. New scenario count: 76. These are knowledge/scenario records, not implementation or statistical validation.
