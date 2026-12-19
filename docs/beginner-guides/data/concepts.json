@@ -4969,7 +4969,12 @@
       "meta.moderator",
       "meta.sparse",
       "meta.multilevel",
-      "meta.robust"
+      "meta.robust",
+      "meta.binary-comparison",
+      "meta.continuous",
+      "meta.correlation",
+      "meta.incidence-rate",
+      "meta.proportion"
     ],
     "dataContract": {
       "observationalUnit": "One independent study contributing an effect estimate and within-study sampling variance, or arm-level data for a supported wrapper.",
@@ -8589,6 +8594,218 @@
     "review": {
       "status": "draft",
       "statisticalReview": "Verify the test/train conventions, seasonal MASE scaling, Diebold–Mariano horizon correction and rolling-origin indexing.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "meta.binary-comparison",
+    "topic": "Meta-analysis",
+    "exports": [
+      "metabin"
+    ],
+    "related": [
+      "meta.random_effects",
+      "meta.effect-size"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent study contributing a two-arm binary outcome table.",
+      "outcome": {
+        "role": "Events and non-events in each study arm",
+        "measurement": "binary"
+      },
+      "predictors": [],
+      "dependence": "study_level_dependent",
+      "design": "Meta-analysis of comparative binary outcomes using study-level event and non-event counts.",
+      "requirements": [
+        "Provide events and total participants in each arm for every study; define treatment/control orientation.",
+        "Choose the effect measure (risk ratio, odds ratio or risk difference) and pooling method.",
+        "Zero-cell and double-zero studies are handled differently by effect measure and continuity-correction options.",
+        "The random-effects component is based on the study-level effect estimates and their variances; sparse methods may be preferable when estimates are unstable."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/metabin.json",
+        "section": "semantics",
+        "purpose": "Input data structure and effect-measure calculation for metabin."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the exact effect measure, variance formula, transformation and zero/invalid-cell behavior for metabin.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "meta.continuous",
+    "topic": "Meta-analysis",
+    "exports": [
+      "metacont",
+      "metamean"
+    ],
+    "related": [
+      "meta.random_effects",
+      "meta.effect-size"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent study contributing quantitative outcome summaries.",
+      "outcome": {
+        "role": "Continuous outcome summarized by group means/SDs or a single-group mean/SD",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [],
+      "dependence": "study_level_dependent",
+      "design": "Meta-analysis of continuous outcomes using mean differences, standardized mean differences, ratios of means or single means.",
+      "requirements": [
+        "For two-group studies, provide sample size, mean and standard deviation for each arm; for single-mean studies, provide n, mean and SD.",
+        "Choose mean difference, standardized mean difference or ratio of means to match the outcome scale.",
+        "A zero standard deviation can cause a study to receive no weight; check the selected measure's rules.",
+        "The standard error and effect measure are calculated from the study summaries before pooling."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/metacont.json",
+        "section": "semantics",
+        "purpose": "Input data structure and effect-measure calculation for metacont."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/metamean.json",
+        "section": "semantics",
+        "purpose": "Input data structure and effect-measure calculation for metamean."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the exact effect measure, variance formula, transformation and zero/invalid-cell behavior for metacont and metamean.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "meta.correlation",
+    "topic": "Meta-analysis",
+    "exports": [
+      "metacor"
+    ],
+    "related": [
+      "meta.random_effects",
+      "meta.effect-size"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent study contributing a correlation estimate and sample size.",
+      "outcome": {
+        "role": "Within-study correlation coefficient",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [],
+      "dependence": "study_level_dependent",
+      "design": "Meta-analysis of correlation coefficients using Fisher's z or a direct correlation scale.",
+      "requirements": [
+        "Provide one correlation coefficient and sample size for each study.",
+        "Fisher's z (ZCOR) uses variance 1/(n−3) and cannot accept correlations exactly −1 or 1; the direct COR measure has a different variance formula.",
+        "Choose one effect scale consistently and back-transform the pooled result when interpreting it as a correlation.",
+        "Studies must estimate comparable correlations from compatible variable definitions and populations."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/metacor.json",
+        "section": "semantics",
+        "purpose": "Input data structure and effect-measure calculation for metacor."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the exact effect measure, variance formula, transformation and zero/invalid-cell behavior for metacor.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "meta.incidence-rate",
+    "topic": "Meta-analysis",
+    "exports": [
+      "metainc",
+      "metarate"
+    ],
+    "related": [
+      "meta.random_effects",
+      "meta.effect-size"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent study contributing event counts and person-time.",
+      "outcome": {
+        "role": "Event counts and person-time exposure",
+        "measurement": "count"
+      },
+      "predictors": [],
+      "dependence": "study_level_dependent",
+      "design": "Meta-analysis of comparative incidence rates or single-group incidence rates.",
+      "requirements": [
+        "For comparative rates, provide event counts and person-time in both arms; for single rates, provide counts and exposure time.",
+        "Choose incidence-rate ratio or difference for two-arm comparisons, or an appropriate transformed rate measure for single-group pooling.",
+        "Continuity increments for zero counts depend on the selected measure and method.",
+        "Check that the person-time units are consistent across studies and arms."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/metainc.json",
+        "section": "semantics",
+        "purpose": "Input data structure and effect-measure calculation for metainc."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/metarate.json",
+        "section": "semantics",
+        "purpose": "Input data structure and effect-measure calculation for metarate."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the exact effect measure, variance formula, transformation and zero/invalid-cell behavior for metainc and metarate.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "meta.proportion",
+    "topic": "Meta-analysis",
+    "exports": [
+      "metaprop"
+    ],
+    "related": [
+      "meta.random_effects",
+      "meta.effect-size"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent study contributing a binary event count and denominator.",
+      "outcome": {
+        "role": "Event count and denominator for a single-group proportion",
+        "measurement": "binary"
+      },
+      "predictors": [],
+      "dependence": "study_level_dependent",
+      "design": "Meta-analysis of single-arm proportions using transformed inverse-variance methods.",
+      "requirements": [
+        "Provide the number of events and the denominator for each study.",
+        "Choose the transformation (logit, Freeman–Tukey, arcsine, raw or log) and interpret the pooled value on the corresponding scale.",
+        "Zero-event and all-event studies require transformation-specific handling and may use continuity corrections.",
+        "This is a single-proportion synthesis, not a two-arm comparative effect. The GLMM wrapper is a separate method."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/metaprop.json",
+        "section": "semantics",
+        "purpose": "Input data structure and effect-measure calculation for metaprop."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the exact effect measure, variance formula, transformation and zero/invalid-cell behavior for metaprop.",
       "languageReview": "English source draft."
     }
   }
