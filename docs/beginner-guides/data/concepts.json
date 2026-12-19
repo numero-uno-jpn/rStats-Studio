@@ -447,5 +447,394 @@
       "statisticalReview": "Check chisqTest and gTest overloads, parameter-estimation df handling and exact/approximate options against API reference.",
       "languageReview": "English pilot draft."
     }
+  },
+  {
+    "id": "describe.location-spread",
+    "topic": "Descriptive statistics",
+    "exports": [
+      "mean",
+      "variance",
+      "sd",
+      "median",
+      "range",
+      "quantile",
+      "IQR",
+      "fivenum",
+      "geometricMean",
+      "meanAD",
+      "mad",
+      "weightedMean",
+      "cv"
+    ],
+    "related": [
+      "describe.distribution-shape",
+      "describe.distribution-visual",
+      "describe.outliers"
+    ],
+    "dataContract": {
+      "observationalUnit": "One measured unit contributing one quantitative value; for weighted summaries, one value with its analysis weight.",
+      "outcome": {
+        "role": "Variable being summarized",
+        "measurement": "quantitative_continuous",
+        "notes": "Choose summaries on a scale meaningful for the variable; geometric means require positive values."
+      },
+      "predictors": [],
+      "dependence": "design_dependent",
+      "design": "Describes the location and spread of one quantitative variable; summaries do not by themselves model sampling uncertainty or dependence.",
+      "requirements": [
+        "Identify the observational unit and the population or sample being described.",
+        "Report units and the number of non-missing observations.",
+        "Choose mean/SD for approximately symmetric data when meaningful; median/IQR or MAD for skewed data or outlier-sensitive settings.",
+        "For weighted means, explain what the weights represent and whether they are frequency, sampling or analytic weights."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/descriptive/mean.json",
+        "section": "semantics",
+        "purpose": "Mean definition, trimming and missing-value behavior."
+      },
+      {
+        "path": "docs/r-functions.md",
+        "section": "Descriptive statistics",
+        "purpose": "Public summary-function inventory."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Check the definitions and defaults for variance, quantile types, MAD scaling, weighted mean and coefficient of variation before approval.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "describe.distribution-shape",
+    "topic": "Descriptive statistics",
+    "exports": [
+      "modes",
+      "skewness",
+      "kurtosis"
+    ],
+    "related": [
+      "describe.location-spread",
+      "describe.distribution-visual"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent or otherwise design-defined measured unit with one quantitative value.",
+      "outcome": {
+        "role": "Quantitative variable whose distributional shape is summarized",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [],
+      "dependence": "design_dependent",
+      "design": "Descriptive summaries of modality, asymmetry and tail weight; they do not constitute a complete description of a distribution.",
+      "requirements": [
+        "Use the original measurement scale and state the sample size.",
+        "Recognize that skewness and kurtosis are sensitive to extreme observations and sample size.",
+        "Check the exact kurtosis convention (excess versus raw kurtosis) before comparing software output.",
+        "A sample mode may be non-unique or unstable for continuous data."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/r-functions.md",
+        "section": "Descriptive statistics",
+        "purpose": "Definitions of modes, skewness and excess kurtosis."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify skewness/kurtosis estimators and mode behavior against their API contracts.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "describe.distribution-visual",
+    "topic": "Descriptive statistics",
+    "exports": [
+      "hist",
+      "ecdf",
+      "density"
+    ],
+    "related": [
+      "describe.location-spread",
+      "describe.distribution-shape",
+      "test.normality-distribution"
+    ],
+    "dataContract": {
+      "observationalUnit": "One measured unit with one quantitative value.",
+      "outcome": {
+        "role": "Values whose empirical distribution is displayed",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [],
+      "dependence": "design_dependent",
+      "design": "Exploratory display of a sample distribution using bins, an empirical step function or a smoothed density estimate.",
+      "requirements": [
+        "Provide the observed quantitative values and identify missing-value handling.",
+        "For histograms, bin width and bin origin affect the appearance.",
+        "For kernel density estimates, bandwidth controls the degree of smoothing.",
+        "The empirical CDF is a direct sample summary; a kernel density curve is smoothed and depends on its bandwidth."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/r-functions.md",
+        "section": "Descriptive statistics",
+        "purpose": "Histogram, ECDF and kernel-density function descriptions."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify defaults and bandwidth/binning behavior for hist and density in API contracts.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "describe.frequency",
+    "topic": "Descriptive statistics",
+    "exports": [
+      "table",
+      "tabulate",
+      "xtabs"
+    ],
+    "related": [
+      "test.contingency.independence",
+      "test.goodness-of-fit",
+      "test.proportion.one"
+    ],
+    "dataContract": {
+      "observationalUnit": "One unit classified into one category or one cell of a multiway categorical table.",
+      "outcome": {
+        "role": "Number of observations in each category or combination of categories",
+        "measurement": "count"
+      },
+      "predictors": [
+        {
+          "role": "Categorical variable or variables defining the table dimensions",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Describes category frequencies and their proportions; the denominator must be chosen to match the question.",
+      "requirements": [
+        "Use counts when possible; percentages alone do not preserve sample size information.",
+        "State whether proportions are of the grand total, row, column or another margin.",
+        "For multiway tables, define the dimensions and category order.",
+        "Missing categories and zero-count cells should be distinguished from categories not observed in the sample."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/r-functions.md",
+        "section": "Descriptive statistics",
+        "purpose": "Frequency and contingency-table function descriptions."
+      },
+      {
+        "path": "docs/guide/07-influence-tables-components.md",
+        "section": "Contingency tables",
+        "purpose": "Margins, proportions and interpretation of tables."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify table/xtabs handling of weights, missing values and factor levels in API contracts.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "describe.outliers",
+    "topic": "Descriptive statistics",
+    "exports": [
+      "boxplotStats"
+    ],
+    "related": [
+      "describe.location-spread",
+      "test.grubbs-outlier",
+      "model.linear.regression"
+    ],
+    "dataContract": {
+      "observationalUnit": "One measured unit with one quantitative value, optionally grouped by a categorical variable.",
+      "outcome": {
+        "role": "Quantitative values assessed for unusual observations",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Optional group labels",
+          "measurement": "categorical_nominal",
+          "optional": true
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Exploratory identification of values that are far from the bulk of the observed data using quartiles and an IQR-based rule.",
+      "requirements": [
+        "Interpret flags relative to the observed distribution and the chosen boxplot rule.",
+        "The usual 1.5-IQR whisker rule is a descriptive convention, not a formal test that an observation is erroneous.",
+        "Skewed or heavy-tailed distributions can produce many flagged values without data errors.",
+        "Investigate flagged observations using subject-matter and data-quality information; do not delete them automatically."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/r-functions.md",
+        "section": "Descriptive statistics",
+        "purpose": "boxplotStats description."
+      },
+      {
+        "path": "docs/guide/07-influence-tables-components.md",
+        "section": "Influence diagnostics",
+        "purpose": "Distinguish unusual values from influential observations in a model."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify boxplotStats whisker and outlier conventions in its API contract.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "association.correlation",
+    "topic": "Association",
+    "exports": [
+      "cor",
+      "corTest"
+    ],
+    "related": [
+      "association.partial-correlation",
+      "association.ordinal",
+      "model.linear.regression"
+    ],
+    "dataContract": {
+      "observationalUnit": "One unit with paired measurements on two quantitative variables.",
+      "outcome": {
+        "role": "First quantitative variable in the pair",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Second quantitative variable measured on the same units",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "paired",
+      "design": "Measures the strength and direction of association between two variables; the correlation coefficient is symmetric and does not designate a causal direction.",
+      "requirements": [
+        "The two variables must be aligned for the same observational units.",
+        "Pearson correlation describes linear association; Spearman describes rank-based monotonic association; Kendall tau-b measures rank concordance with tie adjustment.",
+        "Pairs should be independent across observational units for the usual inferential test.",
+        "Inspect scatterplots and possible influential observations; a single coefficient can hide nonlinear or subgroup patterns."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/descriptive/cor.json",
+        "section": "semantics",
+        "purpose": "Supported Pearson, Spearman and Kendall methods, matrix forms and missing-pair policies."
+      },
+      {
+        "path": "docs/r-functions.md",
+        "section": "Descriptive statistics and hypothesis tests",
+        "purpose": "cor and corTest descriptions."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Check corTest alternatives, confidence intervals and exact method defaults against its API contract.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "association.partial-correlation",
+    "topic": "Association",
+    "exports": [
+      "partialR"
+    ],
+    "related": [
+      "association.correlation",
+      "model.linear.regression"
+    ],
+    "dataContract": {
+      "observationalUnit": "One unit with measurements on the variables of interest and the covariates to be controlled.",
+      "outcome": {
+        "role": "One variable in the pair whose conditional association is assessed",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Second variable in the pair",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Other measured variables conditioned on",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Measures the linear association between two variables after removing their linear associations with the specified other variables.",
+      "requirements": [
+        "All variables must refer to the same observational units and be aligned by row.",
+        "The result is conditional on the included covariates and the linear adjustment used.",
+        "The usual inferential interpretation requires an appropriate independent-observation model.",
+        "Adjustment for measured variables does not by itself remove unmeasured confounding or establish causality."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/r-functions.md",
+        "section": "Hypothesis tests and models",
+        "purpose": "partialR description."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify partialR input shape and whether it returns a coefficient only or additional inferential quantities.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "association.ordinal",
+    "topic": "Association",
+    "exports": [
+      "polychor",
+      "polyserial",
+      "goodmanKruskalGamma"
+    ],
+    "related": [
+      "association.correlation",
+      "test.rank.independent"
+    ],
+    "dataContract": {
+      "observationalUnit": "One unit classified on two variables, both ordinal or one ordinal and one quantitative.",
+      "outcome": {
+        "role": "First ordered variable",
+        "measurement": "categorical_ordinal"
+      },
+      "predictors": [
+        {
+          "role": "Second ordered variable, or quantitative variable for polyserial correlation",
+          "measurement": "categorical_ordinal"
+        }
+      ],
+      "dependence": "paired",
+      "design": "Measures association for ordered categories; polychoric and polyserial coefficients use an underlying latent continuous-variable model, whereas Goodman–Kruskal gamma is based on concordant and discordant pairs.",
+      "requirements": [
+        "Preserve the order of ordinal categories; nominal labels alone do not define the order.",
+        "Polychoric correlation assumes latent continuous variables divided by thresholds into observed categories.",
+        "Polyserial correlation uses a latent continuous variable for the ordinal measure and a quantitative observed partner.",
+        "Gamma ignores tied pairs, so it can differ materially from tie-adjusted rank measures."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/r-functions.md",
+        "section": "Hypothesis tests and models",
+        "purpose": "polychor, polyserial and Goodman-Kruskal gamma descriptions."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the exact latent-normal assumptions and options of polychor/polyserial; confirm gamma's tie handling.",
+      "languageReview": "English draft."
+    }
   }
 ]
