@@ -2466,7 +2466,8 @@
         "Provide true-positive, false-positive, false-negative and true-negative counts in the documented table orientation.",
         "Sensitivity and specificity condition on reference disease status; positive and negative predictive values condition on the test result and depend on prevalence.",
         "Likelihood ratios compare the probability of a test result in diseased versus non-diseased subjects.",
-        "A valid reference standard and representative sampling are essential for meaningful accuracy estimates."
+        "A valid reference standard and representative sampling are essential for meaningful accuracy estimates.",
+        "The table orientation is rows=test positive/negative and columns=disease present/absent; ppvAtPrevalence and npvAtPrevalence are available when a target-population prevalence is supplied."
       ]
     },
     "sourceRefs": [
@@ -2478,7 +2479,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Check the exact row/column orientation and confidence interval options before approval.",
+      "statisticalReview": "The public contract confirms the table orientation, available measures and optional prevalence-adjusted predictive values; zero cells can yield infinite likelihood ratios and undefined limits.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -2519,7 +2520,10 @@
         "Provide follow-up time, event indicator and marker values for each subject.",
         "Specify evaluation times and the definition of cases and controls at each time.",
         "Right censoring must be handled using the method's weighting assumptions; competing risks require the appropriate event-type definition.",
-        "Sensitivity, specificity and predictive values depend on the time horizon and case/control definition."
+        "Sensitivity, specificity and predictive values depend on the time horizon and case/control definition.",
+        "For cumulative/dynamic timeROC, cases experience the event of interest before t and controls remain event-free beyond t; under competing-risk definition (ii), subjects with another event before t are also controls.",
+        "Censoring weights default to marginal Kaplan–Meier and may use Cox or Aalen models; iid standard errors are available only with marginal weights. timeROCCompare requires the same subjects and evaluation times for both markers.",
+        "survivalROC offers Kaplan–Meier or nearest-neighbour estimation; the default switches to nearest-neighbour when span or lambda is supplied."
       ]
     },
     "sourceRefs": [
@@ -2532,11 +2536,31 @@
         "path": "docs/guide/04-survival.md",
         "section": "Survival analysis",
         "purpose": "Censoring and competing-risk context."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/time-roc.json",
+        "section": "semantics",
+        "purpose": "Cumulative/dynamic cases and controls, competing-risk definitions and censoring weights."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/se-sp-ppvnpv.json",
+        "section": "semantics",
+        "purpose": "Time-dependent sensitivity, specificity and predictive-value definitions."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/survival-roc.json",
+        "section": "semantics",
+        "purpose": "Kaplan–Meier and nearest-neighbour time-dependent ROC estimators."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/time-roc-compare.json",
+        "section": "semantics",
+        "purpose": "Same-subject, same-time paired comparison of time-dependent AUCs."
       }
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify timeROC definitions for competing-risk controls, time horizon, iid options and weighting assumptions.",
+      "statisticalReview": "The public contracts confirm cumulative/dynamic case/control definitions, two competing-risk control definitions, marginal/Cox/Aalen censoring weights, iid availability only for marginal weights, and the same-subject/time requirement for timeROCCompare.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -5316,7 +5340,9 @@
         "The mean difference estimates systematic bias; limits of agreement describe the range expected for individual method differences under the model.",
         "Check whether differences depend on the measurement magnitude; regression variants assess proportional bias.",
         "Repeated-measures variants account for multiple paired observations within subjects rather than treating all pairs as independent.",
-        "Agreement limits require a distributional assumption for differences; inspect the difference distribution and outliers."
+        "Agreement limits require a distributional assumption for differences; inspect the difference distribution and outliers.",
+        "The default difference is x − y; mode 2 reverses it to y − x and reverses the sign/order of the bias and limits.",
+        "The regression-based variant models bias and spread against the pair mean but does not return confidence intervals for the bias or limits; repeated-measures variants require subject identifiers and a specified within-subject structure."
       ]
     },
     "sourceRefs": [
@@ -5329,6 +5355,16 @@
         "path": "docs/guide/06-posthoc-agreement-diagnosis.md",
         "section": "Agreement",
         "purpose": "Bland–Altman plot and repeated-measurement agreement."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/bland-altman-repeated.json",
+        "section": "semantics",
+        "purpose": "Varying/constant true-value models and repeated-measurement limits of agreement."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/bland-altman-regression.json",
+        "section": "semantics",
+        "purpose": "Regression-based bias and spread limits; no confidence intervals."
       }
     ],
     "review": {
@@ -5368,7 +5404,9 @@
         "Cohen's kappa is for two raters; Fleiss' kappa handles multiple raters under its rating design; weighted kappa uses a specified penalty for disagreement distances.",
         "Kendall's W measures concordance among rankings and is not the same estimand as categorical kappa.",
         "The marginal prevalence of categories affects kappa and can produce low values even when raw agreement is high.",
-        "Report the number of raters, categories, missing ratings and weighting scheme."
+        "Report the number of raters, categories, missing ratings and weighting scheme.",
+        "kappa2 drops incomplete pairs; kappamFleiss requires complete finite ratings. With kappamFleiss exact=true, Conger's exact kappa is returned without the usual z test.",
+        "Kendall's W ranks each rater's ratings with average ranks for ties; tie correction is optional and defaults to false."
       ]
     },
     "sourceRefs": [
@@ -5386,6 +5424,11 @@
         "path": "docs/guide/06-posthoc-agreement-diagnosis.md",
         "section": "Agreement",
         "purpose": "Kappa and Kendall concordance."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/kendall-w.json",
+        "section": "semantics",
+        "purpose": "Rank concordance, tie correction and chi-square test."
       }
     ],
     "review": {
@@ -5427,7 +5470,8 @@
         "ICC depends on the chosen one-way/two-way, random/mixed, single/average and agreement/consistency model.",
         "Cronbach's alpha and McDonald's omega describe internal consistency of a multi-item scale; they are not interchangeable with inter-rater ICC.",
         "For repeated measures, identify subjects and raters/occasions correctly.",
-        "A high reliability coefficient does not prove validity or absence of systematic bias."
+        "A high reliability coefficient does not prove validity or absence of systematic bias.",
+        "Missing-data handling differs by function: irr-style icc and Cronbach alpha require complete finite data; psych ICC can use its REML path with missing ratings, while omega computes correlations from pairwise complete observations."
       ]
     },
     "sourceRefs": [
@@ -5445,6 +5489,16 @@
         "path": "docs/guide/06-posthoc-agreement-diagnosis.md",
         "section": "Reliability",
         "purpose": "ICC and internal consistency measures."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/omega.json",
+        "section": "semantics",
+        "purpose": "Schmid–Leiman factor model, omega hierarchical/total and pairwise-complete handling."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/icc-upper.json",
+        "section": "semantics",
+        "purpose": "Six Shrout–Fleiss ICC forms and REML handling of missing ratings."
       }
     ],
     "review": {
@@ -5487,7 +5541,8 @@
         "Ordinary least squares is generally unsuitable when both methods have measurement error; choose an errors-in-variables method.",
         "Deming regression requires an error-variance ratio; the assumed ratio affects slope and intercept.",
         "Passing–Bablok and Theil–Sen are robust alternatives with their own assumptions and interval methods.",
-        "Correlation alone measures association, not agreement or interchangeability."
+        "Correlation alone measures association, not agreement or interchangeability.",
+        "For Deming regression, errorRatio is σ²(reference x)/σ²(test y) in this implementation's convention; report the assumed ratio because it affects the slope and intercept."
       ]
     },
     "sourceRefs": [
@@ -5504,7 +5559,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify default regression method, error-ratio conventions and confidence interval calculations.",
+      "statisticalReview": "The public contract confirms the Deming errorRatio convention σ²(x)/σ²(y), the distinction among weighted Deming, Passing–Bablok and Theil–Sen methods, and the method-specific interval procedures.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -5545,7 +5600,9 @@
         "The AUC is the probability that a randomly selected case receives a more case-like score than a randomly selected control, with tie handling as defined by the method.",
         "Paired ROC comparison requires markers measured on the same subjects; unpaired comparison requires independent subject samples.",
         "Partial AUC restricts the false-positive-rate range and answers a different question from full AUC.",
-        "Multiclass ROC uses a different construction from binary ROC and should be described separately."
+        "Multiclass ROC uses a different construction from binary ROC and should be described separately.",
+        "For roc, the first response level is control and the second is case; if direction is auto, the median rule chooses the orientation, and ties in marker values contribute one half to AUC.",
+        "rocTest supports paired or unpaired AUC comparisons by DeLong/bootstrap and whole-curve comparison by Venkatraman; multiclassRoc uses Hand–Till pairwise averaging."
       ]
     },
     "sourceRefs": [
@@ -5562,7 +5619,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify AUC tie convention, direction auto-selection, multiclass strategy and paired/unpaired variance methods.",
+      "statisticalReview": "The contracts confirm the response-level ordering, median-based automatic direction, half credit for marker ties, paired/unpaired ROC comparison and Hand–Till multiclass construction. Verify method-specific variance and partial-AUC limitations before approval.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
