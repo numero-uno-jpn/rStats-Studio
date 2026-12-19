@@ -717,7 +717,23 @@
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
       "priority": 195,
-      "stage": "intake"
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.researchQuestion",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     },
     {
       "id": "primary-outcome-column",
@@ -735,7 +751,33 @@
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
       "priority": 190,
-      "stage": "intake"
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "describe",
+              "estimate",
+              "test-hypothesis",
+              "predict",
+              "causal-effect",
+              "diagnostic-accuracy",
+              "agreement",
+              "explore",
+              "interpret-current-data"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.primaryOutcome.columnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     },
     {
       "id": "grouping-variable",
@@ -753,7 +795,34 @@
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
       "priority": 180,
-      "stage": "intake"
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "test-hypothesis",
+              "estimate",
+              "causal-effect",
+              "diagnostic-accuracy",
+              "agreement"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.columnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.design.groupColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     },
     {
       "id": "estimand-kind",
@@ -771,7 +840,31 @@
       "allowNotSure": true,
       "notSureBehavior": "store-unsure",
       "priority": 175,
-      "stage": "intake"
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "test-hypothesis",
+              "estimate"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.columnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.estimand.kind",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     },
     {
       "id": "study-design-dependence",
@@ -883,7 +976,33 @@
             }
           ]
         }
-      ]
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "test-hypothesis",
+              "estimate",
+              "causal-effect",
+              "agreement"
+            ]
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.design.dependenceConfirmed",
+              "op": "eq",
+              "value": true
+            }
+          }
+        ]
+      }
     },
     {
       "id": "paired-unit-confirmation",
@@ -916,7 +1035,31 @@
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
       "priority": 165,
-      "stage": "intake"
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.design.dependence",
+            "op": "in",
+            "value": [
+              "paired",
+              "repeated-within-unit"
+            ]
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.design.pairingConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     },
     {
       "id": "paired-unit-id-column",
@@ -934,7 +1077,31 @@
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
       "priority": 160,
-      "stage": "intake"
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.design.dependence",
+            "op": "in",
+            "value": [
+              "paired",
+              "repeated-within-unit"
+            ]
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.design.unitIdColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
