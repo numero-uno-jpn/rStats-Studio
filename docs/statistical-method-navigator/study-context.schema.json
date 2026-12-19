@@ -260,6 +260,15 @@
           "items": {
             "type": "string"
           }
+        },
+        "dependenceConfirmed": {
+          "type": "boolean"
+        },
+        "pairingConfirmed": {
+          "type": "boolean"
+        },
+        "pairingDescription": {
+          "type": "string"
         }
       }
     },
@@ -647,6 +656,15 @@
             "ordinal",
             "binary",
             "nominal",
+            "unknown"
+          ]
+        },
+        "referenceStandardMeasurementType": {
+          "enum": [
+            "binary",
+            "nominal",
+            "ordinal",
+            "continuous",
             "unknown"
           ]
         }
