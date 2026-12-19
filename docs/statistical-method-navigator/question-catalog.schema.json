@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://emuyn.net/rstats-studio/statistical-method-navigator/question-catalog.schema.json",
+  "title": "Statistical navigator adaptive question catalog",
+  "type": "object",
+  "required": [
+    "catalogVersion",
+    "questions"
+  ],
+  "properties": {
+    "catalogVersion": {
+      "type": "string"
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "prompt",
+          "help",
+          "answerType",
+          "allowNotSure",
+          "notSureBehavior"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "prompt": {
+            "type": "object",
+            "required": [
+              "en",
+              "ja"
+            ],
+            "properties": {
+              "en": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ja": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "help": {
+            "type": "object",
+            "required": [
+              "en",
+              "ja"
+            ],
+            "properties": {
+              "en": {
+                "type": "string"
+              },
+              "ja": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "answerType": {
+            "enum": [
+              "single-select",
+              "number",
+              "text",
+              "composite"
+            ]
+          },
+          "studyContextPath": {
+            "type": "string"
+          },
+          "optionsSource": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "value",
+                "label"
+              ],
+              "properties": {
+                "value": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                },
+                "label": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "ja"
+                  ],
+                  "properties": {
+                    "en": {
+                      "type": "string"
+                    },
+                    "ja": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "help": {
+                  "type": "object",
+                  "properties": {
+                    "en": {
+                      "type": "string"
+                    },
+                    "ja": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "availableWhen": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "label",
+                "type",
+                "studyContextPath",
+                "required"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "ja"
+                  ],
+                  "properties": {
+                    "en": {
+                      "type": "string"
+                    },
+                    "ja": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "type": {
+                  "enum": [
+                    "number",
+                    "text",
+                    "single-select"
+                  ]
+                },
+                "studyContextPath": {
+                  "type": "string"
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "min": {
+                  "type": "number"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "optionsSource": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "value",
+                      "label"
+                    ],
+                    "properties": {
+                      "value": {
+                        "type": [
+                          "string",
+                          "number",
+                          "boolean"
+                        ]
+                      },
+                      "label": {
+                        "type": "object",
+                        "required": [
+                          "en",
+                          "ja"
+                        ],
+                        "properties": {
+                          "en": {
+                            "type": "string"
+                          },
+                          "ja": {
+                            "type": "string"
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "availableWhen": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "help": {
+                  "type": "object",
+                  "properties": {
+                    "en": {
+                      "type": "string"
+                    },
+                    "ja": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "allowNotSure": {
+            "type": "boolean"
+          },
+          "notSureBehavior": {
+            "enum": [
+              "leave-unset",
+              "store-unsure",
+              "ask-follow-up"
+            ]
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "validationNote": {
+            "type": "object",
+            "properties": {
+              "en": {
+                "type": "string"
+              },
+              "ja": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
