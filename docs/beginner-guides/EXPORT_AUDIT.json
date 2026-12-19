@@ -5285,9 +5285,9 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.rank.trend"
+        "test.dose-control.trend"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Mapped separately from Jonckheere–Terpstra because Williams and Shirley–Williams are dose-versus-control step-down procedures with distinct assumptions and output conventions."
     },
     {
       "id": "rstats.hypothesis.smooth-roc",
@@ -5868,9 +5868,9 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.rank.trend"
+        "test.dose-control.trend"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Mapped separately from Jonckheere–Terpstra because Williams and Shirley–Williams are dose-versus-control step-down procedures with distinct assumptions and output conventions."
     },
     {
       "id": "rstats.hypothesis.wp-correlation",
