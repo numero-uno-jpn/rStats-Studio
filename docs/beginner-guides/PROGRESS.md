@@ -47,3 +47,5 @@
 - Narrowed `test.posthoc.all-pairs` to parametric comparisons of independent group means.
 - Added separate concepts for independent-group rank comparisons, blocked all-pairs comparisons after Friedman, and the pairwise Wilcoxon function whose paired option changes the design.
 - Updated English text, data contracts, export mappings and the inventory. All records remain draft pending full option-by-option review.
+
+- Post-change structural/cross-reference check: **144 concepts**, **144 English entries**, **923 export records**, **142 unique method concept IDs**. Initial check caught three missing inventory rows for the new post-hoc concepts; those rows were added before continuing.
