@@ -1,6 +1,6 @@
 # Navigator validation checklist
 
-This checklist is for the dedicated `work/chatgpt/statistical-method-navigator-20261220` work branch. It separates source-level checks from checks requiring a real browser. A checked box means the named check was actually executed; source inspection alone is not a pass.
+This checklist is for `feature/statistical-method-navigator`. All checks must be run against this branch, not against a temporary work branch or the deployed `main` site. It separates source-level checks from checks requiring a real browser. A checked box means the named check was actually executed; source inspection alone is not a pass.
 
 ## Automated Node checks
 
