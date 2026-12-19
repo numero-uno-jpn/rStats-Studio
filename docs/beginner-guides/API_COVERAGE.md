@@ -48,3 +48,18 @@ Do not mark the inventory complete until all 923 source entries have one of:
 - `excluded`: deliberately out of scope with a written reason.
 
 No `review_required` entry may remain at the end of Stage 1.
+
+
+## First-pass function-level triage (2026-12-20)
+
+The 923-entry `EXPORT_AUDIT.json` now has a first-pass disposition for every entry:
+
+| Disposition | Count | Meaning at this stage |
+|---|---:|---|
+| method | 107 | A user-facing method/model candidate; most still need a semantic concept ID and detailed review. |
+| support | 146 | Clear data, plotting, import, formatting, matrix, special-function or other support operations. |
+| context_only | 146 | Distribution and general numerical primitives that support methods but are not normally chosen as an analysis procedure. |
+| review_required | 524 | Not yet decided; must not be treated as covered. |
+| excluded | 0 | No deliberate exclusion has been finalized yet. |
+
+Only the pilot's 13 mapped exports currently have concept IDs. The other 94 preliminary method candidates still need mapping. This is intentionally conservative: the broad hypothesis-test area contains many fitted models, post-fit methods, power calculators, diagnostics and helpers, and names alone are insufficient to decide their role. All first-pass decisions are subject to revision after reading the relevant function description/contract.
