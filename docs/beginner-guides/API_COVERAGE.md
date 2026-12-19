@@ -96,3 +96,6 @@ The English dataset currently contains 49 concepts. The latest batch adds mean/A
 
 
 The English dataset now has 64 unique concept records. The core model batch includes linear/ANOVA/repeated-measures models, estimated marginal means, GLM response families, negative-binomial, ordinal, mixed-effects, GEE and weighted GLM. The weighted GLM description was narrowed after checking the exact `svyglm` contract; it must not be presented as a general complex-survey estimator.
+
+
+The English dataset now has 78 unique concepts. The latest batch adds multinomial, beta, Tobit, quantile, robust, nonlinear, penalized, log-linear, Bradley–Terry, custom maximum-likelihood, free1way, projection-pursuit, Tukey resistant-line and median-polish methods. Three earlier area-based classifications were corrected using the actual guide chapter and public contracts.
