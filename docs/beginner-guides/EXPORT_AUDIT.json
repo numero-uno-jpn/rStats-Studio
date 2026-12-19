@@ -4379,7 +4379,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "diagnostic.roc"
+        "diagnostic.roc.multiclass"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
