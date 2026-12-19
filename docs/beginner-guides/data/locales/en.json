@@ -1875,7 +1875,8 @@
         "The weights represent the intended observation weighting scheme.",
         "The current function follows the simple ids = ~1 design with no general strata/PSU structure.",
         "All model rows should be complete; missing rows affect the variance correction.",
-        "The sandwich variance and t reference with n-p degrees of freedom rely on the documented large-sample/design approximation."
+        "The sandwich variance and t reference with n-p degrees of freedom rely on the documented large-sample/design approximation.",
+        "Quasibinomial is supported and gives the same coefficient/standard-error table as binomial; negative-binomial and other quasi families such as quasi-Poisson are not supported."
       ],
       "interpretation": [
         "Coefficients are those of a GLM fit using the supplied weights.",
@@ -2144,7 +2145,7 @@
         "Include player/item covariates when measured characteristics are intended to explain ability."
       ],
       "assumptions": [
-        "Each contest identifies the two compared items and the observed winner consistently.",
+        "Each contest records two distinct players and a winner/loser outcome; the current interface does not model tied contests.",
         "The logit link models the win probability from the difference in latent abilities; other supported links change this relationship.",
         "One reference ability is fixed to zero because only differences in ability are identifiable.",
         "Repeated contests involving the same players can induce dependence; use the supported random-player structure when appropriate."
