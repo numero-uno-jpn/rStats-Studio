@@ -5811,7 +5811,6 @@
       "auc",
       "ciAuc",
       "rocTest",
-      "multiclassRoc",
       "smoothRoc"
     ],
     "related": [
@@ -5839,7 +5838,6 @@
         "The AUC is the probability that a randomly selected case receives a more case-like score than a randomly selected control, with tie handling as defined by the method.",
         "Paired ROC comparison requires markers measured on the same subjects; unpaired comparison requires independent subject samples.",
         "Partial AUC restricts the false-positive-rate range and answers a different question from full AUC.",
-        "Multiclass ROC uses a different construction from binary ROC and should be described separately.",
         "For roc, the first response level is control and the second is case; if direction is auto, the median rule chooses the orientation, and ties in marker values contribute one half to AUC.",
         "rocTest supports paired or unpaired AUC comparisons by DeLong/bootstrap and whole-curve comparison by Venkatraman; multiclassRoc uses Hand–Till pairwise averaging."
       ]
@@ -5858,7 +5856,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "The contracts confirm the response-level ordering, median-based automatic direction, half credit for marker ties, paired/unpaired ROC comparison and Hand–Till multiclass construction. Verify method-specific variance and partial-AUC limitations before approval.",
+      "statisticalReview": "Restricted to binary case/control ROC curves, AUC and paired/unpaired binary ROC comparisons. Multiclass ROC is a separate concept.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -8134,6 +8132,57 @@
     "review": {
       "status": "draft",
       "statisticalReview": "Verify paired alignment, exact/permutation behavior with ties and zeros, and the selected p-value adjustment.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "diagnostic.roc.multiclass",
+    "topic": "Diagnostic accuracy",
+    "exports": [
+      "multiclassRoc"
+    ],
+    "related": [
+      "diagnostic.roc",
+      "diagnostic.test-accuracy"
+    ],
+    "dataContract": {
+      "observationalUnit": "One subject with a reference-standard class label and either one numeric marker or one score for each class.",
+      "outcome": {
+        "role": "Reference-standard class with three or more mutually exclusive categories",
+        "measurement": "categorical_nominal"
+      },
+      "predictors": [
+        {
+          "role": "Numeric marker or class-specific score matrix",
+          "measurement": "multivariate"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Hand–Till multiclass AUC based on pairwise class comparisons or class-specific scores.",
+      "requirements": [
+        "The reference outcome has at least three classes; this is not the binary case/control ROC estimand.",
+        "With one marker, each pair of classes contributes a binary ROC curve and the multiclass AUC averages the pairwise AUCs.",
+        "With one score column per class, each pair contributes the two directional probabilities that each class receives a higher score for its own members; the AUC averages their mean.",
+        "Class order and score-column order determine the pairwise comparisons; specify the direction when class-specific scores are used.",
+        "Missing class labels or predictor values are omitted according to the function's rules."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/multiclass-roc.json",
+        "section": "semantics",
+        "purpose": "Hand–Till pairwise AUC construction, score-matrix form, class order and missing-value behavior."
+      },
+      {
+        "path": "docs/guide/06-posthoc-agreement-diagnosis.md",
+        "section": "Diagnostic accuracy",
+        "purpose": "Binary ROC context and distinction from multiclass construction."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify class ordering, score-matrix orientation and direction handling; do not reuse the binary case/control interpretation for multiclass AUC.",
       "languageReview": "English source draft."
     }
   }
