@@ -103,7 +103,7 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Extended the study-context schema with rank-based estimand kinds, requested comparison scope, and explicit complete-block confirmation.
 - Added five scenarios covering Kruskal–Wallis, the mean-estimand/Welch distinction, Friedman complete blocks, unknown completeness, and confirmed incomplete blocks.
 - Seven newly introduced study-context fixtures pass the study-context schema; the ask/prefer predicates match their intended scenarios, and a clear omnibus request does not trigger a post-hoc scope question.
-- Current totals: 66 methods, 19 rules, and 94 scenarios.
+- Current totals: 76 methods, 39 rules, and 118 scenarios.
 
 
 ### Quade weighted-rank update (2026-12-20)
@@ -136,7 +136,7 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - The one-sample z-test is eligible only when the population SD is externally known; sample SD is not accepted as a substitute. The signed-rank method is explicitly described in terms of pseudomedian and symmetry.
 - The exact binomial test is preferred for one-sample proportions. The asymptotic propTest is included only when expected successes and failures under p0 are each at least five; the package's warning remains visible.
 - Added six scenarios and six rules, including an ask rule for a missing reference value and sparse-versus-adequate expected-count cases.
-- Current totals: 76 methods, 36 rules, and 116 scenarios. All five new methods remain needs-integration.
+- Current totals: 76 methods, 39 rules, and 118 scenarios. All five new methods remain needs-integration.
 
 
 - One-sample eligibility clarification: the signed-rank route now requires explicit confirmation of the symmetry/location-shift assumption; the z-test requires a recorded external source for the known population SD; one-sample binary methods require the event/success level to be confirmed. Missing information triggers targeted questions rather than implicit defaults.
@@ -150,3 +150,5 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Corrected the Welch one-way rule to apply only to an explicitly omnibus scope; it must not be recommended for a treatment-versus-control family.
 - Audited but did not register the `manyOneUTest`/Steel naming lineage as a separate method because the source documentation and external PMCMRplus description need further bibliographic reconciliation. `kwManyOneNdwTest` was not found in the current rStats.js v1.43.0 public exports and is not registered.
 - Current totals: 76 methods, 36 rules, and 116 scenarios.
+
+- Latest reconciled totals after the additional control-group clarification/abstention rules and their scenarios: 76 methods, 39 rules, and 118 scenarios.
