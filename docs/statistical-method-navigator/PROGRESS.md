@@ -528,3 +528,18 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
   - rules: 37429eac0d6930d6c168f0157088a55a66952e6f
   - coverage register: 24181c86df28bc7bd8612fb619967688ef71b817
 - No statistical simulation/reference calculations or browser execution have been performed for this batch.
+
+
+### Step 36 — Classical one-way ANOVA and explicit Welch routing (2026-12-20)
+- Audited rStats.js v1.43.0 `onewayTest`, `aov`, and `aovSummary`. Confirmed that `onewayTest` defaults to Welch and requires `varEqual: true` for the pooled-variance classical F test; `aov`/`aovSummary` provide the model/formula ANOVA table workflow.
+- Added a source-checked classical one-way ANOVA method record, including the common-variance assumption, independent-group requirement, and the sequential Type I sums-of-squares caution for multi-factor unbalanced models.
+- Refined the Welch one-way rule: it applies only to explicit omnibus mean comparisons when common variance is false or unspecified. Added a separate classical ANOVA rule only when common variance is explicitly accepted.
+- Added positive/negative scenarios showing that the variance model, estimand, and comparison scope control selection; normality-test p-values do not switch methods.
+- Updated the coverage register. Current totals: **79 methods, 42 rules, 123 scenarios, and 12 adaptive questions**.
+- Validation on the current branch: all 79 method records pass method-knowledge.schema.json; all 42 rules pass decision-rules.schema.json; all 44 schema-shaped study contexts pass study-context.schema.json; all 12 question definitions pass question-catalog.schema.json; all rule/method/scenario/alternative references resolve; every ask rule maps to a catalog question; no duplicate IDs; every method has HTTPS evidence; all implementation statuses remain `needs-integration`.
+- Commits:
+  - method: 3b0c0afa9eff88f832d7a128283cf12c822c5edf
+  - scenarios: 963db86c696799e8c090dea84596d419d5f4d6cb
+  - rules: 570d1f597369a6c71a693515dabed279ae93dd81
+  - coverage: fa553fce1e88e50d1bd5c264a2833aade949a47
+- No statistical simulation/reference calculations or browser execution have been performed for this batch.
