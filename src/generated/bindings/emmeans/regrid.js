@@ -10,4 +10,4 @@ export default {
   },
   fits: true,
   overloads: [{ id: 'sig-01', models: { grid: ['refGrid', 'emmeans', 'emtrends', 'contrast', 'pairs', 'regrid'] } }],
-};
+, example: {"data":{"sample":"palmer-penguins"},"models":{"grid":"emmeans"},"values":{"options.transform":"log"}}};

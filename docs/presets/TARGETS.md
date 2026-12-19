@@ -624,18 +624,18 @@
 
 | ファイル | 形 | 状態 |
 |---|---|---|
-| `emmeans/contrast.js` | sig-01 |  |
-| `emmeans/emmConfint.js` | sig-01 |  |
+| `emmeans/contrast.js` | sig-01 | 済 |
+| `emmeans/emmConfint.js` | sig-01 | 済 |
 | `emmeans/emmeans.js` | sig-03 | 手本 |
-| `emmeans/emmprep.js` | sig-01 |  |
-| `emmeans/emmSummary.js` | sig-01 |  |
-| `emmeans/emmTest.js` | sig-01 |  |
-| `emmeans/emtrends.js` | sig-01, sig-02, sig-03 |  |
-| `emmeans/jointTests.js` | sig-01 |  |
-| `emmeans/kenwardRoger.js` | sig-01 |  |
-| `emmeans/pairs.js` | sig-01 |  |
-| `emmeans/refGrid.js` | sig-01 |  |
-| `emmeans/regrid.js` | sig-01 |  |
+| `emmeans/emmprep.js` | sig-01 | 済 |
+| `emmeans/emmSummary.js` | sig-01 | 済 |
+| `emmeans/emmTest.js` | sig-01 | 済 |
+| `emmeans/emtrends.js` | sig-01, sig-02, sig-03 | 済 |
+| `emmeans/jointTests.js` | sig-01 | 済 |
+| `emmeans/kenwardRoger.js` | sig-01 | 済 |
+| `emmeans/pairs.js` | sig-01 | 済 |
+| `emmeans/refGrid.js` | sig-01 | 済 |
+| `emmeans/regrid.js` | sig-01 | 済 |
 
 ## distributions (124)
 

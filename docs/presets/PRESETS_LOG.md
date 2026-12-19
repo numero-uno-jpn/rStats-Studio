@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 594 | 24 | 142 | weightSummary | emmeans (12) |
+| 607 | 24 | 129 | regrid | distributions/darcsine |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -2036,3 +2036,14 @@
 - 新しいデータ: なし (causal-balance-study と weightit fit を再利用)
 - 迷ったこと: tableOneSmd は年齢の群間 SMD、trimWeights は weightit の両端5%を winsorize、weightSummary は未トリム weightit の群別分布・ESS を要約。
 - 次: emmeans (12)
+
+
+## 回 194 — emmeans (contrast..regrid)
+
+- コミット: feat: presets emmeans contrast..regrid
+- 済 (形 13): contrast sig-01、emmConfint sig-01、emmprep sig-01、emmSummary sig-01、emmTest sig-01、emtrends sig-01・sig-02・sig-03、jointTests sig-01、kenwardRoger sig-01、pairs sig-01、refGrid sig-01、regrid sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (palmer-penguins、longitudinal-mixed、meta-analysis-variance-data を再利用)
+- 依存例: emmeans 系は既存の lm・emmeans 例と palmer-penguins、emtrends と kenwardRoger は既存 lmer 例と longitudinal-mixed、emmprep は既存 rma 例と meta-analysis-variance-data を参照。
+- 迷ったこと: emtrends は sig-01・sig-03 を treatment 別の単一グリッド、sig-02 を pairwise ~ treatment の一覧として区別し、trend variable は連続時点 time とした。モデルには treatment-by-time 交互作用がないため、群別傾向の推定は同じ傾きになるが、overload の入力形を実行可能な形で示す。
+- 次: distributions/darcsine

@@ -7,4 +7,4 @@ export default {
   terms: { en: ["pairwise comparisons","estimated marginal means","Tukey adjustment","post hoc test","multiple comparisons"], ja: ["ペアごとの比較","推定周辺平均","Tukey調整","事後検定","多重比較"] },
   fits: true,
   overloads: [{"id":"sig-01","models":{"grid":["refGrid","emmeans","emtrends","contrast","pairs","regrid"]},"columns":{"options.by":"names"}}],
-};
+, example: {"data":{"sample":"palmer-penguins"},"models":{"grid":"emmeans"}}};
