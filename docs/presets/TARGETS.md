@@ -427,7 +427,7 @@
 | `regression/rqSummary.js` | sig-01 | 済 |
 | `regression/seContrast.js` | sig-01 | 済 |
 | `regression/SSasymp.js` | sig-01 | 済 |
-| `regression/SSasympOff.js` | sig-01 |  |
+| `regression/SSasympOff.js` | sig-01 | 済 |
 | `regression/SSasympOrig.js` | sig-01 |  |
 | `regression/SSbiexp.js` | sig-01 |  |
 | `regression/SSfol.js` | sig-01 |  |
