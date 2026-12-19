@@ -1277,8 +1277,7 @@
       "requirements": [
         "Groups must be independent for the usual procedures.",
         "The F variance-ratio and Bartlett tests rely strongly on normal-distribution assumptions; Bartlett is sensitive to non-normality.",
-        "Levene's test uses deviations from a group centre (median by default in rStats.js); Fligner-Killeen is rank-based and more robust to non-normality.",
-        "The two-sample F test compares a specified variance ratio (default 1) under normality; Bartlett requires at least two observations in each sample. Ansari–Bradley can return an estimated ratio of scales when a confidence interval is requested."
+        "Levene's test uses deviations from a group centre (median by default in rStats.js); Fligner-Killeen is rank-based and more robust to non-normality."
       ]
     },
     "sourceRefs": [
@@ -8206,9 +8205,6 @@
       "dependence": "independent",
       "design": "Sample-size calculation for estimating a population mean to a prespecified confidence-interval precision.",
       "requirements": [
-        "The calculation is conditional on the assumed effect, event rate/variance, type I error, target power and design inputs.",
-        "Check the output unit and rounding rule for the exact function; it may return total participants, one arm's size, events or a number of pairs.",
-        "Inflate recruitment separately for attrition, non-adherence, clustering or missing outcomes unless the formula explicitly includes them.",
         "Specify the expected standard deviation, confidence level and absolute or relative margin of error.",
         "A finite population size N changes the formula; the implementation uses the finite-population formula documented for epiSssimpleestc.",
         "With relative error, the anticipated mean must be non-zero; with absolute error, the margin is expressed in the outcome's units."
@@ -8253,9 +8249,6 @@
       "dependence": "independent",
       "design": "Sample-size calculation for estimating a population proportion to a prespecified precision, optionally accounting for an imperfect diagnostic test.",
       "requirements": [
-        "The calculation is conditional on the assumed effect, event rate/variance, type I error, target power and design inputs.",
-        "Check the output unit and rounding rule for the exact function; it may return total participants, one arm's size, events or a number of pairs.",
-        "Inflate recruitment separately for attrition, non-adherence, clustering or missing outcomes unless the formula explicitly includes them.",
         "Specify anticipated true prevalence, confidence level and absolute or relative margin of error.",
         "When sensitivity and specificity are supplied, the formula adjusts apparent prevalence and divides by the squared Youden index; require sensitivity plus specificity greater than one.",
         "A finite population size N applies the implementation's finite-population correction.",
@@ -8505,9 +8498,6 @@
       "dependence": "time_ordered",
       "design": "Croston-type forecasting for intermittent demand with many zero periods and occasional positive demands.",
       "requirements": [
-        "Preserve chronological order and evaluate forecasts on observations not used to fit or select the model.",
-        "The forecast horizon and output scale must match the intended use.",
-        "Structural breaks, unusual future shocks and model uncertainty can make prediction intervals too narrow.",
         "The method separately smooths non-zero demand sizes and intervals between non-zero demands.",
         "At least two non-zero observations are required by the implementation.",
         "Choose the Croston, SBA or SBJ correction; the correction factor changes the forecast level.",
@@ -8558,9 +8548,6 @@
       "dependence": "time_ordered",
       "design": "Out-of-sample forecast evaluation using accuracy measures, rolling-origin cross-validation and the Diebold–Mariano comparison of predictive accuracy.",
       "requirements": [
-        "Preserve chronological order and evaluate forecasts on observations not used to fit or select the model.",
-        "The forecast horizon and output scale must match the intended use.",
-        "Structural breaks, unusual future shocks and model uncertainty can make prediction intervals too narrow.",
         "Forecasts must be aligned with the observed values at the same target times and horizons.",
         "Accuracy measures depend on the training/test split and seasonal scaling; MASE uses a training-series seasonal-naive scale and Theil's U requires a test set.",
         "Time-series cross-validation fits each origin using only the prefix available at that time and evaluates future observations; do not shuffle time points.",
