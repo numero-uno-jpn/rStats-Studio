@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 482 | 23 | 255 | sammon | multivariate/silhouette |
+| 483 | 23 | 254 | silhouette | multivariate/sammon |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1341,3 +1341,13 @@
 - 新しいデータ: なし (回113の距離行列、dist の iris 例を再利用)
 - 迷ったこと: 距離行列の形は4対象の Euclidean 行列を直接使う。距離結果の形は iris の4測定列から作る dist 結果を使い、150対象の非類似度を2次元へ配置。両方とも反復上限100を指定。
 - 次: multivariate/silhouette
+
+
+## 回 127 — multivariate (silhouette..silhouette)
+
+- コミット: feat: presets multivariate silhouette
+- 済 (形 1): silhouette sig-01
+- なし (形 0): なし
+- 新しいデータ: `six-object-cluster-distance-matrix` (2群に分かれた6対象の対称なユークリッド距離行列と整数クラスタ番号)
+- 迷ったこと: silhouette は同じ順序の距離結果と整数クラスタ番号が必要。既存の4対象距離行列にクラスタ列がないため、6対象・2群の合成距離行列を作成した。asDist の依存例をこのデータに変更し、cmdscale の距離結果形、hclust、cutree も同じデータにそろえた。距離行列は6点の座標から計算し、対称性・対角・三角不等式・群サイズを検証。
+- 次: multivariate (完了後の次の分野)

@@ -491,7 +491,7 @@
 | `multivariate/naiveBayes.js` | sig-01 | 済 |
 | `multivariate/naiveBayesPredict.js` | sig-02 | 済 |
 | `multivariate/sammon.js` | sig-01, sig-01/dist | 済 |
-| `multivariate/silhouette.js` | sig-01 |  |
+| `multivariate/silhouette.js` | sig-01 | 済 |
 
 ## timeseries (74)
 
