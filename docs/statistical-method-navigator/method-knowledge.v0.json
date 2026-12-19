@@ -5039,6 +5039,148 @@
         "confidence": "moderate",
         "notes": "API and two-arm limitation verified. Requires horizon-support scenario tests."
       }
+    },
+    {
+      "id": "multinomial-logistic-regression",
+      "name": {
+        "en": "Multinomial logistic regression",
+        "ja": "多項ロジスティック回帰"
+      },
+      "family": "multinomial-regression",
+      "intent": [
+        "model-unordered-multicategory-outcome",
+        "adjusted-nominal-association",
+        "multiclass-prediction"
+      ],
+      "estimand": {
+        "en": "Category-specific log odds of each non-reference outcome category versus a chosen reference category, conditional on predictors.",
+        "ja": "指定した参照カテゴリーに対する各非参照アウトカムカテゴリーの条件付き対数オッズ。"
+      },
+      "outcomes": [
+        "nominal-with-three-or-more-levels"
+      ],
+      "predictors": [
+        "continuous",
+        "binary",
+        "nominal"
+      ],
+      "design": {
+        "compatible": [
+          "independent-nominal-outcomes"
+        ],
+        "incompatible": [
+          "ordinal-outcome-with-defensible-order",
+          "unmodeled-repeated-nominal-outcomes"
+        ],
+        "dependence": [
+          "Independent units unless a multinomial mixed/GEE model is used."
+        ],
+        "unitOfAnalysis": "One independent unit with an unordered categorical outcome."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Outcome has three or more unordered nominal categories.",
+          "There is no defensible order among outcome categories.",
+          "The target is category-specific adjusted odds or multiclass prediction."
+        ],
+        "minimumData": [
+          "Each outcome category must have enough observations relative to the number of model parameters; sparse categories can cause unstable estimates."
+        ],
+        "requiredContext": [
+          "Confirm the outcome categories are nominal and have no meaningful order.",
+          "Which category should be the reference?",
+          "Is the goal adjusted association, prediction, or causal effect?"
+        ],
+        "profileSignals": [
+          "Show category counts, predictor cross-tabulations, missingness, and sparse category combinations.",
+          "Do not collapse categories or choose the reference category to obtain favourable p-values."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "nominal-outcome",
+          "kind": "measurement",
+          "description": "Outcome categories are unordered.",
+          "checkLimit": "If there is a meaningful order, consider cumulative-link ordinal regression."
+        },
+        {
+          "id": "independent-units",
+          "kind": "design",
+          "description": "Observations are independent.",
+          "checkLimit": "Repeated or clustered outcomes require a suitable model."
+        },
+        {
+          "id": "category-overlap",
+          "kind": "model",
+          "description": "Each outcome category has sufficient information across predictor patterns to estimate category-specific coefficients.",
+          "checkLimit": "Sparse categories and separation can cause unstable or non-identifiable coefficients."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Observed/predicted category counts, fitted probabilities, convergence, coefficient magnitude, and sparse predictor-category combinations.",
+          "use": "Assess model stability and calibration across categories.",
+          "notFor": "Do not merge categories or remove predictors solely to obtain significant coefficients."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Category-specific odds ratios relative to the selected reference outcome category.",
+          "Predicted probabilities for each outcome category."
+        ],
+        "uncertainty": [
+          "Wald confidence intervals and model-based tests; validate predictive performance out of sample."
+        ],
+        "meaning": "Each odds ratio compares one category with the reference category; results depend on the reference choice but fitted probabilities do not."
+      },
+      "alternatives": [
+        {
+          "methodId": "ordinal-cumulative-link-regression",
+          "when": "Outcome categories have a meaningful order.",
+          "estimandDifference": "Ordinal regression uses ordered cumulative probabilities and may be more parsimonious under proportional odds."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use when categories have a meaningful order without considering ordinal regression.",
+        "Do not choose the reference category based on the most favourable result.",
+        "Do not ignore sparse categories or separation.",
+        "Do not treat apparent training accuracy as validated predictive performance."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "@numero-uno-jpn/rstats/regression",
+        "export": "multinom",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "multinom(\"outcome ~ x1 + x2\", data, { levels: [\"reference\", \"other1\", \"other2\"] });",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/multinom.ts"
+      },
+      "evidence": [
+        {
+          "kind": "method-guide",
+          "citation": "rStats.js Analysis guide 3: Ordinal responses.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/03-ordinal-responses.md",
+          "supports": "Distinguishes ordinal responses from nominal outcomes and discusses category probabilities."
+        },
+        {
+          "kind": "review",
+          "citation": "Agresti, A. (2013). Categorical Data Analysis (3rd ed.). Wiley.",
+          "url": "https://doi.org/10.1002/0471249688",
+          "supports": "Multinomial logit models for nominal categorical outcomes."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 multinom source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/multinom.ts",
+          "supports": "Formula API, baseline category, coefficient and probability predictions, and convergence options."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact API is in the regression subpath. Need scenarios for sparse categories, reference coding, and predicted probability calibration."
+      }
     }
   ]
 }
