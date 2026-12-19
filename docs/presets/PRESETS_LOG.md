@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 434 | 18 | 308 | SSweibull | regression/thetaMd |
+| 437 | 21 | 302 | thetaMm | regression/tobit |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1003,3 +1003,13 @@
 - 新しいデータ: なし
 - 迷ったこと: self-start-logistic の dose を input とし、Asym=100、Drop=95、rate=0.4、power=1.2 の Weibull 成長曲線を評価。
 - 次: regression/thetaMd
+
+
+## 回 94 — regression (thetaMd..thetaMm)
+
+- コミット: feat: preset regression thetaMm direct
+- 済 (形 3): thetaMd sig-02、thetaMl sig-02、thetaMm sig-02
+- なし (形 3): thetaMd sig-01、thetaMl sig-01、thetaMm sig-01 — 現在の glm 依存例は二値応答の binomial GLM で、負の二項分散推定に適した計数 GLM ではないため。
+- 新しいデータ: negative-binomial-theta (8計数、切片のみ Poisson の fitted mean 4.875、残差自由度7)
+- 迷ったこと: direct 形は y / mu の列を指定し、必要な dfr を7に設定。モデル形に binomial GLM を流用するのは統計的に不適切なので対象外とした。
+- 次: regression/tobit
