@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 513 | 23 | 224 | holt | timeseries/holtWinters |
+| 515 | 23 | 222 | hw | timeseries/invBoxCox |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1618,3 +1618,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 組み込み arima の48か月系列を使い、季節成分を持たない Holt 線形トレンド法を適用。過度な長期外挿を抑える damped trend、simple 初期化、12期先の80/95%区間を指定。
 - 次: timeseries/holtWinters
+
+
+## 回 154 — timeseries (holtWinters..hw)
+
+- コミット: feat: presets timeseries holtWinters..hw
+- 済 (形 2): holtWinters sig-01、hw sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 組み込み tslm の60か月月次系列を再利用。stats::HoltWinters は frequency=12・加法季節性で平滑係数を推定。forecast::hw は同じ周期の12期先予測と80/95%区間を出す。
+- 次: timeseries/invBoxCox
