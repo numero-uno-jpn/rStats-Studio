@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 564 | 24 | 172 | smoothSpline | smoothing/loess |
+| 566 | 24 | 170 | ns | smoothing/periodicSpline |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1889,3 +1889,14 @@
 - 新しいデータ: なし (`dose-response`、`self-start-logistic` を再利用)
 - 迷ったこと: ksmooth は4水準の用量反応を normal kernel・bandwidth=1 で平滑化。smoothSpline は30個の一意な dose を持つ self-start-logistic に df=5 の三次平滑化スプラインを当て、GCVでなく指定自由度を使う。
 - 次: smoothing/loess
+
+
+## 回 181 — smoothing (loessSmooth..ns)
+
+- コミット: feat: presets smoothing loessSmooth..ns
+- 済 (形 2): loessSmooth sig-01、ns sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (`iris`、`self-start-logistic` を再利用)
+- 迷ったこと: loessSmooth は iris の Sepal.Length→Sepal.Width を局所二次 Gaussian LOESS で平滑化。ns は一意な dose を持つ self-start-logistic に df=5 の自然三次スプライン基底を作る。
+- 再開位置の訂正: loess は回177で依存例として済。TARGETS の次の未着手は loessSmooth であり、loessSmooth・ns をここで完了。次は periodicSpline。
+- 次: smoothing/periodicSpline

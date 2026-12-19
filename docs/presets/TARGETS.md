@@ -583,8 +583,8 @@
 | `smoothing/isoreg.js` | sig-01 | 済 |
 | `smoothing/ksmooth.js` | sig-01 | 済 |
 | `smoothing/loess.js` | sig-01 | 済 |
-| `smoothing/loessSmooth.js` | sig-01 |  |
-| `smoothing/ns.js` | sig-01 |  |
+| `smoothing/loessSmooth.js` | sig-01 | 済 |
+| `smoothing/ns.js` | sig-01 | 済 |
 | `smoothing/periodicSpline.js` | sig-01 |  |
 | `smoothing/polySpline.js` | sig-01 |  |
 | `smoothing/ppr.js` | sig-02 |  |
