@@ -3344,6 +3344,20 @@
                       "path": "studyContext.estimand.equivalenceBounds",
                       "op": "exists",
                       "value": true
+                    },
+                    {
+                      "all": [
+                        {
+                          "path": "studyContext.estimand.equivalenceLowerBound",
+                          "op": "exists",
+                          "value": true
+                        },
+                        {
+                          "path": "studyContext.estimand.equivalenceUpperBound",
+                          "op": "exists",
+                          "value": true
+                        }
+                      ]
                     }
                   ]
                 }
@@ -3360,7 +3374,7 @@
       "hardConstraint": false,
       "priority": 145,
       "evidenceRefs": [
-        "tTOST-mean-equivalence",
+        "t-tost-mean-equivalence",
         "binom-difference-equivalence",
         "https://doi.org/10.1177/1948550617697177"
       ],
@@ -3371,11 +3385,11 @@
       "notes": "Require explicit confirmation and a source/rationale before any equivalence method is recommended."
     },
     {
-      "id": "tTOST-mean-equivalence-prespecified",
+      "id": "t-tost-mean-equivalence-prespecified",
       "version": "0.1",
       "action": "prefer",
       "methodIds": [
-        "tTOST-mean-equivalence"
+        "t-tost-mean-equivalence"
       ],
       "when": {
         "all": [
@@ -3461,7 +3475,7 @@
       "hardConstraint": false,
       "priority": 130,
       "evidenceRefs": [
-        "tTOST-mean-equivalence"
+        "t-tost-mean-equivalence"
       ],
       "testCaseIds": [
         "mean-equivalence-parametric-tost-independent",
@@ -3471,11 +3485,11 @@
       "notes": "A non-significant ordinary difference test is not evidence of equivalence."
     },
     {
-      "id": "bootTTOST-mean-equivalence-selected",
+      "id": "boot-t-tost-mean-equivalence-selected",
       "version": "0.1",
       "action": "prefer",
       "methodIds": [
-        "bootTTOST-mean-equivalence"
+        "boot-t-tost-mean-equivalence"
       ],
       "when": {
         "all": [
@@ -3557,7 +3571,7 @@
       "hardConstraint": false,
       "priority": 132,
       "evidenceRefs": [
-        "bootTTOST-mean-equivalence"
+        "boot-t-tost-mean-equivalence"
       ],
       "testCaseIds": [
         "mean-equivalence-bootstrap-tost"
@@ -3566,11 +3580,11 @@
       "notes": "Do not switch to bootstrap solely because a normality test rejects."
     },
     {
-      "id": "logTOST-ratio-equivalence",
+      "id": "log-tost-ratio-equivalence",
       "version": "0.1",
       "action": "prefer",
       "methodIds": [
-        "logTOST-ratio-equivalence"
+        "log-tost-ratio-equivalence"
       ],
       "when": {
         "all": [
@@ -3618,9 +3632,27 @@
             "value": "log-tost"
           },
           {
-            "path": "studyContext.estimand.equivalenceBounds",
-            "op": "exists",
-            "value": true
+            "any": [
+              {
+                "path": "studyContext.estimand.equivalenceBounds",
+                "op": "exists",
+                "value": true
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.estimand.equivalenceLowerBound",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.estimand.equivalenceUpperBound",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              }
+            ]
           },
           {
             "path": "studyContext.estimand.equivalenceMarginConfirmed",
@@ -3642,7 +3674,7 @@
       "hardConstraint": false,
       "priority": 130,
       "evidenceRefs": [
-        "logTOST-ratio-equivalence",
+        "log-tost-ratio-equivalence",
         "https://doi.org/10.1007/BF01068419"
       ],
       "testCaseIds": [
@@ -3652,11 +3684,11 @@
       "notes": "Do not silently accept the default 0.8–1.25."
     },
     {
-      "id": "wilcoxTOST-location-equivalence",
+      "id": "wilcox-tost-location-equivalence",
       "version": "0.1",
       "action": "prefer",
       "methodIds": [
-        "wilcoxTOST-location-equivalence"
+        "wilcox-tost-location-equivalence"
       ],
       "when": {
         "all": [
@@ -3743,7 +3775,7 @@
       "hardConstraint": false,
       "priority": 125,
       "evidenceRefs": [
-        "wilcoxTOST-location-equivalence"
+        "wilcox-tost-location-equivalence"
       ],
       "testCaseIds": [
         "location-equivalence-wilcox-tost"
