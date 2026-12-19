@@ -85,3 +85,10 @@
 - Updated English explanations, export mappings and inventory. All records remain draft pending verification of every effect measure and variance formula.
 
 - Post-change structural/cross-reference check: **157 concepts**, **157 English entries**, **923 export records**, **155 unique method concept IDs**; no duplicate IDs, missing English entries, broken related references, unknown exports, missing inventory rows or unmapped method exports.
+
+## 2026-12-20 — Step 11: separate decomposition from latent state-space modelling
+
+- Reviewed Analysis guide chapter 10 and the public contracts for `decompose`, `stl`, `mstl`, `structTS`, `kalmanRun`, `kalmanSmooth`, `kalmanForecast` and `tsSmooth`.
+- Narrowed `timeseries.decomposition` to classical, STL and MSTL component decomposition; added `timeseries.state-space` for latent-state modelling and Kalman filtering, smoothing and forecasting.
+- Moved `mstl` from the broad forecast family to decomposition. The English text now distinguishes filtered states (past/current data only), smoothed states (full series) and forecasts.
+- Updated the export mapping and inventory. All records remain draft pending option-by-option review.
