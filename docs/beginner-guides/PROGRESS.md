@@ -92,3 +92,5 @@
 - Narrowed `timeseries.decomposition` to classical, STL and MSTL component decomposition; added `timeseries.state-space` for latent-state modelling and Kalman filtering, smoothing and forecasting.
 - Moved `mstl` from the broad forecast family to decomposition. The English text now distinguishes filtered states (past/current data only), smoothed states (full series) and forecasts.
 - Updated the export mapping and inventory. All records remain draft pending option-by-option review.
+
+- Post-change structural/cross-reference check: **158 concepts**, **158 English entries**, **923 export records**, **156 unique method concept IDs**; no duplicate IDs, missing English entries, broken related references, unknown exports, missing inventory rows or unmapped method exports.
