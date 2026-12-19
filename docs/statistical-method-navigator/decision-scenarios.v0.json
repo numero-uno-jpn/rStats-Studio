@@ -6039,7 +6039,7 @@
         }
       },
       "expectedIncluded": [
-        "tTOST-mean-equivalence"
+        "t-tost-mean-equivalence"
       ],
       "expectedPrimary": "tTOST-mean-equivalence",
       "rationale": "A prespecified raw mean-difference equivalence margin is confirmed for two independent groups."
@@ -6112,7 +6112,7 @@
         }
       },
       "expectedIncluded": [
-        "tTOST-mean-equivalence"
+        "t-tost-mean-equivalence"
       ],
       "rationale": "The one-sample mean is assessed against a fixed reference with a justified symmetric equivalence margin."
     },
@@ -6188,7 +6188,7 @@
         }
       },
       "expectedIncluded": [
-        "bootTTOST-mean-equivalence"
+        "boot-t-tost-mean-equivalence"
       ],
       "rationale": "The user prespecified bootstrap TOST for a mean equivalence estimand; the margin remains fixed."
     },
@@ -6263,7 +6263,7 @@
         }
       },
       "expectedIncluded": [
-        "logTOST-ratio-equivalence"
+        "log-tost-ratio-equivalence"
       ],
       "rationale": "The estimand is a ratio of geometric means with positive observations and explicit ratio bounds."
     },
@@ -6341,7 +6341,7 @@
         }
       },
       "expectedIncluded": [
-        "wilcoxTOST-location-equivalence"
+        "wilcox-tost-location-equivalence"
       ],
       "rationale": "The target is a paired location-shift equivalence claim and symmetry of paired differences is explicitly confirmed."
     },
