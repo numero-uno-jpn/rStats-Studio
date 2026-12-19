@@ -4277,7 +4277,7 @@
       "predictors": [
         {
           "role": "Numeric predictor matrix",
-          "measurement": "multivariate"
+          "measurement": "matrix"
         }
       ],
       "dependence": "independent",
@@ -6165,7 +6165,7 @@
       "predictors": [
         {
           "role": "Center vector and covariance matrix",
-          "measurement": "multivariate"
+          "measurement": "matrix"
         }
       ],
       "dependence": "independent",
@@ -6220,7 +6220,7 @@
       "predictors": [
         {
           "role": "Numeric features or pairwise dissimilarities",
-          "measurement": "multivariate"
+          "measurement": "matrix"
         }
       ],
       "dependence": "independent",
@@ -6280,7 +6280,7 @@
       "predictors": [
         {
           "role": "Square or condensed dissimilarity structure",
-          "measurement": "multivariate"
+          "measurement": "matrix"
         }
       ],
       "dependence": "not_applicable",
@@ -6378,7 +6378,7 @@
       "predictors": [
         {
           "role": "Numeric predictor variables",
-          "measurement": "multivariate"
+          "measurement": "matrix"
         }
       ],
       "dependence": "independent",
@@ -6476,7 +6476,7 @@
       "predictors": [
         {
           "role": "Second multivariate variable set Y",
-          "measurement": "multivariate"
+          "measurement": "matrix"
         }
       ],
       "dependence": "paired",
@@ -8161,7 +8161,7 @@
       "predictors": [
         {
           "role": "Numeric marker or class-specific score matrix",
-          "measurement": "multivariate"
+          "measurement": "matrix"
         }
       ],
       "dependence": "independent",
