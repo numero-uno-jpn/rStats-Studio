@@ -1671,6 +1671,11 @@
             "path": "studyContext.measurementContext.knownPopulationSDSource",
             "op": "exists",
             "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.knownPopulationSDConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -2101,11 +2106,31 @@
             "value": "one-sample-vs-reference"
           },
           {
-            "not": {
-              "path": "studyContext.measurementContext.knownPopulationSDSource",
-              "op": "exists",
-              "value": true
-            }
+            "any": [
+              {
+                "not": {
+                  "path": "studyContext.measurementContext.knownPopulationSDConfirmed",
+                  "op": "exists",
+                  "value": true
+                }
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.measurementContext.knownPopulationSDConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "not": {
+                      "path": "studyContext.measurementContext.knownPopulationSDSource",
+                      "op": "exists",
+                      "value": true
+                    }
+                  }
+                ]
+              }
+            ]
           },
           {
             "path": "studyContext.roleBindings.outcomeColumnIds",
