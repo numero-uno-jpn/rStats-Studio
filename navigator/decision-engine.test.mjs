@@ -107,9 +107,10 @@ test("asks intake questions in data-dependent order and avoids asking for a grou
 test("uses adaptive ask rules after intake and does not repeat an answered unsure question", () => {
   const context = { contextVersion: "0.1", analysisPurpose: "test-hypothesis", design: { numberOfGroups: 3 } };
   const rules = [{ id: "ask-scope", action: "ask", questionId: "multi-group-comparison-scope", priority: 90, when: { path: "studyContext.design.numberOfGroups", op: "gte", value: 3 } }];
-  const next = getNextQuestion(questions, rules, profile, context, []);
+  const intakeAnswered = ["analysis-purpose","research-question","primary-outcome-column","comparison-structure","grouping-variable","estimand-kind","study-design-dependence","paired-unit-confirmation","paired-unit-id-column"];
+  const next = getNextQuestion(questions, rules, profile, context, intakeAnswered);
   assert.equal(next.id, "multi-group-comparison-scope");
-  assert.equal(getNextQuestion(questions, rules, profile, context, ["multi-group-comparison-scope"]), null);
+  assert.equal(getNextQuestion(questions, rules, profile, context, [...intakeAnswered, "multi-group-comparison-scope"]), null);
 });
 
 test("abstention rules suppress otherwise preferred methods and keep methods non-runnable until integrated", () => {
