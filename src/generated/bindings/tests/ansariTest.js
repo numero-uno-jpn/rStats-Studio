@@ -20,11 +20,13 @@ export default {
           group: { role: 'group', label: { en: 'Group', ja: '群の列' } },
         },
       },
+      example: { data: { sample: 'palmer-penguins' }, slots: { response: 'body_mass_g', group: 'sex' } },
     },
     {
       id: 'sig-01',
       label: { en: 'Two samples', ja: '2 標本' },
       columns: { x: 'values', y: 'values' },
+      example: { data: { dataset: 'basic-vectors' }, columns: { x: 'x', y: 'y' } },
     }
   ],
 };

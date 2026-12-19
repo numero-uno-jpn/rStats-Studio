@@ -17,5 +17,6 @@ export default {
         predictors: { role: 'predictor', multiple: true, label: { en: 'Predictors', ja: '説明変数' } },
       },
     },
+    example: { data: { sample: 'iris' }, slots: { response1: 'sepal.length', response2: 'sepal.width', predictors: ['class'] } },
   }],
 };

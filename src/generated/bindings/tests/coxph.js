@@ -24,6 +24,7 @@ export default {
       },
       columns: { 'options.weights': 'values', 'options.id': 'values' },
       hidden: ['options.tt', 'options.contrasts'],
+      example: { data: { sample: 'survival-cohort' }, slots: { time: 'follow_up_time', event: 'event', covariates: ['treatment', 'age_years', 'biomarker_z'] }, levels: { event: [0, 1] } },
     },
     {
       // The same overload with strata: a separate baseline hazard per stratum (not a covariate).
@@ -42,6 +43,7 @@ export default {
       },
       columns: { 'options.weights': 'values', 'options.id': 'values' },
       hidden: ['options.tt', 'options.contrasts'],
+      example: { data: { sample: 'survival-cohort' }, slots: { time: 'follow_up_time', event: 'event', covariates: ['age_years', 'biomarker_z'], strata: 'treatment' }, levels: { event: [0, 1] } },
     },
   ],
 };

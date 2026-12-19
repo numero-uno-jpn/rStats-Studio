@@ -131,3 +131,51 @@ test('a failed download is explained in a toast and the data stay', async ({ pag
   await expect(page.locator('.app-toast[data-tone="error"]')).toContainText('503');
   await expect(page.locator('.analysis-worksheet-heading strong')).toHaveText(name);
 });
+
+// Examples of the generated analyses (the bindings' `example`, docs/presets/PRESETS_BRIEF.md).
+async function openGenerated(page, fn) {
+  const button = page.locator('.analysis-picker-button:visible').first();
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+  const panel = page.locator('.analysis-picker-panel:visible').first();
+  await panel.getByRole('searchbox').fill(fn);
+  await panel.locator(`[data-section="rs:${fn}"]`).click();
+  await expect(page.locator(`.generated-form[data-function="${fn}"]`)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Load example' })).toBeVisible();
+}
+async function loadGeneratedExample(page, name) {
+  await page.getByRole('button', { name: 'Load example' }).click();
+  await page.getByRole('menu', { name: 'Examples for this analysis' }).getByRole('menuitem', { name }).click();
+}
+
+test('a generated analysis loads its example: sample data, columns in the formula, category order', async ({ page }) => {
+  await serveSamples(page);
+  await page.goto('/rStats-Studio/');
+  await openGenerated(page, 'tTest');
+  await loadGeneratedExample(page, /Two groups .*Palmer penguins — body_mass_g, sex/);
+  await confirmDownload(page);
+  await expect(page.locator('.generated-formula-preview')).toHaveText('body_mass_g ~ sex');
+  await runAndExpectOutput(page, 'Welch Two Sample t-test');
+});
+
+test('an example that uses a fitted model makes the model card first (emmeans of lm)', async ({ page }) => {
+  await serveSamples(page);
+  await page.goto('/rStats-Studio/');
+  await openGenerated(page, 'emmeans');
+  await loadGeneratedExample(page, /Mean body mass by species/);
+  await confirmDownload(page);
+  await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(1);
+  await expect(page.locator('#research-notebook .notebook-block')).toContainText('Linear model (lm)');
+  await expect(page.locator('#generated-object')).not.toHaveValue('');
+  await runAndExpectOutput(page, 'emmean');
+});
+
+test('examples with data made for Studio, and with typed values only', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await openGenerated(page, 'mcnemarTest');
+  await loadGeneratedExample(page, /Contingency table: Paired test results/);
+  await expect(page.locator('.analysis-worksheet-heading strong')).toHaveText('Paired test results (2 × 2 counts)');
+  await runAndExpectOutput(page, 'McNemar');
+  await openGenerated(page, 'pwrTTest');
+  await loadGeneratedExample(page, /Sample size for d = 0.5/);
+  await runAndExpectOutput(page, 'power');
+});

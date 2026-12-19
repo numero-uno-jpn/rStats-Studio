@@ -11,6 +11,7 @@ export default {
   overloads: [
     {
       id: 'sig-01',
+      example: { data: { sample: 'survival-cohort' }, models: { fit: 'coxph' }, values: { 'options.type': 'dfbetas' } },
       models: { fit: ['coxph'] },
       columns: { 'options.collapse': 'values' },
     }

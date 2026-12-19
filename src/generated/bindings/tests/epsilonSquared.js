@@ -8,5 +8,5 @@ export default {
     en: ['epsilon squared', 'effect size', 'ANOVA', 'analysis of variance', 'partial effect size'],
     ja: ['イプシロン二乗', '効果量', '分散分析', 'ANOVA', '偏効果量'],
   },
-  overloads: [{ id: 'sig-01', models: { model: ['anova', 'Anova', 'aov', 'aovSummary', 'lm'] } }],
+  overloads: [{ id: 'sig-01', models: { model: ['aov'] }, example: { data: { sample: 'palmer-penguins' }, models: { model: 'aov' } } }],
 };

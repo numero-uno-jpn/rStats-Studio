@@ -13,6 +13,7 @@ export default {
     {
       id: 'sig-01',
       models: { fit: ['lm'] },
+      example: { data: { sample: 'palmer-penguins' }, models: { fit: 'lm' } },
     }
   ],
 };

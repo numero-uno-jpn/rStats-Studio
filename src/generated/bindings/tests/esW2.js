@@ -8,5 +8,5 @@ export default {
     en: ['Cohen w', 'effect size', 'association', 'contingency table', 'category probabilities'],
     ja: ['Cohen の w', '効果量', '関連', '分割表', 'カテゴリ確率'],
   },
-  overloads: [{ id: 'sig-01' }],
+  overloads: [{ id: 'sig-01', example: { values: { p: [[0.4, 0.1], [0.1, 0.4]] } } }],
 };

@@ -12,6 +12,7 @@ export default {
     {
       id: 'sig-01',
       models: { fit: ['rmaMv'] },
+      example: { data: { dataset: 'meta-analysis-variance-data' }, models: { fit: 'rmaMv' } },
     }
   ],
 };

@@ -172,10 +172,15 @@ export function levelEntries(overloadMetadata, overload, state, dataset) {
 export function resolveCall({ definition, overloadMetadata, overload, state, dataset, models = [] }) {
   const names = formulaNames(dataset.variables);
   const variableById = new Map(dataset.variables.map((variable) => [variable.id, variable]));
-  const columnValues = (id) => dataset.rows.map((row) => {
-    const value = row[variableById.get(id).name];
-    return isMissing(value) ? null : value;
-  });
+  // A missing value is NaN in a numeric column (rStats.js samples are numbers) and null in other columns.
+  const columnValues = (id) => {
+    const variable = variableById.get(id);
+    const missing = ['number', 'integer'].includes(variable.type) ? NaN : null;
+    return dataset.rows.map((row) => {
+      const value = row[variable.name];
+      return isMissing(value) ? missing : value;
+    });
+  };
   const values = {};
   const columnIds = new Set();
   const problems = [];

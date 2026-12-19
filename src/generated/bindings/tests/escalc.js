@@ -12,6 +12,7 @@ export default {
   overloads: [
     {
       id: 'sig-01',
+      example: { data: { builtin: 'meta-binary' }, values: { measure: 'OR' }, columns: { 'options.ai': 'Treatment events', 'options.bi': 'Treatment non-events', 'options.ci': 'Control events', 'options.di': 'Control non-events' } },
       columns: {
         'options.ai': 'values', 'options.bi': 'values', 'options.ci': 'values', 'options.di': 'values',
         'options.m1i': 'values', 'options.sd1i': 'values', 'options.n1i': 'values',

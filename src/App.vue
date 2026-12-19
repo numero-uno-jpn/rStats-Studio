@@ -632,7 +632,7 @@ const reportFigureCapture = ref(null);
 const captureReportFigures = (records) => reportFigureCapture.value?.capture(records) ?? Promise.resolve(new Map());
 const { sampleDialogOpen, presetBusy, currentPresets, openSampleDataset, loadPreset } = useAnalysisPresets({
   analysisError, analysisOptionRefs: analysisOptionState.analysisOptionRefs, analysisResult, analysisStatus, applyDatasetDefaults,
-  builders: { buildCoxFormula, buildGlmFormula }, commitDatasetChange, dataset, locale, section, t,
+  builders: { buildCoxFormula, buildGlmFormula }, commitDatasetChange, dataset, locale, runAnalysis, section, t,
   onSampleOpened: () => navigate('data'),
 });
 function formatNumber(value) {

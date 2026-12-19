@@ -20,6 +20,7 @@ export default {
           y: { role: 'predictor', label: { en: 'Second variable', ja: '2 つ目の列' } },
         },
       },
+      example: { data: { sample: 'palmer-penguins' }, slots: { x: 'bill_length_mm', y: 'flipper_length_mm' } },
     },
   ],
 };

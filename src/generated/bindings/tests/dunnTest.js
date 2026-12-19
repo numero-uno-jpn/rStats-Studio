@@ -12,6 +12,7 @@ export default {
     {
       id: 'sig-01',
       columns: { x: 'values', g: 'values' },
+      example: { data: { sample: 'palmer-penguins' }, columns: { x: 'body_mass_g', g: 'species' }, levels: { species: ['Adelie', 'Chinstrap', 'Gentoo'] } },
     },
   ],
 };

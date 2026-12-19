@@ -3248,9 +3248,33 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 気づいた点 (未対応): 並べ替えた後、順序カテゴリの列のカード (データの概要) のカテゴリの並びが、定義した順ではなくデータに出てくる順になる (前からの振る舞い)
 - カテゴリの並びと濃淡 (ユーザーの承認): 順を定義した列・順序カテゴリはその順 (順序カテゴリで順の定義がなければ値の自然な順)、名義は件数の多い順。順序カテゴリの棒は 65%〜100% の濃さ (いちばん薄くても背景と 3:1 以上、4 つのテーマで単体テスト)。ミニヒストグラムすべて・概要のカード・列の詳細に当てた。行を並べ替えてもカテゴリの並びが変わらない (前は変わっていた)。仕様書 §4.3。単体 429/429、E2E 全件 168 件通過
 
+## 2026-12-19 — 生成フォームの分析のプリセット: 段階 A (ブランチ `work/presets`、計画 `docs/presets/PLAN.ja.md`)
+
+- ユーザーの決定: 例は各関数のバインディングの中 (`overloads[].example`)、形ごとに 1 つ。データは既存のもの (rStats.js のサンプル 12 個、組み込み 11 個) を優先し、どうしても必要なら ChatGPT が新しいデータを作って中身も確かめる (最後にユーザーが確認)
+- 仕組み: `src/generated/examples.js` (例 → メニューのプリセット、データを読んだ後のフォームの状態)、`src/data/preset-datasets/` (例のために作ったデータ。データそのものだけの .js と目次)、`analysis-presets.js` の `presetsFor`・`presetLabel`・`presetDataName`、`useAnalysisPresets.js` (生成フォームの例の読み込み。当てはめ結果を使う例は、その関数の例を先にカードとして実行してから選ぶ)
+- 不具合を 2 つ直した: 生成フォームで数値の列の欠測を `null` で渡していた (rstats-ui の型の検査で落ちる → `NaN` に)。例から作ったフォームの状態に reactive な入れ子が残り、計算の前の写しで落ちた (→ 素の JSON に)
+- 手本の例 10 形: tTest 2、coxph 2 (層つき)、lm、emmeans (lm のカード)、kruskalTest、pwrTTest (データなし)、mcnemarTest の度数表 (新しいデータ `paired-test-agreement`)
+- 資料: `docs/presets/PRESETS_BRIEF.md` (決まり)、`DATASETS.md` (使えるデータの列・型・尺度・値。スクリプトで作った)、`TARGETS.md` (711 ファイル、形 760 の状態の一覧)、`PRESETS_LOG.md`、`PROMPT.md`
+- テスト: `tests/generated-examples.test.js` (全部の例を読み込んで rStats.js で呼ぶ。サンプルは `tests/helpers/sample-data.js` が初回にダウンロードして `node_modules/.cache` に置く。オフラインでは飛ばす。1 つの形に `example` が 2 つ書かれていないかも検査)。E2E `e2e/presets.spec.js` に 3 件 (サンプルデータ、モデルの連鎖、作ったデータとデータなし)。単体 431/431、プリセットの E2E 11 件。全件の E2E は CI に任せる (ユーザーの指示)
+- CLAUDE.md に `work/presets` の例外を足した
+
+### 状態と次 (2026-12-19、セッションの切り替えの前)
+- ブランチ `work/presets` (GitHub と同じ `f5fe471` まで push 済み)。ChatGPT が残りのプリセットを作業中 (記録 `docs/presets/PRESETS_LOG.md`、tests/coxEquality から。先に「Claude の確認 (回 5 の後)」の 7 件を直す)。**ChatGPT の作業中は push しない** (前に push がぶつかって ChatGPT が止まった)
+- ChatGPT が止まったら: `git pull` → `node --test tests/generated-examples.test.js` で落ちた項目だけを見る → 直すべきことは決まり (`PRESETS_BRIEF.md`) と記録に書いて ChatGPT に直させる (token の節約。全ファイルを読まない、全件の E2E は CI に任せる)
+- 全部終わったら: 例のテストが通ること、ChatGPT が作った新しいデータ (`src/data/preset-datasets/`) の一覧をユーザーに見せて最終確認 → `work/vue3-dashboard-foundation` にマージ (push はユーザーの確認後)
+- ほかの未 push はない。`work/vue3-dashboard-foundation` は `6b89d19` まで (ローカル。push していないコミットがある: 列の詳細の手直し・尺度の初期値・並べ替え・カテゴリの並びと濃淡など。`work/presets` はそこから切った)
+
 ## 2026-12-19 — 作業を開いたときに言語が戻る不具合を直した (ブランチ `work/vue3-dashboard-foundation`)
 
 - ユーザーの指摘: 日本語 → フランス語 → 日本語と切り替えた後、次の画面でまたフランス語になった
 - 原因: 作業 (ブラウザ内の保存、プロジェクトのファイル) を開くと、保存したときの言語 (`preferences.locale`) で設定を上書きしていた。言語を変えても作業は「変更あり」にならないので、保存された言語は古いままになる
 - 直し方 (ユーザーの決定、案 1): 作業を開いても言語は戻さない。言語はこのブラウザの設定 (`localStorage`) だけで決まる。ファイルの `preferences.locale` は書き出しには残す (`useProjectFiles.js`)
 - テスト: E2E `e2e/work-session.spec.js` に 1 件 (フランス語で保存 → 英語に戻して再読み込み → 英語のまま)。修正前のコードで落ちることを確認。単体 429/429、`work-session.spec.js` 7/7。全件の E2E は CI に任せる
+
+## 2026-12-19 — プリセットの確認と `work/vue3-dashboard-foundation` へのマージ
+
+- ChatGPT の残りのプリセットを確認した。最初は、例を書き足したときに `overloads` の要素を閉じる `}` が抜けていて、147 ファイルが構文エラーになっていた。ChatGPT が直し (149 か所)、次に例のテストで落ちた 227 個を直した (直せない 32 個は外し、理由は `docs/presets/PRESETS_LOG.md`)。例は 706 個
+- Claude が直した: `glmResiduals` に ChatGPT が元の定義にない形 `sig-02` を足していたので消した (`tests/generated-forms.test.js` の名前の検査で落ちていた)
+- ユーザーが新しいデータ (`src/data/preset-datasets/`) を確認した
+- マージ: PROGRESS.md がぶつかったので、両方の項を残した。単体 431/431 (例のテストを含む)、E2E `presets.spec.js`・`work-session.spec.js` 18/18。全件の E2E は CI に任せる
+- ChatGPT が足した `.github/workflows/preset-validation.yml` (`work/presets` への push で括弧を自動で直してコミットする) もマージに含まれている。扱いはユーザーに確認中

@@ -11,6 +11,7 @@ export default {
   overloads: [
     {
       id: 'sig-01',
+      example: { values: { x1: 42, n1: 60, x2: 35, n2: 58 } },
     }
   ],
 };

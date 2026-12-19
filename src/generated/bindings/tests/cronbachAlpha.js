@@ -12,6 +12,7 @@ export default {
     {
       id: 'sig-01',
       columns: { x: 'matrix' },
+      example: { data: { sample: 'student-performance' }, columns: { x: ['G1', 'G2', 'G3'] } },
     },
   ],
 };

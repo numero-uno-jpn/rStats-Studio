@@ -12,6 +12,7 @@ export default {
     {
       id: 'sig-01',
       models: { fit: ['lm', 'glm'] },
+      example: { data: { sample: 'palmer-penguins' }, models: { fit: 'lm' }, values: { 'options.scope': '~ bill_depth_mm' } },
     },
   ],
 };

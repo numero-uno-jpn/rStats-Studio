@@ -9,5 +9,5 @@ export default {
     ja: ['再グリッド化', '応答尺度', 'リンク尺度', '逆変換', 'デルタ法'],
   },
   fits: true,
-  overloads: [{ id: 'sig-01', models: { grid: ['refGrid', 'emmeans', 'emtrends', 'contrast', 'pairs', 'regrid'] } }],
+  overloads: [{ id: 'sig-01', models: { grid: ['refGrid', 'emmeans', 'emtrends', 'contrast', 'pairs', 'regrid'] } , example: {"data":{"sample":"palmer-penguins"},"models":{"grid":"emmeans"},"values":{"options.transform":"log"}}}],
 };

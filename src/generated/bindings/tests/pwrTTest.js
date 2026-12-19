@@ -5,5 +5,5 @@ export default {
   category: 'compare',
   title: { en: "Power of a t test", ja: "t 検定の検出力" },
   terms: { en: ["t test", "power analysis", "sample size", "Cohen d", "effect size"], ja: ["t検定", "検出力分析", "標本サイズ", "Cohenのd", "効果量"] },
-  overloads: [{ id: 'sig-01' }],
+  overloads: [{ id: 'sig-01', example: { label: { en: 'Sample size for d = 0.5 and power 0.8', ja: 'd = 0.5、検出力 0.8 に要る人数' }, values: { 'options.d': 0.5, 'options.power': 0.8, 'options.sigLevel': 0.05 } } }],
 };
