@@ -536,7 +536,7 @@
 | `timeseries/meanf.js` | sig-01 | 済 |
 | `timeseries/mstl.js` | sig-01 | 済 |
 | `timeseries/naInterp.js` | sig-01 | 済 |
-| `timeseries/naive.js` | sig-01 |  |
+| `timeseries/naive.js` | sig-01 | 済 |
 | `timeseries/ndiffs.js` | sig-01 | 済 |
 | `timeseries/nsdiffs.js` | sig-01 | 済 |
 | `timeseries/ocsbTest.js` | sig-01 |  |

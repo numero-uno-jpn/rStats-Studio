@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 525 | 23 | 212 | mstl | timeseries/naive |
+| 526 | 23 | 211 | naive | timeseries/ocsbTest |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1708,3 +1708,13 @@
 - 新しいデータ: なし (組み込み tslm を再利用)
 - 迷ったこと: MSTL は季節系列を少なくとも2周期必要とするため、60か月・5周期の tslm 系列を使い、frequency=12、sWindow=periodic とした。TARGETS の並びでは mstl が naInterp より前だったため、先に naInterp・ndiffs・nsdiffs を済ませた後、順序を戻してここで完了。
 - 次: timeseries/naive
+
+
+## 回 163 — timeseries (naive..naive)
+
+- コミット: feat: presets timeseries naive
+- 済 (形 1): naive sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 組み込み arima の48か月系列に対し、最終観測値を将来値とするランダムウォーク基準予測を12期先まで計算し、80/95%区間を示す。
+- 次: timeseries/ocsbTest
