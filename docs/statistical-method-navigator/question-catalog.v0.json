@@ -474,7 +474,7 @@
       },
       "answerType": "single-select",
       "studyContextPath": "studyContext.design.controlGroupLevel",
-      "optionsSource": "profile.groupingCandidates",
+      "optionsSource": "profile.selectedGroupLevels",
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
       "priority": 140,
