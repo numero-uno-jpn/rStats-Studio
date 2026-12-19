@@ -7805,6 +7805,11 @@
           "methodId": "tukey-hsd-all-pairs",
           "when": "A common within-group variance model is scientifically defensible.",
           "estimandDifference": "Both target pairwise mean differences, but Tukey pools variance while Games–Howell estimates variance and degrees of freedom separately for each pair."
+        },
+        {
+          "methodId": "tamhane-t2-all-pairs-unequal-variance-means",
+          "when": "Tamhane T2's Sidak-adjusted pairwise t procedure was prespecified.",
+          "estimandDifference": "Tamhane T2 uses Sidak-adjusted pairwise t p-values; Games–Howell uses studentized-range inference."
         }
       ],
       "antiMisuse": [
@@ -10250,6 +10255,11 @@
           "methodId": "conover-many-to-one-after-kruskal",
           "when": "Conover rank-based many-to-one comparison was prespecified.",
           "estimandDifference": "Conover uses within-rank residual variation."
+        },
+        {
+          "methodId": "steel-many-to-one-rank-sum",
+          "when": "A rank-based many-to-one comparison is intended and a common-variance mean model is not the target.",
+          "estimandDifference": "Steel uses pairwise rank-sum U statistics; Dunnett compares raw means with pooled variance."
         }
       ],
       "antiMisuse": [
@@ -10405,6 +10415,11 @@
           "methodId": "dunnett-many-to-one-means",
           "when": "The target is raw-scale mean differences and a common-variance model is defensible.",
           "estimandDifference": "Dunnett compares means with pooled variance rather than pooled mean ranks."
+        },
+        {
+          "methodId": "steel-many-to-one-rank-sum",
+          "when": "Steel's many-to-one pairwise-U rank-sum procedure was prespecified.",
+          "estimandDifference": "Steel uses a separate Mann–Whitney U statistic for each treatment-control pair; Dunn uses pooled mean ranks."
         }
       ],
       "antiMisuse": [
@@ -10559,6 +10574,11 @@
           "methodId": "dunnett-many-to-one-means",
           "when": "Raw-scale mean differences and a common-variance model are the scientific target.",
           "estimandDifference": "Dunnett compares raw means with pooled variance."
+        },
+        {
+          "methodId": "steel-many-to-one-rank-sum",
+          "when": "Steel's many-to-one pairwise-U rank-sum procedure was prespecified.",
+          "estimandDifference": "Steel uses pair-specific U statistics; Conover uses pooled ranks and residual variation."
         }
       ],
       "antiMisuse": [
@@ -10752,6 +10772,323 @@
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
         "notes": "Exact API and complete-block/control requirements checked. Bibliographic lineage for the compound Nemenyi–Wilcoxon–Wilcox–Miller name should receive a dedicated primary-source audit."
+      }
+    },
+    {
+      "id": "steel-many-to-one-rank-sum",
+      "name": {
+        "en": "Steel many-to-one rank-sum test (normal approximation)",
+        "ja": "Steelのmany-to-one順位和検定（正規近似）"
+      },
+      "family": "rank-based-many-to-one-posthoc",
+      "intent": [
+        "compare-each-independent-treatment-with-control",
+        "rank-sum-many-to-one",
+        "control-familywise-error"
+      ],
+      "estimand": {
+        "en": "Treatment-versus-control stochastic/rank comparison based on a separate Mann–Whitney U statistic for each treatment-control pair. A location/median interpretation requires comparable distribution shapes.",
+        "ja": "処置群と対照群の各ペアを別々に順位付けしたMann–Whitney U統計量による、確率的優越・順位の比較。位置・中央値の解釈には分布形状の比較可能性が必要。"
+      },
+      "outcomes": [
+        "ordinal",
+        "continuous"
+      ],
+      "predictors": [
+        "nominal-group-with-control"
+      ],
+      "design": {
+        "compatible": [
+          "three-or-more-independent-groups",
+          "one-factor-independent-groups-design"
+        ],
+        "incompatible": [
+          "paired-measurements",
+          "repeated-measures",
+          "clustered-observations-within-unit"
+        ],
+        "dependence": [
+          "Independent observations across groups; each treatment-control pair is ranked separately."
+        ],
+        "unitOfAnalysis": "One independent unit per observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The planned family is each treatment versus one control, not all pairs.",
+          "At least three independent groups are required for the default single-step adjustment.",
+          "Outcome ordering is meaningful and observations are independent.",
+          "The control is explicitly identified and is first in sorted group-label order."
+        ],
+        "minimumData": [
+          "The implementation uses pair-specific Mann–Whitney U statistics, midranks, and tie-corrected variance.",
+          "The implementation reports a normal approximation; it does not use the original Steel exact critical-value tables. Original tabulated procedures assume balanced sample sizes; calibration under severe imbalance remains a validation concern."
+        ],
+        "requiredContext": [
+          "Which group is the control?",
+          "Is a rank/stochastic comparison appropriate rather than a raw mean difference?",
+          "Was Steel's many-to-one family prespecified?",
+          "Are group distributions sufficiently comparable for a location-shift interpretation?"
+        ],
+        "profileSignals": [
+          "Show group n, pairwise U statistics, ties, and group-specific distributions.",
+          "Show the control label and verify it is first in API group order."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-groups",
+          "kind": "design",
+          "description": "Observations are independent across groups.",
+          "checkLimit": "Not for paired, repeated, or clustered observations."
+        },
+        {
+          "id": "ordinal-order",
+          "kind": "measurement",
+          "description": "Outcome ordering is meaningful.",
+          "checkLimit": "Do not use arbitrary nominal codes."
+        },
+        {
+          "id": "pairwise-rank-statistics",
+          "kind": "model",
+          "description": "Each treatment-control pair is ranked separately; U statistics measure relative ordering/probability of superiority.",
+          "checkLimit": "Without comparable distribution shapes, do not interpret as a pure median difference."
+        },
+        {
+          "id": "control-first",
+          "kind": "implementation",
+          "description": "The first sorted group label is the control.",
+          "checkLimit": "Reorder factor levels to put the confirmed control first."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Group-specific distributions, sample sizes, pairwise U statistics, ties, and control ordering.",
+          "use": "Explain rank-based stochastic comparisons and normal-approximation limits.",
+          "notFor": "Do not equate the result with Dunn's pooled-rank procedure."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Pairwise U-derived z statistics for each treatment-control contrast."
+        ],
+        "uncertainty": [
+          "Single-step simultaneous normal p-values by default; alternative pAdjustMethod values are available."
+        ],
+        "meaning": "The family compares each treatment with the control. It is not an all-pairs test and not a generic median test."
+      },
+      "alternatives": [
+        {
+          "methodId": "dunn-many-to-one-after-kruskal",
+          "when": "A pooled-rank Dunn procedure after Kruskal–Wallis was prespecified.",
+          "estimandDifference": "Dunn compares pooled mean ranks; Steel's manyOneU ranks each treatment-control pair separately."
+        },
+        {
+          "methodId": "conover-many-to-one-after-kruskal",
+          "when": "A rank-residual Conover procedure was prespecified.",
+          "estimandDifference": "Conover uses within-rank residual variation rather than pair-specific U statistics."
+        },
+        {
+          "methodId": "dunnett-many-to-one-means",
+          "when": "The target is raw-scale mean differences and a common-variance model is defensible.",
+          "estimandDifference": "Dunnett compares raw means with pooled variance."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use for all-pairs comparisons.",
+        "Do not call the method exact Steel table inference; this implementation uses a normal approximation.",
+        "Do not assume median differences under arbitrary unequal distribution shapes.",
+        "Do not use for paired or clustered data.",
+        "Do not allow alphabetical group ordering to change the control."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "manyOneUTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "manyOneUTest(x, g, { pAdjustMethod: \"single-step\" }); first sorted group label is control; default single-step requires at least three groups and computes simultaneous normal probabilities. Pairwise U statistics use midranks and tie-corrected variance.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/multipleComparisons.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Steel, R. G. D. (1959). A Multiple Comparison Rank Sum Test: Treatments versus Control. Biometrics, 15(4), 560–572.",
+          "url": "https://doi.org/10.2307/2527654",
+          "supports": "Original rank-sum multiple-comparison family for treatments versus control."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 manyOneUTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/multipleComparisons.ts",
+          "supports": "Normal approximation, pairwise U statistic, tie-corrected variance, single-step simultaneous normal p-values, and control-first convention."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "PMCMRplus manyOneUTest documentation.",
+          "url": "https://rdrr.io/cran/PMCMRplus/man/manyOneUTest.html",
+          "supports": "Independent-sample many-to-one U-test interface and method classification."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "The original Steel rank-sum paper and exact rStats.js API were checked. This implementation is explicitly a normal approximation; original exact tabulated critical values and the asymptotic unbalanced-sample calibration are not claimed to be identical."
+      }
+    },
+    {
+      "id": "tamhane-t2-all-pairs-unequal-variance-means",
+      "name": {
+        "en": "Tamhane T2 all-pairs test for unequal-variance means",
+        "ja": "不等分散の平均比較に対するTamhane T2法"
+      },
+      "family": "heteroscedastic-all-pairs-mean-comparison",
+      "intent": [
+        "all-pairs-mean-comparison-with-unequal-variances",
+        "control-familywise-error",
+        "posthoc-after-welch-oneway"
+      ],
+      "estimand": {
+        "en": "All pairwise population mean differences under independent groups with potentially unequal variances.",
+        "ja": "分散が異なり得る独立群における、全ての母平均ペア差。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "nominal-group"
+      ],
+      "design": {
+        "compatible": [
+          "two-or-more-independent-groups",
+          "one-factor-independent-groups-design"
+        ],
+        "incompatible": [
+          "paired-measurements",
+          "repeated-measures",
+          "clustered-observations-within-unit"
+        ],
+        "dependence": [
+          "Independent observations across groups; group-specific variances are estimated separately."
+        ],
+        "unitOfAnalysis": "One independent unit per observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The scientific target is all pairwise raw-scale mean differences.",
+          "Groups are independent and the outcome is continuous.",
+          "Unequal variances and/or unequal sample sizes are plausible; the default T2 option uses Welch–Satterthwaite degrees of freedom."
+        ],
+        "minimumData": [
+          "At least two groups; each group needs enough observations to estimate its variance.",
+          "The API's default `welch: true` selects Tamhane T2; `welch: false` selects T2' with n_i+n_j−2 degrees of freedom and should not be the default for heteroscedastic data."
+        ],
+        "requiredContext": [
+          "Are all pairs truly the planned comparison family?",
+          "Is the target a mean difference?",
+          "Are observations independent?",
+          "Was Tamhane T2 selected before inspecting which comparisons are significant?"
+        ],
+        "profileSignals": [
+          "Show group n, means, SDs, variance ratios, pairwise standard errors, and Welch–Satterthwaite df.",
+          "Display the selected T2/T2' option and Sidak adjustment."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-groups",
+          "kind": "design",
+          "description": "Observations are independent across groups.",
+          "checkLimit": "Not for paired or clustered data."
+        },
+        {
+          "id": "continuous-outcome",
+          "kind": "measurement",
+          "description": "The outcome is continuous and mean differences are meaningful.",
+          "checkLimit": "Not for ordinal or binary outcomes."
+        },
+        {
+          "id": "groupwise-variance-estimation",
+          "kind": "model",
+          "description": "Each group's variance is estimated separately; default T2 uses Welch–Satterthwaite degrees of freedom.",
+          "checkLimit": "Small group sizes make variance estimates unstable."
+        },
+        {
+          "id": "normal-errors",
+          "kind": "model",
+          "description": "Within-group distributions should be approximately normal for small samples; large-sample robustness is not unlimited.",
+          "checkLimit": "Severe skew and outliers can distort small-sample mean comparisons."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Group-specific n, SDs, variance ratios, outliers, and Welch degrees of freedom.",
+          "use": "Explain heteroscedastic standard errors and the T2 adjustment.",
+          "notFor": "Do not use a Levene/Brown–Forsythe p-value as the only automatic switch."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "All pairwise mean differences and t statistics."
+        ],
+        "uncertainty": [
+          "Sidak-adjusted p-values; the implementation does not return simultaneous confidence intervals."
+        ],
+        "meaning": "The family includes every pair of group means; it is not a treatment-versus-control procedure."
+      },
+      "alternatives": [
+        {
+          "methodId": "games-howell-all-pairs",
+          "when": "Games–Howell was prespecified or a studentized-range approach is preferred.",
+          "estimandDifference": "Games–Howell uses Welch standard errors/df with a studentized-range reference; Tamhane T2 uses Sidak-adjusted pairwise t p-values."
+        },
+        {
+          "methodId": "tukey-hsd-all-pairs",
+          "when": "A common-variance model is defensible.",
+          "estimandDifference": "Tukey uses pooled variance and studentized-range inference."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use for many-to-one treatment-versus-control comparisons.",
+        "Do not use for paired or clustered data.",
+        "Do not use `welch:false` by default when unequal variances are the reason for selecting T2.",
+        "Do not interpret non-significance as equivalence.",
+        "Do not choose Tamhane T2 versus Games–Howell by whichever yields smaller p-values."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "tamhaneT2Test",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "tamhaneT2Test(x, g, { welch: true }); default true selects Tamhane T2 with Welch–Satterthwaite df; false selects T2'. Pairwise p-values use Sidak adjustment; no confidence intervals are returned.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/multipleComparisons.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Tamhane, A. C. (1977). Multiple Comparisons in Model I One-Way ANOVA with Unequal Variances. Communications in Statistics—Theory and Methods, 6(1), 15–32.",
+          "url": "https://doi.org/10.1080/03610927708827466",
+          "supports": "Multiple comparisons of means under unequal variances and approximate Welch-based procedures."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Tamhane, A. C. (1979). A Comparison of Procedures for Multiple Comparisons of Means with Unequal Variances. Journal of the American Statistical Association, 74(366a), 471–480.",
+          "url": "https://doi.org/10.1080/01621459.1979.10482541",
+          "supports": "Comparison and operating characteristics of unequal-variance multiple-comparison procedures."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 tamhaneT2Test implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/multipleComparisons.ts",
+          "supports": "T2/T2' option, Welch-Satterthwaite degrees of freedom, Sidak adjustment, and all-pairs output."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Primary Tamhane papers and exact v1.43.0 implementation checked. The method is all-pairs only; no heteroscedastic many-to-one implementation is registered."
       }
     }
   ]
