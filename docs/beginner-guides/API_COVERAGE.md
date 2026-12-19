@@ -81,3 +81,6 @@ The English dataset currently has 17 concept records: the initial pilot plus des
 tables, exploratory outlier flags, and quantitative/partial/ordinal association. The export audit's concept count has
 increased to 91 after splitting outlier tests and ordinal/partial association from broader concepts. The data files are
 still English-only; translation must wait until the English concept inventory and statistical review are complete.
+
+
+The English dataset has grown to 26 concept records. The group-comparison batch now distinguishes independent rank tests, Brunner–Munzel relative effects, paired signed ranks, independent k-group ranks, complete-block rank tests, independent and blocked trend tests, variance/scale tests, and Grubbs' single-outlier test. Several initial area/name-based mappings were corrected after reading the actual public contracts.
