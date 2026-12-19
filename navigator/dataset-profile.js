@@ -7,7 +7,7 @@ const ID_NAME = /(^id$|(?:^|[_-])id$|subject|patient|participant|person|record|u
 const TIME_NAME = /(date|time|visit|occasion|wave|month|year|day)/i;
 const GROUP_NAME = /(group|arm|treatment|condition|cohort|site|center|centre)/i;
 const OUTCOME_NAME = /(outcome|response|endpoint|score|result|event)/i;
-const ISO_DATE = /^\d{4}[-/]\d{1,2}[-/]\d{1,2}(?:[T ]\d{1,2}:\d{2}(?::\d{2}(?:\\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
+const ISO_DATE = /^\d{4}[-/]\d{1,2}[-/]\d{1,2}(?:[T ]\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
 
 function isMissing(value) {
   return value === null || value === undefined ||
