@@ -46,3 +46,33 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Research register and plan are committed and remotely fetched back for verification in this branch.
 - No navigator UI or decision rules have been implemented yet; that is intentional. The knowledge model and evidence matrix must come first.
 - Next: inspect remaining comparator implementations and primary sources; then define the structured method-knowledge schema and data-profile schema; then populate a small, rigorously sourced pilot set (starting with common mean comparisons) and test the rule engine against counterexamples before building UI.
+
+
+### Step 6 — Structured knowledge and profile schemas
+- Added `method-knowledge.schema.json` to separate estimand, eligibility, design compatibility, assumptions, diagnostics, interpretation, alternatives, anti-misuse constraints, implementation evidence, and review status.
+- Added `dataset-profile.schema.json` to represent storage type separately from measurement type, with inference confidence, per-column n/missingness, categorical levels, numeric summaries, and data-quality signals.
+- Added `study-context.schema.json` for user-confirmed purpose, estimand, study design, dependence, causal context, and the timing/status of hypotheses and analysis plans.
+- Added `DATA-PROFILING.md` specifying conservative type inference, distribution summaries, analysis-specific sample size, user confirmation boundaries, browser-local processing, and no automatic p-value scanning.
+- Commits:
+  - method schema: `ffe8ff29d951e83a99d2757996f58bc594902d9c`
+  - dataset profile schema: `67e1add42ed54c72e95d1fe801d5e6787bfd4b49`
+  - study context schema: `999bd4f69a780fda49328efa6b02eb19dfe2df39`
+  - profiling specification: `5f9244038e02fba7b08b62a104a5f6646676c7b2`
+
+### Step 7 — First source-checked method records
+- Created `method-knowledge.v0.json` with two distinct records: Welch's two-independent-group mean comparison and paired t-test.
+- Verified the exact API against the rStats.js `v1.43.0` tag, not the newer main branch: `tTest` is in the root package entry, Welch is the default (`varEqual: false`), and the formula form supports `Pair(a, b) ~ 1`.
+- Confirmed that rStats.js `v1.43.0` is the version pinned by current Studio `main`; the two records are marked `needs-integration`, not falsely marked as already wired into the navigator.
+- Added explicit rules against Shapiro-Wilk / Levene / Bartlett pretest gatekeeping, p-value-driven outcome or subgroup selection, and inferring pairing from row order.
+- The records are source-checked first drafts, not yet production-approved. Alternatives and robustness branches will be added only after their estimands and exact API behavior are independently checked.
+- Commit: `5fc56e2ce3470ad5c223e20a2df4771a8b5a15f5`.
+
+### Step 8 — Prespecified decision-engine scenarios
+- Added `decision-scenarios.v0.json` covering unequal group spreads, small-n skew/outliers, paired data with missing pairs, ambiguous pairing, long-format repeated IDs, numeric Likert-like scores, post-hoc primary-outcome selection, and observational data with a causal claim.
+- The fixtures explicitly forbid common failure modes and require clarifying questions where the profile cannot establish scientific meaning.
+- Commit: `72837b9db61be9f3ff8f40834f4f6c3495f8422d`.
+
+### Validation performed
+- Fetched all four JSON schema / knowledge files back from the branch and confirmed each parses as JSON.
+- Fetched the exact rStats.js v1.43.0 source, guide, package metadata, and changelog. Confirmed tTest export and paired / Welch options in the pinned version.
+- No UI implementation or statistical execution was added in this phase. Next work remains source review and method-knowledge expansion, then automated validation of the schemas and scenario expectations.
