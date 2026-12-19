@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 496 | 23 | 241 | checkresiduals | timeseries/convolve |
+| 497 | 23 | 240 | convolve | timeseries/cpgram |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1477,3 +1477,13 @@
 - 新しいデータ: `monthly-white-noise-residuals` (48件の固定合成残差系列)
 - 迷ったこと: checkresiduals は残差列を直接受け、モデル結果を参照する欄がない。組み込み arima の観測値を残差と偽らず、seed=20261219 で一度だけ作成した白色雑音系列を固定データとして登録。mean=-0.0204、lag1–9 の標本自己相関は絶対値0.128以下。frequency=12、df=0 の残差診断例とした。
 - 次: timeseries/convolve
+
+
+## 回 140 — timeseries (convolve..convolve)
+
+- コミット: feat: presets timeseries convolve
+- 済 (形 1): convolve sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (回139の monthly-white-noise-residuals を再利用)
+- 迷ったこと: convolve は2系列を必要とする。固定残差系列を x と y の両方に与え、同系列の循環相関を計算する。異なる長さの移動平均カーネルを同一データ表から作るのはできないため、長さの合わない列や意味のない時系列ペアは使わない。
+- 次: timeseries/cpgram
