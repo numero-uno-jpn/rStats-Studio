@@ -419,7 +419,7 @@
 | `regression/replications.js` | sig-01 | 済 |
 | `regression/rlm.js` | sig-01 | 済 |
 | `regression/rlmSummary.js` | sig-01 | 済 |
-| `regression/rlmVcov.js` | sig-01 |  |
+| `regression/rlmVcov.js` | sig-01 | 済 |
 | `regression/rq.js` | sig-01 |  |
 | `regression/rqAnova.js` | sig-01, sig-02, sig-03, sig-05 |  |
 | `regression/rqPredict.js` | sig-01 |  |
