@@ -1714,7 +1714,8 @@
       "assumptions": [
         "The response levels must be ordered correctly and retained as categories rather than treated as equally spaced scores.",
         "The proportional-odds model assumes a common predictor effect across cumulative thresholds; extensions can allow nominal or scale effects.",
-        "The link and threshold structure should be appropriate for the response."
+        "The link and threshold structure should be appropriate for the response.",
+        "The default clm link is logit with flexible thresholds; the polr interface defaults to a logistic link. clm can include nominal and scale effects to relax proportional-odds restrictions."
       ],
       "interpretation": [
         "Threshold parameters define the cut points between latent response regions.",
@@ -1756,7 +1757,8 @@
         "A singular fit indicates one or more random-effect variance components are on the boundary and may signal an over-complex structure.",
         "Rows within a group are not independent.",
         "The number of groups is important for estimating random-effect variances.",
-        "A variance component at the boundary of zero produces a singular fit; inspect the singularity diagnostic."
+        "A variance component at the boundary of zero produces a singular fit; inspect the singularity diagnostic.",
+        "The lmer coefficient summary does not provide p-values; do not assume that every fixed-effect coefficient has a default significance test."
       ],
       "alternatives": [
         "Use ordinary linear regression for independent observations.",
@@ -1789,7 +1791,8 @@
         "Do not interpret conditional mixed-model coefficients as population-average effects without transformation or marginalization.",
         "Singular fits and convergence issues require attention.",
         "The number of clusters and random-effect complexity affect reliability.",
-        "The implementation does not support negative-binomial or quasi families; Gaussian identity-link models belong to the linear mixed model."
+        "The implementation does not support negative-binomial or quasi families; Gaussian identity-link models belong to the linear mixed model.",
+        "The glmer coefficient summary does not provide p-values; report estimates and uncertainty or use a justified model-comparison procedure."
       ],
       "alternatives": [
         "Use GEE for population-average marginal effects.",
@@ -1915,7 +1918,8 @@
       "cautions": [
         "Changing the reference category changes the coefficient comparisons.",
         "Do not use multinomial regression when categories have a meaningful order and a cumulative-link model is appropriate.",
-        "A high-dimensional predictor set can overfit, especially with rare categories."
+        "A high-dimensional predictor set can overfit, especially with rare categories.",
+        "When decay is nonzero, the coefficient estimates include a squared-parameter penalty but the reported standard errors use the unpenalized likelihood Hessian; interpret those standard errors cautiously."
       ],
       "alternatives": [
         "Use ordinal regression for ordered categories.",
@@ -1929,7 +1933,8 @@
       "question": "How do predictors relate to the mean of a continuous proportion or rate that lies strictly inside (0, 1)?",
       "whenToUse": [
         "Use for continuous fractional outcomes such as rates or proportions that are strictly greater than zero and less than one.",
-        "Use a precision submodel when variability changes systematically with predictors."
+        "Use a precision submodel when variability changes systematically with predictors.",
+        "The implementation also offers bias-corrected and bias-reduced fits; state the estimation method because it changes the estimator."
       ],
       "assumptions": [
         "Every response must be strictly inside (0, 1); the current implementation rejects exact zeros and ones.",
@@ -1987,7 +1992,8 @@
       "question": "How do predictors relate to the lower, median or upper part of the outcome distribution?",
       "whenToUse": [
         "Use when the conditional median or another quantile is the scientific target.",
-        "Fit several tau values to examine how predictor associations vary across the conditional distribution."
+        "Fit several tau values to examine how predictor associations vary across the conditional distribution.",
+        "Several tau values can be fitted in one call to compare conditional quantiles."
       ],
       "assumptions": [
         "The response is numeric and the conditional quantile is adequately represented by the selected linear predictor.",
@@ -2021,7 +2027,8 @@
       "assumptions": [
         "The conditional mean structure is still adequately represented by the model terms.",
         "Robust procedures downweight large residuals, but high-leverage predictor values can remain influential.",
-        "MM estimation uses a robust start and redescending M step; the available options are more restricted than ordinary M estimation."
+        "MM estimation uses a robust start and redescending M step; the available options are more restricted than ordinary M estimation.",
+        "The default M fit uses Huber psi; MM requires Hampel or bisquare psi and does not accept case weights or a user-supplied start."
       ],
       "interpretation": [
         "Coefficients describe the fitted robust linear relationship under the selected loss function.",
