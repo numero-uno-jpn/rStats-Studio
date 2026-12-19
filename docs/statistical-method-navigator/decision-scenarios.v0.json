@@ -684,6 +684,201 @@
         "spearman-on-unordered-labels"
       ],
       "rationale": "Arbitrary numeric codes for nominal categories do not create meaningful ranks or distances."
+    },
+    {
+      "id": "independent-binary-two-groups-unconditional-exact",
+      "purpose": "compare-groups",
+      "outcome": {
+        "measurement": "binary",
+        "eventColumnId": "event"
+      },
+      "grouping": {
+        "measurement": "binary-nominal",
+        "levels": [
+          "control",
+          "treatment"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "randomized-experiment",
+        "assignmentMechanism": "random",
+        "groupSizesFixedByDesign": true
+      },
+      "estimand": {
+        "kind": "proportion-difference",
+        "description": "Difference in event probabilities between two independent binomial samples."
+      },
+      "expectedIncluded": [
+        "boschloo-unconditional-two-proportions"
+      ],
+      "forbidden": [
+        "fisher-as-universal-default",
+        "mcnemar-for-independent-groups"
+      ],
+      "rationale": "For two independent binomial samples with group sizes fixed, Boschloo is an unconditional exact test of equality of proportions; report risk difference and a separately chosen CI."
+    },
+    {
+      "id": "case-control-2x2-conditional-odds-ratio",
+      "purpose": "association",
+      "outcome": {
+        "measurement": "binary"
+      },
+      "grouping": {
+        "measurement": "binary-nominal"
+      },
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "case-control"
+      },
+      "estimand": {
+        "kind": "odds-ratio",
+        "description": "Conditional odds ratio in a 2×2 table."
+      },
+      "expectedIncluded": [
+        "fisher-exact-conditional-2x2"
+      ],
+      "forbidden": [
+        "treat-fisher-as-risk-ratio",
+        "mcnemar-for-independent-groups"
+      ],
+      "rationale": "A case-control design and odds-ratio target can justify conditional 2×2 inference; make the conditioning framework explicit."
+    },
+    {
+      "id": "nominal-two-variable-general-contingency-table",
+      "purpose": "association",
+      "variables": [
+        {
+          "id": "site_type",
+          "measurement": "nominal"
+        },
+        {
+          "id": "response_category",
+          "measurement": "nominal"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units"
+      },
+      "profileSignals": [
+        "sparse expected cells"
+      ],
+      "expectedIncluded": [
+        "pearson-chi-square-independence"
+      ],
+      "requiredDiagnostic": "Show expected counts and consider Monte Carlo/exact inference if approximation is unreliable.",
+      "forbidden": [
+        "apply-a-universal-expected-count-cutoff",
+        "treat-numeric-category-codes-as-continuous"
+      ],
+      "rationale": "Chi-square is an asymptotic independence test; sparse expected counts are diagnostic evidence, not a one-number decision rule."
+    },
+    {
+      "id": "binary-proportions-three-independent-groups",
+      "purpose": "compare-groups",
+      "outcome": {
+        "measurement": "binary",
+        "eventColumnId": "response"
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units"
+      },
+      "estimand": {
+        "kind": "proportion-difference",
+        "description": "Overall equality of three independent group proportions."
+      },
+      "expectedIncluded": [
+        "independent-proportions-test"
+      ],
+      "forbidden": [
+        "multiple-unadjusted-pairwise-tests-as-primary",
+        "choose-by-smallest-p-value"
+      ],
+      "rationale": "The target is equality of independent binomial proportions across three groups; follow-up contrasts require a prespecified comparison family and multiplicity handling."
+    },
+    {
+      "id": "paired-binary-before-after-large-discordant",
+      "purpose": "compare-paired-measurements",
+      "outcome": {
+        "columns": [
+          {
+            "id": "before",
+            "measurement": "binary"
+          },
+          {
+            "id": "after",
+            "measurement": "binary"
+          }
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "unitIdColumnIds": [
+          "patient_id"
+        ]
+      },
+      "estimand": {
+        "kind": "proportion-difference",
+        "description": "Difference in marginal probabilities of positive response before and after."
+      },
+      "profileSignals": [
+        "discordant pairs are numerous"
+      ],
+      "expectedIncluded": [
+        "mcnemar-paired-binary"
+      ],
+      "forbidden": [
+        "independent-proportions-test",
+        "fisher-independent-test"
+      ],
+      "rationale": "The observations are paired; McNemar uses the two discordant cells, not the total n alone."
+    },
+    {
+      "id": "paired-binary-before-after-few-discordant",
+      "purpose": "compare-paired-measurements",
+      "outcome": {
+        "columns": [
+          {
+            "id": "test_a",
+            "measurement": "binary"
+          },
+          {
+            "id": "test_b",
+            "measurement": "binary"
+          }
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "unitIdColumnIds": [
+          "participant_id"
+        ]
+      },
+      "estimand": {
+        "kind": "proportion-difference",
+        "description": "Difference in paired marginal proportions."
+      },
+      "profileSignals": [
+        "very few discordant pairs"
+      ],
+      "expectedIncluded": [
+        "exact-mcnemar-binomial"
+      ],
+      "forbidden": [
+        "asymptotic-mcnemar-without-caution",
+        "fisher-independent-test"
+      ],
+      "rationale": "For few discordant pairs, condition on b+c and use the exact binomial test with p=0.5; report the conditional nature of the inference."
     }
   ]
 }
