@@ -90,3 +90,6 @@ The English dataset currently contains 33 concepts. The latest batch separates n
 
 
 The English dataset currently contains 42 concepts. Multiplicity is now separated into all-pairs, many-to-one and generic p-value adjustment; equivalence is separated into mean, rank-based and proportion estimands, with an additional sphericity-assumption test.
+
+
+The English dataset currently contains 49 concepts. The latest batch adds mean/ANOVA/categorical standardized effect sizes, risk/odds/proportion measures, fixed 2x2 diagnostic accuracy and time-dependent diagnostic accuracy. The API audit now treats conventional Cohen effect-size lookups as power-planning support, not observed effect estimates.
