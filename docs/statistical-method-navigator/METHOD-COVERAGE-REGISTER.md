@@ -187,3 +187,11 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Added adaptive question applicability (stage, when) and dynamic option sources for outcome, grouping, comparison structure, estimand, group levels, binary outcome levels, unit IDs, and measurement-scale alternatives.
 - Current reconciled totals: 86 methods, 52 rules, 130 scenarios, 51 study-context fixtures, and 24 questions (10 intake, 14 adaptive).
 - The method catalog remains a suitability/knowledge catalog, not an execution claim. All 86 method records currently retain implementation.status: needs-integration until each exact rStats.js entry point and browser behavior is verified.
+
+### Method-to-rule linkage audit (2026-12-20)
+
+- Of 86 source-backed method records, 32 currently have at least one prefer/include rule and are therefore reachable by the Navigator's recommendation engine.
+- The remaining 54 are documented in the method catalog but have no recommendation route yet. They are not silently presented as eligible candidates.
+- Unrouted method counts by family: rank-based two-sample comparison (2), paired rank comparison (1), correlation (3), categorical association (2), independent proportions (2), paired categorical (2), categorical agreement (2), quantitative reliability (1), scale reliability (1), quantitative method agreement (2), diagnostic accuracy (2), survival diagnostic accuracy (1), regression/GLM/count regression (3), survival descriptive/estimation (2), meta-analysis and extensions/diagnostics (9), study-design and precision planning (6), mixed/marginal models (3), multiple comparisons (2), rank-based post-hoc comparisons (6), and equivalence summary-data methods (2).
+- All 32 routed methods remain marked needs-integration. Thus the current state is 32/86 routable as recommendations and 0/86 executable in the Studio calculator.
+- The Navigator results view now displays the live routed-method count against the full method catalog.
