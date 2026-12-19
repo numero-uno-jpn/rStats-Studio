@@ -151,3 +151,17 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Parsed all four JSON schemas, 24 method entries, and 38 scenario fixtures.
 - Checked unique method IDs, required fields, alternative references, expected-method references, HTTPS evidence links, and the presence of all nine agreement/reliability exports in the v1.43.0 tests entry.
 - Result: zero structural/reference/export errors. Full statistical and UI validation remains pending.
+
+
+### Step 17 — Diagnostic accuracy and ROC
+- Inspected v1.43.0 implementations for `diagnosticTests`, `roc`, `auc`, `coords`, `ciAuc`, `rocTest`, and `timeROC`.
+- Added four entries: binary diagnostic accuracy from a 2×2 table; ROC/AUC for a continuous marker and binary reference; comparison of two ROC curves; time-dependent ROC for censored event times/competing risks.
+- Recorded prevalence dependence of PPV/NPV, direction selection behavior (`roc` defaults to data-derived `direction: auto`), paired versus unpaired AUC comparisons, and the different control definitions in competing-risk timeROC.
+- Added explicit anti-HARKing protections for cutoff optimization, direction choice, and evaluation-time selection. A same-sample “best” cutoff must be labelled exploratory unless independently validated.
+- Added six scenarios for fixed binary cutoff, continuous marker, paired/unpaired ROC comparison, censored survival marker, and post-hoc threshold optimization.
+- Commits: methods `416e132b681d56b5bafe18784949f42a7e525f12`; schema correction `44b865b3b4a99c54d23cd35eed82425a16410625`; scenarios `8da65d03de9d8981adb311a034684f5d1f8861b8`; research `a3b688f13f5ae507a433813e8127dd0fb70e74c5`; assumption taxonomy `40085f7b74aa387ba209d5e5f9d1f6571ed756f2`.
+
+### Validation checkpoint (after Step 17)
+- Parsed all four schemas, 28 method entries, and 44 scenario fixtures.
+- Checked required method fields, valid assumption/evidence kinds, unique IDs, alternative links, scenario references, and all nine diagnostic/ROC exports in the v1.43.0 tests entry.
+- Result: zero structural/reference/export errors. Statistical simulation and browser integration are still pending.
