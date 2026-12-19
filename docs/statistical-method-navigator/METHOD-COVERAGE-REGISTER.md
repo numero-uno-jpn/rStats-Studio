@@ -11,7 +11,7 @@ This register tracks coverage of the rStats.js v1.43.0 public guide and API area
 | 03 Ordinal responses | Cumulative link/proportional odds, diagnostics, predicted category probabilities, random effects | Cumulative-link ordinal regression; multinomial nominal outcome | Partial proportional odds choices; ordinal mixed models; sparse-category behavior and post-estimation contrasts |
 | 04 Survival | Kaplan–Meier, log-rank, Cox, time-varying effects, frailty, time-dependent covariates, competing risks | Kaplan–Meier/log-rank, Cox PH, RMST, time-dependent ROC | Cause-specific and subdistribution hazards; cumulative incidence; time-varying effects; frailty; recurrent events; competing-risk ROC definitions |
 | 05 Meta-analysis | Generic/continuous/binary/proportion/rate/correlation pooling, heterogeneity, moderators, multilevel/multivariate, publication bias | metagen, metacont, metabin, metaprop/GLMM, metacor, metarate/metainc, meta-regression, funnel asymmetry, trim-and-fill | Multilevel/multivariate correlated effects; network meta-analysis; subgroup analysis; influence/cumulative analyses; sparse-event edge cases |
-| 06 Post-hoc, agreement, diagnostic accuracy, control charts | Rank post-hoc tests, kappa/ICC, Bland–Altman, ROC, diagnostic tables, control charts | Cohen/Fleiss kappa, ICC, Bland–Altman (basic/regression/repeated), diagnostic 2×2, ROC/AUC and comparison/timeROC | Dunn/Conover/Nemenyi; post-hoc multiplicity families; control charts; diagnostic calibration/decision curves if supported |
+| 06 Post-hoc, agreement, diagnostic accuracy, control charts | Rank post-hoc tests, kappa/ICC, Bland–Altman, ROC, diagnostic tables, control charts | Dunn/Conover/Nemenyi/DSCF after Kruskal–Wallis; Conover/Nemenyi after Friedman; Cohen/Fleiss kappa, ICC, Bland–Altman (basic/regression/repeated), diagnostic 2×2, ROC/AUC and comparison/timeROC | Many-to-one rank post-hoc; Quade post-hoc; post-hoc multiplicity-family question/rule integration; control charts; diagnostic calibration/decision curves if supported |
 | 07 Influence, tables, components, distribution tests | Influence diagnostics, contingency tables, PCA, distribution tests | Chi-square, Fisher, Boschloo, proportion tests, McNemar/Stuart–Maxwell/Bowker | PCA and component selection; residual/influence methods; goodness-of-fit/distribution tests; exact/Monte Carlo contingency details |
 | 08 Smoothing | LOESS, splines, robust smoothers, kernels, isotonic regression | Not yet structured | Audit smoothers, target estimands, tuning/validation and extrapolation limits |
 | 09 Optimisation | Likelihood optimisation and numerical methods | Not yet structured | Distinguish numerical tools from inferential methods; audit optimizer API only where it supports a user-facing analysis |
@@ -68,8 +68,8 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 
 ## Resume update (2026-12-20)
 
-- Structured knowledge currently contains **55 method entries**, including the three recently added mixed-model/GEE entries. All 55 are marked `needs-integration`; none is represented as runnable in the Studio navigator yet.
-- The scenario catalogue currently contains **76 prespecified cases** and the decision-rule set contains **13 rules**.
+- Structured knowledge currently contains **63 method entries**, including the mixed-model/GEE and six rank post-hoc entries. All 63 are marked needs-integration; none is represented as runnable in the Studio navigator yet.
+- The scenario catalogue currently contains **85 prespecified cases** and the decision-rule set contains **13 rules**.
 - Methodological evidence has now been expanded for missing data, clustering/crossover designs, prediction-model evaluation, causal target-trial thinking, multiplicity, and longitudinal/mixed models. This does not imply that multiple imputation or causal estimation is implemented or API-verified.
 - The mixed-model public area is partially represented in the knowledge base (LMM and GLMM); GEE is in the separate public `/regression` subpath. Browser bundle loading, API contracts, and integration tests remain open.
 - The causal public area remains without a method-knowledge entry. Research coverage is not implementation coverage.
@@ -82,3 +82,12 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - The entries distinguish the pooled common-variance model from pair-specific Welch/Satterthwaite inference. Neither is selected by a Levene/Bartlett pretest; the comparison family must be specified independently of observed significance.
 - Added two prespecified scenarios (common-variance all-pairs and unequal-variance all-pairs). Both procedures remain `needs-integration`.
 - Current totals: 57 method entries and 78 decision scenarios.
+
+
+### Rank post-hoc inventory update (2026-12-20)
+
+- Added six source-checked method records for Dunn, Conover, Nemenyi, and DSCF after Kruskal–Wallis, plus Conover and Nemenyi after Friedman.
+- The records distinguish pooled mean-rank, within-rank residual, pair-specific Mann–Whitney/studentized-range, and complete-block rank procedures. They do not label these as interchangeable median tests.
+- The Friedman post-hoc records require an unreplicated complete-block design with one observation per block-treatment cell; incomplete blocks and repeated replicates per cell are not silently accepted.
+- Added seven prespecified scenarios, including a case that must ask for the comparison family when it was not specified.
+- Current totals: 63 method entries, 13 decision rules, and 85 scenarios. All six new entries remain needs-integration.
