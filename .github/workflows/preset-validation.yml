@@ -57,12 +57,12 @@ jobs:
             for (let i = 0; i < lines.length; i++) {
               const trimmed = lines[i].trimEnd();
               if (lines[i].includes('example:') && trimmed.endsWith('}],')) {
-                lines[i] = lines[i].replace(/\\}],\\s*$/, '}}],');
+                lines[i] = trimmed.slice(0, -3) + '}}],';
                 changed = true;
                 break;
               }
               if (lines[i].includes('example:') && trimmed.endsWith('},')) {
-                lines[i] = lines[i].replace(/},\\s*$/, '}},');
+                lines[i] = trimmed.slice(0, -2) + '}},';
                 changed = true;
                 break;
               }
