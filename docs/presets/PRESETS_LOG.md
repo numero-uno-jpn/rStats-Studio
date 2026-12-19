@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 471 | 23 | 266 | dist | multivariate/isoMDS |
+| 473 | 23 | 264 | isoMDS | multivariate/kmeans |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1273,3 +1273,13 @@
 - 新しいデータ: なし
 - 迷ったこと: iris の4つの連続測定列 (150行、欠損なし) を行列として選び、Euclidean 距離を計算する。距離オブジェクトの依存例は回118・119で asDist を使用済みのため、ここでは距離計算関数自体の例を単独で示す。
 - 次: multivariate/isoMDS
+
+
+## 回 121 — multivariate (isoMDS..isoMDS)
+
+- コミット: feat: presets multivariate isoMDS
+- 済 (形 2): isoMDS sig-01、isoMDS sig-01/dist
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 距離行列の形は回113の4対象行列を直接入力。距離結果の形は dist の既存例 (iris の4測定列、Euclidean) を使い、150対象の距離結果を非計量MDSに渡す。どちらも2次元を指定。
+- 次: multivariate/kmeans
