@@ -145,3 +145,12 @@
 - Reclassified network result summaries/data-preparation functions as support; mapped `escalc` to effect-size calculation rather than random-effects pooling.
 - Ran the in-session cross-file check: 97 unique concepts and 97 English entries; all exports/related IDs resolve; 128 mapped method concepts; 923 API exports still fully classified; no errors.
 - Next: causal inference, multivariate/statistical dimension reduction and diagnostics, then time series/smoothing and sample-size/power coverage.
+
+## 2026-12-20 — Step 17: agreement, reliability and ROC analysis
+
+- Reviewed guide 6 and public contracts for Bland–Altman, Cohen/Fleiss kappa, ICC, Cronbach alpha, method-comparison regression and ROC.
+- Authored metadata and English explanations for Bland–Altman (including repeated/regression variants), categorical agreement, quantitative reliability/internal consistency, Deming/Passing–Bablok method comparison and binary/multiclass ROC/AUC. The dataset now contains 102 concepts.
+- Replaced the vague `method.comparison` concept with `agreement.method-comparison`, reflecting the actual errors-in-variables method-comparison regression API.
+- Distinguished agreement (Bland–Altman), reliability (ICC/alpha/omega), categorical agreement (kappa/Kendall W), method-comparison regression and diagnostic discrimination (ROC/AUC); these are related but not interchangeable.
+- Ran the in-session cross-file check: 102 unique concept/English pairs; all concept exports map to the audit; all related IDs and source spec references resolve; no errors.
+- Next: causal methods (matching, weighting, mediation, interactions), then multivariate analysis and process-control methods.
