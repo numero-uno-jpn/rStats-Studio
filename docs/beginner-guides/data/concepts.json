@@ -843,5 +843,463 @@
       "statisticalReview": "Verify the exact latent-normal assumptions and options of polychor/polyserial; confirm gamma's tie handling.",
       "languageReview": "English draft."
     }
+  },
+  {
+    "id": "test.rank.independent",
+    "topic": "Group comparison",
+    "exports": [
+      "wilcoxTest"
+    ],
+    "related": [
+      "test.brunner-munzel",
+      "test.rank.paired",
+      "test.rank.k-sample",
+      "test.multiple-comparison"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independently sampled unit in one of two groups, with one quantitative or ordinal outcome.",
+      "outcome": {
+        "role": "Outcome ranked across the two groups",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Two-group membership",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Two independent samples are compared using ranks rather than the raw outcome magnitudes.",
+      "requirements": [
+        "Observations are independent within and between groups.",
+        "The Wilcoxon rank-sum test compares the distributions; a location-shift or median interpretation needs additional similarity-of-shape assumptions.",
+        "Ties affect the rank distribution and the choice of exact or approximate p-value.",
+        "The formula form uses one outcome and one two-level grouping variable."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/01-comparing-groups.md",
+        "section": "1. Two groups: the t-test",
+        "purpose": "Wilcoxon rank-sum example and normal approximation with ties."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/wilcox-test.json",
+        "section": "semantics",
+        "purpose": "Distinguishes rank-sum from signed-rank overloads and documents exactness/tie behavior."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify location-shift interpretation, exact conditional distribution and formula overloads; ensure paired form is documented only under test.rank.paired.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.brunner-munzel",
+    "topic": "Group comparison",
+    "exports": [
+      "brunnerMunzelTest"
+    ],
+    "related": [
+      "test.rank.independent",
+      "test.rank.paired"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independently sampled unit in one of two groups.",
+      "outcome": {
+        "role": "Outcome compared between groups",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Two-group membership",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Tests a relative-effect parameter for two independent samples without requiring equal variances or identical distribution shapes.",
+      "requirements": [
+        "Each sample must contain at least two non-missing observations.",
+        "The target parameter is P(X < Y) + 0.5 P(X = Y), with the precise direction depending on which sample is named X and which Y.",
+        "The ordinary test assumes independent samples; it does not require equal variances or equal distribution shapes.",
+        "The confidence interval is for the relative effect and may extend outside [0, 1] under the reported approximation."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/brunner-munzel-test.json",
+        "section": "semantics",
+        "purpose": "Relative-effect estimand and direction conventions."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Confirm the sign/direction convention against API tests before approving examples.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.rank.paired",
+    "topic": "Group comparison",
+    "exports": [
+      "wilcoxTest"
+    ],
+    "related": [
+      "test.rank.independent",
+      "test.t_test.paired"
+    ],
+    "dataContract": {
+      "observationalUnit": "One matched pair, such as two measurements from the same participant or two deliberately matched units.",
+      "outcome": {
+        "role": "Within-pair difference in the quantitative outcome",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "The two matched measurements in their specified order",
+          "measurement": "none"
+        }
+      ],
+      "dependence": "paired",
+      "design": "The Wilcoxon signed-rank procedure ranks the absolute non-zero differences and uses their signs to test a specified location or symmetry centre.",
+      "requirements": [
+        "Pairing must be defined before analysis; each pair contributes two aligned measurements.",
+        "Pairs should be independent of other pairs.",
+        "A location-shift interpretation relies on a symmetric distribution of within-pair differences.",
+        "Zero differences and ties affect exact inference and must be handled according to the selected procedure."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/wilcox-test.json",
+        "section": "semantics",
+        "purpose": "Signed-rank and paired formula forms, zero and tie conventions."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Confirm the precise Pratt zero convention and estimand in all overloads.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.rank.k-sample",
+    "topic": "Group comparison",
+    "exports": [
+      "kruskalTest"
+    ],
+    "related": [
+      "test.rank.independent",
+      "test.rank.blocked",
+      "test.multiple-comparison"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independently sampled unit assigned to one of three or more groups.",
+      "outcome": {
+        "role": "Quantitative or ordinal response ranked across all groups",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Group membership",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "The Kruskal–Wallis test compares rank distributions across independent groups.",
+      "requirements": [
+        "Observations are independent across groups and within each group.",
+        "The omnibus null concerns equality of the group distributions.",
+        "A median/location interpretation is most defensible when group distributions have similar shapes and differ mainly in location.",
+        "If the omnibus test motivates pairwise comparisons, define the comparison family and multiplicity adjustment."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/01-comparing-groups.md",
+        "section": "2. Three or more groups",
+        "purpose": "Kruskal-Wallis example after one-way ANOVA."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/kruskal-test.json",
+        "section": "semantics",
+        "purpose": "Input forms and chi-square approximation."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify tie correction, formula form and minimum group sizes in the API contract.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.rank.blocked",
+    "topic": "Group comparison",
+    "exports": [
+      "friedmanTest",
+      "quadeTest"
+    ],
+    "related": [
+      "test.rank.k-sample",
+      "test.rank.trend.blocked",
+      "model.repeated-anova"
+    ],
+    "dataContract": {
+      "observationalUnit": "One block-by-treatment observation; a block is commonly a participant, matched set or experimental batch.",
+      "outcome": {
+        "role": "Quantitative or ordinal outcome within each block and treatment",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Treatment or condition",
+          "measurement": "categorical_nominal"
+        },
+        {
+          "role": "Block or matched-unit identifier",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "repeated",
+      "design": "Nonparametric comparisons of treatments in a complete-block design; ranks are formed within blocks.",
+      "requirements": [
+        "Each block must contain one observation for every treatment for the standard unreplicated complete-block design.",
+        "Blocks should be independent of one another.",
+        "Friedman ranks treatments within each block; Quade additionally weights blocks according to their within-block dispersion.",
+        "Do not analyse repeated measurements as independent groups."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/friedman-test.json",
+        "section": "semantics",
+        "purpose": "Matrix and formula input forms and complete-block requirements."
+      },
+      {
+        "path": "docs/r-functions.md",
+        "section": "Hypothesis tests and models",
+        "purpose": "Quade and Friedman method descriptions."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Check Quade's exact design requirements and the API's handling of incomplete blocks.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.rank.trend",
+    "topic": "Group comparison",
+    "exports": [
+      "jonckheereTest",
+      "williamsTest",
+      "shirleyWilliamsTest"
+    ],
+    "related": [
+      "test.rank.k-sample",
+      "test.rank.trend.blocked",
+      "test.multiple-comparison"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independently sampled unit in an ordered treatment or dose group.",
+      "outcome": {
+        "role": "Quantitative or ordinal response",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Ordered dose or treatment group, including a control when relevant",
+          "measurement": "categorical_ordinal",
+          "coding": "Specify the hypothesized order and direction explicitly."
+        }
+      ],
+      "dependence": "independent",
+      "design": "Tests a prespecified ordered alternative across independent groups, rather than an unrestricted difference among all group distributions.",
+      "requirements": [
+        "The group order must be scientifically justified and supplied in the hypothesized direction.",
+        "Jonckheere–Terpstra tests an ordered alternative across groups; Williams-family procedures compare ordered doses with a control.",
+        "Williams' parametric test assumes normal errors with a common variance; Shirley–Williams is a rank-based alternative.",
+        "The result and available p-values/critical values differ by procedure; do not treat the methods as interchangeable."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/jonckheere-test.json",
+        "section": "semantics",
+        "purpose": "Ordered alternative and group order."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/williams-test.json",
+        "section": "semantics",
+        "purpose": "Dose-control design and common-variance normal model."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/shirley-williams-test.json",
+        "section": "semantics",
+        "purpose": "Nonparametric dose-trend procedure."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Review whether the three procedures should be split further by control-vs-all-ordering estimand; verify alternatives and output types.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.rank.trend.blocked",
+    "topic": "Group comparison",
+    "exports": [
+      "pageTest"
+    ],
+    "related": [
+      "test.rank.blocked",
+      "test.rank.trend"
+    ],
+    "dataContract": {
+      "observationalUnit": "One block-by-treatment observation in a complete repeated or matched design.",
+      "outcome": {
+        "role": "Quantitative or ordinal response",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Treatment levels in the prespecified trend order",
+          "measurement": "categorical_ordinal"
+        },
+        {
+          "role": "Block or matched-unit identifier",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "repeated",
+      "design": "Page's ordered aligned rank-sum test assesses a prespecified increasing or decreasing treatment trend in a complete-block design.",
+      "requirements": [
+        "Each block must contain exactly one observation per treatment.",
+        "Blocks are independent, while observations within a block are matched/repeated.",
+        "Treatment levels must be supplied in the hypothesized order.",
+        "The test is not appropriate for incomplete or replicated treatment-by-block cells."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/page-test.json",
+        "section": "semantics",
+        "purpose": "Matrix, long and formula forms and complete-block requirements."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify alternative direction and exact/approximate inference in the API contract.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.variance",
+    "topic": "Group comparison",
+    "exports": [
+      "varTest",
+      "bartlettTest",
+      "leveneTest",
+      "flignerTest",
+      "ansariTest",
+      "moodTest"
+    ],
+    "related": [
+      "test.rank.independent",
+      "model.linear.regression"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independently sampled unit in one of two or more groups, with a quantitative outcome.",
+      "outcome": {
+        "role": "Quantitative measurement whose spread is compared across groups",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Group membership",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Tests whether the variability or scale of a quantitative outcome is comparable across independent groups.",
+      "requirements": [
+        "Groups must be independent for the usual procedures.",
+        "The F variance-ratio and Bartlett tests rely strongly on normal-distribution assumptions; Bartlett is sensitive to non-normality.",
+        "Levene's test uses deviations from a group centre (median by default in rStats.js); Fligner-Killeen is rank-based and more robust to non-normality.",
+        "Ansari–Bradley and Mood's tests compare scale for two samples under their own location/shape conditions; they are not generic tests of all distributional differences."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/levene-test.json",
+        "section": "semantics",
+        "purpose": "Levene median/mean centre behavior."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/fligner-test.json",
+        "section": "semantics",
+        "purpose": "Fligner-Killeen rank procedure."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/var-test.json",
+        "section": "semantics",
+        "purpose": "F ratio and normality assumption."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/ansari-test.json",
+        "section": "semantics",
+        "purpose": "Ansari-Bradley scale-ratio estimand."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/mood-test.json",
+        "section": "semantics",
+        "purpose": "Mood two-sample scale test."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify Bartlett/Fligner/Ansari/Mood assumptions and distinguish scale tests from equality-of-variance tests in the final prose.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.grubbs-outlier",
+    "topic": "Diagnostics",
+    "exports": [
+      "grubbsTest"
+    ],
+    "related": [
+      "describe.outliers",
+      "test.normality-distribution"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent quantitative observation in a sample.",
+      "outcome": {
+        "role": "Quantitative sample screened for one potential outlier",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [],
+      "dependence": "independent",
+      "design": "A formal test for one extreme observation under a normal-population model; rStats.js supports Grubbs type 10.",
+      "requirements": [
+        "The sample should come from an approximately normal population under the test's null model.",
+        "The test examines one value at an end of the sample, selected by its distance from the sample mean.",
+        "The tested value and one- or two-sided alternative must be specified/interpreted carefully.",
+        "Repeatedly applying a single-outlier test without adjusting the procedure changes the overall false-positive rate."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/grubbs-test.json",
+        "section": "semantics",
+        "purpose": "Type 10 definition, candidate selection and missing/infinite handling."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Check exact null distribution, minimum sample size and one-/two-sided option semantics against API tests.",
+      "languageReview": "English draft."
+    }
   }
 ]
