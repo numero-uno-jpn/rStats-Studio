@@ -322,3 +322,13 @@
 - Corrected the GLM framework description so quasi families are treated as mean/variance specifications without a full likelihood, not ordinary probability distributions; documented that the generic `glm` default family is Gaussian.
 - Confirmed aovEz defaults (Type III, Greenhouse–Geisser, generalized eta squared), emmeans' equal-weight default, Gamma's inverse-link default, and negative-binomial theta estimation/Poisson limit from the public specs.
 - Next: review mixed models, GEE, ordinal/multinomial models and robust/quantile regression, with special attention to dependence structures, link functions and estimand interpretation.
+
+
+## 2026-12-20 — Step 36: review of mixed, ordinal and specialized regression models
+
+- Reviewed linear/generalized/ordinal mixed models, GEE, cumulative-link and multinomial regression, beta regression, Tobit, quantile regression and robust M/MM regression against their public contracts.
+- Clarified that lmer and glmer coefficient summaries do not provide p-values; mixed-model fixed effects are conditional on random effects, whereas GEE estimates population-average effects and requires a cluster ID with sandwich standard errors.
+- Confirmed clmm supports crossed/nested random intercepts and slopes but adaptive quadrature beyond Laplace is restricted to one scalar random-effects term. Clarified clm's default logit link/flexible thresholds and its nominal/scale extensions.
+- Documented multinom's first-level reference and the fact that decay penalizes estimates while reported standard errors use the unpenalized likelihood Hessian. Added beta-regression bias-correction/reduction options, vector tau support for rq, and the Huber/MM psi and case-weight restrictions for rlm.
+- Tobit censoring versus truncation and beta regression's strict (0,1) response restriction remain explicit.
+- Next: review remaining specialist models (survival, causal, meta-analysis, longitudinal and distributional methods), then run another complete structural check and refresh coverage counts.
