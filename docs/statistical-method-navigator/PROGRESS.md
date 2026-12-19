@@ -543,3 +543,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
   - rules: 570d1f597369a6c71a693515dabed279ae93dd81
   - coverage: fa553fce1e88e50d1bd5c264a2833aade949a47
 - No statistical simulation/reference calculations or browser execution have been performed for this batch.
+
+
+### Step 35 — Local dataset-profile module (2026-12-20)
+- Added `navigator/dataset-profile.js`, a pure local profiler for the app's column-oriented in-memory dataset. It records storage type, provisional measurement inference/confidence, observed levels, missingness, unique counts, possible ID/time/group/outcome signals, duplicate rows, and display-only quality flags.
+- Numeric summaries are delegated to the exact rStats.js v1.43.0 descriptive entry (`mean`, `sd`, `median`, `IQR`, `quantile`, `skewness`, `kurtosis`, `hist`); the profile module does not add handwritten statistical estimators.
+- The profiler does not coerce, recode, impute, reorder, or remove source rows. It keeps measurement overrides separate from inference and requires explicit ordered levels for ordinal inference. Numeric-looking text and small integer scales remain ambiguous until confirmed.
+- Added `navigator/dataset-profile.test.mjs` with eight Node built-in tests for numeric summaries, missingness, binary semantics, identifier detection, mixed storage, ordered levels, dates/duplicates, immutability, and invalid inputs. Run with `node --test navigator/dataset-profile.test.mjs` (Node 22+ recommended).
+- The test suite has been authored and statically reviewed but has not been executed in this remote GitHub-only session; browser integration is not yet wired into `index.html`.
+- Commits: profiler `c7e...` and follow-up corrections `56c39ae8b6007aa59d4ad8e95726160cc8fcbe86`, `7ac4c9b515c8d8b88c4c8c697e6064f9a4b9cbb1`, `585fc9549481af376c09d230464f8d3ff32ba448`, `4461f369ff88d1d13ed869e1dff2bf231ab29579`, `bb78544a8066d7da85da2df92d63a020087551b2`, `2e37471eae49678fc67bf672587821635f7b1d19`; tests `9d3c488ec750ef83847be7877c85ad4212cba28c`, `63b3b124aaef6b8da8dcf31c407898c23ca4bcd1`.
+- Next implementation step: wire the profile refresh to initial sample load, CSV import, and data edits, then render a profile-first Navigator worksheet before implementing question sequencing and rule evaluation.
