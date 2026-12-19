@@ -923,6 +923,13 @@
             "path": "studyContext.multiplicityContext.requestedComparisonScope",
             "op": "eq",
             "value": "omnibus"
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
+              "op": "eq",
+              "value": "quade"
+            }
           }
         ]
       },
@@ -1013,7 +1020,7 @@
     {
       "id": "quade-additive-complete-block-rank-omnibus",
       "version": "0.1",
-      "action": "include",
+      "action": "prefer",
       "methodIds": [
         "quade-complete-block-weighted-rank-omnibus"
       ],
@@ -1112,6 +1119,118 @@
       },
       "severity": "info",
       "hardConstraint": false,
+      "priority": 116,
+      "evidenceRefs": [
+        "quade-complete-block-weighted-rank-omnibus",
+        "https://doi.org/10.1080/01621459.1979.10481670"
+      ],
+      "testCaseIds": [
+        "quade-additive-complete-block-confirmed"
+      ],
+      "status": "source-checked",
+      "notes": "Prefer Quade only when it was explicitly prespecified and complete blocks plus additive block effects are confirmed. When the user asks to see either eligible procedure, use the separate include rule so Friedman remains the default candidate. Never choose by observed p-value."
+    },
+    {
+      "id": "quade-additive-complete-block-rank-omnibus-as-alternative",
+      "version": "0.1",
+      "action": "include",
+      "methodIds": [
+        "quade-complete-block-weighted-rank-omnibus"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous"
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.additiveBlockEffectsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "omnibus"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
+            "op": "in",
+            "value": [
+              "either"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Quade is an additional weighted-rank candidate only when a complete-block design and an additive block-effects assumption are both explicitly confirmed. It weights within-block ranks by ranked block ranges; do not select it over Friedman by observed significance.",
+        "ja": "Quade検定は、完全ブロック計画に加えて加法的ブロック効果の仮定が明示的に確認された場合に限り、重み付き順位法の追加候補とします。ブロック内順位をブロック範囲の順位で重み付けします。観測された有意性でFriedman検定との優劣を選んではいけません。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
       "priority": 105,
       "evidenceRefs": [
         "quade-complete-block-weighted-rank-omnibus",
@@ -1121,7 +1240,7 @@
         "quade-additive-complete-block-confirmed"
       ],
       "status": "source-checked",
-      "notes": "Include Quade only when the user has requested Quade or either rank omnibus procedure, and complete blocks plus additive block effects are confirmed. If the user explicitly selects Friedman, do not add Quade."
+      "notes": "Include Quade as an alternative, not as the default, when the user asks to see all eligible procedures and confirms additive block effects. Friedman remains preferred; never compare observed p-values."
     },
     {
       "id": "quade-additive-block-effects-needs-confirmation",
@@ -4121,6 +4240,104 @@
       "testCaseIds": [],
       "status": "source-checked",
       "notes": "Global gate: no method recommendation until the user confirms the scientific measurement scale."
+    },
+    {
+      "id": "rank-omnibus-procedure-needs-specification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "rank-omnibus-procedure-preference",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "omnibus"
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The complete-block rank comparison is otherwise eligible, but the analysis plan's procedure preference is not recorded. Ask whether Friedman or Quade was prespecified, or whether all eligible procedures should be shown.",
+        "ja": "完全ブロックの順位比較としては適格ですが、解析計画上の手法指定が記録されていません。Friedman・Quadeの事前指定、または適格な方法をすべて表示するかを確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 127,
+      "evidenceRefs": [
+        "friedman-complete-block-omnibus",
+        "quade-complete-block-weighted-rank-omnibus"
+      ],
+      "testCaseIds": [
+        "quade-additive-complete-block-confirmed",
+        "quade-additivity-unknown-do-not-assume"
+      ],
+      "status": "source-checked",
+      "notes": "Ask only after complete-block design, paired unit, outcome/group roles, and omnibus rank estimand are confirmed. Do not infer a prespecified method from data."
     }
   ],
   "selectionPolicy": {
