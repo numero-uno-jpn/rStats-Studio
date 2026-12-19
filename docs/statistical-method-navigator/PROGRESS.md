@@ -511,3 +511,20 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Validation: all 12 catalog entries pass question-catalog.schema.json; all 12 rule question IDs resolve one-to-one; no orphan or duplicate questions; every catalog write path resolves in study-context.schema.json. The catalog remains a data contract; no question UI or runtime evaluator is implemented yet.
 - Commits: question schema `ba5bd4483b258cf2dc5246ba09c9993037f1fdb8`; question catalog `3676ac863a475f7d510095168d9363cff32880ea`; engine spec `ed46cf21e01ae620cebd69340e82a5d8a77787b1`; plan `6ebaf5fcb477c4b5af50fa002d9ac730efc4d984`.
 - Current inventory totals: 76 methods, 39 decision rules, 118 scenarios, and 12 adaptive questions. All methods remain separate from current Studio execution availability; statistical simulation and browser integration remain pending.
+
+
+### Step 35 — Steel many-to-one rank sum and Tamhane T2 (2026-12-20)
+- Rechecked `manyOneUTest` against the exact rStats.js v1.43.0 implementation and Steel's original 1959 paper (DOI 10.2307/2527654). Added it as Steel's many-to-one rank-sum procedure in its documented normal approximation, explicitly distinguishing it from the original exact critical-value tables and from Dunn/Conover pooled-rank methods.
+- Added Tamhane T2 all-pairs mean comparison for unequal variances. Verified the T2/T2' switch, default Welch–Satterthwaite degrees of freedom, Sidak-adjusted pairwise p-values, and absence of returned confidence intervals. Primary Tamhane 1977 and 1979 sources were checked.
+- Added two source-checked method records, two procedure-specific selection rules, and three scenarios. The Tamhane scenario confirms it is all-pairs only and must not be selected for treatment-versus-control comparisons.
+- Extended the study-context schema with a mean-post-hoc procedure preference and added Steel to the rank-post-hoc preference enum.
+- Confirmed from the v1.43.0 public export list that `kwManyOneNdwTest` and a heteroscedastic Tamhane-Dunnett control procedure are not available; neither is represented as an executable method.
+- Updated the coverage register. Current totals: **78 methods, 41 rules, 121 scenarios, and 12 adaptive questions**.
+- Full current-branch validation: all 78 methods pass method-knowledge.schema.json; all 41 rules pass decision-rules.schema.json; all 121 scenario references resolve; all 42 schema-shaped study contexts pass study-context.schema.json; all 12 question definitions pass question-catalog.schema.json; every ask rule maps to exactly one question; every question write path resolves; no duplicate method/rule/scenario/question IDs; every method has HTTPS evidence; all 78 implementation statuses remain `needs-integration`.
+- Commits:
+  - schema: 6334f833224104f9cd4d9f40f0dda71e61ad03f2
+  - methods: 46ffeca3c19ec15534ec825cf4135e6f99e13acf
+  - scenarios: b600d335279963769a4ed84686e6e4ebde29e179
+  - rules: 37429eac0d6930d6c168f0157088a55a66952e6f
+  - coverage register: 24181c86df28bc7bd8612fb619967688ef71b817
+- No statistical simulation/reference calculations or browser execution have been performed for this batch.
