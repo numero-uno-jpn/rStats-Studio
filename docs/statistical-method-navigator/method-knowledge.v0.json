@@ -9258,7 +9258,7 @@
           "supports": "Matrix and formula overloads, complete-block validation, missing-data handling, minimum dimensions, and F statistic."
         },
         {
-          "kind": "reference-guide",
+          "kind": "method-guide",
           "citation": "NIST Dataplot Quade test reference.",
           "url": "https://itl.nist.gov/div898/software/dataplot/refman1/auxillar/quade.htm",
           "supports": "Complete-block design and the weighted-rank construction based on within-block ranks and ranked ranges."
