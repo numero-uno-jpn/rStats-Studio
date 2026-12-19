@@ -212,3 +212,34 @@ Our differentiating design hypothesis is a combination of:
 - a direct, honest handoff to the methods actually implemented in rStats Studio.
 
 This is a design hypothesis, not a novelty claim. It needs further comparison with tools and literature before being stated publicly.
+
+
+## 9. Further direct review: stat4med and the full Statsplorer paper
+
+### stat4med page (reviewed 2026-12-20)
+- Exact page: https://www.stat4med.com/en/statistics-tools/which-statistical-test/
+- The page says the assistant asks two to four questions about the research question, outcome, and design; it provides a method, assumptions, alternatives, effect measure, and R code. It explicitly covers Welch's t-test for two independent continuous groups.
+- It recommends histograms/Q-Q plots rather than treating Shapiro-Wilk as the sole normality judge, and warns about paired-versus-independent mistakes, unadjusted multiple comparisons, choosing tests after seeing results, and reporting only p-values.
+- It also states that the tool's input is not saved or transmitted. The public description does not establish that it automatically profiles an arbitrary user-uploaded dataset; this remains an open comparison question.
+- The overview still uses a simplified “continuous and normally distributed” taxonomy and a rough sample-size robustness rule. We should avoid hard cutoffs and encode sample size / distribution as contextual evidence rather than universal pass/fail criteria.
+- This is a strong comparator for concise medical guidance and an example of an expert-reviewed, browser-based test chooser.
+
+### Statsplorer full-paper appraisal (Wacharamanotham et al., CHI 2015)
+- Full paper: https://hci.rwth-aachen.de/publications/wacharamanotham2015a.pdf
+- Useful details:
+  - Persistent visualization and descriptive statistics help novices inspect the data.
+  - The tool tracked comparisons and attempted to detect over-testing (multiple pairwise t-tests instead of a multi-group model; separate lower-order ANOVAs instead of a factorial model).
+  - When over-testing was suspected, it asked users to clarify the research question and consider a higher-order model.
+  - The post-study version added alternative tests and an explicit decision tree.
+- Important limitations:
+  - The paper's historical implementation selected tests using normality and variance-homogeneity tests and suggested transformations. This is not a pattern to reproduce.
+  - The paper itself notes that the later alternatives could lead users to “fish” for significant results; its color coding included power and assumption violations. We must not rank alternatives by statistical power, number of violated assumptions, p-value, or favourable result.
+  - The evaluation involved 34 students in a specific HCI course and synthetic task datasets. Evidence for some outcomes (including over-testing and the sequence effect) was weak; users also reported that the decision process and over-testing explanation were not sufficiently clear.
+  - The conclusion supports usefulness for novice analysis/learning in that setting, but does not validate the statistical decision rules for current applied research.
+- Design implications: preserve visual context, track the analysis history, detect repeated tests that may be inconsistent with the stated question, explain why the path matters, and make alternative choices transparent without encouraging test-shopping.
+
+### Wicherts et al. (2016) — direct article review
+- Full article: https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2016.01832/full
+- The review enumerates researcher degrees of freedom across hypothesis formulation, design, data collection, analysis, and reporting. It describes preregistration as specifying the hypothesis, data-collection plan, analyses, and reporting in advance; it emphasizes plans being specific, precise, and exhaustive.
+- Particularly relevant analysis freedoms include ad hoc handling of missing data, preprocessing, assumption violations, outliers, selecting among outcome measures, and trying additional hypotheses or analysis paths.
+- Implementation implications: the navigator should log (rather than silently resolve) decisions about missing data, transformations, outliers, exclusions, and multiple outcomes; it should distinguish prespecified analysis from exploratory follow-up; and it should never use the observed results to recommend the next method or outcome.
