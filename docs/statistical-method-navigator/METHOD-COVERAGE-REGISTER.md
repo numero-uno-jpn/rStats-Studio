@@ -42,10 +42,10 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 
 ## Priority order for next inventory passes
 
-1. Complete mixed-model and GEE validation/integration research; then post-hoc comparisons (high-frequency novice workflows and dependence risks).
+1. Complete mixed-model/GEE API and runtime validation; then audit one-sample tests, many-to-one rank post-hoc methods, and classical ANOVA/equivalence families.
 2. Causal inference and propensity-score weighting (high risk of misinterpretation; strong need for estimand and overlap diagnostics).
 3. Missing data and multiple imputation (methodological evidence and profile/governance rules reviewed; no verified executable imputation method entry yet).
-4. Contingency tables, exact tests, post-hoc rank tests, and PCA/influence diagnostics.
+4. Contingency tables, exact tests, and PCA/influence diagnostics; rank post-hoc all-pairs families are inventoried but still need simulation/reference checks.
 5. Competing risks, time-varying survival effects, and recurrent events.
 6. Smoothing, splines, time series, spectra/state-space, and advanced optimisation.
 7. Full power/sample-size coverage, with Welch-specific limitations clearly surfaced.
@@ -110,8 +110,10 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 
 - Added the Quade complete-block weighted-rank omnibus method from Quade (1979), with its additive block-effects assumption explicitly represented and distinguished from Friedman’s unweighted within-block ranks.
 - Confirmed the exact v1.43.0 API, matrix/formula overloads, complete-block checks, missing-row handling, and approximate F output.
-- Added a rule that includes Quade only when complete blocks and additive block effects are explicitly confirmed; it remains an additional candidate rather than replacing Friedman. Added a separate clarification rule that asks about the substantive additivity assumption when it is unknown; a false assumption excludes Quade without repeating the question.
+- Added a rule that includes Quade only when complete blocks and additive block effects are explicitly confirmed; it remains an additional candidate rather than replacing Friedman. Added a separate clarification rule that asks about the substantive additivity assumption only when Quade or either rank omnibus procedure is being considered; an explicit Friedman choice does not trigger it, and a false assumption excludes Quade without repeating the question.
 - Added three scenarios: additive effects confirmed (Friedman and Quade candidates), additive effects unsupported (Friedman only), and additive effects unknown (do not infer Quade eligibility from observed ranges).
-- Current totals: 66 methods, 18 rules, and 94 scenarios.
+- Current totals: 66 methods, 19 rules, and 94 scenarios.
 
 - Quade is a primary complete-block omnibus method, not a post-hoc procedure; its candidate inclusion is conditional on confirmed additive block effects.
+
+- The study-context schema now records the requested rank omnibus procedure (`friedman`, `quade`, `either`, or `unsure`) so the additivity question is not asked when Friedman alone was selected.
