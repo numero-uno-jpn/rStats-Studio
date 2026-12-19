@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 411 | 17 | 332 | psiHuber | regression/qvcalc |
+| 412 | 17 | 331 | qvcalc | regression/replications |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -793,3 +793,13 @@
 - 新しいデータ: standardized-residual-grid (標準化残差の -9〜9 の整数グリッド。3種類の ψ 関数で共有)
 - 迷ったこと: 3関数とも同じ標準化残差ベクトルを受け取るため、Hampel の切点 2/4/8 と bisquare の既定切点4.685を含む対称グリッドを作り、各関数の既定 tuning constant を使う。
 - 次: regression/qvcalc
+
+
+## 回 73 — regression (qvcalc..qvcalc)
+
+- コミット: feat: preset regression qvcalc
+- 済 (形 1): qvcalc sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: btAbilities の既存例が使う paired-comparisons をそのまま選び、同じ Bradley–Terry 能力推定結果を qvcalc の object に渡す。
+- 次: regression/replications
