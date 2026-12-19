@@ -3914,13 +3914,12 @@
     },
     {
       "id": "timeseries.forecast",
-      "title": "Time-series forecasting and forecast evaluation",
-      "summary": "Forecasts future values from ordered data using baseline, exponential-smoothing, ARIMA, seasonal, regression and intermittent-demand methods, and evaluates forecast errors.",
+      "title": "Time-series forecasting models",
+      "summary": "Forecasts future values from ordered data using baseline, exponential-smoothing, ARIMA, seasonal and regression-based methods.",
       "question": "What values are likely at future time points, and how well does a forecasting method predict observations it has not seen?",
       "whenToUse": [
         "Use when observations are collected over time and the order, interval and possible seasonal cycle carry information about future values.",
-        "Start with simple benchmarks such as naive or seasonal-naive forecasts, then compare trend, exponential-smoothing, ARIMA, regression or decomposition-based methods as appropriate.",
-        "Use Croston-type methods for intermittent demand with many zero periods and occasional non-zero values."
+        "Start with simple benchmarks such as naive or seasonal-naive forecasts, then compare trend, exponential-smoothing, ARIMA, regression or decomposition-based methods as appropriate."
       ],
       "assumptions": [
         "The series is in chronological order and its sampling interval and seasonal frequency are correctly specified; many methods assume regular spacing.",
@@ -3930,8 +3929,7 @@
       ],
       "interpretation": [
         "A point forecast is the model's predicted value at a future time; prediction intervals describe uncertainty under the fitted model and its assumptions.",
-        "Forecast accuracy measures such as MAE and RMSE summarize errors on the data being evaluated; MASE scales errors relative to a seasonal-naive benchmark, while Theil's U is available when a test set is supplied.",
-        "The Diebold-Mariano test compares the predictive accuracy of two sets of forecast errors using a specified loss and horizon; it does not identify which model is scientifically correct."
+        "Forecast horizon, interval level and output scale depend on the fitted model and options."
       ],
       "cautions": [
         "Randomly shuffling time points for ordinary cross-validation leaks future information and breaks the temporal design; use rolling-origin or forward-chaining validation.",
@@ -3941,9 +3939,9 @@
         "Check whether sample-size outputs, forecast horizons and accuracy metrics are on the original or transformed scale, especially with Box-Cox transformations."
       ],
       "alternatives": [
-        "Use time-series decomposition when the immediate goal is to describe trend and seasonal components rather than forecast.",
-        "Use ACF/PACF, stationarity and residual tests to diagnose dependence and model adequacy before relying on a forecast.",
-        "For irregularly spaced observations, use a method designed for irregular time rather than assuming an ordinary equally spaced series."
+        "Use the intermittent-demand concept for sparse demand series with many zero periods.",
+        "Use the forecast-evaluation concept for held-out accuracy, rolling-origin cross-validation and model comparisons.",
+        "Use time-series decomposition when the immediate goal is to describe trend and seasonal components rather than forecast."
       ]
     },
     {
@@ -4525,6 +4523,63 @@
       "alternatives": [
         "Use a fixed-sample design when no interim decisions are planned.",
         "Use survival or mean/proportion trial-planning methods for their corresponding endpoints."
+      ]
+    },
+    {
+      "id": "timeseries.forecast.intermittent",
+      "title": "Forecasting intermittent demand",
+      "summary": "Forecasts sparse demand series by separately smoothing positive demand sizes and the intervals between demands.",
+      "question": "What average demand should be expected when non-zero demand occurs irregularly?",
+      "whenToUse": [
+        "Use for regularly observed demand series with many zero periods and occasional positive values.",
+        "Choose the Croston, SBA or SBJ correction according to the forecasting convention being used."
+      ],
+      "assumptions": [
+        "The series is ordered and observed at a regular interval.",
+        "At least two non-zero demand observations are required by the implementation.",
+        "The method smooths demand sizes and inter-demand intervals separately using the same smoothing parameter."
+      ],
+      "interpretation": [
+        "The forecast is based on the smoothed non-zero demand size divided by the smoothed interval between demands, with a variant-specific correction.",
+        "The result is an average demand rate per period, not a model of the timing or probability of each individual demand."
+      ],
+      "cautions": [
+        "The method does not use explanatory covariates or model calendar effects directly.",
+        "Results depend on initialization and the final observation; check the implementation's convention when the series ends with a non-zero demand.",
+        "Do not apply to ordinary dense demand series without considering simpler methods."
+      ],
+      "alternatives": [
+        "Use naive, seasonal-naive or exponential-smoothing methods for non-intermittent series.",
+        "Use a count or occurrence-size model when the probability and size of demand need separate probabilistic forecasts."
+      ]
+    },
+    {
+      "id": "timeseries.forecast.evaluation",
+      "title": "Evaluating and comparing time-series forecasts",
+      "summary": "Measures forecast errors on held-out observations, uses rolling-origin validation and compares competing forecasts.",
+      "question": "How accurately does a model forecast unseen observations, and is one forecast more accurate than another?",
+      "whenToUse": [
+        "Use a later test period or rolling-origin cross-validation to evaluate forecasts without using future information during fitting.",
+        "Use accuracy measures to summarize errors and the Diebold–Mariano test to compare two forecast-error sequences at a common horizon."
+      ],
+      "assumptions": [
+        "The forecast and observed values are aligned at the same target times and horizons.",
+        "Rolling-origin validation fits each model using only observations available before that forecast origin.",
+        "The Diebold–Mariano test compares paired forecast errors for the same targets; its variance estimate must account for the forecast horizon."
+      ],
+      "interpretation": [
+        "MAE and RMSE summarize absolute and squared error; MASE scales errors relative to a training-series naive benchmark.",
+        "Theil's U is available when a test set is supplied.",
+        "The Diebold–Mariano result tests a difference in expected loss under its assumptions; it does not establish which model is scientifically correct."
+      ],
+      "cautions": [
+        "Randomly shuffling time points leaks future information and is not ordinary time-series cross-validation.",
+        "Overlapping multi-step forecast errors are dependent; horizon and variance-estimator choices matter.",
+        "Do not compare accuracy metrics calculated on different test periods or scales without adjustment."
+      ],
+      "alternatives": [
+        "Use residual diagnostics to check model adequacy, but do not substitute in-sample fit for out-of-sample accuracy.",
+        "Use a simple benchmark forecast as a reference for complex models."
       ]
     }
   ]
