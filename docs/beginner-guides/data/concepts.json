@@ -1366,7 +1366,7 @@
         "Provide the number of successes and total trials, or successes and failures.",
         "Trials should be independent with a common success probability under the binomial model.",
         "The exact binomial test returns a Clopper–Pearson confidence interval; a chi-square approximation is available through the proportion-test interface.",
-        "Define success explicitly; reversing success and failure changes the reported proportion and alternative direction.",
+        "Define success explicitly; reversing success and failure changes the reported proportion and alternative direction. Both binomTest and the one-group propTest form default the null proportion to 0.5 when p is omitted.",
         "When propTest is used for one group and no null proportion p is supplied, the null proportion defaults to 0.5; specify p explicitly when another reference value is intended."
       ]
     },
