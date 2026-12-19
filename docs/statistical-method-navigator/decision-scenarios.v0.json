@@ -1001,6 +1001,301 @@
         "bowker-as-agreement-coefficient"
       ],
       "rationale": "Tests of marginal homogeneity and symmetry are not agreement coefficients."
+    },
+    {
+      "id": "two-raters-nominal-agreement",
+      "purpose": "agreement",
+      "variables": [
+        {
+          "id": "rater_a",
+          "measurement": "nominal"
+        },
+        {
+          "id": "rater_b",
+          "measurement": "nominal"
+        }
+      ],
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "numberOfRaters": 2
+      },
+      "estimand": {
+        "kind": "agreement",
+        "description": "Chance-corrected agreement between two raters."
+      },
+      "expectedIncluded": [
+        "cohen-kappa-two-raters"
+      ],
+      "forbidden": [
+        "pearson-correlation",
+        "mcnemar-as-agreement"
+      ],
+      "rationale": "Two raters classify the same subjects; Cohen's kappa targets chance-corrected agreement."
+    },
+    {
+      "id": "two-raters-ordinal-weighted-agreement",
+      "purpose": "agreement",
+      "variables": [
+        {
+          "id": "rater_a",
+          "measurement": "ordinal",
+          "orderedLevels": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        {
+          "id": "rater_b",
+          "measurement": "ordinal",
+          "orderedLevels": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      ],
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "numberOfRaters": 2
+      },
+      "estimand": {
+        "kind": "agreement",
+        "description": "Disagreements should be penalized according to category distance."
+      },
+      "expectedIncluded": [
+        "cohen-kappa-two-raters"
+      ],
+      "requiredQuestion": "Choose linear/equal or squared weights based on the scale's substantive disagreement distances.",
+      "forbidden": [
+        "unweighted-kappa-without-justification"
+      ],
+      "rationale": "Weighted Cohen kappa is available, but the weight scheme must be scientifically justified."
+    },
+    {
+      "id": "multiple-raters-nominal-agreement",
+      "purpose": "agreement",
+      "variables": [
+        {
+          "id": "rater_1",
+          "measurement": "nominal"
+        },
+        {
+          "id": "rater_2",
+          "measurement": "nominal"
+        },
+        {
+          "id": "rater_3",
+          "measurement": "nominal"
+        }
+      ],
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "numberOfRaters": 3,
+        "completeRatings": true,
+        "equalRaterCountPerSubject": true
+      },
+      "estimand": {
+        "kind": "agreement",
+        "description": "Chance-corrected nominal agreement among multiple raters."
+      },
+      "expectedIncluded": [
+        "fleiss-kappa-multiple-raters"
+      ],
+      "forbidden": [
+        "cohen-kappa-for-two-raters"
+      ],
+      "rationale": "Fleiss kappa handles multiple nominal raters with equal numbers of complete ratings per subject."
+    },
+    {
+      "id": "quantitative-rater-reliability-icc",
+      "purpose": "agreement",
+      "variables": [
+        {
+          "id": "rater_1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_2",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_3",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "numberOfRaters": 3,
+        "completeRatings": true
+      },
+      "estimand": {
+        "kind": "agreement",
+        "description": "Reliability of the average of a fixed set of raters with absolute agreement."
+      },
+      "expectedIncluded": [
+        "intraclass-correlation-reliability"
+      ],
+      "requiredQuestions": [
+        "Are raters fixed or sampled from a larger population?",
+        "Absolute agreement or consistency?",
+        "Single-rater or average-rater reliability?"
+      ],
+      "forbidden": [
+        "report-ICC-without-model-type-unit"
+      ],
+      "rationale": "ICC form must be specified by design and intended generalization; do not choose the largest ICC."
+    },
+    {
+      "id": "multi-item-scale-internal-consistency",
+      "purpose": "estimate",
+      "variables": [
+        {
+          "id": "item_1",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item_2",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item_3",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item_4",
+          "measurement": "ordinal"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "sameRespondents": true
+      },
+      "estimand": {
+        "kind": "other",
+        "description": "Internal consistency of a prespecified multi-item scale."
+      },
+      "expectedIncluded": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "requiredQuestion": "Are items intended to measure one construct, and which items are reverse-keyed according to the instrument?",
+      "forbidden": [
+        "automatically-drop-items-to-maximize-alpha",
+        "interpret-alpha-as-unidimensionality"
+      ],
+      "rationale": "Cronbach alpha is only a limited internal-consistency summary; item deletion and dimensionality need independent reasoning."
+    },
+    {
+      "id": "two-quantitative-methods-interchangeability",
+      "purpose": "agreement",
+      "variables": [
+        {
+          "id": "method_a",
+          "measurement": "continuous",
+          "unit": "mmHg"
+        },
+        {
+          "id": "method_b",
+          "measurement": "continuous",
+          "unit": "mmHg"
+        }
+      ],
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "onePairPerUnit": true
+      },
+      "estimand": {
+        "kind": "agreement",
+        "description": "Can method B replace method A within clinically acceptable differences?"
+      },
+      "expectedIncluded": [
+        "bland-altman-method-agreement"
+      ],
+      "forbidden": [
+        "pearson-correlation-as-agreement",
+        "paired-t-nonsignificance-as-agreement"
+      ],
+      "requiredQuestion": "What are the clinically acceptable lower and upper differences?",
+      "rationale": "Bland–Altman estimates bias and limits of agreement in original units; acceptability margins must come from domain knowledge."
+    },
+    {
+      "id": "two-quantitative-methods-proportional-bias",
+      "purpose": "agreement",
+      "variables": [
+        {
+          "id": "method_a",
+          "measurement": "continuous"
+        },
+        {
+          "id": "method_b",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "onePairPerUnit": true
+      },
+      "estimand": {
+        "kind": "agreement",
+        "description": "Agreement changes with magnitude; proportional bias and heteroscedasticity are present."
+      },
+      "profileSignals": [
+        "difference-versus-mean plot shows increasing bias/spread"
+      ],
+      "expectedIncluded": [
+        "bland-altman-regression-agreement"
+      ],
+      "forbidden": [
+        "choose-regression-after-searching-many-models"
+      ],
+      "rationale": "Regression-based limits allow bias and spread to vary with the measurement magnitude when the pattern is scientifically and diagnostically supported."
+    },
+    {
+      "id": "repeated-method-comparison-per-subject",
+      "purpose": "agreement",
+      "variables": [
+        {
+          "id": "method_a",
+          "measurement": "continuous"
+        },
+        {
+          "id": "method_b",
+          "measurement": "continuous"
+        },
+        {
+          "id": "subject_id",
+          "measurement": "identifier"
+        },
+        {
+          "id": "occasion",
+          "measurement": "date-time"
+        }
+      ],
+      "design": {
+        "dependence": "repeated-within-unit",
+        "pairingConfirmed": true,
+        "unitIdColumnIds": [
+          "subject_id"
+        ]
+      },
+      "estimand": {
+        "kind": "agreement",
+        "description": "Limits of agreement accounting for multiple paired observations per subject; true value changes across occasions."
+      },
+      "expectedIncluded": [
+        "bland-altman-repeated-measurements"
+      ],
+      "requiredQuestion": "Does the true quantity vary across measurement occasions or remain constant within each subject?",
+      "forbidden": [
+        "basic-bland-altman-on-all-pairs-as-independent"
+      ],
+      "rationale": "Repeated pairs are clustered within subject; the true-value structure must be specified."
     }
   ]
 }
