@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 660 | 25 | 75 | psignrank | distributions/pt |
+| 678 | 25 | 57 | qinvgamma | distributions/qkumar |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -2091,3 +2091,13 @@
 - 新しいデータ: なし (分布関数は値とパラメータの入力だけで例を構成)
 - 迷ったこと: pgeom・phyper・psignrank は離散分布の支持範囲に沿う整数 q を指定。pmvnorm と pmvt は同じ2次元の上下限と相関0.5の正定値相関行列を使い、pmvt は自由度5を指定。Pareto・逆ガンマ・対数正規など正の台を持つ分布は正の q のみを選んだ。
 - 次: distributions/pt
+
+
+## 回 198 — distributions (pt..qinvgamma)
+
+- コミット: feat: presets distributions pt..qinvgamma
+- 済 (形 18): pt sig-01、ptriang sig-01、ptukey sig-01、punif sig-01、pweibull sig-01、pwilcox sig-01、qarcsine sig-01、qbeta sig-01、qbinom sig-01、qbirthday sig-01、qcauchy sig-01、qchisq sig-01、qexp sig-01、qf sig-01、qgamma sig-01、qgeom sig-01、qhyper sig-01、qinvgamma sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (分布関数は値とパラメータの入力だけで例を構成)
+- 迷ったこと: ptukey は平均数4・自由度20、pwilcox は標本サイズ4と5の順位和の支持範囲、qhyper は m=5・n=7・k=4 の超幾何分布を指定。qbirthday は23人の確率を求める関数に対し、逆関数として確率0.5・365クラス・2人一致を指定。
+- 次: distributions/qkumar

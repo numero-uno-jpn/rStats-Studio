@@ -696,24 +696,24 @@
 | `distributions/ppois.js` | sig-01 | 済 |
 | `distributions/psignrank.js` | sig-01 | 済 |
 | `distributions/psmirnov.js` | sig-01 |  |
-| `distributions/pt.js` | sig-01 |  |
-| `distributions/ptriang.js` | sig-01 |  |
-| `distributions/ptukey.js` | sig-01 |  |
-| `distributions/punif.js` | sig-01 |  |
-| `distributions/pweibull.js` | sig-01 |  |
-| `distributions/pwilcox.js` | sig-01 |  |
-| `distributions/qarcsine.js` | sig-01 |  |
-| `distributions/qbeta.js` | sig-01 |  |
-| `distributions/qbinom.js` | sig-01 |  |
-| `distributions/qbirthday.js` | sig-01 |  |
-| `distributions/qcauchy.js` | sig-01 |  |
-| `distributions/qchisq.js` | sig-01 |  |
-| `distributions/qexp.js` | sig-01 |  |
-| `distributions/qf.js` | sig-01 |  |
-| `distributions/qgamma.js` | sig-01 |  |
-| `distributions/qgeom.js` | sig-01 |  |
-| `distributions/qhyper.js` | sig-01 |  |
-| `distributions/qinvgamma.js` | sig-01 |  |
+| `distributions/pt.js` | sig-01 | 済 |
+| `distributions/ptriang.js` | sig-01 | 済 |
+| `distributions/ptukey.js` | sig-01 | 済 |
+| `distributions/punif.js` | sig-01 | 済 |
+| `distributions/pweibull.js` | sig-01 | 済 |
+| `distributions/pwilcox.js` | sig-01 | 済 |
+| `distributions/qarcsine.js` | sig-01 | 済 |
+| `distributions/qbeta.js` | sig-01 | 済 |
+| `distributions/qbinom.js` | sig-01 | 済 |
+| `distributions/qbirthday.js` | sig-01 | 済 |
+| `distributions/qcauchy.js` | sig-01 | 済 |
+| `distributions/qchisq.js` | sig-01 | 済 |
+| `distributions/qexp.js` | sig-01 | 済 |
+| `distributions/qf.js` | sig-01 | 済 |
+| `distributions/qgamma.js` | sig-01 | 済 |
+| `distributions/qgeom.js` | sig-01 | 済 |
+| `distributions/qhyper.js` | sig-01 | 済 |
+| `distributions/qinvgamma.js` | sig-01 | 済 |
 | `distributions/qkumar.js` | sig-01 |  |
 | `distributions/qlaplace.js` | sig-01 |  |
 | `distributions/qlnorm.js` | sig-01 |  |
