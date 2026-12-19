@@ -397,7 +397,13 @@
         ],
         "meaning": "An omnibus rejection indicates evidence that not all group means are equal; it does not identify which means differ and does not establish causality."
       },
-      "alternatives": [],
+      "alternatives": [
+        {
+          "methodId": "classical-one-way-anova-equal-variance",
+          "when": "A common within-group variance model is explicitly accepted.",
+          "estimandDifference": "Classical one-way ANOVA pools within-group variance; Welch one-way uses group-specific variances and adjusted degrees of freedom."
+        }
+      ],
       "antiMisuse": [
         "Do not use the classical pooled-variance ANOVA as the default when group variances may differ; Welch's one-way test is the default candidate for an independent-group mean comparison.",
         "Do not recommend Shapiro-Wilk to ANOVA/Kruskal-Wallis branching.",
@@ -11089,6 +11095,173 @@
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
         "notes": "Primary Tamhane papers and exact v1.43.0 implementation checked. The method is all-pairs only; no heteroscedastic many-to-one implementation is registered."
+      }
+    },
+    {
+      "id": "classical-one-way-anova-equal-variance",
+      "name": {
+        "en": "Classical one-way ANOVA with common variance",
+        "ja": "等分散を仮定する通常の一元配置分散分析"
+      },
+      "family": "parametric-omnibus-mean-comparison",
+      "intent": [
+        "omnibus-test-of-independent-group-means",
+        "compare-three-or-more-group-means"
+      ],
+      "estimand": {
+        "en": "Omnibus equality of population means across independent groups under a common within-group variance model.",
+        "ja": "群内共通分散モデルの下で、独立群間の母平均がすべて等しいかを検定する包括的手法。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "nominal-group"
+      ],
+      "design": {
+        "compatible": [
+          "two-or-more-independent-groups",
+          "one-factor-independent-groups-design"
+        ],
+        "incompatible": [
+          "paired-measurements",
+          "repeated-measures",
+          "clustered-observations-with-unmodeled-dependence",
+          "heteroscedastic-groups"
+        ],
+        "dependence": [
+          "Observations are independent across and within groups."
+        ],
+        "unitOfAnalysis": "One independent unit per observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The target is an omnibus difference in population means.",
+          "Outcome is continuous and mean differences are meaningful.",
+          "Groups are independent.",
+          "A common within-group variance model is explicitly accepted; if variance equality is not assumed, use Welch one-way instead."
+        ],
+        "minimumData": [
+          "The direct onewayTest implementation requires at least two observations per group.",
+          "The direct onewayTest defaults to Welch; set varEqual:true explicitly for the classical pooled-variance F test.",
+          "For aov formula output, aovSummary returns the ANOVA table; in multi-factor unbalanced models, sequential Type I sums of squares depend on term order."
+        ],
+        "requiredContext": [
+          "Is a common within-group variance model scientifically defensible?",
+          "Are observations independent?",
+          "Is the target an omnibus mean comparison, rather than pairwise contrasts?"
+        ],
+        "profileSignals": [
+          "Show group-specific n, means, SDs, residual distribution, variance ratios, and outliers.",
+          "Show whether the common-variance assumption was confirmed by study design or selected as a model assumption."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-observations",
+          "kind": "design",
+          "description": "Observations are independent.",
+          "checkLimit": "Repeated, paired, or clustered observations need a model for dependence."
+        },
+        {
+          "id": "continuous-outcome",
+          "kind": "measurement",
+          "description": "Outcome is continuous with meaningful mean and variance.",
+          "checkLimit": "Not for ordinal or binary outcomes."
+        },
+        {
+          "id": "normal-errors",
+          "kind": "model",
+          "description": "Within-group residuals are approximately normal for small samples.",
+          "checkLimit": "Severe skew/outliers can distort small-sample F inference."
+        },
+        {
+          "id": "common-variance",
+          "kind": "model",
+          "description": "All groups share a common within-group variance, estimated by pooling residual sums of squares.",
+          "checkLimit": "When variances differ, use Welch one-way; do not choose based only on a Levene/Bartlett p-value."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Group-specific n, means, SDs, residual Q–Q plot, outliers, and variance ratios.",
+          "use": "Assess whether a common-variance model is defensible and describe the pooled residual variance.",
+          "notFor": "Do not treat a non-significant variance test as proof of equal variances."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Between-group F statistic with k−1 and N−k degrees of freedom."
+        ],
+        "uncertainty": [
+          "F-reference p-value and group mean summaries; post-hoc family is separate."
+        ],
+        "meaning": "A significant omnibus F indicates that not all population means are equal; it does not identify which groups differ."
+      },
+      "alternatives": [
+        {
+          "methodId": "welch-one-way-means",
+          "when": "Common variance is not assumed or group variances may differ.",
+          "estimandDifference": "Welch one-way compares the same mean estimand without pooling variances."
+        },
+        {
+          "methodId": "kruskal-wallis-independent-groups",
+          "when": "The scientific target is a rank/distribution comparison rather than a mean difference.",
+          "estimandDifference": "Kruskal–Wallis tests equality of group distributions via pooled ranks, not equality of means."
+        },
+        {
+          "methodId": "tukey-hsd-all-pairs",
+          "when": "All pairwise mean contrasts are planned after the omnibus comparison.",
+          "estimandDifference": "Tukey provides a simultaneous all-pairs mean comparison family."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use if a common-variance model is not defensible; use Welch one-way instead.",
+        "Do not use for paired/repeated/clustered observations.",
+        "Do not infer which groups differ from the omnibus p-value alone.",
+        "Do not use Kruskal–Wallis as a generic fallback for a mean estimand.",
+        "Do not interpret a non-significant F as equivalence."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "onewayTest (varEqual: true); aov + aovSummary for formula/ANOVA-table workflows",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "onewayTest(x, g, { varEqual: true }) or onewayTest(\"y ~ group\", data, { varEqual: true }); at least two observations per group are required. Alternatively aov(\"y ~ group\", data) followed by aovSummary(fit) returns the classical ANOVA table. The direct onewayTest defaults to Welch (varEqual:false).",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/onewayTest.ts"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 onewayTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/onewayTest.ts",
+          "supports": "Equal-variance option, default Welch behavior, formula and group overloads, and minimum group sample size."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 aov and aovSummary implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/aov.ts",
+          "supports": "Classical ANOVA fit, formula interface, sequential ANOVA summary, and Error strata."
+        },
+        {
+          "kind": "software-api",
+          "citation": "R stats aov documentation.",
+          "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/aov.html",
+          "supports": "R reference model formula and classical ANOVA interpretation."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "NIST/SEMATECH e-Handbook of Statistical Methods: One-Way ANOVA.",
+          "url": "https://www.itl.nist.gov/div898/handbook/prc/section4/prc433.htm",
+          "supports": "One-way ANOVA assumptions, F test, and interpretation."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact API and default/varEqual behavior checked. The method is conditional on a common-variance model; the navigator should not infer that assumption from a single variance-test p-value."
       }
     }
   ]
