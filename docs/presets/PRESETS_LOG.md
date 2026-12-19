@@ -1975,3 +1975,14 @@
 
 - `PRESETS_BRIEF.md` の「データ値をプログラムで生成しない」に合わせ、seed付き乱数で作成した48値を、手で指定した固定値へ置換。符号列は既存の `monthly-residual-signs` と一致することを確認。
 - 更新後の要約: n=48、mean=-0.075、range=[-1.0, 1.0]、lag1–9 の標本自己相関範囲=[-0.224, 0.196]。既存の診断例は同じ dataset ID を参照するため変更不要。
+
+
+## 回 188 — causal (依存データ・モデル例の準備)
+
+- コミット: feat: presets causal dependencies
+- 済 (形 0): なし (causal の対象関数は次の回から)
+- なし (形 0): なし
+- 新しいデータ: `causal-balance-study` (40対象、20組の重なりを持つ処置スコア、年齢・調整変数・性別)
+- 依存例の更新: `tests/glm` を `tests/lm` と同じ palmer-penguins にそろえ、媒介モデル `flipper_length_mm ~ bill_length_mm + bill_depth_mm` と、結果モデル `body_mass_g` の交互作用項を持つ例に変更。後続の媒介・調整分析が同じデータ上の2 fitを参照できるようにした。
+- 迷ったこと: propensity 系は treatment と covariates のみを含む小データを分離し、媒介系は既存の palmer-penguins を再利用。結果変数を propensity covariates に混ぜない。
+- 次: causal/balTab
