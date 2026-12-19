@@ -463,7 +463,7 @@
 | `mixed/glmerSummary.js` | sig-01 | 済 |
 | `mixed/lmer.js` | sig-01 | 済 |
 | `mixed/lmerAnova.js` | sig-01, sig-02 | 済 |
-| `mixed/lmerPredict.js` | sig-01 |  |
+| `mixed/lmerPredict.js` | sig-01 | 済 |
 | `mixed/lmerSummary.js` | sig-01 |  |
 | `mixed/simulateGlmer.js` | sig-01 |  |
 | `mixed/simulateLmer.js` | sig-01 |  |

@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 453 | 23 | 284 | lmerAnova | mixed/lmerPredict |
+| 454 | 23 | 283 | lmerPredict | mixed/lmerSummary |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1153,3 +1153,13 @@
 - 新しいデータ: なし
 - 迷ったこと: sig-01 は回107の lmer (longitudinal-mixed、outcome ~ time + treatment + (1 | subject_id)) を依存モデルとして使い、Satterthwaite 自由度による単一モデルの ANOVA を示す。
 - 次: mixed/lmerPredict
+
+
+## 回 109 — mixed (lmerPredict..lmerPredict)
+
+- コミット: feat: presets mixed lmerPredict
+- 済 (形 1): lmerPredict sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 回107の lmer (longitudinal-mixed) を依存モデルとして使用し、学習行を予測。reForm=false によりランダム効果を除いた母集団レベルの予測値を示す。
+- 次: mixed/lmerSummary
