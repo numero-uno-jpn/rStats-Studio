@@ -6568,7 +6568,6 @@
       "powerCT",
       "powerEpiInt",
       "powerEpi",
-      "powerFree1wayTest",
       "powerPaired2x2",
       "powerStratify",
       "selectionDesign",
@@ -6673,11 +6672,13 @@
       "pwr2p2nTest",
       "twoSampleMeanEquality",
       "wpCorrelation",
-      "wpRmanova"
+      "wpRmanova",
+      "powerFree1wayTest"
     ],
     "related": [
       "power.two_group_mean",
-      "power.trial"
+      "power.trial",
+      "model.free1way"
     ],
     "dataContract": {
       "observationalUnit": "One independently sampled participant or experimental unit, a matched unit for paired designs, or one unit contributing to a correlation/regression or categorical-count analysis.",
@@ -6698,14 +6699,15 @@
         }
       ],
       "dependence": "design_dependent",
-      "design": "A family of classical power and sample-size calculations for mean tests, proportion tests, ANOVA, chi-squared tests, correlations and general linear models. Some functions solve for power or sample size; others solve for an effect size or use conventional effect-size benchmarks.",
+      "design": "A family of classical power and sample-size calculations for mean tests, proportion tests, ANOVA, chi-squared tests, correlations, general linear models and the semiparametric free1way shift model. Some functions solve for power or sample size; others solve for an effect size or use conventional effect-size benchmarks.",
       "requirements": [
         "Identify the target test and its design: one sample, two independent samples, paired samples, balanced one-way ANOVA, correlation, chi-squared test, or general linear model.",
         "Specify the effect on the scale required by the method (for example a raw mean difference, standardized d/f/w/h/f-squared, correlation, or two proportions), together with alpha and target power.",
         "Use the correct variance convention and sample-size allocation. Some methods assume equal group sizes; others accept unequal sizes or an allocation ratio.",
         "For t-based methods, distinguish one-sample, paired and independent-sample designs; for proportion and chi-squared methods, provide the probabilities, effect-size definition or degrees of freedom required by that method.",
         "Check whether the result is a per-group sample size, total sample size, or another solved quantity. Round fractional sample sizes up when the function does not do so itself.",
-        "Treat conventional small/medium/large effect-size labels as planning conventions, not as estimates of the effect in the target population."
+        "Treat conventional small/medium/large effect-size labels as planning conventions, not as estimates of the effect in the target population.",
+        "For free1way power, specify the link, group shifts, control-group size or target power, allocation ratios and any block/strata structure; with multiple groups the Wald test uses a noncentral chi-squared reference distribution."
       ]
     },
     "sourceRefs": [
@@ -6728,11 +6730,21 @@
         "path": "spec/rstats-cs/functions/hypothesis-tests/cohen-es.json",
         "section": "semantics",
         "purpose": "Conventional effect-size benchmarks and their distinction from observed estimates."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/power-free1way-test.json",
+        "section": "semantics",
+        "purpose": "Expected Fisher information, group/block allocation, link-specific shifts and the control-group sample-size convention."
+      },
+      {
+        "path": "docs/guide/11-splines-anova-free1way.md",
+        "section": "3. free1way: rank tests as models",
+        "purpose": "Explains the model's latent shift interpretation and its power calculation."
       }
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "The concept intentionally groups several classical calculation families for navigation. Verify exact test type, allocation, effect-size definition, solved parameter and sample-size unit for each export; do not transfer assumptions from one family to another.",
+      "statisticalReview": "The concept groups related classical and rank-model planning tools for navigation. Verify exact test type, allocation, effect-size definition, solved parameter and sample-size unit for each export; the free1way power function has its own link, group-shift and block assumptions.",
       "languageReview": "English source draft; distinguish power, sample size, standardized effect size and observed effect estimates."
     }
   },
