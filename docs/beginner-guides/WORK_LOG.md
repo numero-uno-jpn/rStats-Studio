@@ -258,3 +258,12 @@
 - Corrected its audit mapping from `power.trial` to `power.classical`, following the inventory's rank-test power grouping. Removed it from the trial-planning exports and expanded the classical concept/English text with its control-group sample-size and multi-group Wald-test conventions.
 - Rechecked that every export in both concepts maps back to the corresponding audit concept ID, the related `model.free1way` ID exists in the inventory, and English/concept IDs remain in parity.
 - Next: continue the systematic review of the earlier method families, beginning with group-comparison and categorical-test concepts, and resolve any other audit-to-concept granularity mismatches found.
+
+
+## 2026-12-20 — Step 29: review of initial group-comparison concepts
+
+- Compared the independent, paired and one-sample t-test concepts with the public `tTest` contract and R-derived fixture. Found and corrected an English interpretation error: the one-sample result's `estimate` is the sample mean and its confidence interval is for the population mean, not the mean-minus-reference difference. Clarified that the independent two-sample result reports both group means while its test/interval concern mean(x) − mean(y).
+- Confirmed the paired t-test target is the mean of paired differences x − y, and that missing pairs are omitted together; its unresolved source note was updated accordingly.
+- Reviewed Wilcoxon rank-sum and Brunner–Munzel concepts against their contracts. Clarified Brunner–Munzel direction: relative effect below 1/2 means X tends to be larger than Y, and the `greater` alternative tests that direction.
+- The reviewed entries remain drafts pending the wider statistical-content audit; no broad approval is inferred from these targeted corrections.
+- Next: review k-sample/blocked rank tests, trend tests, variance and distribution tests, then categorical and rate procedures.
