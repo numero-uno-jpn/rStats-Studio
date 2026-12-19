@@ -203,68 +203,6 @@
     }
   },
   {
-    "id": "meta.random_effects",
-    "topic": "Meta-analysis",
-    "exports": [
-      "escalc",
-      "rma",
-      "predictRma",
-      "confintRma"
-    ],
-    "related": [
-      "meta.effect-size",
-      "meta.moderator",
-      "meta.multilevel-multivariate",
-      "meta.bias-influence"
-    ],
-    "dataContract": {
-      "observationalUnit": "One study-level effect estimate (or independent study contrast).",
-      "outcome": {
-        "role": "Effect estimate with its sampling variance",
-        "measurement": "study_effect",
-        "notes": "The effect metric and direction must be consistent or transformed to a common scale."
-      },
-      "predictors": [
-        {
-          "role": "Optional study-level moderator",
-          "measurement": "quantitative_continuous",
-          "optional": true
-        },
-        {
-          "role": "Optional study-level categorical moderator",
-          "measurement": "categorical_nominal",
-          "optional": true
-        }
-      ],
-      "dependence": "study_level_dependent",
-      "design": "A random-effects model estimates an average underlying effect while allowing true effects to vary between studies.",
-      "requirements": [
-        "An effect estimate and its within-study sampling variance for each study.",
-        "Study estimates must be independent for the ordinary univariate model; dependent estimates need multivariate/multilevel or robust methods.",
-        "Choose an effect metric appropriate to the study design and interpret its scale correctly.",
-        "Report heterogeneity and distinguish a confidence interval for the mean effect from a prediction interval for effects in new settings.",
-        "The conventional random-effects model commonly assumes that true study effects follow a normal distribution; assess sensitivity when this assumption is doubtful or the number of studies is small."
-      ]
-    },
-    "sourceRefs": [
-      {
-        "path": "docs/guide/05-meta-analysis.md",
-        "section": "1. Effect sizes and the random-effects model",
-        "purpose": "Effect estimates, tau-squared, I-squared and prediction interval."
-      },
-      {
-        "path": "docs/guide/05-meta-analysis.md",
-        "section": "5. A three-level model",
-        "purpose": "Dependence among estimates."
-      }
-    ],
-    "review": {
-      "status": "draft",
-      "statisticalReview": "Verify estimator defaults and prediction interval interpretation against metafor API documentation; split effect metric types.",
-      "languageReview": "English pilot draft."
-    }
-  },
-  {
     "id": "power.two_group_mean",
     "topic": "Study planning",
     "exports": [
