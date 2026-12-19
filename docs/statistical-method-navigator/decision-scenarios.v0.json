@@ -4088,6 +4088,9 @@
           "hypothesisTiming": "specified-before-outcome-inspection",
           "primaryOutcomeTiming": "specified-before-outcome-inspection",
           "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "knownPopulationSDSource": "Externally validated process specification based on historical process data."
         }
       },
       "expectedIncluded": [
@@ -4148,6 +4151,9 @@
           "hypothesisTiming": "specified-before-outcome-inspection",
           "primaryOutcomeTiming": "specified-before-outcome-inspection",
           "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "symmetryAssumptionConfirmed": true
         }
       },
       "expectedIncluded": [
