@@ -37,7 +37,7 @@ async function confirmDownload(page) {
   const dialog = page.locator('.app-dialog');
   await expect(dialog).toContainText('rStats.js site');
   await dialog.getByRole('button', { name: 'Open', exact: true }).click();
-  await expect(page.locator('.app-toast[data-tone="success"]')).toContainText('Loaded the example');
+  await expect(page.locator('.app-toast[data-tone="success"]')).toContainText('and the example settings');
 }
 
 async function runAndExpectOutput(page, text) {
@@ -61,7 +61,7 @@ test('t-test example: downloads the penguins after confirmation, sets the column
   await selectAnalysis(page, 'ttests');
   await loadExample(page, 'Palmer penguins — body_mass_g, sex');
   await confirmDownload(page);
-  await expect(page.locator('.app-toast[data-tone="success"]')).toContainText('Palmer penguins — body_mass_g, sex');
+  await expect(page.locator('.app-toast[data-tone="success"]').last()).toContainText('Loaded the data "Palmer penguins" and the example settings.');
   await expect(page.locator('.analysis-worksheet-heading strong')).toHaveText('Palmer Archipelago penguins (simplified)');
   await runAndExpectOutput(page, /Welch/);
 });
@@ -188,4 +188,22 @@ test('an example whose made data has categories and counts loads and runs (free1
   await expect(page.locator('.analysis-worksheet-heading strong')).toHaveText('Synthetic basic vectors');
   await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.results-card .rstats-formatted-output').first()).not.toBeEmpty({ timeout: 20000 });
+});
+
+test('choosing an example of the data already open applies only its settings (no download, no replacing)', async ({ page }) => {
+  await serveSamples(page);
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'ttests');
+  await loadExample(page, 'Palmer penguins — body_mass_g, sex');
+  await confirmDownload(page);
+  await loadExample(page, 'Palmer penguins — body_mass_g, sex');
+  await expect(page.locator('.app-dialog')).not.toBeVisible();
+  await expect(page.locator('.app-toast[data-tone="success"]').last()).toContainText('Loaded the example settings for "Palmer penguins".');
+  await runAndExpectOutput(page, /Welch/);
+  // Other data replace the open data; choosing the same example again applies only its settings.
+  await openGenerated(page, 'free1way');
+  await loadGeneratedExample(page, /Synthetic basic vectors/);
+  await expect(page.locator('.app-toast[data-tone="success"]').last()).toContainText('Loaded the data "Synthetic basic vectors" and the example settings.');
+  await loadGeneratedExample(page, /Synthetic basic vectors/);
+  await expect(page.locator('.app-toast[data-tone="success"]').last()).toContainText('Loaded the example settings for "Synthetic basic vectors".');
 });

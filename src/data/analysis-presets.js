@@ -295,3 +295,22 @@ export function applyPresetColumns(preset, dataset) {
   return { ...dataset, variables: dataset.variables.map((variable) => (overrides[variable.name] ? { ...variable, ...overrides[variable.name] } : variable)) };
 }
 
+
+// A variable as compared by sameDatasetContent: everything but its id (made anew at each load), keys sorted.
+const variableContent = (variable) => JSON.stringify(Object.fromEntries(Object.entries(variable)
+  .filter(([key, value]) => key !== 'id' && value !== undefined).sort(([a], [b]) => a.localeCompare(b))));
+
+/**
+ * Whether the current data are the data an example would load (with its column overrides): the same numbers
+ * of rows and columns, then the same columns (name, type, role, levels, …) and cell values, row by row.
+ * Row ids and column ids are made anew at each load and are not compared. A changed cell, column or row
+ * filter makes the data different, so the example loads its data again.
+ */
+export function sameDatasetContent(current, loaded) {
+  if (!current || !loaded) return false;
+  if (current.rows.length !== loaded.rows.length || current.variables.length !== loaded.variables.length) return false;
+  if ((current.rowFilter ?? null)?.expression !== (loaded.rowFilter ?? null)?.expression) return false;
+  if (current.variables.some((variable, index) => variableContent(variable) !== variableContent(loaded.variables[index]))) return false;
+  const names = loaded.variables.map((variable) => variable.name);
+  return current.rows.every((row, index) => names.every((name) => Object.is(row[name] ?? null, loaded.rows[index][name] ?? null)));
+}

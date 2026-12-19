@@ -1,10 +1,12 @@
 import { computed, ref, toRaw } from 'vue';
 import { sampleDataMessages } from '../i18n/app-copy.js';
-import { applyPresetColumns, builtinDatasets, presetLabel, presetsFor, resolvePresetSettings } from '../data/analysis-presets.js';
+import {
+  applyPresetColumns, builtinDatasets, presetDataName, presetLabel, presetsFor, resolvePresetSettings, sameDatasetContent,
+} from '../data/analysis-presets.js';
 import { presetDatasetToData, presetDatasets } from '../data/preset-datasets/index.js';
 import { exampleFormState, generatedPresets } from '../generated/examples.js';
 import { functionMetadata } from '../generated/run.js';
-import { fetchSampleDataset, fillTemplate, findSampleEntry, sampleDataErrorMessage } from '../services/sample-datasets.js';
+import { fetchSampleDataset, fillTemplate, findSampleEntry, sampleDataErrorMessage, sampleDatasetCached } from '../services/sample-datasets.js';
 import { confirmDialog, notify } from './useNotifications.js';
 
 /**
@@ -42,12 +44,13 @@ export function useAnalysisPresets(ctx) {
     }
   }
 
-  // The preset's data, before it replaces the current data. Downloads are confirmed first,
-  // showing the licence (returns null when cancelled).
+  // The preset's data, before it replaces the current data. Downloads are confirmed first, showing the licence
+  // (returns null when cancelled); a sample already downloaded in this tab is used again without asking.
   async function presetDataset(preset) {
     if (preset.data.builtin) return builtinDatasets[preset.data.builtin]();
     if (preset.data.dataset) return presetDatasetToData(presetDatasets[preset.data.dataset], locale.value);
     const entry = await findSampleEntry(preset.data.sample);
+    if (sampleDatasetCached(entry.id)) return fetchSampleDataset(entry);
     const confirmed = await confirmDialog({
       title: copy.value.confirmTitle,
       message: fillTemplate(copy.value.confirmMessage, { name: entry.name, license: entry.license }),
@@ -100,15 +103,17 @@ export function useAnalysisPresets(ctx) {
       // A generated example without data keeps the current data (functions of typed values only).
       if (preset.generated && !preset.data) {
         await applyGeneratedExample(preset);
-        notify(fillTemplate(copy.value.exampleLoaded, { name: presetLabel(preset, t, locale.value) }), { tone: 'success' });
+        notify(fillTemplate(copy.value.exampleSettingsLoaded, { name: presetLabel(preset, t, locale.value) }), { tone: 'success' });
         return;
       }
       const loaded = await presetDataset(preset);
       if (!loaded) return;
       // Resolve everything before touching the app state, so a missing column changes nothing.
       const next = applyPresetColumns(preset, loaded);
-      const settings = resolvePresetSettings(preset, next.variables);
-      replaceDataset(next);
+      // The same data as now (rows, columns and values): only the settings are applied, the data stay as they are.
+      const same = sameDatasetContent(dataset.value, next);
+      const settings = resolvePresetSettings(preset, (same ? dataset.value : next).variables);
+      if (!same) replaceDataset(next);
       for (const [key, value] of Object.entries(settings)) analysisOptionRefs[key].value = value;
       for (const name of preset.after || []) builders[name]();
       if (preset.generated) await applyGeneratedExample(preset);
@@ -116,7 +121,8 @@ export function useAnalysisPresets(ctx) {
       analysisResult.value = null;
       analysisError.value = '';
       analysisStatus.value = 'idle';
-      notify(fillTemplate(copy.value.exampleLoaded, { name: presetLabel(preset, t, locale.value) }), { tone: 'success' });
+      const name = presetDataName(preset, locale.value);
+      notify(fillTemplate(same ? copy.value.exampleSettingsLoaded : copy.value.exampleDataLoaded, { name }), { tone: 'success' });
     } catch (error) {
       const message = error?.code === 'missing-column'
         ? fillTemplate(copy.value.exampleMissingColumn, { column: error.column })

@@ -114,3 +114,6 @@ export function clearSampleDatasetCache() {
   metadataCache.clear();
   textCache.clear();
 }
+
+/** Whether a sample dataset was already downloaded in this tab (it opens again without asking). */
+export const sampleDatasetCached = (id) => textCache.has(id);

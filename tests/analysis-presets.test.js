@@ -4,9 +4,10 @@ import { readFileSync } from 'node:fs';
 import { ref } from 'vue';
 import { analysisRegistry } from '../src/analyses/registry.js';
 import { bindings } from '../src/generated/bindings/index.js';
+import { presetDatasetToData, presetDatasets } from '../src/data/preset-datasets/index.js';
 import {
   analysisPresets, applyPresetColumns, builtinDatasets, presetColumns, presetLabel, presetsFor,
-  resolvePresetSettings, sampleDatasetNames,
+  resolvePresetSettings, sameDatasetContent, sampleDatasetNames,
 } from '../src/data/analysis-presets.js';
 import { useAnalysisOptions } from '../src/composables/useAnalysisOptions.js';
 import { createTranslator } from '../src/i18n/messages.js';
@@ -110,4 +111,20 @@ test('labels of generated examples: never empty; without a label or data, the va
     }
   }
   assert.equal(presetLabel(presetsFor('rs:dlogis').find((item) => item.generated), t, 'ja'), 'x = [-4, -2, 0, 2, 4], location = 0, scale = 1');
+});
+
+test('same data: two loads of the same data match although their ids differ; any change makes them differ', () => {
+  const load = () => presetDatasetToData(presetDatasets['basic-vectors']);
+  const first = load();
+  assert.notEqual(first.variables[0].id, load().variables[0].id);
+  assert.equal(sameDatasetContent(first, load()), true);
+  const cell = load();
+  cell.rows[3] = { ...cell.rows[3], x: 99 };
+  assert.equal(sameDatasetContent(cell, load()), false);
+  const role = load();
+  role.variables = role.variables.map((variable) => (variable.name === 'group' ? { ...variable, role: 'ordinal' } : variable));
+  assert.equal(sameDatasetContent(role, load()), false);
+  assert.equal(sameDatasetContent({ ...first, rows: first.rows.slice(1) }, load()), false);
+  assert.equal(sameDatasetContent({ ...first, rowFilter: { expression: 'x > 2' } }, load()), false);
+  assert.equal(sameDatasetContent(null, load()), false);
 });
