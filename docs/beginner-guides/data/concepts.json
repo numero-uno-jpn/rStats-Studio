@@ -6069,5 +6069,301 @@
       "statisticalReview": "Verify output tests and term-order behavior, and clarify the multivariate normality/covariance assumptions.",
       "languageReview": "English draft."
     }
+  },
+  {
+    "id": "control.shewhart",
+    "topic": "Statistical process control",
+    "exports": [
+      "qcc",
+      "medianChart"
+    ],
+    "related": [
+      "control.cusum-ewma",
+      "control.multivariate",
+      "quality.process-capability"
+    ],
+    "dataContract": {
+      "observationalUnit": "One ordered process subgroup or one individual observation, with measurements or attribute counts.",
+      "outcome": {
+        "role": "Process measurement or count statistic",
+        "measurement": "quantitative_continuous",
+        "notes": "Shewhart charts include continuous subgroup charts (Xbar/R/S/I) and attribute/count charts (p/np/c/u/g)."
+      },
+      "predictors": [
+        {
+          "role": "Subgroup identifier or ordered sample index",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "time_ordered",
+      "design": "Shewhart charts compare each subgroup statistic with a center line and control limits estimated from a phase I reference process.",
+      "requirements": [
+        "Separate phase I data used to estimate the center/limits from phase II data monitored against those limits.",
+        "Choose chart type to match the data: Xbar/R/S for subgroup measurements, Xbar.one for individuals, and p/np/c/u/g for attribute counts.",
+        "Subgroup size and equality of subgroup sizes affect which limits and statistics are available.",
+        "The median chart uses JIS factors and requires equal subgroup sizes from 2 to 10; it is an rStats.js/ReactiveStat procedure, not an R qcc function.",
+        "Control limits describe process behavior, not customer specification limits."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/descriptive/qcc.json",
+        "section": "semantics",
+        "purpose": "Shewhart chart families, sigma estimators and phase I/II limits."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/median-chart.json",
+        "section": "semantics",
+        "purpose": "JIS median chart restrictions and not-an-R-function status."
+      },
+      {
+        "path": "docs/guide/06-posthoc-agreement-diagnosis.md",
+        "section": "7. Control charts",
+        "purpose": "Phase I and phase II Xbar chart example."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify exact chart-type names/defaults, unequal subgroup-size behavior and violation/run rules.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "control.cusum-ewma",
+    "topic": "Statistical process control",
+    "exports": [
+      "cusum",
+      "ewma",
+      "ocCurves"
+    ],
+    "related": [
+      "control.shewhart",
+      "control.multivariate"
+    ],
+    "dataContract": {
+      "observationalUnit": "One ordered process subgroup mean or individual measurement after a baseline center and standard deviation are established.",
+      "outcome": {
+        "role": "Sequential process statistic",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Time/sample order",
+          "measurement": "time_series"
+        }
+      ],
+      "dependence": "time_ordered",
+      "design": "CUSUM and EWMA charts accumulate information over time to detect sustained small shifts that may not immediately cross Shewhart limits.",
+      "requirements": [
+        "CUSUM accumulates standardized deviations above and below the target; its reference value is seShift/2 and a sum beyond the decision interval signals.",
+        "EWMA recursively smooths current and past subgroup means/individual values; lambda controls the weight on the newest point.",
+        "EWMA limits vary with time and subgroup size; defaults are lambda = 0.2 and nsigmas = 3.",
+        "newdata continues the CUSUM/EWMA sequence from the end of the phase I data.",
+        "Operating-characteristic curves are available only for equal subgroup sizes and supported chart types; xbar.one and g charts are rejected."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/descriptive/cusum.json",
+        "section": "semantics",
+        "purpose": "CUSUM reference value, decision interval and head start."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/ewma.json",
+        "section": "semantics",
+        "purpose": "EWMA smoothing parameter and time-varying limits."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/oc-curves.json",
+        "section": "semantics",
+        "purpose": "Operating-characteristic curve scope and equal-size restrictions."
+      },
+      {
+        "path": "docs/guide/06-posthoc-agreement-diagnosis.md",
+        "section": "7. Control charts",
+        "purpose": "CUSUM/EWMA phase II monitoring."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the shift units and interpretation of nsigmas/decisionInterval; distinguish ARL from OC probability if added later.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "control.multivariate",
+    "topic": "Statistical process control",
+    "exports": [
+      "mqcc"
+    ],
+    "related": [
+      "control.shewhart",
+      "multivariate.distance",
+      "multivariate.pca"
+    ],
+    "dataContract": {
+      "observationalUnit": "One multivariate process observation or one subgroup mean vector with p monitored variables.",
+      "outcome": {
+        "role": "Hotelling T-squared statistic",
+        "measurement": "multivariate"
+      },
+      "predictors": [
+        {
+          "role": "Ordered subgroup or observation index",
+          "measurement": "time_series"
+        }
+      ],
+      "dependence": "time_ordered",
+      "design": "A Hotelling T-squared chart monitors the joint behavior of several correlated process variables using a multivariate center and covariance matrix.",
+      "requirements": [
+        "Use T2 for subgroup means or T2.single for individual observations.",
+        "The center and covariance are estimated from phase I data unless supplied.",
+        "Phase I limits use an F distribution for subgroup means and a Beta distribution for individual observations.",
+        "Prediction/phase II limits are computed only when requested and use the phase I center/covariance for newdata.",
+        "The default confidence level depends on the number of monitored variables."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/descriptive/mqcc.json",
+        "section": "semantics",
+        "purpose": "Hotelling T2 subgroup/individual forms and F/Beta limits."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the exact phase I limit formulas and default confidence level for p variables.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "control.count-overdispersion",
+    "topic": "Statistical process control",
+    "exports": [
+      "qccOverdispersionTest"
+    ],
+    "related": [
+      "control.shewhart",
+      "model.poisson",
+      "model.logistic"
+    ],
+    "dataContract": {
+      "observationalUnit": "One subgroup contributing a binomial numerator/denominator or a Poisson count.",
+      "outcome": {
+        "role": "Subgroup count and, for binomial data, subgroup size",
+        "measurement": "count"
+      },
+      "predictors": [],
+      "dependence": "independent",
+      "design": "Tests whether binomial or Poisson count data vary more than expected under the theoretical variance used by the corresponding control chart.",
+      "requirements": [
+        "For binomial data, provide counts x and subgroup sizes; p is estimated as sum(x)/sum(size).",
+        "For Poisson data, the theoretical variance is the mean count.",
+        "The statistic is D = sample variance / theoretical variance times (k - 1), compared with a chi-square distribution on k - 1 degrees of freedom.",
+        "Missing x values are removed before the test.",
+        "A rejection indicates extra variation relative to the chart model; investigate clustering, changing process conditions or an incorrect subgroup definition."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/descriptive/qcc-overdispersion-test.json",
+        "section": "semantics",
+        "purpose": "Binomial/Poisson theoretical variance and chi-square statistic."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify size handling for missing observations and the exact variance denominator used by the sample variance.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "quality.pareto",
+    "topic": "Quality improvement",
+    "exports": [
+      "paretoChart"
+    ],
+    "related": [
+      "control.shewhart",
+      "quality.process-capability"
+    ],
+    "dataContract": {
+      "observationalUnit": "One defect, failure category or quality issue contributing to a category frequency.",
+      "outcome": {
+        "role": "Frequency per category",
+        "measurement": "count"
+      },
+      "predictors": [
+        {
+          "role": "Defect or cause category",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "not_applicable",
+      "design": "A Pareto chart ranks categories by frequency and displays cumulative frequencies and percentages to identify the largest contributors.",
+      "requirements": [
+        "Provide non-negative category frequencies or counts.",
+        "Categories are sorted in decreasing frequency.",
+        "The cumulative count and percentage are calculated across the sorted categories.",
+        "The chart is descriptive and does not identify the cause of a defect or establish that addressing the largest category will produce the largest improvement."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/descriptive/pareto-chart.json",
+        "section": "semantics",
+        "purpose": "Descending frequency table and cumulative percentages."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Check how ties and zero-frequency categories are ordered and reported.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "quality.process-capability",
+    "topic": "Quality improvement",
+    "exports": [
+      "processCapability"
+    ],
+    "related": [
+      "control.shewhart",
+      "control.cusum-ewma"
+    ],
+    "dataContract": {
+      "observationalUnit": "A stable process subgroup or individual measurement used to estimate process spread and location.",
+      "outcome": {
+        "role": "Continuous process measurement",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Lower/upper specification limits and target",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "time_ordered",
+      "design": "Process capability indices compare the estimated process distribution with engineering/customer specification limits.",
+      "requirements": [
+        "The function requires an Xbar or Xbar.one chart as the fitted process summary.",
+        "Specify lower and upper specification limits; a missing limit produces only one-sided capability indices.",
+        "Cp describes spread relative to specification width; Cpk also accounts for centering; Cpm incorporates deviation from a target.",
+        "The process should be stable before capability indices are interpreted as predictive performance.",
+        "Control limits and specification limits are different: control limits describe process behavior, specifications describe acceptable product values."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/descriptive/process-capability.json",
+        "section": "semantics",
+        "purpose": "Cp/Cpk/Cpm definitions and one-sided specification behavior."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the exact Cp/Cpk/Cpm formula options and assumptions for the estimated sigma.",
+      "languageReview": "English draft."
+    }
   }
 ]
