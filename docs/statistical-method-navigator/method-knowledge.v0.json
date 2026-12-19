@@ -2380,6 +2380,666 @@
         "confidence": "moderate",
         "notes": "Exact implementation formula and distinction from Stuart-Maxwell verified. Requires scenario tests with sparse transition cells."
       }
+    },
+    {
+      "id": "cohen-kappa-two-raters",
+      "name": {
+        "en": "Cohen's kappa for two raters",
+        "ja": "2名の評価者のCohenのκ係数"
+      },
+      "family": "categorical-agreement",
+      "intent": [
+        "inter-rater-agreement",
+        "two-rater-categorical-rating"
+      ],
+      "estimand": {
+        "en": "Chance-corrected agreement between two raters classifying the same subjects; weighted kappa assigns graded penalties to ordinal disagreements.",
+        "ja": "同じ対象を分類する2名の評価者間の偶然一致を補正した一致度。重み付きκは順序カテゴリーの不一致の程度を段階的に扱う。"
+      },
+      "outcomes": [
+        "nominal",
+        "ordinal"
+      ],
+      "predictors": [
+        "two-rater-classifications"
+      ],
+      "design": {
+        "compatible": [
+          "two-raters-rate-same-units",
+          "paired-categorical-ratings"
+        ],
+        "incompatible": [
+          "independent-groups"
+        ],
+        "dependence": [
+          "Two ratings must refer to the same subject/item; subjects are independent."
+        ],
+        "unitOfAnalysis": "One subject/item rated by both raters."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Exactly two raters classify the same subjects/items into the same categories.",
+          "The target is agreement beyond chance, not change in marginal distributions or association."
+        ],
+        "minimumData": [
+          "At least two complete rating pairs; current implementation accepts numeric category codes."
+        ],
+        "requiredContext": [
+          "User confirms the two raters and category mapping.",
+          "User specifies nominal unweighted agreement or ordinal weighted agreement and the disagreement weights."
+        ],
+        "profileSignals": [
+          "Show the rater-by-rater confusion matrix, marginal category frequencies, observed agreement, and missing rating pairs."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "same-units",
+          "kind": "design",
+          "description": "Both raters assess the same units using the same category definitions.",
+          "checkLimit": "Independent groups cannot be analyzed with Cohen's kappa."
+        },
+        {
+          "id": "category-scale",
+          "kind": "measurement",
+          "description": "Categories are nominal for unweighted kappa; weighted kappa requires a defensible order and distance structure.",
+          "checkLimit": "Do not infer category order from numeric labels or alphabetical order."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Confusion matrix and rater-specific marginal distributions.",
+          "use": "Understand disagreement patterns and prevalence effects on kappa.",
+          "notFor": "Do not interpret kappa alone without raw agreement and category prevalence."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Cohen's kappa; unweighted by default, or linear/squared weights for ordinal ratings."
+        ],
+        "uncertainty": [
+          "z test of kappa=0 and p-value in the implementation; no confidence interval is returned by this API."
+        ],
+        "meaning": "Kappa is chance-corrected agreement, not correlation and not a test of marginal homogeneity."
+      },
+      "alternatives": [
+        {
+          "methodId": "fleiss-kappa-multiple-raters",
+          "when": "More than two raters assess the same units with nominal categories.",
+          "estimandDifference": "Fleiss kappa extends chance-corrected agreement to multiple raters."
+        },
+        {
+          "methodId": "stuart-maxwell-marginal-homogeneity",
+          "when": "The target is a change in marginal category distribution between two paired classifications.",
+          "estimandDifference": "Stuart–Maxwell tests marginal homogeneity, not agreement."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use for two independent samples.",
+        "Do not use unweighted kappa for ordinal data if disagreement distance matters.",
+        "Do not treat a high kappa as proof of validity or accuracy.",
+        "Do not confuse agreement with marginal homogeneity or correlation."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "kappa2",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "kappa2(ratings, { weight: \"unweighted\" | \"equal\" | \"squared\" }); rows are subjects and two columns are raters.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/agreement.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Cohen, J. (1960). A Coefficient of Agreement for Nominal Scales. Educational and Psychological Measurement, 20(1), 37–46.",
+          "url": "https://doi.org/10.1177/001316446002000104",
+          "supports": "Original chance-corrected coefficient for two raters on nominal scales."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 kappa2 source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/agreement.ts",
+          "supports": "Two-rater input, weighted options, minimum complete pairs, and z test of kappa=0."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact API and weighting options verified. Interpretation must include raw agreement and prevalence context."
+      }
+    },
+    {
+      "id": "fleiss-kappa-multiple-raters",
+      "name": {
+        "en": "Fleiss' kappa for multiple raters",
+        "ja": "複数評価者のFleissのκ係数"
+      },
+      "family": "categorical-agreement",
+      "intent": [
+        "inter-rater-agreement",
+        "multiple-rater-categorical-rating"
+      ],
+      "estimand": {
+        "en": "Chance-corrected nominal agreement among multiple raters who rate the same subjects; Fleiss' formulation permits the raters assigned to different subjects to differ.",
+        "ja": "複数評価者による名義尺度評価の偶然一致を補正した一致度。対象ごとに評価者の組合せが異なる場合も扱える。"
+      },
+      "outcomes": [
+        "nominal"
+      ],
+      "predictors": [
+        "multiple-rater-classifications"
+      ],
+      "design": {
+        "compatible": [
+          "multiple-raters-rate-same-units",
+          "fixed-number-of-ratings-per-subject"
+        ],
+        "incompatible": [
+          "two-independent-groups",
+          "ordinal-ratings-where-disagreement-distance-matters"
+        ],
+        "dependence": [
+          "Ratings are grouped by subject; each subject has the same number of ratings and subjects are independent."
+        ],
+        "unitOfAnalysis": "One subject/item with m ratings."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "At least two raters rate each subject/item using the same nominal categories.",
+          "The number of ratings per subject is the same in the current implementation.",
+          "The target is chance-corrected agreement, not association or marginal change."
+        ],
+        "minimumData": [
+          "At least two subjects and two raters; missing values are not allowed."
+        ],
+        "requiredContext": [
+          "User confirms number of ratings per subject and category definitions.",
+          "User confirms categories are nominal; if ordered disagreement weights matter, this is not the weighted Fleiss method."
+        ],
+        "profileSignals": [
+          "Show subject-by-rater matrix and category frequencies; detect missing values and unequal rater counts."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "same-rating-count",
+          "kind": "design",
+          "description": "Each subject has the same number of ratings and all ratings are present.",
+          "checkLimit": "The current implementation rejects missing values and ragged rows."
+        },
+        {
+          "id": "nominal-categories",
+          "kind": "measurement",
+          "description": "Categories are nominal; the statistic does not weight ordinal distances.",
+          "checkLimit": "Use a method with an explicit ordinal disagreement model if category order matters."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Rating matrix, category prevalence, and observed agreement.",
+          "use": "Understand rating distribution and missingness.",
+          "notFor": "Do not interpret kappa without showing the underlying category frequencies."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Fleiss' kappa; optionally Conger's exact kappa (no test is then returned)."
+        ],
+        "uncertainty": [
+          "z test of kappa=0 for Fleiss' kappa; no test for Conger's exact variant."
+        ],
+        "meaning": "Measures chance-corrected nominal agreement across raters; not a measure of validity or agreement with a gold standard."
+      },
+      "alternatives": [
+        {
+          "methodId": "cohen-kappa-two-raters",
+          "when": "Exactly two raters are involved.",
+          "estimandDifference": "Cohen's kappa is designed for two raters and allows unweighted or weighted agreement."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use when the number of raters differs by subject or there are missing ratings in the current API.",
+        "Do not use for ordinal ratings if disagreement distances matter.",
+        "Do not use as a diagnostic-accuracy measure against a reference standard."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "kappamFleiss",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "kappamFleiss(ratings, { exact: false }); rows are subjects, columns are raters; all values must be present.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/agreement.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Fleiss, J. L. (1971). Measuring Nominal Scale Agreement Among Many Raters. Psychological Bulletin, 76(5), 378–382.",
+          "url": "https://doi.org/10.1037/h0031619",
+          "supports": "Generalizes chance-corrected agreement to multiple raters."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 kappamFleiss source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/agreement.ts",
+          "supports": "Multiple-rater matrix, complete-data requirement, equal rater count, and Conger exact option."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API restrictions checked against v1.43.0; method not suitable for incomplete rating matrices."
+      }
+    },
+    {
+      "id": "intraclass-correlation-reliability",
+      "name": {
+        "en": "Intraclass correlation coefficient (ICC)",
+        "ja": "級内相関係数（ICC）"
+      },
+      "family": "quantitative-reliability",
+      "intent": [
+        "quantitative-inter-rater-reliability",
+        "test-retest-reliability",
+        "reliability-of-average-ratings"
+      ],
+      "estimand": {
+        "en": "Reliability of quantitative ratings/measurements, with the ICC form determined by the sampling model, absolute-agreement versus consistency target, and single versus average measurement unit.",
+        "ja": "量的評価・測定の信頼性。ICCの形式は、標本モデル、絶対一致か一貫性か、単一測定か平均測定かで決まる。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "multiple-rater-or-repeat-measurements"
+      ],
+      "design": {
+        "compatible": [
+          "subjects-rated-by-multiple-raters",
+          "repeated-quantitative-measurements",
+          "balanced-rater-design"
+        ],
+        "incompatible": [
+          "nominal-categories",
+          "unstructured-independent-groups"
+        ],
+        "dependence": [
+          "Rows are subjects and columns are raters/replicates; ratings are crossed within subjects."
+        ],
+        "unitOfAnalysis": "One subject with k quantitative ratings."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Measurements are quantitative and multiple raters/replicates assess the same subjects.",
+          "The user can specify the appropriate ICC model, target, and unit.",
+          "The current implementation requires complete data."
+        ],
+        "minimumData": [
+          "At least two subjects and at least two raters/replicates; no missing values in the ratings matrix."
+        ],
+        "requiredContext": [
+          "Are raters a random sample or the only raters of interest?",
+          "Is absolute agreement required, or is consistency sufficient?",
+          "Will one rater/measurement or the average of k raters be used?",
+          "Is the design one-way or two-way?"
+        ],
+        "profileSignals": [
+          "Show n subjects, k raters, complete matrix, between-subject and within-subject variation.",
+          "Do not infer ICC form from the data profile alone."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "measurement-model",
+          "kind": "design",
+          "description": "The ICC model reflects whether raters are crossed/random/fixed and whether the target is consistency or absolute agreement.",
+          "checkLimit": "Different ICC forms answer different questions; the user must confirm the study design and intended generalization."
+        },
+        {
+          "id": "complete-balanced-ratings",
+          "kind": "data-quality",
+          "description": "The current API requires a complete rectangular matrix with no missing values.",
+          "checkLimit": "Do not silently impute missing ratings."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Subject-by-rater matrix, variance components, rater means, and missingness.",
+          "use": "Assess whether rater offsets or subject variation dominate.",
+          "notFor": "Do not select ICC(1), ICC(2), or ICC(3) based on which coefficient is largest."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "ICC value under the selected model/type/unit form."
+        ],
+        "uncertainty": [
+          "F test and confidence interval for the ICC."
+        ],
+        "meaning": "ICC is model-dependent reliability; report the exact form (oneway/twoway, consistency/agreement, single/average), not just “ICC”."
+      },
+      "alternatives": [
+        {
+          "methodId": "bland-altman-method-agreement",
+          "when": "Two quantitative methods are intended to be interchangeable and the target is limits of agreement in measurement units.",
+          "estimandDifference": "ICC summarizes reliability as a variance ratio; Bland–Altman estimates bias and limits of individual differences."
+        }
+      ],
+      "antiMisuse": [
+        "Do not report an ICC without its model/type/unit form.",
+        "Do not confuse consistency with absolute agreement.",
+        "Do not use ICC for nominal ratings.",
+        "Do not use the highest ICC form chosen after inspecting results."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "icc",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "icc(ratings, { model: \"oneway\" | \"twoway\", type: \"consistency\" | \"agreement\", unit: \"single\" | \"average\" });",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/agreement.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Shrout, P. E., & Fleiss, J. L. (1979). Intraclass Correlations: Uses in Assessing Rater Reliability. Psychological Bulletin, 86(2), 420–428.",
+          "url": "https://doi.org/10.1037/0033-2909.86.2.420",
+          "supports": "Defines six ICC forms and explains their selection by model and application."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 icc source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/agreement.ts",
+          "supports": "ICC model/type/unit options, F test, confidence interval, complete-data requirement."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "The API exposes multiple ICC forms; targeted design questions are essential. Requires scenario tests for all six forms."
+      }
+    },
+    {
+      "id": "cronbach-alpha-internal-consistency",
+      "name": {
+        "en": "Cronbach's alpha and item diagnostics",
+        "ja": "Cronbachのαと項目診断"
+      },
+      "family": "scale-reliability",
+      "intent": [
+        "internal-consistency-of-multi-item-scale",
+        "questionnaire-item-diagnostics"
+      ],
+      "estimand": {
+        "en": "Internal consistency summaries of a multi-item scale, including raw/standardized alpha, Guttman's lambda 6, average inter-item correlation, and alpha with each item dropped.",
+        "ja": "複数項目尺度の内的一貫性の要約。生α・標準化α・Guttmanのλ6・項目間平均相関・各項目を除いた場合のαを含む。"
+      },
+      "outcomes": [
+        "continuous-or-ordered-item-scores"
+      ],
+      "predictors": [
+        "multiple-scale-items"
+      ],
+      "design": {
+        "compatible": [
+          "multiple-items-measured-on-same-respondents"
+        ],
+        "incompatible": [
+          "single-item-scale",
+          "inter-rater-agreement"
+        ],
+        "dependence": [
+          "Items are measured on the same respondents; respondents are independent."
+        ],
+        "unitOfAnalysis": "One respondent with k item scores."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "At least two items measure a defensible common construct or scale.",
+          "All items are coded in a consistent direction after user-confirmed reverse scoring.",
+          "The target is internal consistency, not unidimensionality or test-retest reliability."
+        ],
+        "minimumData": [
+          "At least two subjects and two items; current API requires complete numeric data with no missing values."
+        ],
+        "requiredContext": [
+          "Which items belong to the scale, and which are reverse-keyed according to the instrument manual?",
+          "Is there independent evidence that the items form a coherent construct?"
+        ],
+        "profileSignals": [
+          "Show item distributions, inter-item correlations, item variance, and missingness.",
+          "Do not automatically reverse items or drop items to maximize alpha."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "scale-construction",
+          "kind": "measurement",
+          "description": "Items are intended to contribute to a common score and their direction is correctly coded.",
+          "checkLimit": "The algorithm cannot determine content validity, dimensionality, or correct reverse coding."
+        },
+        {
+          "id": "complete-items",
+          "kind": "data-quality",
+          "description": "The current API requires complete item scores.",
+          "checkLimit": "Do not silently impute missing items; select and document a missing-data strategy first."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Item-total and inter-item correlations, item variance, and alpha-drop values.",
+          "use": "Flag possible coding errors, items with no variance, or items that may not align with the scale.",
+          "notFor": "Do not delete items solely because alpha increases; alpha-drop is diagnostic, not an automatic optimization objective."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Raw alpha, standardized alpha, Guttman's lambda 6, and average inter-item correlation."
+        ],
+        "uncertainty": [
+          "No inferential confidence interval is returned by this API."
+        ],
+        "meaning": "Alpha is not proof of unidimensionality and does not by itself establish reliability or validity."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not treat alpha as a test of unidimensionality.",
+        "Do not treat alpha as a universal reliability coefficient regardless of measurement assumptions.",
+        "Do not automatically drop items to maximize alpha.",
+        "Do not confuse internal consistency with inter-rater agreement or test-retest reliability."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "cronbachAlpha",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "cronbachAlpha(itemsMatrix); rows are respondents and columns are items; all values must be present.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/agreement.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Cronbach, L. J. (1951). Coefficient Alpha and the Internal Structure of Tests. Psychometrika, 16(3), 297–334.",
+          "url": "https://doi.org/10.1007/BF02310555",
+          "supports": "Original coefficient alpha formulation."
+        },
+        {
+          "kind": "review",
+          "citation": "Sijtsma, K. (2009). On the Use, the Misuse, and the Very Limited Usefulness of Cronbach's Alpha. Psychometrika, 74, 107–120.",
+          "url": "https://doi.org/10.1007/s11336-008-9101-0",
+          "supports": "Explains limitations of alpha as reliability estimate and as a measure of internal structure."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 cronbachAlpha source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/agreement.ts",
+          "supports": "Required complete matrix, outputs including alpha-drop and G6."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API restrictions and outputs verified. Strong anti-misuse language is required; this method is not an automatic scale-cleaning tool."
+      }
+    },
+    {
+      "id": "bland-altman-method-agreement",
+      "name": {
+        "en": "Bland–Altman analysis",
+        "ja": "Bland–Altman一致性分析"
+      },
+      "family": "quantitative-method-agreement",
+      "intent": [
+        "compare-two-measurement-methods",
+        "assess-interchangeability",
+        "limits-of-agreement"
+      ],
+      "estimand": {
+        "en": "Mean bias and limits of agreement for paired quantitative measurements from two methods, usually d̄ ± 1.96 SD of paired differences.",
+        "ja": "2つの測定法による対応のある量的測定値の平均バイアスと一致限界。通常は差の平均 ± 1.96×差の標準偏差。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "paired-measurement-methods"
+      ],
+      "design": {
+        "compatible": [
+          "two-method-measurement-comparison",
+          "paired-continuous-readings"
+        ],
+        "incompatible": [
+          "independent-groups",
+          "categorical-ratings"
+        ],
+        "dependence": [
+          "Each x,y pair measures the same specimen/person/occasion; pairs across subjects are independent for the basic method."
+        ],
+        "unitOfAnalysis": "One pair of measurements from two methods on the same unit."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Two methods measure the same underlying quantity on the same units.",
+          "The target is agreement/interchangeability, not correlation or association.",
+          "Both methods produce quantitative measurements in the same units."
+        ],
+        "minimumData": [
+          "At least two complete pairs for the API; practical precision requires adequate n."
+        ],
+        "requiredContext": [
+          "What is the clinically/scientifically acceptable difference between methods?",
+          "Which method is the reference or desired difference direction?",
+          "Are there repeated pairs per subject or one pair per subject?",
+          "Is agreement expected to be constant across the measurement range?"
+        ],
+        "profileSignals": [
+          "Compute paired differences and pair means; show Bland–Altman plot, mean bias, limits of agreement, and confidence intervals.",
+          "Check for proportional bias, heteroscedasticity, and repeated observations."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "paired-measurements",
+          "kind": "design",
+          "description": "Measurements are paired on the same units and on a comparable scale.",
+          "checkLimit": "Do not pair rows based on order alone."
+        },
+        {
+          "id": "difference-distribution",
+          "kind": "model",
+          "description": "Classical limits of agreement assume the differences are approximately normally distributed and their spread is reasonably constant across the measurement range.",
+          "checkLimit": "Inspect difference distribution and difference-versus-mean plot; do not use a normality test as a binary gate."
+        },
+        {
+          "id": "independent-pairs",
+          "kind": "design",
+          "description": "The basic analysis assumes independent pairs.",
+          "checkLimit": "Repeated measurements per subject require the repeated-measures version."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Difference-versus-mean plot, distribution of differences, bias, and limits of agreement.",
+          "use": "Assess bias, proportional bias, outliers, heteroscedasticity, and whether limits are clinically acceptable.",
+          "notFor": "Do not interpret correlation or a non-significant mean-difference test as evidence of agreement."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Mean bias.",
+          "Lower and upper limits of agreement, d̄ ± 1.96 SD by default."
+        ],
+        "uncertainty": [
+          "Confidence interval for mean difference and confidence intervals for both limits of agreement; exact noncentral-t interval option is available."
+        ],
+        "meaning": "Agreement is judged by whether the limits and their uncertainty lie within prespecified acceptable differences, not by a universal threshold or p-value."
+      },
+      "alternatives": [
+        {
+          "methodId": "bland-altman-regression-agreement",
+          "when": "Bias or variability changes with measurement magnitude.",
+          "estimandDifference": "Regression-based limits of agreement allow bias and SD to vary with the pair mean."
+        },
+        {
+          "methodId": "bland-altman-repeated-measurements",
+          "when": "There are multiple measurement pairs per subject.",
+          "estimandDifference": "Repeated-measures limits account for within- and between-subject variation."
+        },
+        {
+          "methodId": "intraclass-correlation-reliability",
+          "when": "The target is reliability across raters/replicates rather than interchangeability in measurement units.",
+          "estimandDifference": "ICC is a variance-ratio reliability coefficient; Bland–Altman provides bias and limits in the original measurement units."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use Pearson correlation as a substitute for agreement analysis.",
+        "Do not conclude agreement from a non-significant paired t-test.",
+        "Do not judge acceptability without prespecified domain-specific limits.",
+        "Do not use the basic method on repeated measurements as though every pair were independent."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "blandAltman",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "blandAltman(x, y, { two: 1.96, mode: 1, ciMethod: 'exact' }); mode sets difference direction; exact CI method uses noncentral t.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/blandAltman.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Bland, J. M., & Altman, D. G. (1986). Statistical Methods for Assessing Agreement Between Two Methods of Clinical Measurement. The Lancet, 1(8476), 307–310.",
+          "url": "https://doi.org/10.1016/S0140-6736(86)90837-8",
+          "supports": "Introduces limits-of-agreement approach and explains why correlation is misleading for method agreement."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Bland, J. M., & Altman, D. G. (1999). Measuring Agreement in Method Comparison Studies. Statistical Methods in Medical Research, 8(2), 135–160.",
+          "url": "https://doi.org/10.1177/096228029900800204",
+          "supports": "Extends agreement assessment and discusses method-comparison design."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 blandAltman source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/blandAltman.ts",
+          "supports": "Complete-pair handling, mean bias, limits, confidence intervals, difference direction, and exact CI option."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact API and limits formula verified. Acceptability margins are domain-specific and must be elicited, not inferred."
+      }
     }
   ]
 }
