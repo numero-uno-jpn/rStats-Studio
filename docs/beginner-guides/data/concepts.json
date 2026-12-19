@@ -154,7 +154,7 @@
       "anova"
     ],
     "related": [
-      "model.generalized.linear",
+      "model.generalized-linear",
       "model.robust"
     ],
     "dataContract": {
@@ -212,7 +212,7 @@
     "related": [
       "test.survival.log_rank",
       "model.survival.cox",
-      "model.survival.competing_risks"
+      "model.survival.competing"
     ],
     "dataContract": {
       "observationalUnit": "One participant or other unit followed from a defined time origin.",
@@ -265,9 +265,10 @@
       "confintRma"
     ],
     "related": [
-      "meta.fixed_effects",
-      "meta.meta_regression",
-      "meta.multilevel"
+      "meta.effect-size",
+      "meta.moderator",
+      "meta.multilevel-multivariate",
+      "meta.bias-influence"
     ],
     "dataContract": {
       "observationalUnit": "One study-level effect estimate (or independent study contrast).",
@@ -323,8 +324,9 @@
       "twoSampleMeanEquality"
     ],
     "related": [
-      "power.two_proportions",
-      "power.equivalence_noninferiority"
+      "test.proportion.two",
+      "power.trial",
+      "test.equivalence"
     ],
     "dataContract": {
       "observationalUnit": "One participant or experimental unit assigned to one of two independent groups.",
