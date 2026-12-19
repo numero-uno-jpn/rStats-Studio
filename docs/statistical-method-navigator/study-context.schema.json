@@ -274,6 +274,9 @@
         },
         "completeBlockConfirmed": {
           "type": "boolean"
+        },
+        "additiveBlockEffectsConfirmed": {
+          "type": "boolean"
         }
       }
     },
