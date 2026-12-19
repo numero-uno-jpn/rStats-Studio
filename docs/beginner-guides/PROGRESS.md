@@ -156,3 +156,9 @@
 
 - A final count scan found two stale 133-concept references in the narrative sections of `API_COVERAGE.md`; corrected both to 159 unique method concepts and updated the wording from first-pass grouping to the current refined state.
 - The current snapshot remains 923 API entries, 383 method exports, 394 support exports, 146 context-only exports, 161 concept/English records and 159 unique method concept IDs.
+
+## 2026-12-20 — Step 21: reconcile inventory row IDs with canonical concept IDs
+
+- Compared the actual inventory table rows (not just ID mentions anywhere in the file) with all concept records.
+- Found three obsolete candidate rows: `method.comparison`, `smoothing.robust` and `causal.interaction`. Their coverage had already been consolidated into canonical records for method comparison, robust/resistant smoothing and interaction probing.
+- Removed the stale rows. The inventory table now has one row per current concept ID, with no missing or extra rows.
