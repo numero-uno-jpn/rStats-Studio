@@ -29,7 +29,8 @@
         "One quantitative outcome per unit.",
         "A group label for each unit.",
         "For a pooled-variance Student test, a common population variance is additionally assumed; Welch's default does not require equal variances.",
-        "Welch's two-sample test is the default; set varEqual=true to request the pooled-variance Student test."
+        "Welch's two-sample test is the default; set varEqual=true to request the pooled-variance Student test.",
+        "The alternative may be lower-tailed, upper-tailed or two-sided; a one-sided alternative produces a one-sided confidence interval. Specify the direction before examining the data."
       ]
     },
     "sourceRefs": [
@@ -51,7 +52,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "The public tTest contract confirms Welch is the default and varEqual=true selects pooled Student; verify alternative and confidence-interval conventions for all overloads.",
+      "statisticalReview": "The public tTest contract confirms the null estimand for this design, Welch default for two independent samples, alternative-specific one-/two-sided intervals and paired missing-pair omission; remaining review concerns overload and edge-case details.",
       "languageReview": "English pilot draft."
     },
     "schemaVersion": "0.1.0"
@@ -83,7 +84,8 @@
       "requirements": [
         "Both measurements must belong to the same matched unit.",
         "Pairs are independent of other pairs.",
-        "The paired differences should be reasonably compatible with the t model; normality concerns the differences, not each raw measurement separately."
+        "The paired differences should be reasonably compatible with the t model; normality concerns the differences, not each raw measurement separately.",
+        "The alternative may be lower-tailed, upper-tailed or two-sided; a one-sided alternative produces a one-sided confidence interval. Specify the direction before examining the data."
       ]
     },
     "sourceRefs": [
@@ -100,7 +102,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "The public tTest contract confirms that paired=true tests the mean of paired differences x − y and that missing pairs are omitted together. Full review of alternative and interval conventions remains pending.",
+      "statisticalReview": "The public tTest contract confirms the null estimand for this design, Welch default for two independent samples, alternative-specific one-/two-sided intervals and paired missing-pair omission; remaining review concerns overload and edge-case details.",
       "languageReview": "English pilot draft."
     },
     "schemaVersion": "0.1.0"
@@ -308,7 +310,8 @@
       "requirements": [
         "A quantitative outcome and a reference mean under the null hypothesis.",
         "Observations are independent and sampled from the target population.",
-        "For small samples, the outcome distribution should be reasonably compatible with the t model; the t procedure does not require the population standard deviation to be known."
+        "For small samples, the outcome distribution should be reasonably compatible with the t model; the t procedure does not require the population standard deviation to be known.",
+        "The alternative may be lower-tailed, upper-tailed or two-sided; a one-sided alternative produces a one-sided confidence interval. Specify the direction before examining the data."
       ]
     },
     "sourceRefs": [
@@ -325,7 +328,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "The public contract and test fixture confirm that the returned estimate is the sample mean and the confidence interval is for the population mean; mu is the reference value used in the test statistic. Verify remaining alternative and formula overload details before approval.",
+      "statisticalReview": "The public tTest contract confirms the null estimand for this design, Welch default for two independent samples, alternative-specific one-/two-sided intervals and paired missing-pair omission; remaining review concerns overload and edge-case details.",
       "languageReview": "English pilot draft."
     }
   },
@@ -1575,7 +1578,8 @@
         "Trials should be independent with a common success probability under the binomial model.",
         "The exact binomial test returns a Clopper–Pearson confidence interval; a chi-square approximation is available through the proportion-test interface.",
         "Define success explicitly; reversing success and failure changes the reported proportion and alternative direction. Both binomTest and the one-group propTest form default the null proportion to 0.5 when p is omitted.",
-        "When propTest is used for one group and no null proportion p is supplied, the null proportion defaults to 0.5; specify p explicitly when another reference value is intended."
+        "When propTest is used for one group and no null proportion p is supplied, the null proportion defaults to 0.5; specify p explicitly when another reference value is intended.",
+        "The exact binomial test's two-sided p-value uses probability ordering (summing outcomes no more likely than the observed outcome), not simply twice the smaller one-sided tail; one-sided alternatives return one-sided Clopper–Pearson intervals."
       ]
     },
     "sourceRefs": [
@@ -1630,7 +1634,8 @@
         "Groups consist of independent observational units; matched or repeated binary outcomes require a paired procedure.",
         "The chi-square approximation can be unreliable when expected counts are small; inspect warnings and consider an exact method.",
         "For multiple groups, the omnibus equality test and subsequent pairwise comparisons are separate inferential steps.",
-        "pairwisePropTest adjusts the pairwise p-values for multiplicity; its default adjustment is Holm."
+        "pairwisePropTest adjusts the pairwise p-values for multiplicity; its default adjustment is Holm.",
+        "For propTest, directional alternatives are available only for one or two groups when no null proportions p are supplied; tests with more groups are two-sided."
       ]
     },
     "sourceRefs": [
@@ -6935,7 +6940,8 @@
         "Each sample must contain at least three non-missing observations; NaN values are omitted before the sample-size check.",
         "For two samples, observations are independent within and between groups; this is not a paired-sample procedure.",
         "Specify the null mean or the hypothesized difference mean(x) − mean(y), the alternative direction, and the confidence level when non-default values are needed.",
-        "The normal reference distribution relies on known population standard deviations; assess whether the sampling model and sample sizes justify the normal approximation."
+        "The normal reference distribution relies on known population standard deviations; assess whether the sampling model and sample sizes justify the normal approximation.",
+        "A one-sided alternative produces a one-sided confidence interval with an open infinite endpoint."
       ]
     },
     "sourceRefs": [
