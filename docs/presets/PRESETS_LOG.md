@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 458 | 23 | 279 | coxmePredict | mixed/simulateGlmer |
+| 460 | 23 | 277 | simulateLmer | multivariate/asDist |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1183,3 +1183,13 @@
 - 新しいデータ: `coxme-clinic-survival` (80人、10施設×8人、処置・年齢・バイオマーカー・追跡時間・イベント。施設をランダム効果群にする Cox 混合モデル用)
 - 迷ったこと: 既存 survival-cohort は対象ごとに1行でランダム効果群がなく、longitudinal-mixed には生存時間とイベントがないため、新しい合成コホートを作成。coxme は treatment・age_years・biomarker_z を固定効果、clinic_id をランダム切片群とし、event の [0,1] を明示。coxmeAnova は「1つの fit」に対応する逐次逸脱度表、coxmePredict は risk スケールの予測を例にした。
 - 次: mixed/simulateGlmer
+
+
+## 回 112 — mixed (simulateGlmer..simulateLmer)
+
+- コミット: feat: presets mixed simulateGlmer..simulateLmer
+- 済 (形 2): simulateGlmer sig-01、simulateLmer sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: simulateGlmer は回103の Gamma・log link の glmer、simulateLmer は回107の lmer をそれぞれ依存モデルとして使用。両方とも同じ longitudinal-mixed データ上で20回の応答シミュレーションを行い、固定 seed 20261219、useU=true で当てはめ済みランダム効果に条件付ける。
+- 次: multivariate/asDist
