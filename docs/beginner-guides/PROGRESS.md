@@ -162,3 +162,10 @@
 - Compared the actual inventory table rows (not just ID mentions anywhere in the file) with all concept records.
 - Found three obsolete candidate rows: `method.comparison`, `smoothing.robust` and `causal.interaction`. Their coverage had already been consolidated into canonical records for method comparison, robust/resistant smoothing and interaction probing.
 - Removed the stale rows. The inventory table now has one row per current concept ID, with no missing or extra rows.
+
+## 2026-12-20 — Step 22: review ANOVA, repeated-measures and estimated-marginal-means prose
+
+- Cross-checked the ANOVA and repeated-measures explanations against guide chapter 1 and the public contracts for `aov`, `anova`, `Anova`, `onewayTest` and `aovEz`.
+- Confirmed the distinct Type I/II/III sums-of-squares behavior, Welch default for the one-way helper, one Error() term for `aov`, and `aovEz` defaults (Type III, Greenhouse–Geisser and generalized eta squared).
+- Removed redundant wording about equal reference-grid weights in the estimated-marginal-means explanation; the default and alternatives are now stated once.
+- No concept or API coverage changed; method-by-method review remains open.
