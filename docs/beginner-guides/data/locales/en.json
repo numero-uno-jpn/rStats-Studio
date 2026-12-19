@@ -961,6 +961,269 @@
         "Use Poisson regression with an offset for covariate-adjusted rates.",
         "Use negative-binomial regression when count overdispersion is present."
       ]
+    },
+    {
+      "id": "test.multiple-comparison",
+      "title": "Multiple comparisons",
+      "summary": "Plans and evaluates a family of related contrasts while controlling the chance of false findings across the family.",
+      "question": "Which comparisons are being made, and what error rate should be controlled across all of them?",
+      "whenToUse": [
+        "Use when several hypotheses or contrasts are examined as one scientific family.",
+        "Define the family and the intended error criterion before looking at the results."
+      ],
+      "assumptions": [
+        "The comparison family must correspond to the scientific question and analysis plan.",
+        "Different procedures control different error criteria and rely on different assumptions about the test statistics.",
+        "Post-hoc procedures can be model-based, rank-based, all-pairs or many-to-one; they are not interchangeable."
+      ],
+      "interpretation": [
+        "Family-wise error control limits the probability of at least one false rejection in the family under the procedure's assumptions.",
+        "False-discovery-rate control targets the expected proportion of false discoveries among rejected hypotheses.",
+        "Adjusted p-values or simultaneous confidence intervals should be interpreted in relation to the specified family."
+      ],
+      "cautions": [
+        "Do not select the family after seeing which comparisons are significant.",
+        "A multiplicity adjustment cannot correct biased data, a misspecified model or an invalid test.",
+        "A post-hoc pairwise procedure and a generic p-value adjustment can yield different results because they use different information."
+      ],
+      "alternatives": [
+        "Use a prespecified contrast when only a small number of scientific comparisons are of interest.",
+        "Use a model with planned contrasts when comparisons are tied to a regression or factorial design."
+      ]
+    },
+    {
+      "id": "test.posthoc.all-pairs",
+      "title": "All-pairs post-hoc comparisons",
+      "summary": "Compares every pair of groups after or alongside a multi-group analysis, using a procedure suited to the design and assumptions.",
+      "question": "Which pairs of groups differ, while accounting for the full family of pairwise comparisons?",
+      "whenToUse": [
+        "Use when the scientific question requires all pairwise group comparisons.",
+        "Choose Tukey/Tukey–Kramer for pooled-variance mean comparisons, Games–Howell for unequal-variance means, or a rank-based procedure after a rank analysis."
+      ],
+      "assumptions": [
+        "The method must match the parent design: independent groups and blocked/repeated designs require different procedures.",
+        "Tukey-type procedures use a pooled variance model; Games–Howell uses pair-specific Welch standard errors and degrees of freedom.",
+        "Rank-based procedures compare ranks and may target a different estimand from mean differences.",
+        "The family consists of all pairs among the selected groups."
+      ],
+      "interpretation": [
+        "Each reported contrast compares one pair of groups in the specified order.",
+        "Adjusted p-values or simultaneous intervals account for the set of pairwise comparisons under the selected procedure.",
+        "Report the estimated difference and interval when available, not only whether the p-value crosses a threshold."
+      ],
+      "cautions": [
+        "Do not apply a method designed for independent groups to repeated or matched observations.",
+        "Do not treat all rank post-hoc procedures as interchangeable; their null hypotheses and adjustments differ.",
+        "The omnibus test does not identify which pairs differ."
+      ],
+      "alternatives": [
+        "Use a many-to-one procedure when every treatment is compared only with a common control.",
+        "Use planned contrasts when only a small set of comparisons was specified in advance."
+      ]
+    },
+    {
+      "id": "test.posthoc.many-to-one",
+      "title": "Many-to-one comparisons with a control",
+      "summary": "Compares each treatment group with one designated control while accounting for the family of treatment-versus-control tests.",
+      "question": "Which treatments differ from the common control group?",
+      "whenToUse": [
+        "Use when one control group is the reference and comparisons with every other group are of interest.",
+        "Choose a parametric or rank-based procedure to match the outcome and design."
+      ],
+      "assumptions": [
+        "The control group must be identified explicitly; in some functions it is the first group level.",
+        "The procedure's variance and distribution assumptions must match the data.",
+        "Blocked or repeated designs need a many-to-one method that preserves the block structure."
+      ],
+      "interpretation": [
+        "Each contrast is treatment minus control or the corresponding ordered rank comparison.",
+        "The adjusted p-values or simultaneous intervals account for the shared control and the family of comparisons."
+      ],
+      "cautions": [
+        "Do not interpret a many-to-one procedure as an all-pairs comparison.",
+        "Changing the control level changes the contrasts and their direction.",
+        "A shared control creates dependence among contrasts; ordinary unadjusted pairwise tests do not account for that family."
+      ],
+      "alternatives": [
+        "Use an all-pairs procedure when every pair of groups matters.",
+        "Use a planned contrast when only one or a few treatment-control comparisons were prespecified."
+      ]
+    },
+    {
+      "id": "test.multiple-comparison-adjustment",
+      "title": "Adjusting p-values for multiple comparisons",
+      "summary": "Transforms a vector of p-values to account for the number and structure of hypotheses in a defined comparison family.",
+      "question": "How should the reported p-values be adjusted to control a chosen family-wise error rate or false discovery rate?",
+      "whenToUse": [
+        "Use after obtaining valid p-values for a clearly defined family of hypotheses.",
+        "Choose a family-wise method such as Holm when controlling any false rejection is important, or an FDR method such as Benjamini–Hochberg when controlling the expected false-discovery proportion is appropriate."
+      ],
+      "assumptions": [
+        "The p-values must be valid under their respective null hypotheses.",
+        "The comparison family and its size must be specified correctly.",
+        "Dependence assumptions differ among adjustment procedures; Benjamini–Yekutieli is more conservative and accommodates broader dependence than Benjamini–Hochberg."
+      ],
+      "interpretation": [
+        "Adjusted p-values can be compared with the chosen significance level while accounting for the family.",
+        "Holm, Hochberg and Hommel control family-wise error under their conditions; BH and BY control false discovery rate under their conditions.",
+        "The adjustment does not change the underlying effect estimate."
+      ],
+      "cautions": [
+        "Do not adjust a set of p-values that does not correspond to the intended scientific family.",
+        "Do not confuse family-wise error with false discovery rate.",
+        "Adjustment cannot repair invalid model assumptions or data-dependent selection that was not accounted for."
+      ],
+      "alternatives": [
+        "Use a simultaneous post-hoc procedure when it provides intervals or exploits the joint distribution of the contrasts.",
+        "Use a prespecified contrast family to avoid unnecessary exploratory comparisons."
+      ]
+    },
+    {
+      "id": "test.equivalence",
+      "title": "Equivalence and minimal-effect testing",
+      "summary": "Tests whether an effect lies inside prespecified bounds, or whether it is large enough to lie outside them.",
+      "question": "Is the effect sufficiently close to the reference to be considered equivalent, or does it exceed a prespecified minimal-effect threshold?",
+      "whenToUse": [
+        "Use equivalence testing when a practically negligible range can be defined before analysis.",
+        "Use a minimal-effect test when the scientific claim is that the effect lies outside a prespecified negligible range."
+      ],
+      "assumptions": [
+        "The estimand and equivalence bounds must be prespecified and scientifically justified.",
+        "Equivalence requires rejecting both one-sided null hypotheses that the effect is at or beyond either bound.",
+        "A conventional non-significant superiority test does not establish equivalence.",
+        "The procedure must match the outcome type and sampling design."
+      ],
+      "interpretation": [
+        "For equivalence, the relevant confidence interval must lie entirely inside the prespecified bounds.",
+        "For two one-sided tests at alpha = 0.05, the dual interval is 90%.",
+        "Minimal-effect testing reverses the hypotheses and asks whether the effect is outside the bounds; it is not the same as equivalence."
+      ],
+      "cautions": [
+        "Do not choose the margin after examining the observed effect.",
+        "Do not interpret failure to reject a difference as evidence of equivalence.",
+        "Mean, rank-based and proportion equivalence tests target different estimands."
+      ],
+      "alternatives": [
+        "Use a superiority test when the question is whether an effect differs from zero or another reference.",
+        "Use non-inferiority when only one direction of unacceptable difference matters and the margin is prespecified."
+      ]
+    },
+    {
+      "id": "test.equivalence.mean",
+      "title": "TOST for mean equivalence",
+      "summary": "Uses two one-sided tests to assess whether a population mean or mean difference lies within prespecified equivalence bounds.",
+      "question": "Is the mean effect entirely inside the interval of values considered practically negligible?",
+      "whenToUse": [
+        "Use for a one-sample mean, two independent means or paired mean difference when the outcome is quantitative.",
+        "Specify lower and upper bounds on the raw or stated standardized scale before analysis."
+      ],
+      "assumptions": [
+        "Choose one-sample, independent-sample or paired form to match the design.",
+        "Welch's test is the default for two independent means; pooled Student inference assumes equal variances.",
+        "The mean model and sampling assumptions of the underlying t procedure must be reasonable.",
+        "At alpha 0.05, the dual confidence interval has 90% coverage."
+      ],
+      "interpretation": [
+        "Equivalence is supported only if both one-sided tests reject the null hypotheses at or beyond the two bounds.",
+        "The reported p-value is the larger of the two one-sided p-values for equivalence.",
+        "The interval must lie entirely within the equivalence bounds."
+      ],
+      "cautions": [
+        "A 95% confidence interval is not the dual interval for two one-sided tests at alpha 0.05.",
+        "A non-significant ordinary t-test does not show equivalence.",
+        "A minimal-effect test reverses the hypotheses and should not be reported as an equivalence test."
+      ],
+      "alternatives": [
+        "Use rank-based TOST when a rank/location estimand is appropriate.",
+        "Use a proportion-equivalence procedure for binary outcomes."
+      ]
+    },
+    {
+      "id": "test.equivalence.rank",
+      "title": "Rank-based equivalence test",
+      "summary": "Uses two one-sided Wilcoxon procedures to assess whether a location shift or symmetry centre lies within prespecified bounds.",
+      "question": "Is the rank-based location effect entirely inside the prespecified equivalence range?",
+      "whenToUse": [
+        "Use when a rank-based location estimand is appropriate for one sample, two independent samples or paired measurements.",
+        "Specify the lower and upper shift bounds before analysis."
+      ],
+      "assumptions": [
+        "Choose the one-sample, independent or paired form to match the data structure.",
+        "The underlying Wilcoxon procedures rely on their rank and location/symmetry assumptions.",
+        "The implementation uses normal approximations with continuity correction for the two one-sided tests."
+      ],
+      "interpretation": [
+        "Equivalence is supported only when both one-sided tests reject their boundary null hypotheses.",
+        "The Hodges–Lehmann estimate and interval describe the rank-based location effect.",
+        "The effect-size option can express the result as rank-biserial correlation, concordance probability or odds."
+      ],
+      "cautions": [
+        "The estimand is not generally a difference in means.",
+        "The interval is a 1 - 2 alpha interval; with alpha 0.05 it is 90%.",
+        "The result can be sensitive to how the location shift and ties are handled."
+      ],
+      "alternatives": [
+        "Use t-based TOST when equivalence in means is the scientific target and its assumptions are appropriate.",
+        "Use proportion TOST for two independent binary outcomes."
+      ]
+    },
+    {
+      "id": "test.equivalence.proportion",
+      "title": "Equivalence test for two proportions",
+      "summary": "Tests whether the difference between two independent population proportions lies within a prespecified absolute margin.",
+      "question": "Is the difference in success probabilities small enough to fall entirely inside the equivalence margin?",
+      "whenToUse": [
+        "Use for two independent groups with binary success/failure outcomes.",
+        "Specify the acceptable absolute difference in proportions before examining the data."
+      ],
+      "assumptions": [
+        "The two groups are independent and each has a binomial success count and denominator.",
+        "The margin is defined on the absolute risk-difference scale.",
+        "The selected score method (Miettinen–Nurminen, Farrington–Manning or Wald) affects the variance estimate."
+      ],
+      "interpretation": [
+        "The two one-sided tests evaluate the lower and upper equivalence boundaries.",
+        "Equivalence is supported only when both tests reject; the dual confidence interval must lie inside the margin.",
+        "The default method is Miettinen–Nurminen."
+      ],
+      "cautions": [
+        "Do not confuse equivalence of proportions with failure to reject a difference test.",
+        "The margin must be justified clinically or scientifically and not selected from the observed data.",
+        "The Wald method can be degenerate when both observed proportions are zero or both are one."
+      ],
+      "alternatives": [
+        "Use an ordinary independent-proportion test for a superiority question.",
+        "Use McNemar's test when binary outcomes are paired."
+      ]
+    },
+    {
+      "id": "test.sphericity",
+      "title": "Mauchly's test of sphericity",
+      "summary": "Assesses the sphericity assumption used by the univariate repeated-measures ANOVA for a within-subject factor.",
+      "question": "Are the variances of all pairwise differences among repeated conditions equal?",
+      "whenToUse": [
+        "Use for a repeated-measures ANOVA with a within-subject factor that has three or more levels.",
+        "Use the result to decide whether an uncorrected univariate repeated-measures test may need a degrees-of-freedom correction."
+      ],
+      "assumptions": [
+        "The same subjects are measured under each within-subject condition.",
+        "The repeated-measures model and its covariance structure must be appropriate.",
+        "With only two levels, sphericity is automatically satisfied and the test is unnecessary."
+      ],
+      "interpretation": [
+        "A small p-value is evidence against sphericity.",
+        "If sphericity is doubtful, Greenhouse–Geisser or Huynh–Feldt corrections adjust the degrees of freedom of the repeated-measures test.",
+        "The test evaluates a covariance assumption; it does not test whether the condition means are equal."
+      ],
+      "cautions": [
+        "Do not confuse sphericity with normality or equality of marginal variances.",
+        "A non-significant result does not prove sphericity, especially in small samples.",
+        "The correction is applied to the repeated-measures ANOVA inference, not to the observed means."
+      ],
+      "alternatives": [
+        "Use a mixed model that explicitly models within-subject covariance when its assumptions and structure are appropriate.",
+        "For two repeated conditions, use a paired analysis; sphericity is not an issue."
+      ]
     }
   ]
 }
