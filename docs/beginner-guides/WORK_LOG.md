@@ -154,3 +154,14 @@
 - Distinguished agreement (Bland–Altman), reliability (ICC/alpha/omega), categorical agreement (kappa/Kendall W), method-comparison regression and diagnostic discrimination (ROC/AUC); these are related but not interchangeable.
 - Ran the in-session cross-file check: 102 unique concept/English pairs; all concept exports map to the audit; all related IDs and source spec references resolve; no errors.
 - Next: causal methods (matching, weighting, mediation, interactions), then multivariate analysis and process-control methods.
+
+## 2026-12-20 — Step 18: causal inference and interaction probing
+
+- Reviewed public contracts for nearest-neighbour matching, balancing/propensity weights, causal mediation, Monte Carlo product-of-coefficients, moderated mediation, Sobel, simple slopes and Johnson–Neyman.
+- Authored metadata and English explanations for matching, weighting, mediation and interaction probing; the dataset now contains 106 unique concept/English pairs.
+- Reclassified simple-slopes and Johnson–Neyman as regression interaction interpretation rather than causal inference. They probe conditional associations and do not establish causal effects.
+- Recorded exact restrictions: matching uses a supplied scalar score and matches without replacement with random tie-breaking; weightit supports only glm/CBPS/IPT/EBAL and specific estimands; mediate requires same-row lm/glm models without weights/offsets and numeric treatment/mediator; causal mediation assumptions are strong and not testable from observed data alone.
+- Distinguished rStats.js-specific mediation helpers (Monte Carlo product, moderated mediation and Sobel) from the full quasi-Bayesian/bootstrap `mediate` procedure.
+- Ran the in-session cross-file check: 106 unique concept/English pairs; all exports and related IDs resolve; 127 mapped method concepts; no errors.
+- Remaining unwritten mapped concepts: 22 (control charts, multivariate methods, power, smoothing, z tests and time series).
+- Next: author multivariate methods and control charts, then power, smoothing and time-series methods.
