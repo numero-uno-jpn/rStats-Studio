@@ -9276,6 +9276,179 @@
         "confidence": "moderate",
         "notes": "Primary Quade paper, NIST description, R documentation, and exact v1.43.0 implementation checked. The additive block-effects assumption is explicit; statistical reference/simulation validation remains pending."
       }
+    },
+    {
+      "id": "cochran-q-complete-block-binary-omnibus",
+      "name": {
+        "en": "Cochran's Q test for related binary proportions",
+        "ja": "対応のある2値割合のCochran Q検定"
+      },
+      "family": "categorical-blocked-omnibus-comparison",
+      "intent": [
+        "omnibus-within-block-binary-proportion-comparison",
+        "compare-three-or-more-related-binary-conditions",
+        "compare-matched-binary-proportions"
+      ],
+      "estimand": {
+        "en": "Omnibus test of equality of marginal success proportions across three or more related conditions in an unreplicated complete-block design; each independent block contributes one binary response per condition.",
+        "ja": "反復のない完全ブロック計画において、各独立ブロックが各条件で1つずつ2値反応を示すとき、3条件以上の周辺成功割合が等しいかを包括的に検定する。"
+      },
+      "outcomes": [
+        "binary"
+      ],
+      "predictors": [
+        "within-block-treatment"
+      ],
+      "design": {
+        "compatible": [
+          "unreplicated-complete-block-design",
+          "confirmed-paired-k-binary-condition-design",
+          "matched-binary-samples"
+        ],
+        "incompatible": [
+          "independent-groups",
+          "incomplete-block-design",
+          "multiple-observations-per-block-treatment",
+          "non-binary-outcomes",
+          "unconfirmed-row-pairing"
+        ],
+        "dependence": [
+          "Binary responses are compared across conditions within blocks; blocks are independent. Exactly one 0/1 response is required for each block-condition combination."
+        ],
+        "unitOfAnalysis": "One complete block with one binary response per condition."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The outcome is binary with the same success/failure meaning across all conditions; values must be coded 0/1 and the positive level is confirmed.",
+          "The design is an unreplicated complete-block design with exactly one binary observation for every block-condition combination.",
+          "The block/unit ID and condition roles are confirmed; blocks are independent.",
+          "The target is an omnibus comparison of related proportions across at least three conditions. For exactly two conditions, use the paired-binary comparison family instead."
+        ],
+        "minimumData": [
+          "The rStats.js matrix API requires at least two complete blocks and at least two condition columns; the navigator requires at least three conditions to distinguish Cochran's Q from the two-condition McNemar family.",
+          "Matrix rows containing missing values are dropped; the function accepts only 0, 1, or NaN and rejects other/non-finite values.",
+          "The public API accepts a blocks-by-conditions matrix only; it has no formula overload. The navigator must construct rows using confirmed block IDs and condition levels, never row order."
+        ],
+        "requiredContext": [
+          "What value represents success, and does it have the same meaning under every condition?",
+          "Does each independent participant/block have exactly one binary response under every condition?",
+          "Are the blocks independent?",
+          "Is the prespecified target an omnibus comparison of the related proportions across conditions?"
+        ],
+        "profileSignals": [
+          "Show the number of complete blocks, number of conditions, marginal success proportion per condition, missing block-condition cells, and duplicate cells.",
+          "Show the number of informative blocks whose binary responses are not all identical across conditions; blocks with all 0s or all 1s do not contribute within-block discordance.",
+          "Do not infer pairing or block membership from row order or equal column lengths."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "binary-consistent-coding",
+          "kind": "measurement",
+          "description": "Each response is binary and 1 denotes the same substantively defined success under every condition.",
+          "checkLimit": "A numeric 0/1 representation does not establish semantic equivalence; the positive level and condition meanings must be confirmed."
+        },
+        {
+          "id": "unreplicated-complete-block",
+          "kind": "design",
+          "description": "Every block contributes exactly one binary response under every condition.",
+          "checkLimit": "The matrix API drops rows with missing values; incomplete blocks and duplicate block-condition observations are not modeled."
+        },
+        {
+          "id": "independent-blocks",
+          "kind": "sampling",
+          "description": "The blocks are independent sampling units.",
+          "checkLimit": "Nested or crossed cluster dependence beyond the block structure requires a model that represents that dependence."
+        },
+        {
+          "id": "asymptotic-reference",
+          "kind": "model",
+          "description": "The reported p-value uses an asymptotic chi-square reference distribution with k−1 degrees of freedom.",
+          "checkLimit": "The API does not expose an exact small-sample Cochran Q procedure; sparse informative blocks require caution and may warrant exact/model-based methods outside this API."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Complete block count, number of conditions, missing/duplicate block-condition cells, condition-specific success proportions, and informative-block count.",
+          "use": "Verify data construction and show how much within-block discordance informs the test.",
+          "notFor": "Do not treat a large total row count as proof of adequate asymptotic calibration when few blocks are informative."
+        },
+        {
+          "signal": "The binary coding and positive/success level for every condition.",
+          "use": "Confirm that proportions are comparable across conditions.",
+          "notFor": "Do not compare differently defined outcomes as if they were the same binary response."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Cochran Q statistic with k−1 degrees of freedom."
+        ],
+        "uncertainty": [
+          "Asymptotic chi-square p-value; no exact p-value is provided by this API."
+        ],
+        "meaning": "An omnibus rejection indicates that the marginal success proportions are not all equal across the related conditions; it does not identify which condition pairs differ or the direction of each difference."
+      },
+      "alternatives": [
+        {
+          "methodId": "mcnemar-paired-binary",
+          "when": "Exactly two related binary conditions are the target.",
+          "estimandDifference": "McNemar targets marginal homogeneity between two paired proportions using the discordant pairs."
+        },
+        {
+          "methodId": "generalized-estimating-equations",
+          "when": "The target is a population-average adjusted effect, covariates are needed, or a more flexible repeated/clustered binary mean model is required and its assumptions are defensible.",
+          "estimandDifference": "GEE models marginal mean structure and working dependence rather than performing an unadjusted omnibus test of matched proportions."
+        },
+        {
+          "methodId": "generalized-linear-mixed-model",
+          "when": "A subject/cluster-specific conditional effect and random-effects structure are the scientific target.",
+          "estimandDifference": "A GLMM specifies conditional effects given random effects rather than testing equality of unadjusted marginal proportions."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use for independent groups; use an independent-samples categorical method appropriate to the sampling scheme.",
+        "Do not use for incomplete blocks or multiple observations per block-condition cell without a model that represents the actual design.",
+        "Do not infer pairing or block membership from row order or equal column lengths.",
+        "Do not use for non-binary outcomes or binary variables with different success meanings across conditions.",
+        "Do not describe the omnibus result as identifying which pairs differ; any follow-up family must be prespecified and multiplicity controlled.",
+        "Do not treat the API's asymptotic chi-square p-value as an exact small-sample result.",
+        "Do not use ordinary independent-proportion tests on repeated binary observations."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "cochranQTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "cochranQTest(y) for a blocks-by-conditions binary matrix. Each value must be 0 or 1 (NaN is treated as missing); rows with any missing value are dropped. The implementation delegates to friedmanTest on the binary matrix, so it requires at least two complete rows and two condition columns and returns an asymptotic chi-square statistic/p-value with k−1 degrees of freedom. There is no formula overload; the navigator must build the matrix from confirmed block IDs.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/rankTests.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Cochran, W. G. (1950). The Comparison of Percentages in Matched Samples. Biometrika, 37(3–4), 256–266.",
+          "url": "https://doi.org/10.1093/biomet/37.3-4.256",
+          "supports": "The original matched-samples comparison of percentages and Cochran's Q procedure."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 cochranQTest implementation and tests entry export.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/rankTests.ts",
+          "supports": "Binary input validation, matrix-only interface, missing-row handling through friedmanTest, and asymptotic chi-square result."
+        },
+        {
+          "kind": "reference-guide",
+          "citation": "NCSS Cochran's Q Test technical reference.",
+          "url": "https://www.ncss.com/wp-content/themes/ncss/pdf/Procedures/NCSS/Cochrans_Q_Test.pdf",
+          "supports": "Matched binary samples, marginal-proportion null hypothesis, independence of blocks, and the role of informative discordant blocks."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "The original Cochran (1950) paper and exact rStats.js v1.43.0 export/implementation were checked. The API is matrix-only and uses an asymptotic chi-square reference; no exact small-sample procedure is exposed. Statistical simulation and browser integration remain pending."
+      }
     }
   ]
 }
