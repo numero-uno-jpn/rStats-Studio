@@ -78,3 +78,12 @@
 - Authored structured metadata and English explanations for 9 concepts in this batch; the English dataset now has 26 concepts.
 - Ran the in-session cross-file check: all 26 concept IDs have English entries; all exports and related IDs resolve; all method exports map to an inventory concept; no errors.
 - Next: cover normality/goodness-of-fit tests, proportions and rates, equivalence/non-inferiority, multiplicity and effect-size/odds-risk measures. Verify each distinct null hypothesis and design before writing prose.
+
+## 2026-12-20 — Step 10: distributional, proportion and rate tests
+
+- Reviewed public contracts for Shapiro–Wilk, Kolmogorov–Smirnov, exact binomial, general proportion, McNemar, Poisson-rate and TOST procedures, plus the p-value adjustment utility.
+- Refined the inventory to distinguish normality tests from general one-/two-sample distribution-equality tests; independent proportions from paired/repeated categorical outcomes; and general proportion comparisons from ordered trend tests.
+- Reclassified the generic `pAdjust` operation as support for multiple-comparison procedures rather than a standalone analysis method.
+- Authored metadata and English explanations for 7 additional concepts: normality, distribution equality, one-sample proportion, independent proportions, paired proportions, proportion trend and Poisson rates. The dataset now contains 33 concepts.
+- Ran the in-session cross-file check: 33 concepts match 33 English entries; exports and related IDs resolve; all method exports map to inventory concepts; no errors.
+- Next: resolve equivalence testing and multiplicity procedures, then standardized effect sizes and risk/odds measures. Keep the estimand, margin and comparison family explicit.
