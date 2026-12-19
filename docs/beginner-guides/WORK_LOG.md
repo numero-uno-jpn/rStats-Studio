@@ -52,3 +52,11 @@
 - Ran an in-session structural/cross-file validation pass: all four JSON data/schema files parsed; 9 concept records matched 9 English entries; all related IDs resolved in the inventory; all exports existed in the 923-entry rStats.js catalogue; all 423 method exports had valid concept IDs; and the 923 audit dispositions summed correctly. No validation errors were found.
 - This was not yet a full Draft 2020-12 JSON Schema engine run, nor a repeatable repository test. The README records that distinction and the checks still required.
 - Next: add a repeatable validator, inspect the 88 concept groupings for over-broad/under-specified entries, and review pilot statistical content against individual API contracts and primary statistical sources before expanding English authoring.
+
+## 2026-12-20 — Step 7: add repeatable local data validation
+
+- Added `docs/beginner-guides/validate.mjs`, a dependency-free Node.js checker for the 0.1.0 concept and locale records, required fields, controlled vocabularies, unique IDs, export existence against the preserved API audit, inventory cross-references, English/concept parity and the 923-entry audit totals.
+- The checker explicitly states that it mirrors the project's schema constraints and is not a general Draft 2020-12 JSON Schema engine.
+- Added the invocation to the data-format README.
+- Limitation: the repository is currently a static app repository without a package/test setup at its root, and this session cannot execute code in the user's GitHub checkout. The script has been authored but not run in that repository. The in-session structural/cross-file validation from Step 6 remains the executed validation evidence.
+- Next: inspect the 88 concept groupings and pilot records for statistical granularity, add missing one-sample/goodness-of-fit distinctions to the metadata, and then proceed to English authoring in coherent topic batches.
