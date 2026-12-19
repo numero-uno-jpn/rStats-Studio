@@ -10215,9 +10215,9 @@
     "method": 383,
     "context_only": 146,
     "support": 394,
-    "uniqueMethodConceptIds": 142,
+    "uniqueMethodConceptIds": 143,
     "methodWithoutConceptId": 0,
     "reviewedAt": "2026-12-20",
-    "note": "All exports have preliminary dispositions; concept granularity and statistical content remain under review."
+    "note": "All exports have preliminary dispositions; semantic groupings are refined against API contracts and guide evidence."
   }
 }
