@@ -3309,3 +3309,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 実装: `useAnalysisNotebook.js` で、データの変更・計算中の変更・固定を外したときにキューへ入れていた呼び出しを外した (状態の判定はそのまま)。`useProjectFiles.js` で作業を開いたときの再計算をやめた。Undo でデータが戻れば、今までどおり計算なしで最新に戻る
 - 文言 (8 言語): 警告と 3 つのボタン。「固定を外す」の名前を一覧と帯でそろえた (英語ほかは「ライブ更新を再開」の意味だった)。使わなくなった `staleLive`・`latest`・`latestRecalculated`・`compareRequiresFixed` を消した。`help/interface.js` の固定・再実行・複製の説明 (表示されなくなった) は残している
 - テスト: E2E の再実行による再現性の検査 11 か所は、テスト専用のフック `window.__rStatsStudioTest.rerun()` (自動化したブラウザだけ) に替えた。`notebook-states.spec.js` を書き換え、3 つのボタンの各 1 件を足した (10/10)。`dashboard.spec.js`・`work-session.spec.js`・`presets.spec.js` 138/138。単体 433/433。全件の E2E は CI に任せる
+
+## 2026-12-19 — 相関行列は rStats.js の対応を待つ
+
+- ユーザーの検討: 相関行列の機能を足す。形は生成フォームで `cor`・`cov` を出す (ユーザーの決定)
+- わかったこと: Studio の生成フォームには、複数の列を「観測 × 列」の行列にして渡す仕組み (`'matrix'`、70 関数で使用) がもうあり、`cor` sig-02 にそのまま使える。対象外なのはバインディングを作っていないため。結果は `format()` で表になるが、見出しが `[,1]` のような番号で、列の名前を渡す方法がない
+- ユーザーの決定: rStats.js が列の名前を見出しに付けられるようになるまで出さない。依頼は `docs/rstats-ui/FEEDBACK_FORMAT_1.46.0.ja.md` §7 に下書きした (未送付。あとでユーザーが渡す)
