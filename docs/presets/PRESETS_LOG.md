@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 520 | 23 | 217 | ma | timeseries/meanf |
+| 521 | 23 | 216 | meanf | timeseries/mstl |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1668,3 +1668,13 @@
 - 新しいデータ: なし
 - 迷ったこと: air-quality-timeseries の T は1時間間隔の連続温度系列。order=24 の中心化移動平均により24時間周期の変動を平滑化する例にした。
 - 次: timeseries/meanf
+
+
+## 回 159 — timeseries (meanf..meanf)
+
+- コミット: feat: presets timeseries meanf
+- 済 (形 1): meanf sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 組み込み arima の48か月系列に対し、平均を将来値とする基準予測を12期先まで計算し、80/95%予測区間を示す。
+- 次: timeseries/mstl
