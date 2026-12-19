@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://emuyn.net/rstats-studio/statistical-method-navigator/method-knowledge.schema.json",
+  "title": "Statistical method knowledge entry",
+  "type": "object",
+  "required": [
+    "id", "name", "family", "intent", "estimand", "outcomes", "predictors",
+    "design", "eligibility", "assumptions", "diagnostics", "interpretation",
+    "alternatives", "antiMisuse", "implementation", "evidence", "review"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "name": {
+      "type": "object",
+      "required": ["en", "ja"],
+      "properties": { "en": { "type": "string" }, "ja": { "type": "string" } },
+      "additionalProperties": { "type": "string" }
+    },
+    "family": { "type": "string" },
+    "intent": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "estimand": {
+      "type": "object",
+      "required": ["en", "ja"],
+      "properties": { "en": { "type": "string" }, "ja": { "type": "string" } },
+      "additionalProperties": { "type": "string" }
+    },
+    "outcomes": { "type": "array", "items": { "type": "string" } },
+    "predictors": { "type": "array", "items": { "type": "string" } },
+    "design": {
+      "type": "object",
+      "required": ["compatible", "incompatible", "dependence"],
+      "properties": {
+        "compatible": { "type": "array", "items": { "type": "string" } },
+        "incompatible": { "type": "array", "items": { "type": "string" } },
+        "dependence": { "type": "array", "items": { "type": "string" } },
+        "unitOfAnalysis": { "type": "string" }
+      }
+    },
+    "eligibility": {
+      "type": "object",
+      "required": ["hardConstraints", "minimumData", "requiredContext"],
+      "properties": {
+        "hardConstraints": { "type": "array", "items": { "type": "string" } },
+        "minimumData": { "type": "array", "items": { "type": "string" } },
+        "requiredContext": { "type": "array", "items": { "type": "string" } },
+        "profileSignals": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "description", "checkLimit"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "enum": ["design", "measurement", "model", "sampling", "data-quality"] },
+          "description": { "type": "string" },
+          "checkLimit": { "type": "string" }
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["signal", "use", "notFor"],
+        "properties": {
+          "signal": { "type": "string" },
+          "use": { "type": "string" },
+          "notFor": { "type": "string" }
+        }
+      }
+    },
+    "interpretation": {
+      "type": "object",
+      "required": ["effectMeasure", "uncertainty", "meaning"],
+      "properties": {
+        "effectMeasure": { "type": "array", "items": { "type": "string" } },
+        "uncertainty": { "type": "array", "items": { "type": "string" } },
+        "meaning": { "type": "string" }
+      }
+    },
+    "alternatives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["methodId", "when", "estimandDifference"],
+        "properties": {
+          "methodId": { "type": "string" },
+          "when": { "type": "string" },
+          "estimandDifference": { "type": "string" }
+        }
+      }
+    },
+    "antiMisuse": { "type": "array", "items": { "type": "string" } },
+    "implementation": {
+      "type": "object",
+      "required": ["package", "entry", "export", "verifiedVersion", "status", "api"],
+      "properties": {
+        "package": { "type": "string" },
+        "entry": { "type": "string" },
+        "export": { "type": "string" },
+        "verifiedVersion": { "type": "string" },
+        "status": { "enum": ["available", "needs-integration", "not-available", "not-verified"] },
+        "api": { "type": "string" },
+        "verifiedSource": { "type": "string" }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["kind", "citation", "supports"],
+        "properties": {
+          "kind": { "enum": ["method-guide", "primary-method-paper", "software-api", "consensus-guidance", "review"] },
+          "citation": { "type": "string" },
+          "url": { "type": "string", "format": "uri" },
+          "supports": { "type": "string" },
+          "limitations": { "type": "string" }
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "required": ["status", "reviewedOn", "confidence"],
+      "properties": {
+        "status": { "enum": ["draft", "source-checked", "method-reviewed", "validated"] },
+        "reviewedOn": { "type": "string", "format": "date" },
+        "confidence": { "enum": ["high", "moderate", "low"] },
+        "notes": { "type": "string" }
+      }
+    }
+  },
+  "additionalProperties": false
+}
