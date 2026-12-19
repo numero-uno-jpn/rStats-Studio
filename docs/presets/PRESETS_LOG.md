@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 430 | 18 | 312 | SSfpl | regression/SSgompertz |
+| 431 | 18 | 311 | SSgompertz | regression/SSlogis |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -963,3 +963,13 @@
 - 新しいデータ: なし
 - 迷ったこと: self-start-logistic の dose を input とし、A=0、B=100、xmid=5、scal=1.5 で既存データのロジスティック曲線と同じ形を評価。
 - 次: regression/SSgompertz
+
+
+## 回 90 — regression (SSgompertz..SSgompertz)
+
+- コミット: feat: preset regression SSgompertz
+- 済 (形 1): SSgompertz sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: self-start-logistic の dose を input とし、Asym=100、b2=5、b3=0.5 で増加型 Gompertz 曲線を評価。
+- 次: regression/SSlogis
