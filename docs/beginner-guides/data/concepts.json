@@ -1301,16 +1301,6 @@
         "purpose": "F ratio and normality assumption."
       },
       {
-        "path": "spec/rstats-cs/functions/hypothesis-tests/ansari-test.json",
-        "section": "semantics",
-        "purpose": "Ansari-Bradley scale-ratio estimand."
-      },
-      {
-        "path": "spec/rstats-cs/functions/hypothesis-tests/mood-test.json",
-        "section": "semantics",
-        "purpose": "Mood two-sample scale test."
-      },
-      {
         "path": "spec/rstats-cs/functions/hypothesis-tests/bartlett-test.json",
         "section": "semantics",
         "purpose": "Bartlett equality-of-variance null, normal-sample assumption and minimum group size."
