@@ -335,6 +335,11 @@ export function synchronizeContext(studyContext, profile) {
     }
   }
   const unitId = findColumn(profile, context.design?.unitIdColumnId);
+  if (["paired", "repeated-within-unit"].includes(context.design?.dependence) &&
+      (!unitId || !outcome || outcome.nValid !== profile.rowCount || unitId.nValid !== profile.rowCount ||
+       (group && group.nValid !== profile.rowCount))) {
+    delete context.design.sampleSize;
+  }
   if (unitId) {
     context.design.unitIdColumnIds = [unitId.id];
     context.roleBindings ||= {};
