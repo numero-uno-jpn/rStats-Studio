@@ -430,3 +430,21 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
   - coverage register: `7039d06230a786605b31caf6ca587aae9e89dfe9`
 - Validation: all 67 method records pass method-knowledge.schema.json; all 21 rules pass decision-rules.schema.json; all four Cochran Q / two-condition study-context fixtures pass study-context.schema.json; no duplicate IDs or broken method/rule/scenario/alternative references. The Cochran Q include/ask predicates match the positive, unknown, incomplete, and two-condition fixtures.
 - Statistical simulation/reference calculations and browser integration remain pending.
+
+
+### Step 32 — One-sample inference and explicit reference-value handling (2026-12-20)
+- Audited the exact rStats.js v1.43.0 implementations and public exports for `tTest`, `wilcoxTest`, `zTest`, `binomTest`, and `propTest`; reviewed the matching R reference documentation and primary sources (Student 1908; Wilcoxon 1945; Hodges–Lehmann 1963; Clopper–Pearson 1934; Wilson 1927; Newcombe 1998).
+- Added five knowledge records: one-sample t, one-sample Wilcoxon signed-rank, one-sample z with externally known population SD, exact binomial, and one-sample continuity-corrected chi-square proportion test.
+- Updated study-context schema to represent one-sample-vs-reference structure, sample size, numeric reference value, known population SD, and expected successes/failures under a null proportion.
+- Added six rules: ask for a missing reference value; prefer t when the mean is the target and population SD is not known; prefer z only when population SD is externally known and n≥3; prefer signed-rank only for a specified pseudomedian/location-shift target; prefer exact binomial for one-sample binary data; include asymptotic propTest only when both expected counts under p0 are at least five.
+- Added six scenarios for t, z, signed-rank, sparse/adequate binomial counts, and a missing reference value. The default API values mu=0 and p=0.5 are never silently treated as the scientific null.
+- Updated the coverage register. Current totals: 72 methods, 27 rules, and 104 scenarios. All five new method entries remain `needs-integration`.
+- Validation against current branch after the concurrent Cochran Q addition: all 72 method records pass method-knowledge.schema.json; all 27 rules pass decision-rules.schema.json; all 20 schema-shaped study-context fixtures pass study-context.schema.json; all rule/method/scenario/alternative references resolve; no duplicate IDs; every method has an HTTPS evidence URL; all 72 implementation statuses remain `needs-integration`.
+- New one-sample scenario predicates match their expected methods/questions, including exact-only handling for sparse expected counts and optional propTest inclusion when expected counts are adequate.
+- Commits:
+  - schema: 97bfe2bebd1a4cf0eac4a8c6e8d06632f91a370a
+  - method records: 9c19429df4ca0037a665dfc024970f4cc97da38b
+  - scenarios: 221a078bf2924a65a87bb2be83e55a0dc6aac828
+  - rules: d2a706c9fa551486ea788201e10c3c6d156f7e2e
+  - coverage register: b19fa7f5e1ca098f31dee4e27494df1789fd8a78
+- No statistical simulation/reference calculations or browser execution have been performed for the one-sample batch.
