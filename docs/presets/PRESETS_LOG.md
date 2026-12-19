@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 528 | 23 | 209 | pacf | timeseries/poTest |
+| 530 | 23 | 207 | ppTest | timeseries/predictAr |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1728,3 +1728,13 @@
 - 新しいデータ: なし (組み込み tslm、回139の monthly-white-noise-residuals を再利用)
 - 迷ったこと: OCSB は60か月の季節系列に frequency=12、最大ラグ3、AICc選択を指定。PACF は48個の固定白色雑音残差で12ラグまでを求める。
 - 次: timeseries/poTest
+
+
+## 回 165 — timeseries (poTest..ppTest)
+
+- コミット: feat: presets timeseries poTest..ppTest
+- 済 (形 2): poTest sig-01、ppTest sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: Phillips–Ouliaris は arima-xreg の Value と Price を2列行列として使用。両者は共通の線形トレンドを持ち、残差側に季節・短期成分が残る構成なので共和分検定の例に適する。Phillips–Perron は組み込み arima の Value に対し Z(alpha)、stationary alternative を指定。
+- 次: timeseries/predictAr
