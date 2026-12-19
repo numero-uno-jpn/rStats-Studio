@@ -696,7 +696,8 @@
       "cautions": [
         "The selected extreme value is not automatically an error; it may be a valid member of the population.",
         "An unusual observation may be a valid member of the population rather than a data error.",
-        "A boxplot flag is not equivalent to a Grubbs test result."
+        "A boxplot flag is not equivalent to a Grubbs test result.",
+        "At least two finite observations must remain; infinite values are rejected, and a constant sample has undefined test statistics."
       ],
       "alternatives": [
         "Use exploratory plots and data-quality checks before applying a formal test.",
@@ -715,7 +716,8 @@
       "assumptions": [
         "The observations should be independent under the usual reference distribution.",
         "Each test has its own sample-size and finite-value requirements.",
-        "Some tests account for parameters estimated from the sample; their null distributions are not interchangeable."
+        "Some tests account for parameters estimated from the sample; their null distributions are not interchangeable.",
+        "Sample-size limits vary by test: Shapiro–Wilk requires 3–5000 finite observations; Anderson–Darling and Cramér–von Mises require at least 8; Lilliefors at least 5; and Shapiro–Francia 5–5000."
       ],
       "interpretation": [
         "A small p-value is evidence against the normality null under the selected test.",
@@ -725,7 +727,8 @@
       "cautions": [
         "With large samples, small and practically unimportant departures can produce small p-values.",
         "With small samples, tests may have little power to detect important departures.",
-        "Use Q-Q plots and subject-matter knowledge alongside the formal test; do not choose an analysis solely from a normality p-value."
+        "Use Q-Q plots and subject-matter knowledge alongside the formal test; do not choose an analysis solely from a normality p-value.",
+        "The Pearson normality test uses a data-dependent number of equal-probability classes; its degrees of freedom must remain positive after accounting for estimated normal parameters."
       ],
       "alternatives": [
         "For a general one-sample comparison with a continuous reference CDF or a two-sample distribution comparison, use the appropriate Kolmogorov–Smirnov form.",
@@ -754,7 +757,8 @@
       "cautions": [
         "The ordinary one-sample KS test is not automatically valid when the reference distribution's parameters are estimated from the same sample.",
         "The test is not specifically a test of equal means or variances.",
-        "Ties and discrete outcomes violate the continuous-distribution assumptions of the classical test."
+        "Ties and discrete outcomes violate the continuous-distribution assumptions of the classical test.",
+        "By default, exact p-values are used only below the method-specific sample-size thresholds and, for the one-sample test, without ties; an explicit exact calculation may exceed the implementation's work limit."
       ],
       "alternatives": [
         "Use a normality-specific test when the question is compatibility with a normal population and estimated parameters are handled appropriately.",
