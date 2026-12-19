@@ -241,3 +241,12 @@
 - Repeated the full validator-equivalent pass: **0 errors** across 133 concept records, 133 English entries and 923 audit entries. Concept and English IDs are unique and in full parity; all related IDs, export names, method mappings, controlled measurement/dependence values and audit counts resolve.
 - The current audit totals remain 383 method, 394 support and 146 context-only exports; all 132 mapped method concept IDs have records. This is structural validation only, not a statistical/content approval, and the actual `node docs/beginner-guides/validate.mjs` command has not been executed in a repository runtime.
 - Next: systematic review of the English explanations and concept granularity, including the 132 mapped concepts and the separate `meta.robust` navigation entry; do not begin translations until this review is complete.
+
+
+## 2026-12-20 — Step 27: first content-review batch
+
+- Cross-checked the new z-test explanation against the public contract, the `zTest` test harness and its R-derived fixture. Confirmed that the two-sample estimate and interval are for mean(x) − mean(y), and that one-sided intervals have an open endpoint.
+- Updated the `test.z` concept and English interpretation to state the x-minus-y convention explicitly and added the fixture as supporting evidence.
+- Reviewed the newly added power, smoothing and time-series entries against their cited guide chapters and public contract summaries. Their high-level distinctions are consistent, but the umbrella concepts remain in draft because per-function assumptions and output conventions need more granular review.
+- The structural validator-equivalent pass remains clean after the z-test clarification; no translation work has begun.
+- Next: refine the power-family mapping where a generic trial-planning bucket includes non-trial-specific power calculations, then continue the method-family content audit.
