@@ -169,3 +169,9 @@
 - Confirmed the distinct Type I/II/III sums-of-squares behavior, Welch default for the one-way helper, one Error() term for `aov`, and `aovEz` defaults (Type III, Greenhouse–Geisser and generalized eta squared).
 - Removed redundant wording about equal reference-grid weights in the estimated-marginal-means explanation; the default and alternatives are now stated once.
 - No concept or API coverage changed; method-by-method review remains open.
+
+## 2026-12-20 — Step 23: reconcile source references after the variance/scale split
+
+- A later source-reference audit found that `test.variance` still cited the Ansari–Bradley and Mood contracts after their exports had moved to `test.scale.two-sample`.
+- Removed those two stale references; the variance concept now cites only the F, Bartlett, Levene and Fligner–Killeen procedures. The scale concept retains the Ansari–Bradley and Mood references.
+- No API mapping or concept count changed.
