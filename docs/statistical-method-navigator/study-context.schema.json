@@ -65,7 +65,9 @@
             "prediction-performance",
             "agreement",
             "other",
-            "unsure"
+            "unsure",
+            "distributional-difference",
+            "rank-based-comparison"
           ]
         },
         "description": {
@@ -269,6 +271,9 @@
         },
         "pairingDescription": {
           "type": "string"
+        },
+        "completeBlockConfirmed": {
+          "type": "boolean"
         }
       }
     },
