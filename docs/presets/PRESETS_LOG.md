@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 541 | 23 | 196 | seasadj | timeseries/specAr |
+| 545 | 23 | 192 | spectrum | timeseries/stl |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1789,3 +1789,13 @@
 - 迷ったこと: seasadj は mstl または stl の分解結果を要求するため、回162の mstl 依存例を同じデータで再利用。
 - 再開位置の訂正: seasonplot は TARGETS に存在しない。TARGETS の未着手順は seasadj、specAr、specPgram…であり、seasadj を完了したため次は specAr。
 - 次: timeseries/specAr
+
+
+## 回 171 — timeseries (specAr..spectrum)
+
+- コミット: feat: presets timeseries specAr..spectrum
+- 済 (形 4): specAr sig-01、specPgram sig-01、specTaper sig-01、spectrum sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (組み込み arima/arima-xreg、回139の残差系列を再利用)
+- 迷ったこと: specAr は月次 arima 系列に Burg AR(8)、specPgram と spectrum は arima-xreg の Value/Price 2系列に周波数12・Daniell spans 3/5、specTaper は固定残差に10% cosine-bell taper。スペクトル法の入力形式をそれぞれ区別。
+- 次: timeseries/stl

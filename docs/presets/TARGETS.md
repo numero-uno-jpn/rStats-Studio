@@ -553,10 +553,10 @@
 | `timeseries/seasonalComponent.js` | sig-01 | 済 |
 | `timeseries/ses.js` | sig-01 | 済 |
 | `timeseries/snaive.js` | sig-01 | 済 |
-| `timeseries/specAr.js` | sig-01 |  |
-| `timeseries/specPgram.js` | sig-01 |  |
-| `timeseries/specTaper.js` | sig-01 |  |
-| `timeseries/spectrum.js` | sig-01 |  |
+| `timeseries/specAr.js` | sig-01 | 済 |
+| `timeseries/specPgram.js` | sig-01 | 済 |
+| `timeseries/specTaper.js` | sig-01 | 済 |
+| `timeseries/spectrum.js` | sig-01 | 済 |
 | `timeseries/stl.js` | sig-01 |  |
 | `timeseries/stlf.js` | sig-01 |  |
 | `timeseries/stlm.js` | sig-01 | 済 |
