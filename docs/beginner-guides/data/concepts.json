@@ -1227,7 +1227,8 @@
         "The sample should come from an approximately normal population under the test's null model.",
         "The function selects the value farthest from the sample mean (highest or lowest, with the highest chosen on a tie); the `opposite` option selects the value at the other end.",
         "The tested value and one- or two-sided alternative must be specified/interpreted carefully.",
-        "Repeatedly applying a single-outlier test without adjusting the procedure changes the overall false-positive rate."
+        "Repeatedly applying a single-outlier test without adjusting the procedure changes the overall false-positive rate.",
+        "At least two finite observations must remain after NaN values are omitted; infinities are rejected and a constant sample has undefined statistics."
       ]
     },
     "sourceRefs": [
@@ -1273,7 +1274,8 @@
         "Check each test's sample-size and finite-value requirements.",
         "Shapiro–Wilk, Anderson–Darling, Cramér–von Mises, Lilliefors, Shapiro–Francia and Pearson procedures use different statistics and approximations.",
         "Some tests account for parameters estimated from the sample; do not substitute a generic one-sample KS test against a fitted normal CDF without the appropriate correction.",
-        "The observations should be independent under the usual reference distributions."
+        "The observations should be independent under the usual reference distributions.",
+        "Implementation limits differ: Shapiro–Wilk accepts 3–5000 finite observations, Anderson–Darling and Cramér–von Mises require at least 8, Lilliefors at least 5, and Shapiro–Francia 5–5000; Pearson's test requires positive degrees of freedom after any parameter adjustment."
       ]
     },
     "sourceRefs": [
@@ -1286,6 +1288,36 @@
         "path": "docs/r-functions.md",
         "section": "Hypothesis tests and models",
         "purpose": "Normality-test function inventory."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/ad-test.json",
+        "section": "semantics",
+        "purpose": "Anderson–Darling minimum sample size and statistic."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/cvm-test.json",
+        "section": "semantics",
+        "purpose": "Cramér–von Mises minimum sample size and statistic."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/lillie-test.json",
+        "section": "semantics",
+        "purpose": "Lilliefors fitted-parameter correction and minimum sample size."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/sf-test.json",
+        "section": "semantics",
+        "purpose": "Shapiro–Francia sample-size and finite-value limits."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/pearson-test.json",
+        "section": "semantics",
+        "purpose": "Pearson normality classes and degrees-of-freedom adjustment."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/ks-test.json",
+        "section": "semantics",
+        "purpose": "One-sample KS null CDF and exactness/tie behavior."
       }
     ],
     "review": {
@@ -1324,7 +1356,8 @@
         "The reference CDF in the one-sample test must be continuous and specified under the test's null model.",
         "The two-sample form requires independent samples.",
         "Ties affect the validity of the classical exact distribution and can trigger warnings or an asymptotic calculation.",
-        "The test is sensitive to the largest vertical difference between the CDFs, not specifically to differences in means or variances."
+        "The test is sensitive to the largest vertical difference between the CDFs, not specifically to differences in means or variances.",
+        "By default, exact p-values are selected for a one-sample test with fewer than 100 observations and no ties, or for a two-sample test when m × n is below 10,000; explicit exact computation may hit a work limit."
       ]
     },
     "sourceRefs": [
