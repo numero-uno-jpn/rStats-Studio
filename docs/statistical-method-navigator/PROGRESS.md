@@ -463,3 +463,29 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
   - coverage register: `fc1b3bd60285a424c00368b099f46e04b1b4dd8a`
 - Focused validation: all 72 method records pass the method schema; all 30 rules pass the decision-rule schema; all nine one-sample study-context fixtures pass the study-context schema; all references resolve and IDs are unique. Rule predicates match the intended positive, negative, and clarification scenarios.
 - Numerical reference/simulation validation and browser integration remain outstanding.
+
+
+### Step 33 — Many-to-one comparisons with a control (2026-12-20)
+- Audited the exact rStats.js v1.43.0 public implementations and TSDoc for `dunnettTest`, `kwManyOneDunnTest`, `kwManyOneConoverTest`, and `frdManyOneNemenyiTest`.
+- Added four method records:
+  - Dunnett pooled-variance simultaneous treatment-versus-control mean comparisons.
+  - Dunn many-to-one pooled mean-rank comparisons after Kruskal–Wallis.
+  - Conover many-to-one rank-residual comparisons after Kruskal–Wallis.
+  - Nemenyi–Wilcoxon–Wilcox–Miller many-to-one rank comparisons after Friedman.
+- Verified the critical API constraint: the control is the first sorted group label for independent-group APIs; for matrix Friedman input it is the first column. Added a scenario requiring the adapter to reorder labels/columns to preserve the user's selected control.
+- Added study-context fields for the control group and common-variance assumption, plus the selected rank post-hoc procedure.
+- Added rules for control-group clarification, Dunnett common-variance clarification/preference, procedure-specific Dunn/Conover/Friedman-Nemenyi inclusion, and abstention when the selected many-to-one procedure is not supported.
+- Corrected the Welch one-way rule to apply only to an explicit omnibus scope; it must not be recommended for a treatment-versus-control family.
+- Added/retained negative boundary scenarios: Dunnett is excluded when common variance is not justified; the many-to-one DSCF route abstains because no verified public method is available for that family. The rule set also asks which rank procedure was prespecified when it is unknown.
+- Deliberately did not register `manyOneUTest` as a separate method: the rStats.js TSDoc calls it Steel's many-to-one rank test in a normal approximation, while the external PMCMRplus manual describes it as a multiple Mann–Whitney U procedure; the exact bibliographic lineage and balance restrictions need reconciliation. `kwManyOneNdwTest` was not found in the v1.43.0 public exports and is not registered.
+- Removed five redundant rules after newer, more specific rules were added, avoiding duplicate method recommendations and duplicate control-group prompts.
+- Final focused validation on the current branch: 76 methods pass method-knowledge.schema.json; 39 rules pass decision-rules.schema.json; all 39 schema-shaped study-context fixtures pass study-context.schema.json; all rule/method/scenario/alternative references resolve; no duplicate IDs; every method has an HTTPS evidence URL; all 76 implementation statuses remain `needs-integration`.
+- Positive, negative, and clarification predicates match their linked many-to-one scenarios, including the control-first transformation, common-variance abstention, missing-control ask, and unsupported DSCF abstention.
+- Current totals: **76 methods, 39 rules, 118 scenarios**.
+- Commits:
+  - schema fields: d61d5c7b9e7b8311fbe0f917b6bdbd92d2c6cd33, f386f2cf9f60001c154d1e0720a38e0d949f4aa2
+  - method records: a0fd211c9897f7e3c0930241e2cefe8fca7946cf
+  - scenarios: 284b8349ca5253647911ad8d2687afa0c51842ec, e658a571d51aad4081a675696c18781c84221fca, c4f3dcd671aa0068811a84960681de293144d66c, 3e1e38e23788ba3e52909213a62de0f5006aa089
+  - rules: 3265527b3400d594a85df50ff81abb4ba031a63f, a68facdf8ea33f4a66a13c9ac84941fd8f1719dd, 320101ac83f065590cae043da1a25bcc6caa01f3, 9f254b42bd7224829b2709b494ace614de09bb43, 6423c99a42ccd9e4191635069d252a626f94c20e
+  - coverage register: e28c5abf2d44cebfe56e2faca2ad563416e549de
+- No statistical simulation/reference calculations or browser execution have been performed for this batch.
