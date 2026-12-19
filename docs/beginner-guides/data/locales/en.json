@@ -3637,6 +3637,42 @@
         "Use a paired t test for matched pairs or repeated measurements on the same units.",
         "For binary outcomes, counts, rates or other estimands, choose a method designed for that outcome rather than converting it to a mean z test."
       ]
+    },
+    {
+      "id": "power.trial",
+      "title": "Sample size and power for clinical and epidemiological designs",
+      "summary": "Plans the size, power or event requirements of clinical and epidemiological studies, including superiority, non-inferiority, equivalence, survival, paired binary, precision and multi-stage designs.",
+      "question": "How many participants, pairs or events are needed for the planned design, or what power does a proposed design provide?",
+      "whenToUse": [
+        "Use during protocol development when the study has a defined estimand, outcome, allocation scheme and analysis plan.",
+        "Choose a calculation that matches the design: means or proportions, survival and event counts, paired binary outcomes, stratified analyses, interaction tests, precision targets, or phase II/group-sequential designs.",
+        "Use pilot data only with a function whose inputs and assumptions match the way those data were collected."
+      ],
+      "assumptions": [
+        "The assumed effect, baseline event rate, variability, allocation ratio and follow-up pattern are plausible for the target population and setting.",
+        "The sampling and dependence structure matches the selected method: independent groups, matched pairs, stratified groups, or time-to-event follow-up are not interchangeable.",
+        "Survival calculations may rely on proportional hazards, exponential survival, a specified accrual/follow-up pattern, or a stated event-probability approximation; check the assumptions of the exact function.",
+        "Group-sequential calculations depend on the planned analysis looks, information fractions, type I error spending/boundaries and any futility rule.",
+        "The chosen formula's approximation is adequate for the planned design and sample size."
+      ],
+      "interpretation": [
+        "Read the output unit before using it: some functions return total participants, one arm's size, per-group sizes, matched pairs, or required events.",
+        "A returned power is conditional on the assumed effect and design; it is not the probability that the treatment works.",
+        "Some formula-based sample sizes are fractional and need to be rounded up. Other functions already return integer group sizes or event counts.",
+        "For equivalence and non-inferiority, the margin and its direction define the null and alternative; a conventional equality calculation is not a substitute."
+      ],
+      "cautions": [
+        "Do not compare outputs from different formula families as if they were the same calculation. Noncentral-t, normal, arcsine, exact-binomial and survival approximations can produce different answers.",
+        "A true effect on the null side of a superiority, non-inferiority or equivalence alternative cannot achieve the requested power; some functions return a warning with a numerical result in this situation.",
+        "Do not confuse required events with required participants. Event accrual depends on follow-up, censoring and the event rate.",
+        "The basic calculations do not automatically inflate for attrition, non-adherence, clustering, missing outcomes, multiple primary endpoints or operational constraints.",
+        "A group-sequential design must be planned with its interim looks and boundaries; applying a fixed-sample formula and then adding interim analyses changes the error rate."
+      ],
+      "alternatives": [
+        "For a conventional two-independent-group mean comparison, use the dedicated two-group mean planning concept and choose between noncentral-t and normal-approximation methods.",
+        "For general mean, proportion, ANOVA, correlation or regression-effect calculations, see classical power methods.",
+        "For a study that estimates a prevalence or mean to a chosen precision rather than testing a treatment effect, use a precision-based sample-size calculation."
+      ]
     }
   ]
 }
