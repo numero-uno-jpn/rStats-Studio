@@ -108,3 +108,6 @@ The English dataset now has 97 unique concepts. Meta-analysis is separated into 
 
 
 The English dataset now has 102 unique concepts. Agreement and diagnostic coverage distinguishes absolute agreement, inter-rater reliability, internal consistency, errors-in-variables method comparison and ROC/AUC discrimination.
+
+
+The English dataset now has 106 unique concepts. Causal coverage includes nearest-neighbour matching, balancing/propensity weights and mediation. Simple-slopes and Johnson–Neyman methods are classified separately as interaction-probing tools, not causal estimators.
