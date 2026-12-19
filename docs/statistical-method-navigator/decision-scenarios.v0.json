@@ -5435,6 +5435,155 @@
       ],
       "requiredTransform": "Reorder/encode group labels so Placebo is the first level passed to the rStats API; do not let alphabetical order silently change the control.",
       "rationale": "The scientific control is Placebo, but it is not first in sorted label order. The navigator must preserve the user's control selection and transform the factor ordering before calling the API."
+    },
+    {
+      "id": "dunnett-heterogeneous-variance-not-supported",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 48
+      },
+      "grouping": {
+        "measurement": "independent-groups",
+        "levels": [
+          "Control",
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "independent",
+        "numberOfGroups": 4,
+        "controlGroup": "Control",
+        "commonVarianceAssumed": false
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "Prespecified treatment-versus-control mean comparison."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48,
+          "controlGroupLevel": "Control",
+          "commonVarianceAssumed": false
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "dunnett-many-to-one-means"
+      ],
+      "forbidden": [
+        "use-equal-variance-dunnett-despite-heterogeneity",
+        "choose-common-variance-from-nonsignificant-test"
+      ],
+      "rationale": "The common-variance assumption is explicitly not supported; the registered Dunnett method is not eligible and no verified heteroscedastic many-to-one mean method is currently registered."
+    },
+    {
+      "id": "many-to-one-dscf-no-verified-method",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 48
+      },
+      "grouping": {
+        "measurement": "independent-groups",
+        "levels": [
+          "Control",
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "independent",
+        "numberOfGroups": 4,
+        "controlGroup": "Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified treatment-versus-control rank comparisons."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48,
+          "controlGroupLevel": "Control"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankPosthocProcedure": "dscf"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "dscf-all-pairs-after-kruskal"
+      ],
+      "forbidden": [
+        "substitute-all-pairs-dscf-for-many-to-one",
+        "change-comparison-family-silently"
+      ],
+      "rationale": "DSCF is registered only as an all-pairs procedure; the requested family is many-to-one. Do not substitute an all-pairs method."
     }
   ]
 }
