@@ -630,3 +630,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Confirmed current totals: **86 methods, 54 rules, 25 questions, 132 scenarios**; no duplicate IDs; no unresolved rule-to-method, ask-rule-to-question, or scenario-to-method references. All 86 method records still explicitly report `needs-integration` (zero executable integrations).
 - This check validates JSON parseability and cross-catalog references only. It does not replace full JSON Schema validation, Node test-runner execution, browser QA, or independent statistical reference testing.
 - No catalog data changed in this step; the audit result is recorded here.
+
+
+### Step 44 — Browser checklist covers retry recovery (2026-12-20)
+- Extended the static-hosting failure-path check to require a full recovery cycle: simulate a failed catalog fetch, verify the explicit error state, make the resource available, and confirm the Retry control reloads the catalogs instead of leaving the Navigator stuck.
+- Checklist commit: `738920776f7929e367beb8acc2d200a01e4a4adb`.
+- The browser scenario is documented but remains unchecked until it is executed against the feature branch in a real browser.
