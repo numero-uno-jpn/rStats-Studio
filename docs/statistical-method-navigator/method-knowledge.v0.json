@@ -10136,6 +10136,623 @@
         "confidence": "moderate",
         "notes": "API, warning threshold, and interval method checked against source. Do not expose as the default one-sample method when expected counts are sparse."
       }
+    },
+    {
+      "id": "dunnett-many-to-one-means",
+      "name": {
+        "en": "Dunnett many-to-one comparison of means",
+        "ja": "Dunnett法による対照群との平均比較"
+      },
+      "family": "parametric-many-to-one-comparison",
+      "intent": [
+        "compare-each-treatment-with-control",
+        "control-familywise-error",
+        "compare-treatment-means"
+      ],
+      "estimand": {
+        "en": "Each treatment mean minus the prespecified control mean, with family-wise simultaneous inference.",
+        "ja": "事前指定した対照群の平均に対する各処置群平均の差を、ファミリー単位の同時推論で評価する。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "nominal-group-with-control"
+      ],
+      "design": {
+        "compatible": [
+          "three-or-more-independent-groups",
+          "one-factor-independent-groups-design"
+        ],
+        "incompatible": [
+          "paired-measurements",
+          "repeated-measures",
+          "clustered-observations-within-unit",
+          "heterogeneous-variance-without-common-variance-assumption"
+        ],
+        "dependence": [
+          "Independent observations in each group; a common pooled within-group variance is assumed."
+        ],
+        "unitOfAnalysis": "One independent unit per observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The target is treatment-versus-control mean differences, not all pairwise differences.",
+          "At least one control and two or more treatment groups are present (three or more groups total for the many-to-one family).",
+          "The outcome is continuous and groups are independent.",
+          "A common within-group variance model is substantively accepted.",
+          "The control group is explicitly identified and is placed first in the group-label order supplied to the API."
+        ],
+        "minimumData": [
+          "At least two observations per group are generally needed to estimate pooled variance and residual degrees of freedom.",
+          "The API treats the first sorted group label as control; it has no separate control argument."
+        ],
+        "requiredContext": [
+          "Which group is the control/reference?",
+          "Is a common variance across groups defensible?",
+          "Are the comparisons one-sided or two-sided?",
+          "Were treatment-versus-control contrasts specified before outcome inspection?"
+        ],
+        "profileSignals": [
+          "Show group-specific n, means, SDs, distributions, outliers, and pooled residual degrees of freedom.",
+          "Show the control label and verify it is first in the API's group order."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-groups",
+          "kind": "design",
+          "description": "Observations are independent within and across groups.",
+          "checkLimit": "Do not use for paired/repeated/clustered observations."
+        },
+        {
+          "id": "normal-errors",
+          "kind": "model",
+          "description": "Within-group errors are approximately normal for small samples; the procedure uses pooled-variance t statistics.",
+          "checkLimit": "Strong skew/outliers can invalidate small-sample inference."
+        },
+        {
+          "id": "common-variance",
+          "kind": "model",
+          "description": "A common within-group variance is assumed and pooled across groups.",
+          "checkLimit": "Do not route to this procedure when heteroscedasticity is a central design feature; consider a heteroscedastic many-to-one method if available."
+        },
+        {
+          "id": "control-first",
+          "kind": "implementation",
+          "description": "The first group in sorted label order is the control.",
+          "checkLimit": "Incorrect factor-level order changes the reference group and therefore changes every contrast."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Group means, SDs, sample sizes, residual distribution, pooled df, and control ordering.",
+          "use": "Verify the common-variance model and ensure the correct control is used.",
+          "notFor": "Do not use a Levene/Brown–Forsythe p-value as a sole automatic gate; inspect design and variance context."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Each treatment-minus-control mean difference."
+        ],
+        "uncertainty": [
+          "Exact multivariate-t simultaneous p-values and family-wise inference; two-sided by default."
+        ],
+        "meaning": "Only treatment-versus-control contrasts are tested; no treatment-versus-treatment comparisons are made."
+      },
+      "alternatives": [
+        {
+          "methodId": "dunn-many-to-one-after-kruskal",
+          "when": "A rank-based many-to-one comparison is scientifically intended.",
+          "estimandDifference": "Dunn compares pooled mean ranks rather than raw means."
+        },
+        {
+          "methodId": "conover-many-to-one-after-kruskal",
+          "when": "Conover rank-based many-to-one comparison was prespecified.",
+          "estimandDifference": "Conover uses within-rank residual variation."
+        }
+      ],
+      "antiMisuse": [
+        "Do not run all pairwise comparisons when only treatment-versus-control contrasts are planned.",
+        "Do not use if the control is not first in sorted group-label order.",
+        "Do not use with heterogeneous variances unless a common-variance model is justified.",
+        "Do not use for paired or clustered data.",
+        "Do not infer treatment-versus-treatment differences from Dunnett results."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "dunnettTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "dunnettTest(x, g, { alternative: \"two.sided\" }); the first sorted group label is the control. The method pools within-group variance and returns exact multivariate-t p-values; there is no pAdjustMethod option.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/multipleComparisons.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Dunnett, C. W. (1955). A Multiple Comparison Procedure for Comparing Several Treatments with a Control. Journal of the American Statistical Association, 50(272), 1096–1121.",
+          "url": "https://doi.org/10.1080/01621459.1955.10501294",
+          "supports": "Simultaneous treatment-versus-control comparisons and family-wise error control."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 dunnettTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/multipleComparisons.ts",
+          "supports": "Pooled variance, first-group control convention, exact multivariate-t p-values, and two-sided default."
+        },
+        {
+          "kind": "software-api",
+          "citation": "SciPy dunnett documentation.",
+          "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.dunnett.html",
+          "supports": "Independent groups, normality, common variance, and control-versus-treatment contrast family."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Primary paper and exact API checked. The first-sorted-group control convention is a critical integration constraint; unequal-variance alternatives are not yet catalogued."
+      }
+    },
+    {
+      "id": "dunn-many-to-one-after-kruskal",
+      "name": {
+        "en": "Dunn many-to-one rank comparison after Kruskal–Wallis",
+        "ja": "Kruskal–Wallis検定後のDunn対照群比較"
+      },
+      "family": "rank-based-many-to-one-posthoc",
+      "intent": [
+        "compare-each-independent-treatment-with-control",
+        "posthoc-after-kruskal-wallis",
+        "control-familywise-error"
+      ],
+      "estimand": {
+        "en": "Each treatment group's pooled mean rank minus the control group's pooled mean rank, with simultaneous many-to-one inference.",
+        "ja": "プールした順位における各処置群平均順位と対照群平均順位との差を、many-to-one同時推論で評価する。"
+      },
+      "outcomes": [
+        "ordinal",
+        "continuous"
+      ],
+      "predictors": [
+        "nominal-group-with-control"
+      ],
+      "design": {
+        "compatible": [
+          "three-or-more-independent-groups",
+          "one-factor-independent-groups-design"
+        ],
+        "incompatible": [
+          "paired-measurements",
+          "repeated-measures",
+          "clustered-observations-within-unit"
+        ],
+        "dependence": [
+          "Independent observations across groups; all treatment-versus-control tests share a pooled rank layout."
+        ],
+        "unitOfAnalysis": "One independent unit per observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The comparison family is each treatment versus one control, not all pairs.",
+          "At least one control and two or more treatment groups are present.",
+          "Outcome is at least ordinal with meaningful order.",
+          "Control group is explicitly specified and placed first in sorted group-label order."
+        ],
+        "minimumData": [
+          "Valid response and group labels; missing values are dropped by the API.",
+          "The single-step many-to-one family is intended; pAdjustMethod alternatives are explicitly documented."
+        ],
+        "requiredContext": [
+          "Which group is the control?",
+          "Is the target a rank/distribution comparison rather than a raw mean difference?",
+          "Was the treatment-versus-control family prespecified?"
+        ],
+        "profileSignals": [
+          "Show group n, mean ranks, ties, and the number of treatment-control contrasts."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-groups",
+          "kind": "design",
+          "description": "Groups are independent.",
+          "checkLimit": "Not for paired, repeated, or clustered data."
+        },
+        {
+          "id": "ordinal-outcome",
+          "kind": "measurement",
+          "description": "Outcome ordering is meaningful.",
+          "checkLimit": "Do not assume equal intervals for ordinal codes."
+        },
+        {
+          "id": "pooled-rank-comparison",
+          "kind": "model",
+          "description": "The method compares pooled mean ranks to the control.",
+          "checkLimit": "Do not interpret as raw-scale mean differences or generic median differences under unequal shapes."
+        },
+        {
+          "id": "control-first",
+          "kind": "implementation",
+          "description": "The first sorted group label is the control.",
+          "checkLimit": "Reorder group levels so the confirmed control is first."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Group sample sizes, pooled mean ranks, ties, and control ordering.",
+          "use": "Explain the rank comparison and show all treatment-control contrasts.",
+          "notFor": "Do not choose Dunn because its p-values are smaller than Conover's."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Treatment-control differences in pooled mean ranks and z statistics."
+        ],
+        "uncertainty": [
+          "Exact simultaneous normal p-values by default; alternative pAdjustMethod values apply marginal normal p-values."
+        ],
+        "meaning": "The family includes only each treatment versus the control, not all treatment pairs."
+      },
+      "alternatives": [
+        {
+          "methodId": "conover-many-to-one-after-kruskal",
+          "when": "Conover's many-to-one rank-residual procedure was prespecified.",
+          "estimandDifference": "Conover uses within-rank residual variation and a multivariate-t single-step reference."
+        },
+        {
+          "methodId": "dunnett-many-to-one-means",
+          "when": "The target is raw-scale mean differences and a common-variance model is defensible.",
+          "estimandDifference": "Dunnett compares means with pooled variance rather than pooled mean ranks."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use when all-pairs or selected contrasts are the intended family.",
+        "Do not interpret as a median test under arbitrary distribution shapes.",
+        "Do not use for paired or clustered data.",
+        "Do not let the software's sorted first group silently determine the control."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "kwManyOneDunnTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "kwManyOneDunnTest(x, g, { pAdjustMethod: \"single-step\" }); the first sorted group label is the control. Default single-step p-values are exact simultaneous normal probabilities; ties generate a warning.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/multipleComparisons.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Dunn, O. J. (1964). Multiple Comparisons Using Rank Sums. Technometrics, 6(3), 241–252.",
+          "url": "https://doi.org/10.1080/00401706.1964.10490181",
+          "supports": "Rank-sum multiple comparisons and tie correction."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 kwManyOneDunnTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/multipleComparisons.ts",
+          "supports": "Control-first convention, pooled mean-rank statistic, simultaneous normal p-values, and tie warning."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "PMCMRplus quick reference guide, many-to-one comparisons.",
+          "url": "https://ctan.stat.unipd.it/web/packages/PMCMRplus/vignettes/QuickReferenceGuide.html",
+          "supports": "Classification of Dunn's many-to-one procedure after Kruskal–Wallis."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact API and default behavior checked; primary Dunn paper covers rank-sum multiple comparisons. The control-first factor ordering must be surfaced explicitly."
+      }
+    },
+    {
+      "id": "conover-many-to-one-after-kruskal",
+      "name": {
+        "en": "Conover many-to-one rank comparison after Kruskal–Wallis",
+        "ja": "Kruskal–Wallis検定後のConover対照群比較"
+      },
+      "family": "rank-based-many-to-one-posthoc",
+      "intent": [
+        "compare-each-independent-treatment-with-control",
+        "posthoc-after-kruskal-wallis",
+        "control-familywise-error"
+      ],
+      "estimand": {
+        "en": "Each treatment group's pooled mean rank minus the control group's mean rank, using the residual variation of the one-way rank layout.",
+        "ja": "一元配置順位レイアウトの残差変動を用いた、各処置群と対照群の平均順位差。"
+      },
+      "outcomes": [
+        "ordinal",
+        "continuous"
+      ],
+      "predictors": [
+        "nominal-group-with-control"
+      ],
+      "design": {
+        "compatible": [
+          "three-or-more-independent-groups",
+          "one-factor-independent-groups-design"
+        ],
+        "incompatible": [
+          "paired-measurements",
+          "repeated-measures",
+          "clustered-observations-within-unit"
+        ],
+        "dependence": [
+          "Independent observations across groups; comparisons share the pooled rank layout."
+        ],
+        "unitOfAnalysis": "One independent unit per observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The planned family is treatment-versus-control only.",
+          "At least three independent groups are present.",
+          "Outcome ordering is meaningful.",
+          "The control is explicitly specified and placed first in sorted group-label order."
+        ],
+        "minimumData": [
+          "Valid response/group labels; missing values are dropped by the API.",
+          "The single-step multivariate-t or another prespecified pAdjustMethod is selected."
+        ],
+        "requiredContext": [
+          "Which group is the control?",
+          "Is Conover's rank-residual method prespecified?",
+          "Was the comparison family defined before outcome inspection?"
+        ],
+        "profileSignals": [
+          "Show group n, pooled mean ranks, ties, residual rank variation, and the number of comparisons."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-groups",
+          "kind": "design",
+          "description": "Groups are independent.",
+          "checkLimit": "Not for paired/repeated/clustered data."
+        },
+        {
+          "id": "ordinal-outcome",
+          "kind": "measurement",
+          "description": "Outcome ordering is meaningful.",
+          "checkLimit": "Do not infer raw-scale means or medians."
+        },
+        {
+          "id": "rank-residual-variation",
+          "kind": "model",
+          "description": "The one-way rank layout's within-rank residual variation supports the t/multivariate-t reference.",
+          "checkLimit": "Interpretation remains rank-based."
+        },
+        {
+          "id": "control-first",
+          "kind": "implementation",
+          "description": "The first sorted group label is the control.",
+          "checkLimit": "The API has no separate control argument; reorder labels explicitly."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Group sizes, pooled mean ranks, rank residual variation, ties, and control ordering.",
+          "use": "Explain the rank layout and simultaneous adjustment.",
+          "notFor": "Do not choose Conover after comparing its observed p-values with Dunn."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Treatment-control mean-rank differences and Conover t statistics."
+        ],
+        "uncertainty": [
+          "Exact simultaneous multivariate-t p-values with N−k df by default; other pAdjustMethod values adjust marginal t p-values."
+        ],
+        "meaning": "The family compares each treatment with the control, not all treatment pairs or raw-scale means."
+      },
+      "alternatives": [
+        {
+          "methodId": "dunn-many-to-one-after-kruskal",
+          "when": "Dunn's pooled-rank variance procedure was prespecified.",
+          "estimandDifference": "Dunn uses a normal approximation based on pooled rank variance."
+        },
+        {
+          "methodId": "dunnett-many-to-one-means",
+          "when": "Raw-scale mean differences and a common-variance model are the scientific target.",
+          "estimandDifference": "Dunnett compares raw means with pooled variance."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use for all-pairs comparisons.",
+        "Do not interpret as a generic median test.",
+        "Do not use for paired, repeated, or clustered data.",
+        "Do not choose the procedure by smallest observed p-value.",
+        "Do not let sorted label order silently define the control."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "kwManyOneConoverTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "kwManyOneConoverTest(x, g, { pAdjustMethod: \"single-step\" }); the first sorted group label is the control. Default p-values are exact simultaneous multivariate-t probabilities with N−k df; ties generate a warning.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/conoverNemenyi.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Conover, W. J. (1999). Practical Nonparametric Statistics (3rd ed.). Wiley.",
+          "url": "https://www.wiley.com/en-us/Practical%2BNonparametric%2BStatistics%2C%2B3rd%2BEdition-p-9780471160687",
+          "supports": "Conover rank-based multiple-comparison procedures."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 kwManyOneConoverTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/conoverNemenyi.ts",
+          "supports": "Control-first convention, rank residual statistic, multivariate-t single-step reference, and tie warning."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "PMCMRplus quick reference guide, many-to-one comparisons.",
+          "url": "https://ctan.stat.unipd.it/web/packages/PMCMRplus/vignettes/QuickReferenceGuide.html",
+          "supports": "Classification of Conover's many-to-one procedure."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact API/default and control-first convention checked. The Conover book is cited for the method family; exact many-to-one derivation is verified from implementation and manual."
+      }
+    },
+    {
+      "id": "nemenyi-many-to-one-after-friedman",
+      "name": {
+        "en": "Nemenyi–Wilcoxon–Wilcox–Miller many-to-one test after Friedman",
+        "ja": "Friedman検定後のNemenyi–Wilcoxon–Wilcox–Miller対照群比較"
+      },
+      "family": "rank-based-blocked-many-to-one-posthoc",
+      "intent": [
+        "compare-each-within-block-treatment-with-control",
+        "posthoc-after-friedman",
+        "control-familywise-error"
+      ],
+      "estimand": {
+        "en": "Each treatment's mean within-block rank minus the control treatment's mean within-block rank, with simultaneous many-to-one inference.",
+        "ja": "各処置のブロック内平均順位と対照処置のブロック内平均順位との差を、many-to-one同時推論で評価する。"
+      },
+      "outcomes": [
+        "ordinal",
+        "continuous"
+      ],
+      "predictors": [
+        "within-block-treatment-with-control"
+      ],
+      "design": {
+        "compatible": [
+          "unreplicated-complete-block-design",
+          "confirmed-paired-k-treatment-design"
+        ],
+        "incompatible": [
+          "independent-groups",
+          "incomplete-block-design",
+          "multiple-observations-per-block-treatment",
+          "unconfirmed-row-pairing"
+        ],
+        "dependence": [
+          "Treatments are compared within independent complete blocks; each block contains one observation per treatment."
+        ],
+        "unitOfAnalysis": "One complete block with one response per treatment."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The design is an unreplicated complete-block design with one observation per block-treatment cell.",
+          "At least one control and two or more treatment conditions are present (three or more conditions total for the many-to-one family).",
+          "The control condition is explicitly identified and is the first matrix column or first sorted treatment label.",
+          "The planned family is treatment-versus-control, not all pairs."
+        ],
+        "minimumData": [
+          "Matrix input must have complete blocks; long input requires every block-treatment combination exactly once and missing values are rejected."
+        ],
+        "requiredContext": [
+          "Which treatment/condition is the control?",
+          "Does each block contain exactly one observation under each treatment?",
+          "Are blocks independent?",
+          "Was the treatment-versus-control family prespecified?"
+        ],
+        "profileSignals": [
+          "Show complete block count, treatment count, missing cells, mean within-block ranks, and control ordering."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "complete-block-design",
+          "kind": "design",
+          "description": "Unreplicated complete blocks with one observation per treatment in each block.",
+          "checkLimit": "Not for incomplete blocks or multiple replicates per block-treatment cell."
+        },
+        {
+          "id": "independent-blocks",
+          "kind": "sampling",
+          "description": "Blocks are independent.",
+          "checkLimit": "Additional clustering beyond blocks requires a more general model."
+        },
+        {
+          "id": "ordinal-within-block-ranking",
+          "kind": "measurement",
+          "description": "Within-block ranking is meaningful.",
+          "checkLimit": "Equal intervals are not required."
+        },
+        {
+          "id": "control-first",
+          "kind": "implementation",
+          "description": "The first matrix column or first sorted treatment label is the control.",
+          "checkLimit": "Reorder columns/labels so the confirmed control is first."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Complete block count, treatment count, missing/duplicate cells, mean within-block ranks, and control order.",
+          "use": "Verify complete-block and control specification.",
+          "notFor": "Do not infer pairing from row order or equal row counts."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Treatment-control differences in mean within-block ranks and z statistics."
+        ],
+        "uncertainty": [
+          "Exact simultaneous normal p-values with correlation 1/2; two-sided by default."
+        ],
+        "meaning": "Only each treatment versus the control is compared within blocks; no treatment-versus-treatment contrasts are included."
+      },
+      "alternatives": [
+        {
+          "methodId": "conover-all-pairs-after-friedman",
+          "when": "All treatment pairs rather than each treatment versus control are the planned family.",
+          "estimandDifference": "Conover all-pairs compares every treatment pair using rank residual variation."
+        }
+      ],
+      "antiMisuse": [
+        "Do not apply to independent groups.",
+        "Do not apply to incomplete blocks or multiple observations per block-treatment cell.",
+        "Do not run unadjusted pairwise signed-rank tests as a substitute.",
+        "Do not infer control from column order without explicit confirmation."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "frdManyOneNemenyiTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "frdManyOneNemenyiTest(y) for a blocks-by-treatments matrix (first column is control), or frdManyOneNemenyiTest(y, groups, blocks) for long data (first sorted group label is control). Every block-treatment combination must occur exactly once; default is two-sided single-step simultaneous normal inference.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/conoverNemenyi.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Nemenyi, P. (1963). Distribution-free Multiple Comparisons. Ph.D. thesis, Princeton University.",
+          "url": "https://books.google.com/books?id=mK7VguPKk-kC",
+          "supports": "Distribution-free rank-based multiple comparisons."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 frdManyOneNemenyiTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/conoverNemenyi.ts",
+          "supports": "Complete-block requirements, control-first convention, statistic, and simultaneous normal probabilities."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "PMCMRplus manual entry for frdManyOneNemenyiTest.",
+          "url": "https://cran.r-project.org/web/packages/PMCMRplus/PMCMRplus.pdf",
+          "supports": "Nemenyi–Wilcoxon–Wilcox–Miller many-to-one method after Friedman."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact API and complete-block/control requirements checked. Bibliographic lineage for the compound Nemenyi–Wilcoxon–Wilcox–Miller name should receive a dedicated primary-source audit."
+      }
     }
   ]
 }
