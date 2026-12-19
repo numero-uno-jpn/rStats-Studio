@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 492 | 23 | 245 | boxCox | timeseries/ccf |
+| 493 | 23 | 244 | ccf | timeseries/cvAr |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1447,3 +1447,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 組み込み arima の Value は正の連続値 (68.369–99.537) なので Box–Cox の定義域を満たす。lambda=0 を指定して対数変換を示す。
 - 次: timeseries/ccf
+
+
+## 回 137 — timeseries (ccf..ccf)
+
+- コミット: feat: presets timeseries ccf
+- 済 (形 1): ccf sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: air-quality-timeseries の T と RH は同じ9358時点で欠測がないため、時間順の気温と相対湿度の相互相関に適する。相関型、48ラグ、平均除去、95%白色雑音境界を指定。
+- 次: timeseries/cvAr
