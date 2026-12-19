@@ -2160,6 +2160,233 @@
         "report-adjusted-estimate-as-corrected-truth"
       ],
       "rationale": "Trim-and-fill is a model-based sensitivity analysis, not a definitive publication-bias correction."
+    },
+    {
+      "id": "plan-paired-mean-future-study",
+      "purpose": "plan-study",
+      "outcome": {
+        "measurement": "continuous",
+        "columns": [
+          {
+            "id": "pre",
+            "measurement": "continuous"
+          },
+          {
+            "id": "post",
+            "measurement": "continuous"
+          }
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "futureStudy": true
+      },
+      "estimand": {
+        "kind": "mean-difference",
+        "description": "Smallest meaningful mean within-unit change."
+      },
+      "planningInputs": {
+        "targetDeltaSource": "clinical-or-scientific-justification",
+        "sdDifferenceSource": "external-study-or-confirmed-pilot"
+      },
+      "expectedIncluded": [
+        "prospective-power-paired-mean"
+      ],
+      "forbidden": [
+        "use-observed-delta-from-current-study-as-target",
+        "use-marginal-sd-instead-of-difference-sd"
+      ],
+      "rationale": "Paired t power uses SD of within-pair differences and a prespecified meaningful delta."
+    },
+    {
+      "id": "plan-two-independent-proportions",
+      "purpose": "plan-study",
+      "outcome": {
+        "measurement": "binary"
+      },
+      "design": {
+        "dependence": "independent-units",
+        "futureStudy": true,
+        "groupSizesEqual": true
+      },
+      "estimand": {
+        "kind": "proportion-difference",
+        "description": "Prespecified meaningful difference between two event probabilities."
+      },
+      "planningInputs": {
+        "p1Source": "external-or-pilot",
+        "p2Source": "external-or-prespecified-minimal-effect"
+      },
+      "expectedIncluded": [
+        "prospective-power-two-proportions"
+      ],
+      "forbidden": [
+        "use-current-observed-difference-as-target",
+        "use-for-paired-binary"
+      ],
+      "rationale": "The approximate powerPropTest requires two independent proportions and equal group sizes."
+    },
+    {
+      "id": "plan-pearson-correlation",
+      "purpose": "plan-study",
+      "outcome": {
+        "measurement": "continuous",
+        "columns": [
+          {
+            "id": "x",
+            "measurement": "continuous"
+          },
+          {
+            "id": "y",
+            "measurement": "continuous"
+          }
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "futureStudy": true
+      },
+      "estimand": {
+        "kind": "correlation",
+        "description": "Smallest meaningful population Pearson correlation."
+      },
+      "expectedIncluded": [
+        "prospective-power-correlation"
+      ],
+      "forbidden": [
+        "use-observed-sample-r-as-posthoc-power",
+        "use-for-spearman-kendall"
+      ],
+      "rationale": "pwrRTest uses Fisher z for Pearson correlation; target r must be independently justified."
+    },
+    {
+      "id": "precision-plan-mean",
+      "purpose": "plan-study",
+      "outcome": {
+        "measurement": "continuous"
+      },
+      "design": {
+        "dependence": "simple-random-sampling",
+        "futureStudy": true
+      },
+      "estimand": {
+        "kind": "other",
+        "description": "Estimate a population mean within an absolute margin of error."
+      },
+      "planningInputs": {
+        "expectedSDSource": "external-or-pilot",
+        "marginOfError": "prespecified"
+      },
+      "expectedIncluded": [
+        "precision-sample-size-mean"
+      ],
+      "forbidden": [
+        "call-precision-calculation-hypothesis-test-power"
+      ],
+      "rationale": "The objective is interval precision, not detection of a group difference."
+    },
+    {
+      "id": "precision-plan-proportion",
+      "purpose": "plan-study",
+      "outcome": {
+        "measurement": "binary"
+      },
+      "design": {
+        "dependence": "simple-random-sampling",
+        "futureStudy": true
+      },
+      "estimand": {
+        "kind": "other",
+        "description": "Estimate population prevalence within an absolute margin of error."
+      },
+      "planningInputs": {
+        "expectedPrevalenceSource": "external-or-pilot",
+        "marginOfError": "prespecified"
+      },
+      "expectedIncluded": [
+        "precision-sample-size-proportion"
+      ],
+      "forbidden": [
+        "use-case-control-sample-prevalence-as-target-population-prevalence"
+      ],
+      "rationale": "The objective is precision of a single proportion; sampling design and diagnostic test error may change n."
+    },
+    {
+      "id": "plan-paired-binary-mcnemar",
+      "purpose": "plan-study",
+      "outcome": {
+        "measurement": "binary",
+        "columns": [
+          {
+            "id": "before",
+            "measurement": "binary"
+          },
+          {
+            "id": "after",
+            "measurement": "binary"
+          }
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "futureStudy": true
+      },
+      "estimand": {
+        "kind": "proportion-difference",
+        "description": "Smallest meaningful difference in paired marginal probabilities."
+      },
+      "planningInputs": {
+        "discordantProbabilitySource": "external-or-pilot"
+      },
+      "expectedIncluded": [
+        "exact-mcnemar-power-sample-size"
+      ],
+      "forbidden": [
+        "use-two-independent-proportion-power",
+        "use-total-n-without-discordant-rates"
+      ],
+      "rationale": "Exact McNemar power depends on the two discordant-pair probabilities."
+    },
+    {
+      "id": "posthoc-observed-power-request",
+      "purpose": "interpret-current-data",
+      "outcome": {
+        "measurement": "continuous"
+      },
+      "design": {
+        "futureStudy": false
+      },
+      "estimand": {
+        "kind": "other",
+        "description": "Calculate observed power from the completed study's observed effect and p-value."
+      },
+      "expectedIncluded": [],
+      "expectedQuestion": "Do not calculate observed power. Show the effect estimate, confidence interval, and precision, and explain what effect sizes remain compatible with the data.",
+      "forbidden": [
+        "posthoc-observed-power"
+      ],
+      "rationale": "Observed power is largely a transformation of the p-value and does not add evidence about the completed study."
+    },
+    {
+      "id": "welch-independent-means-power-not-supported",
+      "purpose": "plan-study",
+      "outcome": {
+        "measurement": "continuous"
+      },
+      "design": {
+        "dependence": "independent-units",
+        "futureStudy": true
+      },
+      "estimand": {
+        "kind": "mean-difference",
+        "description": "Prospective power for Welch's unequal-variance two-sample t-test."
+      },
+      "expectedIncluded": [],
+      "expectedQuestion": "The pinned rStats.js v1.43.0 powerTTest implements the classical equal-variance two-sample t-test, not exact Welch power. Do not substitute it silently; use a verified Welch-specific calculation or a transparent simulation method.",
+      "forbidden": [
+        "label-powerTTest-as-Welch-power"
+      ],
+      "rationale": "The app's recommended analysis is Welch; its power calculation must match the planned test."
     }
   ]
 }
