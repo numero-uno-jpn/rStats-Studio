@@ -297,3 +297,19 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
   - Welch one-way scenario link: `b4cc5dcff49afd762df1208b7b7157bba546e8ab`
   - coverage reconciliation: `3a16055da8170065cfee006ab1ef2b0f8f39f05f`
 - This is a structural/reference check, not a full JSON Schema validator, statistical simulation, or browser execution test.
+
+
+### Step 26 — JSON Schema and method-reference validation; mixed/GEE API recheck
+- Ran a local structural validator against the two populated schemas: all 55 method entries pass `method-knowledge.schema.json`; all 13 decision rules pass `decision-rules.schema.json`.
+- Parsed all six schema documents successfully (method knowledge, decision rules, rule set, dataset profile, study context, analysis decision log).
+- Rechecked all cross-references: 0 unresolved rule→method, rule→scenario, or scenario→method references; 0 duplicate method/rule/scenario IDs; 0 missing required method fields; 0 methods without HTTPS evidence.
+- Re-inspected the exact rStats.js v1.43.0 package export map and source files for `lmer`, `glmer`, and `geeglm`. Confirmed:
+  - `lmer` and `glmer` are public through the `/mixed` subpath.
+  - `geeglm`, `geeSummary`, `geeVcov`, and `geeQIC` are public through the `/regression` subpath, not `/mixed`.
+  - `geeglm` requires a cluster `id`, rejects negative-binomial family, and supports the documented working-correlation choices; the knowledge entry already records these constraints.
+- Corrected the coverage register to show two mixed-subpath entries (LMM/GLMM) and GEE under the regression subpath.
+- The three mixed/GEE entries remain `needs-integration`; no runtime availability is claimed.
+- Commits:
+  - rule/scenario corrections: `78db136c176e1eff25ffdc690e2853fa7b2a3ecc`, `b4cc5dcff49afd762df1208b7b7157bba546e8ab`
+  - coverage correction: `e85f30001ce94ef2bc21c57cde26a9aceb9b2c3e`
+- Validation boundary: the populated method and rule records were checked against their schemas; the other four schemas were parsed but no representative profile/context/log instances have yet been validated. No statistical simulation or browser execution was run.
