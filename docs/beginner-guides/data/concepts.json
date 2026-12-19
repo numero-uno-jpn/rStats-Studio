@@ -1740,7 +1740,8 @@
       "observationalUnit": "One measured unit assigned to one of three or more groups, or one block-by-treatment observation for blocked variants.",
       "outcome": {
         "role": "Quantitative or ordinal response compared across all group pairs",
-        "measurement": "quantitative_continuous"
+        "measurement": "quantitative_continuous",
+        "notes": "Parametric procedures target means; rank procedures accept quantitative or ordinal responses and compare rank-based effects."
       },
       "predictors": [
         {
@@ -1754,7 +1755,9 @@
         "Specify whether groups are independent or blocked/repeated.",
         "Choose a procedure matching the parent analysis: pooled-variance parametric, unequal-variance parametric or rank-based methods have different assumptions.",
         "Define the family as all pairwise comparisons and use the procedure's stated multiplicity control.",
-        "The omnibus test and pairwise follow-up answer different questions; a significant omnibus result does not identify which pairs differ."
+        "The omnibus test and pairwise follow-up answer different questions; a significant omnibus result does not identify which pairs differ.",
+        "Dunn's stepwise p-value adjustments do not enforce monotonicity, unlike pAdjust; equal p-values share the first tied rank.",
+        "The default Conover single-step method uses the studentized range; Nemenyi's default Tukey distribution is not corrected for ties, while its chi-square option applies a tie factor."
       ]
     },
     "sourceRefs": [
@@ -1776,7 +1779,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Split the all-pairs family into specific named procedures where assumptions/estimands materially differ; verify each method's adjustment defaults.",
+      "statisticalReview": "The family contains materially different procedures. Keep parent design and estimand distinctions explicit; verify each adjustment default and do not call every rank post-hoc method a generic Dunn test.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -1816,7 +1819,9 @@
         "Identify the control group and its level order explicitly; in some functions the first level is the control.",
         "Choose a parametric or rank-based procedure matching the outcome and design.",
         "For blocked/repeated variants, preserve the block structure.",
-        "The family includes all treatment-versus-control contrasts, not all possible pairs."
+        "The family includes all treatment-versus-control contrasts, not all possible pairs.",
+        "Dunnett and Steel's manyOneU use the first distinct group in sorted label order as control; Dunnett uses pooled variance.",
+        "The default single-step adjustment for manyOneUTest requires at least three groups including the control; with two groups choose another adjustment."
       ]
     },
     "sourceRefs": [
@@ -1862,7 +1867,8 @@
         "Provide the p-values from a clearly defined family of comparisons.",
         "Specify the number of comparisons if it differs from the number of non-missing p-values.",
         "Bonferroni and Holm/Hochberg/Hommel target family-wise error; Benjamini–Hochberg and Benjamini–Yekutieli target false discovery rate under their respective dependence conditions.",
-        "The adjustment method does not correct a misspecified model, biased estimate or post-hoc selection of the comparison family."
+        "The adjustment method does not correct a misspecified model, biased estimate or post-hoc selection of the comparison family.",
+        "pAdjust defaults to Holm; n defaults to the number of non-NaN p-values and must be finite and at least that large."
       ]
     },
     "sourceRefs": [
@@ -2121,7 +2127,9 @@
         "Measurements from the same subject must be linked across all within-subject factor levels.",
         "The standard sphericity question concerns equality of variances of pairwise differences among repeated conditions.",
         "The test is relevant to within-subject factors with at least three levels; with two levels sphericity is automatic.",
-        "A rejection indicates that uncorrected univariate repeated-measures ANOVA may need a degrees-of-freedom correction such as Greenhouse–Geisser or Huynh–Feldt."
+        "A rejection indicates that uncorrected univariate repeated-measures ANOVA may need a degrees-of-freedom correction such as Greenhouse–Geisser or Huynh–Feldt.",
+        "The input matrix has one subject per row and one repeated measurement per column; rows with missing values are dropped and infinite values in retained rows are rejected.",
+        "M and X are formulas over idata: M spans the tested contrasts and X projects out specified between-subject or nuisance terms; the default M is identity and X is ~0."
       ]
     },
     "sourceRefs": [
