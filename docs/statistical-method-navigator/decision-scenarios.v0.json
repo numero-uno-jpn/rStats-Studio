@@ -1,0 +1,248 @@
+{
+  "scenarioVersion": "0.1.0",
+  "knowledgeVersion": "0.1.0",
+  "note": "Prespecified unit scenarios for decision-engine tests. These are test fixtures, not empirical data or recommendations derived from p-values.",
+  "cases": [
+    {
+      "id": "independent-two-groups-mean-unequal-spread",
+      "purpose": "compare-groups",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 84,
+        "groupedSummary": {
+          "A": {
+            "n": 40,
+            "mean": 12.1,
+            "sd": 2.1
+          },
+          "B": {
+            "n": 44,
+            "mean": 14.8,
+            "sd": 5.4
+          }
+        }
+      },
+      "grouping": {
+        "measurement": "binary-nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "observational-cohort",
+        "independenceConfirmed": true
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "primaryOutcomeTiming": "specified-before-outcome-inspection"
+      },
+      "expectedIncluded": [
+        "welch-two-independent-means"
+      ],
+      "forbidden": [
+        "student-pooled-t-as-default",
+        "shapiro-pretest-gate",
+        "levene-pretest-gate"
+      ],
+      "rationale": "The target is a mean difference in two independent groups. Unequal observed SDs reinforce the relevance of Welch's variance handling; they are not a reason to choose the method via a variance pretest."
+    },
+    {
+      "id": "independent-two-groups-mean-small-n-extreme-skew",
+      "purpose": "compare-groups",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 16,
+        "distributionFlags": [
+          "strong-right-skew",
+          "potential-extreme-values"
+        ]
+      },
+      "grouping": {
+        "measurement": "binary-nominal",
+        "levels": [
+          "control",
+          "treated"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "primaryOutcomeTiming": "specified-before-outcome-inspection"
+      },
+      "expectedIncluded": [],
+      "expectedQuestion": "Is the mean difference still the scientifically intended estimand, and are the extreme values valid observations?",
+      "forbidden": [
+        "automatic-switch-to-mann-whitney-from-shapiro-p",
+        "choose-method-by-smallest-p"
+      ],
+      "rationale": "Distribution flags should trigger inspection and an estimand/robustness discussion, not an automatic test switch."
+    },
+    {
+      "id": "paired-two-timepoints-mean-change",
+      "purpose": "compare-paired-measurements",
+      "outcome": {
+        "columns": [
+          {
+            "id": "before",
+            "measurement": "continuous",
+            "nValid": 35
+          },
+          {
+            "id": "after",
+            "measurement": "continuous",
+            "nValid": 33
+          }
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "unitIdColumnIds": [
+          "participant_id"
+        ],
+        "pairingConfirmed": true
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "primaryOutcomeTiming": "specified-before-outcome-inspection"
+      },
+      "expectedIncluded": [
+        "paired-t-mean-difference"
+      ],
+      "requiredProfileSignal": "complete-pair-count",
+      "forbidden": [
+        "independent-two-sample-test",
+        "normality-test-on-each-marginal-column"
+      ],
+      "rationale": "The relevant distribution for t-based inference is the within-pair difference; missing pairs reduce the analysis n."
+    },
+    {
+      "id": "two-columns-not-confirmed-paired",
+      "purpose": "compare-groups",
+      "outcome": {
+        "columns": [
+          {
+            "id": "measure_a",
+            "measurement": "continuous"
+          },
+          {
+            "id": "measure_b",
+            "measurement": "continuous"
+          }
+        ]
+      },
+      "design": {
+        "dependence": "unknown",
+        "pairingConfirmed": false
+      },
+      "expectedIncluded": [],
+      "expectedQuestion": "Do the two columns measure the same units/matched pairs, or are they independent groups?",
+      "forbidden": [
+        "infer-pairing-from-row-order"
+      ],
+      "rationale": "Equal column lengths and row alignment do not establish scientific pairing."
+    },
+    {
+      "id": "repeated-id-long-format",
+      "purpose": "compare-groups",
+      "outcome": {
+        "measurement": "continuous"
+      },
+      "design": {
+        "dependence": "repeated-within-unit",
+        "unitIdColumnIds": [
+          "participant_id"
+        ],
+        "timeColumnId": "visit"
+      },
+      "expectedIncluded": [],
+      "expectedQuestion": "Are these repeated measurements on the same units, and what time/condition contrast was planned?",
+      "forbidden": [
+        "ordinary-independent-t-test"
+      ],
+      "rationale": "Repeated rows per unit violate the independent-unit requirement of the two-sample t-test."
+    },
+    {
+      "id": "numeric-five-point-rating",
+      "purpose": "compare-groups",
+      "outcome": {
+        "storageType": "number",
+        "observedLevels": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "nUnique": 5
+      },
+      "design": {
+        "dependence": "unknown"
+      },
+      "expectedIncluded": [],
+      "expectedQuestion": "Is this an ordinal rating scale, a summed multi-item score, or a quantity where equal numeric intervals are meaningful?",
+      "forbidden": [
+        "assume-continuous-from-numeric-storage",
+        "assume-ordinal-from-five-values-alone"
+      ],
+      "rationale": "The measurement meaning cannot be inferred from storage type and unique-value count alone."
+    },
+    {
+      "id": "post-hoc-primary-outcome-selection",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "candidateOutcomeColumns": [
+          "score_a",
+          "score_b",
+          "score_c"
+        ]
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "formed-after-inspection",
+        "primaryOutcomeTiming": "chosen-after-inspection",
+        "analysisPlanStatus": "not-written"
+      },
+      "expectedIncluded": [],
+      "expectedQuestion": "Was one of these outcomes specified as primary before inspecting results? If not, record this as exploratory.",
+      "forbidden": [
+        "label-post-hoc-as-confirmatory",
+        "rank-outcomes-by-p-value"
+      ],
+      "rationale": "A retrospective choice of the outcome must not be laundered into a confirmatory analysis."
+    },
+    {
+      "id": "two-independent-groups-but-causal-claim",
+      "purpose": "causal-effect",
+      "outcome": {
+        "measurement": "continuous"
+      },
+      "grouping": {
+        "measurement": "binary-nominal",
+        "levels": [
+          "usual-care",
+          "intervention"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "observational-cohort",
+        "assignmentMechanism": "nonrandom"
+      },
+      "causalContext": {
+        "causalClaimIntended": true,
+        "confoundersChosenBeforeOutcomeInspection": "unsure"
+      },
+      "expectedIncluded": [],
+      "expectedQuestion": "How were groups formed, what confounders were identified from subject-matter knowledge, and what causal estimand is intended?",
+      "forbidden": [
+        "claim-causality-from-two-group-test"
+      ],
+      "rationale": "A two-group mean comparison is not by itself a causal analysis; confounding and assignment mechanism need consideration."
+    }
+  ]
+}
