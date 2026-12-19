@@ -133,6 +133,19 @@ test("offers measurement-scale alternatives and preserves a confirmed user inter
 });
 
 
+
+test("keeps ambiguous small-integer numeric columns available for semantic confirmation", () => {
+  const ambiguous = { ...profile, columns: [...profile.columns, {
+    id: "column:likert", name: "likert", storageType: "number", inferredMeasurement: "unknown",
+    nValid: 8, nMissing: 0, nUnique: 5, observedLevels: [1,2,3,4,5],
+    numericSummary: { min: 1, max: 5 }, possibleRoleSignals: [], possibleIdentifierSignals: [], distributionSignals: []
+  }] };
+  assert.equal(getOutcomeCandidates(ambiguous).some(x => x.value === "column:likert"), true);
+  const options = getOutcomeMeasurementOptions(ambiguous, { primaryOutcome: { columnId: "column:likert" } });
+  assert.equal(options.some(x => x.value === "ordinal"), true);
+  assert.equal(options.some(x => x.value === "nominal"), true);
+});
+
 test("does not use repeated rows as independent sample size without a verified unit ID", () => {
   const noId = synchronizeContext({
     primaryOutcome: { columnId: "column:score" },
