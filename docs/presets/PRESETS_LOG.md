@@ -2293,3 +2293,31 @@
 | `sampleInt` | sig-01 | 妥当 | 母集団サイズ10から4件を非復元抽出。 |
 | `setRandomSeed` | sig-01 | 妥当 | L'Ecuyer-CMRG の7要素状態ベクトルを指定。 |
 | `setSeed` | sig-01 | 妥当 | 正の整数シードを指定。 |
+
+
+## 内容監査 2 — emmeans とモデル依存例（16形）
+
+- 対象: emmeans の実例13形、依存する mixed/lmer・tests/lm、regression/modelTables の計16形。
+- 確認: モデルの種類、データセットの一致、参照列の存在、因子・連続変数の尺度、各処理の用途を照合。
+- 問題と修正: `longitudinal-mixed` の `time` は整数だが、データカタログの初期尺度が nominal。emtrends は数値共変量の傾きを推定するため、lmer の example に `columnRoles: { time: 'continuous' }` を追加した。これにより emtrends の3形が参照する fit の時間変数を連続量として扱う。
+- 修正コミット: `44f2a84a2b35814430a3d0e8e467148c1e187311`。
+- 結果: 下表の16形を確認。修正対象は修正後の定義を再読して確認。テスト実行は行っていない。
+
+| ファイル | 形 | 判定 | 個別確認メモ |
+|---|---|---|---|
+| `emmeans/contrast.js` | sig-01 | 妥当 | 同一 palmer-penguins 上の emmeans 結果に pairwise contrast を適用。 |
+| `emmeans/emmConfint.js` | sig-01 | 妥当 | 同一 emmeans 結果の信頼区間、level=0.95。 |
+| `emmeans/emmeans.js` | sig-03 | 妥当 | aov の species 主効果から種別の body_mass_g 周辺平均を推定。 |
+| `emmeans/emmSummary.js` | sig-01 | 妥当 | 同一 emmeans 結果を要約し、信頼水準0.95を指定。 |
+| `emmeans/emmTest.js` | sig-01 | 妥当 | 同一 emmeans 結果に対する検定。 |
+| `emmeans/emtrends.js` | sig-01 | 修正済 | longitudinal-mixed の time を傾き変数にする。依存 lmer の time が初期尺度 nominal だったため columnRoles で continuous に修正。 |
+| `emmeans/emtrends.js` | sig-02 | 修正済 | pairwise ~ treatment の傾向グリッド。依存 lmer の time 尺度を continuous に修正。 |
+| `emmeans/emtrends.js` | sig-03 | 修正済 | 明示的 treatment specs と time 傾き。依存 lmer の time 尺度を continuous に修正。 |
+| `emmeans/jointTests.js` | sig-01 | 妥当 | palmer-penguins の lm fit に対するモデル項の同時検定。 |
+| `emmeans/kenwardRoger.js` | sig-01 | 妥当 | longitudinal-mixed の lmer fit に対する小標本自由度近似。 |
+| `emmeans/pairs.js` | sig-01 | 妥当 | 同一 emmeans 結果のペア比較。 |
+| `emmeans/refGrid.js` | sig-01 | 妥当 | palmer-penguins の lm fit から参照グリッドを構築。 |
+| `emmeans/regrid.js` | sig-01 | 妥当 | 正の body_mass_g の周辺平均を log 尺度に再グリッド化。 |
+| `mixed/lmer.js` | sig-01 | 修正済 | longitudinal-mixed の outcome ~ time + treatment + (1|subject_id)。time の実値は0..4だが初期尺度 nominal のため、columnRoles で continuous を明示。 |
+| `regression/modelTables.js` | sig-01 | 妥当 | 同じ palmer-penguins の lm fit から nominal な species 効果表を作成。 |
+| `tests/lm.js` | sig-01 | 妥当 | modelTables の依存 fit。連続測定値と species の因子項を含み、交互作用も保持。 |
