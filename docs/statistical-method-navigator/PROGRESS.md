@@ -415,3 +415,18 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Follow-up refinement: constrained the Quade clarification question to confirmed ordinal/continuous outcomes and confirmed outcome/group role bindings, and required an explicit requested Quade/either/unsure procedure scope. The unknown-additivity scenario carries the matching request field. The confirmed/false/unknown rule predicates now evaluate as intended.
 - Final focused validation: all 66 method records pass the method schema; all 19 rules pass the decision-rule schema; all three Quade study-context fixtures pass the study-context schema; no duplicate IDs or broken method/rule/scenario/alternative references.
 - Refinement commit: `c71f0ed174841685ca177258768fd7be7d6cb5b3`.
+
+
+### Step 31 — Cochran Q for related binary proportions (2026-12-20)
+- Audited the original Cochran (1950) paper and the exact rStats.js v1.43.0 root tests export and rankTests.ts implementation.
+- Added a distinct source-checked method record for Cochran Q: three or more related binary conditions, one 0/1 response per independent complete block, confirmed success coding, and an omnibus marginal-proportion target. Recorded the matrix-only API, missing-row deletion, binary validation, and asymptotic chi-square output; the API has no exact small-sample method or formula overload.
+- Added a prefer rule for confirmed complete blocks and an ask rule when complete-block status is unknown. The rules require confirmed outcome/condition roles, a positive response level, paired design, and at least three conditions. They do not route two-condition data to Cochran Q; the McNemar family remains the boundary.
+- Added four scenarios: confirmed three-condition Cochran Q, unknown completeness, incomplete blocks, and the two-condition McNemar boundary.
+- Added Cochran Q to the coverage register. Current totals: 67 methods, 21 rules, and 98 scenarios.
+- Commits:
+  - method record: `08fe964cf5a15f45b183f0acaae9e346633cb9c6` (evidence-kind schema correction: `23d4814bae983c2a6ebb76b1f9e0144e951bb6fe`)
+  - scenarios: `dab15f81a8df2405f111100dcf2dba58db22ac3f`
+  - rules: `6e45023e70164ddd9ebc6524646c617213aa278f`, boundary coverage: `b28776ac2ff491708239bfb6a883d23027e17073`
+  - coverage register: `7039d06230a786605b31caf6ca587aae9e89dfe9`
+- Validation: all 67 method records pass method-knowledge.schema.json; all 21 rules pass decision-rules.schema.json; all four Cochran Q / two-condition study-context fixtures pass study-context.schema.json; no duplicate IDs or broken method/rule/scenario/alternative references. The Cochran Q include/ask predicates match the positive, unknown, incomplete, and two-condition fixtures.
+- Statistical simulation/reference calculations and browser integration remain pending.
