@@ -103,14 +103,14 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Extended the study-context schema with rank-based estimand kinds, requested comparison scope, and explicit complete-block confirmation.
 - Added five scenarios covering Kruskal–Wallis, the mean-estimand/Welch distinction, Friedman complete blocks, unknown completeness, and confirmed incomplete blocks.
 - Seven newly introduced study-context fixtures pass the study-context schema; the ask/prefer predicates match their intended scenarios, and a clear omnibus request does not trigger a post-hoc scope question.
-- Current totals: 66 methods, 18 rules, and 94 scenarios.
+- Current totals: 66 methods, 19 rules, and 94 scenarios.
 
 
 ### Quade weighted-rank update (2026-12-20)
 
 - Added the Quade complete-block weighted-rank omnibus method from Quade (1979), with its additive block-effects assumption explicitly represented and distinguished from Friedman’s unweighted within-block ranks.
 - Confirmed the exact v1.43.0 API, matrix/formula overloads, complete-block checks, missing-row handling, and approximate F output.
-- Added a rule that includes Quade only when complete blocks and additive block effects are explicitly confirmed; it remains an additional candidate rather than replacing Friedman.
+- Added a rule that includes Quade only when complete blocks and additive block effects are explicitly confirmed; it remains an additional candidate rather than replacing Friedman. Added a separate clarification rule that asks about the substantive additivity assumption when it is unknown; a false assumption excludes Quade without repeating the question.
 - Added three scenarios: additive effects confirmed (Friedman and Quade candidates), additive effects unsupported (Friedman only), and additive effects unknown (do not infer Quade eligibility from observed ranges).
 - Current totals: 66 methods, 18 rules, and 94 scenarios.
 
