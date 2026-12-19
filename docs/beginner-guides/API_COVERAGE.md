@@ -105,3 +105,6 @@ The English dataset now has 87 unique concepts. Survival coverage distinguishes 
 
 
 The English dataset now has 97 unique concepts. Meta-analysis is separated into effect-size calculation, pooling, moderator analysis, multilevel/multivariate/network models, rare-event methods, publication-bias diagnostics, influence, heterogeneity and robust variance.
+
+
+The English dataset now has 102 unique concepts. Agreement and diagnostic coverage distinguishes absolute agreement, inter-rater reliability, internal consistency, errors-in-variables method comparison and ROC/AUC discrimination.
