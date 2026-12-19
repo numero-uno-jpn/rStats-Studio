@@ -98,8 +98,8 @@
       }
     ],
     "review": {
-      "status": "needs_statistical_review",
-      "statisticalReview": "Guide 1 focuses on independent samples; inspect tTest API reference and tests for paired overload details.",
+      "status": "draft",
+      "statisticalReview": "The public tTest contract confirms that paired=true tests the mean of paired differences x − y and that missing pairs are omitted together. Full review of alternative and interval conventions remains pending.",
       "languageReview": "English pilot draft."
     },
     "schemaVersion": "0.1.0"
@@ -849,7 +849,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Confirm the sign/direction convention against API tests before approving examples.",
+      "statisticalReview": "The public contract confirms the estimand P(X < Y) + 0.5 P(X = Y), and that alternative 'greater' means X tends to be larger than Y (the relative-effect estimate is below 1/2). Verify remaining edge cases before approval.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
