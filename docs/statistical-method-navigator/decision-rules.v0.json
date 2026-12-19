@@ -656,6 +656,22 @@
             "path": "studyContext.multiplicityContext.requestedComparisonScope",
             "op": "eq",
             "value": "omnibus"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.design.commonVarianceAssumed",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "not": {
+                  "path": "studyContext.design.commonVarianceAssumed",
+                  "op": "exists",
+                  "value": true
+                }
+              }
+            ]
           }
         ]
       },
@@ -670,10 +686,11 @@
         "welch-one-way-means"
       ],
       "testCaseIds": [
-        "three-independent-groups-mean-unequal-spread"
+        "three-independent-groups-mean-unequal-spread",
+        "welch-oneway-when-heterogeneous-variance"
       ],
       "status": "source-checked",
-      "notes": " This omnibus rule only applies when requestedComparisonScope is explicitly omnibus; treatment-versus-control and all-pairs scopes are handled by their own comparison rules."
+      "notes": " This omnibus rule only applies when requestedComparisonScope is explicitly omnibus; treatment-versus-control and all-pairs scopes are handled by their own comparison rules. If a common-variance model is explicitly confirmed, use the separate classical one-way ANOVA rule; when variance equality is false or unspecified, Welch is the default omnibus mean procedure."
     },
     {
       "id": "multi-group-comparison-family-needs-specification",
@@ -3180,6 +3197,97 @@
       ],
       "status": "source-checked",
       "notes": "Tamhane T2 is all-pairs only; do not use for many-to-one. Keep welch:true unless there is a specific reason to use T2'."
+    },
+    {
+      "id": "classical-oneway-anova-common-variance",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "classical-one-way-anova-equal-variance"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.commonVarianceAssumed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "omnibus"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The target is an omnibus comparison of independent group means and a common within-group variance model is explicitly accepted. Use the pooled-variance classical one-way F test; post-hoc comparisons remain a separate family.",
+        "ja": "独立群の母平均の包括的比較が目的で、群内共通分散モデルが明示的に受け入れられています。プール分散を用いる通常の一元配置F検定を候補とします。事後比較は別の比較ファミリーです。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 115,
+      "evidenceRefs": [
+        "classical-one-way-anova-equal-variance"
+      ],
+      "testCaseIds": [
+        "classical-oneway-anova-common-variance"
+      ],
+      "status": "source-checked",
+      "notes": "The direct onewayTest API defaults to Welch; varEqual:true must be passed explicitly. Do not select classical ANOVA from a non-significant variance-test p-value alone."
     }
   ],
   "selectionPolicy": {
