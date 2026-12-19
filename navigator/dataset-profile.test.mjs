@@ -60,7 +60,8 @@ test("preserves missingness and does not infer a binary event level", () => {
 test("identifies repeated unit columns without treating every unique numeric column as an ID", () => {
   const profile = buildDatasetProfile({
     patient_id: [101, 101, 102, 102, 103, 103, 104, 104, 105, 105, 106],
-    age: [21.5, 34.2, 45.1, 58.8, 62.3, 67.4, 71.2, 74.9, 79.3, 82.7, 87.6]
+    age: [21.5, 34.2, 45.1, 58.8, 62.3, 67.4, 71.2, 74.9, 79.3, 82.7, 87.6],
+    visit_count: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
   }, { stats });
   const patient = profile.columns.find(column => column.name === "patient_id");
   const age = profile.columns.find(column => column.name === "age");
@@ -69,6 +70,7 @@ test("identifies repeated unit columns without treating every unique numeric col
   assert.ok(profile.dataQuality.possibleRepeatedUnitColumns.includes("patient_id"));
   assert.ok(!profile.dataQuality.possibleIdColumns.includes("age"));
   assert.equal(age.inferredMeasurement, "continuous");
+  assert.equal(profile.columns.find(column => column.name === "visit_count").inferredMeasurement, "count");
 });
 
 test("does not coerce mixed storage types and flags numeric-looking text", () => {
