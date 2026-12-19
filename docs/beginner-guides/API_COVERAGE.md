@@ -73,3 +73,11 @@ The first pilot review exposed two important one-export/multiple-concept cases:
 - `chisqTest` and `gTest` can be used for both goodness-of-fit and contingency-table independence questions; the export audit maps them to both concepts.
 
 The catalogue currently maps 423 method exports to 88 semantic concepts. This is still a first-pass grouping: the next review must confirm that every multi-concept export is attached only to the overloads that support that use, and that no method concept combines materially different estimands or data contracts.
+
+
+## English authoring progress
+
+The English dataset currently has 17 concept records: the initial pilot plus descriptive summaries/displays, frequency
+tables, exploratory outlier flags, and quantitative/partial/ordinal association. The export audit's concept count has
+increased to 91 after splitting outlier tests and ordinal/partial association from broader concepts. The data files are
+still English-only; translation must wait until the English concept inventory and statistical review are complete.
