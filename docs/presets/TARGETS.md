@@ -447,7 +447,7 @@
 
 | ファイル | 形 | 状態 |
 |---|---|---|
-| `mixed/clmm.js` | sig-01 |  |
+| `mixed/clmm.js` | sig-01 | 済 |
 | `mixed/clmmAnova.js` | sig-01 |  |
 | `mixed/clmmPredict.js` | sig-01 |  |
 | `mixed/clmmSummary.js` | sig-01 |  |
