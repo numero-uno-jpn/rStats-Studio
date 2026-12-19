@@ -4360,7 +4360,8 @@
         "The default tie method is Efron; other tie handling changes estimates when event times tie.",
         "Rows missing time, status, covariates, weights, strata, cluster or ID are dropped.",
         "When cluster, repeated events by ID or non-integer weights trigger robust variance, z/p/interval/Wald inference uses robust standard errors; likelihood-ratio and score tests still ignore clustering.",
-        "The model supports strata and cluster terms; strata have separate baseline hazards and no coefficient."
+        "The model supports strata and cluster terms; strata have separate baseline hazards and no coefficient.",
+        "When robust variance is triggered, se remains the model-based standard error, while robustSe is used for z, p-values, confidence intervals and Wald tests; likelihood-ratio and score tests remain model-based."
       ]
     },
     "sourceRefs": [
@@ -4523,7 +4524,8 @@
         "The cumulative incidence function uses the Aalen–Johansen estimator; Gray's test compares it across groups.",
         "Fine–Gray regression models the subdistribution hazard and uses censoring weights; its hazard ratio is not a cause-specific hazard ratio.",
         "Specify the event of interest, censor code, competing event codes and group/covariate definitions.",
-        "The censoring distribution and its estimation affect Fine–Gray weights."
+        "The censoring distribution and its estimation affect Fine–Gray weights.",
+        "Fine–Gray censoring weights are estimated from the censoring distribution; cengroup can estimate separate censoring curves by group. In cuminc, strata affects Gray's test but not the cumulative-incidence curves."
       ]
     },
     "sourceRefs": [
@@ -4541,6 +4543,11 @@
         "path": "docs/guide/04-survival.md",
         "section": "Competing risks",
         "purpose": "Cumulative incidence, Gray test and Fine-Gray model."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/crr.json",
+        "section": "semantics",
+        "purpose": "Censoring weights, cengroup and subject-level sandwich variance."
       }
     ],
     "review": {
@@ -4579,7 +4586,8 @@
         "At least two groups are required to compute Gray's test; without a group only cumulative-incidence curves are returned.",
         "Specify the cause of interest and censor code; other event codes are competing causes.",
         "rho controls the weight G(t-)^rho in Gray's test and has no effect on the cumulative-incidence curves.",
-        "The method uses the Aalen–Johansen cumulative-incidence estimator and a competing-risk variance correction."
+        "The method uses the Aalen–Johansen cumulative-incidence estimator and a competing-risk variance correction.",
+        "cuminc strata is used only for Gray's test; it does not alter the cumulative-incidence curves. Without a group variable, only curves are returned."
       ]
     },
     "sourceRefs": [
@@ -4733,7 +4741,8 @@
         "A global test and term-level tests are available; multi-column terms are grouped by default.",
         "The test uses the score test of Grambsch and Therneau.",
         "Robust or clustered variances from the original Cox fit are not used by this diagnostic.",
-        "The time transformation changes the pattern being assessed and should be reported."
+        "The time transformation changes the pattern being assessed and should be reported.",
+        "The default time transformation is Kaplan–Meier; multi-column terms are grouped into one test by default, and a global test row is included unless disabled."
       ]
     },
     "sourceRefs": [
@@ -4745,7 +4754,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify default transform and term grouping options; clarify that this is a PH diagnostic rather than a general goodness-of-fit test.",
+      "statisticalReview": "The public contract confirms the Grambsch–Therneau score test, default KM time transformation, grouped multi-column terms, global test row and exclusion of robust/clustered variance.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
