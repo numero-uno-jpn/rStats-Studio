@@ -3357,3 +3357,5 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - ユーザーの決定: 「Research Notebook」を「解析の記録」に (候補: 解析の記録 / 解析ノート / 結果 / 履歴 / リサーチ)。ブロックは「記録」と呼ぶ。8 言語: Analysis log / log entry、分析记录 / 记录、분석 기록 / 기록、Registro de análisis / entrada、Analyseprotokoll / Eintrag、Journal d’analyse / entrée、Registro de análises / registro。見出し・空のとき・削除の確認・件数・作業の保存の説明・当てはめたモデルの案内・シードの説明・複製とレポートの説明 (`app-copy.js`、`messages.js`、`help/interface.js`)。コードの名前 (`notebook*`) は変えていない
 - ユーザーの指摘: 左のペインの「値を検索」「解析に使う行」の欄のフォーカスの枠が左で切れる (左の余白を 0 にしたため)。ペインの左に 6px の余白を戻した
 - テスト: E2E の生成フォームの文言を 1 か所直した。単体 433/433、関係する E2E 21 件通過。日本語の画面を写真で確認
+- 続き (ユーザーの決定): 左のペインの「解析に使う行」を「行の絞り込み / Row filter」に (8 言語: 行筛选、행 필터、Filtro de filas、Zeilenfilter、Filtre de lignes、Filtro de linhas)。空欄のときの文 (placeholder) を足した: 「空欄ならすべての行。例: age >= 40 & group == "Treatment"」(8 言語)。E2E の名前 2 か所を直した。単体 433/433、関係する E2E 23 件通過。欄の幅が狭いので、例の式は途中で切れて見える
+- 続き (ユーザーの指示): 左のペインの幅を、境界線のドラッグ (と矢印キー) で変えられるように戻した。280〜900px、このブラウザに保存。右は固定のまま。境界線はマウスを載せたときだけ青い線が出る。E2E を 1 件足した (ドラッグ・矢印キー・再読み込みで残る)。関係する E2E 5 件と単体 433/433 通過

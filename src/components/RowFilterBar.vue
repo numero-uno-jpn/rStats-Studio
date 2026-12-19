@@ -6,7 +6,7 @@ import { buildAnalysisDataset } from '../services/data-definitions.js';
 import { distinctValues } from '../services/event-coding.js';
 import { quoteColumnName } from '../services/row-filter.js';
 
-// "Rows to analyse": the dataset row filter (services/row-filter.js), edited in the data pane.
+// "Row filter": the dataset row filter (services/row-filter.js), edited in the data pane.
 // The draft is checked as you type; Apply commits it through the dataset change history.
 const props = defineProps({
   dataset: { type: Object, required: true },
@@ -88,7 +88,7 @@ function clear() {
       </span>
     </div>
     <div class="row-filter-input-row">
-      <input :id="idPrefix + '-input'" ref="input" v-model="draft" class="row-filter-input" type="text" spellcheck="false"
+      <input :id="idPrefix + '-input'" ref="input" v-model="draft" class="row-filter-input" type="text" spellcheck="false" :placeholder="copy.placeholder"
         autocomplete="off" :aria-describedby="idPrefix + '-help ' + idPrefix + '-status'" :aria-invalid="preview.error ? 'true' : 'false'"
         @keydown.enter.prevent="apply">
       <button type="button" class="secondary-button" :disabled="!dirty || Boolean(preview.error)" @click="apply">{{ copy.apply }}</button>

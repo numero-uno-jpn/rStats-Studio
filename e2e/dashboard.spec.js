@@ -530,7 +530,28 @@ test('add-row action updates the canonical dataset row count', async ({ page }) 
   await expect(workspace).toContainText('25 rows');
 });
 
-test('the analysis pane expands to the whole workspace and restores the three fixed-width panes', async ({ page }) => {
+test('the worksheet pane is resized by dragging its edge or with the arrow keys, and keeps its width', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto('/rStats-Studio/');
+  const edge = page.getByRole('separator', { name: 'Resize the worksheet pane' });
+  const pane = page.locator('.analysis-worksheet-pane');
+  await expect(edge).toHaveAttribute('aria-valuenow', '360');
+  const before = (await pane.boundingBox()).width;
+  const box = await edge.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + 200);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 120, box.y + 200, { steps: 5 });
+  await page.mouse.up();
+  await expect(edge).toHaveAttribute('aria-valuenow', '480');
+  await expect.poll(async () => (await pane.boundingBox()).width).toBeGreaterThan(before + 100);
+  await edge.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(edge).toHaveAttribute('aria-valuenow', '464');
+  await page.reload();
+  await expect(page.getByRole('separator', { name: 'Resize the worksheet pane' })).toHaveAttribute('aria-valuenow', '464');
+});
+
+test('the analysis pane expands to the whole workspace and restores the three panes', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/rStats-Studio/');
   const frame = page.locator('.app-frame');
@@ -538,7 +559,7 @@ test('the analysis pane expands to the whole workspace and restores the three fi
   const inspector = page.locator('.app-frame > .inspector');
   const centre = page.locator('.centre-pane');
   const before = (await centre.boundingBox()).width;
-  await expect(page.locator('.pane-resizer, .pane-toggle-controls')).toHaveCount(0);
+  await expect(page.locator('.pane-toggle-controls')).toHaveCount(0);
   await page.getByRole('button', { name: 'Expand analysis area' }).click();
   await expect(frame).toHaveClass(/centre-pane-expanded/);
   await expect(worksheet).toBeHidden();
@@ -3589,7 +3610,7 @@ test('worksheet search highlights matching cells, lists them and jumps to one wi
 
 test('(i) explanations open on tap or click and close with Escape or a press outside', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  const button = page.getByRole('button', { name: 'About: Rows to analyse' }).first();
+  const button = page.getByRole('button', { name: 'About: Row filter' }).first();
   const panel = page.locator('.info-tip-panel.is-open');
   await expect(button).toHaveAttribute('aria-expanded', 'false');
   await button.click();

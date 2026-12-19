@@ -169,11 +169,42 @@ const reportBuilderOpen = ref(false);
 // expand button at the right end of its heading (one at a time; Esc restores the three panes).
 const dataPaneExpanded = ref(false);
 const centrePaneExpanded = ref(false);
+// The worksheet pane's width: drag its edge (or use the arrow keys on it); remembered in this browser.
+const LEFT_PANE_WIDTH = { min: 280, max: 900, initial: 360, step: 16 };
+function clampLeftPaneWidth(value) {
+  const max = Math.min(LEFT_PANE_WIDTH.max, Math.max(LEFT_PANE_WIDTH.min, (window.innerWidth || 1600) - 640));
+  return Math.round(Math.max(LEFT_PANE_WIDTH.min, Math.min(max, Number(value) || LEFT_PANE_WIDTH.initial)));
+}
+function readLeftPaneWidth() {
+  try { return clampLeftPaneWidth(localStorage.getItem('rStatsStudioLeftPaneWidth') ?? LEFT_PANE_WIDTH.initial); } catch { return LEFT_PANE_WIDTH.initial; }
+}
+const leftPaneWidth = ref(readLeftPaneWidth());
+watch(leftPaneWidth, (width) => { try { localStorage.setItem('rStatsStudioLeftPaneWidth', String(width)); } catch { /* a preference only */ } });
+let leftPaneDrag = null;
+function startLeftPaneResize(event) {
+  if (event.button !== 0) return;
+  leftPaneDrag = { startX: event.clientX, startWidth: leftPaneWidth.value };
+  event.currentTarget.setPointerCapture?.(event.pointerId);
+  event.preventDefault();
+}
+function moveLeftPaneResize(event) {
+  if (leftPaneDrag) leftPaneWidth.value = clampLeftPaneWidth(leftPaneDrag.startWidth + event.clientX - leftPaneDrag.startX);
+}
+function stopLeftPaneResize() { leftPaneDrag = null; }
+function resizeLeftPaneWithKeyboard(event) {
+  const delta = { ArrowLeft: -LEFT_PANE_WIDTH.step, ArrowRight: LEFT_PANE_WIDTH.step }[event.key];
+  if (event.key === 'Home') leftPaneWidth.value = LEFT_PANE_WIDTH.min;
+  else if (event.key === 'End') leftPaneWidth.value = clampLeftPaneWidth(LEFT_PANE_WIDTH.max);
+  else if (delta) leftPaneWidth.value = clampLeftPaneWidth(leftPaneWidth.value + delta);
+  else return;
+  event.preventDefault();
+}
 const paneToggleLabel = (messages, expanded, fallback) => {
   const copy = messages[locale.value] || messages.en;
   return copy ? (expanded ? copy.restore : copy.expand) : fallback;
 };
 const dataPaneToggleLabel = computed(() => paneToggleLabel(dataPaneToggleLabelMessages, dataPaneExpanded.value, 'Expand data area'));
+const paneResizeLabel = computed(() => (centrePaneToggleLabelMessages[locale.value] || centrePaneToggleLabelMessages.en).resize);
 const centrePaneToggleLabel = computed(() => paneToggleLabel(centrePaneToggleLabelMessages, centrePaneExpanded.value, 'Expand analysis area'));
 function togglePaneExpanded(pane) {
   const apply = async () => {
@@ -659,7 +690,7 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
 </script>
 
 <template>
-<div class="app-frame" :class="{'app-frame-analysis':true,'data-pane-expanded':dataPaneExpanded,'centre-pane-expanded':centrePaneExpanded}">
+<div class="app-frame" :style="{ '--left-pane-width': leftPaneWidth + 'px' }" :class="{'app-frame-analysis':true,'data-pane-expanded':dataPaneExpanded,'centre-pane-expanded':centrePaneExpanded}">
   <a class="skip-link" href="#main-content">{{ skipToMainLabel }}</a>
   <aside id="primary-navigation" ref="primaryNavigationRef" class="sidebar" role="navigation" :aria-label="t('menu')" :aria-hidden="((mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen) ? 'true' : undefined" :inert="(mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen" :class="{'sidebar-open':mobileNavOpen}">
     <div class="brand"><div class="brand-mark">r</div><div><strong>rStats Studio</strong><small>Statistical workbench</small></div></div>
@@ -753,6 +784,8 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="analysis-row-filter" @apply="applyRowFilter" />
         <ExcludedColumnsPanel :variables="dataset.variables" :locale="locale" @set="setVariablesExcluded" />
       </aside>
+      <div class="pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-label="paneResizeLabel" :aria-valuemin="LEFT_PANE_WIDTH.min" :aria-valuemax="LEFT_PANE_WIDTH.max" :aria-valuenow="leftPaneWidth"
+        @pointerdown="startLeftPaneResize" @pointermove="moveLeftPaneResize" @pointerup="stopLeftPaneResize" @pointercancel="stopLeftPaneResize" @keydown="resizeLeftPaneWithKeyboard"></div>
       <div class="centre-pane">
       <nav class="analysis-top-nav" :aria-label="t('workspace')">
       <AnalysisPicker v-model:search="analysisSearch" :section="section" :groups="visibleAnalysisGroups" :locale="locale" :t="t" id-prefix="analysis-picker" @select="navigate" />

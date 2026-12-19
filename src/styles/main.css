@@ -950,3 +950,11 @@ details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
 .card-status-actions .ui-button--secondary{background:var(--theme-bg-primary)}
 .card-status-actions .ui-button--secondary:hover{background:var(--theme-btn-secondary-hover)}
 .topbar-icon{font-size:18px}
+
+/* The worksheet pane's edge can be dragged (App.vue startLeftPaneResize); wide screens only, not while a pane is expanded. */
+.app-frame-analysis .analysis-layout>.pane-resizer{position:absolute;z-index:20;top:0;bottom:0;left:calc(var(--left-pane-width) - 4px);width:9px;cursor:col-resize;touch-action:none}
+.app-frame-analysis .analysis-layout>.pane-resizer::before{content:'';position:absolute;top:0;bottom:0;left:3px;width:3px;border-radius:2px;background:transparent;transition:background .12s}
+.app-frame-analysis .analysis-layout>.pane-resizer:hover::before,.app-frame-analysis .analysis-layout>.pane-resizer:focus-visible::before{background:var(--theme-brand-primary)}
+.app-frame-analysis .analysis-layout>.pane-resizer:focus-visible{outline:none}
+.app-frame-analysis.data-pane-expanded .analysis-layout>.pane-resizer,.app-frame-analysis.centre-pane-expanded .analysis-layout>.pane-resizer{display:none}
+@media(max-width:1180px){.app-frame-analysis .analysis-layout>.pane-resizer{display:none}}

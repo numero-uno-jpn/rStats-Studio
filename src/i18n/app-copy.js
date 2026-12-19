@@ -8,14 +8,14 @@ export const skipToMainLabels = { en: 'Skip to main content', ja: 'メインコ�
 export const reportButtonLabels = { en: 'Create report', ja: 'レポート作成', zh: '创建报告', ko: '보고서 만들기', es: 'Crear informe', de: 'Bericht erstellen', fr: 'Créer un rapport', 'pt-BR': 'Criar relatório' };
 
 export const centrePaneToggleLabelMessages = {
-  en: { expand: 'Expand analysis area', restore: 'Restore three panes' },
-  ja: { expand: '分析領域を拡大', restore: '3ペイン表示に戻す' },
-  zh: { expand: '展开分析区域', restore: '恢复三栏视图' },
-  ko: { expand: '분석 영역 확대', restore: '3개 패널로 복원' },
-  es: { expand: 'Ampliar área de análisis', restore: 'Restaurar tres paneles' },
-  de: { expand: 'Analysebereich erweitern', restore: 'Drei Bereiche wiederherstellen' },
-  fr: { expand: 'Agrandir la zone d’analyse', restore: 'Rétablir les trois volets' },
-  'pt-BR': { expand: 'Expandir área de análise', restore: 'Restaurar três painéis' },
+  en: { expand: 'Expand analysis area', restore: 'Restore three panes', resize: 'Resize the worksheet pane' },
+  ja: { expand: '分析領域を拡大', restore: '3ペイン表示に戻す', resize: 'ワークシートの幅を変える' },
+  zh: { expand: '展开分析区域', restore: '恢复三栏视图', resize: '调整工作表窗格的宽度' },
+  ko: { expand: '분석 영역 확대', restore: '3개 패널로 복원', resize: '워크시트 패널 너비 조절' },
+  es: { expand: 'Ampliar área de análisis', restore: 'Restaurar tres paneles', resize: 'Cambiar el ancho de la hoja' },
+  de: { expand: 'Analysebereich erweitern', restore: 'Drei Bereiche wiederherstellen', resize: 'Breite des Arbeitsblatts ändern' },
+  fr: { expand: 'Agrandir la zone d’analyse', restore: 'Rétablir les trois volets', resize: 'Redimensionner la feuille' },
+  'pt-BR': { expand: 'Expandir área de análise', restore: 'Restaurar três painéis', resize: 'Redimensionar a planilha' },
 };
 
 export const notebookCopyMessages = {
@@ -77,56 +77,56 @@ export const runStatusMessages = {
 // Row filter bar in the data pane (components/RowFilterBar.vue). {n}, {total}, {position}, {detail} are filled in.
 export const rowFilterMessages = {
   en: {
-    title: 'Rows to analyse', help: 'Write a condition in R style. Only rows where it is TRUE are used by every analysis; the data are not changed. Example: age >= 40 & group == "Treatment"',
+    title: 'Row filter', placeholder: 'All rows when empty. e.g. age >= 40 & group == "Treatment"', help: 'Write a condition in R style. Only rows where it is TRUE are used by every analysis; the data are not changed. Example: age >= 40 & group == "Treatment"',
     apply: 'Apply', clear: 'Use all rows', preview: 'Matches {n} of {total} rows', active: 'Filtered: {n} of {total} rows',
     columns: 'Columns', operators: 'Operators', valuesOf: 'Values of', insertHelp: 'Click to insert at the cursor',
     errorAt: 'Near character {position}: ',
     empty: 'Write a condition.', unterminatedString: 'a text value is missing its closing quote.', unterminatedBacktick: 'a column name is missing its closing backtick (`).', unexpectedCharacter: '"{detail}" cannot be used here.', unexpectedToken: '"{detail}" is not expected here.', unexpectedEnd: 'the condition ends too early.', expectedClosingParenthesis: 'a closing parenthesis ")" is missing.', unknownFunction: '"{detail}" is not available. Available: c(), is.na(), log(), log10(), exp(), sqrt(), abs(), round(), as.numeric(), ifelse().', unknownColumn: 'there is no column "{detail}". Names with spaces or symbols need backticks: `name`.', wrongArgumentCount: '{detail}() has the wrong number of values.', chainedComparison: 'comparisons cannot be chained. Write a < x & x < b.', notLogical: 'the condition must be TRUE or FALSE for each row (for example, compare a column with a value).', notNumeric: 'arithmetic needs numbers.', vectorNotAllowed: 'c(...) can only be used with %in%.',
   },
   ja: {
-    title: '解析に使う行', help: 'R の書き方で条件を書きます。条件が TRUE の行だけを、すべての分析で使います。データそのものは変更しません。例: age >= 40 & group == "Treatment"',
+    title: '行の絞り込み', placeholder: '空欄ならすべての行。例: age >= 40 & group == "Treatment"', help: 'R の書き方で条件を書きます。条件が TRUE の行だけを、すべての分析で使います。データそのものは変更しません。例: age >= 40 & group == "Treatment"',
     apply: '適用', clear: 'すべての行を使う', preview: '該当 {n} / 全 {total} 行', active: '絞り込み中: {n} / {total} 行',
     columns: '列', operators: '演算子', valuesOf: '値の一覧', insertHelp: 'クリックするとカーソルの位置に挿入します',
     errorAt: '{position} 文字目付近: ',
     empty: '条件を書いてください。', unterminatedString: '文字の値の閉じる引用符がありません。', unterminatedBacktick: '列名の閉じるバッククォート (`) がありません。', unexpectedCharacter: '「{detail}」はここでは使えません。', unexpectedToken: '「{detail}」はここに書けません。', unexpectedEnd: '条件が途中で終わっています。', expectedClosingParenthesis: '閉じかっこ「)」がありません。', unknownFunction: '「{detail}」は使えません。使える関数: c(), is.na(), log(), log10(), exp(), sqrt(), abs(), round(), as.numeric(), ifelse()。', unknownColumn: '列「{detail}」はありません。空白や記号を含む列名はバッククォートで囲んでください (`列名`)。', wrongArgumentCount: '{detail}() に渡す値の数が合いません。', chainedComparison: '比較はつなげられません。a < x & x < b のように書いてください。', notLogical: '条件は行ごとに TRUE か FALSE になる必要があります (列と値を比べるなど)。', notNumeric: '計算には数値が必要です。', vectorNotAllowed: 'c(...) は %in% と一緒にしか使えません。',
   },
   zh: {
-    title: '用于分析的行', help: '用 R 的写法编写条件。所有分析只使用条件为 TRUE 的行；数据本身不会被修改。例：age >= 40 & group == "Treatment"',
+    title: '行筛选', placeholder: '留空则使用所有行。例：age >= 40 & group == "Treatment"', help: '用 R 的写法编写条件。所有分析只使用条件为 TRUE 的行；数据本身不会被修改。例：age >= 40 & group == "Treatment"',
     apply: '应用', clear: '使用所有行', preview: '符合 {n} / 共 {total} 行', active: '已筛选：{n} / {total} 行',
     columns: '列', operators: '运算符', valuesOf: '取值', insertHelp: '点击后插入到光标位置',
     errorAt: '第 {position} 个字符附近：',
     empty: '请编写条件。', unterminatedString: '文本值缺少结束引号。', unterminatedBacktick: '列名缺少结束反引号 (`)。', unexpectedCharacter: '“{detail}”不能在此使用。', unexpectedToken: '此处不应出现“{detail}”。', unexpectedEnd: '条件提前结束。', expectedClosingParenthesis: '缺少右括号“)”。', unknownFunction: '不能使用“{detail}”。可用函数：c(), is.na(), log(), log10(), exp(), sqrt(), abs(), round(), as.numeric(), ifelse()。', unknownColumn: '没有名为“{detail}”的列。含空格或符号的列名需用反引号括起来：`列名`。', wrongArgumentCount: '{detail}() 的参数个数不正确。', chainedComparison: '比较不能连写。请写成 a < x & x < b。', notLogical: '条件必须对每一行为 TRUE 或 FALSE（例如将列与值比较）。', notNumeric: '计算需要数值。', vectorNotAllowed: 'c(...) 只能与 %in% 一起使用。',
   },
   ko: {
-    title: '분석에 사용할 행', help: 'R 방식으로 조건을 씁니다. 조건이 TRUE인 행만 모든 분석에 사용하며, 데이터 자체는 바꾸지 않습니다. 예: age >= 40 & group == "Treatment"',
+    title: '행 필터', placeholder: '비워 두면 모든 행을 사용합니다. 예: age >= 40 & group == "Treatment"', help: 'R 방식으로 조건을 씁니다. 조건이 TRUE인 행만 모든 분석에 사용하며, 데이터 자체는 바꾸지 않습니다. 예: age >= 40 & group == "Treatment"',
     apply: '적용', clear: '모든 행 사용', preview: '해당 {n} / 전체 {total}행', active: '필터 적용 중: {n} / {total}행',
     columns: '열', operators: '연산자', valuesOf: '값 목록', insertHelp: '클릭하면 커서 위치에 넣습니다',
     errorAt: '{position}번째 문자 부근: ',
     empty: '조건을 쓰세요.', unterminatedString: '문자 값의 닫는 따옴표가 없습니다.', unterminatedBacktick: '열 이름의 닫는 백틱(`)이 없습니다.', unexpectedCharacter: '“{detail}”은(는) 여기에서 쓸 수 없습니다.', unexpectedToken: '“{detail}”은(는) 여기에 올 수 없습니다.', unexpectedEnd: '조건이 도중에 끝났습니다.', expectedClosingParenthesis: '닫는 괄호 “)”가 없습니다.', unknownFunction: '“{detail}”은(는) 쓸 수 없습니다. 쓸 수 있는 함수: c(), is.na(), log(), log10(), exp(), sqrt(), abs(), round(), as.numeric(), ifelse().', unknownColumn: '“{detail}” 열이 없습니다. 공백이나 기호가 있는 열 이름은 백틱으로 감싸세요: `열 이름`.', wrongArgumentCount: '{detail}()에 넣은 값의 개수가 맞지 않습니다.', chainedComparison: '비교를 이어 쓸 수 없습니다. a < x & x < b처럼 쓰세요.', notLogical: '조건은 행마다 TRUE 또는 FALSE여야 합니다(예: 열과 값을 비교).', notNumeric: '계산에는 숫자가 필요합니다.', vectorNotAllowed: 'c(...)는 %in%과 함께만 쓸 수 있습니다.',
   },
   es: {
-    title: 'Filas que se analizan', help: 'Escriba una condición al estilo de R. Todos los análisis usan solo las filas donde es TRUE; los datos no se modifican. Ejemplo: age >= 40 & group == "Treatment"',
+    title: 'Filtro de filas', placeholder: 'Vacío: todas las filas. Ej.: age >= 40 & group == "Treatment"', help: 'Escriba una condición al estilo de R. Todos los análisis usan solo las filas donde es TRUE; los datos no se modifican. Ejemplo: age >= 40 & group == "Treatment"',
     apply: 'Aplicar', clear: 'Usar todas las filas', preview: 'Coinciden {n} de {total} filas', active: 'Filtrado: {n} de {total} filas',
     columns: 'Columnas', operators: 'Operadores', valuesOf: 'Valores de', insertHelp: 'Haga clic para insertar en el cursor',
     errorAt: 'Cerca del carácter {position}: ',
     empty: 'Escriba una condición.', unterminatedString: 'falta la comilla de cierre de un texto.', unterminatedBacktick: 'falta la comilla invertida (`) de cierre de un nombre de columna.', unexpectedCharacter: 'no se puede usar «{detail}» aquí.', unexpectedToken: 'no se espera «{detail}» aquí.', unexpectedEnd: 'la condición termina antes de tiempo.', expectedClosingParenthesis: 'falta un paréntesis de cierre «)».', unknownFunction: '«{detail}» no está disponible. Disponibles: c(), is.na(), log(), log10(), exp(), sqrt(), abs(), round(), as.numeric(), ifelse().', unknownColumn: 'no existe la columna «{detail}». Los nombres con espacios o símbolos van entre comillas invertidas: `nombre`.', wrongArgumentCount: '{detail}() tiene un número de valores incorrecto.', chainedComparison: 'las comparaciones no se pueden encadenar. Escriba a < x & x < b.', notLogical: 'la condición debe ser TRUE o FALSE en cada fila (por ejemplo, compare una columna con un valor).', notNumeric: 'el cálculo necesita números.', vectorNotAllowed: 'c(...) solo se puede usar con %in%.',
   },
   de: {
-    title: 'Auszuwertende Zeilen', help: 'Schreiben Sie eine Bedingung im R-Stil. Alle Analysen verwenden nur Zeilen, in denen sie TRUE ist; die Daten selbst bleiben unverändert. Beispiel: age >= 40 & group == "Treatment"',
+    title: 'Zeilenfilter', placeholder: 'Leer: alle Zeilen. z. B. age >= 40 & group == "Treatment"', help: 'Schreiben Sie eine Bedingung im R-Stil. Alle Analysen verwenden nur Zeilen, in denen sie TRUE ist; die Daten selbst bleiben unverändert. Beispiel: age >= 40 & group == "Treatment"',
     apply: 'Anwenden', clear: 'Alle Zeilen verwenden', preview: '{n} von {total} Zeilen erfüllen die Bedingung', active: 'Gefiltert: {n} von {total} Zeilen',
     columns: 'Spalten', operators: 'Operatoren', valuesOf: 'Werte von', insertHelp: 'Klicken, um an der Cursorposition einzufügen',
     errorAt: 'Bei Zeichen {position}: ',
     empty: 'Schreiben Sie eine Bedingung.', unterminatedString: 'einem Textwert fehlt das schließende Anführungszeichen.', unterminatedBacktick: 'einem Spaltennamen fehlt der schließende Backtick (`).', unexpectedCharacter: '„{detail}“ kann hier nicht verwendet werden.', unexpectedToken: '„{detail}“ ist hier nicht erwartet.', unexpectedEnd: 'die Bedingung endet zu früh.', expectedClosingParenthesis: 'eine schließende Klammer „)“ fehlt.', unknownFunction: '„{detail}“ ist nicht verfügbar. Verfügbar: c(), is.na(), log(), log10(), exp(), sqrt(), abs(), round(), as.numeric(), ifelse().', unknownColumn: 'es gibt keine Spalte „{detail}“. Namen mit Leerzeichen oder Symbolen gehören in Backticks: `Name`.', wrongArgumentCount: '{detail}() hat die falsche Anzahl von Werten.', chainedComparison: 'Vergleiche lassen sich nicht verketten. Schreiben Sie a < x & x < b.', notLogical: 'die Bedingung muss für jede Zeile TRUE oder FALSE sein (z. B. eine Spalte mit einem Wert vergleichen).', notNumeric: 'Rechnen erfordert Zahlen.', vectorNotAllowed: 'c(...) ist nur zusammen mit %in% möglich.',
   },
   fr: {
-    title: 'Lignes à analyser', help: 'Écrivez une condition à la manière de R. Toutes les analyses n’utilisent que les lignes où elle vaut TRUE ; les données ne sont pas modifiées. Exemple : age >= 40 & group == "Treatment"',
+    title: 'Filtre de lignes', placeholder: 'Vide : toutes les lignes. Ex. : age >= 40 & group == "Treatment"', help: 'Écrivez une condition à la manière de R. Toutes les analyses n’utilisent que les lignes où elle vaut TRUE ; les données ne sont pas modifiées. Exemple : age >= 40 & group == "Treatment"',
     apply: 'Appliquer', clear: 'Utiliser toutes les lignes', preview: '{n} lignes sur {total} correspondent', active: 'Filtré : {n} lignes sur {total}',
     columns: 'Colonnes', operators: 'Opérateurs', valuesOf: 'Valeurs de', insertHelp: 'Cliquez pour insérer au curseur',
     errorAt: 'Vers le caractère {position} : ',
     empty: 'Écrivez une condition.', unterminatedString: 'il manque le guillemet fermant d’un texte.', unterminatedBacktick: 'il manque l’accent grave (`) fermant d’un nom de colonne.', unexpectedCharacter: '« {detail} » ne peut pas être utilisé ici.', unexpectedToken: '« {detail} » n’est pas attendu ici.', unexpectedEnd: 'la condition se termine trop tôt.', expectedClosingParenthesis: 'il manque une parenthèse fermante « ) ».', unknownFunction: '« {detail} » n’est pas disponible. Disponibles : c(), is.na(), log(), log10(), exp(), sqrt(), abs(), round(), as.numeric(), ifelse().', unknownColumn: 'il n’y a pas de colonne « {detail} ». Les noms avec espaces ou symboles s’écrivent entre accents graves : `nom`.', wrongArgumentCount: '{detail}() n’a pas le bon nombre de valeurs.', chainedComparison: 'les comparaisons ne peuvent pas s’enchaîner. Écrivez a < x & x < b.', notLogical: 'la condition doit valoir TRUE ou FALSE pour chaque ligne (par exemple, comparer une colonne à une valeur).', notNumeric: 'le calcul nécessite des nombres.', vectorNotAllowed: 'c(...) ne s’utilise qu’avec %in%.',
   },
   'pt-BR': {
-    title: 'Linhas a analisar', help: 'Escreva uma condição no estilo do R. Todas as análises usam só as linhas em que ela é TRUE; os dados não são alterados. Exemplo: age >= 40 & group == "Treatment"',
+    title: 'Filtro de linhas', placeholder: 'Vazio: todas as linhas. Ex.: age >= 40 & group == "Treatment"', help: 'Escreva uma condição no estilo do R. Todas as análises usam só as linhas em que ela é TRUE; os dados não são alterados. Exemplo: age >= 40 & group == "Treatment"',
     apply: 'Aplicar', clear: 'Usar todas as linhas', preview: '{n} de {total} linhas atendem', active: 'Filtrado: {n} de {total} linhas',
     columns: 'Colunas', operators: 'Operadores', valuesOf: 'Valores de', insertHelp: 'Clique para inserir no cursor',
     errorAt: 'Perto do caractere {position}: ',

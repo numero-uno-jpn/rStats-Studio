@@ -9,7 +9,7 @@ import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/d
 import AppIcon from './AppIcon.vue';
 
 const props = defineProps({
-  // Accessible name of the button, e.g. "About: Rows to analyse".
+  // Accessible name of the button, e.g. "About: Row filter".
   label: { type: String, required: true },
   text: { type: String, default: '' },
   placement: { type: String, default: 'bottom' },

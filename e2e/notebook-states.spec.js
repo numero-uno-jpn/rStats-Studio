@@ -20,7 +20,7 @@ async function descriptivesCard(page) {
 }
 
 async function filterRows(page, expression) {
-  const box = page.getByRole('textbox', { name: 'Rows to analyse' }).first();
+  const box = page.getByRole('textbox', { name: 'Row filter' }).first();
   await box.fill(expression);
   await box.press('Enter');
 }
