@@ -2965,7 +2965,8 @@
         "dunn-many-to-one-after-kruskal"
       ],
       "testCaseIds": [
-        "dunn-many-to-one-control-rank"
+        "dunn-many-to-one-control-rank",
+        "many-to-one-control-not-first-sort-order"
       ],
       "status": "source-checked",
       "notes": "Reorder factor levels so the confirmed control is first; do not choose Dunn based on observed significance."
@@ -3326,6 +3327,127 @@
       ],
       "status": "source-checked",
       "notes": "If DSCF is requested for a many-to-one family, do not substitute the all-pairs DSCF method; no verified many-to-one DSCF entry is currently registered."
+    },
+    {
+      "id": "dunnett-common-variance-not-justified-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.controlGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.commonVarianceAssumed",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The common-variance assumption required by the registered Dunnett method is explicitly not supported, and no verified heteroscedastic many-to-one mean method is currently registered. Do not run the equal-variance method or silently switch the comparison family.",
+        "ja": "登録済みDunnett法に必要な共通分散仮定が明示的に支持されておらず、異分散に対応する検証済み多対一平均比較法は現在登録されていません。等分散法を実行したり、比較範囲を黙って変更したりしないでください。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 138,
+      "evidenceRefs": [
+        "dunnett-many-to-one-means"
+      ],
+      "testCaseIds": [
+        "dunnett-heterogeneous-variance-not-supported"
+      ],
+      "status": "source-checked",
+      "notes": "Abstain from the current registered Dunnett route; the study may need a separately prespecified model-based contrast strategy."
+    },
+    {
+      "id": "many-to-one-dscf-not-supported-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+            "op": "eq",
+            "value": "dscf"
+          },
+          {
+            "path": "studyContext.design.controlGroupLevel",
+            "op": "exists",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "The registered DSCF method is an all-pairs procedure, not a many-to-one procedure. No verified many-to-one DSCF implementation is registered; do not substitute all-pairs DSCF.",
+        "ja": "登録済みDSCF法は全ペア比較であり、多対一比較ではありません。検証済みの多対一DSCF実装は登録されていないため、全ペアDSCFで代用してはいけません。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 138,
+      "evidenceRefs": [
+        "dscf-all-pairs-after-kruskal"
+      ],
+      "testCaseIds": [
+        "many-to-one-dscf-no-verified-method"
+      ],
+      "status": "source-checked",
+      "notes": "The comparison family must not be silently broadened from control-versus-treatment to all pairs."
     }
   ],
   "selectionPolicy": {
