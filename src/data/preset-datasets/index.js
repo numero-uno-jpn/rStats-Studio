@@ -21,8 +21,9 @@ import selfStartLogistic from './self-start-logistic.js';
 import standardizedResidualGrid from './standardized-residual-grid.js';
 import seContrastDemo from './se-contrast-demo.js';
 import negativeBinomialTheta from './negative-binomial-theta.js';
+import tobitLeftCensored from './tobit-left-censored.js';
 
-export const presetDatasets = Object.fromEntries([pairedTestAgreement, pairedMeasurements, independentProportionTable, matchedBinaryTests, metaAnalysisVarianceData, competingRisksCohort, raterAgreement, metaContinuousStudies, treatmentRankings, doseResponse, longObservations, betaProportions, pairedComparisons, pairedComparisonCounts, glmnetCrossValidation, selfStartLogistic, standardizedResidualGrid, seContrastDemo, negativeBinomialTheta].map((item) => [item.id, item]));
+export const presetDatasets = Object.fromEntries([pairedTestAgreement, pairedMeasurements, independentProportionTable, matchedBinaryTests, metaAnalysisVarianceData, competingRisksCohort, raterAgreement, metaContinuousStudies, treatmentRankings, doseResponse, longObservations, betaProportions, pairedComparisons, pairedComparisonCounts, glmnetCrossValidation, selfStartLogistic, standardizedResidualGrid, seContrastDemo, negativeBinomialTheta, tobitLeftCensored].map((item) => [item.id, item]));
 
 /** A preset dataset as Studio data (new IDs; a numeric column without a role gets the default role). */
 export function presetDatasetToData(definition, locale = 'en') {
