@@ -425,3 +425,34 @@ Method distinctions:
 - The rStats.js `roc` default `direction: "auto"` selects direction based on sample medians. The navigator must not use that silently for confirmatory work. The direction, positive class, evaluation times, and clinical cutoff should be prespecified where possible.
 - Youden/closest-to-top-left thresholds are data-derived optimization criteria, not proof of clinical optimality. Selecting a threshold on the same data and reporting its performance as validated invites optimism and researcher degrees of freedom. If no external validation or prespecified clinical criterion exists, label it exploratory and record the decision.
 - Exact API sources: `roc.ts`, `rocTest.ts`, `diagnosticTests.ts`, and `timeROC.ts` in https://github.com/numero-uno-jpn/rStats.js/tree/v1.43.0/src/htest
+
+
+## 19. Regression, count models, ordinal responses, and survival
+
+### Linear and generalized linear models
+- Harrell, F. E. (2015). *Regression Modeling Strategies* (2nd ed.). https://doi.org/10.1007/978-3-319-19425-7
+  - Supports careful functional-form specification, avoiding data-driven predictor selection, diagnosing overfitting, and validating prediction models.
+- The ordinary `lm` and generalized `glm` APIs are exported from the root tests entry in v1.43.0.
+- For linear regression, raw outcome normality is not a prerequisite. Linearity of the conditional mean, dependence, heteroscedasticity, influential observations, and residual behavior for small-sample inference are the relevant concerns. Robust covariance options are available in the root API.
+- For binary logistic regression, the event category must be confirmed, continuous predictors need appropriate functional form on the logit scale, and separation/sparse events must be considered. Odds ratios are not risk ratios.
+- Do not use automatic stepwise p-value selection as the default covariate-selection procedure. The model must follow the research question and design.
+
+### Count and rate outcomes
+- Cameron, A. C., & Trivedi, P. K. (2013). *Regression Analysis of Count Data* (2nd ed.). https://doi.org/10.1017/CBO9781139013567
+- The rStats.js guide 13 covers Poisson and negative-binomial regression, exposure offsets, and overdispersion: https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/13-counts-negative-binomial.md
+- A count is not just an integer-valued score. A rate needs an exposure denominator represented by an offset. Poisson assumes conditional variance equal to the conditional mean; negative binomial permits extra-Poisson variation. Overdispersion diagnostics inform model review but should not be a one-p-value automatic switch. Repeated counts and structural zeros need separate consideration.
+- The root `glm` supports Poisson/quasi-Poisson; `glmNb` is in the public `/regression` subpath and estimates the negative-binomial dispersion parameter.
+
+### Ordinal outcomes
+- McCullagh, P. (1980). *Regression Models for Ordinal Data*. JRSS B, 42(2), 109–142. https://doi.org/10.1111/j.2517-6161.1980.tb01109.x
+- The rStats.js guide 3 covers proportional odds, diagnostics, predicted category probabilities, and random effects: https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/03-ordinal-responses.md
+- Cumulative-link regression preserves the category order without assuming equal numerical intervals. The proportional-odds form uses common slopes across cumulative thresholds. `clm`, `clmNominalTest`, and `clmScaleTest` are in the public `/regression` subpath.
+- If proportional odds is questionable, ask about predictor-specific effects and model alternatives; do not select a more complex model solely because its p-values are smaller.
+
+### Survival outcomes
+- Kaplan, E. L., & Meier, P. (1958). *Nonparametric Estimation from Incomplete Observations*. https://doi.org/10.1080/01621459.1958.10501452
+- Cox, D. R. (1972). *Regression Models and Life-Tables*. https://doi.org/10.1111/j.2517-6161.1972.tb00899.x
+- The rStats.js guide 4 covers Kaplan–Meier, hazard ratios, time-varying effects, frailty, and time-dependent covariates: https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/04-survival.md
+- Kaplan–Meier is descriptive; log-rank is an unadjusted whole-follow-up comparison; Cox estimates conditional hazard ratios under proportional hazards. The navigator must ask about time origin, event definition, censoring, competing risks, and time-varying covariates.
+- `coxZph` and residual plots assess proportional hazards; a non-significant test does not prove the assumption. Do not treat censored subjects as ordinary controls or run linear regression on censored times.
+- RMST is an alternative summary: it compares expected event-free time up to a prespecified τ. Tian, Zhao & Wei (2014): https://doi.org/10.1093/biostatistics/kxt050. The horizon must be clinically motivated and not selected by the best observed p-value.
