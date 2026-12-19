@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 428 | 18 | 314 | SSbiexp | regression/SSfol |
+| 429 | 18 | 313 | SSfol | regression/SSfpl |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -943,3 +943,13 @@
 - 新しいデータ: なし
 - 迷ったこと: self-start-logistic の dose を時間入力として使い、2成分の減衰を A1=60、rate1=0.5、A2=40、rate2=0.1 で評価。
 - 次: regression/SSfol
+
+
+## 回 88 — regression (SSfol..SSfol)
+
+- コミット: feat: preset regression SSfol
+- 済 (形 1): SSfol sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (既存 self-start-logistic に administered_dose 列を追加)
+- 迷ったこと: SSfol の Dose と input を同じ30行データから供給。投与量は50で一定、input は dose。対数速度定数は消失0.2、吸収1.0、クリアランス0.5に対応する値を指定。
+- 次: regression/SSfpl
