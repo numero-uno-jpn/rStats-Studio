@@ -131,3 +131,23 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Checked method IDs are unique; all required fields exist; all alternative-method links resolve; all expected methods in scenarios exist; all evidence URLs are HTTPS.
 - Verified all 11 referenced test exports exist in rStats.js v1.43.0 `src/entries/tests.ts`, and the root entry re-exports the tests entry.
 - Result: zero structural/reference/export errors. This remains a structural check, not a full JSON Schema implementation, statistical simulation suite, or UI integration test.
+
+
+### Step 15 — Agreement, reliability, and internal consistency
+- Inspected v1.43.0 source and TSDoc for Cohen/Fleiss kappa, ICC, Cronbach alpha, and Bland–Altman analysis.
+- Added five method entries: Cohen kappa (two raters, weighted/unweighted), Fleiss kappa (multiple raters), ICC (one-way/two-way × consistency/agreement × single/average), Cronbach alpha, and basic Bland–Altman.
+- Recorded essential differences: chance-corrected categorical agreement versus quantitative reliability versus internal consistency versus interchangeability of measurement methods.
+- Added guardrails: never use correlation or a non-significant paired t-test as agreement evidence; do not select the highest ICC or drop scale items to maximize alpha; acceptable Bland–Altman limits must be domain-prespecified.
+- Commits: methods `1a449e65a4123d70aa0518d835f07f7ce7cc0000`.
+
+### Step 16 — Measurement-dependent and repeated-measures agreement
+- Added separate entries for regression-based Bland–Altman (bias/spread vary with measurement magnitude) and repeated-measures Bland–Altman (multiple pairs per subject).
+- The repeated entry requires the user to specify whether the underlying true value changes across occasions or remains constant; it distinguishes the ANOVA point-estimate method from Zou confidence intervals.
+- Added scenarios for two/multiple raters, ordinal weighted agreement, ICC form selection, scale internal consistency, basic method agreement, proportional bias, and repeated measurement pairs.
+- Added primary sources: Bland & Altman (1999, 2007) and Zou (2013).
+- Commits: methods `d1de2764c72917bd17a10a60f8a6ad93664e643c`; scenarios `d6ce1efddfdf30c3fe05b8dc2179fd049ce59b8f`; research `d369d374e4398625a4c2d87c839a3defa9888e31`.
+
+### Validation checkpoint (after Steps 15–16)
+- Parsed all four JSON schemas, 24 method entries, and 38 scenario fixtures.
+- Checked unique method IDs, required fields, alternative references, expected-method references, HTTPS evidence links, and the presence of all nine agreement/reliability exports in the v1.43.0 tests entry.
+- Result: zero structural/reference/export errors. Full statistical and UI validation remains pending.
