@@ -7,7 +7,7 @@ const ID_NAME = /(^id$|(?:^|[_-])id$|subject|patient|participant|person|record|u
 const TIME_NAME = /(date|time|visit|occasion|wave|month|year|day)/i;
 const GROUP_NAME = /(group|arm|treatment|condition|cohort|site|center|centre)/i;
 const OUTCOME_NAME = /(outcome|response|endpoint|score|result|event)/i;
-const ISO_DATE = /^\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}(?:[T ]\\d{1,2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?(?:Z|[+-]\\d{2}:?\\d{2})?)?$/;
+const ISO_DATE = /^\d{4}[-/]\d{1,2}[-/]\d{1,2}(?:[T ]\d{1,2}:\d{2}(?::\d{2}(?:\\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
 
 function isMissing(value) {
   return value === null || value === undefined ||
@@ -48,7 +48,7 @@ function inferStorageType(values) {
 function isIsoDateColumn(values) {
   const present = values.filter(value => !isMissing(value));
   return present.length > 0 && present.every(value =>
-    typeof value === "string" && ISO_DATE.test(value.trim()) && Number.isFinite(Date.parse(value))
+    typeof value === "string" && ISO_DATE.test(value.trim()) && Number.isFinite(Date.parse(value.trim()))
   );
 }
 
@@ -56,7 +56,7 @@ function isNumericTextColumn(values) {
   const present = values.filter(value => !isMissing(value));
   return present.length > 0 && present.every(value =>
     typeof value === "string" && value.trim() !== "" &&
-    !/^[-+]?0\\d/.test(value.trim()) && Number.isFinite(Number(value))
+    !/^[-+]?0\d/.test(value.trim()) && Number.isFinite(Number(value))
   );
 }
 
