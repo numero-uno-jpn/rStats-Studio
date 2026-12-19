@@ -529,7 +529,7 @@
 | `timeseries/holtWinters.js` | sig-01 | 済 |
 | `timeseries/hw.js` | sig-01 | 済 |
 | `timeseries/invBoxCox.js` | sig-01 | 済 |
-| `timeseries/jarqueBeraTest.js` | sig-01 |  |
+| `timeseries/jarqueBeraTest.js` | sig-01 | 済 |
 | `timeseries/kpssStatistic.js` | sig-01 |  |
 | `timeseries/kpssTest.js` | sig-01 |  |
 | `timeseries/ma.js` | sig-01 |  |

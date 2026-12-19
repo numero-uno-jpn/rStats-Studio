@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 516 | 23 | 221 | invBoxCox | timeseries/jarqueBeraTest |
+| 517 | 23 | 220 | jarqueBeraTest | timeseries/kpssStatistic |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1638,3 +1638,13 @@
 - 新しいデータ: `log-transformed-level-series` (既知の6水準を自然対数変換した値)
 - 迷ったこと: invBoxCox は変換後の z を受ける。元の正値系列や boxCox の未変換入力を誤用せず、[10,12,11,14,14,12] の自然対数を固定値として用意し、lambda=0 で逆変換する。
 - 次: timeseries/jarqueBeraTest
+
+
+## 回 156 — timeseries (jarqueBeraTest..jarqueBeraTest)
+
+- コミット: feat: presets timeseries jarqueBeraTest
+- 済 (形 1): jarqueBeraTest sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (回139の monthly-white-noise-residuals を再利用)
+- 迷ったこと: 正規性検定には観測値ではなく、回139で固定した合成残差系列を再利用。48件で平均がほぼ0、極端な歪度・尖度が出ないようにした系列の分布を Jarque–Bera 検定する。
+- 次: timeseries/kpssStatistic
