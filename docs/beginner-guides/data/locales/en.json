@@ -1342,12 +1342,14 @@
       "assumptions": [
         "The reference standard should classify the target condition accurately and independently of the index test where possible.",
         "The 2x2 table orientation must match the function's documented convention.",
-        "Sampling and verification mechanisms can affect the validity of accuracy estimates."
+        "Sampling and verification mechanisms can affect the validity of accuracy estimates.",
+        "The table is arranged with rows for test positive/negative and columns for disease present/absent; the first cell is the true-positive count."
       ],
       "interpretation": [
         "Sensitivity is the proportion of reference-positive subjects who test positive; specificity is the proportion of reference-negative subjects who test negative.",
         "Positive predictive value is the probability of the condition among test-positive subjects; negative predictive value is the probability of no condition among test-negative subjects.",
-        "Likelihood ratios summarize how much a test result changes the odds of disease; the diagnostic odds ratio combines them."
+        "Likelihood ratios summarize how much a test result changes the odds of disease; the diagnostic odds ratio combines them.",
+        "If a target-population prevalence is supplied, predictive values can be recalculated at that prevalence rather than the sample prevalence."
       ],
       "cautions": [
         "PPV and NPV depend strongly on prevalence and the population being tested.",
@@ -1366,22 +1368,26 @@
       "question": "How well does a marker distinguish subjects who experience the event by a given time from those who remain event-free under the chosen definition?",
       "whenToUse": [
         "Use for prognostic markers with time-to-event outcomes and right censoring.",
-        "Specify the evaluation time and whether competing events are present."
+        "Specify the evaluation time and whether competing events are present.",
+        "For cumulative/dynamic timeROC, cases have experienced the event of interest by time t and controls remain event-free beyond t; with competing risks, choose the control definition explicitly."
       ],
       "assumptions": [
         "Follow-up time, event indicator and marker values must be correctly coded.",
         "The method's censoring weights and case/control definitions must match the scientific estimand.",
-        "With competing risks, definitions of controls and predictive values depend on the competing-event framework."
+        "With competing risks, definitions of controls and predictive values depend on the competing-event framework.",
+        "Censoring weights may be marginal Kaplan–Meier, Cox or Aalen; iid standard errors are available only with marginal weights. Comparing two timeROC curves requires the same subjects and evaluation times."
       ],
       "interpretation": [
         "A time-dependent AUC summarizes discrimination at a specified time horizon.",
         "Sensitivity and specificity depend on the case/control definition at that horizon.",
-        "Predictive values also depend on event incidence and the population at the evaluation time."
+        "Predictive values also depend on event incidence and the population at the evaluation time.",
+        "Under the competing-risk definition that includes other causes as controls, subjects experiencing a competing event before t contribute to the control group; this changes the estimand."
       ],
       "cautions": [
         "Time-dependent AUC is not the same as ordinary binary-outcome AUC.",
         "Changing the evaluation time changes the estimand and can change the result.",
-        "Competing events should not automatically be treated as ordinary censoring."
+        "Competing events should not automatically be treated as ordinary censoring.",
+        "Do not treat a competing event as ordinary censoring without checking the chosen control definition."
       ],
       "alternatives": [
         "Use standard ROC analysis for a fixed binary reference outcome without censoring.",
@@ -2901,12 +2907,14 @@
       "interpretation": [
         "The mean difference estimates average bias between methods.",
         "The limits of agreement estimate a range containing approximately 95% of individual differences under the model.",
-        "A difference that increases with the mean suggests proportional bias; a regression variant can model this pattern."
+        "A difference that increases with the mean suggests proportional bias; a regression variant can model this pattern.",
+        "The default difference is method x minus method y; mode 2 reverses the sign and swaps the upper/lower limits."
       ],
       "cautions": [
         "A small average bias does not guarantee that individual differences are acceptably small.",
         "Limits of agreement must be judged against prespecified practical tolerances.",
-        "Do not treat repeated pairs from the same subject as independent."
+        "Do not treat repeated pairs from the same subject as independent.",
+        "The regression-based Bland–Altman variant models bias and spread against the pair mean but does not return confidence intervals for the bias or limits."
       ],
       "alternatives": [
         "Use method-comparison regression when both methods have measurement error and slope/intercept bias are of interest.",
@@ -2925,12 +2933,14 @@
       "assumptions": [
         "Raters evaluate the same items or follow the selected coefficient's supported design.",
         "The categories and their order, if any, are defined before analysis.",
-        "The chance-agreement model and weighting scheme must match the rating design."
+        "The chance-agreement model and weighting scheme must match the rating design.",
+        "Fleiss' kappa requires complete finite ratings; Cohen's kappa drops incomplete pairs. The optional exact Fleiss form returns Conger's exact kappa without the usual z test."
       ],
       "interpretation": [
         "Kappa compares observed agreement with agreement expected from the marginal rating proportions.",
         "Weighted kappa penalizes disagreements according to the selected weight matrix.",
-        "Kendall's W summarizes concordance among rankings rather than categorical label agreement."
+        "Kendall's W summarizes concordance among rankings rather than categorical label agreement.",
+        "Kendall's W ranks each rater's scores and tests concordance; its tie correction is optional and is off by default."
       ],
       "cautions": [
         "Kappa is affected by category prevalence and rater marginal distributions.",
@@ -2964,7 +2974,8 @@
       "cautions": [
         "A high ICC or alpha does not establish validity or absence of systematic bias.",
         "Alpha is not a universal measure of unidimensionality.",
-        "Consistency ICC can be high even when raters have a systematic offset; use absolute-agreement ICC when that matters."
+        "Consistency ICC can be high even when raters have a systematic offset; use absolute-agreement ICC when that matters.",
+        "Missing-data handling differs: ICC variants and internal-consistency functions do not all accept missing ratings in the same way; check the selected function and ICC estimation path."
       ],
       "alternatives": [
         "Use categorical kappa for nominal ratings.",
@@ -2984,7 +2995,8 @@
         "Both methods have measurement error; ordinary least squares treats the predictor as measured without error.",
         "Deming regression requires an error-variance ratio.",
         "Passing–Bablok and Theil–Sen use robust rank-based constructions with their own assumptions.",
-        "The measurements are paired and use compatible units."
+        "The measurements are paired and use compatible units.",
+        "For Deming regression, the error-variance ratio is σ²(reference x) divided by σ²(test y) in this implementation; the assumed ratio must be justified."
       ],
       "interpretation": [
         "An intercept different from zero suggests constant bias; a slope different from one suggests proportional bias.",
@@ -3014,17 +3026,20 @@
         "The reference-standard case and control levels must be defined correctly.",
         "The marker direction must be specified; automatic direction selection should be reported.",
         "Paired AUC comparisons require measurements on the same subjects; unpaired comparisons require independent samples.",
-        "The sample should represent the population in which the diagnostic performance will be used."
+        "The sample should represent the population in which the diagnostic performance will be used.",
+        "The first response level is treated as control and the second as case; with automatic direction, the marker medians determine which direction is case-like."
       ],
       "interpretation": [
         "AUC is the probability that a randomly selected case receives a more case-like score than a randomly selected control, with the implementation's tie convention.",
         "Sensitivity and specificity depend on the selected threshold; AUC summarizes discrimination across thresholds.",
-        "A paired ROC test compares correlated AUC estimates; an unpaired test compares AUCs from independent samples."
+        "A paired ROC test compares correlated AUC estimates; an unpaired test compares AUCs from independent samples.",
+        "Tied marker values contribute one half to AUC. Multiclass AUC uses the Hand–Till average over class pairs; ROC tests can compare AUCs or compare whole curves."
       ],
       "cautions": [
         "AUC does not identify a clinically useful threshold or describe calibration.",
         "A high AUC does not guarantee good positive predictive value in a low-prevalence population.",
-        "Multiclass ROC methods use different constructions from binary ROC."
+        "Multiclass ROC methods use different constructions from binary ROC.",
+        "The ROC response-level order matters: with more than two levels, the binary ROC function uses the first two sorted levels, so define the case/control levels explicitly."
       ],
       "alternatives": [
         "Use a 2x2 diagnostic accuracy table for a prespecified threshold.",
