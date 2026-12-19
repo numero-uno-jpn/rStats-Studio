@@ -2605,7 +2605,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.variance"
+        "test.scale.two-sample"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4379,7 +4379,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.variance"
+        "test.scale.two-sample"
       ],
       "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
@@ -10228,9 +10228,9 @@
     "method": 383,
     "context_only": 146,
     "support": 394,
-    "uniqueMethodConceptIds": 133,
+    "uniqueMethodConceptIds": 134,
     "methodWithoutConceptId": 0,
     "reviewedAt": "2026-12-20",
-    "note": "All exports have preliminary dispositions; semantic groupings are refined against API contracts and guide evidence."
+    "note": "All exports have preliminary dispositions; concept granularity and statistical content remain under review."
   }
 }
