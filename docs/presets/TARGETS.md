@@ -13,7 +13,7 @@
 | `tests/adTest.js` | sig-01 | 済 |
 | `tests/anova.js` | sig-01 | 済 |
 | `tests/Anova.upper.js` | sig-01 | 済 |
-| `tests/ansariTest.js` | sig-02, sig-01 | 一部 |
+| `tests/ansariTest.js` | sig-02, sig-01 | 済 |
 | `tests/aov.js` | sig-02 | 済 |
 | `tests/aovEz.js` | sig-01 | 済 |
 | `tests/aovSummary.js` | sig-01, sig-02, sig-03 | 一部 |
