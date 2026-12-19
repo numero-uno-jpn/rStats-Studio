@@ -313,3 +313,19 @@ A method is not eligible for a production recommendation merely because its func
   - R stats `wilcox.test` documentation: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/wilcox.test.html
   - rStats.js v1.43.0 source: https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts
   - rStats.js formula pair handling: https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/testFormula.ts
+
+
+## 14. Correlation methods: distinguish the shape and meaning of association
+
+- Schober, P., Schwarte, L. A., & Boer, C. (2018). *Correlation coefficients: Appropriate use and interpretation*. Anesthesia & Analgesia, 126(5), 1763–1768. https://doi.org/10.1213/ANE.0000000000002864
+- Spearman, C. (1904). *The Proof and Measurement of Association between Two Things*. American Journal of Psychology, 15(1), 72–101. https://doi.org/10.2307/1412159
+- Kendall, M. G. (1938). *A New Measure of Rank Correlation*. Biometrika, 30(1–2), 81–93. https://doi.org/10.1093/biomet/30.1-2.81
+
+Method distinctions:
+- Pearson: linear association between two quantitative variables; the usual inferential t procedure and Fisher-z interval rely on sampling assumptions beyond simply having numeric columns. A scatterplot is essential; the coefficient alone cannot reveal nonlinearity, clusters, or influential points.
+- Spearman: association between ranks; useful for ordinal variables and monotonic relationships that need not be linear. It does not summarize arbitrary non-monotonic patterns.
+- Kendall: concordance/discordance between pairs. The rStats.js implementation computes tau-b when ties occur; this can be useful for ordinal data with many ties.
+- Correlation is not agreement, causation, or prediction performance. A pooled association across distinct groups can be misleading, and repeated observations must not be treated as independent pairs.
+- The exact rStats.js v1.43.0 `corTest` API supports Pearson, Spearman, and Kendall; only Pearson returns a confidence interval in this version. The navigator must disclose that limitation rather than invent an interval for rank coefficients.
+- The method choice must follow the target (linear, monotonic, or concordance), not a normality-test gate. Do not scan all pairs of columns and show the most significant correlations as a discovery engine.
+- Exact API source: https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/cor.ts
