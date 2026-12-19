@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 416 | 17 | 327 | rlmVcov | regression/rq |
+| 417 | 17 | 326 | rq | regression/rqAnova |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -843,3 +843,13 @@
 - 新しいデータ: なし
 - 迷ったこと: rlm の numerical-stress 例を依存モデルとして使用。係数共分散の抽出に追加入力はない。
 - 次: regression/rq
+
+
+## 回 78 — regression (rq..rq)
+
+- コミット: feat: preset regression rq
+- 済 (形 1): rq sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: numerical-stress の response ~ x を使い、既知の外れ値を含むデータに中央値分位点 (tau=0.5) を当てる。
+- 次: regression/rqAnova
