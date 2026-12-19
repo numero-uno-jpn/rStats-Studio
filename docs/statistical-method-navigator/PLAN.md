@@ -202,3 +202,22 @@ See [SAMPLE-SIZE-GOVERNANCE.md](SAMPLE-SIZE-GOVERNANCE.md).
 ## Existing tools and research precedents
 
 A separate competitor/research review is maintained in [COMPETITIVE-LANDSCAPE.md](COMPETITIVE-LANDSCAPE.md). It covers dataset-aware analysis tools, short question-led selectors, conventional flowcharts, GUI workbenches, and research precedents for automated statistical selection. It also records why automated normality/variance gates, p-value-driven selection, and automatic threshold/variable searches are excluded.
+
+## Current implementation status and next validation sequence (2026-12-20)
+
+The first profile-first navigator slice is now implemented on the dedicated feature branch:
+
+- Source-backed method knowledge: 86 method records, 52 deterministic rules, 130 prespecified scenarios, and 51 study-context fixtures.
+- Browser-local dataset profiling is implemented in navigator/dataset-profile.js.
+- Adaptive question sequencing, dynamic options, role-binding synchronization, recommendation aggregation, and abstention are implemented in navigator/decision-engine.js.
+- The dedicated Navigator worksheet now renders the profile, questions, and method candidates from static catalog files.
+- The outcome measurement scale and equivalence margin are explicit user-confirmed inputs; neither is silently inferred from storage format, observed effects, p-values, or API defaults.
+
+The next work is validation and safe execution, not adding more untested recommendation breadth:
+
+1. Run node --test navigator/dataset-profile.test.mjs navigator/decision-engine.test.mjs under Node 22+ and add a CI/local verification record.
+2. Exercise the feature branch in a real browser: initial sample, CSV import, cell edits, language switch, question sequence, dynamic options, Not sure, Back, Restart, and failed static-catalog fetch.
+3. Validate the deployed GitHub Pages base path for ./docs/statistical-method-navigator/*.json and the module import path.
+4. Add browser tests for no-data, all-missing, binary/ordinal/positive-continuous outcomes, independent/paired/repeated designs, and unsupported designs.
+5. Integrate only the highest-priority methods after checking the exact pinned rStats.js public export, argument contract, missing-data behavior, and numerical results against independent references. Keep suitability, API availability, and Studio execution as separate statuses.
+6. Expand method coverage only where source evidence and positive/negative/boundary scenarios can be registered. Do not trade source verification for catalog size.
