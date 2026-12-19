@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 425 | 18 | 317 | SSasymp | regression/SSasympOff |
+| 426 | 18 | 316 | SSasympOff | regression/SSasympOrig |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -913,3 +913,13 @@
 - 新しいデータ: なし
 - 迷ったこと: self-start-logistic の連続 dose を input に使用し、Asym=100、R0=5、lrc=log(0.4) を指定して漸近指数曲線と勾配を評価。
 - 次: regression/SSasympOff
+
+
+## 回 85 — regression (SSasympOff..SSasympOff)
+
+- コミット: feat: preset regression SSasympOff
+- 済 (形 1): SSasympOff sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: SSasymp と同じ dose を input にし、Asym=100、lrc=log(0.4)、c0=0 のオフセット付き漸近曲線を評価。
+- 次: regression/SSasympOrig
