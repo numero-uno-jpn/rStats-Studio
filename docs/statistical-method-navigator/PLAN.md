@@ -96,8 +96,8 @@ This is an initial taxonomy, not a claim that every candidate is already exposed
 
 ### Phase 1 — decision model and content
 - Implement the decision rules as data/configuration separate from rendering.
-- Define question IDs, answer values, branching conditions and method eligibility rules.
-- Add plain-language explanations, “not sure” branches, and transparent exclusion reasons.
+- Maintain question IDs, answer values, branching conditions and method eligibility rules in versioned data. The initial bilingual catalog is `question-catalog.v0.json`, validated by `question-catalog.schema.json`; every `ask` rule must resolve to exactly one catalog entry.
+- Add plain-language explanations, “not sure” branches, and transparent exclusion reasons. Dynamic answer choices must be sourced from the loaded dataset profile, and unknown scientific facts must remain unset rather than receiving defaults.
 - Create test cases for common study designs and ambiguous/underspecified answers.
 
 ### Phase 2 — navigator UI
