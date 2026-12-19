@@ -474,8 +474,8 @@
 |---|---|---|
 | `multivariate/asDist.js` | sig-01 | 済 |
 | `multivariate/ca.js` | sig-01 | 済 |
-| `multivariate/caCoord.js` | sig-01 |  |
-| `multivariate/caSummary.js` | sig-01 |  |
+| `multivariate/caCoord.js` | sig-01 | 済 |
+| `multivariate/caSummary.js` | sig-01 | 済 |
 | `multivariate/ckmeans.js` | sig-01 |  |
 | `multivariate/classIntervals.js` | sig-01 |  |
 | `multivariate/cmdscale.js` | sig-01, sig-01/dist |  |

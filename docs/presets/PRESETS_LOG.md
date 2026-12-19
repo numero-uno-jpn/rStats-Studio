@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 462 | 23 | 275 | ca | multivariate/caCoord |
+| 464 | 23 | 273 | caSummary | multivariate/ckmeans |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1213,3 +1213,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 既存の independent-proportion-table は2群×成功/非成功の2×2度数表で、対応分析の非負の分割表入力に直接使える。events と non_events を行列列として選び、最大次元数は1に指定。
 - 次: multivariate/caCoord
+
+
+## 回 115 — multivariate (caCoord..caSummary)
+
+- コミット: feat: presets multivariate caCoord..caSummary
+- 済 (形 2): caCoord sig-01、caSummary sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 両関数とも回114の ca 結果を受ける。独立2群の比率表を使った同じ CA fit を再利用し、caCoord は第1次元の行・列座標を symbiplot 尺度で返す例、caSummary は固有値と行列寄与の要約を返す例とした。
+- 次: multivariate/ckmeans
