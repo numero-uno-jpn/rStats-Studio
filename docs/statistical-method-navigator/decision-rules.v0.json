@@ -1453,6 +1453,21 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -1987,6 +2002,16 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.sampleSize",
+            "op": "gte",
+            "value": 1
           }
         ]
       },
@@ -2058,6 +2083,21 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -2129,6 +2169,16 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
