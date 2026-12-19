@@ -261,6 +261,12 @@
               }
             },
             "additionalProperties": false
+          },
+          "stage": {
+            "enum": [
+              "intake",
+              "adaptive"
+            ]
           }
         },
         "additionalProperties": false
