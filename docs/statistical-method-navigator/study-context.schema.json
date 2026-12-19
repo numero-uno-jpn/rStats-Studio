@@ -117,6 +117,12 @@
         },
         "symmetryAssumptionConfirmed": {
           "type": "boolean"
+        },
+        "equivalenceLowerBound": {
+          "type": "number"
+        },
+        "equivalenceUpperBound": {
+          "type": "number"
         }
       },
       "required": [
