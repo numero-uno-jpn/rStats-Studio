@@ -6392,6 +6392,731 @@
         "confidence": "moderate",
         "notes": "API verified. This is sensitivity analysis only and must not be framed as correcting publication bias."
       }
+    },
+    {
+      "id": "prospective-power-paired-mean",
+      "name": {
+        "en": "Prospective power/sample size for paired mean difference",
+        "ja": "対応のある平均差の事前検出力・サンプルサイズ設計"
+      },
+      "family": "study-design-planning",
+      "intent": [
+        "plan-paired-continuous-study",
+        "calculate-prospective-power"
+      ],
+      "estimand": {
+        "en": "Power or required number of pairs for a prespecified mean within-unit difference, using the SD of paired differences.",
+        "ja": "事前指定した対象内平均差について、差の標準偏差を用いて検出力または必要ペア数を計算する。"
+      },
+      "outcomes": [
+        "continuous-paired-difference"
+      ],
+      "predictors": [
+        "paired-condition"
+      ],
+      "design": {
+        "compatible": [
+          "paired-measurements",
+          "one-sample-mean-difference"
+        ],
+        "incompatible": [
+          "independent-two-group-welch-design"
+        ],
+        "dependence": [
+          "The planning unit is a complete pair; the SD input is the SD of within-pair differences."
+        ],
+        "unitOfAnalysis": "One independent pair."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The planned target is a mean difference for paired/one-sample t inference.",
+          "A smallest effect of scientific/clinical interest is specified independently of the observed study difference.",
+          "The SD input refers to paired differences, not marginal SDs."
+        ],
+        "minimumData": [
+          "A plausible SD of paired differences from external evidence or a pilot sample; user must confirm its source."
+        ],
+        "requiredContext": [
+          "What is the smallest meaningful mean difference?",
+          "What SD of paired differences is justified?",
+          "What alpha, target power, and one-/two-sided alternative were prespecified?",
+          "Is the current dataset an external pilot, and is its SD appropriate for the target study?"
+        ],
+        "profileSignals": [
+          "The profile may display the observed SD of paired differences only as a pilot estimate after pairing is confirmed.",
+          "Never use the observed mean difference as the target effect automatically."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "prespecified-effect",
+          "kind": "analysis-plan",
+          "description": "The target mean difference is chosen before inspecting the target-study results.",
+          "checkLimit": "Do not calculate post-hoc observed power from the observed effect and p-value."
+        },
+        {
+          "id": "paired-difference-sd",
+          "kind": "measurement",
+          "description": "The SD is for paired differences under the planned population and design.",
+          "checkLimit": "Marginal SDs do not substitute for the SD of paired differences."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Effect-size assumption, paired-difference SD source, alpha, target power, and required pair count.",
+          "use": "Sensitivity analysis over plausible SD/effect assumptions.",
+          "notFor": "Do not report one result without showing sensitivity to uncertain nuisance parameters."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Required number of complete pairs or achieved power for the prespecified mean difference."
+        ],
+        "uncertainty": [
+          "Scenario-based sensitivity across plausible SD values; this is planning uncertainty, not a confidence interval for a study effect."
+        ],
+        "meaning": "Planning calculation is conditional on assumed effect and SD; it does not tell whether an already observed effect is real."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not use observed effect size from the same study to calculate post-hoc power.",
+        "Do not use marginal SD instead of SD of paired differences.",
+        "Do not use this function as exact power for Welch's independent two-sample test.",
+        "Do not use one-sided tests unless direction was justified before data inspection."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "powerTTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "powerTTest({ delta, sd: pairedDifferenceSD, power: 0.8, sigLevel: 0.05, type: \"paired\" }); solve for n by setting n: null.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/power.ts"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 powerTTest source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/power.ts",
+          "supports": "Paired, one-sample, and two-sample t power options; paired SD and unknown-quantity solving."
+        },
+        {
+          "kind": "review",
+          "citation": "Lakens, D. (2022). Sample Size Justification. Collabra: Psychology, 8(1), 33267.",
+          "url": "https://doi.org/10.1525/collabra.33267",
+          "supports": "Prospective sample-size justification based on meaningful effect, power, and precision."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API verified. The calculation is valid for paired t assumptions; it is not a Welch two-sample power calculation."
+      }
+    },
+    {
+      "id": "prospective-power-two-proportions",
+      "name": {
+        "en": "Prospective power/sample size for two independent proportions",
+        "ja": "独立2群の比率差の事前検出力・サンプルサイズ設計"
+      },
+      "family": "study-design-planning",
+      "intent": [
+        "plan-binary-outcome-study",
+        "calculate-prospective-power"
+      ],
+      "estimand": {
+        "en": "Power or required equal group sample size for a prespecified difference between two independent event probabilities.",
+        "ja": "事前指定した独立2群のイベント確率差について、検出力または各群必要数を計算する。"
+      },
+      "outcomes": [
+        "binary"
+      ],
+      "predictors": [
+        "two-independent-groups"
+      ],
+      "design": {
+        "compatible": [
+          "two-independent-binomial-groups"
+        ],
+        "incompatible": [
+          "paired-binary-outcomes",
+          "clustered-binary-outcomes"
+        ],
+        "dependence": [
+          "Two independent binomial samples with equal group sizes in the standard powerPropTest calculation."
+        ],
+        "unitOfAnalysis": "One independent Bernoulli observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Two independent groups and a binary event outcome are planned.",
+          "Both event probabilities are specified from external/pilot evidence or a prespecified scenario.",
+          "The calculation's equal-group-size and asymptotic assumptions match the design."
+        ],
+        "minimumData": [
+          "Plausible p1 and p2 values; do not derive the target difference from the observed group difference without an external justification."
+        ],
+        "requiredContext": [
+          "What is the smallest meaningful difference in event probabilities?",
+          "What baseline probability is supported by external or pilot evidence?",
+          "What alpha, power, allocation ratio, and sidedness are planned?",
+          "Is the design individually randomized or clustered?"
+        ],
+        "profileSignals": [
+          "Display observed proportions as pilot context only; ask user to confirm external applicability.",
+          "Do not automatically set p1/p2 from the current sample estimates."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-binomial",
+          "kind": "design",
+          "description": "The planned observations are independent binomial trials in two groups.",
+          "checkLimit": "Paired or clustered designs need separate power methods."
+        },
+        {
+          "id": "prespecified-proportions",
+          "kind": "analysis-plan",
+          "description": "p1 and p2 are prespecified planning assumptions, not selected from observed p-values.",
+          "checkLimit": "Do not use post-hoc observed power."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "p1, p2, absolute risk difference, alpha, power, group allocation, and required n.",
+          "use": "Show sensitivity across plausible baseline rates and meaningful differences.",
+          "notFor": "Do not report only a single assumed event rate."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Required n per group or achieved approximate power for equality of two proportions."
+        ],
+        "uncertainty": [
+          "Scenario-based sensitivity to p1 and p2 assumptions."
+        ],
+        "meaning": "This is an asymptotic planning calculation; it is not an exact power calculation for all sparse-data tests."
+      },
+      "alternatives": [
+        {
+          "methodId": "exact-mcnemar-power-sample-size",
+          "when": "The planned binary outcome is paired within subjects.",
+          "estimandDifference": "Paired McNemar power depends on discordant-pair probabilities, not two independent proportions."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use for paired binary outcomes.",
+        "Do not set p1/p2 from the observed effect solely to obtain a desired sample size.",
+        "Do not treat this asymptotic calculation as exact power for Fisher/Boschloo in sparse data.",
+        "Do not use post-hoc power as evidence for or against the observed result."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "powerPropTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "powerPropTest({ p1, p2, power: 0.8, sigLevel: 0.05 }); solve for equal n per group by setting n: null.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/power.ts"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 powerPropTest source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/power.ts",
+          "supports": "Two-proportion power/sample size API and equal group sample-size assumptions."
+        },
+        {
+          "kind": "review",
+          "citation": "Lakens (2022). Sample Size Justification.",
+          "url": "https://doi.org/10.1525/collabra.33267",
+          "supports": "Prospective justification and sensitivity analysis."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API verified. Equal group sizes and asymptotic nature must be shown."
+      }
+    },
+    {
+      "id": "prospective-power-correlation",
+      "name": {
+        "en": "Prospective power/sample size for Pearson correlation",
+        "ja": "Pearson相関の事前検出力・サンプルサイズ設計"
+      },
+      "family": "study-design-planning",
+      "intent": [
+        "plan-correlation-study",
+        "calculate-prospective-power"
+      ],
+      "estimand": {
+        "en": "Power or sample size for testing a prespecified population Pearson correlation using Fisher's z transformation.",
+        "ja": "Fisherのz変換を用いて、事前指定した母Pearson相関の検定に必要な検出力または標本数を計算する。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "continuous"
+      ],
+      "design": {
+        "compatible": [
+          "independent-paired-x-y-observations"
+        ],
+        "incompatible": [
+          "clustered-or-repeated-correlations-without-adjustment",
+          "ordinal-rank-correlation-target"
+        ],
+        "dependence": [
+          "Each subject contributes one independent x,y pair."
+        ],
+        "unitOfAnalysis": "One independent subject with two quantitative measurements."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The target is Pearson's population correlation, not Spearman rho or Kendall tau.",
+          "Each subject contributes one independent pair.",
+          "A smallest meaningful correlation is specified independently of the observed correlation."
+        ],
+        "minimumData": [
+          "Plausible target r from external evidence or scientific relevance."
+        ],
+        "requiredContext": [
+          "What correlation magnitude would be scientifically meaningful?",
+          "Is the target Pearson correlation and are both variables quantitative?",
+          "What alpha, power, and sidedness are prespecified?"
+        ],
+        "profileSignals": [
+          "Observed correlation can be shown as pilot context but must not automatically become the target effect."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "fisher-z-power",
+          "kind": "model",
+          "description": "The calculation uses Fisher's z approximation for Pearson correlation.",
+          "checkLimit": "Not an exact power calculation for Spearman/Kendall or clustered/repeated correlations."
+        },
+        {
+          "id": "prespecified-r",
+          "kind": "analysis-plan",
+          "description": "The target correlation is prespecified.",
+          "checkLimit": "Do not calculate post-hoc observed power from the sample correlation."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Target r, sample size, alpha, power, and sidedness.",
+          "use": "Show sensitivity across plausible target correlations.",
+          "notFor": "Do not use Cohen's small/medium/large labels as a substitute for subject-matter justification."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Required number of independent pairs or achieved power for the target Pearson r."
+        ],
+        "uncertainty": [
+          "Sensitivity across plausible r values."
+        ],
+        "meaning": "This is a prospective planning calculation for Pearson correlation only."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not use for ordinal Spearman/Kendall targets.",
+        "Do not use the observed sample r as a post-hoc power claim.",
+        "Do not treat correlation as causal or agreement."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "pwrRTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "pwrRTest({ r: targetCorrelation, power: 0.8, sigLevel: 0.05 }); solve for n by setting n: null.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/pwr.ts"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 pwrRTest source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/pwr.ts",
+          "supports": "Fisher-z power calculation for Pearson correlation."
+        },
+        {
+          "kind": "review",
+          "citation": "Lakens (2022). Sample Size Justification.",
+          "url": "https://doi.org/10.1525/collabra.33267",
+          "supports": "Meaningful effect and prospective planning."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API verified; method is not for rank correlations."
+      }
+    },
+    {
+      "id": "precision-sample-size-mean",
+      "name": {
+        "en": "Sample size for estimating a mean with target precision",
+        "ja": "目標精度に基づく平均値推定のサンプルサイズ"
+      },
+      "family": "precision-planning",
+      "intent": [
+        "plan-estimation-study",
+        "estimate-mean-with-margin-of-error"
+      ],
+      "estimand": {
+        "en": "Number of independent observations required to estimate a population mean within a prespecified absolute or relative margin of error at a target confidence level.",
+        "ja": "指定した信頼水準で母平均を所定の絶対または相対誤差以内に推定するための独立観測数。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [],
+      "design": {
+        "compatible": [
+          "simple-random-sampling",
+          "independent-observations"
+        ],
+        "incompatible": [
+          "cluster-sampling-without-design-effect",
+          "complex-survey-without-adjustment"
+        ],
+        "dependence": [
+          "Simple random sampling; finite-population correction may be used when population size is known."
+        ],
+        "unitOfAnalysis": "One independent sampled unit."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The target is precision of a mean estimate, not power to detect a difference.",
+          "A plausible SD and target margin of error are specified.",
+          "Sampling design is simple random or appropriately adjusted."
+        ],
+        "minimumData": [
+          "SD estimate from external data or a representative pilot; user must confirm its source."
+        ],
+        "requiredContext": [
+          "What is the target mean and SD?",
+          "What absolute or relative margin of error is acceptable?",
+          "What confidence level and finite population size apply?",
+          "Is sampling clustered or stratified?"
+        ],
+        "profileSignals": [
+          "Observed SD may be displayed as pilot input only; do not use observed mean difference as an effect size."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "sd-source",
+          "kind": "measurement",
+          "description": "The SD estimate is appropriate for the target population.",
+          "checkLimit": "A small pilot SD can be unstable; show sensitivity."
+        },
+        {
+          "id": "simple-random-sampling",
+          "kind": "design",
+          "description": "The base formula assumes simple random independent sampling.",
+          "checkLimit": "Cluster/stratified designs require design effects or survey methods."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "SD, margin of error, confidence level, population size, and required n.",
+          "use": "Sensitivity across plausible SD values and margins.",
+          "notFor": "Do not confuse precision-based sample size with hypothesis-test power."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Required sample size for the mean estimate."
+        ],
+        "uncertainty": [
+          "Scenario sensitivity; formula assumes supplied SD and margin."
+        ],
+        "meaning": "The result targets estimation precision, not probability of detecting a treatment effect."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not label this a power calculation.",
+        "Do not ignore design effects from clustering.",
+        "Do not use the observed treatment effect as a planning target."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "epiSssimpleestc",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "epiSssimpleestc(expectedMean, expectedSD, marginOfError, { confLevel: 0.95, error: 'absolute' });",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/sampleSizeExtra.ts"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 epiSssimpleestc source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/sampleSizeExtra.ts",
+          "supports": "Mean precision formula, finite-population correction, and confidence level."
+        },
+        {
+          "kind": "review",
+          "citation": "Lakens (2022). Sample Size Justification.",
+          "url": "https://doi.org/10.1525/collabra.33267",
+          "supports": "Precision-based and prospective sample-size justification."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API formula verified; sampling-design assumptions need user confirmation."
+      }
+    },
+    {
+      "id": "precision-sample-size-proportion",
+      "name": {
+        "en": "Sample size for estimating a proportion with target precision",
+        "ja": "目標精度に基づく比率推定のサンプルサイズ"
+      },
+      "family": "precision-planning",
+      "intent": [
+        "plan-prevalence-study",
+        "estimate-proportion-with-margin-of-error"
+      ],
+      "estimand": {
+        "en": "Number of independent observations required to estimate a population proportion within a prespecified margin of error and confidence level.",
+        "ja": "所定の誤差幅と信頼水準で母比率を推定するための独立観測数。"
+      },
+      "outcomes": [
+        "binary-proportion"
+      ],
+      "predictors": [],
+      "design": {
+        "compatible": [
+          "simple-random-sampling",
+          "independent-observations"
+        ],
+        "incompatible": [
+          "cluster-sampling-without-design-effect",
+          "complex-survey-without-adjustment"
+        ],
+        "dependence": [
+          "Simple random sampling; finite-population correction can be applied."
+        ],
+        "unitOfAnalysis": "One independent sampled unit."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The target is precision of a proportion/prevalence estimate, not power to compare groups.",
+          "Expected prevalence and absolute/relative margin of error are specified.",
+          "If an imperfect diagnostic test is used, sensitivity and specificity are specified."
+        ],
+        "minimumData": [
+          "Plausible expected proportion from external evidence or a pilot."
+        ],
+        "requiredContext": [
+          "What is the expected prevalence/proportion?",
+          "What margin of error and confidence level are required?",
+          "Is the measurement test imperfect, and what are sensitivity/specificity?",
+          "Is population size finite or sampling clustered?"
+        ],
+        "profileSignals": [
+          "Current observed proportion may be shown as a pilot estimate but must not be silently treated as the target population prevalence."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "expected-proportion",
+          "kind": "analysis-plan",
+          "description": "Expected proportion and precision target are chosen before data collection.",
+          "checkLimit": "Show sensitivity across plausible prevalences, especially when prevalence is uncertain."
+        },
+        {
+          "id": "simple-random-sampling",
+          "kind": "design",
+          "description": "The base calculation assumes simple random independent sampling.",
+          "checkLimit": "Clustered sampling requires design-effect adjustment."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Expected proportion, margin of error, confidence level, test sensitivity/specificity, and required n.",
+          "use": "Show sensitivity to prevalence and diagnostic test imperfection.",
+          "notFor": "Do not confuse prevalence estimation precision with power to compare two proportions."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Required sample size for proportion estimation."
+        ],
+        "uncertainty": [
+          "Scenario sensitivity to expected prevalence and measurement sensitivity/specificity."
+        ],
+        "meaning": "This calculation targets a margin of error for a single proportion, not a treatment effect."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not use for a two-group comparison.",
+        "Do not use sample prevalence from a case-control design as population prevalence without correction.",
+        "Do not ignore clustering or imperfect measurement."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "epiSssimpleestb",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "epiSssimpleestb(expectedProportion, margin, { confLevel: 0.95, error: 'absolute', se: 1, sp: 1 });",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/sampleSizeExtra.ts"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 epiSssimpleestb source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/sampleSizeExtra.ts",
+          "supports": "Proportion precision formula, imperfect-test adjustment, and finite-population correction."
+        },
+        {
+          "kind": "review",
+          "citation": "Lakens (2022). Sample Size Justification.",
+          "url": "https://doi.org/10.1525/collabra.33267",
+          "supports": "Precision-based sample-size justification."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API verified; design effect for complex sampling is not included."
+      }
+    },
+    {
+      "id": "exact-mcnemar-power-sample-size",
+      "name": {
+        "en": "Exact McNemar power and sample size",
+        "ja": "McNemar正確検定の検出力・サンプルサイズ設計"
+      },
+      "family": "study-design-planning",
+      "intent": [
+        "plan-paired-binary-study",
+        "power-for-paired-proportions"
+      ],
+      "estimand": {
+        "en": "Power or required number of pairs for the exact conditional McNemar test, based on the probabilities of the two discordant pair directions.",
+        "ja": "2方向の不一致ペア確率に基づくMcNemar正確検定の検出力または必要ペア数。"
+      },
+      "outcomes": [
+        "binary"
+      ],
+      "predictors": [
+        "paired-condition"
+      ],
+      "design": {
+        "compatible": [
+          "paired-binary-measurements"
+        ],
+        "incompatible": [
+          "two-independent-proportions"
+        ],
+        "dependence": [
+          "Each unit contributes one pair; discordant probabilities are specified."
+        ],
+        "unitOfAnalysis": "One paired binary observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The planned outcome is binary and paired within each subject.",
+          "The two discordant-pair probabilities are specified from external/pilot evidence or a prespecified scenario.",
+          "The planned inferential method is the exact conditional McNemar test."
+        ],
+        "minimumData": [
+          "Plausible probabilities for the two discordant directions."
+        ],
+        "requiredContext": [
+          "What are the probabilities of each discordant direction?",
+          "What is the smallest meaningful marginal difference?",
+          "What alpha, power, and alternative are planned?"
+        ],
+        "profileSignals": [
+          "Observed discordant proportions may be displayed as pilot context only; do not automatically use the observed difference as the target."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "paired-discordant-design",
+          "kind": "design",
+          "description": "The power calculation uses paired discordant-cell probabilities, not independent group event probabilities.",
+          "checkLimit": "Do not use two-independent-proportion power for paired data."
+        },
+        {
+          "id": "prespecified-discordant-probabilities",
+          "kind": "analysis-plan",
+          "description": "Discordant probabilities are prespecified or justified from external pilot data.",
+          "checkLimit": "Do not use post-hoc observed power."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "pb, pc, total number of pairs, alpha, target power, and exact-test settings.",
+          "use": "Show sensitivity across plausible discordant probabilities.",
+          "notFor": "Do not use concordant pairs as though they were discordant events."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Required number of pairs or achieved power for exact McNemar test."
+        ],
+        "uncertainty": [
+          "Scenario sensitivity to discordant probabilities."
+        ],
+        "meaning": "Power depends on the discordant-pair structure; total n alone is insufficient."
+      },
+      "alternatives": [
+        {
+          "methodId": "prospective-power-two-proportions",
+          "when": "The planned binary outcomes are from independent groups.",
+          "estimandDifference": "Independent proportion power uses p1/p2; paired McNemar power uses two discordant probabilities."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use for independent groups.",
+        "Do not calculate power from the observed p-value or observed effect.",
+        "Do not use total sample size without discordant-pair probabilities."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "powerPaired2x2 / ssizePaired2x2",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "powerPaired2x2(pb, pc, npairs); ssizePaired2x2(pb, pc, power) solves required pairs.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/sampleSize.ts"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 powerPaired2x2 and ssizePaired2x2 source.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/sampleSize.ts",
+          "supports": "Exact McNemar power and sample-size calculation based on discordant pair probabilities."
+        },
+        {
+          "kind": "review",
+          "citation": "Lakens (2022). Sample Size Justification.",
+          "url": "https://doi.org/10.1525/collabra.33267",
+          "supports": "Prospective sample-size justification."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact API verified. The discordant-pair probabilities need a defensible external or pilot basis."
+      }
     }
   ]
 }
