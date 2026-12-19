@@ -6541,7 +6541,8 @@
         "Choose chart type to match the data: Xbar/R/S for subgroup measurements, Xbar.one for individuals, and p/np/c/u/g for attribute counts.",
         "Subgroup size and equality of subgroup sizes affect which limits and statistics are available.",
         "The median chart uses JIS factors and requires equal subgroup sizes from 2 to 10; it is an rStats.js/ReactiveStat procedure, not an R qcc function.",
-        "Control limits describe process behavior, not customer specification limits."
+        "Control limits describe process behavior, not customer specification limits.",
+        "qcc defaults to an Xbar chart; its default sigma estimator is UWAVE-R for Xbar/R, UWAVE-SD for S and moving range for Xbar.one. For Xbar subgroups larger than 25, the default switches to RMSDF and R-chart limits are unavailable."
       ]
     },
     "sourceRefs": [
@@ -6599,7 +6600,8 @@
         "EWMA recursively smooths current and past subgroup means/individual values; lambda controls the weight on the newest point.",
         "EWMA limits vary with time and subgroup size; defaults are lambda = 0.2 and nsigmas = 3.",
         "newdata continues the CUSUM/EWMA sequence from the end of the phase I data.",
-        "Operating-characteristic curves are available only for equal subgroup sizes and supported chart types; xbar.one and g charts are rejected."
+        "Operating-characteristic curves are available only for equal subgroup sizes and supported chart types; xbar.one and g charts are rejected.",
+        "The CUSUM center defaults to the Xbar or Xbar.one chart center; headStart defaults to zero. EWMA uses each subgroup's own size in its time-varying limits, including unequal subgroup sizes."
       ]
     },
     "sourceRefs": [
@@ -6661,7 +6663,8 @@
         "The center and covariance are estimated from phase I data unless supplied.",
         "Phase I limits use an F distribution for subgroup means and a Beta distribution for individual observations.",
         "Prediction/phase II limits are computed only when requested and use the phase I center/covariance for newdata.",
-        "The default confidence level depends on the number of monitored variables."
+        "The default confidence level depends on the number of monitored variables.",
+        "The default confidence level is (1 − 0.0027)^p for p monitored variables; phase II prediction limits are computed only when predLimits is true."
       ]
     },
     "sourceRefs": [
@@ -6748,7 +6751,8 @@
         "Provide non-negative category frequencies or counts.",
         "Categories are sorted in decreasing frequency.",
         "The cumulative count and percentage are calculated across the sorted categories.",
-        "The chart is descriptive and does not identify the cause of a defect or establish that addressing the largest category will produce the largest improvement."
+        "The chart is descriptive and does not identify the cause of a defect or establish that addressing the largest category will produce the largest improvement.",
+        "Missing/NaN frequencies are rejected; unnamed frequency vectors are labelled A, B, C, … in their original input order before sorting by frequency."
       ]
     },
     "sourceRefs": [
@@ -6794,7 +6798,8 @@
         "Specify lower and upper specification limits; a missing limit produces only one-sided capability indices.",
         "Cp describes spread relative to specification width; Cpk also accounts for centering; Cpm incorporates deviation from a target.",
         "The process should be stable before capability indices are interpreted as predictive performance.",
-        "Control limits and specification limits are different: control limits describe process behavior, specifications describe acceptable product values."
+        "Control limits and specification limits are different: control limits describe process behavior, specifications describe acceptable product values.",
+        "With one specification limit missing, Cp, Cpk and Cpm are undefined and only the one-sided indices are meaningful; expected fractions below 1e−4 are reported as zero."
       ]
     },
     "sourceRefs": [
