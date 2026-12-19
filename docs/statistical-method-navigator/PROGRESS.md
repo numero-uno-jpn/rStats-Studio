@@ -284,3 +284,16 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Result: 55 methods, 76 scenarios, zero structural/reference errors.
 - This checkpoint is not a full JSON Schema validator, a statistical simulation/reference suite, or browser integration testing. The three new methods remain knowledge-only and not runnable in Studio.
 - Next: audit post-hoc and multiple-comparison families from the exact v1.43.0 API/guide, then GEE/mixed-model edge cases and independent statistical validation before any UI implementation.
+
+
+### Step 25 — Reconcile rules, scenarios, and coverage after concurrent branch progress
+- Re-fetched the branch after a GitHub contents update conflict; the branch had advanced to `b6763483e33ec3fbeaf530231b7f3230bb61bfa1` with three additional method entries (linear mixed-effects, generalized linear mixed-effects, and GEE) and three additional scenarios. No remote work was overwritten.
+- Audited all current method/rule/scenario references: 55 methods, 13 rules, and 76 scenarios.
+- Found incorrect scenario links in the Welch two-group and paired-mean rules. Corrected them to the mean-comparison scenarios; also linked the Welch one-way rule to its three-group scenario.
+- Reconciled `METHOD-COVERAGE-REGISTER.md`: mixed-model/GEE coverage is now partial (knowledge records exist, runtime integration remains unverified); causal and missing-data research evidence is not misrepresented as executable method coverage.
+- Structural/reference check after corrections: no duplicate method/rule/scenario IDs; no missing required method fields; every rule method ID and every scenario expected-method ID resolves; every rule testCaseId resolves to a scenario; all 55 methods have at least one HTTPS evidence URL. All 55 implementation statuses remain `needs-integration`.
+- Commits:
+  - rule/scenario corrections: `78db136c176e1eff25ffdc690e2853fa7b2a3ecc`
+  - Welch one-way scenario link: `b4cc5dcff49afd762df1208b7b7157bba546e8ab`
+  - coverage reconciliation: `3a16055da8170065cfee006ab1ef2b0f8f39f05f`
+- This is a structural/reference check, not a full JSON Schema validator, statistical simulation, or browser execution test.
