@@ -1,0 +1,168 @@
+# Statistical method navigator — research landscape and design implications
+
+Status: initial source survey, 2026-12-20  
+Scope: public tools, peer-reviewed / preprint literature, and methodological safeguards relevant to a data-aware navigator. This is a starting evidence register, not an exhaustive systematic review. URLs and claims below are retained so that later knowledge-base entries can cite specific evidence.
+
+## 1. What is already available
+
+### 1.1 Statistical Decision Tree (Holgado & Martarelli, 2026)
+
+- Tool: https://statistical-decision-tree.unidistance.ch/
+- Project: https://github.com/FernUni-UniDistance/funid-fac-psy-decision-tree
+- Article / report: https://lakens.github.io/metaarxiv_metacheck/jz6tv_v1/
+- DOI cited by the report: https://doi.org/10.5281/zenodo.23666850
+- The report describes a free browser-based tool with guided questions and direct method search. It covers classical tests, regression, mixed models, latent-variable methods, machine learning, and meta-analysis. Recommendations connect to explanations, examples, datasets, jamovi/R instructions, effect-size guidance, and reporting scaffolds.
+- Its architecture uses a directed graph of question nodes and recommendation endpoints; the report describes 27 question nodes and 62 recommendation endpoints in the October 2026 version. It preserves the decision path and reconstructs a path when a method is selected through search.
+- Design lesson: a visible, revisable rationale and worked endpoint are valuable. We should not merely display a test name.
+- Difference to investigate: this project is principally a question-guided chooser with examples. Our intended starting state is stronger data awareness: inspect the already-loaded data dictionary, variable measurement metadata, per-column missingness/sample size, and descriptive distribution summaries before asking research-purpose/design questions. Do not claim novelty until the comparator and its code are inspected directly.
+- Caution: the report explicitly says the tool cannot infer causal identification from a method name or replace expert review in complex cases. Our navigator should make the same boundary explicit.
+
+### 1.2 stat4med — Which statistical test is appropriate?
+
+- Tool: https://www.stat4med.com/en/statistics-tools/which-statistical-test/
+- The page describes a medically oriented assistant that asks a small number of questions about research question, outcome type, and independent/repeated measurements, then provides a method, assumptions, alternatives, effect measure, and executable R example.
+- Design lesson: concise questions and a compact recommendation can serve medical beginners.
+- Difference to investigate: determine whether it reads an uploaded dataset or only asks the user to specify variable types; do not assume that it performs automatic data profiling.
+
+### 1.3 Smart Data Analysis V2
+
+- Article: https://pmc.ncbi.nlm.nih.gov/articles/PMC11221694/
+- Tool: https://jularatchumnaul.shinyapps.io/SDA-V2/
+- The paper describes a novice-oriented web application that explores and visualizes data, checks assumptions associated with parametric tests, and selects a statistical method; it also covers instrument quality and sample-size planning.
+- Design lesson: automatic exploratory summaries can reduce the burden on novices.
+- Caution: our system must not turn automated assumption checks into simplistic pass/fail gates (for example, Shapiro-Wilk p-value selecting Student versus Welch). It should describe what the data profile can and cannot establish, and must keep study design and estimand ahead of distribution-driven method shopping.
+
+### 1.4 Statsplorer: Guiding Novices in Statistical Analysis
+
+- Paper: https://hci.rwth-aachen.de/publications/wacharamanotham2015a.pdf
+- The paper studies a novice-facing statistical-analysis interface and discusses the limits of tools that choose predefined tests from selected variable types.
+- Design lesson: do not hide the analytical reasoning behind a magic method picker. Provide contextual explanations and make the user understand the question and result.
+- Follow-up task: inspect the full paper, its related-work references (including VisTa), and any available implementation or evaluation materials before deciding which interaction patterns to borrow.
+
+### 1.5 University test choosers and conventional decision trees
+
+- University of Maryland guide: https://lib.guides.umd.edu/c.php?g=1531555&p=11483219
+- University of Exeter software test chooser: https://libguides.exeter.ac.uk/stats_software
+- These are useful educational comparators for terminology and common workflows, but the conventional branch-by-variable-type approach is precisely what this project should improve rather than reproduce.
+
+### 1.6 ChooseMyStat (2026 preprint)
+
+- Preprint: https://www.medrxiv.org/content/10.64898/2026.06.02.26354730v1.full
+- Describes a web tool combining method selection with statistical-analysis-plan templates, reporting examples, JASP instructions, and R code; reports content validation against 105 open-access articles.
+- Design lesson: recommendation content can connect to the analysis plan and reporting, not stop at the method name.
+- Caution: preprint evidence and the reported validation design should be appraised independently; article coverage is not the same as evidence that the tool improves decision quality.
+
+## 2. Methodological safeguards
+
+### 2.1 Protect confirmatory analyses from HARKing and selective analysis
+
+- Wicherts et al. (2016), “Degrees of Freedom in Planning, Running, Analyzing, and Reporting Psychological Studies: A Checklist to Avoid p-Hacking”: https://doi.org/10.3389/fpsyg.2016.01832
+- The checklist treats researcher degrees of freedom as choices across study planning, execution, analysis, and reporting. It recommends making the sampling plan, variables, operationalizations, and analysis decisions sufficiently explicit for confirmatory work, while allowing exploratory analyses if they are clearly identified as exploratory.
+- Simmons, Nelson & Simonsohn (2011), “False-Positive Psychology”: https://doi.org/10.1177/0956797611417632
+- Lakens (2019), “The value of preregistration for psychological science: A conceptual analysis”: https://doi.org/10.1177/1745691618771520
+- Implementation implications:
+  1. Ask whether the analysis plan / primary outcome / hypothesis was specified before inspecting outcome results. Offer “not specified / unsure” without shaming.
+  2. Distinguish confirmatory, exploratory, and sensitivity analyses in the knowledge model and in result labels.
+  3. Do not use observed p-values, effect directions, or subgroup differences to rank methods or suggest a more significant analysis.
+  4. Do not automatically search many candidate outcomes, cut-points, transformations, subgroups, or model specifications and present the most favourable result.
+  5. If the user changes an outcome, subgroup, exclusion, transformation, or model after viewing results, retain an analysis-decision log and label the subsequent analysis as exploratory / post hoc unless a genuinely independent, prior specification is supplied.
+  6. Do not imply that a dataset's distribution can retrospectively determine the scientifically intended estimand or repair a weak study design.
+  7. Keep a reproducible record of data-derived profile, user answers, recommendation version, and analysis choices; do not silently overwrite prior choices.
+
+### 2.2 Avoid normality-pretest / variance-pretest selection recipes
+
+- West (2021), “Best practice in statistics: Use the Welch t-test when testing the difference between two groups”: https://doi.org/10.1177/0004563221992088
+- The article recommends Welch's two-sample t-test rather than first testing equality of variances and switching between Student and Welch. It also cautions against routine normality pretesting as a decision gate.
+- Implementation implications:
+  1. For two independent groups and a mean-difference estimand, Welch's t-test is the default candidate when the data/design support a mean-based analysis.
+  2. Do not recommend a Shapiro-Wilk → Student/Welch branch. Do not recommend Bartlett/Levene → Student/Welch branch.
+  3. Do not treat a non-significant normality test as proof of normality or a significant test as automatic invalidation.
+  4. Use distribution summaries and visual diagnostics to identify severe skew, influential outliers, data errors, floor/ceiling effects, and whether a mean is a meaningful estimand. These diagnostics inform interpretation and robustness, not an automatic p-value gate.
+  5. Rank-based procedures are not generic “nonparametric versions of a test of medians”; their estimands and null hypotheses differ. Explain the target quantity and distributional interpretation before recommending them.
+  6. If a robust or permutation alternative is considered, justify it by the estimand/design and verified implementation, not simply because a normality test was significant.
+
+### 2.3 Design before distribution
+
+The data profile is evidence about the observed sample, not a substitute for the data-generating design. Recommendation priority should be:
+1. Scientific target / estimand and intended use (description, estimation, confirmatory test, prediction, causal effect, agreement, synthesis, etc.).
+2. Unit of analysis, sampling/assignment mechanism, temporal order, pairing, repeated measurements, clustering, and dependence.
+3. Outcome and predictor measurement scales, event/censoring structure, and data layout.
+4. Candidate model family and its assumptions, diagnostics, and robustness.
+5. Precision, effect sizes, multiplicity, and reporting.
+
+The navigator may ask about design facts that cannot be inferred from the table (randomization, matching, repeated observations, sampling frame, censoring mechanism, confounders, planned primary endpoint, and whether the hypothesis was specified before outcome inspection).
+
+## 3. Data-aware knowledge base: proposed separation of facts
+
+Do not mix automatically computed facts with user-supplied scientific meaning.
+
+### A. Dataset profile (computed, with provenance)
+- Dataset row count and row identifier candidates.
+- Per-column storage type and inferred measurement type (numeric, binary, nominal, ordinal, date/time, count, duration, event indicator, identifier, free text, unknown).
+- Whether a numeric column may actually be a category/code/ordinal score; inference must carry a confidence level and allow correction.
+- Unique values, category labels/order, missingness, valid n, zero/near-zero variance, duplicate rows/IDs, and possible repeated units.
+- Numeric distribution summaries: mean, SD, median, IQR, quantiles, range, skewness, robust outlier flags, histogram / density / Q-Q plot data.
+- Group-wise summaries only after a grouping variable has a scientifically meaningful role; do not automatically mine every grouping to find interesting differences.
+- Pairwise relationships and missingness patterns as descriptive diagnostics, not automatic hypothesis generators.
+- Date/time spacing and plausible longitudinal / survival structure, flagged for user confirmation.
+
+### B. Study context (user-confirmed)
+- Primary scientific question and target population.
+- Primary outcome and its role; exposure / intervention / predictor / adjustment variables.
+- Unit of observation and unit of assignment; independent, paired, repeated, nested, clustered, matched, or time-to-event structure.
+- Randomization, allocation, sampling design, observational versus experimental status.
+- Event definition, censoring, competing events, follow-up start/end.
+- Confounders and causal estimand if causal interpretation is intended.
+- Primary hypothesis, primary outcome, planned contrasts, stopping rule, exclusions, transformations, and analysis plan timing relative to outcome inspection.
+- Whether this is exploratory, confirmatory, validation, prediction, or sensitivity analysis.
+
+### C. Method knowledge (curated, evidence-backed)
+Each method entry should include:
+- Stable ID, method family, user-facing name, aliases, and source citations.
+- Scientific question / estimand it answers (not only a test name).
+- Supported outcome and predictor scales.
+- Compatible study designs and dependence structures.
+- Required columns and data layout.
+- Minimum data requirements and known failure / non-identifiability conditions.
+- Assumptions stated precisely, distinguishing design assumptions from model assumptions.
+- Diagnostics and what they can/cannot establish.
+- Effect measure, interval estimate, and inferential target.
+- Multiplicity / post-hoc relationship.
+- Robustness and sensitivity alternatives with explicit differences in estimand.
+- HARKing / researcher-degrees-of-freedom cautions where relevant.
+- Exact rStats.js export, entry/subpath, version, API contract, and test evidence.
+- Execution status in rStats Studio: available, needs integration, unavailable.
+- Confidence / review state and date.
+
+## 4. Proposed recommendation engine (not a static flowchart)
+
+Use a constraint-and-evidence model:
+- Hard constraints exclude methods that cannot answer the specified estimand or cannot accommodate the study design / outcome type.
+- Soft evidence ranks the remaining methods based on fit, precision, robustness, interpretability, and implementation readiness.
+- Missing design facts trigger targeted questions; missing optional facts do not force a dead end.
+- Dataset summaries can trigger neutral clarifying prompts (e.g. “This column has only three distinct values; is it a category code or a measured quantity?”), not significance-seeking prompts.
+- The system should be allowed to return “insufficient information”, “no supported method in the current app”, or “consult a statistician” rather than fabricate a recommendation.
+- Explain why a candidate is included and why plausible alternatives are excluded.
+- Do not score or rank methods by observed p-value, effect magnitude, statistical significance, or how attractive the result looks.
+- The recommendation record must be reproducible from: knowledge-base version + dataset-profile version + user-confirmed context + rule-engine version.
+
+## 5. Next evidence-gathering work
+
+1. Inspect the Statistical Decision Tree website and repository directly: data model, question graph, recommendation content, test coverage, and how it handles uploaded/observed data.
+2. Inspect Smart Data Analysis V2, stat4med, Statsplorer/VisTa, ChooseMyStat, and relevant R/jamovi/JASP modules for data profiling, variable-role inference, and safeguards.
+3. Expand the literature register: method-selection education, statistical decision support, HARKing/preregistration, robust inference, missing data, multiplicity, causal inference, prediction validation, and measurement scales.
+4. Build a claim-to-source matrix before encoding method rules. Every method-specific rule should cite primary documentation or a methodological source, and distinguish consensus guidance from discipline-specific convention.
+5. Audit the full rStats.js guide and exports to establish exact executable capabilities, including version history and current Studio pin.
+
+## References
+
+- Holgado, D., & Martarelli, C. (2026). *Statistical Decision Tree*. MetaCheck report and project: https://lakens.github.io/metaarxiv_metacheck/jz6tv_v1/ ; https://github.com/FernUni-UniDistance/funid-fac-psy-decision-tree
+- Wicherts, J. M., et al. (2016). Degrees of Freedom in Planning, Running, Analyzing, and Reporting Psychological Studies: A Checklist to Avoid p-Hacking. *Frontiers in Psychology*. https://doi.org/10.3389/fpsyg.2016.01832
+- Simmons, J. P., Nelson, L. D., & Simonsohn, U. (2011). False-Positive Psychology: Undisclosed Flexibility in Data Collection and Analysis Allows Presenting Anything as Significant. *Psychological Science*. https://doi.org/10.1177/0956797611417632
+- Lakens, D. (2019). The value of preregistration for psychological science: A conceptual analysis. *Perspectives on Psychological Science*. https://doi.org/10.1177/1745691618771520
+- West, R. M. (2021). Best practice in statistics: Use the Welch t-test when testing the difference between two groups. *Annals of Clinical Biochemistry*, 58(4), 267–269. https://doi.org/10.1177/0004563221992088
+- Wacharamanotham, C., et al. (2015). Statsplorer: Guiding Novices in Statistical Analysis. https://hci.rwth-aachen.de/publications/wacharamanotham2015a.pdf
+- Smart Data Analysis V2 (2024). https://pmc.ncbi.nlm.nih.gov/articles/PMC11221694/
+- ChooseMyStat (2026). Web-based interactive tool for statistical test selection and analysis plan generation in clinical research (preprint). https://www.medrxiv.org/content/10.64898/2026.06.02.26354730v1.full
+- University of Maryland Libraries. Choosing the Right Statistical Test. https://lib.guides.umd.edu/c.php?g=1531555&p=11483219
+- University of Exeter. Statistical Software Support / Test Chooser. https://libguides.exeter.ac.uk/stats_software
