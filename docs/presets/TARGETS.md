@@ -576,13 +576,13 @@
 
 | ファイル | 形 | 状態 |
 |---|---|---|
-| `smoothing/anovaLoess.js` | sig-01 |  |
+| `smoothing/anovaLoess.js` | sig-01 | なし |
 | `smoothing/backSpline.js` | sig-01 |  |
 | `smoothing/bs.js` | sig-01 |  |
 | `smoothing/interpSpline.js` | sig-01 |  |
 | `smoothing/isoreg.js` | sig-01 |  |
 | `smoothing/ksmooth.js` | sig-01 |  |
-| `smoothing/loess.js` | sig-01 |  |
+| `smoothing/loess.js` | sig-01 | 済 |
 | `smoothing/loessSmooth.js` | sig-01 |  |
 | `smoothing/ns.js` | sig-01 |  |
 | `smoothing/periodicSpline.js` | sig-01 |  |

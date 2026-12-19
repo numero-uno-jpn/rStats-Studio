@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 557 | 23 | 180 | whiteTest | smoothing/anovaLoess |
+| 558 | 24 | 178 | loess | smoothing/backSpline |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1849,3 +1849,13 @@
 - 新しいデータ: なし (回139の monthly-white-noise-residuals を再利用)
 - 迷ったこと: White のニューラルネットワーク検定は初期重みが乱数に依存するため seed=20261219 を指定。48残差、2ラグ、hidden units=10、保持主成分=2で再現可能な検定例にした。
 - 次: smoothing/anovaLoess
+
+
+## 回 177 — smoothing (anovaLoess、loess は依存例)
+
+- コミット: feat: presets smoothing loess
+- 済 (形 1): loess sig-01
+- なし (形 1): anovaLoess sig-01
+- 新しいデータ: なし (iris を再利用)
+- 迷ったこと: loess は iris の Sepal.Length・Petal.Length から Sepal.Width を span=0.5、degree=2 で平滑化。anovaLoess は同一データ上の複数の入れ子 loess fit が必要だが、現在の例定義では異なる設定の fit を複数構成できず、同一 fit の重複では比較として無意味なため「なし」とした。
+- 次: smoothing/backSpline
