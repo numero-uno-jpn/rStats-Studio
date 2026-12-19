@@ -1091,6 +1091,188 @@
       ],
       "status": "source-checked",
       "notes": "This is an additional candidate, not an automatic replacement for Friedman. If additiveBlockEffectsConfirmed is false or unknown, do not include Quade."
+    },
+    {
+      "id": "quade-additive-block-effects-confirmed",
+      "version": "0.1",
+      "action": "include",
+      "methodIds": [
+        "quade-complete-block-weighted-rank-omnibus"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous"
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.additiveBlockEffectsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "omnibus"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The user has confirmed an unreplicated complete-block rank omnibus target and explicitly judged additive block effects substantively defensible. Quade may be included as a distinct weighted-rank candidate; do not choose it over Friedman by observed p-value.",
+        "ja": "反復のない完全ブロック計画による順位の包括的比較が確認され、加法的ブロック効果も実質的に妥当と明示されています。重み付き順位法であるQuade検定を別個の候補に含めます。観測p値でFriedman検定との優劣を選んではいけません。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 116,
+      "evidenceRefs": [
+        "quade-complete-block-weighted-rank-omnibus",
+        "https://doi.org/10.1080/01621459.1979.10481670"
+      ],
+      "testCaseIds": [
+        "quade-additive-block-effects-confirmed"
+      ],
+      "status": "source-checked",
+      "notes": "This is an additive candidate inclusion, not a replacement for Friedman. The user must confirm the substantive additive-block-effects assumption; observed ranges/ranks cannot establish it."
+    },
+    {
+      "id": "quade-additive-block-effects-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "additive-block-effects-confirmation",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "not": {
+              "path": "studyContext.design.additiveBlockEffectsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Quade requires a substantively defensible additive block-effects assumption. The complete-block structure alone is insufficient; ask whether this assumption is appropriate before including Quade.",
+        "ja": "Quade検定には、加法的ブロック効果という実質的な前提が妥当である必要があります。完全ブロック計画であるだけでは不十分です。Quadeを候補に含める前に、この前提が妥当か確認してください。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 117,
+      "evidenceRefs": [
+        "quade-complete-block-weighted-rank-omnibus",
+        "https://doi.org/10.1080/01621459.1979.10481670"
+      ],
+      "testCaseIds": [
+        "quade-additive-block-effects-unspecified"
+      ],
+      "status": "source-checked",
+      "notes": "If the user answers no, exclude Quade and retain eligible methods such as Friedman; never infer additivity from observed block ranges or choose by p-value."
     }
   ],
   "selectionPolicy": {
