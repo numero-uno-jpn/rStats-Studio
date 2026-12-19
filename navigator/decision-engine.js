@@ -1,4 +1,4 @@
-const OUTCOME_TYPES = new Set(["continuous", "positive-continuous", "binary", "ordinal", "count", "time-to-event", "duration"]);
+const OUTCOME_TYPES = new Set(["continuous", "positive-continuous", "binary", "ordinal", "nominal", "count", "time-to-event", "duration"]);
 const GROUP_TYPES = new Set(["nominal", "ordinal", "binary"]);
 const GROUP_STRUCTURE_TYPES = new Set(["two-independent-groups", "multiple-independent-groups", "paired-two-conditions", "complete-block"]);
 
@@ -86,7 +86,7 @@ function isUsableColumn(column) {
 
 export function getOutcomeCandidates(profile) {
   return (profile?.columns || [])
-    .filter(column => isUsableColumn(column) && OUTCOME_TYPES.has(columnMeasurement(column)))
+    .filter(column => isUsableColumn(column) && (OUTCOME_TYPES.has(columnMeasurement(column)) || (columnMeasurement(column) === "unknown" && column.storageType === "number" && !(column.possibleIdentifierSignals || []).length)))
     .map(column => columnOption(column));
 }
 
