@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 607 | 24 | 129 | regrid | distributions/darcsine |
+| 606 | 25 | 129 | regrid | distributions/darcsine |
 
 (済は Claude が書いた手本。形は全部で 760)
 
