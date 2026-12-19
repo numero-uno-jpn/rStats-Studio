@@ -175,3 +175,10 @@
 - A later source-reference audit found that `test.variance` still cited the Ansari–Bradley and Mood contracts after their exports had moved to `test.scale.two-sample`.
 - Removed those two stale references; the variance concept now cites only the F, Bartlett, Levene and Fligner–Killeen procedures. The scale concept retains the Ansari–Bradley and Mood references.
 - No API mapping or concept count changed.
+
+## 2026-12-20 — Step 24: reconcile source references with refined concept boundaries
+
+- Checked source references for the concepts split in earlier steps.
+- Removed stale references to Dunn from parametric mean post-hoc comparisons; to accuracy/tsCV from forecast-model fitting; to StructTS from decomposition; and to metamean/metarate from the two-group continuous/comparative-rate records.
+- Replaced duplicate guide-only sparse-meta references with the specific Mantel–Haenszel, Peto and binomial-normal API contracts.
+- No concept IDs or API mappings changed.
