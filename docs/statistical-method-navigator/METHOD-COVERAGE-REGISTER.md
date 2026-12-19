@@ -178,3 +178,12 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Added procedure-specific rules and scenarios for mean, ratio, rank-location, and binary risk-difference equivalence. Summary-statistic TOST remains a specialized API for summary-only data, not the default for a loaded dataset.
 - Important distinction: TOST is two-sided equivalence testing. The `tTOST` option `hypothesis: "MET"` is a minimal-effect test, not a dedicated non-inferiority procedure. No dedicated non-inferiority API was verified in the current public exports.
 - Current totals: 86 methods, 48 rules, and 130 scenarios.
+
+### Profile-first intake and decision-engine update (2026-12-20)
+
+- Added outcome measurement-scale confirmation and profile-derived scale options. Numeric storage alone is not sufficient to classify an outcome; positive-continuous requires positive observed values and user confirmation that ratios are meaningful.
+- Added explicit global abstention when outcome measurement semantics remain unconfirmed, and a separate warning/stop when an equivalence margin is explicitly not prespecified.
+- Added location-shift model confirmation and a separate symmetry confirmation for one-sample/paired signed-rank location-equivalence procedures.
+- Added adaptive question applicability (stage, when) and dynamic option sources for outcome, grouping, comparison structure, estimand, group levels, binary outcome levels, unit IDs, and measurement-scale alternatives.
+- Current reconciled totals: 86 methods, 52 rules, 130 scenarios, 51 study-context fixtures, and 24 questions (10 intake, 14 adaptive).
+- The method catalog remains a suitability/knowledge catalog, not an execution claim. All 86 method records currently retain implementation.status: needs-integration until each exact rStats.js entry point and browser behavior is verified.
