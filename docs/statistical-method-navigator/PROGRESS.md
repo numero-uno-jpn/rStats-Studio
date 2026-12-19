@@ -199,3 +199,25 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Verified unique method IDs, required fields, valid assumption/evidence types, alternative references, scenario references, and HTTPS source links.
 - Verified all selected root and regression-subpath exports used by the new entries against the exact v1.43.0 entry files.
 - Result: zero structural/reference/export errors. Full statistical simulations and browser execution remain pending.
+
+
+### Step 20 — Meta-analysis methods and safeguards
+- Inspected the v1.43.0 meta-analysis APIs and the public guide, including generic effects, continuous/binary outcomes, proportions, correlations, incidence rates, meta-regression, funnel-asymmetry tests, and trim-and-fill.
+- Added seven pooled-effect method entries and three meta-analysis extension/diagnostic entries.
+- Recorded effect-scale distinctions (MD/SMD, RR/OR/RD, risk vs incidence rate), study independence, correlated outcomes within studies, common versus random effects, heterogeneity measures, prediction intervals, ecological bias in meta-regression, and cautious interpretation of funnel asymmetry/trim-and-fill.
+- Added scenarios for each data shape, multiple correlated effects per study, prespecified moderators, few-study funnel tests, and trim-and-fill sensitivity.
+- Research sources include Cochrane Handbook, PRISMA 2020, DerSimonian–Laird, Higgins–Thompson, Hartung–Knapp, Egger, Sterne, Duval–Tweedie, and Thompson–Higgins.
+- Files updated: `method-knowledge.v0.json`, `decision-scenarios.v0.json`, `RESEARCH-LANDSCAPE.md`.
+
+### Step 21 — Prospective power and precision planning
+- Inspected v1.43.0 power/sample-size APIs: `powerTTest`, `powerPropTest`, `pwrRTest`, `powerPaired2x2`, `ssizePaired2x2`, `epiSssimpleestb`, and `epiSssimpleestc`.
+- Added six method entries for paired-mean power, independent-proportion power, Pearson-correlation power, precision-based mean/proportion sample size, and exact McNemar power.
+- Added `SAMPLE-SIZE-GOVERNANCE.md`: no post-hoc observed power; use a prespecified smallest meaningful effect; show sensitivity to nuisance assumptions; separate power from precision.
+- Important compatibility limitation: current `powerTTest(type: "two.sample")` and `powerAnovaTest` are classical equal-variance calculations, not exact power for Welch's t or Welch's one-way test. The navigator must not silently substitute them for its Welch defaults. It must state when a matching calculation is not available.
+- Added scenarios for prospective planning, pilot nuisance estimates, post-hoc power refusal, and unsupported Welch power.
+- Files updated: `method-knowledge.v0.json`, `decision-scenarios.v0.json`, `RESEARCH-LANDSCAPE.md`, `SAMPLE-SIZE-GOVERNANCE.md`.
+
+### Validation checkpoint (after Steps 20–21)
+- Parsed all four JSON schemas, 52 method entries, and 73 decision scenarios.
+- Verified unique IDs, required fields, assumption/evidence types, method-alternative links, scenario method references, HTTPS evidence links, and all 18 selected meta-analysis/power/sample-size exports in the exact v1.43.0 root tests entry.
+- Result: zero structural/reference/export errors. This does not yet constitute a full JSON Schema engine run, statistical simulation test suite, or browser UI test.
