@@ -5412,7 +5412,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "model.survival.kaplan_meier"
+        "model.survival.kaplan_meier",
+        "model.survival.cox"
       ],
       "rationale": "Mapped to Kaplan–Meier survival-curve estimation; final concept review remains open."
     },
