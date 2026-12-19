@@ -1861,6 +1861,305 @@
         "treat-codes-as-continuous"
       ],
       "rationale": "Preserve meaningful order with cumulative-link regression rather than discarding order or assuming equal intervals."
+    },
+    {
+      "id": "meta-continuous-same-scale",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "continuous",
+        "studySummaries": [
+          "n1",
+          "mean1",
+          "sd1",
+          "n2",
+          "mean2",
+          "sd2"
+        ]
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "independentStudies": true
+      },
+      "estimand": {
+        "kind": "mean-difference",
+        "description": "Mean difference in original common units."
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "primaryOutcomeTiming": "specified-before-outcome-inspection"
+      },
+      "expectedIncluded": [
+        "continuous-outcome-meta-analysis"
+      ],
+      "forbidden": [
+        "switch-to-SMD-for-significance",
+        "treat-multiple-effects-per-study-as-independent"
+      ],
+      "rationale": "Same construct and same units support mean difference; use SMD only if the same construct is measured on different scales."
+    },
+    {
+      "id": "meta-continuous-different-instruments-same-construct",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "continuous",
+        "instruments": [
+          "scale_A",
+          "scale_B",
+          "scale_C"
+        ]
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "independentStudies": true
+      },
+      "estimand": {
+        "kind": "other",
+        "description": "Standardized mean difference for the same construct measured on different validated instruments."
+      },
+      "expectedIncluded": [
+        "continuous-outcome-meta-analysis"
+      ],
+      "requiredQuestion": "Confirm the instruments measure the same construct and that standardization by within-study SD is meaningful.",
+      "forbidden": [
+        "choose-SMD-because-it-is-significant"
+      ],
+      "rationale": "SMD is a harmonization choice based on measurement scale, not a method for improving significance."
+    },
+    {
+      "id": "meta-binary-outcome-risk-ratio",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "binary",
+        "studySummaries": [
+          "events_treat",
+          "n_treat",
+          "events_control",
+          "n_control"
+        ]
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "independentStudies": true
+      },
+      "estimand": {
+        "kind": "risk-ratio",
+        "description": "Pooled risk ratio across independent studies."
+      },
+      "expectedIncluded": [
+        "binary-outcome-meta-analysis"
+      ],
+      "requiredQuestion": "Prespecify RR versus OR versus RD and explain zero-event handling.",
+      "forbidden": [
+        "switch-effect-measure-after-seeing-results",
+        "ignore-double-zero-studies-without-rationale"
+      ],
+      "rationale": "The effect measure and zero-cell approach materially change the estimand and must be declared."
+    },
+    {
+      "id": "meta-single-proportion-extreme-values",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "binary-proportion",
+        "studySummaries": [
+          "events",
+          "denominator"
+        ],
+        "profileSignals": [
+          "several studies with zero events or near-100% proportions"
+        ]
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "independentStudies": true
+      },
+      "estimand": {
+        "kind": "proportion-difference",
+        "description": "Pooled prevalence/proportion in a defined target population."
+      },
+      "expectedIncluded": [
+        "single-proportion-meta-analysis"
+      ],
+      "requiredQuestion": "Is the target population sufficiently similar across studies, and should the GLMM or a transformed inverse-variance model be used?",
+      "forbidden": [
+        "choose-transformation-by-significance",
+        "treat-convenience-sample-pool-as-population-prevalence"
+      ],
+      "rationale": "Extreme proportions can challenge normal approximations; GLMM and transformed methods have different assumptions."
+    },
+    {
+      "id": "meta-correlation-fisher-z",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "correlation-coefficient",
+        "studySummaries": [
+          "correlation",
+          "sample_size"
+        ]
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "independentStudies": true
+      },
+      "estimand": {
+        "kind": "correlation",
+        "description": "Pooled Pearson correlation using Fisher z transformation."
+      },
+      "expectedIncluded": [
+        "correlation-meta-analysis"
+      ],
+      "forbidden": [
+        "pool-different-construct-pairs",
+        "mix-adjusted-and-unadjusted-correlations-without-plan"
+      ],
+      "rationale": "Fisher z stabilizes the sampling distribution; construct pair and correlation type must be harmonized."
+    },
+    {
+      "id": "meta-incidence-rates-person-time",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "count-events-and-person-time",
+        "studySummaries": [
+          "events",
+          "person_time"
+        ]
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "independentStudies": true
+      },
+      "estimand": {
+        "kind": "rate-ratio",
+        "description": "Pooled incidence rate ratio from two-arm studies."
+      },
+      "expectedIncluded": [
+        "incidence-rate-meta-analysis"
+      ],
+      "requiredQuestion": "Confirm whether studies provide single-arm rates or two-arm incidence-rate comparisons and harmonize person-time units.",
+      "forbidden": [
+        "pool-event-counts-without-person-time",
+        "confuse-rate-with-risk"
+      ],
+      "rationale": "Person-time is the denominator for rates; risk and incidence rate are distinct estimands."
+    },
+    {
+      "id": "meta-generic-effect-estimates",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "study-level-effect-estimate-and-standard-error",
+        "studySummaries": [
+          "TE",
+          "seTE"
+        ]
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "independentStudies": true
+      },
+      "estimand": {
+        "kind": "other",
+        "description": "Pool precomputed log risk ratios and standard errors using a random-effects model."
+      },
+      "expectedIncluded": [
+        "generic-effect-size-meta-analysis"
+      ],
+      "requiredQuestion": "Confirm all TE values use the same effect scale and each SE is correctly calculated.",
+      "forbidden": [
+        "pool-incompatible-effect-scales"
+      ],
+      "rationale": "Metagen is appropriate when effect estimates and standard errors are already harmonized."
+    },
+    {
+      "id": "meta-multiple-effects-per-study",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "multiple-correlated-effect-estimates",
+        "studyIdColumnId": "study_id"
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "dependence": "nested-or-correlated-effects"
+      },
+      "expectedIncluded": [],
+      "expectedQuestion": "Do multiple outcomes, time points, or treatment arms come from the same study? Use a multivariate/multilevel meta-analysis or prespecified effect selection rather than treating them as independent.",
+      "forbidden": [
+        "ordinary-metagen-on-correlated-effects-as-independent"
+      ],
+      "rationale": "The independence assumption of univariate meta-analysis is violated when effects share participants or study-level sources."
+    },
+    {
+      "id": "meta-regression-prespecified-moderator",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "study-level-effect-estimate-and-standard-error"
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "independentStudies": true
+      },
+      "predictors": [
+        {
+          "id": "risk_of_bias",
+          "measurement": "ordinal",
+          "role": "study-level-moderator"
+        }
+      ],
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "primaryOutcomeTiming": "specified-before-outcome-inspection",
+        "analysisPlanStatus": "written-before-analysis"
+      },
+      "expectedIncluded": [
+        "meta-regression-study-level-moderators"
+      ],
+      "forbidden": [
+        "interpret-study-level-association-as-individual-causal-effect",
+        "screen-all-study-features-for-significance"
+      ],
+      "rationale": "A prespecified moderator can explore between-study heterogeneity but remains an ecological observational analysis."
+    },
+    {
+      "id": "meta-publication-bias-few-studies",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "study-level-effect-estimate-and-standard-error"
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "independentStudies": true
+      },
+      "profileSignals": [
+        "only four studies"
+      ],
+      "expectedIncluded": [],
+      "expectedQuestion": "There are too few studies for reliable funnel-asymmetry inference. Describe the limitation and assess risk of bias qualitatively rather than treating a test as definitive.",
+      "forbidden": [
+        "interpret-nonsignificant-Egger-as-no-bias",
+        "apply-trimfill-as-correction"
+      ],
+      "rationale": "Metabias can technically run from three studies but asymmetry tests have low power with small k."
+    },
+    {
+      "id": "meta-trimfill-as-sensitivity",
+      "purpose": "synthesize-evidence",
+      "outcome": {
+        "measurement": "study-level-effect-estimate-and-standard-error"
+      },
+      "design": {
+        "studyType": "meta-analysis",
+        "independentStudies": true
+      },
+      "profileSignals": [
+        "funnel plot asymmetry explored"
+      ],
+      "expectedIncluded": [
+        "trim-and-fill-sensitivity-analysis"
+      ],
+      "requiredQuestion": "Report original and trim-and-fill estimates together; what alternative explanations for asymmetry exist?",
+      "forbidden": [
+        "present-imputed-studies-as-observed",
+        "report-adjusted-estimate-as-corrected-truth"
+      ],
+      "rationale": "Trim-and-fill is a model-based sensitivity analysis, not a definitive publication-bias correction."
     }
   ]
 }
