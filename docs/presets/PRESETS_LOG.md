@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 483 | 23 | 254 | silhouette | timeseries/acf |
+| 484 | 23 | 253 | acf | timeseries/acf2Ar |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1357,3 +1357,13 @@
 
 - 補正: `multivariate` の20ファイルはすべて「済」。次の未着手は次分野の先頭 `timeseries/acf`。
 - 次: timeseries/acf
+
+
+## 回 128 — timeseries (acf..acf)
+
+- コミット: feat: presets timeseries acf
+- 済 (形 1): acf sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: air-quality-timeseries の T は9358件すべて欠損のない連続値で、時間順の気温系列として自己相関を調べられる。日周期を含む2日分の遅れまで見るため lagMax=48、統計量は correlation を指定。
+- 次: timeseries/acf2Ar

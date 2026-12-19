@@ -497,7 +497,7 @@
 
 | ファイル | 形 | 状態 |
 |---|---|---|
-| `timeseries/acf.js` | sig-01 |  |
+| `timeseries/acf.js` | sig-01 | 済 |
 | `timeseries/acf2Ar.js` | sig-01 |  |
 | `timeseries/adfTest.js` | sig-01 |  |
 | `timeseries/ar.js` | sig-01 |  |
