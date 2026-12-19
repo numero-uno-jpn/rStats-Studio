@@ -2096,11 +2096,6 @@
             "value": "continuous"
           },
           {
-            "path": "studyContext.primaryOutcome.knownPopulationSD",
-            "op": "exists",
-            "value": true
-          },
-          {
             "path": "studyContext.design.comparisonStructure",
             "op": "eq",
             "value": "one-sample-vs-reference"
@@ -2108,11 +2103,36 @@
           {
             "any": [
               {
-                "not": {
-                  "path": "studyContext.measurementContext.knownPopulationSDConfirmed",
-                  "op": "exists",
-                  "value": true
-                }
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.knownPopulationSD",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "not": {
+                      "path": "studyContext.measurementContext.knownPopulationSDConfirmed",
+                      "op": "exists",
+                      "value": true
+                    }
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.measurementContext.knownPopulationSDConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "not": {
+                      "path": "studyContext.primaryOutcome.knownPopulationSD",
+                      "op": "exists",
+                      "value": true
+                    }
+                  }
+                ]
               },
               {
                 "all": [
@@ -2163,7 +2183,7 @@
         "one-sample-known-sigma-source-unknown"
       ],
       "status": "source-checked",
-      "notes": "If the SD is estimated from the current sample, use the one-sample t-test instead."
+      "notes": "Ask for numeric SD and provenance only when the user is trying to use a known population SD. If the user answers No, use the one-sample t-test; if Yes, require the numeric value and source before z-test eligibility."
     },
     {
       "id": "one-sample-binary-positive-level-needs-confirmation",
