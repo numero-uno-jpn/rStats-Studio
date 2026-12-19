@@ -2520,6 +2520,114 @@
         "rank-by-observed-p-value"
       ],
       "rationale": "Both GEE and GLMM can address correlated binary outcomes, but they answer different marginal versus conditional questions. The navigator must ask about the target estimand before ranking them."
+    },
+    {
+      "id": "three-independent-means-common-variance-all-pairs",
+      "purpose": "compare-groups",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 75,
+        "groupedSummary": {
+          "control": {
+            "n": 25,
+            "mean": 10.2,
+            "sd": 2.1
+          },
+          "treatmentA": {
+            "n": 25,
+            "mean": 12,
+            "sd": 2
+          },
+          "treatmentB": {
+            "n": 25,
+            "mean": 13.1,
+            "sd": 2.2
+          }
+        }
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "control",
+          "treatmentA",
+          "treatmentB"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "randomized-parallel-groups"
+      },
+      "studyContext": {
+        "effectTarget": "all-pairwise-mean-differences",
+        "varianceModel": "common-variance-justified-by-design-and-diagnostics"
+      },
+      "analysisPlan": {
+        "primaryOutcomeTiming": "specified-before-outcome-inspection",
+        "contrastFamilyTiming": "specified-before-outcome-inspection"
+      },
+      "expectedIncluded": [
+        "tukey-hsd-all-pairs"
+      ],
+      "forbidden": [
+        "games-howell-selected-by-levene-p-value",
+        "report-only-significant-pairs"
+      ],
+      "rationale": "The prespecified family is all pairwise mean differences under a defensible common-variance model. Tukey/Tukey–Kramer is eligible; the omnibus p-value is not a gate that determines whether unplanned pairwise questions may be asked."
+    },
+    {
+      "id": "three-independent-means-unequal-variances-all-pairs",
+      "purpose": "compare-groups",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 78,
+        "groupedSummary": {
+          "control": {
+            "n": 18,
+            "mean": 10.2,
+            "sd": 1.3
+          },
+          "treatmentA": {
+            "n": 26,
+            "mean": 12,
+            "sd": 2.8
+          },
+          "treatmentB": {
+            "n": 34,
+            "mean": 13.1,
+            "sd": 5.1
+          }
+        }
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "control",
+          "treatmentA",
+          "treatmentB"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "studyType": "observational-three-group"
+      },
+      "studyContext": {
+        "effectTarget": "all-pairwise-mean-differences",
+        "varianceModel": "heterogeneous-variance-plausible"
+      },
+      "analysisPlan": {
+        "primaryOutcomeTiming": "specified-before-outcome-inspection",
+        "contrastFamilyTiming": "specified-before-outcome-inspection"
+      },
+      "expectedIncluded": [
+        "games-howell-all-pairs"
+      ],
+      "forbidden": [
+        "tukey-default-despite-heterogeneous-variance",
+        "choose-procedure-by-levene-or-bartlett-p-value"
+      ],
+      "rationale": "The target remains all pairwise mean differences, but the observed spreads and design context make a common pooled variance model questionable. Games–Howell is a candidate because it uses pair-specific Welch standard errors and degrees of freedom; no variance-pretest gate is used."
     }
   ]
 }
