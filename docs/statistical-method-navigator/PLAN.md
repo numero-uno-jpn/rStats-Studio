@@ -174,3 +174,14 @@ The engine is a constraint-and-evidence system rather than a fixed flowchart:
 3. Audit rStats.js exports and version compatibility, and only then populate a first verified method subset.
 4. Create representative synthetic dataset profiles and test the decision engine against prespecified scenarios before building the UI.
 5. Implement data profiling and user correction controls; then the adaptive navigator; then the result/handoff.
+
+
+## Additional integration constraint discovered
+
+The current Studio page imports only the rStats.js root bundle (`dist/rstats.js`). In v1.43.0, the root entry re-exports tests/descriptive/distribution/numerical areas, while regression and mixed-model APIs are separate subpath bundles. The ordinary `lm` implementation source exists but is not exported from either the root or the `regression` entry. Current Studio `index.html` nevertheless calls `rs.lm` in its Regression worksheet. This is a source-level API mismatch and likely runtime failure; it has not yet been browser-tested. See [RSTATS-CAPABILITY-MATRIX.md](RSTATS-CAPABILITY-MATRIX.md).
+
+Consequences:
+- A method can be statistically appropriate but not executable in the pinned Studio build.
+- The navigator must not advertise unsupported execution.
+- Before ordinary linear regression is offered as runnable, resolve the public API/export issue upstream or choose a separately verified supported implementation.
+- For subpath APIs, integration must deliberately load the corresponding public bundle and be browser-tested. Internal source paths are not acceptable.
