@@ -117,3 +117,13 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Quade is a primary complete-block omnibus method, not a post-hoc procedure; its candidate inclusion is conditional on confirmed additive block effects.
 
 - The study-context schema now records the requested rank omnibus procedure (`friedman`, `quade`, `either`, or `unsure`) so the additivity question is not asked when Friedman alone was selected.
+
+
+### Cochran Q update (2026-12-20)
+
+- Added Cochran's Q as a separate complete-block omnibus method for three or more related binary conditions, based on Cochran (1950) and the exact rStats.js v1.43.0 implementation.
+- Verified that the API accepts a blocks-by-conditions 0/1 matrix only, drops rows with missing values, and delegates to the tie-corrected Friedman calculation; it reports an asymptotic chi-square result and exposes no exact small-sample procedure or formula overload.
+- Added eligibility and clarification rules: require consistent success coding, confirmed block IDs, and complete blocks; ask if completeness is unknown; exclude incomplete blocks and the two-condition case (McNemar family).
+- Added four scenarios covering the positive three-condition case, unknown/incomplete blocks, and the two-condition McNemar boundary.
+- Current totals: 67 methods, 21 rules, and 98 scenarios.
+- The method remains needs-integration; statistical simulation/reference validation and browser execution are outstanding.
