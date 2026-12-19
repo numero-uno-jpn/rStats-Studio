@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 506 | 23 | 231 | forecastFromArima | timeseries/forecastArima2 |
+| 507 | 23 | 230 | fft | timeseries/findfrequency |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1567,3 +1567,14 @@
 - 新しいデータ: なし
 - 迷ったこと: 組み込み arima の48か月系列を使い、forecastArima は ARIMA(1,1,1)、frequency=12、drift ありで ML 推定。forecastFromArima は同じ fit から12か月先の80%・95%予測区間を求める。
 - 次: timeseries/forecastArima2
+
+
+## 回 149 — timeseries (fft..fft)
+
+- コミット: feat: presets timeseries fft
+- 済 (形 1): fft sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 組み込み arima の48か月系列を入力し、実数系列の離散 Fourier 変換を求める。長い素数因子を含む9358点系列ではなく、48点の扱いやすい系列を選んだ。
+- 再開位置の訂正: TARGETS の順で未着手の先頭は fft。forecastArima と forecastFromArima は完了済みで、forecastArima2 は対象一覧に存在しない。
+- 次: timeseries/findfrequency
