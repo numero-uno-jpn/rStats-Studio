@@ -178,10 +178,12 @@ The engine is a constraint-and-evidence system rather than a fixed flowchart:
 
 ## Additional integration constraint discovered
 
-The current Studio page imports only the rStats.js root bundle (`dist/rstats.js`). In v1.43.0, the root entry re-exports tests/descriptive/distribution/numerical areas, while regression and mixed-model APIs are separate subpath bundles. The ordinary `lm` implementation source exists but is not exported from either the root or the `regression` entry. Current Studio `index.html` nevertheless calls `rs.lm` in its Regression worksheet. This is a source-level API mismatch and likely runtime failure; it has not yet been browser-tested. See [RSTATS-CAPABILITY-MATRIX.md](RSTATS-CAPABILITY-MATRIX.md).
+The rStats.js root entry re-exports `src/entries/tests.ts`, which includes ordinary `lm`, `glm`, `coxph`, survival, meta-analysis, ROC, and diagnostic functions. Therefore current Studio's `rs.lm` call is supported by the pinned v1.43.0 root API. An earlier concern that it was missing was incorrect because it was based on inspecting only `src/entries/regression.ts`; the export is in `src/entries/tests.ts`.
+
+Specialized regression methods in `src/entries/regression.ts` and mixed-model methods in `src/entries/mixed.ts` remain separate public subpath bundles. See [RSTATS-CAPABILITY-MATRIX.md](RSTATS-CAPABILITY-MATRIX.md).
 
 Consequences:
-- A method can be statistically appropriate but not executable in the pinned Studio build.
+- A method can be statistically appropriate but not executable in the current Studio page if it lives only in a subpath that has not been loaded.
 - The navigator must not advertise unsupported execution.
-- Before ordinary linear regression is offered as runnable, resolve the public API/export issue upstream or choose a separately verified supported implementation.
-- For subpath APIs, integration must deliberately load the corresponding public bundle and be browser-tested. Internal source paths are not acceptable.
+- Root-exported methods such as `lm`, `glm`, and `coxph` are reachable from the current root bundle, subject to browser verification.
+- For specialized regression/mixed methods, integration must deliberately load the public subpath bundle and be browser-tested. Never depend on internal source paths.
