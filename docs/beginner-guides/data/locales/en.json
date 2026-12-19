@@ -3103,7 +3103,8 @@
       "cautions": [
         "The assumptions needed for causal mediation are strong and cannot be verified from the observed data alone.",
         "A significant Sobel test is not a substitute for the full causal mediation analysis.",
-        "The current implementation's model restrictions limit which designs and outcomes can be analysed."
+        "The current implementation's model restrictions limit which designs and outcomes can be analysed.",
+        "mediationMonteCarlo, moderatedMediation and sobelTest are rStats.js helpers rather than direct R functions, and they do not reproduce the full mediate simulation procedure."
       ],
       "alternatives": [
         "Use a descriptive product-of-coefficients analysis only when causal identification is not claimed.",
