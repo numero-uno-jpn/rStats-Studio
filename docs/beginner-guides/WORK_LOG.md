@@ -377,3 +377,12 @@
 - Corrected geometric-mean wording: zero values are accepted and yield zero; negative values make the result undefined. Added sample-variance n−1, default quantile type 7 versus Tukey hinges, MAD's 1.4826 scaling, meanAD's unconditional missing-value omission, and CV's sample-SD/mean default.
 - Added default type-3 skewness/kurtosis and excess-kurtosis notes, plus mode tie/no-mode behavior. Clarified histogram Sturges-style breaks/right-closed bins, density's nrd0/FFT approximation and automatic-weight limitation, table/xtabs missing-value defaults, tabulate's integer truncation, and boxplotStats' treatment of infinities.
 - Next: review multivariate methods and quality-control/process-capability concepts, then run the complete structural check.
+
+
+## 2026-12-20 — Step 42: review of multivariate methods
+
+- Reviewed PCA/rotation, Mahalanobis distance, hierarchical and partitioning clustering, MDS, maximum-likelihood factor analysis, LDA, naive Bayes, canonical correlation, correspondence analysis and MANOVA.
+- Clarified hclust's condensed-distance input requirement (square matrices must be converted with asDist), k-means algorithm choices and Hartigan–Wong empty-cluster/cluster-count restrictions, and cmdscale's default dimension/range and negative-eigenvalue interpretation.
+- Added LDA's absent-class-level warning and naive Bayes' class-specific Gaussian predictor caveat for zero/near-zero within-class variance.
+- Corrected MANOVA's predictor contract to allow categorical factors and quantitative covariates, and added model/residual rank and missing/infinite response handling.
+- Next: review control-chart and process-capability concepts, then run the full structural validation and reconcile the audit coverage summary.
