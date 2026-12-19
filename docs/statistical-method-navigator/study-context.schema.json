@@ -569,6 +569,16 @@
             "nemenyi",
             "dscf",
             "either",
+            "unsure",
+            "steel"
+          ]
+        },
+        "requestedMeanPosthocProcedure": {
+          "enum": [
+            "games-howell",
+            "tamhane-t2",
+            "tukey",
+            "either",
             "unsure"
           ]
         }
