@@ -7740,11 +7740,12 @@
       "area": "multivariate",
       "spec": "functions/multivariate/as-dist.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
-        "multivariate.cluster"
+        "multivariate.cluster",
+        "multivariate.mds"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Distance conversion, cluster extraction, prediction or model-summary helper attached to its parent multivariate method."
     },
     {
       "id": "rstats.multivariate.ca-coord",
@@ -7820,7 +7821,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "multivariate.cluster"
+        "multivariate.mds"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -7850,11 +7851,11 @@
       "area": "multivariate",
       "spec": "functions/multivariate/cutree.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "multivariate.cluster"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Distance conversion, cluster extraction, prediction or model-summary helper attached to its parent multivariate method."
     },
     {
       "id": "rstats.multivariate.dist",
@@ -7862,11 +7863,12 @@
       "area": "multivariate",
       "spec": "functions/multivariate/dist.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
-        "multivariate.cluster"
+        "multivariate.cluster",
+        "multivariate.mds"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Distance conversion, cluster extraction, prediction or model-summary helper attached to its parent multivariate method."
     },
     {
       "id": "rstats.multivariate.hclust",
@@ -7888,7 +7890,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "multivariate.cluster"
+        "multivariate.mds"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -7910,11 +7912,11 @@
       "area": "multivariate",
       "spec": "functions/multivariate/lda-predict.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "multivariate.lda"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Distance conversion, cluster extraction, prediction or model-summary helper attached to its parent multivariate method."
     },
     {
       "id": "rstats.multivariate.lda",
@@ -7946,11 +7948,11 @@
       "area": "multivariate",
       "spec": "functions/multivariate/manova-summary.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "multivariate.manova"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Distance conversion, cluster extraction, prediction or model-summary helper attached to its parent multivariate method."
     },
     {
       "id": "rstats.multivariate.manova",
@@ -7982,11 +7984,11 @@
       "area": "multivariate",
       "spec": "functions/multivariate/naive-bayes-predict.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "multivariate.bayes-classifier"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Distance conversion, cluster extraction, prediction or model-summary helper attached to its parent multivariate method."
     },
     {
       "id": "rstats.multivariate.naive-bayes",
@@ -8016,11 +8018,11 @@
       "area": "multivariate",
       "spec": "functions/multivariate/princomp-summary.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "multivariate.pca"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Distance conversion, cluster extraction, prediction or model-summary helper attached to its parent multivariate method."
     },
     {
       "id": "rstats.multivariate.princomp",
@@ -8054,7 +8056,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "multivariate.cluster"
+        "multivariate.mds"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -10215,10 +10217,10 @@
   ],
   "auditStatus": "partial",
   "summary": {
-    "method": 390,
+    "method": 383,
     "context_only": 146,
-    "support": 387,
-    "uniqueMethodConceptIds": 127,
+    "support": 394,
+    "uniqueMethodConceptIds": 128,
     "methodWithoutConceptId": 0,
     "reviewedAt": "2026-12-20",
     "note": "All exports have preliminary dispositions; semantic groupings are refined against API contracts and guide evidence."
