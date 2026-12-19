@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 432 | 18 | 310 | SSlogis | regression/SSmicmen |
+| 433 | 18 | 309 | SSmicmen | regression/SSweibull |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -983,3 +983,13 @@
 - 新しいデータ: なし
 - 迷ったこと: self-start-logistic の dose を input とし、Asym=100、xmid=5、scal=1.5 で既存の合成応答と同じロジスティック曲線を評価。
 - 次: regression/SSmicmen
+
+
+## 回 92 — regression (SSmicmen..SSmicmen)
+
+- コミット: feat: preset regression SSmicmen
+- 済 (形 1): SSmicmen sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: self-start-logistic の dose を input とし、Vm=100、K=2.5 の Michaelis–Menten 飽和曲線を評価。
+- 次: regression/SSweibull
