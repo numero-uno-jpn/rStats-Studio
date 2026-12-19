@@ -3312,6 +3312,541 @@
         "confidence": "moderate",
         "notes": "API and repeated-measure scenarios checked. Requires simulation tests for unbalanced repeats."
       }
+    },
+    {
+      "id": "binary-diagnostic-accuracy",
+      "name": {
+        "en": "Diagnostic accuracy from a 2×2 table",
+        "ja": "2×2分割表による診断精度評価"
+      },
+      "family": "diagnostic-accuracy",
+      "intent": [
+        "evaluate-binary-index-test",
+        "diagnostic-accuracy",
+        "reference-standard-comparison"
+      ],
+      "estimand": {
+        "en": "Sensitivity, specificity, predictive values, likelihood ratios, accuracy, and diagnostic odds ratio of a binary index test compared with a reference standard.",
+        "ja": "参照基準と比較した二値指標検査の感度・特異度・予測値・尤度比・正診率・診断オッズ比。"
+      },
+      "outcomes": [
+        "binary"
+      ],
+      "predictors": [
+        "binary-index-test"
+      ],
+      "design": {
+        "compatible": [
+          "diagnostic-accuracy-study-with-reference-standard"
+        ],
+        "incompatible": [
+          "no-reference-standard",
+          "continuous-index-test-without-threshold"
+        ],
+        "dependence": [
+          "Each subject receives both the index test and reference standard; the table counts true/false positives and negatives."
+        ],
+        "unitOfAnalysis": "One subject with index test and reference standard result."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "A binary index test and a defensible reference standard are defined.",
+          "The 2×2 table orientation and positive category are known.",
+          "The target is diagnostic accuracy, not treatment effect or inter-rater agreement."
+        ],
+        "minimumData": [
+          "A 2×2 table with nonzero row and column totals."
+        ],
+        "requiredContext": [
+          "Which variable is the index test and which is the reference standard?",
+          "What counts as a positive result for each?",
+          "Is the study sample prevalence representative of the intended target population, or should predictive values be recalculated at an external prevalence?"
+        ],
+        "profileSignals": [
+          "Show TP, FP, FN, TN, missing/indeterminate results, and the reference-standard status.",
+          "Display sensitivity/specificity separately from prevalence-dependent predictive values."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "reference-standard",
+          "kind": "measurement",
+          "description": "The reference standard classifies disease/status appropriately for the diagnostic question.",
+          "checkLimit": "A reference standard can be imperfect; the software cannot establish its validity."
+        },
+        {
+          "id": "representative-spectrum",
+          "kind": "sampling",
+          "description": "Sensitivity and specificity can vary across patient spectrum, disease severity, and setting; PPV/NPV depend on prevalence.",
+          "checkLimit": "Case-control sampling can distort sample prevalence; use an appropriate target prevalence for predictive values."
+        },
+        {
+          "id": "independent-subjects",
+          "kind": "design",
+          "description": "Subjects contribute independent test/reference pairs.",
+          "checkLimit": "Clustered or repeated diagnostic assessments require appropriate methods."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "2×2 table, sensitivity/specificity, PPV/NPV, likelihood ratios, and confidence intervals.",
+          "use": "Quantify classification performance and show prevalence dependence.",
+          "notFor": "Do not treat a single overall accuracy percentage as sufficient or compare tests without accounting for paired subjects."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Sensitivity and specificity.",
+          "Positive and negative likelihood ratios.",
+          "PPV and NPV at observed or specified target prevalence.",
+          "Diagnostic odds ratio."
+        ],
+        "uncertainty": [
+          "Confidence intervals for all measures; exact, Wilson, or Jeffreys intervals for proportions."
+        ],
+        "meaning": "Predictive values depend on disease prevalence; performance estimates are conditional on the study spectrum and reference standard."
+      },
+      "alternatives": [
+        {
+          "methodId": "roc-auc-continuous-marker",
+          "when": "The index test is a continuous score and discrimination across thresholds is the question.",
+          "estimandDifference": "ROC/AUC evaluates threshold-free discrimination; the 2×2 analysis evaluates performance at one fixed threshold."
+        }
+      ],
+      "antiMisuse": [
+        "Do not choose a cutoff on the same data and report the resulting sensitivity/specificity as independently validated performance.",
+        "Do not report PPV/NPV from a case-control sample as population predictive values without prevalence adjustment.",
+        "Do not ignore indeterminate tests, missing results, or verification bias.",
+        "Do not treat accuracy as independent of prevalence."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "diagnosticTests",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "diagnosticTests([[TP, FP], [FN, TN]], { method: 'exact', prevalence: targetPrevalence }); rows are index-test positive/negative and columns are reference-standard present/absent.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/diagnosticTests.ts"
+      },
+      "evidence": [
+        {
+          "kind": "review",
+          "citation": "Bossuyt, P. M., et al. (2015). STARD 2015: An Updated List of Essential Items for Reporting Diagnostic Accuracy Studies. BMJ, 351, h5527.",
+          "url": "https://doi.org/10.1136/bmj.h5527",
+          "supports": "Reporting requirements for diagnostic accuracy, reference standards, participant flow, and uncertainty."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 diagnosticTests source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/diagnosticTests.ts",
+          "supports": "2×2 table orientation, sensitivity/specificity/PPV/NPV/LR/accuracy/DOR, prevalence adjustment, and interval methods."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API and table orientation verified. Diagnostic study biases and reference-standard quality require contextual review."
+      }
+    },
+    {
+      "id": "roc-auc-continuous-marker",
+      "name": {
+        "en": "ROC curve and area under the curve (AUC)",
+        "ja": "ROC曲線と曲線下面積（AUC）"
+      },
+      "family": "diagnostic-accuracy",
+      "intent": [
+        "evaluate-continuous-diagnostic-marker",
+        "threshold-free-discrimination"
+      ],
+      "estimand": {
+        "en": "Discrimination of a continuous marker for a binary reference outcome; AUC is the probability that a randomly selected case has a higher marker value than a randomly selected control, given the chosen direction.",
+        "ja": "二値参照アウトカムに対する連続マーカーの識別能。AUCは指定した方向において、無作為に選んだ症例のマーカー値が対照より高い確率として解釈できる。"
+      },
+      "outcomes": [
+        "binary-reference-standard"
+      ],
+      "predictors": [
+        "continuous-marker"
+      ],
+      "design": {
+        "compatible": [
+          "diagnostic-accuracy-with-continuous-index-test"
+        ],
+        "incompatible": [
+          "nominal-index-test-without-order",
+          "survival-outcome-with-censoring"
+        ],
+        "dependence": [
+          "Each subject has a marker value and a binary reference-standard status; subjects are independent."
+        ],
+        "unitOfAnalysis": "One subject with marker and reference outcome."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The reference outcome is binary and its positive level is known.",
+          "The index test is a continuous or ordinal score with meaningful ordering.",
+          "The target is discrimination across thresholds, not calibration or clinical utility."
+        ],
+        "minimumData": [
+          "At least two controls and two cases for DeLong AUC confidence intervals; report class counts."
+        ],
+        "requiredContext": [
+          "Which outcome level is the case and which is the control?",
+          "Does a higher marker indicate greater disease likelihood, or lower? This direction should be prespecified where possible.",
+          "Is there a clinically justified threshold, or is the goal only discrimination?"
+        ],
+        "profileSignals": [
+          "Show marker distributions by reference status and the ROC curve.",
+          "Show class counts, missingness, AUC, and confidence interval."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "binary-reference",
+          "kind": "measurement",
+          "description": "The reference standard defines cases and controls.",
+          "checkLimit": "Reference-standard errors can bias AUC and cannot be repaired by ROC calculation."
+        },
+        {
+          "id": "independent-subjects",
+          "kind": "design",
+          "description": "Subjects are independent.",
+          "checkLimit": "Clustered data or repeated markers require cluster-aware validation."
+        },
+        {
+          "id": "direction-prespecification",
+          "kind": "analysis-plan",
+          "description": "The marker direction should be justified before evaluating the observed AUC.",
+          "checkLimit": "The API default direction='auto' chooses direction by sample medians; this can conceal an unexpected direction and should not be used to create a confirmatory AUC without disclosure."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Case/control marker distributions, ROC curve, threshold-specific sensitivity/specificity, and AUC CI.",
+          "use": "Describe discrimination and trade-offs across thresholds.",
+          "notFor": "Do not select and report the best threshold as confirmatory on the same data without validation."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "AUC (0.5 indicates chance-level ranking under the chosen orientation; 1 indicates perfect ranking).",
+          "Optional partial AUC over a prespecified specificity or sensitivity range."
+        ],
+        "uncertainty": [
+          "DeLong or bootstrap confidence interval for AUC."
+        ],
+        "meaning": "AUC measures ranking discrimination, not calibration, causal effect, or clinical benefit; it is not a replacement for threshold-specific utility."
+      },
+      "alternatives": [
+        {
+          "methodId": "binary-diagnostic-accuracy",
+          "when": "A clinically established or externally prespecified cutoff is available and threshold-specific measures are the target.",
+          "estimandDifference": "A 2×2 diagnostic accuracy analysis reports performance at one cutoff; ROC summarizes discrimination across cutoffs."
+        },
+        {
+          "methodId": "time-dependent-roc",
+          "when": "The reference outcome is time-to-event with censoring or competing risks.",
+          "estimandDifference": "Time-dependent ROC uses censoring weights and an explicit time horizon."
+        }
+      ],
+      "antiMisuse": [
+        "Do not choose the direction after inspecting which produces AUC above 0.5 and present it as prespecified.",
+        "Do not select a cutoff by maximizing Youden or closest-to-top-left on the same dataset and report it as validated.",
+        "Do not optimize thresholds, outcomes, subgroups, or marker combinations for a favourable AUC.",
+        "Do not treat AUC as calibration, clinical utility, or causality."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "roc",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "roc(\"reference ~ marker\", data, { levels: [\"control\", \"case\"], direction: \"<\" }); auc(curve); ciAuc(curve, { method: \"delong\" });",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/roc.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Hanley, J. A., & McNeil, B. J. (1982). The Meaning and Use of the Area under a Receiver Operating Characteristic (ROC) Curve. Radiology, 143(1), 29–36.",
+          "url": "https://doi.org/10.1148/radiology.143.1.7063747",
+          "supports": "AUC interpretation and its relationship to ranking probability."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Youden, W. J. (1950). Index for Rating Diagnostic Tests. Cancer, 3(1), 32–35.",
+          "url": "https://doi.org/10.1002/1097-0142(1950)3:1<32::AID-CNCR2820030106>3.0.CO;2-3",
+          "supports": "Historical Youden index; not a substitute for clinically justified threshold selection."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 roc/auc/ciAuc/coords source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/roc.ts",
+          "supports": "ROC direction, case/control levels, AUC, partial AUC, threshold coordinates, and best-threshold criteria."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API details checked. Direction and threshold selection need strong confirmatory/exploratory safeguards."
+      }
+    },
+    {
+      "id": "compare-two-roc-curves",
+      "name": {
+        "en": "Comparison of two ROC curves / AUCs",
+        "ja": "2つのROC曲線・AUCの比較"
+      },
+      "family": "diagnostic-accuracy",
+      "intent": [
+        "compare-two-diagnostic-markers",
+        "compare-diagnostic-tests"
+      ],
+      "estimand": {
+        "en": "Difference between the AUCs of two diagnostic markers, with paired or unpaired inference according to whether the same subjects received both tests.",
+        "ja": "2つの診断マーカーのAUC差。同一対象者に両方の検査を行ったかどうかに応じて対応あり・なしを区別する。"
+      },
+      "outcomes": [
+        "binary-reference-standard"
+      ],
+      "predictors": [
+        "two-continuous-markers"
+      ],
+      "design": {
+        "compatible": [
+          "two-markers-on-same-subjects",
+          "two-markers-on-independent-subjects"
+        ],
+        "incompatible": [
+          "mixed-paired-unpaired-subject-sets"
+        ],
+        "dependence": [
+          "Paired curves require the same subjects and reference outcomes; unpaired curves require independent samples."
+        ],
+        "unitOfAnalysis": "Subject with reference status and one or both marker values."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Both markers are evaluated against the same binary reference definition.",
+          "The scientific target is difference in discrimination (AUC) or a specified ROC operating point.",
+          "Paired status is correctly identified."
+        ],
+        "minimumData": [
+          "Each curve requires at least two cases and two controls for DeLong variance."
+        ],
+        "requiredContext": [
+          "Were both markers measured in the same subjects?",
+          "Is the target difference in AUC, whole-curve difference, sensitivity at fixed specificity, or specificity at fixed sensitivity?"
+        ],
+        "profileSignals": [
+          "Show missingness by marker and whether both curves use the same subjects.",
+          "Do not silently compare AUCs calculated on different case/control compositions."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "correct-pairing",
+          "kind": "design",
+          "description": "Paired DeLong comparison uses the same subjects and reference labels for both markers.",
+          "checkLimit": "Do not set paired=true for independent cohorts or paired=false for the same subjects without justification."
+        },
+        {
+          "id": "same-target-definition",
+          "kind": "measurement",
+          "description": "Both markers use the same case/control definition and direction.",
+          "checkLimit": "Different outcome definitions or thresholds invalidate a direct AUC comparison."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "AUCs, their difference, paired/unpaired subject counts, and missingness.",
+          "use": "Assess the actual comparison and uncertainty.",
+          "notFor": "Do not choose which marker to report based on the larger observed AUC without reporting the comparison and validation."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "AUC for each marker and difference AUC1−AUC2."
+        ],
+        "uncertainty": [
+          "DeLong paired/unpaired test or bootstrap; Venkatraman permutation test compares whole curves."
+        ],
+        "meaning": "A higher AUC indicates better ranking discrimination in the sampled population, not necessarily better clinical decisions."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not compare paired AUCs as independent.",
+        "Do not select the marker with the largest observed AUC as confirmatory after examining several markers.",
+        "Do not interpret an AUC difference as clinical benefit without decision-analytic context."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "rocTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "rocTest(roc1, roc2, { method: \"delong\", paired: true }); methods include DeLong, bootstrap, Venkatraman, and fixed-sensitivity/specificity comparisons.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/rocTest.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "DeLong, E. R., DeLong, D. M., & Clarke-Pearson, D. L. (1988). Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves: A Nonparametric Approach. Biometrics, 44(3), 837–845.",
+          "url": "https://doi.org/10.2307/2531595",
+          "supports": "Paired comparison of correlated ROC AUCs using generalized U-statistics."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 rocTest source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/rocTest.ts",
+          "supports": "Paired/unpaired DeLong, bootstrap, Venkatraman, and operating-point comparisons."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API and paired-curve checks inspected. Requires scenario tests for missingness and same-subject pairing."
+      }
+    },
+    {
+      "id": "time-dependent-roc",
+      "name": {
+        "en": "Time-dependent ROC analysis",
+        "ja": "時間依存ROC解析"
+      },
+      "family": "survival-diagnostic-accuracy",
+      "intent": [
+        "diagnostic-marker-for-time-to-event",
+        "time-dependent-discrimination",
+        "competing-risk-diagnostic-accuracy"
+      ],
+      "estimand": {
+        "en": "Time-dependent sensitivity, false-positive rate, and AUC at prespecified time horizons for a marker predicting an event under right censoring, with an explicit competing-risk control definition when relevant.",
+        "ja": "右打ち切りを含む生存時間アウトカムに対して、事前指定した時点でのマーカーの時間依存感度・偽陽性率・AUC。競合リスクがある場合は対照の定義も明示する。"
+      },
+      "outcomes": [
+        "survival-time",
+        "event-indicator"
+      ],
+      "predictors": [
+        "continuous-marker"
+      ],
+      "design": {
+        "compatible": [
+          "right-censored-survival-data",
+          "competing-risks-data"
+        ],
+        "incompatible": [
+          "uncensored-binary-outcome-only",
+          "paired-repeated-measures-without-time-to-event"
+        ],
+        "dependence": [
+          "One independent subject per row; censoring assumptions and possible covariate-dependent censoring must be considered."
+        ],
+        "unitOfAnalysis": "One subject with follow-up time, event status, and marker."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Time-to-event outcome with follow-up time and event/censoring indicator.",
+          "A continuous marker measured at baseline or a clearly defined prediction time.",
+          "Evaluation times are prespecified and supported by adequate follow-up/cases/controls."
+        ],
+        "minimumData": [
+          "Nonzero cases and controls at each evaluation time; enough subjects remaining under censoring for stable IPCW estimates."
+        ],
+        "requiredContext": [
+          "What is the event of interest and which codes mean censoring/competing events?",
+          "Which evaluation times are clinically meaningful and prespecified?",
+          "Are competing events present, and which control definition is appropriate?",
+          "Is censoring plausibly independent or should a Cox/Aalen censoring model include covariates?"
+        ],
+        "profileSignals": [
+          "Show event counts, censoring, competing events, follow-up distribution, and number at risk at each requested time.",
+          "Warn when evaluation times are beyond supported follow-up."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "censoring-mechanism",
+          "kind": "sampling",
+          "description": "Inverse-probability-of-censoring weighting requires an appropriate censoring model (marginal, Cox, or Aalen).",
+          "checkLimit": "Independent censoring cannot be established from observed data alone; covariate-dependent censoring may require conditional weights."
+        },
+        {
+          "id": "competing-risk-definition",
+          "kind": "estimand",
+          "description": "With competing events, the definition of controls (event-free only versus including competing events) changes the AUC estimand.",
+          "checkLimit": "The two definitions must not be selected based on the more favourable AUC."
+        },
+        {
+          "id": "time-horizon",
+          "kind": "design",
+          "description": "Evaluation times are prespecified and clinically relevant.",
+          "checkLimit": "Do not search many times and report the time with the best discrimination as confirmatory."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Time-specific case/control counts, censoring weights, AUC curve and standard errors.",
+          "use": "Assess support and stability at each horizon.",
+          "notFor": "Do not interpret a time-specific AUC without reporting the time horizon and competing-risk control definition."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Time-dependent AUC at each prespecified horizon.",
+          "Time-specific sensitivity and false-positive rates at a prespecified cutoff."
+        ],
+        "uncertainty": [
+          "Influence-function standard errors and confidence intervals when iid=true and supported weighting is used."
+        ],
+        "meaning": "This is a time-horizon-specific discrimination measure, not a standard static ROC AUC or a causal effect."
+      },
+      "alternatives": [
+        {
+          "methodId": "roc-auc-continuous-marker",
+          "when": "The reference outcome is binary and uncensored at a fixed time point.",
+          "estimandDifference": "Static ROC evaluates a binary reference outcome; time-dependent ROC accounts for censoring and time horizon."
+        }
+      ],
+      "antiMisuse": [
+        "Do not treat censored subjects as controls or cases without the chosen time-dependent definition.",
+        "Do not choose evaluation times or competing-risk definition based on the best AUC.",
+        "Do not use static ROC on censored survival outcomes as though status were fully observed.",
+        "Do not interpret AUC as calibration or clinical utility."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "timeROC",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "timeROC(time, delta, marker, { times: [t1, t2], cause: 1, weighting: \"marginal\", iid: true }); competing risks return two AUC definitions.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/timeROC.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Blanche, P., Dartigues, J.-F., & Jacqmin-Gadda, H. (2013). Estimating and Comparing Time-Dependent Areas under Receiver Operating Characteristic Curves for Censored Event Times with Competing Risks. Statistics in Medicine, 32(30), 5381–5397.",
+          "url": "https://doi.org/10.1002/sim.5958",
+          "supports": "Time-dependent ROC and AUC estimation with censoring and competing risks."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 timeROC source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/timeROC.ts",
+          "supports": "Censoring weights, evaluation times, cause, competing-risk definitions, iid standard errors and confidence intervals."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact API and estimand definitions inspected. Advanced method; production recommendation requires a careful censoring/competing-risk interview and simulation checks."
+      }
     }
   ]
 }
