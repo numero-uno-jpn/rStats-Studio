@@ -2904,7 +2904,26 @@
         "choose-procedure-by-smallest-p-value",
         "report-only-significant-pairs"
       ],
-      "rationale": "The group structure does not determine the scientific contrast family. Ask before choosing a post-hoc procedure; if the family is formed after inspecting outcomes, label the analysis exploratory."
+      "rationale": "The group structure does not determine the scientific contrast family. Ask before choosing a post-hoc procedure; if the family is formed after inspecting outcomes, label the analysis exploratory.",
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal"
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "numberOfGroups": 4,
+          "dependenceConfirmed": true
+        },
+        "multiplicityContext": {
+          "primaryComparisonFamilySpecified": "no"
+        }
+      }
     }
   ]
 }
