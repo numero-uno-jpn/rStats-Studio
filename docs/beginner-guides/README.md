@@ -41,3 +41,20 @@ The 923-export checklist is in `EXPORT_AUDIT.json`; area-level scope decisions a
 `draft` means authored but not checked; `needs_statistical_review` flags a substantive issue to resolve;
 `reviewed` means the statistical content and data contract have been checked; `excluded` is reserved for inventory
 rows deliberately omitted with a reason in the work log.
+
+## Cross-file validation
+
+JSON Schema validates the shape of an individual concept or locale record. A complete dataset also needs cross-file
+checks that JSON Schema alone cannot express:
+
+- concept IDs and locale entry IDs are unique;
+- every English entry matches exactly one concept and vice versa;
+- every `related` ID resolves to an inventory concept;
+- every export name exists in the rStats.js public catalogue;
+- every method export has at least one valid concept ID;
+- every locale has exactly the same concept IDs and required text fields as English;
+- data measurement and dependence values use the controlled vocabularies in the schema.
+
+The current pilot has been checked for JSON parsing and these structural/cross-reference invariants by an in-session
+validation pass. A repeatable repository validator and a full Draft 2020-12 JSON Schema engine check remain to be
+added before the data set is considered production-ready.
