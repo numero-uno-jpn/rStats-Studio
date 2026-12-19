@@ -4328,7 +4328,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.mood"
+        "test.variance"
       ],
       "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
@@ -4528,7 +4528,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.rank.trend"
+        "test.rank.trend.blocked"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5220,8 +5220,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.rank.trend",
-        "test.multiple-comparison"
+        "test.rank.trend"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5788,8 +5787,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.rank.trend",
-        "test.multiple-comparison"
+        "test.rank.trend"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
