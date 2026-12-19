@@ -267,6 +267,9 @@
               "intake",
               "adaptive"
             ]
+          },
+          "when": {
+            "type": "object"
           }
         },
         "additionalProperties": false
