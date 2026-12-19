@@ -6,13 +6,13 @@ This register tracks coverage of the rStats.js v1.43.0 public guide and API area
 
 | rStats.js guide | Main method families / concepts | Current knowledge coverage | Remaining audit/work |
 |---|---|---|---|
-| 01 Comparing groups | Welch/Student/paired means, one-way ANOVA, rank tests, post-hoc contrasts | Welch two-group, one-sample t/z, paired t, classical one-way ANOVA, Welch one-way, one-sample Wilcoxon signed-rank, Wilcoxon rank-sum, Brunner–Munzel, paired Wilcoxon; Kruskal–Wallis/Friedman/Quade omnibus; Tukey/Games–Howell/Tamhane T2/Dunnett; Dunn/Conover/Nemenyi/DSCF all-pairs; Dunn/Conover/Steel many-to-one (source-checked; not integrated) | Heteroscedastic many-to-one control procedure not exported; equivalence/non-inferiority; numerical reference/simulation checks |
+| 01 Comparing groups | Welch/Student/paired means, one-way ANOVA, rank tests, equivalence tests, post-hoc contrasts | Welch two-group, one-sample t/z, paired t, classical one-way ANOVA, Welch one-way, one-sample Wilcoxon signed-rank, Wilcoxon rank-sum, Brunner–Munzel; one/two/paired tTOST, raw-difference TOST, bootstrap TOST, summary-statistic TOST, log-ratio TOST, Wilcoxon TOST; Kruskal–Wallis/Friedman/Quade; Tukey/Games–Howell/Tamhane T2/Dunnett; Dunn/Conover/Nemenyi/DSCF all-pairs; Dunn/Conover/Steel many-to-one | Dedicated non-inferiority procedure not yet verified; numerical reference/simulation checks |
 | 02 Models and estimated marginal means | Linear models, covariate adjustment, GLM, contrasts, EMMs, mixed models | Multiple linear, binary logistic, Poisson, negative-binomial, multinomial; linear mixed model and GLMM (source-checked; not integrated); GEE (source-checked; not integrated) | EMMs/contrasts; ANCOVA; factorial models/interactions; fuller GEE diagnostics; mixed-model inference/edge cases and prediction validation |
 | 03 Ordinal responses | Cumulative link/proportional odds, diagnostics, predicted category probabilities, random effects | Cumulative-link ordinal regression; multinomial nominal outcome | Partial proportional odds choices; ordinal mixed models; sparse-category behavior and post-estimation contrasts |
 | 04 Survival | Kaplan–Meier, log-rank, Cox, time-varying effects, frailty, time-dependent covariates, competing risks | Kaplan–Meier/log-rank, Cox PH, RMST, time-dependent ROC | Cause-specific and subdistribution hazards; cumulative incidence; time-varying effects; frailty; recurrent events; competing-risk ROC definitions |
 | 05 Meta-analysis | Generic/continuous/binary/proportion/rate/correlation pooling, heterogeneity, moderators, multilevel/multivariate, publication bias | metagen, metacont, metabin, metaprop/GLMM, metacor, metarate/metainc, meta-regression, funnel asymmetry, trim-and-fill | Multilevel/multivariate correlated effects; network meta-analysis; subgroup analysis; influence/cumulative analyses; sparse-event edge cases |
 | 06 Post-hoc, agreement, diagnostic accuracy, control charts | Rank post-hoc tests, kappa/ICC, Bland–Altman, ROC, diagnostic tables, control charts | Dunn/Conover/Nemenyi/DSCF after Kruskal–Wallis; Conover/Nemenyi after Friedman; Dunn/Conover/Steel many-to-one after Kruskal–Wallis; Nemenyi–Wilcoxon–Wilcox–Miller many-to-one after Friedman; Tamhane T2 all-pairs under unequal variances; Quade complete-block omnibus (additive block-effects condition); Cohen/Fleiss kappa, ICC, Bland–Altman, diagnostic 2×2, ROC/AUC and comparison/timeROC | Post-hoc comparison-scope/control-group question UI; simulation/reference checks for rank omnibus and post-hoc procedures; control charts; diagnostic calibration/decision curves if supported |
-| 07 Influence, tables, components, distribution tests | Influence diagnostics, contingency tables, PCA, distribution tests | Chi-square, Fisher, Boschloo, one-sample exact binomial and continuity-corrected proportion test, independent-proportion tests, McNemar/Stuart–Maxwell/Bowker | PCA and component selection; residual/influence methods; goodness-of-fit/distribution tests; exact/Monte Carlo contingency details |
+| 07 Influence, tables, components, distribution tests | Influence diagnostics, contingency tables, PCA, distribution tests | Chi-square, Fisher, Boschloo, one-sample exact binomial, two-proportion risk-difference equivalence, independent-proportion tests, McNemar/Stuart–Maxwell/Bowker | PCA and component selection; residual/influence methods; goodness-of-fit/distribution tests; paired binary equivalence and non-inferiority procedures |
 | 08 Smoothing | LOESS, splines, robust smoothers, kernels, isotonic regression | Not yet structured | Audit smoothers, target estimands, tuning/validation and extrapolation limits |
 | 09 Optimisation | Likelihood optimisation and numerical methods | Not yet structured | Distinguish numerical tools from inferential methods; audit optimizer API only where it supports a user-facing analysis |
 | 10 Spectra and state-space | Spectral analysis, time-series/state-space models | Not yet structured | Audit series structure, stationarity, frequency/time domain, filtering, forecasting and validation |
@@ -29,7 +29,7 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 
 | Public area | User-facing families | Coverage status |
 |---|---|---|
-| root / tests | Hypothesis tests, regression core, survival, meta-analysis, diagnostic accuracy, power | Partially covered; 79 entries include a substantial core |
+| root / tests | Hypothesis tests, regression core, survival, meta-analysis, diagnostic accuracy, power | Partially covered; 86 entries include a substantial core |
 | regression | Robust, ordinal, multinomial, quantile, GEE, beta, Tobit, negative-binomial, penalized models | Partially covered (ordinal, multinomial, NB, GEE) |
 | mixed | Linear/generalized mixed models, repeated/clustered data | Partially covered (linear mixed model and GLMM source-checked; integration and validation pending) |
 | multivariate | PCA and multivariate methods | Not yet covered |
@@ -42,7 +42,7 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 
 ## Priority order for next inventory passes
 
-1. Complete mixed-model/GEE API and runtime validation; heteroscedastic many-to-one control procedure is not exported in v1.43.0; continue equivalence/non-inferiority families.
+1. Complete mixed-model/GEE API and runtime validation; heteroscedastic many-to-one control procedure is not exported in v1.43.0; dedicated non-inferiority API is not yet verified; continue mixed-model/GEE and classical model families.
 2. Causal inference and propensity-score weighting (high risk of misinterpretation; strong need for estimand and overlap diagnostics).
 3. Missing data and multiple imputation (methodological evidence and profile/governance rules reviewed; no verified executable imputation method entry yet).
 4. Contingency tables, exact tests, and PCA/influence diagnostics; rank post-hoc all-pairs families are inventoried but still need simulation/reference checks.
@@ -103,7 +103,7 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Extended the study-context schema with rank-based estimand kinds, requested comparison scope, and explicit complete-block confirmation.
 - Added five scenarios covering Kruskal–Wallis, the mean-estimand/Welch distinction, Friedman complete blocks, unknown completeness, and confirmed incomplete blocks.
 - Seven newly introduced study-context fixtures pass the study-context schema; the ask/prefer predicates match their intended scenarios, and a clear omnibus request does not trigger a post-hoc scope question.
-- Current totals: 79 methods, 42 rules, and 123 scenarios.
+- Current totals: 86 methods, 48 rules, and 130 scenarios.
 
 
 ### Quade weighted-rank update (2026-12-20)
@@ -169,3 +169,12 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Updated the decision rules so classical ANOVA is preferred only when a common-variance model is explicitly accepted; Welch one-way is used when common variance is false or unspecified. The Welch rule is also limited to an explicit omnibus scope.
 - Added positive/negative scenarios for common-variance and heterogeneous-variance cases. The rules now separate mean estimand, variance model, and comparison scope rather than switching from a normality-test result.
 - Current totals: 79 methods, 42 rules, and 123 scenarios.
+
+
+### Equivalence-method audit update (2026-12-20)
+
+- Added seven method records covering parametric tTOST (one/two/paired), raw-difference two-sample TOST, summary-statistic TOST, bootstrap TOST, log-ratio TOST, Wilcoxon location-equivalence TOST, and independent two-proportion risk-difference equivalence.
+- Added an adaptive question requiring the equivalence margin/bounds to be justified and prespecified, including its source. API defaults (epsilon=1, ratio bounds 0.8–1.25) are not silently accepted; observed SDs and non-significant difference tests are not used to invent margins.
+- Added procedure-specific rules and scenarios for mean, ratio, rank-location, and binary risk-difference equivalence. Summary-statistic TOST remains a specialized API for summary-only data, not the default for a loaded dataset.
+- Important distinction: TOST is two-sided equivalence testing. The `tTOST` option `hypothesis: "MET"` is a minimal-effect test, not a dedicated non-inferiority procedure. No dedicated non-inferiority API was verified in the current public exports.
+- Current totals: 86 methods, 48 rules, and 130 scenarios.
