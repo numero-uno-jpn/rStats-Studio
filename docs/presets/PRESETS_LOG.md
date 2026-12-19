@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 433 | 18 | 309 | SSmicmen | regression/SSweibull |
+| 434 | 18 | 308 | SSweibull | regression/thetaMd |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -993,3 +993,13 @@
 - 新しいデータ: なし
 - 迷ったこと: self-start-logistic の dose を input とし、Vm=100、K=2.5 の Michaelis–Menten 飽和曲線を評価。
 - 次: regression/SSweibull
+
+
+## 回 93 — regression (SSweibull..SSweibull)
+
+- コミット: feat: preset regression SSweibull
+- 済 (形 1): SSweibull sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: self-start-logistic の dose を input とし、Asym=100、Drop=95、rate=0.4、power=1.2 の Weibull 成長曲線を評価。
+- 次: regression/thetaMd
