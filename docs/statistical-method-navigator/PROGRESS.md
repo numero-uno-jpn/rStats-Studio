@@ -615,3 +615,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Kept the explicit restriction that deployed `main` is not evidence for feature-branch behavior. No validation item was marked complete by this documentation-only correction.
 - Checklist commit: `a73aee95c7d3f4d70aeebf3c5a15fa583f4f0a6f`.
 - Next: inspect the current integration and runtime error paths, then prioritize executable validation; the Node test runner and real-browser checks remain unverified.
+
+
+### Step 42 — Recoverable Navigator catalog-load failure (2026-12-20)
+- Inspection found that a failed fetch or JSON parse set `navLoadError`, after which both the renderer and loader permanently short-circuited; users had no way to retry without reloading the whole page.
+- Added an inline retry control to the error state (English, Japanese, Chinese, and Korean labels). Activating it clears the failed-load state and re-enters the normal catalog-loading path; successful loading still uses the same three same-origin JSON resources.
+- Implementation commit: `fb1a20c0fb3ce1e7b67a51e4948563bb203fff30`.
+- This is a source-level correction only. Network-failure recovery has not yet been exercised in a real browser; Node tests and browser QA remain pending.
+- Next: inspect whether the Navigator's current data-profile and question state remain coherent across dataset edits/imports, then add targeted regression coverage for any reproducible state defect.
