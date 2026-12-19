@@ -103,3 +103,31 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Checked that every method contains all required knowledge fields, every alternative method reference resolves, and every expected method in every scenario exists in the knowledge file. Result: zero structural/reference errors.
 - Confirmed the feature branch still exists remotely.
 - These are structural checks, not yet a full JSON Schema validator, statistical simulation suite, or browser UI test. The current work remains documentation/data-only; no production decision engine has been implemented.
+
+
+### Step 12 — Paired Wilcoxon signed-rank
+- Verified v1.43.0 `Pair(a, b) ~ 1` formula behavior: complete pairs are used and the difference is first column minus second.
+- Added a distinct paired signed-rank entry targeting the pseudomedian of paired differences; the entry does not call it a general median-difference test. It is explicitly distinct from paired t-test's mean-difference estimand.
+- Added scenarios for mean-change, pseudomedian/location-shift, and asymmetric differences when the user specifically asks for the median.
+- Commits: method `e06793b269964943e03dac98b949bf750124f100`; scenarios `64f67096ed587edc60edd8cb8b4816d18dcb1ad0`; research `dd70adaf857584710599a2446665500915c61a96`.
+
+### Step 13 — Correlation family
+- Reviewed Schober et al. (2018), Spearman (1904), Kendall (1938), and the exact v1.43.0 `corTest` implementation.
+- Added separate Pearson, Spearman, and Kendall entries: linear association, monotonic rank association, and concordance/tau-b respectively.
+- Captured API constraints: Pearson needs at least 3 complete pairs and provides a Fisher-z interval from 4; rank methods use exact/approximate p-values depending on ties and sample size, but this version does not provide their confidence intervals.
+- Added scenarios for linear, ordinal monotonic, tied ordinal concordance, U-shaped relationships, nominal categories, and repeated-measures dependence.
+- Commits: methods `25f9742be440f78e08cf12bea067bcb259f9c40f`; scenarios `7b1f0096c1de03dc7ad2a9d5f99cde39701f9183`; research `79396a2855b40fd029903cbc820cb7d90b1444b0`.
+
+### Step 14 — Categorical and binary outcomes
+- Inspected exact v1.43.0 source for `chisqTest`, `fisherTest`, `boschlooTest`, `propTest`, `mcnemarTest`, and `binomTest`.
+- Added six separate method entries: Pearson chi-square independence, conditional Fisher exact 2×2, unconditional Boschloo exact two proportions, independent proportions, asymptotic McNemar, and exact conditional McNemar constructed from a binomial test on discordant pairs.
+- Added sampling-scheme and estimand distinctions: Fisher conditions on both margins and estimates an odds ratio; Boschloo is unconditional for independent binomial samples and reports a risk difference; McNemar is for paired binary data and depends on discordant pairs.
+- Recorded that the current McNemar API is asymptotic; the exact conditional construction is a separate method and its interval concerns the conditional discordant direction, not the marginal risk difference.
+- Added scenarios for independent 2×2 and r×c tables, case-control, k-group proportions, paired binary data, and few discordant pairs.
+- Commits: methods `da5a39909cb88a5fb7f2c36901a988e139c6fd90`; scenarios `92f540cc1a842a72ba3b47e6636fb850ba1ed18d`; research `11fe1a04c1d17adba50d26605883ad9a847da662`.
+
+### Validation checkpoint (after Steps 12–14)
+- Parsed all four JSON schemas, the 15-method knowledge file, and 27 decision scenarios from the feature branch.
+- Checked method IDs are unique; all required fields exist; all alternative-method links resolve; all expected methods in scenarios exist; all evidence URLs are HTTPS.
+- Verified all 11 referenced test exports exist in rStats.js v1.43.0 `src/entries/tests.ts`, and the root entry re-exports the tests entry.
+- Result: zero structural/reference/export errors. This remains a structural check, not a full JSON Schema implementation, statistical simulation suite, or UI integration test.
