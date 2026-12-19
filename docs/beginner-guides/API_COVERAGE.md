@@ -63,3 +63,13 @@ All 923 catalogue entries now have a preliminary disposition and every method ca
 | excluded | 0 | No export is finally excluded from the catalogue; support/context-only are explicit dispositions rather than silent omissions. |
 
 The audit is complete as a **first-pass classification**, not as final statistical approval. Several broad concepts still need splitting or merging after their estimands and data contracts are checked. The `EXPORT_AUDIT.json` records a rationale for each entry. A function can support multiple concepts, and multiple exports can map to one concept.
+
+
+## Granularity updates from the pilot review
+
+The first pilot review exposed two important one-export/multiple-concept cases:
+
+- `tTest` serves one-sample, paired and independent-sample t procedures; these are distinct designs and have separate concept IDs.
+- `chisqTest` and `gTest` can be used for both goodness-of-fit and contingency-table independence questions; the export audit maps them to both concepts.
+
+The catalogue currently maps 423 method exports to 88 semantic concepts. This is still a first-pass grouping: the next review must confirm that every multi-concept export is attached only to the overloads that support that use, and that no method concept combines materially different estimands or data contracts.
