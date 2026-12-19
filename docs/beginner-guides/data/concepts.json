@@ -733,6 +733,11 @@
         "path": "docs/r-functions.md",
         "section": "Hypothesis tests and models",
         "purpose": "partialR description."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/partial-r.json",
+        "section": "semantics",
+        "purpose": "Selected-column partial correlation given all other columns; complete finite matrix requirement and coefficient-only output."
       }
     ],
     "review": {
@@ -792,6 +797,16 @@
         "path": "spec/rstats-cs/functions/hypothesis-tests/goodman-kruskal-gamma.json",
         "section": "semantics",
         "purpose": "Concordant/discordant pair estimand, standard error and Wald interval; no null test."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/polychor.json",
+        "section": "semantics",
+        "purpose": "Two-step and maximum-likelihood polychoric correlation and latent thresholds."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/polyserial.json",
+        "section": "semantics",
+        "purpose": "Polyserial latent correlation, ordinal category coding and missing-pair handling."
       }
     ],
     "review": {
