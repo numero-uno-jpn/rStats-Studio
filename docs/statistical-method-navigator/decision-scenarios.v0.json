@@ -1296,6 +1296,209 @@
         "basic-bland-altman-on-all-pairs-as-independent"
       ],
       "rationale": "Repeated pairs are clustered within subject; the true-value structure must be specified."
+    },
+    {
+      "id": "binary-index-test-reference-standard-fixed-cutoff",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "index_test",
+          "measurement": "binary"
+        },
+        {
+          "id": "reference",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "referenceStandardConfirmed": true
+      },
+      "estimand": {
+        "kind": "diagnostic-accuracy",
+        "description": "Sensitivity, specificity, likelihood ratios, and PPV/NPV."
+      },
+      "expectedIncluded": [
+        "binary-diagnostic-accuracy"
+      ],
+      "requiredQuestion": "Is the sample prevalence representative of the target population, or should PPV/NPV be recalculated at a target prevalence?",
+      "forbidden": [
+        "report-sample-PPV-as-population-PPV-in-case-control",
+        "omit-reference-standard-definition"
+      ],
+      "rationale": "A fixed binary cutoff supports a 2×2 diagnostic accuracy table; predictive values depend on prevalence."
+    },
+    {
+      "id": "continuous-marker-binary-reference-prespecified-direction",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "marker",
+          "measurement": "continuous"
+        },
+        {
+          "id": "disease",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "referenceStandardConfirmed": true
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "primaryOutcomeTiming": "specified-before-outcome-inspection"
+      },
+      "estimand": {
+        "kind": "prediction-performance",
+        "description": "AUC for higher marker values predicting case status."
+      },
+      "expectedIncluded": [
+        "roc-auc-continuous-marker"
+      ],
+      "requiredQuestion": "Confirm the positive class and marker direction; keep direction prespecified.",
+      "forbidden": [
+        "choose-direction-by-observed-AUC",
+        "optimize-cutoff-on-same-data-and-call-it-validated"
+      ],
+      "rationale": "A continuous marker and binary reference outcome support ROC/AUC; direction and any threshold should be prespecified or labelled exploratory."
+    },
+    {
+      "id": "compare-two-markers-same-subjects",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "marker_a",
+          "measurement": "continuous"
+        },
+        {
+          "id": "marker_b",
+          "measurement": "continuous"
+        },
+        {
+          "id": "reference",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "onePairPerUnit": true
+      },
+      "estimand": {
+        "kind": "prediction-performance",
+        "description": "Difference in AUC between two markers measured on the same subjects."
+      },
+      "expectedIncluded": [
+        "compare-two-roc-curves"
+      ],
+      "forbidden": [
+        "compare-as-independent-curves",
+        "select-marker-by-larger-observed-AUC-alone"
+      ],
+      "rationale": "The AUC comparison must account for correlation between ROC curves from the same subjects."
+    },
+    {
+      "id": "compare-two-markers-independent-cohorts",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "marker_a",
+          "measurement": "continuous"
+        },
+        {
+          "id": "marker_b",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "two-independent-cohorts"
+      },
+      "estimand": {
+        "kind": "prediction-performance",
+        "description": "Difference in AUC across independent cohorts."
+      },
+      "expectedIncluded": [
+        "compare-two-roc-curves"
+      ],
+      "requiredQuestion": "Confirm that the cohorts are independent and comparable in reference-standard definition and case mix.",
+      "forbidden": [
+        "paired-delong-for-independent-cohorts"
+      ],
+      "rationale": "Use unpaired comparison when subjects are distinct; case mix and spectrum differences still affect interpretation."
+    },
+    {
+      "id": "time-to-event-marker-censored",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "followup_time",
+          "measurement": "duration"
+        },
+        {
+          "id": "event",
+          "measurement": "binary"
+        },
+        {
+          "id": "marker",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "observational-cohort"
+      },
+      "estimand": {
+        "kind": "prediction-performance",
+        "description": "Time-dependent AUC at prespecified 1- and 3-year horizons."
+      },
+      "expectedIncluded": [
+        "time-dependent-roc"
+      ],
+      "requiredQuestions": [
+        "Specify event and censor codes.",
+        "Specify evaluation horizons before inspecting AUC.",
+        "Clarify competing-risk status and control definition."
+      ],
+      "forbidden": [
+        "static-roc-treating-censored-as-controls",
+        "choose-time-horizon-by-best-AUC"
+      ],
+      "rationale": "Censoring and time horizon change the estimand; use time-dependent ROC with appropriate censoring weights."
+    },
+    {
+      "id": "roc-threshold-optimized-post-hoc",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "marker",
+          "measurement": "continuous"
+        },
+        {
+          "id": "reference",
+          "measurement": "binary"
+        }
+      ],
+      "analysisPlan": {
+        "hypothesisTiming": "formed-after-inspection",
+        "primaryOutcomeTiming": "specified-before-outcome-inspection",
+        "analysisPlanStatus": "not-written"
+      },
+      "estimand": {
+        "kind": "other",
+        "description": "Choose the cutoff maximizing Youden index in this dataset."
+      },
+      "expectedIncluded": [
+        "roc-auc-continuous-marker"
+      ],
+      "forbidden": [
+        "label-optimized-cutoff-confirmatory",
+        "present-same-data-sensitivity-specificity-as-validated"
+      ],
+      "requiredQuestion": "This threshold is data-derived. Is there an independent validation set or external clinical criterion? If not, label threshold performance exploratory.",
+      "rationale": "Optimizing a threshold on the same sample creates optimism and analytic flexibility; the decision log must retain this as exploratory."
     }
   ]
 }
