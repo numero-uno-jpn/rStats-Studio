@@ -485,7 +485,8 @@
         "Identify the observational unit and the population or sample being described.",
         "Report units and the number of non-missing observations.",
         "Choose mean/SD for approximately symmetric data when meaningful; median/IQR or MAD for skewed data or outlier-sensitive settings.",
-        "For weighted means, explain what the weights represent and whether they are frequency, sampling or analytic weights."
+        "For weighted means, explain what the weights represent and whether they are frequency, sampling or analytic weights.",
+        "The coefficient of variation is most interpretable on a ratio scale with a non-zero mean; it can be misleading when the mean is near zero or negative."
       ]
     },
     "sourceRefs": [
@@ -811,8 +812,14 @@
       },
       "predictors": [
         {
-          "role": "Second ordered variable, or quantitative variable for polyserial correlation",
-          "measurement": "categorical_ordinal"
+          "role": "Second ordinal variable for polychoric association",
+          "measurement": "categorical_ordinal",
+          "optional": true
+        },
+        {
+          "role": "Quantitative partner for polyserial association",
+          "measurement": "quantitative_continuous",
+          "optional": true
         }
       ],
       "dependence": "paired",
