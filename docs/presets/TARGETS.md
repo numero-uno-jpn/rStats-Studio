@@ -562,12 +562,12 @@
 | `timeseries/stlm.js` | sig-01 | 済 |
 | `timeseries/structTS.js` | sig-01 | 済 |
 | `timeseries/terasvirtaTest.js` | sig-01 | 済 |
-| `timeseries/thetaf.js` | sig-01 |  |
+| `timeseries/thetaf.js` | sig-01 | 済 |
 | `timeseries/trendcycle.js` | sig-01 | 済 |
-| `timeseries/tsclean.js` | sig-01 |  |
-| `timeseries/tsdiag.js` | sig-01 |  |
-| `timeseries/tsFilter.js` | sig-01 |  |
-| `timeseries/tslm.js` | sig-01 |  |
+| `timeseries/tsclean.js` | sig-01 | 済 |
+| `timeseries/tsdiag.js` | sig-01 | 済 |
+| `timeseries/tsFilter.js` | sig-01 | 済 |
+| `timeseries/tslm.js` | sig-01 | 済 |
 | `timeseries/tsoutliers.js` | sig-01 |  |
 | `timeseries/tsSmooth.js` | sig-01 |  |
 | `timeseries/whiteTest.js` | sig-01 |  |

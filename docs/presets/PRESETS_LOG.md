@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 549 | 23 | 188 | terasvirtaTest | timeseries/thetaf |
+| 554 | 23 | 183 | tslm | timeseries/tsoutliers |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1819,3 +1819,13 @@
 - 新しいデータ: なし (組み込み tslm、回139の残差系列を再利用)
 - 迷ったこと: structTS は60か月・frequency=12の系列に季節成分を含む BSM を当てはめる。Teraesvirta 検定は48個の残差系列に2ラグを使い、非線形性の検出を試みる。
 - 次: timeseries/thetaf
+
+
+## 回 174 — timeseries (thetaf..tslm)
+
+- コミット: feat: presets timeseries thetaf..tslm
+- 済 (形 5): thetaf sig-01、tsclean sig-01、tsdiag sig-01、tsFilter sig-01、tslm sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (回160の monthly-seasonal-gaps、回139の残差、組み込み arima/tslm を再利用)
+- 迷ったこと: thetaf は月次季節系列、tsclean は欠測3点の季節系列を補間。tsdiag は arima fit、tsFilter は残差に対する3点対称カーネル [0.25,0.5,0.25]、tslm は trend+seasonal dummies を明示。
+- 次: timeseries/tsoutliers
