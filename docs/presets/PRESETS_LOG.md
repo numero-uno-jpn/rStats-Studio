@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 491 | 23 | 246 | autoArima | timeseries/boxCox |
+| 492 | 23 | 245 | boxCox | timeseries/ccf |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1437,3 +1437,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 組み込み arima の48か月系列を使用。月次頻度12を指定し、4年分の短い系列で季節次数を過剰に探索しないよう seasonal=false、stepwise search、最大50モデルとした。
 - 次: timeseries/boxCox
+
+
+## 回 136 — timeseries (boxCox..boxCox)
+
+- コミット: feat: presets timeseries boxCox
+- 済 (形 1): boxCox sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 組み込み arima の Value は正の連続値 (68.369–99.537) なので Box–Cox の定義域を満たす。lambda=0 を指定して対数変換を示す。
+- 次: timeseries/ccf
