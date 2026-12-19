@@ -2921,9 +2921,64 @@
           "dependenceConfirmed": true
         },
         "multiplicityContext": {
-          "primaryComparisonFamilySpecified": "no"
+          "primaryComparisonFamilySpecified": "unsure",
+          "requestedComparisonScope": "unsure"
         }
       }
+    },
+    {
+      "id": "multi-group-omnibus-scope-do-not-ask-posthoc-family",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 100
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "numberOfGroups": 4,
+          "dependenceConfirmed": true
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "primaryComparisonFamilySpecified": true,
+        "comparisonFamily": "omnibus"
+      },
+      "expectedIncluded": [],
+      "expectedNotAsked": "multi-group-comparison-scope",
+      "forbidden": [
+        "force-all-pairs-posthoc",
+        "ask-posthoc-family-when-omnibus-scope-is-clear"
+      ],
+      "rationale": "The user has explicitly requested an omnibus group comparison. The navigator must not ask an unnecessary post-hoc-family question or automatically add all-pairs tests."
     }
   ]
 }
