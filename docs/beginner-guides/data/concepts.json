@@ -4675,11 +4675,6 @@
     },
     "sourceRefs": [
       {
-        "path": "spec/rstats-cs/functions/hypothesis-tests/crr.json",
-        "section": "semantics",
-        "purpose": "Fine-Gray subdistribution hazard, censoring weights and sandwich variance."
-      },
-      {
         "path": "spec/rstats-cs/functions/hypothesis-tests/cuminc.json",
         "section": "semantics",
         "purpose": "Aalen-Johansen cumulative incidence and competing-event coding."
@@ -4692,7 +4687,7 @@
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/crr.json",
         "section": "semantics",
-        "purpose": "Censoring weights, cengroup and subject-level sandwich variance."
+        "purpose": "Fine–Gray subdistribution hazard, censoring weights, cengroup and sandwich variance."
       }
     ],
     "review": {
