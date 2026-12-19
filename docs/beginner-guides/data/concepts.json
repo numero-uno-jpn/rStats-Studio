@@ -5238,8 +5238,7 @@
     "exports": [
       "rmaMh",
       "rmaPeto",
-      "rmaGlmm",
-      "metapropGlmm"
+      "rmaGlmm"
     ],
     "related": [
       "meta.random_effects",
@@ -5258,13 +5257,13 @@
         }
       ],
       "dependence": "study_level_dependent",
-      "design": "Specialized meta-analysis methods for sparse binary or rare-event data, including Mantel–Haenszel, Peto and binomial-normal generalized linear mixed models.",
+      "design": "Specialized meta-analysis of sparse binary comparisons and rare-event study data using Mantel–Haenszel, Peto or binomial-normal models.",
       "requirements": [
         "Provide event and non-event counts for each arm, with treatment/control orientation defined.",
         "Mantel–Haenszel and Peto procedures pool study tables directly and have different assumptions from inverse-variance random-effects models.",
         "Peto's method is an approximation and can be biased when treatment effects are large or allocation is unbalanced.",
-        "Binomial-normal models analyze the counts directly with study-level random effects, avoiding some instability of study-level log odds ratios.",
-        "Zero-event studies and double-zero studies require a method that handles them explicitly; do not add arbitrary continuity corrections without justification."
+        "Zero-event studies and double-zero studies require a method that handles them explicitly; do not add arbitrary continuity corrections without justification.",
+        "The binomial-normal rmaGlmm family supports several arm-level structures (2x2 tables, event counts or proportions); verify the selected model and link before interpreting it."
       ]
     },
     "sourceRefs": [
@@ -5281,7 +5280,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify zero-event handling and the exact equal/random-effects variants of each sparse method.",
+      "statisticalReview": "Verify zero-event handling, rate versus binary input forms, and the equal/random-effects variants of each sparse comparative method. Single-group proportion GLMM is documented separately.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -8959,6 +8958,48 @@
     "review": {
       "status": "draft",
       "statisticalReview": "Verify transformation-specific zero-count correction, variance formula and person-time validation.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "meta.sparse.single-proportion",
+    "topic": "Meta-analysis",
+    "exports": [
+      "metapropGlmm"
+    ],
+    "related": [
+      "meta.sparse",
+      "meta.proportion",
+      "meta.random_effects"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent study contributing a single-group binary event count and denominator.",
+      "outcome": {
+        "role": "Number of events and total observations in one population per study",
+        "measurement": "binary"
+      },
+      "predictors": [],
+      "dependence": "study_level_dependent",
+      "design": "Meta-analysis of single proportions using a random-intercept logistic generalized linear mixed model.",
+      "requirements": [
+        "Provide the event count and denominator for each study; this is a single-group proportion, not a treatment-control comparison.",
+        "The random-effects model uses a study-level random intercept on the logit scale; the common-effect model uses a logistic model without a study term.",
+        "The method is fixed to the GLMM approach; inverse-variance transformations such as logit or Freeman–Tukey are separate methods.",
+        "The pooled estimate, prediction interval and heterogeneity summaries are on model-specific scales and should be interpreted accordingly.",
+        "Studies are independent; multiple correlated proportions from one study require a multilevel or multivariate model."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/metaprop-glmm.json",
+        "section": "semantics",
+        "purpose": "Single-proportion random-intercept logistic model, common-effect model and heterogeneity outputs."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify random-intercept model fitting, logit-scale interpretation, prediction interval and heterogeneity test definitions.",
       "languageReview": "English source draft."
     }
   }
