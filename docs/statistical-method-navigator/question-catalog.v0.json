@@ -700,7 +700,14 @@
       "allowNotSure": true,
       "notSureBehavior": "store-unsure",
       "priority": 200,
-      "stage": "intake"
+      "stage": "intake",
+      "when": {
+        "not": {
+          "path": "studyContext.analysisPurpose",
+          "op": "exists",
+          "value": true
+        }
+      }
     },
     {
       "id": "research-question",
