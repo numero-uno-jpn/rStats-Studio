@@ -186,9 +186,49 @@ export function getComparisonStructureCandidates(profile, studyContext = {}) {
   return options;
 }
 
+export function getOutcomeMeasurementOptions(profile, studyContext = {}) {
+  const column = findColumn(profile, studyContext.primaryOutcome?.columnId);
+  if (!column) return [];
+  const inferred = columnMeasurement(column);
+  const types = new Set([inferred]);
+  const min = column.numericSummary?.min;
+  const max = column.numericSummary?.max;
+  if (column.storageType === "number") {
+    types.add("continuous");
+    if (typeof min === "number" && min > 0) types.add("positive-continuous");
+    if (Number.isInteger(min) && Number.isInteger(max) && min >= 0) types.add("count");
+    if ((column.nUnique || 0) <= 10) types.add("ordinal");
+    if (column.nUnique === 2) types.add("binary");
+  } else if (column.storageType === "string") {
+    types.add("nominal");
+    if (column.nUnique === 2) types.add("binary");
+    if ((column.nUnique || 0) <= 10) types.add("ordinal");
+  }
+  if (inferred === "binary") types.add("nominal");
+  const labels = {
+    continuous: ["Continuous / interval or ratio scale", "連続・間隔／比例尺度"],
+    "positive-continuous": ["Strictly positive continuous; ratios are meaningful", "正の連続量・比率に意味がある"],
+    binary: ["Binary outcome", "二値アウトカム"],
+    ordinal: ["Ordered categories / ordinal score", "順序カテゴリー・順序スコア"],
+    count: ["Non-negative event count", "非負のイベント数"],
+    nominal: ["Unordered categories", "順序のないカテゴリー"],
+    "time-to-event": ["Time-to-event", "イベント発生までの時間"],
+    duration: ["Duration", "継続時間"],
+    unknown: ["Unknown / not classified", "不明・未分類"]
+  };
+  return [...types].filter(type => labels[type]).map(type => ({
+    value: type,
+    label: { en: labels[type][0], ja: labels[type][1] },
+    help: {
+      en: type === "positive-continuous" ? "Use only when values are strictly positive and ratios have a meaningful interpretation." : "Confirm this scale from the scientific meaning and measurement protocol.",
+      ja: type === "positive-continuous" ? "値がすべて正で、比率に科学的な意味がある場合に限り選択してください。" : "科学的な意味と測定手順に基づいて尺度を確認してください。"
+    }
+  }));
+}
+
 export function getEstimandCandidates(profile, studyContext = {}) {
   const column = findColumn(profile, studyContext.primaryOutcome?.columnId);
-  const measurement = columnMeasurement(column);
+  const measurement = studyContext.primaryOutcome?.measurementTypeConfirmed === true ? studyContext.primaryOutcome.measurementType : columnMeasurement(column);
   const values = {
     continuous: ["mean-difference", "median-or-quantile-difference", "rank-based-comparison", "equivalence-of-means", "equivalence-location-shift"],
     "positive-continuous": ["mean-difference", "median-or-quantile-difference", "rank-based-comparison", "equivalence-of-means", "equivalence-of-ratio", "equivalence-location-shift"],
@@ -228,6 +268,7 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
     case "profile.unitIdCandidates": return getUnitIdCandidates(profile);
     case "profile.comparisonStructureCandidates": return getComparisonStructureCandidates(profile, studyContext);
     case "profile.estimandCandidates": return getEstimandCandidates(profile, studyContext);
+    case "profile.outcomeMeasurementOptions": return getOutcomeMeasurementOptions(profile, studyContext);
     case "profile.selectedGroupLevels": {
       const column = findColumn(profile, studyContext.design?.groupColumnId);
       return (column?.observedLevels || []).map(level => ({
@@ -237,7 +278,7 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
     }
     case "profile.binaryOutcomeLevels": {
       const column = findColumn(profile, studyContext.primaryOutcome?.columnId);
-      if (columnMeasurement(column) !== "binary") return [];
+      if ((studyContext.primaryOutcome?.measurementTypeConfirmed === true ? studyContext.primaryOutcome.measurementType : columnMeasurement(column)) !== "binary") return [];
       return (column?.observedLevels || []).map(level => ({
         value: level,
         label: { en: String(level), ja: String(level) }
@@ -270,7 +311,9 @@ export function synchronizeContext(studyContext, profile) {
   const outcome = findColumn(profile, context.primaryOutcome?.columnId);
   if (outcome) {
     context.primaryOutcome.roleConfirmed = true;
-    context.primaryOutcome.measurementType = columnMeasurement(outcome);
+    if (context.primaryOutcome.measurementTypeConfirmed !== true || !context.primaryOutcome.measurementType) {
+      context.primaryOutcome.measurementType = columnMeasurement(outcome);
+    }
     context.primaryOutcome.categoryCount = outcome.nUnique;
     context.roleBindings ||= {};
     context.roleBindings.outcomeColumnIds = [outcome.id];
@@ -359,6 +402,7 @@ export function buildRecommendations(methods, rules, studyContext) {
   const matched = evaluateRules(rules, studyContext);
   const included = new Map();
   const excluded = new Set();
+  let globalAbstain = false;
   const abstentions = [];
   const warnings = [];
   const exploratory = new Set();
@@ -368,6 +412,7 @@ export function buildRecommendations(methods, rules, studyContext) {
     if (rule.action === "warn") warnings.push(rule);
     if (rule.action === "abstain") {
       abstentions.push(rule);
+      if (rule.hardConstraint && !(rule.methodIds || []).length) globalAbstain = true;
       for (const id of rule.methodIds || []) excluded.add(id);
     }
     if (rule.action === "label-exploratory") for (const id of rule.methodIds || []) exploratory.add(id);
@@ -390,7 +435,7 @@ export function buildRecommendations(methods, rules, studyContext) {
   }
 
   const recommendations = [...included.values()]
-    .filter(item => !excluded.has(item.methodId))
+    .filter(item => !excluded.has(item.methodId) && !globalAbstain)
     .sort((a, b) => (a.action === b.action ? b.priority - a.priority : a.action === "prefer" ? -1 : 1))
     .map(item => {
       const method = byId.get(item.methodId);
