@@ -308,6 +308,13 @@
         "sampleSize": {
           "type": "integer",
           "minimum": 1
+        },
+        "controlGroupLevel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commonVarianceAssumed": {
+          "type": "boolean"
         }
       }
     },
