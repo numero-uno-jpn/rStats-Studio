@@ -286,3 +286,12 @@
 - Confirmed one-sample binomTest and propTest default the null proportion to 0.5 when omitted; documented this explicitly. Added the default Holm adjustment for pairwise proportion tests, the default equally spaced trend scores 1,…,k, and the default Poisson rate ratio/time bases.
 - Rechecked paired categorical methods as distinct: McNemar for two paired binary conditions, Cochran's Q for more than two paired binary conditions, and Stuart–Maxwell for marginal homogeneity with multiple categories.
 - Next: review the remaining group-comparison and diagnostic concepts, then continue through model and effect-size families. Structural validation will be rerun after the next review batch.
+
+
+## 2026-12-20 — Step 32: review of rank, variance and distribution diagnostics
+
+- Checked Kruskal–Wallis, Friedman, Quade and Page contracts. Confirmed complete unreplicated blocks for Friedman/Quade/Page, and documented the important matrix-versus-formula missing-cell distinction for Friedman/Quade; Page rejects incomplete blocks.
+- Reviewed the normality family against all seven contracts. Added method-specific sample-size limits (Shapiro–Wilk 3–5000, Anderson–Darling/Cramér–von Mises at least 8, Lilliefors at least 5, Shapiro–Francia 5–5000) and clarified Pearson's class/df condition.
+- Added exactness thresholds and work-limit caveats to the KS distribution test. Confirmed Grubbs type 10 selects the most distant value from the mean, chooses the high value on a tie, and requires at least two finite observations.
+- Reviewed the variance/scale family: the F and Bartlett tests rely on normality; Levene defaults to median-centred deviations; Fligner–Killeen is median-centred and rank-based; Ansari–Bradley and Mood are two-sample scale tests. Added Bartlett's direct contract source and corrected the inventory's earlier erroneous 'Mood median test' candidate.
+- Next: review effect-size and association measures, then continue into regression/model families and diagnostic tools.
