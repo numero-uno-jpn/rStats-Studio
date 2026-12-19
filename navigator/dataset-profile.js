@@ -62,7 +62,7 @@ function isNumericTextColumn(values) {
 
 function inferMeasurement(name, storageType, values, levels, uniqueCount) {
   const present = values.filter(value => !isMissing(value));
-  if (levels && levels.length >= 2 && levels.every(level => present.some(value => stableValue(value) === stableValue(level)))) {
+  if (levels && levels.length >= 2 && levels.length === uniqueCount && levels.every(level => present.some(value => stableValue(value) === stableValue(level)))) {
     return { value: "ordinal", confidence: "high", rationale: "An explicit ordered-level definition was supplied." };
   }
   if (storageType === "boolean") {
@@ -273,7 +273,7 @@ export function buildDatasetProfile(data, options = {}) {
       possibleRepeatedUnitColumns.push(name);
       identifierSignals.push("repeated-identifier-values");
     }
-    if (identifierSignals.length > 0) possibleIdColumns.push(name);
+    if (ID_NAME.test(name)) possibleIdColumns.push(name);
     if (timeSignals.length > 0) possibleTimeColumns.push(name);
     if (measurementOverride !== undefined) {
       warnings.push("A user-confirmed measurement override is present; it is stored separately from the inferred role.");
