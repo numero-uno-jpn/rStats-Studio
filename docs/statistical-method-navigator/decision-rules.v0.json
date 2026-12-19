@@ -3797,6 +3797,37 @@
                 "value": true
               }
             ]
+          },
+          {
+            "path": "studyContext.estimand.locationShiftModelConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.design.comparisonStructure",
+                "op": "eq",
+                "value": "two-independent-groups"
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.design.comparisonStructure",
+                    "op": "in",
+                    "value": [
+                      "one-sample-vs-reference",
+                      "paired-two-conditions"
+                    ]
+                  },
+                  {
+                    "path": "studyContext.measurementContext.symmetryAssumptionConfirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -3914,6 +3945,98 @@
       ],
       "status": "source-checked",
       "notes": "Not for paired binary outcomes, risk-ratio equivalence, or non-inferiority unless separately defined."
+    },
+    {
+      "id": "location-shift-model-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "location-shift-model-confirmation",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-location-shift"
+          },
+          {
+            "not": {
+              "path": "studyContext.estimand.locationShiftModelConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Wilcoxon-based location equivalence requires a defensible location-shift model; for independent groups this means comparable distribution shapes.",
+        "ja": "Wilcoxon法による位置同等性には妥当な位置シフトモデルが必要です。独立群では分布形状の比較可能性が重要です。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 142,
+      "evidenceRefs": [
+        "wilcox-tost-location-equivalence"
+      ],
+      "testCaseIds": [
+        "location-equivalence-wilcox-tost"
+      ],
+      "status": "source-checked",
+      "notes": "Ask once; a No answer leaves the Wilcoxon TOST rule ineligible."
+    },
+    {
+      "id": "wilcox-tost-symmetry-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "one-sample-signed-rank-symmetry",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-location-shift"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "in",
+            "value": [
+              "one-sample-vs-reference",
+              "paired-two-conditions"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.symmetryAssumptionConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "One-sample and paired signed-rank location interpretations require symmetry of the differences around the reference/location.",
+        "ja": "1標本・対応の符号付順位法による位置の解釈には、基準値・位置の周りで差の分布が対称である仮定が必要です。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 140,
+      "evidenceRefs": [
+        "wilcox-tost-location-equivalence"
+      ],
+      "testCaseIds": [
+        "location-equivalence-wilcox-tost"
+      ],
+      "status": "source-checked",
+      "notes": "This reuses the existing symmetry confirmation question; it is not required for independent two-sample location-shift comparisons."
     }
   ],
   "selectionPolicy": {
