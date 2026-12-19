@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 566 | 24 | 170 | ns | smoothing/periodicSpline |
+| 567 | 24 | 169 | periodicSpline | smoothing/polySpline |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1900,3 +1900,13 @@
 - 迷ったこと: loessSmooth は iris の Sepal.Length→Sepal.Width を局所二次 Gaussian LOESS で平滑化。ns は一意な dose を持つ self-start-logistic に df=5 の自然三次スプライン基底を作る。
 - 再開位置の訂正: loess は回177で依存例として済。TARGETS の次の未着手は loessSmooth であり、loessSmooth・ns をここで完了。次は periodicSpline。
 - 次: smoothing/periodicSpline
+
+
+## 回 182 — smoothing (periodicSpline..periodicSpline)
+
+- コミット: feat: presets smoothing periodicSpline
+- 済 (形 1): periodicSpline sig-01
+- なし (形 0): なし
+- 新しいデータ: `periodic-spline-cycle` (閉じた1周期の9点)
+- 迷ったこと: 周期補間には x の昇順と両端 y の一致が必要。cosine-like な1周期を9点で固定し、y(0)=y(8)=0 を確認してから fit。
+- 次: smoothing/polySpline

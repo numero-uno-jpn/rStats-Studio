@@ -585,7 +585,7 @@
 | `smoothing/loess.js` | sig-01 | 済 |
 | `smoothing/loessSmooth.js` | sig-01 | 済 |
 | `smoothing/ns.js` | sig-01 | 済 |
-| `smoothing/periodicSpline.js` | sig-01 |  |
+| `smoothing/periodicSpline.js` | sig-01 | 済 |
 | `smoothing/polySpline.js` | sig-01 |  |
 | `smoothing/ppr.js` | sig-02 |  |
 | `smoothing/pprPredict.js` | sig-01 |  |
