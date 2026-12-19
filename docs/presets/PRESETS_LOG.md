@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 460 | 23 | 277 | simulateLmer | multivariate/asDist |
+| 461 | 23 | 276 | asDist | multivariate/ca |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1193,3 +1193,13 @@
 - 新しいデータ: なし
 - 迷ったこと: simulateGlmer は回103の Gamma・log link の glmer、simulateLmer は回107の lmer をそれぞれ依存モデルとして使用。両方とも同じ longitudinal-mixed データ上で20回の応答シミュレーションを行い、固定 seed 20261219、useU=true で当てはめ済みランダム効果に条件付ける。
 - 次: multivariate/asDist
+
+
+## 回 113 — multivariate (asDist..asDist)
+
+- コミット: feat: presets multivariate asDist
+- 済 (形 1): asDist sig-01
+- なし (形 0): なし
+- 新しいデータ: `four-object-distance-matrix` (平面上の4点から得た対称な4×4ユークリッド距離行列)
+- 迷ったこと: 既存データに正方の距離行列はない。palmer-penguins 等の観測行列は長方行列であり、asDist の入力として誤りなので使わない。4点の座標から計算した距離行列を文字どおり格納し、行列の列 A–D とラベルを指定した。
+- 次: multivariate/ca
