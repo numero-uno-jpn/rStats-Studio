@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 533 | 23 | 204 | predictHoltWinters | timeseries/remainder |
+| 536 | 23 | 201 | trendcycle | timeseries/runsTest |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1748,3 +1748,13 @@
 - 新しいデータ: なし (回131の ar、回132の arima、回154の holtWinters を再利用)
 - 迷ったこと: 各予測関数を対応する既存 fit に接続。AR と ARIMA は組み込み48か月系列から12期先、Holt–Winters は60か月月次系列から12期先の95%予測区間を求める。
 - 次: timeseries/remainder
+
+
+## 回 167 — timeseries (remainder..trendcycle、MSTL 依存)
+
+- コミット: feat: presets timeseries remainder..trendcycle
+- 済 (形 3): remainder sig-01、seasonalComponent sig-01、trendcycle sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (回162の mstl fit と組み込み tslm を再利用)
+- 迷ったこと: 3関数とも MSTL の分解結果だけを受けるため、回162と同じ tslm 系列・frequency=12 の mstl fit を共通依存として指定。
+- 次: timeseries/runsTest

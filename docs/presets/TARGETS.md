@@ -546,11 +546,11 @@
 | `timeseries/predictAr.js` | sig-01 | 済 |
 | `timeseries/predictArima.js` | sig-01 | 済 |
 | `timeseries/predictHoltWinters.js` | sig-01 | 済 |
-| `timeseries/remainder.js` | sig-01 |  |
+| `timeseries/remainder.js` | sig-01 | 済 |
 | `timeseries/runsTest.js` | sig-01 |  |
 | `timeseries/rwf.js` | sig-01 |  |
 | `timeseries/seasadj.js` | sig-01 |  |
-| `timeseries/seasonalComponent.js` | sig-01 |  |
+| `timeseries/seasonalComponent.js` | sig-01 | 済 |
 | `timeseries/ses.js` | sig-01 |  |
 | `timeseries/snaive.js` | sig-01 |  |
 | `timeseries/specAr.js` | sig-01 |  |
@@ -563,7 +563,7 @@
 | `timeseries/structTS.js` | sig-01 |  |
 | `timeseries/terasvirtaTest.js` | sig-01 |  |
 | `timeseries/thetaf.js` | sig-01 |  |
-| `timeseries/trendcycle.js` | sig-01 |  |
+| `timeseries/trendcycle.js` | sig-01 | 済 |
 | `timeseries/tsclean.js` | sig-01 |  |
 | `timeseries/tsdiag.js` | sig-01 |  |
 | `timeseries/tsFilter.js` | sig-01 |  |
