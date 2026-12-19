@@ -5826,7 +5826,8 @@
         "The default quasi-Bayesian Monte Carlo method draws model parameters; nonparametric bootstrap is available.",
         "Causal interpretation requires strong assumptions, including no unmeasured treatment–outcome, treatment–mediator or mediator–outcome confounding and no treatment-induced mediator–outcome confounder.",
         "Treatment and control values must be specified correctly; defaults are 1 and 0.",
-        "The Sobel and product-of-coefficients helpers use a normal approximation and are not equivalent to the quasi-Bayesian/bootstrapped mediation procedure."
+        "The Sobel and product-of-coefficients helpers use a normal approximation and are not equivalent to the quasi-Bayesian/bootstrapped mediation procedure.",
+        "moderatedMediation is a separate helper: it reports ACME/ADE/total effects at low and high moderator values and an index equal to the difference in ACME; its default method is Monte Carlo for two linear models and mediate otherwise."
       ]
     },
     "sourceRefs": [
@@ -5848,7 +5849,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "The identification assumptions need a careful expert review; ensure the implementation-specific model restrictions are prominent.",
+      "statisticalReview": "The mediate identification assumptions remain a high-risk area. The public contracts confirm supported model combinations, same-row/no-weight/no-offset restrictions, and the distinct moderatedMediation and product-of-coefficients helpers.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
