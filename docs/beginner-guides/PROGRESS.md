@@ -49,3 +49,10 @@
 - Updated English text, data contracts, export mappings and the inventory. All records remain draft pending full option-by-option review.
 
 - Post-change structural/cross-reference check: **144 concepts**, **144 English entries**, **923 export records**, **142 unique method concept IDs**. Initial check caught three missing inventory rows for the new post-hoc concepts; those rows were added before continuing.
+
+## 2026-12-20 — Step 7: separate multiclass from binary ROC analysis
+
+- Reviewed the public contracts for `roc`, `rocTest`, `smoothRoc` and `multiclassRoc`.
+- Removed `multiclassRoc` from the binary case/control ROC concept and added `diagnostic.roc.multiclass` for the Hand–Till pairwise multiclass AUC.
+- Recorded the distinct response type, score-matrix form, class ordering and pairwise construction in the data contract and English explanation.
+- Updated the export mapping and inventory. Both concepts remain draft pending full review of direction and score-matrix edge cases.
