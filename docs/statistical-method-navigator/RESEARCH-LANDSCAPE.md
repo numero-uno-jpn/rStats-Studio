@@ -258,3 +258,41 @@ This is a design hypothesis, not a novelty claim. It needs further comparison wi
   - Product implication: record the status and timing of plans, but do not imply that preregistration alone validates design, data quality, or analysis.
 
 These sources complement Wicherts et al. (2016). Together they motivate a neutral, non-punitive distinction between confirmatory and exploratory work, plus an audit trail for researcher degrees of freedom.
+
+
+## 11. Rank-based two-sample methods: important estimand distinction
+
+Primary methodological review:
+- Fay, M. P., & Proschan, M. A. (2010). *Wilcoxon-Mann-Whitney or t-test? On assumptions for hypothesis tests and multiple interpretations of decision rules*. Statistics Surveys, 4, 1–39. https://doi.org/10.1214/09-SS051
+- Full text: https://projecteuclid.org/journals/statistics-surveys/volume-4/issue-none/Wilcoxon-Mann-Whitney-or-t-test-On-assumptions-for-hypothesis/10.1214/09-SS051.pdf
+
+Findings:
+- The Wilcoxon–Mann–Whitney (WMW) decision rule has multiple interpretations under different assumptions. It is valid for equality of distributions and several location-shift / structured distribution perspectives.
+- It is **not generally valid** for the null that the Mann–Whitney relative effect equals one half when the two distributions may differ in shape. Fay & Proschan explicitly discuss the nonparametric Behrens–Fisher problem and the Brunner–Munzel alternative.
+- The Brunner–Munzel estimand is the relative effect θ = P(X<Y) + 0.5P(X=Y). It tests θ = 0.5 while allowing unequal distribution shapes and variances, with a small-sample t approximation.
+- The standard two-sample Wilcoxon location estimate is not generally the difference between group medians. R's official documentation describes the two-sample Hodges–Lehmann estimate as a location parameter of pairwise differences, not a median difference.
+- Sources:
+  - Brunner & Munzel (2000): https://doi.org/10.1002/(SICI)1521-4036(200001)42:1<17::AID-BIMJ17>3.0.CO;2-U
+  - R stats `wilcox.test` documentation: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/wilcox.test.html
+  - rStats.js v1.43.0 WMW API: https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts
+  - rStats.js v1.43.0 Brunner–Munzel API: https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/brunnerMunzelTest.ts
+- Product implication: never show WMW as a generic “nonparametric t-test”. Ask what the user wants to compare: means, a location shift under a common-shape model, the full distributions, or relative ordering/probability of superiority. These are different scientific targets and should lead to different entries. Do not let a normality pretest choose among them.
+
+## 12. Current method-knowledge pilot and remaining evidence gaps
+
+The first structured pilot now contains:
+- Welch two-independent-group mean comparison;
+- paired t-test for within-unit mean differences;
+- Welch one-way test of means;
+- Wilcoxon rank-sum / Mann–Whitney under explicitly stated null perspectives;
+- Brunner–Munzel test of relative effect.
+
+All five have exact rStats.js API checks against the pinned `v1.43.0` tag. This is not yet a comprehensive catalogue. The following still require source review before adding entries:
+- paired Wilcoxon signed-rank / pseudomedian;
+- multi-group ordinal/rank procedures and post-hoc comparisons;
+- binary/proportion outcomes (independent and paired);
+- correlation and association;
+- linear, logistic, Poisson/negative-binomial, ordinal, survival, and mixed-effects models;
+- missing-data methods, diagnostics, multiplicity, power/sample-size, agreement, and diagnostic accuracy.
+
+A method is not eligible for a production recommendation merely because its function exists in the package. Its estimand, design compatibility, diagnostics, effect measure, confidence interval, and follow-up/multiplicity behavior must be documented and tested.
