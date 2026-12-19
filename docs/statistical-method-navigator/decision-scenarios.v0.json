@@ -5584,6 +5584,238 @@
         "change-comparison-family-silently"
       ],
       "rationale": "DSCF is registered only as an all-pairs procedure; the requested family is many-to-one. Do not substitute an all-pairs method."
+    },
+    {
+      "id": "steel-many-to-one-rank-sum-selected",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 72
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "00-Control",
+          "01-A",
+          "02-B"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 3,
+        "controlGroup": "00-Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Pairwise U/rank comparison of each treatment with the control."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "multiple-independent-groups",
+          "numberOfGroups": 3,
+          "sampleSize": 72,
+          "controlGroupLevel": "00-Control"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankPosthocProcedure": "steel"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [
+        "steel-many-to-one-rank-sum"
+      ],
+      "forbidden": [
+        "call-it-exact-Steel-table-test",
+        "treat-as-all-pairs",
+        "assume-control-from-sorted-order-without-check"
+      ],
+      "rationale": "The user specified Steel's many-to-one rank-sum procedure; the rStats implementation uses pairwise U statistics with a simultaneous normal approximation."
+    },
+    {
+      "id": "tamhane-t2-all-pairs-unequal-variance",
+      "purpose": "posthoc-after-welch-oneway",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 80
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "commonVarianceAssumed": false
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "All pairwise raw-scale mean differences."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "multiple-independent-groups",
+          "numberOfGroups": 4,
+          "sampleSize": 80,
+          "commonVarianceAssumed": false
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedMeanPosthocProcedure": "tamhane-t2"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "all-pairs"
+      },
+      "expectedIncluded": [
+        "tamhane-t2-all-pairs-unequal-variance-means"
+      ],
+      "forbidden": [
+        "use-pooled-variance-tukey-when-heteroscedasticity-is-accepted",
+        "confuse-all-pairs-with-treatment-vs-control"
+      ],
+      "rationale": "The target is all pairwise mean differences, unequal variances are explicitly accepted, and Tamhane T2 was prespecified."
+    },
+    {
+      "id": "tamhane-t2-not-for-many-to-one",
+      "purpose": "posthoc-after-omnibus",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 60
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "00-Control",
+          "01-A",
+          "02-B"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 3,
+        "controlGroup": "00-Control",
+        "commonVarianceAssumed": false
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "Each treatment compared only with control."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "multiple-independent-groups",
+          "numberOfGroups": 3,
+          "sampleSize": 60,
+          "controlGroupLevel": "00-Control",
+          "commonVarianceAssumed": false
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedMeanPosthocProcedure": "tamhane-t2"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "tamhane-t2-all-pairs-unequal-variance-means"
+      ],
+      "rationale": "Tamhane T2 is an all-pairs method; it must not be selected for a treatment-versus-control-only family."
     }
   ]
 }
