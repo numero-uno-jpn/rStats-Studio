@@ -194,8 +194,8 @@ export function getOutcomeMeasurementOptions(profile, studyContext = {}) {
   const min = column.numericSummary?.min;
   const max = column.numericSummary?.max;
   if (column.storageType === "number") {
-    types.add("continuous");
-    if (typeof min === "number" && min > 0) types.add("positive-continuous");
+    if (column.nUnique !== 2) types.add("continuous");
+    if (column.nUnique !== 2 && typeof min === "number" && min > 0) types.add("positive-continuous");
     const levels = column.observedLevels || [];
     const smallIntegerCodes = levels.length === column.nUnique && levels.length > 0 && levels.every(Number.isInteger) && levels.length <= 10;
     if (smallIntegerCodes) {
