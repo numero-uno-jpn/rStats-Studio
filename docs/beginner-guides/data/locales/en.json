@@ -88,35 +88,6 @@
       ]
     },
     {
-      "id": "model.linear.regression",
-      "title": "Linear regression",
-      "summary": "Models the mean of a quantitative outcome as a function of one or more predictors.",
-      "question": "How is the expected outcome associated with the predictors, after accounting for the other variables in the model?",
-      "whenToUse": [
-        "Use for a quantitative response when a linear predictor structure is a reasonable description or useful approximation.",
-        "Include categorical predictors, interactions or justified transformations when the study question calls for them."
-      ],
-      "assumptions": [
-        "The conditional mean is correctly represented by the chosen model terms.",
-        "Conventional standard errors rely on an appropriate error structure; independence and constant variance are important for standard inference.",
-        "Residual diagnostics can reveal problems but cannot prove that a model is correct."
-      ],
-      "interpretation": [
-        "A coefficient describes the modelled change in the expected outcome for a one-unit predictor change, holding other included predictors fixed; categorical coefficients compare with a reference level.",
-        "Confidence intervals describe uncertainty in coefficients or predictions, depending on the quantity reported.",
-        "Regression adjustment describes conditional association unless a separate causal design and assumptions justify causal interpretation."
-      ],
-      "cautions": [
-        "A linear association is not automatically causal.",
-        "Extrapolation beyond the predictor values represented in the data can be unreliable.",
-        "Correlated predictors, influential observations, missing data and interactions can change coefficient interpretation."
-      ],
-      "alternatives": [
-        "For binary, count, ordinal or other non-Gaussian outcomes, consider a generalized or outcome-specific model.",
-        "For repeated or clustered observations, consider a mixed model or GEE rather than assuming independent rows."
-      ]
-    },
-    {
       "id": "model.survival.kaplan_meier",
       "title": "Kaplan–Meier survival curve",
       "summary": "Estimates the probability of remaining event-free beyond each follow-up time while accounting for right-censored observations.",
