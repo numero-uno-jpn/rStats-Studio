@@ -90,6 +90,17 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - The records distinguish pooled mean-rank, within-rank residual, pair-specific Mann–Whitney/studentized-range, and complete-block rank procedures. They do not label these as interchangeable median tests.
 - The Friedman post-hoc records require an unreplicated complete-block design with one observation per block-treatment cell; incomplete blocks and repeated replicates per cell are not silently accepted.
 - Added seven prespecified scenarios, including a case that must ask for the comparison family when it was not specified.
-- Current totals: 63 method entries, 13 decision rules, and 85 scenarios. All six new entries remain needs-integration.
+- Current totals: 65 method entries, 17 decision rules, and 91 scenarios. All six new entries remain needs-integration.
 
 - Added a deterministic ask rule for multi-group comparisons when the primary comparison family is not specified; the corresponding scenario now supplies a schema-shaped study context and matches the rule.
+
+
+### Rank omnibus update (2026-12-20)
+
+- Added Kruskal–Wallis and Friedman omnibus knowledge records, with explicit distributional/rank estimands and independent-group versus complete-block design constraints.
+- Added source-checked rules for the confirmed Kruskal–Wallis distributional omnibus path and the confirmed Friedman complete-block path.
+- Added an ask rule for paired rank-based analyses when complete-block status is not yet confirmed. Confirmed incomplete blocks do not trigger Friedman.
+- Extended the study-context schema with rank-based estimand kinds, requested comparison scope, and explicit complete-block confirmation.
+- Added five scenarios covering Kruskal–Wallis, the mean-estimand/Welch distinction, Friedman complete blocks, unknown completeness, and confirmed incomplete blocks.
+- Seven newly introduced study-context fixtures pass the study-context schema; the ask/prefer predicates match their intended scenarios, and a clear omnibus request does not trigger a post-hoc scope question.
+- Current totals: 65 methods, 17 rules, and 91 scenarios.
