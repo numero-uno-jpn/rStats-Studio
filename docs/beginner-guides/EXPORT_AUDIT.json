@@ -3122,8 +3122,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.multiple-comparison",
-        "test.posthoc.all-pairs"
+        "test.posthoc.rank-all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3135,8 +3134,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.multiple-comparison",
-        "test.posthoc.all-pairs"
+        "test.posthoc.rank-all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3368,9 +3366,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.rank.blocked",
-        "test.multiple-comparison",
-        "test.posthoc.all-pairs"
+        "test.posthoc.blocked-all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3382,9 +3378,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.rank.blocked",
-        "test.multiple-comparison",
-        "test.posthoc.all-pairs"
+        "test.posthoc.blocked-all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3857,9 +3851,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.rank.k-sample",
-        "test.multiple-comparison",
-        "test.posthoc.all-pairs"
+        "test.posthoc.rank-all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3871,9 +3863,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.rank.k-sample",
-        "test.multiple-comparison",
-        "test.posthoc.all-pairs"
+        "test.posthoc.rank-all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3885,9 +3875,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.rank.k-sample",
-        "test.multiple-comparison",
-        "test.posthoc.all-pairs"
+        "test.posthoc.rank-all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4618,8 +4606,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.multiple-comparison",
-        "test.posthoc.all-pairs"
+        "test.posthoc.pairwise-wilcox"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -10228,7 +10215,7 @@
     "method": 383,
     "context_only": 146,
     "support": 394,
-    "uniqueMethodConceptIds": 139,
+    "uniqueMethodConceptIds": 142,
     "methodWithoutConceptId": 0,
     "reviewedAt": "2026-12-20",
     "note": "All exports have preliminary dispositions; concept granularity and statistical content remain under review."
