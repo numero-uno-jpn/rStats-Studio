@@ -386,3 +386,13 @@
 - Added LDA's absent-class-level warning and naive Bayes' class-specific Gaussian predictor caveat for zero/near-zero within-class variance.
 - Corrected MANOVA's predictor contract to allow categorical factors and quantitative covariates, and added model/residual rank and missing/infinite response handling.
 - Next: review control-chart and process-capability concepts, then run the full structural validation and reconcile the audit coverage summary.
+
+
+## 2026-12-20 — Step 43: review of statistical process control and quality tools
+
+- Reviewed Shewhart, median, CUSUM, EWMA, Hotelling T-squared, binomial/Poisson overdispersion, Pareto and process-capability procedures against their public contracts.
+- Added qcc defaults and limitations: Xbar default; UWAVE-R/UWAVE-SD/MR sigma estimators; Xbar groups above 25 switch to RMSDF and R-chart limits become unavailable. Kept the JIS median chart explicitly separate from R/qcc and its equal subgroup size 2–10 restriction.
+- Clarified CUSUM's default center/head start, EWMA's per-subgroup time-varying limits, Hotelling T-squared's default confidence level (1−0.0027)^p and opt-in phase II prediction limits.
+- Added Pareto missing-frequency rejection and process-capability one-sided-specification behavior (Cp/Cpk/Cpm undefined with one limit missing; only one-sided indices remain meaningful).
+- The overdispersion test's missing-x and vector-size alignment behavior remains a targeted follow-up item; no unsupported assumption was added.
+- Next: refresh the coverage counts and run the full structural validator-equivalent pass; then inspect remaining open review notes and correct any cross-file inconsistencies.
