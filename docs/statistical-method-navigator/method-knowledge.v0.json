@@ -1,0 +1,247 @@
+{
+  "knowledgeVersion": "0.1.0",
+  "sourceSnapshot": {
+    "rStatsVersion": "1.43.0",
+    "rStatsTag": "v1.43.0",
+    "studioBase": "main",
+    "studioPinnedRStatsVersion": "1.43.0",
+    "generatedOn": "2026-12-20"
+  },
+  "methods": [
+    {
+      "id": "welch-two-independent-means",
+      "name": {
+        "en": "Welch two-sample t-test",
+        "ja": "Welch の2標本 t 検定"
+      },
+      "family": "mean-comparison",
+      "intent": ["compare-groups", "estimate-mean-difference", "confirmatory-inference"],
+      "estimand": {
+        "en": "Difference between the population means of two independent groups (group 1 minus group 2).",
+        "ja": "独立した2群の母平均の差（第1群−第2群）。"
+      },
+      "outcomes": ["continuous"],
+      "predictors": ["binary-nominal-group"],
+      "design": {
+        "compatible": ["two-independent-groups", "cross-sectional-independent-units"],
+        "incompatible": ["paired-measurements", "repeated-measures", "clustered-observations-within-unit"],
+        "dependence": ["Each observation must belong to one independent sampling unit; dependence must be handled by a design-appropriate model."],
+        "unitOfAnalysis": "One independent unit per row/observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The scientific target is a difference in means, not merely any distributional difference.",
+          "The outcome has a meaningful quantitative scale on which a mean is interpretable.",
+          "The grouping variable represents exactly two scientifically defined independent groups.",
+          "The observations are independent across and within groups; if data are paired, repeated, or clustered, this method is not eligible."
+        ],
+        "minimumData": [
+          "At least two non-missing outcome observations in each group for the rStats.js implementation.",
+          "A valid outcome column and a group column with exactly two observed levels.",
+          "The analysis-specific complete-case counts must be shown; overall dataset row count is not the analysis sample size."
+        ],
+        "requiredContext": [
+          "User confirms what the two groups mean and that the units are independent.",
+          "User confirms that a mean difference is the intended target."
+        ],
+        "profileSignals": [
+          "Outcome inferred as continuous, with user confirmation if numeric values may be codes or ordinal scores.",
+          "Grouping column inferred as binary nominal, with observed group counts and missingness displayed.",
+          "Per-group distributions and valid n are shown before the method is offered."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-observations",
+          "kind": "design",
+          "description": "The observational units are independent. Repeated observations, matching, family/site/class clustering, or other dependence require a method that models that structure.",
+          "checkLimit": "A table of rows or an ID-like column cannot establish independence; the sampling and assignment design must be confirmed by the user."
+        },
+        {
+          "id": "quantitative-outcome-and-mean-estimand",
+          "kind": "measurement",
+          "description": "The outcome scale supports a meaningful mean and mean difference.",
+          "checkLimit": "Numeric storage alone does not establish interval-scale measurement; bounded scales, ordinal scores, severe floor/ceiling effects, or arbitrary codes need substantive review."
+        },
+        {
+          "id": "sampling-distribution-for-mean-inference",
+          "kind": "sampling",
+          "description": "The t-based interval and test rely on the sampling distribution of the mean difference being adequately approximated by the t procedure; strong skewness and influential extreme observations can undermine small-sample inference.",
+          "checkLimit": "A normality-test p-value is not a pass/fail certificate. Inspect group distributions and influential observations in context; sample size, balance, and the severity of departures matter."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Per-group histograms/density, boxplots, quantiles, skewness, and flagged extreme observations.",
+          "use": "Understand shape, outliers, floor/ceiling effects, and whether the mean is a useful summary; identify data errors and assess sensitivity.",
+          "notFor": "Do not select Student versus Welch, or switch to a rank test solely because a normality-test p-value crosses 0.05."
+        },
+        {
+          "signal": "Per-group valid sample sizes and standard deviations.",
+          "use": "Describe precision and the observed scale of variability; Welch's standard error and degrees of freedom account for unequal variances.",
+          "notFor": "Do not run a variance-equality pretest to decide whether to use pooled Student or Welch."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": ["Mean difference (group 1 minus group 2)."],
+        "uncertainty": ["95% confidence interval for the mean difference.", "t statistic, Welch-Satterthwaite degrees of freedom, and p-value if inferential testing is part of the prespecified question."],
+        "meaning": "The result concerns a difference in means. It does not establish causality unless the study design and causal assumptions support that interpretation."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not recommend a Shapiro-Wilk → Student/Welch branch.",
+        "Do not recommend a Levene/Bartlett → Student/Welch branch.",
+        "Do not present Student's pooled-variance t-test as the default; Welch is the default for this two-independent-group mean comparison.",
+        "Do not select the outcome, subgroup, transformation, or model based on which produces the smallest p-value or largest observed effect.",
+        "If the primary outcome or hypothesis was chosen after inspecting outcome results, label the analysis exploratory/post hoc; do not retroactively call it confirmatory.",
+        "Do not describe this method as a test of medians or as a general test of any difference between distributions."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "tTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "tTest(\"outcome ~ group\", data); the default varEqual=false is Welch's test. The formula form compares the two levels of the grouping variable.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tTest.ts"
+      },
+      "evidence": [
+        {
+          "kind": "method-guide",
+          "citation": "rStats.js Analysis guide 1: Comparing groups (Welch is the default; formula form outcome ~ group).",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/01-comparing-groups.md",
+          "supports": "The implementation's two-group formula and default Welch behavior, tested against R examples.",
+          "limitations": "Software documentation establishes API behavior, not by itself the full methodological suitability of a method."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 tTest source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tTest.ts",
+          "supports": "Exact export, formula signature, minimum sample count, paired option, and varEqual default false (Welch)."
+        },
+        {
+          "kind": "consensus-guidance",
+          "citation": "West, R. M. (2021). Best practice in statistics: Use the Welch t-test when testing the difference between two groups. Annals of Clinical Biochemistry, 58(4), 267–269.",
+          "url": "https://doi.org/10.1177/0004563221992088",
+          "supports": "Use Welch rather than pretesting variance equality and switching between Student and Welch; cautions against routine normality pretesting.",
+          "limitations": "A concise applied guidance article; distributional robustness and alternatives still require context-sensitive interpretation."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API availability verified against the v1.43.0 tag, which matches the Studio's pinned dependency. Method guidance is a first-pass entry; requires review of estimand-specific alternatives and scenario tests before production recommendation."
+      }
+    },
+    {
+      "id": "paired-t-mean-difference",
+      "name": {
+        "en": "Paired t-test",
+        "ja": "対応のある t 検定"
+      },
+      "family": "mean-comparison",
+      "intent": ["compare-paired-measurements", "estimate-mean-change", "confirmatory-inference"],
+      "estimand": {
+        "en": "Mean within-unit difference between two prespecified measurements or conditions (first minus second).",
+        "ja": "事前に定めた2時点・2条件について、同一単位内の差の母平均（第1測定−第2測定）。"
+      },
+      "outcomes": ["continuous-difference"],
+      "predictors": ["paired-condition-or-time"],
+      "design": {
+        "compatible": ["paired-measurements", "two-occasion-within-unit"],
+        "incompatible": ["two-independent-groups", "unmatched-observations"],
+        "dependence": ["The two measurements are linked within the same unit; different units must be independent unless further clustering is modeled."],
+        "unitOfAnalysis": "One pair of measurements per independent unit."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The two values are genuinely paired measurements from the same unit or a defensible matched pair.",
+          "The target is the mean of within-pair differences.",
+          "The quantitative difference has a meaningful interpretation."
+        ],
+        "minimumData": [
+          "At least two complete pairs for the rStats.js implementation.",
+          "Two aligned measurement columns with one row per pair; incomplete pairs are excluded by the formula's complete-pair handling."
+        ],
+        "requiredContext": [
+          "User confirms the matching key or that the two columns are measurements on the same units.",
+          "User confirms the direction and interpretation of the difference."
+        ],
+        "profileSignals": [
+          "Two numeric columns may have similar row structure, but the profile cannot infer that row i in one column belongs to row i in the other.",
+          "If a long-format repeated-measures table is detected, ask the user to confirm unit ID and time/condition columns; do not silently treat rows as pairs."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "valid-pairing",
+          "kind": "design",
+          "description": "Each first measurement is correctly matched to its second measurement; the pair identity is meaningful.",
+          "checkLimit": "Column alignment or equal row counts do not prove matching. The study design or explicit unit identifier must confirm it."
+        },
+        {
+          "id": "independent-pairs",
+          "kind": "design",
+          "description": "Different pairs are independent of one another, or any additional dependence is modeled separately.",
+          "checkLimit": "Repeated pairs within a site, family, team, or other cluster may require a multilevel or cluster-aware model."
+        },
+        {
+          "id": "quantitative-difference-and-t-inference",
+          "kind": "measurement",
+          "description": "The within-pair difference is quantitative and its sampling distribution is adequately handled by t-based inference; severe skewness or influential extreme differences can be problematic, especially with few pairs.",
+          "checkLimit": "Inspect the distribution of the differences, not the two marginal columns separately. A normality-test p-value is not a binary validity gate."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Histogram/boxplot/quantiles/Q-Q plot of the within-pair differences.",
+          "use": "Assess the shape of the relevant difference distribution, identify extreme differences and data errors, and judge the plausibility of mean-based inference.",
+          "notFor": "Do not test each marginal column for normality and do not use a Shapiro-Wilk p-value as an automatic switch to a different test."
+        },
+        {
+          "signal": "Number of complete pairs and missingness pattern across the two measurements.",
+          "use": "Show how many paired units contribute and whether complete-case analysis may induce selection concerns.",
+          "notFor": "Do not treat the total row count as the number of complete pairs."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": ["Mean within-pair difference."],
+        "uncertainty": ["95% confidence interval for the mean difference.", "t statistic, degrees of freedom, and p-value when testing a prespecified hypothesis."],
+        "meaning": "The result estimates within-unit change/difference. In a single-group pre/post study it does not isolate an intervention effect from time trends, regression to the mean, or other alternative explanations."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not infer pairing from adjacent rows, equal column lengths, or similar distributions.",
+        "Do not test normality of the two original measurement columns as the relevant assumption; inspect the within-pair differences.",
+        "Do not select an alternative solely because a normality-test p-value is significant.",
+        "Do not claim a causal treatment effect from a one-group before/after comparison without a design that supports that claim.",
+        "Do not choose the more favourable time point, outcome definition, or subgroup after examining results and then report it as prespecified."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "tTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "tTest(\"Pair(before, after) ~ 1\", data); the formula form constructs the paired test from two columns. In the vector form, tTest(x, y, { paired: true }) is also supported.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tTest.ts"
+      },
+      "evidence": [
+        {
+          "kind": "method-guide",
+          "citation": "rStats.js Analysis guide 1: Comparing groups; rStats.js v1.43.0 tTest TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tTest.ts",
+          "supports": "The paired option and formula form Pair(a, b) ~ 1; the test is applied to within-pair differences.",
+          "limitations": "API documentation does not determine whether the user's measurements are genuinely paired; that is a study-design fact."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API availability verified against v1.43.0. Pairing and causal-interpretation safeguards are explicit. Requires review of alternative methods and representative test scenarios before production recommendation."
+      }
+    }
+  ]
+}
