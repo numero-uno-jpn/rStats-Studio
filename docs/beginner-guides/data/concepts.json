@@ -41,6 +41,11 @@
         "path": "README.md",
         "section": "Hypothesis tests",
         "purpose": "Public export inventory."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/t-test.json",
+        "section": "semantics and result",
+        "purpose": "Confirms the one-sample, independent-sample and paired estimands, Welch default and returned estimate fields."
       }
     ],
     "review": {
@@ -85,6 +90,11 @@
         "path": "docs/guide/01-comparing-groups.md",
         "section": "Comparing groups",
         "purpose": "Paired and independent design context; confirm exact paired API behavior in reference."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/t-test.json",
+        "section": "semantics and result",
+        "purpose": "Confirms the one-sample, independent-sample and paired estimands, Welch default and returned estimate fields."
       }
     ],
     "review": {
@@ -284,11 +294,16 @@
         "path": "README.md",
         "section": "Hypothesis tests",
         "purpose": "Public export inventory."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/t-test.json",
+        "section": "semantics and result",
+        "purpose": "Confirms the one-sample, independent-sample and paired estimands, Welch default and returned estimate fields."
       }
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify one-sample formula overloads, default null value and alternative direction against API reference.",
+      "statisticalReview": "The public contract and test fixture confirm that the returned estimate is the sample mean and the confidence interval is for the population mean; mu is the reference value used in the test statistic. Verify remaining alternative and formula overload details before approval.",
       "languageReview": "English pilot draft."
     }
   },
