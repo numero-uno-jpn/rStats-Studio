@@ -560,8 +560,8 @@
 | `timeseries/stl.js` | sig-01 | 済 |
 | `timeseries/stlf.js` | sig-01 | 済 |
 | `timeseries/stlm.js` | sig-01 | 済 |
-| `timeseries/structTS.js` | sig-01 |  |
-| `timeseries/terasvirtaTest.js` | sig-01 |  |
+| `timeseries/structTS.js` | sig-01 | 済 |
+| `timeseries/terasvirtaTest.js` | sig-01 | 済 |
 | `timeseries/thetaf.js` | sig-01 |  |
 | `timeseries/trendcycle.js` | sig-01 | 済 |
 | `timeseries/tsclean.js` | sig-01 |  |

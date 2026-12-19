@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 547 | 23 | 190 | stlf | timeseries/structTS |
+| 549 | 23 | 188 | terasvirtaTest | timeseries/thetaf |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1809,3 +1809,13 @@
 - 新しいデータ: なし (組み込み tslm を再利用)
 - 迷ったこと: stl は60か月・5周期の月次系列に robust STL (periodic seasonality) を適用。stlf は同じ系列を frequency=12 で季節調整し、12期先の80/95%予測区間を作る。
 - 次: timeseries/structTS
+
+
+## 回 173 — timeseries (structTS..terasvirtaTest)
+
+- コミット: feat: presets timeseries structTS..terasvirtaTest
+- 済 (形 2): structTS sig-01、terasvirtaTest sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (組み込み tslm、回139の残差系列を再利用)
+- 迷ったこと: structTS は60か月・frequency=12の系列に季節成分を含む BSM を当てはめる。Teraesvirta 検定は48個の残差系列に2ラグを使い、非線形性の検出を試みる。
+- 次: timeseries/thetaf
