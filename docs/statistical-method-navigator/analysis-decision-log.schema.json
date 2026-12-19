@@ -3,35 +3,152 @@
   "$id": "https://emuyn.net/rstats-studio/statistical-method-navigator/analysis-decision-log.schema.json",
   "title": "Analysis decision log",
   "type": "object",
-  "required": ["logVersion", "analysisId", "entries"],
+  "required": [
+    "logVersion",
+    "analysisId",
+    "entries"
+  ],
   "properties": {
-    "logVersion": { "type": "string" },
-    "analysisId": { "type": "string" },
-    "datasetProfileVersion": { "type": "string" },
-    "knowledgeVersion": { "type": "string" },
-    "ruleEngineVersion": { "type": "string" },
+    "logVersion": {
+      "type": "string"
+    },
+    "analysisId": {
+      "type": "string"
+    },
+    "datasetProfileVersion": {
+      "type": "string"
+    },
+    "knowledgeVersion": {
+      "type": "string"
+    },
+    "ruleEngineVersion": {
+      "type": "string"
+    },
     "entries": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "decisionType", "decision", "timing", "classification", "reason", "recordedAt"],
+        "required": [
+          "id",
+          "decisionType",
+          "decision",
+          "timing",
+          "classification",
+          "reason",
+          "recordedAt"
+        ],
         "properties": {
-          "id": { "type": "string" },
+          "id": {
+            "type": "string"
+          },
           "decisionType": {
-            "enum": ["primary-outcome", "secondary-outcome", "predictor", "covariate", "subgroup", "cut-point", "contrast", "exclusion", "missing-data", "outlier", "transformation", "model-specification", "stopping-rule", "multiplicity", "distributional-assumption", "other"]
+            "enum": [
+              "primary-outcome",
+              "secondary-outcome",
+              "predictor",
+              "covariate",
+              "subgroup",
+              "cut-point",
+              "contrast",
+              "exclusion",
+              "missing-data",
+              "outlier",
+              "transformation",
+              "model-specification",
+              "stopping-rule",
+              "multiplicity",
+              "distributional-assumption",
+              "other",
+              "method-selection",
+              "estimand",
+              "reference-standard",
+              "event-coding",
+              "censoring",
+              "analysis-population",
+              "validation-split",
+              "threshold",
+              "feature-selection",
+              "hyperparameter",
+              "data-cleaning",
+              "study-design"
+            ]
           },
-          "decision": { "type": "string" },
+          "decision": {
+            "type": "string"
+          },
           "timing": {
-            "enum": ["specified-before-outcome-inspection", "specified-after-outcome-inspection", "changed-after-results", "not-known"]
+            "enum": [
+              "specified-before-data-collection",
+              "specified-before-outcome-inspection",
+              "specified-after-outcome-inspection",
+              "changed-after-results",
+              "not-known"
+            ]
           },
-          "classification": { "enum": ["confirmatory-prespecified", "exploratory-post-hoc", "sensitivity-prespecified", "sensitivity-post-hoc", "descriptive", "unknown"] },
-          "reason": { "type": "string" },
-          "analysisPlanReference": { "type": "string" },
-          "supportingRationale": { "type": "string" },
-          "changedFromEntryId": { "type": "string" },
-          "affectedColumnIds": { "type": "array", "items": { "type": "string" } },
-          "recordedAt": { "type": "string", "format": "date-time" },
-          "userDeclared": { "type": "boolean" }
+          "classification": {
+            "enum": [
+              "confirmatory-prespecified",
+              "exploratory-post-hoc",
+              "sensitivity-prespecified",
+              "sensitivity-post-hoc",
+              "descriptive",
+              "unknown",
+              "preregistered-confirmatory",
+              "confirmatory-specified-after-data-access"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "analysisPlanReference": {
+            "type": "string"
+          },
+          "supportingRationale": {
+            "type": "string"
+          },
+          "changedFromEntryId": {
+            "type": "string"
+          },
+          "affectedColumnIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "userDeclared": {
+            "type": "boolean"
+          },
+          "methodId": {
+            "type": "string"
+          },
+          "ruleIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "datasetProfileVersion": {
+            "type": "string"
+          },
+          "knowledgeVersion": {
+            "type": "string"
+          },
+          "ruleEngineVersion": {
+            "type": "string"
+          },
+          "supersedesEntryId": {
+            "type": "string"
+          },
+          "evidenceReference": {
+            "type": "string"
+          },
+          "dataProfileAlreadyInspected": {
+            "type": "boolean"
+          }
         },
         "additionalProperties": false
       }
