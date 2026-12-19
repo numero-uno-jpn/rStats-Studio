@@ -2717,7 +2717,7 @@
       "model.quasi-poisson",
       "model.gamma",
       "model.negative-binomial",
-      "model.survey-glm"
+      "model.weighted-glm"
     ],
     "dataContract": {
       "observationalUnit": "One independent observational unit per row, unless the selected family/design explicitly accounts for dependence.",
