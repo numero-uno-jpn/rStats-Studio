@@ -5466,9 +5466,9 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "model.survey-glm"
+        "model.weighted-glm"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Weighted GLM with design-based sandwich SE under the specific ids=~1 design documented by the public contract."
     },
     {
       "id": "rstats.hypothesis.t-tost",
