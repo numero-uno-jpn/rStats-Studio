@@ -4567,5 +4567,580 @@
       "statisticalReview": "Verify default transform and term grouping options; clarify that this is a PH diagnostic rather than a general goodness-of-fit test.",
       "languageReview": "English draft."
     }
+  },
+  {
+    "id": "meta.effect-size",
+    "topic": "Meta-analysis",
+    "exports": [
+      "escalc"
+    ],
+    "related": [
+      "meta.random_effects",
+      "meta.sparse"
+    ],
+    "dataContract": {
+      "observationalUnit": "One study or comparison contributing an effect estimate and its sampling variance.",
+      "outcome": {
+        "role": "Study-level effect estimate yi and sampling variance vi",
+        "measurement": "study_effect",
+        "coding": "Choose one effect measure and align its direction consistently across studies."
+      },
+      "predictors": [
+        {
+          "role": "Study design and arm-level summary data",
+          "measurement": "none"
+        }
+      ],
+      "dependence": "study_level_dependent",
+      "design": "Calculates or converts study-level effect sizes and sampling variances for pooling in a meta-analysis.",
+      "requirements": [
+        "Choose an effect measure appropriate to the study design: mean difference, standardized mean difference, log risk ratio, log odds ratio, correlation, rate or proportion, among others.",
+        "Define the direction so that positive or negative values have the same substantive meaning across studies.",
+        "Retain the sampling variance/standard error for each effect estimate; meta-analysis weights depend on it.",
+        "Do not mix effect measures or scales without a justified transformation.",
+        "For sparse binary data, direct effect-size calculations can be unstable; consider a model that uses the arm-level counts."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/05-meta-analysis.md",
+        "section": "1. Effect sizes and the random-effects model",
+        "purpose": "escalc output yi/vi and risk-ratio example."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the full supported measure catalogue and the sampling-variance formula for each design.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "meta.random_effects",
+    "topic": "Meta-analysis",
+    "exports": [
+      "rma",
+      "metabin",
+      "metacont",
+      "metacor",
+      "metagen",
+      "metainc",
+      "metamean",
+      "metaprop",
+      "metarate",
+      "rmaMh",
+      "rmaPeto",
+      "rmaGlmm",
+      "metapropGlmm"
+    ],
+    "related": [
+      "meta.effect-size",
+      "meta.heterogeneity",
+      "meta.moderator",
+      "meta.sparse",
+      "meta.multilevel",
+      "meta.robust"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent study contributing an effect estimate and within-study sampling variance, or arm-level data for a supported wrapper.",
+      "outcome": {
+        "role": "Study-level effect estimate and sampling variance",
+        "measurement": "study_effect"
+      },
+      "predictors": [
+        {
+          "role": "Optional study-level moderators",
+          "measurement": "quantitative_continuous",
+          "optional": true
+        }
+      ],
+      "dependence": "study_level_dependent",
+      "design": "Pools study effects using an equal-effects/fixed-effects or random-effects model; random effects allow true effects to vary across studies.",
+      "requirements": [
+        "Each study should contribute an effect estimate yi and sampling variance vi, or the arm-level data required by a wrapper.",
+        "The standard random-effects model assumes a distribution of true study effects, conventionally normal, around a mean effect.",
+        "The default between-study variance estimator is REML; other estimators have different assumptions and behavior.",
+        "The confidence interval for the mean effect and the prediction interval for a new study answer different questions.",
+        "Studies are the independent units for the ordinary model; multiple effects from the same study require multilevel/multivariate methods or robust variance."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/rma.json",
+        "section": "semantics",
+        "purpose": "Equal/random-effects model and REML default."
+      },
+      {
+        "path": "docs/guide/05-meta-analysis.md",
+        "section": "1. Effect sizes and the random-effects model",
+        "purpose": "Pooled effect, tau-squared, I-squared, Q and prediction interval."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Confirm equal-effects terminology, tau2 estimator options and prediction-interval formula across wrappers.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "meta.moderator",
+    "topic": "Meta-analysis",
+    "exports": [
+      "metareg",
+      "metaSubgroup"
+    ],
+    "related": [
+      "meta.random_effects",
+      "meta.heterogeneity",
+      "model.emmeans"
+    ],
+    "dataContract": {
+      "observationalUnit": "One study with an effect estimate, sampling variance and one or more study-level moderator values.",
+      "outcome": {
+        "role": "Study-level effect estimate",
+        "measurement": "study_effect"
+      },
+      "predictors": [
+        {
+          "role": "Study-level quantitative moderator",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Study-level categorical subgroup",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "study_level_dependent",
+      "design": "Meta-regression and subgroup analysis examine whether study-level characteristics explain variation in effect sizes.",
+      "requirements": [
+        "Each moderator must have one value per study, aligned to the studies in the meta-analysis.",
+        "Studies with missing moderator values may be omitted from model fitting; report the number retained.",
+        "The model estimates study-level associations; it does not establish individual-level effects (ecological fallacy).",
+        "Meta-regression with few studies is unstable and can be overfit; prespecify moderators and limit their number.",
+        "Residual heterogeneity can remain even when a moderator is statistically significant."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/metareg.json",
+        "section": "semantics",
+        "purpose": "Meta-regression uses study-level moderators and omits missing moderators."
+      },
+      {
+        "path": "docs/guide/05-meta-analysis.md",
+        "section": "4. Moderators and estimated marginal means",
+        "purpose": "Moderator interpretation and estimated marginal means."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify subgroup aggregation and the tau2 method inherited from the parent meta-analysis.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "meta.multilevel",
+    "topic": "Meta-analysis",
+    "exports": [
+      "rmaMv"
+    ],
+    "related": [
+      "meta.random_effects",
+      "meta.multivariate",
+      "meta.robust"
+    ],
+    "dataContract": {
+      "observationalUnit": "One effect estimate nested within a study, site, school or other higher-level cluster.",
+      "outcome": {
+        "role": "Effect estimate and sampling variance for each effect size",
+        "measurement": "study_effect"
+      },
+      "predictors": [
+        {
+          "role": "Study and within-study cluster identifiers",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "hierarchical",
+      "design": "A multilevel meta-analysis models dependence among multiple effect sizes from the same study using nested random effects.",
+      "requirements": [
+        "Provide one yi and sampling variance for each effect estimate.",
+        "Identify the study and any nested units that induce dependence among effects.",
+        "Specify the random-effects hierarchy, such as effect sizes within schools within districts.",
+        "The model estimates separate variance components for the levels; a single random-effects variance may be inadequate.",
+        "If within-study sampling errors are correlated, supply the corresponding sampling covariance matrix as well."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/rma-mv.json",
+        "section": "semantics",
+        "purpose": "Nested random effects and variance components."
+      },
+      {
+        "path": "docs/guide/05-meta-analysis.md",
+        "section": "5. A three-level model",
+        "purpose": "Schools nested within districts and robust cluster inference."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the interpretation of each variance component and distinction between sampling covariance and true-effect heterogeneity.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "meta.multivariate",
+    "topic": "Meta-analysis",
+    "exports": [
+      "rmaMv",
+      "vcalc",
+      "decompDesign"
+    ],
+    "related": [
+      "meta.multilevel",
+      "meta.random_effects",
+      "meta.robust"
+    ],
+    "dataContract": {
+      "observationalUnit": "One study contributing two or more correlated outcome effect estimates.",
+      "outcome": {
+        "role": "Vector of study-level effect estimates",
+        "measurement": "study_effect"
+      },
+      "predictors": [
+        {
+          "role": "Outcome identifier and study identifier",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "study_level_dependent",
+      "design": "A multivariate meta-analysis jointly models multiple outcomes or effect sizes and their known or estimated sampling-error covariance.",
+      "requirements": [
+        "Provide one effect estimate per study-outcome combination.",
+        "Supply a symmetric sampling covariance matrix V, or construct it from within-study correlations and design information using vcalc.",
+        "Distinguish sampling-error covariance from correlation among the true effects; the model may estimate both.",
+        "Choose a covariance structure for true effects, such as unstructured or compound symmetry, that is supported by the data.",
+        "Ignoring within-study correlation can produce incorrect standard errors and overstate the amount of independent information."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/rma-mv.json",
+        "section": "semantics",
+        "purpose": "Known sampling covariance matrix and multivariate random-effect structures."
+      },
+      {
+        "path": "docs/guide/05-meta-analysis.md",
+        "section": "6. A multivariate model",
+        "purpose": "Two correlated outcomes per trial and vcalc."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify vcalc's correlation assumptions and decompDesign role; distinguish known V from random-effect covariance.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "meta.network",
+    "topic": "Meta-analysis",
+    "exports": [
+      "netmeta",
+      "netcomb",
+      "discomb"
+    ],
+    "related": [
+      "meta.random_effects",
+      "meta.multilevel",
+      "meta.moderator"
+    ],
+    "dataContract": {
+      "observationalUnit": "One randomized study comparing two or more treatments, represented by direct treatment contrasts.",
+      "outcome": {
+        "role": "Study-level relative treatment effect and standard error",
+        "measurement": "study_effect"
+      },
+      "predictors": [
+        {
+          "role": "Treatment labels and study identifier",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "study_level_dependent",
+      "design": "Network meta-analysis combines direct and indirect comparisons across a connected network of treatments.",
+      "requirements": [
+        "The treatment network must be connected; disconnected subnetworks cannot be pooled into one relative-effect network.",
+        "Specify a consistent treatment reference and contrast orientation; the sign of an effect depends on treat1 versus treat2 order.",
+        "Multi-arm trials contribute correlated comparisons and must be represented consistently.",
+        "The transitivity assumption requires that effect modifiers are sufficiently comparable across treatment comparisons.",
+        "Consistency requires direct and indirect evidence to agree; network inconsistency is distinct from within-comparison heterogeneity."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/netmeta.json",
+        "section": "semantics",
+        "purpose": "Connected network, contrast orientation, multi-arm handling and heterogeneity/inconsistency split."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify netcomb/discomb targets, consistency models and assumptions for multi-arm trials.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "meta.sparse",
+    "topic": "Meta-analysis",
+    "exports": [
+      "rmaMh",
+      "rmaPeto",
+      "rmaGlmm",
+      "metapropGlmm"
+    ],
+    "related": [
+      "meta.random_effects",
+      "meta.effect-size"
+    ],
+    "dataContract": {
+      "observationalUnit": "One study contributing a sparse binary 2x2 table or a proportion count with its denominator.",
+      "outcome": {
+        "role": "Event and non-event counts in each study arm",
+        "measurement": "count"
+      },
+      "predictors": [
+        {
+          "role": "Treatment/control arm",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "study_level_dependent",
+      "design": "Specialized meta-analysis methods for sparse binary or rare-event data, including Mantel–Haenszel, Peto and binomial-normal generalized linear mixed models.",
+      "requirements": [
+        "Provide event and non-event counts for each arm, with treatment/control orientation defined.",
+        "Mantel–Haenszel and Peto procedures pool study tables directly and have different assumptions from inverse-variance random-effects models.",
+        "Peto's method is an approximation and can be biased when treatment effects are large or allocation is unbalanced.",
+        "Binomial-normal models analyze the counts directly with study-level random effects, avoiding some instability of study-level log odds ratios.",
+        "Zero-event studies and double-zero studies require a method that handles them explicitly; do not add arbitrary continuity corrections without justification."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/05-meta-analysis.md",
+        "section": "2. Sparse tables: Mantel-Haenszel and Peto",
+        "purpose": "Direct pooling of sparse study tables and Peto assumptions."
+      },
+      {
+        "path": "docs/guide/05-meta-analysis.md",
+        "section": "3. The binomial-normal model",
+        "purpose": "Random-effects logistic model of arm-level counts."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify zero-event handling and the exact equal/random-effects variants of each sparse method.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "meta.publication-bias",
+    "topic": "Meta-analysis",
+    "exports": [
+      "metabias",
+      "ranktest",
+      "regtest",
+      "trimfill"
+    ],
+    "related": [
+      "meta.random_effects",
+      "meta.heterogeneity",
+      "meta.influence"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent study contributing an effect estimate and standard error/variance.",
+      "outcome": {
+        "role": "Study effect estimate and precision measure",
+        "measurement": "study_effect"
+      },
+      "predictors": [
+        {
+          "role": "Study standard error, sample size or precision-related quantity",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "study_level_dependent",
+      "design": "Funnel-plot methods and asymmetry tests explore small-study effects that may be related to publication or reporting processes.",
+      "requirements": [
+        "A funnel plot displays study effects against a measure of precision; asymmetry can arise for reasons other than publication bias.",
+        "Rank and regression tests assess statistical asymmetry, not the publication process itself.",
+        "These tests have low power with few studies and can be confounded by heterogeneity or true effect modification.",
+        "Trim-and-fill imputes hypothetical studies under a symmetry assumption; it is a sensitivity analysis, not a correction that recovers the true effect.",
+        "Report the number of studies and interpret tests cautiously, especially for small meta-analyses."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/05-meta-analysis.md",
+        "section": "7. Publication bias",
+        "purpose": "Begg rank test, Egger regression and funnel plot interpretation."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/trimfill.json",
+        "section": "semantics",
+        "purpose": "Trim-and-fill L0 estimator and minimum study count."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Check metabias options and distinguish asymmetry tests from selection models; confirm trimfill assumptions.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "meta.influence",
+    "topic": "Meta-analysis",
+    "exports": [
+      "metainf",
+      "metacum",
+      "baujat"
+    ],
+    "related": [
+      "meta.random_effects",
+      "meta.heterogeneity",
+      "meta.publication-bias"
+    ],
+    "dataContract": {
+      "observationalUnit": "One study contributing an effect estimate and sampling variance to a fitted meta-analysis.",
+      "outcome": {
+        "role": "Study-level effect estimate and influence/heterogeneity contribution",
+        "measurement": "study_effect"
+      },
+      "predictors": [
+        {
+          "role": "Study identifier or ordering",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "study_level_dependent",
+      "design": "Sensitivity and influence diagnostics examine how the pooled result and heterogeneity change when studies are omitted or added cumulatively.",
+      "requirements": [
+        "Fit a meta-analysis first or provide study-level estimates and variances.",
+        "Leave-one-out analysis refits the model after omitting each study.",
+        "Cumulative meta-analysis adds studies in a specified order; the order must be meaningful and reported.",
+        "Baujat plots show each study's contribution to heterogeneity and influence on the pooled effect.",
+        "A study flagged as influential should be investigated; it should not be deleted automatically."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/05-meta-analysis.md",
+        "section": "2. Sparse tables: Mantel-Haenszel and Peto",
+        "purpose": "Baujat plot for heterogeneity drivers."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify how each diagnostic treats missing study effects and whether it refits fixed or random effects.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "meta.heterogeneity",
+    "topic": "Meta-analysis",
+    "exports": [
+      "rma",
+      "heterogeneityIntervals",
+      "genqInterval"
+    ],
+    "related": [
+      "meta.random_effects",
+      "meta.moderator",
+      "meta.multilevel"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent study with an effect estimate and within-study sampling variance.",
+      "outcome": {
+        "role": "Study effect estimate and sampling variance",
+        "measurement": "study_effect"
+      },
+      "predictors": [],
+      "dependence": "study_level_dependent",
+      "design": "Quantifies variation in true effects across studies and distinguishes uncertainty in the mean effect from the range of effects expected in new studies.",
+      "requirements": [
+        "Cochran's Q tests whether observed variation exceeds sampling error under an equal-effects model.",
+        "Tau-squared estimates the between-study variance on the effect scale.",
+        "I-squared describes the proportion of observed variation attributed to heterogeneity under its definition; it is not an absolute measure of importance.",
+        "A confidence interval for the mean effect and a prediction interval for a new study answer different questions.",
+        "The heterogeneity estimator and number of studies affect uncertainty; prediction intervals can be wide even when the mean effect is precise."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/05-meta-analysis.md",
+        "section": "1. Effect sizes and the random-effects model",
+        "purpose": "Tau2, I2, Q and prediction interval."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/rma.json",
+        "section": "semantics",
+        "purpose": "Tau2 estimator options and defaults."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify heterogeneityIntervals/genqInterval confidence/prediction targets and estimator assumptions.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "meta.robust",
+    "topic": "Meta-analysis",
+    "exports": [
+      "robustRma"
+    ],
+    "related": [
+      "meta.multilevel",
+      "meta.multivariate",
+      "meta.random_effects"
+    ],
+    "dataContract": {
+      "observationalUnit": "One effect estimate nested in an independent study or cluster, with a fitted rma/rmaMv model.",
+      "outcome": {
+        "role": "Model coefficient and cluster-robust variance",
+        "measurement": "study_effect"
+      },
+      "predictors": [
+        {
+          "role": "Independent cluster identifier for each fitted effect estimate",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "clustered",
+      "design": "Cluster-robust variance estimation adjusts inference for dependent effect sizes within studies or clusters after fitting a meta-analysis model.",
+      "requirements": [
+        "Fit an rma or rmaMv model first and provide one cluster label per effect estimate used in the fit.",
+        "The default CR1 sandwich estimator can be adjusted by n/(n-p), where n is the number of clusters and p the number of coefficients.",
+        "The optional CR2 estimator uses Satterthwaite degrees of freedom and HTZ tests.",
+        "The number of independent clusters, not the number of effect sizes, determines the effective information for robust inference.",
+        "Robust variance changes standard errors and tests; it does not change the fitted effect estimates."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/robust-rma.json",
+        "section": "semantics",
+        "purpose": "CR1/CR2, cluster length and degrees of freedom."
+      },
+      {
+        "path": "docs/guide/05-meta-analysis.md",
+        "section": "5. A three-level model",
+        "purpose": "Cluster-robust inference by district."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify cluster counts, CR2 options and the exact interpretation of HTZ tests.",
+      "languageReview": "English draft."
+    }
   }
 ]
