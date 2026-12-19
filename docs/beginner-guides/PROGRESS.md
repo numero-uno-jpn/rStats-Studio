@@ -58,3 +58,10 @@
 - Updated the export mapping and inventory. Both concepts remain draft pending full review of direction and score-matrix edge cases.
 
 - Post-change structural/cross-reference check: **145 concepts**, **145 English entries**, **923 export records**, **143 unique method concept IDs**; no duplicate IDs, missing English entries, broken related references, unknown exports, missing inventory rows or unmapped method exports.
+
+## 2026-12-20 — Step 8: add design-specific study-planning records
+
+- Reviewed Analysis guide chapter 15 and public contracts for mean/proportion precision, non-inferiority, survival, paired-binary, group-sequential, Simon two-stage and randomized selection calculations.
+- Retained `power.trial` as a concise overview and added focused records for mean precision, proportion precision, survival/event-rate planning, paired-binary planning and phase-II/group-sequential designs.
+- The new records distinguish the output units (participants, arm size, pairs, events, precision) and the assumptions that differ across designs.
+- Updated English explanations, structured metadata, export mappings and the inventory. All records remain draft pending method-by-method option review.
