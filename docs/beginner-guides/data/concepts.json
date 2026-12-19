@@ -1045,16 +1045,6 @@
         "path": "spec/rstats-cs/functions/hypothesis-tests/jonckheere-test.json",
         "section": "semantics",
         "purpose": "Ordered alternative and group order."
-      },
-      {
-        "path": "spec/rstats-cs/functions/hypothesis-tests/williams-test.json",
-        "section": "semantics",
-        "purpose": "Dose-control design and common-variance normal model."
-      },
-      {
-        "path": "spec/rstats-cs/functions/hypothesis-tests/shirley-williams-test.json",
-        "section": "semantics",
-        "purpose": "Nonparametric dose-trend procedure."
       }
     ],
     "review": {
@@ -1204,7 +1194,7 @@
       "design": "A formal test for one extreme observation under a normal-population model; rStats.js supports Grubbs type 10.",
       "requirements": [
         "The sample should come from an approximately normal population under the test's null model.",
-        "The test examines one value at an end of the sample, selected by its distance from the sample mean.",
+        "The function selects the value farthest from the sample mean (highest or lowest, with the highest chosen on a tie); the `opposite` option selects the value at the other end.",
         "The tested value and one- or two-sided alternative must be specified/interpreted carefully.",
         "Repeatedly applying a single-outlier test without adjusting the procedure changes the overall false-positive rate."
       ]
@@ -1218,7 +1208,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Check exact null distribution, minimum sample size and one-/two-sided option semantics against API tests.",
+      "statisticalReview": "The public contract confirms type 10 selects the value farthest from the mean (highest on a tie), while opposite selects the other end; the sample must retain at least two finite observations. Review the alternative-specific null interpretation before approval.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
