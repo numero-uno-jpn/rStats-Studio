@@ -175,3 +175,14 @@
 - Ran the in-session cross-file check: 116 unique concept/English pairs; all concept exports map to the audit; related IDs resolve; no errors.
 - Remaining unwritten mapped concepts: 13 (control charts, power, smoothing, z tests and time series).
 - Next: complete statistical process-control charts, then sample-size/power, smoothing and time-series methods.
+
+## 2026-12-20 — Step 20: statistical process control and quality tools
+
+- Reviewed guide 6 and public contracts for Shewhart qcc charts, CUSUM, EWMA, operating-characteristic curves, median charts, Pareto charts, process capability, count overdispersion and Hotelling T-squared charts.
+- Authored metadata and English explanations for six concepts; the dataset now contains 122 unique concept/English pairs.
+- Split Shewhart, CUSUM/EWMA, multivariate T-squared, count overdispersion, Pareto analysis and process capability into separate concepts. This avoids treating a Pareto chart or capability index as a control chart.
+- Recorded implementation limits: chart families and subgroup-size rules; JIS median chart size 2–10 and not an R function; EWMA lambda default 0.2; OC curves only for equal subgroup sizes and supported types; T2 phase I F/Beta limits; Cp/Cpk/Cpm use specification limits, not control limits.
+- Reclassified qcc grouping/plot-data functions as support.
+- Ran the in-session cross-file check: 122 unique concept/English pairs; all exports, related IDs and source references resolve; no errors.
+- Remaining unwritten mapped concepts: 11 (power, smoothing, z tests and time series).
+- Next: sample-size/power and z-test methods, then smoothing and time-series coverage.
