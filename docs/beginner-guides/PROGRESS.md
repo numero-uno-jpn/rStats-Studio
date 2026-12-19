@@ -31,3 +31,10 @@
 - Updated the English source, structured data, export-to-concept mapping and coverage inventory together. All entries remain draft pending further review.
 
 - Post-change structural/cross-reference check: **136 concepts**, **136 English entries**, **923 export records**, **134 unique method concept IDs**; zero duplicate IDs, missing English entries, broken related references, unknown export names or unmapped method exports. All 136 concepts remain draft.
+
+## 2026-12-20 — Step 5: separate time-series diagnostics by null and data structure
+
+- Reviewed Analysis guide chapter 10 and the public contracts for ACF/Box tests, ADF, KPSS, Phillips–Ouliaris, periodograms, runs, Teraesvirta, White and Jarque–Bera.
+- Narrowed `timeseries.autocorrelation` to ACF/PACF/CCF and Box-Pierce/Ljung–Box tests.
+- Added separate concepts for unit-root/stationarity tests, cointegration, spectral analysis, nonlinear-dependence tests and the two-valued runs test. Moved `jarqueBeraTest` into the general normality concept because it is a distributional test rather than an autocorrelation test.
+- Updated English explanations, data contracts, export mappings and the inventory. Distinct null hypotheses and data layouts are now explicit; all new records remain draft.
