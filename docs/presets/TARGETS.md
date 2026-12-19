@@ -677,24 +677,24 @@
 | `distributions/pbirthday.js` | sig-01 | 済 |
 | `distributions/pbvnorm.js` | sig-01 | 済 |
 | `distributions/pcauchy.js` | sig-01 | 済 |
-| `distributions/pchisq.js` | sig-01 |  |
-| `distributions/pexp.js` | sig-01 |  |
-| `distributions/pf.js` | sig-01 |  |
-| `distributions/pgamma.js` | sig-01 |  |
-| `distributions/pgeom.js` | sig-01 |  |
-| `distributions/phyper.js` | sig-01 |  |
-| `distributions/pinvgamma.js` | sig-01 |  |
-| `distributions/pkumar.js` | sig-01 |  |
-| `distributions/plaplace.js` | sig-01 |  |
-| `distributions/plnorm.js` | sig-01 |  |
-| `distributions/plogis.js` | sig-01 |  |
-| `distributions/pmvnorm.js` | sig-01 |  |
-| `distributions/pmvt.js` | sig-01 |  |
-| `distributions/pnbinom.js` | sig-01 |  |
-| `distributions/pnorm.js` | sig-01 |  |
-| `distributions/ppareto.js` | sig-01 |  |
-| `distributions/ppois.js` | sig-01 |  |
-| `distributions/psignrank.js` | sig-01 |  |
+| `distributions/pchisq.js` | sig-01 | 済 |
+| `distributions/pexp.js` | sig-01 | 済 |
+| `distributions/pf.js` | sig-01 | 済 |
+| `distributions/pgamma.js` | sig-01 | 済 |
+| `distributions/pgeom.js` | sig-01 | 済 |
+| `distributions/phyper.js` | sig-01 | 済 |
+| `distributions/pinvgamma.js` | sig-01 | 済 |
+| `distributions/pkumar.js` | sig-01 | 済 |
+| `distributions/plaplace.js` | sig-01 | 済 |
+| `distributions/plnorm.js` | sig-01 | 済 |
+| `distributions/plogis.js` | sig-01 | 済 |
+| `distributions/pmvnorm.js` | sig-01 | 済 |
+| `distributions/pmvt.js` | sig-01 | 済 |
+| `distributions/pnbinom.js` | sig-01 | 済 |
+| `distributions/pnorm.js` | sig-01 | 済 |
+| `distributions/ppareto.js` | sig-01 | 済 |
+| `distributions/ppois.js` | sig-01 | 済 |
+| `distributions/psignrank.js` | sig-01 | 済 |
 | `distributions/psmirnov.js` | sig-01 |  |
 | `distributions/pt.js` | sig-01 |  |
 | `distributions/ptriang.js` | sig-01 |  |

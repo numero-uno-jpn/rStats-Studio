@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 642 | 25 | 93 | pcauchy | distributions/pchisq |
+| 660 | 25 | 75 | psignrank | distributions/pt |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -2081,3 +2081,13 @@
 - 新しいデータ: なし (分布関数は値とパラメータの入力だけで例を構成)
 - 迷ったこと: dsignrank は n=6 の順位和統計量の支持範囲0..21、dwilcox は m=4・n=5 の支持範囲0..20を明示。getRandomSeed は引数なしのため空の例、nextRNGStream/nextRNGSubStream は L'Ecuyer-CMRG の7整数状態を固定入力。pbirthday は古典的な23人・365日・2人一致を指定し、pbvnorm は相関0.5の対称な長方形を指定。
 - 次: distributions/pchisq
+
+
+## 回 197 — distributions (pchisq..psignrank)
+
+- コミット: feat: presets distributions pchisq..psignrank
+- 済 (形 18): pchisq sig-01、pexp sig-01、pf sig-01、pgamma sig-01、pgeom sig-01、phyper sig-01、pinvgamma sig-01、pkumar sig-01、plaplace sig-01、plnorm sig-01、plogis sig-01、pmvnorm sig-01、pmvt sig-01、pnbinom sig-01、pnorm sig-01、ppareto sig-01、ppois sig-01、psignrank sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (分布関数は値とパラメータの入力だけで例を構成)
+- 迷ったこと: pgeom・phyper・psignrank は離散分布の支持範囲に沿う整数 q を指定。pmvnorm と pmvt は同じ2次元の上下限と相関0.5の正定値相関行列を使い、pmvt は自由度5を指定。Pareto・逆ガンマ・対数正規など正の台を持つ分布は正の q のみを選んだ。
+- 次: distributions/pt
