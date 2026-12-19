@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 489 | 23 | 248 | arima0 | timeseries/arimaorder |
+| 490 | 23 | 247 | arimaorder | timeseries/autoArima |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1417,3 +1417,13 @@
 - 新しいデータ: なし
 - 迷ったこと: arima と同じ組み込み月次系列を使い、ARIMA(1,1,1)、frequency=12、差分後の平均なしを指定。delta=0.01 は高速再帰の既定の収束閾値。
 - 次: timeseries/arimaorder
+
+
+## 回 134 — timeseries (arimaorder..arimaorder)
+
+- コミット: feat: presets timeseries arimaorder
+- 済 (形 1): arimaorder sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: arimaorder は arima・arima0・autoArima のいずれかの結果を受ける。既存の arima 例と同じ組み込み月次系列から ARIMA(1,1,1) の次数を抽出する例にした。
+- 次: timeseries/autoArima
