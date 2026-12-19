@@ -12,7 +12,7 @@ export default {
     {
       id: 'sig-01',
       models: { m: ['metagen', 'metabin', 'metacont', 'metainc', 'metaprop', 'metamean', 'metarate', 'metacor'] },
-      example: { data: { sample: 'meta-analysis' }, models: { m: 'metagen' } },
+      example: { data: { builtin: 'meta-regression' }, models: { m: 'metagen' } },
     }
   ],
 };

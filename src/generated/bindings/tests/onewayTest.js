@@ -20,6 +20,6 @@ export default {
           group: { role: 'group', label: { en: 'Group', ja: '群の列' } },
         },
       },
-    },
+     example: { data: { sample: 'palmer-penguins' }, slots: { response: 'body_mass_g', group: 'species' }, levels: { species: ['Adelie', 'Chinstrap', 'Gentoo'] } },},
   ],
 };

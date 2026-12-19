@@ -1,9 +1,7 @@
 // rStats.js table (rstats-ui metadata: descriptive-1.json).
 export default {
-  fn: 'table',
-  area: 'descriptive',
-  category: 'describe',
-  title: { en: "Frequency table", ja: "度数表" },
-  terms: { en: ["frequency table", "counts", "distinct values", "categorical frequency", "distribution"], ja: ["度数表", "度数", "異なる値", "カテゴリ頻度", "分布"] },
-  overloads: [{ id: 'sig-01', columns: { x: 'values' } }],
+  fn: 'table', area: 'descriptive', category: 'describe',
+  title: { en: "Frequency table of distinct values", ja: "異なる値の度数表" },
+  terms: { en: ["frequency table", "counts", "categorical values", "distinct values", "missing values"], ja: ["度数表", "度数", "カテゴリ値", "異なる値", "欠測値"] },
+  overloads: [{ id: 'sig-01', columns: { x: 'values' }, example: { values: { x: [1, 2, 2, 3, 3, 3, 4, 4, 4, 4] } }],
 };

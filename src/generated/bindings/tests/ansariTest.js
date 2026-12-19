@@ -26,6 +26,7 @@ export default {
       id: 'sig-01',
       label: { en: 'Two samples', ja: '2 標本' },
       columns: { x: 'values', y: 'values' },
+      example: { values: { x: [-1.0, -0.6, -0.2, 0.2, 0.6, 1.0], y: [-4.0, -2.4, -0.8, 0.8, 2.4, 4.0] } },
     }
   ],
 };

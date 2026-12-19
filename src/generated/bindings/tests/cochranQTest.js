@@ -12,7 +12,7 @@ export default {
     {
       id: 'sig-01',
       columns: { y: 'matrix' },
-      example: { data: { dataset: 'matched-binary-tests' }, columns: { y: 'matrix' } },
+      example: { data: { dataset: 'matched-binary-tests' }, columns: { y: ['response_a', 'response_b', 'response_c'] } },
     },
   ],
 };

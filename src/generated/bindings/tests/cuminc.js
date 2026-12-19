@@ -18,6 +18,7 @@ export default {
         'options.group': 'values',
         'options.strata': 'values',
       },
+      example: { data: { dataset: 'competing-risks-cohort' }, columns: { time: 'follow_up_time', status: 'status', 'options.group': 'treatment_group' }, levels: { status: [0, 1, 2], treatment_group: ['control', 'treatment'] } },
     },
   ],
 };

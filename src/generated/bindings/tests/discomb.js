@@ -18,6 +18,7 @@ export default {
         treat2: 'values',
         studlab: 'values',
       },
+      example: { data: { builtin: 'network-meta' }, columns: { TE: 'Effect', seTE: 'SE', treat1: 'Treatment 1', treat2: 'Treatment 2', studlab: 'Study' }, values: { 'options.inactive': 'A' } },
     },
   ],
 };

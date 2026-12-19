@@ -1,9 +1,7 @@
 // rStats.js weightedMean (rstats-ui metadata: descriptive-1.json).
 export default {
-  fn: 'weightedMean',
-  area: 'descriptive',
-  category: 'describe',
+  fn: 'weightedMean', area: 'descriptive', category: 'describe',
   title: { en: "Weighted mean", ja: "加重平均" },
   terms: { en: ["weighted mean", "weights", "average", "weighted observations", "central tendency"], ja: ["加重平均", "重み", "平均", "重み付き観測", "代表値"] },
-  overloads: [{ id: 'sig-01', columns: { x: 'values', w: 'values' } }],
+  overloads: [{ id: 'sig-01', columns: { x: 'values', w: 'values' }, example: { values: { x: [10, 12, 15, 18], w: [1, 2, 1, 3] } }],
 };

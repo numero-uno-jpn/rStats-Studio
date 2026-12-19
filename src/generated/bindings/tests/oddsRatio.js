@@ -5,5 +5,5 @@ export default {
   category: 'relationships',
   title: { en: "Odds ratio", ja: "オッズ比" },
   terms: { en: ["odds ratio", "2 by 2 table", "confidence interval", "independence", "contingency table"], ja: ["オッズ比", "2×2分割表", "信頼区間", "独立性", "分割表"] },
-  overloads: [{ id: 'sig-01', columns: { table: 'matrix' } }],
+  overloads: [{ id: 'sig-01', columns: { table: 'matrix' }  , example: { data: { dataset: 'independent-proportion-table' }, columns: { table: ['events', 'non_events'] } }}],
 };

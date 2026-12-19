@@ -8,6 +8,6 @@ export default {
   fits: true,
   overloads: [
     { id: 'sig-01', label: { en: 'Response and predictor values', ja: '応答と予測値' }, columns: { response: 'values', predictor: 'values' }, example: { data: { sample: 'breast-cancer-wisconsin-diagnostic' }, columns: { response: 'Diagnosis', predictor: 'radius1' }, levels: { Diagnosis: ['B', 'M'] } } },
-    { id: 'sig-02', label: { en: 'Formula', ja: '式' }, formula: { path: 'formula', template: '{response} ~ {predictor}', slots: { response: { role: 'response', label: { en: 'Outcome', ja: '結果の列' } }, predictor: { role: 'predictor', label: { en: 'Predictor', ja: '予測スコアの列' } } }, example: { data: { sample: 'breast-cancer-wisconsin-diagnostic' }, slots: { response: 'Diagnosis', predictor: 'radius1' }, levels: { Diagnosis: ['B', 'M'] } } } },
+    { id: 'sig-02', label: { en: 'Formula', ja: '式' }, formula: { path: 'formula', template: '{response} ~ {predictor}', slots: { response: { role: 'response', label: { en: 'Outcome', ja: '結果の列' } }, predictor: { role: 'predictor', label: { en: 'Predictor', ja: '予測スコアの列' } } } }, example: { data: { sample: 'breast-cancer-wisconsin-diagnostic' }, slots: { response: 'Diagnosis', predictor: 'texture1' }, levels: { Diagnosis: ['B', 'M'] } } },
   ],
 };
