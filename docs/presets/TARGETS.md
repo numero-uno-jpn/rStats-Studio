@@ -439,7 +439,7 @@
 | `regression/thetaMd.js` | sig-01, sig-02 | 済 |
 | `regression/thetaMl.js` | sig-01, sig-02 | 済 |
 | `regression/thetaMm.js` | sig-01, sig-02 | 済 |
-| `regression/tobit.js` | sig-01 |  |
+| `regression/tobit.js` | sig-01 | 済 |
 | `regression/tobitSummary.js` | sig-01 |  |
 | `regression/worstErrors.js` | sig-01 |  |
 
