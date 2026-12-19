@@ -22,7 +22,8 @@
       "decision": "method",
       "conceptIds": [
         "test.t_test.independent",
-        "test.t_test.paired"
+        "test.t_test.paired",
+        "test.t.one_sample"
       ],
       "rationale": "Mapped to an authored English pilot concept; confirm overload coverage during API review."
     },
@@ -910,7 +911,8 @@
       "catalogStatus": "draft",
       "decision": "method",
       "conceptIds": [
-        "test.contingency.independence"
+        "test.contingency.independence",
+        "test.goodness-of-fit"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3419,7 +3421,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.contingency.independence"
+        "test.contingency.independence",
+        "test.goodness-of-fit"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4843,7 +4846,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.proportion.two"
+        "test.proportion.two",
+        "test.proportion.one"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
