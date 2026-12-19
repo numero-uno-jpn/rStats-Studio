@@ -1896,11 +1896,6 @@
         "path": "spec/rstats-cs/functions/hypothesis-tests/games-howell-test.json",
         "section": "semantics",
         "purpose": "Unequal-variance all-pairs comparisons."
-      },
-      {
-        "path": "spec/rstats-cs/functions/hypothesis-tests/dunn-test.json",
-        "section": "semantics",
-        "purpose": "Rank-based pairwise comparisons and p-value adjustment."
       }
     ],
     "review": {
@@ -5259,13 +5254,23 @@
     "sourceRefs": [
       {
         "path": "docs/guide/05-meta-analysis.md",
-        "section": "2. Sparse tables: Mantel-Haenszel and Peto",
-        "purpose": "Direct pooling of sparse study tables and Peto assumptions."
+        "section": "Rare binary outcomes",
+        "purpose": "Sparse binary effect measures and method choice."
       },
       {
-        "path": "docs/guide/05-meta-analysis.md",
-        "section": "3. The binomial-normal model",
-        "purpose": "Random-effects logistic model of arm-level counts."
+        "path": "spec/rstats-cs/functions/hypothesis-tests/rma-mh.json",
+        "section": "semantics",
+        "purpose": "Mantel–Haenszel binary and incidence-rate effect measures."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/rma-peto.json",
+        "section": "semantics",
+        "purpose": "Peto one-step odds-ratio method and conditions."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/rma-glmm.json",
+        "section": "semantics",
+        "purpose": "Binomial-normal mixed models and supported arm-level structures."
       }
     ],
     "review": {
@@ -7361,16 +7366,6 @@
         "path": "spec/rstats-cs/functions/timeseries/auto-arima.json",
         "section": "semantics",
         "purpose": "Automatic ARIMA order selection and model search."
-      },
-      {
-        "path": "spec/rstats-cs/functions/timeseries/accuracy.json",
-        "section": "semantics",
-        "purpose": "Training/test accuracy measures and seasonal MASE scaling."
-      },
-      {
-        "path": "spec/rstats-cs/functions/timeseries/ts-cv.json",
-        "section": "semantics",
-        "purpose": "Rolling-origin time-series cross-validation."
       }
     ],
     "review": {
@@ -7540,11 +7535,6 @@
         "path": "spec/rstats-cs/functions/timeseries/stl.json",
         "section": "semantics",
         "purpose": "STL decomposition and robustness settings."
-      },
-      {
-        "path": "spec/rstats-cs/functions/timeseries/struct-ts.json",
-        "section": "semantics",
-        "purpose": "Local level, trend and seasonal structural models."
       }
     ],
     "review": {
@@ -8647,11 +8637,6 @@
         "path": "spec/rstats-cs/functions/hypothesis-tests/metacont.json",
         "section": "semantics",
         "purpose": "Input data structure and effect-measure calculation for metacont."
-      },
-      {
-        "path": "spec/rstats-cs/functions/hypothesis-tests/metamean.json",
-        "section": "semantics",
-        "purpose": "Input data structure and effect-measure calculation for metamean."
       }
     ],
     "review": {
@@ -8738,11 +8723,6 @@
         "path": "spec/rstats-cs/functions/hypothesis-tests/metainc.json",
         "section": "semantics",
         "purpose": "Input data structure and effect-measure calculation for metainc."
-      },
-      {
-        "path": "spec/rstats-cs/functions/hypothesis-tests/metarate.json",
-        "section": "semantics",
-        "purpose": "Input data structure and effect-measure calculation for metarate."
       }
     ],
     "review": {
