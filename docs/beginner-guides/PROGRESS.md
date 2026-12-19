@@ -74,3 +74,5 @@
 - Narrowed `timeseries.forecast` to model fitting and forecasting; added separate concepts for intermittent-demand forecasting and forecast evaluation.
 - The new evaluation data contract distinguishes held-out accuracy, rolling-origin cross-validation and paired forecast-error comparison, including dependence across horizons.
 - Updated English explanations, export mappings and inventory. All records remain draft pending review of each model class and interval method.
+
+- Post-change structural/cross-reference check: **152 concepts**, **152 English entries**, **923 export records**, **150 unique method concept IDs**; no duplicate IDs, missing translations, broken related references, unknown exports, missing inventory rows or unmapped method exports. All remain draft.
