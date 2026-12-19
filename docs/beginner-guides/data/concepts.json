@@ -664,7 +664,8 @@
         "The two variables must be aligned for the same observational units.",
         "Pearson correlation describes linear association; Spearman describes rank-based monotonic association; Kendall tau-b measures rank concordance with tie adjustment.",
         "Pairs should be independent across observational units for the usual inferential test.",
-        "Inspect scatterplots and possible influential observations; a single coefficient can hide nonlinear or subgroup patterns."
+        "Inspect scatterplots and possible influential observations; a single coefficient can hide nonlinear or subgroup patterns.",
+        "corTest tests the null population correlation of zero; the p-value and confidence interval depend on Pearson, Spearman or Kendall method and exactness settings."
       ]
     },
     "sourceRefs": [
@@ -677,6 +678,11 @@
         "path": "docs/r-functions.md",
         "section": "Descriptive statistics and hypothesis tests",
         "purpose": "cor and corTest descriptions."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/cor-test.json",
+        "section": "semantics",
+        "purpose": "Null correlation, method-specific p-values, confidence intervals and exactness behavior."
       }
     ],
     "review": {
@@ -718,7 +724,8 @@
         "All variables must refer to the same observational units and be aligned by row.",
         "The result is conditional on the included covariates and the linear adjustment used.",
         "The usual inferential interpretation requires an appropriate independent-observation model.",
-        "Adjustment for measured variables does not by itself remove unmeasured confounding or establish causality."
+        "Adjustment for measured variables does not by itself remove unmeasured confounding or establish causality.",
+        "partialR takes a complete finite matrix with variables in columns and returns the partial correlation between the selected columns given all other columns; missing and infinite values are rejected."
       ]
     },
     "sourceRefs": [
@@ -730,7 +737,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify partialR input shape and whether it returns a coefficient only or additional inferential quantities.",
+      "statisticalReview": "The public contract confirms partialR returns only the off-diagonal partial-correlation coefficient for columns i and j given all other columns, and requires a complete finite matrix.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -771,7 +778,8 @@
         "Preserve the order of ordinal categories; nominal labels alone do not define the order.",
         "Polychoric correlation assumes latent continuous variables divided by thresholds into observed categories.",
         "Polyserial correlation uses a latent continuous variable for the ordinal measure and a quantitative observed partner.",
-        "Gamma ignores tied pairs, so it can differ materially from tie-adjusted rank measures."
+        "Gamma ignores tied pairs, so it can differ materially from tie-adjusted rank measures.",
+        "Goodman–Kruskal gamma is (concordant − discordant pairs)/(concordant + discordant pairs); it provides an asymptotic standard error and Wald interval but no test of gamma = 0."
       ]
     },
     "sourceRefs": [
@@ -779,6 +787,11 @@
         "path": "docs/r-functions.md",
         "section": "Hypothesis tests and models",
         "purpose": "polychor, polyserial and Goodman-Kruskal gamma descriptions."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/goodman-kruskal-gamma.json",
+        "section": "semantics",
+        "purpose": "Concordant/discordant pair estimand, standard error and Wald interval; no null test."
       }
     ],
     "review": {
@@ -2298,7 +2311,8 @@
       "observationalUnit": "One independent binary trial or one categorical observation contributing to a probability table.",
       "outcome": {
         "role": "Population proportions or category probabilities",
-        "measurement": "binary"
+        "measurement": "categorical_nominal",
+        "notes": "Cohen's h applies to binary proportions; w1 and w2 apply to categorical probability vectors or tables."
       },
       "predictors": [
         {
@@ -2312,7 +2326,8 @@
         "Cohen's h is the difference between the arcsine-square-root transformed proportions.",
         "Cohen's w for goodness-of-fit compares observed and null category probabilities; w for association compares a joint probability table with independence.",
         "Use the effect-size definition corresponding to the planned test and design.",
-        "Conventional small/medium/large reference values are heuristics, not universal thresholds."
+        "Conventional small/medium/large reference values are heuristics, not universal thresholds.",
+        "The current functions validate each supplied probability entry against [0, 1] but do not check that p0, p1 or the table cells sum to one; callers must supply valid normalized probabilities."
       ]
     },
     "sourceRefs": [
@@ -2357,9 +2372,9 @@
     "dataContract": {
       "observationalUnit": "One unit classified by exposure/group and binary outcome, or one count with a defined exposure time.",
       "outcome": {
-        "role": "Binary event status or event count",
-        "measurement": "count",
-        "notes": "For binary outcomes, retain the 2x2 cell counts and define the event and reference group; for rates, retain person-time/exposure."
+        "role": "Binary event status or success/failure outcome, optionally represented by aggregated 2×2 counts",
+        "measurement": "binary",
+        "notes": "The binomial interval functions use successes and trial totals; oddsRatio uses a 2×2 exposure-by-outcome table."
       },
       "predictors": [
         {
@@ -2368,13 +2383,14 @@
         }
       ],
       "dependence": "independent",
-      "design": "Estimates absolute and relative measures of event occurrence, including risk difference, risk ratio, odds ratio and rate ratio, with uncertainty intervals.",
+      "design": "Estimates absolute and relative measures of binary event occurrence, including risk difference, risk ratio and odds ratio, with uncertainty intervals.",
       "requirements": [
-        "Define the event, non-event and reference group; report the orientation of the 2x2 table.",
+        "Define the event, non-event, exposure and reference group; for oddsRatio, rows are exposure (row 1 the reference) and columns are outcome (column 1 without the event).",
+        "binomDiffCI estimates p1 − p2 and binomRatioCI estimates p1 / p2; the order of the two groups determines the sign or direction.",
+        "The default interval methods differ: Wilson for binomCI, Agresti–Caffo for binomDiffCI, Katz log for binomRatioCI, and mid-p for oddsRatio.",
+        "Zero-cell handling depends on the selected method: for example, Katz's default risk-ratio interval uses a 0.5 adjustment in specified zero-count cases, while the odds-ratio Wald method does not apply a zero-cell correction.",
         "Risk difference is an absolute difference in probabilities; risk ratio compares probabilities; odds ratio compares odds and is not generally the same as a risk ratio.",
-        "Predictive values and absolute risks depend on the underlying population prevalence and sampling design.",
-        "For event rates, include exposure or person-time denominators; raw counts alone are not comparable when exposure differs.",
-        "Choose an interval method appropriate to the measure and data sparsity; zero cells can produce infinite estimates or undefined limits."
+        "Predictive values and absolute risks depend on the underlying population prevalence and sampling design."
       ]
     },
     "sourceRefs": [
@@ -2401,7 +2417,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify table orientation, interval defaults and zero-cell conventions for all measures.",
+      "statisticalReview": "The public contracts confirm table orientation and different defaults: mid-p odds ratio, Wilson single-proportion interval, Agresti–Caffo risk-difference interval and Katz log risk-ratio interval. Keep rate ratios in the separate Poisson-rate concept.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
