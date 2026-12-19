@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 554 | 23 | 183 | tslm | timeseries/tsoutliers |
+| 556 | 23 | 181 | tsSmooth | timeseries/whiteTest |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1829,3 +1829,13 @@
 - 新しいデータ: なし (回160の monthly-seasonal-gaps、回139の残差、組み込み arima/tslm を再利用)
 - 迷ったこと: thetaf は月次季節系列、tsclean は欠測3点の季節系列を補間。tsdiag は arima fit、tsFilter は残差に対する3点対称カーネル [0.25,0.5,0.25]、tslm は trend+seasonal dummies を明示。
 - 次: timeseries/tsoutliers
+
+
+## 回 175 — timeseries (tsoutliers..tsSmooth)
+
+- コミット: feat: presets timeseries tsoutliers..tsSmooth
+- 済 (形 2): tsoutliers sig-01、tsSmooth sig-01
+- なし (形 0): なし
+- 新しいデータ: `monthly-seasonal-outliers` (36か月、月18に単独の高い外れ値)
+- 迷ったこと: tsoutliers には欠測だけの回160データではなく、外れ値が明確な新系列を用意。基準季節値18–26に対して月18のみ55。tsSmooth は回173の structTS fit を同じ組み込み系列で再利用。
+- 次: timeseries/whiteTest

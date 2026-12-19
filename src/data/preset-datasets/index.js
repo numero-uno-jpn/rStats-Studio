@@ -9,6 +9,7 @@ import forecastErrorPairs from './forecast-error-pairs.js';
 import logTransformedLevelSeries from './log-transformed-level-series.js';
 import monthlySeasonalGaps from './monthly-seasonal-gaps.js';
 import monthlyResidualSigns from './monthly-residual-signs.js';
+import monthlySeasonalOutliers from './monthly-seasonal-outliers.js';
 import pairedTestAgreement from './paired-test-agreement.js';
 import pairedMeasurements from './paired-measurements.js';
 import independentProportionTable from './independent-proportion-table.js';
@@ -34,7 +35,7 @@ import negativeBinomialTheta from './negative-binomial-theta.js';
 import tobitLeftCensored from './tobit-left-censored.js';
 import ordinalLongitudinal from './ordinal-longitudinal.js';
 
-export const presetDatasets = Object.fromEntries([ar1AcfSequence, monthlyWhiteNoiseResiduals, simpleFirstDifferences, forecastErrorPairs, logTransformedLevelSeries, monthlySeasonalGaps, monthlyResidualSigns, pairedTestAgreement, pairedMeasurements, independentProportionTable, matchedBinaryTests, metaAnalysisVarianceData, competingRisksCohort, coxmeClinicSurvival, fourObjectDistanceMatrix, sixObjectClusterDistanceMatrix, raterAgreement, metaContinuousStudies, treatmentRankings, doseResponse, longObservations, betaProportions, pairedComparisons, pairedComparisonCounts, glmnetCrossValidation, selfStartLogistic, standardizedResidualGrid, seContrastDemo, negativeBinomialTheta, tobitLeftCensored, ordinalLongitudinal].map((item) => [item.id, item]));
+export const presetDatasets = Object.fromEntries([ar1AcfSequence, monthlyWhiteNoiseResiduals, simpleFirstDifferences, forecastErrorPairs, logTransformedLevelSeries, monthlySeasonalGaps, monthlyResidualSigns, monthlySeasonalOutliers, pairedTestAgreement, pairedMeasurements, independentProportionTable, matchedBinaryTests, metaAnalysisVarianceData, competingRisksCohort, coxmeClinicSurvival, fourObjectDistanceMatrix, sixObjectClusterDistanceMatrix, raterAgreement, metaContinuousStudies, treatmentRankings, doseResponse, longObservations, betaProportions, pairedComparisons, pairedComparisonCounts, glmnetCrossValidation, selfStartLogistic, standardizedResidualGrid, seContrastDemo, negativeBinomialTheta, tobitLeftCensored, ordinalLongitudinal].map((item) => [item.id, item]));
 
 /** A preset dataset as Studio data (new IDs; a numeric column without a role gets the default role). */
 export function presetDatasetToData(definition, locale = 'en') {
