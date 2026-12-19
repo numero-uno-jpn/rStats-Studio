@@ -127,3 +127,8 @@ The detailed guide text was reviewed chapter by chapter. It confirms several dis
 ## Scope refinement
 
 The concept IDs above are semantic grouping keys, not promises that every row will remain a single final explanation. Split a row whenever the target estimand, null hypothesis, data layout, or interpretation changes materially. Conversely, keep implementation aliases and post-fit convenience functions attached to the method they support.
+
+
+## API catalogue reconciliation
+
+The rStats-CS catalogue contains 923 public-function contract entries. See `API_COVERAGE.md` for area counts and triage, and `EXPORT_AUDIT.json` for the complete entry-by-entry checklist. The 923 entries are not 923 distinct methods. Final coverage requires a reviewed disposition for every export and a many-to-many mapping from method exports to semantic concept IDs. No entry is yet considered reconciled merely because its area appears in this inventory.
