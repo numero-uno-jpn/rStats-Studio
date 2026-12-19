@@ -1107,8 +1107,7 @@
             "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
             "op": "in",
             "value": [
-              "quade",
-              "either"
+              "quade"
             ]
           }
         ]
