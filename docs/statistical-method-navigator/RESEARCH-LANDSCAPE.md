@@ -643,3 +643,20 @@ Remaining evidence/engineering gates:
 - Audit exact APIs and test evidence for causal weighting, longitudinal/mixed models, missing-data handling, multiplicity procedures, and model validation.
 - Ensure every knowledge entry identifies the estimand, unit/design constraints, assumptions, effect/uncertainty outputs, and exclusions.
 - Test rule behavior with prespecified synthetic scenarios, including repeated IDs that are not true repeated measures, post-treatment covariates, positivity problems, MNAR uncertainty, and multiple endpoint families.
+
+
+## 30. Additional source register: causal inference and multiplicity
+
+### Causal inference
+- Hernán, M. A., & Robins, J. M. (2025). *Causal Inference: What If*. Harvard T.H. Chan School of Public Health materials: https://www.hsph.harvard.edu/miguel-hernan/wp-content/uploads/sites/1268/2024/01/hernanrobins_WhatIf_2jan24.pdf
+- Oxford APTS, *Causal Inference*, including target-trial emulation: https://www.stats.ox.ac.uk/~evans/APTS/intro.html
+- Hernán, M. A., & Robins, J. M. (2016). Using Big Data to Emulate a Target Trial When a Randomized Trial Is Not Available. *American Journal of Epidemiology*, 183(8), 758–764. https://doi.org/10.1093/aje/kwv254
+
+The target-trial framework is the key source for the requirement to specify eligibility, treatment strategies, time zero, follow-up, outcome, causal contrast, and analysis plan before choosing a causal estimator. The observational identification assumptions (consistency, exchangeability, positivity) remain substantive assumptions; model fit or covariate balance alone cannot prove them.
+
+### Multiplicity
+- U.S. FDA (2022). *Multiple Endpoints in Clinical Trials: Guidance for Industry*: https://www.fda.gov/regulatory-information/search-fda-guidance-documents/multiple-endpoints-clinical-trials
+- ICH E9(R1), *Addendum on Estimands and Sensitivity Analysis in Clinical Trials*: https://ich.org/guidelines/e9-r1/
+- PMDA, ICH E9(R1) guideline (Japanese regulatory-hosted PDF): https://www.pmda.go.jp/files/000269157.pdf
+
+The FDA guidance explicitly requires prospective definition of endpoint families and analysis procedures when confirmatory conclusions depend on multiple endpoints. ICH E9(R1) emphasizes alignment between estimand, estimator, sensitivity analysis, and interpretation. These are clinical-trial guidance documents; their exact regulatory requirements should not be generalized mechanically to every exploratory or descriptive analysis, but the underlying need to define the decision family in advance is relevant to the navigator's audit trail.
