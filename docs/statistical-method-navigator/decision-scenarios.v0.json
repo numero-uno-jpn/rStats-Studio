@@ -296,6 +296,119 @@
       ],
       "requiredFollowup": "If pairwise contrasts are needed, define the comparison family and use a separately verified variance-appropriate multiplicity procedure.",
       "rationale": "The target is an omnibus comparison of three independent-group means. Welch's one-way test is the default candidate; the omnibus test does not identify which groups differ."
+    },
+    {
+      "id": "ordinal-independent-groups-relative-effect-unequal-shapes",
+      "purpose": "relative-effect",
+      "outcome": {
+        "measurement": "ordinal",
+        "observedLevels": [
+          "low",
+          "medium",
+          "high",
+          "very-high"
+        ]
+      },
+      "grouping": {
+        "measurement": "binary-nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true
+      },
+      "estimand": {
+        "kind": "relative-effect",
+        "description": "Probability that a randomly selected observation from B is higher than one from A, with half weight for ties."
+      },
+      "distributionContext": {
+        "shapesMayDiffer": true
+      },
+      "expectedIncluded": [
+        "brunner-munzel-relative-effect"
+      ],
+      "forbidden": [
+        "wilcoxon-rank-sum-as-test-of-relative-effect-under-arbitrary-unequal-shapes",
+        "mean-difference-test"
+      ],
+      "rationale": "The stated target is θ=P(A<B)+0.5P(A=B), and Brunner–Munzel is the method in the current verified API that directly tests θ=0.5 without equal-shape assumptions."
+    },
+    {
+      "id": "ordinal-independent-groups-common-shape-location-shift",
+      "purpose": "compare-groups",
+      "outcome": {
+        "measurement": "ordinal",
+        "observedLevels": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "grouping": {
+        "measurement": "binary-nominal",
+        "levels": [
+          "control",
+          "treatment"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true
+      },
+      "estimand": {
+        "kind": "location-shift",
+        "description": "Relative location shift under a common-shape model."
+      },
+      "distributionContext": {
+        "commonShapeLocationShiftConfirmedBySubjectMatterModel": true
+      },
+      "expectedIncluded": [
+        "wilcoxon-rank-sum-two-independent-groups"
+      ],
+      "forbidden": [
+        "describe-as-general-median-test",
+        "select-based-on-shapiro-p-value"
+      ],
+      "rationale": "The common-shape location-shift interpretation is an explicit model assumption, not inferred from a normality test or automatically established by sample plots."
+    },
+    {
+      "id": "unequal-shape-groups-median-target",
+      "purpose": "estimate",
+      "outcome": {
+        "measurement": "continuous",
+        "distributionFlags": [
+          "different-spread",
+          "different-skewness"
+        ]
+      },
+      "grouping": {
+        "measurement": "binary-nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true
+      },
+      "estimand": {
+        "kind": "median-or-quantile-difference",
+        "description": "Difference in population medians."
+      },
+      "expectedIncluded": [],
+      "expectedQuestion": "Is the median difference truly the target, and is a quantile-based model or direct interval estimate available? The rank-sum and Brunner–Munzel tests answer different questions.",
+      "forbidden": [
+        "call-wilcoxon-a-median-test-without-common-shape",
+        "call-brunner-munzel-a-median-test",
+        "select-a-test-by-p-value"
+      ],
+      "rationale": "Neither WMW nor Brunner–Munzel should be presented as a generic median-difference test under arbitrary unequal shapes."
     }
   ]
 }
