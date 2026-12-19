@@ -120,35 +120,6 @@
       ]
     },
     {
-      "id": "meta.random_effects",
-      "title": "Random-effects meta-analysis",
-      "summary": "Combines study-level effect estimates while allowing the underlying true effect to vary between studies.",
-      "question": "What is the average effect across a population of comparable studies, and how much do effects vary between studies?",
-      "whenToUse": [
-        "Use when studies estimate a sufficiently comparable effect but genuine between-study variation is plausible.",
-        "Define the effect measure and direction consistently before pooling."
-      ],
-      "assumptions": [
-        "Each study's effect estimate has a valid within-study sampling variance.",
-        "The ordinary univariate model assumes study estimates are independent.",
-        "The distributional model for true effects and the estimator of between-study variance affect the result."
-      ],
-      "interpretation": [
-        "The pooled estimate describes the mean of the modelled distribution of true effects, not necessarily the effect in every setting.",
-        "A confidence interval quantifies uncertainty in the mean effect; a prediction interval describes the range of true effects expected in a new comparable study under the model.",
-        "Heterogeneity statistics describe variation beyond sampling error and should be interpreted with their uncertainty."
-      ],
-      "cautions": [
-        "A random-effects model does not make clinically or scientifically incomparable studies comparable.",
-        "A large number of participants within studies does not replace the need for enough independent studies.",
-        "Publication-bias tests have limited power and funnel asymmetry is not proof of publication bias."
-      ],
-      "alternatives": [
-        "For a common-effect target with negligible between-study variation, consider a fixed/equal-effects model.",
-        "For multiple dependent effects per study, use an appropriate multilevel, multivariate or robust-variance approach."
-      ]
-    },
-    {
       "id": "power.two_group_mean",
       "title": "Sample size and power for two independent means",
       "summary": "Calculates the sample size needed, or the power available, for a planned comparison of two independent group means.",
