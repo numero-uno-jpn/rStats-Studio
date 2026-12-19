@@ -102,3 +102,6 @@ The English dataset now has 78 unique concepts. The latest batch adds multinomia
 
 
 The English dataset now has 87 unique concepts. Survival coverage distinguishes nonparametric curves, log-rank tests, standard/time-dependent Cox models, frailty models, competing-risk cumulative incidence/Fine–Gray/Gray, parametric AFT models, RMST and proportional-hazards diagnostics.
+
+
+The English dataset now has 97 unique concepts. Meta-analysis is separated into effect-size calculation, pooling, moderator analysis, multilevel/multivariate/network models, rare-event methods, publication-bias diagnostics, influence, heterogeneity and robust variance.
