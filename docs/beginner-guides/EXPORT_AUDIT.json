@@ -9599,7 +9599,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.decomposition"
+        "timeseries.decomposition",
+        "timeseries.state-space"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -9621,7 +9622,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.decomposition"
+        "timeseries.decomposition",
+        "timeseries.state-space"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -9633,7 +9635,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.decomposition"
+        "timeseries.decomposition",
+        "timeseries.state-space"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -9769,7 +9772,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.forecast"
+        "timeseries.decomposition"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -10103,7 +10106,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.decomposition"
+        "timeseries.decomposition",
+        "timeseries.state-space"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -10184,7 +10188,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.decomposition"
+        "timeseries.decomposition",
+        "timeseries.state-space"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -10252,7 +10257,7 @@
     "method": 383,
     "context_only": 146,
     "support": 394,
-    "uniqueMethodConceptIds": 155,
+    "uniqueMethodConceptIds": 156,
     "methodWithoutConceptId": 0,
     "reviewedAt": "2026-12-20",
     "note": "All exports have preliminary dispositions; semantic groupings are refined against API contracts and guide evidence."
