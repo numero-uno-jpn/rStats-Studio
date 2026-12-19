@@ -3777,38 +3777,32 @@
     },
     {
       "id": "power.trial",
-      "title": "Sample size and power for clinical and epidemiological designs",
-      "summary": "Plans the size, power or event requirements of clinical and epidemiological studies, including superiority, non-inferiority, equivalence, survival, paired binary, precision and multi-stage designs.",
-      "question": "How many participants, pairs or events are needed for the planned design, or what power does a proposed design provide?",
+      "title": "Clinical and epidemiological trial-planning overview",
+      "summary": "Introduces design-specific sample-size and power calculations for means, proportions, survival, paired binary outcomes and multi-stage trials.",
+      "question": "Which design-specific calculation is needed to plan the participants, pairs or events for this study?",
       "whenToUse": [
-        "Use during protocol development when the study has a defined estimand, outcome, allocation scheme and analysis plan.",
-        "Choose a calculation that matches the design: means or proportions, survival and event counts, paired binary outcomes, stratified analyses, interaction tests, precision targets, or phase II/group-sequential designs.",
-        "Use pilot data only with a function whose inputs and assumptions match the way those data were collected."
+        "Start by identifying the estimand, outcome type and dependence structure, then choose the matching design-specific calculation.",
+        "Use the related concepts for mean/proportion comparisons, estimation precision, survival/event planning, paired binary outcomes or phase II/group-sequential designs."
       ],
       "assumptions": [
-        "The assumed effect, baseline event rate, variability, allocation ratio and follow-up pattern are plausible for the target population and setting.",
-        "The sampling and dependence structure matches the selected method: independent groups, matched pairs, stratified groups, or time-to-event follow-up are not interchangeable.",
-        "Survival calculations may rely on proportional hazards, exponential survival, a specified accrual/follow-up pattern, or a stated event-probability approximation; check the assumptions of the exact function.",
-        "Group-sequential calculations depend on the planned analysis looks, information fractions, type I error spending/boundaries and any futility rule.",
-        "The chosen formula's approximation is adequate for the planned design and sample size."
+        "The assumed effect, baseline event rate, variability, allocation ratio and follow-up pattern must be plausible for the target population.",
+        "Independent groups, paired observations, survival follow-up and sequential designs are not interchangeable.",
+        "Each function has its own output unit and approximation; inspect its specific contract rather than generalizing from another calculator."
       ],
       "interpretation": [
-        "Read the output unit before using it: some functions return total participants, one arm's size, per-group sizes, matched pairs, or required events.",
-        "A returned power is conditional on the assumed effect and design; it is not the probability that the treatment works.",
-        "Some formula-based sample sizes are fractional and need to be rounded up. Other functions already return integer group sizes or event counts.",
-        "For equivalence and non-inferiority, the margin and its direction define the null and alternative; a conventional equality calculation is not a substitute."
+        "Power is conditional on the assumed effect and design; it is not the probability that the treatment works.",
+        "Sample size may mean total participants, one arm's size, pairs or required events; always check the function-specific convention.",
+        "Equivalence and non-inferiority use margins that define their hypotheses; ordinary equality calculations are not substitutes."
       ],
       "cautions": [
-        "Do not compare outputs from different formula families as if they were the same calculation. Noncentral-t, normal, arcsine, exact-binomial and survival approximations can produce different answers.",
-        "A true effect on the null side of a superiority, non-inferiority or equivalence alternative cannot achieve the requested power; some functions return a warning with a numerical result in this situation.",
-        "Do not confuse required events with required participants. Event accrual depends on follow-up, censoring and the event rate.",
-        "The basic calculations do not automatically inflate for attrition, non-adherence, clustering, missing outcomes, multiple primary endpoints or operational constraints.",
-        "A group-sequential design must be planned with its interim looks and boundaries; applying a fixed-sample formula and then adding interim analyses changes the error rate."
+        "Do not compare outputs from different formula families as if they were the same calculation.",
+        "Do not confuse required events with required participants.",
+        "Basic formulas do not automatically account for attrition, clustering, non-adherence or multiple endpoints.",
+        "Group-sequential designs require prespecified interim looks and boundaries."
       ],
       "alternatives": [
-        "For a conventional two-independent-group mean comparison, use the dedicated two-group mean planning concept and choose between noncentral-t and normal-approximation methods.",
-        "For general mean, proportion, ANOVA, correlation or regression-effect calculations, see classical power methods.",
-        "For a study that estimates a prevalence or mean to a chosen precision rather than testing a treatment effect, use a precision-based sample-size calculation."
+        "Use the related design-specific concepts for detailed input and interpretation requirements.",
+        "For a design not represented by the supported formulas, use a design-specific simulation or specialist planning method."
       ]
     },
     {
@@ -4391,6 +4385,146 @@
       "alternatives": [
         "Use binary ROC analysis when there is one prespecified case class and one control class.",
         "Use a confusion matrix and class-specific sensitivity/specificity when a decision threshold or predicted class is the focus."
+      ]
+    },
+    {
+      "id": "power.trial.precision.mean",
+      "title": "Sample size for estimating a population mean",
+      "summary": "Calculates the sample size needed to estimate a population mean within a chosen margin of error.",
+      "question": "How many independent observations are needed to estimate the mean with the chosen confidence and precision?",
+      "whenToUse": [
+        "Use when the primary goal is estimation precision rather than a hypothesis test or treatment comparison.",
+        "Specify the expected standard deviation, confidence level and absolute or relative margin of error."
+      ],
+      "assumptions": [
+        "The expected standard deviation is plausible for the target population.",
+        "A finite-population correction applies only when the population size is known and the sampling design supports it.",
+        "Relative error is defined relative to the anticipated mean; it is unsuitable when that mean is zero."
+      ],
+      "interpretation": [
+        "The result is a sample size for the specified confidence-interval precision, not a power calculation.",
+        "The implementation rounds up unless fractional output is explicitly requested.",
+        "The finite-population formula is specific to the mean-estimation function."
+      ],
+      "cautions": [
+        "Do not confuse a precision calculation with a test of a mean difference.",
+        "The result does not automatically include attrition or design effects."
+      ],
+      "alternatives": [
+        "Use a one-/two-group power calculation when the target is a hypothesis test.",
+        "Use the proportion-precision calculation for prevalence."
+      ]
+    },
+    {
+      "id": "power.trial.precision.proportion",
+      "title": "Sample size for estimating a population proportion",
+      "summary": "Calculates the sample size needed to estimate a prevalence or proportion within a chosen margin of error.",
+      "question": "How many independent observations are needed to estimate the proportion with the chosen confidence and precision?",
+      "whenToUse": [
+        "Use when the goal is estimation of a prevalence or proportion rather than comparison of treatment groups.",
+        "Specify anticipated prevalence, confidence level and absolute or relative margin of error; optionally account for an imperfect diagnostic test."
+      ],
+      "assumptions": [
+        "The sample is drawn using the sampling assumptions of the formula.",
+        "When test sensitivity and specificity are supplied, the imperfect-test correction depends on both and on their Youden index.",
+        "A finite-population correction applies only when a population size is supplied."
+      ],
+      "interpretation": [
+        "The result is a sample size for prevalence precision, not statistical power.",
+        "The function rounds up unless fractional output is requested."
+      ],
+      "cautions": [
+        "Do not confuse apparent prevalence with true prevalence when the diagnostic test is imperfect.",
+        "Relative error is not defined when anticipated prevalence is zero; use absolute error in that case."
+      ],
+      "alternatives": [
+        "Use a two-proportion comparison calculation when comparing groups.",
+        "Use the mean-precision calculation for a quantitative outcome."
+      ]
+    },
+    {
+      "id": "power.trial.survival",
+      "title": "Sample size and power for survival and event-rate studies",
+      "summary": "Plans participants, events or power for exponential survival, Cox and epidemiological rate designs.",
+      "question": "How many participants or events are needed for the planned survival or rate comparison?",
+      "whenToUse": [
+        "Use for time-to-event, hazard-ratio or event-rate study planning when the selected function's survival assumptions match the design.",
+        "Specify hazard rates or ratios, event probability, allocation, accrual and follow-up as required."
+      ],
+      "assumptions": [
+        "Survival functions may assume exponential event times or proportional hazards; verify the selected function's model.",
+        "Censoring, accrual, follow-up and event probability affect the relationship between participants and events.",
+        "Stratified and interaction designs require their own inputs and assumptions."
+      ],
+      "interpretation": [
+        "Some functions return total participants, others return one group's sample size or required events.",
+        "The output may be fractional; check the exact rounding convention.",
+        "Power is conditional on the assumed hazard ratio/rates and follow-up pattern."
+      ],
+      "cautions": [
+        "Do not treat required events as the number of participants to recruit.",
+        "Do not assume every survival calculator returns the same group's size.",
+        "A basic calculation may not include loss to follow-up, non-adherence or competing risks."
+      ],
+      "alternatives": [
+        "Use paired-binary planning for matched binary outcomes.",
+        "Use mean/proportion calculations for non-survival endpoints."
+      ]
+    },
+    {
+      "id": "power.trial.paired-binary",
+      "title": "Sample size and power for paired binary outcomes",
+      "summary": "Plans the number of matched pairs needed for a McNemar-type comparison of paired binary responses.",
+      "question": "How many pairs are needed to detect the planned imbalance between discordant outcomes?",
+      "whenToUse": [
+        "Use for before-and-after binary outcomes or matched pairs where each unit contributes two binary measurements.",
+        "Specify the two discordant-pair probabilities or the ratio and sum required by the chosen formula."
+      ],
+      "assumptions": [
+        "Pairs are independent of other pairs and the two outcomes within a pair are matched correctly.",
+        "The calculation depends on discordant pairs; concordant pairs do not drive the McNemar comparison.",
+        "The approximation and exact power function use different calculations."
+      ],
+      "interpretation": [
+        "The sample-size unit is the number of pairs, not the number of individual observations.",
+        "The result may be fractional and should be rounded up when required."
+      ],
+      "cautions": [
+        "Do not use an independent-proportions formula for paired outcomes.",
+        "The marginal proportions alone are insufficient without the within-pair discordance."
+      ],
+      "alternatives": [
+        "Use independent two-proportion planning for unrelated groups.",
+        "Use repeated-measures or longitudinal methods when there are more than two occasions."
+      ]
+    },
+    {
+      "id": "power.trial.phase2-sequential",
+      "title": "Phase II and group-sequential trial designs",
+      "summary": "Plans two-stage phase II, randomized selection or group-sequential trials with prespecified stopping rules.",
+      "question": "How should the study's interim looks, stopping boundaries and sample sizes be chosen?",
+      "whenToUse": [
+        "Use Simon's two-stage methods for a single-arm phase II design with early stopping for insufficient activity.",
+        "Use a selection design to choose the best of several arms, or a group-sequential design when interim analyses are planned."
+      ],
+      "assumptions": [
+        "The outcome model and response probabilities match the selected phase II or sequential method.",
+        "Group-sequential designs require prespecified information fractions, alpha control and any futility boundary.",
+        "Selection designs include a rule for ties among arms."
+      ],
+      "interpretation": [
+        "A two-stage design reports stage-specific and total sample sizes with response stopping rules.",
+        "A selection design reports the probability of choosing the best arm under the assumed response rates.",
+        "A group-sequential design reports efficacy/futility boundaries and total sample size under the specified information schedule."
+      ],
+      "cautions": [
+        "Do not add interim analyses to a fixed-sample design without recalculating type I error and power.",
+        "The selection probability is conditional on the assumed response rates and number of arms.",
+        "Tie handling and maximum sample-size search limits are part of the design."
+      ],
+      "alternatives": [
+        "Use a fixed-sample design when no interim decisions are planned.",
+        "Use survival or mean/proportion trial-planning methods for their corresponding endpoints."
       ]
     }
   ]
