@@ -67,3 +67,10 @@
 - Updated English explanations, structured metadata, export mappings and the inventory. All records remain draft pending method-by-method option review.
 
 - Post-change structural/cross-reference check: **150 concepts**, **150 English entries**, **923 export records**, **148 unique method concept IDs**; no duplicate IDs, missing translations, broken related references, unknown exports, missing inventory rows or unmapped method exports. All records remain draft.
+
+## 2026-12-20 — Step 9: separate forecasting from forecast evaluation and intermittent demand
+
+- Reviewed public contracts for `croston`, `accuracy`, `dmTest` and `tsCV`.
+- Narrowed `timeseries.forecast` to model fitting and forecasting; added separate concepts for intermittent-demand forecasting and forecast evaluation.
+- The new evaluation data contract distinguishes held-out accuracy, rolling-origin cross-validation and paired forecast-error comparison, including dependence across horizons.
+- Updated English explanations, export mappings and inventory. All records remain draft pending review of each model class and interval method.
