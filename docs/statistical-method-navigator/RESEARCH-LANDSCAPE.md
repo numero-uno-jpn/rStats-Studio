@@ -360,3 +360,16 @@ Method distinctions:
   - rStats.js v1.43.0: https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/mcnemarTest.ts and https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/binomTest.ts
 
 Important product rule: independent binary outcomes, paired binary outcomes, and multi-category paired outcomes must be separate branches in the knowledge base. A paired design cannot be repaired by choosing a different independent-samples exact test.
+
+
+## 16. Paired multi-category data: marginal homogeneity is not symmetry
+
+- Stuart–Maxwell (1955) tests equality of the two marginal category distributions in a paired square table:
+  - https://doi.org/10.1093/biomet/42.3-4.412
+  - rStats.js v1.43.0 `stuartMaxwellTest` source: https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tableTests.ts
+- Bowker (1948) tests full symmetry of the paired transition table, (p_{ij}=p_{ji}) for every off-diagonal pair:
+  - https://doi.org/10.1080/01621459.1948.10483284
+  - rStats.js v1.43.0 `mcnemarTest` source: https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/mcnemarTest.ts
+- These null hypotheses differ. Full symmetry implies marginal homogeneity, but marginal homogeneity does not imply full symmetry. For a 2×2 table, McNemar is the special case; for k>2, rStats.js `mcnemarTest` implements the Bowker symmetry statistic, while `stuartMaxwellTest` tests marginal homogeneity.
+- Neither test is an agreement coefficient. A question such as “do two raters agree beyond chance?” requires an agreement/reliability method (for example, Cohen's kappa), not McNemar, Stuart–Maxwell, or Bowker.
+- Best & Rayner (2018) discuss the distinction and the risk of inaccurate asymptotic p-values with sparse discordant cells: https://documents.uow.edu.au/content/groups/public/%40web/%40inf/%40math/documents/mm/uow253028.pdf
