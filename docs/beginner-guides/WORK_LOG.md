@@ -116,3 +116,12 @@
 - Found and removed one duplicate `model.linear.regression` concept/English record created when the pilot was expanded. Re-ran uniqueness and cross-file checks after deduplication.
 - Final in-session check for this batch: 64 unique concepts and 64 English entries; every concept export maps to the audit, every related ID resolves, all method exports map to inventory IDs, and there are no errors.
 - Next: continue with other regression families (multinomial, beta, Tobit, quantile, robust, nonlinear, penalized and log-linear), then survival and meta-analysis.
+
+## 2026-12-20 — Step 14: advanced regression and resistant methods
+
+- Reviewed the Analysis guide chapters on likelihood/optimization and splines/ANOVA/free1way/resistant methods, plus the public contracts for multinomial, beta, Tobit, quantile, robust M, nonlinear least squares, penalized GLM, log-linear, Bradley–Terry, custom MLE, free1way, projection pursuit, Tukey's line and median polish.
+- Authored metadata and English explanations for 14 additional concepts; the dataset now contains 78 unique concept records.
+- Corrected three area-based misclassifications: projection pursuit regression (`ppr`) is a regression model, Tukey's resistant line (`line`) is a distinct robust bivariate method, and `medpolish` is a robust additive table decomposition—not a smoother.
+- Recorded material implementation limits: beta regression rejects exact 0/1; Tobit defaults to left censoring at zero; quantile regression requires tau in (0,1) and does not support offsets; MM regression has restricted psi/weight/start options; nonlinear least squares requires starts unless self-starting; penalized GLM uses a lambda path; log-linear structural zeros affect df; Bradley–Terry abilities are relative to a fixed reference.
+- Ran the in-session cross-file check: 78 concepts and 78 English entries are unique and paired; every concept export maps to the API audit; all related IDs resolve; every method export maps to inventory; no errors.
+- Next: complete survival and competing-risk models, then meta-analysis, causal methods, multivariate methods, time-series/smoothing and sample-size/power. Continue checking each family for materially distinct data contracts.
