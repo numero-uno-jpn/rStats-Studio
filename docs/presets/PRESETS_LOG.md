@@ -3151,3 +3151,15 @@
 | `tests/survfitCoxph.js` | sig-01 | options.newdata は配列を要求するが、現在の data control はデータフレームオブジェクトを渡すため、shape が一致しない。 |
 
 除外した形は「実行済み」に数えない。今後、バインディング schema に入力表現・依存 fit の受け渡し方法が追加された場合に再検討する。
+
+
+### 追加の実行不能例の除外
+
+| ファイル | 形 | 除外理由 |
+|---|---|---|
+| `descriptive/modes.js` / `descriptive/table.js` | sig-01 | 実行時入力の各要素に Sample オブジェクトが必要だが、現行の列選択は単純なプリミティブ列を渡すため、必要な構造を作れない。 |
+| `causal/match.js` | sig-01 | 関数がデータフレーム内の `tr` 列を要求する一方、現行バインディングは `tr` を値ベクトルとして渡すため、例だけでは契約を整合させられない。 |
+| `causal/matchWeights.js` | sig-01 | 依存する `match` の fit が上記の入力契約不一致で作成できない。 |
+| `causal/tableOneSmd.js` | sig-01 | 関数がデータフレーム内の `group` 列を要求するが、現行バインディングは列値ベクトルとして渡し、関数が参照する列名を作れない。 |
+| `causal/johnsonNeyman.js` / `causal/simSlopes.js` | sig-01 | 例の依存先となる共通 `lm` fit に交互作用項がなく、現行の式スロットは交互作用項を列名として解釈するため、必要な交互作用モデルを例として構成できない。 |
+
