@@ -2628,6 +2628,283 @@
         "choose-procedure-by-levene-or-bartlett-p-value"
       ],
       "rationale": "The target remains all pairwise mean differences, but the observed spreads and design context make a common pooled variance model questionable. Games–Howell is a candidate because it uses pair-specific Welch standard errors and degrees of freedom; no variance-pretest gate is used."
+    },
+    {
+      "id": "post-kruskal-dunn-holm-all-pairs",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 96
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "primaryOutcomeTiming": "specified-before-outcome-inspection",
+        "primaryComparisonFamilySpecified": true,
+        "comparisonFamily": "all-pairs",
+        "posthocProcedure": "Dunn",
+        "adjustment": "Holm"
+      },
+      "expectedIncluded": [
+        "dunn-all-pairs-after-kruskal"
+      ],
+      "forbidden": [
+        "choose-procedure-by-smallest-p-value",
+        "report-only-significant-pairs",
+        "interpret-as-median-difference-without-shape-assumptions"
+      ],
+      "rationale": "The independent groups and all-pairs family are confirmed and Dunn/Holm was prespecified; all comparisons must be reported with the planned adjustment."
+    },
+    {
+      "id": "post-kruskal-conover-single-step-all-pairs",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 84
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 3
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "primaryComparisonFamilySpecified": true,
+        "comparisonFamily": "all-pairs",
+        "posthocProcedure": "Conover",
+        "adjustment": "single-step"
+      },
+      "expectedIncluded": [
+        "conover-all-pairs-after-kruskal"
+      ],
+      "forbidden": [
+        "choose-conover-because-it-is-more-significant",
+        "switch-adjustment-after-viewing-results"
+      ],
+      "rationale": "Conover's procedure and single-step studentized-range calibration are prespecified; it is not selected by comparing observed p-values with other rank procedures."
+    },
+    {
+      "id": "post-kruskal-nemenyi-ties-review",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 120,
+        "distributionFlags": [
+          "many-ties"
+        ]
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "primaryComparisonFamilySpecified": true,
+        "comparisonFamily": "all-pairs",
+        "posthocProcedure": "Nemenyi",
+        "approximation": "Chisquare"
+      },
+      "expectedIncluded": [
+        "nemenyi-all-pairs-after-kruskal"
+      ],
+      "requiredWarning": "The default Tukey approximation is not tie-corrected; explicitly choose the Chisquare option or show the default tie warning.",
+      "forbidden": [
+        "suppress-tie-warning",
+        "choose-approximation-by-p-value"
+      ],
+      "rationale": "Many ties are visible in the profile. The selected tie-corrected chi-square approximation is recorded rather than silently relying on the default Tukey approximation."
+    },
+    {
+      "id": "post-kruskal-dscf-all-pairs",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 75
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 5
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "primaryComparisonFamilySpecified": true,
+        "comparisonFamily": "all-pairs",
+        "posthocProcedure": "DSCF"
+      },
+      "expectedIncluded": [
+        "dscf-all-pairs-after-kruskal"
+      ],
+      "forbidden": [
+        "separate-unadjusted-mann-whitney-tests",
+        "choose-by-number-of-significant-pairs"
+      ],
+      "rationale": "DSCF is a distinct pairwise Mann–Whitney/studentized-range all-pairs procedure; its simultaneous family is not equivalent to separate unadjusted tests."
+    },
+    {
+      "id": "post-friedman-conover-complete-block",
+      "purpose": "posthoc-after-friedman",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 66
+      },
+      "grouping": {
+        "measurement": "within-unit-treatment",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "unitIdColumnIds": [
+          "participant_id"
+        ],
+        "numberOfGroups": 3,
+        "numberOfBlocks": 22,
+        "completeBlocks": true,
+        "oneObservationPerBlockTreatment": true,
+        "missingBlockTreatmentCells": 0,
+        "independentBlocksConfirmed": true
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "primaryComparisonFamilySpecified": true,
+        "comparisonFamily": "all-pairs",
+        "posthocProcedure": "Conover",
+        "adjustment": "Holm"
+      },
+      "expectedIncluded": [
+        "conover-all-pairs-after-friedman"
+      ],
+      "forbidden": [
+        "independent-group-dunn-or-conover",
+        "infer-pairing-from-row-order",
+        "drop-incomplete-cells-silently"
+      ],
+      "rationale": "Every participant/block has exactly one observation under each of three treatments; the complete-block design and all-pairs family are confirmed."
+    },
+    {
+      "id": "post-friedman-nemenyi-complete-block",
+      "purpose": "posthoc-after-friedman",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 60
+      },
+      "grouping": {
+        "measurement": "within-unit-treatment",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "unitIdColumnIds": [
+          "participant_id"
+        ],
+        "numberOfGroups": 3,
+        "numberOfBlocks": 20,
+        "completeBlocks": true,
+        "oneObservationPerBlockTreatment": true,
+        "missingBlockTreatmentCells": 0,
+        "independentBlocksConfirmed": true
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "primaryComparisonFamilySpecified": true,
+        "comparisonFamily": "all-pairs",
+        "posthocProcedure": "Nemenyi"
+      },
+      "expectedIncluded": [
+        "nemenyi-all-pairs-after-friedman"
+      ],
+      "forbidden": [
+        "independent-group-nemenyi",
+        "infer-pairing-from-row-order",
+        "treat-as-arbitrary-longitudinal-data"
+      ],
+      "rationale": "Nemenyi is applied only to a verified unreplicated complete-block design, with one observation per treatment in every block."
+    },
+    {
+      "id": "posthoc-comparison-family-not-prespecified",
+      "purpose": "posthoc-after-omnibus",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 90
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "primaryComparisonFamilySpecified": false,
+        "posthocProcedure": "unspecified"
+      },
+      "expectedIncluded": [],
+      "expectedQuestion": "Which comparisons were intended: all pairs, each treatment versus a control, or a small set of prespecified contrasts? Was that family specified before outcome inspection?",
+      "forbidden": [
+        "automatically-run-all-pairs",
+        "choose-procedure-by-smallest-p-value",
+        "report-only-significant-pairs"
+      ],
+      "rationale": "The group structure does not determine the scientific contrast family. Ask before choosing a post-hoc procedure; if the family is formed after inspecting outcomes, label the analysis exploratory."
     }
   ]
 }
