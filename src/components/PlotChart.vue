@@ -142,6 +142,9 @@ function closeEnlarged() {
 
 // "…" menu: same keyboard pattern as AnalysisPresetButton.vue.
 const menuOpen = ref(false);
+// Where the menu is rendered: the modal <dialog> the chart is in (a modal makes everything outside it inert and
+// draws over it), else the page.
+const menuTarget = ref('body');
 const menuButton = ref(null);
 const menu = ref(null);
 let stopAutoUpdate = null;
@@ -166,6 +169,7 @@ function onDocumentPointerDown(event) {
   if (!menuButton.value?.contains(event.target) && !menu.value?.contains(event.target)) closeMenu(false);
 }
 async function openMenu(focusIndex = 0) {
+  menuTarget.value = menuButton.value?.closest('dialog') ?? 'body';
   menuOpen.value = true;
   await nextTick();
   stopAutoUpdate = autoUpdate(menuButton.value, menu.value, place);
@@ -240,7 +244,7 @@ onBeforeUnmount(() => {
         <tbody><tr v-for="(row, index) in table.rows" :key="index"><td v-for="column in table.columns" :key="column.key">{{ cell(row, column) }}</td></tr></tbody>
       </table>
     </div>
-    <Teleport to="body">
+    <Teleport :to="menuTarget">
       <div v-show="menuOpen" ref="menu" class="plot-chart-menu" role="menu" :aria-label="copy.menuLabel" @keydown="onMenuKeydown">
         <button v-for="item in menuItems" :key="item.id" type="button" role="menuitem" tabindex="-1" class="plot-chart-menu-item" :data-action="item.id" @click="choose(item)">{{ item.label }}</button>
       </div>

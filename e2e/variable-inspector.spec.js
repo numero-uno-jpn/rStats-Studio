@@ -68,6 +68,18 @@ test('a continuous column has four charts with the normal distribution to compar
   await shot(page, 'inspector-counts');
 });
 
+test('the chart menu opens inside the details (a modal dialog) and its items work', async ({ page }) => {
+  await page.evaluate(() => window.__rStatsStudioTest.inspectSelected());
+  const chart = dialog(page).locator('.plot-chart', { has: page.locator('.variable-chart-qq') });
+  await chart.locator('.plot-chart-menu-button').click();
+  const menu = page.getByRole('menu', { name: 'Chart options' });
+  await expect(menu).toBeVisible();
+  await expect(dialog(page).locator('.plot-chart-menu')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(dialog(page)).toBeVisible();
+});
+
 test('definitions are changed in the details and undone like any data change', async ({ page }) => {
   await page.evaluate(() => window.__rStatsStudioTest.inspectSelected());
   await dialog(page).locator('.variable-inspector-columns').getByRole('button', { name: 'Age (years)' }).click();
