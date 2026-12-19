@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/numero-uno-jpn/rStats-Studio/blob/chatgpt/beginner-guides-data/docs/beginner-guides/schema/locale.schema.json",
+  "$id": "urn:rstats-studio:beginner-guides:locale:0.1.0",
   "title": "Localized beginner explanation",
   "type": "object",
   "additionalProperties": false,
