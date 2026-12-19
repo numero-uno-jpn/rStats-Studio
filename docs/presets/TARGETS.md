@@ -581,7 +581,7 @@
 | `smoothing/bs.js` | sig-01 | 済 |
 | `smoothing/interpSpline.js` | sig-01 | 済 |
 | `smoothing/isoreg.js` | sig-01 | 済 |
-| `smoothing/ksmooth.js` | sig-01 |  |
+| `smoothing/ksmooth.js` | sig-01 | 済 |
 | `smoothing/loess.js` | sig-01 | 済 |
 | `smoothing/loessSmooth.js` | sig-01 |  |
 | `smoothing/ns.js` | sig-01 |  |
@@ -595,7 +595,7 @@
 | `smoothing/predictSpline.js` | sig-01 |  |
 | `smoothing/runmed.js` | sig-01 |  |
 | `smoothing/smoothEnds.js` | sig-01 |  |
-| `smoothing/smoothSpline.js` | sig-01 |  |
+| `smoothing/smoothSpline.js` | sig-01 | 済 |
 | `smoothing/splineDesign.js` | sig-01 |  |
 | `smoothing/splineKnots.js` | sig-01 |  |
 | `smoothing/splineOrder.js` | sig-01 |  |

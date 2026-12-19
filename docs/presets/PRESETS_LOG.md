@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 562 | 24 | 174 | isoreg | smoothing/ksmooth |
+| 564 | 24 | 172 | smoothSpline | smoothing/loess |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1879,3 +1879,13 @@
 - 新しいデータ: なし (`self-start-logistic`、`dose-response` を再利用)
 - 迷ったこと: bs は一意な dose の self-start-logistic を使い、三次・df=6・interceptありの基底を作成。isoreg は dose-response の反復 dose と noisy response を使い、同順位を扱う PAVA 単調回帰を例示。
 - 次: smoothing/ksmooth
+
+
+## 回 180 — smoothing (ksmooth..smoothSpline)
+
+- コミット: feat: presets smoothing ksmooth..smoothSpline
+- 済 (形 2): ksmooth sig-01、smoothSpline sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (`dose-response`、`self-start-logistic` を再利用)
+- 迷ったこと: ksmooth は4水準の用量反応を normal kernel・bandwidth=1 で平滑化。smoothSpline は30個の一意な dose を持つ self-start-logistic に df=5 の三次平滑化スプラインを当て、GCVでなく指定自由度を使う。
+- 次: smoothing/loess
