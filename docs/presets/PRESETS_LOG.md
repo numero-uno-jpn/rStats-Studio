@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 447 | 21 | 292 | glmer | mixed/glmerAnova |
+| 448 | 22 | 290 | glmerAnova | mixed/glmerPredict |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1103,3 +1103,13 @@
 - 新しいデータ: なし
 - 迷ったこと: glmer は反復測定のある longitudinal-mixed (539行、120 subject) の正の連続 outcome を使い、Gamma・log link、time / treatment 固定効果、subject_id ランダム切片とした。Gaussian identity は実装が lmer 使用を促して拒否するため選ばない。confintGlmer はこの glmer 例に依存し、計算負荷を抑え固定効果の Wald 区間を指定した。
 - 次: mixed/glmerAnova
+
+
+## 回 104 — mixed (glmerAnova..glmerAnova)
+
+- コミット: feat: presets mixed glmerAnova
+- 済 (形 1): glmerAnova sig-01
+- なし (形 1): glmerAnova sig-02 — 異なる2モデル以上が必要。利用可能な glm の既存例は別データ (breast-cancer-wisconsin-diagnostic) の二項モデルで、15件の既存依存例も同じデータを参照している。これを変更すると既存の glm 系プリセットを広範囲に差し替える必要がある。lmer と Gamma GLMM の比較も分布が異なり入れ子比較として不適切なため、異なるデータのモデルや不適切な比較は作らない。
+- 新しいデータ: なし
+- 迷ったこと: sig-01 は回103の glmer (longitudinal-mixed、Gamma log link) を再利用し、単一モデルの固定効果 ANOVA とした。
+- 次: mixed/glmerPredict
