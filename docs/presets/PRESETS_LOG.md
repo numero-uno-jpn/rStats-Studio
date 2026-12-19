@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 427 | 18 | 315 | SSasympOrig | regression/SSbiexp |
+| 428 | 18 | 314 | SSbiexp | regression/SSfol |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -933,3 +933,13 @@
 - 新しいデータ: なし
 - 迷ったこと: SSasymp と同じ dose を input にし、Asym=100、lrc=log(0.4) の原点通過漸近曲線を評価。
 - 次: regression/SSbiexp
+
+
+## 回 87 — regression (SSbiexp..SSbiexp)
+
+- コミット: feat: preset regression SSbiexp
+- 済 (形 1): SSbiexp sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: self-start-logistic の dose を時間入力として使い、2成分の減衰を A1=60、rate1=0.5、A2=40、rate2=0.1 で評価。
+- 次: regression/SSfol
