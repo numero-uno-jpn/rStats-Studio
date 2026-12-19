@@ -496,6 +496,267 @@
         "Use Spearman or Kendall correlation for rank-based association without a latent-normal threshold model.",
         "Use a regression model when the goal is to explain or predict an ordinal response."
       ]
+    },
+    {
+      "id": "test.rank.independent",
+      "title": "Wilcoxon rank-sum test for two independent groups",
+      "summary": "Compares two independent groups using the ranks of their combined observations.",
+      "question": "Do the outcome distributions differ between the two groups, in a way consistent with a location shift?",
+      "whenToUse": [
+        "Use for two independent groups when a rank-based comparison is appropriate for a quantitative or ordinal outcome.",
+        "The Wilcoxon rank-sum test is also known as the Mann–Whitney test."
+      ],
+      "assumptions": [
+        "Observations are independent within and between groups.",
+        "The general null concerns the distributions; interpreting the result as a difference in medians or a pure location shift requires similarly shaped group distributions.",
+        "Ties and zero/near-zero values affect the exact or approximate reference distribution."
+      ],
+      "interpretation": [
+        "The test statistic is based on the ranks after pooling the two samples.",
+        "A small p-value is evidence against equality of the group distributions under the test model.",
+        "A rank-sum test does not directly estimate a difference in means."
+      ],
+      "cautions": [
+        "Do not use this independent-samples form for matched or before-and-after data.",
+        "Do not automatically describe the result as a median difference when the group shapes or spreads differ.",
+        "For small samples with ties, check how the selected exact or normal approximation handles the tied ranks."
+      ],
+      "alternatives": [
+        "For paired measurements, use the Wilcoxon signed-rank procedure.",
+        "For an unequal-shape relative-effect question, consider the Brunner–Munzel test."
+      ]
+    },
+    {
+      "id": "test.brunner-munzel",
+      "title": "Brunner–Munzel test",
+      "summary": "Compares two independent samples through the probability that a value from one group is smaller than a value from the other, with half weight for ties.",
+      "question": "Is the relative effect P(X < Y) + 0.5 P(X = Y) different from one half?",
+      "whenToUse": [
+        "Use for two independent groups when a probability-of-superiority or relative-effect question is appropriate.",
+        "It is useful when equal variances or identical distribution shapes should not be assumed."
+      ],
+      "assumptions": [
+        "The two samples are independent.",
+        "Each sample must contain at least two non-missing observations.",
+        "The test does not require equal variances or equal distribution shapes."
+      ],
+      "interpretation": [
+        "The estimate is the relative effect P(X < Y) + 0.5 P(X = Y).",
+        "The null value is one half; values on either side indicate which sample tends to have larger observations.",
+        "Follow the function's documented alternative direction carefully: the label greater refers to the specified sample ordering, not simply a larger numerical relative-effect estimate."
+      ],
+      "cautions": [
+        "This is not the same null hypothesis as equality of medians or equality of full distributions.",
+        "The confidence interval is an approximation and is not forcibly restricted to the probability range [0, 1].",
+        "The statistic can be undefined in degenerate samples with no estimated variability."
+      ],
+      "alternatives": [
+        "Use Wilcoxon rank-sum when its distributional/location-shift interpretation matches the question.",
+        "Use a model-based analysis when covariate adjustment or a more specific estimand is needed."
+      ]
+    },
+    {
+      "id": "test.rank.paired",
+      "title": "Wilcoxon signed-rank test",
+      "summary": "Uses the signs and ranks of within-pair differences to compare paired measurements with a specified reference shift.",
+      "question": "Is the typical within-pair difference consistent with the specified null location or shift?",
+      "whenToUse": [
+        "Use for before-and-after measurements on the same units or for deliberately matched pairs.",
+        "Use the paired form only when the two values in each pair are correctly aligned."
+      ],
+      "assumptions": [
+        "Pairs are independent of other pairs.",
+        "A location-shift interpretation relies on a symmetric distribution of the within-pair differences.",
+        "Ties and zero differences affect exact inference and the ranking convention."
+      ],
+      "interpretation": [
+        "The procedure ranks the absolute non-zero differences and uses their signs.",
+        "The estimate, when requested, is the Hodges–Lehmann location estimate for the paired differences.",
+        "The p-value tests the specified shift, usually zero."
+      ],
+      "cautions": [
+        "Do not analyse the two measurements as independent samples.",
+        "The test is not generally a test of equality of means.",
+        "A non-significant result does not establish that the change is negligible or equivalent to zero."
+      ],
+      "alternatives": [
+        "Use a paired t-test when inference about the mean difference under the t model is appropriate.",
+        "Use an independent-samples rank test when observations are not paired."
+      ]
+    },
+    {
+      "id": "test.rank.k-sample",
+      "title": "Kruskal–Wallis test",
+      "summary": "Compares the rank distributions of three or more independent groups.",
+      "question": "Are the outcome distributions the same across all groups?",
+      "whenToUse": [
+        "Use for three or more independent groups when a rank-based omnibus comparison is appropriate.",
+        "It is often used with ordinal outcomes or quantitative outcomes for which a one-way ANOVA model is not suitable."
+      ],
+      "assumptions": [
+        "Observations are independent across and within groups.",
+        "The null hypothesis concerns equality of the group distributions.",
+        "Interpreting the result as a difference in medians or locations requires group distributions with similar shapes.",
+        "The usual chi-square approximation depends on sample sizes and tie correction."
+      ],
+      "interpretation": [
+        "The test pools all observations, ranks them, and compares the rank sums across groups.",
+        "A small p-value indicates evidence that at least one group distribution differs; it does not identify which groups differ.",
+        "Follow-up pairwise comparisons need an explicit multiplicity adjustment."
+      ],
+      "cautions": [
+        "Do not describe every significant result as a median difference if group spreads or shapes differ.",
+        "The omnibus test does not tell which pairs differ.",
+        "Use a blocked procedure for repeated or matched observations."
+      ],
+      "alternatives": [
+        "Use one-way ANOVA when a mean-comparison model with its assumptions is appropriate.",
+        "Use Friedman or Quade for complete-block repeated designs.",
+        "Use an ordered-trend test when the group order is meaningful and prespecified."
+      ]
+    },
+    {
+      "id": "test.rank.blocked",
+      "title": "Friedman and Quade tests",
+      "summary": "Compare treatments using ranks within each block when observations are matched or repeated across conditions.",
+      "question": "Do the treatments differ after accounting for the matched blocks or subjects?",
+      "whenToUse": [
+        "Use for a complete-block design in which every block receives every treatment once.",
+        "Use Friedman for a rank-based comparison across blocks; Quade is another blocked rank procedure that weights blocks by their within-block dispersion."
+      ],
+      "assumptions": [
+        "Blocks are independent of one another.",
+        "Each block contains one observation for each treatment in the standard unreplicated complete-block design.",
+        "The treatment measurements within a block are matched and should not be treated as independent."
+      ],
+      "interpretation": [
+        "Friedman ranks treatments within each block and combines those ranks across blocks.",
+        "Quade additionally weights blocks according to their within-block differences.",
+        "A significant omnibus result indicates evidence of treatment differences; follow-up comparisons require a design-appropriate adjustment."
+      ],
+      "cautions": [
+        "Incomplete treatment-by-block combinations may invalidate the standard procedure.",
+        "Do not substitute Kruskal–Wallis when the observations are repeated or matched.",
+        "The formula form and matrix form can handle missing cells differently; follow the data contract of the chosen overload."
+      ],
+      "alternatives": [
+        "Use Kruskal–Wallis for independent groups.",
+        "Use repeated-measures ANOVA or a mixed model when a parametric repeated-measures model is appropriate."
+      ]
+    },
+    {
+      "id": "test.rank.trend",
+      "title": "Ordered-group trend tests",
+      "summary": "Tests a prespecified increasing or decreasing pattern across ordered independent groups or dose levels.",
+      "question": "Does the outcome tend to change in the hypothesized direction as the ordered treatment or dose increases?",
+      "whenToUse": [
+        "Use when group order is meaningful before examining the outcomes, such as increasing dose levels.",
+        "Choose Jonckheere–Terpstra for an ordered alternative across groups, or a Williams-family procedure for ordered doses compared with a control."
+      ],
+      "assumptions": [
+        "Groups are independent and their order is specified correctly.",
+        "The alternative direction should be prespecified.",
+        "Williams' procedure assumes normal errors with a common variance; Shirley–Williams is a rank-based alternative.",
+        "The methods differ in their null hypotheses and output, including critical values versus p-values."
+      ],
+      "interpretation": [
+        "Evidence supports a systematic ordered trend in the direction specified by the alternative.",
+        "The test does not estimate a linear slope unless a separate model is fitted.",
+        "For control-versus-dose procedures, interpretation is anchored to the control group."
+      ],
+      "cautions": [
+        "Do not use a trend test merely because the observed group means happen to be ordered.",
+        "Do not apply independent-group trend tests to repeated measures or complete blocks.",
+        "Do not assume the three methods have identical assumptions or p-value conventions."
+      ],
+      "alternatives": [
+        "Use an omnibus k-group test when no ordering is justified.",
+        "Use Page's test for a prespecified ordered trend in a complete-block design."
+      ]
+    },
+    {
+      "id": "test.rank.trend.blocked",
+      "title": "Page's ordered aligned rank-sum test",
+      "summary": "Tests for a prespecified ordered treatment trend in a complete-block design using ranks aligned within blocks.",
+      "question": "Do the treatments follow the hypothesized increasing or decreasing order across the matched blocks?",
+      "whenToUse": [
+        "Use when every block or subject contributes one observation under each treatment and the treatment order is specified in advance."
+      ],
+      "assumptions": [
+        "Blocks are independent.",
+        "Every block contains exactly one observation for each treatment.",
+        "The treatment order and direction of the alternative are prespecified."
+      ],
+      "interpretation": [
+        "The test combines within-block aligned ranks in the hypothesized treatment order.",
+        "A small p-value supports an ordered trend under the specified alternative."
+      ],
+      "cautions": [
+        "The standard design must be complete and unreplicated; missing treatment-block cells are not accepted.",
+        "Do not use an independent-groups Jonckheere test for repeated or matched data."
+      ],
+      "alternatives": [
+        "Use Friedman for an omnibus treatment comparison without a specified order.",
+        "Use Jonckheere–Terpstra for an ordered alternative across independent groups."
+      ]
+    },
+    {
+      "id": "test.variance",
+      "title": "Tests for equality of group variances or scales",
+      "summary": "Assesses whether the variability or scale of a quantitative outcome is comparable across independent groups.",
+      "question": "Do the groups have similar variability, or is there evidence that their scales differ?",
+      "whenToUse": [
+        "Use before or alongside a group-comparison model when the variance structure is relevant to the analysis.",
+        "Choose the procedure based on the number of groups and the distributional assumptions that are defensible."
+      ],
+      "assumptions": [
+        "The ordinary F variance-ratio test compares two normal populations.",
+        "Bartlett's test compares several normal populations and is sensitive to departures from normality.",
+        "Levene's test compares absolute deviations from a group centre; the rStats.js default centre is the median.",
+        "Fligner–Killeen is rank-based; Ansari–Bradley and Mood's tests address scale differences for two samples under their own conditions."
+      ],
+      "interpretation": [
+        "A small p-value is evidence against the specified equality-of-scale or equality-of-variance null.",
+        "A non-significant result does not prove that group variances are equal.",
+        "The statistic and degrees of freedom depend on the selected test."
+      ],
+      "cautions": [
+        "Do not choose a test solely from a preliminary normality test; consider the design and robustness of the planned analysis.",
+        "A variance test is not a test of equality of means or medians.",
+        "A test with low power may fail to detect practically important variance differences."
+      ],
+      "alternatives": [
+        "Use Welch's two-sample or one-way methods when equal variances should not be assumed.",
+        "Use robust regression or a model with an appropriate variance structure when heteroscedasticity is part of the scientific problem."
+      ]
+    },
+    {
+      "id": "test.grubbs-outlier",
+      "title": "Grubbs' test for one outlier",
+      "summary": "Tests whether one extreme observation is inconsistent with a single normal-population model.",
+      "question": "Is the most extreme observation too far from the sample mean to be compatible with the assumed normal model?",
+      "whenToUse": [
+        "Use only when a single-outlier test is scientifically justified and the sample can reasonably be modelled as normal.",
+        "The rStats.js implementation supports Grubbs type 10."
+      ],
+      "assumptions": [
+        "The observations are independent and come from an approximately normal population under the null hypothesis.",
+        "The procedure tests one selected extreme observation at a time.",
+        "The tested end of the sample and one- or two-sided alternative must be interpreted as specified."
+      ],
+      "interpretation": [
+        "The statistic measures the distance of the selected extreme observation from the sample mean in standard-deviation units.",
+        "A small p-value is evidence against the single normal-population null for that selected value."
+      ],
+      "cautions": [
+        "Repeatedly removing the most extreme value and retesting without adjustment inflates the false-positive rate.",
+        "An unusual observation may be a valid member of the population rather than a data error.",
+        "A boxplot flag is not equivalent to a Grubbs test result."
+      ],
+      "alternatives": [
+        "Use exploratory plots and data-quality checks before applying a formal test.",
+        "Use model-specific influence diagnostics when the concern is an observation's effect on a fitted model."
+      ]
     }
   ]
 }
