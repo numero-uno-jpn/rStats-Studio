@@ -8777,6 +8777,340 @@
         "confidence": "moderate",
         "notes": "Exact overloads and complete-block constraints checked against v1.43.0. Statistical simulation and boundary testing remain pending."
       }
+    },
+    {
+      "id": "kruskal-wallis-independent-groups",
+      "name": {
+        "en": "Kruskal–Wallis rank-sum omnibus test",
+        "ja": "Kruskal–Wallis順位和検定"
+      },
+      "family": "rank-based-omnibus-comparison",
+      "intent": [
+        "omnibus-distributional-comparison",
+        "compare-three-or-more-independent-groups",
+        "ordinal-outcome-comparison"
+      ],
+      "estimand": {
+        "en": "Omnibus test of whether independent group distributions are identical, based on pooled ranks. Under a defensible common-shape location-shift model it can be interpreted as evidence of location differences; it is not generally a test of equal medians under arbitrary unequal shapes.",
+        "ja": "独立群の分布が同一かをプールした順位に基づいて検討する包括的検定。共通形状の位置シフトモデルが妥当な場合は位置差として解釈できるが、任意の異なる形状の下で中央値が等しいかを一般に検定するものではない。"
+      },
+      "outcomes": [
+        "ordinal",
+        "continuous"
+      ],
+      "predictors": [
+        "nominal-group-with-two-or-more-levels"
+      ],
+      "design": {
+        "compatible": [
+          "two-or-more-independent-groups",
+          "one-factor-independent-groups-design"
+        ],
+        "incompatible": [
+          "paired-measurements",
+          "repeated-measures",
+          "clustered-observations-within-unit"
+        ],
+        "dependence": [
+          "Every observation belongs to one independent group; units are independent across groups."
+        ],
+        "unitOfAnalysis": "One independent unit per observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The scientific target is an omnibus comparison of group distributions/ranks, not a difference in means.",
+          "Groups are independent observational units.",
+          "Outcome is at least ordinal and ordering is meaningful.",
+          "Group membership is confirmed and there are at least two observed groups; the usual multi-group use case has three or more."
+        ],
+        "minimumData": [
+          "At least one non-missing observation in each group is accepted by the implementation; asymptotic chi-square inference may be unreliable in sparse/small samples.",
+          "The formula form uses only outcome and group columns and omits rows missing either variable by default."
+        ],
+        "requiredContext": [
+          "User confirms independent groups and the rank/distributional target.",
+          "If the intended target is a mean difference, consider a mean-based method such as Welch one-way rather than switching to Kruskal–Wallis because of a normality-test result.",
+          "Clarify whether follow-up comparisons are omnibus only, all-pairs, many-to-one, or selected contrasts."
+        ],
+        "profileSignals": [
+          "Show per-group valid n, empirical distributions, quantiles, mean ranks, ties, and missingness.",
+          "Show whether group spreads/shapes differ; do not use these summaries to claim median equality."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-units",
+          "kind": "design",
+          "description": "Observations are independent across and within groups.",
+          "checkLimit": "Repeated, paired, matched, or clustered observations need a method representing their dependence."
+        },
+        {
+          "id": "ordinal-measurement",
+          "kind": "measurement",
+          "description": "The outcome ordering is meaningful; equal intervals are not required.",
+          "checkLimit": "Numeric codes need confirmed measurement meaning and order."
+        },
+        {
+          "id": "distributional-null",
+          "kind": "model",
+          "description": "The omnibus null concerns identical group distributions; a pure location-shift interpretation requires common-shape assumptions.",
+          "checkLimit": "A significant result does not identify which groups differ or prove a median difference under unequal shapes."
+        },
+        {
+          "id": "asymptotic-reference",
+          "kind": "model",
+          "description": "The implementation reports an asymptotic chi-square reference with k−1 degrees of freedom and applies a tie correction.",
+          "checkLimit": "Small or sparse groups can make the approximation poor; the API entry does not provide an exact/permutation fallback."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Group-specific ECDFs, distributions, quantiles, mean ranks, ties, and valid n.",
+          "use": "Describe distributional differences and sparse/tied data.",
+          "notFor": "Do not use Shapiro–Wilk to decide between ANOVA and Kruskal–Wallis."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Kruskal–Wallis H statistic with tie correction and k−1 degrees of freedom."
+        ],
+        "uncertainty": [
+          "Asymptotic chi-square p-value under the identical-distribution null."
+        ],
+        "meaning": "An omnibus rejection indicates that not all group distributions are identical; it does not identify a particular pair and is not automatically a median or mean difference."
+      },
+      "alternatives": [
+        {
+          "methodId": "welch-one-way-means",
+          "when": "The scientific target is an omnibus difference in group means.",
+          "estimandDifference": "Welch one-way tests equality of population means; Kruskal–Wallis tests equality of group distributions via ranks."
+        },
+        {
+          "methodId": "dunn-all-pairs-after-kruskal",
+          "when": "An all-pairs rank follow-up was prespecified.",
+          "estimandDifference": "Dunn is a separate multiplicity-adjusted pairwise mean-rank procedure; it is not part of the omnibus test."
+        },
+        {
+          "methodId": "conover-all-pairs-after-kruskal",
+          "when": "Conover all-pairs rank follow-up was prespecified.",
+          "estimandDifference": "Conover uses within-rank residual variation and a t/studentized-range reference."
+        },
+        {
+          "methodId": "nemenyi-all-pairs-after-kruskal",
+          "when": "Nemenyi all-pairs rank follow-up was prespecified.",
+          "estimandDifference": "Nemenyi uses a studentized-range or tie-corrected chi-square approximation."
+        },
+        {
+          "methodId": "dscf-all-pairs-after-kruskal",
+          "when": "DSCF pairwise Mann–Whitney/studentized-range follow-up was prespecified.",
+          "estimandDifference": "DSCF uses separately ranked pairwise Mann–Whitney statistics."
+        }
+      ],
+      "antiMisuse": [
+        "Do not call this a generic median test when group distributions may have different shapes.",
+        "Do not use it as an automatic fallback when a normality test is significant.",
+        "Do not use for paired, repeated, matched, or clustered data.",
+        "Do not conclude which groups differ from the omnibus p-value alone.",
+        "Do not automatically execute all-pairs post-hoc procedures after a significant omnibus result."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "kruskalTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "kruskalTest(x, g) or kruskalTest(\"outcome ~ group\", data); the formula form supports naAction \"omit\" (default) or \"fail\". Returns an asymptotic chi-square result with k−1 df and tie correction.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Kruskal, W. H., & Wallis, W. A. (1952). Use of Ranks in One-Criterion Variance Analysis. Journal of the American Statistical Association, 47(260), 583–621.",
+          "url": "https://doi.org/10.1080/01621459.1952.10483441",
+          "supports": "Original H statistic, pooled ranking, tie handling, and chi-square approximation."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 kruskalTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/rankTests.ts",
+          "supports": "Exact API overloads, missing-value behavior, tie correction, and asymptotic chi-square result."
+        },
+        {
+          "kind": "software-api",
+          "citation": "R stats kruskal.test documentation.",
+          "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/kruskal.test.html",
+          "supports": "R reference behavior and interpretation as a rank-sum test."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Primary paper and exact v1.43.0 implementation checked. Sparse-sample performance and reference-value agreement remain to be tested independently."
+      }
+    },
+    {
+      "id": "friedman-complete-block-omnibus",
+      "name": {
+        "en": "Friedman rank-sum omnibus test",
+        "ja": "Friedman順位和検定"
+      },
+      "family": "rank-based-blocked-omnibus-comparison",
+      "intent": [
+        "omnibus-within-block-treatment-comparison",
+        "compare-three-or-more-related-conditions",
+        "ordinal-repeated-condition-comparison"
+      ],
+      "estimand": {
+        "en": "Omnibus comparison of treatment/condition ranks within an unreplicated complete-block design, where each block contributes exactly one observation to every treatment.",
+        "ja": "各ブロックで各処置・条件を1回ずつ観測する、反復のない完全ブロック計画における処置順位の包括的比較。"
+      },
+      "outcomes": [
+        "ordinal",
+        "continuous"
+      ],
+      "predictors": [
+        "within-block-treatment"
+      ],
+      "design": {
+        "compatible": [
+          "unreplicated-complete-block-design",
+          "confirmed-paired-k-treatment-design"
+        ],
+        "incompatible": [
+          "independent-groups",
+          "incomplete-block-design",
+          "multiple-observations-per-block-treatment",
+          "unconfirmed-row-pairing"
+        ],
+        "dependence": [
+          "Treatments are compared within blocks; blocks are independent. Each block has exactly one response per treatment."
+        ],
+        "unitOfAnalysis": "One complete block with one response per treatment level."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The design is an unreplicated complete-block design with one observation for every block-treatment combination.",
+          "The block/unit ID and treatment/condition roles are explicitly confirmed.",
+          "Blocks are independent; repeated treatment measurements are paired within each block.",
+          "The scientific target is an omnibus rank-based comparison across treatments."
+        ],
+        "minimumData": [
+          "Matrix input requires at least two complete rows and two treatment columns; incomplete matrix rows are dropped.",
+          "Formula input uses outcome, treatment, and block columns; after missing-row handling, every treatment-block combination must occur exactly once or the implementation errors."
+        ],
+        "requiredContext": [
+          "Does each participant/block have exactly one measurement under every treatment/condition?",
+          "Are different blocks independent?",
+          "Is the target an overall rank-based condition comparison, not a mean change?",
+          "If any block-treatment cells are missing, is the design truly incomplete or are records missing by data error?"
+        ],
+        "profileSignals": [
+          "Show block count, treatment count, complete block count, missing cells, duplicate block-treatment cells, within-block ties, and rank profiles.",
+          "Do not infer block membership from row order or equal column lengths."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "complete-block-structure",
+          "kind": "design",
+          "description": "Every block contains exactly one observation for each treatment; this is an unreplicated complete-block design.",
+          "checkLimit": "The formula form rejects missing block-treatment combinations and duplicates. Matrix form drops incomplete rows; the dropped-block count must be shown."
+        },
+        {
+          "id": "independent-blocks",
+          "kind": "sampling",
+          "description": "Blocks are independent sampling units.",
+          "checkLimit": "If participants are nested in clinics or repeated clusters, further dependence may require a multilevel model."
+        },
+        {
+          "id": "ordinal-within-block-ranking",
+          "kind": "measurement",
+          "description": "The outcome ordering within each block is meaningful.",
+          "checkLimit": "Equal intervals are not required; arbitrary numeric codes need confirmed order."
+        },
+        {
+          "id": "rank-based-omnibus",
+          "kind": "model",
+          "description": "The null concerns equal treatment rank distributions/positions within blocks.",
+          "checkLimit": "Do not interpret as a general test of median differences under arbitrary distribution shapes."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Complete block count, treatment count, missing/duplicate block-treatment cells, and within-block rank ties.",
+          "use": "Verify design eligibility and explain which blocks contribute to the matrix-form test.",
+          "notFor": "Do not silently treat an incomplete repeated-measures data set as complete."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Friedman chi-square statistic with k−1 degrees of freedom; Kendall's W may be reported as a related effect-size summary if independently verified."
+        ],
+        "uncertainty": [
+          "Asymptotic chi-square p-value with tie correction."
+        ],
+        "meaning": "An omnibus rejection indicates evidence of treatment/condition rank differences within blocks; it does not identify which treatment pairs differ."
+      },
+      "alternatives": [
+        {
+          "methodId": "conover-all-pairs-after-friedman",
+          "when": "Conover's all-pairs rank follow-up was prespecified.",
+          "estimandDifference": "Conover compares treatment mean ranks within blocks using a residual rank statistic."
+        },
+        {
+          "methodId": "nemenyi-all-pairs-after-friedman",
+          "when": "Nemenyi's all-pairs procedure was prespecified.",
+          "estimandDifference": "Nemenyi compares average within-block treatment ranks using a studentized-range reference."
+        },
+        {
+          "methodId": "linear-mixed-effects-model",
+          "when": "The target is a model-based trajectory/mean contrast, incomplete visits must be retained under a defensible missingness model, or covariate adjustment is required.",
+          "estimandDifference": "A mixed model specifies a conditional mean and covariance/random-effects structure rather than testing within-block ranks."
+        }
+      ],
+      "antiMisuse": [
+        "Do not infer pairing from row order or equal column lengths.",
+        "Do not use for independent groups.",
+        "Do not use for incomplete blocks or multiple observations per block-treatment cell without an appropriate model.",
+        "Do not apply ordinary independent-group post-hoc procedures to blocked data.",
+        "Do not use Shapiro–Wilk as a gate between repeated-measures ANOVA and Friedman."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "friedmanTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "friedmanTest(y) for a blocks-by-treatments matrix, or friedmanTest(\"outcome ~ treatment | block\", data). Matrix input drops incomplete rows and requires at least two complete blocks/two treatments; formula input requires every block-treatment combination exactly once after NA handling.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Friedman, M. (1937). The Use of Ranks to Avoid the Assumption of Normality Implicit in the Analysis of Variance. Journal of the American Statistical Association, 32(200), 675–701.",
+          "url": "https://doi.org/10.1080/01621459.1937.10503522",
+          "supports": "Rank-based analysis for two-way classifications and within-block treatment comparisons."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 friedmanTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/rankTests.ts",
+          "supports": "Matrix and formula overloads, complete-block requirements, missing-data differences, tie correction, and minimum dimensions."
+        },
+        {
+          "kind": "software-api",
+          "citation": "R stats friedman.test documentation.",
+          "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/friedman.test.html",
+          "supports": "R reference behavior for complete-block rank testing."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact implementation constraints were inspected. Matrix and formula missing-data behavior are intentionally distinguished. Statistical simulation and complete-block edge-case tests remain pending."
+      }
     }
   ]
 }
