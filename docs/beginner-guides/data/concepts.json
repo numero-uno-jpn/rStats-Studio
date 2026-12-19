@@ -103,7 +103,7 @@
     ],
     "related": [
       "effect.odds-risk-rate",
-      "test.proportion.two"
+      "test.proportion.independent"
     ],
     "dataContract": {
       "observationalUnit": "One independently sampled unit classified into one category of each categorical variable, or an aggregated count representing such units.",
@@ -325,7 +325,7 @@
       "twoSampleMeanEquality"
     ],
     "related": [
-      "test.proportion.two",
+      "test.proportion.independent",
       "power.trial",
       "test.equivalence"
     ],
