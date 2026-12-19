@@ -56,8 +56,8 @@ All 923 catalogue entries now have a preliminary disposition and every method ca
 
 | Disposition | Count | Meaning at this stage |
 |---|---:|---|
-| method | 423 | Public exports mapped to 86 semantic method concepts. This count is exports, not distinct methods. |
-| support | 354 | Data, model-post-fit, diagnostics, plotting, import, formatting, matrix, basis-construction or other support operations. |
+| method | 383 | Public exports mapped to 133 unique semantic method concepts. This count is exports, not distinct methods. |
+| support | 394 | Data, model-post-fit, diagnostics, plotting, import, formatting, matrix, basis-construction or other support operations. |
 | context_only | 146 | Distribution and numerical primitives or auxiliary calculations referenced only when they help explain a method. |
 | review_required | 0 | No export is left unclassified in this first pass. |
 | excluded | 0 | No export is finally excluded from the catalogue; support/context-only are explicit dispositions rather than silent omissions. |
@@ -72,7 +72,7 @@ The first pilot review exposed two important one-export/multiple-concept cases:
 - `tTest` serves one-sample, paired and independent-sample t procedures; these are distinct designs and have separate concept IDs.
 - `chisqTest` and `gTest` can be used for both goodness-of-fit and contingency-table independence questions; the export audit maps them to both concepts.
 
-The catalogue currently maps 423 method exports to 88 semantic concepts. This is still a first-pass grouping: the next review must confirm that every multi-concept export is attached only to the overloads that support that use, and that no method concept combines materially different estimands or data contracts.
+The current audit maps 383 method exports to 133 unique semantic concepts (plus one separate support-helper record, `meta.robust`). This is still a first-pass grouping: the next review must confirm that every multi-concept export is attached only to the overloads that support that use, and that no method concept combines materially different estimands or data contracts.
 
 
 ## English authoring progress
@@ -127,4 +127,4 @@ The English dataset now has 122 unique concepts. Process-control coverage distin
 - Review status is **134 draft, 0 needs_statistical_review, 0 reviewed**. This is not final statistical approval: the concept groupings, method-specific data contracts, implementation limits and English explanations still require systematic review.
 - Translation remains deferred until the English coverage and statistical content have been reviewed and stabilized.
 
-- Structural validation was repeated after schema repairs: a validator-equivalent pass reported **0 errors** across concepts, English entries and export mappings. This was an in-session structural check; the actual Node.js command has not yet been run in a repository runtime.
+- A fresh structural and cross-reference check against the current branch contents reported **0 errors** across 134 concept records, 134 English entries and 923 export records. It checked unique IDs, English/concept parity, valid export names, method-to-concept references, related IDs, data-contract vocabularies and review states. This was run against the fetched repository contents in-session; the checked-in Node.js validator has not yet been run in a repository runtime.
