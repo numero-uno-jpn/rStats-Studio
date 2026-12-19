@@ -44,3 +44,15 @@ This is not yet a sufficient statistical data profile:
 ## Inspection boundary
 
 This is a source inspection of the current branch's `index.html` and the previously recorded rStats.js v1.43.0 capability matrix. No browser execution or automated tests were performed in this inspection step. Runtime behavior, accessibility, CSV edge cases, and browser bundle loading remain to be tested in a later validation phase.
+
+## Current implementation update (2026-12-20)
+
+The earlier inspection statements above describe the pre-navigator baseline. Since that inspection, the feature branch now contains:
+
+- A dedicated Navigator worksheet in index.html, with local dataset profile and adaptive question/recommendation UI.
+- navigator/dataset-profile.js and navigator/decision-engine.js as separate, DOM-independent modules.
+- Versioned method, rule, scenario, study-context, and question catalogs under docs/statistical-method-navigator/.
+- Static knowledge files are fetched same-origin; raw dataset rows remain in the browser.
+- The Navigator currently presents method candidates only. The 86 method records remain marked needs-integration; executable handoff is intentionally not enabled before exact public API and browser verification.
+
+JavaScript module syntax and the current JSON catalog/schema/cross-reference checks pass. The test bodies have been exercised in an isolated JavaScript runtime, but the Node test runner and a real browser session have not yet been run.
