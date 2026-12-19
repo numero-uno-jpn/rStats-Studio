@@ -267,3 +267,13 @@
 - Reviewed Wilcoxon rank-sum and Brunner–Munzel concepts against their contracts. Clarified Brunner–Munzel direction: relative effect below 1/2 means X tends to be larger than Y, and the `greater` alternative tests that direction.
 - The reviewed entries remain drafts pending the wider statistical-content audit; no broad approval is inferred from these targeted corrections.
 - Next: review k-sample/blocked rank tests, trend tests, variance and distribution tests, then categorical and rate procedures.
+
+
+## 2026-12-20 — Step 30: refine ordered-trend and scale-test concepts
+
+- Split the previous mixed trend concept: `test.rank.trend` now covers Jonckheere–Terpstra only, while the new `test.dose-control.trend` covers Williams and Shirley–Williams. Their control-group structure, normal/common-variance versus rank-based assumptions, and critical-value/permutation output differences are materially distinct.
+- Updated the export audit and inventory for the split. Confirmed each of the three exports maps to the correct concept and that the new concept has an English entry.
+- Reviewed Mood's public contract: `moodTest` is Mood's two-sample test of scale, not a Mood median test. Removed the unsupported `test.mood` inventory candidate and folded the scale-test description into `test.variance`, alongside Ansari–Bradley.
+- Refined Grubbs' test description to state that type 10 selects the value farthest from the sample mean (highest on a tie), while `opposite` selects the other end.
+- Cross-file checks: concept/English parity holds; all 132? [updated count to be checked in coverage refresh] method concept mappings resolve; the trend exports, inventory rows and Mood correction are consistent.
+- Next: continue with the categorical and rate-test family, then refresh the coverage snapshot and rerun the structural validator-equivalent pass.
