@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 468 | 23 | 269 | cmdscale | multivariate/cutree |
+| 470 | 23 | 267 | hclust | multivariate/dist |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1253,3 +1253,13 @@
 - 新しいデータ: なし (回113の four-object-distance-matrix を再利用)
 - 迷ったこと: 行列の形は回113の正方距離行列を直接入力し、2次元を保持。距離オブジェクトの形は同じ行列から作る asDist 結果を使い、別の dist 例やデータを重複して作らない。
 - 次: multivariate/cutree
+
+
+## 回 119 — multivariate (cutree..hclust、hclust は依存例)
+
+- コミット: feat: presets multivariate cutree..hclust
+- 済 (形 2): cutree sig-01、hclust sig-01 (cutree の依存例)
+- なし (形 0): なし
+- 新しいデータ: なし (回113の four-object-distance-matrix と asDist を再利用)
+- 迷ったこと: hclust は asDist の距離結果に Ward.D2 を適用。cutree はその同じ樹を2群に切る。モデル依存を同じデータに統一し、dist の別例を重複作成しない。
+- 次: multivariate/dist
