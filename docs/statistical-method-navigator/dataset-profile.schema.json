@@ -3,75 +3,347 @@
   "$id": "https://emuyn.net/rstats-studio/statistical-method-navigator/dataset-profile.schema.json",
   "title": "Dataset profile for statistical method navigation",
   "type": "object",
-  "required": ["profileVersion", "createdAt", "rowCount", "columns", "dataQuality"],
+  "required": [
+    "profileVersion",
+    "createdAt",
+    "rowCount",
+    "columns",
+    "dataQuality"
+  ],
   "properties": {
-    "profileVersion": { "type": "string" },
-    "createdAt": { "type": "string", "format": "date-time" },
-    "rowCount": { "type": "integer", "minimum": 0 },
-    "columnCount": { "type": "integer", "minimum": 0 },
+    "profileVersion": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "rowCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "columnCount": {
+      "type": "integer",
+      "minimum": 0
+    },
     "columns": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "name", "storageType", "inferredMeasurement", "inferenceConfidence", "nValid", "nMissing", "nUnique"],
+        "required": [
+          "id",
+          "name",
+          "storageType",
+          "inferredMeasurement",
+          "inferenceConfidence",
+          "nValid",
+          "nMissing",
+          "nUnique"
+        ],
         "properties": {
-          "id": { "type": "string" },
-          "name": { "type": "string" },
-          "storageType": { "enum": ["number", "string", "boolean", "date", "mixed", "unknown"] },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "storageType": {
+            "enum": [
+              "number",
+              "string",
+              "boolean",
+              "date",
+              "mixed",
+              "unknown"
+            ]
+          },
           "inferredMeasurement": {
-            "enum": ["continuous", "binary", "nominal", "ordinal", "count", "date-time", "duration", "identifier", "free-text", "unknown"]
+            "enum": [
+              "continuous",
+              "binary",
+              "nominal",
+              "ordinal",
+              "count",
+              "date-time",
+              "duration",
+              "identifier",
+              "free-text",
+              "unknown"
+            ]
           },
-          "inferenceConfidence": { "enum": ["high", "moderate", "low"] },
+          "inferenceConfidence": {
+            "enum": [
+              "high",
+              "moderate",
+              "low"
+            ]
+          },
           "measurementOverride": {
-            "enum": ["continuous", "binary", "nominal", "ordinal", "count", "date-time", "duration", "identifier", "free-text", "unknown"]
+            "enum": [
+              "continuous",
+              "binary",
+              "nominal",
+              "ordinal",
+              "count",
+              "date-time",
+              "duration",
+              "identifier",
+              "free-text",
+              "unknown"
+            ]
           },
-          "orderedLevels": { "type": "array", "items": {} },
-          "observedLevels": { "type": "array", "items": {} },
-          "nValid": { "type": "integer", "minimum": 0 },
-          "nMissing": { "type": "integer", "minimum": 0 },
-          "nUnique": { "type": "integer", "minimum": 0 },
-          "nZero": { "type": "integer", "minimum": 0 },
-          "nNegative": { "type": "integer", "minimum": 0 },
+          "orderedLevels": {
+            "type": "array",
+            "items": {}
+          },
+          "observedLevels": {
+            "type": "array",
+            "items": {}
+          },
+          "nValid": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nMissing": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nUnique": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nZero": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nNegative": {
+            "type": "integer",
+            "minimum": 0
+          },
           "numericSummary": {
             "type": "object",
             "properties": {
-              "mean": { "type": ["number", "null"] },
-              "sd": { "type": ["number", "null"] },
-              "median": { "type": ["number", "null"] },
-              "iqr": { "type": ["number", "null"] },
-              "min": { "type": ["number", "null"] },
-              "max": { "type": ["number", "null"] },
-              "quantiles": { "type": "object", "additionalProperties": { "type": ["number", "null"] } },
-              "skewness": { "type": ["number", "null"] },
-              "kurtosis": { "type": ["number", "null"] },
-              "outlierFlags": { "type": "array", "items": { "type": "string" } },
+              "mean": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "sd": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "median": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "iqr": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "min": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "max": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "quantiles": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "skewness": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "kurtosis": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "outlierFlags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
               "histogram": {
                 "type": "object",
                 "properties": {
-                  "breaks": { "type": "array", "items": { "type": "number" } },
-                  "counts": { "type": "array", "items": { "type": "integer", "minimum": 0 } }
+                  "breaks": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "counts": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
                 },
-                "required": ["breaks", "counts"]
+                "required": [
+                  "breaks",
+                  "counts"
+                ]
               }
             }
           },
-          "categoryCounts": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
-          "possibleIdentifierSignals": { "type": "array", "items": { "type": "string" } },
-          "possibleTimeSignals": { "type": "array", "items": { "type": "string" } },
-          "warnings": { "type": "array", "items": { "type": "string" } }
+          "categoryCounts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "possibleIdentifierSignals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "possibleTimeSignals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inferenceRationale": {
+            "type": "string"
+          },
+          "nFinite": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nInfinite": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "possibleRoleSignals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "distributionSignals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Descriptive shape signals only; not normality-test p-value gates."
+          }
         },
         "additionalProperties": false
       }
     },
     "dataQuality": {
       "type": "object",
-      "required": ["duplicateRows", "columnsWithMissingness"],
+      "required": [
+        "duplicateRows",
+        "columnsWithMissingness"
+      ],
       "properties": {
-        "duplicateRows": { "type": "integer", "minimum": 0 },
-        "columnsWithMissingness": { "type": "array", "items": { "type": "string" } },
-        "possibleIdColumns": { "type": "array", "items": { "type": "string" } },
-        "possibleRepeatedUnitColumns": { "type": "array", "items": { "type": "string" } },
-        "notes": { "type": "array", "items": { "type": "string" } }
+        "duplicateRows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "columnsWithMissingness": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "possibleIdColumns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "possibleRepeatedUnitColumns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "zeroVarianceColumns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "highMissingnessColumns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "possibleTimeColumns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mixedTypeColumns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "possibleWideLongSignals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "sourceFormat": {
+      "type": "string"
+    },
+    "datasetFingerprint": {
+      "type": "string",
+      "description": "Optional local fingerprint; must not contain or expose raw data."
+    },
+    "profileAlgorithmVersion": {
+      "type": "string"
+    },
+    "profileWarnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
       }
     }
   },
