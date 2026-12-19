@@ -551,6 +551,17 @@ test('the worksheet pane is resized by dragging its edge or with the arrow keys,
   await expect(page.getByRole('separator', { name: 'Resize the worksheet pane' })).toHaveAttribute('aria-valuenow', '464');
 });
 
+test('"Data overview" is disabled while the overview is shown', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const button = page.getByRole('button', { name: 'Data overview' });
+  await expect(button).toBeDisabled();
+  await selectAnalysis(page, 'descriptives');
+  await expect(button).toBeEnabled();
+  await button.click();
+  await expect(page.locator('.data-overview')).toBeVisible();
+  await expect(button).toBeDisabled();
+});
+
 test('the analysis pane expands to the whole workspace and restores the three panes', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/rStats-Studio/');
