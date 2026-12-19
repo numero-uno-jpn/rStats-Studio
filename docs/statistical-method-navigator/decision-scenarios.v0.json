@@ -6226,7 +6226,9 @@
             1.25
           ],
           "equivalenceMarginSource": "Ratio bounds justified by the study protocol.",
-          "equivalenceMarginConfirmed": true
+          "equivalenceMarginConfirmed": true,
+          "equivalenceLowerBound": 0.8,
+          "equivalenceUpperBound": 1.25
         },
         "primaryOutcome": {
           "columnId": "outcome",
@@ -6303,7 +6305,8 @@
             -0.5,
             0.5
           ],
-          "symmetryAssumptionConfirmed": true
+          "symmetryAssumptionConfirmed": true,
+          "locationShiftModelConfirmed": true
         },
         "primaryOutcome": {
           "columnId": "outcome",
