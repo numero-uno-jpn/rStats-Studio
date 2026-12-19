@@ -139,3 +139,9 @@
 - Clarified the top-level array structure in the data README. Next: rerun the validator-equivalent checks against the full current data and inspect any remaining schema errors.
 
 - Repeated the checked-in validator's structural and cross-file rules against the fetched branch contents after the fixes: **0 errors** across 161 concept records, 161 English entries and 923 export audit entries. This was an in-session execution of the same checks; the Node.js script itself has not yet been run in a repository runtime.
+
+## 2026-12-20 — Step 18: English prose lint
+
+- Ran a text lint over all 161 English entries for placeholders, incomplete prose and empty required sections. No placeholders or empty sections were found.
+- The lint found three unnecessary implementation-centric phrases in user-facing text. Removed the Grubbs implementation aside and rewrote the Gamma-link and Deming error-ratio statements without vague "in this implementation" wording.
+- This was a prose-only refinement; concept coverage and IDs are unchanged.
