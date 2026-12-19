@@ -254,4 +254,4 @@ The first deterministic engine is implemented in navigator/decision-engine.js.
 - A hard global abstention with no methodIds suppresses all recommendations. Method-specific abstain rules suppress only their listed methods. warn, exclude, label-exploratory, and mark-not-runnable remain separate actions.
 - The UI renders recommendations and their rule reasons but does not execute a statistical method. Current method records are marked needs-integration; this status must not be interpreted as a statistical rejection.
 
-The decision-engine test module contains eight cases. Its test bodies and the eight dataset-profile test bodies have been executed in an isolated JavaScript runtime; a real Node test-runner execution and browser end-to-end validation remain pending.
+The decision-engine test module contains nine cases. Its test bodies and the eight dataset-profile test bodies have been executed in an isolated JavaScript runtime; a real Node test-runner execution and browser end-to-end validation remain pending.
