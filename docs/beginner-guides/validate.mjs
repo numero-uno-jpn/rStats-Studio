@@ -48,7 +48,7 @@ if (conceptSchema.$schema !== "https://json-schema.org/draft/2020-12/schema")
   fail("concept schema: unexpected JSON Schema dialect");
 if (localeSchema.$schema !== "https://json-schema.org/draft/2020-12/schema")
   fail("locale schema: unexpected JSON Schema dialect");
-if (conceptsFile.schemaVersion !== "0.1.0") fail("concept data: unsupported schemaVersion");
+// concepts.json is a top-level array; schemaVersion is checked on each concept record below.
 if (englishFile.schemaVersion !== "0.1.0") fail("English data: unsupported schemaVersion");
 if (englishFile.locale !== "en") fail("English data: locale must be en");
 
