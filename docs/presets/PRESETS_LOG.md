@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 515 | 23 | 222 | hw | timeseries/invBoxCox |
+| 516 | 23 | 221 | invBoxCox | timeseries/jarqueBeraTest |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1628,3 +1628,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 組み込み tslm の60か月月次系列を再利用。stats::HoltWinters は frequency=12・加法季節性で平滑係数を推定。forecast::hw は同じ周期の12期先予測と80/95%区間を出す。
 - 次: timeseries/invBoxCox
+
+
+## 回 155 — timeseries (invBoxCox..invBoxCox)
+
+- コミット: feat: presets timeseries invBoxCox
+- 済 (形 1): invBoxCox sig-01
+- なし (形 0): なし
+- 新しいデータ: `log-transformed-level-series` (既知の6水準を自然対数変換した値)
+- 迷ったこと: invBoxCox は変換後の z を受ける。元の正値系列や boxCox の未変換入力を誤用せず、[10,12,11,14,14,12] の自然対数を固定値として用意し、lambda=0 で逆変換する。
+- 次: timeseries/jarqueBeraTest
