@@ -76,3 +76,10 @@
 - Updated English explanations, export mappings and inventory. All records remain draft pending review of each model class and interval method.
 
 - Post-change structural/cross-reference check: **152 concepts**, **152 English entries**, **923 export records**, **150 unique method concept IDs**; no duplicate IDs, missing translations, broken related references, unknown exports, missing inventory rows or unmapped method exports. All remain draft.
+
+## 2026-12-20 — Step 10: make meta-analysis data contracts outcome-specific
+
+- Reviewed public contracts for `metabin`, `metacont`, `metacor`, `metainc`, `metamean`, `metaprop` and `metarate`.
+- Retained `meta.random_effects` as the general study-effect pooling overview and added focused concepts for comparative binary outcomes, continuous outcomes, correlations, incidence rates and single proportions.
+- The new records distinguish event counts, continuous summaries, correlation coefficients, person-time and single-arm proportions; these inputs are not interchangeable.
+- Updated English explanations, export mappings and inventory. All records remain draft pending verification of every effect measure and variance formula.
