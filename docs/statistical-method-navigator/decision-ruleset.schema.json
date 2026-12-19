@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://emuyn.net/rstats-studio/statistical-method-navigator/decision-ruleset.schema.json",
+  "title": "Versioned decision rule set",
+  "type": "object",
+  "required": [
+    "rulesVersion",
+    "engineVersion",
+    "rules"
+  ],
+  "properties": {
+    "rulesVersion": {
+      "type": "string"
+    },
+    "engineVersion": {
+      "type": "string"
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "decision-rules.schema.json"
+      }
+    },
+    "selectionPolicy": {
+      "type": "object",
+      "properties": {
+        "forbiddenRankingInputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requiredSeparation": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "defaultMethodPolicies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
