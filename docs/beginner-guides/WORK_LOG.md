@@ -369,3 +369,11 @@
 - Clarified Mauchly's input orientation (subjects in rows, repeated measurements in columns), M/X contrast formulas and missing/infinite-value handling.
 - The equivalence entries retain the key distinction between equivalence and minimal-effect hypotheses, the 90% dual interval at alpha .05, and the outcome-specific estimands (mean, rank location, absolute proportion difference).
 - Next: review descriptive/distribution, multivariate, quality-control and process-capability concepts; then run full structural validation and refresh the coverage snapshot.
+
+
+## 2026-12-20 — Step 41: review of descriptive statistics
+
+- Reviewed location/spread, distribution shape, histogram/ECDF/density, frequency tables and boxplot outlier summaries against their public contracts.
+- Corrected geometric-mean wording: zero values are accepted and yield zero; negative values make the result undefined. Added sample-variance n−1, default quantile type 7 versus Tukey hinges, MAD's 1.4826 scaling, meanAD's unconditional missing-value omission, and CV's sample-SD/mean default.
+- Added default type-3 skewness/kurtosis and excess-kurtosis notes, plus mode tie/no-mode behavior. Clarified histogram Sturges-style breaks/right-closed bins, density's nrd0/FFT approximation and automatic-weight limitation, table/xtabs missing-value defaults, tabulate's integer truncation, and boxplotStats' treatment of infinities.
+- Next: review multivariate methods and quality-control/process-capability concepts, then run the complete structural check.
