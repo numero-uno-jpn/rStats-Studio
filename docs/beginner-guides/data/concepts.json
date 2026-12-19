@@ -5063,13 +5063,14 @@
         }
       ],
       "dependence": "study_level_dependent",
-      "design": "Network meta-analysis combines direct and indirect comparisons across a connected network of treatments.",
+      "design": "Frequentist network meta-analysis combines direct and indirect treatment comparisons across a connected treatment network; additive component network decomposition can also be used for a disconnected network.",
       "requirements": [
         "The treatment network must be connected; disconnected subnetworks cannot be pooled into one relative-effect network.",
         "Specify a consistent treatment reference and contrast orientation; the sign of an effect depends on treat1 versus treat2 order.",
         "Multi-arm trials contribute correlated comparisons and must be represented consistently.",
         "The transitivity assumption requires that effect modifiers are sufficiently comparable across treatment comparisons.",
-        "Consistency requires direct and indirect evidence to agree; network inconsistency is distinct from within-comparison heterogeneity."
+        "Consistency requires direct and indirect evidence to agree; network inconsistency is distinct from within-comparison heterogeneity.",
+        "netmeta requires a connected network and models multi-arm comparisons as correlated; netcomb decomposes a fitted network, while discomb estimates additive treatment components and can handle disconnected networks but is limited to two-arm studies."
       ]
     },
     "sourceRefs": [
@@ -5081,7 +5082,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify netcomb/discomb targets, consistency models and assumptions for multi-arm trials.",
+      "statisticalReview": "The public contracts distinguish connected-network netmeta, netcomb decomposition of a fitted network, and discomb additive component analysis, which can handle disconnected networks but only two-arm studies.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -5173,7 +5174,8 @@
         "Rank and regression tests assess statistical asymmetry, not the publication process itself.",
         "These tests have low power with few studies and can be confounded by heterogeneity or true effect modification.",
         "Trim-and-fill imputes hypothetical studies under a symmetry assumption; it is a sensitivity analysis, not a correction that recovers the true effect.",
-        "Report the number of studies and interpret tests cautiously, especially for small meta-analyses."
+        "Report the number of studies and interpret tests cautiously, especially for small meta-analyses.",
+        "metabias requires at least three studies; trimfill requires at least three studies with usable weights. The default Egger test is specified for continuous outcomes; binary-method defaults must be checked explicitly."
       ]
     },
     "sourceRefs": [
@@ -5186,6 +5188,11 @@
         "path": "spec/rstats-cs/functions/hypothesis-tests/trimfill.json",
         "section": "semantics",
         "purpose": "Trim-and-fill L0 estimator and minimum study count."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/metabias.json",
+        "section": "semantics",
+        "purpose": "Egger, Begg, Thompson, Harbord and Peters asymmetry tests and minimum study count."
       }
     ],
     "review": {
@@ -5227,7 +5234,9 @@
         "Leave-one-out analysis refits the model after omitting each study.",
         "Cumulative meta-analysis adds studies in a specified order; the order must be meaningful and reported.",
         "Baujat plots show each study's contribution to heterogeneity and influence on the pooled effect.",
-        "A study flagged as influential should be investigated; it should not be deleted automatically."
+        "A study flagged as influential should be investigated; it should not be deleted automatically.",
+        "metainf and metacum default to the common-effect model unless pooled='random' is requested; metacum follows the study order in the fitted object.",
+        "baujat returns aligned x/y/study-label coordinates for a Baujat plot; it does not draw the plot itself."
       ]
     },
     "sourceRefs": [
@@ -5235,6 +5244,11 @@
         "path": "docs/guide/05-meta-analysis.md",
         "section": "2. Sparse tables: Mantel-Haenszel and Peto",
         "purpose": "Baujat plot for heterogeneity drivers."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/baujat.json",
+        "section": "semantics",
+        "purpose": "Baujat coordinates for Q contribution and influence on the common-effect estimate."
       }
     ],
     "review": {
@@ -5271,7 +5285,8 @@
         "Tau-squared estimates the between-study variance on the effect scale.",
         "I-squared describes the proportion of observed variation attributed to heterogeneity under its definition; it is not an absolute measure of importance.",
         "A confidence interval for the mean effect and a prediction interval for a new study answer different questions.",
-        "The heterogeneity estimator and number of studies affect uncertainty; prediction intervals can be wide even when the mean effect is precise."
+        "The heterogeneity estimator and number of studies affect uncertainty; prediction intervals can be wide even when the mean effect is precise.",
+        "heterogeneityIntervals returns H and I-squared intervals; genqInterval returns a generalized-Q confidence interval for tau-squared, not a prediction interval for a new study."
       ]
     },
     "sourceRefs": [
@@ -5284,6 +5299,16 @@
         "path": "spec/rstats-cs/functions/hypothesis-tests/rma.json",
         "section": "semantics",
         "purpose": "Tau2 estimator options and defaults."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/heterogeneity-intervals.json",
+        "section": "semantics",
+        "purpose": "H and I-squared confidence intervals."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/genq-interval.json",
+        "section": "semantics",
+        "purpose": "Generalized-Q confidence interval for tau-squared."
       }
     ],
     "review": {
