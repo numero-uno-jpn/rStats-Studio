@@ -3139,7 +3139,8 @@
       "question": "How much of the treatment effect operates through the mediator, and how much operates through other pathways?",
       "whenToUse": [
         "Use when the mediator is measured after treatment and a causal pathway is a prespecified scientific question.",
-        "Use the quasi-Bayesian or bootstrap mediate procedure for supported linear/binomial model combinations."
+        "Use the quasi-Bayesian or bootstrap mediate procedure for supported linear/binomial model combinations.",
+        "Use the moderatedMediation helper when the indirect effect is hypothesized to vary with a numeric moderator; it reports effects at low/high moderator values and an index of moderated mediation."
       ],
       "assumptions": [
         "Causal interpretation requires no unmeasured confounding of treatment–outcome, treatment–mediator and mediator–outcome relationships.",
@@ -3156,7 +3157,8 @@
         "The assumptions needed for causal mediation are strong and cannot be verified from the observed data alone.",
         "A significant Sobel test is not a substitute for the full causal mediation analysis.",
         "The current implementation's model restrictions limit which designs and outcomes can be analysed.",
-        "mediationMonteCarlo, moderatedMediation and sobelTest are rStats.js helpers rather than direct R functions, and they do not reproduce the full mediate simulation procedure."
+        "mediationMonteCarlo, moderatedMediation and sobelTest are rStats.js helpers rather than direct R functions, and they do not reproduce the full mediate simulation procedure.",
+        "The moderatedMediation helper uses Monte Carlo by default when both models are linear and delegates to mediate at the low/high moderator values otherwise; its assumptions remain causal, not merely statistical."
       ],
       "alternatives": [
         "Use a descriptive product-of-coefficients analysis only when causal identification is not claimed.",
