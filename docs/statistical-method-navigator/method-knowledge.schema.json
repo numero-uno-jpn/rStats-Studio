@@ -172,7 +172,8 @@
               "sampling",
               "data-quality",
               "analysis-plan",
-              "estimand"
+              "estimand",
+              "implementation"
             ]
           },
           "description": {
