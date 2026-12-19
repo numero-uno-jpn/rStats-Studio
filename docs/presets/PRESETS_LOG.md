@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 420 | 18 | 322 | rqAnova | regression/rqPredict |
+| 421 | 18 | 321 | rqPredict | regression/rqPredictInterval |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -863,3 +863,13 @@
 - 新しいデータ: なし
 - 迷ったこと: sig-01〜03 の依存先として rq の例を tau=[0.25, 0.5, 0.75] に変更。実装上、sig-01 は複数tauの同時 Wald 検定、sig-02/03 は joint=true/false。sig-05 は単一tauの異なる入れ子モデルが必要なため対象外。
 - 次: regression/rqPredict
+
+
+## 回 80 — regression (rqPredict..rqPredict)
+
+- コミット: feat: preset regression rqPredict
+- 済 (形 1): rqPredict sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: rq の multi-tau numerical-stress 例を依存モデルとして使用し、必須 newdata には同じデータフレームを渡す。
+- 次: regression/rqPredictInterval
