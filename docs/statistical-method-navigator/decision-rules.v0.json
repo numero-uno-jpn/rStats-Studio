@@ -986,6 +986,111 @@
       ],
       "status": "source-checked",
       "notes": "If the user confirms incomplete blocks, do not ask repeatedly and do not recommend Friedman; route to a method that can represent the actual missing/longitudinal structure or expert review."
+    },
+    {
+      "id": "quade-additive-complete-block-rank-omnibus",
+      "version": "0.1",
+      "action": "include",
+      "methodIds": [
+        "quade-complete-block-weighted-rank-omnibus"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous"
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.additiveBlockEffectsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "omnibus"
+          }
+        ]
+      },
+      "reason": {
+        "en": "Quade is an additional weighted-rank candidate only when a complete-block design and an additive block-effects assumption are both explicitly confirmed. It weights within-block ranks by ranked block ranges; do not select it over Friedman by observed significance.",
+        "ja": "Quade検定は、完全ブロック計画に加えて加法的ブロック効果の仮定が明示的に確認された場合に限り、重み付き順位法の追加候補とします。ブロック内順位をブロック範囲の順位で重み付けします。観測された有意性でFriedman検定との優劣を選んではいけません。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 105,
+      "evidenceRefs": [
+        "quade-complete-block-weighted-rank-omnibus",
+        "https://doi.org/10.1080/01621459.1979.10481670"
+      ],
+      "testCaseIds": [
+        "quade-additive-complete-block-confirmed"
+      ],
+      "status": "source-checked",
+      "notes": "This is an additional candidate, not an automatic replacement for Friedman. If additiveBlockEffectsConfirmed is false or unknown, do not include Quade."
     }
   ],
   "selectionPolicy": {
