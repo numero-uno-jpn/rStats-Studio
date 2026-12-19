@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 443 | 21 | 296 | clmmPredict | mixed/clmmSummary |
+| 444 | 21 | 295 | clmmSummary | mixed/clmmVcov |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1073,3 +1073,13 @@
 - 新しいデータ: なし
 - 迷ったこと: clmmPredict は必須の fit に clmm の結果を受ける。回98の ordinal-longitudinal の clmm 例をそのまま使い、newdata は省略して学習行の母集団予測 (既定の conditional=false) を示す。
 - 次: mixed/clmmSummary
+
+
+## 回 101 — mixed (clmmSummary..clmmSummary)
+
+- コミット: feat: presets mixed clmmSummary
+- 済 (形 1): clmmSummary sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: clmmSummary は clmm の当てはめ結果だけを受ける。回98の ordinal-longitudinal 例をそのまま使い、閾値・固定効果係数・分散成分の要約を得る。
+- 次: mixed/clmmVcov
