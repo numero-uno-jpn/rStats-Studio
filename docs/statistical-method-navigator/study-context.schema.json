@@ -723,6 +723,12 @@
             "continuous",
             "unknown"
           ]
+        },
+        "symmetryAssumptionConfirmed": {
+          "type": "boolean"
+        },
+        "knownPopulationSDSource": {
+          "type": "string"
         }
       },
       "additionalProperties": false
