@@ -607,9 +607,9 @@
 | ファイル | 形 | 状態 |
 |---|---|---|
 | `causal/balTab.js` | sig-01 | 済 |
-| `causal/johnsonNeyman.js` | sig-01 |  |
-| `causal/match.js` | sig-01 |  |
-| `causal/matchWeights.js` | sig-01 |  |
+| `causal/johnsonNeyman.js` | sig-01 | 済 |
+| `causal/match.js` | sig-01 | 済 |
+| `causal/matchWeights.js` | sig-01 | 済 |
 | `causal/mediate.js` | sig-01 |  |
 | `causal/mediationMonteCarlo.js` | sig-01 |  |
 | `causal/moderatedMediation.js` | sig-01 |  |

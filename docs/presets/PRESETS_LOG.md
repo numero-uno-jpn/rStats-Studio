@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 583 | 24 | 153 | weightit | causal/johnsonNeyman |
+| 586 | 24 | 150 | matchWeights | causal/mediate |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1996,3 +1996,13 @@
 - 新しいデータ: なし (回188の causal-balance-study を再利用)
 - 迷ったこと: covariates は treatment を除いた4列を明示し、balTab は weightit fit を参照。weightit は logit propensity model、ATT estimand を指定。
 - 次: causal/johnsonNeyman
+
+
+## 回 190 — causal (johnsonNeyman..matchWeights)
+
+- コミット: feat: presets causal johnsonNeyman..matchWeights
+- 済 (形 3): johnsonNeyman sig-01、match sig-01、matchWeights sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (回188の causal-balance-study と palmer-penguins を再利用)
+- 迷ったこと: match は明示した logit PS と20組の近接ペアを用い、ATT・1対1・0.2 SD caliper。matchWeights はその fit を直接参照。Johnson–Neyman は interaction 項を持つ lm fit と同じデータを指定。
+- 次: causal/mediate
