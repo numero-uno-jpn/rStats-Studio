@@ -3199,3 +3199,9 @@
 | `descriptive/ocCurves.js` / `descriptive/processCapability.js` | sig-01 | 依存する qcc の先頭例は単一値の `xbar.one`。サブグループ行列を使う別の qcc 例を、現行のモデル選択経由で指定できない。 |
 | `regression/rqPredictInterval.js` | sig-01 | 共通の rq 例は `rqAnova` に必要な複数 tau を使う一方、この区間推定例は単一 tau を要求する。現行のモデル依存指定では別の rq 例を選べない。 |
 
+
+## Claude の修正 (2026-12-19、マージの後)
+
+- `basic-vectors` の `keep` の列 (`type: 'boolean'`、値は true / false) を消した。Studio のデータの型は number・integer・factor・text だけで、読み込むときの検査で落ち、このデータを使う 20 個の例がどれも読み込めなかった (例のテストは Studio の検査を通さないので見逃していた)
+- `subset` sig-01 の例を外した: 真偽値の列を受け取る関数で、Studio のデータでは真偽値の列を作れない
+- 再発の防止: `tests/generated-examples.test.js` で、作ったデータがすべて Studio の検査 (`validateDataset`) を通ることを確かめる。作るデータには boolean の型や、文字列でないカテゴリの値を使わない

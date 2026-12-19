@@ -8,6 +8,7 @@ import { overloadKey, resolveCall } from '../src/generated/form-state.js';
 import { entryPointOf, functionMetadata, notebookModels } from '../src/generated/run.js';
 import { applyPresetColumns, builtinDatasets } from '../src/data/analysis-presets.js';
 import { presetDatasetToData, presetDatasets } from '../src/data/preset-datasets/index.js';
+import { validateDataset } from '../src/data/validation.js';
 import { sampleDataset } from './helpers/sample-data.js';
 
 // Every example of the generated analyses (docs/presets/PRESETS_BRIEF.md) is loaded as "Load example" loads it
@@ -117,6 +118,8 @@ test('example shapes: known data, model names with examples, made datasets well 
     for (const field of ['license', 'made', 'checked']) if (!definition[field]) problems.push(`dataset ${id}: ${field}`);
     if (definition.rows.length > 500) problems.push(`dataset ${id}: more than 500 rows`);
     for (const row of definition.rows) if (row.length !== definition.variables.length) { problems.push(`dataset ${id}: a row of ${row.length} values`); break; }
+    // The same check as loading the data in Studio (a type or a value Studio cannot hold stops the example).
+    for (const error of validateDataset(presetDatasetToData(definition)).slice(0, 3)) problems.push(`dataset ${id}: ${error}`);
   }
   assert.deepEqual(problems, []);
 });

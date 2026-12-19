@@ -179,3 +179,13 @@ test('examples with data made for Studio, and with typed values only', async ({ 
   await loadGeneratedExample(page, /Sample size for d = 0.5/);
   await runAndExpectOutput(page, 'power');
 });
+
+test('an example whose made data has categories and counts loads and runs (free1way, basic-vectors)', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await openGenerated(page, 'free1way');
+  await loadGeneratedExample(page, /Synthetic basic vectors/);
+  await expect(page.locator('.app-toast[data-tone="success"]')).toBeVisible();
+  await expect(page.locator('.analysis-worksheet-heading strong')).toHaveText('Synthetic basic vectors');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.results-card .rstats-formatted-output').first()).not.toBeEmpty({ timeout: 20000 });
+});

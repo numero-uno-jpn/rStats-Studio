@@ -3285,3 +3285,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 原因: データを使わず、例にも形にも名前がない例 (705 個のうち 190 個、主に分布の関数) は、選択肢の名前が空になっていた
 - 直し方 (ユーザーの決定、案 1): そうした例は、入れる値を短く並べて名前にする (`x = [-4, -2, 0, 2, 4], location = 0, scale = 1`、60 文字を超えたら `…`)。値もない例 (`getRandomSeed`) は関数の題名 (`src/generated/examples.js` の `exampleValuesLabel`)
 - テスト: `tests/analysis-presets.test.js` に 1 件 (生成の例の名前が空でないこと、`dlogis` の名前)。単体 432/432、E2E `presets.spec.js` 11/11
+
+## 2026-12-19 — 作ったデータ `basic-vectors` が読み込めない不具合を直した
+
+- ユーザーの指摘: `free1way` の例を読み込むと「データまたは変数の設定に不整合があります」と出た
+- 原因: ChatGPT が作った `basic-vectors` に真偽値の列 `keep` があり、Studio の読み込みの検査で落ちていた (このデータを使う 20 個の例がすべて読み込めなかった)。作ったデータ 42 個のうち、落ちるのはこれだけ
+- 直し方 (ユーザーの承認): `keep` の列を消した (列の定義と 12 行すべての値)。`keep` を使う例は `subset` だけだったので、その例を外した (理由は `docs/presets/PRESETS_LOG.md`)。例は列を名前で指定するので、ほかの例の列はずれない
+- テスト: `tests/generated-examples.test.js` で、作ったデータがすべて Studio の検査を通ることを確かめる (修正前のデータで落ちることを確認)。E2E `presets.spec.js` に `free1way` の例を読み込んで実行する 1 件。例のテスト 2/2、単体 432/432、`presets.spec.js` 12/12
+- 未対応: 日本語の名前が英語のままの作ったデータが 4 個ある (`Synthetic basic vectors` など)
