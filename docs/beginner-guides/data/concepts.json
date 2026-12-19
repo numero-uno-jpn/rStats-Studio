@@ -2502,5 +2502,926 @@
       "statisticalReview": "Verify timeROC definitions for competing-risk controls, time horizon, iid options and weighting assumptions.",
       "languageReview": "English draft."
     }
+  },
+  {
+    "id": "model.linear.regression",
+    "topic": "Regression models",
+    "exports": [
+      "lm"
+    ],
+    "related": [
+      "model.generalized-linear",
+      "model.mixed.linear",
+      "model.robust",
+      "association.partial-correlation"
+    ],
+    "dataContract": {
+      "observationalUnit": "One row per observational unit with one quantitative response and aligned predictor values.",
+      "outcome": {
+        "role": "Quantitative response variable",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Continuous explanatory variable",
+          "measurement": "quantitative_continuous",
+          "optional": true
+        },
+        {
+          "role": "Categorical explanatory factor",
+          "measurement": "categorical_nominal",
+          "optional": true
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Ordinary least-squares regression models the conditional mean of a quantitative response as a linear combination of predictors.",
+      "requirements": [
+        "Specify the response and predictors; factor levels and contrasts determine categorical comparisons.",
+        "Check linearity of the conditional mean, residual behavior and influential observations.",
+        "Conventional standard errors and tests rely on an appropriate error structure, including independence and constant variance unless a robust alternative is used.",
+        "Missing rows in model variables or weights are omitted by default and the rows used should be reported.",
+        "Regression adjustment estimates conditional associations; it does not establish causality without a suitable design and assumptions."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/lm.json",
+        "section": "semantics",
+        "purpose": "Formula/matrix input, missing-row behavior and weights."
+      },
+      {
+        "path": "docs/guide/01-comparing-groups.md",
+        "section": "4. Adjusting for a covariate",
+        "purpose": "ANCOVA and adjusted group comparisons."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Check coefficient/contrast interpretations, weights and inference assumptions against the formula and matrix overloads.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.anova",
+    "topic": "Analysis of variance",
+    "exports": [
+      "aov",
+      "Anova",
+      "anova",
+      "onewayTest"
+    ],
+    "related": [
+      "model.linear.regression",
+      "model.repeated-anova",
+      "test.posthoc.all-pairs",
+      "effect.standardized.anova"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independently sampled experimental or observational unit with one quantitative response.",
+      "outcome": {
+        "role": "Quantitative response",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "One or more categorical factors",
+          "measurement": "categorical_nominal"
+        },
+        {
+          "role": "Optional quantitative covariate for ANCOVA",
+          "measurement": "quantitative_continuous",
+          "optional": true
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "ANOVA partitions variation in a quantitative outcome to test factor effects and interactions; ANCOVA includes quantitative covariates.",
+      "requirements": [
+        "Identify the experimental unit and whether observations are independent or belong to blocks/repeated subjects.",
+        "Specify factors, covariates and interactions according to the design.",
+        "Type I, II and III sums of squares answer different questions in unbalanced designs; state which is used and how contrasts are coded.",
+        "Conventional ANOVA inference relies on an appropriate residual model; assess variance structure and influential observations.",
+        "Follow-up contrasts should be planned or adjusted as a defined family."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/01-comparing-groups.md",
+        "section": "2. Three or more groups: one-way analysis of variance",
+        "purpose": "One-way ANOVA and follow-up Tukey example."
+      },
+      {
+        "path": "docs/guide/01-comparing-groups.md",
+        "section": "3. Two factors: two-way analysis of variance",
+        "purpose": "Factorial interactions and sums-of-squares types."
+      },
+      {
+        "path": "docs/guide/01-comparing-groups.md",
+        "section": "4. Adjusting for a covariate",
+        "purpose": "ANCOVA example."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/aov.json",
+        "section": "semantics",
+        "purpose": "Formula and error-strata support."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Confirm exact type I/II/III support and one-way helper behavior; distinguish model fitting from ANOVA-table extraction.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.repeated-anova",
+    "topic": "Repeated-measures analysis",
+    "exports": [
+      "aovEz"
+    ],
+    "related": [
+      "model.anova",
+      "test.sphericity",
+      "model.mixed.linear"
+    ],
+    "dataContract": {
+      "observationalUnit": "One subject or experimental unit measured under each within-subject condition; data are commonly stored one row per subject-condition cell.",
+      "outcome": {
+        "role": "Quantitative repeated response",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Within-subject factor",
+          "measurement": "categorical_nominal"
+        },
+        {
+          "role": "Between-subject factor",
+          "measurement": "categorical_nominal",
+          "optional": true
+        },
+        {
+          "role": "Subject identifier",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "repeated",
+      "design": "Univariate repeated-measures or mixed-design ANOVA separates within-subject and between-subject factors while accounting for repeated observations from the same subject.",
+      "requirements": [
+        "Provide a subject identifier and correctly coded within- and between-subject factors.",
+        "Repeated observations within a subject are not independent.",
+        "The standard univariate approach may require sphericity for within-subject factors with three or more levels; Greenhouse–Geisser or Huynh–Feldt corrections adjust degrees of freedom.",
+        "The aovEz implementation averages duplicate subject-condition rows and removes subjects missing a required cell, with warnings; check the resulting design before interpreting the table.",
+        "For more flexible covariance structures or incomplete repeated data, consider a mixed model."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/aov-ez.json",
+        "section": "semantics",
+        "purpose": "Long-data structure, repeated/mixed designs, missing-cell behavior and corrections."
+      },
+      {
+        "path": "docs/guide/01-comparing-groups.md",
+        "section": "Analysis of variance",
+        "purpose": "Repeated-measures ANOVA context."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Check aovEz type-III defaults, correction and effect-size defaults; ensure missing-cell behavior is prominent.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.emmeans",
+    "topic": "Model-based means and contrasts",
+    "exports": [
+      "emmeans",
+      "emtrends",
+      "jointTests",
+      "contrast",
+      "pairs",
+      "emmTest"
+    ],
+    "related": [
+      "model.anova",
+      "model.linear.regression",
+      "model.generalized-linear",
+      "model.ordinal",
+      "model.mixed.linear",
+      "test.multiple-comparison",
+      "test.equivalence"
+    ],
+    "dataContract": {
+      "observationalUnit": "The observational units and design used to fit the parent model; the reference grid is derived from that model.",
+      "outcome": {
+        "role": "Modelled response or linear predictor",
+        "measurement": "none",
+        "notes": "The reported scale can be the linear-predictor scale, response scale, probability, rate or another supported model scale."
+      },
+      "predictors": [
+        {
+          "role": "Factors/covariates named in the reference-grid specification",
+          "measurement": "categorical_nominal"
+        },
+        {
+          "role": "Optional covariate settings or trend variable",
+          "measurement": "quantitative_continuous",
+          "optional": true
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Computes predictions from a fitted model over a reference grid, averages over selected variables, and forms contrasts or joint tests.",
+      "requirements": [
+        "Fit an appropriate model first; estimated marginal means inherit its assumptions and covariance estimates.",
+        "Specify which variables define the means, which are averaged over, and the averaging weights.",
+        "State the covariate values and whether results are on the link or response scale.",
+        "With interactions, marginal averages can hide or misrepresent conditional effects; examine simple effects or interaction contrasts.",
+        "Define the contrast family and multiplicity adjustment for pairwise or multiple comparisons."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/emmeans/emmeans.json",
+        "section": "semantics",
+        "purpose": "Reference grid, averaging weights and contrast forms."
+      },
+      {
+        "path": "docs/guide/02-models-and-means.md",
+        "section": "Two factors with an interaction",
+        "purpose": "Interaction, simple effects and Tukey adjustment."
+      },
+      {
+        "path": "docs/guide/03-ordinal-responses.md",
+        "section": "The probabilities of the categories",
+        "purpose": "Ordinal model scales and predicted probabilities."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Check weighting semantics, link/response transformations, nested factors and df methods by parent model.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.generalized-linear",
+    "topic": "Regression models",
+    "exports": [
+      "glm"
+    ],
+    "related": [
+      "model.logistic",
+      "model.poisson",
+      "model.quasi-poisson",
+      "model.gamma",
+      "model.negative-binomial",
+      "model.survey-glm"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent observational unit per row, unless the selected family/design explicitly accounts for dependence.",
+      "outcome": {
+        "role": "Response with a distribution from an exponential-family model",
+        "measurement": "none",
+        "notes": "The response type determines the family: binary/proportions, counts, positive continuous values or quantitative normal outcomes."
+      },
+      "predictors": [
+        {
+          "role": "Linear-predictor terms",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Categorical factors and interactions",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "A generalized linear model specifies a response distribution from the exponential family and a link relating its mean to predictors.",
+      "requirements": [
+        "Choose a family that matches the response data and a link appropriate to the scientific estimand.",
+        "For binomial data, define success and total trials; for counts, use an exposure offset when modelling rates.",
+        "Check overdispersion and model fit; quasi families estimate dispersion but do not have a likelihood-based AIC.",
+        "Interpret coefficients on the link scale or transform them to the response scale with care.",
+        "Rows missing in model variables, weights or offsets are omitted or handled by the chosen missing-row action."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/models/glm.json",
+        "section": "semantics",
+        "purpose": "Family/link support, formula/matrix forms, offsets, weights and missing-row handling."
+      },
+      {
+        "path": "docs/guide/13-counts-negative-binomial.md",
+        "section": "The Poisson model and its overdispersion",
+        "purpose": "Poisson mean-variance assumption and quasi-Poisson alternative."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Keep this as the framework overview; all response-specific details belong to child concepts.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.logistic",
+    "topic": "Regression models",
+    "exports": [
+      "glm"
+    ],
+    "related": [
+      "model.generalized-linear",
+      "model.mixed.generalized",
+      "model.gee",
+      "test.proportion.independent"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent unit with a binary outcome, or an aggregated group with successes and failures.",
+      "outcome": {
+        "role": "Binary success/failure response",
+        "measurement": "binary",
+        "coding": "Specify the event coded as success; alternatively provide successes and failures as a two-column response."
+      },
+      "predictors": [
+        {
+          "role": "Continuous or categorical explanatory variables",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Optional group/factor predictors and interactions",
+          "measurement": "categorical_nominal",
+          "optional": true
+        }
+      ],
+      "dependence": "independent",
+      "design": "A binomial generalized linear model relates the probability of success to predictors through a link, commonly the logit.",
+      "requirements": [
+        "Define success and failure explicitly; factor-level order affects the event/reference coding.",
+        "For grouped binomial data, supply successes and failures or proportions with the corresponding trial weights.",
+        "The logit link makes coefficients log odds ratios conditional on other model terms; exponentiated coefficients are odds ratios.",
+        "Check model fit, separation, influential observations and the adequacy of the chosen link.",
+        "For repeated or clustered binary data, use a model that accounts for dependence."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/models/glm.json",
+        "section": "semantics",
+        "purpose": "Binomial response formats and supported links."
+      },
+      {
+        "path": "docs/guide/02-models-and-means.md",
+        "section": "Counts: rates and rate ratios",
+        "purpose": "Response-scale estimated means and odds-ratio contrasts for logistic models."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify event coding, default link and factor-level orientation in API tests.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.poisson",
+    "topic": "Count regression",
+    "exports": [
+      "glm"
+    ],
+    "related": [
+      "model.generalized-linear",
+      "model.quasi-poisson",
+      "model.negative-binomial",
+      "test.poisson.rate"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent unit or time/area interval contributing a non-negative event count.",
+      "outcome": {
+        "role": "Number of events",
+        "measurement": "count"
+      },
+      "predictors": [
+        {
+          "role": "Continuous or categorical explanatory variables",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Optional exposure offset, usually log exposure",
+          "measurement": "quantitative_continuous",
+          "optional": true
+        }
+      ],
+      "dependence": "independent",
+      "design": "Poisson regression models the expected count or rate as a function of predictors, commonly with a log link.",
+      "requirements": [
+        "The response is a non-negative integer count.",
+        "For rates, include an offset such as log person-time or population exposure; without an offset the model is for expected counts.",
+        "The Poisson model equates conditional mean and variance; assess overdispersion and dependence.",
+        "With a log link, exponentiated coefficients are count or rate ratios, conditional on other model terms.",
+        "Clustered or repeated counts require a dependence-aware model."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/13-counts-negative-binomial.md",
+        "section": "The Poisson model and its overdispersion",
+        "purpose": "Poisson model and Pearson overdispersion diagnostic."
+      },
+      {
+        "path": "spec/rstats-cs/functions/models/glm.json",
+        "section": "semantics",
+        "purpose": "Poisson family and supported links."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify default link and offset semantics; include exposure in data contract only where rate is target.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.quasi-poisson",
+    "topic": "Count regression",
+    "exports": [
+      "glm"
+    ],
+    "related": [
+      "model.poisson",
+      "model.negative-binomial"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent unit or time/area interval contributing a non-negative event count.",
+      "outcome": {
+        "role": "Number of events",
+        "measurement": "count"
+      },
+      "predictors": [
+        {
+          "role": "Continuous or categorical explanatory variables",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Quasi-Poisson regression uses a Poisson mean structure but estimates a dispersion scale to accommodate variance greater than the mean.",
+      "requirements": [
+        "The response is a non-negative count and the mean model/link should be specified as for a Poisson GLM.",
+        "The dispersion parameter scales standard errors and changes test reference distributions.",
+        "The model does not define a full likelihood, so likelihood-based AIC and likelihood-ratio tests are not available.",
+        "Quasi-Poisson adjusts uncertainty for overdispersion but does not model the source or structure of extra variation."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/13-counts-negative-binomial.md",
+        "section": "Quasi-Poisson",
+        "purpose": "Dispersion-scaled standard errors and absence of likelihood."
+      },
+      {
+        "path": "spec/rstats-cs/functions/models/glm.json",
+        "section": "semantics",
+        "purpose": "Quasi family link restrictions and AIC behavior."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify exact dispersion estimator and test df behavior for each quasi family.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.gamma",
+    "topic": "Regression models",
+    "exports": [
+      "glm"
+    ],
+    "related": [
+      "model.generalized-linear",
+      "model.linear.regression"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent unit with a strictly positive continuous response.",
+      "outcome": {
+        "role": "Positive continuous response",
+        "measurement": "quantitative_continuous",
+        "coding": "Values must be strictly positive for the standard Gamma response model."
+      },
+      "predictors": [
+        {
+          "role": "Continuous or categorical explanatory variables",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Optional categorical factors and interactions",
+          "measurement": "categorical_nominal",
+          "optional": true
+        }
+      ],
+      "dependence": "independent",
+      "design": "A Gamma generalized linear model relates a positive continuous outcome's mean to predictors with a variance that grows with the mean squared.",
+      "requirements": [
+        "The response must be positive and continuous, not a count or a proportion with zeros/ones.",
+        "Choose a supported link, commonly log or inverse, according to the model and scientific interpretation.",
+        "The Gamma variance structure differs from ordinary linear regression and from Poisson regression.",
+        "Check residual diagnostics and whether the conditional variance pattern is plausible."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/models/glm.json",
+        "section": "semantics",
+        "purpose": "Gamma family and supported links."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify link defaults and whether the family is parameterized by dispersion as expected.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.negative-binomial",
+    "topic": "Count regression",
+    "exports": [
+      "glmNb"
+    ],
+    "related": [
+      "model.poisson",
+      "model.quasi-poisson",
+      "model.generalized-linear"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent unit or exposure interval contributing a non-negative count.",
+      "outcome": {
+        "role": "Count response",
+        "measurement": "count"
+      },
+      "predictors": [
+        {
+          "role": "Continuous or categorical explanatory variables",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Optional exposure offset",
+          "measurement": "quantitative_continuous",
+          "optional": true
+        }
+      ],
+      "dependence": "independent",
+      "design": "Negative-binomial regression models overdispersed counts with variance mu + mu squared divided by theta, estimating the shape parameter theta from the data.",
+      "requirements": [
+        "Use for counts when conditional variability exceeds the Poisson mean-variance relationship.",
+        "Include an offset when the target is an event rate rather than a count.",
+        "The shape parameter theta controls overdispersion; as theta tends to infinity the model approaches Poisson.",
+        "Check model fit and compare likelihood-based models carefully; theta estimation is part of the fit.",
+        "The rStats.js fit holds the reported dispersion at 1 for coefficient inference, with theta carrying the extra variation."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/13-counts-negative-binomial.md",
+        "section": "The negative binomial model",
+        "purpose": "Variance function, theta interpretation, model comparison and rate ratios."
+      },
+      {
+        "path": "spec/rstats-cs/functions/models/glm-nb.json",
+        "section": "semantics",
+        "purpose": "Theta maximum-likelihood estimation and Poisson limit."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify theta parameterization, coefficient standard errors and likelihood comparison defaults.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.ordinal",
+    "topic": "Regression models",
+    "exports": [
+      "clm",
+      "polr"
+    ],
+    "related": [
+      "model.mixed.ordinal",
+      "model.emmeans"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent unit with one ordered categorical response and explanatory variables.",
+      "outcome": {
+        "role": "Ordered categorical response",
+        "measurement": "categorical_ordinal",
+        "coding": "Supply the category levels in their meaningful order."
+      },
+      "predictors": [
+        {
+          "role": "Continuous or categorical explanatory variables",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Optional factor predictors and interactions",
+          "measurement": "categorical_nominal",
+          "optional": true
+        }
+      ],
+      "dependence": "independent",
+      "design": "A cumulative-link model relates cumulative category probabilities to predictors through a link; the proportional-odds logit is a common special case.",
+      "requirements": [
+        "The response categories must have a meaningful order; do not treat the labels as equally spaced scores.",
+        "Specify the level order explicitly when automatic sorting would not reflect the scale.",
+        "The proportional-odds model assumes a common predictor effect across cumulative thresholds; test or assess nominal/scale departures.",
+        "Interpret coefficients on the latent cumulative-link scale; predicted category probabilities are often more accessible.",
+        "For repeated or clustered ordinal responses, consider a cumulative-link mixed model."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/03-ordinal-responses.md",
+        "section": "The proportional odds model",
+        "purpose": "Cumulative-link formulation, threshold parameters and odds interpretation."
+      },
+      {
+        "path": "docs/guide/03-ordinal-responses.md",
+        "section": "Is the proportional odds assumption reasonable?",
+        "purpose": "Nominal and scale diagnostics."
+      },
+      {
+        "path": "spec/rstats-cs/functions/models/clm.json",
+        "section": "semantics",
+        "purpose": "Link and threshold options, response-level order."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify polr vs clm defaults, supported links, proportional-odds diagnostics and predicted probability interpretation.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.mixed.linear",
+    "topic": "Mixed-effects models",
+    "exports": [
+      "lmer"
+    ],
+    "related": [
+      "model.linear.regression",
+      "model.mixed.generalized",
+      "model.gee",
+      "model.repeated-anova"
+    ],
+    "dataContract": {
+      "observationalUnit": "One observation within a subject, cluster, site, item or other grouping unit; rows are nested or crossed according to the design.",
+      "outcome": {
+        "role": "Quantitative response",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Fixed-effect predictors",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Categorical fixed effects",
+          "measurement": "categorical_nominal"
+        },
+        {
+          "role": "Grouping factors for random effects",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "hierarchical",
+      "design": "A linear mixed model combines population-level fixed effects with group-specific random effects to represent clustered, repeated or hierarchical data.",
+      "requirements": [
+        "Identify all grouping factors and whether they are nested or crossed.",
+        "Specify random intercepts and, where justified, random slopes that reflect the sampling/design structure.",
+        "Observations within a group are correlated through shared random effects; do not assume rows are independent.",
+        "REML is commonly used for variance-component estimation; use maximum likelihood for comparing models with different fixed effects.",
+        "Check singular fits, convergence, residual assumptions and whether the random-effects structure is supported by the data."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/mixed/lmer.json",
+        "section": "semantics",
+        "purpose": "Random intercept/slope terms, nested/crossed groups and REML/ML."
+      },
+      {
+        "path": "docs/guide/02-models-and-means.md",
+        "section": "A mixed model",
+        "purpose": "Random intercept and slope example with estimated marginal means."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify supported random-effect syntax, REML defaults, crossed/nested grouping and singular-fit diagnostics.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.mixed.generalized",
+    "topic": "Mixed-effects models",
+    "exports": [
+      "glmer"
+    ],
+    "related": [
+      "model.generalized-linear",
+      "model.mixed.linear",
+      "model.gee"
+    ],
+    "dataContract": {
+      "observationalUnit": "One observation within a subject, cluster, site, item or other grouping unit.",
+      "outcome": {
+        "role": "Binary, count or other supported non-Gaussian response",
+        "measurement": "none",
+        "notes": "Supported families include binomial, Poisson, Gamma, inverse Gaussian and Gaussian."
+      },
+      "predictors": [
+        {
+          "role": "Fixed-effect predictors",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Categorical fixed effects",
+          "measurement": "categorical_nominal"
+        },
+        {
+          "role": "Grouping factors for random effects",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "hierarchical",
+      "design": "A generalized linear mixed model combines a non-Gaussian response distribution and link with random effects to model within-group dependence.",
+      "requirements": [
+        "Identify the response family, link, grouping factors and random-effect terms.",
+        "For binomial data, define the event coding and provide trials/successes when grouped.",
+        "Random effects induce dependence among observations in the same group; coefficients are conditional/subject-specific on the model scale.",
+        "The fit uses a numerical approximation such as Laplace or adaptive quadrature; the approximation and supported random-effects structure matter.",
+        "Check convergence, singularity, overdispersion and the adequacy of the random-effects structure."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/mixed/glmer.json",
+        "section": "semantics",
+        "purpose": "Supported families, binomial formats, random effects and approximation methods."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify approximation defaults, response-family support and interpretation of conditional effects.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.mixed.ordinal",
+    "topic": "Mixed-effects models",
+    "exports": [
+      "clmm"
+    ],
+    "related": [
+      "model.ordinal",
+      "model.mixed.linear"
+    ],
+    "dataContract": {
+      "observationalUnit": "One ordered categorical response per subject/item/cluster and condition.",
+      "outcome": {
+        "role": "Ordered categorical response",
+        "measurement": "categorical_ordinal",
+        "coding": "Provide the ordered response levels."
+      },
+      "predictors": [
+        {
+          "role": "Fixed-effect predictors",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Categorical fixed effects and grouping factors",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "hierarchical",
+      "design": "A cumulative-link mixed model extends an ordinal regression with random effects for clustered or repeated ordinal responses.",
+      "requirements": [
+        "Specify the ordinal response order and the subject/item grouping factors.",
+        "Choose random intercepts and other supported random effects to represent repeated or clustered ratings.",
+        "The proportional-odds assumption applies to the cumulative-link fixed effects unless an extension is specified.",
+        "Interpret fixed effects on the latent cumulative-link scale and use predicted category probabilities for communication."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/03-ordinal-responses.md",
+        "section": "Judges as random effects",
+        "purpose": "Cumulative-link mixed model with random judge intercepts."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify clmm random-effect syntax, threshold structure and prediction behavior.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.gee",
+    "topic": "Clustered-data models",
+    "exports": [
+      "geeglm"
+    ],
+    "related": [
+      "model.mixed.generalized",
+      "model.mixed.linear",
+      "model.generalized-linear"
+    ],
+    "dataContract": {
+      "observationalUnit": "One repeated or clustered observation with a cluster identifier; optional wave/time ordering within cluster.",
+      "outcome": {
+        "role": "Response from a supported generalized linear family",
+        "measurement": "none"
+      },
+      "predictors": [
+        {
+          "role": "Mean-model predictors",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Categorical predictors",
+          "measurement": "categorical_nominal"
+        },
+        {
+          "role": "Cluster identifier",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "clustered",
+      "design": "Generalized estimating equations estimate population-average (marginal) effects for clustered or repeated outcomes using a working correlation structure.",
+      "requirements": [
+        "Provide a valid cluster ID; observations in the same cluster are dependent.",
+        "Choose a working correlation structure that reflects the repeated-data layout, such as independence, exchangeable or AR(1) where supported.",
+        "The sandwich standard error is robust to working-correlation misspecification under suitable large-number-of-clusters conditions.",
+        "GEE estimates population-average effects, unlike subject-specific conditional effects from a generalized linear mixed model.",
+        "The number of independent clusters, not only the total row count, determines the strength of large-sample inference."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/models/geeglm.json",
+        "section": "semantics",
+        "purpose": "Cluster ID, working correlation, sandwich SE and supported family details."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify supported correlation structures, family options and cluster-size requirements against the full contract.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.survey-glm",
+    "topic": "Survey analysis",
+    "exports": [
+      "svyglm"
+    ],
+    "related": [
+      "model.generalized-linear",
+      "model.logistic",
+      "model.poisson"
+    ],
+    "dataContract": {
+      "observationalUnit": "One sampled unit with survey weight and any design identifiers such as strata and primary sampling unit.",
+      "outcome": {
+        "role": "Response from a supported generalized linear family",
+        "measurement": "none"
+      },
+      "predictors": [
+        {
+          "role": "Model predictors",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Categorical predictors",
+          "measurement": "categorical_nominal"
+        },
+        {
+          "role": "Survey design variables/weights",
+          "measurement": "none"
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "A survey-weighted generalized linear model incorporates the sampling design when estimating population-level regression relationships.",
+      "requirements": [
+        "Use the survey design object or design information required by the function, including weights and relevant strata/cluster identifiers.",
+        "Do not treat survey weights as ordinary frequency weights unless that is justified by the sampling design.",
+        "Variance estimation must reflect clustering, stratification and any replicate-weight method supported.",
+        "Interpret coefficients for the target population represented by the survey design."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/r-functions.md",
+        "section": "Hypothesis tests and models",
+        "purpose": "svyglm public function description."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Inspect the svyglm contract to confirm how the survey design object and replicate weights are supplied.",
+      "languageReview": "English draft."
+    }
   }
 ]
