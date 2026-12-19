@@ -2869,6 +2869,154 @@
         "Use a multilevel or multivariate meta-analysis when the dependence structure can be modelled explicitly.",
         "Use ordinary random-effects meta-analysis when each study contributes one independent effect."
       ]
+    },
+    {
+      "id": "agreement.bland-altman",
+      "title": "Bland–Altman agreement analysis",
+      "summary": "Evaluates agreement between two measurement methods by examining paired differences and their relationship to the measurement magnitude.",
+      "question": "How large are the systematic differences between the methods, and how far apart might individual measurements be?",
+      "whenToUse": [
+        "Use when two methods measure the same continuous quantity and interchangeability is the question.",
+        "Use repeated-measures or regression variants when there are several measurements per subject or the difference changes with magnitude."
+      ],
+      "assumptions": [
+        "Measurements are paired on the same subjects/specimens.",
+        "The differences are approximately normally distributed for the usual 95% limits of agreement.",
+        "The mean difference is a meaningful measure of systematic bias.",
+        "Repeated observations within subjects require a model that accounts for that dependence."
+      ],
+      "interpretation": [
+        "The mean difference estimates average bias between methods.",
+        "The limits of agreement estimate a range containing approximately 95% of individual differences under the model.",
+        "A difference that increases with the mean suggests proportional bias; a regression variant can model this pattern."
+      ],
+      "cautions": [
+        "A small average bias does not guarantee that individual differences are acceptably small.",
+        "Limits of agreement must be judged against prespecified practical tolerances.",
+        "Do not treat repeated pairs from the same subject as independent."
+      ],
+      "alternatives": [
+        "Use method-comparison regression when both methods have measurement error and slope/intercept bias are of interest.",
+        "Use ICC when the target is reliability/consistency across raters or repeated scores."
+      ]
+    },
+    {
+      "id": "agreement.categorical",
+      "title": "Agreement for categorical ratings",
+      "summary": "Quantifies how consistently two or more raters assign categorical labels or ranks to the same items, adjusting for chance under a specified model.",
+      "question": "How much do raters agree beyond the agreement expected from their marginal rating distributions?",
+      "whenToUse": [
+        "Use Cohen's kappa for two raters, Fleiss' kappa for multiple raters under its design, and weighted kappa when disagreement distances have an order.",
+        "Use Kendall's W when several judges rank the same items and concordance of the rankings is the target."
+      ],
+      "assumptions": [
+        "Raters evaluate the same items or follow the selected coefficient's supported design.",
+        "The categories and their order, if any, are defined before analysis.",
+        "The chance-agreement model and weighting scheme must match the rating design."
+      ],
+      "interpretation": [
+        "Kappa compares observed agreement with agreement expected from the marginal rating proportions.",
+        "Weighted kappa penalizes disagreements according to the selected weight matrix.",
+        "Kendall's W summarizes concordance among rankings rather than categorical label agreement."
+      ],
+      "cautions": [
+        "Kappa is affected by category prevalence and rater marginal distributions.",
+        "A high raw agreement percentage can coexist with a modest kappa.",
+        "Do not interpret kappa and Kendall's W as the same reliability measure."
+      ],
+      "alternatives": [
+        "Use ICC for quantitative ratings.",
+        "Use Bland–Altman analysis when two methods measure a continuous quantity and absolute agreement is important."
+      ]
+    },
+    {
+      "id": "agreement.reliability",
+      "title": "Intraclass correlation and internal consistency",
+      "summary": "Measures reliability of quantitative ratings or internal consistency among questionnaire items using design-specific coefficients.",
+      "question": "How much of the observed score variation reflects stable differences among subjects rather than raters, occasions or measurement error?",
+      "whenToUse": [
+        "Use ICC for repeated quantitative ratings or measurements, selecting a model that matches the rater/occasion design.",
+        "Use Cronbach's alpha or McDonald's omega for internal consistency among scale items."
+      ],
+      "assumptions": [
+        "ICC depends on whether raters are fixed or random, whether one or average ratings are used, and whether consistency or absolute agreement is desired.",
+        "Cronbach's alpha and omega describe internal consistency under their own measurement-model assumptions.",
+        "The subject/item and rater/occasion identifiers must be correctly structured."
+      ],
+      "interpretation": [
+        "An ICC is a variance-ratio measure; different ICC models estimate different reliability targets.",
+        "Cronbach's alpha summarizes item covariance under a tau-equivalence interpretation; omega uses a factor model and can accommodate unequal item loadings.",
+        "Confidence intervals are important because reliability estimates can be imprecise in small samples."
+      ],
+      "cautions": [
+        "A high ICC or alpha does not establish validity or absence of systematic bias.",
+        "Alpha is not a universal measure of unidimensionality.",
+        "Consistency ICC can be high even when raters have a systematic offset; use absolute-agreement ICC when that matters."
+      ],
+      "alternatives": [
+        "Use categorical kappa for nominal ratings.",
+        "Use Bland–Altman analysis for absolute agreement between two continuous measurement methods."
+      ]
+    },
+    {
+      "id": "agreement.method-comparison",
+      "title": "Method-comparison regression",
+      "summary": "Compares two measurement methods using regression approaches that account for error in both methods.",
+      "question": "Is one method systematically offset from or scaled differently than the other, and how uncertain are those differences?",
+      "whenToUse": [
+        "Use when a candidate measurement method is compared with a reference method on the same specimens or subjects.",
+        "Choose Deming, weighted Deming, Passing–Bablok or Theil–Sen according to the error model and robustness requirements."
+      ],
+      "assumptions": [
+        "Both methods have measurement error; ordinary least squares treats the predictor as measured without error.",
+        "Deming regression requires an error-variance ratio.",
+        "Passing–Bablok and Theil–Sen use robust rank-based constructions with their own assumptions.",
+        "The measurements are paired and use compatible units."
+      ],
+      "interpretation": [
+        "An intercept different from zero suggests constant bias; a slope different from one suggests proportional bias.",
+        "The regression line and its confidence intervals describe the relationship between methods.",
+        "The method's error assumptions determine the fitted slope and intercept."
+      ],
+      "cautions": [
+        "High correlation does not prove agreement or interchangeability.",
+        "The error-variance ratio can materially affect Deming regression.",
+        "Use Bland–Altman limits to assess the range of individual differences, not only the average regression relationship."
+      ],
+      "alternatives": [
+        "Use Bland–Altman analysis for bias and limits of agreement.",
+        "Use ICC for reliability when the design involves raters or repeated measurements."
+      ]
+    },
+    {
+      "id": "diagnostic.roc",
+      "title": "ROC curves and area under the curve",
+      "summary": "Evaluates a diagnostic marker across thresholds by plotting sensitivity against the false-positive rate and summarizing discrimination with AUC.",
+      "question": "How well does the marker distinguish cases from controls across possible decision thresholds?",
+      "whenToUse": [
+        "Use when a numeric or ordinal marker can be thresholded to classify a binary reference-standard outcome.",
+        "Use full AUC for overall ranking discrimination and partial AUC when only a particular false-positive-rate range matters."
+      ],
+      "assumptions": [
+        "The reference-standard case and control levels must be defined correctly.",
+        "The marker direction must be specified; automatic direction selection should be reported.",
+        "Paired AUC comparisons require measurements on the same subjects; unpaired comparisons require independent samples.",
+        "The sample should represent the population in which the diagnostic performance will be used."
+      ],
+      "interpretation": [
+        "AUC is the probability that a randomly selected case receives a more case-like score than a randomly selected control, with the implementation's tie convention.",
+        "Sensitivity and specificity depend on the selected threshold; AUC summarizes discrimination across thresholds.",
+        "A paired ROC test compares correlated AUC estimates; an unpaired test compares AUCs from independent samples."
+      ],
+      "cautions": [
+        "AUC does not identify a clinically useful threshold or describe calibration.",
+        "A high AUC does not guarantee good positive predictive value in a low-prevalence population.",
+        "Multiclass ROC methods use different constructions from binary ROC."
+      ],
+      "alternatives": [
+        "Use a 2x2 diagnostic accuracy table for a prespecified threshold.",
+        "Use time-dependent ROC methods when the reference outcome is censored time-to-event data."
+      ]
     }
   ]
 }
