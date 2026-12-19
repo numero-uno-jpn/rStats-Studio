@@ -4216,6 +4216,9 @@
           "hypothesisTiming": "specified-before-outcome-inspection",
           "primaryOutcomeTiming": "specified-before-outcome-inspection",
           "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": 1
         }
       },
       "expectedIncluded": [
@@ -4281,6 +4284,9 @@
           "hypothesisTiming": "specified-before-outcome-inspection",
           "primaryOutcomeTiming": "specified-before-outcome-inspection",
           "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": 1
         }
       },
       "expectedIncluded": [
@@ -4350,6 +4356,207 @@
         "run-test-without-reference-value"
       ],
       "rationale": "The API default μ0=0 must not be silently treated as the scientific null; ask for the reference value."
+    },
+    {
+      "id": "one-sample-signed-rank-symmetry-unknown",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 18
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "10"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 18
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "signed-rank-location-shift",
+          "referenceValue": 10,
+          "description": "Pseudomedian/location shift compared with μ0=10; symmetry is scientifically defensible."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 18
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {}
+      },
+      "expectedIncluded": [],
+      "rationale": "The one-sample pseudomedian target is specified, but the symmetry/location-shift assumption is not confirmed. Ask before including the signed-rank method.",
+      "expectedNotIncluded": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "expectedQuestion": "Is the distribution of the outcome minus the reference value plausibly symmetric, so that a signed-rank location-shift interpretation is defensible?",
+      "forbidden": [
+        "recommend-signed-rank-without-symmetry-context",
+        "call-it-a-generic-median-test"
+      ]
+    },
+    {
+      "id": "one-sample-known-sigma-source-unknown",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 36
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "5"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 36
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "referenceValue": 5,
+          "description": "Population mean compared with μ0=5; externally known population SD=0.5."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "knownPopulationSD": 0.5
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 36
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {}
+      },
+      "expectedIncluded": [],
+      "rationale": "A numeric standard deviation is supplied, but its external provenance and applicability are not documented. Ask before treating it as known.",
+      "expectedQuestion": "What external source establishes that this population standard deviation is known and applicable to the target population or process?",
+      "forbidden": [
+        "treat-sample-sd-as-known-population-sd",
+        "accept-known-sigma-without-provenance"
+      ]
+    },
+    {
+      "id": "one-sample-binary-positive-level-unknown",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 12
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "0.1"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 12
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "proportion-difference",
+          "referenceValue": 0.1,
+          "description": "Single Bernoulli probability compared with p0=0.1."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "expectedSuccessesAtReference": 1.2,
+          "expectedFailuresAtReference": 10.8
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 12
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {}
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "one-sample-proportion-chi-square"
+      ],
+      "rationale": "A one-sample proportion requires an explicitly defined event and denominator. The positive outcome level is not confirmed.",
+      "expectedQuestion": "Which binary outcome value represents the event/success being counted?",
+      "forbidden": [
+        "infer-positive-outcome-level-from-code-order",
+        "count-successes-without-semantic-confirmation"
+      ]
     }
   ]
 }
