@@ -5580,5 +5580,494 @@
       "statisticalReview": "Check exact behavior for model rows, robust covariance and glm reference distributions; don't call these causal methods.",
       "languageReview": "English draft."
     }
+  },
+  {
+    "id": "multivariate.pca",
+    "topic": "Multivariate analysis",
+    "exports": [
+      "princomp",
+      "varimax",
+      "promax"
+    ],
+    "related": [
+      "multivariate.factor-analysis",
+      "multivariate.distance",
+      "multivariate.canonical"
+    ],
+    "dataContract": {
+      "observationalUnit": "One complete row representing an observation, with several quantitative variables measured on a common unit/sample.",
+      "outcome": {
+        "role": "Multivariate numeric feature vector",
+        "measurement": "multivariate"
+      },
+      "predictors": [],
+      "dependence": "independent",
+      "design": "Principal components analysis replaces correlated quantitative variables with orthogonal linear combinations that capture variance in descending order.",
+      "requirements": [
+        "Supply a finite numeric matrix with one row per observation and one column per variable.",
+        "With cor = true, variables are standardized to unit variance; otherwise the covariance matrix is used.",
+        "The covariance matrix uses divisor n in this implementation, not n-1.",
+        "Component signs are arbitrary; rStats.js fixes each loading column so its largest absolute element is positive, so signs can differ from R.",
+        "Varimax rotation keeps factors orthogonal; promax allows correlated rotated factors."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/multivariate/princomp.json",
+        "section": "semantics",
+        "purpose": "Covariance/correlation matrix, divisor n and sign convention."
+      },
+      {
+        "path": "docs/guide/07-influence-tables-components.md",
+        "section": "4. Principal components, rotation and distance",
+        "purpose": "USArrests PCA, variance proportions and rotations."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify scores, covariance-matrix overload and rotation scaling; distinguish PCA from common-factor analysis.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "multivariate.distance",
+    "topic": "Multivariate analysis",
+    "exports": [
+      "mahalanobis"
+    ],
+    "related": [
+      "multivariate.pca",
+      "multivariate.cluster"
+    ],
+    "dataContract": {
+      "observationalUnit": "One multivariate observation with p numeric variables, compared with a p-dimensional center.",
+      "outcome": {
+        "role": "Squared distance from a center using a covariance metric",
+        "measurement": "multivariate"
+      },
+      "predictors": [
+        {
+          "role": "Center vector and covariance matrix",
+          "measurement": "multivariate"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Squared Mahalanobis distance measures how far a multivariate observation lies from a center after accounting for variable scales and correlations.",
+      "requirements": [
+        "The data matrix, center vector and covariance matrix must have matching dimensions.",
+        "The covariance matrix must be nonsingular unless an inverse covariance matrix is supplied directly.",
+        "The center may be disabled when the quadratic form should use x as given.",
+        "Under a multivariate normal model, squared distances are approximately compared with a chi-square distribution on p degrees of freedom; this reference is not distribution-free.",
+        "Outlyingness should be assessed in context and with attention to how the center/covariance were estimated."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/multivariate/mahalanobis.json",
+        "section": "semantics",
+        "purpose": "Squared Mahalanobis formula, centering and inverse-covariance option."
+      },
+      {
+        "path": "docs/guide/07-influence-tables-components.md",
+        "section": "4. Principal components, rotation and distance",
+        "purpose": "Mahalanobis distances and chi-square reference."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Clarify use of robust covariance estimates when outliers may distort the ordinary covariance matrix.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "multivariate.cluster",
+    "topic": "Multivariate analysis",
+    "exports": [
+      "hclust",
+      "kmeans",
+      "ckmeans",
+      "silhouette"
+    ],
+    "related": [
+      "multivariate.mds",
+      "multivariate.distance",
+      "multivariate.pca"
+    ],
+    "dataContract": {
+      "observationalUnit": "One object represented by a numeric feature vector or a row in a dissimilarity structure.",
+      "outcome": {
+        "role": "Cluster membership or hierarchical merge structure",
+        "measurement": "multivariate"
+      },
+      "predictors": [
+        {
+          "role": "Numeric features or pairwise dissimilarities",
+          "measurement": "multivariate"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Clustering groups objects by similarity without using a labelled outcome; hierarchical, k-means and optimal one-dimensional methods use different criteria.",
+      "requirements": [
+        "Scale numeric features when their units or variances differ and the distance metric would otherwise be dominated by large-scale variables.",
+        "Hierarchical clustering requires a dissimilarity structure and a linkage method; Ward linkage has a variance-minimization interpretation under Euclidean distances.",
+        "K-means requires a chosen number of clusters or initial centers and can depend on random starts; set a seed and use multiple starts.",
+        "ckmeans is an optimal one-dimensional dynamic-programming method for consecutive clusters and is deterministic; it is not general multivariate k-means.",
+        "Silhouette values assess how well objects fit their assigned cluster relative to neighboring clusters; they do not prove that clusters are real."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/multivariate/hclust.json",
+        "section": "semantics",
+        "purpose": "Hierarchical clustering of a dissimilarity structure and linkage."
+      },
+      {
+        "path": "spec/rstats-cs/functions/multivariate/kmeans.json",
+        "section": "semantics",
+        "purpose": "K-means algorithms and initialization."
+      },
+      {
+        "path": "spec/rstats-cs/functions/multivariate/ckmeans.json",
+        "section": "semantics",
+        "purpose": "Optimal one-dimensional clustering and BIC selection."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify supported linkage names/defaults and silhouette input convention; emphasize ckmeans is one-dimensional.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "multivariate.mds",
+    "topic": "Multivariate analysis",
+    "exports": [
+      "cmdscale",
+      "isoMDS",
+      "sammon"
+    ],
+    "related": [
+      "multivariate.cluster",
+      "multivariate.distance"
+    ],
+    "dataContract": {
+      "observationalUnit": "One object represented by pairwise dissimilarities to all other objects.",
+      "outcome": {
+        "role": "Low-dimensional coordinates preserving input dissimilarities",
+        "measurement": "multivariate"
+      },
+      "predictors": [
+        {
+          "role": "Square or condensed dissimilarity structure",
+          "measurement": "multivariate"
+        }
+      ],
+      "dependence": "not_applicable",
+      "design": "Multidimensional scaling maps a dissimilarity matrix into a low-dimensional configuration; classical MDS preserves metric distances, non-metric MDS preserves distance ranks, and Sammon mapping emphasizes small dissimilarities.",
+      "requirements": [
+        "Provide a valid dissimilarity structure with one value per object pair.",
+        "Choose the target dimension k below the number of objects; the default is two for classical MDS.",
+        "Classical MDS is based on eigen-decomposition of a centered squared-distance matrix.",
+        "Non-metric MDS requires a suitable initial configuration when dissimilarities are missing or infinite and minimizes a stress criterion.",
+        "Sammon mapping minimizes a stress function weighted by inverse input dissimilarity; it requires distinct initial coordinates."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/multivariate/cmdscale.json",
+        "section": "semantics",
+        "purpose": "Classical metric MDS and dimension bounds."
+      },
+      {
+        "path": "spec/rstats-cs/functions/multivariate/iso-mds.json",
+        "section": "semantics",
+        "purpose": "Kruskal non-metric MDS and initial configuration."
+      },
+      {
+        "path": "spec/rstats-cs/functions/multivariate/sammon.json",
+        "section": "semantics",
+        "purpose": "Sammon stress and initial configuration."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify stress definitions, convergence criteria and interpretation of negative eigenvalues for classical MDS.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "multivariate.factor-analysis",
+    "topic": "Multivariate analysis",
+    "exports": [
+      "factanal"
+    ],
+    "related": [
+      "multivariate.pca",
+      "multivariate.canonical"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent observation with p quantitative variables.",
+      "outcome": {
+        "role": "Vector of correlated quantitative measurements",
+        "measurement": "multivariate"
+      },
+      "predictors": [],
+      "dependence": "independent",
+      "design": "Common-factor analysis models correlations among observed variables through a smaller set of latent factors and variable-specific uniqueness.",
+      "requirements": [
+        "The classical maximum-likelihood factor model assumes multivariate normal observations.",
+        "Choose a number of factors q that leaves non-negative degrees of freedom; too many factors can make the model unidentified.",
+        "The default rotation is varimax; promax allows correlated factors; no rotation returns the unrotated loadings.",
+        "With a covariance-matrix input, factor scores cannot be computed unless the original data are supplied.",
+        "Factor loadings, uniquenesses and factor correlations should be interpreted together; rotation changes the axes but not the fitted common-factor space."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/factanal.json",
+        "section": "semantics",
+        "purpose": "Maximum-likelihood factor model, rotation and covariance-matrix limitations."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify factor-count feasibility, uniqueness constraints and the chi-square model-fit test.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "multivariate.lda",
+    "topic": "Classification",
+    "exports": [
+      "lda"
+    ],
+    "related": [
+      "multivariate.bayes-classifier",
+      "multivariate.pca"
+    ],
+    "dataContract": {
+      "observationalUnit": "One labelled training observation with a class and a numeric predictor vector.",
+      "outcome": {
+        "role": "Categorical class label",
+        "measurement": "categorical_nominal"
+      },
+      "predictors": [
+        {
+          "role": "Numeric predictor variables",
+          "measurement": "multivariate"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Linear discriminant analysis classifies observations using linear combinations of predictors that separate class means relative to a pooled within-class covariance matrix.",
+      "requirements": [
+        "Provide a class label and numeric predictors for each training row.",
+        "The current implementation supports the moment method only and assumes a common within-class covariance matrix.",
+        "Class priors affect classification boundaries; state whether empirical or specified priors are used.",
+        "Leave-one-out cross-validation returns predictions rather than a fitted model.",
+        "Within-class covariance rank must be sufficient; collinear or near-constant predictors can cause rank problems."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/multivariate/lda.json",
+        "section": "semantics",
+        "purpose": "Moment method, priors, CV overload and rank checks."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify default priors, prediction outputs and class-level behavior for absent levels.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "multivariate.bayes-classifier",
+    "topic": "Classification",
+    "exports": [
+      "naiveBayes"
+    ],
+    "related": [
+      "multivariate.lda",
+      "model.multinomial"
+    ],
+    "dataContract": {
+      "observationalUnit": "One labelled training observation with a class and numeric/categorical predictors.",
+      "outcome": {
+        "role": "Categorical class label",
+        "measurement": "categorical_nominal"
+      },
+      "predictors": [
+        {
+          "role": "Numeric predictors modelled with class-specific normal densities",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Categorical predictors modelled with class-specific level probabilities",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Naive Bayes classification combines class priors with predictor likelihoods under conditional independence of predictors given the class.",
+      "requirements": [
+        "Numeric predictors use a normal density within each class, estimated from the class mean and standard deviation.",
+        "Categorical predictors use within-class level proportions with optional Laplace smoothing.",
+        "The naive Bayes assumption is conditional independence of predictors given the class; strong dependencies can reduce accuracy.",
+        "Missing values are omitted per predictor rather than requiring every row to be complete.",
+        "New observations are classified or assigned posterior class probabilities using the fitted model."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/multivariate/naive-bayes.json",
+        "section": "semantics",
+        "purpose": "Class priors, Gaussian numeric predictors, categorical proportions and Laplace smoothing."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify zero-variance numeric predictors and unseen category behavior at prediction time.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "multivariate.canonical",
+    "topic": "Multivariate analysis",
+    "exports": [
+      "cancor"
+    ],
+    "related": [
+      "multivariate.pca",
+      "multivariate.manova"
+    ],
+    "dataContract": {
+      "observationalUnit": "One observation with two aligned sets of quantitative variables measured on the same rows.",
+      "outcome": {
+        "role": "First multivariate variable set X",
+        "measurement": "multivariate"
+      },
+      "predictors": [
+        {
+          "role": "Second multivariate variable set Y",
+          "measurement": "multivariate"
+        }
+      ],
+      "dependence": "paired",
+      "design": "Canonical correlation analysis finds pairs of linear combinations of two variable sets that have maximal correlation with one another.",
+      "requirements": [
+        "The X and Y matrices must have the same number of rows and all finite values.",
+        "Center each variable set or supply explicit centers; no centering is available but changes the meaning of the canonical correlations.",
+        "Both sets must have positive rank under the selected tolerance.",
+        "Interpret canonical correlations together with the canonical coefficients and loadings; individual coefficients can be unstable with collinear variables.",
+        "Canonical variates are linear combinations, not causal pathways."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/multivariate/cancor.json",
+        "section": "semantics",
+        "purpose": "Canonical correlations, centering, rank and paired signs."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the exact ordering/sign conventions of canonical vectors and rank tolerance.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "multivariate.correspondence",
+    "topic": "Categorical data analysis",
+    "exports": [
+      "ca",
+      "mjca"
+    ],
+    "related": [
+      "model.loglinear",
+      "test.contingency.independence"
+    ],
+    "dataContract": {
+      "observationalUnit": "One row/column category combination in a contingency table, or one individual with multiple categorical variables for MCA.",
+      "outcome": {
+        "role": "Non-negative cell counts or categorical indicator matrix",
+        "measurement": "count"
+      },
+      "predictors": [
+        {
+          "role": "Row and column categories or multiple categorical variables",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "not_applicable",
+      "design": "Correspondence analysis and multiple correspondence analysis map categorical profiles into a low-dimensional space using chi-square geometry.",
+      "requirements": [
+        "Simple correspondence analysis starts from a non-negative contingency table; multiple correspondence analysis starts from multiple categorical variables.",
+        "The geometry is based on row/column profiles and chi-square distances, with inertia summarizing variation from independence.",
+        "Supplementary rows/columns or categories are projected but do not determine the active solution.",
+        "The number of dimensions and active categories affect the interpretation; labels and category coding should be checked.",
+        "The map is descriptive and does not by itself establish a causal or inferential relationship."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/multivariate/ca.json",
+        "section": "semantics",
+        "purpose": "Simple correspondence analysis and supplementary rows/columns."
+      },
+      {
+        "path": "spec/rstats-cs/functions/multivariate/mjca.json",
+        "section": "semantics",
+        "purpose": "Multiple correspondence analysis, active/supplementary categories and lambda."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify inertia scaling, supplementary category projection and mjca lambda options.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "multivariate.manova",
+    "topic": "Multivariate analysis",
+    "exports": [
+      "manova"
+    ],
+    "related": [
+      "model.anova",
+      "multivariate.canonical"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent subject with a vector of at least two quantitative responses and predictors/factors.",
+      "outcome": {
+        "role": "Multivariate quantitative response vector",
+        "measurement": "multivariate"
+      },
+      "predictors": [
+        {
+          "role": "Categorical or quantitative explanatory terms",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Multivariate analysis of variance tests whether groups or model terms are associated with a vector of quantitative outcomes jointly.",
+      "requirements": [
+        "The response must contain at least two quantitative columns, specified as a multivariate response such as cbind(y1, y2, ...).",
+        "The current implementation uses sequential Type I sums of squares; term order in the formula changes the hypotheses.",
+        "The model assumes an appropriate multivariate residual distribution and covariance structure across outcomes.",
+        "The four classical test statistics—Pillai, Wilks, Hotelling–Lawley and Roy—summarize the multivariate effect differently.",
+        "The design matrix and residual matrix must have sufficient rank; non-finite response values are rejected."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/multivariate/manova.json",
+        "section": "semantics",
+        "purpose": "Multivariate response cbind, sequential Type I terms and test statistics."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify output tests and term-order behavior, and clarify the multivariate normality/covariance assumptions.",
+      "languageReview": "English draft."
+    }
   }
 ]
