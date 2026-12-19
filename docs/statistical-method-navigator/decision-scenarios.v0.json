@@ -2923,6 +2923,13 @@
         "multiplicityContext": {
           "primaryComparisonFamilySpecified": "unsure",
           "requestedComparisonScope": "unsure"
+        },
+        "contextVersion": "0.1",
+        "analysisMode": "exploratory",
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
         }
       }
     },
@@ -2965,6 +2972,13 @@
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",
           "primaryComparisonFamilySpecified": "yes"
+        },
+        "contextVersion": "0.1",
+        "analysisMode": "confirmatory",
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
         }
       },
       "analysisPlan": {
@@ -3030,6 +3044,13 @@
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",
           "primaryComparisonFamilySpecified": "yes"
+        },
+        "contextVersion": "0.1",
+        "analysisMode": "confirmatory",
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
         }
       },
       "analysisPlan": {
@@ -3096,6 +3117,13 @@
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",
           "primaryComparisonFamilySpecified": "yes"
+        },
+        "contextVersion": "0.1",
+        "analysisMode": "confirmatory",
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
         }
       },
       "analysisPlan": {
@@ -3170,6 +3198,13 @@
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",
           "primaryComparisonFamilySpecified": "yes"
+        },
+        "contextVersion": "0.1",
+        "analysisMode": "confirmatory",
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
         }
       },
       "analysisPlan": {
@@ -3242,6 +3277,13 @@
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",
           "primaryComparisonFamilySpecified": "yes"
+        },
+        "contextVersion": "0.1",
+        "analysisMode": "confirmatory",
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
         }
       },
       "analysisPlan": {
@@ -3313,6 +3355,13 @@
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",
           "primaryComparisonFamilySpecified": "yes"
+        },
+        "contextVersion": "0.1",
+        "analysisMode": "confirmatory",
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
         }
       },
       "analysisPlan": {
