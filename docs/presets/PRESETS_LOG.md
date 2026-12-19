@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 521 | 23 | 216 | meanf | timeseries/mstl |
+| 522 | 23 | 215 | naInterp | timeseries/ndiffs |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1678,3 +1678,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 組み込み arima の48か月系列に対し、平均を将来値とする基準予測を12期先まで計算し、80/95%予測区間を示す。
 - 次: timeseries/mstl
+
+
+## 回 160 — timeseries (naInterp..naInterp)
+
+- コミット: feat: presets timeseries naInterp
+- 済 (形 1): naInterp sig-01
+- なし (形 0): なし
+- 新しいデータ: `monthly-seasonal-gaps` (36か月、3周期、欠測3点)
+- 迷ったこと: 既存データには欠測がないため、欠測補間用の固定データを作成。月次の季節パターンと年ごとの水準上昇を持たせ、5・17・28か月目だけを null にして frequency=12 を指定。
+- 次: timeseries/ndiffs
