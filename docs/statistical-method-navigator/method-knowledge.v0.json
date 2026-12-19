@@ -2099,6 +2099,287 @@
         "confidence": "moderate",
         "notes": "Mathematical construction and binomTest API are checked. Must test edge cases with zero or very few discordant pairs and align result wording with the conditional estimand."
       }
+    },
+    {
+      "id": "stuart-maxwell-marginal-homogeneity",
+      "name": {
+        "en": "Stuart–Maxwell test of marginal homogeneity",
+        "ja": "Stuart–Maxwell周辺同質性検定"
+      },
+      "family": "paired-categorical",
+      "intent": [
+        "compare-paired-categorical-distributions",
+        "repeated-nominal-outcome",
+        "marginal-homogeneity"
+      ],
+      "estimand": {
+        "en": "Equality of the two marginal category distributions in paired k-category measurements.",
+        "ja": "対応のあるkカテゴリー測定における、2つの周辺カテゴリー分布の等しさ。"
+      },
+      "outcomes": [
+        "nominal",
+        "ordinal"
+      ],
+      "predictors": [
+        "paired-condition-or-time"
+      ],
+      "design": {
+        "compatible": [
+          "paired-k-category-measurements",
+          "two-raters-classifying-same-units"
+        ],
+        "incompatible": [
+          "independent-groups"
+        ],
+        "dependence": [
+          "Each unit contributes one paired classification; pairs across units are independent."
+        ],
+        "unitOfAnalysis": "One unit classified under two conditions/occasions/raters."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The same units are classified twice using the same k categories.",
+          "The target is equality of marginal category distributions, not full table symmetry or agreement.",
+          "The table is square with identical category definitions on rows and columns."
+        ],
+        "minimumData": [
+          "At least two categories with off-diagonal transitions; the covariance matrix must be estimable and connected."
+        ],
+        "requiredContext": [
+          "User confirms the same units were classified twice and that row/column categories are aligned.",
+          "User confirms the target is marginal distribution change/homogeneity."
+        ],
+        "profileSignals": [
+          "Show the full paired transition table, row/column marginal totals, and transition counts.",
+          "Identify categories with no off-diagonal transitions and warn about singularity/disconnected transitions."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "paired-classification",
+          "kind": "design",
+          "description": "Each row and column category refers to the same classification scale applied to the same unit under two conditions.",
+          "checkLimit": "Independent samples or different category sets are not eligible."
+        },
+        {
+          "id": "independent-units",
+          "kind": "design",
+          "description": "Pairs are independent across units.",
+          "checkLimit": "Clustered units require additional adjustment."
+        },
+        {
+          "id": "chi-square-approximation",
+          "kind": "sampling",
+          "description": "The test uses an asymptotic chi-square reference distribution with degrees of freedom determined by active categories.",
+          "checkLimit": "Sparse transition counts may make the approximation poor; the current implementation does not provide an exact test."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Row and column marginals, off-diagonal transition counts, and active category connectivity.",
+          "use": "Describe marginal shifts and identify categories that contribute no transitions or cause singularity.",
+          "notFor": "Do not interpret marginal homogeneity as full agreement or symmetry of every off-diagonal cell."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Stuart–Maxwell chi-square statistic and degrees of freedom."
+        ],
+        "uncertainty": [
+          "Asymptotic chi-square p-value."
+        ],
+        "meaning": "A rejection indicates the marginal category distribution differs between the two classifications; it does not show which transitions are responsible without prespecified follow-up."
+      },
+      "alternatives": [
+        {
+          "methodId": "bowker-symmetry-test",
+          "when": "The target is full symmetry of every off-diagonal cell pair p_ij=p_ji.",
+          "estimandDifference": "Bowker tests full table symmetry; Stuart–Maxwell tests equality of marginal distributions. Symmetry implies marginal homogeneity, but not conversely."
+        },
+        {
+          "methodId": "mcnemar-paired-binary",
+          "when": "There are exactly two categories and the target is marginal homogeneity.",
+          "estimandDifference": "McNemar is the two-category special case of marginal homogeneity."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use for independent groups.",
+        "Do not call this an agreement coefficient or test of exact agreement.",
+        "Do not treat marginal homogeneity as full symmetry.",
+        "Do not use if row and column categories do not represent the same scale."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "stuartMaxwellTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "stuartMaxwellTest(squareContingencyTable); tests marginal homogeneity, not Bowker symmetry.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tableTests.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Stuart, A. (1955). A Test for Homogeneity of the Marginal Distributions in a Two-Way Classification. Biometrika, 42(3–4), 412–416.",
+          "url": "https://doi.org/10.1093/biomet/42.3-4.412",
+          "supports": "Original marginal homogeneity test for paired classifications."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 Stuart-Maxwell implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tableTests.ts",
+          "supports": "Square table input, marginal homogeneity null, active-category handling, and singularity conditions."
+        },
+        {
+          "kind": "software-api",
+          "citation": "DescTools StuartMaxwellTest documentation.",
+          "url": "https://search.r-project.org/CRAN/refmans/DescTools/html/StuartMaxwellTest.html",
+          "supports": "Describes the method as an extension of McNemar for k×k paired classifications and distinguishes marginal homogeneity."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "The distinction from Bowker symmetry is explicit. Exact API and failure conditions checked against v1.43.0."
+      }
+    },
+    {
+      "id": "bowker-symmetry-test",
+      "name": {
+        "en": "Bowker test of symmetry",
+        "ja": "Bowker対称性検定"
+      },
+      "family": "paired-categorical",
+      "intent": [
+        "test-paired-category-transition-symmetry",
+        "repeated-nominal-outcome"
+      ],
+      "estimand": {
+        "en": "Full symmetry of the paired k×k transition table: p_ij = p_ji for every pair of distinct categories.",
+        "ja": "対応のあるk×k遷移分割表の完全な対称性。すべての異なるカテゴリー対で p_ij = p_ji を検討する。"
+      },
+      "outcomes": [
+        "nominal",
+        "ordinal"
+      ],
+      "predictors": [
+        "paired-condition-or-time"
+      ],
+      "design": {
+        "compatible": [
+          "paired-k-category-measurements",
+          "two-raters-classifying-same-units"
+        ],
+        "incompatible": [
+          "independent-groups"
+        ],
+        "dependence": [
+          "Each unit contributes a paired classification; pairs across units are independent."
+        ],
+        "unitOfAnalysis": "One unit classified under two conditions/occasions/raters."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The same units are classified twice using the same k categories.",
+          "The target is symmetry of all off-diagonal transition probabilities, not merely equal row and column marginals.",
+          "The table is square with identical category definitions on rows and columns."
+        ],
+        "minimumData": [
+          "At least two categories with nonzero discordant transitions; asymptotic chi-square inference may be unreliable with sparse off-diagonal counts."
+        ],
+        "requiredContext": [
+          "User confirms paired classification and that full transition symmetry is the target."
+        ],
+        "profileSignals": [
+          "Show the complete transition table and each pair of mirrored off-diagonal counts.",
+          "Display sparse transition pairs and the chi-square approximation caveat."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "paired-classification",
+          "kind": "design",
+          "description": "Rows and columns refer to two classifications of the same unit using the same category scale.",
+          "checkLimit": "Not appropriate for independent groups."
+        },
+        {
+          "id": "independent-pairs",
+          "kind": "design",
+          "description": "Different pairs are independent.",
+          "checkLimit": "Clustered pairs require additional modeling."
+        },
+        {
+          "id": "chi-square-approximation",
+          "kind": "sampling",
+          "description": "The statistic uses an asymptotic chi-square reference distribution with k(k−1)/2 degrees of freedom for active category pairs.",
+          "checkLimit": "Sparse discordant counts can make the asymptotic approximation inaccurate; the current API has no exact option."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "For each i<j, compare n_ij with n_ji; show all discordant mirrored cells.",
+          "use": "Identify directional transitions that contribute to asymmetry.",
+          "notFor": "Do not interpret full symmetry as exact agreement; substantial diagonal and off-diagonal counts can coexist."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Bowker chi-square statistic and degrees of freedom."
+        ],
+        "uncertainty": [
+          "Asymptotic chi-square p-value."
+        ],
+        "meaning": "A rejection indicates some directional transition probabilities differ; it does not by itself quantify agreement or marginal change."
+      },
+      "alternatives": [
+        {
+          "methodId": "stuart-maxwell-marginal-homogeneity",
+          "when": "The scientific target is equality of row and column marginal distributions, not full transition symmetry.",
+          "estimandDifference": "Stuart–Maxwell tests marginal homogeneity and is less restrictive than full symmetry."
+        }
+      ],
+      "antiMisuse": [
+        "Do not confuse full symmetry with marginal homogeneity or inter-rater agreement.",
+        "Do not use for independent groups.",
+        "Do not interpret a non-significant result as proof of agreement.",
+        "Do not overlook sparse discordant cell pairs."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "mcnemarTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "mcnemarTest(squareContingencyTable); for k>2 the implementation uses the Bowker symmetry statistic. For k=2 it is McNemar's test.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/mcnemarTest.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Bowker, A. H. (1948). A Test for Symmetry in Contingency Tables. Journal of the American Statistical Association, 43(244), 572–574.",
+          "url": "https://doi.org/10.1080/01621459.1948.10483284",
+          "supports": "Original symmetry test for square paired classification tables."
+        },
+        {
+          "kind": "review",
+          "citation": "Best, D. J., & Rayner, J. C. W. (2018). A Note on Bowker's Symmetry Statistic, its Components and Bootstrap P-values.",
+          "url": "https://documents.uow.edu.au/content/groups/public/%40web/%40inf/%40math/documents/mm/uow253028.pdf",
+          "supports": "Explains Bowker symmetry versus Stuart marginal homogeneity and notes small-count limitations of asymptotic p-values."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 mcnemarTest source.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/mcnemarTest.ts",
+          "supports": "General square-table symmetry statistic with k(k−1)/2 degrees of freedom; 2×2 special case is McNemar."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact implementation formula and distinction from Stuart-Maxwell verified. Requires scenario tests with sparse transition cells."
+      }
     }
   ]
 }
