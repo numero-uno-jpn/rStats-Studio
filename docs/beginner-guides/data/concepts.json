@@ -4151,7 +4151,8 @@
     "id": "model.survival.cox",
     "topic": "Survival analysis",
     "exports": [
-      "coxph"
+      "coxph",
+      "survfit"
     ],
     "related": [
       "model.survival.kaplan_meier",
