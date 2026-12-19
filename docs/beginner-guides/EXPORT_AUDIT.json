@@ -5359,7 +5359,6 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "model.survival.kaplan_meier",
         "model.survival.kaplan_meier"
       ],
       "rationale": "Mapped to Kaplan–Meier survival-curve estimation; final concept review remains open."
@@ -10125,8 +10124,8 @@
     "method": 423,
     "context_only": 146,
     "support": 354,
-    "methodWithoutConceptId": 0,
+    "uniqueMethodConceptIds": 86,
     "reviewedAt": "2026-12-20",
-    "note": "Every method candidate has a concept ID; all IDs are checked against INVENTORY.md in the audit step. Dispositions remain preliminary pending final semantic review."
+    "note": "All 923 exports have a preliminary disposition; every method candidate has at least one concept ID. Final domain review may revise groupings and decisions."
   }
 }
