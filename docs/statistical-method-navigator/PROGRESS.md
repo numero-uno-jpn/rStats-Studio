@@ -489,3 +489,15 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
   - rules: 3265527b3400d594a85df50ff81abb4ba031a63f, a68facdf8ea33f4a66a13c9ac84941fd8f1719dd, 320101ac83f065590cae043da1a25bcc6caa01f3, 9f254b42bd7224829b2709b494ace614de09bb43, 6423c99a42ccd9e4191635069d252a626f94c20e
   - coverage register: e28c5abf2d44cebfe56e2faca2ad563416e549de
 - No statistical simulation/reference calculations or browser execution have been performed for this batch.
+
+
+### Step 33 — Many-to-one control comparisons and abstention boundaries (2026-12-20)
+- Added/verified source-checked method records for Dunnett pooled-variance mean comparisons, Dunn and Conover many-to-one rank comparisons after Kruskal–Wallis, and Nemenyi–Wilcoxon–Wilcox–Miller many-to-one comparisons after Friedman.
+- Added rules for explicit control identification, control-first API ordering, the Dunnett common-variance assumption, and design-specific many-to-one procedure eligibility. Added abstention rules where the registered API does not support the requested comparison: heteroscedastic Dunnett and many-to-one DSCF (the registered DSCF method is all-pairs only).
+- Added scenarios for the positive method paths, missing control, missing common-variance assumption, control not initially first in factor order, unsupported heteroscedastic mean comparison, and unsupported many-to-one DSCF.
+- Extended method-knowledge.schema.json to represent implementation-level requirements such as control-first factor ordering. Normalized five older partial studyContext fragments into schema-shaped contexts without discarding their design hints.
+- Reconciled duplicate many-to-one rules on the branch; retained one canonical rule per decision path.
+- Current totals: 76 methods, 39 rules, and 118 scenarios (39 scenarios carry a studyContext object).
+- Commits: schema support `3a3e2a2db1540327329c989442118c46e5b2867a`; many-to-one question scenarios `c4f3dcd671aa0068811a84960681de293144d66c`; rule set `320101ac83f065590cae043da1a25bcc6caa01f3`; unsupported-boundary scenarios `3e1e38e23788ba3e52909213a62de0f5006aa089`; abstention rules `9f254b42bd7224829b2709b494ace614de09bb43`; duplicate-rule cleanup `6423c99a42ccd9e4191635069d252a626f94c20`; inventory reconciliation `e28c5abf2d44cebfe56e2faca2ad563416e549de`.
+- Validation: all 76 method entries pass method-knowledge.schema.json; all 39 rules pass decision-rules.schema.json; all 39 study-context objects pass study-context.schema.json. IDs are unique and all rule/method/scenario/alternative references resolve. The many-to-one positive, clarification, and abstention predicates match their intended fixtures.
+- Statistical simulation/reference validation and browser integration remain outstanding.
