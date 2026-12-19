@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 576 | 24 | 160 | smoothEnds | smoothing/splineDesign |
+| 579 | 24 | 157 | splineOrder | smoothing/supsmu |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1940,3 +1940,13 @@
 - 新しいデータ: `running-median-endpoints` (9点の raw と k=3 running median)
 - 迷ったこと: smoothEnds は移動中央値系列の端点を平滑化するため、raw と既知の runmed 出力を同じ小データに固定。raw=[0,10,0,1,2,3,20,4,5] の k=3、endrule=keep 出力 [0,0,1,1,2,3,4,5,5] を用いる。
 - 次: smoothing/splineDesign
+
+
+## 回 186 — smoothing (splineDesign..splineOrder)
+
+- コミット: feat: presets smoothing splineDesign..splineOrder
+- 済 (形 3): splineDesign sig-01、splineKnots sig-01、splineOrder sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (回182の periodic-spline-cycle を再利用)
+- 迷ったこと: splineDesign は周期サイクルの x=0..8 に対し、境界を4回重ねた非減少 knot 列と ord=4 を指定。splineKnots・splineOrder は同じ periodicSpline fit のノット列・次数を取得する。
+- 次: smoothing/supsmu

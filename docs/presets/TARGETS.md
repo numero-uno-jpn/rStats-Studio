@@ -596,9 +596,9 @@
 | `smoothing/runmed.js` | sig-01 | 済 |
 | `smoothing/smoothEnds.js` | sig-01 | 済 |
 | `smoothing/smoothSpline.js` | sig-01 | 済 |
-| `smoothing/splineDesign.js` | sig-01 |  |
-| `smoothing/splineKnots.js` | sig-01 |  |
-| `smoothing/splineOrder.js` | sig-01 |  |
+| `smoothing/splineDesign.js` | sig-01 | 済 |
+| `smoothing/splineKnots.js` | sig-01 | 済 |
+| `smoothing/splineOrder.js` | sig-01 | 済 |
 | `smoothing/supsmu.js` | sig-01 |  |
 | `smoothing/tukeySmooth.js` | sig-01 |  |
 
