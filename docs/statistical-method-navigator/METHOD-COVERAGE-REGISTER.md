@@ -6,12 +6,12 @@ This register tracks coverage of the rStats.js v1.43.0 public guide and API area
 
 | rStats.js guide | Main method families / concepts | Current knowledge coverage | Remaining audit/work |
 |---|---|---|---|
-| 01 Comparing groups | Welch/Student/paired means, one-way ANOVA, rank tests, post-hoc contrasts | Welch two-group, one-sample t/z, paired t, Welch one-way, one-sample Wilcoxon signed-rank, Wilcoxon rank-sum, Brunner–Munzel, paired Wilcoxon; Kruskal–Wallis/Friedman/Quade omnibus; Tukey/Games–Howell/Dunnett; Dunn/Conover/Nemenyi/DSCF all-pairs and Dunn/Conover many-to-one (source-checked; not integrated) | Classical ANOVA as conditional alternative; Tamhane-Dunnett and other heteroscedastic control comparisons; many-to-one U-test lineage review; equivalence/non-inferiority; numerical reference/simulation checks |
+| 01 Comparing groups | Welch/Student/paired means, one-way ANOVA, rank tests, post-hoc contrasts | Welch two-group, one-sample t/z, paired t, Welch one-way, one-sample Wilcoxon signed-rank, Wilcoxon rank-sum, Brunner–Munzel, paired Wilcoxon; Kruskal–Wallis/Friedman/Quade omnibus; Tukey/Games–Howell/Tamhane T2/Dunnett; Dunn/Conover/Nemenyi/DSCF all-pairs; Dunn/Conover/Steel many-to-one (source-checked; not integrated) | Classical ANOVA as conditional alternative; heteroscedastic many-to-one control procedure not exported; equivalence/non-inferiority; numerical reference/simulation checks |
 | 02 Models and estimated marginal means | Linear models, covariate adjustment, GLM, contrasts, EMMs, mixed models | Multiple linear, binary logistic, Poisson, negative-binomial, multinomial; linear mixed model and GLMM (source-checked; not integrated); GEE (source-checked; not integrated) | EMMs/contrasts; ANCOVA; factorial models/interactions; fuller GEE diagnostics; mixed-model inference/edge cases and prediction validation |
 | 03 Ordinal responses | Cumulative link/proportional odds, diagnostics, predicted category probabilities, random effects | Cumulative-link ordinal regression; multinomial nominal outcome | Partial proportional odds choices; ordinal mixed models; sparse-category behavior and post-estimation contrasts |
 | 04 Survival | Kaplan–Meier, log-rank, Cox, time-varying effects, frailty, time-dependent covariates, competing risks | Kaplan–Meier/log-rank, Cox PH, RMST, time-dependent ROC | Cause-specific and subdistribution hazards; cumulative incidence; time-varying effects; frailty; recurrent events; competing-risk ROC definitions |
 | 05 Meta-analysis | Generic/continuous/binary/proportion/rate/correlation pooling, heterogeneity, moderators, multilevel/multivariate, publication bias | metagen, metacont, metabin, metaprop/GLMM, metacor, metarate/metainc, meta-regression, funnel asymmetry, trim-and-fill | Multilevel/multivariate correlated effects; network meta-analysis; subgroup analysis; influence/cumulative analyses; sparse-event edge cases |
-| 06 Post-hoc, agreement, diagnostic accuracy, control charts | Rank post-hoc tests, kappa/ICC, Bland–Altman, ROC, diagnostic tables, control charts | Dunn/Conover/Nemenyi/DSCF after Kruskal–Wallis; Conover/Nemenyi after Friedman; Dunn/Conover many-to-one after Kruskal–Wallis; Nemenyi–Wilcoxon–Wilcox–Miller many-to-one after Friedman; Quade complete-block omnibus (additive block-effects condition); Cohen/Fleiss kappa, ICC, Bland–Altman (basic/regression/repeated), diagnostic 2×2, ROC/AUC and comparison/timeROC | Remaining many-to-one U-test source lineage; post-hoc comparison-scope/control-group question UI; simulation/reference checks for rank omnibus and post-hoc procedures; control charts; diagnostic calibration/decision curves if supported |
+| 06 Post-hoc, agreement, diagnostic accuracy, control charts | Rank post-hoc tests, kappa/ICC, Bland–Altman, ROC, diagnostic tables, control charts | Dunn/Conover/Nemenyi/DSCF after Kruskal–Wallis; Conover/Nemenyi after Friedman; Dunn/Conover/Steel many-to-one after Kruskal–Wallis; Nemenyi–Wilcoxon–Wilcox–Miller many-to-one after Friedman; Tamhane T2 all-pairs under unequal variances; Quade complete-block omnibus (additive block-effects condition); Cohen/Fleiss kappa, ICC, Bland–Altman, diagnostic 2×2, ROC/AUC and comparison/timeROC | Post-hoc comparison-scope/control-group question UI; simulation/reference checks for rank omnibus and post-hoc procedures; control charts; diagnostic calibration/decision curves if supported |
 | 07 Influence, tables, components, distribution tests | Influence diagnostics, contingency tables, PCA, distribution tests | Chi-square, Fisher, Boschloo, one-sample exact binomial and continuity-corrected proportion test, independent-proportion tests, McNemar/Stuart–Maxwell/Bowker | PCA and component selection; residual/influence methods; goodness-of-fit/distribution tests; exact/Monte Carlo contingency details |
 | 08 Smoothing | LOESS, splines, robust smoothers, kernels, isotonic regression | Not yet structured | Audit smoothers, target estimands, tuning/validation and extrapolation limits |
 | 09 Optimisation | Likelihood optimisation and numerical methods | Not yet structured | Distinguish numerical tools from inferential methods; audit optimizer API only where it supports a user-facing analysis |
@@ -29,7 +29,7 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 
 | Public area | User-facing families | Coverage status |
 |---|---|---|
-| root / tests | Hypothesis tests, regression core, survival, meta-analysis, diagnostic accuracy, power | Partially covered; 76 entries include a substantial core |
+| root / tests | Hypothesis tests, regression core, survival, meta-analysis, diagnostic accuracy, power | Partially covered; 78 entries include a substantial core |
 | regression | Robust, ordinal, multinomial, quantile, GEE, beta, Tobit, negative-binomial, penalized models | Partially covered (ordinal, multinomial, NB, GEE) |
 | mixed | Linear/generalized mixed models, repeated/clustered data | Partially covered (linear mixed model and GLMM source-checked; integration and validation pending) |
 | multivariate | PCA and multivariate methods | Not yet covered |
@@ -42,7 +42,7 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 
 ## Priority order for next inventory passes
 
-1. Complete mixed-model/GEE API and runtime validation; then audit Tamhane-Dunnett/heteroscedastic control comparisons, many-to-one U-test lineage, and classical ANOVA/equivalence families.
+1. Complete mixed-model/GEE API and runtime validation; then audit whether any heteroscedastic many-to-one control procedure is available, and continue classical ANOVA/equivalence families.
 2. Causal inference and propensity-score weighting (high risk of misinterpretation; strong need for estimand and overlap diagnostics).
 3. Missing data and multiple imputation (methodological evidence and profile/governance rules reviewed; no verified executable imputation method entry yet).
 4. Contingency tables, exact tests, and PCA/influence diagnostics; rank post-hoc all-pairs families are inventoried but still need simulation/reference checks.
@@ -103,7 +103,7 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Extended the study-context schema with rank-based estimand kinds, requested comparison scope, and explicit complete-block confirmation.
 - Added five scenarios covering Kruskal–Wallis, the mean-estimand/Welch distinction, Friedman complete blocks, unknown completeness, and confirmed incomplete blocks.
 - Seven newly introduced study-context fixtures pass the study-context schema; the ask/prefer predicates match their intended scenarios, and a clear omnibus request does not trigger a post-hoc scope question.
-- Current totals: 76 methods, 39 rules, and 118 scenarios.
+- Current totals: 78 methods, 41 rules, and 121 scenarios.
 
 
 ### Quade weighted-rank update (2026-12-20)
@@ -148,7 +148,16 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Added rules for explicit control-group identification, common-variance confirmation before Dunnett, and method/design-specific inclusion of rank many-to-one procedures.
 - Added six scenarios including missing control, missing common-variance assumption, and a case where the selected control is not alphabetically first. The scenario requires the integration adapter to reorder factor levels so the user's control remains first in the API input.
 - Corrected the Welch one-way rule to apply only to an explicitly omnibus scope; it must not be recommended for a treatment-versus-control family.
-- Audited but did not register the `manyOneUTest`/Steel naming lineage as a separate method because the source documentation and external PMCMRplus description need further bibliographic reconciliation. `kwManyOneNdwTest` was not found in the current rStats.js v1.43.0 public exports and is not registered.
+- Registered `manyOneUTest` as Steel's many-to-one rank-sum procedure in its documented normal approximation after verifying Steel (1959) and the exact API. The original exact critical-value tables are not claimed to be reproduced. `kwManyOneNdwTest` and a heteroscedastic Tamhane-Dunnett control procedure were not found in the current v1.43.0 public exports.
 - Current totals: 76 methods, 36 rules, and 116 scenarios.
 
 - Latest reconciled totals after the additional control-group clarification/abstention rules and their scenarios: 76 methods, 39 rules, and 118 scenarios.
+
+
+### Steel and Tamhane T2 update (2026-12-20)
+
+- Added Steel's many-to-one rank-sum procedure using `manyOneUTest`, explicitly documented as a normal approximation to the Steel treatment-versus-control rank-sum family. The primary 1959 paper and API implementation were verified; the implementation is not represented as reproducing the original exact critical-value tables.
+- Added Tamhane T2 for all-pairs mean comparisons under unequal variances. The default `welch: true` uses Welch–Satterthwaite degrees of freedom and Sidak-adjusted pairwise p-values; T2' is retained as an explicit non-default option.
+- Added rules requiring explicit selection of Steel for rank many-to-one and Tamhane T2 for heteroscedastic all-pairs means. Added scenarios proving Tamhane T2 is not used for many-to-one families.
+- Verified that the current rStats.js v1.43.0 public exports do not include a Tamhane-Dunnett heteroscedastic control procedure or `kwManyOneNdwTest`; neither is registered as an available method.
+- Current totals: 78 methods, 41 rules, and 121 scenarios.
