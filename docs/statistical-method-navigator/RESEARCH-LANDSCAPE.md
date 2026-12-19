@@ -517,3 +517,63 @@ Product implication: before recommending meta-analysis, ask whether the user has
 - For future-study planning, use a smallest meaningful effect selected independently of the current observed effect. Pilot data may inform nuisance parameters (e.g., SD or baseline event rate) only after the user confirms its relevance. Show sensitivity over plausible assumptions.
 - For completed studies, report estimates, confidence intervals, and precision. Do not show observed power as a quality label or use it to retroactively justify a result.
 - API sources: https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/power.ts ; https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/pwr.ts ; https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/sampleSize.ts ; https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/sampleSizeExtra.ts
+
+
+## 22. Missing-data decisions: mechanism, estimand, and sensitivity
+
+Sources reviewed:
+- Heymans, M. W., & Twisk, J. W. (2022). *Handling missing data in clinical research*. Journal of Clinical Epidemiology, 151, 185–188. https://doi.org/10.1016/j.jclinepi.2022.08.016
+- Sense About Science / Annals of Internal Medicine, *Missing Data* guidance: https://labs.annals.org/missingdata/
+- ENCePP Guide on Methodological Standards in Pharmacoepidemiology, Revision 11: https://encepp.europa.eu/document/download/f6e403a6-8033-4c22-a5ff-195ba3666299_en?filename=01.ENCePPMethodsGuideRev.11.pdf
+
+Evidence-based implications:
+- Missingness amount alone does not identify the missing-data mechanism and must not mechanically choose complete-case analysis versus imputation.
+- MCAR, MAR, and MNAR are assumptions about the missingness process. The mechanism cannot generally be proven from the observed data alone; in particular, MAR cannot be empirically distinguished from MNAR without additional assumptions or information.
+- Complete-case analysis can be valid under some conditions, but may lose precision and can be biased when those conditions do not hold.
+- Multiple imputation or likelihood-based methods can be appropriate under defensible MAR assumptions; the imputation model must preserve relevant outcome, predictor, design, and auxiliary-variable information. MNAR requires explicit sensitivity assumptions; ordinary MAR multiple imputation does not automatically solve MNAR.
+- Avoid single-value substitutions (mean/last observation carried forward) and missing-indicator tricks as default general solutions. The reason and timing of missingness should be recorded where available.
+- The navigator should not infer the mechanism from a missingness heatmap or a test alone. It should show per-variable and pattern summaries, ask why values are missing and whether the missingness process is understood, then abstain or request expert review when the inferential consequences cannot be assessed.
+- Missing-data handling is a study-analysis decision, not an automatic preprocessing step. Log the chosen method, assumptions, variables included in the imputation model, and sensitivity analyses.
+- Current Studio/rStats.js v1.43.0 integration status for a complete multiple-imputation workflow has not yet been verified. Do not present it as runnable until an exact public API, pooling procedure, and tests are confirmed.
+
+## 23. Dependence, clustering, and unit-of-analysis integrity
+
+Sources reviewed:
+- Cochrane Handbook, Chapter 6, *Choosing effect measures and computing estimates of effect*: https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-06
+- Cochrane Handbook, Chapter 23, *Including variants on randomized trials* (updated November 2026): https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-23
+
+Verified guidance:
+- The analysis must account for the level at which assignment/randomization occurred. Cluster-randomized studies cannot be treated as if every individual were independently randomized.
+- Repeated observations, multiple body sites, matched units, crossover periods, and participants nested within clinics/schools/families create dependence. Ignoring within-cluster correlation can produce confidence intervals that are too narrow and p-values that are too small.
+- In a crossover design, participants receive interventions in sequence; period and carry-over effects may matter. In cluster designs, the cluster—not the row/person—is the allocation unit.
+- Multiple follow-up times from the same participants are not independent observations. The user must confirm the meaning of repeated rows and the unit of assignment; duplicate IDs or timestamps are only clues, not proof of the design.
+- The data profiler may flag repeated IDs, nested group labels, and multiple rows per unit, but it must not infer independence, pairing, randomization, or the causal design from those patterns alone.
+- The knowledge base must encode unit of observation, unit of assignment, cluster identifiers, repeated-measure structure, and time ordering separately. If the correct covariance/design structure is unsupported, the navigator should abstain rather than recommend an independent-sample method.
+- Sources: Cochrane Handbook Chapter 6 (sections 6.2–6.3) and Chapter 23 (sections 23.1–23.2).
+
+## 24. Prediction-model development and evaluation are distinct tasks
+
+Source reviewed:
+- Collins, G. S., et al. (2024). *TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods*. BMJ, 385, e078378. https://www.bmj.com/content/385/bmj-2023-078378
+
+Verified guidance and product implications:
+- Prediction-model development, internal evaluation, and evaluation in new/external data are distinct stages and should not be collapsed into a generic “predict” recommendation.
+- The intended population, outcome definition, prediction time point, predictor availability at that time, and evaluation dataset must be explicit. Predictors unavailable at the intended prediction time create leakage.
+- Discrimination alone is insufficient: calibration and clinical/decision usefulness are separate properties. Report performance with uncertainty and describe the population and setting to which it may generalize.
+- Resampling or internal validation does not establish transportability to a new hospital, time period, or population. External evaluation requires data independent of model development and transparent handling of any recalibration or updating.
+- The TRIPOD+AI statement is a reporting guideline; it does not itself certify that a model is valid or provide a substitute for risk-of-bias appraisal. The article explicitly cautions against the phrase “validated model” as an unqualified status.
+- For a prediction intent, ask whether the goal is explanation/association or individual prediction; define the prediction horizon and intended-use population; identify the time at which each predictor is known; and establish whether a genuinely separate evaluation dataset exists.
+- Never rank predictors by univariable p-values or default to stepwise selection. Do not report training performance as unbiased future performance. If the current Studio lacks the necessary validation/calibration workflow, label the method as not yet executable.
+
+## 25. Evidence gaps and implementation gate
+
+The landscape now has direct source reviews for method selection, data profiling, researcher degrees of freedom, common test families, paired/categorical tests, agreement, diagnostic accuracy, regression/count/ordinal/survival, meta-analysis, sample size, missing data, dependence, and prediction-model reporting.
+
+Still required before the knowledge base can be called comprehensive:
+1. Verify exact public API contracts and tests for every method entry, not merely the presence of a source file or guide example.
+2. Add primary-source review for causal inference / propensity scores / weighting, multiplicity and simultaneous inference, longitudinal/mixed models, and model diagnostics.
+3. Review each proposed method's estimand and minimum data requirements against the exact rStats.js v1.43.0 implementation.
+4. Create a claim-to-source ledger that separates methodological evidence from package/API evidence and application execution evidence.
+5. Build a traceable test matrix linking each knowledge entry and eligibility/exclusion rule to prespecified synthetic scenarios.
+
+No new method should be marked production-ready based solely on this survey. The present document records evidence and design constraints; implementation readiness remains a separate verification gate.
