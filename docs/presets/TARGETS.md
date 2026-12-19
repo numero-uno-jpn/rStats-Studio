@@ -557,8 +557,8 @@
 | `timeseries/specPgram.js` | sig-01 | 済 |
 | `timeseries/specTaper.js` | sig-01 | 済 |
 | `timeseries/spectrum.js` | sig-01 | 済 |
-| `timeseries/stl.js` | sig-01 |  |
-| `timeseries/stlf.js` | sig-01 |  |
+| `timeseries/stl.js` | sig-01 | 済 |
+| `timeseries/stlf.js` | sig-01 | 済 |
 | `timeseries/stlm.js` | sig-01 | 済 |
 | `timeseries/structTS.js` | sig-01 |  |
 | `timeseries/terasvirtaTest.js` | sig-01 |  |

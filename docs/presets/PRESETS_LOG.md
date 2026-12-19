@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 545 | 23 | 192 | spectrum | timeseries/stl |
+| 547 | 23 | 190 | stlf | timeseries/structTS |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1799,3 +1799,13 @@
 - 新しいデータ: なし (組み込み arima/arima-xreg、回139の残差系列を再利用)
 - 迷ったこと: specAr は月次 arima 系列に Burg AR(8)、specPgram と spectrum は arima-xreg の Value/Price 2系列に周波数12・Daniell spans 3/5、specTaper は固定残差に10% cosine-bell taper。スペクトル法の入力形式をそれぞれ区別。
 - 次: timeseries/stl
+
+
+## 回 172 — timeseries (stl..stlf)
+
+- コミット: feat: presets timeseries stl..stlf
+- 済 (形 2): stl sig-01、stlf sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (組み込み tslm を再利用)
+- 迷ったこと: stl は60か月・5周期の月次系列に robust STL (periodic seasonality) を適用。stlf は同じ系列を frequency=12 で季節調整し、12期先の80/95%予測区間を作る。
+- 次: timeseries/structTS
