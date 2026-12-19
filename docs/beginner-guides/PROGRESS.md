@@ -83,3 +83,5 @@
 - Retained `meta.random_effects` as the general study-effect pooling overview and added focused concepts for comparative binary outcomes, continuous outcomes, correlations, incidence rates and single proportions.
 - The new records distinguish event counts, continuous summaries, correlation coefficients, person-time and single-arm proportions; these inputs are not interchangeable.
 - Updated English explanations, export mappings and inventory. All records remain draft pending verification of every effect measure and variance formula.
+
+- Post-change structural/cross-reference check: **157 concepts**, **157 English entries**, **923 export records**, **155 unique method concept IDs**; no duplicate IDs, missing English entries, broken related references, unknown exports, missing inventory rows or unmapped method exports.
