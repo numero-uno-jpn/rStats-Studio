@@ -2100,4 +2100,14 @@
 - なし (形 0): なし
 - 新しいデータ: なし (分布関数は値とパラメータの入力だけで例を構成)
 - 迷ったこと: ptukey は平均数4・自由度20、pwilcox は標本サイズ4と5の順位和の支持範囲、qhyper は m=5・n=7・k=4 の超幾何分布を指定。qbirthday は23人の確率を求める関数に対し、逆関数として確率0.5・365クラス・2人一致を指定。
-- 次: distributions/qkumar
+- 次: distributions/psmirnov (TARGETS の表順を再確認して訂正)
+
+
+## 回 199 — distributions (psmirnov..qweibull)
+
+- コミット: feat: presets distributions psmirnov..qweibull
+- 済 (形 18): psmirnov sig-01、qkumar sig-01、qlaplace sig-01、qlnorm sig-01、qlogis sig-01、qmvnorm sig-01、qmvt sig-01、qnbinom sig-01、qnorm sig-01、qpareto sig-01、qpois sig-01、qsignrank sig-01、qsmirnov sig-01、qt sig-01、qtriang sig-01、qtukey sig-01、qunif sig-01、qweibull sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (分布関数は値とパラメータの入力だけで例を構成)
+- 迷ったこと: psmirnov・qsmirnov は同じ標本サイズ [4,5]、同点なしの2標本Smirnov分布を使用。qmvnorm・qmvt は相関0.5の2次元相関行列を指定し、両側確率0.95で等座標分位点を求める。qsignrank は n=6 の支持範囲を踏まえた確率を指定。
+- 次: distributions/qwilcox

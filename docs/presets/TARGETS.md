@@ -695,7 +695,7 @@
 | `distributions/ppareto.js` | sig-01 | 済 |
 | `distributions/ppois.js` | sig-01 | 済 |
 | `distributions/psignrank.js` | sig-01 | 済 |
-| `distributions/psmirnov.js` | sig-01 |  |
+| `distributions/psmirnov.js` | sig-01 | 済 |
 | `distributions/pt.js` | sig-01 | 済 |
 | `distributions/ptriang.js` | sig-01 | 済 |
 | `distributions/ptukey.js` | sig-01 | 済 |
@@ -714,23 +714,23 @@
 | `distributions/qgeom.js` | sig-01 | 済 |
 | `distributions/qhyper.js` | sig-01 | 済 |
 | `distributions/qinvgamma.js` | sig-01 | 済 |
-| `distributions/qkumar.js` | sig-01 |  |
-| `distributions/qlaplace.js` | sig-01 |  |
-| `distributions/qlnorm.js` | sig-01 |  |
-| `distributions/qlogis.js` | sig-01 |  |
-| `distributions/qmvnorm.js` | sig-01 |  |
-| `distributions/qmvt.js` | sig-01 |  |
-| `distributions/qnbinom.js` | sig-01 |  |
-| `distributions/qnorm.js` | sig-01 |  |
-| `distributions/qpareto.js` | sig-01 |  |
-| `distributions/qpois.js` | sig-01 |  |
-| `distributions/qsignrank.js` | sig-01 |  |
-| `distributions/qsmirnov.js` | sig-01 |  |
-| `distributions/qt.js` | sig-01 |  |
-| `distributions/qtriang.js` | sig-01 |  |
-| `distributions/qtukey.js` | sig-01 |  |
-| `distributions/qunif.js` | sig-01 |  |
-| `distributions/qweibull.js` | sig-01 |  |
+| `distributions/qkumar.js` | sig-01 | 済 |
+| `distributions/qlaplace.js` | sig-01 | 済 |
+| `distributions/qlnorm.js` | sig-01 | 済 |
+| `distributions/qlogis.js` | sig-01 | 済 |
+| `distributions/qmvnorm.js` | sig-01 | 済 |
+| `distributions/qmvt.js` | sig-01 | 済 |
+| `distributions/qnbinom.js` | sig-01 | 済 |
+| `distributions/qnorm.js` | sig-01 | 済 |
+| `distributions/qpareto.js` | sig-01 | 済 |
+| `distributions/qpois.js` | sig-01 | 済 |
+| `distributions/qsignrank.js` | sig-01 | 済 |
+| `distributions/qsmirnov.js` | sig-01 | 済 |
+| `distributions/qt.js` | sig-01 | 済 |
+| `distributions/qtriang.js` | sig-01 | 済 |
+| `distributions/qtukey.js` | sig-01 | 済 |
+| `distributions/qunif.js` | sig-01 | 済 |
+| `distributions/qweibull.js` | sig-01 | 済 |
 | `distributions/qwilcox.js` | sig-01 |  |
 | `distributions/r2dtable.js` | sig-01 |  |
 | `distributions/rarcsine.js` | sig-01 |  |
