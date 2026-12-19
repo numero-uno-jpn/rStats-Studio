@@ -3133,3 +3133,21 @@
 - 旧集計 735済・25なしから、監査で example を追加した genqInterval と ansariTest の形を反映し、重複 ROC 比較・predict matrix・seContrast の形を「なし」に再分類した。最終は **733済・27なし・残り0**。
 - 733済には手本8形を含む。上の内容監査ではそのうち4形を binding schema の制約で保留とし、静的妥当と混同しない。
 - 最後の記録: 全760形の個別監査。次: binding schema の covariates mapping 4形の別修正後に再確認。
+
+
+### 実行テストによる例の除外 (2026-12-19)
+
+`node --test tests/generated-examples.test.js` の実行で、次の形は現在のバインディングの入力モデルでは実行可能な例を表現できない、または依存 fit を生成できないことが分かったため、example を除外した。テストの判定条件は変更していない。
+
+| ファイル | 形 | 除外理由 |
+|---|---|---|
+| `regression/getInitial.js` | sig-01 | 手入力式の formula control にテンプレートがなく、exampleFormState から式本文を設定できない。 |
+| `regression/nls.js` / `nlsConfint.js` / `nlsPredict.js` / `nlsSummary.js` / `nlsVcov.js` | sig-01 | 同じくテンプレートのない手入力式が必須で、現行の example schema では式を設定できない。 |
+| `descriptive/unique.js` | sig-01 | 入力要素が単純な列値ではなく Sample オブジェクトを要求し、現行の values 列バインディングでは表現できない。 |
+| `regression/qvcalc.js` / `worstErrors.js` | sig-01 | 依存する btAbilities は fits として登録されておらず、Notebook のモデルカードとして渡せない。 |
+| `timeseries/remainder.js` / `seasadj.js` / `seasonalComponent.js` / `trendcycle.js` | sig-01 | 依存する mstl 分解結果が fits として登録されておらず、Notebook のモデルカードとして渡せない。 |
+| `tests/profileRmaMv.js` | sig-01 | 現行 rmaMv の2効果量データでは推定 tau2 成分がなく、profileRmaMv の対象となる分散成分を作れない。 |
+| `tests/powerRocTest.js` | sig-03 | 選択した2本の ROC から得る分散差が負になり、検出力計算の有効な比較デザインにならない。 |
+| `tests/survfitCoxph.js` | sig-01 | options.newdata は配列を要求するが、現在の data control はデータフレームオブジェクトを渡すため、shape が一致しない。 |
+
+除外した形は「実行済み」に数えない。今後、バインディング schema に入力表現・依存 fit の受け渡し方法が追加された場合に再検討する。
