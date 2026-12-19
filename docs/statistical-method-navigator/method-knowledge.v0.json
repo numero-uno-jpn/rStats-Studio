@@ -9449,6 +9449,693 @@
         "confidence": "moderate",
         "notes": "The original Cochran (1950) paper and exact rStats.js v1.43.0 export/implementation were checked. The API is matrix-only and uses an asymptotic chi-square reference; no exact small-sample procedure is exposed. Statistical simulation and browser integration remain pending."
       }
+    },
+    {
+      "id": "one-sample-t-test",
+      "name": {
+        "en": "One-sample Student t-test",
+        "ja": "1標本Studentのt検定"
+      },
+      "family": "one-sample-mean-inference",
+      "intent": [
+        "test-one-mean-against-reference",
+        "estimate-one-population-mean"
+      ],
+      "estimand": {
+        "en": "Population mean minus a prespecified reference value μ0.",
+        "ja": "母平均と事前に定めた基準値μ0との差。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "fixed-reference-value"
+      ],
+      "design": {
+        "compatible": [
+          "one-sample-vs-reference"
+        ],
+        "incompatible": [
+          "two-independent-groups",
+          "paired-two-conditions",
+          "clustered-sampling-with-unmodeled-dependence"
+        ],
+        "dependence": [
+          "Observations are independent draws from the target population."
+        ],
+        "unitOfAnalysis": "One independent observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The scientific target is a population mean relative to a prespecified numeric reference value.",
+          "The outcome is continuous and its units/scale are meaningful.",
+          "Observations are independent or any dependence is modeled separately."
+        ],
+        "minimumData": [
+          "At least two non-missing observations; the implementation errors for essentially constant data.",
+          "The reference value μ0 must be explicitly supplied; do not silently use the API default of zero."
+        ],
+        "requiredContext": [
+          "What population mean is being compared, and what is the scientifically meaningful reference value?",
+          "Are observations independent?",
+          "Is the sample distribution compatible with t-based inference, especially at small n?"
+        ],
+        "profileSignals": [
+          "Show valid n, mean, SD, distribution, outliers, and missingness.",
+          "Show the reference value and the mean difference with units."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-observations",
+          "kind": "design",
+          "description": "Observations are independent.",
+          "checkLimit": "Repeated, clustered, or paired observations require a different structure."
+        },
+        {
+          "id": "continuous-outcome",
+          "kind": "measurement",
+          "description": "The outcome is measured on a quantitative scale.",
+          "checkLimit": "Do not apply to binary/count/nominal outcomes."
+        },
+        {
+          "id": "sampling-distribution",
+          "kind": "model",
+          "description": "The one-sample t statistic has an exact t distribution under normal sampling; with larger samples it may be robust to moderate non-normality, but severe skew/outliers at small n can invalidate inference.",
+          "checkLimit": "Do not use a Shapiro–Wilk p-value as a mechanical method-selection gate."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Histogram/density, Q–Q plot, outliers, valid n, mean and SD.",
+          "use": "Assess the shape and sensitivity of the mean estimate.",
+          "notFor": "Do not select a rank test solely because a normality test rejects."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Sample mean and mean difference from μ0."
+        ],
+        "uncertainty": [
+          "t statistic with n−1 degrees of freedom, two-sided/one-sided p-value, and confidence interval for the mean difference."
+        ],
+        "meaning": "Inference concerns the population mean, not the median or a general distributional difference."
+      },
+      "alternatives": [
+        {
+          "methodId": "one-sample-z-test-known-sigma",
+          "when": "The population standard deviation is genuinely known from external information.",
+          "estimandDifference": "zTest uses the known population SD; tTest estimates the SD from the sample."
+        },
+        {
+          "methodId": "one-sample-wilcoxon-signed-rank",
+          "when": "A one-sample location/pseudomedian target is intended and a symmetric difference distribution is defensible.",
+          "estimandDifference": "Signed-rank inference targets a pseudomedian/location shift under symmetry, not the mean."
+        }
+      ],
+      "antiMisuse": [
+        "Do not assume μ0=0 unless the scientific question specifies zero.",
+        "Do not use the sample SD as if it were a known population SD in zTest.",
+        "Do not use for paired or two-group comparisons.",
+        "Do not switch methods based only on a normality-test p-value.",
+        "Do not interpret a confidence interval excluding zero as a clinically important difference without a meaningful threshold."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "tTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "tTest(x, { mu: mu0 }) or tTest(\"outcome ~ 1\", data, { mu: mu0 }); mu defaults to 0, alternative defaults to two.sided, confLevel to 0.95. NaN values are dropped; at least two observations are required.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tTest.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Student (W. S. Gosset). (1908). The Probable Error of a Mean. Biometrika, 6(1), 1–25.",
+          "url": "https://doi.org/10.1093/biomet/6.1.1",
+          "supports": "One-sample t inference for a population mean with estimated standard deviation."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 tTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tTest.ts",
+          "supports": "One-sample overloads, reference mean option, missing-value handling, sample-size checks, and confidence interval."
+        },
+        {
+          "kind": "software-api",
+          "citation": "R stats t.test documentation.",
+          "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/t.test.html",
+          "supports": "R reference formula y ~ 1 and one-sample t-test interpretation."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact v1.43.0 API and minimum sample behavior checked. Small-sample robustness is an assumption/diagnostic issue; numerical comparison to R remains pending."
+      }
+    },
+    {
+      "id": "one-sample-wilcoxon-signed-rank",
+      "name": {
+        "en": "One-sample Wilcoxon signed-rank test",
+        "ja": "1標本Wilcoxon符号付順位検定"
+      },
+      "family": "one-sample-rank-inference",
+      "intent": [
+        "test-one-sample-location-shift",
+        "estimate-one-sample-pseudomedian"
+      ],
+      "estimand": {
+        "en": "Pseudomedian of X−μ0; under a distribution symmetric about μ0 this equals the population median. The signed-rank null is not a generic median-equals-μ0 test under arbitrary asymmetry.",
+        "ja": "X−μ0の擬中央値。μ0を中心に分布が対称なら母中央値と一致する。任意の非対称分布で一般に中央値=μ0を検定するものではない。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "fixed-reference-value"
+      ],
+      "design": {
+        "compatible": [
+          "one-sample-vs-reference"
+        ],
+        "incompatible": [
+          "two-independent-groups",
+          "paired-two-conditions",
+          "clustered-sampling-with-unmodeled-dependence"
+        ],
+        "dependence": [
+          "Observations are independent draws."
+        ],
+        "unitOfAnalysis": "One independent observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The target is a one-sample pseudomedian/location-shift comparison to a numeric reference value μ0.",
+          "The outcome is quantitative enough that magnitudes of deviations from μ0 can be ranked meaningfully.",
+          "A symmetric location-shift model is substantively defensible if the result is to be interpreted as a median comparison."
+        ],
+        "minimumData": [
+          "The implementation accepts one non-missing observation, but useful inference and confidence intervals require adequate information.",
+          "By default exact p-values are used below n=50; with ties/zeros the exact test is conditional on mid-ranks."
+        ],
+        "requiredContext": [
+          "Is the target a pseudomedian/location shift rather than the mean?",
+          "Is symmetry of X−μ0 a defensible model assumption?",
+          "What is the scientifically meaningful reference value?"
+        ],
+        "profileSignals": [
+          "Show the distribution of X−μ0, signs, absolute deviations, ties, and zero differences.",
+          "Do not infer symmetry solely from a non-significant symmetry test."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-observations",
+          "kind": "design",
+          "description": "Observations are independent.",
+          "checkLimit": "Repeated or clustered observations require another method."
+        },
+        {
+          "id": "meaningful-deviation-magnitudes",
+          "kind": "measurement",
+          "description": "The magnitudes of deviations from μ0 have a meaningful ordering.",
+          "checkLimit": "Purely nominal or arbitrarily coded ordinal categories are not suitable."
+        },
+        {
+          "id": "symmetry",
+          "kind": "model",
+          "description": "The signed-rank test is naturally interpreted through a symmetric distribution of X−μ0; under symmetry the pseudomedian equals the median.",
+          "checkLimit": "Without symmetry, do not report it as a generic test of the population median."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Centered distribution X−μ0, signs, absolute deviations, ties, zeros, and outliers.",
+          "use": "Explain the pseudomedian and symmetry perspective and whether exact conditional inference is used.",
+          "notFor": "Do not use Shapiro–Wilk as a gate to choose signed-rank over t-test."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Optional Hodges–Lehmann pseudomedian estimate of X−μ0 when confInt is requested."
+        ],
+        "uncertainty": [
+          "Signed-rank statistic and exact/normal-approximation p-value; optional confidence interval for the pseudomedian."
+        ],
+        "meaning": "The formal target is the pseudomedian/location shift; it equals the median only under symmetry and is not the mean."
+      },
+      "alternatives": [
+        {
+          "methodId": "one-sample-t-test",
+          "when": "The scientific target is the population mean.",
+          "estimandDifference": "tTest targets the mean; signed-rank targets a pseudomedian/location shift."
+        }
+      ],
+      "antiMisuse": [
+        "Do not call this a generic test of the median under arbitrary asymmetry.",
+        "Do not use for purely ordinal categories where difference magnitudes are not meaningful.",
+        "Do not use for paired/two-sample data unless the paired form is explicitly selected.",
+        "Do not choose it because a normality test rejects.",
+        "Do not report only a p-value; explain the pseudomedian and symmetry assumption."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "wilcoxTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "wilcoxTest(x, { mu: mu0 }) or wilcoxTest(\"outcome ~ 1\", data, { mu: mu0 }); mu defaults to 0, exact defaults to automatic (exact below n=50), correct defaults true, confInt defaults false. With ties/zeros the exact p-value is conditional on mid-ranks.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Wilcoxon, F. (1945). Individual Comparisons by Ranking Methods. Biometrics Bulletin, 1(6), 80–83.",
+          "url": "https://doi.org/10.2307/3001968",
+          "supports": "Signed-rank procedure based on signed ranks of deviations."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Hodges, J. L., & Lehmann, E. L. (1963). Estimates of Location Based on Rank Tests. Annals of Mathematical Statistics, 34(2), 598–611.",
+          "url": "https://doi.org/10.1214/aoms/1177704172",
+          "supports": "Pseudomedian/location estimate and its relation to signed-rank procedures."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 wilcoxTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts",
+          "supports": "One-sample formula, exact threshold, tie/zero conditional inference, and Hodges–Lehmann interval."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API defaults and conditional exact behavior verified in source. Distribution symmetry is explicitly stated as an interpretation assumption; simulation/reference checks remain pending."
+      }
+    },
+    {
+      "id": "one-sample-z-test-known-sigma",
+      "name": {
+        "en": "One-sample z-test with known population SD",
+        "ja": "母標準偏差既知の1標本z検定"
+      },
+      "family": "one-sample-mean-inference",
+      "intent": [
+        "test-one-mean-against-reference-with-known-sigma"
+      ],
+      "estimand": {
+        "en": "Population mean minus a prespecified reference value μ0, with the population standard deviation known externally.",
+        "ja": "外部情報から既知の母標準偏差を用いた、母平均と事前指定基準値μ0との差。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "fixed-reference-value"
+      ],
+      "design": {
+        "compatible": [
+          "one-sample-vs-reference"
+        ],
+        "incompatible": [
+          "unknown-population-standard-deviation",
+          "paired-two-conditions",
+          "two-independent-groups"
+        ],
+        "dependence": [
+          "Observations are independent."
+        ],
+        "unitOfAnalysis": "One independent observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The population standard deviation σ is genuinely known from external population information or a validated process specification.",
+          "The scientific target is a population mean relative to μ0.",
+          "At least three non-missing observations are available; the implementation requires n≥3."
+        ],
+        "minimumData": [
+          "Known σ must be positive and finite.",
+          "A sample SD estimated from the same sample is not a known population SD."
+        ],
+        "requiredContext": [
+          "Where does the known population SD come from, and is it applicable to this population/process?",
+          "What is μ0?",
+          "Are observations independent?"
+        ],
+        "profileSignals": [
+          "Show n, sample mean, known σ and its provenance, and mean difference from μ0."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "known-population-sd",
+          "kind": "model",
+          "description": "The population SD is known and correctly specified.",
+          "checkLimit": "Do not substitute the observed sample SD and call the procedure a z-test."
+        },
+        {
+          "id": "independent-observations",
+          "kind": "design",
+          "description": "Observations are independent.",
+          "checkLimit": "Clustered or repeated data need an adjusted variance/model."
+        },
+        {
+          "id": "sampling-distribution",
+          "kind": "model",
+          "description": "The sample mean has a normal sampling distribution (exactly for normal populations; approximately under suitable large-sample conditions).",
+          "checkLimit": "Severe skew/outliers with small n can invalidate normal approximation."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Known σ provenance, n, sample distribution, and observed standard error σ/√n.",
+          "use": "Check that the population SD is external and applicable.",
+          "notFor": "Do not estimate σ from this same sample and proceed as if known."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Sample mean and difference from μ0."
+        ],
+        "uncertainty": [
+          "z statistic, standard-normal p-value, and confidence interval based on σ/√n."
+        ],
+        "meaning": "Inference concerns the population mean under a genuinely known population SD."
+      },
+      "alternatives": [
+        {
+          "methodId": "one-sample-t-test",
+          "when": "The population SD is unknown and must be estimated from the sample.",
+          "estimandDifference": "tTest uses the sample SD and t reference distribution."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use sample SD as sigmaX.",
+        "Do not use for paired/two-group data in the one-sample path.",
+        "Do not assume population SD known merely because a prior sample SD is available."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "zTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "zTest(x, { mu: mu0, sigmaX: knownPopulationSD }); sigmaX is required and positive finite; at least three non-missing observations are required. There is no formula overload.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/aov.ts"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 zTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/aov.ts",
+          "supports": "Known population SD requirement, sample-size minimum, z statistic, and interval."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "BSDA z.test documentation.",
+          "url": "https://rdrr.io/cran/BSDA/man/z.test.html",
+          "supports": "One-sample z-test API and known standard deviation requirement."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact API and input constraints checked. The user-facing gate must verify the external provenance of sigmaX; no runtime integration yet."
+      }
+    },
+    {
+      "id": "one-sample-exact-binomial",
+      "name": {
+        "en": "Exact one-sample binomial test",
+        "ja": "1標本正確二項検定"
+      },
+      "family": "one-sample-proportion-inference",
+      "intent": [
+        "test-one-proportion-against-reference",
+        "estimate-one-bernoulli-probability"
+      ],
+      "estimand": {
+        "en": "Success probability p minus a prespecified null probability p0 in independent Bernoulli trials.",
+        "ja": "独立Bernoulli試行における成功確率pと事前指定帰無確率p0との差。"
+      },
+      "outcomes": [
+        "binary"
+      ],
+      "predictors": [
+        "fixed-reference-probability"
+      ],
+      "design": {
+        "compatible": [
+          "one-sample-binomial-count",
+          "one-sample-vs-reference"
+        ],
+        "incompatible": [
+          "paired-binary-outcomes",
+          "clustered-bernoulli-trials",
+          "repeated-measures"
+        ],
+        "dependence": [
+          "Bernoulli trials are independent with a common success probability."
+        ],
+        "unitOfAnalysis": "One independent Bernoulli trial."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Outcome is a binary event with an explicitly defined success and denominator.",
+          "The data are x successes among n independent Bernoulli trials.",
+          "The scientific target is p compared with a prespecified p0."
+        ],
+        "minimumData": [
+          "n must be a positive integer and x an integer between 0 and n.",
+          "p0 must be specified; the API defaults to 0.5, which must not be silently assumed."
+        ],
+        "requiredContext": [
+          "What counts as a success and what is the denominator?",
+          "What is the reference probability p0 and why is it meaningful?",
+          "Are trials independent and is the success probability constant across trials?"
+        ],
+        "profileSignals": [
+          "Show successes, failures, denominator, observed proportion, and p0.",
+          "Show whether observations are clustered or repeated."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-bernoulli",
+          "kind": "sampling",
+          "description": "Trials are independent Bernoulli observations with a common success probability.",
+          "checkLimit": "Repeated/clustered events or heterogeneous probabilities require a different model."
+        },
+        {
+          "id": "binary-event-definition",
+          "kind": "measurement",
+          "description": "Success/failure coding is mutually exclusive and exhaustive.",
+          "checkLimit": "Missing/unknown outcomes must not be silently coded as failures."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Success/failure counts, observed proportion, denominator, and reference p0.",
+          "use": "Verify the binomial data structure and explain exact uncertainty.",
+          "notFor": "Do not use an arbitrary denominator or count repeated events as independent trials."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Observed proportion x/n."
+        ],
+        "uncertainty": [
+          "Exact probability-ordering binomial p-value and Clopper–Pearson confidence interval."
+        ],
+        "meaning": "Inference concerns a single Bernoulli success probability, not a risk difference between groups."
+      },
+      "alternatives": [
+        {
+          "methodId": "one-sample-proportion-chi-square",
+          "when": "Expected successes and failures under p0 are adequate and an asymptotic continuity-corrected chi-square procedure is prespecified.",
+          "estimandDifference": "propTest uses a chi-square approximation and Wilson continuity-corrected interval; binomTest is exact with Clopper–Pearson interval."
+        }
+      ],
+      "antiMisuse": [
+        "Do not assume p0=0.5 unless specified by the scientific question.",
+        "Do not apply to paired or clustered binary data.",
+        "Do not treat multiple events from the same subject as independent trials.",
+        "Do not confuse the Clopper–Pearson interval with an interval for a risk difference."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "binomTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "binomTest(successes, trials, { p: p0 }); alternatively binomTest([successes, failures], { p: p0 }). Exact two-sided p-values use probability ordering; the confidence interval is Clopper–Pearson.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/binomTest.ts"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 binomTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/binomTest.ts",
+          "supports": "Exact probability-ordering p-value, p0 option, and Clopper–Pearson interval."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Clopper, C. J., & Pearson, E. S. (1934). The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial. Biometrika, 26(4), 404–413.",
+          "url": "https://doi.org/10.1093/biomet/26.4.404",
+          "supports": "Exact binomial confidence limits."
+        },
+        {
+          "kind": "software-api",
+          "citation": "R stats binom.test documentation.",
+          "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/binom.test.html",
+          "supports": "R reference exact binomial test and probability parameter."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact API and interval construction checked. Independence and constant-probability assumptions must be confirmed by the study design."
+      }
+    },
+    {
+      "id": "one-sample-proportion-chi-square",
+      "name": {
+        "en": "One-sample proportion test (continuity-corrected chi-square)",
+        "ja": "1標本比率検定（連続性補正付きカイ二乗近似）"
+      },
+      "family": "one-sample-proportion-inference",
+      "intent": [
+        "test-one-proportion-against-reference",
+        "estimate-one-proportion"
+      ],
+      "estimand": {
+        "en": "Success probability p minus a prespecified null probability p0 using a Pearson chi-square approximation.",
+        "ja": "Pearsonカイ二乗近似を用いた、成功確率pと事前指定帰無確率p0との差。"
+      },
+      "outcomes": [
+        "binary"
+      ],
+      "predictors": [
+        "fixed-reference-probability"
+      ],
+      "design": {
+        "compatible": [
+          "one-sample-binomial-count",
+          "one-sample-vs-reference"
+        ],
+        "incompatible": [
+          "paired-binary-outcomes",
+          "clustered-bernoulli-trials",
+          "repeated-measures"
+        ],
+        "dependence": [
+          "Independent Bernoulli trials with a common probability."
+        ],
+        "unitOfAnalysis": "One independent Bernoulli trial."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "A binary event and denominator are explicitly defined.",
+          "The target is a single proportion relative to p0.",
+          "Expected successes and failures under p0 are sufficiently large for the chi-square approximation; the package warns when either is below 5."
+        ],
+        "minimumData": [
+          "p0 must be strictly between 0 and 1 for the propTest p option.",
+          "Expected counts n p0 and n(1−p0) should be reviewed; a warning means approximation may be inaccurate."
+        ],
+        "requiredContext": [
+          "Was the asymptotic propTest procedure prespecified?",
+          "What is p0?",
+          "Are trials independent and is the event probability homogeneous?"
+        ],
+        "profileSignals": [
+          "Show n p0 and n(1−p0), whether the approximation warning is triggered, and the continuity-correction setting."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-bernoulli",
+          "kind": "sampling",
+          "description": "Trials are independent Bernoulli observations with a common probability.",
+          "checkLimit": "Clustered or repeated binary outcomes need a model that accounts for dependence."
+        },
+        {
+          "id": "chi-square-approximation",
+          "kind": "model",
+          "description": "Pearson's chi-square approximation is adequate; expected success and failure counts are not sparse.",
+          "checkLimit": "The API emits a warning if either expected count is below 5; prefer exact binomial inference when sparse."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Expected successes/failures under p0, observed counts, and continuity correction.",
+          "use": "Explain whether the asymptotic approximation is reasonable.",
+          "notFor": "Do not suppress the small-expected-count warning or switch based on observed p-values."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Observed proportion and difference from p0."
+        ],
+        "uncertainty": [
+          "Continuity-corrected Pearson chi-square p-value and Wilson score interval with continuity correction."
+        ],
+        "meaning": "The p-value uses an asymptotic approximation; the interval is not the exact Clopper–Pearson interval."
+      },
+      "alternatives": [
+        {
+          "methodId": "one-sample-exact-binomial",
+          "when": "Expected counts are sparse or exact binomial inference is prespecified.",
+          "estimandDifference": "binomTest uses an exact probability-ordering p-value and Clopper–Pearson interval."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use the chi-square approximation without showing expected counts and warnings.",
+        "Do not assume p0=0.5 unless specified.",
+        "Do not apply to paired or clustered binary data.",
+        "Do not interpret a non-significant result as evidence of equivalence."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "propTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "propTest(successes, trials, { p: p0, correct: true }); p defaults to 0.5 and correct to true. The one-sample expected counts n p0 and n(1−p0) are checked; a warning is emitted when either is below 5. The interval is Wilson with continuity correction.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/propTest.ts"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 propTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/propTest.ts",
+          "supports": "One-sample API, Yates continuity correction, expected-count warning, and Wilson interval."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Wilson, E. B. (1927). Probable Inference, the Law of Succession, and Statistical Inference. Journal of the American Statistical Association, 22(158), 209–212.",
+          "url": "https://doi.org/10.1080/01621459.1927.10502953",
+          "supports": "Wilson score interval for a binomial proportion."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Newcombe, R. G. (1998). Two-sided confidence intervals for the single proportion: comparison of seven methods. Statistics in Medicine, 17, 857–872.",
+          "url": "https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8<857::AID-SIM777>3.0.CO;2-E",
+          "supports": "Continuity-corrected Wilson interval for a single proportion."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API, warning threshold, and interval method checked against source. Do not expose as the default one-sample method when expected counts are sparse."
+      }
     }
   ]
 }
