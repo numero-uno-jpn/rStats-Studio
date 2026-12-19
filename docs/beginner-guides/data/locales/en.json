@@ -4362,6 +4362,36 @@
         "Use Friedman post-hoc procedures for complete-block all-pairs comparisons.",
         "Use parametric pairwise t tests when the mean estimand and model assumptions are appropriate."
       ]
+    },
+    {
+      "id": "diagnostic.roc.multiclass",
+      "title": "Multiclass ROC analysis",
+      "summary": "Summarizes discrimination across three or more reference classes using pairwise class comparisons.",
+      "question": "How well do a marker or class-specific scores distinguish each class from the others?",
+      "whenToUse": [
+        "Use when the reference-standard outcome has three or more mutually exclusive classes.",
+        "Use one numeric marker for pairwise class ROC curves or a score column for each class when class-specific predictions are available."
+      ],
+      "assumptions": [
+        "The outcome classes and their order are defined explicitly.",
+        "With one marker, the Hand–Till construction averages the AUCs across class pairs.",
+        "With class-specific scores, each pair contributes both directional class-separation probabilities.",
+        "Observations are independent; missing class/score values are handled according to the function's rules."
+      ],
+      "interpretation": [
+        "The multiclass AUC summarizes pairwise discrimination across all classes; it is not the same as one binary case/control AUC.",
+        "A higher value indicates stronger ranking discrimination under the selected construction.",
+        "Class-specific score matrices and single-marker inputs use different pairwise calculations."
+      ],
+      "cautions": [
+        "Do not interpret multiclass AUC as sensitivity or specificity at a single threshold.",
+        "Do not apply the binary ROC level-order interpretation to the Hand–Till multiclass average.",
+        "Class order and score-column names/order must match the intended classes."
+      ],
+      "alternatives": [
+        "Use binary ROC analysis when there is one prespecified case class and one control class.",
+        "Use a confusion matrix and class-specific sensitivity/specificity when a decision threshold or predicted class is the focus."
+      ]
     }
   ]
 }
