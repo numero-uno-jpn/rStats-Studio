@@ -3434,6 +3434,178 @@
         "Use separate ANOVAs with a multiplicity adjustment when outcomes are conceptually distinct and that plan is justified.",
         "Use multivariate regression when quantitative predictors are central."
       ]
+    },
+    {
+      "id": "control.shewhart",
+      "title": "Shewhart control charts",
+      "summary": "Monitors ordered process measurements or counts against control limits estimated from a reference period.",
+      "question": "Is the process behaving consistently with its baseline variation, or are there signals of special-cause variation?",
+      "whenToUse": [
+        "Use after defining a rational subgroup and collecting phase I data from a process believed to be stable.",
+        "Choose Xbar/R/S for subgroup measurements, Xbar.one for individual values, and p/np/c/u/g for attribute data."
+      ],
+      "assumptions": [
+        "The process observations are collected in time order and subgrouping reflects the process structure.",
+        "Phase I data represent a stable baseline; phase II data are compared with the fixed baseline limits.",
+        "The chart type and variance estimator must match the data and subgroup size."
+      ],
+      "interpretation": [
+        "The center line is the estimated process center; control limits represent expected process variation under the chart model.",
+        "Points beyond the limits or specified run patterns signal possible special-cause variation.",
+        "newdata is charted against the phase I center and limits rather than being used to re-estimate them."
+      ],
+      "cautions": [
+        "Control limits are not specification limits.",
+        "A signal is a reason to investigate, not proof of a particular cause.",
+        "The median chart uses JIS factors for equal subgroup sizes 2 to 10 and is not an R qcc function."
+      ],
+      "alternatives": [
+        "Use CUSUM or EWMA charts to detect sustained small shifts.",
+        "Use Hotelling T-squared charts for several correlated process variables."
+      ]
+    },
+    {
+      "id": "control.cusum-ewma",
+      "title": "CUSUM and EWMA control charts",
+      "summary": "Accumulates information from sequential observations to detect sustained small process shifts.",
+      "question": "Has the process shifted persistently from its target, even if individual observations remain within Shewhart limits?",
+      "whenToUse": [
+        "Use CUSUM when accumulating standardized deviations is useful for detecting a specified shift.",
+        "Use EWMA when a smoothed series that gives more weight to recent observations is appropriate."
+      ],
+      "assumptions": [
+        "The target center and process standard deviation are estimated from a stable baseline.",
+        "Observations or subgroup means are in time order.",
+        "The reference value, decision interval, lambda and control limits are selected for the shift size and false-alarm tradeoff."
+      ],
+      "interpretation": [
+        "CUSUM adds standardized deviations above and below the target; a cumulative sum crossing the decision interval signals.",
+        "EWMA smooths the current value with the previous EWMA; lambda controls how quickly the chart responds to recent data.",
+        "Operating-characteristic curves describe the probability of a subgroup statistic staying within limits under a shift."
+      ],
+      "cautions": [
+        "A chart's sensitivity depends on the chosen parameters and baseline estimate.",
+        "EWMA limits change with time and subgroup size.",
+        "Operating-characteristic curves are unavailable for some chart types and unequal subgroup sizes in the current implementation."
+      ],
+      "alternatives": [
+        "Use a Shewhart chart for large abrupt shifts and simple point-by-point monitoring.",
+        "Use Hotelling T-squared charts for multivariate process monitoring."
+      ]
+    },
+    {
+      "id": "control.multivariate",
+      "title": "Hotelling T-squared control chart",
+      "summary": "Monitors several correlated process variables jointly using a multivariate distance from the baseline center.",
+      "question": "Has the joint process profile moved away from its multivariate baseline, even if no single variable looks unusual alone?",
+      "whenToUse": [
+        "Use when several correlated continuous variables are monitored together.",
+        "Choose subgroup-mean T2 or individual-observation T2.single according to the data collection design."
+      ],
+      "assumptions": [
+        "The monitored variables have a meaningful joint covariance structure.",
+        "Phase I data provide a stable center and covariance estimate.",
+        "The reference limits rely on the specified F or Beta distribution for the chart type."
+      ],
+      "interpretation": [
+        "Each plotted T-squared value is a covariance-adjusted squared distance from the baseline center.",
+        "Values beyond the phase I limit signal that the joint process profile is unusual.",
+        "Prediction limits can be used to chart new phase II observations against the phase I baseline."
+      ],
+      "cautions": [
+        "A signal does not identify which variable caused the shift; inspect variable contributions and follow-up diagnostics.",
+        "The covariance estimate can be unstable with many variables or few phase I subgroups.",
+        "The default confidence level depends on the number of variables."
+      ],
+      "alternatives": [
+        "Use separate Shewhart charts when variables are monitored independently and their correlation is not central.",
+        "Use PCA-based monitoring when a reduced set of process components is useful."
+      ]
+    },
+    {
+      "id": "control.count-overdispersion",
+      "title": "Overdispersion test for binomial or Poisson charts",
+      "summary": "Checks whether subgroup counts vary more than expected under the binomial or Poisson model used by a control chart.",
+      "question": "Is the observed count variation larger than the theoretical variation expected from the fitted binomial or Poisson process?",
+      "whenToUse": [
+        "Use before relying on binomial or Poisson control limits when extra variation is suspected.",
+        "Choose binomial for counts out of known subgroup sizes and Poisson for event counts."
+      ],
+      "assumptions": [
+        "The count distribution and subgroup sizes are correctly specified.",
+        "The theoretical variance follows the binomial or Poisson model.",
+        "The test statistic is compared with a chi-square reference on k - 1 degrees of freedom."
+      ],
+      "interpretation": [
+        "The statistic scales the ratio of observed variance to theoretical variance by k - 1.",
+        "A small p-value is evidence of overdispersion relative to the chart model.",
+        "Overdispersion may reflect clustering, changing process conditions or an incorrect subgroup definition."
+      ],
+      "cautions": [
+        "A non-significant result does not prove that the count model is correct.",
+        "The test does not identify the source of overdispersion.",
+        "Do not treat a count process as Poisson when its exposure or subgroup size varies without accounting for it."
+      ],
+      "alternatives": [
+        "Use a model that accounts for extra-Poisson variation or clustering.",
+        "Revisit the subgroup definition and process stratification."
+      ]
+    },
+    {
+      "id": "quality.pareto",
+      "title": "Pareto frequency chart",
+      "summary": "Ranks quality issue categories by frequency and shows their cumulative contribution.",
+      "question": "Which categories account for the largest share of observed defects or problems?",
+      "whenToUse": [
+        "Use to prioritize investigation of the most frequent defect or issue categories.",
+        "Use counts from a clearly defined time period and process."
+      ],
+      "assumptions": [
+        "The categories are mutually exclusive or are counted consistently under a documented rule.",
+        "The frequencies are comparable across categories and the observation period is representative."
+      ],
+      "interpretation": [
+        "Categories are sorted from highest to lowest frequency.",
+        "Cumulative frequency and percentage show how quickly the largest categories account for the total."
+      ],
+      "cautions": [
+        "A Pareto chart shows frequency, not severity, cost or causal importance.",
+        "The largest category is not automatically the best improvement target if its impact or preventability is low.",
+        "The chart does not establish why a category occurs."
+      ],
+      "alternatives": [
+        "Use a cause-and-effect investigation to identify mechanisms.",
+        "Use control charts to monitor whether the process changes after an intervention."
+      ]
+    },
+    {
+      "id": "quality.process-capability",
+      "title": "Process capability indices",
+      "summary": "Compares estimated process spread and centering with specification limits to assess how well a stable process can meet requirements.",
+      "question": "How much of the process distribution is expected to fall within the lower and upper specification limits?",
+      "whenToUse": [
+        "Use after establishing that the process is statistically stable and specification limits are defined.",
+        "Choose Cp for spread relative to specification width, Cpk for spread and centering, and Cpm when a target value matters."
+      ],
+      "assumptions": [
+        "The process distribution and within-process standard deviation are estimated appropriately.",
+        "The process is stable over the period represented by the data.",
+        "Specification limits and target come from engineering or customer requirements, not from the observed control limits."
+      ],
+      "interpretation": [
+        "Cp compares specification width with process spread.",
+        "Cpk also accounts for how close the process center is to the nearer specification limit.",
+        "Cpm penalizes deviation from a target value."
+      ],
+      "cautions": [
+        "A high capability index does not prove the process is stable.",
+        "Control limits and specification limits answer different questions.",
+        "The function currently requires an Xbar or Xbar.one chart and has specific behavior when one specification limit is missing."
+      ],
+      "alternatives": [
+        "Use control charts to assess stability over time.",
+        "Use a process performance index when long-term overall variation is the intended denominator."
+      ]
     }
   ]
 }
