@@ -1275,6 +1275,53 @@
           }
         ]
       }
+    },
+    {
+      "id": "rank-omnibus-procedure-preference",
+      "prompt": {
+        "en": "Has your analysis plan specified a particular rank-based procedure for the overall comparison?",
+        "ja": "全体比較に用いる順位に基づく検定法は、解析計画で特定されていますか？"
+      },
+      "help": {
+        "en": "Choose Quade or Friedman only if it was specified before inspecting the outcome. If neither was prespecified, ask to see the procedures whose design assumptions are supported. Never choose between them by the smaller observed p-value.",
+        "ja": "QuadeまたはFriedmanを選ぶのは、アウトカムを確認する前に定めていた場合に限ります。どちらも事前指定されていない場合は、研究デザイン上の仮定を満たす方法を表示します。観測p値の大小で選んではいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 128,
+      "options": [
+        {
+          "value": "friedman",
+          "label": {
+            "en": "Friedman was prespecified",
+            "ja": "Friedman検定を事前に指定した"
+          }
+        },
+        {
+          "value": "quade",
+          "label": {
+            "en": "Quade was prespecified",
+            "ja": "Quade検定を事前に指定した"
+          }
+        },
+        {
+          "value": "either",
+          "label": {
+            "en": "Neither was prespecified; show all eligible procedures",
+            "ja": "どちらも事前指定していない。適格な方法をすべて表示"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "stage": "adaptive"
     }
   ]
 }
