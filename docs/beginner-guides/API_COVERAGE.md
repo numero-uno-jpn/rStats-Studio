@@ -52,14 +52,14 @@ No `review_required` entry may remain at the end of Stage 1.
 
 ## First-pass function-level triage (2026-12-20)
 
-The 923-entry `EXPORT_AUDIT.json` now has a first-pass disposition for every entry:
+All 923 catalogue entries now have a preliminary disposition and every method candidate is mapped to one or more stable concept IDs recorded in `INVENTORY.md`:
 
 | Disposition | Count | Meaning at this stage |
 |---|---:|---|
-| method | 107 | A user-facing method/model candidate; most still need a semantic concept ID and detailed review. |
-| support | 146 | Clear data, plotting, import, formatting, matrix, special-function or other support operations. |
-| context_only | 146 | Distribution and general numerical primitives that support methods but are not normally chosen as an analysis procedure. |
-| review_required | 524 | Not yet decided; must not be treated as covered. |
-| excluded | 0 | No deliberate exclusion has been finalized yet. |
+| method | 423 | Public exports mapped to 86 semantic method concepts. This count is exports, not distinct methods. |
+| support | 354 | Data, model-post-fit, diagnostics, plotting, import, formatting, matrix, basis-construction or other support operations. |
+| context_only | 146 | Distribution and numerical primitives or auxiliary calculations referenced only when they help explain a method. |
+| review_required | 0 | No export is left unclassified in this first pass. |
+| excluded | 0 | No export is finally excluded from the catalogue; support/context-only are explicit dispositions rather than silent omissions. |
 
-Only the pilot's 13 mapped exports currently have concept IDs. The other 94 preliminary method candidates still need mapping. This is intentionally conservative: the broad hypothesis-test area contains many fitted models, post-fit methods, power calculators, diagnostics and helpers, and names alone are insufficient to decide their role. All first-pass decisions are subject to revision after reading the relevant function description/contract.
+The audit is complete as a **first-pass classification**, not as final statistical approval. Several broad concepts still need splitting or merging after their estimands and data contracts are checked. The `EXPORT_AUDIT.json` records a rationale for each entry. A function can support multiple concepts, and multiple exports can map to one concept.
