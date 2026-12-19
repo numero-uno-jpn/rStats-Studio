@@ -2972,6 +2972,214 @@
       ],
       "status": "source-checked",
       "notes": "The comparison family must not be silently broadened from control-versus-treatment to all pairs."
+    },
+    {
+      "id": "steel-many-to-one-rank-sum-selected",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "steel-many-to-one-rank-sum"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous"
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.controlGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "eq",
+            "value": "yes"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+            "op": "eq",
+            "value": "steel"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The user prespecified Steel's many-to-one rank-sum procedure. The implementation computes pairwise Mann–Whitney U statistics and simultaneous normal-approximation p-values; it is distinct from Dunn's pooled-rank and Conover's rank-residual methods.",
+        "ja": "Steelのmany-to-one順位和法が事前指定されています。実装はペアごとのMann–Whitney U統計量と同時正規近似p値を計算し、Dunnのプール順位法やConoverの順位残差法とは異なります。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 112,
+      "evidenceRefs": [
+        "steel-many-to-one-rank-sum",
+        "https://doi.org/10.2307/2527654"
+      ],
+      "testCaseIds": [
+        "steel-many-to-one-rank-sum-selected"
+      ],
+      "status": "source-checked",
+      "notes": "The first sorted group label must be the control. The API uses a normal approximation, not Steel's original exact critical-value tables; severe imbalance needs reference/simulation validation."
+    },
+    {
+      "id": "tamhane-t2-unequal-variance-all-pairs",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "tamhane-t2-all-pairs-unequal-variance-means"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.commonVarianceAssumed",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "eq",
+            "value": "yes"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedMeanPosthocProcedure",
+            "op": "eq",
+            "value": "tamhane-t2"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The user specified all pairwise mean contrasts, independent groups, and unequal variances; Tamhane T2 with its default Welch–Satterthwaite degrees of freedom and Sidak adjustment is eligible.",
+        "ja": "全ペアの平均差、独立群、不等分散が指定されています。既定のWelch–Satterthwaite自由度とSidak補正を用いるTamhane T2法が候補です。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 110,
+      "evidenceRefs": [
+        "tamhane-t2-all-pairs-unequal-variance-means",
+        "https://doi.org/10.1080/03610927708827466",
+        "https://doi.org/10.1080/01621459.1979.10482541"
+      ],
+      "testCaseIds": [
+        "tamhane-t2-all-pairs-unequal-variance"
+      ],
+      "status": "source-checked",
+      "notes": "Tamhane T2 is all-pairs only; do not use for many-to-one. Keep welch:true unless there is a specific reason to use T2'."
     }
   ],
   "selectionPolicy": {
