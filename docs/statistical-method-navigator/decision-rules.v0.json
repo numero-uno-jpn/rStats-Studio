@@ -48,6 +48,18 @@
             "path": "studyContext.design.numberOfGroups",
             "op": "eq",
             "value": 2
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.roleBindings.covariateColumnIds",
+              "op": "exists",
+              "value": true
+            }
           }
         ]
       },
@@ -88,14 +100,14 @@
             "value": "paired"
           },
           {
-            "path": "studyContext.design.unitIdColumnIds",
-            "op": "exists",
-            "value": true
-          },
-          {
             "path": "studyContext.primaryOutcome.measurementType",
             "op": "eq",
             "value": "continuous"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -138,6 +150,11 @@
             "path": "studyContext.primaryOutcome.measurementType",
             "op": "eq",
             "value": "binary"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -185,6 +202,11 @@
             "path": "studyContext.primaryOutcome.measurementType",
             "op": "eq",
             "value": "ordinal"
+          },
+          {
+            "path": "studyContext.measurementContext.categoryOrderConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -231,6 +253,11 @@
             "path": "studyContext.primaryOutcome.categoryCount",
             "op": "gte",
             "value": 3
+          },
+          {
+            "path": "studyContext.measurementContext.categoryOrderConfirmed",
+            "op": "eq",
+            "value": false
           }
         ]
       },
@@ -277,6 +304,11 @@
             "path": "studyContext.measurementContext.indexTestMeasurementType",
             "op": "eq",
             "value": "continuous"
+          },
+          {
+            "path": "studyContext.measurementContext.referenceStandardMeasurementType",
+            "op": "eq",
+            "value": "binary"
           }
         ]
       },
@@ -323,6 +355,11 @@
             "path": "studyContext.primaryOutcome.measurementType",
             "op": "eq",
             "value": "continuous"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -369,6 +406,11 @@
               "predict",
               "causal-effect"
             ]
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -415,6 +457,11 @@
             "path": "studyContext.primaryOutcome.measurementType",
             "op": "eq",
             "value": "count"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -598,6 +645,11 @@
             "path": "studyContext.design.numberOfGroups",
             "op": "gte",
             "value": 3
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
