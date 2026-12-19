@@ -512,7 +512,7 @@
 | `timeseries/checkresiduals.js` | sig-01 | 済 |
 | `timeseries/convolve.js` | sig-01 | 済 |
 | `timeseries/cpgram.js` | sig-01 | 済 |
-| `timeseries/croston.js` | sig-01 |  |
+| `timeseries/croston.js` | sig-01 | 済 |
 | `timeseries/cvLm.js` | sig-01 |  |
 | `timeseries/decompose.js` | sig-01 |  |
 | `timeseries/diffinv.js` | sig-01 |  |

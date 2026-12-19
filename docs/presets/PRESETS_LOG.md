@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 498 | 23 | 239 | cpgram | timeseries/croston |
+| 499 | 23 | 238 | croston | timeseries/cvLm |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1497,3 +1497,13 @@
 - 新しいデータ: なし
 - 迷ったこと: air-quality-timeseries の T は9358件の欠損なしの時間順温度系列。1時間ごとの観測なので frequency=24 (1日あたり24観測) とし、既定の10% taperを明示。
 - 次: timeseries/croston
+
+
+## 回 142 — timeseries (croston..croston)
+
+- コミット: feat: presets timeseries croston
+- 済 (形 1): croston sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 組み込み croston は60か月の間欠需要系列 (0–11、9種類の値) で、Croston 法の対象に適する。12か月先を予測し、偏り補正 SBA、alpha=0.1 を指定。
+- 次: timeseries/cvLm
