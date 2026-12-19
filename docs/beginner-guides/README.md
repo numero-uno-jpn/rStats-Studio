@@ -34,6 +34,7 @@ data type, model assumption encoded in metadata, or export mapping.
 
 The English pilot intentionally spans independent and paired samples, categorical counts, regression, survival,
 meta-analysis, and study planning. It is a schema and instructional-quality pilot, not yet the complete method set.
+The 923-export checklist is in `EXPORT_AUDIT.json`; area-level scope decisions are documented in `API_COVERAGE.md`.
 
 ## Review state
 
