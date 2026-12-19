@@ -2979,6 +2979,354 @@
         "ask-posthoc-family-when-omnibus-scope-is-clear"
       ],
       "rationale": "The user has explicitly requested an omnibus group comparison. The navigator must not ask an unnecessary post-hoc-family question or automatically add all-pairs tests."
+    },
+    {
+      "id": "kruskal-wallis-independent-ordinal-three-groups",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 90
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 3
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "distributional-difference",
+          "description": "Omnibus distributional comparison across independent groups."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 3
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "omnibus"
+      },
+      "expectedIncluded": [
+        "kruskal-wallis-independent-groups"
+      ],
+      "forbidden": [
+        "call-it-a-median-test",
+        "use-normality-test-as-a-gate",
+        "automatically-run-all-pairs"
+      ],
+      "rationale": "The outcome is ordinal, independent groups are confirmed, and the user explicitly wants an omnibus distribution/rank comparison."
+    },
+    {
+      "id": "kruskal-wallis-mean-estimand-use-welch",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 90
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 3
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "Omnibus difference in group means."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 3
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "omnibus"
+      },
+      "expectedIncluded": [
+        "welch-one-way-means"
+      ],
+      "forbidden": [
+        "recommend-kruskal-wallis-as-a-nonparametric-mean-test",
+        "use-shapiro-pvalue-to-switch-method"
+      ],
+      "rationale": "The user specified a mean estimand. The navigator must not substitute Kruskal–Wallis merely because a distribution looks non-normal."
+    },
+    {
+      "id": "friedman-complete-block-ordinal-three-treatments",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 66
+      },
+      "grouping": {
+        "measurement": "within-unit-treatment",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "numberOfGroups": 3,
+        "numberOfBlocks": 22,
+        "completeBlocks": true,
+        "oneObservationPerBlockTreatment": true,
+        "missingBlockTreatmentCells": 0
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Omnibus within-block rank comparison across three conditions."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "condition"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-visit",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true,
+          "completeBlockConfirmed": true,
+          "numberOfGroups": 3,
+          "unitIdColumnIds": [
+            "participant_id"
+          ]
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "omnibus"
+      },
+      "expectedIncluded": [
+        "friedman-complete-block-omnibus"
+      ],
+      "forbidden": [
+        "infer-pairing-from-row-order",
+        "use-independent-group-kruskal",
+        "silently-drop-incomplete-blocks"
+      ],
+      "rationale": "Every participant has one observation under each of the three conditions; pairing and complete-block structure are confirmed."
+    },
+    {
+      "id": "friedman-complete-block-confirmation-needed",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 60
+      },
+      "grouping": {
+        "measurement": "within-unit-treatment",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "numberOfGroups": 3,
+        "numberOfBlocks": 20,
+        "completeBlocks": "unknown"
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Omnibus within-block rank comparison."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "condition"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-visit",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true,
+          "numberOfGroups": 3,
+          "unitIdColumnIds": [
+            "participant_id"
+          ]
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection"
+      },
+      "expectedIncluded": [],
+      "expectedQuestion": "Does every participant/block have exactly one non-missing observation under each of the three conditions, with no duplicate condition within a block?",
+      "forbidden": [
+        "recommend-friedman-before-complete-block-confirmed",
+        "assume-equal-row-counts-prove-completeness"
+      ],
+      "rationale": "The data are paired but completeness is not yet confirmed. Ask before selecting Friedman."
+    },
+    {
+      "id": "friedman-incomplete-block-confirmed",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 56
+      },
+      "grouping": {
+        "measurement": "within-unit-treatment",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "numberOfGroups": 3,
+        "numberOfBlocks": 20,
+        "completeBlocks": false,
+        "missingBlockTreatmentCells": 4
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Within-unit rank comparison across three conditions."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "condition"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-visit",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true,
+          "completeBlockConfirmed": false,
+          "numberOfGroups": 3,
+          "unitIdColumnIds": [
+            "participant_id"
+          ]
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection"
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "friedman-complete-block-omnibus"
+      ],
+      "forbidden": [
+        "drop-incomplete-blocks-without-reporting",
+        "treat-as-complete-block-design"
+      ],
+      "rationale": "The incomplete-block status is confirmed; the Friedman formula procedure requires every block-treatment combination exactly once. Do not recommend it."
     }
   ]
 }
