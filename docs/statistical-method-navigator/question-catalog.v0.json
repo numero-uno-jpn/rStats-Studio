@@ -780,73 +780,110 @@
         "ja": "群・条件間の観測値は、どのような関係にありますか？"
       },
       "help": {
-        "en": "The data profile may suggest repeated units, but it cannot prove independence or pairing. Choose the design from how observations were collected.",
-        "ja": "データプロファイルから反復単位を推測できる場合がありますが、独立性や対応関係を証明するものではありません。実際の収集計画に基づいて選んでください。"
+        "en": "The data profile may suggest repeated units, but it cannot prove independence or pairing. Choose the design from how observations were collected, not from row order or a normality test.",
+        "ja": "データプロファイルから反復単位を推測できる場合がありますが、独立性や対応関係を証明するものではありません。行順や正規性検定ではなく、実際の収集計画に基づいて選んでください。"
       },
-      "answerType": "single-select",
-      "studyContextPath": "studyContext.design.dependence",
-      "options": [
-        {
-          "value": "independent-units",
-          "label": {
-            "en": "Independent units",
-            "ja": "独立した対象"
-          }
-        },
-        {
-          "value": "paired",
-          "label": {
-            "en": "Paired observations",
-            "ja": "対応のある観測"
-          }
-        },
-        {
-          "value": "repeated-within-unit",
-          "label": {
-            "en": "Repeated measurements within the same unit",
-            "ja": "同一対象内の反復測定"
-          }
-        },
-        {
-          "value": "clustered",
-          "label": {
-            "en": "Clustered observations",
-            "ja": "クラスター化された観測"
-          }
-        },
-        {
-          "value": "nested",
-          "label": {
-            "en": "Nested or hierarchical observations",
-            "ja": "入れ子・階層構造"
-          }
-        },
-        {
-          "value": "time-series",
-          "label": {
-            "en": "Time series",
-            "ja": "時系列"
-          }
-        },
-        {
-          "value": "multiple",
-          "label": {
-            "en": "Multiple or mixed dependence structures",
-            "ja": "複数・混合の依存構造"
-          }
-        },
-        {
-          "value": "unknown",
-          "label": {
-            "en": "Not yet known",
-            "ja": "まだ分からない"
-          }
-        }
-      ],
+      "answerType": "composite",
       "allowNotSure": true,
       "notSureBehavior": "store-unsure",
       "priority": 170,
-      "stage": "intake"
+      "stage": "intake",
+      "fields": [
+        {
+          "id": "dependence",
+          "label": {
+            "en": "Dependence structure",
+            "ja": "観測値の依存構造"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.design.dependence",
+          "required": true,
+          "options": [
+            {
+              "value": "independent-units",
+              "label": {
+                "en": "Independent units",
+                "ja": "独立した対象"
+              }
+            },
+            {
+              "value": "paired",
+              "label": {
+                "en": "Paired observations",
+                "ja": "対応のある観測"
+              }
+            },
+            {
+              "value": "repeated-within-unit",
+              "label": {
+                "en": "Repeated measurements within the same unit",
+                "ja": "同一対象内の反復測定"
+              }
+            },
+            {
+              "value": "clustered",
+              "label": {
+                "en": "Clustered observations",
+                "ja": "クラスター化された観測"
+              }
+            },
+            {
+              "value": "nested",
+              "label": {
+                "en": "Nested or hierarchical observations",
+                "ja": "入れ子・階層構造"
+              }
+            },
+            {
+              "value": "time-series",
+              "label": {
+                "en": "Time series",
+                "ja": "時系列"
+              }
+            },
+            {
+              "value": "multiple",
+              "label": {
+                "en": "Multiple or mixed dependence structures",
+                "ja": "複数・混合の依存構造"
+              }
+            },
+            {
+              "value": "unknown",
+              "label": {
+                "en": "Not yet known",
+                "ja": "まだ分からない"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dependenceConfirmed",
+          "label": {
+            "en": "Is this structure confirmed from the study design?",
+            "ja": "この構造は研究計画・データ収集方法から確認できていますか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.design.dependenceConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / uncertain",
+                "ja": "いいえ・不確か"
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "paired-unit-confirmation",
