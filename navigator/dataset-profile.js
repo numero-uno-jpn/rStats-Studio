@@ -4,7 +4,7 @@ const MEASUREMENT_TYPES = new Set([
 ]);
 
 const ID_NAME = /(^id$|(?:^|[_-])id$|(?:^|[_-])(subject|patient|participant|person|record)(?:[_-]|$))/i;
-const TIME_NAME = /(date|time|visit|occasion|wave|month|year|day)/i;
+const TIME_NAME = /(^|[_-])(date|time|visit|occasion|wave|month|year|day)([_-]|$)/i;
 const GROUP_NAME = /(group|arm|treatment|condition|cohort|site|center|centre)/i;
 const OUTCOME_NAME = /(outcome|response|endpoint|score|result|event)/i;
 const ISO_DATE = /^\d{4}[-/]\d{1,2}[-/]\d{1,2}(?:[T ]\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
@@ -12,7 +12,8 @@ const ISO_DATE = /^\d{4}[-/]\d{1,2}[-/]\d{1,2}(?:[T ]\d{1,2}:\d{2}(?::\d{2}(?:\.
 function isMissing(value) {
   return value === null || value === undefined ||
     (typeof value === "string" && value.trim() === "") ||
-    (typeof value === "number" && Number.isNaN(value));
+    (typeof value === "number" && Number.isNaN(value)) ||
+    (value instanceof Date && Number.isNaN(value.getTime()));
 }
 
 function stableValue(value) {
