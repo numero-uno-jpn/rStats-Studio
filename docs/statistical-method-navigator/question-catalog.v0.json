@@ -131,7 +131,8 @@
       "validationNote": {
         "en": "Alpha and target power must be strictly between 0 and 1. Do not treat observed power from the completed study as prospective power.",
         "ja": "αと目標検出力は0と1の間で指定します。完了した研究の観測検出力を事前検出力として扱ってはいけません。"
-      }
+      },
+      "stage": "adaptive"
     },
     {
       "id": "multi-group-comparison-scope",
@@ -184,7 +185,8 @@
             "ja": "まだ決めていない"
           }
         }
-      ]
+      ],
+      "stage": "adaptive"
     },
     {
       "id": "complete-block-structure-confirmation",
@@ -216,7 +218,8 @@
             "ja": "いいえ"
           }
         }
-      ]
+      ],
+      "stage": "adaptive"
     },
     {
       "id": "additive-block-effects-confirmation",
@@ -248,7 +251,8 @@
             "ja": "いいえ"
           }
         }
-      ]
+      ],
+      "stage": "adaptive"
     },
     {
       "id": "binary-complete-block-structure-confirmation",
@@ -280,7 +284,8 @@
             "ja": "いいえ"
           }
         }
-      ]
+      ],
+      "stage": "adaptive"
     },
     {
       "id": "one-sample-reference-value",
@@ -300,7 +305,8 @@
       "validationNote": {
         "en": "A mean reference may be any finite value. A proportion reference must be between 0 and 1 inclusive.",
         "ja": "平均の基準値は有限値です。割合の基準値は0から1の範囲です。"
-      }
+      },
+      "stage": "adaptive"
     },
     {
       "id": "one-sample-signed-rank-symmetry",
@@ -332,7 +338,8 @@
             "ja": "いいえ"
           }
         }
-      ]
+      ],
+      "stage": "adaptive"
     },
     {
       "id": "known-population-sd-provenance",
@@ -401,7 +408,8 @@
           "studyContextPath": "studyContext.measurementContext.knownPopulationSDSource",
           "required": false
         }
-      ]
+      ],
+      "stage": "adaptive"
     },
     {
       "id": "one-sample-binary-positive-level",
@@ -418,7 +426,8 @@
       "optionsSource": "profile.binaryOutcomeLevels",
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
-      "priority": 130
+      "priority": 130,
+      "stage": "adaptive"
     },
     {
       "id": "dunnett-common-variance-assumption",
@@ -450,7 +459,8 @@
             "ja": "いいえ"
           }
         }
-      ]
+      ],
+      "stage": "adaptive"
     },
     {
       "id": "many-to-one-control-group",
@@ -467,7 +477,8 @@
       "optionsSource": "profile.groupingCandidates",
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
-      "priority": 140
+      "priority": 140,
+      "stage": "adaptive"
     },
     {
       "id": "many-to-one-rank-procedure",
@@ -534,7 +545,8 @@
             "ja": "未定。各手法の違いを説明してほしい"
           }
         }
-      ]
+      ],
+      "stage": "adaptive"
     },
     {
       "id": "equivalence-margin-needs-confirmation",
@@ -669,7 +681,8 @@
       "validationNote": {
         "en": "For symmetric equivalence use a positive margin. For asymmetric or ratio equivalence provide both lower and upper bounds. For a two-proportion risk difference the margin must be between 0 and 1. If no defensible margin is available, do not run an equivalence test.",
         "ja": "対称同等性では正のマージンを指定します。非対称または比率の同等性では下限と上限の両方を指定します。2群比率差のマージンは0と1の間です。妥当な根拠のあるマージンがなければ同等性検定を実行しないでください。"
-      }
+      },
+      "stage": "adaptive"
     },
     {
       "id": "analysis-purpose",
@@ -686,7 +699,8 @@
       "optionsSource": "profile.analysisPurposeCandidates",
       "allowNotSure": true,
       "notSureBehavior": "store-unsure",
-      "priority": 200
+      "priority": 200,
+      "stage": "intake"
     },
     {
       "id": "research-question",
@@ -702,7 +716,8 @@
       "studyContextPath": "studyContext.researchQuestion",
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
-      "priority": 195
+      "priority": 195,
+      "stage": "intake"
     },
     {
       "id": "primary-outcome-column",
@@ -719,7 +734,8 @@
       "optionsSource": "profile.outcomeCandidates",
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
-      "priority": 190
+      "priority": 190,
+      "stage": "intake"
     },
     {
       "id": "grouping-variable",
@@ -736,7 +752,8 @@
       "optionsSource": "profile.groupingCandidates",
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
-      "priority": 180
+      "priority": 180,
+      "stage": "intake"
     },
     {
       "id": "estimand-kind",
@@ -753,7 +770,8 @@
       "optionsSource": "profile.estimandCandidates",
       "allowNotSure": true,
       "notSureBehavior": "store-unsure",
-      "priority": 175
+      "priority": 175,
+      "stage": "intake"
     },
     {
       "id": "study-design-dependence",
@@ -827,7 +845,8 @@
       ],
       "allowNotSure": true,
       "notSureBehavior": "store-unsure",
-      "priority": 170
+      "priority": 170,
+      "stage": "intake"
     },
     {
       "id": "paired-unit-confirmation",
@@ -859,7 +878,8 @@
       ],
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
-      "priority": 165
+      "priority": 165,
+      "stage": "intake"
     },
     {
       "id": "paired-unit-id-column",
@@ -876,7 +896,8 @@
       "optionsSource": "profile.unitIdCandidates",
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
-      "priority": 160
+      "priority": 160,
+      "stage": "intake"
     }
   ]
 }
