@@ -90,7 +90,7 @@ export function getOutcomeCandidates(profile) {
     .map(column => columnOption(column));
 }
 
-export function getGroupingCandidates(profile) {
+export function getGroupingCandidates(profile, studyContext = {}) {
   return (profile?.columns || [])
     .filter(column => {
       if (!isUsableColumn(column)) return false;
@@ -98,6 +98,10 @@ export function getGroupingCandidates(profile) {
       const nameHint = column.possibleRoleSignals?.includes("name-suggests-group-or-condition");
       const smallNumericFactor = column.storageType === "number" && (column.nUnique ?? Infinity) <= 12 &&
         (column.possibleRoleSignals || []).includes("name-suggests-group-or-condition");
+      const structure = studyContext.design?.comparisonStructure;
+      if (["two-independent-groups", "paired-two-conditions"].includes(structure) && column.nUnique !== 2) return false;
+      if (["multiple-independent-groups", "complete-block"].includes(structure) && (column.nUnique || 0) < 3) return false;
+      if (column.id === studyContext.primaryOutcome?.columnId) return false;
       return GROUP_TYPES.has(measurement) || nameHint || smallNumericFactor;
     })
     .map(column => columnOption(column));
@@ -158,7 +162,7 @@ export function getComparisonStructureCandidates(profile, studyContext = {}) {
     { value: "one-sample-vs-reference", label: { en: "One sample versus a reference value", ja: "1標本と基準値の比較" } }
   ];
   const selected = findColumn(profile, studyContext.design?.groupColumnId);
-  const candidates = selected ? [selected] : (profile?.columns || []).filter(c => getGroupingCandidates(profile).some(option => option.value === c.id));
+  const candidates = selected ? [selected] : (profile?.columns || []).filter(c => getGroupingCandidates(profile, studyContext).some(option => option.value === c.id));
   const hasRepeatedUnit = getUnitIdCandidates(profile).length > 0;
   const maxLevels = Math.max(0, ...candidates.map(c => c.nUnique || 0));
   if (maxLevels >= 2) {
@@ -219,7 +223,7 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
   switch (source) {
     case "profile.analysisPurposeCandidates": return getAnalysisPurposeCandidates(profile);
     case "profile.outcomeCandidates": return getOutcomeCandidates(profile);
-    case "profile.groupingCandidates": return getGroupingCandidates(profile);
+    case "profile.groupingCandidates": return getGroupingCandidates(profile, studyContext);
     case "profile.unitIdCandidates": return getUnitIdCandidates(profile);
     case "profile.comparisonStructureCandidates": return getComparisonStructureCandidates(profile, studyContext);
     case "profile.estimandCandidates": return getEstimandCandidates(profile, studyContext);
@@ -275,19 +279,25 @@ export function synchronizeContext(studyContext, profile) {
     context.roleBindings.groupColumnIds = [group.id];
     context.design.groupLevelIds = (group.observedLevels || []).map(String);
     context.design.numberOfGroups = group.nUnique;
-    context.design.sampleSize = profile.rowCount;
+    if (outcome && outcome.nValid === profile.rowCount && group.nValid === profile.rowCount && context.design.sampleSize === undefined) {
+      context.design.sampleSize = profile.rowCount;
+    }
   }
   const unitId = findColumn(profile, context.design?.unitIdColumnId);
   if (unitId) {
     context.design.unitIdColumnIds = [unitId.id];
     context.roleBindings ||= {};
     context.roleBindings.unitIdColumnIds = [unitId.id];
-    const uniqueUnits = unitId.observedLevels?.length || unitId.nUnique;
-    if (Number.isInteger(uniqueUnits) && uniqueUnits > 0) context.design.sampleSize = uniqueUnits;
+    const uniqueUnits = unitId.nUnique;
+    const complete = outcome && outcome.nValid === profile.rowCount && (!group || group.nValid === profile.rowCount);
+    if (["paired", "repeated-within-unit"].includes(context.design.dependence) && complete &&
+        Number.isInteger(uniqueUnits) && uniqueUnits > 0 && context.design.sampleSize === undefined) {
+      context.design.sampleSize = uniqueUnits;
+    }
   }
   if (context.design?.comparisonStructure === "one-sample-vs-reference") {
     context.design.numberOfGroups = 1;
-    context.design.sampleSize = outcome?.nValid || profile?.rowCount;
+    if (context.design.sampleSize === undefined) context.design.sampleSize = outcome?.nValid;
   }
   return context;
 }
@@ -352,7 +362,10 @@ export function buildRecommendations(methods, rules, studyContext) {
 
   for (const rule of matched) {
     if (rule.action === "warn") warnings.push(rule);
-    if (rule.action === "abstain") abstentions.push(rule);
+    if (rule.action === "abstain") {
+      abstentions.push(rule);
+      for (const id of rule.methodIds || []) excluded.add(id);
+    }
     if (rule.action === "label-exploratory") for (const id of rule.methodIds || []) exploratory.add(id);
     if (rule.action === "mark-not-runnable") for (const id of rule.methodIds || []) notRunnable.add(id);
     if (rule.action === "exclude") for (const id of rule.methodIds || []) excluded.add(id);
