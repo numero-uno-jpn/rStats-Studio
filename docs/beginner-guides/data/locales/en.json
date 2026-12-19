@@ -2735,7 +2735,8 @@
       "question": "How do several treatments compare when not every pair has been tested directly?",
       "whenToUse": [
         "Use when studies compare multiple treatments and the treatment network is connected.",
-        "Use direct and indirect evidence together when the transitivity and consistency assumptions are scientifically defensible."
+        "Use direct and indirect evidence together when the transitivity and consistency assumptions are scientifically defensible.",
+        "Use discomb for additive component network analysis when the network may be disconnected; it is limited to two-arm studies and is distinct from netmeta."
       ],
       "assumptions": [
         "The network must be connected and treatment contrasts consistently oriented.",
@@ -2751,7 +2752,8 @@
       "cautions": [
         "Disconnected subnetworks cannot be estimated as one connected network.",
         "Inconsistency between direct and indirect evidence is distinct from heterogeneity within comparisons.",
-        "Ranking probabilities can be uncertain and should not replace effect estimates and intervals."
+        "Ranking probabilities can be uncertain and should not replace effect estimates and intervals.",
+        "netmeta requires a connected network; discomb is a separate additive component analysis that can handle disconnected networks. Do not generalize the connected-network requirement to every network-related function."
       ],
       "alternatives": [
         "Use pairwise meta-analysis when only one treatment contrast is relevant.",
@@ -2800,7 +2802,8 @@
       "assumptions": [
         "Funnel asymmetry can arise from publication bias, but also from heterogeneity, study quality, chance or effect modification.",
         "Rank and regression tests have limited power when the number of studies is small.",
-        "Trim-and-fill assumes a particular symmetry pattern and imputes hypothetical studies."
+        "Trim-and-fill assumes a particular symmetry pattern and imputes hypothetical studies.",
+        "metabias requires at least three studies; trim-and-fill requires at least three studies with usable weights. The default Egger method is specified for continuous outcomes, while the binary default should be checked."
       ],
       "interpretation": [
         "A symmetric funnel plot is compatible with no small-study effect but does not prove absence of publication bias.",
@@ -2810,7 +2813,8 @@
       "cautions": [
         "Do not label funnel asymmetry as proof of publication bias.",
         "With few studies, asymmetry tests have little power; heterogeneity can create misleading patterns.",
-        "Trim-and-fill should not be presented as a definitive correction for publication bias."
+        "Trim-and-fill should not be presented as a definitive correction for publication bias.",
+        "The Egger default for continuous outcomes does not establish the default method for binary outcomes; specify the method when the choice matters."
       ],
       "alternatives": [
         "Use sensitivity analyses and study-quality assessment to investigate small-study effects.",
@@ -2830,12 +2834,13 @@
       "assumptions": [
         "The diagnostic is based on a fitted meta-analysis or the corresponding study-level estimates and variances.",
         "The cumulative order must be specified and scientifically meaningful.",
-        "Influence measures depend on the chosen meta-analysis model."
+        "Influence measures depend on the chosen meta-analysis model.",
+        "Leave-one-out and cumulative meta-analysis default to the common-effect model; request random-effects pooling explicitly when that is the intended analysis."
       ],
       "interpretation": [
         "Leave-one-out results show the pooled estimate after omitting each study in turn.",
         "Cumulative results show how the pooled estimate evolves as studies are added in the chosen order.",
-        "Baujat plots show each study's contribution to heterogeneity and change in the pooled estimate."
+        "A Baujat function returns the coordinates for a Baujat plot (heterogeneity contribution and influence on the common-effect estimate); a plotting step is separate."
       ],
       "cautions": [
         "A study being influential does not mean it is invalid.",
@@ -2865,7 +2870,8 @@
         "Cochran's Q tests the equal-effects null but can have low power with few studies and high power with many studies.",
         "Tau-squared is an absolute estimate of between-study variance on the effect scale.",
         "I-squared is a proportion-like summary and should not be interpreted without considering the magnitude and context of effects.",
-        "The prediction interval estimates where the true effect of a new comparable study may lie."
+        "The prediction interval estimates where the true effect of a new comparable study may lie.",
+        "The H and I-squared interval helper gives intervals for those heterogeneity summaries; the generalized-Q interval targets tau-squared, not the prediction interval for a new study."
       ],
       "cautions": [
         "I-squared alone does not tell whether heterogeneity is clinically important.",
