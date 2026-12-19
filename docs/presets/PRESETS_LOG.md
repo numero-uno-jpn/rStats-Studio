@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 530 | 23 | 207 | ppTest | timeseries/predictAr |
+| 533 | 23 | 204 | predictHoltWinters | timeseries/remainder |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1738,3 +1738,13 @@
 - 新しいデータ: なし
 - 迷ったこと: Phillips–Ouliaris は arima-xreg の Value と Price を2列行列として使用。両者は共通の線形トレンドを持ち、残差側に季節・短期成分が残る構成なので共和分検定の例に適する。Phillips–Perron は組み込み arima の Value に対し Z(alpha)、stationary alternative を指定。
 - 次: timeseries/predictAr
+
+
+## 回 166 — timeseries (predictAr..predictHoltWinters)
+
+- コミット: feat: presets timeseries predictAr..predictHoltWinters
+- 済 (形 3): predictAr sig-01、predictArima sig-01、predictHoltWinters sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (回131の ar、回132の arima、回154の holtWinters を再利用)
+- 迷ったこと: 各予測関数を対応する既存 fit に接続。AR と ARIMA は組み込み48か月系列から12期先、Holt–Winters は60か月月次系列から12期先の95%予測区間を求める。
+- 次: timeseries/remainder

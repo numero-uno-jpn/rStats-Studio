@@ -543,9 +543,9 @@
 | `timeseries/pacf.js` | sig-01 | 済 |
 | `timeseries/poTest.js` | sig-01 | 済 |
 | `timeseries/ppTest.js` | sig-01 | 済 |
-| `timeseries/predictAr.js` | sig-01 |  |
-| `timeseries/predictArima.js` | sig-01 |  |
-| `timeseries/predictHoltWinters.js` | sig-01 |  |
+| `timeseries/predictAr.js` | sig-01 | 済 |
+| `timeseries/predictArima.js` | sig-01 | 済 |
+| `timeseries/predictHoltWinters.js` | sig-01 | 済 |
 | `timeseries/remainder.js` | sig-01 |  |
 | `timeseries/runsTest.js` | sig-01 |  |
 | `timeseries/rwf.js` | sig-01 |  |
