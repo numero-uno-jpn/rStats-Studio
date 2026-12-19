@@ -85,3 +85,13 @@ These must be asked as targeted, plain-language questions when they change metho
 - Store user overrides and answers separately from the imported dataset.
 - The user must be able to inspect which profile facts led to a prompt or recommendation.
 - Do not store or log sensitive data in external analytics or telemetry.
+
+## 7. Implemented profile-driven intake (2026-12-20)
+
+The current profile module supplies candidate columns and data-quality signals to the question engine. These signals narrow choices; they do not assign scientific roles.
+
+- The user selects the primary outcome column, then explicitly confirms its measurement scale. Numeric columns may offer continuous, positive-continuous (only when observed values are strictly positive), count, ordinal, or binary interpretations when supported by the profile. The user must confirm the scientific meaning; storage type is not enough.
+- Grouping candidates exclude the selected outcome and are filtered by the selected comparison structure and observed number of levels.
+- Comparison-structure options may include one-sample, independent-group, paired, and complete-block designs when the profile makes them plausible. The user must confirm the actual data-collection design.
+- Paired/repeated candidates may expose unit-ID columns, but a detected ID name or repeated value pattern is not proof of subject identity or pairing.
+- The profile provides upper-bound or descriptive sample-size information only. The engine avoids treating total rows as the number of independent units when repeated observations or missing selected variables are present.
