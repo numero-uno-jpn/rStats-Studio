@@ -412,7 +412,7 @@
       "outcome": {
         "role": "Variable being summarized",
         "measurement": "quantitative_continuous",
-        "notes": "Choose summaries on a scale meaningful for the variable; geometric means require positive values."
+        "notes": "Choose summaries on a scale meaningful for the variable; geometric means accept non-negative values (a zero makes the result zero) and reject negative values."
       },
       "predictors": [],
       "dependence": "design_dependent",
@@ -422,7 +422,10 @@
         "Report units and the number of non-missing observations.",
         "Choose mean/SD for approximately symmetric data when meaningful; median/IQR or MAD for skewed data or outlier-sensitive settings.",
         "For weighted means, explain what the weights represent and whether they are frequency, sampling or analytic weights.",
-        "The coefficient of variation is most interpretable on a ratio scale with a non-zero mean; it can be misleading when the mean is near zero or negative."
+        "The coefficient of variation is most interpretable on a ratio scale with a non-zero mean; it can be misleading when the mean is near zero or negative.",
+        "variance is the sample variance with denominator n − 1; quantile defaults to Hyndman–Fan type 7, while fivenum uses Tukey's five-number hinges.",
+        "mad defaults to the median centre and multiplies the median absolute deviation by 1.4826; meanAD always omits NaN values, whereas many other summaries propagate them unless naRm is set.",
+        "cv is sample sd divided by the mean; its small-sample correction is off by default."
       ]
     },
     "sourceRefs": [
@@ -435,6 +438,36 @@
         "path": "docs/r-functions.md",
         "section": "Descriptive statistics",
         "purpose": "Public summary-function inventory."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/variance.json",
+        "section": "semantics",
+        "purpose": "Sample variance denominator n−1 and minimum sample size."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/quantile.json",
+        "section": "semantics",
+        "purpose": "Nine Hyndman–Fan definitions and default type 7."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/mad.json",
+        "section": "semantics",
+        "purpose": "Median centre and default normal-consistency scaling 1.4826."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/geometricMean.json",
+        "section": "semantics",
+        "purpose": "Non-negative input, zero and negative-value behavior."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/meanAD.json",
+        "section": "semantics",
+        "purpose": "Always-omit missing-value behavior and selectable centre."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/cv.json",
+        "section": "semantics",
+        "purpose": "Sample standard deviation/mean and unbiased correction default."
       }
     ],
     "review": {
@@ -469,7 +502,8 @@
         "Use the original measurement scale and state the sample size.",
         "Recognize that skewness and kurtosis are sensitive to extreme observations and sample size.",
         "Check the exact kurtosis convention (excess versus raw kurtosis) before comparing software output.",
-        "A sample mode may be non-unique or unstable for continuous data."
+        "A sample mode may be non-unique or unstable for continuous data.",
+        "The default skewness and kurtosis estimators are type 3; kurtosis is reported as excess kurtosis. Type 2 skewness needs at least three complete values and type 2 kurtosis at least four."
       ]
     },
     "sourceRefs": [
@@ -477,6 +511,21 @@
         "path": "docs/r-functions.md",
         "section": "Descriptive statistics",
         "purpose": "Definitions of modes, skewness and excess kurtosis."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/skewness.json",
+        "section": "semantics",
+        "purpose": "Default type 3 and type-specific sample-size requirements."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/kurtosis.json",
+        "section": "semantics",
+        "purpose": "Excess kurtosis, default type 3 and type-specific sample-size requirements."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/modes.json",
+        "section": "semantics",
+        "purpose": "All most-frequent values, tie ordering and no-repeat behavior."
       }
     ],
     "review": {
@@ -512,7 +561,9 @@
         "Provide the observed quantitative values and identify missing-value handling.",
         "For histograms, bin width and bin origin affect the appearance.",
         "For kernel density estimates, bandwidth controls the degree of smoothing.",
-        "The empirical CDF is a direct sample summary; a kernel density curve is smoothed and depends on its bandwidth."
+        "The empirical CDF is a direct sample summary; a kernel density curve is smoothed and depends on its bandwidth.",
+        "hist defaults to Sturges-style pretty breaks, drops all non-finite values and uses right-closed bins by default; density defaults to the nrd0 bandwidth rule and uses a binned FFT approximation.",
+        "Automatic density bandwidth selection ignores supplied weights; only nrd0 and nrd bandwidth rules are supported (ucv, bcv and sj are rejected)."
       ]
     },
     "sourceRefs": [
@@ -520,6 +571,16 @@
         "path": "docs/r-functions.md",
         "section": "Descriptive statistics",
         "purpose": "Histogram, ECDF and kernel-density function descriptions."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/hist.json",
+        "section": "semantics",
+        "purpose": "Default breaks, non-finite filtering, right-closed bins and density scaling."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/density.json",
+        "section": "semantics",
+        "purpose": "Bandwidth defaults, supported rules, automatic-weight behavior and FFT approximation."
       }
     ],
     "review": {
@@ -560,7 +621,9 @@
         "Use counts when possible; percentages alone do not preserve sample size information.",
         "State whether proportions are of the grand total, row, column or another margin.",
         "For multiway tables, define the dimensions and category order.",
-        "Missing categories and zero-count cells should be distinguished from categories not observed in the sample."
+        "Missing categories and zero-count cells should be distinguished from categories not observed in the sample.",
+        "table excludes missing values by default unless useNA is requested; xtabs drops rows missing any formula variable unless addNA is true.",
+        "tabulate truncates values toward zero and counts only integers in 1,…,nbins; it is not a general categorical frequency-table function."
       ]
     },
     "sourceRefs": [
@@ -573,6 +636,21 @@
         "path": "docs/guide/07-influence-tables-components.md",
         "section": "Contingency tables",
         "purpose": "Margins, proportions and interpretation of tables."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/table.json",
+        "section": "semantics",
+        "purpose": "Sorted values, missing-value inclusion and 15-significant-digit grouping."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/tabulate.json",
+        "section": "semantics",
+        "purpose": "Integer bin counting and truncation behavior."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/xtabs.json",
+        "section": "semantics",
+        "purpose": "Formula-based contingency tables, missing-row and factor-level behavior."
       }
     ],
     "review": {
@@ -612,7 +690,8 @@
         "Interpret flags relative to the observed distribution and the chosen boxplot rule.",
         "The usual 1.5-IQR whisker rule is a descriptive convention, not a formal test that an observation is erroneous.",
         "Skewed or heavy-tailed distributions can produce many flagged values without data errors.",
-        "Investigate flagged observations using subject-matter and data-quality information; do not delete them automatically."
+        "Investigate flagged observations using subject-matter and data-quality information; do not delete them automatically.",
+        "boxplotStats drops NaN values but retains infinities, which can be reported as outliers; the whisker coefficient defaults to 1.5."
       ]
     },
     "sourceRefs": [
@@ -625,6 +704,11 @@
         "path": "docs/guide/07-influence-tables-components.md",
         "section": "Influence diagnostics",
         "purpose": "Distinguish unusual values from influential observations in a model."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/boxplot-stats.json",
+        "section": "semantics",
+        "purpose": "Whisker coefficient, missing and infinite-value behavior."
       }
     ],
     "review": {
