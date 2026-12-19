@@ -186,3 +186,12 @@
 - Ran the in-session cross-file check: 122 unique concept/English pairs; all exports, related IDs and source references resolve; no errors.
 - Remaining unwritten mapped concepts: 11 (power, smoothing, z tests and time series).
 - Next: sample-size/power and z-test methods, then smoothing and time-series coverage.
+
+
+## 2026-12-20 — Step 21: known-variance z test
+
+- Reviewed the public `zTest` contract and semantics in rStats.js `spec/rstats-cs/functions/hypothesis-tests/z-test.json`.
+- Added the `test.z` concept and its English explanation. The record distinguishes one-sample from two-independent-sample use, requires known positive finite population SDs, notes the minimum of three non-missing observations per sample, and explicitly excludes paired designs.
+- Kept the concept in `draft`: implementation-specific alternative direction and interval endpoint conventions still need a direct check against the implementation tests before statistical approval.
+- Cross-file checks: 123 unique concepts, 123 unique English entries, full concept/English ID parity, `zTest` export mapping, audit mapping and inventory ID all confirmed.
+- Next: author the remaining power/sample-size concepts, then smoothing and time-series concepts; review each method's actual contract and source evidence before writing.
