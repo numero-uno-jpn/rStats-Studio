@@ -27,7 +27,8 @@
         "synthesize-evidence",
         "plan-study",
         "explore",
-        "unsure"
+        "unsure",
+        "interpret-current-data"
       ]
     },
     "analysisMode": {
@@ -99,6 +100,23 @@
         },
         "measurementTiming": {
           "type": "string"
+        },
+        "measurementType": {
+          "enum": [
+            "continuous",
+            "binary",
+            "nominal",
+            "ordinal",
+            "count",
+            "time-to-event",
+            "duration",
+            "other",
+            "unsure"
+          ]
+        },
+        "categoryCount": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
@@ -232,6 +250,16 @@
         },
         "clusterLevelDescription": {
           "type": "string"
+        },
+        "numberOfGroups": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "groupLevelIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
@@ -409,6 +437,32 @@
             "not-planned",
             "unsure"
           ]
+        },
+        "studyStatus": {
+          "enum": [
+            "future-study",
+            "ongoing-study",
+            "completed-study",
+            "pilot-study",
+            "unknown"
+          ]
+        },
+        "profileInspectionTiming": {
+          "enum": [
+            "not-viewed",
+            "viewed-before-plan",
+            "viewed-after-plan",
+            "unknown"
+          ]
+        },
+        "requestedPlanningOutput": {
+          "enum": [
+            "prospective-power",
+            "precision",
+            "observed-power",
+            "none",
+            "unknown"
+          ]
         }
       }
     },
@@ -585,6 +639,15 @@
             "average",
             "not-applicable",
             "unsure"
+          ]
+        },
+        "indexTestMeasurementType": {
+          "enum": [
+            "continuous",
+            "ordinal",
+            "binary",
+            "nominal",
+            "unknown"
           ]
         }
       },
