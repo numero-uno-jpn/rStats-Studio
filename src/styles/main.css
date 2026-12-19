@@ -316,8 +316,10 @@
 .topbar-brand-mark{display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:var(--navy);color:var(--dads-on-brand);font-size:20px;font-weight:750}
 .breadcrumb{display:inline-flex;align-items:center;gap:7px;min-width:0}
 .breadcrumb>span{margin:0;color:var(--theme-text-secondary)}
-.settings-button{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:7px;background:var(--theme-bg-primary);color:var(--theme-text-primary);font-size:19px}
-.settings-button:hover{background:var(--theme-btn-secondary-hover);border-color:var(--theme-border-hover)}
+.topbar-icon{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--theme-text-secondary);font-size:19px;text-decoration:none}
+.topbar-icon:hover{background:var(--theme-btn-secondary-hover);color:var(--theme-text-primary)}
+.topbar-icon:focus-visible{outline:3px solid var(--dads-focus);outline-offset:2px}
+.topbar-icon svg path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .settings-dialog{width:min(480px,100%);max-height:min(82vh,620px);overflow:auto;padding:22px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-bg-primary);box-shadow:0 18px 55px var(--theme-shadow-large)}
 .settings-dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .settings-dialog-heading h2{margin:4px 0 0;color:var(--navy);font-size:20px}
@@ -349,7 +351,7 @@
 .app-frame-analysis>.main-column{
   grid-column:1 / 3;
   max-width:none;
-  padding:0 20px;
+  padding:0 20px 0 12px;
 }
 .app-frame-analysis>.inspector{
   grid-column:3;
@@ -389,11 +391,10 @@
   position:sticky;
   top:66px;
   min-width:0;
-  padding:12px;
-  border:1px solid var(--line);
-  border-radius:9px;
+  /* Flat, not a card (Google Finance–like): the worksheet uses the pane's whole width; a thin line parts it from the centre. */
+  padding:8px 10px 8px 0;
+  border-right:1px solid var(--line);
   background:var(--theme-bg-primary);
-  box-shadow:0 2px 8px var(--theme-shadow);
   max-height:calc(100vh - 84px);
   overflow-y:auto;
   overscroll-behavior:contain;
@@ -469,7 +470,6 @@
   text-align:left;cursor:pointer;
 }
 .column-overview-item:hover{border-color:var(--theme-border-hover);background:var(--theme-btn-secondary-hover)}
-.column-overview-item.active{border-color:var(--theme-brand-primary);background:color-mix(in srgb,var(--theme-brand-primary) 10%,var(--theme-bg-primary));box-shadow:inset 3px 0 var(--theme-brand-primary)}
 .column-overview-item:focus-visible{outline:3px solid var(--dads-focus);outline-offset:2px}
 .column-overview-heading{display:grid;gap:3px;min-width:0}
 .column-overview-heading strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--navy);font-size:14px}
@@ -610,53 +610,26 @@
 .report-version-history>div button{border:1px solid var(--theme-border);border-radius:4px;background:var(--theme-bg-secondary);padding:3px 6px;color:var(--theme-text-primary);font-size:14px}
 
 
-/* Keyboard and pointer accessible pane splitters. */
+/* Fixed pane widths (Google Finance–like: no dragging, no folding). The worksheet or the analysis pane can take the
+   whole workspace with the expand button at the right end of its heading (components/PaneExpandButton.vue). */
+.app-frame{--left-pane-width:360px;--right-pane-width:310px}
 .app-frame-data,.app-frame-analysis{position:relative}
 .app-frame-data .workspace-card,.app-frame-analysis .analysis-layout{position:relative}
-.pane-resizer{
-  position:absolute;z-index:45;display:block;width:10px;min-height:120px;
-  cursor:col-resize;touch-action:none;outline:none;
-}
-.pane-resizer::before{
-  content:'';position:absolute;top:0;bottom:0;left:4px;width:2px;
-  border-radius:2px;background:var(--theme-border-hover);transition:background .12s,width .12s,left .12s;
-}
-.pane-resizer:hover::before,.pane-resizer:focus-visible::before{left:3px;width:4px;background:var(--theme-brand-primary)}
-.pane-resizer:focus-visible{outline:2px solid var(--dads-focus);outline-offset:2px;border-radius:4px}
-.left-pane-resizer{top:0;bottom:0;left:var(--left-pane-width);transform:translateX(-50%)}
-.right-pane-resizer{top:0;bottom:0;right:calc(var(--right-pane-width) - 5px);position:absolute}
-@media(max-width:1180px){
-  .pane-resizer{display:none}
-}
-
-
-.pane-toggle-controls{display:flex;align-items:center;gap:5px;margin-left:auto}
-.pane-toggle-controls button{width:30px;height:32px;border:1px solid var(--theme-border);border-radius:5px;background:var(--theme-bg-primary);color:var(--theme-text-secondary);font-size:15px;font-weight:750}
-.pane-toggle-controls button[aria-pressed="true"]{background:color-mix(in srgb,var(--theme-brand-primary) 10%,var(--theme-bg-primary));border-color:var(--theme-border-hover);color:var(--theme-brand-primary)}
-.pane-toggle-controls button:focus-visible{outline:3px solid var(--dads-focus);outline-offset:2px}
 @media(min-width:1181px){
-  .app-frame-data.pane-left-collapsed,.app-frame-analysis.pane-left-collapsed{
-    grid-template-columns:0 minmax(0,1fr) var(--right-pane-width);
-  }
-  .app-frame-data.pane-left-collapsed .workspace-card{grid-template-columns:0 minmax(0,1fr)}
-  .app-frame-data.pane-left-collapsed .card-toolbar,.app-frame-data.pane-left-collapsed .worksheet-shell{display:none}
-  .app-frame-analysis.pane-left-collapsed .analysis-layout{grid-template-columns:0 minmax(0,1fr)}
-  .app-frame-analysis.pane-left-collapsed .analysis-worksheet-pane{display:none}
-  .app-frame-data.pane-right-collapsed,.app-frame-analysis.pane-right-collapsed{
-    grid-template-columns:minmax(280px,var(--left-pane-width)) minmax(0,1fr) 48px;
-  }
-  .app-frame-data.pane-right-collapsed>.inspector,.app-frame-analysis.pane-right-collapsed>.inspector{display:none}
-  .app-frame-data.pane-right-collapsed .right-pane-resizer,.app-frame-analysis.pane-right-collapsed .right-pane-resizer,
-  .app-frame-data.pane-left-collapsed .left-pane-resizer,.app-frame-analysis.pane-left-collapsed .left-pane-resizer{display:none}
-  .app-frame-data.pane-left-collapsed.pane-right-collapsed,.app-frame-analysis.pane-left-collapsed.pane-right-collapsed{
-    grid-template-columns:0 minmax(0,1fr) 48px;
-  }
+  .app-frame-analysis.centre-pane-expanded{grid-template-columns:minmax(0,1fr)}
+  .app-frame-analysis.centre-pane-expanded>.main-column{grid-column:1;padding-left:18px;padding-right:18px}
+  .app-frame-analysis.centre-pane-expanded>.notebook-inspector{display:none!important}
+  .app-frame-analysis.centre-pane-expanded .analysis-layout{grid-template-columns:minmax(0,1fr)}
+  .app-frame-analysis.centre-pane-expanded .analysis-layout>.analysis-worksheet-pane{display:none}
+  .app-frame-analysis.centre-pane-expanded .analysis-layout>.centre-pane{grid-column:1}
 }
-@media(max-width:1180px){.notebook-rail{display:none!important}}
-@media(max-width:1180px){.pane-toggle-controls{display:none}}
+/* Pane headings: the title on the left, the buttons on the right, the expand button at the right end, a thin line below. */
+.analysis-worksheet-heading,.analysis-top-nav,.notebook-inspector>.inspector-heading{border-bottom:1px solid var(--theme-border);padding-bottom:8px}
+.analysis-worksheet-heading>div:last-child{display:flex;align-items:center;gap:4px;margin-left:auto}
 
-.analysis-top-nav{grid-template-columns:minmax(0,28rem) auto;justify-content:space-between}
-@media(max-width:640px){.analysis-top-nav{grid-template-columns:minmax(0,1fr)}.pane-toggle-controls{justify-self:end}}
+.analysis-top-nav{grid-template-columns:minmax(0,28rem) auto minmax(0,1fr);justify-content:space-between;align-items:center}
+.analysis-top-nav>.pane-expand-button{justify-self:end}
+@media(max-width:640px){.analysis-top-nav{grid-template-columns:minmax(0,1fr)}}
 
 
 /* Keep the mobile Notebook drawer above the generic inspector hide rule. */
@@ -862,7 +835,7 @@
   .app-frame-analysis:not(.data-pane-expanded) .analysis-layout>.analysis-worksheet-pane{position:static;grid-row:1;max-height:none;min-height:0;overflow-y:auto;overscroll-behavior:contain}
   .app-frame-analysis .analysis-layout>.centre-pane{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
   .app-frame-analysis .analysis-layout>.centre-pane>*{flex:none}
-  .app-frame-analysis>.notebook-inspector,.app-frame-analysis>.notebook-rail{height:100vh;overflow-y:auto}
+  .app-frame-analysis>.notebook-inspector{height:100vh;overflow-y:auto}
   /* The footer (version, licence, source) is in Settings > About on wide screens. */
   .app-frame-analysis .app-footer{display:none}
   .app-frame-analysis.data-pane-expanded>.main-column{overflow-y:auto}
@@ -946,3 +919,31 @@ details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
 .variable-missing-rule-count span{font-weight:700;color:var(--theme-text-primary)}
 /* Ordered categories: from the theme's low colour (first) to the categorical colour (last), mixed in oklch (as charts/theme-colors.js orderedColor); light themes outline them so that the light bars keep 3:1 */
 .column-mini-distribution.is-categorical rect.is-ordered{fill:color-mix(in oklch,var(--theme-chart-ordered-low),var(--theme-chart-categorical) var(--position));stroke:var(--theme-chart-ordered-outline);stroke-width:1px;vector-effect:non-scaling-stroke}
+/* In the left pane the worksheet and its panels use the whole width (no inner padding or boxes). */
+.analysis-worksheet-pane .worksheet-shell{padding:0 0 8px}
+.analysis-worksheet-pane .row-filter-bar,.analysis-worksheet-pane .excluded-columns-panel{margin:0;padding:8px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
+
+/* Flat design (Google Finance–like, docs/UI_SPECIFICATION.ja.md §25.8): one white background, no cards; thin lines part
+   the panes and the groups. Secondary buttons are round and tonal (no border); every button is round. */
+:root{background:var(--theme-bg-primary)}
+.app-frame-data .topbar,.app-frame-analysis .topbar{border-bottom:0;box-shadow:none}
+.workspace-card,.options-card,.results-card{border:0;border-radius:0;box-shadow:none;background:transparent}
+.options-card{border-bottom:1px solid var(--line)}
+.inspector-heading h2{font-size:20px;font-weight:400}
+.analysis-worksheet-heading strong{font-size:18px;font-weight:400}
+.ui-button,.button{border-radius:999px}
+.ui-button--secondary,.button-secondary{border-color:transparent;background:var(--theme-btn-secondary-bg)}
+.ui-button--secondary:hover,.button-secondary:hover{background:var(--theme-btn-secondary-hover)}
+.column-overview-item{border:0;border-radius:12px;background:var(--theme-bg-tertiary)}
+.column-overview-item:hover{border:0;background:var(--theme-btn-secondary-hover)}
+.notebook-block-list{gap:0}
+.notebook-block{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+.notebook-empty{padding:4px 0;border:0}
+/* Each pane's vertical scroll bar shows only while the pointer is over the pane (or the keyboard is in it); its room
+   is kept, so nothing moves when it appears. */
+.analysis-worksheet-pane,.app-frame-analysis .analysis-layout>.centre-pane,.app-frame-analysis>.notebook-inspector{scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:transparent transparent}
+.analysis-worksheet-pane:is(:hover,:focus-within),.app-frame-analysis .analysis-layout>.centre-pane:is(:hover,:focus-within),.app-frame-analysis>.notebook-inspector:is(:hover,:focus-within){scrollbar-color:var(--theme-border-hover) transparent}
+.app-frame-analysis .analysis-layout .analysis-top-nav{padding:6px 0 10px;border:0;border-bottom:1px solid var(--line);border-radius:0}
+.app-frame-analysis .data-centre{padding:14px 0;border:0;border-radius:0}
+.secondary-button{border-color:transparent;border-radius:999px;background:var(--theme-btn-secondary-bg)}
+.secondary-button:hover{border-color:transparent;background:var(--theme-btn-secondary-hover)}

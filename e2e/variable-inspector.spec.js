@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 // Column details (components/VariableInspectorDialog.vue): one dialog, opened from the worksheet's right-click
-// menu, the selected-column bar, the column pickers of the analysis settings and the data overview cards.
+// menu, the column pickers of the analysis settings and the data overview cards.
 // SHOT_DIR (optional) saves screenshots for review.
 const dialog = (page) => page.locator('dialog.variable-inspector');
 async function shot(page, name) {
@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/rStats-Studio/');
 });
 
-test('the right-click menu and the selected-column bar open the details; the summary is of the whole column', async ({ page }) => {
+test('the right-click menu opens the details; the summary is of the whole column', async ({ page }) => {
   await page.locator('.worksheet-host thead tr:first-child td[data-x="4"]').click({ button: 'right' });
   await page.locator('.jcontextmenu').getByText('Column details…', { exact: true }).click();
   await expect(dialog(page)).toBeVisible();
@@ -25,20 +25,14 @@ test('the right-click menu and the selected-column bar open the details; the sum
   await shot(page, 'inspector-missing');
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toBeHidden();
-
-  await expect(page.locator('.selected-column-bar')).toContainText('Outcome score');
-  await page.locator('.selected-column-details').click();
-  await expect(dialog(page)).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.selected-column-details')).toBeFocused();
 });
 
 test('switching the column in the details selects it in the worksheet; a value shows its cell', async ({ page }) => {
-  await page.locator('.selected-column-details').click();
+  await page.evaluate(() => window.__rStatsStudioTest.inspectSelected());
   await dialog(page).locator('.variable-inspector-columns').getByRole('button', { name: 'Treatment group' }).click();
   await expect(dialog(page).locator('#variable-inspector-title')).toHaveText('Treatment group');
   await expect(dialog(page).locator('.variable-inspector-frequencies')).toContainText('Control');
-  await expect(page.locator('.selected-column-bar')).toContainText('Treatment group');
+  await expect.poll(() => page.evaluate(() => window.__rStatsStudioTest.selectedColumn())).toBe('Treatment group');
   await shot(page, 'inspector-categorical');
   await dialog(page).getByRole('button', { name: 'Next column →' }).click();
   await expect(dialog(page).locator('#variable-inspector-title')).toHaveText('Age (years)');
@@ -55,7 +49,7 @@ test('switching the column in the details selects it in the worksheet; a value s
 });
 
 test('a continuous column has four charts with the normal distribution to compare; long lists end in "more"', async ({ page }) => {
-  await page.locator('.selected-column-details').click();
+  await page.evaluate(() => window.__rStatsStudioTest.inspectSelected());
   await dialog(page).locator('.variable-inspector-columns').getByRole('button', { name: 'Age (years)' }).click();
   for (const name of ['histogram', 'qq', 'box', 'ecdf']) await expect(dialog(page).locator(`.variable-chart-${name} svg`).first()).toBeVisible();
   await expect(dialog(page)).toContainText('Line: the normal distribution with the mean and SD of the data.');
@@ -75,13 +69,13 @@ test('a continuous column has four charts with the normal distribution to compar
 });
 
 test('definitions are changed in the details and undone like any data change', async ({ page }) => {
-  await page.locator('.selected-column-details').click();
+  await page.evaluate(() => window.__rStatsStudioTest.inspectSelected());
   await dialog(page).locator('.variable-inspector-columns').getByRole('button', { name: 'Age (years)' }).click();
   await dialog(page).getByLabel('Measurement level').selectOption('ordinal');
   await expect(dialog(page).locator('.variable-inspector-meta')).toContainText('Ordinal');
   await page.keyboard.press('Escape');
   await page.keyboard.press('Control+z');
-  await page.locator('.selected-column-details').click();
+  await page.evaluate(() => window.__rStatsStudioTest.inspectSelected());
   await expect(dialog(page).locator('.variable-inspector-meta')).toContainText('Continuous');
 });
 

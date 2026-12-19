@@ -1,7 +1,7 @@
 import { ref } from 'vue';
 
 // The column details (components/VariableInspectorDialog.vue): one dialog for the whole app, opened from the
-// worksheet's right-click menu, the selected-column bar under the worksheet, the column pickers of the
+// worksheet's right-click menu, the column pickers of the
 // analysis settings and the cards of the data overview. App.vue mounts the dialog and follows the variable.
 const state = {
   open: ref(false),

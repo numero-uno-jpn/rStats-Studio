@@ -115,7 +115,7 @@ onBeforeUnmount(() => { clearInterval(clock); stopAutoUpdate?.(); document.remov
 .work-menu-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .work-menu-button {
   display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 12px;
-  border: 1px solid var(--theme-input-border); border-radius: 6px; background: var(--theme-bg-primary);
+  border: 0; border-radius: 999px; background: var(--theme-btn-secondary-bg);
   color: var(--theme-text-primary); font-size: 14px; font-weight: 700; cursor: pointer;
 }
 .work-menu-button:hover, .work-menu-button[aria-expanded="true"] { background: var(--theme-btn-secondary-hover); }

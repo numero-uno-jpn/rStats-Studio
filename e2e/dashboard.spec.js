@@ -132,14 +132,19 @@ test('data pane expands to the full workspace and restores the shared three-pane
   const worksheet = page.locator('.worksheet-shell');
   const history = page.locator('.notebook-inspector');
   await expect(history).toBeVisible();
-  await dataMenu(page, 'Expand data area');
+  await page.getByRole('button', { name: 'Expand data area' }).click();
   await expect(frame).toHaveClass(/data-pane-expanded/);
   await expect(worksheet).toBeVisible();
   await expect(history).toBeHidden();
-  await dataMenu(page, 'Restore three panes');
+  // The same place now restores; Esc does too.
+  await page.getByRole('button', { name: 'Restore three panes' }).click();
   await expect(frame).not.toHaveClass(/data-pane-expanded/);
   await expect(history).toBeVisible();
   await expect(worksheet).toBeVisible();
+  await page.getByRole('button', { name: 'Expand data area' }).click();
+  await page.locator('body').click({ position: { x: 5, y: 300 } });
+  await page.keyboard.press('Escape');
+  await expect(frame).not.toHaveClass(/data-pane-expanded/);
 });
 
 
@@ -152,6 +157,9 @@ test('analysis view uses worksheet, central analysis controls, and right Noteboo
   await expect(page.locator('.analysis-worksheet-pane .worksheet-host')).toBeVisible();
   await expect(page.locator('.analysis-top-nav')).toBeVisible();
   await expect(page.locator('.options-card')).toBeVisible();
+  // The results area shows only once there is a result (or an error, or a run under way).
+  await expect(page.locator('.results-card')).toHaveCount(0);
+  await page.getByRole('button', { name: /Run analysis/ }).click();
   await expect(page.locator('.results-card')).toBeVisible();
   await expect(page.locator('.notebook-inspector')).toBeVisible();
 
@@ -375,7 +383,7 @@ test('CSV import opens a preview and replaces the worksheet only after confirmat
   expect(project.dataset.importMetadata.options.delimited.rowNames).toBe(1);
   expect(project.dataset.rows.map((row) => row.__sourceRowName)).toEqual(['case-A','case-B','case-C','case-D','case-E','case-F']);
   await page.locator('.worksheet-host').getByText('patient_code', { exact: true }).click();
-  await page.locator('.selected-column-details').click();
+  await page.evaluate(() => window.__rStatsStudioTest.inspectSelected());
   const provenance = page.locator('dialog.variable-inspector .import-provenance');
   await expect(provenance).toContainText('Import provenance');
   await expect(provenance).toContainText('case-A');
@@ -496,7 +504,7 @@ test('worksheet controls add a variable, rename it, and preserve the project loc
   await dataMenu(page, 'Add variable');
   await expect(workspace).toContainText(/8 Variables/);
 
-  await page.locator('.selected-column-details').click();
+  await page.evaluate(() => window.__rStatsStudioTest.inspectSelected());
   const variableName = page.locator('dialog.variable-inspector .inspector-input');
   await expect(variableName).toHaveValue('Variable 8');
   await variableName.fill('Notes');
@@ -522,40 +530,23 @@ test('add-row action updates the canonical dataset row count', async ({ page }) 
   await expect(workspace).toContainText('25 rows');
 });
 
-test('workspace pane separators support keyboard resizing and persistence', async ({ page }) => {
+test('the analysis pane expands to the whole workspace and restores the three fixed-width panes', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/rStats-Studio/');
-  const left = page.locator('.left-pane-resizer');
-  const right = page.locator('.right-pane-resizer');
-  await expect(left).toHaveAttribute('aria-valuenow', '360');
-  await expect(right).toHaveAttribute('aria-valuenow', '310');
-  await left.focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(left).toHaveAttribute('aria-valuenow', '376');
-  await right.focus();
-  await page.keyboard.press('ArrowLeft');
-  await expect(right).toHaveAttribute('aria-valuenow', '326');
-
-  await page.reload();
-  await expect(page.locator('.left-pane-resizer')).toHaveAttribute('aria-valuenow', '376');
-  await expect(page.locator('.right-pane-resizer')).toHaveAttribute('aria-valuenow', '326');
-});
-
-test('workspace panes can be collapsed and restored independently', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
-  const toggles = page.locator('.pane-toggle-controls');
+  const frame = page.locator('.app-frame');
   const worksheet = page.locator('.worksheet-shell');
   const inspector = page.locator('.app-frame > .inspector');
-
-  await expect(worksheet).toBeVisible();
-  await expect(inspector).toBeVisible();
-  await toggles.getByRole('button', { name: 'Hide worksheet pane' }).click();
+  const centre = page.locator('.centre-pane');
+  const before = (await centre.boundingBox()).width;
+  await expect(page.locator('.pane-resizer, .pane-toggle-controls')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Expand analysis area' }).click();
+  await expect(frame).toHaveClass(/centre-pane-expanded/);
   await expect(worksheet).toBeHidden();
-  await toggles.getByRole('button', { name: 'Show worksheet pane' }).click();
-  await expect(worksheet).toBeVisible();
-
-  await toggles.getByRole('button', { name: 'Hide right pane' }).click();
   await expect(inspector).toBeHidden();
-  await toggles.getByRole('button', { name: 'Show right pane' }).click();
+  await expect.poll(async () => (await centre.boundingBox()).width).toBeGreaterThan(before + 500);
+  await page.getByRole('button', { name: 'Restore three panes' }).click();
+  await expect(frame).not.toHaveClass(/centre-pane-expanded/);
+  await expect(worksheet).toBeVisible();
   await expect(inspector).toBeVisible();
 });
 
@@ -612,7 +603,7 @@ test('frequency analysis renders a structured table with valid and missing count
 test('worksheet displays the complete descriptive summary and localizes its measures', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await setUiLocale(page, 'en');
-  await page.locator('.selected-column-details').click();
+  await page.evaluate(() => window.__rStatsStudioTest.inspectSelected());
   const summary = page.locator('dialog.variable-inspector');
   const grid = summary.locator('.worksheet-stat-grid');
   await expect(summary).toContainText('Distribution and summary');
@@ -631,7 +622,7 @@ test('worksheet displays the complete descriptive summary and localizes its meas
   await expect(normality).toContainText('Shapiro–Francia');
   await page.keyboard.press('Escape');
   await setUiLocale(page, 'ja');
-  await page.locator('.selected-column-details').click();
+  await page.evaluate(() => window.__rStatsStudioTest.inspectSelected());
   await expect(summary).toContainText('分布と要約');
   await expect(normality).toContainText('Shapiro–Wilk正規性検定');
   await expect(normality).toContainText('正規性の証明ではなく');
@@ -3523,27 +3514,12 @@ test('worksheet right-click menu adds computed columns, rows and conversions, al
   await expect(card).toContainText('7 Variables');
 });
 
-test.describe('Research Notebook rail', () => {
+test.describe('Research Notebook', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test('starts as a thin rail, counts new blocks and remembers when it is opened', async ({ page }) => {
+  test('is open on wide screens from the start (no rail to unfold)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/rStats-Studio/');
-    const rail = page.locator('.notebook-rail');
-    await expect(rail).toBeVisible();
-    await expect(page.locator('#research-notebook')).toBeHidden();
-    const railBox = await rail.boundingBox();
-    expect(railBox.width).toBeLessThanOrEqual(56);
-
-    await selectAnalysis(page, 'descriptives');
-    await page.getByRole('button', { name: /Run analysis/ }).click();
-    await expect(rail.locator('.notebook-rail-count')).toHaveText('1');
-    await expect(page.locator('#research-notebook')).toBeHidden();
-
-    await rail.getByRole('button', { name: 'Open the Research Notebook (blocks: 1)' }).click();
-    await expect(page.locator('#research-notebook')).toBeVisible();
-    await expect(rail).toHaveCount(0);
-    await page.reload();
     await expect(page.locator('#research-notebook')).toBeVisible();
     await expect(page.locator('.notebook-rail')).toHaveCount(0);
   });
@@ -3665,8 +3641,6 @@ test('the Data menu works from the keyboard and switches the centre between over
   const menu = page.getByRole('menu', { name: 'Data menu' });
   await expect(menu.getByRole('menuitem', { name: 'Import data' })).toBeFocused();
   await page.keyboard.press('End');
-  await expect(menu.getByRole('menuitem', { name: 'Expand data area' })).toBeFocused();
-  await page.keyboard.press('ArrowUp');
   await expect(menu.getByRole('menuitem', { name: 'Chart' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(menu).toBeHidden();

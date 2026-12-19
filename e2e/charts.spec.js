@@ -31,8 +31,7 @@ test('the chart is redrawn when its pane gets wider', async ({ page }) => {
   const { host } = await blandAltmanChart(page);
   const widthOf = () => host.locator('svg[role="img"]').evaluate((svg) => Number(svg.getAttribute('width')));
   const before = await widthOf();
-  await page.locator('.right-pane-resizer').focus();
-  for (let i = 0; i < 6; i += 1) await page.keyboard.press('ArrowRight');
+  await page.getByRole('button', { name: 'Expand analysis area' }).click();
   await expect.poll(widthOf).toBeGreaterThan(before);
 });
 

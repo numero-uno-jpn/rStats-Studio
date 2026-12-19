@@ -11,7 +11,7 @@ import RowFilterBar from './components/RowFilterBar.vue';
 import ExcludedColumnsPanel from './components/ExcludedColumnsPanel.vue';
 import ComputedColumnDialog from './components/ComputedColumnDialog.vue';
 import AnalysisPicker from './components/AnalysisPicker.vue';
-import NotebookRail from './components/NotebookRail.vue';
+import PaneExpandButton from './components/PaneExpandButton.vue';
 import AppToastHost from './components/AppToastHost.vue';
 import InfoTip from './components/InfoTip.vue';
 import { getInterfaceHelp } from './i18n/help/interface.js';
@@ -47,7 +47,7 @@ import { useWorkSession } from './composables/useWorkSession.js';
 import { analysisModuleFor } from './analyses/registry.js';
 import { analysisFormFor } from './analyses/forms.js';
 import { catalogueWithGenerated } from './generated/catalog.js';
-import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, paneResizeLabelMessages, paneToggleLabelMessages, variableInspectorMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages, uiMessages, dataMenuMessages, aboutMessages, sampleDataMessages, workMessages, cardStatusMessages } from './i18n/app-copy.js';
+import { dataPaneToggleLabelMessages, exportRowNamesLabels, notebookCopyMessages, centrePaneToggleLabelMessages, variableInspectorMessages, reportButtonLabels, skipToMainLabels, runStatusMessages, themeSettingMessages, uiMessages, dataMenuMessages, aboutMessages, sampleDataMessages, workMessages, cardStatusMessages } from './i18n/app-copy.js';
 
 const dataset = ref(createSampleDataset());
 const exportRowNamesLabel = computed(() => exportRowNamesLabels[locale.value] || 'Include source row names');
@@ -164,21 +164,27 @@ const {
   ...analysisOptionState, dataset: analysisChoiceDataset, locale, selectedVariableId,
 });
 const reportBuilderOpen = ref(false);
-const paneSizes = ref({ left: 360, right: 310 });
+// The panes have fixed widths (main.css). The worksheet or the analysis pane can take the whole workspace with the
+// expand button at the right end of its heading (one at a time; Esc restores the three panes).
 const dataPaneExpanded = ref(false);
-const dataPaneToggleLabel = computed(() => {
-  const copy = dataPaneToggleLabelMessages[locale.value];
-  return copy ? (dataPaneExpanded.value ? copy.restore : copy.expand) : 'Expand data area';
-});
-const leftPaneCollapsed = ref(false);
-// The Notebook starts as a thin rail; whether it is open is remembered in this browser.
-function readNotebookOpen() {
-  try { return localStorage.getItem('rStatsStudioNotebookOpen') === '1'; } catch { return false; }
+const centrePaneExpanded = ref(false);
+const paneToggleLabel = (messages, expanded, fallback) => {
+  const copy = messages[locale.value] || messages.en;
+  return copy ? (expanded ? copy.restore : copy.expand) : fallback;
+};
+const dataPaneToggleLabel = computed(() => paneToggleLabel(dataPaneToggleLabelMessages, dataPaneExpanded.value, 'Expand data area'));
+const centrePaneToggleLabel = computed(() => paneToggleLabel(centrePaneToggleLabelMessages, centrePaneExpanded.value, 'Expand analysis area'));
+function togglePaneExpanded(pane) {
+  const apply = async () => {
+    if (pane === 'data') { dataPaneExpanded.value = !dataPaneExpanded.value; centrePaneExpanded.value = false; }
+    else { centrePaneExpanded.value = !centrePaneExpanded.value; dataPaneExpanded.value = false; }
+    await nextTick();
+  };
+  // The pane grows smoothly where the browser has view transitions (and motion is not reduced); else at once.
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (document.startViewTransition && !reduceMotion) document.startViewTransition(apply);
+  else void apply();
 }
-const rightPaneCollapsed = ref(!readNotebookOpen());
-watch(rightPaneCollapsed, (collapsed) => {
-  try { localStorage.setItem('rStatsStudioNotebookOpen', collapsed ? '0' : '1'); } catch { /* a preference only */ }
-});
 const mobileNavOpen = ref(false);
 const mobileViewport = ref(false);
 const settingsOpen = ref(false);
@@ -205,12 +211,6 @@ const analysisMethodHelp = computed(() => {
   return entry ? { label: localeHelp.label, sections: localeHelp.sections, ...entry } : null;
 });
 const reportButtonLabel = computed(() => reportButtonLabels[locale.value] || 'Create report');
-const workspaceGridStyle = computed(() => ({
-  '--left-pane-width': paneSizes.value.left + 'px',
-  '--right-pane-width': paneSizes.value.right + 'px',
-}));
-const paneResizeLabels = computed(() => paneResizeLabelMessages[locale.value] || {left:'Resize worksheet pane',right:'Resize Notebook or inspector pane'});
-const paneToggleLabels = computed(() => paneToggleLabelMessages[locale.value] || {leftHide:'Hide worksheet pane',leftShow:'Show worksheet pane',rightHide:'Hide right pane',rightShow:'Show right pane'});
 const notebookCopy = computed(() => notebookCopyMessages[locale.value] || {});
 const themeCopy = computed(() => themeSettingMessages[locale.value] || themeSettingMessages.en);
 const uiCopy = computed(() => uiMessages[locale.value] || uiMessages.en);
@@ -328,8 +328,9 @@ const { workId, dirty: workDirty, savedAt: workSavedAt, autosave: workAutosave, 
 function exportProjectFile() { if (downloadProject()) workSession.markExported(); }
 function openProjectFile(event) { return workSession.startFromFile(() => importProjectFile(event)); }
 // Automated browsers only (Playwright sets navigator.webdriver): a read-only copy of the work for e2e checks, and a
-// rerun of the open card with its saved settings (the reproducibility checks; the app offers a rerun only after a data change).
-if (typeof navigator !== 'undefined' && navigator.webdriver) window.__rStatsStudioTest = { project: () => JSON.parse(JSON.stringify(currentProject())), rerun: () => rerunNotebookBlock() };
+// rerun of the open card with its saved settings (the reproducibility checks; the app offers a rerun only after a data change),
+// and the details of the selected column (the app opens them from the column's right-click menu).
+if (typeof navigator !== 'undefined' && navigator.webdriver) window.__rStatsStudioTest = { project: () => JSON.parse(JSON.stringify(currentProject())), rerun: () => rerunNotebookBlock(), inspectSelected: () => selectedVariable.value && openVariableInspector(selectedVariable.value.id), selectedColumn: () => selectedVariable.value?.label || selectedVariable.value?.name };
 const {
   pendingDataset, pendingImportFile, importOptionsJson, appliedImportOptionsJson, importSettingsError,
   importSettingsBusy, importOptionsDirty, importReaderLabels, parsedImportOptions, importFileExtension,
@@ -364,7 +365,6 @@ function onDataMenuAction(id) {
     'add-row': addRow, 'add-variable': addVariable,
     history: () => { historyPanelOpen.value = !historyPanelOpen.value; },
     overview: () => navigate('data'), chart: () => navigate('chart'),
-    expand: () => { dataPaneExpanded.value = !dataPaneExpanded.value; },
     'sample-data': () => { sampleDialogOpen.value = true; },
   };
   actions[id]?.();
@@ -470,6 +470,13 @@ function handleGlobalKeydown(event) {
     }
     return;
   }
+  // Esc restores the three panes, unless a dialog or a menu takes it.
+  if (event.key === 'Escape' && (dataPaneExpanded.value || centrePaneExpanded.value) && !event.defaultPrevented
+    && !document.activeElement?.closest?.('[role="dialog"], [role="menu"], [role="listbox"]') && !document.querySelector('[role="dialog"][aria-modal="true"]')) {
+    dataPaneExpanded.value = false;
+    centrePaneExpanded.value = false;
+    return;
+  }
   if (notebookOpen.value && notebookDrawerViewport.value) {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -519,40 +526,6 @@ function handleGlobalKeydown(event) {
 function onVariableSelect(id) { selectedVariableId.value = id; }
 
 
-let paneDrag = null;
-function applyPaneSize(side, value) {
-  const limits = side === 'left' ? [280, 520] : [260, 460];
-  paneSizes.value = { ...paneSizes.value, [side]: Math.max(limits[0], Math.min(limits[1], Math.round(value))) };
-}
-function movePaneResize(event) {
-  if (!paneDrag || event.pointerId !== paneDrag.pointerId) return;
-  const delta = event.clientX - paneDrag.startX;
-  applyPaneSize(paneDrag.side, paneDrag.startValue + (paneDrag.side === 'left' ? delta : -delta));
-}
-function stopPaneResize(event) {
-  if (paneDrag && event.pointerId !== paneDrag.pointerId) return;
-  paneDrag = null;
-  document.removeEventListener('pointermove', movePaneResize, true);
-  document.removeEventListener('pointerup', stopPaneResize, true);
-  document.removeEventListener('pointercancel', stopPaneResize, true);
-}
-function startPaneResize(side, event) {
-  if (event.button !== 0) return;
-  paneDrag = { side, pointerId: event.pointerId, startX: event.clientX, startValue: paneSizes.value[side] };
-  event.currentTarget?.focus?.();
-  // Capture-phase document listeners continue tracking even when the pointer leaves
-  // the narrow separator or the browser retargets events during pointer capture.
-  document.addEventListener('pointermove', movePaneResize, true);
-  document.addEventListener('pointerup', stopPaneResize, true);
-  document.addEventListener('pointercancel', stopPaneResize, true);
-  event.preventDefault();
-}
-function resizePaneWithKeyboard(side, event) {
-  if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-  event.preventDefault();
-  const delta = event.key === 'ArrowRight' ? 16 : -16;
-  applyPaneSize(side, paneSizes.value[side] + (side === 'left' ? delta : -delta));
-}
 // Results → ARIMA: use the stationarity result's differencing orders in a manual ARIMA.
 function applyStationarityToArima({ d, D, frequency }) {
   const options = analysisOptionState;
@@ -679,25 +652,12 @@ provide('analysisContext', {
   regressionFactorVariables, cumincStatusLevels, coxProfileVariables, coxProfileLevels, coxProfileFormulaSupported,
   addCoxSurvivalProfile, removeCoxSurvivalProfile, buildCoxFormula, buildGlmFormula, section, analysisHistory,
 });
-onMounted(()=>{
-  try {
-    const saved = JSON.parse(localStorage.getItem('rStatsStudioPaneSizes') || 'null');
-    if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.right)) {
-      applyPaneSize('left', saved.left);
-      applyPaneSize('right', saved.right);
-    }
-  } catch {}
-});
-watch(paneSizes, (sizes) => {
-  try { localStorage.setItem('rStatsStudioPaneSizes', JSON.stringify(sizes)); } catch {}
-}, { deep: true });
-onBeforeUnmount(() => stopPaneResize());
 onMounted(()=>{document.documentElement.lang=locale.value;updateMobileViewport();window.addEventListener('resize',updateMobileViewport);window.addEventListener('keydown',handleGlobalKeydown);void workSession.start().then(()=>{if(!analysisResult.value&&analysisHistory.value.length)openHistory(analysisHistory.value[0]);});});
 onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);window.removeEventListener('resize',updateMobileViewport);});
 </script>
 
 <template>
-<div class="app-frame" :style="workspaceGridStyle" :class="{'app-frame-analysis':true,'pane-left-collapsed':leftPaneCollapsed,'pane-right-collapsed':rightPaneCollapsed,'data-pane-expanded':dataPaneExpanded}">
+<div class="app-frame" :class="{'app-frame-analysis':true,'data-pane-expanded':dataPaneExpanded,'centre-pane-expanded':centrePaneExpanded}">
   <a class="skip-link" href="#main-content">{{ skipToMainLabel }}</a>
   <aside id="primary-navigation" ref="primaryNavigationRef" class="sidebar" role="navigation" :aria-label="t('menu')" :aria-hidden="((mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen) ? 'true' : undefined" :inert="(mobileViewport && !mobileNavOpen) || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen" :class="{'sidebar-open':mobileNavOpen}">
     <div class="brand"><div class="brand-mark">r</div><div><strong>rStats Studio</strong><small>Statistical workbench</small></div></div>
@@ -729,11 +689,9 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
   <div v-if="mobileNavOpen" class="mobile-scrim" @click="closeMobileNavigation(true)"></div>
   <main id="main-content" class="main-column" tabindex="-1" :aria-hidden="mobileNavOpen || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen ? 'true' : undefined" :inert="mobileNavOpen || (notebookDrawerViewport && notebookOpen) || Boolean(pendingDataset) || settingsOpen">
     <header class="topbar">
-      <div class="topbar-left"><button ref="mobileMenuButtonRef" class="mobile-menu" type="button" :aria-label="t('menu')" aria-controls="primary-navigation" :aria-expanded="mobileNavOpen" @click="openMobileNavigation">☰</button><button type="button" class="topbar-home" :aria-label="t('home')" :title="t('home')" @click="navigate('data')"><span class="topbar-brand-mark" aria-hidden="true">r</span><strong>rStats Studio</strong></button><nav class="view-switch flex items-center gap-1 font-sans" :aria-label="t('workspace')">
-        <a class="view-switch-tab api-lab-link inline-flex min-h-9 items-center whitespace-nowrap rounded-md border border-transparent px-2 text-sm text-fg-muted hover:bg-btn-secondary sm:px-3" :href="RSTATS_DEMO_URL" target="_blank" rel="noopener" :aria-label="t('apiLab') + ' (' + uiCopy.newTab + ')'">{{ t('apiLab') }} <span aria-hidden="true">↗</span></a>
-      </nav></div>
+      <div class="topbar-left"><button ref="mobileMenuButtonRef" class="mobile-menu" type="button" :aria-label="t('menu')" aria-controls="primary-navigation" :aria-expanded="mobileNavOpen" @click="openMobileNavigation">☰</button><button type="button" class="topbar-home" :aria-label="t('home')" :title="t('home')" @click="navigate('data')"><span class="topbar-brand-mark" aria-hidden="true">r</span><strong>rStats Studio</strong></button></div>
       <div class="topbar-right">
-        <InfoTip class="privacy-state" :label="uiCopy.about.replace('{topic}', uiCopy.privacy)" :text="t('privacy') + ' ' + sampleDataCopy.privacyNote"><template #trigger><i aria-hidden="true"></i></template></InfoTip><button ref="settingsButtonRef" type="button" class="settings-button" :aria-label="t('settings')" :title="t('settings')" aria-haspopup="dialog" :aria-expanded="settingsOpen" @click="openSettings"><span aria-hidden="true">⚙</span></button>
+        <InfoTip class="privacy-state" :label="uiCopy.about.replace('{topic}', uiCopy.privacy)" :text="t('privacy') + ' ' + sampleDataCopy.privacyNote"><template #trigger><i aria-hidden="true"></i></template></InfoTip><a class="topbar-icon api-lab-link" :href="RSTATS_DEMO_URL" target="_blank" rel="noopener" :aria-label="t('apiLab') + ' (' + uiCopy.newTab + ')'" :title="t('apiLab') + ' (' + uiCopy.newTab + ')'"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 15h9" /></svg></a><button ref="settingsButtonRef" type="button" class="topbar-icon settings-button" :aria-label="t('settings')" :title="t('settings')" aria-haspopup="dialog" :aria-expanded="settingsOpen" @click="openSettings"><span aria-hidden="true">⚙</span></button>
         <button ref="notebookMobileToggleRef" type="button" class="notebook-mobile-toggle" aria-controls="research-notebook" :aria-expanded="notebookOpen" @click="notebookOpen ? closeNotebookPanel(true) : openNotebookPanel()">{{ notebookCopy.heading }}</button>
       </div>
     </header>
@@ -787,33 +745,24 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <div><div class="eyebrow">{{ centerView==='analysis'?t('analyses'):t('workspace') }}</div><h1 tabindex="-1">{{ centerView==='overview'?dataMenuCopy.overview:centerView==='chart'?dataMenuCopy.chart:t(section) }}</h1><p>{{ centerView==='analysis'?t('analysisTitle'):t('dataSubtitle') }}</p></div>
     </div>
     <section class="analysis-layout" :aria-label="t('analyses')">
-      <div class="pane-resizer left-pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-valuemin="280" :aria-valuemax="520" :aria-valuenow="paneSizes.left" :aria-label="paneResizeLabels.left" @pointerdown="startPaneResize('left',$event)" @keydown="resizePaneWithKeyboard('left',$event)"></div>
       <aside class="analysis-worksheet-pane" :aria-label="t('dataTitle')">
-        <div class="analysis-worksheet-heading"><div><span class="eyebrow">{{ t('workspace') }}</span><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><DataMenu v-model:include-row-names="includeSourceRowNames" :locale="locale" :t="t" :history-label="notebookCopy.history" :expand-label="dataPaneToggleLabel" :show-row-names-toggle="dataset.rows.some(row => row.__sourceRowName !== undefined)" :row-names-label="exportRowNamesLabel" @action="onDataMenuAction" @import-data="importDataFile" /><InfoTip :label="interfaceTip('dataMenu').label" :text="interfaceTip('dataMenu').text" /></div>
-        <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="analysis-row-filter" @apply="applyRowFilter" />
+        <div class="analysis-worksheet-heading"><div><strong>{{ dataset.name }}</strong><small>{{ dataset.rows.length }} {{ t('rows') }} · {{ dataset.variables.length }} {{ t('variables') }}</small></div><DataMenu v-model:include-row-names="includeSourceRowNames" :locale="locale" :t="t" :history-label="notebookCopy.history" :show-row-names-toggle="dataset.rows.some(row => row.__sourceRowName !== undefined)" :row-names-label="exportRowNamesLabel" @action="onDataMenuAction" @import-data="importDataFile" /><InfoTip :label="interfaceTip('dataMenu').label" :text="interfaceTip('dataMenu').text" /><PaneExpandButton :expanded="dataPaneExpanded" :label="dataPaneToggleLabel" @toggle="togglePaneExpanded('data')" /></div>
         <Worksheet ref="worksheetRef" :dataset="dataset" :locale="locale" @change="onWorksheetChange" @select-variable="onVariableSelect" @inspect-variable="(id) => { onVariableSelect(id); openVariableInspector(id); }" @reorder-variables="onVariableReorder" @insert-variable="insertVariable" @delete-variable="deleteVariable" @convert-variable="convertVariableValues" @set-role="(id, role) => updateVariableRole(role, id)" @exclude-variable="(id) => setVariablesExcluded([id], true)" @compute-variable="openComputedColumnDialog"/>
+        <RowFilterBar :dataset="dataset" :locale="locale" id-prefix="analysis-row-filter" @apply="applyRowFilter" />
         <ExcludedColumnsPanel :variables="dataset.variables" :locale="locale" @set="setVariablesExcluded" />
-        <div v-if="selectedVariable" class="selected-column-bar">
-          <span class="selected-column-bar-label">{{ inspectorCopy.selectedColumn }}</span>
-          <strong>{{ selectedVariable.label || selectedVariable.name }}</strong>
-          <ColumnMiniDistribution v-if="selectedVariable.role !== 'id'" :key="selectedVariable.id + ':' + dataset.revision" :variable="selectedVariable" :kind="['number','integer'].includes(selectedVariable.type) && selectedVariable.role==='continuous' ? 'numeric' : 'categorical'" :values="selectedVariableValues" :locale="locale" :label="selectedVariable.label || selectedVariable.name" />
-          <button type="button" class="ui-button ui-button--secondary selected-column-details" @click="openVariableInspector(selectedVariable.id)">{{ inspectorCopy.open }}</button>
-        </div>
       </aside>
       <div class="centre-pane">
       <nav class="analysis-top-nav" :aria-label="t('workspace')">
       <AnalysisPicker v-model:search="analysisSearch" :section="section" :groups="visibleAnalysisGroups" :locale="locale" :t="t" id-prefix="analysis-picker" @select="navigate" />
-      <div class="pane-toggle-controls">
-        <button type="button" :aria-label="leftPaneCollapsed ? paneToggleLabels.leftShow : paneToggleLabels.leftHide" :aria-pressed="leftPaneCollapsed" @click="leftPaneCollapsed=!leftPaneCollapsed">{{ leftPaneCollapsed ? '↔' : '⇤' }}</button>
-        <button type="button" :aria-label="rightPaneCollapsed ? paneToggleLabels.rightShow : paneToggleLabels.rightHide" :aria-pressed="rightPaneCollapsed" @click="rightPaneCollapsed=!rightPaneCollapsed">{{ rightPaneCollapsed ? '↔' : '⇥' }}</button>
-      </div>
+      <button type="button" class="ui-button ui-button--secondary data-overview-button" :aria-pressed="centerView==='overview'" @click="navigate('data')">{{ dataMenuCopy.overview }}</button>
+      <PaneExpandButton :expanded="centrePaneExpanded" :label="centrePaneToggleLabel" @toggle="togglePaneExpanded('centre')" />
       </nav>
       <section v-if="centerView==='overview'" class="data-centre data-overview" :aria-label="dataMenuCopy.overview">
         <h2 class="data-centre-title">{{ dataMenuCopy.overview }}</h2>
         <section class="column-overview" :aria-label="t('variables')">
           <div class="column-overview-header"><strong>{{ t('variables') }}</strong><span>{{ visibleVariables.length }}</span></div>
           <div class="column-overview-grid">
-            <ColumnOverviewItem v-for="variable in visibleVariables" :key="variable.id" :variable="variable" :rows="dataset.rows" :dataset-revision="dataset.revision" :locale="locale" :selected="selectedVariableId===variable.id" @select="(id) => { onVariableSelect(id); openVariableInspector(id); }" />
+            <ColumnOverviewItem v-for="variable in visibleVariables" :key="variable.id" :variable="variable" :rows="dataset.rows" :dataset-revision="dataset.revision" :locale="locale" @select="(id) => { onVariableSelect(id); openVariableInspector(id); }" />
           </div>
         </section>
       </section>
@@ -837,8 +786,9 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         <div v-else class="coming-soon">{{ t('comingSoon') }}</div>
         <button class="button button-primary run-button" :disabled="analysisStatus==='running'||presetBusy||!analysisModuleFor(section)" @click="runAndShowResults">{{ t('run') }} <span>→</span></button>
       </aside>
-      <div class="results-card">
-        <p class="sr-only" aria-live="polite">{{ runStatusAnnouncement }}</p>
+      <p class="sr-only" aria-live="polite">{{ runStatusAnnouncement }}</p>
+      <!-- The results area shows only once there is something in it: a result, an error, or a run under way. -->
+      <div v-if="analysisResult || analysisError || analysisStatus==='running'" class="results-card">
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button><button class="button button-secondary" @click="printResults">{{ t('printResults') }}</button></div></div>
         <CardStatusBand v-if="analysisResult && activeCardStatus" :record="analysisResult" :status="activeCardStatus" :locale="locale" :format-date="formatDate" :can-load-creation="canLoadCreation" @load-creation="loadCreationData(analysisResult)" @map-columns="mappingRecord = analysisResult" @unfix="toggleNotebookFixed()" @rerun="rerunNotebookBlock()" @fix="toggleNotebookFixed()" @duplicate-run="duplicateAndRun(analysisResult)" @new-card="runCardAsNew(analysisResult)" @compare="compareNotebookBlock()" @run-on-current="runCardAsNew(analysisResult)" @review-settings="reviewCardSettings" />
         <div v-if="analysisResult" class="notebook-editor">
@@ -853,7 +803,6 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         </div>
         <div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div><div v-else-if="analysisResult?.status==='error' && analysisResult.errorMessage" class="error-banner" role="alert">{{ analysisResult.errorMessage }}</div>
         <AnalysisResultsPanels v-if="analysisResult" :analysis-result="analysisResult" :apply-stationarity-to-arima="applyStationarityToArima" :dataset="dataset" :format-date="formatDate" :format-number="formatNumber" :format-pvalue="formatPValue" :locale="locale" :notebook-copy="notebookCopy" :percentage-width="percentageWidth" :regression-coefficient-rows="regressionCoefficientRows" :t="t" />
-        <div v-else-if="!analysisError" class="empty-state"><div class="empty-icon">∑</div><strong>{{ t('ready') }}</strong><p>{{ t('noResult') }}</p></div>
         <section v-if="analysisResult?.comparison" class="analysis-comparison" aria-live="polite">
           <h3>{{ notebookCopy.comparison }}</h3>
           <p>{{ analysisResult.comparison.equivalent ? notebookCopy.equivalent : notebookCopy.different }}</p>
@@ -881,7 +830,6 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
     <footer class="app-footer"><span>rStats Studio · 0.2.0</span><span>MIT License · <a href="https://github.com/numero-uno-jpn/rStats-Studio">Source</a></span></footer>
   </main>
   <div v-if="notebookOpen" class="notebook-mobile-scrim" @click="closeNotebookPanel(true)"></div>
-  <NotebookRail v-if="rightPaneCollapsed" :records="analysisHistory" :label="notebookCopy.railOpen || 'Open the Research Notebook (blocks: {n})'" :title-text="notebookCopy.heading" :unsaved="workDirty" :unsaved-label="workCopy.unsaved" @open="rightPaneCollapsed=false" />
   <aside id="research-notebook" ref="notebookInspectorRef" tabindex="-1" class="inspector notebook-inspector" data-history-pane-host :aria-hidden="(notebookDrawerViewport && !notebookOpen) || Boolean(pendingDataset) || settingsOpen ? 'true' : undefined" :inert="(notebookDrawerViewport && !notebookOpen) || Boolean(pendingDataset) || settingsOpen" :aria-label="notebookCopy.heading" :class="{'notebook-open':notebookOpen}">
     <div class="inspector-heading"><span class="eyebrow">rStats Studio</span><h2>{{ notebookCopy.heading }}</h2></div>
     <WorkMenu :locale="locale" :dirty="workDirty" :saved-at="workSavedAt" :autosave="workAutosave" :saving="workSaving"
@@ -910,7 +858,6 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         </div>
       </div>
     </div>
-    <div class="inspector-bottom"><div class="privacy-dot"></div><p>{{ t('privacy') }}</p></div>
   </aside>
   <div v-if="pendingDataset" class="modal-scrim" role="presentation" @click.self="cancelImport">
     <section ref="importDialogRef" class="import-dialog" role="dialog" aria-modal="true" aria-labelledby="import-preview-title" aria-describedby="import-preview-description" @keydown="handleImportDialogKeydown">
@@ -960,7 +907,6 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <div class="dialog-actions"><button type="button" class="button button-primary" @click="closeSettings(true)">{{ t('closeSettings') }}</button></div>
     </section>
   </div>
-<div class="pane-resizer right-pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" :aria-valuemin="260" :aria-valuemax="460" :aria-valuenow="paneSizes.right" :aria-label="paneResizeLabels.right" @pointerdown="startPaneResize('right',$event)" @keydown="resizePaneWithKeyboard('right',$event)"></div>
 <AppToastHost :locale="locale" />
 <ColumnMappingDialog :open="Boolean(mappingRecord)" :record="mappingRecord" :dataset="dataset" :locale="locale" :type-label="(variable) => t(variable.type)" @apply="applyColumnMapping" @close="mappingRecord = null" />
 <ResumeDialog :open="resumeOpen" :works="savedWorks" :current-id="workId" :locale="locale" @open-work="workSession.resumeWork($event)" @rename="(work, name) => workSession.renameSavedWork(work, name)" @delete="workSession.deleteSavedWork($event)" @close="resumeOpen = false" />

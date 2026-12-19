@@ -11,7 +11,6 @@ const props = defineProps({
   locale: { type: String, default: 'en' },
   t: { type: Function, required: true },
   historyLabel: { type: String, required: true },
-  expandLabel: { type: String, required: true },
   showRowNamesToggle: { type: Boolean, default: false },
   rowNamesLabel: { type: String, default: '' },
   includeRowNames: { type: Boolean, default: false },
@@ -46,7 +45,6 @@ const groups = computed(() => [
   { label: copy.value.view, items: [
     { id: 'overview', label: copy.value.overview },
     { id: 'chart', label: copy.value.chart },
-    { id: 'expand', label: props.expandLabel },
   ] },
 ]);
 
@@ -124,7 +122,7 @@ onBeforeUnmount(() => { stopAutoUpdate?.(); document.removeEventListener('pointe
 <style scoped>
 .data-menu-button {
   display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 12px;
-  border: 1px solid var(--theme-input-border); border-radius: 6px; background: var(--theme-bg-primary);
+  border: 0; border-radius: 999px; background: var(--theme-btn-secondary-bg);
   color: var(--theme-text-primary); font-size: 14px; font-weight: 700; cursor: pointer;
 }
 .data-menu-button:hover, .data-menu-button[aria-expanded="true"] { background: var(--theme-btn-secondary-hover); }

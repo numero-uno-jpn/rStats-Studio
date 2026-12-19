@@ -10,7 +10,6 @@ const props = defineProps({
   rows: { type: Array, default: () => [] },
   datasetRevision: { type: Number, default: 0 },
   locale: { type: String, default: 'en' },
-  selected: { type: Boolean, default: false },
 });
 defineEmits(['select']);
 
@@ -93,8 +92,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <button ref="host" type="button" class="column-overview-item" :class="{ active: selected, 'is-loading': status === 'loading' }"
-    :aria-pressed="selected" :aria-label="label + ' · ' + t(variable.role)" @click="$emit('select', variable.id)">
+  <button ref="host" type="button" class="column-overview-item" :class="{ 'is-loading': status === 'loading' }"
+    :aria-label="label + ' · ' + t(variable.role)" @click="$emit('select', variable.id)">
     <span class="column-overview-heading">
       <strong>{{ label }}</strong>
       <small>{{ t(variable.type === 'number' ? 'numeric' : variable.type) }} · {{ t(variable.role) }}</small>

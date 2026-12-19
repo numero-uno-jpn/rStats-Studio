@@ -140,11 +140,9 @@ test('two tabs saving the same work: the later save becomes "(2)"', async ({ pag
   await other.close();
 });
 
-test('leaving with unsaved changes asks first; the folded Notebook shows the unsaved mark', async ({ page }) => {
+test('leaving with unsaved changes asks first', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await runDescriptives(page);
-  await page.getByRole('button', { name: 'Hide right pane' }).click();
-  await expect(page.locator('.notebook-rail-unsaved')).toBeVisible();
   let asked = false;
   page.on('dialog', async (dialog) => { asked = dialog.type() === 'beforeunload'; await dialog.dismiss(); });
   await page.close({ runBeforeUnload: true });

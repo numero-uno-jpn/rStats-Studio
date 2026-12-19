@@ -1341,3 +1341,15 @@ The header/settings implementation is on feature head `529adfc2a37bac6cb2a5f597d
 - E2EはData画面の共通ヘッダー・Worksheet・履歴ホスト・拡大／復帰、Analysis画面のWorksheet・中央分析ナビゲーション・設定・結果・Notebook、1024px幅でのNotebook drawerを確認。
 - 公開プレビュー： https://numero-uno-jpn.github.io/rStats-Studio/
 - ただし§25.6のすべてを完了扱いにはしない。ペインの正確な比率・選択／スクロール保持、pointer resize、Notebook native drag、タッチ、スクリーンリーダーは実機手動QAが残る。
+
+### 25.8 ペインの広げ方と見出しの並び (2026-12-19、Google Finance に倣う)
+- ペインの幅は固定 (左 360px、右 310px)。境界のドラッグと、左右をたたむボタンはやめた。Notebook は広い画面では常に開いている (細い帯にたたまない)
+- 左 (ワークシート) と中央 (分析) の見出しの右端に「広げる」ボタン (外向きの矢印のアイコン) を置く。押すとそのペインが画面いっぱいに広がり、同じ場所のアイコンが「戻す」(内向きの矢印) に変わる。Esc でも戻る。右 (Notebook) には置かない。狭い画面 (1180px 以下) では出さない
+- 広げる・戻すときは、ブラウザが対応していれば view transition でなめらかに切り替える (`prefers-reduced-motion: reduce` では切り替えるだけ)
+- ペインの見出しは、題名は左、ボタンは右、広げるボタンは右端、下に細い線
+- 上のバーの右端に、文字なしのアイコンを同じ大きさ (36px、丸い当たり) で並べる: プライバシーの印、API Lab (新しいタブで開く)、設定
+- 実装: `components/PaneExpandButton.vue`、`App.vue` の `dataPaneExpanded`・`centrePaneExpanded`・`togglePaneExpanded`、`main.css` の `.centre-pane-expanded`・`.topbar-icon`
+- (同日、ユーザーの指摘) 右のペインの下のプライバシーの文は出さない (上のバーのプライバシーの印に同じ説明がある)。「解析に使う行」はワークシートの下に置く。左のペインの下の「選択中の列」のバーはやめ、中央の見出しに「データの概要」のボタンを置く (列の詳細はワークシートの右クリックのメニューから)
+- 左のペインはカードにせず平らにする (枠線・影・角の丸み・内側の余白なし、中央との境は細い縦線)。ワークシート、「解析に使う行」、「使わない列」は左のペインの幅いっぱいに使い、表示できる列を増やす
+- 平らなデザイン (同日、見本のページでユーザーが選んだ): 背景は 1 色 (`--theme-bg-primary`)。分析の設定・結果・データの概要・上のバーはカードにせず、細い線で区切る。2 番手のボタン (`.ui-button--secondary`・`.button-secondary`・`.secondary-button`・データ・作業のメニュー) は枠線なしの薄い灰色 (`--theme-btn-secondary-bg`) の丸いボタン、主のボタンも丸く (デジタル庁デザインシステムのアウトラインから外れることはユーザーの判断)。データの概要の列のカードは枠なしの薄い灰色 (`--theme-bg-tertiary`) の角丸の面。Notebook の一覧は枠をやめ、行を細い線で区切る。ペインの見出し (データ名、Research Notebook) は大きめ・細め
+- 各ペインの縦のスクロールバーは、マウスが載ったとき (とキーボードで中にいるとき) だけ出す。幅は常に取っておく (`scrollbar-gutter: stable`)
