@@ -8625,27 +8625,31 @@
     "id": "meta.continuous",
     "topic": "Meta-analysis",
     "exports": [
-      "metacont",
-      "metamean"
+      "metacont"
     ],
     "related": [
       "meta.random_effects",
       "meta.effect-size"
     ],
     "dataContract": {
-      "observationalUnit": "One independent study contributing quantitative outcome summaries.",
+      "observationalUnit": "One independent study with a quantitative outcome measured in a treatment and a control group.",
       "outcome": {
-        "role": "Continuous outcome summarized by group means/SDs or a single-group mean/SD",
+        "role": "Continuous outcome summarized by sample size, mean and standard deviation in each arm",
         "measurement": "quantitative_continuous"
       },
-      "predictors": [],
+      "predictors": [
+        {
+          "role": "Treatment and control group",
+          "measurement": "categorical_nominal"
+        }
+      ],
       "dependence": "study_level_dependent",
-      "design": "Meta-analysis of continuous outcomes using mean differences, standardized mean differences, ratios of means or single means.",
+      "design": "Meta-analysis of two-group continuous outcomes using mean differences, standardized mean differences or ratios of means.",
       "requirements": [
-        "For two-group studies, provide sample size, mean and standard deviation for each arm; for single-mean studies, provide n, mean and SD.",
-        "Choose mean difference, standardized mean difference or ratio of means to match the outcome scale.",
+        "Provide sample size, mean and standard deviation for each arm in every study.",
+        "Choose mean difference when studies share a common measurement scale, standardized mean difference when scales differ, or ratio of means for positive outcomes.",
         "A zero standard deviation can cause a study to receive no weight; check the selected measure's rules.",
-        "The standard error and effect measure are calculated from the study summaries before pooling."
+        "The standard error and effect measure are calculated from the two-arm summaries before pooling."
       ]
     },
     "sourceRefs": [
@@ -8662,7 +8666,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify the exact effect measure, variance formula, transformation and zero/invalid-cell behavior for metacont and metamean.",
+      "statisticalReview": "Restricted to two-group continuous-outcome synthesis with metacont. Verify MD/SMD/ROM effect and variance formulas, including zero-SD handling.",
       "languageReview": "English source draft."
     }
   },
@@ -8711,27 +8715,32 @@
     "id": "meta.incidence-rate",
     "topic": "Meta-analysis",
     "exports": [
-      "metainc",
-      "metarate"
+      "metainc"
     ],
     "related": [
       "meta.random_effects",
       "meta.effect-size"
     ],
     "dataContract": {
-      "observationalUnit": "One independent study contributing event counts and person-time.",
+      "observationalUnit": "One independent study with two groups contributing event counts and person-time exposure.",
       "outcome": {
-        "role": "Event counts and person-time exposure",
+        "role": "Event counts and person-time in two comparison arms",
         "measurement": "count"
       },
-      "predictors": [],
+      "predictors": [
+        {
+          "role": "Treatment and control group",
+          "measurement": "categorical_nominal"
+        }
+      ],
       "dependence": "study_level_dependent",
-      "design": "Meta-analysis of comparative incidence rates or single-group incidence rates.",
+      "design": "Meta-analysis of comparative incidence rates using incidence-rate ratios or differences.",
       "requirements": [
-        "For comparative rates, provide event counts and person-time in both arms; for single rates, provide counts and exposure time.",
-        "Choose incidence-rate ratio or difference for two-arm comparisons, or an appropriate transformed rate measure for single-group pooling.",
-        "Continuity increments for zero counts depend on the selected measure and method.",
-        "Check that the person-time units are consistent across studies and arms."
+        "Provide event counts and person-time in both arms for every study.",
+        "Choose incidence-rate ratio or incidence-rate difference to match the estimand.",
+        "The default Mantel–Haenszel method pools comparative rate information without continuity increments; inverse-variance pooling is also available.",
+        "For study-level estimates, zero events may receive the specified increment before the effect and variance are calculated.",
+        "Check that person-time units are consistent across studies and arms."
       ]
     },
     "sourceRefs": [
@@ -8748,7 +8757,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify the exact effect measure, variance formula, transformation and zero/invalid-cell behavior for metainc and metarate.",
+      "statisticalReview": "Restricted to comparative incidence-rate synthesis with metainc. Verify effect scale, MH versus inverse-variance pooling and zero-count handling.",
       "languageReview": "English source draft."
     }
   },
@@ -8866,6 +8875,90 @@
     "review": {
       "status": "draft",
       "statisticalReview": "Verify the model-type defaults, initialization and missing-value behavior, and keep filtered, smoothed and forecast states distinct.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "meta.single-mean",
+    "topic": "Meta-analysis",
+    "exports": [
+      "metamean"
+    ],
+    "related": [
+      "meta.random_effects",
+      "meta.continuous",
+      "meta.effect-size"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent study contributing a single-group quantitative outcome summary.",
+      "outcome": {
+        "role": "Sample size, mean and standard deviation for one population",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [],
+      "dependence": "study_level_dependent",
+      "design": "Meta-analysis of single-group means, using the raw mean or a transformed mean scale.",
+      "requirements": [
+        "Provide sample size, sample mean and sample standard deviation for each study.",
+        "Choose the raw-mean or log-mean effect scale to match the outcome and its positivity.",
+        "A zero standard deviation causes the study to receive no weight under the implementation's rules.",
+        "The null-effect option is distinct from the pooled estimate; by default no null-effect test is performed.",
+        "Studies should estimate a comparable population mean and use compatible measurement units."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/metamean.json",
+        "section": "semantics",
+        "purpose": "Single-mean effect scales, variance formula and zero-SD handling."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify raw/log mean effect and variance formulas, null-effect behavior and zero-SD exclusion.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "meta.single-incidence-rate",
+    "topic": "Meta-analysis",
+    "exports": [
+      "metarate"
+    ],
+    "related": [
+      "meta.random_effects",
+      "meta.incidence-rate",
+      "meta.effect-size"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent study contributing an event count and its person-time exposure for a single population.",
+      "outcome": {
+        "role": "Event count and person-time exposure",
+        "measurement": "count"
+      },
+      "predictors": [],
+      "dependence": "study_level_dependent",
+      "design": "Meta-analysis of single-group incidence rates using a selected rate transformation.",
+      "requirements": [
+        "Provide the event count and person-time exposure for each study.",
+        "Choose a transformation such as log rate, raw rate, square-root or Freeman–Tukey to match the analysis.",
+        "Zero-count increments depend on the selected transformation; do not assume every method uses the same correction.",
+        "Check that exposure units are consistent across studies.",
+        "This is a single-group rate synthesis, not a comparative incidence-rate ratio or difference."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/metarate.json",
+        "section": "semantics",
+        "purpose": "Single incidence-rate transformations and zero-count increments."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify transformation-specific zero-count correction, variance formula and person-time validation.",
       "languageReview": "English source draft."
     }
   }
