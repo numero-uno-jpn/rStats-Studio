@@ -6,12 +6,12 @@ This register tracks coverage of the rStats.js v1.43.0 public guide and API area
 
 | rStats.js guide | Main method families / concepts | Current knowledge coverage | Remaining audit/work |
 |---|---|---|---|
-| 01 Comparing groups | Welch/Student/paired means, one-way ANOVA, rank tests, post-hoc contrasts | Welch two-group, paired t, Welch one-way, Wilcoxon rank-sum, Brunner–Munzel, paired Wilcoxon; Tukey/Tukey–Kramer and Games–Howell (source-checked; not integrated) | One-sample tests; classical ANOVA as conditional alternative; Kruskal–Wallis, Friedman, Quade; Dunnett and rank post-hoc procedures (Dunn, Conover, Nemenyi, DSCF); one-sample tests; equivalence/non-inferiority |
+| 01 Comparing groups | Welch/Student/paired means, one-way ANOVA, rank tests, post-hoc contrasts | Welch two-group, paired t, Welch one-way, Wilcoxon rank-sum, Brunner–Munzel, paired Wilcoxon; Kruskal–Wallis and Friedman; Quade weighted-rank complete-block omnibus; Tukey/Tukey–Kramer, Games–Howell, Dunn, Conover, Nemenyi, DSCF (source-checked; not integrated) | One-sample tests; classical ANOVA as conditional alternative; Dunnett and many-to-one rank post-hoc procedures; Quade/Friedman edge cases and reference validation; equivalence/non-inferiority |
 | 02 Models and estimated marginal means | Linear models, covariate adjustment, GLM, contrasts, EMMs, mixed models | Multiple linear, binary logistic, Poisson, negative-binomial, multinomial; linear mixed model and GLMM (source-checked; not integrated); GEE (source-checked; not integrated) | EMMs/contrasts; ANCOVA; factorial models/interactions; fuller GEE diagnostics; mixed-model inference/edge cases and prediction validation |
 | 03 Ordinal responses | Cumulative link/proportional odds, diagnostics, predicted category probabilities, random effects | Cumulative-link ordinal regression; multinomial nominal outcome | Partial proportional odds choices; ordinal mixed models; sparse-category behavior and post-estimation contrasts |
 | 04 Survival | Kaplan–Meier, log-rank, Cox, time-varying effects, frailty, time-dependent covariates, competing risks | Kaplan–Meier/log-rank, Cox PH, RMST, time-dependent ROC | Cause-specific and subdistribution hazards; cumulative incidence; time-varying effects; frailty; recurrent events; competing-risk ROC definitions |
 | 05 Meta-analysis | Generic/continuous/binary/proportion/rate/correlation pooling, heterogeneity, moderators, multilevel/multivariate, publication bias | metagen, metacont, metabin, metaprop/GLMM, metacor, metarate/metainc, meta-regression, funnel asymmetry, trim-and-fill | Multilevel/multivariate correlated effects; network meta-analysis; subgroup analysis; influence/cumulative analyses; sparse-event edge cases |
-| 06 Post-hoc, agreement, diagnostic accuracy, control charts | Rank post-hoc tests, kappa/ICC, Bland–Altman, ROC, diagnostic tables, control charts | Dunn/Conover/Nemenyi/DSCF after Kruskal–Wallis; Conover/Nemenyi after Friedman; Cohen/Fleiss kappa, ICC, Bland–Altman (basic/regression/repeated), diagnostic 2×2, ROC/AUC and comparison/timeROC | Many-to-one rank post-hoc; Quade post-hoc; post-hoc comparison-family clarification rule (question ID posthoc-comparison-family; UI still pending); control charts; diagnostic calibration/decision curves if supported |
+| 06 Post-hoc, agreement, diagnostic accuracy, control charts | Rank post-hoc tests, kappa/ICC, Bland–Altman, ROC, diagnostic tables, control charts | Dunn/Conover/Nemenyi/DSCF after Kruskal–Wallis; Conover/Nemenyi after Friedman; Quade complete-block omnibus (additive block-effects condition); Cohen/Fleiss kappa, ICC, Bland–Altman (basic/regression/repeated), diagnostic 2×2, ROC/AUC and comparison/timeROC | Many-to-one rank post-hoc; post-hoc comparison-scope question UI; simulation/reference checks for rank omnibus and post-hoc procedures; control charts; diagnostic calibration/decision curves if supported |
 | 07 Influence, tables, components, distribution tests | Influence diagnostics, contingency tables, PCA, distribution tests | Chi-square, Fisher, Boschloo, proportion tests, McNemar/Stuart–Maxwell/Bowker | PCA and component selection; residual/influence methods; goodness-of-fit/distribution tests; exact/Monte Carlo contingency details |
 | 08 Smoothing | LOESS, splines, robust smoothers, kernels, isotonic regression | Not yet structured | Audit smoothers, target estimands, tuning/validation and extrapolation limits |
 | 09 Optimisation | Likelihood optimisation and numerical methods | Not yet structured | Distinguish numerical tools from inferential methods; audit optimizer API only where it supports a user-facing analysis |
@@ -29,7 +29,7 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 
 | Public area | User-facing families | Coverage status |
 |---|---|---|
-| root / tests | Hypothesis tests, regression core, survival, meta-analysis, diagnostic accuracy, power | Partially covered; 57 entries include a substantial core |
+| root / tests | Hypothesis tests, regression core, survival, meta-analysis, diagnostic accuracy, power | Partially covered; 66 entries include a substantial core |
 | regression | Robust, ordinal, multinomial, quantile, GEE, beta, Tobit, negative-binomial, penalized models | Partially covered (ordinal, multinomial, NB, GEE) |
 | mixed | Linear/generalized mixed models, repeated/clustered data | Partially covered (linear mixed model and GLMM source-checked; integration and validation pending) |
 | multivariate | PCA and multivariate methods | Not yet covered |
@@ -103,4 +103,13 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Extended the study-context schema with rank-based estimand kinds, requested comparison scope, and explicit complete-block confirmation.
 - Added five scenarios covering Kruskal–Wallis, the mean-estimand/Welch distinction, Friedman complete blocks, unknown completeness, and confirmed incomplete blocks.
 - Seven newly introduced study-context fixtures pass the study-context schema; the ask/prefer predicates match their intended scenarios, and a clear omnibus request does not trigger a post-hoc scope question.
-- Current totals: 65 methods, 17 rules, and 91 scenarios.
+- Current totals: 66 methods, 18 rules, and 94 scenarios.
+
+
+### Quade weighted-rank update (2026-12-20)
+
+- Added the Quade complete-block weighted-rank omnibus method from Quade (1979), with its additive block-effects assumption explicitly represented and distinguished from Friedman’s unweighted within-block ranks.
+- Confirmed the exact v1.43.0 API, matrix/formula overloads, complete-block checks, missing-row handling, and approximate F output.
+- Added a rule that includes Quade only when complete blocks and additive block effects are explicitly confirmed; it remains an additional candidate rather than replacing Friedman.
+- Added three scenarios: additive effects confirmed (Friedman and Quade candidates), additive effects unsupported (Friedman only), and additive effects unknown (do not infer Quade eligibility from observed ranges).
+- Current totals: 66 methods, 18 rules, and 94 scenarios.
