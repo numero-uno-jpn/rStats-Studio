@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 538 | 23 | 199 | rwf | timeseries/ses |
+| 540 | 23 | 197 | snaive | timeseries/seasonplot |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1768,3 +1768,13 @@
 - 新しいデータ: `monthly-residual-signs` (回139の残差系列の符号48個)
 - 迷ったこと: runsTest は二値系列を要求するため、連続残差そのものを渡さず、残差が正なら1、非正なら0の固定符号列を作成。19対29、runs=25、帰無仮説下の期待runs=23.96。rwf は組み込み arima 系列にドリフト付きランダムウォークを適用。
 - 次: timeseries/ses
+
+
+## 回 169 — timeseries (ses..snaive)
+
+- コミット: feat: presets timeseries ses..snaive
+- 済 (形 2): ses sig-01、snaive sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (組み込み arima、tslm を再利用)
+- 迷ったこと: ses は非季節の48か月系列に単純指数平滑を適用。snaive は季節性を持つ60か月系列で frequency=12 を必須指定し、24期先 (2年分) を予測。
+- 次: timeseries/seasonplot

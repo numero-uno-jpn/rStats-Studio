@@ -551,8 +551,8 @@
 | `timeseries/rwf.js` | sig-01 | 済 |
 | `timeseries/seasadj.js` | sig-01 |  |
 | `timeseries/seasonalComponent.js` | sig-01 | 済 |
-| `timeseries/ses.js` | sig-01 |  |
-| `timeseries/snaive.js` | sig-01 |  |
+| `timeseries/ses.js` | sig-01 | 済 |
+| `timeseries/snaive.js` | sig-01 | 済 |
 | `timeseries/specAr.js` | sig-01 |  |
 | `timeseries/specPgram.js` | sig-01 |  |
 | `timeseries/specTaper.js` | sig-01 |  |
