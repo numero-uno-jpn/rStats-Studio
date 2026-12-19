@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 438 | 21 | 301 | tobit | regression/tobitSummary |
+| 439 | 21 | 300 | tobitSummary | regression/worstErrors |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1023,3 +1023,13 @@
 - 新しいデータ: tobit-left-censored (40観測、潜在線形応答を0で左打ち切り、8件が打ち切り)
 - 迷ったこと: 既存サンプルに連続左打ち切り応答がないため合成データを追加。formula は y ~ x、左限界を0に明示。
 - 次: regression/tobitSummary
+
+
+## 回 96 — regression (tobitSummary..tobitSummary)
+
+- コミット: feat: preset regression tobitSummary
+- 済 (形 1): tobitSummary sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: tobit の tobit-left-censored 例を依存モデルとして使用し、データと左打ち切り条件を一致させた。
+- 次: regression/worstErrors
