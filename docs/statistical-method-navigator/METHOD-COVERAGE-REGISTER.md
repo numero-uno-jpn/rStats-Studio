@@ -137,3 +137,6 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - The exact binomial test is preferred for one-sample proportions. The asymptotic propTest is included only when expected successes and failures under p0 are each at least five; the package's warning remains visible.
 - Added six scenarios and six rules, including an ask rule for a missing reference value and sparse-versus-adequate expected-count cases.
 - Current totals: 72 methods, 27 rules, and 104 scenarios. All five new methods remain needs-integration.
+
+
+- One-sample eligibility clarification: the signed-rank route now requires explicit confirmation of the symmetry/location-shift assumption; the z-test requires a recorded external source for the known population SD; one-sample binary methods require the event/success level to be confirmed. Missing information triggers targeted questions rather than implicit defaults.
