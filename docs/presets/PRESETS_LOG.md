@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 606 | 25 | 129 | regrid | distributions/darcsine |
+| 624 | 25 | 111 | dnbinom | distributions/dnorm |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -2061,3 +2061,13 @@
 - 手本 `emmeans` の既存例は `species` を指定していたが、参照していた lm の例に species が含まれていなかった。既存の aov 例は同じ palmer-penguins で body_mass_g ~ species を当てはめるため、依存先を aov に変更。
 - emmprep は rma の moderators を一側数式 + data で必要とする。現在の rma バインディングの moderators 欄は matrix の列選択として定義され、例から必要な数式入力を構成できない。したがって emmprep sig-01 を「なし」に変更し、誤った例を削除した。
 - 回194の集計を修正: 済 606形、なし 25形、残り129形。
+
+
+## 回 195 — distributions (darcsine..dnbinom)
+
+- コミット: feat: presets distributions darcsine..dnbinom
+- 済 (形 18): darcsine sig-01、dbeta sig-01、dbinom sig-01、dcauchy sig-01、dchisq sig-01、dexp sig-01、df sig-01、dgamma sig-01、dgeom sig-01、dhyper sig-01、dinvgamma sig-01、distSummary sig-01、dkumar sig-01、dlaplace sig-01、dlnorm sig-01、dlogis sig-01、dmultinom sig-01、dnbinom sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (分布関数は値とパラメータの入力だけで例を構成)
+- 迷ったこと: 連続分布の x は台の内部の値を選び、確率質量関数は整数の支持範囲内を選んだ。dhyper は m=5, n=7, k=4 に対して x=0..4、dmultinom は度数の合計12と確率重みの長さ3を一致させた。dnbinom は必須の options 内で prob を指定。
+- 次: distributions/dnorm

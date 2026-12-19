@@ -641,24 +641,24 @@
 
 | ファイル | 形 | 状態 |
 |---|---|---|
-| `distributions/darcsine.js` | sig-01 |  |
-| `distributions/dbeta.js` | sig-01 |  |
-| `distributions/dbinom.js` | sig-01 |  |
-| `distributions/dcauchy.js` | sig-01 |  |
-| `distributions/dchisq.js` | sig-01 |  |
-| `distributions/dexp.js` | sig-01 |  |
-| `distributions/df.js` | sig-01 |  |
-| `distributions/dgamma.js` | sig-01 |  |
-| `distributions/dgeom.js` | sig-01 |  |
-| `distributions/dhyper.js` | sig-01 |  |
-| `distributions/dinvgamma.js` | sig-01 |  |
-| `distributions/distSummary.js` | sig-01 |  |
-| `distributions/dkumar.js` | sig-01 |  |
-| `distributions/dlaplace.js` | sig-01 |  |
-| `distributions/dlnorm.js` | sig-01 |  |
-| `distributions/dlogis.js` | sig-01 |  |
-| `distributions/dmultinom.js` | sig-01 |  |
-| `distributions/dnbinom.js` | sig-01 |  |
+| `distributions/darcsine.js` | sig-01 | 済 |
+| `distributions/dbeta.js` | sig-01 | 済 |
+| `distributions/dbinom.js` | sig-01 | 済 |
+| `distributions/dcauchy.js` | sig-01 | 済 |
+| `distributions/dchisq.js` | sig-01 | 済 |
+| `distributions/dexp.js` | sig-01 | 済 |
+| `distributions/df.js` | sig-01 | 済 |
+| `distributions/dgamma.js` | sig-01 | 済 |
+| `distributions/dgeom.js` | sig-01 | 済 |
+| `distributions/dhyper.js` | sig-01 | 済 |
+| `distributions/dinvgamma.js` | sig-01 | 済 |
+| `distributions/distSummary.js` | sig-01 | 済 |
+| `distributions/dkumar.js` | sig-01 | 済 |
+| `distributions/dlaplace.js` | sig-01 | 済 |
+| `distributions/dlnorm.js` | sig-01 | 済 |
+| `distributions/dlogis.js` | sig-01 | 済 |
+| `distributions/dmultinom.js` | sig-01 | 済 |
+| `distributions/dnbinom.js` | sig-01 | 済 |
 | `distributions/dnorm.js` | sig-01 |  |
 | `distributions/dpareto.js` | sig-01 |  |
 | `distributions/dpois.js` | sig-01 |  |
