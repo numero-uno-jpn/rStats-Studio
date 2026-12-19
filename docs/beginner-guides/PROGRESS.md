@@ -94,3 +94,10 @@
 - Updated the export mapping and inventory. All records remain draft pending option-by-option review.
 
 - Post-change structural/cross-reference check: **158 concepts**, **158 English entries**, **923 export records**, **156 unique method concept IDs**; no duplicate IDs, missing English entries, broken related references, unknown exports, missing inventory rows or unmapped method exports.
+
+## 2026-12-20 — Step 12: remove stale and over-generalized data-contract statements
+
+- A targeted cross-family audit found a stale Ansari–Bradley reference left in `test.variance` after the scale-test split; removed it so the variance concept now covers only F, Bartlett, Levene and Fligner–Killeen.
+- Removed generic power-calculation requirements from the mean/proportion precision concepts: confidence-interval precision is not a hypothesis-test power target.
+- Removed generic prediction-interval caveats from Croston and forecast-evaluation contracts; these functions do not all produce prediction intervals.
+- Rechecked the affected English text and data contracts. This is a content correction, not a change in API coverage.
