@@ -114,6 +114,9 @@
             "rank-location-shift",
             "standardized-difference"
           ]
+        },
+        "symmetryAssumptionConfirmed": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -149,7 +152,8 @@
             "time-to-event",
             "duration",
             "other",
-            "unsure"
+            "unsure",
+            "positive-continuous"
           ]
         },
         "categoryCount": {
