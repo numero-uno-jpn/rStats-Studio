@@ -132,7 +132,7 @@ function controls(){let s=sheet,h="";if(s==="descriptives")h=select("variable",t
 function metric(k,v){return "<div class='metric'><span>"+esc(k)+"</span><b>"+esc(fmt(v))+"</b></div>";}
 function table(headers,rows){return "<table class='resulttable'><thead><tr>"+headers.map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr>"+r.map(x=>"<td>"+esc(fmt(x))+"</td>").join("")+"</tr>").join("")+"</tbody></table>";}
 function renderNavigator(){
- if(profileError||!datasetProfile){$("#profileSummary").innerHTML="";$("#profileNote").textContent=profileError||t("profileUnavailable");$("#profileTable").innerHTML="<div class='error'>"+esc(profileError||t("profileUnavailable"))+"</div>";return;}
+ if(profileError||!datasetProfile){$("#profileSummary").innerHTML="";$("#profileNote").textContent=profileError||t("profileUnavailable");$("#profileTable").innerHTML="<div class='error'>"+esc(profileError||t("profileUnavailable"))+"</div>";$("#navigatorFlow").innerHTML="<div class='navigator-card navigator-error'>"+esc(profileError||t("profileUnavailable"))+"</div>";return;}
  const p=datasetProfile;
  $("#profileShape").textContent=p.rowCount+" "+t("rows")+" · "+p.columnCount+" "+t("variables");
  $("#profileStatus").textContent=t("profilePreliminary");
@@ -152,6 +152,129 @@ function renderNavigator(){
   return "<div class='profile-dist-row'><strong>"+esc(col.name)+"</strong><div class='profile-hist' role='img' aria-label='"+esc(col.name+" histogram")+"'>"+bars+"</div><span class='profile-dist-range'>"+esc(range)+"</span></div>";
  }).join("");
  $("#profileDistributions").innerHTML=distributions?"<h3>"+esc(t("profileDistributionTitle"))+"</h3>"+distributions:"";
+ renderNavigatorFlow();
+}
+async function ensureNavigatorKnowledge(){
+ if(navKnowledge||navLoading||navLoadError)return;
+ navLoading=true;
+ try{
+  const paths=["./docs/statistical-method-navigator/question-catalog.v0.json","./docs/statistical-method-navigator/decision-rules.v0.json","./docs/statistical-method-navigator/method-knowledge.v0.json"];
+  const docs=await Promise.all(paths.map(async path=>{const response=await fetch(path,{credentials:"omit"});if(!response.ok)throw new Error("HTTP "+response.status+" while loading "+path);return response.json();}));
+  navKnowledge={questions:docs[0].questions||[],rules:docs[1].rules||[],methods:docs[2].methods||[]};
+ }catch(error){navLoadError=error.message||String(error);}
+ finally{navLoading=false;if(sheet==="navigator")renderNavigatorFlow();}
+}
+function navFieldLabel(field,question){return navLocal(field.label||question.prompt);}
+function renderNavigatorField(field,question,composite){
+ const type=field.type||question.answerType,options=field.options||question.options||[],id=esc(field.id);
+ let control="";
+ if(type==="single-select"){
+  control="<select data-answer-field='"+id+"'><option value=''>"+esc(nt("choose"))+"</option>"+options.map((option,index)=>"<option value='"+index+"'>"+esc(navLocal(option.label)||String(option.value))+"</option>").join("")+"</select>";
+ }else if(type==="number"){
+  control="<input data-answer-field='"+id+"' type='number' step='any' placeholder='"+esc(nt("enterNumber"))+"'"+(field.min!==undefined?" min='"+field.min+"'":"")+(field.max!==undefined?" max='"+field.max+"'":"")+">";
+ }else{
+  control="<textarea data-answer-field='"+id+"' rows='3' placeholder='"+esc(nt("enterText"))+"'></textarea>";
+ }
+ const required=field.required===true||(!composite&&type!=="text");
+ const help=field.help?("<span class='field-help'>"+esc(navLocal(field.help))+"</span>"):"";
+ return "<div class='navigator-field'><label for='nav-field-"+id+"'>"+esc(navFieldLabel(field,question))+(required?" *":"")+"</label>"+control.replace("data-answer-field='"+id+"'", "id='nav-field-"+id+"' data-answer-field='"+id+"'") + help+"</div>";
+}
+function renderNavigatorQuestion(question){
+ const composite=question.answerType==="composite";
+ const fields=composite?(question.fields||[]):[{id:"answer",type:question.answerType,options:question.options,label:question.prompt,required:question.answerType!=="text"}];
+ const body=fields.map(field=>renderNavigatorField(field,question,composite)).join("");
+ const help=navLocal(question.help);
+ const note=navLocal(question.validationNote);
+ const back=navHistory.length?"<button type='button' id='navBack'>"+esc(nt("back"))+"</button>":"";
+ return "<div class='navigator-card'><div class='navigator-kicker'>"+esc(nt("nextQuestion"))+" · "+esc(String(navAnswered.length+1))+"</div><h3>"+esc(navLocal(question.prompt))+"</h3>"+(help?"<p class='navigator-help'>"+esc(help)+"</p>":"")+"<form id='navQuestionForm'><div class='navigator-fields'>"+body+"</div>"+(note?"<p class='navigator-muted'>"+esc(note)+"</p>":"")+"<div class='navigator-actions'><button class='primary' type='submit'>"+esc(nt("continue"))+"</button>"+(question.allowNotSure?"<button type='button' id='navNotSure'>"+esc(nt("notSure"))+"</button>":"")+back+"<button type='button' id='navRestart'>"+esc(nt("restart"))+"</button></div><div id='navQuestionError' class='navigator-error' role='alert'></div></form></div>";
+}
+function readNavigatorField(field,question,element,composite){
+ const type=field.type||question.answerType;
+ if(type==="single-select"){
+  if(element.value==="")return undefined;
+  const options=field.options||question.options||[];
+  const option=options[Number(element.value)];
+  return option?option.value:undefined;
+ }
+ if(type==="number"){
+  if(element.value.trim()==="")return undefined;
+  const value=Number(element.value);
+  return Number.isFinite(value)?value:undefined;
+ }
+ const value=element.value.trim();
+ return value===""?undefined:value;
+}
+function commitNavigatorAnswer(question,answer){
+ navHistory.push({context:JSON.parse(JSON.stringify(navContext)),answered:[...navAnswered]});
+ const result=applyQuestionAnswer(navContext,question,answer,datasetProfile,navAnswered);
+ navContext=result.studyContext;navAnswered=result.answeredQuestionIds;
+ renderNavigatorFlow();
+}
+function bindNavigatorQuestion(question){
+ const root=$("#navigatorFlow"),form=$("#navQuestionForm");
+ const composite=question.answerType==="composite";
+ const fields=composite?(question.fields||[]):[{id:"answer",type:question.answerType,options:question.options,required:question.answerType!=="text"}];
+ form.addEventListener("submit",event=>{
+  event.preventDefault();
+  const answer={};let missing=false;
+  for(const field of fields){
+   const element=[...root.querySelectorAll("[data-answer-field]")].find(node=>node.dataset.answerField===field.id);
+   const value=readNavigatorField(field,question,element,composite);
+   if(field.required===true&&value===undefined){missing=true;continue;}
+   if(value!==undefined)answer[field.id]=value;
+  }
+  if(missing){$("#navQuestionError").textContent=nt("required");return;}
+  const payload=composite?answer:answer.answer;
+  if(!composite&&payload===undefined){$("#navQuestionError").textContent=nt("required");return;}
+  commitNavigatorAnswer(question,payload);
+ });
+ const notSure=$("#navNotSure");
+ if(notSure)notSure.addEventListener("click",()=>{
+  const answer=composite?{}:(question.notSureBehavior==="store-unsure"?"unsure":undefined);
+  commitNavigatorAnswer(question,answer);
+ });
+ const back=$("#navBack");
+ if(back)back.addEventListener("click",goNavigatorBack);
+ $("#navRestart").addEventListener("click",()=>{resetNavigatorState();renderNavigatorFlow();});
+}
+function goNavigatorBack(){
+ const previous=navHistory.pop();if(!previous)return;
+ navContext=previous.context;navAnswered=previous.answered;renderNavigatorFlow();
+}
+function renderNavigatorMethod(item){
+ const method=item.method||{},name=navLocal(method.name)||item.methodId;
+ const estimand=navLocal(method.estimand),reasons=item.ruleIds.map(id=>navKnowledge.rules.find(rule=>rule.id===id)).filter(Boolean).map(rule=>navLocal(rule.reason)).filter(Boolean);
+ const constraints=(method.eligibility?.hardConstraints||[]).slice(0,4);
+ const assumptions=(method.assumptions||[]).slice(0,5);
+ const cautions=(method.antiMisuse||[]).slice(0,3);
+ const evidence=(method.evidence||[]).slice(0,3);
+ const evidenceHtml=evidence.map(item=>"<li>"+esc(item.citation||item.kind||"Reference")+(item.url&&String(item.url).startsWith("https://")?" · <a href='"+esc(item.url)+"' target='_blank' rel='noopener'>"+esc(item.url)+"</a>":"")+"</li>").join("");
+ const reasonsHtml=reasons.length?"<div class='navigator-section-title'>"+esc(nt("why"))+"</div><ul>"+reasons.map(reason=>"<li>"+esc(reason)+"</li>").join("")+"</ul>":"";
+ const constraintsHtml=constraints.length?"<div class='navigator-section-title'>"+esc(nt("eligibility"))+"</div><ul>"+constraints.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>":"";
+ const assumptionsHtml=assumptions.length?"<details><summary>"+esc(nt("assumptions"))+"</summary><ul>"+assumptions.map(x=>"<li>"+esc(navLocal(x.description))+"</li>").join("")+"</ul></details>":"";
+ const cautionsHtml=cautions.length?"<details><summary>"+esc(nt("misuse"))+"</summary><ul>"+cautions.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul></details>":"";
+ const evidenceBlock=evidenceHtml?"<details><summary>"+esc(nt("evidence"))+"</summary><ul>"+evidenceHtml+"</ul></details>":"";
+ const status=item.runnable?"":("<div class='navigator-status'>"+esc(nt("notIntegrated"))+" · "+esc(item.integrationStatus)+"</div>");
+ return "<article class='navigator-method'><div class='navigator-kicker'>"+esc(item.action==="prefer"?nt("preferred"):nt("candidate"))+" · "+esc(method.family||"")+"</div><h4>"+esc(name)+"</h4>"+status+(estimand?"<p><strong>"+esc(nt("target"))+":</strong> "+esc(estimand)+"</p>":"")+reasonsHtml+constraintsHtml+assumptionsHtml+cautionsHtml+evidenceBlock+"</article>";
+}
+function renderNavigatorResults(state){
+ const cards=state.recommendations.map(renderNavigatorMethod).join("");
+ const warnings=state.warnings.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
+ const abstentions=state.abstentions.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
+ const pending=state.pendingAsks.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
+ return "<div class='navigator-card'><div class='navigator-kicker'>"+esc(nt("recommendations"))+"</div><h3>"+esc(nt("recommendations"))+"</h3>"+(cards?"<div class='navigator-methods'>"+cards+"</div>":"<p class='navigator-muted'>"+esc(nt("noMethods"))+"</p>")+"<div class='navigator-actions'>"+(navHistory.length?"<button type='button' id='navBack'>"+esc(nt("back"))+"</button>":"")+"<button type='button' id='navRestart'>"+esc(nt("restart"))+"</button></div></div>"+(warnings?"<div class='navigator-card'><h3>"+esc(nt("warnings"))+"</h3>"+warnings+"</div>":"")+(abstentions?"<div class='navigator-card'><h3>"+esc(nt("abstentions"))+"</h3>"+abstentions+"</div>":"")+(pending?"<div class='navigator-card'><h3>"+esc(nt("pending"))+"</h3>"+pending+"</div>":"");
+}
+function renderNavigatorFlow(){
+ const root=$("#navigatorFlow");if(!root)return;
+ if(profileError||!datasetProfile){root.innerHTML="<div class='navigator-card navigator-error'>"+esc(profileError||t("profileUnavailable"))+"</div>";return;}
+ if(navLoadError){root.innerHTML="<div class='navigator-card navigator-error'>"+esc(nt("loadError"))+" "+esc(navLoadError)+"</div>";return;}
+ if(!navKnowledge){root.innerHTML="<div class='navigator-card navigator-muted'>"+esc(nt("loading"))+"</div>";ensureNavigatorKnowledge();return;}
+ try{
+  navCurrentState=buildNavigatorState({profile:datasetProfile,studyContext:navContext,questions:navKnowledge.questions,rules:navKnowledge.rules,methods:navKnowledge.methods,answeredQuestionIds:navAnswered});
+  navContext=navCurrentState.studyContext;
+  if(navCurrentState.nextQuestion){navCurrentQuestion=navCurrentState.nextQuestion;root.innerHTML=renderNavigatorQuestion(navCurrentQuestion);bindNavigatorQuestion(navCurrentQuestion);}
+  else{navCurrentQuestion=null;root.innerHTML=renderNavigatorResults(navCurrentState);const back=$("#navBack");if(back)back.addEventListener("click",goNavigatorBack);$("#navRestart").addEventListener("click",()=>{resetNavigatorState();renderNavigatorFlow();});}
+ }catch(error){root.innerHTML="<div class='navigator-card navigator-error'>"+esc(error.message||String(error))+"</div>";}
 }
 function shell(cards,body,note,code){return "<div class='cards'>"+cards.join("")+"</div>"+body+(note?"<div class='note'>"+esc(note)+"</div>":"")+"<details class='code'><summary>"+t("formula")+"</summary><pre>"+esc(code)+"</pre></details>";}
 function testView(r,code,note){let body="";if(r.confInt)body="<p>"+t("ci")+": "+fmt(r.confInt[0])+" – "+fmt(r.confInt[1])+"</p>";return shell([metric(t("stat"),r.statistic),metric(t("df"),r.parameter),metric(t("p"),r.pValue)],body,note,code);}
