@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 730 | 25 | 5 | setSeed | distributions (次分野) |
+| 734 | 25 | 1 | modelTables | 全体監査 (残り1形の特定) |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -2131,3 +2131,22 @@
 - 新しいデータ: なし (乱数生成・抽出関数は数値入力だけで例を構成。sample は既存 palmer-penguins の bill_length_mm を抽出対象に使用)
 - 迷ったこと: r2dtable は周辺合計を一致させ、rsmirnov は同点なしの2標本を指定。RNGkind と setRandomSeed は有効な L'Ecuyer-CMRG 状態を用いる。sample は bill_length_mm から非復元抽出し、sampleInt は0..9から4個を抽出。
 - 次: distributions の次の未着手項目を TARGETS で確認
+
+
+## 回 202 — regression (modelTables)
+
+- コミット: feat: presets regression modelTables
+- 済 (形 1): modelTables sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (palmer-penguins を再利用)
+- 依存例の補正: modelTables は因子項の表を作るため、既存 lm 例に species の主効果を追加。元の連続予測変数と交互作用項は保持し、既存の因果分析などの依存例を壊さない。
+- 迷ったこと: modelTables は同じ palmer-penguins データの lm fit と data を参照し、species の効果表を指定。データは不均衡なので標準誤差は要求しない。
+- 次: 全体監査 (PRESETS_LOG と TARGETS の部分完了・残り形を照合)
+
+
+## 監査補正 — 既存例の状態再確認
+
+- `tests/auc.js` の sig-01 には現在 roc 依存例が存在し、以前の「なし」記録は古くなっていたため完了へ再分類。
+- `tests/mcnemarTest.js` の sig-01 には現在 matched-binary-tests の対応列例が存在し、回0の「残した形」は解消済みと確認。
+- `TARGETS.md` はファイル単位の状態欄で部分的な「なし」を表現できていなかった。glmnetCoef、glmnetPredict、rqAnova、thetaMd、thetaMl、thetaMm、glmerAnova、lmerAnova を「一部」に変更し、形ごとの状態は PRESETS_LOG を正とする。
+- 既存の none 記録には依存関数など TARGETS の状態と対応しない項目があり、全体の残り1形の所在は次の監査で確定する。

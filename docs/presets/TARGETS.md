@@ -385,14 +385,14 @@
 | `regression/glmNb.js` | sig-01 | 済 |
 | `regression/glmNbAnova.js` | sig-01 | なし |
 | `regression/glmnet.js` | sig-01 | 済 |
-| `regression/glmnetCoef.js` | sig-01, sig-02 | 済 |
-| `regression/glmnetPredict.js` | sig-01, sig-03 | 済 |
+| `regression/glmnetCoef.js` | sig-01, sig-02 | 一部 |
+| `regression/glmnetPredict.js` | sig-01, sig-03 | 一部 |
 | `regression/line.js` | sig-01 | 済 |
 | `regression/loglin.js` | sig-01 | 済 |
 | `regression/loglm.js` | sig-01 | なし |
 | `regression/loglmAnova.js` | sig-01 | なし |
 | `regression/loglmResiduals.js` | sig-01 | なし |
-| `regression/modelTables.js` | sig-01 |  |
+| `regression/modelTables.js` | sig-01 | 済 |
 | `regression/multinom.js` | sig-01 | 済 |
 | `regression/multinomAnova.js` | sig-01 | なし |
 | `regression/multinomConfint.js` | sig-01 | 済 |
@@ -421,7 +421,7 @@
 | `regression/rlmSummary.js` | sig-01 | 済 |
 | `regression/rlmVcov.js` | sig-01 | 済 |
 | `regression/rq.js` | sig-01 | 済 |
-| `regression/rqAnova.js` | sig-01, sig-02, sig-03, sig-05 | 済 |
+| `regression/rqAnova.js` | sig-01, sig-02, sig-03, sig-05 | 一部 |
 | `regression/rqPredict.js` | sig-01 | 済 |
 | `regression/rqPredictInterval.js` | sig-01 | 済 |
 | `regression/rqSummary.js` | sig-01 | 済 |
@@ -436,9 +436,9 @@
 | `regression/SSlogis.js` | sig-01 | 済 |
 | `regression/SSmicmen.js` | sig-01 | 済 |
 | `regression/SSweibull.js` | sig-01 | 済 |
-| `regression/thetaMd.js` | sig-01, sig-02 | 済 |
-| `regression/thetaMl.js` | sig-01, sig-02 | 済 |
-| `regression/thetaMm.js` | sig-01, sig-02 | 済 |
+| `regression/thetaMd.js` | sig-01, sig-02 | 一部 |
+| `regression/thetaMl.js` | sig-01, sig-02 | 一部 |
+| `regression/thetaMm.js` | sig-01, sig-02 | 一部 |
 | `regression/tobit.js` | sig-01 | 済 |
 | `regression/tobitSummary.js` | sig-01 | 済 |
 | `regression/worstErrors.js` | sig-01 | 済 |
@@ -458,11 +458,11 @@
 | `mixed/coxmeAnova.js` | sig-01 | 済 |
 | `mixed/coxmePredict.js` | sig-01 | 済 |
 | `mixed/glmer.js` | sig-01 | 済 |
-| `mixed/glmerAnova.js` | sig-01, sig-02 | 済 |
+| `mixed/glmerAnova.js` | sig-01, sig-02 | 一部 |
 | `mixed/glmerPredict.js` | sig-01 | 済 |
 | `mixed/glmerSummary.js` | sig-01 | 済 |
 | `mixed/lmer.js` | sig-01 | 済 |
-| `mixed/lmerAnova.js` | sig-01, sig-02 | 済 |
+| `mixed/lmerAnova.js` | sig-01, sig-02 | 一部 |
 | `mixed/lmerPredict.js` | sig-01 | 済 |
 | `mixed/lmerSummary.js` | sig-01 | 済 |
 | `mixed/simulateGlmer.js` | sig-01 | 済 |
