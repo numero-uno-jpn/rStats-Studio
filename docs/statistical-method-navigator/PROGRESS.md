@@ -313,3 +313,26 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
   - rule/scenario corrections: `78db136c176e1eff25ffdc690e2853fa7b2a3ecc`, `b4cc5dcff49afd762df1208b7b7157bba546e8ab`
   - coverage correction: `e85f30001ce94ef2bc21c57cde26a9aceb9b2c3e`
 - Validation boundary: the populated method and rule records were checked against their schemas; the other four schemas were parsed but no representative profile/context/log instances have yet been validated. No statistical simulation or browser execution was run.
+
+
+### Step 24 — Parametric all-pairs mean comparisons
+- Audited the exact v1.43.0 guide and API for post-hoc mean comparisons:
+  - docs/guide/01-comparing-groups.md worked TukeyHSD example.
+  - docs/guide/06-posthoc-agreement-diagnosis.md post-hoc context and API catalogue.
+  - src/entries/tests.ts public exports.
+  - src/htest/multipleComparisons.ts TSDoc and implementation for tukeyTest and gamesHowellTest.
+- Added separate source-checked method records:
+  - tukey-hsd-all-pairs: pooled common-variance mean comparisons; Tukey–Kramer for unequal group sizes.
+  - games-howell-all-pairs: pair-specific Welch standard errors and Satterthwaite degrees of freedom.
+- Added two prespecified scenarios: a common-variance all-pairs family and a heteroscedastic all-pairs family. The scenarios explicitly forbid choosing procedures through Levene/Bartlett p-value gates or reporting only significant pairs.
+- Updated METHOD-COVERAGE-REGISTER.md. Both methods are knowledge-only and marked needs-integration; no UI or analysis execution has been added.
+- Commits:
+  - methods: 3445bfc9e8909580d5f7d4e4a26630cc260ad9b5
+  - scenarios: 0374ae0a5170f06a1f9348f5697234331bda6d7f
+  - coverage register: ac877a6d3810a1f45ea344bc041b3e079ce55aec
+
+### Validation checkpoint (after Step 24)
+- Re-fetch and parse the knowledge and scenario JSON files; verify unique IDs, required fields, alternative references, HTTPS evidence URLs, and scenario method references.
+- Current expected totals: 57 methods and 78 scenarios.
+- Statistical reference/simulation validation and browser integration remain separate outstanding gates.
+- Next: source-audit the post-Kruskal and post-Friedman rank-comparison families (Dunn, Conover, Nemenyi, DSCF), preserving their distinct procedures and omnibus/design context.
