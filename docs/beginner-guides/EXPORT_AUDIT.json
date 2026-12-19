@@ -57,6 +57,7 @@
       "catalogStatus": "draft",
       "decision": "method",
       "conceptIds": [
+        "test.multiple-comparison",
         "test.multiple-comparison-adjustment"
       ],
       "rationale": "User-selectable p-value adjustment procedure for a defined family of comparisons."
