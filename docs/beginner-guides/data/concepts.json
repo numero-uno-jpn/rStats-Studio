@@ -1167,7 +1167,8 @@
         "Groups must be independent for the usual procedures.",
         "The F variance-ratio and Bartlett tests rely strongly on normal-distribution assumptions; Bartlett is sensitive to non-normality.",
         "Levene's test uses deviations from a group centre (median by default in rStats.js); Fligner-Killeen is rank-based and more robust to non-normality.",
-        "Ansari–Bradley and Mood's tests compare scale for two samples under their own location/shape conditions; they are not generic tests of all distributional differences."
+        "Ansari–Bradley and Mood's tests compare scale for two samples under their own location/shape conditions; they are not generic tests of all distributional differences.",
+        "The two-sample F test compares a specified variance ratio (default 1) under normality; Bartlett requires at least two observations in each sample. Ansari–Bradley can return an estimated ratio of scales when a confidence interval is requested."
       ]
     },
     "sourceRefs": [
@@ -1195,11 +1196,16 @@
         "path": "spec/rstats-cs/functions/hypothesis-tests/mood-test.json",
         "section": "semantics",
         "purpose": "Mood two-sample scale test."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/bartlett-test.json",
+        "section": "semantics",
+        "purpose": "Bartlett equality-of-variance null, normal-sample assumption and minimum group size."
       }
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify Bartlett/Fligner/Ansari/Mood assumptions and distinguish scale tests from equality-of-variance tests in the final prose.",
+      "statisticalReview": "The public contracts distinguish the normal-theory F and Bartlett variance tests, median-centred Levene and Fligner–Killeen procedures, and the two-sample Ansari–Bradley/Mood scale tests. Do not describe the latter pair as generic multi-group variance tests.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
