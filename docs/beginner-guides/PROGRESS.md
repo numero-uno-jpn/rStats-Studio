@@ -145,3 +145,9 @@
 - Ran a text lint over all 161 English entries for placeholders, incomplete prose and empty required sections. No placeholders or empty sections were found.
 - The lint found three unnecessary implementation-centric phrases in user-facing text. Removed the Grubbs implementation aside and rewrote the Gamma-link and Deming error-ratio statements without vague "in this implementation" wording.
 - This was a prose-only refinement; concept coverage and IDs are unchanged.
+
+## 2026-12-20 — Step 19: deduplicate survival and time-dependent diagnostic explanations
+
+- A near-duplicate review of the survival family found repeated case/control definitions in time-dependent ROC, repeated competing-event cautions, duplicate cause-specific Cox alternatives and duplicate crr source references.
+- Consolidated the repeated material without dropping the distinctions between cumulative incidence, Fine–Gray subdistribution hazards, cause-specific hazards and time-dependent ROC control definitions.
+- No concept or API coverage changed.
