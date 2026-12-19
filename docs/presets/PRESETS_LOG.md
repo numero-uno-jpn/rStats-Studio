@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 589 | 24 | 147 | moderatedMediation | causal/simSlopes |
+| 591 | 24 | 145 | sobelTest | causal/tableOneSmd |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -2016,3 +2016,13 @@
 - 新しいデータ: なし (palmer-penguins を再利用)
 - 迷ったこと: lm を結果モデル、Gaussian glm を媒介モデルとして同じ penguins データで fit。連続処置 bill_length_mm の比較値を40対50、調整変数 bill_depth_mm の評価値を15対18に設定。結果モデルの交互作用項により条件付き間接効果と調整効果を扱う。
 - 次: causal/simSlopes
+
+
+## 回 192 — causal (simSlopes..sobelTest)
+
+- コミット: feat: presets causal simSlopes and sobelTest
+- 済 (形 2): simSlopes sig-01、sobelTest sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (palmer-penguins の2 fitを再利用)
+- 迷ったこと: simSlopes は bill_length_mm × bill_depth_mm の interaction を含む lm fit を使い、平均±SDの単純傾斜と Johnson–Neyman 区間を出す。Sobel は同じ mediator/outcome fit の treatment・mediator 係数を参照。
+- 次: causal/tableOneSmd

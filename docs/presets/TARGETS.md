@@ -613,8 +613,8 @@
 | `causal/mediate.js` | sig-01 | 済 |
 | `causal/mediationMonteCarlo.js` | sig-01 | 済 |
 | `causal/moderatedMediation.js` | sig-01 | 済 |
-| `causal/simSlopes.js` | sig-01 |  |
-| `causal/sobelTest.js` | sig-01 |  |
+| `causal/simSlopes.js` | sig-01 | 済 |
+| `causal/sobelTest.js` | sig-01 | 済 |
 | `causal/tableOneSmd.js` | sig-01 |  |
 | `causal/trimWeights.js` | sig-01 |  |
 | `causal/weightit.js` | sig-01 | 済 |
