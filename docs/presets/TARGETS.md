@@ -434,7 +434,7 @@
 | `regression/SSfpl.js` | sig-01 | 済 |
 | `regression/SSgompertz.js` | sig-01 | 済 |
 | `regression/SSlogis.js` | sig-01 | 済 |
-| `regression/SSmicmen.js` | sig-01 |  |
+| `regression/SSmicmen.js` | sig-01 | 済 |
 | `regression/SSweibull.js` | sig-01 |  |
 | `regression/thetaMd.js` | sig-01, sig-02 |  |
 | `regression/thetaMl.js` | sig-01, sig-02 |  |
