@@ -3221,7 +3221,8 @@
         "Specify the level order explicitly when automatic sorting would not reflect the scale.",
         "The proportional-odds model assumes a common predictor effect across cumulative thresholds; test or assess nominal/scale departures.",
         "Interpret coefficients on the latent cumulative-link scale; predicted category probabilities are often more accessible.",
-        "For repeated or clustered ordinal responses, consider a cumulative-link mixed model."
+        "For repeated or clustered ordinal responses, consider a cumulative-link mixed model.",
+        "The default clm link is logit with flexible thresholds; polr defaults to a logistic link. clm can add nominal and scale effects to relax proportional-odds restrictions."
       ]
     },
     "sourceRefs": [
@@ -3287,7 +3288,8 @@
         "Specify random intercepts and, where justified, random slopes that reflect the sampling/design structure.",
         "Observations within a group are correlated through shared random effects; do not assume rows are independent.",
         "REML is commonly used for variance-component estimation; use maximum likelihood for comparing models with different fixed effects.",
-        "Check singular fits, convergence, residual assumptions and whether the random-effects structure is supported by the data."
+        "Check singular fits, convergence, residual assumptions and whether the random-effects structure is supported by the data.",
+        "The lmer coefficient summary does not provide p-values; use confidence intervals, likelihood comparisons or a justified inferential procedure rather than assuming a coefficient p-value is available."
       ]
     },
     "sourceRefs": [
@@ -3350,7 +3352,8 @@
         "The fit uses a numerical approximation such as Laplace or adaptive quadrature; the approximation and supported random-effects structure matter.",
         "Check convergence, singularity, overdispersion and the adequacy of the random-effects structure.",
         "The default fit uses the Laplace approximation (nAGQ = 1); adaptive Gauss–Hermite quadrature is limited to a single scalar random-effects term and binomial/Poisson families.",
-        "Negative-binomial and quasi families are not supported by glmer; Gaussian identity-link fits belong to the linear mixed model."
+        "Negative-binomial and quasi families are not supported by glmer; Gaussian identity-link fits belong to the linear mixed model.",
+        "The glmer coefficient summary does not provide p-values; report estimates, standard errors and confidence intervals or use a justified comparison procedure."
       ]
     },
     "sourceRefs": [
@@ -3576,7 +3579,8 @@
         "At least two response levels must be observed; the first level is the reference.",
         "Coefficients for each non-reference category are relative to the same reference category.",
         "Observations are independent under the ordinary model; missing model rows are dropped.",
-        "Check whether categories are sparse and whether the predictors separate categories."
+        "Check whether categories are sparse and whether the predictors separate categories.",
+        "The decay option penalizes the log-likelihood by a coefficient-squared penalty, but the reported standard errors use the Hessian of the unpenalized negative log-likelihood; interpret them cautiously when decay is nonzero."
       ]
     },
     "sourceRefs": [
@@ -3588,7 +3592,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify reference-level handling and the decay penalty's impact on reported standard errors.",
+      "statisticalReview": "The public contract confirms first-level reference coding and the decay penalty; standard errors omit the decay penalty's curvature. Review the inferential implications before approval.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -3627,7 +3631,8 @@
         "The response must lie strictly inside (0, 1); the current implementation does not fit exact zeros or ones.",
         "The default mean link is logit; the precision link is identity for a constant precision and log when a precision submodel is supplied.",
         "A precision submodel uses a separate formula and must retain the same rows as the mean model.",
-        "Check convergence and whether the beta mean-variance relationship is suitable."
+        "Check convergence and whether the beta mean-variance relationship is suitable.",
+        "The fit supports maximum likelihood, bias-corrected and bias-reduced estimation; state which method is used because the estimator and inferential output differ."
       ]
     },
     "sourceRefs": [
@@ -3729,7 +3734,8 @@
         "The model estimates a conditional quantile, not the conditional mean.",
         "The response must be numeric; offset terms are not supported by the current implementation.",
         "Check design-matrix rank and ensure the model is identifiable.",
-        "Inference depends on the quantile-regression variance estimator and sample size."
+        "Inference depends on the quantile-regression variance estimator and sample size.",
+        "tau may be a vector of quantiles in one fit; all values must lie strictly between zero and one."
       ]
     },
     "sourceRefs": [
@@ -3779,7 +3785,8 @@
         "M estimation downweights observations with large residuals but high-leverage predictor values can still be influential.",
         "MM estimation uses a robust start and redescending M step; the current MM method restricts psi and does not accept case weights or a user-supplied start.",
         "The linear predictor and independence structure still need to be appropriate.",
-        "Robust regression is not a substitute for investigating data errors or a misspecified model."
+        "Robust regression is not a substitute for investigating data errors or a misspecified model.",
+        "The default M fit uses Huber psi; MM requires Hampel or bisquare psi, and case weights and user-supplied initial coefficients are not accepted for MM."
       ]
     },
     "sourceRefs": [
