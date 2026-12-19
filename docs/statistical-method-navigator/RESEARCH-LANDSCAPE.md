@@ -456,3 +456,11 @@ Method distinctions:
 - Kaplan–Meier is descriptive; log-rank is an unadjusted whole-follow-up comparison; Cox estimates conditional hazard ratios under proportional hazards. The navigator must ask about time origin, event definition, censoring, competing risks, and time-varying covariates.
 - `coxZph` and residual plots assess proportional hazards; a non-significant test does not prove the assumption. Do not treat censored subjects as ordinary controls or run linear regression on censored times.
 - RMST is an alternative summary: it compares expected event-free time up to a prespecified τ. Tian, Zhao & Wei (2014): https://doi.org/10.1093/biostatistics/kxt050. The horizon must be clinically motivated and not selected by the best observed p-value.
+
+
+### Nominal multi-category outcomes
+- Agresti, A. (2013). *Categorical Data Analysis* (3rd ed.). https://doi.org/10.1002/0471249688
+- Multinomial logistic regression is appropriate when the outcome has three or more categories with no defensible order. Coefficients compare each non-reference category with the selected reference category; predicted category probabilities are often more interpretable than a collection of odds ratios.
+- If the categories have a meaningful order, cumulative-link ordinal regression may use that structure more efficiently; do not choose nominal versus ordinal based only on how the values are stored.
+- rStats.js `multinom` is in the public `/regression` subpath; it accepts an explicit level order/reference category and returns category probabilities. Sparse categories and separation need careful diagnostics.
+- Product implication: ask whether categories are genuinely unordered and select the reference category before inspecting results. Do not collapse categories or choose a baseline to improve significance.
