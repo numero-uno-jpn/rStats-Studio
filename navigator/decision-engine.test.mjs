@@ -8,6 +8,8 @@ import {
   getGroupingCandidates,
   getNextQuestion,
   getOutcomeCandidates,
+  getOutcomeMeasurementOptions,
+  getEstimandCandidates,
   resolveOptionsSource
 } from "./decision-engine.js";
 
@@ -15,7 +17,7 @@ const profile = {
   rowCount: 8,
   columnCount: 3,
   columns: [
-    { id: "column:score", name: "score", storageType: "number", inferredMeasurement: "continuous", nValid: 8, nMissing: 0, nUnique: 7, observedLevels: [1,2,3,4,5,6,7,8], possibleRoleSignals: ["name-suggests-outcome"], possibleIdentifierSignals: [], distributionSignals: [] },
+    { id: "column:score", name: "score", storageType: "number", inferredMeasurement: "continuous", nValid: 8, nMissing: 0, nUnique: 7, observedLevels: [1,2,3,4,5,6,7,8], numericSummary: { min: 1, max: 10 }, possibleRoleSignals: ["name-suggests-outcome"], possibleIdentifierSignals: [], distributionSignals: [] },
     { id: "column:arm", name: "arm", storageType: "string", inferredMeasurement: "binary", nValid: 8, nMissing: 0, nUnique: 2, observedLevels: ["control","treatment"], possibleRoleSignals: ["name-suggests-group-or-condition"], possibleIdentifierSignals: [], distributionSignals: [] },
     { id: "column:subject_id", name: "subject_id", storageType: "string", inferredMeasurement: "identifier", nValid: 8, nMissing: 0, nUnique: 4, observedLevels: ["s1","s2","s3","s4"], possibleRoleSignals: ["name-suggests-identifier"], possibleIdentifierSignals: ["identifier-like-column-name"], distributionSignals: [] }
   ],
@@ -111,6 +113,22 @@ test("uses adaptive ask rules after intake and does not repeat an answered unsur
   const next = getNextQuestion(questions, rules, profile, context, intakeAnswered);
   assert.equal(next.id, "multi-group-comparison-scope");
   assert.equal(getNextQuestion(questions, rules, profile, context, [...intakeAnswered, "multi-group-comparison-scope"]), null);
+});
+
+
+test("offers measurement-scale alternatives and preserves a confirmed user interpretation", () => {
+  const options = getOutcomeMeasurementOptions(profile, { primaryOutcome: { columnId: "column:score" } });
+  assert.deepEqual(options.map(x => x.value), ["continuous","positive-continuous","count","ordinal"]);
+  const estimands = getEstimandCandidates(profile, { primaryOutcome: { columnId: "column:score", measurementType: "positive-continuous", measurementTypeConfirmed: true } });
+  assert.equal(estimands.some(x => x.value === "equivalence-of-ratio"), true);
+  const scaleQuestion = { id: "scale", answerType: "composite", fields: [
+    { id: "measurementType", studyContextPath: "studyContext.primaryOutcome.measurementType" },
+    { id: "measurementTypeConfirmed", studyContextPath: "studyContext.primaryOutcome.measurementTypeConfirmed" }
+  ] };
+  const context = { primaryOutcome: { columnId: "column:score" } };
+  const result = applyQuestionAnswer(context, scaleQuestion, { measurementType: "positive-continuous", measurementTypeConfirmed: true }, profile);
+  assert.equal(result.studyContext.primaryOutcome.measurementType, "positive-continuous");
+  assert.equal(result.studyContext.primaryOutcome.measurementTypeConfirmed, true);
 });
 
 test("abstention rules suppress otherwise preferred methods and keep methods non-runnable until integrated", () => {
