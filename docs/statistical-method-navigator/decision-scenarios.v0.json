@@ -5966,6 +5966,528 @@
         "classical-one-way-anova-equal-variance"
       ],
       "rationale": "The target is an omnibus mean comparison but equal variances are not assumed; use Welch one-way rather than pooled-variance ANOVA."
+    },
+    {
+      "id": "mean-equivalence-parametric-tost-independent",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 80
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "two-independent-groups",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "pairingConfirmed": false,
+        "numberOfGroups": 2,
+        "sampleSize": 80
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-of-means",
+          "description": "Prespecified equivalence estimand and margin.",
+          "equivalenceMargin": 0.5,
+          "equivalenceMarginSource": "Clinically/operationally justified before data review.",
+          "equivalenceMarginConfirmed": true,
+          "equivalenceBounds": [
+            -0.5,
+            0.5
+          ]
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "two-independent-groups",
+          "numberOfGroups": 2,
+          "sampleSize": 80
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "selected-contrasts",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedEquivalenceProcedure": "parametric-tost"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "expectedIncluded": [
+        "tTOST-mean-equivalence"
+      ],
+      "expectedPrimary": "tTOST-mean-equivalence",
+      "rationale": "A prespecified raw mean-difference equivalence margin is confirmed for two independent groups."
+    },
+    {
+      "id": "mean-equivalence-one-sample-tost",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 30
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "Reference"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "pairingConfirmed": false,
+        "numberOfGroups": 1,
+        "sampleSize": 30
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-of-means",
+          "description": "Prespecified equivalence estimand and margin.",
+          "equivalenceMargin": 0.25,
+          "equivalenceMarginSource": "Clinically/operationally justified before data review.",
+          "equivalenceMarginConfirmed": true,
+          "equivalenceBounds": [
+            -0.25,
+            0.25
+          ]
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 30
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "selected-contrasts",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedEquivalenceProcedure": "parametric-tost"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "expectedIncluded": [
+        "tTOST-mean-equivalence"
+      ],
+      "rationale": "The one-sample mean is assessed against a fixed reference with a justified symmetric equivalence margin."
+    },
+    {
+      "id": "mean-equivalence-bootstrap-tost",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 64
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "two-independent-groups",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "pairingConfirmed": false,
+        "numberOfGroups": 2,
+        "sampleSize": 64
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-of-means",
+          "description": "Prespecified equivalence estimand and margin.",
+          "equivalenceMargin": 0.5,
+          "equivalenceMarginSource": "Clinically/operationally justified before data review.",
+          "equivalenceMarginConfirmed": true,
+          "equivalenceBounds": [
+            -0.5,
+            0.5
+          ]
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "two-independent-groups",
+          "numberOfGroups": 2,
+          "sampleSize": 64
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "selected-contrasts",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedEquivalenceProcedure": "bootstrap-tost"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "expectedIncluded": [
+        "bootTTOST-mean-equivalence"
+      ],
+      "rationale": "The user prespecified bootstrap TOST for a mean equivalence estimand; the margin remains fixed."
+    },
+    {
+      "id": "ratio-equivalence-log-tost",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "positive-continuous",
+        "nValid": 80
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "two-independent-groups",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "pairingConfirmed": false,
+        "numberOfGroups": 2,
+        "sampleSize": 80
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-of-ratio",
+          "description": "Prespecified equivalence estimand and margin.",
+          "equivalenceBounds": [
+            0.8,
+            1.25
+          ],
+          "equivalenceMarginSource": "Ratio bounds justified by the study protocol.",
+          "equivalenceMarginConfirmed": true
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "positive-continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "two-independent-groups",
+          "numberOfGroups": 2,
+          "sampleSize": 80
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "selected-contrasts",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedEquivalenceProcedure": "log-tost"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "expectedIncluded": [
+        "logTOST-ratio-equivalence"
+      ],
+      "rationale": "The estimand is a ratio of geometric means with positive observations and explicit ratio bounds."
+    },
+    {
+      "id": "location-equivalence-wilcox-tost",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 40
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "paired-two-conditions",
+        "dependence": "paired",
+        "dependenceConfirmed": true,
+        "pairingConfirmed": true,
+        "numberOfGroups": 2,
+        "sampleSize": 40
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-location-shift",
+          "description": "Prespecified equivalence estimand and margin.",
+          "equivalenceMargin": 0.5,
+          "equivalenceMarginSource": "Clinically/operationally justified before data review.",
+          "equivalenceMarginConfirmed": true,
+          "equivalenceBounds": [
+            -0.5,
+            0.5
+          ],
+          "symmetryAssumptionConfirmed": true
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-condition",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "paired",
+          "dependenceConfirmed": true,
+          "pairingConfirmed": true,
+          "comparisonStructure": "paired-two-conditions",
+          "numberOfGroups": 2,
+          "sampleSize": 40
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "selected-contrasts",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedEquivalenceProcedure": "wilcox-tost"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "expectedIncluded": [
+        "wilcoxTOST-location-equivalence"
+      ],
+      "rationale": "The target is a paired location-shift equivalence claim and symmetry of paired differences is explicitly confirmed."
+    },
+    {
+      "id": "proportion-equivalence-risk-difference",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 200
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "two-independent-groups",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "pairingConfirmed": false,
+        "numberOfGroups": 2,
+        "sampleSize": 200
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-of-proportions",
+          "description": "Prespecified equivalence estimand and margin.",
+          "equivalenceMargin": 0.1,
+          "equivalenceMarginSource": "Clinically/operationally justified before data review.",
+          "equivalenceMarginConfirmed": true
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "binary"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "two-independent-groups",
+          "numberOfGroups": 2,
+          "sampleSize": 200
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "selected-contrasts",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedEquivalenceProcedure": "binomial-difference"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "expectedIncluded": [
+        "binom-difference-equivalence"
+      ],
+      "rationale": "Two independent binary groups are compared on a prespecified absolute risk-difference equivalence margin."
+    },
+    {
+      "id": "equivalence-margin-missing-ask",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 60
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "two-independent-groups",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "pairingConfirmed": false,
+        "numberOfGroups": 2,
+        "sampleSize": 60
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-of-means",
+          "description": "Prespecified equivalence estimand and margin."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "two-independent-groups",
+          "numberOfGroups": 2,
+          "sampleSize": 60
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "selected-contrasts",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedEquivalenceProcedure": "parametric-tost"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedQuestion": "What equivalence margin (or lower and upper bounds) was justified and prespecified, and what is its source?",
+      "forbidden": [
+        "infer-margin-from-observed-sd",
+        "use-default-eqb-or-epsilon-without-confirmation"
+      ],
+      "rationale": "The margin is the core scientific definition of equivalence and must not be invented from the observed data or API defaults."
     }
   ]
 }
