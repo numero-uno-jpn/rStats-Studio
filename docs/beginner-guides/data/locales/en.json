@@ -65,7 +65,8 @@
       "question": "Are the distributions of one categorical variable different across the categories of the other?",
       "whenToUse": [
         "Use when observations are classified by two categorical variables and the data can be summarized as a table of counts.",
-        "Choose the test according to table size, sparsity and sampling design."
+        "Choose the test according to table size, sparsity and sampling design.",
+        "For a 2-by-2 table, Fisher's exact test conditions on fixed margins; Boschloo's exact unconditional test is another 2-by-2 option for two independent binomial samples."
       ],
       "assumptions": [
         "The usual tests require independent observational units.",
@@ -80,7 +81,8 @@
       "cautions": [
         "Do not enter percentages as though they were counts.",
         "State the denominator for every reported proportion.",
-        "An overall association can differ from patterns within strata (including Simpson's paradox)."
+        "An overall association can differ from patterns within strata (including Simpson's paradox).",
+        "Boschloo's test is limited to a 2-by-2 table; do not apply it to a larger RxC table."
       ],
       "alternatives": [
         "For a sparse 2-by-2 table, consider Fisher's exact test or another appropriate exact procedure.",
@@ -781,7 +783,8 @@
       "cautions": [
         "A proportion is meaningless without its denominator.",
         "The chi-square approximation can be inaccurate with small expected counts; inspect warnings.",
-        "A non-significant result does not show that the proportion equals the null value."
+        "A non-significant result does not show that the proportion equals the null value.",
+        "For the one-group propTest form, omitting the null proportion uses 0.5; supply the intended reference proportion explicitly when it differs."
       ],
       "alternatives": [
         "Use a two- or multi-group procedure to compare independent proportions.",
@@ -805,7 +808,8 @@
       "interpretation": [
         "The test compares observed success counts with those expected under equal or specified proportions.",
         "A significant omnibus result indicates that not all group proportions are equal, but does not identify the differing groups.",
-        "Pairwise comparisons need a stated family of comparisons and a multiplicity adjustment."
+        "Pairwise comparisons need a stated family of comparisons and a multiplicity adjustment.",
+        "The pairwise proportion procedure adjusts the pairwise p-values for multiplicity; its default adjustment is Holm."
       ],
       "cautions": [
         "Do not use independent-group tests for before-and-after measurements on the same units.",
@@ -860,7 +864,8 @@
       "assumptions": [
         "Groups are independent and outcomes are binary.",
         "The group order and scores used to define the trend are scientifically justified.",
-        "The method tests a particular trend pattern, not every possible difference among group proportions."
+        "The method tests a particular trend pattern, not every possible difference among group proportions.",
+        "The default group scores are equally spaced as 1, 2, …, k; supply explicit scores when the dose or group spacing differs."
       ],
       "interpretation": [
         "The statistic evaluates whether the observed proportions follow the prespecified ordered pattern.",
@@ -883,7 +888,8 @@
       "question": "Is the event rate equal to a specified value, or is the ratio of two population rates equal to a specified value?",
       "whenToUse": [
         "Use for counts of events observed over known person-time, area-time or another exposure measure.",
-        "Use the two-rate form when comparing independent groups with their own counts and exposure times."
+        "Use the two-rate form when comparing independent groups with their own counts and exposure times.",
+        "For two rates, specify the hypothesized rate ratio; the default is 1, and the ratio direction follows the order of the two counts and exposure times."
       ],
       "assumptions": [
         "Counts follow independent Poisson models under the null, with a constant rate over each stated exposure.",
