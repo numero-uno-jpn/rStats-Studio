@@ -1429,6 +1429,484 @@
         "Use standard ROC analysis for a fixed binary reference outcome without censoring.",
         "Use survival or competing-risk regression when adjusted associations with event time are the primary question."
       ]
+    },
+    {
+      "id": "model.linear.regression",
+      "title": "Linear regression",
+      "summary": "Models the expected value of a quantitative outcome as a linear function of one or more predictors.",
+      "question": "How is the expected outcome associated with each predictor after accounting for the other terms in the model?",
+      "whenToUse": [
+        "Use when the response is quantitative and a linear conditional-mean model is appropriate or a useful approximation.",
+        "Include factors, interactions and justified transformations to represent the design and scientific question."
+      ],
+      "assumptions": [
+        "The conditional mean is represented adequately by the selected model terms.",
+        "Conventional standard errors rely on an appropriate residual structure, including independence and constant variance unless a robust method is used.",
+        "For small samples, residual distributional assumptions can affect tests and intervals."
+      ],
+      "interpretation": [
+        "A slope coefficient is the expected change in the response for a one-unit increase in a predictor, holding other included predictors fixed.",
+        "A factor coefficient compares its level with the reference level under the selected contrasts.",
+        "Confidence intervals describe uncertainty in coefficients or predictions; exponentiation or other transformations change the interpretation."
+      ],
+      "cautions": [
+        "Regression adjustment describes conditional association and does not by itself establish causality.",
+        "Extrapolation beyond the observed predictor range can be unreliable.",
+        "Interactions change the meaning of main-effect coefficients; interpret them at specified values of the interacting variables."
+      ],
+      "alternatives": [
+        "Use a generalized linear model for binary, count or other non-Gaussian responses.",
+        "Use a mixed model or GEE for repeated or clustered observations.",
+        "Use robust regression when outliers or heavy-tailed errors make least-squares inference unsuitable."
+      ]
+    },
+    {
+      "id": "model.anova",
+      "title": "Analysis of variance (ANOVA)",
+      "summary": "Tests factor effects and interactions on a quantitative outcome by comparing variation explained by model terms with residual variation.",
+      "question": "Do the group or factor effects explain systematic differences in the mean response?",
+      "whenToUse": [
+        "Use one-way ANOVA for comparing means across independent groups.",
+        "Use factorial ANOVA when several categorical factors and their interactions are part of the design.",
+        "Use ANCOVA when a quantitative covariate should be included in the mean model."
+      ],
+      "assumptions": [
+        "Observations are independent under the ordinary between-subjects ANOVA.",
+        "The model's residual variance is appropriately represented; conventional tests assume a common variance across groups.",
+        "The conditional mean structure and interactions should match the design.",
+        "Type I, II and III sums of squares test different hypotheses in unbalanced designs."
+      ],
+      "interpretation": [
+        "An F test for a term assesses whether that term explains variation beyond the specified error term and other terms in the model.",
+        "A significant factor test indicates evidence of some mean differences, not which groups differ.",
+        "A significant interaction means the effect of one factor depends on the level of another factor."
+      ],
+      "cautions": [
+        "Do not treat a significant omnibus F test as identifying the differing pairs.",
+        "State the sums-of-squares type and contrast coding, especially in unbalanced designs.",
+        "Use a repeated-measures or mixed model when rows from the same subject are dependent."
+      ],
+      "alternatives": [
+        "Use Kruskal–Wallis for an independent-groups rank-based omnibus comparison when its estimand is appropriate.",
+        "Use a mixed or repeated-measures model for within-subject factors.",
+        "Use planned contrasts or adjusted post-hoc comparisons to answer specific follow-up questions."
+      ]
+    },
+    {
+      "id": "model.repeated-anova",
+      "title": "Repeated-measures and mixed-design ANOVA",
+      "summary": "Analyses quantitative outcomes measured repeatedly on the same subjects, with optional between-subject factors.",
+      "question": "Do the mean responses differ across within-subject conditions, between-subject groups, or their interaction?",
+      "whenToUse": [
+        "Use when each subject is measured under several conditions or time points and a univariate repeated-measures ANOVA is suitable.",
+        "Use mixed-design ANOVA when within-subject and between-subject factors are both present."
+      ],
+      "assumptions": [
+        "Measurements within a subject are dependent and must be linked by subject ID.",
+        "The standard univariate approach requires sphericity for within-subject factors with three or more levels.",
+        "The model also relies on appropriate residual assumptions and a sufficiently complete repeated-measures design.",
+        "The rStats.js aovEz function averages duplicate subject-condition cells and removes subjects missing a required cell, with warnings."
+      ],
+      "interpretation": [
+        "The ANOVA table reports tests for within-subject, between-subject and interaction terms.",
+        "Mauchly's test assesses sphericity; Greenhouse–Geisser or Huynh–Feldt corrections adjust degrees of freedom when needed.",
+        "Effect sizes should use the correct error stratum for each repeated-measures term."
+      ],
+      "cautions": [
+        "Do not treat repeated observations as independent rows.",
+        "Sphericity is automatically satisfied with only two within-subject levels.",
+        "Removing subjects with incomplete cells can change the target population and reduce information."
+      ],
+      "alternatives": [
+        "Use a linear mixed model when incomplete repeated data or a more flexible covariance structure is important.",
+        "Use a paired t-test for exactly two repeated conditions when the mean difference is the target."
+      ]
+    },
+    {
+      "id": "model.emmeans",
+      "title": "Estimated marginal means and model contrasts",
+      "summary": "Computes model-based predictions over a reference grid, averages them over selected variables and compares them with contrasts.",
+      "question": "What are the model-adjusted means or predicted values for selected groups, and how do those values differ?",
+      "whenToUse": [
+        "Use after fitting a supported model when comparisons should adjust for other factors or covariates in the model.",
+        "Use estimated trends when the question concerns how a response changes with a quantitative predictor.",
+        "Choose the reference-grid values and averaging weights to match the scientific question."
+      ],
+      "assumptions": [
+        "The means and contrasts inherit the assumptions and covariance estimates of the fitted model.",
+        "The reference grid determines the covariate settings and factor combinations being compared.",
+        "Equal, proportional, outer, cell and flat weights can produce different marginal averages."
+      ],
+      "interpretation": [
+        "An estimated marginal mean is a model prediction averaged over variables not specified in the requested means.",
+        "A contrast is a linear combination of estimated means; its sign follows the contrast order.",
+        "Results can be reported on the linear-predictor scale or transformed to the response scale, such as probabilities or rates."
+      ],
+      "cautions": [
+        "With interactions, averaging over an interacting factor can be misleading; inspect simple effects or interaction contrasts.",
+        "Averaging weights and covariate settings must be reported because they define the estimand.",
+        "Pairwise contrasts require a defined multiplicity adjustment."
+      ],
+      "alternatives": [
+        "Use raw group means for an unadjusted descriptive comparison.",
+        "Use regression coefficients when the scientific question concerns the conditional model parameters directly."
+      ]
+    },
+    {
+      "id": "model.generalized-linear",
+      "title": "Generalized linear models",
+      "summary": "Extends linear regression by specifying a response distribution and a link function that relates its mean to predictors.",
+      "question": "How does the expected response depend on predictors when the outcome is not well represented by a normal-error linear model?",
+      "whenToUse": [
+        "Use a binomial family for binary outcomes or successes/failures, Poisson or negative-binomial models for counts, and Gamma models for positive continuous outcomes.",
+        "Choose the link function to match the scientific interpretation and mean structure."
+      ],
+      "assumptions": [
+        "The conditional response distribution and its variance function are appropriate for the data.",
+        "The linear predictor adequately represents the relationship on the link scale.",
+        "Observations are independent unless the model explicitly accounts for clustering or repeated measures.",
+        "The link and family must be a supported combination."
+      ],
+      "interpretation": [
+        "Coefficients describe changes on the link scale; inverse-link transformations give fitted means or probabilities on the response scale.",
+        "For a log link, exponentiated coefficients are multiplicative effects such as rate ratios.",
+        "Weights and offsets change the model's interpretation and should be documented."
+      ],
+      "cautions": [
+        "A correct family does not guarantee a correct linear predictor or independence structure.",
+        "Overdispersion can make standard errors too small under a Poisson or binomial variance assumption.",
+        "Quasi families do not have a full likelihood, so likelihood-based AIC and likelihood-ratio tests are unavailable."
+      ],
+      "alternatives": [
+        "Use a linear model for a quantitative response with an approximately normal conditional error structure.",
+        "Use a mixed model or GEE for clustered responses.",
+        "Use a negative-binomial model when count overdispersion is substantial."
+      ]
+    },
+    {
+      "id": "model.logistic",
+      "title": "Logistic regression",
+      "summary": "Models the probability of a binary outcome using a binomial generalized linear model, commonly with the logit link.",
+      "question": "How do predictors relate to the probability or odds of the event of interest?",
+      "whenToUse": [
+        "Use for a binary outcome or grouped successes and failures.",
+        "Define which outcome is the event/success and specify the reference levels of categorical predictors."
+      ],
+      "assumptions": [
+        "The response follows a binomial model conditional on predictors; individual trials are independent unless dependence is modelled.",
+        "The linear predictor is appropriate on the chosen link scale.",
+        "There should be enough information in the data to estimate the coefficients; complete or quasi-complete separation can cause unstable estimates."
+      ],
+      "interpretation": [
+        "With the logit link, a coefficient is a change in log odds for a one-unit predictor change, holding other terms fixed.",
+        "Exponentiating a coefficient gives a conditional odds ratio.",
+        "Predicted probabilities are often easier to communicate but depend on the values of other predictors."
+      ],
+      "cautions": [
+        "An odds ratio is not generally a risk ratio, especially for common outcomes.",
+        "The event coding and factor reference levels determine coefficient direction.",
+        "Ordinary logistic regression does not automatically account for clustering or repeated outcomes."
+      ],
+      "alternatives": [
+        "Use a binomial mixed model for subject-specific clustered effects.",
+        "Use GEE for population-average effects in repeated binary data.",
+        "Use Poisson or log-binomial approaches when a risk ratio is the desired estimand and the model is appropriate."
+      ]
+    },
+    {
+      "id": "model.poisson",
+      "title": "Poisson regression",
+      "summary": "Models the expected count or event rate using a Poisson response distribution and a link, commonly the log link.",
+      "question": "How do predictors relate to the expected number of events or the event rate per unit of exposure?",
+      "whenToUse": [
+        "Use for non-negative count outcomes when the conditional mean-variance relationship is compatible with a Poisson model.",
+        "Include an offset such as log person-time or population size when modelling rates rather than raw counts."
+      ],
+      "assumptions": [
+        "Conditional on predictors, the response follows a Poisson distribution with variance equal to its mean.",
+        "Observations are independent under the ordinary GLM.",
+        "The log-linear mean structure is appropriate; the offset is measured correctly."
+      ],
+      "interpretation": [
+        "With a log link, exponentiated coefficients are conditional count ratios or rate ratios.",
+        "An offset fixes the coefficient of log exposure at one, so predictions scale with exposure.",
+        "Predicted counts or rates can be transformed to the response scale for reporting."
+      ],
+      "cautions": [
+        "Overdispersion can make Poisson standard errors too small.",
+        "A model without an offset estimates expected counts, not rates.",
+        "Clustering or repeated counts require a dependence-aware model."
+      ],
+      "alternatives": [
+        "Use quasi-Poisson to scale standard errors when overdispersion is present but a likelihood is not required.",
+        "Use negative-binomial regression to model extra-Poisson variation with an estimated shape parameter.",
+        "Use GEE or a mixed model for clustered counts."
+      ]
+    },
+    {
+      "id": "model.quasi-poisson",
+      "title": "Quasi-Poisson regression",
+      "summary": "Fits a Poisson-type mean model while estimating a dispersion parameter to scale uncertainty for overdispersed counts.",
+      "question": "How do predictors relate to the mean count when the observed variability is larger than the Poisson model allows?",
+      "whenToUse": [
+        "Use when the count mean structure is appropriate but the variance is greater than the mean.",
+        "Use when robustly scaling standard errors is sufficient and a full likelihood is not needed."
+      ],
+      "assumptions": [
+        "The mean structure and link are appropriate for the count outcome.",
+        "The dispersion parameter adequately summarizes the extra variation for the inferential purpose.",
+        "Observations are independent unless a dependence-aware method is used."
+      ],
+      "interpretation": [
+        "Coefficient estimates are the same mean-model estimates as the corresponding Poisson fit when the same structure is used.",
+        "The estimated dispersion scales standard errors and changes the reference distribution used for tests.",
+        "The coefficients can be exponentiated to rate or count ratios under a log link."
+      ],
+      "cautions": [
+        "Quasi-Poisson has no full likelihood, so AIC and likelihood-ratio tests are not available.",
+        "A single dispersion multiplier does not explain clustering or all forms of extra-Poisson variation.",
+        "A large dispersion estimate may signal omitted predictors or an unsuitable mean structure."
+      ],
+      "alternatives": [
+        "Use negative-binomial regression when a likelihood-based overdispersion model is desired.",
+        "Use GEE or a mixed model when the extra variation is due to clusters or repeated observations."
+      ]
+    },
+    {
+      "id": "model.gamma",
+      "title": "Gamma regression",
+      "summary": "Models a strictly positive continuous outcome using a Gamma response distribution and a specified link.",
+      "question": "How do predictors relate to the expected value of a positive, right-skewed continuous outcome?",
+      "whenToUse": [
+        "Use for positive continuous measurements such as costs, durations or concentrations when a Gamma mean-variance structure is plausible.",
+        "Choose a link, commonly log or inverse, that matches the scientific relationship."
+      ],
+      "assumptions": [
+        "The response is strictly positive and continuous.",
+        "The conditional variance follows the Gamma family relationship to the mean, scaled by a dispersion parameter.",
+        "The linear predictor and link adequately describe the conditional mean.",
+        "Observations are independent unless a dependence-aware model is used."
+      ],
+      "interpretation": [
+        "With a log link, exponentiated coefficients are multiplicative ratios of expected outcomes.",
+        "With other links, coefficients have a different scale and should not be exponentiated as ratios without justification."
+      ],
+      "cautions": [
+        "Gamma regression is not appropriate for counts or outcomes containing zero without a justified model adjustment.",
+        "Check whether the variance grows with the mean in a way compatible with the Gamma family.",
+        "A log-transformed normal model and a Gamma GLM are different models with different mean interpretations."
+      ],
+      "alternatives": [
+        "Use log-normal regression when a normal model on the log outcome is scientifically justified.",
+        "Use a linear model when the positive outcome is reasonably symmetric and residual assumptions are acceptable."
+      ]
+    },
+    {
+      "id": "model.negative-binomial",
+      "title": "Negative-binomial regression",
+      "summary": "Models overdispersed counts with a variance that exceeds the mean by adding an estimated shape parameter.",
+      "question": "How do predictors relate to event counts or rates when the Poisson variance assumption is too restrictive?",
+      "whenToUse": [
+        "Use for count outcomes with extra-Poisson variability after considering the mean structure and dependence.",
+        "Use an offset for person-time or another exposure when modelling rates."
+      ],
+      "assumptions": [
+        "The conditional response follows a negative-binomial distribution with variance mu + mu squared divided by theta in the parameterization used here.",
+        "The mean model and link are appropriate.",
+        "Observations are independent under the ordinary regression model."
+      ],
+      "interpretation": [
+        "The shape parameter theta controls overdispersion; smaller theta permits greater extra variation.",
+        "With a log link, exponentiated coefficients are conditional count or rate ratios.",
+        "As theta tends to infinity, the negative-binomial model approaches the Poisson model."
+      ],
+      "cautions": [
+        "A negative-binomial model does not automatically account for clustering or repeated observations.",
+        "Compare models using likelihoods and AIC only when the fitted models and likelihoods are comparable.",
+        "When the data show no overdispersion, the fitted likelihood can approach the Poisson limit."
+      ],
+      "alternatives": [
+        "Use quasi-Poisson when a dispersion-scaled mean model is sufficient and likelihood-based comparison is not needed.",
+        "Use a mixed model or GEE when dependence among counts is the main source of extra variability."
+      ]
+    },
+    {
+      "id": "model.ordinal",
+      "title": "Ordinal regression with cumulative links",
+      "summary": "Models an ordered categorical response using cumulative probabilities and thresholds on an underlying latent scale.",
+      "question": "How do predictors shift the probability of being in higher or lower response categories?",
+      "whenToUse": [
+        "Use for ordered categories such as ratings, grades or Likert responses when category spacing is not assumed equal.",
+        "Use a cumulative-link model with a link such as logit or probit."
+      ],
+      "assumptions": [
+        "The response levels must be ordered correctly and retained as categories rather than treated as equally spaced scores.",
+        "The proportional-odds model assumes a common predictor effect across cumulative thresholds; extensions can allow nominal or scale effects.",
+        "The link and threshold structure should be appropriate for the response."
+      ],
+      "interpretation": [
+        "Threshold parameters define the cut points between latent response regions.",
+        "With the cumulative logit parameterization used in the guide, a positive coefficient shifts probability toward higher categories.",
+        "Predicted category probabilities are often more interpretable than latent-scale coefficients."
+      ],
+      "cautions": [
+        "Do not interpret ordinal codes as equal-interval measurements without justification.",
+        "Check the proportional-odds assumption; a single common coefficient may be inadequate for some predictors.",
+        "State the category order explicitly, especially when labels sort differently from their intended order."
+      ],
+      "alternatives": [
+        "Use multinomial regression when categories are nominal rather than ordered.",
+        "Use a cumulative-link mixed model for clustered or repeated ordinal responses."
+      ]
+    },
+    {
+      "id": "model.mixed.linear",
+      "title": "Linear mixed-effects model",
+      "summary": "Combines fixed effects with group-specific random effects to model clustered, repeated or hierarchical quantitative data.",
+      "question": "How do predictors relate to the quantitative outcome while accounting for similarities among observations from the same group?",
+      "whenToUse": [
+        "Use for repeated measurements, clustered sampling, nested data or crossed subject/item structures.",
+        "Specify random intercepts and slopes according to the design and scientific question."
+      ],
+      "assumptions": [
+        "Random effects represent the grouping structure and are commonly modelled with a multivariate normal distribution.",
+        "Conditional residuals follow an appropriate linear-model error structure.",
+        "The grouping factors and nesting/crossing must be represented correctly.",
+        "Variance components and random-effect structure must be supported by the available number of groups and observations."
+      ],
+      "interpretation": [
+        "Fixed effects describe population-level conditional relationships under the model.",
+        "Random intercepts and slopes describe group-specific deviations from the fixed-effect structure.",
+        "REML is the default fit criterion; maximum likelihood is generally used when comparing models with different fixed effects."
+      ],
+      "cautions": [
+        "A singular fit indicates one or more random-effect variance components are on the boundary and may signal an over-complex structure.",
+        "Rows within a group are not independent.",
+        "The number of groups is important for estimating random-effect variances."
+      ],
+      "alternatives": [
+        "Use ordinary linear regression for independent observations.",
+        "Use GEE when population-average effects are the target and a marginal model is preferred.",
+        "Use repeated-measures ANOVA for a balanced design with its assumptions."
+      ]
+    },
+    {
+      "id": "model.mixed.generalized",
+      "title": "Generalized linear mixed model",
+      "summary": "Combines a generalized response distribution and link with random effects to model clustered or repeated non-Gaussian outcomes.",
+      "question": "How do predictors relate to a binary, count or other non-Gaussian outcome while accounting for group-level variation?",
+      "whenToUse": [
+        "Use for clustered or repeated binary/count outcomes when subject- or cluster-specific conditional effects are of interest.",
+        "Choose a family and link appropriate to the response."
+      ],
+      "assumptions": [
+        "The response family and link match the outcome.",
+        "Random effects represent the grouping structure and their distributional assumptions are reasonable.",
+        "Conditional on the random effects, the observations follow the specified response model.",
+        "The likelihood approximation (Laplace or adaptive quadrature) and random-effects structure affect estimation."
+      ],
+      "interpretation": [
+        "Fixed effects are conditional on the random effects; for a logit link they describe conditional odds ratios.",
+        "Random effects represent group-specific deviations from the population-level linear predictor.",
+        "Predicted probabilities or rates can be calculated conditional on random effects or averaged over their distribution, which are different quantities."
+      ],
+      "cautions": [
+        "Do not interpret conditional mixed-model coefficients as population-average effects without transformation or marginalization.",
+        "Singular fits and convergence issues require attention.",
+        "The number of clusters and random-effect complexity affect reliability."
+      ],
+      "alternatives": [
+        "Use GEE for population-average marginal effects.",
+        "Use a standard GLM when observations are independent.",
+        "Use a linear mixed model for approximately Gaussian quantitative outcomes."
+      ]
+    },
+    {
+      "id": "model.mixed.ordinal",
+      "title": "Cumulative-link mixed model",
+      "summary": "Extends ordinal regression with random effects for repeated or clustered ordered categorical responses.",
+      "question": "How do predictors shift ordered response categories after accounting for subject-, judge- or cluster-level differences?",
+      "whenToUse": [
+        "Use when ordinal ratings or grades are repeated within subjects, judges or other clusters.",
+        "Use random intercepts or other supported random effects to represent group-level variation."
+      ],
+      "assumptions": [
+        "The response categories are correctly ordered.",
+        "The cumulative-link and proportional-odds assumptions are appropriate unless extended.",
+        "Random effects capture the dependence structure and their distributional assumptions are reasonable."
+      ],
+      "interpretation": [
+        "Fixed effects describe shifts on the latent cumulative-link scale conditional on random effects.",
+        "Random-effect variation represents differences in how subjects or judges use the ordinal scale.",
+        "Predicted category probabilities are useful for explaining effects on the observed response scale."
+      ],
+      "cautions": [
+        "Do not treat repeated ordinal ratings as independent observations.",
+        "The conditional effects are not automatically population-average effects.",
+        "Sparse categories or few clusters can make estimates unstable."
+      ],
+      "alternatives": [
+        "Use ordinary cumulative-link regression for independent ordinal observations.",
+        "Use GEE or another marginal ordinal model if population-average effects are the target."
+      ]
+    },
+    {
+      "id": "model.gee",
+      "title": "Generalized estimating equations (GEE)",
+      "summary": "Estimates population-average regression effects for clustered or repeated outcomes using a working correlation and robust standard errors.",
+      "question": "What is the average association between predictors and the response in the target population, accounting for within-cluster dependence?",
+      "whenToUse": [
+        "Use for repeated or clustered outcomes when population-average effects are the target.",
+        "Provide a cluster identifier and choose a working correlation structure appropriate to the repeated-data layout."
+      ],
+      "assumptions": [
+        "Clusters are independent of one another.",
+        "The marginal mean model is correctly specified.",
+        "The sandwich standard error is robust to working-correlation misspecification under suitable large-sample conditions, especially with enough independent clusters.",
+        "The chosen working correlation can improve efficiency but does not define the estimand."
+      ],
+      "interpretation": [
+        "Coefficients describe marginal or population-average relationships, not subject-specific conditional effects.",
+        "The robust sandwich standard errors support inference when the number of independent clusters is sufficiently large.",
+        "The working correlation describes the assumed within-cluster association used in estimation."
+      ],
+      "cautions": [
+        "A small number of clusters can make sandwich standard errors unreliable.",
+        "GEE does not estimate subject-specific random effects.",
+        "The method requires correct cluster IDs; an incorrect ID changes the dependence structure."
+      ],
+      "alternatives": [
+        "Use a generalized linear mixed model for subject-specific conditional effects and explicit random effects.",
+        "Use a standard GLM for independent observations."
+      ]
+    },
+    {
+      "id": "model.survey-glm",
+      "title": "Survey-weighted generalized linear model",
+      "summary": "Fits a generalized linear model while accounting for a complex survey sampling design.",
+      "question": "How are predictors related to the outcome in the target population represented by the survey design?",
+      "whenToUse": [
+        "Use when observations come from a probability survey with weights, strata, clusters or replicate weights.",
+        "Use the survey design information rather than treating the data as a simple random sample."
+      ],
+      "assumptions": [
+        "The survey weights and design variables correctly represent the sample design.",
+        "Variance estimation must account for clustering and stratification where present.",
+        "The mean model and response family should be appropriate for the outcome."
+      ],
+      "interpretation": [
+        "Coefficients describe model relationships for the population represented by the survey design.",
+        "Standard errors and confidence intervals reflect the sampling design, not only the observed sample size."
+      ],
+      "cautions": [
+        "Ordinary GLM standard errors can be too small when survey clustering or unequal weights are ignored.",
+        "Survey weights are not interchangeable with frequency or analytic weights.",
+        "The target population depends on the survey design and weighting scheme."
+      ],
+      "alternatives": [
+        "Use a standard GLM for an independent sample with an appropriate sampling model.",
+        "Use GEE for clustered outcomes when the target is a population-average effect but no complex survey design is involved."
+      ]
     }
   ]
 }
