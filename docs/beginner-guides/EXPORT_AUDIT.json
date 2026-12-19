@@ -55,9 +55,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/p-adjust.json",
       "catalogStatus": "draft",
-      "decision": "support",
-      "conceptIds": [],
-      "rationale": "General p-value adjustment utility used by multiple-comparison procedures; attach to the selected comparison family."
+      "decision": "method",
+      "conceptIds": [
+        "test.multiple-comparison-adjustment"
+      ],
+      "rationale": "User-selectable p-value adjustment procedure for a defined family of comparisons."
     },
     {
       "id": "rstats.hypothesis.shapiro-test",
@@ -2612,11 +2614,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/aov-summary.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.anova"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.aov",
@@ -2698,7 +2700,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.equivalence"
+        "test.equivalence",
+        "test.equivalence.proportion"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -2758,7 +2761,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.equivalence"
+        "test.equivalence",
+        "test.equivalence.mean"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -2912,11 +2916,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/coords.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "diagnostic.roc"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.cov-roc",
@@ -2936,7 +2940,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -2948,7 +2952,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -2960,7 +2964,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -2982,11 +2986,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/coxph-residuals.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.survival.cox"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.coxph",
@@ -3102,7 +3106,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3114,7 +3119,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3126,7 +3132,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.many-to-one"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3341,7 +3348,8 @@
       "decision": "method",
       "conceptIds": [
         "test.rank.blocked",
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3354,7 +3362,8 @@
       "decision": "method",
       "conceptIds": [
         "test.rank.blocked",
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3367,7 +3376,8 @@
       "decision": "method",
       "conceptIds": [
         "test.rank.blocked",
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.many-to-one"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3436,7 +3446,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3460,7 +3471,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.many-to-one"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3490,12 +3502,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/glm-cooks-distance.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.glm-covratio",
@@ -3503,12 +3515,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/glm-covratio.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.glm-dfbeta",
@@ -3516,12 +3528,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/glm-dfbeta.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.glm-dfbetas",
@@ -3529,12 +3541,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/glm-dfbetas.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.glm-dffits",
@@ -3542,12 +3554,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/glm-dffits.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.glm-hatvalues",
@@ -3555,12 +3567,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/glm-hatvalues.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.glm-influence-measures",
@@ -3568,12 +3580,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/glm-influence-measures.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.glm-influence",
@@ -3581,12 +3593,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/glm-influence.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.glm-predict",
@@ -3604,12 +3616,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/glm-residuals.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.glm-rstandard",
@@ -3617,12 +3629,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/glm-rstandard.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.glm-rstudent",
@@ -3630,12 +3642,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/glm-rstudent.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.glm-summary",
@@ -3679,7 +3691,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3691,7 +3703,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3703,7 +3715,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3824,7 +3836,8 @@
       "decision": "method",
       "conceptIds": [
         "test.rank.k-sample",
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3837,7 +3850,8 @@
       "decision": "method",
       "conceptIds": [
         "test.rank.k-sample",
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3850,7 +3864,8 @@
       "decision": "method",
       "conceptIds": [
         "test.rank.k-sample",
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3863,7 +3878,8 @@
       "decision": "method",
       "conceptIds": [
         "test.rank.k-sample",
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.many-to-one"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3876,7 +3892,8 @@
       "decision": "method",
       "conceptIds": [
         "test.rank.k-sample",
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.many-to-one"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3922,12 +3939,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/lm-cooks-distance.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.lm-covratio",
@@ -3935,12 +3952,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/lm-covratio.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.lm-dfbeta",
@@ -3948,12 +3965,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/lm-dfbeta.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.lm-dfbetas",
@@ -3961,12 +3978,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/lm-dfbetas.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.lm-dffits",
@@ -3974,12 +3991,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/lm-dffits.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.lm-hatvalues",
@@ -3987,12 +4004,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/lm-hatvalues.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.lm-influence-measures",
@@ -4000,12 +4017,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/lm-influence-measures.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.lm-influence",
@@ -4013,12 +4030,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/lm-influence.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.lm-rstandard",
@@ -4026,12 +4043,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/lm-rstandard.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.lm-rstudent",
@@ -4039,12 +4056,12 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/lm-rstudent.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.linear.regression",
         "model.generalized-linear"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.lm",
@@ -4066,7 +4083,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.equivalence"
+        "test.equivalence",
+        "test.equivalence.mean"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4091,7 +4109,8 @@
       "decision": "method",
       "conceptIds": [
         "test.rank.independent",
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.many-to-one"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4103,7 +4122,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "model.repeated-anova"
+        "test.sphericity"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4115,7 +4134,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4151,7 +4170,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.moderator"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4307,7 +4326,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.moderator"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4554,7 +4573,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4566,7 +4586,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4576,11 +4597,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/pairwise.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "meta.random_effects"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Prepares pairwise treatment contrasts for network meta-analysis; attach to the network meta-analysis concept."
     },
     {
       "id": "rstats.hypothesis.partial-r",
@@ -4624,7 +4645,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4636,7 +4657,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4696,7 +4717,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4708,7 +4729,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4720,7 +4741,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4744,7 +4765,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4801,11 +4822,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/predict-crr.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.survival.competing"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.predict-rma-mv",
@@ -5162,7 +5183,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5174,7 +5196,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5198,7 +5221,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5246,7 +5269,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5258,7 +5281,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5270,7 +5293,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5282,7 +5305,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5394,11 +5417,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/survreg-predict.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
         "model.survival.parametric"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
     },
     {
       "id": "rstats.hypothesis.survreg-residuals",
@@ -5442,7 +5465,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.equivalence"
+        "test.equivalence",
+        "test.equivalence.mean"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5454,7 +5478,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5556,7 +5581,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.equivalence"
+        "test.equivalence",
+        "test.equivalence.mean"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5580,7 +5606,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.equivalence"
+        "test.equivalence",
+        "test.equivalence.mean"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5592,7 +5619,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5604,7 +5632,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.multiple-comparison"
+        "test.multiple-comparison",
+        "test.posthoc.all-pairs"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5629,7 +5658,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5641,7 +5670,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5653,7 +5682,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5665,7 +5694,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5677,7 +5706,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5689,7 +5718,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5701,7 +5730,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5713,7 +5742,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.classical"
+        "power.trial"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5777,7 +5806,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.equivalence"
+        "test.equivalence",
+        "test.equivalence.rank"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -10134,12 +10164,12 @@
   ],
   "auditStatus": "partial",
   "summary": {
-    "method": 423,
+    "method": 397,
     "context_only": 146,
-    "support": 354,
-    "uniqueMethodConceptIds": 97,
+    "support": 380,
+    "uniqueMethodConceptIds": 105,
     "methodWithoutConceptId": 0,
     "reviewedAt": "2026-12-20",
-    "note": "All exports have a preliminary disposition; semantic groupings are refined against API contracts and guide evidence."
+    "note": "All exports have preliminary dispositions; semantic groupings are refined against API contracts and guide evidence."
   }
 }
