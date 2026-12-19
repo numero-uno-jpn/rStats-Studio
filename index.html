@@ -271,7 +271,7 @@ function renderNavigatorResults(state){
 function renderNavigatorFlow(){
  const root=$("#navigatorFlow");if(!root)return;
  if(profileError||!datasetProfile){root.innerHTML="<div class='navigator-card navigator-error'>"+esc(profileError||t("profileUnavailable"))+"</div>";return;}
- if(navLoadError){root.innerHTML="<div class='navigator-card navigator-error'>"+esc(nt("loadError"))+" "+esc(navLoadError)+"</div>";return;}
+ if(navLoadError){const retryLabel=lang==="ja"?"再試行":lang==="zh"?"重试":lang==="ko"?"다시 시도":"Retry";root.innerHTML="<div class='navigator-card navigator-error'>"+esc(nt("loadError"))+" "+esc(navLoadError)+" <button type='button' id='navRetry'>"+esc(retryLabel)+"</button></div>";$("#navRetry").addEventListener("click",()=>{navLoadError=null;navKnowledge=null;renderNavigatorFlow();});return;}
  if(!navKnowledge){root.innerHTML="<div class='navigator-card navigator-muted'>"+esc(nt("loading"))+"</div>";ensureNavigatorKnowledge();return;}
  try{
   navCurrentState=buildNavigatorState({profile:datasetProfile,studyContext:navContext,questions:navKnowledge.questions,rules:navKnowledge.rules,methods:navKnowledge.methods,answeredQuestionIds:navAnswered});
