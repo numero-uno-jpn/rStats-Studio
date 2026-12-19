@@ -416,7 +416,7 @@
 | `regression/psiHampel.js` | sig-01 | 済 |
 | `regression/psiHuber.js` | sig-01 | 済 |
 | `regression/qvcalc.js` | sig-01 | 済 |
-| `regression/replications.js` | sig-01 |  |
+| `regression/replications.js` | sig-01 | 済 |
 | `regression/rlm.js` | sig-01 |  |
 | `regression/rlmSummary.js` | sig-01 |  |
 | `regression/rlmVcov.js` | sig-01 |  |
