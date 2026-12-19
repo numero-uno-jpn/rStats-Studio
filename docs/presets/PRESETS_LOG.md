@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 414 | 17 | 329 | rlm | regression/rlmSummary |
+| 415 | 17 | 328 | rlmSummary | regression/rlmVcov |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -823,3 +823,13 @@
 - 新しいデータ: なし
 - 迷ったこと: numerical-stress の response は既知の外れ値2件と欠測4件を含む。極端な尺度の列は避け、response ~ x とし、既定の Huber M 推定を使用。
 - 次: regression/rlmSummary
+
+
+## 回 76 — regression (rlmSummary..rlmSummary)
+
+- コミット: feat: preset regression rlmSummary
+- 済 (形 1): rlmSummary sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: rlm の numerical-stress 例を依存モデルとして使用。予約済み options は binding で隠している。
+- 次: regression/rlmVcov
