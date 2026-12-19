@@ -145,63 +145,6 @@
     }
   },
   {
-    "id": "model.linear.regression",
-    "topic": "Regression",
-    "exports": [
-      "lm",
-      "confint",
-      "predict",
-      "anova"
-    ],
-    "related": [
-      "model.generalized-linear",
-      "model.robust"
-    ],
-    "dataContract": {
-      "observationalUnit": "One row per observational unit.",
-      "outcome": {
-        "role": "Response to be modelled",
-        "measurement": "quantitative_continuous"
-      },
-      "predictors": [
-        {
-          "role": "Explanatory variables",
-          "measurement": "quantitative_continuous"
-        },
-        {
-          "role": "Group or factor predictors",
-          "measurement": "categorical_nominal",
-          "optional": true
-        }
-      ],
-      "dependence": "design_dependent",
-      "design": "A conditional mean model relating a quantitative response to predictors; ordinary least squares inference assumes an appropriate independent-error structure unless the analysis explicitly uses a supported dependence-aware method.",
-      "requirements": [
-        "A quantitative response and aligned predictor values.",
-        "Specify transformations, interactions and factor reference levels when scientifically justified.",
-        "Assess functional form and residual behavior; constant variance and independent errors matter for conventional standard errors and tests.",
-        "Observational regression estimates adjusted associations and does not by itself establish causal effects."
-      ]
-    },
-    "sourceRefs": [
-      {
-        "path": "docs/guide/01-comparing-groups.md",
-        "section": "4. Adjusting for a covariate",
-        "purpose": "ANCOVA and adjusted group comparison."
-      },
-      {
-        "path": "docs/guide/07-influence-tables-components.md",
-        "section": "1. Which observations carry a linear model",
-        "purpose": "Influence diagnostics and interpretation."
-      }
-    ],
-    "review": {
-      "status": "draft",
-      "statisticalReview": "Need API verification of formula/matrix forms and exact inferential assumptions; separate ANOVA/ANCOVA as concepts if needed.",
-      "languageReview": "English pilot draft."
-    }
-  },
-  {
     "id": "model.survival.kaplan_meier",
     "topic": "Survival analysis",
     "exports": [
