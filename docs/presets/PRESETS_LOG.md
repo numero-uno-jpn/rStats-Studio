@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 429 | 18 | 313 | SSfol | regression/SSfpl |
+| 430 | 18 | 312 | SSfpl | regression/SSgompertz |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -953,3 +953,13 @@
 - 新しいデータ: なし (既存 self-start-logistic に administered_dose 列を追加)
 - 迷ったこと: SSfol の Dose と input を同じ30行データから供給。投与量は50で一定、input は dose。対数速度定数は消失0.2、吸収1.0、クリアランス0.5に対応する値を指定。
 - 次: regression/SSfpl
+
+
+## 回 89 — regression (SSfpl..SSfpl)
+
+- コミット: feat: preset regression SSfpl
+- 済 (形 1): SSfpl sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: self-start-logistic の dose を input とし、A=0、B=100、xmid=5、scal=1.5 で既存データのロジスティック曲線と同じ形を評価。
+- 次: regression/SSgompertz
