@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 579 | 24 | 157 | splineOrder | smoothing/supsmu |
+| 581 | 24 | 155 | tukeySmooth | causal/balTab |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1950,3 +1950,13 @@
 - 新しいデータ: なし (回182の periodic-spline-cycle を再利用)
 - 迷ったこと: splineDesign は周期サイクルの x=0..8 に対し、境界を4回重ねた非減少 knot 列と ord=4 を指定。splineKnots・splineOrder は同じ periodicSpline fit のノット列・次数を取得する。
 - 次: smoothing/supsmu
+
+
+## 回 187 — smoothing (supsmu..tukeySmooth)
+
+- コミット: feat: presets smoothing supsmu..tukeySmooth
+- 済 (形 2): supsmu sig-01、tukeySmooth sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (`self-start-logistic`、`monthly-seasonal-outliers` を再利用)
+- 迷ったこと: supsmu は単調な logistic 応答を span=cv・bass=1 で可変スパン平滑化。Tukey smooth は外れ値を含む月次系列に3RS3R・twicing・Tukey端点規則を指定。
+- 次: causal/balTab

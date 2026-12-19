@@ -599,8 +599,8 @@
 | `smoothing/splineDesign.js` | sig-01 | 済 |
 | `smoothing/splineKnots.js` | sig-01 | 済 |
 | `smoothing/splineOrder.js` | sig-01 | 済 |
-| `smoothing/supsmu.js` | sig-01 |  |
-| `smoothing/tukeySmooth.js` | sig-01 |  |
+| `smoothing/supsmu.js` | sig-01 | 済 |
+| `smoothing/tukeySmooth.js` | sig-01 | 済 |
 
 ## causal (13)
 
