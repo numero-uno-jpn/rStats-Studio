@@ -237,3 +237,26 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 ### Current scope checkpoint
 - The knowledge base now has 52 source-checked method entries and 73 decision scenarios, covering group comparisons, association, categorical/binary outcomes, agreement/reliability, diagnostic accuracy, regression, survival, meta-analysis, and prospective planning.
 - The competitive review supports the main product distinction: not another static test-selection flowchart, but a transparent, dataset-first decision-support system with analysis-plan safeguards.
+
+
+### Step 23 — Resume interrupted research and preserve new sources (2026-12-20)
+- Recovered the prior research register and the existing structured artifacts before making changes. Preserved the 52 method records, 13 decision rules, 73 prespecified scenarios, four JSON schemas, and prior validation notes.
+- Extended `RESEARCH-LANDSCAPE.md` with verified guidance on missing-data mechanisms/sensitivity (Heymans & Twisk; Annals/Sense About Science; ENCePP), unit-of-analysis and clustered/crossover designs (Cochrane Handbook 6 and 23), and prediction-model development/evaluation/reporting (TRIPOD+AI).
+- Added further source-backed sections on target-trial emulation and causal identification (Hernán & Robins; Oxford APTS), multiplicity/estimands (FDA 2022; ICH E9(R1)), and longitudinal/mixed-effects design (JAMA Guide; Cochrane).
+- The new material explicitly distinguishes methodological guidance from package/runtime support. It does not mark additional methods runnable.
+- Commits:
+  - missing data / dependence / prediction: `cedc18b6217cefe331c9346bbb70ad77bec9f6a9`
+  - causal / multiplicity / longitudinal: `2e38ea1301cae8f8e398f8270877ae8185710b68`
+  - expanded causal and multiplicity source register: `cdd7b27de59855c148f186c9394677862adca13e`
+
+### Step 24 — Inspect current Studio integration boundary
+- Inspected the current feature-branch `index.html` in full and confirmed that the app is a single static page with inline CSS and JavaScript, importing the rStats.js v1.43.0 root browser bundle.
+- Confirmed the current eight worksheets and the minimal numeric-versus-text type helper. It does not yet profile measurement scales, missingness patterns, ordered categories, IDs, time/event roles, or repeated/cluster structures.
+- Confirmed there is no navigator UI, no profile model, and no runtime method handoff yet. The existing CSV parser and worksheets must remain intact.
+- Added `IMPLEMENTATION-BASELINE.md` to record the confirmed implementation boundary and integration safeguards.
+- Commit: `e0a2b9d5891d6d6a2154453c0907cb4c7bb7b96b`.
+
+### Resume checkpoint (2026-12-20)
+- Re-fetched the remote branch and verified its current head is `e0a2b9d5891d6d6a2154453c0907cb4c7bb7b96b`; all work remains on `feature/statistical-method-navigator`.
+- The repository already contains the detailed profiling specification, decision-engine draft, method coverage register, schemas, method knowledge, rules, and scenarios. These are the primary continuation artifacts; do not recreate them.
+- Next: reconcile the new research sections with the coverage register and decision-engine spec; audit the 52 knowledge entries and their source/API/runtime status; then expand source-checked rules/scenarios for the identified high-risk design gaps before considering UI work.
