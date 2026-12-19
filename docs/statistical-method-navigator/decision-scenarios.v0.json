@@ -513,6 +513,177 @@
         "use-paired-t-as-median-test"
       ],
       "rationale": "No current method entry should be misrepresented as a general median-of-differences procedure."
+    },
+    {
+      "id": "two-continuous-linear-association",
+      "purpose": "association",
+      "variables": [
+        {
+          "id": "x",
+          "measurement": "continuous"
+        },
+        {
+          "id": "y",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "onePairPerUnit": true
+      },
+      "estimand": {
+        "kind": "correlation",
+        "description": "Linear association between x and y."
+      },
+      "profileSignals": [
+        "scatterplot approximately linear",
+        "no single influential point dominates"
+      ],
+      "expectedIncluded": [
+        "pearson-correlation"
+      ],
+      "forbidden": [
+        "infer-causality-from-correlation",
+        "scan-all-pairs-for-smallest-p-value"
+      ],
+      "rationale": "Pearson targets linear association. The scatterplot is required to assess whether one coefficient summarizes the relationship."
+    },
+    {
+      "id": "ordinal-monotonic-association",
+      "purpose": "association",
+      "variables": [
+        {
+          "id": "severity",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "function",
+          "measurement": "ordinal"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "onePairPerUnit": true
+      },
+      "estimand": {
+        "kind": "correlation",
+        "description": "Monotonic rank association."
+      },
+      "expectedIncluded": [
+        "spearman-rank-correlation"
+      ],
+      "forbidden": [
+        "pearson-as-default-for-ordinal-codes",
+        "normality-pretest-gate"
+      ],
+      "rationale": "The variables are ordered categories and the target is monotonic association, not linear covariance of numeric codes."
+    },
+    {
+      "id": "ordinal-concordance-with-many-ties",
+      "purpose": "association",
+      "variables": [
+        {
+          "id": "rating_a",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "rating_b",
+          "measurement": "ordinal"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "onePairPerUnit": true
+      },
+      "estimand": {
+        "kind": "correlation",
+        "description": "Pairwise concordance between two rankings."
+      },
+      "profileSignals": [
+        "many tied ranks"
+      ],
+      "expectedIncluded": [
+        "kendall-tau-correlation"
+      ],
+      "forbidden": [
+        "treat-correlation-as-interrater-agreement"
+      ],
+      "rationale": "Kendall tau-b is tie-aware and targets concordance/discordance. If the question is agreement between raters rather than association, use an agreement method instead."
+    },
+    {
+      "id": "u-shaped-nonlinear-association",
+      "purpose": "association",
+      "variables": [
+        {
+          "id": "x",
+          "measurement": "continuous"
+        },
+        {
+          "id": "y",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "onePairPerUnit": true
+      },
+      "profileSignals": [
+        "scatterplot shows U-shaped relationship"
+      ],
+      "expectedIncluded": [],
+      "expectedQuestion": "The relationship is non-monotonic; do you want a nonlinear model or a descriptive exploration rather than a single correlation coefficient?",
+      "forbidden": [
+        "interpret-zero-correlation-as-no-relationship",
+        "choose-coefficient-by-p-value"
+      ],
+      "rationale": "Pearson may be near zero and rank coefficients may also fail to summarize a U-shaped relationship."
+    },
+    {
+      "id": "correlation-with-repeated-measures",
+      "purpose": "association",
+      "variables": [
+        {
+          "id": "x",
+          "measurement": "continuous"
+        },
+        {
+          "id": "y",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "repeated-within-unit",
+        "unitIdColumnIds": [
+          "participant_id"
+        ]
+      },
+      "expectedIncluded": [],
+      "expectedQuestion": "Are you interested in within-person association, between-person association, or both? Repeated observations require a model that separates these sources of association.",
+      "forbidden": [
+        "ordinary-corTest-on-all-rows-as-independent"
+      ],
+      "rationale": "Treating repeated rows as independent pairs understates dependence and may distort inference."
+    },
+    {
+      "id": "nominal-nominal-association",
+      "purpose": "association",
+      "variables": [
+        {
+          "id": "group",
+          "measurement": "nominal"
+        },
+        {
+          "id": "response",
+          "measurement": "nominal"
+        }
+      ],
+      "expectedIncluded": [],
+      "expectedQuestion": "Is the question association between two categorical variables? A contingency-table method is needed; correlation coefficients are not appropriate for unordered categories.",
+      "forbidden": [
+        "pearson-correlation-on-category-codes",
+        "spearman-on-unordered-labels"
+      ],
+      "rationale": "Arbitrary numeric codes for nominal categories do not create meaningful ranks or distances."
     }
   ]
 }
