@@ -55,8 +55,14 @@ jobs:
             const lines = original.split('\n');
             let changed = false;
             for (let i = 0; i < lines.length; i++) {
-              if (lines[i].includes('overloads:') && lines[i].includes('example:') && lines[i].includes('}],')) {
-                lines[i] = lines[i].replace('}],', '}}],');
+              const trimmed = lines[i].trimEnd();
+              if (lines[i].includes('example:') && trimmed.endsWith('}],')) {
+                lines[i] = lines[i].replace(/\\}],\\s*$/, '}}],');
+                changed = true;
+                break;
+              }
+              if (lines[i].includes('example:') && trimmed.endsWith('},')) {
+                lines[i] = lines[i].replace(/},\\s*$/, '}},');
                 changed = true;
                 break;
               }
