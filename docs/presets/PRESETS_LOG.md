@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 412 | 17 | 331 | qvcalc | regression/replications |
+| 413 | 17 | 330 | replications | regression/rlm |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -803,3 +803,13 @@
 - 新しいデータ: なし
 - 迷ったこと: btAbilities の既存例が使う paired-comparisons をそのまま選び、同じ Bradley–Terry 能力推定結果を qvcalc の object に渡す。
 - 次: regression/replications
+
+
+## 回 74 — regression (replications..replications)
+
+- コミット: feat: preset regression replications
+- 済 (形 1): replications sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: student-performance の school / sex / address を名義因子として、3主効果の反復数を求める。
+- 次: regression/rlm
