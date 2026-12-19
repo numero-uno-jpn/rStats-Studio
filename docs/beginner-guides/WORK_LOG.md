@@ -135,3 +135,13 @@
 - Mapped the coxph prediction overload of `survfit` to both Kaplan–Meier estimation and Cox-model prediction; attached support helpers to their correct parent concepts.
 - Ran the in-session cross-file check: 87 concept/English pairs; 121 mapped method concepts; all 923 exports classified; all concept exports map to the audit; related IDs and spec references resolve; no errors.
 - Next: complete meta-analysis concepts and their effect-size/heterogeneity/publication-bias diagnostics, then causal and multivariate methods.
+
+## 2026-12-20 — Step 16: meta-analysis methods and diagnostics
+
+- Reviewed Analysis guide 5 and public contracts for rma, rma.mv, meta-regression, network meta-analysis, robust variance, trim-and-fill and funnel-asymmetry tests.
+- Split meta-analysis into effect-size calculation, equal/random-effects pooling, moderator/subgroup analysis, multilevel, multivariate, network, sparse-event, publication-bias, influence, heterogeneity and robust-variance concepts.
+- Authored metadata and English explanations for 11 meta-analysis concepts; after removing one duplicate pilot `meta.random_effects` record, the dataset contains 97 unique concept/English pairs.
+- Recorded key model distinctions: REML default for tau-squared in rma; within-study sampling covariance versus true-effect covariance; multi-arm correlation and network connectivity; Mantel–Haenszel/Peto/binomial-normal rare-event models; CR1/CR2 cluster-robust inference; and the limited meaning/power of funnel asymmetry tests.
+- Reclassified network result summaries/data-preparation functions as support; mapped `escalc` to effect-size calculation rather than random-effects pooling.
+- Ran the in-session cross-file check: 97 unique concepts and 97 English entries; all exports/related IDs resolve; 128 mapped method concepts; 923 API exports still fully classified; no errors.
+- Next: causal inference, multivariate/statistical dimension reduction and diagnostics, then time series/smoothing and sample-size/power coverage.
