@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 508 | 23 | 229 | findfrequency | timeseries/forecast |
+| 509 | 23 | 228 | forecast | timeseries/forecastEts |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1588,3 +1588,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 組み込み tslm の60か月月次系列は12か月周期の季節成分を持つため、スペクトルから卓越周期を探索する入力に適する。
 - 次: timeseries/forecast
+
+
+## 回 151 — timeseries (forecast..forecast)
+
+- コミット: feat: presets timeseries forecast
+- 済 (形 1): forecast sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 組み込み tslm の60か月月次系列を生系列として渡し、frequency=12 の ETS 系予測を行う。12か月先、80%・95%予測区間を指定。
+- 次: timeseries/forecastEts
