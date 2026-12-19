@@ -194,7 +194,7 @@
 | `tests/powerFree1wayTest.js` | sig-01 | 済 |
 | `tests/powerPaired2x2.js` | sig-01 | 済 |
 | `tests/powerPropTest.js` | sig-01 | 済 |
-| `tests/powerRocTest.js` | sig-01, sig-02, sig-03 | 済 |
+| `tests/powerRocTest.js` | sig-01, sig-02, sig-03 | 一部 |
 | `tests/powerStratify.js` | sig-01 | 済 |
 | `tests/powerTTest.js` | sig-01 | 済 |
 | `tests/predict.js` | sig-01, sig-01/data | 済 |
