@@ -23,3 +23,9 @@
 - Rechecked unique concept/English/audit IDs, exact concept-to-English ID parity, export names, method-to-concept mappings, related IDs, data-contract vocabularies, source references and review states. Result: 0 structural/cross-reference errors.
 - Found stale first-pass counts (423 methods / 354 support) in earlier sections of `API_COVERAGE.md`; reconciled them with the current audit (383 / 394 / 146) and updated the validation note.
 - All 134 concepts remain `draft`. This is only structural validation, not statistical approval. Next: conduct content review by high-risk method families and fix substantive data-contract/interpretation issues before considering translation.
+
+## 2026-12-20 — Step 4: split two materially different method families
+
+- Reviewed the public contracts for `varTest`, `bartlettTest`, `leveneTest`, `flignerTest`, `ansariTest` and `moodTest`. Separated the two-sample scale tests (`test.scale.two-sample`) from variance-homogeneity tests (`test.variance`); Ansari–Bradley/Mood are not generic multi-group variance tests.
+- Reviewed the ICC, Cronbach-alpha and omega contracts. Split intraclass correlation (`agreement.reliability`) from internal consistency (`agreement.internal-consistency`), because the observational matrices, estimands and missing-data behavior differ.
+- Updated the English source, structured data, export-to-concept mapping and coverage inventory together. All entries remain draft pending further review.
