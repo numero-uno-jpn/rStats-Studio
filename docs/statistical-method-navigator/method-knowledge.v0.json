@@ -15,17 +15,34 @@
         "ja": "Welch の2標本 t 検定"
       },
       "family": "mean-comparison",
-      "intent": ["compare-groups", "estimate-mean-difference", "confirmatory-inference"],
+      "intent": [
+        "compare-groups",
+        "estimate-mean-difference",
+        "confirmatory-inference"
+      ],
       "estimand": {
         "en": "Difference between the population means of two independent groups (group 1 minus group 2).",
         "ja": "独立した2群の母平均の差（第1群−第2群）。"
       },
-      "outcomes": ["continuous"],
-      "predictors": ["binary-nominal-group"],
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "binary-nominal-group"
+      ],
       "design": {
-        "compatible": ["two-independent-groups", "cross-sectional-independent-units"],
-        "incompatible": ["paired-measurements", "repeated-measures", "clustered-observations-within-unit"],
-        "dependence": ["Each observation must belong to one independent sampling unit; dependence must be handled by a design-appropriate model."],
+        "compatible": [
+          "two-independent-groups",
+          "cross-sectional-independent-units"
+        ],
+        "incompatible": [
+          "paired-measurements",
+          "repeated-measures",
+          "clustered-observations-within-unit"
+        ],
+        "dependence": [
+          "Each observation must belong to one independent sampling unit; dependence must be handled by a design-appropriate model."
+        ],
         "unitOfAnalysis": "One independent unit per row/observation."
       },
       "eligibility": {
@@ -83,8 +100,13 @@
         }
       ],
       "interpretation": {
-        "effectMeasure": ["Mean difference (group 1 minus group 2)."],
-        "uncertainty": ["95% confidence interval for the mean difference.", "t statistic, Welch-Satterthwaite degrees of freedom, and p-value if inferential testing is part of the prespecified question."],
+        "effectMeasure": [
+          "Mean difference (group 1 minus group 2)."
+        ],
+        "uncertainty": [
+          "95% confidence interval for the mean difference.",
+          "t statistic, Welch-Satterthwaite degrees of freedom, and p-value if inferential testing is part of the prespecified question."
+        ],
         "meaning": "The result concerns a difference in means. It does not establish causality unless the study design and causal assumptions support that interpretation."
       },
       "alternatives": [],
@@ -141,17 +163,33 @@
         "ja": "対応のある t 検定"
       },
       "family": "mean-comparison",
-      "intent": ["compare-paired-measurements", "estimate-mean-change", "confirmatory-inference"],
+      "intent": [
+        "compare-paired-measurements",
+        "estimate-mean-change",
+        "confirmatory-inference"
+      ],
       "estimand": {
         "en": "Mean within-unit difference between two prespecified measurements or conditions (first minus second).",
         "ja": "事前に定めた2時点・2条件について、同一単位内の差の母平均（第1測定−第2測定）。"
       },
-      "outcomes": ["continuous-difference"],
-      "predictors": ["paired-condition-or-time"],
+      "outcomes": [
+        "continuous-difference"
+      ],
+      "predictors": [
+        "paired-condition-or-time"
+      ],
       "design": {
-        "compatible": ["paired-measurements", "two-occasion-within-unit"],
-        "incompatible": ["two-independent-groups", "unmatched-observations"],
-        "dependence": ["The two measurements are linked within the same unit; different units must be independent unless further clustering is modeled."],
+        "compatible": [
+          "paired-measurements",
+          "two-occasion-within-unit"
+        ],
+        "incompatible": [
+          "two-independent-groups",
+          "unmatched-observations"
+        ],
+        "dependence": [
+          "The two measurements are linked within the same unit; different units must be independent unless further clustering is modeled."
+        ],
         "unitOfAnalysis": "One pair of measurements per independent unit."
       },
       "eligibility": {
@@ -206,8 +244,13 @@
         }
       ],
       "interpretation": {
-        "effectMeasure": ["Mean within-pair difference."],
-        "uncertainty": ["95% confidence interval for the mean difference.", "t statistic, degrees of freedom, and p-value when testing a prespecified hypothesis."],
+        "effectMeasure": [
+          "Mean within-pair difference."
+        ],
+        "uncertainty": [
+          "95% confidence interval for the mean difference.",
+          "t statistic, degrees of freedom, and p-value when testing a prespecified hypothesis."
+        ],
         "meaning": "The result estimates within-unit change/difference. In a single-group pre/post study it does not isolate an intervention effect from time trends, regression to the mean, or other alternative explanations."
       },
       "alternatives": [],
@@ -241,6 +284,152 @@
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
         "notes": "API availability verified against v1.43.0. Pairing and causal-interpretation safeguards are explicit. Requires review of alternative methods and representative test scenarios before production recommendation."
+      }
+    },
+    {
+      "id": "welch-one-way-means",
+      "name": {
+        "en": "Welch one-way test of means",
+        "ja": "Welch の一元配置平均値検定"
+      },
+      "family": "mean-comparison",
+      "intent": [
+        "compare-three-or-more-groups",
+        "estimate-group-mean-differences",
+        "confirmatory-inference"
+      ],
+      "estimand": {
+        "en": "Omnibus test of whether the population means are equal across three or more independent groups.",
+        "ja": "3群以上の独立群において、母平均がすべて等しいという仮説を検討する包括的検定。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "nominal-group-with-two-or-more-levels"
+      ],
+      "design": {
+        "compatible": [
+          "three-or-more-independent-groups",
+          "one-factor-independent-groups-design"
+        ],
+        "incompatible": [
+          "paired-measurements",
+          "repeated-measures",
+          "clustered-observations-within-unit"
+        ],
+        "dependence": [
+          "Observations must be independent across units; repeated or clustered measurements require a model that represents the dependence."
+        ],
+        "unitOfAnalysis": "One independent unit per observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The target is an overall comparison of group means across at least two independent groups (typically three or more for this method entry).",
+          "The outcome has a meaningful quantitative scale on which a mean is interpretable.",
+          "The grouping factor is categorical and groups represent independent units.",
+          "The intended conclusion is an omnibus difference in means; this test does not identify which groups differ."
+        ],
+        "minimumData": [
+          "At least two non-missing observations in every group for the rStats.js implementation.",
+          "At least two observed groups; for the multi-group use case, three or more group levels.",
+          "A valid quantitative outcome and one categorical grouping variable."
+        ],
+        "requiredContext": [
+          "User confirms that groups are independent and how they were formed.",
+          "User confirms that the mean is the target summary and that an omnibus question is appropriate."
+        ],
+        "profileSignals": [
+          "Show group count and per-group valid n, mean, SD, median, IQR, and distribution plots.",
+          "Show imbalance in group sizes and observed spread without using a variance pretest to switch methods."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-units",
+          "kind": "design",
+          "description": "Observations are independent within and across groups.",
+          "checkLimit": "Rows and ID-like columns cannot establish independence; sampling, assignment, repeated measures, and clustering must be confirmed."
+        },
+        {
+          "id": "quantitative-outcome",
+          "kind": "measurement",
+          "description": "The outcome scale supports meaningful means and mean differences.",
+          "checkLimit": "Numeric storage alone is insufficient; ordinal scores and arbitrary codes need substantive confirmation."
+        },
+        {
+          "id": "group-mean-inference",
+          "kind": "sampling",
+          "description": "The Welch F approximation is used for inference about group means; severe skewness and influential observations with small samples may make inference fragile.",
+          "checkLimit": "Do not use a normality-test p-value as a binary gate. Inspect the group distributions and extreme observations in context."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Per-group distribution plots, quantiles, mean/SD, median/IQR, and valid n.",
+          "use": "Understand group shapes, spread, imbalance, possible data errors, and whether mean-based inference is scientifically sensible.",
+          "notFor": "Do not run Shapiro-Wilk and then switch between classical ANOVA and a rank test."
+        },
+        {
+          "signal": "Group sample sizes and standard deviations.",
+          "use": "Describe heterogeneity and precision; Welch's procedure weights groups by their estimated variance and sample size.",
+          "notFor": "Do not use Levene or Bartlett pretests to decide whether to use a pooled-variance ANOVA."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Omnibus Welch F statistic and its numerator/denominator degrees of freedom."
+        ],
+        "uncertainty": [
+          "p-value for the omnibus equality-of-means hypothesis; group means and their confidence intervals should also be displayed descriptively or estimated with a separately verified procedure."
+        ],
+        "meaning": "An omnibus rejection indicates evidence that not all group means are equal; it does not identify which means differ and does not establish causality."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not use the classical pooled-variance ANOVA as the default when group variances may differ; Welch's one-way test is the default candidate for an independent-group mean comparison.",
+        "Do not recommend Shapiro-Wilk to ANOVA/Kruskal-Wallis branching.",
+        "Do not recommend Levene/Bartlett to classical/Welch ANOVA branching.",
+        "Do not automatically follow Welch's omnibus test with Tukey HSD unless the follow-up procedure's variance assumptions are appropriate; post-hoc methods require their own verified entry.",
+        "Do not run many unadjusted pairwise t-tests after seeing the omnibus result; define the comparison family and adjustment strategy.",
+        "Do not use the observed p-value or group means to select outcomes, cut-points, subgroups, or transformations."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "onewayTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "onewayTest(\"outcome ~ group\", data); default varEqual=false selects Welch procedure.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/onewayTest.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Welch, B. L. (1951). On the Comparison of Several Mean Values: An Alternative Approach. Biometrika, 38(3–4), 330–336.",
+          "url": "https://doi.org/10.1093/biomet/38.3-4.330",
+          "supports": "Original Welch one-way procedure for comparing several means without assuming equal variances.",
+          "limitations": "Original methodological paper; application still requires design and distributional assessment."
+        },
+        {
+          "kind": "review",
+          "citation": "Jan, S.-L., & Shieh, G. (2014). Sample size determinations for Welch's test in one-way heteroscedastic ANOVA. British Journal of Mathematical and Statistical Psychology, 67(1), 72–93.",
+          "url": "https://doi.org/10.1111/bmsp.12006",
+          "supports": "Summarizes evidence that Welch's procedure is frequently recommended as the major alternative to classical ANOVA under variance heterogeneity.",
+          "limitations": "Focuses on sample size/power calculations and heteroscedastic ANOVA, not all study designs."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 onewayTest source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/onewayTest.ts",
+          "supports": "Exact API, default varEqual=false (Welch), formula syntax, and minimum two observations per group."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact implementation verified in v1.43.0. This is an omnibus test only. Pairwise follow-up methods intentionally remain unlinked until their variance assumptions, multiplicity control, and estimands are separately verified."
       }
     }
   ]
