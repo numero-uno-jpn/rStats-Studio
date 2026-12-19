@@ -2996,7 +2996,7 @@
       "conceptIds": [
         "model.survival.cox"
       ],
-      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
+      "rationale": "Survival data preparation or post-fit helper attached to the corresponding parent method."
     },
     {
       "id": "rstats.hypothesis.coxph",
@@ -4841,7 +4841,7 @@
       "conceptIds": [
         "model.survival.competing"
       ],
-      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
+      "rationale": "Survival data preparation or post-fit helper attached to the corresponding parent method."
     },
     {
       "id": "rstats.hypothesis.predict-rma-mv",
@@ -5376,9 +5376,9 @@
       "catalogStatus": "scaffold",
       "decision": "support",
       "conceptIds": [
-        "model.survival.kaplan_meier"
+        "model.survival.time-dependent"
       ],
-      "rationale": "Survival data preparation, plotting, table or post-fit helper; attach to the parent survival method."
+      "rationale": "Survival data preparation or post-fit helper attached to the corresponding parent method."
     },
     {
       "id": "rstats.hypothesis.survdiff",
@@ -5400,9 +5400,9 @@
       "catalogStatus": "scaffold",
       "decision": "support",
       "conceptIds": [
-        "model.survival.kaplan_meier"
+        "model.survival.cox"
       ],
-      "rationale": "Survival data preparation, plotting, table or post-fit helper; attach to the parent survival method."
+      "rationale": "Survival data preparation or post-fit helper attached to the corresponding parent method."
     },
     {
       "id": "rstats.hypothesis.survfit",
@@ -5438,7 +5438,7 @@
       "conceptIds": [
         "model.survival.parametric"
       ],
-      "rationale": "Post-fit diagnostic, residual, influence, coordinate or prediction helper; attach to its parent model/ROC concept."
+      "rationale": "Survival data preparation or post-fit helper attached to the corresponding parent method."
     },
     {
       "id": "rstats.hypothesis.survreg-residuals",
@@ -5447,8 +5447,10 @@
       "spec": "functions/hypothesis-tests/survreg-residuals.json",
       "catalogStatus": "scaffold",
       "decision": "support",
-      "conceptIds": [],
-      "rationale": "Post-fit, prediction, interval, diagnostics, model-comparison or data-preparation helper; attach to its parent method rather than duplicate its explanation."
+      "conceptIds": [
+        "model.survival.parametric"
+      ],
+      "rationale": "Survival data preparation or post-fit helper attached to the corresponding parent method."
     },
     {
       "id": "rstats.hypothesis.survreg",
@@ -5588,9 +5590,9 @@
       "catalogStatus": "scaffold",
       "decision": "support",
       "conceptIds": [
-        "model.survival.kaplan_meier"
+        "model.survival.time-dependent"
       ],
-      "rationale": "Survival data preparation, plotting, table or post-fit helper; attach to the parent survival method."
+      "rationale": "Survival data preparation or post-fit helper attached to the corresponding parent method."
     },
     {
       "id": "rstats.hypothesis.tost",
@@ -8524,7 +8526,7 @@
       "conceptIds": [
         "model.survival.kaplan_meier"
       ],
-      "rationale": "Survival data preparation, plotting, table or post-fit helper; attach to the parent survival method."
+      "rationale": "Survival data preparation or post-fit helper attached to the corresponding parent method."
     },
     {
       "id": "rstats.plot.surv-table-data",
@@ -8536,7 +8538,7 @@
       "conceptIds": [
         "model.survival.kaplan_meier"
       ],
-      "rationale": "Survival data preparation, plotting, table or post-fit helper; attach to the parent survival method."
+      "rationale": "Survival data preparation or post-fit helper attached to the corresponding parent method."
     },
     {
       "id": "rstats.smoothing.anova-loess",
