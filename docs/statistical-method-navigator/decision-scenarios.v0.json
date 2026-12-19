@@ -5217,6 +5217,150 @@
         "assume-first-alphabetical-group-is-control"
       ],
       "rationale": "A many-to-one family cannot be formed until the scientific control group is explicitly identified; software label order must not decide it."
+    },
+    {
+      "id": "dunnett-common-variance-unknown-ask",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 48
+      },
+      "grouping": {
+        "measurement": "independent-groups",
+        "levels": [
+          "Control",
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "independent",
+        "numberOfGroups": 4,
+        "controlGroup": "Control",
+        "commonVarianceAssumed": "unknown"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48,
+          "controlGroupLevel": "Control"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedQuestion": "Is a common within-group variance assumption substantively justified by the study design and prior knowledge, rather than selected after examining which test is significant?",
+      "forbidden": [
+        "infer-common-variance-from-nonsignificant-test",
+        "choose-dunnett-after-observing-p-values"
+      ],
+      "rationale": "A control group is specified but the common-variance assumption required for the Dunnett method is not confirmed."
+    },
+    {
+      "id": "many-to-one-rank-procedure-unspecified",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 48
+      },
+      "grouping": {
+        "measurement": "independent-groups",
+        "levels": [
+          "Control",
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "independent",
+        "numberOfGroups": 4,
+        "controlGroup": "Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48,
+          "controlGroupLevel": "Control"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankPosthocProcedure": "unsure"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedQuestion": "Which rank-based treatment-versus-control procedure was prespecified: Dunn, Conover, or another justified method?",
+      "forbidden": [
+        "choose-rank-posthoc-by-smallest-p-value",
+        "silently-default-to-all-pairs"
+      ],
+      "rationale": "The many-to-one family and control are specified, but the requested rank procedure remains unknown."
     }
   ]
 }
