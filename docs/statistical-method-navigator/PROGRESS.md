@@ -596,3 +596,6 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
   - Quade/Friedman fallback correction: `5bb082f4407d36dfba36a9fe67ae3d7d473900ee`
   - catalog integration tests: `0334b968e713f9c98edd74d58f86d3dd21fa4e9a`
 - Next: execute the committed Node tests in an environment with repository access, then validate the adaptive sequence and recommendation display in a browser. Do not treat catalog integrity checks as a substitute for runtime or statistical validation.
+
+- Follow-up test hardening: added a dedicated `quade-procedure-unspecified-ask` scenario and linked the prespecification ask rule to that exact fixture; the integration test now consumes the fixture directly instead of deleting a field ad hoc. Final catalog counts for this step: **86 methods, 54 rules, 25 questions, 132 scenarios**. All rule/method/question/scenario references and ID uniqueness checks remain clean; direct rule evaluation confirms the procedure-selection ask fires for the new fixture.
+- Follow-up commits: scenario `477e889872d37fe24049d7bb345db83a7aac2e52`; rule linkage `4c627b49a9868e5092375733b38c163f1eabdbde`; test fixture use `669077572817831986a4ed19f2ab681e3fbd06ac`.
