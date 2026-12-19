@@ -2982,7 +2982,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "model.survival.cox"
+        "test.survival.ph"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3006,7 +3006,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "model.survival.cox"
+        "model.survival.cox",
+        "model.survival.time-dependent"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3042,7 +3043,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "model.survival.competing"
+        "model.survival.competing",
+        "test.survival.gray"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5373,8 +5375,10 @@
       "spec": "functions/hypothesis-tests/surv-split.json",
       "catalogStatus": "scaffold",
       "decision": "support",
-      "conceptIds": [],
-      "rationale": "Post-fit, prediction, interval, diagnostics, model-comparison or data-preparation helper; attach to its parent method rather than duplicate its explanation."
+      "conceptIds": [
+        "model.survival.kaplan_meier"
+      ],
+      "rationale": "Survival data preparation, plotting, table or post-fit helper; attach to the parent survival method."
     },
     {
       "id": "rstats.hypothesis.survdiff",
@@ -5396,9 +5400,9 @@
       "catalogStatus": "scaffold",
       "decision": "support",
       "conceptIds": [
-        "model.survival.cox"
+        "model.survival.kaplan_meier"
       ],
-      "rationale": "Prediction helper for survival curves from a fitted Cox model; attach to the Cox-regression concept."
+      "rationale": "Survival data preparation, plotting, table or post-fit helper; attach to the parent survival method."
     },
     {
       "id": "rstats.hypothesis.survfit",
@@ -5583,8 +5587,10 @@
       "spec": "functions/hypothesis-tests/tmerge.json",
       "catalogStatus": "scaffold",
       "decision": "support",
-      "conceptIds": [],
-      "rationale": "Post-fit, prediction, interval, diagnostics, model-comparison or data-preparation helper; attach to its parent method rather than duplicate its explanation."
+      "conceptIds": [
+        "model.survival.kaplan_meier"
+      ],
+      "rationale": "Survival data preparation, plotting, table or post-fit helper; attach to the parent survival method."
     },
     {
       "id": "rstats.hypothesis.tost",
@@ -6602,7 +6608,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "model.survival.cox"
+        "model.survival.frailty"
       ],
       "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
@@ -8515,8 +8521,10 @@
       "spec": "functions/plot/surv-plot-data.json",
       "catalogStatus": "scaffold",
       "decision": "support",
-      "conceptIds": [],
-      "rationale": "Import/formatting/plot-data/matrix/special-function infrastructure; not a standalone analysis method."
+      "conceptIds": [
+        "model.survival.kaplan_meier"
+      ],
+      "rationale": "Survival data preparation, plotting, table or post-fit helper; attach to the parent survival method."
     },
     {
       "id": "rstats.plot.surv-table-data",
@@ -8525,8 +8533,10 @@
       "spec": "functions/plot/surv-table-data.json",
       "catalogStatus": "scaffold",
       "decision": "support",
-      "conceptIds": [],
-      "rationale": "Import/formatting/plot-data/matrix/special-function infrastructure; not a standalone analysis method."
+      "conceptIds": [
+        "model.survival.kaplan_meier"
+      ],
+      "rationale": "Survival data preparation, plotting, table or post-fit helper; attach to the parent survival method."
     },
     {
       "id": "rstats.smoothing.anova-loess",
@@ -10180,7 +10190,7 @@
     "method": 396,
     "context_only": 146,
     "support": 381,
-    "uniqueMethodConceptIds": 117,
+    "uniqueMethodConceptIds": 121,
     "methodWithoutConceptId": 0,
     "reviewedAt": "2026-12-20",
     "note": "All exports have preliminary dispositions; semantic groupings are refined against API contracts and guide evidence."
