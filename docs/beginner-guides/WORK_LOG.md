@@ -250,3 +250,11 @@
 - Reviewed the newly added power, smoothing and time-series entries against their cited guide chapters and public contract summaries. Their high-level distinctions are consistent, but the umbrella concepts remain in draft because per-function assumptions and output conventions need more granular review.
 - The structural validator-equivalent pass remains clean after the z-test clarification; no translation work has begun.
 - Next: refine the power-family mapping where a generic trial-planning bucket includes non-trial-specific power calculations, then continue the method-family content audit.
+
+
+## 2026-12-20 — Step 28: refine power-family concept mapping
+
+- Reviewed the `powerFree1wayTest` public contract and guide 11. It plans the semiparametric free1way shift model, with expected Fisher information, link-specific shifts and group/block allocation; it is not a clinical-trial design calculator.
+- Corrected its audit mapping from `power.trial` to `power.classical`, following the inventory's rank-test power grouping. Removed it from the trial-planning exports and expanded the classical concept/English text with its control-group sample-size and multi-group Wald-test conventions.
+- Rechecked that every export in both concepts maps back to the corresponding audit concept ID, the related `model.free1way` ID exists in the inventory, and English/concept IDs remain in parity.
+- Next: continue the systematic review of the earlier method families, beginning with group-comparison and categorical-test concepts, and resolve any other audit-to-concept granularity mismatches found.
