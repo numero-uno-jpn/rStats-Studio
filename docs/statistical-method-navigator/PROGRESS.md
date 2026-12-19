@@ -76,3 +76,30 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Fetched all four JSON schema / knowledge files back from the branch and confirmed each parses as JSON.
 - Fetched the exact rStats.js v1.43.0 source, guide, package metadata, and changelog. Confirmed tTest export and paired / Welch options in the pinned version.
 - No UI implementation or statistical execution was added in this phase. Next work remains source review and method-knowledge expansion, then automated validation of the schemas and scenario expectations.
+
+
+### Step 9 — Welch one-way means
+- Inspected the exact rStats.js v1.43.0 implementation and TSDoc for `onewayTest`.
+- Verified that `onewayTest("outcome ~ group", data)` is exported from the root entry and defaults to `varEqual=false` (Welch), with at least two observations per group.
+- Added a separate method record for the omnibus Welch one-way test; explicitly state that it does not identify which groups differ and do not automatically attach Tukey HSD or unadjusted pairwise t-tests.
+- Added a three-independent-group scenario with unequal observed spreads. It expects Welch one-way and forbids pooled-variance ANOVA as default, assumption-pretest gates, and automatic Tukey follow-up.
+- Evidence: Welch (1951), Jan & Shieh (2014), and exact v1.43.0 source.
+- Commits: method `67dea0ee3d70d2d562fb5aa919f632fe8c5d9184`; scenario `b4adbcce3a01f76235b8d9dcbbd83121e1a71cfb`.
+
+### Step 10 — Rank-based methods and estimand discipline
+- Read Fay & Proschan (2010) in full sections on WMW perspectives and the nonparametric Behrens–Fisher problem, the original Brunner & Munzel (2000) paper, R's official Wilcoxon documentation, and the exact rStats.js v1.43.0 APIs.
+- Added separate entries for Wilcoxon rank-sum / Mann–Whitney and Brunner–Munzel. The former is not labelled a generic median test; the latter explicitly targets θ = P(X<Y)+0.5P(X=Y).
+- Linked the entries only where the target estimand and null perspective differ; no automatic “nonparametric alternative” based on normality testing.
+- Added scenarios for relative effect under unequal shapes, common-shape location shift, and a median target under unequal shapes (where neither rank procedure should be mislabelled as a median test).
+- Commits: methods `419d992a80ce70c94bc0059597f749eb4b2f81ec`; scenarios `f0300c15909e1e72fe9e38ca2df06f717b040528`; literature review `2f51a078f59bbfa35850f76a8c80abd5af529837`.
+
+### Step 11 — Anti-cherry-picking governance
+- Added `analysis-decision-log.schema.json` for decisions about outcomes, predictors, subgroups, cut-points, contrasts, exclusions, missing data, outliers, transformations, model specifications, stopping, and multiplicity.
+- Added `ANALYSIS-GOVERNANCE.md`: preserve exploratory analyses, label post-hoc choices accurately, retain changed decisions, avoid p-value-driven ranking, and record analysis history without moralizing or claiming to detect intent.
+- Commits: schema `d9765b62cbf9852b99e5558b1571be0d4370effc`; governance `7afd8d6d1366f4945799e8894f250130eaad9ec4`.
+
+### Validation checkpoint (2026-12-20)
+- Fetched and parsed all four JSON Schema documents, the five-method knowledge file, and the 12 scenario fixtures from the feature branch.
+- Checked that every method contains all required knowledge fields, every alternative method reference resolves, and every expected method in every scenario exists in the knowledge file. Result: zero structural/reference errors.
+- Confirmed the feature branch still exists remotely.
+- These are structural checks, not yet a full JSON Schema validator, statistical simulation suite, or browser UI test. The current work remains documentation/data-only; no production decision engine has been implemented.
