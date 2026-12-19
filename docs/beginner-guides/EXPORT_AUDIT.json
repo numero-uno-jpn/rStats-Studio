@@ -9146,12 +9146,12 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "timeseries.arima"
+        "timeseries.autoregressive"
       ],
       "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
-      "id": "rstats.timeseries.arima-sim",
+      "id": "rstats.timeseries.autoregressive-sim",
       "name": "arimaSim",
       "area": "timeseries",
       "spec": "functions/timeseries/arima-sim.json",
@@ -9161,7 +9161,7 @@
       "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
-      "id": "rstats.timeseries.arima",
+      "id": "rstats.timeseries.autoregressive",
       "name": "arima",
       "area": "timeseries",
       "spec": "functions/timeseries/arima.json",
@@ -9173,7 +9173,7 @@
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
     {
-      "id": "rstats.timeseries.arima0",
+      "id": "rstats.timeseries.autoregressive0",
       "name": "arima0",
       "area": "timeseries",
       "spec": "functions/timeseries/arima0.json",
@@ -9185,7 +9185,7 @@
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
     {
-      "id": "rstats.timeseries.arimaorder",
+      "id": "rstats.timeseries.autoregressiveorder",
       "name": "arimaorder",
       "area": "timeseries",
       "spec": "functions/timeseries/arimaorder.json",
