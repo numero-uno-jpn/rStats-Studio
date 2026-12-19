@@ -281,7 +281,8 @@ export function synchronizeContext(studyContext, profile) {
     context.roleBindings.groupColumnIds = [group.id];
     context.design.groupLevelIds = (group.observedLevels || []).map(String);
     context.design.numberOfGroups = group.nUnique;
-    if (outcome && outcome.nValid === profile.rowCount && group.nValid === profile.rowCount && context.design.sampleSize === undefined) {
+    if (outcome && outcome.nValid === profile.rowCount && group.nValid === profile.rowCount &&
+        !["paired", "repeated-within-unit"].includes(context.design.dependence) && context.design.sampleSize === undefined) {
       context.design.sampleSize = profile.rowCount;
     }
   }
@@ -291,9 +292,10 @@ export function synchronizeContext(studyContext, profile) {
     context.roleBindings ||= {};
     context.roleBindings.unitIdColumnIds = [unitId.id];
     const uniqueUnits = unitId.nUnique;
-    const complete = outcome && outcome.nValid === profile.rowCount && (!group || group.nValid === profile.rowCount);
+    const complete = outcome && outcome.nValid === profile.rowCount && unitId.nValid === profile.rowCount &&
+      (!group || group.nValid === profile.rowCount);
     if (["paired", "repeated-within-unit"].includes(context.design.dependence) && complete &&
-        Number.isInteger(uniqueUnits) && uniqueUnits > 0 && context.design.sampleSize === undefined) {
+        Number.isInteger(uniqueUnits) && uniqueUnits > 0) {
       context.design.sampleSize = uniqueUnits;
     }
   }
