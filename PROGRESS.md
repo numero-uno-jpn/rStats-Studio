@@ -3278,3 +3278,10 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - ユーザーが新しいデータ (`src/data/preset-datasets/`) を確認した
 - マージ: PROGRESS.md がぶつかったので、両方の項を残した。単体 431/431 (例のテストを含む)、E2E `presets.spec.js`・`work-session.spec.js` 18/18。全件の E2E は CI に任せる
 - ChatGPT が足した `.github/workflows/preset-validation.yml` (`work/presets` への push で括弧を自動で直してコミットする、修復のための使い捨て) は、ユーザーの承認で消した
+
+## 2026-12-19 — 名前のない例の選択肢が空になる不具合を直した
+
+- ユーザーの指摘: `dlogis` の「例を読み込む」の選択肢が空で、読み込むと「例「」を読み込みました」と出た
+- 原因: データを使わず、例にも形にも名前がない例 (705 個のうち 190 個、主に分布の関数) は、選択肢の名前が空になっていた
+- 直し方 (ユーザーの決定、案 1): そうした例は、入れる値を短く並べて名前にする (`x = [-4, -2, 0, 2, 4], location = 0, scale = 1`、60 文字を超えたら `…`)。値もない例 (`getRandomSeed`) は関数の題名 (`src/generated/examples.js` の `exampleValuesLabel`)
+- テスト: `tests/analysis-presets.test.js` に 1 件 (生成の例の名前が空でないこと、`dlogis` の名前)。単体 432/432、E2E `presets.spec.js` 11/11

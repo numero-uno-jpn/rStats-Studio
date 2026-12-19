@@ -41,7 +41,16 @@ export function generatedPresetLabel(preset, locale, dataName) {
   const own = bindingText(example.label, locale) || bindingText(overload.label, locale);
   const columns = exampleColumns(example);
   const shown = columns.slice(0, 3).join(', ') + (columns.length > 3 ? ', …' : '');
-  return [own, dataName && shown ? `${dataName} — ${shown}` : dataName].filter(Boolean).join(': ');
+  const label = [own, dataName && shown ? `${dataName} — ${shown}` : dataName].filter(Boolean).join(': ');
+  return label || exampleValuesLabel(example) || bindingText(preset.generated.binding.title, locale);
+}
+
+/** "x = [-4, -2, 0], location = 0" from an example's values (an example without a label or data). */
+export function exampleValuesLabel(example, maxLength = 60) {
+  const text = Object.entries(example.values ?? {})
+    .map(([path, value]) => `${path.split('.').at(-1)} = ${JSON.stringify(value)?.replaceAll(',', ', ')}`)
+    .join(', ');
+  return text.length > maxLength ? `${text.slice(0, maxLength - 1)}…` : text;
 }
 
 /**

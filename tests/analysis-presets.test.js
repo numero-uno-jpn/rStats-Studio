@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ref } from 'vue';
 import { analysisRegistry } from '../src/analyses/registry.js';
+import { bindings } from '../src/generated/bindings/index.js';
 import {
   analysisPresets, applyPresetColumns, builtinDatasets, presetColumns, presetLabel, presetsFor,
   resolvePresetSettings, sampleDatasetNames,
@@ -99,4 +100,14 @@ test('labels: translated for Studio examples, "<data> — <columns>" for rStats.
     assert.ok(label && label !== preset.labelKey, preset.id + ' has no label');
   }
   assert.equal(presetLabel(analysisPresets.find((item) => item.id === 'ttests-penguins'), t), 'Palmer penguins — body_mass_g, sex');
+});
+
+test('labels of generated examples: never empty; without a label or data, the values they enter', () => {
+  const t = createTranslator('ja');
+  for (const binding of bindings) {
+    for (const preset of presetsFor('rs:' + binding.fn).filter((item) => item.generated)) {
+      assert.ok(presetLabel(preset, t, 'ja'), preset.id + ' has no label');
+    }
+  }
+  assert.equal(presetLabel(presetsFor('rs:dlogis').find((item) => item.generated), t, 'ja'), 'x = [-4, -2, 0, 2, 4], location = 0, scale = 1');
 });
