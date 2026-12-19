@@ -2422,8 +2422,46 @@
         "studyType": "longitudinal"
       },
       "studyContext": {
-        "effectTarget": "subject-specific-conditional",
-        "randomSlopeJustifiedByDesign": true
+        "contextVersion": "0.1",
+        "analysisPurpose": "estimate",
+        "analysisMode": "unsure",
+        "estimand": {
+          "kind": "regression-effect",
+          "description": "Subject-specific conditional effect in a repeated continuous-outcome model; the scenario records that a subject-specific random slope is justified by the design."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "predictorColumnIds": [
+            "time"
+          ],
+          "unitIdColumnIds": [
+            "participant_id"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-timepoint",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "repeated-within-unit",
+          "dependenceConfirmed": true,
+          "unitIdColumnIds": [
+            "participant_id"
+          ],
+          "timeColumnId": "time",
+          "repeatedMeasureDescription": "Repeated continuous outcome; random slope is justified by the design."
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "unsure",
+          "primaryOutcomeTiming": "unsure",
+          "analysisPlanStatus": "unknown"
+        }
       },
       "analysisPlan": {
         "hypothesisTiming": "specified-before-outcome-inspection",
@@ -2464,7 +2502,48 @@
         "studyType": "clustered-observational"
       },
       "studyContext": {
-        "effectTarget": "population-average-marginal"
+        "contextVersion": "0.1",
+        "analysisPurpose": "estimate",
+        "analysisMode": "unsure",
+        "estimand": {
+          "kind": "regression-effect",
+          "description": "Population-average marginal effect for a clustered binary outcome."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "binary"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "exposureColumnIds": [
+            "exposure"
+          ],
+          "clusterIdColumnIds": [
+            "clinic_id"
+          ]
+        },
+        "design": {
+          "studyType": "observational-cohort",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "unknown",
+          "dependence": "clustered",
+          "dependenceConfirmed": true,
+          "clusterColumnIds": [
+            "clinic_id"
+          ],
+          "clusterLevelDescription": "Participants are clustered within clinics."
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": 1
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "unsure",
+          "primaryOutcomeTiming": "unsure",
+          "analysisPlanStatus": "unknown"
+        }
       },
       "analysisPlan": {
         "hypothesisTiming": "specified-before-outcome-inspection",
@@ -2504,7 +2583,48 @@
         "independenceConfirmed": false
       },
       "studyContext": {
-        "effectTarget": "unknown"
+        "contextVersion": "0.1",
+        "analysisPurpose": "estimate",
+        "analysisMode": "unsure",
+        "estimand": {
+          "kind": "unsure",
+          "description": "Binary clustered outcome; the user has not specified a population-average marginal or subject-specific conditional target."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "binary"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "exposureColumnIds": [
+            "exposure"
+          ],
+          "clusterIdColumnIds": [
+            "clinic_id"
+          ]
+        },
+        "design": {
+          "studyType": "observational-cohort",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "unknown",
+          "dependence": "clustered",
+          "dependenceConfirmed": true,
+          "clusterColumnIds": [
+            "clinic_id"
+          ],
+          "clusterLevelDescription": "Participants are clustered within clinics."
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": 1
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "unsure",
+          "primaryOutcomeTiming": "unsure",
+          "analysisPlanStatus": "unknown"
+        }
       },
       "analysisPlan": {
         "hypothesisTiming": "unknown",
@@ -2559,8 +2679,44 @@
         "studyType": "randomized-parallel-groups"
       },
       "studyContext": {
-        "effectTarget": "all-pairwise-mean-differences",
-        "varianceModel": "common-variance-justified-by-design-and-diagnostics"
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "All pairwise population mean differences across three independent groups; a common-variance model is justified by design and diagnostics."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 3,
+          "notes": "The scenario specifies a common-variance model justified by design and diagnostics."
+        },
+        "multiplicityContext": {
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedComparisonScope": "all-pairs"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
       },
       "analysisPlan": {
         "primaryOutcomeTiming": "specified-before-outcome-inspection",
@@ -2613,8 +2769,44 @@
         "studyType": "observational-three-group"
       },
       "studyContext": {
-        "effectTarget": "all-pairwise-mean-differences",
-        "varianceModel": "heterogeneous-variance-plausible"
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "All pairwise population mean differences across three independent groups; heterogeneous variances are plausible."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 3,
+          "notes": "The scenario specifies that heterogeneous group variances are plausible."
+        },
+        "multiplicityContext": {
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedComparisonScope": "all-pairs"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
       },
       "analysisPlan": {
         "primaryOutcomeTiming": "specified-before-outcome-inspection",
