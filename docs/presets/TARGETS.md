@@ -201,7 +201,7 @@
 | `tests/predictCrr.js` | sig-01 | 済 |
 | `tests/predictRma.js` | sig-01 | 済 |
 | `tests/predictRmaMv.js` | sig-01 | 済 |
-| `tests/profileRmaMv.js` | sig-01 | 済 |
+| `tests/profileRmaMv.js` | sig-01 | なし |
 | `tests/propTest.js` | sig-01, sig-01/table | 済 |
 | `tests/propTrendTest.js` | sig-01 | 済 |
 | `tests/pWeightedChisq.js` | sig-01 | 済 |
@@ -246,7 +246,7 @@
 | `tests/stuartMaxwellTest.js` | sig-01 | 済 |
 | `tests/survdiff.js` | sig-01 | 済 |
 | `tests/survfit.js` | sig-02, sig-03 | 済 |
-| `tests/survfitCoxph.js` | sig-01, sig-02 | 済 |
+| `tests/survfitCoxph.js` | sig-01, sig-02 | 一部 |
 | `tests/survivalROC.js` | sig-01 | 済 |
 | `tests/survreg.js` | sig-02 | 済 |
 | `tests/survregPredict.js` | sig-01 | 済 |
@@ -319,16 +319,16 @@
 | `descriptive/medianChart.js` | sig-01 | 済 |
 | `descriptive/medpolish.js` | sig-01 | 済 |
 | `descriptive/merge.js` | sig-01 | なし |
-| `descriptive/modes.js` | sig-01 | 済 |
+| `descriptive/modes.js` | sig-01 | なし |
 | `descriptive/mqcc.js` | sig-01 | 済 |
 | `descriptive/naOmit.js` | sig-01, sig-02 | 済 |
-| `descriptive/ocCurves.js` | sig-01 | 済 |
+| `descriptive/ocCurves.js` | sig-01 | なし |
 | `descriptive/paretoChart.js` | sig-01 | 済 |
 | `descriptive/pivotLonger.js` | sig-01 | 済 |
-| `descriptive/pivotWider.js` | sig-01 | 済 |
+| `descriptive/pivotWider.js` | sig-01 | なし |
 | `descriptive/ppoints.js` | sig-01 | 済 |
 | `descriptive/pretty.js` | sig-01 | 済 |
-| `descriptive/processCapability.js` | sig-01 | 済 |
+| `descriptive/processCapability.js` | sig-01 | なし |
 | `descriptive/prod.js` | sig-01 | 済 |
 | `descriptive/qcc.js` | sig-01, sig-01/subgroups | 済 |
 | `descriptive/qccGroups.js` | sig-01 | 済 |
@@ -344,10 +344,10 @@
 | `descriptive/split.js` | sig-01 | 済 |
 | `descriptive/subset.js` | sig-01 | 済 |
 | `descriptive/sum.js` | sig-01 | 済 |
-| `descriptive/table.js` | sig-01 | 済 |
+| `descriptive/table.js` | sig-01 | なし |
 | `descriptive/tabulate.js` | sig-01, sig-02 | 済 |
 | `descriptive/toRows.js` | sig-01 | 済 |
-| `descriptive/unique.js` | sig-01 | 済 |
+| `descriptive/unique.js` | sig-01 | なし |
 | `descriptive/variance.js` | sig-01 | 済 |
 | `descriptive/weightedMean.js` | sig-01 | 済 |
 | `descriptive/xtabs.js` | sig-01 | 済 |
@@ -381,7 +381,7 @@
 | `regression/geeQIC.js` | sig-01 | 済 |
 | `regression/geeSummary.js` | sig-01 | 済 |
 | `regression/geeVcov.js` | sig-01 | 済 |
-| `regression/getInitial.js` | sig-01 | 済 |
+| `regression/getInitial.js` | sig-01 | なし |
 | `regression/glmNb.js` | sig-01 | 済 |
 | `regression/glmNbAnova.js` | sig-01 | なし |
 | `regression/glmnet.js` | sig-01 | 済 |
@@ -399,12 +399,12 @@
 | `regression/multinomPredict.js` | sig-01 | 済 |
 | `regression/multinomSummary.js` | sig-01 | 済 |
 | `regression/multinomVcov.js` | sig-01 | 済 |
-| `regression/nls.js` | sig-01 | 済 |
+| `regression/nls.js` | sig-01 | なし |
 | `regression/nlsAnova.js` | sig-01 | なし |
-| `regression/nlsConfint.js` | sig-01 | 済 |
-| `regression/nlsPredict.js` | sig-01 | 済 |
-| `regression/nlsSummary.js` | sig-01 | 済 |
-| `regression/nlsVcov.js` | sig-01 | 済 |
+| `regression/nlsConfint.js` | sig-01 | なし |
+| `regression/nlsPredict.js` | sig-01 | なし |
+| `regression/nlsSummary.js` | sig-01 | なし |
+| `regression/nlsVcov.js` | sig-01 | なし |
 | `regression/polr.js` | sig-01 | 済 |
 | `regression/polrAnova.js` | sig-01 | なし |
 | `regression/polrConfint.js` | sig-01 | 済 |
@@ -415,7 +415,7 @@
 | `regression/psiBisquare.js` | sig-01 | 済 |
 | `regression/psiHampel.js` | sig-01 | 済 |
 | `regression/psiHuber.js` | sig-01 | 済 |
-| `regression/qvcalc.js` | sig-01 | 済 |
+| `regression/qvcalc.js` | sig-01 | なし |
 | `regression/replications.js` | sig-01 | 済 |
 | `regression/rlm.js` | sig-01 | 済 |
 | `regression/rlmSummary.js` | sig-01 | 済 |
@@ -423,7 +423,7 @@
 | `regression/rq.js` | sig-01 | 済 |
 | `regression/rqAnova.js` | sig-01, sig-02, sig-03, sig-05 | 一部 |
 | `regression/rqPredict.js` | sig-01 | 済 |
-| `regression/rqPredictInterval.js` | sig-01 | 済 |
+| `regression/rqPredictInterval.js` | sig-01 | なし |
 | `regression/rqSummary.js` | sig-01 | 済 |
 | `regression/seContrast.js` | sig-01 | なし |
 | `regression/SSasymp.js` | sig-01 | 済 |
@@ -441,7 +441,7 @@
 | `regression/thetaMm.js` | sig-01, sig-02 | 一部 |
 | `regression/tobit.js` | sig-01 | 済 |
 | `regression/tobitSummary.js` | sig-01 | 済 |
-| `regression/worstErrors.js` | sig-01 | 済 |
+| `regression/worstErrors.js` | sig-01 | なし |
 
 ## mixed (20)
 
@@ -482,7 +482,7 @@
 | `multivariate/cutree.js` | sig-01 | 済 |
 | `multivariate/dist.js` | sig-01 | 済 |
 | `multivariate/hclust.js` | sig-01 | 済 |
-| `multivariate/isoMDS.js` | sig-01, sig-01/dist | 済 |
+| `multivariate/isoMDS.js` | sig-01, sig-01/dist | なし |
 | `multivariate/kmeans.js` | sig-01 | 済 |
 | `multivariate/lda.js` | sig-03 | 済 |
 | `multivariate/ldaPredict.js` | sig-01 | 済 |
@@ -490,7 +490,7 @@
 | `multivariate/manovaSummary.js` | sig-01 | 済 |
 | `multivariate/naiveBayes.js` | sig-01 | 済 |
 | `multivariate/naiveBayesPredict.js` | sig-02 | 済 |
-| `multivariate/sammon.js` | sig-01, sig-01/dist | 済 |
+| `multivariate/sammon.js` | sig-01, sig-01/dist | なし |
 | `multivariate/silhouette.js` | sig-01 | 済 |
 
 ## timeseries (74)
@@ -546,11 +546,11 @@
 | `timeseries/predictAr.js` | sig-01 | 済 |
 | `timeseries/predictArima.js` | sig-01 | 済 |
 | `timeseries/predictHoltWinters.js` | sig-01 | 済 |
-| `timeseries/remainder.js` | sig-01 | 済 |
+| `timeseries/remainder.js` | sig-01 | なし |
 | `timeseries/runsTest.js` | sig-01 | 済 |
 | `timeseries/rwf.js` | sig-01 | 済 |
-| `timeseries/seasadj.js` | sig-01 | 済 |
-| `timeseries/seasonalComponent.js` | sig-01 | 済 |
+| `timeseries/seasadj.js` | sig-01 | なし |
+| `timeseries/seasonalComponent.js` | sig-01 | なし |
 | `timeseries/ses.js` | sig-01 | 済 |
 | `timeseries/snaive.js` | sig-01 | 済 |
 | `timeseries/specAr.js` | sig-01 | 済 |
@@ -563,7 +563,7 @@
 | `timeseries/structTS.js` | sig-01 | 済 |
 | `timeseries/terasvirtaTest.js` | sig-01 | 済 |
 | `timeseries/thetaf.js` | sig-01 | 済 |
-| `timeseries/trendcycle.js` | sig-01 | 済 |
+| `timeseries/trendcycle.js` | sig-01 | なし |
 | `timeseries/tsclean.js` | sig-01 | 済 |
 | `timeseries/tsdiag.js` | sig-01 | 済 |
 | `timeseries/tsFilter.js` | sig-01 | 済 |
@@ -607,15 +607,15 @@
 | ファイル | 形 | 状態 |
 |---|---|---|
 | `causal/balTab.js` | sig-01 | 済 |
-| `causal/johnsonNeyman.js` | sig-01 | 済 |
-| `causal/match.js` | sig-01 | 済 |
-| `causal/matchWeights.js` | sig-01 | 済 |
+| `causal/johnsonNeyman.js` | sig-01 | なし |
+| `causal/match.js` | sig-01 | なし |
+| `causal/matchWeights.js` | sig-01 | なし |
 | `causal/mediate.js` | sig-01 | 済 |
 | `causal/mediationMonteCarlo.js` | sig-01 | 済 |
 | `causal/moderatedMediation.js` | sig-01 | 済 |
-| `causal/simSlopes.js` | sig-01 | 済 |
+| `causal/simSlopes.js` | sig-01 | なし |
 | `causal/sobelTest.js` | sig-01 | 済 |
-| `causal/tableOneSmd.js` | sig-01 | 済 |
+| `causal/tableOneSmd.js` | sig-01 | なし |
 | `causal/trimWeights.js` | sig-01 | 済 |
 | `causal/weightit.js` | sig-01 | 済 |
 | `causal/weightSummary.js` | sig-01 | 済 |

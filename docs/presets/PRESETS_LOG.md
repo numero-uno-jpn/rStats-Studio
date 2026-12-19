@@ -3172,3 +3172,30 @@
 | `descriptive/pivotWider.js` | sig-01 | `options.valuesFrom` は列名配列を要求するが、現行バインディングの values control は列の実データを渡すため、要求される options shape を例から構成できない。 |
 | `multivariate/isoMDS.js` / `sammon.js` | sig-01 | 依存する `dist` の戻り値を Notebook モデルカード経由で渡すと dist クラス情報が保持されず、受け側が dist オブジェクトとして認識できない。 |
 
+
+
+### 実行検証の完了（2026-12-19）
+
+- 生成 JavaScript の構文検査：**755 ファイルすべて成功**。この検証実行では追加修復 0 件。
+- `node --test tests/generated-examples.test.js`：**2/2 成功、失敗 0 件**。実行時間は約 71.6 秒。
+- 2つ目のデータ形状検査も通過。生成例が参照するデータ、モデル名、追加データセットの形状に未解決項目はない。
+
+追加・調整した主なデータセット：
+
+| データセット | 行数・形状 | 用途 |
+|---|---:|---|
+| `ordinal-longitudinal` | 467 行 | 順序尺度の反復測定。500 行上限内に調整 |
+| `longitudinal-mixed` | 240 行（60 人×4時点） | 混合効果モデルの実行時間を抑えた反復測定データ |
+| `numerical-stress` | 128 行 | 数値安定性・分位点回帰。異分散応答 `response_clean` を追加 |
+| `basic-vectors` | 12 行 | 基本ベクトル例。subset 用の boolean `keep` 列を追加 |
+| `generalized-q-studies` | 20 行 | 一般化 Q 統計量の例 |
+| `mediation-regression-demo` | 90 行 | 処置・媒介変数・アウトカムとゼロ和コントラストを持つ媒介分析用データ |
+| `spectral-series` | 1 行×64列 | スペクトル関数が受け取る系列行列用の合成データ |
+
+追加で例を外した理由：
+
+| ファイル | 形 | 除外理由 |
+|---|---|---|
+| `descriptive/ocCurves.js` / `descriptive/processCapability.js` | sig-01 | 依存する qcc の先頭例は単一値の `xbar.one`。サブグループ行列を使う別の qcc 例を、現行のモデル選択経由で指定できない。 |
+| `regression/rqPredictInterval.js` | sig-01 | 共通の rq 例は `rqAnova` に必要な複数 tau を使う一方、この区間推定例は単一 tau を要求する。現行のモデル依存指定では別の rq 例を選べない。 |
+
