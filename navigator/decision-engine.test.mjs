@@ -18,7 +18,7 @@ const profile = {
   rowCount: 8,
   columnCount: 3,
   columns: [
-    { id: "column:score", name: "score", storageType: "number", inferredMeasurement: "continuous", nValid: 8, nMissing: 0, nUnique: 7, observedLevels: [1,2,3,4,5,6,7,8], numericSummary: { min: 1, max: 10 }, possibleRoleSignals: ["name-suggests-outcome"], possibleIdentifierSignals: [], distributionSignals: [] },
+    { id: "column:score", name: "score", storageType: "number", inferredMeasurement: "continuous", nValid: 8, nMissing: 0, nUnique: 8, observedLevels: [1,2,3,4,5,6,7,8], numericSummary: { min: 1, max: 10 }, possibleRoleSignals: ["name-suggests-outcome"], possibleIdentifierSignals: [], distributionSignals: [] },
     { id: "column:arm", name: "arm", storageType: "string", inferredMeasurement: "binary", nValid: 8, nMissing: 0, nUnique: 2, observedLevels: ["control","treatment"], possibleRoleSignals: ["name-suggests-group-or-condition"], possibleIdentifierSignals: [], distributionSignals: [] },
     { id: "column:subject_id", name: "subject_id", storageType: "string", inferredMeasurement: "identifier", nValid: 8, nMissing: 0, nUnique: 4, observedLevels: ["s1","s2","s3","s4"], possibleRoleSignals: ["name-suggests-identifier"], possibleIdentifierSignals: ["identifier-like-column-name"], distributionSignals: [] }
   ],
