@@ -221,3 +221,7 @@ The next work is validation and safe execution, not adding more untested recomme
 4. Add browser tests for no-data, all-missing, binary/ordinal/positive-continuous outcomes, independent/paired/repeated designs, and unsupported designs.
 5. Integrate only the highest-priority methods after checking the exact pinned rStats.js public export, argument contract, missing-data behavior, and numerical results against independent references. Keep suitability, API availability, and Studio execution as separate statuses.
 6. Expand method coverage only where source evidence and positive/negative/boundary scenarios can be registered. Do not trade source verification for catalog size.
+
+### Recommendation-rule coverage gap
+
+The current engine routes to 32 of 86 method records; 54 are documented but not connected to prefer/include rules. The next expansion should be measured by both method evidence coverage and rule linkage, not by method-record count alone. Prioritize categorical association/proportions, correlation, paired rank methods, reliability/agreement, diagnostic accuracy, regression/survival, meta-analysis, planning, and post-hoc families. Keep unruled methods explicitly knowledge-only until their positive, negative, and boundary rules are verified.
