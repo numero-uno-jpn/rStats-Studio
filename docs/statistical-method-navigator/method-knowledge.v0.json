@@ -11265,7 +11265,7 @@
       }
     },
     {
-      "id": "tTOST-mean-equivalence",
+      "id": "t-tost-mean-equivalence",
       "name": {
         "en": "Two one-sided t-tests for mean equivalence (tTOST)",
         "ja": "平均値の同等性に対する2つの片側t検定（tTOST）"
@@ -11360,12 +11360,12 @@
       },
       "alternatives": [
         {
-          "methodId": "bootTTOST-mean-equivalence",
+          "methodId": "boot-t-tost-mean-equivalence",
           "when": "A bootstrap TOST was prespecified for the mean estimand.",
           "estimandDifference": "bootTTOST uses resampling for p-values and raw/SMD intervals."
         },
         {
-          "methodId": "wilcoxTOST-location-equivalence",
+          "methodId": "wilcox-tost-location-equivalence",
           "when": "The target is a rank-based location shift/pseudomedian rather than a mean.",
           "estimandDifference": "wilcoxTOST is based on Wilcoxon procedures and Hodges–Lehmann location."
         },
@@ -11512,7 +11512,7 @@
       },
       "alternatives": [
         {
-          "methodId": "tTOST-mean-equivalence",
+          "methodId": "t-tost-mean-equivalence",
           "when": "One-sample equivalence or standardized mean difference output is required.",
           "estimandDifference": "tTOST supports one sample and reports standardized effects."
         }
@@ -11559,7 +11559,7 @@
       }
     },
     {
-      "id": "tsumTOST-summary-statistics-equivalence",
+      "id": "tsum-tost-summary-statistics-equivalence",
       "name": {
         "en": "TOST from summary statistics (tsumTOST)",
         "ja": "要約統計量からのTOST（tsumTOST）"
@@ -11615,7 +11615,7 @@
       "assumptions": [
         {
           "id": "summary-statistics-valid",
-          "kind": "data",
+          "kind": "sampling",
           "description": "Reported means, SDs, n, and paired correlation accurately summarize the target samples.",
           "checkLimit": "Cannot inspect raw-data outliers, skew, missingness, or pairing integrity."
         },
@@ -11644,7 +11644,7 @@
       },
       "alternatives": [
         {
-          "methodId": "tTOST-mean-equivalence",
+          "methodId": "t-tost-mean-equivalence",
           "when": "Raw observations are available.",
           "estimandDifference": "tTOST can inspect data and calculate diagnostics; tsumTOST cannot."
         }
@@ -11691,7 +11691,7 @@
       }
     },
     {
-      "id": "bootTTOST-mean-equivalence",
+      "id": "boot-t-tost-mean-equivalence",
       "name": {
         "en": "Bootstrap TOST for mean equivalence",
         "ja": "平均値同等性のブートストラップTOST"
@@ -11778,7 +11778,7 @@
       },
       "alternatives": [
         {
-          "methodId": "tTOST-mean-equivalence",
+          "methodId": "t-tost-mean-equivalence",
           "when": "Parametric t-based TOST is prespecified and its assumptions are adequate.",
           "estimandDifference": "tTOST uses t reference distributions rather than bootstrap resampling."
         }
@@ -11832,7 +11832,7 @@
       }
     },
     {
-      "id": "logTOST-ratio-equivalence",
+      "id": "log-tost-ratio-equivalence",
       "name": {
         "en": "Log-scale TOST for ratio equivalence",
         "ja": "対数尺度TOSTによる比の同等性検定"
@@ -11925,7 +11925,7 @@
       },
       "alternatives": [
         {
-          "methodId": "tTOST-mean-equivalence",
+          "methodId": "t-tost-mean-equivalence",
           "when": "The target is an arithmetic mean difference rather than a ratio.",
           "estimandDifference": "tTOST works on raw differences; logTOST works on log ratios."
         }
@@ -11973,7 +11973,7 @@
       }
     },
     {
-      "id": "wilcoxTOST-location-equivalence",
+      "id": "wilcox-tost-location-equivalence",
       "name": {
         "en": "Wilcoxon-based TOST for location equivalence",
         "ja": "Wilcoxon法による位置同等性TOST"
@@ -12066,7 +12066,7 @@
       },
       "alternatives": [
         {
-          "methodId": "tTOST-mean-equivalence",
+          "methodId": "t-tost-mean-equivalence",
           "when": "The scientific target is mean equivalence.",
           "estimandDifference": "tTOST targets mean differences; wilcoxTOST targets rank-based location."
         }
