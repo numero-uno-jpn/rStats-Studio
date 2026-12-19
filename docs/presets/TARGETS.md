@@ -516,7 +516,7 @@
 | `timeseries/cvLm.js` | sig-01 | 済 |
 | `timeseries/decompose.js` | sig-01 | 済 |
 | `timeseries/diffinv.js` | sig-01 | 済 |
-| `timeseries/dmTest.js` | sig-01 |  |
+| `timeseries/dmTest.js` | sig-01 | 済 |
 | `timeseries/ets.js` | sig-01 |  |
 | `timeseries/fft.js` | sig-01 |  |
 | `timeseries/findfrequency.js` | sig-01 |  |

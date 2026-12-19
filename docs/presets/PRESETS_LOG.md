@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 502 | 23 | 235 | diffinv | timeseries/dmTest |
+| 503 | 23 | 234 | dmTest | timeseries/ets |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1537,3 +1537,13 @@
 - 新しいデータ: `simple-first-differences` (水準 [10,12,11,14,14,12] の1階差分)
 - 迷ったこと: diffinv は差分系列を受けるため、未加工の時系列を渡さない。元の6水準から得た5差分を固定データとして格納し、xi=[10]、lag=1、differences=1 で元系列を正確に復元する。
 - 次: timeseries/dmTest
+
+
+## 回 146 — timeseries (dmTest..dmTest)
+
+- コミット: feat: presets timeseries dmTest
+- 済 (形 1): dmTest sig-01
+- なし (形 0): なし
+- 新しいデータ: `forecast-error-pairs` (2手法×24予測起点の対応誤差)
+- 迷ったこと: dmTest は同じ予測起点で整列した2系列の誤差を要求し、観測値や予測値そのものではない。2手法の合成誤差を固定データとして用意し、MSE(A)=0.1021、MSE(B)=0.5354、3/24起点ではBが優れる。1期先、二乗誤差、Aの損失が小さい方向 (less) を検定する。
+- 次: timeseries/ets
