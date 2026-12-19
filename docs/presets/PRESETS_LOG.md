@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 424 | 18 | 318 | seContrast | regression/SSasymp |
+| 425 | 18 | 317 | SSasymp | regression/SSasympOff |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -903,3 +903,13 @@
 - 新しいデータ: se-contrast-demo (12観測、lm 例と同じ body_mass_g / flipper_length_mm / bill_length_mm 列に、合計0の対比重み列2本を追加)
 - 迷ったこと: 既存 tests/lm の式・列名をそのまま使い、同じ12行データ上で fit を作る。contrast_a は前半6行対後半6行、contrast_b は交互行の対比。重みは ±0.125 の正確な二進小数で合計0。
 - 次: regression/SSasymp
+
+
+## 回 84 — regression (SSasymp..SSasymp)
+
+- コミット: feat: preset regression SSasymp
+- 済 (形 1): SSasymp sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: self-start-logistic の連続 dose を input に使用し、Asym=100、R0=5、lrc=log(0.4) を指定して漸近指数曲線と勾配を評価。
+- 次: regression/SSasympOff
