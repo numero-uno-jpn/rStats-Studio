@@ -4089,6 +4089,38 @@
       ],
       "status": "source-checked",
       "notes": "A No answer should stop equivalence recommendations rather than repeatedly asking for the same margin."
+    },
+    {
+      "id": "outcome-measurement-type-unconfirmed",
+      "version": "0.1",
+      "action": "abstain",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.primaryOutcome.columnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+              "op": "eq",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The outcome's measurement scale has not been confirmed. A storage-type inference is not enough to choose a statistical estimand or method.",
+        "ja": "アウトカムの測定尺度が確認されていません。保存形式からの推定だけでは、推定対象や統計手法を選べません。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 190,
+      "evidenceRefs": [],
+      "testCaseIds": [],
+      "status": "source-checked",
+      "notes": "Global gate: no method recommendation until the user confirms the scientific measurement scale."
     }
   ],
   "selectionPolicy": {
