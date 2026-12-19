@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 624 | 25 | 111 | dnbinom | distributions/dnorm |
+| 642 | 25 | 93 | pcauchy | distributions/pchisq |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -2071,3 +2071,13 @@
 - 新しいデータ: なし (分布関数は値とパラメータの入力だけで例を構成)
 - 迷ったこと: 連続分布の x は台の内部の値を選び、確率質量関数は整数の支持範囲内を選んだ。dhyper は m=5, n=7, k=4 に対して x=0..4、dmultinom は度数の合計12と確率重みの長さ3を一致させた。dnbinom は必須の options 内で prob を指定。
 - 次: distributions/dnorm
+
+
+## 回 196 — distributions (dnorm..pcauchy)
+
+- コミット: feat: presets distributions dnorm..pcauchy
+- 済 (形 18): dnorm sig-01、dpareto sig-01、dpois sig-01、dsignrank sig-01、dt sig-01、dtriang sig-01、dunif sig-01、dweibull sig-01、dwilcox sig-01、getRandomSeed sig-01、nextRNGStream sig-01、nextRNGSubStream sig-01、parcsine sig-01、pbeta sig-01、pbinom sig-01、pbirthday sig-01、pbvnorm sig-01、pcauchy sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (分布関数は値とパラメータの入力だけで例を構成)
+- 迷ったこと: dsignrank は n=6 の順位和統計量の支持範囲0..21、dwilcox は m=4・n=5 の支持範囲0..20を明示。getRandomSeed は引数なしのため空の例、nextRNGStream/nextRNGSubStream は L'Ecuyer-CMRG の7整数状態を固定入力。pbirthday は古典的な23人・365日・2人一致を指定し、pbvnorm は相関0.5の対称な長方形を指定。
+- 次: distributions/pchisq

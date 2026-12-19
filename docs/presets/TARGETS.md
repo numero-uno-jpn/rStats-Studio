@@ -659,24 +659,24 @@
 | `distributions/dlogis.js` | sig-01 | 済 |
 | `distributions/dmultinom.js` | sig-01 | 済 |
 | `distributions/dnbinom.js` | sig-01 | 済 |
-| `distributions/dnorm.js` | sig-01 |  |
-| `distributions/dpareto.js` | sig-01 |  |
-| `distributions/dpois.js` | sig-01 |  |
-| `distributions/dsignrank.js` | sig-01 |  |
-| `distributions/dt.js` | sig-01 |  |
-| `distributions/dtriang.js` | sig-01 |  |
-| `distributions/dunif.js` | sig-01 |  |
-| `distributions/dweibull.js` | sig-01 |  |
-| `distributions/dwilcox.js` | sig-01 |  |
-| `distributions/getRandomSeed.js` | sig-01 |  |
-| `distributions/nextRNGStream.js` | sig-01 |  |
-| `distributions/nextRNGSubStream.js` | sig-01 |  |
-| `distributions/parcsine.js` | sig-01 |  |
-| `distributions/pbeta.js` | sig-01 |  |
-| `distributions/pbinom.js` | sig-01 |  |
-| `distributions/pbirthday.js` | sig-01 |  |
-| `distributions/pbvnorm.js` | sig-01 |  |
-| `distributions/pcauchy.js` | sig-01 |  |
+| `distributions/dnorm.js` | sig-01 | 済 |
+| `distributions/dpareto.js` | sig-01 | 済 |
+| `distributions/dpois.js` | sig-01 | 済 |
+| `distributions/dsignrank.js` | sig-01 | 済 |
+| `distributions/dt.js` | sig-01 | 済 |
+| `distributions/dtriang.js` | sig-01 | 済 |
+| `distributions/dunif.js` | sig-01 | 済 |
+| `distributions/dweibull.js` | sig-01 | 済 |
+| `distributions/dwilcox.js` | sig-01 | 済 |
+| `distributions/getRandomSeed.js` | sig-01 | 済 |
+| `distributions/nextRNGStream.js` | sig-01 | 済 |
+| `distributions/nextRNGSubStream.js` | sig-01 | 済 |
+| `distributions/parcsine.js` | sig-01 | 済 |
+| `distributions/pbeta.js` | sig-01 | 済 |
+| `distributions/pbinom.js` | sig-01 | 済 |
+| `distributions/pbirthday.js` | sig-01 | 済 |
+| `distributions/pbvnorm.js` | sig-01 | 済 |
+| `distributions/pcauchy.js` | sig-01 | 済 |
 | `distributions/pchisq.js` | sig-01 |  |
 | `distributions/pexp.js` | sig-01 |  |
 | `distributions/pf.js` | sig-01 |  |
