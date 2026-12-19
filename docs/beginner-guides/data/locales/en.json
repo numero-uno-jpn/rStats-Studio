@@ -3708,6 +3708,74 @@
         "For a confidence-interval width or precision target rather than a hypothesis test, use a sample-size calculation for estimation precision.",
         "When the target is a complex design not represented by a supported formula, use a design-specific simulation or specialist planning method."
       ]
+    },
+    {
+      "id": "smoothing.loess-kernel",
+      "title": "Local regression and kernel smoothing",
+      "summary": "Explores the relationship between quantitative variables with locally weighted fits, including LOESS, LOWESS, kernel regression and variable-span super smoothing.",
+      "question": "What smooth trend describes the relationship between a quantitative response and one or more quantitative predictors without imposing a single global parametric form?",
+      "whenToUse": [
+        "Use for exploratory trend estimation when the relationship may be nonlinear and the main goal is to describe its shape.",
+        "Choose LOESS for local polynomial fits, LOWESS for a robust local smoother, kernel regression for bandwidth-weighted local averages, or a variable-span super smoother when the degree of smoothing should adapt across the predictor range."
+      ],
+      "assumptions": [
+        "The predictor and response are measured on meaningful quantitative scales, and the local neighbourhoods used by the smoother contain enough observations to estimate a stable trend.",
+        "The chosen span, bandwidth, polynomial degree and other tuning settings are appropriate for the scale and density of the data.",
+        "For multiple predictors, distances and scaling affect which observations are local; predictors on very different scales may need careful normalization.",
+        "The fitted curve is descriptive unless a separate inferential model justifies uncertainty statements."
+      ],
+      "interpretation": [
+        "The fitted values estimate a locally averaged or locally modelled response at each evaluation point.",
+        "A smaller span or bandwidth generally follows local fluctuations more closely; a larger one produces a smoother, less variable trend.",
+        "Differences in curve shape should be checked against data density, boundary behavior and tuning sensitivity rather than interpreted automatically as meaningful effects."
+      ],
+      "cautions": [
+        "Local smoothers can be unstable where data are sparse and near the boundaries of the predictor range.",
+        "A smooth curve does not establish causation, and pointwise fitted values do not automatically provide valid confidence intervals or hypothesis tests.",
+        "Missing and infinite values are handled differently by the available functions; check whether the chosen method omits pairs or rejects them.",
+        "For tied predictor values, cross-validated span selection in the super smoother may not reproduce R's result; a fixed span avoids that specific limitation."
+      ],
+      "alternatives": [
+        "Use a smoothing spline when a global roughness penalty and effective degrees of freedom are more suitable.",
+        "Use a parametric regression model when the scientific question requires interpretable coefficients and its functional form is defensible.",
+        "Use isotonic regression when a monotonic relationship is a justified constraint rather than merely a visual expectation."
+      ]
+    },
+    {
+      "id": "smoothing.spline-isotonic",
+      "title": "Smoothing splines, interpolation and monotone fitting",
+      "summary": "Fits smooth or constrained curves using penalized cubic splines, natural interpolation splines, isotonic regression and robust running-median smoothers.",
+      "question": "Should the data be smoothed, interpolated exactly, constrained to be monotone, or summarized by a robust local running trend?",
+      "whenToUse": [
+        "Use a cubic smoothing spline when you want a flexible curve that balances fidelity to the observations against roughness.",
+        "Use a natural cubic interpolation spline when the curve should pass through every supplied point; use its inverse only when the fitted relationship is monotone.",
+        "Use isotonic regression when theory or design justifies a non-decreasing relationship, or use running medians and Tukey smoothers for robust local trend summaries."
+      ],
+      "assumptions": [
+        "The predictor ordering and response scale are meaningful for the intended curve-fitting task.",
+        "Smoothing-spline results depend on the smoothing parameter, target degrees of freedom, weights and cross-validation criterion.",
+        "Interpolation assumes the observed points are values to be passed through, not noisy observations that should be smoothed.",
+        "Isotonic regression assumes the direction of monotonicity is justified in advance; it does not discover whether the true relationship should increase or decrease.",
+        "Running-median methods depend on the span and end rule, and their behavior near the boundaries differs from that in the interior."
+      ],
+      "interpretation": [
+        "A smoothing spline trades residual fit against curve roughness; its effective degrees of freedom describe flexibility, not the number of scientific predictors.",
+        "A natural interpolation spline passes through the observed points, has zero second derivative at the endpoints and is linear beyond the boundary knots.",
+        "Isotonic regression returns the least-squares fit subject to the monotonicity constraint; adjacent observations may be pooled into flat fitted sections.",
+        "Running medians and Tukey smoothers summarize local levels while reducing sensitivity to isolated extreme values."
+      ],
+      "cautions": [
+        "Interpolation is not denoising: passing through every noisy observation can preserve measurement noise.",
+        "A smoothing spline is not the same as a regression spline basis used as a predictor in a separate model.",
+        "Monotonicity constraints can hide real reversals if imposed without scientific justification.",
+        "Extrapolation beyond observed predictor values is especially sensitive to boundary assumptions; natural interpolation splines extend linearly.",
+        "Robust running smoothers are descriptive tools and do not, by themselves, model serial dependence or provide inferential uncertainty."
+      ],
+      "alternatives": [
+        "Use local regression or kernel smoothing when the amount of smoothing should adapt to local neighborhoods or bandwidth weights.",
+        "Use a parametric regression model when a scientifically interpretable functional relationship is available.",
+        "For ordered time series, consider time-series decomposition or forecasting methods that explicitly model temporal structure."
+      ]
     }
   ]
 }
