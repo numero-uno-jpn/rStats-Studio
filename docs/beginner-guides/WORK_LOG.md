@@ -213,3 +213,12 @@
 - Kept the entry in `draft`: the family intentionally groups related planning tools for navigation, but each function's effect-size definition and output convention still needs method-level verification.
 - Cross-file checks: 125 unique concepts, 125 unique English entries, full ID parity, all 16 audit mappings, inventory ID and audit references confirmed. 8 mapped concept IDs remain without records.
 - Next: begin smoothing concepts, distinguishing local regression/kernel smoothers from spline/isotonic and robust running smoothers; then cover time-series methods.
+
+
+## 2026-12-20 — Step 24: smoothing methods
+
+- Reviewed Analysis guide 11 and public contracts for `loess`, `lowess`, `ksmooth`, `supsmu`, `smoothSpline`, `interpSpline`, `isoreg`, `runmed` and `tukeySmooth`.
+- Added two distinct concepts and English entries: `smoothing.loess-kernel` (4 exports) for local polynomial/kernel/LOWESS/super-smoother methods, and `smoothing.spline-isotonic` (5 exports) for smoothing/interpolation splines, monotone least-squares fitting and running-median smoothers.
+- The explanations explicitly distinguish smoothing from interpolation, monotone constraints from unconstrained trends, and descriptive fitting from inferential or causal claims. Boundary, tuning, missing-value and tie-handling cautions are recorded.
+- Cross-file checks: 127 unique concepts, 127 unique English entries, full ID parity, all smoothing export mappings, inventory IDs and audit references confirmed. 6 mapped concept IDs remain without records.
+- Next: cover time-series forecasting, dependence diagnostics, ARIMA, decomposition, missing-data interpolation and outlier cleaning; retain time-ordering and forecast-validation distinctions.
