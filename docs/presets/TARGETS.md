@@ -593,8 +593,8 @@
 | `smoothing/predictLoess.js` | sig-01 | 済 |
 | `smoothing/predictSmoothSpline.js` | sig-01 | 済 |
 | `smoothing/predictSpline.js` | sig-01 | 済 |
-| `smoothing/runmed.js` | sig-01 |  |
-| `smoothing/smoothEnds.js` | sig-01 |  |
+| `smoothing/runmed.js` | sig-01 | 済 |
+| `smoothing/smoothEnds.js` | sig-01 | 済 |
 | `smoothing/smoothSpline.js` | sig-01 | 済 |
 | `smoothing/splineDesign.js` | sig-01 |  |
 | `smoothing/splineKnots.js` | sig-01 |  |
