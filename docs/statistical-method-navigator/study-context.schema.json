@@ -561,6 +561,16 @@
             "either",
             "unsure"
           ]
+        },
+        "requestedRankPosthocProcedure": {
+          "enum": [
+            "dunn",
+            "conover",
+            "nemenyi",
+            "dscf",
+            "either",
+            "unsure"
+          ]
         }
       }
     },
