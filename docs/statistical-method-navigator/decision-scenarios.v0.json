@@ -2387,6 +2387,139 @@
         "label-powerTTest-as-Welch-power"
       ],
       "rationale": "The app's recommended analysis is Welch; its power calculation must match the planned test."
+    },
+    {
+      "id": "repeated-continuous-outcome-subject-random-slope",
+      "purpose": "model-continuous-outcome",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 180,
+        "columns": [
+          {
+            "id": "reaction_time",
+            "measurement": "continuous",
+            "nValid": 180
+          },
+          {
+            "id": "day",
+            "measurement": "time",
+            "nValid": 180
+          }
+        ]
+      },
+      "grouping": {
+        "measurement": "identifier",
+        "columnId": "subject_id",
+        "distinctGroups": 18
+      },
+      "design": {
+        "dependence": "repeated-within-subject",
+        "unitIdColumnIds": [
+          "subject_id"
+        ],
+        "repeatedMeasureConfirmed": true,
+        "independenceConfirmed": false,
+        "studyType": "longitudinal"
+      },
+      "studyContext": {
+        "effectTarget": "subject-specific-conditional",
+        "randomSlopeJustifiedByDesign": true
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "primaryOutcomeTiming": "specified-before-outcome-inspection"
+      },
+      "expectedIncluded": [
+        "linear-mixed-effects-model"
+      ],
+      "forbidden": [
+        "ordinary-linear-regression-ignoring-subject-clustering",
+        "infer-repeated-measures-from-id-without-confirmation"
+      ],
+      "rationale": "Repeated continuous measurements are confirmed within subjects, and the scientific target is conditional on subject-level random effects. A random intercept and a scientifically justified time slope are candidates; the profile alone does not establish the random-effects structure."
+    },
+    {
+      "id": "clustered-binary-population-average-effect",
+      "purpose": "model-binary-outcome",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 1200,
+        "levels": [
+          "no",
+          "yes"
+        ]
+      },
+      "grouping": {
+        "measurement": "identifier",
+        "columnId": "clinic_id",
+        "distinctGroups": 30
+      },
+      "design": {
+        "dependence": "clustered-independent-clusters",
+        "unitIdColumnIds": [
+          "clinic_id"
+        ],
+        "clusteringConfirmed": true,
+        "independenceConfirmed": false,
+        "studyType": "clustered-observational"
+      },
+      "studyContext": {
+        "effectTarget": "population-average-marginal"
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "primaryOutcomeTiming": "specified-before-outcome-inspection"
+      },
+      "expectedIncluded": [
+        "generalized-estimating-equations"
+      ],
+      "forbidden": [
+        "ordinary-logistic-regression-ignoring-clinic-clustering",
+        "subject-specific-glmm-as-equivalent-estimand"
+      ],
+      "rationale": "The user-confirmed target is a population-average association with within-clinic dependence and independent clinics. GEE is the marginal candidate; the number of clusters must be surfaced and finite-sample uncertainty reviewed."
+    },
+    {
+      "id": "clustered-binary-target-not-yet-specified",
+      "purpose": "model-binary-outcome",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 900,
+        "levels": [
+          "0",
+          "1"
+        ]
+      },
+      "grouping": {
+        "measurement": "identifier",
+        "columnId": "patient_id",
+        "distinctGroups": 150
+      },
+      "design": {
+        "dependence": "repeated-or-clustered-uncertain",
+        "unitIdColumnIds": [
+          "patient_id"
+        ],
+        "clusteringConfirmed": true,
+        "independenceConfirmed": false
+      },
+      "studyContext": {
+        "effectTarget": "unknown"
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "unknown",
+        "primaryOutcomeTiming": "specified-before-outcome-inspection"
+      },
+      "expectedIncluded": [
+        "generalized-estimating-equations",
+        "generalized-linear-mixed-model"
+      ],
+      "expectedQuestion": "Do you want an average effect for the population, or an effect conditional on an individual/cluster's random effects?",
+      "forbidden": [
+        "treat-gee-and-glmm-as-same-estimand",
+        "rank-by-observed-p-value"
+      ],
+      "rationale": "Both GEE and GLMM can address correlated binary outcomes, but they answer different marginal versus conditional questions. The navigator must ask about the target estimand before ranking them."
     }
   ]
 }
