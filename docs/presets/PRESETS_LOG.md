@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 519 | 23 | 218 | kpssTest | timeseries/ma |
+| 520 | 23 | 217 | ma | timeseries/meanf |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1658,3 +1658,13 @@
 - 新しいデータ: なし (回139の monthly-white-noise-residuals を再利用)
 - 迷ったこと: 両関数とも残差系列を再利用。kpssStatistic は level 回帰・truncation lag=4、kpssTest は level stationarity 帰無仮説と short lag rule を指定。一定系列ではないことも確認済み。
 - 次: timeseries/ma
+
+
+## 回 158 — timeseries (ma..ma)
+
+- コミット: feat: presets timeseries ma
+- 済 (形 1): ma sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: air-quality-timeseries の T は1時間間隔の連続温度系列。order=24 の中心化移動平均により24時間周期の変動を平滑化する例にした。
+- 次: timeseries/meanf

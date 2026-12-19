@@ -532,7 +532,7 @@
 | `timeseries/jarqueBeraTest.js` | sig-01 | 済 |
 | `timeseries/kpssStatistic.js` | sig-01 | 済 |
 | `timeseries/kpssTest.js` | sig-01 | 済 |
-| `timeseries/ma.js` | sig-01 |  |
+| `timeseries/ma.js` | sig-01 | 済 |
 | `timeseries/meanf.js` | sig-01 |  |
 | `timeseries/mstl.js` | sig-01 |  |
 | `timeseries/naInterp.js` | sig-01 |  |
