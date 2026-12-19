@@ -2863,11 +2863,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/cohen-es.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
-        "effect.standardized"
+        "power.classical"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Conventional small/medium/large effect-size lookup for power calculations, not an estimated effect from observed data."
     },
     {
       "id": "rstats.hypothesis.cohens-d",
@@ -2877,7 +2877,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "effect.standardized"
+        "effect.standardized",
+        "effect.standardized.mean"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3073,7 +3074,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "diagnostic.roc"
+        "diagnostic.test-accuracy"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3242,7 +3243,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "effect.standardized"
+        "effect.standardized",
+        "effect.standardized.anova"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3254,7 +3256,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "effect.standardized"
+        "effect.standardized",
+        "effect.standardized.proportion"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3266,7 +3269,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "effect.standardized"
+        "effect.standardized",
+        "effect.standardized.proportion"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3278,7 +3282,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "effect.standardized"
+        "effect.standardized",
+        "effect.standardized.proportion"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3302,7 +3307,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "effect.standardized"
+        "effect.standardized",
+        "effect.standardized.anova"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3728,7 +3734,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "effect.standardized"
+        "effect.standardized",
+        "effect.standardized.mean"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4503,7 +4510,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "effect.standardized"
+        "effect.standardized",
+        "effect.standardized.anova"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5210,7 +5218,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "diagnostic.roc"
+        "diagnostic.time-dependent"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5408,7 +5416,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "diagnostic.roc"
+        "diagnostic.time-dependent"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5492,7 +5500,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "diagnostic.roc"
+        "diagnostic.time-dependent"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5504,7 +5512,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "diagnostic.roc"
+        "diagnostic.time-dependent"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5516,7 +5524,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "diagnostic.roc"
+        "diagnostic.time-dependent"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5528,7 +5536,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "diagnostic.roc"
+        "diagnostic.time-dependent"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5540,7 +5548,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "diagnostic.roc"
+        "diagnostic.time-dependent"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -10165,10 +10173,10 @@
   ],
   "auditStatus": "partial",
   "summary": {
-    "method": 397,
+    "method": 396,
     "context_only": 146,
-    "support": 380,
-    "uniqueMethodConceptIds": 105,
+    "support": 381,
+    "uniqueMethodConceptIds": 110,
     "methodWithoutConceptId": 0,
     "reviewedAt": "2026-12-20",
     "note": "All exports have preliminary dispositions; semantic groupings are refined against API contracts and guide evidence."
