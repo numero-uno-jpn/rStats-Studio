@@ -3519,7 +3519,7 @@
       "requirements": [
         "Supply a positive weight for every complete row; zero weights are rejected.",
         "All rows used in the fit must be complete. Missing rows affect the sample-size correction to the sandwich variance, so prepare complete rows before fitting.",
-        "The coefficient estimates match a weighted GLM with the same weights; the variance uses an HC0 sandwich correction multiplied by n/(n-1).",
+        "The implementation supports Gaussian, binomial, quasibinomial and Poisson families; negative-binomial and other quasi families such as quasipoisson are not supported.",
         "Tests use t reference distributions with n-p degrees of freedom.",
         "Binomial and quasibinomial families produce the same coefficient table; binomial may warn for non-integer successes. AIC is not returned.",
         "Negative-binomial and quasi families are not supported by this function."
@@ -3539,7 +3539,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "The public contract is specific to ids = ~1 with weights and HC0 sandwich SE; do not describe it as a general complex-survey estimator. Verify missing-row correction and n-p df.",
+      "statisticalReview": "The public contract confirms binomial and quasibinomial produce the same table, AIC is not returned, zero weights are rejected, and negative-binomial/quasipoisson are unsupported (quasibinomial is supported).",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -3985,7 +3985,7 @@
       "dependence": "design_dependent",
       "design": "The Bradley–Terry model assigns latent abilities to players/items and models the probability that one beats another as a link-transformed difference in abilities.",
       "requirements": [
-        "Each comparison must identify the two competitors and the observed outcome.",
+        "Each contest records two distinct players and a winner/loser outcome; the current btm interface does not model tied contests.",
         "The default logit link models the log odds of a win as the ability difference; probit and cauchit links are also available.",
         "One reference player's ability is fixed to zero for identifiability; abilities are relative, not absolute.",
         "Contest-level covariates enter through differences; player covariates can explain abilities.",
@@ -4001,7 +4001,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify tie handling, contest data encoding and the PQL/random-player model's assumptions.",
+      "statisticalReview": "The public contract confirms a binary winner/loser Bradley–Terry likelihood, reference-player ability fixed at zero, optional player covariates and PQL random player effects. Ties are not part of this interface.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
