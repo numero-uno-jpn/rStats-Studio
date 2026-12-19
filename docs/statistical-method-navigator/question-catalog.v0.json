@@ -512,7 +512,7 @@
           "type": "number",
           "studyContextPath": "studyContext.estimand.equivalenceMargin",
           "required": false,
-          "min": 0
+          "min": 1e-15
         },
         {
           "id": "lowerBound",
