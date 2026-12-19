@@ -243,6 +243,59 @@
         "claim-causality-from-two-group-test"
       ],
       "rationale": "A two-group mean comparison is not by itself a causal analysis; confounding and assignment mechanism need consideration."
+    },
+    {
+      "id": "three-independent-groups-mean-unequal-spread",
+      "purpose": "compare-groups",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 90,
+        "groupedSummary": {
+          "A": {
+            "n": 30,
+            "mean": 10.2,
+            "sd": 1.8
+          },
+          "B": {
+            "n": 30,
+            "mean": 11.7,
+            "sd": 4.5
+          },
+          "C": {
+            "n": 30,
+            "mean": 13.1,
+            "sd": 2.7
+          }
+        }
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "randomized-experiment",
+        "independenceConfirmed": true
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "primaryOutcomeTiming": "specified-before-outcome-inspection"
+      },
+      "expectedIncluded": [
+        "welch-one-way-means"
+      ],
+      "forbidden": [
+        "pooled-variance-anova-as-default",
+        "shapiro-pretest-gate",
+        "levene-bartlett-pretest-gate",
+        "automatic-tukey-after-welch"
+      ],
+      "requiredFollowup": "If pairwise contrasts are needed, define the comparison family and use a separately verified variance-appropriate multiplicity procedure.",
+      "rationale": "The target is an omnibus comparison of three independent-group means. Welch's one-way test is the default candidate; the omnibus test does not identify which groups differ."
     }
   ]
 }
