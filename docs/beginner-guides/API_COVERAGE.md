@@ -87,3 +87,6 @@ The English dataset has grown to 26 concept records. The group-comparison batch 
 
 
 The English dataset currently contains 33 concepts. The latest batch separates normality testing from general distribution-equality testing, and independent proportions from paired/repeated categorical outcomes and ordered trends; it also covers exact one-sample binomial tests and Poisson rates.
+
+
+The English dataset currently contains 42 concepts. Multiplicity is now separated into all-pairs, many-to-one and generic p-value adjustment; equivalence is separated into mean, rank-based and proportion estimands, with an additional sphericity-assumption test.
