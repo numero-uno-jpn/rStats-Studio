@@ -373,3 +373,35 @@ Important product rule: independent binary outcomes, paired binary outcomes, and
 - These null hypotheses differ. Full symmetry implies marginal homogeneity, but marginal homogeneity does not imply full symmetry. For a 2×2 table, McNemar is the special case; for k>2, rStats.js `mcnemarTest` implements the Bowker symmetry statistic, while `stuartMaxwellTest` tests marginal homogeneity.
 - Neither test is an agreement coefficient. A question such as “do two raters agree beyond chance?” requires an agreement/reliability method (for example, Cohen's kappa), not McNemar, Stuart–Maxwell, or Bowker.
 - Best & Rayner (2018) discuss the distinction and the risk of inaccurate asymptotic p-values with sparse discordant cells: https://documents.uow.edu.au/content/groups/public/%40web/%40inf/%40math/documents/mm/uow253028.pdf
+
+
+## 17. Agreement, reliability, scale consistency, and method comparison
+
+### Categorical rater agreement
+- Cohen (1960): two raters, chance-corrected agreement for nominal categories; weighted versions are meaningful only when category order and disagreement distances are defensible. https://doi.org/10.1177/001316446002000104
+- Fleiss (1971): multiple raters and nominal categories. https://doi.org/10.1037/h0031619
+- rStats.js v1.43.0 exposes `kappa2` (two raters, unweighted/linear/squared weights) and `kappamFleiss` (multiple raters; complete matrix, equal number of ratings per subject). Both return agreement coefficients; Fleiss' kappa has a z test, while the optional Conger exact coefficient does not.
+- Product implication: ask whether there are two or multiple raters, whether the categories are nominal or ordinal, and whether weighted disagreement is meaningful. Do not confuse kappa with correlation, marginal homogeneity, or validity against a gold standard.
+
+### Quantitative reliability
+- Shrout & Fleiss (1979): the six ICC forms depend on the model, intended generalization, absolute agreement versus consistency, and single versus average measurements. https://doi.org/10.1037/0033-2909.86.2.420
+- rStats.js `icc` exposes one-way/two-way, consistency/agreement, and single/average choices; it returns an F test and confidence interval but requires a complete rectangular matrix.
+- Product implication: do not recommend “ICC” without eliciting the design and intended use; never select the largest coefficient after inspecting the data.
+
+### Internal consistency
+- Cronbach (1951): original coefficient alpha. https://doi.org/10.1007/BF02310555
+- Sijtsma (2009): critical review of alpha's limited usefulness as a reliability/internal-structure measure. https://doi.org/10.1007/s11336-008-9101-0
+- rStats.js `cronbachAlpha` requires a complete respondent-by-item matrix and returns raw/standardized alpha, G6, average inter-item correlation, and alpha-drop values.
+- Product implication: alpha is not a test of unidimensionality, validity, or general reliability. Do not automatically reverse or drop items to maximize alpha; instrument scoring rules and construct validity come first.
+
+### Agreement between quantitative measurement methods
+- Bland & Altman (1986): https://doi.org/10.1016/S0140-6736(86)90837-8
+  - Correlation is misleading as a substitute for agreement. The key quantities are mean bias and limits of agreement in the original units, compared with prespecified acceptable differences.
+- Bland & Altman (1999): https://doi.org/10.1177/096228029900800204
+  - Regression-based limits allow bias and spread to depend on measurement magnitude.
+- Bland & Altman (2007): https://doi.org/10.1080/10543400701329422
+  - Repeated measurements per individual require methods that account for within-subject clustering and whether the true value changes across occasions.
+- Zou (2013): https://doi.org/10.1177/0962280211402548
+  - Confidence intervals for limits with multiple measurements per subject; distinguishes changing versus stable true values.
+- rStats.js v1.43.0 provides `blandAltman`, `blandAltmanRegression`, and `blandAltmanRepeated`. The repeated API asks for `trueValue: varying | constant` and offers ANOVA or Zou intervals.
+- Product implication: ask whether the question is reliability, agreement/interchangeability, or association; ask for acceptable measurement differences; detect repeated pairs and proportional bias. Never recommend Pearson correlation or a non-significant paired t-test as evidence of agreement.
