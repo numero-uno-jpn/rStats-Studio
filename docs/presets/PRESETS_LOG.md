@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 464 | 23 | 273 | caSummary | multivariate/ckmeans |
+| 465 | 23 | 272 | ckmeans | multivariate/classIntervals |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1223,3 +1223,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 両関数とも回114の ca 結果を受ける。独立2群の比率表を使った同じ CA fit を再利用し、caCoord は第1次元の行・列座標を symbiplot 尺度で返す例、caSummary は固有値と行列寄与の要約を返す例とした。
 - 次: multivariate/ckmeans
+
+
+## 回 116 — multivariate (ckmeans..ckmeans)
+
+- コミット: feat: presets multivariate ckmeans
+- 済 (形 1): ckmeans sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: iris の Petal.Length は150件の欠損のない連続測定値。品種間で分布が分かれるため、一変量の最適 k-means の例に使い、k=3 を明示した。
+- 次: multivariate/classIntervals
