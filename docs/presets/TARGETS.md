@@ -539,8 +539,8 @@
 | `timeseries/naive.js` | sig-01 | 済 |
 | `timeseries/ndiffs.js` | sig-01 | 済 |
 | `timeseries/nsdiffs.js` | sig-01 | 済 |
-| `timeseries/ocsbTest.js` | sig-01 |  |
-| `timeseries/pacf.js` | sig-01 |  |
+| `timeseries/ocsbTest.js` | sig-01 | 済 |
+| `timeseries/pacf.js` | sig-01 | 済 |
 | `timeseries/poTest.js` | sig-01 |  |
 | `timeseries/ppTest.js` | sig-01 |  |
 | `timeseries/predictAr.js` | sig-01 |  |

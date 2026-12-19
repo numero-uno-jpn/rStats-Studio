@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 526 | 23 | 211 | naive | timeseries/ocsbTest |
+| 528 | 23 | 209 | pacf | timeseries/poTest |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1718,3 +1718,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 組み込み arima の48か月系列に対し、最終観測値を将来値とするランダムウォーク基準予測を12期先まで計算し、80/95%区間を示す。
 - 次: timeseries/ocsbTest
+
+
+## 回 164 — timeseries (ocsbTest..pacf)
+
+- コミット: feat: presets timeseries ocsbTest..pacf
+- 済 (形 2): ocsbTest sig-01、pacf sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (組み込み tslm、回139の monthly-white-noise-residuals を再利用)
+- 迷ったこと: OCSB は60か月の季節系列に frequency=12、最大ラグ3、AICc選択を指定。PACF は48個の固定白色雑音残差で12ラグまでを求める。
+- 次: timeseries/poTest
