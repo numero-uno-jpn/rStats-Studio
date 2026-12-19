@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 560 | 24 | 176 | interpSpline | smoothing/bs |
+| 562 | 24 | 174 | isoreg | smoothing/ksmooth |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1869,3 +1869,13 @@
 - 新しいデータ: なし (`self-start-logistic` を再利用)
 - 迷ったこと: backSpline は厳密単調な補間スプラインを要求する。dose が一意かつ昇順、response も厳密増加する self-start-logistic を使い、interpSpline を先に fit して逆スプラインを作る。
 - 次: smoothing/bs
+
+
+## 回 179 — smoothing (bs..isoreg)
+
+- コミット: feat: presets smoothing bs..isoreg
+- 済 (形 2): bs sig-01、isoreg sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (`self-start-logistic`、`dose-response` を再利用)
+- 迷ったこと: bs は一意な dose の self-start-logistic を使い、三次・df=6・interceptありの基底を作成。isoreg は dose-response の反復 dose と noisy response を使い、同順位を扱う PAVA 単調回帰を例示。
+- 次: smoothing/ksmooth
