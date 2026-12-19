@@ -1,0 +1,466 @@
+{
+  "catalogVersion": "0.1",
+  "questions": [
+    {
+      "id": "smallest-meaningful-effect-and-nuisance-parameters",
+      "prompt": {
+        "en": "For the planned study, what is the smallest effect worth detecting, and what design assumptions should the power calculation use?",
+        "ja": "計画中の研究で検出する価値のある最小効果量と、検出力計算に使う設計上の仮定を教えてください。"
+      },
+      "help": {
+        "en": "Use a clinically or scientifically meaningful difference, not the effect observed in the current dataset. Nuisance assumptions should come from external evidence, a pilot used only for nuisance estimates, or justified subject-matter knowledge.",
+        "ja": "現在のデータで観測された効果ではなく、臨床的・科学的に意味のある差を指定してください。その他の仮定は外部エビデンス、妥当なパイロット研究、または専門知識に基づかせます。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 150,
+      "fields": [
+        {
+          "id": "effectValue",
+          "label": {
+            "en": "Smallest meaningful effect",
+            "ja": "意味のある最小効果量"
+          },
+          "type": "number",
+          "studyContextPath": "studyContext.analysisPlan.smallestMeaningfulEffect.value",
+          "required": true
+        },
+        {
+          "id": "effectUnit",
+          "label": {
+            "en": "Effect unit / scale",
+            "ja": "効果量の単位・尺度"
+          },
+          "type": "text",
+          "studyContextPath": "studyContext.analysisPlan.smallestMeaningfulEffect.unit",
+          "required": true
+        },
+        {
+          "id": "effectRationale",
+          "label": {
+            "en": "Why is this effect meaningful?",
+            "ja": "なぜこの効果量が意味を持ちますか？"
+          },
+          "type": "text",
+          "studyContextPath": "studyContext.analysisPlan.smallestMeaningfulEffect.rationale",
+          "required": true
+        },
+        {
+          "id": "effectSource",
+          "label": {
+            "en": "Evidence/source (if available)",
+            "ja": "根拠・出典（あれば）"
+          },
+          "type": "text",
+          "studyContextPath": "studyContext.analysisPlan.smallestMeaningfulEffect.source",
+          "required": false
+        },
+        {
+          "id": "alpha",
+          "label": {
+            "en": "Type I error rate (alpha)",
+            "ja": "有意水準（α）"
+          },
+          "type": "number",
+          "studyContextPath": "studyContext.analysisPlan.alpha",
+          "min": 0,
+          "max": 1,
+          "required": true
+        },
+        {
+          "id": "targetPower",
+          "label": {
+            "en": "Target power",
+            "ja": "目標検出力"
+          },
+          "type": "number",
+          "studyContextPath": "studyContext.analysisPlan.targetPower",
+          "min": 0,
+          "max": 1,
+          "required": true
+        },
+        {
+          "id": "powerPlanningBasis",
+          "label": {
+            "en": "Basis for planning assumptions",
+            "ja": "計画上の仮定の根拠"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.analysisPlan.powerPlanningBasis",
+          "required": true,
+          "options": [
+            {
+              "value": "external-evidence",
+              "label": {
+                "en": "External evidence",
+                "ja": "外部エビデンス"
+              }
+            },
+            {
+              "value": "pilot-nuisance-only",
+              "label": {
+                "en": "Pilot data for nuisance parameters only",
+                "ja": "パイロットデータは補助パラメータの推定にのみ使用"
+              }
+            },
+            {
+              "value": "subject-matter-judgment",
+              "label": {
+                "en": "Subject-matter judgment",
+                "ja": "専門的判断"
+              }
+            },
+            {
+              "value": "not-planned",
+              "label": {
+                "en": "Not planned",
+                "ja": "計画していない"
+              }
+            },
+            {
+              "value": "unsure",
+              "label": {
+                "en": "Not sure",
+                "ja": "わからない"
+              }
+            }
+          ]
+        }
+      ],
+      "validationNote": {
+        "en": "Alpha and target power must be strictly between 0 and 1. Do not treat observed power from the completed study as prospective power.",
+        "ja": "αと目標検出力は0と1の間で指定します。完了した研究の観測検出力を事前検出力として扱ってはいけません。"
+      }
+    },
+    {
+      "id": "multi-group-comparison-scope",
+      "prompt": {
+        "en": "Which comparisons are part of your research question?",
+        "ja": "研究上、どの比較を行う予定ですか？"
+      },
+      "help": {
+        "en": "An omnibus question asks whether any group/condition differs overall. All-pairs compares every pair. Many-to-one compares each treatment with one control. Selected contrasts are a small set of specified comparisons.",
+        "ja": "包括的比較は全体として差があるかを調べます。全ペア比較はすべての組み合わせを比べます。多対一比較は各処置群を1つの対照群と比べます。選択コントラストは事前に定めた一部の比較です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.multiplicityContext.requestedComparisonScope",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 140,
+      "options": [
+        {
+          "value": "omnibus",
+          "label": {
+            "en": "Overall / omnibus comparison",
+            "ja": "全体の包括的比較"
+          }
+        },
+        {
+          "value": "all-pairs",
+          "label": {
+            "en": "Every pair of groups",
+            "ja": "すべての群のペア"
+          }
+        },
+        {
+          "value": "many-to-one",
+          "label": {
+            "en": "Each treatment vs one control",
+            "ja": "各処置群と1つの対照群"
+          }
+        },
+        {
+          "value": "selected-contrasts",
+          "label": {
+            "en": "A few prespecified contrasts",
+            "ja": "事前に定めた一部の比較"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ]
+    },
+    {
+      "id": "complete-block-structure-confirmation",
+      "prompt": {
+        "en": "Does every participant/block have exactly one non-missing observation under every condition?",
+        "ja": "各参加者・ブロックについて、すべての条件の非欠測観測がちょうど1つずつありますか？"
+      },
+      "help": {
+        "en": "A complete-block design has one observation in every block-by-condition cell, with no missing cells or duplicate measurements. Equal row counts alone do not prove this.",
+        "ja": "完全ブロック計画では、各ブロック×条件の組み合わせに観測が1つずつあり、欠損セルや重複測定がありません。行数が等しいだけでは確認できません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.design.completeBlockConfirmed",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 130,
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, every block is complete",
+            "ja": "はい、すべてのブロックが完全です"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No, some block-condition cells are missing or duplicated",
+            "ja": "いいえ、欠損または重複があります"
+          }
+        }
+      ]
+    },
+    {
+      "id": "additive-block-effects-confirmation",
+      "prompt": {
+        "en": "Is it scientifically reasonable to assume that block effects are additive and do not change the relative treatment pattern?",
+        "ja": "ブロック効果は加法的で、処置間の相対的なパターンを変えないと科学的に仮定できますか？"
+      },
+      "help": {
+        "en": "This is a substantive design/model assumption for Quade's weighted-rank procedure. It cannot be established just because observed block ranges differ or a diagnostic test is non-significant.",
+        "ja": "これはQuadeの重み付き順位法に必要な実質的・モデル上の仮定です。観測されたブロック範囲の違いや診断検定の非有意だけでは確認できません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.design.additiveBlockEffectsConfirmed",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 125,
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, this assumption is justified",
+            "ja": "はい、この仮定は妥当です"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No, this assumption is not justified",
+            "ja": "いいえ、この仮定は妥当ではありません"
+          }
+        }
+      ]
+    },
+    {
+      "id": "binary-complete-block-structure-confirmation",
+      "prompt": {
+        "en": "For each independent participant/block, is there exactly one binary response (0/1) under every condition?",
+        "ja": "各独立した参加者・ブロックについて、すべての条件に0/1の反応がちょうど1つずつありますか？"
+      },
+      "help": {
+        "en": "Cochran's Q requires a complete block-by-condition matrix. Missing cells or duplicate observations mean the current matrix API is not eligible.",
+        "ja": "Cochran Q検定には完全なブロック×条件行列が必要です。欠損セルや重複観測がある場合、現在の行列APIは適用できません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.design.completeBlockConfirmed",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 130,
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, every block has one response per condition",
+            "ja": "はい、各ブロックに各条件の反応が1つずつあります"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No, some responses are missing or duplicated",
+            "ja": "いいえ、欠損または重複があります"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-sample-reference-value",
+      "prompt": {
+        "en": "What is the prespecified reference value for this one-sample hypothesis (μ₀ for a mean or p₀ for a proportion)?",
+        "ja": "この1標本仮説で事前に定めた基準値は何ですか（平均ならμ₀、割合ならp₀）？"
+      },
+      "help": {
+        "en": "Enter the scientifically meaningful null/reference value. Do not accept the software default of zero or 0.5 unless that is the intended hypothesis.",
+        "ja": "科学的に意味のある帰無仮説・基準値を入力してください。意図した仮説でない限り、ソフトウェアの既定値0や0.5をそのまま使ってはいけません。"
+      },
+      "answerType": "number",
+      "studyContextPath": "studyContext.estimand.referenceValue",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 145,
+      "validationNote": {
+        "en": "For a proportion p₀ must be between 0 and 1 inclusive; for a mean μ₀ use the outcome's original unit.",
+        "ja": "割合のp₀は0から1の範囲です。平均のμ₀はアウトカム本来の単位で入力してください。"
+      }
+    },
+    {
+      "id": "one-sample-signed-rank-symmetry",
+      "prompt": {
+        "en": "Is the distribution of the outcome minus the reference value plausibly symmetric?",
+        "ja": "アウトカムから基準値を引いた差の分布は、おおむね対称と考えられますか？"
+      },
+      "help": {
+        "en": "The one-sample signed-rank method is naturally interpreted as a pseudomedian/location-shift procedure. It is not a generic median test under arbitrary asymmetry.",
+        "ja": "1標本符号付順位検定は擬中央値・位置シフトの検定として解釈します。任意の非対称分布に対する一般的な中央値検定ではありません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.measurementContext.symmetryAssumptionConfirmed",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 125,
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, symmetry is substantively defensible",
+            "ja": "はい、対称性を仮定する根拠があります"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No, symmetry is not defensible",
+            "ja": "いいえ、対称性は妥当ではありません"
+          }
+        }
+      ]
+    },
+    {
+      "id": "known-population-sd-provenance",
+      "prompt": {
+        "en": "What external source establishes that this population standard deviation is known and applicable?",
+        "ja": "この母標準偏差が既知であり、対象集団に適用できることを示す外部の根拠は何ですか？"
+      },
+      "help": {
+        "en": "A sample SD from the current dataset is not a known population SD. Give the source, population/process, and why it applies.",
+        "ja": "現在のデータから計算した標本標準偏差は、既知の母標準偏差ではありません。出典、対象集団・工程、および適用できる理由を記載してください。"
+      },
+      "answerType": "text",
+      "studyContextPath": "studyContext.measurementContext.knownPopulationSDSource",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 130,
+      "validationNote": {
+        "en": "A z-test is eligible only after the numeric SD and its external provenance are both confirmed.",
+        "ja": "z検定は、標準偏差の数値と外部根拠の両方が確認された場合に限り候補となります。"
+      }
+    },
+    {
+      "id": "one-sample-binary-positive-level",
+      "prompt": {
+        "en": "Which observed binary value represents the event or success being counted?",
+        "ja": "集計するイベント・成功を表す2値水準はどれですか？"
+      },
+      "help": {
+        "en": "Choose the meaning, not simply the numerically larger value. The same event definition must apply to every observation.",
+        "ja": "単に数値の大きい方を選ぶのではなく、意味としてのイベント・成功を選んでください。すべての観測で同じ定義を使う必要があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.measurementContext.positiveOutcomeLevel",
+      "optionsSource": "datasetProfile.primaryOutcome.levels",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 130
+    },
+    {
+      "id": "dunnett-common-variance-assumption",
+      "prompt": {
+        "en": "Is a common within-group variance assumption scientifically defensible for these independent groups?",
+        "ja": "これらの独立群について、群内分散が共通であるという仮定は科学的に妥当ですか？"
+      },
+      "help": {
+        "en": "The available Dunnett implementation pools within-group variance. Consider the study design and prior knowledge; do not decide from a Levene/Bartlett p-value alone.",
+        "ja": "利用可能なDunnett実装は群内分散をプールします。研究計画と事前知識を考慮し、Levene検定やBartlett検定のp値だけで判断しないでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.design.commonVarianceAssumed",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 130,
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, a common variance is justified",
+            "ja": "はい、共通分散の仮定は妥当です"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No, unequal variances are plausible",
+            "ja": "いいえ、異分散が考えられます"
+          }
+        }
+      ]
+    },
+    {
+      "id": "many-to-one-control-group",
+      "prompt": {
+        "en": "Which group is the control/reference group for the planned treatment-versus-control comparisons?",
+        "ja": "予定している処置群対対照群の比較で、どの群を対照・参照群としますか？"
+      },
+      "help": {
+        "en": "Select the scientifically designated control, not the first or alphabetically earliest group by default. The integration layer will place it in the API-required first position.",
+        "ja": "科学的に定めた対照群を選んでください。既定で先頭やアルファベット順の最初の群を対照とみなしてはいけません。実行時にはAPIが要求する先頭位置に並べ替えます。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.design.controlGroupLevel",
+      "optionsSource": "datasetProfile.groupingColumn.levels",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 140
+    },
+    {
+      "id": "many-to-one-rank-procedure",
+      "prompt": {
+        "en": "Which rank-based treatment-versus-control procedure was prespecified?",
+        "ja": "処置群対対照群の順位に基づく比較法として、どの方法を事前に定めましたか？"
+      },
+      "help": {
+        "en": "For independent groups, Dunn or Conover may be considered. For confirmed complete blocks, the registered many-to-one option is Nemenyi–Wilcoxon–Wilcox–Miller. DSCF is currently registered only for all-pairs comparisons.",
+        "ja": "独立群ではDunn法またはConover法、完全ブロック計画では登録済みの多対一法としてNemenyi–Wilcoxon–Wilcox–Miller法を検討できます。DSCFは現在、全ペア比較のみ登録されています。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 135,
+      "options": [
+        {
+          "value": "dunn",
+          "label": {
+            "en": "Dunn",
+            "ja": "Dunn法"
+          },
+          "availableWhen": "studyContext.design.comparisonStructure == multiple-independent-groups"
+        },
+        {
+          "value": "conover",
+          "label": {
+            "en": "Conover",
+            "ja": "Conover法"
+          },
+          "availableWhen": "studyContext.design.comparisonStructure == multiple-independent-groups"
+        },
+        {
+          "value": "nemenyi",
+          "label": {
+            "en": "Nemenyi–Wilcoxon–Wilcox–Miller",
+            "ja": "Nemenyi–Wilcoxon–Wilcox–Miller法"
+          },
+          "availableWhen": "studyContext.design.comparisonStructure == complete-block"
+        }
+      ]
+    }
+  ]
+}
