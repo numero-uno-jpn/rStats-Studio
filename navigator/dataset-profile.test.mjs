@@ -60,7 +60,7 @@ test("preserves missingness and does not infer a binary event level", () => {
 test("identifies repeated unit columns without treating every unique numeric column as an ID", () => {
   const profile = buildDatasetProfile({
     patient_id: [101, 101, 102, 102, 103, 103, 104, 104, 105, 105, 106],
-    age: [21, 34, 45, 58, 62, 67, 71, 74, 79, 82, 87]
+    age: [21.5, 34.2, 45.1, 58.8, 62.3, 67.4, 71.2, 74.9, 79.3, 82.7, 87.6]
   }, { stats });
   const patient = profile.columns.find(column => column.name === "patient_id");
   const age = profile.columns.find(column => column.name === "age");
