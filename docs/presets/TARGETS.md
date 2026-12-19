@@ -432,7 +432,7 @@
 | `regression/SSbiexp.js` | sig-01 | 済 |
 | `regression/SSfol.js` | sig-01 | 済 |
 | `regression/SSfpl.js` | sig-01 | 済 |
-| `regression/SSgompertz.js` | sig-01 |  |
+| `regression/SSgompertz.js` | sig-01 | 済 |
 | `regression/SSlogis.js` | sig-01 |  |
 | `regression/SSmicmen.js` | sig-01 |  |
 | `regression/SSweibull.js` | sig-01 |  |
