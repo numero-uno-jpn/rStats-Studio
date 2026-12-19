@@ -6,13 +6,13 @@ This register tracks coverage of the rStats.js v1.43.0 public guide and API area
 
 | rStats.js guide | Main method families / concepts | Current knowledge coverage | Remaining audit/work |
 |---|---|---|---|
-| 01 Comparing groups | Welch/Student/paired means, one-way ANOVA, rank tests, post-hoc contrasts | Welch two-group, paired t, Welch one-way, Wilcoxon rank-sum, Brunner–Munzel, paired Wilcoxon; Kruskal–Wallis and Friedman omnibus; Quade weighted-rank complete-block omnibus; Tukey/Tukey–Kramer, Games–Howell, Dunn, Conover, Nemenyi, DSCF (source-checked; not integrated) | One-sample tests; classical ANOVA as conditional alternative; Dunnett and many-to-one rank post-hoc; Quade/Friedman small-sample and reference validation; equivalence/non-inferiority |
+| 01 Comparing groups | Welch/Student/paired means, one-way ANOVA, rank tests, post-hoc contrasts | Welch two-group, one-sample t/z, paired t, Welch one-way, one-sample Wilcoxon signed-rank, Wilcoxon rank-sum, Brunner–Munzel, paired Wilcoxon; Kruskal–Wallis/Friedman/Quade omnibus; Tukey/Games–Howell/Dunn/Conover/Nemenyi/DSCF (source-checked; not integrated) | Classical ANOVA as conditional alternative; Dunnett and many-to-one rank post-hoc; equivalence/non-inferiority; numerical reference/simulation checks |
 | 02 Models and estimated marginal means | Linear models, covariate adjustment, GLM, contrasts, EMMs, mixed models | Multiple linear, binary logistic, Poisson, negative-binomial, multinomial; linear mixed model and GLMM (source-checked; not integrated); GEE (source-checked; not integrated) | EMMs/contrasts; ANCOVA; factorial models/interactions; fuller GEE diagnostics; mixed-model inference/edge cases and prediction validation |
 | 03 Ordinal responses | Cumulative link/proportional odds, diagnostics, predicted category probabilities, random effects | Cumulative-link ordinal regression; multinomial nominal outcome | Partial proportional odds choices; ordinal mixed models; sparse-category behavior and post-estimation contrasts |
 | 04 Survival | Kaplan–Meier, log-rank, Cox, time-varying effects, frailty, time-dependent covariates, competing risks | Kaplan–Meier/log-rank, Cox PH, RMST, time-dependent ROC | Cause-specific and subdistribution hazards; cumulative incidence; time-varying effects; frailty; recurrent events; competing-risk ROC definitions |
 | 05 Meta-analysis | Generic/continuous/binary/proportion/rate/correlation pooling, heterogeneity, moderators, multilevel/multivariate, publication bias | metagen, metacont, metabin, metaprop/GLMM, metacor, metarate/metainc, meta-regression, funnel asymmetry, trim-and-fill | Multilevel/multivariate correlated effects; network meta-analysis; subgroup analysis; influence/cumulative analyses; sparse-event edge cases |
 | 06 Post-hoc, agreement, diagnostic accuracy, control charts | Rank post-hoc tests, kappa/ICC, Bland–Altman, ROC, diagnostic tables, control charts | Dunn/Conover/Nemenyi/DSCF after Kruskal–Wallis; Conover/Nemenyi after Friedman; Quade complete-block omnibus (additive block-effects condition); Cohen/Fleiss kappa, ICC, Bland–Altman (basic/regression/repeated), diagnostic 2×2, ROC/AUC and comparison/timeROC | Many-to-one rank post-hoc; post-hoc comparison-scope question UI; simulation/reference checks for rank omnibus and post-hoc procedures; control charts; diagnostic calibration/decision curves if supported |
-| 07 Influence, tables, components, distribution tests | Influence diagnostics, contingency tables, PCA, distribution tests | Chi-square, Fisher, Boschloo, proportion tests, McNemar/Stuart–Maxwell/Bowker | PCA and component selection; residual/influence methods; goodness-of-fit/distribution tests; exact/Monte Carlo contingency details |
+| 07 Influence, tables, components, distribution tests | Influence diagnostics, contingency tables, PCA, distribution tests | Chi-square, Fisher, Boschloo, one-sample exact binomial and continuity-corrected proportion test, independent-proportion tests, McNemar/Stuart–Maxwell/Bowker | PCA and component selection; residual/influence methods; goodness-of-fit/distribution tests; exact/Monte Carlo contingency details |
 | 08 Smoothing | LOESS, splines, robust smoothers, kernels, isotonic regression | Not yet structured | Audit smoothers, target estimands, tuning/validation and extrapolation limits |
 | 09 Optimisation | Likelihood optimisation and numerical methods | Not yet structured | Distinguish numerical tools from inferential methods; audit optimizer API only where it supports a user-facing analysis |
 | 10 Spectra and state-space | Spectral analysis, time-series/state-space models | Not yet structured | Audit series structure, stationarity, frequency/time domain, filtering, forecasting and validation |
@@ -29,7 +29,7 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 
 | Public area | User-facing families | Coverage status |
 |---|---|---|
-| root / tests | Hypothesis tests, regression core, survival, meta-analysis, diagnostic accuracy, power | Partially covered; 66 entries include a substantial core |
+| root / tests | Hypothesis tests, regression core, survival, meta-analysis, diagnostic accuracy, power | Partially covered; 72 entries include a substantial core |
 | regression | Robust, ordinal, multinomial, quantile, GEE, beta, Tobit, negative-binomial, penalized models | Partially covered (ordinal, multinomial, NB, GEE) |
 | mixed | Linear/generalized mixed models, repeated/clustered data | Partially covered (linear mixed model and GLMM source-checked; integration and validation pending) |
 | multivariate | PCA and multivariate methods | Not yet covered |
@@ -127,3 +127,13 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Added four scenarios covering the positive three-condition case, unknown/incomplete blocks, and the two-condition McNemar boundary.
 - Current totals: 67 methods, 21 rules, and 98 scenarios.
 - The method remains needs-integration; statistical simulation/reference validation and browser execution are outstanding.
+
+
+### One-sample inference update (2026-12-20)
+
+- Added five method records: one-sample t, one-sample Wilcoxon signed-rank, one-sample z with externally known population SD, exact binomial, and one-sample continuity-corrected chi-square proportion test.
+- The records require an explicit reference value and distinguish mean, pseudomedian/location shift, and Bernoulli probability estimands. The API defaults (mu=0 and p=0.5) are never silently accepted as the scientific null.
+- The one-sample z-test is eligible only when the population SD is externally known; sample SD is not accepted as a substitute. The signed-rank method is explicitly described in terms of pseudomedian and symmetry.
+- The exact binomial test is preferred for one-sample proportions. The asymptotic propTest is included only when expected successes and failures under p0 are each at least five; the package's warning remains visible.
+- Added six scenarios and six rules, including an ask rule for a missing reference value and sparse-versus-adequate expected-count cases.
+- Current totals: 72 methods, 27 rules, and 104 scenarios. All five new methods remain needs-integration.
