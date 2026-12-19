@@ -3673,6 +3673,41 @@
         "For general mean, proportion, ANOVA, correlation or regression-effect calculations, see classical power methods.",
         "For a study that estimates a prevalence or mean to a chosen precision rather than testing a treatment effect, use a precision-based sample-size calculation."
       ]
+    },
+    {
+      "id": "power.classical",
+      "title": "Classical power and sample-size calculations",
+      "summary": "Calculates power, sample size or a related planning quantity for classical tests of means, proportions, ANOVA, correlations, chi-squared effects and general linear models.",
+      "question": "What sample size is needed, or what power is available, for the planned statistical test and assumed effect?",
+      "whenToUse": [
+        "Use when planning a study around a defined classical test and you can specify a plausible effect size, variability or event probability.",
+        "Select the calculation that matches the test: one-sample, paired or independent t test; proportion test; one-way ANOVA; correlation; chi-squared test; or a general linear-model F test.",
+        "Use a calculation that allows unequal group sizes when the planned allocation is not balanced."
+      ],
+      "assumptions": [
+        "The effect size, standard deviation, proportions, correlation or model degrees of freedom represent the target population and planned analysis.",
+        "The test's sampling distribution and approximation are appropriate for the planned sample size and data-generating conditions.",
+        "The group allocation and dependence structure match the calculation; paired observations cannot be treated as independent groups.",
+        "The method-specific effect-size definition is used consistently. Standardized d, f, h, w and f-squared are not interchangeable."
+      ],
+      "interpretation": [
+        "Power is the probability of rejecting the specified null under the assumed alternative and model; it is conditional on those inputs.",
+        "A sample-size result may be per group or total. For example, some two-group t and proportion functions return the size of each group, while unequal-size functions return or solve for a specified group's size.",
+        "Many functions solve for exactly one unspecified quantity, such as n, effect size, power or significance level; check which argument is treated as unknown.",
+        "Conventional small, medium and large effect-size labels are reference conventions for planning, not empirical estimates or universal thresholds."
+      ],
+      "cautions": [
+        "Different methods can return different sample sizes for the same broad research question because they use different approximations and effect-size scales.",
+        "Do not use a two-independent-sample calculation for paired data, or a balanced-design formula when group sizes will be unequal.",
+        "A large calculated power does not mean the alternative hypothesis is likely to be true, and a planned sample size does not guarantee a significant result.",
+        "The basic formulas do not automatically account for attrition, clustering, repeated measures, multiple testing or model misspecification.",
+        "Do not mistake a conventional effect-size benchmark for a clinically or scientifically meaningful target; justify the effect from substantive knowledge."
+      ],
+      "alternatives": [
+        "For equivalence, non-inferiority, survival, paired binary, group-sequential or phase II designs, use the design-specific trial-planning methods.",
+        "For a confidence-interval width or precision target rather than a hypothesis test, use a sample-size calculation for estimation precision.",
+        "When the target is a complex design not represented by a supported formula, use a design-specific simulation or specialist planning method."
+      ]
     }
   ]
 }
