@@ -1199,6 +1199,77 @@
       ],
       "allowNotSure": true,
       "notSureBehavior": "leave-unset"
+    },
+    {
+      "id": "outcome-measurement-type-confirmation",
+      "stage": "intake",
+      "priority": 188,
+      "prompt": {
+        "en": "What measurement scale is scientifically appropriate for this outcome?",
+        "ja": "このアウトカムに科学的に適切な測定尺度はどれですか？"
+      },
+      "help": {
+        "en": "The profile's numeric/text inference is provisional. A numeric column may represent a continuous measure, a count, an ordinal score, or category codes. Choose the scale that matches the variable's meaning, not its storage format.",
+        "ja": "プロファイルによる数値・文字の推定は暫定的です。数値列でも連続量、カウント、順序尺度、カテゴリコードの場合があります。保存形式ではなく、変数の意味に合う尺度を選んでください。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "fields": [
+        {
+          "id": "measurementType",
+          "label": {
+            "en": "Outcome measurement type",
+            "ja": "アウトカムの測定尺度"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.primaryOutcome.measurementType",
+          "optionsSource": "profile.outcomeMeasurementOptions",
+          "required": true
+        },
+        {
+          "id": "measurementTypeConfirmed",
+          "label": {
+            "en": "I confirm this measurement interpretation",
+            "ja": "この測定尺度の解釈を確認しました"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.primaryOutcome.measurementTypeConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / still uncertain",
+                "ja": "いいえ・まだ不確か"
+              }
+            }
+          ]
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.primaryOutcome.columnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+              "op": "eq",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
