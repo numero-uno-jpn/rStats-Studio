@@ -3288,6 +3288,562 @@
       ],
       "status": "source-checked",
       "notes": "The direct onewayTest API defaults to Welch; varEqual:true must be passed explicitly. Do not select classical ANOVA from a non-significant variance-test p-value alone."
+    },
+    {
+      "id": "equivalence-margin-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "equivalence-margin-needs-confirmation",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "in",
+            "value": [
+              "equivalence-of-means",
+              "equivalence-of-proportions",
+              "equivalence-of-ratio",
+              "equivalence-location-shift"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "path": "studyContext.estimand.equivalenceMarginConfirmed",
+                  "op": "eq",
+                  "value": true
+                }
+              },
+              {
+                "not": {
+                  "path": "studyContext.estimand.equivalenceMarginSource",
+                  "op": "exists",
+                  "value": true
+                }
+              },
+              {
+                "not": {
+                  "any": [
+                    {
+                      "path": "studyContext.estimand.equivalenceMargin",
+                      "op": "exists",
+                      "value": true
+                    },
+                    {
+                      "path": "studyContext.estimand.equivalenceBounds",
+                      "op": "exists",
+                      "value": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Equivalence is defined by its prespecified bounds. The navigator must not infer a margin from observed data, sample SD, or an API default.",
+        "ja": "同等性は事前指定された限界によって定義されます。観測データ、標本SD、APIの既定値から限界を推測してはいけません。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 145,
+      "evidenceRefs": [
+        "tTOST-mean-equivalence",
+        "binom-difference-equivalence",
+        "https://doi.org/10.1177/1948550617697177"
+      ],
+      "testCaseIds": [
+        "equivalence-margin-missing-ask"
+      ],
+      "status": "source-checked",
+      "notes": "Require explicit confirmation and a source/rationale before any equivalence method is recommended."
+    },
+    {
+      "id": "tTOST-mean-equivalence-prespecified",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "tTOST-mean-equivalence"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "in",
+            "value": [
+              "one-sample-vs-reference",
+              "two-independent-groups",
+              "paired-two-conditions"
+            ]
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+            "op": "in",
+            "value": [
+              "parametric-tost",
+              "either",
+              "unsure"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.equivalenceMarginConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.estimand.equivalenceMarginSource",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.estimand.equivalenceMargin",
+                "op": "exists",
+                "value": true
+              },
+              {
+                "path": "studyContext.estimand.equivalenceBounds",
+                "op": "exists",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The target is mean equivalence and a scientifically justified margin/bounds is explicitly confirmed. tTOST supports one-sample, independent two-sample, and paired designs; Welch is default for independent samples.",
+        "ja": "平均値の同等性が目的で、科学的根拠のある限界が明示的に確認されています。tTOSTは1標本・独立2群・対応デザインに対応し、独立2群ではWelch法が既定です。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 130,
+      "evidenceRefs": [
+        "tTOST-mean-equivalence"
+      ],
+      "testCaseIds": [
+        "mean-equivalence-parametric-tost-independent",
+        "mean-equivalence-one-sample-tost"
+      ],
+      "status": "source-checked",
+      "notes": "A non-significant ordinary difference test is not evidence of equivalence."
+    },
+    {
+      "id": "bootTTOST-mean-equivalence-selected",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "bootTTOST-mean-equivalence"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "in",
+            "value": [
+              "one-sample-vs-reference",
+              "two-independent-groups",
+              "paired-two-conditions"
+            ]
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+            "op": "eq",
+            "value": "bootstrap-tost"
+          },
+          {
+            "path": "studyContext.estimand.equivalenceMarginConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.estimand.equivalenceMarginSource",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.estimand.equivalenceMargin",
+                "op": "exists",
+                "value": true
+              },
+              {
+                "path": "studyContext.estimand.equivalenceBounds",
+                "op": "exists",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The user prespecified bootstrap TOST for the mean-equivalence estimand. Keep the same scientific margin; report replicate count, seed, and bootstrap interval type.",
+        "ja": "平均値同等性についてブートストラップTOSTが事前指定されています。科学的限界は変えず、反復数・乱数seed・区間方式を報告します。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 132,
+      "evidenceRefs": [
+        "bootTTOST-mean-equivalence"
+      ],
+      "testCaseIds": [
+        "mean-equivalence-bootstrap-tost"
+      ],
+      "status": "source-checked",
+      "notes": "Do not switch to bootstrap solely because a normality test rejects."
+    },
+    {
+      "id": "logTOST-ratio-equivalence",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "logTOST-ratio-equivalence"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-ratio"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "positive-continuous"
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "in",
+            "value": [
+              "two-independent-groups",
+              "paired-two-conditions"
+            ]
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+            "op": "eq",
+            "value": "log-tost"
+          },
+          {
+            "path": "studyContext.estimand.equivalenceBounds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.estimand.equivalenceMarginConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.estimand.equivalenceMarginSource",
+            "op": "exists",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "The estimand is a ratio of geometric means, all observations are positive, and positive ratio bounds are prespecified. Use log-scale TOST; one-sample logTOST is not supported.",
+        "ja": "幾何平均比が対象で、全観測値が正、正の比率限界が事前指定されています。対数尺度TOSTを用います。1標本logTOSTはサポートされません。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 130,
+      "evidenceRefs": [
+        "logTOST-ratio-equivalence",
+        "https://doi.org/10.1007/BF01068419"
+      ],
+      "testCaseIds": [
+        "ratio-equivalence-log-tost"
+      ],
+      "status": "source-checked",
+      "notes": "Do not silently accept the default 0.8–1.25."
+    },
+    {
+      "id": "wilcoxTOST-location-equivalence",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "wilcoxTOST-location-equivalence"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-location-shift"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "in",
+            "value": [
+              "one-sample-vs-reference",
+              "two-independent-groups",
+              "paired-two-conditions"
+            ]
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.estimand.symmetryAssumptionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+            "op": "eq",
+            "value": "wilcox-tost"
+          },
+          {
+            "path": "studyContext.estimand.equivalenceMarginConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.estimand.equivalenceMarginSource",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.estimand.equivalenceMargin",
+                "op": "exists",
+                "value": true
+              },
+              {
+                "path": "studyContext.estimand.equivalenceBounds",
+                "op": "exists",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The estimand is a rank-based location shift and the relevant symmetry assumption is explicitly confirmed for one/paired designs. wilcoxTOST uses Wilcoxon normal approximation and Hodges–Lehmann estimates.",
+        "ja": "順位に基づく位置シフトが対象で、1標本・対応デザインに必要な対称性仮定が明示的に確認されています。wilcoxTOSTはWilcoxon正規近似とHodges–Lehmann推定量を用います。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 125,
+      "evidenceRefs": [
+        "wilcoxTOST-location-equivalence"
+      ],
+      "testCaseIds": [
+        "location-equivalence-wilcox-tost"
+      ],
+      "status": "source-checked",
+      "notes": "Do not present this as a generic median equivalence test under arbitrary asymmetry."
+    },
+    {
+      "id": "binom-difference-equivalence-independent",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "binom-difference-equivalence"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-proportions"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+            "op": "eq",
+            "value": "binomial-difference"
+          },
+          {
+            "path": "studyContext.estimand.equivalenceMargin",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.estimand.equivalenceMarginConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.estimand.equivalenceMarginSource",
+            "op": "exists",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "The target is absolute risk-difference equivalence between two independent binary groups and a prespecified margin is confirmed. The Miettinen–Nurminen score method is the default.",
+        "ja": "独立2群の二値アウトカムについて絶対リスク差の同等性が目的で、限界が事前確認されています。既定のMiettinen–Nurminenスコア法を用います。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 130,
+      "evidenceRefs": [
+        "binom-difference-equivalence",
+        "https://doi.org/10.1002/sim.4780040211",
+        "https://doi.org/10.1002/sim.4780091208"
+      ],
+      "testCaseIds": [
+        "proportion-equivalence-risk-difference"
+      ],
+      "status": "source-checked",
+      "notes": "Not for paired binary outcomes, risk-ratio equivalence, or non-inferiority unless separately defined."
     }
   ],
   "selectionPolicy": {
