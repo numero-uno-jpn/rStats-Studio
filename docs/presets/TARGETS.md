@@ -424,7 +424,7 @@
 | `regression/rqAnova.js` | sig-01, sig-02, sig-03, sig-05 | 済 |
 | `regression/rqPredict.js` | sig-01 | 済 |
 | `regression/rqPredictInterval.js` | sig-01 | 済 |
-| `regression/rqSummary.js` | sig-01 |  |
+| `regression/rqSummary.js` | sig-01 | 済 |
 | `regression/seContrast.js` | sig-01 |  |
 | `regression/SSasymp.js` | sig-01 |  |
 | `regression/SSasympOff.js` | sig-01 |  |
