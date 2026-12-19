@@ -26,3 +26,11 @@
 - Added `API_COVERAGE.md` with area-level triage and the four final dispositions (`method`, `support`, `context_only`, `excluded`). The 923 count is functions, not distinct statistical methods.
 - Key source limitation: rStats-CS documents that most catalogue contracts are scaffolded and their statistical semantics may still be pending. These contracts are useful for signatures and scope, but are not sufficient evidence for method explanations without API/TSDoc and statistical-source review.
 - Next: finish the function-level classification and map every in-scope export to stable concepts; then expand the schema pilot into a representative English content set and validate cross-references and locale parity.
+
+## 2026-12-20 — Step 4: first-pass triage of all 923 public exports
+
+- Used the rStats-CS catalogue and the function descriptions in `docs/r-functions.md` to begin classifying exports.
+- Recorded a preliminary disposition for all 923 entries in `EXPORT_AUDIT.json`: 107 method candidates, 146 support operations, 146 context-only computational/distribution primitives, and 524 still requiring review. No entry is considered finally excluded.
+- Mapped the pilot's 13 relevant exports to their stable concept IDs. The remaining 94 method candidates do not yet have concept IDs.
+- This is explicitly a first pass, not a completed API audit. Every `method` candidate without a concept ID and every `review_required` entry remains open; some initial decisions may change after contract and documentation review.
+- Next: review the method candidates by domain, assign stable concept IDs, identify missed procedures and distinguish model fits from post-fit helpers. Continue validating the pilot content against the relevant API contracts.
