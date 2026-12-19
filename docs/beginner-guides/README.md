@@ -56,5 +56,6 @@ checks that JSON Schema alone cannot express:
 - data measurement and dependence values use the controlled vocabularies in the schema.
 
 The current pilot has been checked for JSON parsing and these structural/cross-reference invariants by an in-session
-validation pass. A repeatable repository validator and a full Draft 2020-12 JSON Schema engine check remain to be
-added before the data set is considered production-ready.
+validation pass. A repeatable dependency-free checker is provided at `validate.mjs`; run it from the repository root
+with `node docs/beginner-guides/validate.mjs`. It mirrors the current schema constraints and cross-file checks but
+is not a general Draft 2020-12 JSON Schema engine. A full schema-engine check remains necessary before production.
