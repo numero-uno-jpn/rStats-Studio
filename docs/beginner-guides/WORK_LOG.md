@@ -222,3 +222,13 @@
 - The explanations explicitly distinguish smoothing from interpolation, monotone constraints from unconstrained trends, and descriptive fitting from inferential or causal claims. Boundary, tuning, missing-value and tie-handling cautions are recorded.
 - Cross-file checks: 127 unique concepts, 127 unique English entries, full ID parity, all smoothing export mappings, inventory IDs and audit references confirmed. 6 mapped concept IDs remain without records.
 - Next: cover time-series forecasting, dependence diagnostics, ARIMA, decomposition, missing-data interpolation and outlier cleaning; retain time-ordering and forecast-validation distinctions.
+
+
+## 2026-12-20 — Step 25: time-series methods
+
+- Reviewed Analysis guide 10 and public contracts for AR fitting, forecasting/accuracy, ACF/PACF/CCF, unit-root and stationarity tests, spectral diagnostics, decomposition, state-space/Kalman methods, interpolation and outlier cleaning.
+- Added six concepts and English entries covering 54 method exports: `timeseries.forecast` (26), `timeseries.autocorrelation` (17), autoregressive AR fitting (1), `timeseries.decomposition` (7), `timeseries.missing-data` (1) and `timeseries.outlier-cleaning` (2).
+- Corrected the misleading inventory ID `timeseries.arima` to `timeseries.autoregressive` across the concept data, English locale, export audit and inventory because the mapped export is `ar` (an AR model), not an ARIMA fit. Removed an unrelated general missing-values guide reference from the time-series interpolation concept.
+- The explanations distinguish time-ordered validation from random cross-validation; ADF/PP unit-root nulls from KPSS stationarity null; filtered from smoothed states; and interpolation/automatic outlier replacement from general missing-data or measurement-error correction.
+- Cross-file checks: 133 unique concept records and 133 English entries with full ID parity; all 923 API exports remain accounted for; all 132 method concept IDs in the audit now have records; all concept IDs and related IDs resolve in the inventory. One additional navigation concept (`meta.robust`) is not directly mapped to a method export.
+- Remaining mapped concept IDs without records: 0. Next: reconcile the coverage summary and perform a systematic statistical/content review of the full English dataset before any translation work.
