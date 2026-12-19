@@ -260,3 +260,27 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Re-fetched the remote branch and verified its current head is `e0a2b9d5891d6d6a2154453c0907cb4c7bb7b96b`; all work remains on `feature/statistical-method-navigator`.
 - The repository already contains the detailed profiling specification, decision-engine draft, method coverage register, schemas, method knowledge, rules, and scenarios. These are the primary continuation artifacts; do not recreate them.
 - Next: reconcile the new research sections with the coverage register and decision-engine spec; audit the 52 knowledge entries and their source/API/runtime status; then expand source-checked rules/scenarios for the identified high-risk design gaps before considering UI work.
+
+
+### Step 23 — Repeated-measures and clustered-outcome model families
+- Continued the next priority inventory pass from the coverage register, focusing on linear mixed models, generalized linear mixed models, and GEE.
+- Inspected the exact rStats.js v1.43.0 public entry files and implementation/TSDoc:
+  - `src/entries/mixed.ts`: `lmer`, `lmerSummary`, `lmerAnova`, `glmer`.
+  - `src/models/lmer.ts`: REML default, fixed/random formula terms, missing-row behavior, singular-fit flag, coefficient table without p-values, and need to pass the original fit object to downstream methods.
+  - `src/models/glmer.ts`: supported families, Laplace default, adaptive quadrature restrictions, and conditional random-effects interpretation.
+  - `src/entries/regression.ts` and `src/models/gee.ts`: `geeglm`, required cluster ID, marginal mean model, supported working-correlation structures, robust sandwich covariance, and explicit rejection of the negative-binomial family.
+  - `docs/guide/02-models-and-means.md`: worked repeated-measures mixed-model example and EMM workflow.
+- Added three method-knowledge records: `linear-mixed-effects-model`, `generalized-linear-mixed-model`, and `generalized-estimating-equations`. All are marked `needs-integration`, because the current Studio page loads only the root rStats.js bundle.
+- Added three prespecified scenarios: continuous repeated measurements with a subject-specific target; clustered binary data with a population-average target; and an ambiguous binary clustered target that must ask whether the user wants a marginal or conditional estimand.
+- Updated `METHOD-COVERAGE-REGISTER.md` to reflect the verified partial coverage and keep integration/validation gaps visible.
+- Commits:
+  - methods: `419b58df28e259ad3bd348881cdf3eb19bd4f75c`
+  - scenarios: `b6763483e33ec3fbeaf530231b7f3230bb61bfa1`
+  - coverage register: `8344af5cba29759889715e53679d918a2a1b70cc`
+
+### Validation checkpoint (after Step 23)
+- Re-fetched both JSON datasets from the feature branch and parsed them.
+- Checked unique method/scenario IDs, required top-level method fields, resolvable alternative references, HTTPS evidence URLs, and scenario expected-method references.
+- Result: 55 methods, 76 scenarios, zero structural/reference errors.
+- This checkpoint is not a full JSON Schema validator, a statistical simulation/reference suite, or browser integration testing. The three new methods remain knowledge-only and not runnable in Studio.
+- Next: audit post-hoc and multiple-comparison families from the exact v1.43.0 API/guide, then GEE/mixed-model edge cases and independent statistical validation before any UI implementation.
