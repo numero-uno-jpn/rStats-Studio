@@ -1,0 +1,485 @@
+{
+  "rulesVersion": "0.1",
+  "engineVersion": "0.1",
+  "rules": [
+    {
+      "id": "welch-independent-two-group-mean",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "welch-two-independent-means"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "For an independent two-group mean difference, Welch's t test is the default; do not gate it with normality or equal-variance pretests.",
+        "ja": "独立2群の平均差ではWelchのt検定を基本候補とし、正規性検定や等分散性検定の結果でStudent/Welchを切り替えない。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 100,
+      "evidenceRefs": [
+        "welch-two-independent-means",
+        "https://doi.org/10.5334/irsp.82"
+      ],
+      "testCaseIds": [
+        "independent-binary-two-groups-unconditional-exact"
+      ],
+      "status": "source-checked",
+      "notes": "The two-group mean method must be supported by the selected primary outcome and confirmed group roles; do not infer from numeric columns alone."
+    },
+    {
+      "id": "paired-mean-difference",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "paired-t-mean-difference"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "Confirmed within-unit pairing targets the mean of paired differences; independent-sample methods are not appropriate.",
+        "ja": "対象内の対応関係が確認されているため、ペア差の平均を対象とする。独立標本用の手法は適切でない。"
+      },
+      "severity": "info",
+      "hardConstraint": true,
+      "priority": 100,
+      "evidenceRefs": [
+        "paired-t-mean-difference"
+      ],
+      "testCaseIds": [
+        "paired-binary-before-after-large-discordant"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "paired-binary-mcnemar",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "mcnemar-paired-binary",
+        "exact-mcnemar-binomial"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "proportion-difference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.measurementContext.categoryOrderConfirmed",
+            "op": "neq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "For paired binary outcomes, use McNemar; choose the exact conditional version when discordant pairs are few. Do not use independent-proportion or Fisher tests.",
+        "ja": "対応のある二値アウトカムではMcNemar検定を用い、不一致ペアが少ない場合は条件付き正確検定を検討する。独立比率検定やFisher検定を使わない。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 100,
+      "evidenceRefs": [
+        "mcnemar-paired-binary",
+        "exact-mcnemar-binomial"
+      ],
+      "testCaseIds": [
+        "paired-binary-before-after-few-discordant"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "ordinal-outcome-cumulative-link",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "ordinal-cumulative-link-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.categoryOrderConfirmed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "A confirmed ordered categorical outcome should retain its order through a cumulative-link model; numeric category codes are not assumed to have equal intervals.",
+        "ja": "順序が確認されたカテゴリーアウトカムでは累積リンクモデルで順序情報を保持する。数値コードの間隔が等しいとは仮定しない。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 90,
+      "evidenceRefs": [
+        "ordinal-cumulative-link-regression"
+      ],
+      "testCaseIds": [
+        "ordinal-outcome-proportional-odds"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "nominal-multicategory-outcome",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "multinomial-logistic-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.measurementContext.categoryOrderConfirmed",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          }
+        ]
+      },
+      "reason": {
+        "en": "An unordered outcome with three or more categories calls for a nominal-category model, not an ordinal model.",
+        "ja": "3カテゴリー以上で順序がないアウトカムには名義カテゴリーのモデルを用い、順序モデルを強制しない。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 90,
+      "evidenceRefs": [
+        "multinomial-logistic-regression"
+      ],
+      "testCaseIds": [
+        "unordered-nominal-three-category-outcome"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "continuous-marker-binary-reference-roc",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "roc-auc-continuous-marker"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "path": "studyContext.roleBindings.indexTestColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.referenceStandardColumnId",
+            "op": "exists",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "A continuous index marker against a binary reference standard supports ROC/AUC; positive class and score direction must be confirmed.",
+        "ja": "二値の参照基準に対する連続指標検査ではROC/AUCを候補とする。陽性クラスとスコアの方向を確認する。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 100,
+      "evidenceRefs": [
+        "roc-auc-continuous-marker"
+      ],
+      "testCaseIds": [
+        "continuous-marker-binary-reference-prespecified-direction"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "interchangeability-continuous-methods",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "bland-altman-method-agreement"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "agreement"
+          },
+          {
+            "path": "studyContext.measurementContext.agreementTarget",
+            "op": "eq",
+            "value": "interchangeability"
+          },
+          {
+            "path": "studyContext.roleBindings.measurementMethodColumnIds",
+            "op": "exists",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "Interchangeability of two quantitative measurement methods requires bias and limits of agreement in original units; correlation is not an agreement analysis.",
+        "ja": "2つの量的測定法の互換性には、元の単位でバイアスと一致限界を評価する。相関係数は一致性分析の代わりにならない。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 100,
+      "evidenceRefs": [
+        "bland-altman-method-agreement"
+      ],
+      "testCaseIds": [
+        "two-quantitative-methods-interchangeability"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "survival-event-data-cox",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "cox-proportional-hazards-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.roleBindings.timeColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.eventColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "predict",
+              "causal-effect"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Right-censored time-to-event data with covariates can support Cox regression, after event/censoring and competing-risk coding are confirmed.",
+        "ja": "共変量を含む右打ち切り生存時間データではCox回帰を候補とする。イベント・打ち切り・競合リスクの定義を確認する。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 90,
+      "evidenceRefs": [
+        "cox-proportional-hazards-regression"
+      ],
+      "testCaseIds": [
+        "right-censored-survival-adjusted-hazard"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "count-with-exposure-poisson",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "poisson-count-regression"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.primaryOutcome.columnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.exposureDenominatorColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          }
+        ]
+      },
+      "reason": {
+        "en": "Count outcomes with differing exposure require a log-exposure offset; Poisson is a starting model, with overdispersion and dependence diagnostics.",
+        "ja": "曝露量が異なるカウントデータでは対数曝露量オフセットが必要。Poissonを候補とし、過分散と依存構造を診断する。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 80,
+      "evidenceRefs": [
+        "poisson-count-regression",
+        "negative-binomial-regression"
+      ],
+      "testCaseIds": [
+        "count-outcome-with-different-exposure"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "analysis-formed-after-inspection-exploratory",
+      "version": "0.1",
+      "action": "label-exploratory",
+      "when": {
+        "any": [
+          {
+            "path": "studyContext.analysisPlan.hypothesisTiming",
+            "op": "eq",
+            "value": "formed-after-inspection"
+          },
+          {
+            "path": "studyContext.analysisPlan.primaryOutcomeTiming",
+            "op": "eq",
+            "value": "chosen-after-inspection"
+          },
+          {
+            "path": "studyContext.analysisPlan.analysisPlanStatus",
+            "op": "eq",
+            "value": "not-written"
+          }
+        ]
+      },
+      "reason": {
+        "en": "Because the question or primary outcome was formed after inspecting the outcome data, results must be labelled exploratory unless an independent prior specification is documented.",
+        "ja": "アウトカムを確認した後に仮説や主要アウトカムを決めた場合、独立した事前規定が確認できない限り探索的解析として表示する。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 100,
+      "evidenceRefs": [
+        "https://doi.org/10.1207/s15327957pspr0203_4",
+        "https://doi.org/10.1177/0956797611417632"
+      ],
+      "testCaseIds": [
+        "roc-threshold-optimized-post-hoc",
+        "posthoc-observed-power-request"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "no-posthoc-power",
+      "version": "0.1",
+      "action": "exclude",
+      "methodIds": [
+        "prospective-power-paired-mean",
+        "prospective-power-two-proportions",
+        "prospective-power-correlation",
+        "precision-sample-size-mean",
+        "precision-sample-size-proportion",
+        "exact-mcnemar-power-sample-size"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "plan-study"
+          },
+          {
+            "path": "studyContext.design.studyType",
+            "op": "neq",
+            "value": "other"
+          },
+          {
+            "path": "studyContext.analysisPlan.analysisPlanStatus",
+            "op": "eq",
+            "value": "not-written"
+          },
+          {
+            "path": "studyContext.analysisMode",
+            "op": "eq",
+            "value": "exploratory"
+          }
+        ]
+      },
+      "reason": {
+        "en": "Do not use observed power to evaluate a completed analysis. Prospective planning requires a future study, prespecified smallest meaningful effect, and justified nuisance parameters.",
+        "ja": "完了した解析の評価に観測後検出力を使わない。事前の計画には将来研究、最小重要効果、妥当な補助パラメータが必要。"
+      },
+      "severity": "critical",
+      "hardConstraint": false,
+      "priority": 100,
+      "evidenceRefs": [
+        "https://doi.org/10.1198/000313001300339897",
+        "SAMPLE-SIZE-GOVERNANCE.md"
+      ],
+      "testCaseIds": [
+        "posthoc-observed-power-request"
+      ],
+      "status": "source-checked"
+    }
+  ]
+}
