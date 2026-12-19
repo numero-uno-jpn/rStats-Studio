@@ -919,9 +919,9 @@
       "area": "causal",
       "spec": "functions/causal/bal-tab.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.causal.johnson-neyman",
@@ -929,9 +929,11 @@
       "area": "causal",
       "spec": "functions/causal/johnson-neyman.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "causal.interaction"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.causal.match-weights",
@@ -939,9 +941,9 @@
       "area": "causal",
       "spec": "functions/causal/match-weights.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.causal.match",
@@ -993,9 +995,11 @@
       "area": "causal",
       "spec": "functions/causal/sim-slopes.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "causal.interaction"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.causal.sobel-test",
@@ -1013,9 +1017,9 @@
       "area": "causal",
       "spec": "functions/causal/table-one-smd.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.causal.trim-weights",
@@ -1023,9 +1027,9 @@
       "area": "causal",
       "spec": "functions/causal/trim-weights.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.causal.weight-summary",
@@ -1033,9 +1037,9 @@
       "area": "causal",
       "spec": "functions/causal/weight-summary.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.causal.weightit",
@@ -1085,9 +1089,9 @@
       "area": "descriptive",
       "spec": "functions/descriptive/bw-nrd.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.descriptive.bw-nrd0",
@@ -1095,9 +1099,9 @@
       "area": "descriptive",
       "spec": "functions/descriptive/bw-nrd0.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.descriptive.complete-cases",
@@ -1197,9 +1201,9 @@
       "area": "descriptive",
       "spec": "functions/descriptive/ewma-smooth.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.descriptive.ewma",
@@ -1395,9 +1399,9 @@
       "area": "descriptive",
       "spec": "functions/descriptive/ppoints.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.descriptive.pretty",
@@ -1467,9 +1471,9 @@
       "area": "descriptive",
       "spec": "functions/descriptive/qqline.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.descriptive.qqnorm",
@@ -1477,9 +1481,9 @@
       "area": "descriptive",
       "spec": "functions/descriptive/qqnorm.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.descriptive.scale",
@@ -2287,9 +2291,9 @@
       "area": "emmeans",
       "spec": "functions/emmeans/emm-confint.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.emmeans.emm-summary",
@@ -2297,9 +2301,9 @@
       "area": "emmeans",
       "spec": "functions/emmeans/emm-summary.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.emmeans.emm-test",
@@ -2327,9 +2331,9 @@
       "area": "emmeans",
       "spec": "functions/emmeans/emmprep.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.emmeans.emtrends",
@@ -2357,9 +2361,9 @@
       "area": "emmeans",
       "spec": "functions/emmeans/kenward-roger.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.emmeans.pairs",
@@ -2377,9 +2381,9 @@
       "area": "emmeans",
       "spec": "functions/emmeans/ref-grid.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.emmeans.regrid",
@@ -2387,9 +2391,9 @@
       "area": "emmeans",
       "spec": "functions/emmeans/regrid.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.format.format",
@@ -2588,9 +2592,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/binom-ci.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "effect.odds-risk-rate"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.binom-diff-ci",
@@ -2598,9 +2604,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/binom-diff-ci.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "effect.odds-risk-rate"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.binom-diff-equivalence-test",
@@ -2620,9 +2628,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/binom-ratio-ci.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "effect.odds-risk-rate"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.bland-altman-regression",
@@ -2965,9 +2975,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/decomp-design.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "meta.multilevel-multivariate"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.diagnostic-tests",
@@ -3045,9 +3057,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/epi-ssequb.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "power.trial"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.epi-ssequc",
@@ -3055,9 +3069,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/epi-ssequc.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "power.trial"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.epi-ssninfb",
@@ -3065,9 +3081,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/epi-ssninfb.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "power.trial"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.epi-ssninfc",
@@ -3075,9 +3093,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/epi-ssninfc.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "power.trial"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.epi-sssimpleestb",
@@ -3085,9 +3105,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/epi-sssimpleestb.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "power.trial"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.epi-sssimpleestc",
@@ -3095,9 +3117,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/epi-sssimpleestc.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "power.trial"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.epi-sssupb",
@@ -3105,9 +3129,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/epi-sssupb.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "power.trial"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.epi-sssupc",
@@ -3115,9 +3141,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/epi-sssupc.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "power.trial"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.epsilon-squared",
@@ -3207,9 +3235,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/factanal.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "multivariate.factor-analysis"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.fligner-test",
@@ -3285,9 +3315,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/free1way.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "model.free1way"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.friedman-test",
@@ -3538,9 +3570,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/goodman-kruskal-gamma.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "association.correlation"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.grubbs-test",
@@ -3548,9 +3582,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/grubbs-test.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "describe.outliers"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.gsdesign-binomial",
@@ -4202,9 +4238,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/mood-test.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "test.mood"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.multiclass-roc",
@@ -4246,9 +4284,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/netconnection.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "meta.multilevel-multivariate"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.netleague",
@@ -4256,9 +4296,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/netleague.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "meta.multilevel-multivariate"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.netmeasures",
@@ -4266,9 +4308,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/netmeasures.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "meta.multilevel-multivariate"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.netmeta",
@@ -4288,9 +4332,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/netposet.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "meta.multilevel-multivariate"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.netrank",
@@ -4298,9 +4344,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/netrank.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "meta.multilevel-multivariate"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.netsplit",
@@ -4308,9 +4356,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/netsplit.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "meta.multilevel-multivariate"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.num-d-epi",
@@ -4318,9 +4368,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/num-d-epi.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "power.trial"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.odds-ratio",
@@ -4328,9 +4380,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/odds-ratio.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "effect.odds-risk-rate"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.omega-squared",
@@ -4374,9 +4428,9 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/p-weighted-chisq.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.hypothesis.page-test",
@@ -4468,9 +4522,9 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/pgrubbs.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.hypothesis.ph2simon",
@@ -4502,9 +4556,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/poisson-test.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "test.poisson.rate"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.polychor",
@@ -4512,9 +4568,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/polychor.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "association.correlation"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.polyserial",
@@ -4522,9 +4580,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/polyserial.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "association.correlation"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.power-anova-test",
@@ -4580,9 +4640,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/power-free1way-test.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "power.trial"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.power-paired2x2",
@@ -4624,9 +4686,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/power-stratify.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "power.trial"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.power-t-test",
@@ -4843,9 +4907,9 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/qgrubbs.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.hypothesis.quade-test",
@@ -5077,9 +5141,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/smooth-roc.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "diagnostic.roc"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.ssize-ct",
@@ -5135,9 +5201,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/ssize-stratify.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "power.trial"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.hypothesis.step-aic",
@@ -5665,9 +5733,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/z-test.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "test.z"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.io.as-factor",
@@ -6335,9 +6405,9 @@
       "area": "mixed",
       "spec": "functions/mixed/clmm-vcov.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.mixed.clmm",
@@ -6455,9 +6525,11 @@
       "area": "mixed",
       "spec": "functions/mixed/lmer-contest.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "model.mixed.linear"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.mixed.lmer-predict",
@@ -6515,9 +6587,9 @@
       "area": "regression",
       "spec": "functions/models/alias.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.betareg-confint",
@@ -6579,9 +6651,9 @@
       "area": "regression",
       "spec": "functions/models/bt-abilities.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.btm",
@@ -6693,9 +6765,9 @@
       "area": "regression",
       "spec": "functions/models/counts-to-binomial.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.cv-glmnet",
@@ -6703,9 +6775,9 @@
       "area": "regression",
       "spec": "functions/models/cv-glmnet.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.dummy-coef",
@@ -6713,9 +6785,9 @@
       "area": "regression",
       "spec": "functions/models/dummy-coef.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.gee-anova",
@@ -6743,9 +6815,9 @@
       "area": "regression",
       "spec": "functions/models/gee-qic.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.gee-summary",
@@ -6787,9 +6859,9 @@
       "area": "regression",
       "spec": "functions/models/get-initial.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.glm-nb-anova",
@@ -6821,9 +6893,9 @@
       "area": "regression",
       "spec": "functions/models/glmnet-coef.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.glmnet-predict",
@@ -6875,9 +6947,9 @@
       "area": "regression",
       "spec": "functions/models/loglm-anova.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.loglm-residuals",
@@ -6907,9 +6979,9 @@
       "area": "regression",
       "spec": "functions/models/mle-confint.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.mle-profile",
@@ -6917,9 +6989,9 @@
       "area": "regression",
       "spec": "functions/models/mle-profile.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.mle-summary",
@@ -6947,9 +7019,9 @@
       "area": "regression",
       "spec": "functions/models/model-tables.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.multinom-anova",
@@ -7167,9 +7239,9 @@
       "area": "regression",
       "spec": "functions/models/proj.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.psi-bisquare",
@@ -7177,9 +7249,9 @@
       "area": "regression",
       "spec": "functions/models/psi-bisquare.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.psi-hampel",
@@ -7187,9 +7259,9 @@
       "area": "regression",
       "spec": "functions/models/psi-hampel.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.psi-huber",
@@ -7197,9 +7269,9 @@
       "area": "regression",
       "spec": "functions/models/psi-huber.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.qvcalc",
@@ -7207,9 +7279,9 @@
       "area": "regression",
       "spec": "functions/models/qvcalc.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.replications",
@@ -7217,9 +7289,9 @@
       "area": "regression",
       "spec": "functions/models/replications.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.rlm-summary",
@@ -7261,9 +7333,9 @@
       "area": "regression",
       "spec": "functions/models/rq-anova.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.rq-predict-interval",
@@ -7315,9 +7387,9 @@
       "area": "regression",
       "spec": "functions/models/s-sasymp-off.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.s-sasymp-orig",
@@ -7325,9 +7397,9 @@
       "area": "regression",
       "spec": "functions/models/s-sasymp-orig.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.s-sasymp",
@@ -7335,9 +7407,9 @@
       "area": "regression",
       "spec": "functions/models/s-sasymp.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.s-sbiexp",
@@ -7345,9 +7417,9 @@
       "area": "regression",
       "spec": "functions/models/s-sbiexp.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.s-sfol",
@@ -7355,9 +7427,9 @@
       "area": "regression",
       "spec": "functions/models/s-sfol.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.s-sfpl",
@@ -7365,9 +7437,9 @@
       "area": "regression",
       "spec": "functions/models/s-sfpl.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.s-sgompertz",
@@ -7375,9 +7447,9 @@
       "area": "regression",
       "spec": "functions/models/s-sgompertz.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.s-slogis",
@@ -7385,9 +7457,9 @@
       "area": "regression",
       "spec": "functions/models/s-slogis.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.s-smicmen",
@@ -7395,9 +7467,9 @@
       "area": "regression",
       "spec": "functions/models/s-smicmen.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.s-sweibull",
@@ -7405,9 +7477,9 @@
       "area": "regression",
       "spec": "functions/models/s-sweibull.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.se-contrast",
@@ -7415,9 +7487,9 @@
       "area": "regression",
       "spec": "functions/models/se-contrast.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.theta-md",
@@ -7425,9 +7497,9 @@
       "area": "regression",
       "spec": "functions/models/theta-md.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.theta-ml",
@@ -7435,9 +7507,9 @@
       "area": "regression",
       "spec": "functions/models/theta-ml.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.theta-mm",
@@ -7445,9 +7517,9 @@
       "area": "regression",
       "spec": "functions/models/theta-mm.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.models.tobit-summary",
@@ -7479,9 +7551,9 @@
       "area": "regression",
       "spec": "functions/models/worst-errors.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.multivariate.as-dist",
@@ -7501,9 +7573,9 @@
       "area": "multivariate",
       "spec": "functions/multivariate/ca-coord.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.multivariate.ca-summary",
@@ -7511,9 +7583,9 @@
       "area": "multivariate",
       "spec": "functions/multivariate/ca-summary.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.multivariate.ca",
@@ -7557,9 +7629,9 @@
       "area": "multivariate",
       "spec": "functions/multivariate/class-intervals.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.multivariate.cmdscale",
@@ -7579,9 +7651,9 @@
       "area": "multivariate",
       "spec": "functions/multivariate/cov-wt.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.multivariate.cov2cor",
@@ -7589,9 +7661,9 @@
       "area": "multivariate",
       "spec": "functions/multivariate/cov2cor.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.multivariate.cutree",
@@ -7683,9 +7755,11 @@
       "area": "multivariate",
       "spec": "functions/multivariate/mahalanobis.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "multivariate.distance"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.multivariate.manova-summary",
@@ -7753,9 +7827,9 @@
       "area": "multivariate",
       "spec": "functions/multivariate/princomp-predict.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.multivariate.princomp-summary",
@@ -8315,9 +8389,9 @@
       "area": "smoothing",
       "spec": "functions/smoothing/anova-loess.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.smoothing.back-spline",
@@ -8325,9 +8399,9 @@
       "area": "smoothing",
       "spec": "functions/smoothing/back-spline.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.smoothing.bs",
@@ -8335,9 +8409,9 @@
       "area": "smoothing",
       "spec": "functions/smoothing/bs.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.smoothing.interp-spline",
@@ -8381,9 +8455,9 @@
       "area": "smoothing",
       "spec": "functions/smoothing/loess-smooth.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.smoothing.loess",
@@ -8403,9 +8477,9 @@
       "area": "smoothing",
       "spec": "functions/smoothing/nknots-smspl.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.smoothing.ns",
@@ -8413,9 +8487,9 @@
       "area": "smoothing",
       "spec": "functions/smoothing/ns.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.smoothing.periodic-spline",
@@ -8423,9 +8497,9 @@
       "area": "smoothing",
       "spec": "functions/smoothing/periodic-spline.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.smoothing.poly-spline",
@@ -8433,9 +8507,9 @@
       "area": "smoothing",
       "spec": "functions/smoothing/poly-spline.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.smoothing.ppr-predict",
@@ -8443,9 +8517,9 @@
       "area": "smoothing",
       "spec": "functions/smoothing/ppr-predict.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.smoothing.ppr",
@@ -8465,9 +8539,9 @@
       "area": "smoothing",
       "spec": "functions/smoothing/predict-basis.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.smoothing.predict-loess",
@@ -8475,9 +8549,9 @@
       "area": "smoothing",
       "spec": "functions/smoothing/predict-loess.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.smoothing.predict-smooth-spline",
@@ -8485,9 +8559,9 @@
       "area": "smoothing",
       "spec": "functions/smoothing/predict-smooth-spline.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.smoothing.predict-spline",
@@ -8495,9 +8569,9 @@
       "area": "smoothing",
       "spec": "functions/smoothing/predict-spline.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.smoothing.runmed",
@@ -8517,9 +8591,9 @@
       "area": "smoothing",
       "spec": "functions/smoothing/smooth-ends.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.smoothing.smooth-spline",
@@ -8539,9 +8613,9 @@
       "area": "smoothing",
       "spec": "functions/smoothing/spline-design.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.smoothing.spline-knots",
@@ -8549,9 +8623,9 @@
       "area": "smoothing",
       "spec": "functions/smoothing/spline-knots.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.smoothing.spline-order",
@@ -8559,9 +8633,9 @@
       "area": "smoothing",
       "spec": "functions/smoothing/spline-order.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.smoothing.tukey-smooth",
@@ -8831,9 +8905,11 @@
       "area": "timeseries",
       "spec": "functions/timeseries/accuracy.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "timeseries.forecast"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.timeseries.acf",
@@ -8853,9 +8929,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/acf2-ar.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.adf-test",
@@ -8875,9 +8951,11 @@
       "area": "timeseries",
       "spec": "functions/timeseries/ar.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "timeseries.arima"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.timeseries.arima-sim",
@@ -8885,9 +8963,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/arima-sim.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.arima",
@@ -8919,9 +8997,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/arimaorder.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.arma-acf",
@@ -8929,9 +9007,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/arma-acf.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.arma-to-ma",
@@ -8939,9 +9017,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/arma-to-ma.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.auto-arima",
@@ -8961,9 +9039,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/bandwidth-kernel.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.bizdays",
@@ -8971,9 +9049,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/bizdays.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.box-cox-lambda",
@@ -8981,9 +9059,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/box-cox-lambda.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.box-cox",
@@ -8991,9 +9069,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/box-cox.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.box-test",
@@ -9025,9 +9103,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/checkresiduals.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.convolve",
@@ -9035,9 +9113,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/convolve.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.cpgram",
@@ -9069,9 +9147,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/cv-lm.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.decompose",
@@ -9091,9 +9169,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/df-kernel.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.diffinv",
@@ -9101,9 +9179,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/diffinv.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.dm-test",
@@ -9111,9 +9189,11 @@
       "area": "timeseries",
       "spec": "functions/timeseries/dm-test.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "timeseries.forecast"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.timeseries.easter-sunday",
@@ -9121,9 +9201,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/easter-sunday.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.easter",
@@ -9131,9 +9211,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/easter.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.ets",
@@ -9153,9 +9233,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/fft.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.findfrequency",
@@ -9163,9 +9243,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/findfrequency.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.forecast-arima",
@@ -9185,9 +9265,11 @@
       "area": "timeseries",
       "spec": "functions/timeseries/forecast-ets.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "timeseries.forecast"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.timeseries.forecast-from-arima",
@@ -9207,9 +9289,11 @@
       "area": "timeseries",
       "spec": "functions/timeseries/forecast-stlm.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "timeseries.forecast"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.timeseries.forecast",
@@ -9229,9 +9313,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/fourier.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.holt-winters",
@@ -9275,9 +9359,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/inv-box-cox.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.jarque-bera-test",
@@ -9309,9 +9393,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/kalman-like.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.kalman-run",
@@ -9343,9 +9427,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/kernapply.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.kernel-coefficients",
@@ -9353,9 +9437,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/kernel-coefficients.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.kernel-value",
@@ -9363,9 +9447,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/kernel-value.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.kernel",
@@ -9373,9 +9457,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/kernel.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.kpss-p-value",
@@ -9383,9 +9467,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/kpss-p-value.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.kpss-statistic",
@@ -9393,9 +9477,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/kpss-statistic.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.kpss-test",
@@ -9415,9 +9499,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/ma.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.make-arima",
@@ -9425,9 +9509,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/make-arima.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.meanf",
@@ -9447,9 +9531,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/min-root-modulus.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.monthdays",
@@ -9457,9 +9541,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/monthdays.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.mstl",
@@ -9479,9 +9563,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/mvfft.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.na-interp",
@@ -9489,9 +9573,11 @@
       "area": "timeseries",
       "spec": "functions/timeseries/na-interp.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "timeseries.missing-data"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.timeseries.naive",
@@ -9511,9 +9597,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/ndiffs.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.nextn",
@@ -9521,9 +9607,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/nextn.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.nsdiffs",
@@ -9531,9 +9617,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/nsdiffs.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.ocsb-critical",
@@ -9541,9 +9627,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/ocsb-critical.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.ocsb-test",
@@ -9599,9 +9685,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/predict-ar.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.predict-arima",
@@ -9609,9 +9695,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/predict-arima.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.predict-holt-winters",
@@ -9619,9 +9705,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/predict-holt-winters.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.remainder",
@@ -9629,9 +9715,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/remainder.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.runs-test",
@@ -9663,9 +9749,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/seasadj.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.seasonal-component",
@@ -9673,9 +9759,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/seasonal-component.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.seasonaldummy",
@@ -9683,9 +9769,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/seasonaldummy.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.ses",
@@ -9741,9 +9827,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/spec-taper.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.spectrum",
@@ -9847,9 +9933,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/trendcycle.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.ts-cv",
@@ -9857,9 +9943,11 @@
       "area": "timeseries",
       "spec": "functions/timeseries/ts-cv.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "timeseries.forecast"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.timeseries.ts-filter",
@@ -9867,9 +9955,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/ts-filter.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.ts-smooth",
@@ -9889,9 +9977,11 @@
       "area": "timeseries",
       "spec": "functions/timeseries/tsclean.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "timeseries.outlier-cleaning"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.timeseries.tsdiag",
@@ -9899,9 +9989,9 @@
       "area": "timeseries",
       "spec": "functions/timeseries/tsdiag.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "rationale": "Post-fit, computational, plotting, preprocessing, basis-construction or model-internal helper; attach to the parent method where useful."
     },
     {
       "id": "rstats.timeseries.tslm",
@@ -9921,9 +10011,11 @@
       "area": "timeseries",
       "spec": "functions/timeseries/tsoutliers.json",
       "catalogStatus": "scaffold",
-      "decision": "review_required",
-      "conceptIds": [],
-      "rationale": "Needs individual review against the function description/API contract and assignment to a semantic concept."
+      "decision": "method",
+      "conceptIds": [
+        "timeseries.outlier-cleaning"
+      ],
+      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
     {
       "id": "rstats.timeseries.white-test",
@@ -9940,11 +10032,10 @@
   ],
   "auditStatus": "partial",
   "summary": {
-    "method": 382,
+    "method": 428,
     "context_only": 146,
-    "support": 224,
-    "review_required": 171,
+    "support": 349,
     "reviewedAt": "2026-12-20",
-    "note": "Domain mapping expanded using public function descriptions. Method entries still require final concept-ID reconciliation; unresolved exports remain review_required."
+    "note": "First-pass dispositions now cover all 923 entries; method concept IDs and classifications remain subject to final domain review."
   }
 }
