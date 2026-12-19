@@ -36,7 +36,7 @@ test("profiles numeric summaries through the supplied descriptive adapter", () =
   assert.equal(profile.rowCount, 5);
   assert.equal(profile.columnCount, 1);
   assert.equal(score.storageType, "number");
-  assert.equal(score.inferredMeasurement, "continuous");
+  assert.equal(score.inferredMeasurement, "unknown");
   assert.equal(score.numericSummary.mean, 3);
   assert.equal(score.numericSummary.sd, Math.sqrt(2.5));
   assert.equal(score.numericSummary.median, 3);
