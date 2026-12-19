@@ -9067,6 +9067,11 @@
           "methodId": "linear-mixed-effects-model",
           "when": "The target is a model-based trajectory/mean contrast, incomplete visits must be retained under a defensible missingness model, or covariate adjustment is required.",
           "estimandDifference": "A mixed model specifies a conditional mean and covariance/random-effects structure rather than testing within-block ranks."
+        },
+        {
+          "methodId": "quade-complete-block-weighted-rank-omnibus",
+          "when": "Block effects are plausibly additive and Quade's weighted-ranking procedure was specified or is substantively preferred.",
+          "estimandDifference": "Quade weights within-block treatment ranks by the rank of each block's response range, recovering between-block information under an additive block-effects model; Friedman uses unweighted within-block ranks."
         }
       ],
       "antiMisuse": [
@@ -9110,6 +9115,166 @@
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
         "notes": "Exact implementation constraints were inspected. Matrix and formula missing-data behavior are intentionally distinguished. Statistical simulation and complete-block edge-case tests remain pending."
+      }
+    },
+    {
+      "id": "quade-complete-block-weighted-rank-omnibus",
+      "name": {
+        "en": "Quade weighted-rank omnibus test for complete blocks",
+        "ja": "完全ブロック計画のQuade重み付き順位検定"
+      },
+      "family": "rank-based-blocked-omnibus-comparison",
+      "intent": [
+        "omnibus-within-block-treatment-comparison",
+        "weighted-rank-comparison",
+        "compare-three-or-more-related-conditions"
+      ],
+      "estimand": {
+        "en": "Omnibus comparison of treatment location effects in an unreplicated complete-block design, using within-block treatment ranks weighted by the rank of each block's response range. The method is motivated by an additive block-effects model.",
+        "ja": "反復のない完全ブロック計画において、各ブロックの反応範囲の順位でブロック内処置順位を重み付けし、処置位置効果を包括的に比較する。加法的ブロック効果モデルを動機とする方法。"
+      },
+      "outcomes": [
+        "ordinal",
+        "continuous"
+      ],
+      "predictors": [
+        "within-block-treatment"
+      ],
+      "design": {
+        "compatible": [
+          "unreplicated-complete-block-design",
+          "confirmed-paired-k-treatment-design"
+        ],
+        "incompatible": [
+          "independent-groups",
+          "incomplete-block-design",
+          "multiple-observations-per-block-treatment",
+          "unconfirmed-row-pairing"
+        ],
+        "dependence": [
+          "Treatments are compared within blocks; blocks are independent. Exactly one observation is required for each block-treatment combination."
+        ],
+        "unitOfAnalysis": "One complete block with one response per treatment level."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The design is an unreplicated complete-block design with exactly one observation for each block-treatment combination.",
+          "The block/unit ID and treatment/condition roles are confirmed.",
+          "Blocks are independent.",
+          "The additive block-effects assumption is substantively defensible and explicitly confirmed; Quade uses block-range ranks to weight within-block treatment ranks.",
+          "The target is an omnibus rank-based treatment comparison."
+        ],
+        "minimumData": [
+          "The implementation requires at least two complete blocks and two treatment columns.",
+          "Formula input requires every block-treatment combination exactly once after missing-row handling; matrix input drops incomplete rows."
+        ],
+        "requiredContext": [
+          "Does each block have exactly one observation under every treatment/condition?",
+          "Are different blocks independent?",
+          "Is it reasonable to treat block effects as additive, so that between-block information can help rank treatment effects?",
+          "Was Quade selected on design grounds rather than after comparing its p-value with Friedman?"
+        ],
+        "profileSignals": [
+          "Show complete block count, treatment count, each block's response range, ranks of block ranges, and within-block ties.",
+          "Do not infer additivity from the observed ranges alone; it is a substantive model assumption."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "complete-block-structure",
+          "kind": "design",
+          "description": "An unreplicated complete-block design with one observation per block-treatment combination.",
+          "checkLimit": "Incomplete blocks, duplicate cells, and multiple replicates per cell are not supported by this API."
+        },
+        {
+          "id": "independent-blocks",
+          "kind": "sampling",
+          "description": "The block vectors are mutually independent.",
+          "checkLimit": "Nested/crossed cluster dependence beyond the block structure needs a more general model."
+        },
+        {
+          "id": "additive-block-effects",
+          "kind": "model",
+          "description": "Block effects are plausibly additive; block ranges are used to weight within-block treatment rankings and recover between-block information.",
+          "checkLimit": "This assumption is substantive and cannot be verified by a test of the observed ranks or ranges alone."
+        },
+        {
+          "id": "ordinal-within-block-ranking",
+          "kind": "measurement",
+          "description": "Within-block ordering of the outcome is meaningful.",
+          "checkLimit": "Equal intervals are not required, but numeric codes need confirmed order."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Complete block count, treatment count, block response ranges and their ranks, within-block rank patterns, and ties.",
+          "use": "Explain how the Quade weighting uses the relative range of each block.",
+          "notFor": "Do not use the observed range ranks as proof that the additive block-effects assumption holds."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Quade F statistic and numerator/denominator degrees of freedom (k−1 and (b−1)(k−1))."
+        ],
+        "uncertainty": [
+          "Approximate F-reference p-value returned by the implementation."
+        ],
+        "meaning": "An omnibus rejection indicates evidence of treatment effects in the weighted-rank complete-block analysis; it does not identify which pairs differ."
+      },
+      "alternatives": [
+        {
+          "methodId": "friedman-complete-block-omnibus",
+          "when": "The additive block-effects assumption is not defensible or a procedure based only on within-block ranks is preferred.",
+          "estimandDifference": "Friedman uses unweighted within-block treatment ranks; Quade weights them by the rank of the block's response range."
+        }
+      ],
+      "antiMisuse": [
+        "Do not treat Quade and Friedman as interchangeable or choose between them by observed p-value.",
+        "Do not recommend Quade unless the additive block-effects assumption is substantively defensible and confirmed.",
+        "Do not infer complete blocks from row order or equal sample sizes.",
+        "Do not use for incomplete blocks or multiple observations per block-treatment cell.",
+        "Do not use for independent groups."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "quadeTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "quadeTest(y) for a blocks-by-treatments matrix, or quadeTest(\"outcome ~ treatment | block\", data). Matrix input drops incomplete rows; formula input omits rows missing outcome/treatment/block then requires each block-treatment combination exactly once. Returns Quade F statistic with df (k−1, (b−1)(k−1)).",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Quade, D. (1979). Using Weighted Rankings in the Analysis of Complete Blocks with Additive Block Effects. Journal of the American Statistical Association, 74(367), 680–683.",
+          "url": "https://doi.org/10.1080/01621459.1979.10481670",
+          "supports": "Weighted within-block ranks, additive block-effects assumption, and the rationale for using block scores to recover between-block information."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 quadeTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/rankTests.ts",
+          "supports": "Matrix and formula overloads, complete-block validation, missing-data handling, minimum dimensions, and F statistic."
+        },
+        {
+          "kind": "reference-guide",
+          "citation": "NIST Dataplot Quade test reference.",
+          "url": "https://itl.nist.gov/div898/software/dataplot/refman1/auxillar/quade.htm",
+          "supports": "Complete-block design and the weighted-rank construction based on within-block ranks and ranked ranges."
+        },
+        {
+          "kind": "software-api",
+          "citation": "R stats quade.test documentation.",
+          "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/quade.test.html",
+          "supports": "R reference design requirements and the additive block location interpretation."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Primary Quade paper, NIST description, R documentation, and exact v1.43.0 implementation checked. The additive block-effects assumption is explicit; statistical reference/simulation validation remains pending."
       }
     }
   ]
