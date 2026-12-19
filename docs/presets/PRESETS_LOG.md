@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 437 | 21 | 302 | thetaMm | regression/tobit |
+| 438 | 21 | 301 | tobit | regression/tobitSummary |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1013,3 +1013,13 @@
 - 新しいデータ: negative-binomial-theta (8計数、切片のみ Poisson の fitted mean 4.875、残差自由度7)
 - 迷ったこと: direct 形は y / mu の列を指定し、必要な dfr を7に設定。モデル形に binomial GLM を流用するのは統計的に不適切なので対象外とした。
 - 次: regression/tobit
+
+
+## 回 95 — regression (tobit..tobit)
+
+- コミット: feat: preset regression tobit
+- 済 (形 1): tobit sig-01
+- なし (形 0): なし
+- 新しいデータ: tobit-left-censored (40観測、潜在線形応答を0で左打ち切り、8件が打ち切り)
+- 迷ったこと: 既存サンプルに連続左打ち切り応答がないため合成データを追加。formula は y ~ x、左限界を0に明示。
+- 次: regression/tobitSummary
