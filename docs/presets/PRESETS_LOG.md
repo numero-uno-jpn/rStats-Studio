@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 484 | 23 | 253 | acf | timeseries/acf2Ar |
+| 485 | 23 | 252 | acf2Ar | timeseries/adfTest |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1367,3 +1367,13 @@
 - 新しいデータ: なし
 - 迷ったこと: air-quality-timeseries の T は9358件すべて欠損のない連続値で、時間順の気温系列として自己相関を調べられる。日周期を含む2日分の遅れまで見るため lagMax=48、統計量は correlation を指定。
 - 次: timeseries/acf2Ar
+
+
+## 回 129 — timeseries (acf2Ar..acf2Ar)
+
+- コミット: feat: presets timeseries acf2Ar
+- 済 (形 1): acf2Ar sig-01
+- なし (形 0): なし
+- 新しいデータ: `ar1-acf-sequence` (phi=0.7 の定常 AR(1) 理論自己相関列、lag 0..7)
+- 迷ったこと: acf2Ar は自己相関列そのものを受け、モデル結果を参照する欄がない。理論値 rho(k)=0.7^k を8個固定値で用意し、lag 0 の1と以後の比が0.7であることを確認。
+- 次: timeseries/adfTest
