@@ -396,3 +396,12 @@
 - Added Pareto missing-frequency rejection and process-capability one-sided-specification behavior (Cp/Cpk/Cpm undefined with one limit missing; only one-sided indices remain meaningful).
 - The overdispersion test's missing-x and vector-size alignment behavior remains a targeted follow-up item; no unsupported assumption was added.
 - Next: refresh the coverage counts and run the full structural validator-equivalent pass; then inspect remaining open review notes and correct any cross-file inconsistencies.
+
+
+## 2026-12-20 — Step 45: source-reference path audit
+
+- Enumerated every unique `sourceRefs.path` in the 134 concept records and checked all **217 distinct paths** against the public `numero-uno-jpn/rStats.js` repository.
+- All 217 paths resolved successfully; no broken source-file references were found.
+- The structural validator-equivalent pass remains at 0 errors after the coverage refresh: 923 audit entries, 134 concept/English records, 133 method concept IDs and no unmapped method IDs.
+- The actual Node.js validator has not yet been run because no repository runtime has been available through the GitHub editing connection. Attempt a local checkout/runtime validation if the execution environment permits; otherwise report this limitation explicitly.
+- Next: attempt the exact Node.js validation in a checkout, then inspect any remaining content-review notes and decide whether the branch is ready for user-side testing.
