@@ -926,9 +926,18 @@
           },
           {
             "not": {
-              "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
-              "op": "eq",
-              "value": "quade"
+              "all": [
+                {
+                  "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
+                  "op": "eq",
+                  "value": "quade"
+                },
+                {
+                  "path": "studyContext.design.additiveBlockEffectsConfirmed",
+                  "op": "eq",
+                  "value": true
+                }
+              ]
             }
           }
         ]
@@ -948,7 +957,7 @@
         "friedman-complete-block-ordinal-three-treatments"
       ],
       "status": "source-checked",
-      "notes": "Do not recommend until completeBlockConfirmed is true. Do not infer pairing or complete blocks from row order/equal sample sizes."
+      "notes": "Friedman remains eligible whenever its complete-block requirements hold. Suppress it as the primary candidate only when Quade was explicitly prespecified and its additional additive-block-effects assumption is confirmed; if Quade is ineligible, retain Friedman."
     },
     {
       "id": "friedman-complete-block-needs-confirmation",
