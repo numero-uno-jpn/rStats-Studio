@@ -148,3 +148,7 @@ The rStats-CS catalogue contains 923 public-function contract entries. See `API_
 
 | `model.emmeans` | Estimated marginal means, trends, joint tests and contrasts after a fitted model; `emmeans`, `emtrends`, `jointTests`, `contrast`, `pairs`, `emmTest` | fitted model; reference grid; factor/covariate settings; averaging weights; response/link scale; multiplicity family | README; guide 2, 3, 5; `docs/r-functions.md` | Distinct from raw group means; interpretation depends on model and reference grid |
 | `model.maximum-likelihood` | Custom likelihood-based parameter estimation and profile-likelihood intervals; `mle` | user-defined likelihood; observed data; parameter constraints/starting values; identifiability | README; guide 9; `docs/r-functions.md` | Advanced, but exposed as a user-facing model-fitting procedure |
+
+
+| `test.t.one_sample` | One-sample t test of a population mean against a reference value; `tTest` | one quantitative sample; reference mean; independent sampling units; sidedness | README tests; API function description | Separate from paired and independent two-sample designs |
+| `test.goodness-of-fit` | Pearson chi-square and likelihood-ratio goodness-of-fit tests for observed counts; `chisqTest`, `gTest` | counts in mutually exclusive categories; expected probabilities or frequencies; total sample size; independent trials | README tests; API function descriptions | Separate from tests of independence in a contingency table |
