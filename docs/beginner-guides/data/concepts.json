@@ -1855,18 +1855,10 @@
     "id": "test.posthoc.all-pairs",
     "topic": "Multiple comparisons",
     "exports": [
-      "dscfAllPairsTest",
-      "dunnTest",
       "gamesHowellTest",
-      "kwAllPairsConoverTest",
-      "kwAllPairsDunnTest",
-      "kwAllPairsNemenyiTest",
-      "frdAllPairsConoverTest",
-      "frdAllPairsNemenyiTest",
       "scheffePostHoc",
       "scheffeTest",
       "pairwiseTTest",
-      "pairwiseWilcoxTest",
       "tamhaneT2Test",
       "TukeyHSD",
       "tukeyTest"
@@ -1878,11 +1870,10 @@
       "model.anova"
     ],
     "dataContract": {
-      "observationalUnit": "One measured unit assigned to one of three or more groups, or one block-by-treatment observation for blocked variants.",
+      "observationalUnit": "One independently sampled unit in one of three or more groups.",
       "outcome": {
-        "role": "Quantitative or ordinal response compared across all group pairs",
-        "measurement": "quantitative_continuous",
-        "notes": "Parametric procedures target means; rank procedures accept quantitative or ordinal responses and compare rank-based effects."
+        "role": "Quantitative outcome compared through group means",
+        "measurement": "quantitative_continuous"
       },
       "predictors": [
         {
@@ -1890,15 +1881,14 @@
           "measurement": "categorical_nominal"
         }
       ],
-      "dependence": "design_dependent",
-      "design": "Post-hoc or planned all-pairs comparisons after a multi-group model or rank procedure.",
+      "dependence": "independent",
+      "design": "All-pairs post-hoc comparisons of group means using parametric procedures after a one-way model or planned multi-group comparison.",
       "requirements": [
-        "Specify whether groups are independent or blocked/repeated.",
-        "Choose a procedure matching the parent analysis: pooled-variance parametric, unequal-variance parametric or rank-based methods have different assumptions.",
-        "Define the family as all pairwise comparisons and use the procedure's stated multiplicity control.",
+        "The groups are independent and the outcome is quantitative.",
+        "Choose a procedure that matches the variance assumption: Tukey/Tukey-Kramer and Scheffe use pooled-model information, while Games–Howell and Tamhane T2 use unequal-variance approaches.",
+        "Define the family as all pairwise mean comparisons and use the procedure's stated multiplicity control.",
         "The omnibus test and pairwise follow-up answer different questions; a significant omnibus result does not identify which pairs differ.",
-        "Dunn's stepwise p-value adjustments do not enforce monotonicity, unlike pAdjust; equal p-values share the first tied rank.",
-        "The default Conover single-step method uses the studentized range; Nemenyi's default Tukey distribution is not corrected for ties, while its chi-square option applies a tie factor."
+        "Report mean differences and simultaneous intervals when available; the p-value alone does not describe the size of an effect."
       ]
     },
     "sourceRefs": [
@@ -1920,7 +1910,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "The family contains materially different procedures. Keep parent design and estimand distinctions explicit; verify each adjustment default and do not call every rank post-hoc method a generic Dunn test.",
+      "statisticalReview": "Restricted to parametric all-pairs comparisons of means. Verify each procedure's variance assumptions, contrast family and adjustment defaults.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -7979,5 +7969,172 @@
       "languageReview": "English source draft."
     },
     "schemaVersion": "0.1.0"
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "test.posthoc.rank-all-pairs",
+    "topic": "Multiple comparisons",
+    "exports": [
+      "dscfAllPairsTest",
+      "dunnTest",
+      "kwAllPairsConoverTest",
+      "kwAllPairsDunnTest",
+      "kwAllPairsNemenyiTest"
+    ],
+    "related": [
+      "test.multiple-comparison",
+      "test.rank.k-sample"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independently sampled unit in one of three or more groups.",
+      "outcome": {
+        "role": "Quantitative or ordinal response compared using pooled ranks",
+        "measurement": "quantitative_continuous",
+        "notes": "Rank procedures can also accept ordinal outcomes where the function's contract permits."
+      },
+      "predictors": [
+        {
+          "role": "Group membership",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "All-pairs rank-based comparisons among independent groups, usually following a Kruskal–Wallis test or as a planned family.",
+      "requirements": [
+        "Groups are independent; do not use these procedures for repeated or blocked designs.",
+        "The methods compare rank-based effects and are not generally tests of pairwise mean differences.",
+        "Choose the procedure and multiplicity adjustment based on the target estimand and the parent omnibus analysis.",
+        "Conover's default single-step procedure uses the studentized range; other adjustment choices use a t reference and adjusted p-values.",
+        "Dunn, DSCF, Conover and Nemenyi procedures have different statistics and tie/adjustment conventions."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/dscf-all-pairs-test.json",
+        "section": "semantics",
+        "purpose": "Dwass–Steel–Critchlow–Fligner pairwise Mann–Whitney statistics."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/kw-all-pairs-conover-test.json",
+        "section": "semantics",
+        "purpose": "Conover rank comparisons and single-step versus adjusted-p methods."
+      },
+      {
+        "path": "docs/guide/06-posthoc-agreement-diagnosis.md",
+        "section": "After a Kruskal–Wallis test",
+        "purpose": "Independent-group rank post-hoc workflow."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the estimand, tie handling and multiplicity behavior for each rank procedure; do not treat them as interchangeable.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "test.posthoc.blocked-all-pairs",
+    "topic": "Multiple comparisons",
+    "exports": [
+      "frdAllPairsConoverTest",
+      "frdAllPairsNemenyiTest"
+    ],
+    "related": [
+      "test.rank.blocked",
+      "test.multiple-comparison"
+    ],
+    "dataContract": {
+      "observationalUnit": "One block or subject measured under each of three or more treatments.",
+      "outcome": {
+        "role": "Quantitative or ordinal response ranked within each block",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Treatment condition",
+          "measurement": "categorical_nominal"
+        },
+        {
+          "role": "Block or subject identifier",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "repeated",
+      "design": "All-pairs rank comparisons after a complete-block Friedman design.",
+      "requirements": [
+        "Each block contains one observation for every treatment; the design is an unreplicated complete block.",
+        "The within-block ranks are compared across treatments; do not treat the observations as independent groups.",
+        "Conover's and Nemenyi's procedures use different statistics and p-value constructions.",
+        "The block count and number of treatments determine the reference distribution."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/frd-all-pairs-conover-test.json",
+        "section": "semantics",
+        "purpose": "Conover comparisons after Friedman and complete-block data layout."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/frd-all-pairs-nemenyi-test.json",
+        "section": "semantics",
+        "purpose": "Nemenyi mean-rank comparisons after Friedman."
+      },
+      {
+        "path": "docs/guide/06-posthoc-agreement-diagnosis.md",
+        "section": "Friedman post-hoc comparisons",
+        "purpose": "Blocked rank comparison workflow."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Keep the complete-block design and within-block rank estimand explicit; verify long-form and matrix input conventions.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "test.posthoc.pairwise-wilcox",
+    "topic": "Multiple comparisons",
+    "exports": [
+      "pairwiseWilcoxTest"
+    ],
+    "related": [
+      "test.rank.independent",
+      "test.rank.paired",
+      "test.multiple-comparison"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent unit per group, or one matched unit contributing an observation under each condition.",
+      "outcome": {
+        "role": "Quantitative or ordinal response compared by pairwise ranks",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Group or condition membership",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Pairwise Wilcoxon rank-sum tests for independent groups or signed-rank tests for paired groups, with p-value adjustment.",
+      "requirements": [
+        "Set the paired option to match the design; independent and paired forms test different hypotheses.",
+        "For paired data, align measurements by subject before testing; unmatched or misaligned rows invalidate the paired comparison.",
+        "The family of pairwise comparisons and p-value adjustment must be specified.",
+        "Ties and zero differences affect exact computation and the signed-rank permutation distribution."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/pairwise-wilcox-test.json",
+        "section": "semantics",
+        "purpose": "Independent/paired modes, matrix output and exact/tie behavior."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify paired alignment, exact/permutation behavior with ties and zeros, and the selected p-value adjustment.",
+      "languageReview": "English source draft."
+    }
   }
 ]
