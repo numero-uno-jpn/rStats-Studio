@@ -2664,7 +2664,9 @@
         "Specify factors, covariates and interactions according to the design.",
         "Type I, II and III sums of squares answer different questions in unbalanced designs; state which is used and how contrasts are coded.",
         "Conventional ANOVA inference relies on an appropriate residual model; assess variance structure and influential observations.",
-        "Follow-up contrasts should be planned or adjusted as a defined family."
+        "Follow-up contrasts should be planned or adjusted as a defined family.",
+        "anova(fit) gives sequential Type I sums of squares; car-style Anova defaults to Type II and also supports Type III, whose tests depend on contrast coding (contr.sum is a common choice).",
+        "onewayTest defaults to Welch's unequal-variance test; setting varEqual=true gives the pooled-variance classical F test. The aov formula form supports one Error() term with separate error strata."
       ]
     },
     "sourceRefs": [
@@ -2687,6 +2689,21 @@
         "path": "spec/rstats-cs/functions/hypothesis-tests/aov.json",
         "section": "semantics",
         "purpose": "Formula and error-strata support."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/anova.json",
+        "section": "semantics",
+        "purpose": "Sequential Type I sums of squares and ordered model comparisons."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/anova-upper.json",
+        "section": "semantics",
+        "purpose": "Type II/III tests, marginality and contrast dependence."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/oneway-test.json",
+        "section": "semantics",
+        "purpose": "Welch default and equal-variance F option."
       }
     ],
     "review": {
@@ -2803,7 +2820,8 @@
         "Specify which variables define the means, which are averaged over, and the averaging weights.",
         "State the covariate values and whether results are on the link or response scale.",
         "With interactions, marginal averages can hide or misrepresent conditional effects; examine simple effects or interaction contrasts.",
-        "Define the contrast family and multiplicity adjustment for pairwise or multiple comparisons."
+        "Define the contrast family and multiplicity adjustment for pairwise or multiple comparisons.",
+        "The default reference-grid averaging weights are equal; proportional, outer, cells, flat or explicit weights define different marginal means."
       ]
     },
     "sourceRefs": [
@@ -2862,13 +2880,14 @@
         }
       ],
       "dependence": "design_dependent",
-      "design": "A generalized linear model specifies a response distribution from the exponential family and a link relating its mean to predictors.",
+      "design": "A generalized linear model specifies an exponential-family response distribution (or a quasi-likelihood mean/variance relationship) and a link relating its mean to predictors; the default family is Gaussian.",
       "requirements": [
         "Choose a family that matches the response data and a link appropriate to the scientific estimand.",
         "For binomial data, define success and total trials; for counts, use an exposure offset when modelling rates.",
         "Check overdispersion and model fit; quasi families estimate dispersion but do not have a likelihood-based AIC.",
         "Interpret coefficients on the link scale or transform them to the response scale with care.",
-        "Rows missing in model variables, weights or offsets are omitted or handled by the chosen missing-row action."
+        "Rows missing in model variables, weights or offsets are omitted or handled by the chosen missing-row action.",
+        "Quasi families specify a mean-variance relationship without a full likelihood and must not be described as ordinary probability distributions."
       ]
     },
     "sourceRefs": [
@@ -3091,7 +3110,8 @@
         "The response must be positive and continuous, not a count or a proportion with zeros/ones.",
         "Choose a supported link, commonly log or inverse, according to the model and scientific interpretation.",
         "The Gamma variance structure differs from ordinary linear regression and from Poisson regression.",
-        "Check residual diagnostics and whether the conditional variance pattern is plausible."
+        "Check residual diagnostics and whether the conditional variance pattern is plausible.",
+        "The default Gamma link is inverse; specify log or another supported link explicitly when that is the intended mean interpretation."
       ]
     },
     "sourceRefs": [
