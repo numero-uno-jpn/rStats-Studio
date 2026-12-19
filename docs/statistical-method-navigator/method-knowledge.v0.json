@@ -1308,6 +1308,797 @@
         "confidence": "moderate",
         "notes": "API and tau-b tie handling checked against v1.43.0. Need additional validation for repeated/clustered data and practical interpretation."
       }
+    },
+    {
+      "id": "pearson-chi-square-independence",
+      "name": {
+        "en": "Pearson chi-square test of independence",
+        "ja": "Pearsonのカイ二乗独立性検定"
+      },
+      "family": "categorical-association",
+      "intent": [
+        "association-between-nominal-variables",
+        "test-independence"
+      ],
+      "estimand": {
+        "en": "Test of independence between two categorical variables in a population, based on a contingency table.",
+        "ja": "分割表に基づき、母集団における2つのカテゴリー変数の独立性を検討する。"
+      },
+      "outcomes": [
+        "nominal",
+        "binary"
+      ],
+      "predictors": [
+        "nominal",
+        "binary"
+      ],
+      "design": {
+        "compatible": [
+          "independent-units-cross-classified-by-two-categorical-variables"
+        ],
+        "incompatible": [
+          "paired-categorical-measurements",
+          "repeated-measures",
+          "clustered-observations-without-adjustment"
+        ],
+        "dependence": [
+          "Each unit contributes to one cell only; units are independent."
+        ],
+        "unitOfAnalysis": "One independent unit classified by both variables."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Both variables are nominal categorical variables; numeric category codes are treated as labels, not quantities.",
+          "The observations are independent.",
+          "The target is association/independence, not a causal effect or agreement."
+        ],
+        "minimumData": [
+          "At least two observed categories in each variable; display all observed and expected cell counts."
+        ],
+        "requiredContext": [
+          "User confirms the observational unit and that the two variables are not paired measurements."
+        ],
+        "profileSignals": [
+          "Build the contingency table only for the two variables selected for the stated question.",
+          "Show expected counts and any sparse/zero cells; do not use a universal expected-count cutoff as a hard method gate."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-units",
+          "kind": "design",
+          "description": "Each independent unit contributes to exactly one cell.",
+          "checkLimit": "Repeated or paired observations need a paired categorical method."
+        },
+        {
+          "id": "categorical-counts",
+          "kind": "measurement",
+          "description": "Variables are categorical and table entries are counts of independent units.",
+          "checkLimit": "Do not treat arbitrary numeric labels as continuous or ordinal."
+        },
+        {
+          "id": "chi-square-approximation",
+          "kind": "sampling",
+          "description": "The asymptotic chi-square reference distribution must adequately approximate the sampling distribution; sparse expected counts may make it inaccurate.",
+          "checkLimit": "Use expected counts and simulation/exact alternatives as diagnostics; do not rely on a simplistic universal cutoff or automatically switch without considering design and estimand."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Observed and expected contingency-table counts, standardized residuals, and marginal totals.",
+          "use": "Identify sparse cells and understand which cells contribute to an overall association.",
+          "notFor": "Do not search all possible variable pairs and rank by p-value."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Chi-square statistic and degrees of freedom; report an appropriate association measure such as Cramér's V separately if available."
+        ],
+        "uncertainty": [
+          "Asymptotic p-value or Monte Carlo p-value when requested."
+        ],
+        "meaning": "A rejection indicates evidence against independence; it does not establish direction, causality, or practical importance."
+      },
+      "alternatives": [
+        {
+          "methodId": "fisher-exact-conditional-2x2",
+          "when": "The table is 2×2 and conditional inference on fixed margins is justified by the design or estimand.",
+          "estimandDifference": "Fisher's test conditions on both margins and provides inference for an odds ratio; it is not a universal replacement for chi-square."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use for paired or repeated categorical measurements.",
+        "Do not treat a significant chi-square test as evidence of causality.",
+        "Do not interpret cell residuals as prespecified confirmatory contrasts unless the comparison family is defined and multiplicity is handled.",
+        "Do not use a fixed expected-count threshold as the only determinant of method selection."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "chisqTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "chisqTest(xFactor, yFactor, options) or chisqTest(contingencyTable, options); supports Monte Carlo p-values via simulatePValue.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/chisqTest.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Fisher, R. A. (1922). On the Interpretation of χ² from Contingency Tables, and the Calculation of P. Journal of the Royal Statistical Society, 85(1), 87–94.",
+          "url": "https://doi.org/10.1111/j.2397-2335.1922.tb00768.x",
+          "supports": "Discusses the chi-square test in contingency-table settings and limitations of its approximation."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 chisqTest source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/chisqTest.ts",
+          "supports": "Exact factor/count inputs, expected counts, residuals, Yates correction for 2×2, and Monte Carlo p-value option."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API checked against v1.43.0. Need review of effect-size companion measures and more specific sampling-scheme alternatives before production."
+      }
+    },
+    {
+      "id": "fisher-exact-conditional-2x2",
+      "name": {
+        "en": "Fisher's exact test for a 2×2 table",
+        "ja": "2×2分割表のFisher正確検定"
+      },
+      "family": "categorical-association",
+      "intent": [
+        "compare-two-independent-proportions",
+        "estimate-odds-ratio",
+        "conditional-exact-inference"
+      ],
+      "estimand": {
+        "en": "Conditional test of the odds ratio in a 2×2 table, conditioning on both margins; the implementation reports a conditional maximum-likelihood odds ratio and interval.",
+        "ja": "2×2分割表の両周辺度数に条件づけたオッズ比の検定。実装は条件付き最尤オッズ比と信頼区間を返す。"
+      },
+      "outcomes": [
+        "binary"
+      ],
+      "predictors": [
+        "binary-nominal-group"
+      ],
+      "design": {
+        "compatible": [
+          "two-independent-groups-with-binary-outcome",
+          "case-control-2x2-table"
+        ],
+        "incompatible": [
+          "paired-binary-outcomes",
+          "repeated-measures"
+        ],
+        "dependence": [
+          "The two groups/rows consist of independent units; paired data require McNemar."
+        ],
+        "unitOfAnalysis": "One independent unit classified by group and binary outcome."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "A 2×2 table of nonnegative integer counts is available.",
+          "The outcome is binary and groups are independent.",
+          "The conditional odds-ratio null is the scientific target or conditioning on both margins is an acceptable inferential framework."
+        ],
+        "minimumData": [
+          "At least two rows and two columns; each group must have observations for meaningful odds-ratio inference."
+        ],
+        "requiredContext": [
+          "User confirms the study sampling/assignment scheme and intended effect measure (odds ratio versus risk difference/ratio)."
+        ],
+        "profileSignals": [
+          "Show all four cell counts and marginal totals.",
+          "Flag sparse/zero cells and explain conditional inference; do not select Fisher solely because a count is below an arbitrary threshold."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-units",
+          "kind": "design",
+          "description": "The table contains independent units, not paired before/after records.",
+          "checkLimit": "For paired binary observations use McNemar."
+        },
+        {
+          "id": "conditional-inference",
+          "kind": "sampling",
+          "description": "The procedure conditions on both margins and uses a hypergeometric distribution under the null odds ratio.",
+          "checkLimit": "In many two-independent-binomial study designs only group sizes are fixed by design; conditioning additionally on the outcome total can be conservative. Consider an unconditional test such as Boschloo when appropriate."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Cell counts, margins, odds ratio estimate, and confidence interval.",
+          "use": "Understand sparsity, zero cells, and the conditional odds-ratio target.",
+          "notFor": "Do not treat Fisher as the default exact method for every independent 2×2 table."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Conditional maximum-likelihood odds ratio."
+        ],
+        "uncertainty": [
+          "Exact conditional confidence interval for the odds ratio.",
+          "Exact conditional p-value; optional mid-p is a distinct less-conservative procedure and does not preserve exact size in every case."
+        ],
+        "meaning": "An odds ratio is not a risk ratio or risk difference, especially when outcomes are common."
+      },
+      "alternatives": [
+        {
+          "methodId": "boschloo-unconditional-two-proportions",
+          "when": "The design is two independent binomial samples with group sizes fixed and the target is equality of proportions; an unconditional exact test is preferred.",
+          "estimandDifference": "Boschloo uses an unconditional exact test of equal probabilities and reports a risk-difference estimate; Fisher conditions on both margins and targets the odds ratio."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use for paired binary outcomes.",
+        "Do not treat Fisher's test as the universal small-sample replacement for all 2×2 tests.",
+        "Do not confuse the odds ratio with risk difference or risk ratio.",
+        "Do not choose Fisher because it gives a smaller p-value than another valid test."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "fisherTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "fisherTest([[a,b],[c,d]], options); returns conditional odds-ratio estimate and confidence interval for 2×2 tables.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/fisherTest.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Fisher, R. A. (1922). On the Interpretation of χ² from Contingency Tables, and the Calculation of P.",
+          "url": "https://doi.org/10.1111/j.2397-2335.1922.tb00768.x",
+          "supports": "Foundational exact inference for contingency tables."
+        },
+        {
+          "kind": "review",
+          "citation": "Agresti, A. (1992). A Survey of Exact Inference for Contingency Tables. Statistical Science, 7(1), 131–153.",
+          "url": "https://doi.org/10.1214/ss/1177011454",
+          "supports": "Explains conditional inference and the sampling schemes under which conditioning on margins is natural."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 fisherTest source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/fisherTest.ts",
+          "supports": "Exact conditional hypergeometric calculation, conditional odds ratio and interval, and mid-p option."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Conditional estimand and API are source-checked. Sampling-scheme interpretation requires expert review for each applied context."
+      }
+    },
+    {
+      "id": "boschloo-unconditional-two-proportions",
+      "name": {
+        "en": "Boschloo's unconditional exact test",
+        "ja": "Boschlooの無条件正確検定"
+      },
+      "family": "independent-proportions",
+      "intent": [
+        "compare-two-independent-proportions",
+        "exact-inference"
+      ],
+      "estimand": {
+        "en": "Test of equality of success probabilities in two independent binomial samples; the implementation also reports the observed risk difference p1−p2.",
+        "ja": "独立した2つの二項標本の成功確率が等しいかを検定し、観測されたリスク差 p1−p2 も返す。"
+      },
+      "outcomes": [
+        "binary"
+      ],
+      "predictors": [
+        "binary-nominal-group"
+      ],
+      "design": {
+        "compatible": [
+          "two-independent-binomial-samples"
+        ],
+        "incompatible": [
+          "paired-binary-outcomes",
+          "matched-pairs",
+          "clustered-binomial-data"
+        ],
+        "dependence": [
+          "The two binomial samples are independent; group sample sizes are fixed by design, outcomes are Bernoulli."
+        ],
+        "unitOfAnalysis": "One independent Bernoulli trial within one of two groups."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Two independent binomial samples are represented by a 2×2 table with rows as groups and columns as event/non-event.",
+          "The target is equality of two independent event probabilities.",
+          "This is not a paired binary design."
+        ],
+        "minimumData": [
+          "Each group must contain at least one observation; computational limits depend on possible table count and group sizes."
+        ],
+        "requiredContext": [
+          "User confirms independent binomial sampling and group sizes fixed by design.",
+          "User confirms that equality of proportions is the target; choose and report the effect measure separately."
+        ],
+        "profileSignals": [
+          "Show event and non-event counts per group and the risk difference.",
+          "Check computational feasibility; the implementation has explicit upper bounds on possible tables and runtime."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-binomial-samples",
+          "kind": "design",
+          "description": "Each group is an independent binomial sample with a fixed number of trials.",
+          "checkLimit": "Not suitable for paired observations or matched case-control pairs."
+        },
+        {
+          "id": "equal-probability-null",
+          "kind": "model",
+          "description": "The null is equality of the two event probabilities; the p-value maximizes over the nuisance common probability.",
+          "checkLimit": "Do not interpret the p-value as a test of odds-ratio or risk-ratio equality without specifying the corresponding null."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "2×2 event/non-event counts, group sizes, risk difference, and computational feasibility.",
+          "use": "Describe the data and determine whether the exact unconditional calculation can complete.",
+          "notFor": "Do not rank methods by which returns the smallest p-value."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Observed risk difference p1−p2."
+        ],
+        "uncertainty": [
+          "Unconditional exact p-value for equality of probabilities.",
+          "The rStats.js v1.43.0 API does not return a confidence interval; pair with a separately chosen risk-difference interval such as binomDiffCI."
+        ],
+        "meaning": "This tests equality of two independent event probabilities; it is not a paired test."
+      },
+      "alternatives": [
+        {
+          "methodId": "fisher-exact-conditional-2x2",
+          "when": "A conditional odds-ratio analysis with both margins conditioned upon is the intended framework.",
+          "estimandDifference": "Fisher conditions on both margins and reports an odds ratio; Boschloo is unconditional for independent binomial samples and reports a risk-difference estimate."
+        },
+        {
+          "methodId": "independent-proportions-test",
+          "when": "Sample sizes are adequate for an asymptotic comparison of independent proportions.",
+          "estimandDifference": "The asymptotic proportion test uses a chi-square approximation rather than an unconditional exact p-value."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use for paired binary data.",
+        "Do not describe this as Fisher's exact test; Boschloo is unconditional and uses a different construction.",
+        "Do not report the risk difference estimate as though it were a confidence interval.",
+        "Do not use the method when groups are dependent or trials are clustered without adjustment."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "boschlooTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "boschlooTest([[events1, nonEvents1], [events2, nonEvents2]], options); returns exact unconditional p-value and observed risk difference.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/boschlooTest.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Boschloo, R. D. (1970). Raised conditional level of significance for the 2×2-table when testing the equality of two probabilities. Statistica Neerlandica, 24(1), 1–9.",
+          "url": "https://doi.org/10.1111/j.1467-9574.1970.tb00104.x",
+          "supports": "Original unconditional exact test and its power advantage over Fisher's conditional procedure."
+        },
+        {
+          "kind": "review",
+          "citation": "Lydersen, S., Fagerland, M. W., & Laake, P. (2009). Recommended tests for association in 2×2 tables. Statistics in Medicine, 28(7), 1159–1175.",
+          "url": "https://doi.org/10.1002/sim.3531",
+          "supports": "Compares conditional and unconditional tests and recommends considering unconditional and mid-p approaches rather than defaulting to Fisher in all cases."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 boschlooTest source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/boschlooTest.ts",
+          "supports": "Exact 2×2 independent-binomial API, equality-of-proportions null, risk-difference estimate, and computational limits."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact API and target are verified. Needs performance/edge-case tests and review of when unconditional sampling assumptions apply."
+      }
+    },
+    {
+      "id": "independent-proportions-test",
+      "name": {
+        "en": "Test of independent proportions",
+        "ja": "独立した比率の検定"
+      },
+      "family": "independent-proportions",
+      "intent": [
+        "compare-two-or-more-proportions",
+        "binary-outcome"
+      ],
+      "estimand": {
+        "en": "Test of equality of one or more independent binomial proportions; for two groups the effect of interest may be the risk difference.",
+        "ja": "独立した複数の二項比率の等しさを検討する。2群の場合、関心のある効果量はリスク差の場合がある。"
+      },
+      "outcomes": [
+        "binary"
+      ],
+      "predictors": [
+        "nominal-group"
+      ],
+      "design": {
+        "compatible": [
+          "two-or-more-independent-binomial-groups"
+        ],
+        "incompatible": [
+          "paired-binary-outcomes",
+          "repeated-measures",
+          "clustered-binomial-data"
+        ],
+        "dependence": [
+          "Independent binomial samples with a defined number of trials per group."
+        ],
+        "unitOfAnalysis": "One independent Bernoulli trial."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The outcome is binary and each group has a denominator/trial count.",
+          "Groups are independent.",
+          "The question concerns equality of proportions, not paired marginal proportions."
+        ],
+        "minimumData": [
+          "At least one group with a positive trial count; for comparison, at least two groups."
+        ],
+        "requiredContext": [
+          "User confirms the event definition and denominator for each group.",
+          "User confirms whether the target effect is risk difference, risk ratio, or odds ratio."
+        ],
+        "profileSignals": [
+          "Show events, non-events, denominators, observed proportions, and group-specific missingness.",
+          "Show expected counts and the approximation warning from the procedure."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-binomial",
+          "kind": "design",
+          "description": "Each group's event count follows a binomial model with independent trials and a common probability within that group.",
+          "checkLimit": "Repeated or clustered binary outcomes require a model that handles dependence."
+        },
+        {
+          "id": "chi-square-approximation",
+          "kind": "sampling",
+          "description": "The test uses a chi-square approximation; sparse expected successes/failures can make it inaccurate.",
+          "checkLimit": "Use the warning and expected counts as diagnostics; do not rely on a universal sample-size cutoff."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Group event counts, denominators, observed proportions, and expected successes/failures.",
+          "use": "Describe the data and identify sparse event/non-event counts.",
+          "notFor": "Do not automatically switch tests solely on a fixed expected-count threshold."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Observed proportion in each group.",
+          "For two groups, risk difference p1−p2."
+        ],
+        "uncertainty": [
+          "Asymptotic chi-square p-value for equality of proportions.",
+          "The API's two-group interval is a Wald interval with continuity correction; for stronger interval choices use binomDiffCI with a prespecified method."
+        ],
+        "meaning": "A difference in proportions does not establish causality; risk difference, risk ratio, and odds ratio are distinct effect measures."
+      },
+      "alternatives": [
+        {
+          "methodId": "boschloo-unconditional-two-proportions",
+          "when": "Two independent binomial groups and an unconditional exact test is required.",
+          "estimandDifference": "Boschloo uses an unconditional exact p-value; propTest uses an asymptotic chi-square approximation."
+        },
+        {
+          "methodId": "fisher-exact-conditional-2x2",
+          "when": "A conditional odds-ratio framework is appropriate for a 2×2 table.",
+          "estimandDifference": "Fisher conditions on both margins and targets the odds ratio."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use for paired binary outcomes.",
+        "Do not interpret odds ratio as risk difference.",
+        "Do not choose the test after inspecting which p-value is smallest.",
+        "Do not rely on the Wald confidence interval without considering its limitations, especially near 0 or 1."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "propTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "propTest(successes, trials) or propTest([[successes1, failures1], ...]); for two groups returns proportions and a difference interval.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/propTest.ts"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 propTest source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/propTest.ts",
+          "supports": "One-sample, two-sample, and k-sample proportion tests, chi-square approximation warning, and confidence-interval behavior."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Newcombe, R. G. (1998). Interval estimation for the difference between independent proportions: comparison of eleven methods. Statistics in Medicine, 17, 873–890.",
+          "url": "https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I",
+          "supports": "Compares confidence-interval methods for differences between independent proportions."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API checked against v1.43.0. Must separately verify effect-size interval defaults and group-sampling assumptions for each application."
+      }
+    },
+    {
+      "id": "mcnemar-paired-binary",
+      "name": {
+        "en": "McNemar test for paired binary outcomes",
+        "ja": "対応のある2値データのMcNemar検定"
+      },
+      "family": "paired-categorical",
+      "intent": [
+        "compare-paired-binary-proportions",
+        "before-after-binary-outcome",
+        "paired-diagnostic-results"
+      ],
+      "estimand": {
+        "en": "Equality of the two marginal success probabilities in paired binary measurements; the test is driven by discordant pairs.",
+        "ja": "対応のある2値測定の2つの周辺成功確率の等しさ。検定は不一致ペアに基づく。"
+      },
+      "outcomes": [
+        "binary"
+      ],
+      "predictors": [
+        "paired-condition-or-time"
+      ],
+      "design": {
+        "compatible": [
+          "paired-binary-measurements",
+          "matched-pairs-with-binary-outcome"
+        ],
+        "incompatible": [
+          "two-independent-groups"
+        ],
+        "dependence": [
+          "The two binary measurements are paired within each unit; different pairs are independent."
+        ],
+        "unitOfAnalysis": "One pair of binary measurements per independent unit."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Each unit has two binary measurements or paired binary classifications.",
+          "The pairing is genuine and the target is equality of marginal proportions."
+        ],
+        "minimumData": [
+          "At least one discordant pair; the asymptotic test may be unreliable when discordant-pair counts are small."
+        ],
+        "requiredContext": [
+          "User confirms the same units were measured twice or both diagnostic methods were applied to each unit.",
+          "User confirms the two binary categories and which direction is positive."
+        ],
+        "profileSignals": [
+          "Show the 2×2 paired table, both concordant cells, both discordant cells, and the total number of discordant pairs."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "valid-pairs",
+          "kind": "design",
+          "description": "Each row/cell corresponds to a correctly matched pair of two binary measurements.",
+          "checkLimit": "Equal group sizes do not prove pairing."
+        },
+        {
+          "id": "independent-pairs",
+          "kind": "design",
+          "description": "Different pairs are independent.",
+          "checkLimit": "Clustered or repeated pairs require additional dependence handling."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Counts in the two discordant off-diagonal cells and total discordant pairs.",
+          "use": "Assess the information available for the marginal difference and whether an exact conditional version is needed.",
+          "notFor": "Do not use total sample size alone to assess the McNemar approximation."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Difference in paired marginal proportions; report both marginal proportions and discordant-pair counts."
+        ],
+        "uncertainty": [
+          "Asymptotic chi-square p-value with continuity correction by default.",
+          "For few discordant pairs, use the exact conditional binomial test of the discordant direction if implemented; current mcnemarTest itself is asymptotic."
+        ],
+        "meaning": "A rejection indicates different marginal proportions, not agreement or causal improvement."
+      },
+      "alternatives": [
+        {
+          "methodId": "exact-mcnemar-binomial",
+          "when": "The number of discordant pairs is small and an exact conditional test is desired.",
+          "estimandDifference": "The exact version conditions on the number of discordant pairs and tests whether either direction is equally likely."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use Fisher's exact test or an independent-proportions test for paired data.",
+        "Do not interpret McNemar as an agreement statistic; it tests marginal symmetry.",
+        "Do not use total n instead of discordant-pair n to judge the approximation.",
+        "Do not claim an intervention effect from a before/after design without considering time trends and other explanations."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "mcnemarTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "mcnemarTest(before, after) or mcnemarTest([[bothNo, beforeYesAfterNo], [beforeNoAfterYes, bothYes]]); default continuity correction is true for 2×2.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/mcnemarTest.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "McNemar, Q. (1947). Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages. Psychometrika, 12(2), 153–157.",
+          "url": "https://doi.org/10.1007/BF02295996",
+          "supports": "Original test for differences between correlated proportions."
+        },
+        {
+          "kind": "review",
+          "citation": "Fay, M. P. (2020). Exact McNemar's Test and Matching Confidence Intervals.",
+          "url": "https://cran.r-project.org/web/packages/exact2x2/vignettes/exactMcNemar.pdf",
+          "supports": "Explains discordant-pair basis and exact conditional binomial alternative."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 mcnemarTest source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/mcnemarTest.ts",
+          "supports": "Paired factor/count API, symmetry test, continuity correction, and asymptotic chi-square behavior."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "The asymptotic API is verified. Exact McNemar is separately specified as a binomial test on discordant pairs; requires integration validation."
+      }
+    },
+    {
+      "id": "exact-mcnemar-binomial",
+      "name": {
+        "en": "Exact McNemar test (conditional binomial)",
+        "ja": "McNemarの正確検定（条件付き二項検定）"
+      },
+      "family": "paired-categorical",
+      "intent": [
+        "compare-paired-binary-proportions",
+        "exact-inference"
+      ],
+      "estimand": {
+        "en": "Conditional probability that a discordant pair changes in one direction rather than the other; under the null each direction has probability 0.5.",
+        "ja": "不一致ペアが一方の方向に変化する条件付き確率。帰無仮説では各方向の確率が0.5。"
+      },
+      "outcomes": [
+        "binary"
+      ],
+      "predictors": [
+        "paired-condition-or-time"
+      ],
+      "design": {
+        "compatible": [
+          "paired-binary-measurements",
+          "matched-pairs-with-binary-outcome"
+        ],
+        "incompatible": [
+          "two-independent-groups"
+        ],
+        "dependence": [
+          "Pairs are valid and independent; condition on the total number of discordant pairs."
+        ],
+        "unitOfAnalysis": "Discordant pair."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Data are paired binary outcomes.",
+          "There is at least one discordant pair.",
+          "The target is equality of the two discordant directions."
+        ],
+        "minimumData": [
+          "The binomial test uses b successes out of b+c discordant pairs; concordant pairs do not contribute to the conditional test."
+        ],
+        "requiredContext": [
+          "User confirms paired design and the event coding/direction."
+        ],
+        "profileSignals": [
+          "Derive b and c from the two off-diagonal cells and display them explicitly."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "paired-binary-design",
+          "kind": "design",
+          "description": "Each discordant pair is independent and under the null has equal probability of either direction.",
+          "checkLimit": "Do not use for independent groups."
+        },
+        {
+          "id": "conditional-discordance",
+          "kind": "sampling",
+          "description": "The analysis conditions on the observed number of discordant pairs.",
+          "checkLimit": "The resulting exact p-value is for the conditional discordant-direction null; it is not a confidence interval for the marginal risk difference."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Discordant counts b and c and total b+c.",
+          "use": "Show the exact information used by the test.",
+          "notFor": "Do not include concordant pairs in the binomial denominator."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Observed directional fraction b/(b+c), alongside the original paired marginal proportions."
+        ],
+        "uncertainty": [
+          "Exact binomial p-value for p=0.5.",
+          "Clopper–Pearson interval for the conditional directional probability; not an interval for the marginal proportion difference."
+        ],
+        "meaning": "Tests whether one direction of change is more frequent among discordant pairs; report the marginal proportions and paired table for context."
+      },
+      "alternatives": [
+        {
+          "methodId": "mcnemar-paired-binary",
+          "when": "The number of discordant pairs is sufficient for the asymptotic chi-square approximation and the usual McNemar test is desired.",
+          "estimandDifference": "Both test the same marginal symmetry null; one uses an exact conditional binomial distribution, the other an asymptotic chi-square approximation."
+        }
+      ],
+      "antiMisuse": [
+        "Do not treat the conditional interval as a risk-difference interval.",
+        "Do not use for independent samples.",
+        "Do not use total n instead of b+c when describing information for this test."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "binomTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "binomTest(b, b + c, { p: 0.5 }); b and c are the two discordant cells in the chosen direction. This is the exact conditional McNemar construction.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/binomTest.ts"
+      },
+      "evidence": [
+        {
+          "kind": "review",
+          "citation": "Fay, M. P. (2020). Exact McNemar's Test and Matching Confidence Intervals.",
+          "url": "https://cran.r-project.org/web/packages/exact2x2/vignettes/exactMcNemar.pdf",
+          "supports": "Derives the exact conditional binomial test from discordant pairs and explains the distinction from asymptotic McNemar."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 binomTest source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/binomTest.ts",
+          "supports": "Exact binomial test and Clopper–Pearson interval."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Mathematical construction and binomTest API are checked. Must test edge cases with zero or very few discordant pairs and align result wording with the conditional estimand."
+      }
     }
   ]
 }
