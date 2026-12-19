@@ -298,8 +298,10 @@ export function buildDatasetProfile(data, options = {}) {
     if (measurementOverride !== undefined) {
       warnings.push("A user-confirmed measurement override is stored separately from the inferred role; it does not coerce or recode the column values.");
     }
-    if (levels && levels.length > 0 && levels.length !== uniqueCount) {
-      warnings.push("The supplied ordered levels do not match the observed unique-level count; review the level metadata.");
+    const orderedLevelsMatchObserved = levels && levels.length === uniqueCount &&
+      levels.every(level => present.some(value => stableValue(value) === stableValue(level)));
+    if (levels && levels.length > 0 && !orderedLevelsMatchObserved) {
+      warnings.push("The supplied ordered levels do not exactly match the observed levels; review the level metadata.");
     }
 
     const nMissing = values.length - present.length;
