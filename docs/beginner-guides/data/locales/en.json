@@ -1852,31 +1852,35 @@
       ]
     },
     {
-      "id": "model.survey-glm",
-      "title": "Survey-weighted generalized linear model",
-      "summary": "Fits a generalized linear model while accounting for a complex survey sampling design.",
-      "question": "How are predictors related to the outcome in the target population represented by the survey design?",
+      "id": "model.weighted-glm",
+      "title": "Weighted generalized linear model with sandwich standard errors",
+      "summary": "Fits a weighted GLM and uses a design-based sandwich variance estimator for the simple weighted design supported by rStats.js.",
+      "question": "How are predictors associated with the response when observations have positive analysis weights and robust sandwich standard errors are needed?",
       "whenToUse": [
-        "Use when observations come from a probability survey with weights, strata, clusters or replicate weights.",
-        "Use the survey design information rather than treating the data as a simple random sample."
+        "Use when each complete observation has a positive weight and the supported weighted-GLM design matches the analysis.",
+        "Use for supported Gaussian, binomial or Poisson-type families and links; check the exact family support in the function contract."
       ],
       "assumptions": [
-        "The survey weights and design variables correctly represent the sample design.",
-        "Variance estimation must account for clustering and stratification where present.",
-        "The mean model and response family should be appropriate for the outcome."
+        "The weights represent the intended observation weighting scheme.",
+        "The current function follows the simple ids = ~1 design with no general strata/PSU structure.",
+        "All model rows should be complete; missing rows affect the variance correction.",
+        "The sandwich variance and t reference with n-p degrees of freedom rely on the documented large-sample/design approximation."
       ],
       "interpretation": [
-        "Coefficients describe model relationships for the population represented by the survey design.",
-        "Standard errors and confidence intervals reflect the sampling design, not only the observed sample size."
+        "Coefficients are those of a GLM fit using the supplied weights.",
+        "Standard errors use the HC0 sandwich variance multiplied by n/(n-1).",
+        "The tests use t reference distributions with n-p degrees of freedom."
       ],
       "cautions": [
-        "Ordinary GLM standard errors can be too small when survey clustering or unequal weights are ignored.",
-        "Survey weights are not interchangeable with frequency or analytic weights.",
-        "The target population depends on the survey design and weighting scheme."
+        "Do not describe this function as a general complex-survey model for arbitrary stratification, clusters or replicate weights.",
+        "Zero weights are rejected.",
+        "Binomial and quasibinomial produce the same table; negative-binomial and quasi families are unavailable.",
+        "AIC is not returned."
       ],
       "alternatives": [
-        "Use a standard GLM for an independent sample with an appropriate sampling model.",
-        "Use GEE for clustered outcomes when the target is a population-average effect but no complex survey design is involved."
+        "Use ordinary glm for unweighted independent observations.",
+        "Use a dedicated survey-design model when strata, primary sampling units or replicate weights must be represented.",
+        "Use GEE or a mixed model when the dependence comes from repeated or clustered observations rather than sampling weights."
       ]
     }
   ]
