@@ -91,9 +91,11 @@ Do not create standalone method explanations for implementation helpers, model-p
 | `meta.effect-size` | effect-size calculation and conversion; `escalc` and `meta` input methods | study-level effect and sampling variance/SE; effect metric; direction; study design | README; guide 5 | Distinguish effect measures |
 | `meta.random_effects` | fixed/equal-effects and random-effects meta-analysis; tau-squared estimators | independent studies; effect estimates/SEs; within/between-study variance; estimator choice | README; guide 5 | Candidate |
 | `meta.binary-comparison` | Two-arm binary-outcome meta-analysis | events and totals in treatment/control arms; effect measure and zero-cell handling | study-level independent | Separate from single-proportion synthesis |
-| `meta.continuous` | Meta-analysis of continuous outcomes | n, mean and SD per arm or single-group mean/SD; MD/SMD/ROM | study-level independent | Keep effect scale and SD rules explicit |
+| `meta.continuous` | Two-group continuous-outcome meta-analysis | n, mean and SD in both arms; MD/SMD/ROM | study-level independent | Comparative mean effects only |
+| `meta.single-mean` | Single-group mean meta-analysis | n, mean and SD in one population per study; raw/log mean | study-level independent | Not a treatment-control contrast |
 | `meta.correlation` | Meta-analysis of correlations | correlation coefficient + study sample size; Fisher z or raw correlation scale | study-level independent | Association, not causation |
-| `meta.incidence-rate` | Comparative or single-group incidence-rate meta-analysis | event counts + person-time; rate ratio/difference or single rate | study-level independent | Person-time denominator differs from risk/proportion |
+| `meta.incidence-rate` | Comparative incidence-rate meta-analysis | event counts + person-time in both arms; rate ratio/difference | study-level independent | Comparative rate estimand |
+| `meta.single-incidence-rate` | Single-group incidence-rate meta-analysis | event count + person-time per study; rate transformation | study-level independent | Not a comparative rate ratio |
 | `meta.proportion` | Single-proportion meta-analysis | event count + denominator; transformation and boundary handling | study-level independent | Not a two-arm comparative effect |
 | `meta.moderator` | meta-regression and subgroup analysis | study-level moderators; ecological inference; residual heterogeneity; number of studies | README; guide 5 | Candidate |
 | `meta.multilevel` | Three-level/multilevel meta-analysis | dependent effect sizes nested within studies/sites; hierarchical random effects; within/between-study variance components | README; guide 5 | Distinct from multivariate correlated outcomes |
