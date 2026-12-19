@@ -7848,6 +7848,935 @@
         "confidence": "moderate",
         "notes": "Exact API implementation and source TSDoc checked. Small-sample robustness and reference validation remain pending."
       }
+    },
+    {
+      "id": "dunn-all-pairs-after-kruskal",
+      "name": {
+        "en": "Dunn all-pairs rank comparison after Kruskal–Wallis",
+        "ja": "Kruskal–Wallis検定後のDunn全ペア順位比較"
+      },
+      "family": "rank-based-posthoc-comparison",
+      "intent": [
+        "compare-all-independent-group-pairs",
+        "posthoc-after-kruskal-wallis",
+        "control-familywise-error"
+      ],
+      "estimand": {
+        "en": "Pairwise differences in mean ranks from the pooled ranking of independent groups, with multiplicity-adjusted inference. A median/location-shift interpretation requires additional distribution-shape assumptions; this is not a generic test of median differences.",
+        "ja": "独立群をまとめて順位付けした平均順位のペア差を、多重性調整の下で比較する。中央値・位置シフトとして解釈するには分布形状に関する追加仮定が必要で、一般的な中央値差の検定ではない。"
+      },
+      "outcomes": [
+        "ordinal",
+        "continuous"
+      ],
+      "predictors": [
+        "nominal-group-with-three-or-more-levels"
+      ],
+      "design": {
+        "compatible": [
+          "three-or-more-independent-groups",
+          "one-factor-independent-groups-design"
+        ],
+        "incompatible": [
+          "paired-measurements",
+          "repeated-measures",
+          "clustered-observations-within-unit"
+        ],
+        "dependence": [
+          "All groups consist of independent observational units; rank comparisons are based on a common pooled ranking."
+        ],
+        "unitOfAnalysis": "One independent unit per observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The comparison family consists of all pairwise contrasts among at least three independent groups.",
+          "Outcome is at least ordinal and its ordering is meaningful.",
+          "The scientific target is a rank-based pairwise comparison, not a mean difference.",
+          "The all-pairs family and adjustment strategy are specified independently of observed p-values."
+        ],
+        "minimumData": [
+          "At least two observed groups; for an all-pairs post-hoc use case, three or more groups are expected.",
+          "A valid outcome and group label for each observation; the implementation drops missing response/group values."
+        ],
+        "requiredContext": [
+          "Was the all-pairs family specified before outcome inspection?",
+          "Is the target a rank/distributional comparison or a location-shift interpretation under a common-shape model?",
+          "Which multiplicity adjustment is planned?"
+        ],
+        "profileSignals": [
+          "Show per-group valid n, empirical distributions, mean ranks, ties, and missingness.",
+          "Show the number of pairwise contrasts, k(k−1)/2, before running the procedure."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-groups",
+          "kind": "design",
+          "description": "Observations are independent across and within groups.",
+          "checkLimit": "Repeated, paired, matched, or clustered observations require a method that represents that dependence."
+        },
+        {
+          "id": "ordinal-outcome",
+          "kind": "measurement",
+          "description": "Outcome ordering is meaningful; equal intervals are not required.",
+          "checkLimit": "Numeric codes require confirmed measurement meaning and category order."
+        },
+        {
+          "id": "rank-comparison-perspective",
+          "kind": "model",
+          "description": "The test compares pooled mean ranks. A simple location-shift or median interpretation needs additional common-shape/symmetry conditions.",
+          "checkLimit": "Do not present a significant result as proof of a median difference under arbitrary unequal distribution shapes."
+        },
+        {
+          "id": "multiplicity-family",
+          "kind": "analysis-plan",
+          "description": "The family of all pairwise comparisons and adjustment method are defined independently of observed results.",
+          "checkLimit": "A post-hoc adjustment does not turn a data-driven search into a prespecified confirmatory analysis."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Per-group distributions, quantiles, mean ranks, ties, group sizes, and number of pairwise contrasts.",
+          "use": "Describe rank structure and assess sparse groups/tie warnings.",
+          "notFor": "Do not choose Dunn because it yields more significant pairs than Conover or Nemenyi."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Pairwise mean-rank differences and Dunn z statistics."
+        ],
+        "uncertainty": [
+          "Multiplicity-adjusted p-values from the selected pAdjustMethod; the current API does not return a confidence interval for a median difference."
+        ],
+        "meaning": "Inference concerns pairwise pooled mean-rank comparisons under the selected adjustment; it is not automatically a median-difference estimand."
+      },
+      "alternatives": [
+        {
+          "methodId": "conover-all-pairs-after-kruskal",
+          "when": "Conover's pooled within-rank variation procedure was prespecified or is the intended rank-comparison procedure.",
+          "estimandDifference": "Conover uses the residual variation of ranks from the one-way rank layout and a t or studentized-range reference distribution."
+        },
+        {
+          "methodId": "nemenyi-all-pairs-after-kruskal",
+          "when": "A Nemenyi all-pairs mean-rank procedure was prespecified.",
+          "estimandDifference": "Nemenyi uses a studentized-range or tie-corrected chi-square approximation for all mean-rank comparisons."
+        },
+        {
+          "methodId": "dscf-all-pairs-after-kruskal",
+          "when": "A pairwise Mann–Whitney statistic with simultaneous studentized-range calibration was prespecified.",
+          "estimandDifference": "DSCF is based on separately ranked pairwise Mann–Whitney statistics, not a pooled mean-rank difference."
+        }
+      ],
+      "antiMisuse": [
+        "Do not label this a generic median test.",
+        "Do not choose Dunn/Conover/Nemenyi/DSCF based on which produces the smallest p-values or most significant pairs.",
+        "Do not automatically run all pairs after an omnibus test unless the comparison family is part of the plan or the analysis is labelled exploratory.",
+        "Do not use for paired, repeated, matched, or clustered data.",
+        "Do not apply a variance-pretest gate to choose a rank post-hoc procedure."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "kwAllPairsDunnTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "kwAllPairsDunnTest(x, g, { pAdjustMethod: \"holm\" }); the default adjustment is Holm. Returns all-pairs mean-rank comparisons with adjusted p-values; ties may produce a warning.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Dunn, O. J. (1964). Multiple Comparisons Using Rank Sums. Technometrics, 6(3), 241–252.",
+          "url": "https://doi.org/10.1080/00401706.1964.10490181",
+          "supports": "Pooled-rank-sum multiple comparisons for independent samples and treatment of ties."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 kwAllPairsDunnTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/multipleComparisons.ts",
+          "supports": "Exact API, pooled mean-rank statistic, tie correction/warning, and default Holm adjustment."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "rStats.js Analysis guide 6, section 1: post-hoc tests after Kruskal–Wallis.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/06-posthoc-agreement-diagnosis.md",
+          "supports": "R/rStats.js side-by-side example and Holm-adjusted Dunn all-pairs call."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact API/default and source behavior checked against v1.43.0. The knowledge entry separates pooled mean-rank inference from median claims; simulation/reference validation remains pending."
+      }
+    },
+    {
+      "id": "conover-all-pairs-after-kruskal",
+      "name": {
+        "en": "Conover all-pairs rank comparison after Kruskal–Wallis",
+        "ja": "Kruskal–Wallis検定後のConover全ペア順位比較"
+      },
+      "family": "rank-based-posthoc-comparison",
+      "intent": [
+        "compare-all-independent-group-pairs",
+        "posthoc-after-kruskal-wallis",
+        "control-familywise-error"
+      ],
+      "estimand": {
+        "en": "Pairwise differences in mean ranks after a Kruskal–Wallis rank layout, using the within-rank residual variation. The default single-step procedure calibrates the pairwise statistics with the studentized range; alternatively, t-distribution p-values can be adjusted. It is not a generic median-difference test.",
+        "ja": "Kruskal–Wallisの順位配置における平均順位差を、順位の群内残差変動を用いて比較する。既定のsingle-step法はstudentized rangeで同時推論し、別途t分布のp値調整も選べる。一般的な中央値差の検定ではない。"
+      },
+      "outcomes": [
+        "ordinal",
+        "continuous"
+      ],
+      "predictors": [
+        "nominal-group-with-three-or-more-levels"
+      ],
+      "design": {
+        "compatible": [
+          "three-or-more-independent-groups",
+          "one-factor-independent-groups-design"
+        ],
+        "incompatible": [
+          "paired-measurements",
+          "repeated-measures",
+          "clustered-observations-within-unit"
+        ],
+        "dependence": [
+          "Independent units across groups; all pairwise comparisons use the same one-way rank layout."
+        ],
+        "unitOfAnalysis": "One independent unit per observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "At least three independent groups are compared in an all-pairs family.",
+          "Outcome is at least ordinal and the intended target is a rank-based pairwise comparison.",
+          "The comparison family and whether single-step or pAdjustMethod inference is intended are specified before examining pairwise results."
+        ],
+        "minimumData": [
+          "Valid response and group labels; missing response/group values are omitted by the API."
+        ],
+        "requiredContext": [
+          "Was the all-pairs family specified before outcome inspection?",
+          "Is Conover's procedure the prespecified method, or is another rank-comparison procedure required?",
+          "Which pAdjustMethod is planned if not using single-step?"
+        ],
+        "profileSignals": [
+          "Show group sizes, rank distributions, ties, and number of pairwise comparisons."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-groups",
+          "kind": "design",
+          "description": "Groups contain independent observational units.",
+          "checkLimit": "Do not apply to paired, repeated, or clustered samples."
+        },
+        {
+          "id": "ordinal-outcome",
+          "kind": "measurement",
+          "description": "Outcome ordering is meaningful.",
+          "checkLimit": "Equal numeric intervals are not required; codes need semantic confirmation."
+        },
+        {
+          "id": "rank-residual-variation",
+          "kind": "model",
+          "description": "The pooled one-way rank layout and residual rank variation support the t/studentized-range reference procedure.",
+          "checkLimit": "Interpretation is rank-based; do not re-label it as a test of means or medians of the raw outcome."
+        },
+        {
+          "id": "multiplicity-family",
+          "kind": "analysis-plan",
+          "description": "The all-pairs family and adjustment strategy are prespecified or explicitly exploratory.",
+          "checkLimit": "Do not switch adjustment methods after seeing which one produces significance."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Group sizes, mean ranks, rank residual variation, ties, and pairwise p-value adjustment method.",
+          "use": "Explain how the rank layout and multiplicity strategy affect uncertainty.",
+          "notFor": "Do not choose Conover solely because it is more powerful or yields more significant pairs in the observed data."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Pairwise differences in mean ranks and the Conover t statistic (or its studentized-range scaled form)."
+        ],
+        "uncertainty": [
+          "Single-step studentized-range simultaneous p-values by default, or adjusted two-sided t p-values with another pAdjustMethod."
+        ],
+        "meaning": "The method compares mean ranks using pooled within-rank variation; it does not directly estimate raw-scale mean or median differences."
+      },
+      "alternatives": [
+        {
+          "methodId": "dunn-all-pairs-after-kruskal",
+          "when": "Dunn's pooled-rank variance procedure was prespecified.",
+          "estimandDifference": "Dunn uses the pooled rank variance with a normal approximation and explicit p-value adjustment."
+        },
+        {
+          "methodId": "nemenyi-all-pairs-after-kruskal",
+          "when": "Nemenyi's studentized-range mean-rank procedure was prespecified.",
+          "estimandDifference": "Nemenyi uses a distinct studentized-range/chi-square approximation for rank differences."
+        },
+        {
+          "methodId": "dscf-all-pairs-after-kruskal",
+          "when": "Pairwise Mann–Whitney statistics with simultaneous calibration were prespecified.",
+          "estimandDifference": "DSCF uses pairwise ranks rather than the common pooled rank residual variation."
+        }
+      ],
+      "antiMisuse": [
+        "Do not call Conover a generic median test.",
+        "Do not choose Conover over Dunn/Nemenyi/DSCF because its observed p-values are smaller.",
+        "Do not treat a significant Kruskal–Wallis result as permission to run unplanned all-pairs tests.",
+        "Do not apply to paired, repeated, matched, or clustered data."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "kwAllPairsConoverTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "kwAllPairsConoverTest(x, g, { pAdjustMethod: \"holm\" }); default pAdjustMethod is \"single-step\" (studentized range, k means, N−k df). With another pAdjustMethod, two-sided t p-values on N−k df are adjusted.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Conover, W. J. (1999). Practical Nonparametric Statistics (3rd ed.), section 5.8. Wiley.",
+          "url": "https://www.wiley.com/en-us/Practical%2BNonparametric%2BStatistics%2C%2B3rd%2BEdition-p-9780471160687",
+          "supports": "Conover rank-based multiple-comparison procedures."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 kwAllPairsConoverTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/conoverNemenyi.ts",
+          "supports": "Exact rank-residual statistic, degrees of freedom, default single-step studentized-range inference, and pAdjustMethod alternatives."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "rStats.js Analysis guide 6, section 1: post-hoc tests after Kruskal–Wallis.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/06-posthoc-agreement-diagnosis.md",
+          "supports": "Worked Conover all-pairs example and Holm adjustment."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API and default behavior checked against v1.43.0. Relative performance is not used as a selection rule; inferential reference and tie behavior need scenario simulation."
+      }
+    },
+    {
+      "id": "nemenyi-all-pairs-after-kruskal",
+      "name": {
+        "en": "Nemenyi all-pairs rank comparison after Kruskal–Wallis",
+        "ja": "Kruskal–Wallis検定後のNemenyi全ペア順位比較"
+      },
+      "family": "rank-based-posthoc-comparison",
+      "intent": [
+        "compare-all-independent-group-pairs",
+        "posthoc-after-kruskal-wallis",
+        "control-familywise-error"
+      ],
+      "estimand": {
+        "en": "All pairwise differences in group mean ranks using a studentized-range reference distribution (default Tukey approximation) or a tie-corrected chi-square approximation. It is not a raw-scale mean or median difference.",
+        "ja": "studentized range（既定のTukey近似）またはタイ補正付きカイ二乗近似を用いた群平均順位の全ペア比較。元尺度の平均差・中央値差ではない。"
+      },
+      "outcomes": [
+        "ordinal",
+        "continuous"
+      ],
+      "predictors": [
+        "nominal-group-with-three-or-more-levels"
+      ],
+      "design": {
+        "compatible": [
+          "three-or-more-independent-groups",
+          "one-factor-independent-groups-design"
+        ],
+        "incompatible": [
+          "paired-measurements",
+          "repeated-measures",
+          "clustered-observations-within-unit"
+        ],
+        "dependence": [
+          "Independent units across groups."
+        ],
+        "unitOfAnalysis": "One independent unit per observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "At least three independent groups and an all-pairs mean-rank comparison are intended.",
+          "Outcome ordering is meaningful.",
+          "The user understands the selected approximation and its tie behavior."
+        ],
+        "minimumData": [
+          "Valid response and group labels; missing response/group values are omitted."
+        ],
+        "requiredContext": [
+          "Was Nemenyi specified as the post-hoc procedure?",
+          "Are there many ties, and should the tie-corrected chi-square approximation be used instead of the default Tukey studentized-range approximation?"
+        ],
+        "profileSignals": [
+          "Show ties, group sizes, mean ranks, and pairwise comparison count."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-groups",
+          "kind": "design",
+          "description": "Groups are independent.",
+          "checkLimit": "Not suitable for paired/repeated/clustered observations."
+        },
+        {
+          "id": "ordinal-outcome",
+          "kind": "measurement",
+          "description": "Outcome ordering is meaningful.",
+          "checkLimit": "Do not assume equal spacing between ordinal categories."
+        },
+        {
+          "id": "approximation-and-ties",
+          "kind": "model",
+          "description": "The selected studentized-range or chi-square approximation is suitable for the data and tie structure.",
+          "checkLimit": "The default Tukey option is explicitly not tie-corrected and emits a warning when ties are present; the Chisquare option applies Sachs's tie factor."
+        },
+        {
+          "id": "multiplicity-family",
+          "kind": "analysis-plan",
+          "description": "All pairwise comparisons form the planned family.",
+          "checkLimit": "Do not search multiple procedures and retain only significant pairs."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Tie counts, mean ranks, group sizes, selected dist option, and warnings.",
+          "use": "Explain whether the default approximation or tie-corrected option is used.",
+          "notFor": "Do not suppress or ignore the warning for ties under the default Tukey option."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Pairwise differences in mean ranks and q or chi-square statistics."
+        ],
+        "uncertainty": [
+          "Single-step studentized-range p-values for dist=\"Tukey\" or chi-square p-values with k−1 df for dist=\"Chisquare\"."
+        ],
+        "meaning": "The procedure is a simultaneous all-pairs comparison of mean ranks, not a median-difference procedure."
+      },
+      "alternatives": [
+        {
+          "methodId": "dunn-all-pairs-after-kruskal",
+          "when": "Dunn's rank-sum multiple comparison was prespecified.",
+          "estimandDifference": "Dunn uses a pooled-rank normal approximation and explicit p adjustment."
+        },
+        {
+          "methodId": "conover-all-pairs-after-kruskal",
+          "when": "Conover's rank-residual procedure was prespecified.",
+          "estimandDifference": "Conover uses within-rank residual variation and a t/studentized-range reference."
+        }
+      ],
+      "antiMisuse": [
+        "Do not call this a generic median test.",
+        "Do not choose Nemenyi because its p-values differ favourably from Dunn or Conover.",
+        "Do not use the default Tukey approximation without displaying its tie warning.",
+        "Do not use for paired, repeated, or clustered data."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "kwAllPairsNemenyiTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "kwAllPairsNemenyiTest(x, g, { dist: \"Tukey\" }); default dist is \"Tukey\" (studentized range, infinite df, no tie correction). Use { dist: \"Chisquare\" } for the tie-corrected chi-square approximation.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Nemenyi, P. (1963). Distribution-free Multiple Comparisons. Ph.D. thesis, Princeton University.",
+          "url": "https://books.google.com/books?id=mK7VguPKk-kC",
+          "supports": "Distribution-free multiple comparisons, including rank-based all-pairs procedures."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 kwAllPairsNemenyiTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/conoverNemenyi.ts",
+          "supports": "Exact statistic, default Tukey studentized-range approximation, tie warning, and alternative tie-corrected chi-square option."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "rStats.js Analysis guide 6, section 1: post-hoc tests after Kruskal–Wallis.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/06-posthoc-agreement-diagnosis.md",
+          "supports": "Worked Nemenyi all-pairs example and comparison with Dunn/Conover."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API and tie-handling caveat checked against exact v1.43.0 source and guide. Do not suppress the default tie warning; simulation validation remains pending."
+      }
+    },
+    {
+      "id": "dscf-all-pairs-after-kruskal",
+      "name": {
+        "en": "Dwass–Steel–Critchlow–Fligner all-pairs rank comparison",
+        "ja": "Dwass–Steel–Critchlow–Fligner全ペア順位比較"
+      },
+      "family": "rank-based-posthoc-comparison",
+      "intent": [
+        "compare-all-independent-group-pairs",
+        "posthoc-after-kruskal-wallis",
+        "simultaneous-inference"
+      ],
+      "estimand": {
+        "en": "Simultaneous pairwise comparisons based on pair-specific Mann–Whitney statistics, calibrated by the studentized range. This is a distribution/rank comparison and is not a generic median-difference test.",
+        "ja": "ペアごとのMann–Whitney統計量をstudentized rangeで較正する同時ペア比較。分布・順位に基づく比較であり、一般的な中央値差の検定ではない。"
+      },
+      "outcomes": [
+        "ordinal",
+        "continuous"
+      ],
+      "predictors": [
+        "nominal-group-with-three-or-more-levels"
+      ],
+      "design": {
+        "compatible": [
+          "three-or-more-independent-groups",
+          "one-factor-independent-groups-design"
+        ],
+        "incompatible": [
+          "paired-measurements",
+          "repeated-measures",
+          "clustered-observations-within-unit"
+        ],
+        "dependence": [
+          "All treatment groups are independent; each pair is ranked separately and the family is calibrated simultaneously."
+        ],
+        "unitOfAnalysis": "One independent unit per observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "At least three independent groups are compared in an all-pairs family.",
+          "Outcome ordering is meaningful.",
+          "A pairwise Mann–Whitney/studentized-range procedure is intended and the family is specified."
+        ],
+        "minimumData": [
+          "Valid response and group labels for at least three groups."
+        ],
+        "requiredContext": [
+          "Is the desired family all pairs, each treatment versus a control, or selected contrasts?",
+          "Was DSCF specified before examining pairwise results?"
+        ],
+        "profileSignals": [
+          "Show group sizes, pairwise tie patterns, and the number of comparisons."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-groups",
+          "kind": "design",
+          "description": "Independent observational units across all groups.",
+          "checkLimit": "Not for repeated, matched, or clustered data."
+        },
+        {
+          "id": "ordinal-outcome",
+          "kind": "measurement",
+          "description": "The outcome is meaningfully ordered.",
+          "checkLimit": "Do not infer interval-scale mean differences from rank results."
+        },
+        {
+          "id": "pairwise-rank-comparison",
+          "kind": "model",
+          "description": "Pairwise Mann–Whitney statistics and their studentized-range calibration represent the intended comparison family.",
+          "checkLimit": "The pairwise ranking differs from pooled-rank Dunn/Conover/Nemenyi procedures."
+        },
+        {
+          "id": "simultaneous-family",
+          "kind": "analysis-plan",
+          "description": "All pairwise comparisons are interpreted as one simultaneous family.",
+          "checkLimit": "Do not run each pair independently and report unadjusted p-values."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Pair-specific sample sizes, ties, comparison matrix, and simultaneous studentized-range p-values.",
+          "use": "Show which pairwise comparisons were made and the simultaneous family control.",
+          "notFor": "Do not select DSCF after comparing observed p-values across procedures."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Pairwise standardized Mann–Whitney statistics."
+        ],
+        "uncertainty": [
+          "Single-step studentized-range p-values for all pairs."
+        ],
+        "meaning": "The test compares pairwise rank distributions using simultaneous calibration; it does not directly estimate median differences."
+      },
+      "alternatives": [
+        {
+          "methodId": "dunn-all-pairs-after-kruskal",
+          "when": "A pooled mean-rank Dunn procedure was prespecified.",
+          "estimandDifference": "Dunn compares mean ranks from the common pooled ranking."
+        },
+        {
+          "methodId": "conover-all-pairs-after-kruskal",
+          "when": "A Conover rank-residual procedure was prespecified.",
+          "estimandDifference": "Conover uses within-rank residual variation after the one-way rank layout."
+        }
+      ],
+      "antiMisuse": [
+        "Do not describe DSCF as a median test without additional assumptions.",
+        "Do not equate DSCF with separate unadjusted Mann–Whitney tests.",
+        "Do not select it based on the number of significant pairs.",
+        "Do not use for paired, repeated, matched, or clustered data."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "dscfAllPairsTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "dscfAllPairsTest(x, g); returns all pairwise Mann–Whitney statistics with simultaneous studentized-range p-values; there is no pAdjustMethod option.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Critchlow, D. E., & Fligner, M. A. (1991). On distribution-free multiple comparisons in the one-way analysis of variance. Communications in Statistics—Theory and Methods, 20(1), 127–139.",
+          "url": "https://doi.org/10.1080/03610929108830487",
+          "supports": "Distribution-free all-pairs comparisons and simultaneous inference for independent populations."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Steel, R. G. D. (1960). A Rank Sum Test for Comparing All Pairs of Treatments. Technometrics, 2(2), 197–207.",
+          "url": "https://doi.org/10.1080/00401706.1960.10489894",
+          "supports": "Rank-sum all-pairs comparison of treatments."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 dscfAllPairsTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/multipleComparisons.ts",
+          "supports": "Exact pairwise Mann–Whitney statistic and simultaneous studentized-range calibration."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Method and exact API checked against source; this procedure is distinct from pooled-rank Dunn/Conover/Nemenyi. Independent simulation/reference validation remains pending."
+      }
+    },
+    {
+      "id": "conover-all-pairs-after-friedman",
+      "name": {
+        "en": "Conover all-pairs comparison after Friedman",
+        "ja": "Friedman検定後のConover全ペア比較"
+      },
+      "family": "rank-based-blocked-posthoc-comparison",
+      "intent": [
+        "compare-all-treatment-pairs-within-blocks",
+        "posthoc-after-friedman",
+        "control-familywise-error"
+      ],
+      "estimand": {
+        "en": "Pairwise differences in treatment mean ranks within an unreplicated complete-block design, using Conover's rank-based residual statistic and simultaneous or adjusted inference.",
+        "ja": "反復のない完全ブロック計画における処置平均順位のペア差を、Conoverの順位統計量で比較し、同時推論または調整済み推論を行う。"
+      },
+      "outcomes": [
+        "ordinal",
+        "continuous"
+      ],
+      "predictors": [
+        "within-block-treatment"
+      ],
+      "design": {
+        "compatible": [
+          "unreplicated-complete-block-design",
+          "confirmed-paired-k-treatment-design"
+        ],
+        "incompatible": [
+          "independent-groups",
+          "incomplete-block-design",
+          "multiple-observations-per-block-treatment",
+          "unconfirmed-row-pairing"
+        ],
+        "dependence": [
+          "Each block contains exactly one observation for every treatment; blocks are independent, and treatment comparisons are within block."
+        ],
+        "unitOfAnalysis": "One complete block with one response per treatment level."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The data form an unreplicated complete-block design: every block contains each treatment exactly once.",
+          "The block identity and treatment labels are confirmed by the user.",
+          "There are at least three treatment levels for an all-pairs post-hoc family.",
+          "The comparison family and adjustment strategy are specified."
+        ],
+        "minimumData": [
+          "A complete blocks-by-treatments matrix or long data with response, group, and block columns; missing values are an error for the post-hoc implementation."
+        ],
+        "requiredContext": [
+          "Does each block contain exactly one observation under every treatment/condition?",
+          "Are blocks independent and are repeated rows truly matched within block?",
+          "Was the all-pairs family specified before outcome inspection?"
+        ],
+        "profileSignals": [
+          "Show number of complete blocks, treatment count, missing block-treatment cells, and within-block rank distributions."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "complete-block-design",
+          "kind": "design",
+          "description": "A balanced unreplicated complete-block design with one value per block-treatment combination.",
+          "checkLimit": "Do not apply to incomplete blocks, repeated replicates per cell, or arbitrary longitudinal data."
+        },
+        {
+          "id": "independent-blocks",
+          "kind": "sampling",
+          "description": "Different blocks are independent sampling units.",
+          "checkLimit": "If blocks are nested or clustered, additional dependence must be modeled."
+        },
+        {
+          "id": "ordinal-outcome",
+          "kind": "measurement",
+          "description": "The outcome ordering is meaningful.",
+          "checkLimit": "No equal-interval assumption is required for ranking."
+        },
+        {
+          "id": "multiplicity-family",
+          "kind": "analysis-plan",
+          "description": "All pairwise treatment comparisons and adjustment strategy are prespecified or labelled exploratory.",
+          "checkLimit": "Do not choose a post-hoc procedure by observed p-values."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Complete-block count, treatment count, missing cells, within-block ties, and pairwise comparison matrix.",
+          "use": "Verify the complete-block structure and explain the analysis sample size.",
+          "notFor": "Do not infer blocks from row order or equal sample sizes."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Pairwise treatment mean-rank differences and Conover t statistics."
+        ],
+        "uncertainty": [
+          "Single-step studentized-range p-values by default, or adjusted two-sided t p-values on (b−1)(k−1) degrees of freedom."
+        ],
+        "meaning": "The result compares treatment ranks within blocks, not raw-scale mean or median differences."
+      },
+      "alternatives": [
+        {
+          "methodId": "nemenyi-all-pairs-after-friedman",
+          "when": "Nemenyi's all-pairs procedure for Friedman-ranked data was prespecified.",
+          "estimandDifference": "Nemenyi uses a studentized-range critical distribution with infinite degrees of freedom."
+        }
+      ],
+      "antiMisuse": [
+        "Do not treat equal column lengths or row order as proof of pairing.",
+        "Do not apply to incomplete blocks or multiple observations per block-treatment cell.",
+        "Do not apply ordinary independent-group Dunn/Conover procedures to blocked data.",
+        "Do not choose between Conover and Nemenyi by which yields more significant pairs."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "frdAllPairsConoverTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "frdAllPairsConoverTest(y, { pAdjustMethod: \"holm\" }) for a blocks-by-treatments matrix, or frdAllPairsConoverTest(y, groups, blocks, { pAdjustMethod: \"holm\" }) for long data. Default pAdjustMethod is \"single-step\"; long data require each block-treatment combination exactly once and missing values are rejected.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Conover, W. J. (1999). Practical Nonparametric Statistics (3rd ed.). Wiley.",
+          "url": "https://www.wiley.com/en-us/Practical%2BNonparametric%2BStatistics%2C%2B3rd%2BEdition-p-9780471160687",
+          "supports": "Conover rank-based multiple-comparison methods."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Friedman, M. (1937). The use of ranks to avoid the assumption of normality implicit in the analysis of variance. Journal of the American Statistical Association, 32, 675–701.",
+          "url": "https://doi.org/10.1080/01621459.1937.10503522",
+          "supports": "Rank analysis for two-way classifications/blocked designs."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 frdAllPairsConoverTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/conoverNemenyi.ts",
+          "supports": "Complete-block requirements, matrix/long-data overloads, exact statistic, degrees of freedom, and adjustment options."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "rStats.js Analysis guide 6, section 2: comparisons after Friedman.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/06-posthoc-agreement-diagnosis.md",
+          "supports": "Worked Conover all-pairs example on complete-block data."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact complete-block constraints and API overloads checked against v1.43.0. Statistical simulation and incomplete-block boundary tests remain pending."
+      }
+    },
+    {
+      "id": "nemenyi-all-pairs-after-friedman",
+      "name": {
+        "en": "Nemenyi all-pairs comparison after Friedman",
+        "ja": "Friedman検定後のNemenyi全ペア比較"
+      },
+      "family": "rank-based-blocked-posthoc-comparison",
+      "intent": [
+        "compare-all-treatment-pairs-within-blocks",
+        "posthoc-after-friedman",
+        "simultaneous-inference"
+      ],
+      "estimand": {
+        "en": "Pairwise differences in average within-block treatment ranks for an unreplicated complete-block design, calibrated by the studentized range.",
+        "ja": "反復のない完全ブロック計画における処置のブロック内平均順位差をstudentized rangeで較正して比較する。"
+      },
+      "outcomes": [
+        "ordinal",
+        "continuous"
+      ],
+      "predictors": [
+        "within-block-treatment"
+      ],
+      "design": {
+        "compatible": [
+          "unreplicated-complete-block-design",
+          "confirmed-paired-k-treatment-design"
+        ],
+        "incompatible": [
+          "independent-groups",
+          "incomplete-block-design",
+          "multiple-observations-per-block-treatment",
+          "unconfirmed-row-pairing"
+        ],
+        "dependence": [
+          "Each block contains one observation for every treatment; blocks are independent and treatment comparisons are within block."
+        ],
+        "unitOfAnalysis": "One complete block with one response per treatment level."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The design is an unreplicated complete block with each treatment observed exactly once in every block.",
+          "The block and treatment roles are confirmed.",
+          "At least three treatment levels are included in the all-pairs family."
+        ],
+        "minimumData": [
+          "A complete blocks-by-treatments matrix or long data with response, group, and block; the implementation rejects missing values."
+        ],
+        "requiredContext": [
+          "Are all treatment conditions observed once within each block?",
+          "Are blocks independent?",
+          "Was Nemenyi selected as the post-hoc procedure before examining pairwise results?"
+        ],
+        "profileSignals": [
+          "Show complete block count, number of treatments, missing cells, and average within-block ranks."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "complete-block-design",
+          "kind": "design",
+          "description": "The data are an unreplicated complete-block design.",
+          "checkLimit": "Do not apply to incomplete blocks, multiple observations per block-treatment cell, or arbitrary repeated measures."
+        },
+        {
+          "id": "independent-blocks",
+          "kind": "sampling",
+          "description": "Blocks are independent.",
+          "checkLimit": "Nested/crossed clustering beyond the block structure needs another model."
+        },
+        {
+          "id": "ordinal-outcome",
+          "kind": "measurement",
+          "description": "Within-block ranking of outcomes is meaningful.",
+          "checkLimit": "Do not assume equal numeric intervals."
+        },
+        {
+          "id": "multiplicity-family",
+          "kind": "analysis-plan",
+          "description": "All pairwise treatment comparisons are treated as one simultaneous family.",
+          "checkLimit": "Do not run unadjusted pairwise signed-rank tests independently."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Number of complete blocks, treatment levels, average ranks, and missing block-treatment combinations.",
+          "use": "Verify complete-block assumptions and show the studentized-range comparison family.",
+          "notFor": "Do not infer pairing from row order or equal sample sizes."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Pairwise differences in average within-block treatment ranks and studentized-range q statistics."
+        ],
+        "uncertainty": [
+          "Single-step studentized-range p-values with k means and infinite degrees of freedom."
+        ],
+        "meaning": "The method compares average ranks across treatments within blocks; it is not a raw-scale mean or median difference."
+      },
+      "alternatives": [
+        {
+          "methodId": "conover-all-pairs-after-friedman",
+          "when": "Conover's rank-based residual procedure was prespecified.",
+          "estimandDifference": "Conover uses a residual rank statistic with a t/studentized-range calibration and offers additional p-adjustment choices."
+        }
+      ],
+      "antiMisuse": [
+        "Do not apply to independent groups; use an independent-groups procedure instead.",
+        "Do not apply to incomplete blocks or multiple replicates per block-treatment cell.",
+        "Do not infer pairing from row order alone.",
+        "Do not select Nemenyi over Conover by observed p-values."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "frdAllPairsNemenyiTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "frdAllPairsNemenyiTest(y) for a blocks-by-treatments matrix, or frdAllPairsNemenyiTest(y, groups, blocks) for long data. Every block-treatment combination must occur exactly once; missing values are rejected.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Nemenyi, P. (1963). Distribution-free Multiple Comparisons. Ph.D. thesis, Princeton University.",
+          "url": "https://books.google.com/books?id=mK7VguPKk-kC",
+          "supports": "Distribution-free multiple comparisons including all-pairs rank comparisons."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Friedman, M. (1937). The use of ranks to avoid the assumption of normality implicit in the analysis of variance. Journal of the American Statistical Association, 32, 675–701.",
+          "url": "https://doi.org/10.1080/01621459.1937.10503522",
+          "supports": "Rank-based complete-block analysis."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 frdAllPairsNemenyiTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/conoverNemenyi.ts",
+          "supports": "Complete-block data requirements and studentized-range statistic."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "rStats.js Analysis guide 6, section 2: comparisons after Friedman.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/06-posthoc-agreement-diagnosis.md",
+          "supports": "Worked Nemenyi all-pairs example after Friedman."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact overloads and complete-block constraints checked against v1.43.0. Statistical simulation and boundary testing remain pending."
+      }
     }
   ]
 }
