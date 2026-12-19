@@ -3606,6 +3606,37 @@
         "Use control charts to assess stability over time.",
         "Use a process performance index when long-term overall variation is the intended denominator."
       ]
+    },
+    {
+      "id": "test.z",
+      "title": "One- or two-sample z test with known population standard deviations",
+      "summary": "Tests a population mean against a reference value, or compares two independent population means, when the relevant population standard deviation or standard deviations are known.",
+      "question": "Is the population mean equal to the reference value, or is the difference between two independent population means equal to the hypothesized difference?",
+      "whenToUse": [
+        "Use for a quantitative outcome when the population standard deviation is genuinely known from external information and the design is one sample or two independent samples.",
+        "Use the one-sample form to compare a mean with a reference value; use the two-sample form to compare independent groups with their respective known population standard deviations."
+      ],
+      "assumptions": [
+        "The observations are sampled independently within each sample; in the two-sample form, the two groups are independent.",
+        "The population standard deviation is known and correctly specified: one value for a one-sample test and one for each group in a two-sample test.",
+        "The sampling distribution of the test statistic is adequately represented by the normal distribution. Normal populations give the exact normal reference distribution; with non-normal populations, adequacy depends on sample size and distributional behavior."
+      ],
+      "interpretation": [
+        "The z statistic expresses the observed departure from the null mean or mean difference in units of its known standard error.",
+        "The p-value measures how unusual a statistic at least as extreme would be under the null hypothesis and the specified alternative.",
+        "The confidence interval estimates the population mean or difference; a one-sided alternative produces a one-sided interval with an unbounded endpoint."
+      ],
+      "cautions": [
+        "Do not use a z test merely because a sample is large. If the population standard deviation is estimated from the sample, a t procedure is generally appropriate.",
+        "The two-sample form assumes independent groups; use a paired procedure for matched or before-and-after observations.",
+        "The implementation drops NaN observations and requires at least three non-missing observations in each sample.",
+        "The result depends on the supplied population standard deviation. An incorrect value can materially distort the standard error, p-value and interval."
+      ],
+      "alternatives": [
+        "Use a one-sample or independent-samples t test when the population standard deviation is unknown and must be estimated.",
+        "Use a paired t test for matched pairs or repeated measurements on the same units.",
+        "For binary outcomes, counts, rates or other estimands, choose a method designed for that outcome rather than converting it to a mean z test."
+      ]
     }
   ]
 }
