@@ -6572,6 +6572,92 @@
       ],
       "expectedPrimary": "friedman-complete-block-omnibus",
       "rationale": "Neither procedure was prespecified. Both are shown because complete blocks and additive block effects are confirmed; Friedman remains the default, and no p-value comparison is used."
+    },
+    {
+      "id": "quade-procedure-unspecified-ask",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 66
+      },
+      "grouping": {
+        "measurement": "within-unit-treatment",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "numberOfGroups": 3,
+        "numberOfBlocks": 22,
+        "completeBlocks": true,
+        "oneObservationPerBlockTreatment": true,
+        "additiveBlockEffectsConfirmed": "unknown"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Omnibus within-block rank comparison."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "condition"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-visit",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true,
+          "completeBlockConfirmed": true,
+          "numberOfGroups": 3,
+          "unitIdColumnIds": [
+            "participant_id"
+          ]
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "omnibus"
+      },
+      "expectedIncluded": [
+        "friedman-complete-block-omnibus"
+      ],
+      "expectedNotIncluded": [
+        "quade-complete-block-weighted-rank-omnibus"
+      ],
+      "rationale": "The complete-block rank design is confirmed but no procedure preference is recorded. Ask about prespecification before evaluating Quade's additional additive-block-effects assumption.",
+      "expectedQuestion": "Has your analysis plan specified Friedman or Quade, or should all design-eligible procedures be shown?",
+      "forbidden": [
+        "recommend-quade-before-additivity-confirmed",
+        "infer-additivity-from-profile-alone",
+        "choose-quade-by-smallest-p-value"
+      ]
     }
   ]
 }
