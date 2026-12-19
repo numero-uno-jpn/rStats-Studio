@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 441 | 21 | 298 | clmm | mixed/clmmAnova |
+| 442 | 21 | 297 | clmmAnova | mixed/clmmPredict |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1053,3 +1053,13 @@
 - 新しいデータ: ordinal-longitudinal (longitudinal-mixed の反復構造を保ち、連続応答を5段階にカテゴリ化。120 subject、539行、各水準ほぼ均等)
 - 迷ったこと: subject_id をランダム切片群、time と treatment を固定効果に使用。rating は順序応答で、options.levels に [1,2,3,4,5] を明示。
 - 次: mixed/clmmAnova
+
+
+## 回 99 — mixed (clmmAnova..clmmAnova)
+
+- コミット: feat: presets mixed clmmAnova
+- 済 (形 1): clmmAnova sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: `clmmAnova` は `clmm` または `clm` の2モデル以上を受ける。既存の `clmm` の ordinal-longitudinal 例に合わせ、依存する `clm` の例も同じデータ・応答 rating・固定効果 time + treatment に変更した。比較は固定効果部分を同じにしてランダム切片の有無を比べる。`models.fits` は異なる関数名 `['clmm', 'clm']` を指定し、同一モデルの複製を避けた。
+- 次: mixed/clmmPredict
