@@ -1499,6 +1499,299 @@
       ],
       "requiredQuestion": "This threshold is data-derived. Is there an independent validation set or external clinical criterion? If not, label threshold performance exploratory.",
       "rationale": "Optimizing a threshold on the same sample creates optimism and analytic flexibility; the decision log must retain this as exploratory."
+    },
+    {
+      "id": "continuous-outcome-adjusted-association",
+      "purpose": "estimate",
+      "outcome": {
+        "measurement": "continuous",
+        "columnId": "outcome"
+      },
+      "predictors": [
+        {
+          "id": "age",
+          "measurement": "continuous"
+        },
+        {
+          "id": "treatment",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "observational-cohort"
+      },
+      "estimand": {
+        "kind": "regression-effect",
+        "description": "Adjusted mean difference associated with treatment, controlling for prespecified age."
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "primaryOutcomeTiming": "specified-before-outcome-inspection",
+        "analysisPlanStatus": "written-before-analysis"
+      },
+      "expectedIncluded": [
+        "multiple-linear-regression"
+      ],
+      "forbidden": [
+        "choose-covariates-by-univariate-p-values",
+        "test-normality-of-raw-outcome-as-gate"
+      ],
+      "rationale": "The outcome is quantitative and the target is an adjusted conditional mean association; inspect model functional form and residuals."
+    },
+    {
+      "id": "binary-outcome-adjusted-odds",
+      "purpose": "estimate",
+      "outcome": {
+        "measurement": "binary",
+        "eventColumnId": "event"
+      },
+      "predictors": [
+        {
+          "id": "age",
+          "measurement": "continuous"
+        },
+        {
+          "id": "treatment",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "observational-cohort"
+      },
+      "estimand": {
+        "kind": "odds-ratio",
+        "description": "Adjusted odds ratio for treatment conditional on age."
+      },
+      "expectedIncluded": [
+        "binary-logistic-regression"
+      ],
+      "requiredQuestion": "Confirm event coding and whether the target is odds ratio, risk ratio, risk difference, prediction, or causal effect.",
+      "forbidden": [
+        "interpret-OR-as-risk-ratio",
+        "stepwise-p-value-variable-selection"
+      ],
+      "rationale": "A binary outcome with covariate adjustment calls for a binomial GLM; sparse events and separation need explicit checks."
+    },
+    {
+      "id": "count-outcome-with-different-exposure",
+      "purpose": "estimate",
+      "outcome": {
+        "measurement": "count",
+        "columnId": "event_count"
+      },
+      "predictors": [
+        {
+          "id": "group",
+          "measurement": "nominal"
+        },
+        {
+          "id": "person_time",
+          "measurement": "continuous",
+          "role": "exposure"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units"
+      },
+      "estimand": {
+        "kind": "rate-ratio",
+        "description": "Adjusted event rate ratio with person-time offset."
+      },
+      "expectedIncluded": [
+        "poisson-count-regression"
+      ],
+      "requiredQuestion": "Confirm that person_time is the correct exposure denominator and use log(exposure) offset.",
+      "forbidden": [
+        "model-count-without-offset-when-exposure-differs",
+        "treat-score-as-count"
+      ],
+      "rationale": "A count rate requires an exposure offset; raw counts alone are not comparable when follow-up differs."
+    },
+    {
+      "id": "overdispersed-count-outcome",
+      "purpose": "estimate",
+      "outcome": {
+        "measurement": "count",
+        "columnId": "visits"
+      },
+      "predictors": [
+        {
+          "id": "age",
+          "measurement": "continuous"
+        },
+        {
+          "id": "group",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units"
+      },
+      "profileSignals": [
+        "conditional variance exceeds conditional mean",
+        "substantial heterogeneity"
+      ],
+      "estimand": {
+        "kind": "rate-ratio",
+        "description": "Adjusted count rate ratio with extra-Poisson variation."
+      },
+      "expectedIncluded": [
+        "negative-binomial-regression"
+      ],
+      "forbidden": [
+        "select-NB-only-by-dispersion-p-value",
+        "ignore-clustering-or-excess-zeros"
+      ],
+      "rationale": "Negative-binomial regression is appropriate if the extra-Poisson variation fits the count process; dependence and structural zeros need separate consideration."
+    },
+    {
+      "id": "ordinal-outcome-proportional-odds",
+      "purpose": "estimate",
+      "outcome": {
+        "measurement": "ordinal",
+        "columnId": "severity",
+        "orderedLevels": [
+          "mild",
+          "moderate",
+          "severe",
+          "critical"
+        ]
+      },
+      "predictors": [
+        {
+          "id": "age",
+          "measurement": "continuous"
+        },
+        {
+          "id": "treatment",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units"
+      },
+      "estimand": {
+        "kind": "regression-effect",
+        "description": "Adjusted common cumulative odds ratio under proportional odds."
+      },
+      "expectedIncluded": [
+        "ordinal-cumulative-link-regression"
+      ],
+      "requiredQuestion": "Confirm order and whether proportional odds is a defensible common-slope assumption.",
+      "forbidden": [
+        "treat-ordinal-as-continuous-by-default",
+        "use-numeric-codes-without-order"
+      ],
+      "rationale": "The outcome has meaningful ordered categories; cumulative-link regression preserves order without assuming equal intervals."
+    },
+    {
+      "id": "right-censored-survival-adjusted-hazard",
+      "purpose": "estimate",
+      "outcome": {
+        "timeColumnId": "followup",
+        "eventColumnId": "event",
+        "censorValue": 0,
+        "eventValue": 1
+      },
+      "predictors": [
+        {
+          "id": "treatment",
+          "measurement": "binary"
+        },
+        {
+          "id": "age",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "observational-cohort"
+      },
+      "estimand": {
+        "kind": "survival-effect",
+        "description": "Adjusted hazard ratio for the event of interest."
+      },
+      "expectedIncluded": [
+        "cox-proportional-hazards-regression"
+      ],
+      "requiredQuestions": [
+        "Confirm time origin and event coding.",
+        "Check proportional hazards with coxZph and plots.",
+        "Clarify competing risks and censoring assumptions."
+      ],
+      "forbidden": [
+        "linear-regression-on-censored-time",
+        "treat-censored-as-event-free-control"
+      ],
+      "rationale": "Right-censored time-to-event data with covariates are modeled with Cox regression; PH is a model assumption to assess, not a normality question."
+    },
+    {
+      "id": "unadjusted-survival-curves-two-groups",
+      "purpose": "describe",
+      "outcome": {
+        "timeColumnId": "time",
+        "eventColumnId": "status"
+      },
+      "grouping": {
+        "measurement": "binary-nominal",
+        "levels": [
+          "control",
+          "treatment"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "studyType": "randomized-experiment"
+      },
+      "estimand": {
+        "kind": "survival-effect",
+        "description": "Describe survival curves and compare them unadjusted over follow-up."
+      },
+      "expectedIncluded": [
+        "kaplan-meier-survival-estimation"
+      ],
+      "forbidden": [
+        "report-logrank-p-as-effect-size",
+        "ignore-number-at-risk"
+      ],
+      "rationale": "Kaplan–Meier describes marginal survival; log-rank is an unadjusted comparison, not an adjusted hazard ratio."
+    },
+    {
+      "id": "survival-nonproportional-hazards-rmst",
+      "purpose": "estimate",
+      "outcome": {
+        "timeColumnId": "time",
+        "eventColumnId": "status"
+      },
+      "grouping": {
+        "measurement": "binary-nominal",
+        "levels": [
+          "0",
+          "1"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units"
+      },
+      "estimand": {
+        "kind": "other",
+        "description": "Difference in expected event-free time up to a prespecified clinically meaningful tau."
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "primaryOutcomeTiming": "specified-before-outcome-inspection"
+      },
+      "expectedIncluded": [
+        "restricted-mean-survival-time"
+      ],
+      "requiredQuestion": "Specify tau from clinical context before inspecting the observed difference.",
+      "forbidden": [
+        "choose-tau-by-smallest-p-value",
+        "interpret-RMST-as-hazard-ratio"
+      ],
+      "rationale": "RMST targets accumulated event-free time up to tau and does not require proportional hazards."
     }
   ]
 }
