@@ -99,3 +99,6 @@ The English dataset now has 64 unique concept records. The core model batch incl
 
 
 The English dataset now has 78 unique concepts. The latest batch adds multinomial, beta, Tobit, quantile, robust, nonlinear, penalized, log-linear, Bradley–Terry, custom maximum-likelihood, free1way, projection-pursuit, Tukey resistant-line and median-polish methods. Three earlier area-based classifications were corrected using the actual guide chapter and public contracts.
+
+
+The English dataset now has 87 unique concepts. Survival coverage distinguishes nonparametric curves, log-rank tests, standard/time-dependent Cox models, frailty models, competing-risk cumulative incidence/Fine–Gray/Gray, parametric AFT models, RMST and proportional-hazards diagnostics.
