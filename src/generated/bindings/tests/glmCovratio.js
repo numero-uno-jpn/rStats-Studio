@@ -5,5 +5,5 @@ export default {
   category: 'models',
   title: { en: "COVRATIO for a GLM", ja: "一般化線形モデルの COVRATIO" },
   terms: { en: ["GLM", "COVRATIO", "influence diagnostics", "case deletion", "regression diagnostics"], ja: ["GLM", "COVRATIO", "影響診断", "ケース削除", "回帰診断"] },
-  overloads: [{ id: 'sig-01', models: { fit: ['glm'] }, example: { data: { sample: 'palmer-penguins' }, models: { fit: 'glm' } }}],
+  overloads: [{ id: 'sig-01', models: { fit: ['glm'] }, example: { data: { dataset: 'mediation-regression-demo' }, models: { fit: 'glm' } }}],
 };

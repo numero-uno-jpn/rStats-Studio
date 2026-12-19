@@ -5,5 +5,5 @@ export default {
   category: 'models',
   title: { en: "Analysis of deviance for generalized linear models", ja: "一般化線形モデルの逸脱度分析" },
   terms: { en: ["GLM", "analysis of deviance", "model comparison", "likelihood ratio test", "nested models"], ja: ["GLM", "逸脱度分析", "モデル比較", "尤度比検定", "入れ子モデル"] },
-  overloads: [{ id: 'sig-01', models: { fits: { kinds: ['glm'], multiple: true } }, example: { data: { sample: 'palmer-penguins' }, models: { fits: ['glm'] } } }],
+  overloads: [{ id: 'sig-01', models: { fits: { kinds: ['glm'], multiple: true } }, example: { data: { dataset: 'mediation-regression-demo' }, models: { fits: ['glm'] } } }],
 };
