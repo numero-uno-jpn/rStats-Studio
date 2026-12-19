@@ -6742,5 +6742,402 @@
       "statisticalReview": "The concept combines several distinct curve-fitting objectives for navigation. Keep interpolation, smoothing, monotone regression and robust running medians explicitly differentiated; verify each method's tuning, tie and boundary conventions before approval.",
       "languageReview": "English source draft; use precise terms for interpolation, smoothing splines, isotonic regression and running medians."
     }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "timeseries.forecast",
+    "topic": "Time-series analysis",
+    "exports": [
+      "accuracy",
+      "arima",
+      "arima0",
+      "autoArima",
+      "croston",
+      "dmTest",
+      "ets",
+      "forecastArima",
+      "forecastEts",
+      "forecastFromArima",
+      "forecastStlm",
+      "forecast",
+      "holtWinters",
+      "holt",
+      "hw",
+      "meanf",
+      "mstl",
+      "naive",
+      "rwf",
+      "ses",
+      "snaive",
+      "stlf",
+      "stlm",
+      "thetaf",
+      "tsCV",
+      "tslm"
+    ],
+    "related": [
+      "timeseries.arima",
+      "timeseries.decomposition",
+      "timeseries.autocorrelation"
+    ],
+    "dataContract": {
+      "observationalUnit": "One observation at a time point in a regularly ordered series; multiple series may be modelled as separate columns or as response and predictors.",
+      "outcome": {
+        "role": "Quantitative value observed over time and to be forecast at future time points",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Time index, seasonal position, or optional external regressors used to explain the series",
+          "measurement": "date_time",
+          "optional": true
+        }
+      ],
+      "dependence": "time_ordered",
+      "design": "Time-series forecasting and forecast evaluation using baseline, exponential-smoothing, ARIMA, seasonal, regression-with-trend/seasonality, state-space and intermittent-demand methods.",
+      "requirements": [
+        "Preserve chronological order and identify the observation interval, time origin and seasonal frequency; most methods assume equally spaced observations.",
+        "Choose a forecasting method suited to the series: naive or seasonal-naive benchmarks, mean/trend methods, exponential smoothing, ARIMA, seasonal decomposition, regression with trend/season indicators, or Croston for intermittent demand.",
+        "Fit and select models using training data only. Evaluate future performance with a genuinely later test period or rolling-origin time-series cross-validation.",
+        "Specify the forecast horizon and prediction-interval levels; seasonal methods also require a meaningful period and enough observed cycles.",
+        "Compare forecasts with scale-appropriate error measures and use the Diebold-Mariano test only for comparable forecast errors with the same target observations and horizon.",
+        "Inspect residuals and forecast errors for remaining autocorrelation, bias, changing variance and structural changes; a good in-sample fit alone does not establish forecast accuracy."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/timeseries/forecast.json",
+        "section": "semantics",
+        "purpose": "Forecast dispatch, horizon defaults and prediction intervals for series and fitted models."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/auto-arima.json",
+        "section": "semantics",
+        "purpose": "Automatic ARIMA order selection and model search."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/accuracy.json",
+        "section": "semantics",
+        "purpose": "Training/test accuracy measures and seasonal MASE scaling."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/ts-cv.json",
+        "section": "semantics",
+        "purpose": "Rolling-origin time-series cross-validation."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "This is a broad forecasting concept spanning several model classes. Verify each method's regularity/seasonality requirements, forecast horizon, interval construction and output units; preserve the distinction between fitting, forecasting and out-of-sample evaluation.",
+      "languageReview": "English source draft; explain time ordering and rolling-origin validation without implying random cross-validation is appropriate."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "timeseries.autocorrelation",
+    "topic": "Time-series diagnostics and dependence",
+    "exports": [
+      "acf",
+      "adfTest",
+      "boxTest",
+      "ccf",
+      "cpgram",
+      "jarqueBeraTest",
+      "kpssTest",
+      "ocsbTest",
+      "pacf",
+      "poTest",
+      "ppTest",
+      "runsTest",
+      "specAr",
+      "specPgram",
+      "spectrum",
+      "terasvirtaTest",
+      "whiteTest"
+    ],
+    "related": [
+      "timeseries.arima",
+      "timeseries.forecast",
+      "timeseries.decomposition"
+    ],
+    "dataContract": {
+      "observationalUnit": "One observation at each ordered time point; cross-correlation and cointegration procedures use two or more aligned series.",
+      "outcome": {
+        "role": "Quantitative time-series values or aligned multivariate series used to assess dependence, stationarity, spectral structure or residual properties",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "A second aligned time series or lagged values of the same series, when required",
+          "measurement": "quantitative_continuous",
+          "optional": true
+        }
+      ],
+      "dependence": "time_ordered",
+      "design": "A family of time-series diagnostics and tests: autocorrelation and partial/cross-correlation, white-noise checks, stationarity and unit-root tests, cointegration, spectral and cumulative-periodogram analysis, and selected distributional or nonlinearity diagnostics.",
+      "requirements": [
+        "Retain the temporal order and verify that observations are equally spaced when the selected method requires a regular series.",
+        "Use ACF/PACF and Box-Pierce or Ljung-Box tests to examine serial dependence; use cross-correlation only with aligned series and interpret its lag convention.",
+        "Distinguish the null hypotheses: ADF and Phillips-Perron tests assess a unit-root null, KPSS tests a stationarity null, OCSB assesses a seasonal unit root, and Box tests assess white-noise autocorrelation.",
+        "Use spectral and cumulative-periodogram methods to examine frequency-domain structure; the frequency scale depends on the observation interval.",
+        "Cointegration tests require multiple related series and a meaningful long-run relationship; they are not ordinary correlation tests.",
+        "Check the assumptions and lag choices for each test, including deterministic terms, truncation lag, missing-value handling and sample-size limitations."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/10-spectra-state-space.md",
+        "section": "1–3. Spectra, cumulative periodogram and ARMA processes",
+        "purpose": "Frequency-domain and lag-domain interpretations, including the white-noise diagnostic."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/acf.json",
+        "section": "semantics",
+        "purpose": "Autocorrelation, autocovariance, partial autocorrelation and lag behavior."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/adf-test.json",
+        "section": "semantics",
+        "purpose": "Augmented Dickey-Fuller unit-root null and lag selection."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/kpss-test.json",
+        "section": "semantics",
+        "purpose": "Level/trend stationarity null and truncation lag."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/po-test.json",
+        "section": "semantics",
+        "purpose": "Phillips-Ouliaris cointegration test and multivariate input requirements."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "The concept deliberately groups several diagnostic families; do not conflate their null hypotheses. Verify deterministic components, lag selection, p-value approximations and input alignment separately for each test before approval.",
+      "languageReview": "English source draft; distinguish autocorrelation, stationarity, unit roots, cointegration and spectral density."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "timeseries.arima",
+    "topic": "Time-series modelling",
+    "exports": [
+      "ar"
+    ],
+    "related": [
+      "timeseries.forecast",
+      "timeseries.autocorrelation"
+    ],
+    "dataContract": {
+      "observationalUnit": "One quantitative observation at each equally spaced time point in a univariate series.",
+      "outcome": {
+        "role": "Ordered quantitative series modelled as an autoregressive process",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Lagged values of the series used as autoregressive terms",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "time_ordered",
+      "design": "Autoregressive AR(p) model fitting with the order selected by an information criterion or fixed by the analyst; estimation may use Yule-Walker, Burg, least squares or maximum likelihood.",
+      "requirements": [
+        "Provide a univariate series in chronological order and identify any trend or mean that should be removed or represented.",
+        "Choose the estimation method and maximum candidate order; with automatic order selection, the selected order depends on the criterion and candidate range.",
+        "Check whether the series is sufficiently stationary for an autoregressive representation and whether the fitted process is stable.",
+        "Inspect residual autocorrelation and compare candidate fits using diagnostics and out-of-sample forecasting rather than AIC alone.",
+        "Treat missing-value handling and the effective sample size as part of the model specification."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/timeseries/ar.json",
+        "section": "semantics",
+        "purpose": "AR model order selection and Yule-Walker, Burg, OLS and MLE estimation."
+      },
+      {
+        "path": "docs/guide/10-spectra-state-space.md",
+        "section": "3. ARMA processes",
+        "purpose": "Autocorrelation patterns and autoregressive process interpretation."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "The inventory ID is retained as `timeseries.arima`, but this entry describes the `ar` export (an autoregressive AR model), not the full ARIMA family. Consider renaming the semantic ID in a later coordinated inventory/audit change to avoid confusion.",
+      "languageReview": "English source draft; label this specifically as an autoregressive AR model, not an ARIMA model."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "timeseries.decomposition",
+    "topic": "Time-series structure and state-space models",
+    "exports": [
+      "decompose",
+      "kalmanForecast",
+      "kalmanRun",
+      "kalmanSmooth",
+      "stl",
+      "structTS",
+      "tsSmooth"
+    ],
+    "related": [
+      "timeseries.forecast",
+      "timeseries.missing-data",
+      "smoothing.loess-kernel"
+    ],
+    "dataContract": {
+      "observationalUnit": "One quantitative observation at each ordered time point in a univariate series, usually with a known seasonal period.",
+      "outcome": {
+        "role": "Quantitative series decomposed into trend, seasonal and remainder components, or observations represented by latent time-varying states",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Time index and seasonal position defining the repeated cycle",
+          "measurement": "date_time"
+        }
+      ],
+      "dependence": "time_ordered",
+      "design": "Classical moving-average or STL seasonal decomposition, and structural time-series models estimated and filtered/smoothed with Kalman methods.",
+      "requirements": [
+        "Provide a chronologically ordered series and a correct seasonal frequency; decomposition requires enough complete cycles for the selected method.",
+        "Choose an additive or multiplicative decomposition only when its scale assumptions match the data; classical decomposition and STL use different trend/seasonal extraction procedures.",
+        "Interpret the remainder as what is left after the chosen decomposition, not as proof that all temporal structure has been removed.",
+        "For structural models, specify or select the local-level, trend and seasonal components and inspect the estimated variance parameters.",
+        "Distinguish filtered states (using observations up to each time) from smoothed states (using the full observed series); forecasts start from the current filtered state."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/10-spectra-state-space.md",
+        "section": "4. A local level model: StructTS and the Kalman filter",
+        "purpose": "Filtered versus smoothed state estimates and Kalman forecasting."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/decompose.json",
+        "section": "semantics",
+        "purpose": "Classical seasonal decomposition and minimum complete periods."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/stl.json",
+        "section": "semantics",
+        "purpose": "STL decomposition and robustness settings."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/struct-ts.json",
+        "section": "semantics",
+        "purpose": "Local level, trend and seasonal structural models."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Keep classical decomposition, STL and structural state-space models distinct in the final wording. Verify seasonal-period and minimum-length requirements for each method; do not interpret filtered and smoothed states as interchangeable.",
+      "languageReview": "English source draft; distinguish decomposition components from latent state estimates."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "timeseries.missing-data",
+    "topic": "Time-series preprocessing",
+    "exports": [
+      "naInterp"
+    ],
+    "related": [
+      "timeseries.decomposition",
+      "timeseries.outlier-cleaning"
+    ],
+    "dataContract": {
+      "observationalUnit": "One observation at each point in a regularly ordered time series, with some time points missing.",
+      "outcome": {
+        "role": "Quantitative time-series value to be estimated at missing time points",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Ordered time index and, for seasonal series, the seasonal cycle",
+          "measurement": "date_time"
+        }
+      ],
+      "dependence": "time_ordered",
+      "design": "Interpolation of missing observations in a time series, using linear interpolation for non-seasonal or short series and a seasonal decomposition-based procedure for sufficiently long seasonal series.",
+      "requirements": [
+        "Preserve the regular time index and identify the frequency; missing observations must represent absent values at known time points rather than unknown time spacing.",
+        "Provide enough observed values to support interpolation; the seasonal method needs enough complete cycles to estimate a seasonal component.",
+        "Understand that the non-seasonal method interpolates linearly, while the seasonal method estimates and retains a seasonal component before interpolating the adjusted series.",
+        "Observed values are retained; only missing entries are filled.",
+        "Assess whether interpolation is defensible for the missingness pattern and scientific process; long gaps and abrupt structural changes can make interpolated values misleading."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/timeseries/na-interp.json",
+        "section": "semantics",
+        "purpose": "Linear interpolation and seasonal MSTL-based interpolation."
+      },
+      {
+        "path": "docs/guide/14-missing-values.md",
+        "section": "Time-series missing values",
+        "purpose": "General missing-value principles; verify exact section heading when the guide is updated."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "The function performs deterministic interpolation, not a general missing-data model. Verify seasonal-period thresholds and behavior for long gaps; do not imply that interpolation removes missing-data bias.",
+      "languageReview": "English source draft; use 'interpolation' rather than broad claims of imputation or missing-data correction."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "timeseries.outlier-cleaning",
+    "topic": "Time-series preprocessing",
+    "exports": [
+      "tsclean",
+      "tsoutliers"
+    ],
+    "related": [
+      "timeseries.missing-data",
+      "timeseries.decomposition",
+      "timeseries.forecast"
+    ],
+    "dataContract": {
+      "observationalUnit": "One observation at each ordered time point in a quantitative time series.",
+      "outcome": {
+        "role": "Observed series values screened for unusual deviations from a smoothed or seasonally adjusted trend",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Time index and seasonal position used to identify trend and seasonal structure",
+          "measurement": "date_time"
+        }
+      ],
+      "dependence": "time_ordered",
+      "design": "Detection and replacement of unusual time-series observations using robust seasonal decomposition, smoothing and interpolation; the cleaning function can also fill missing values.",
+      "requirements": [
+        "Provide a time-ordered series and the correct seasonal frequency; the seasonal decomposition used for detection requires sufficient observed cycles.",
+        "Review flagged observations in context: a statistical outlier may be a real intervention, shock, recording event or scientifically important extreme.",
+        "Understand the detection rule and replacement method. The current outlier detector uses a smoothed or seasonally adjusted remainder and an IQR-based threshold, then interpolates flagged points.",
+        "Choose the number of detection passes and whether remaining missing values should be interpolated.",
+        "Keep the original series and record every flagged/replaced point; compare analyses with and without cleaning when conclusions may depend on extremes."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/timeseries/tsoutliers.json",
+        "section": "semantics",
+        "purpose": "Robust seasonal decomposition, super-smoother residuals, IQR flagging and interpolation replacement."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/tsclean.json",
+        "section": "semantics",
+        "purpose": "Combined missing-value interpolation and outlier replacement."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Outlier flags are algorithmic candidates, not proof of data errors. Verify frequency, iteration and missing-value options; preserve the original data and document replacements.",
+      "languageReview": "English source draft; avoid wording that equates statistical outliers with erroneous observations."
+    }
   }
 ]
