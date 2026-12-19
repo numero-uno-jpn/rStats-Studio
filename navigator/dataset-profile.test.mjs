@@ -123,4 +123,10 @@ test("rejects malformed input and missing descriptive functions", () => {
   assert.throws(() => buildDatasetProfile({ a: [1] }, {}), /rStats.js descriptive entry/);
   assert.throws(() => buildDatasetProfile({ a: [1] }, { stats, highMissingnessThreshold: 0 }), /highMissingnessThreshold/);
   assert.throws(() => buildDatasetProfile({ a: [1] }, { stats, measurementOverrides: { a: "not-a-scale" } }), /Invalid measurement override/);
+  assert.throws(() => buildDatasetProfile({ a: [1] }, { stats, orderedLevels: { missing: ["x"] } }), /unknown column/);
+  assert.throws(() => buildDatasetProfile({ a: [1] }, { stats, orderedLevels: { a: ["x", "x"] } }), /contain duplicates/);
+  assert.throws(() => buildDatasetProfile({ a: [1] }, { stats, measurementOverrides: { missing: "ordinal" } }), /unknown column/);
+  const emptyId = buildDatasetProfile({ patient_id: [null, null] }, { stats });
+  assert.equal(emptyId.columns[0].inferredMeasurement, "unknown");
+  assert.deepEqual(emptyId.dataQuality.possibleIdColumns, []);
 });
