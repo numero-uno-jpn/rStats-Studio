@@ -970,7 +970,8 @@
       "cautions": [
         "Do not apply a method designed for independent groups to repeated or matched observations.",
         "Do not treat all rank post-hoc procedures as interchangeable; their null hypotheses and adjustments differ.",
-        "The omnibus test does not identify which pairs differ."
+        "The omnibus test does not identify which pairs differ.",
+        "Dunn's stepwise adjustments do not enforce monotonicity like pAdjust; Conover's default single-step method uses the studentized range, and Nemenyi's default Tukey method is not tie-corrected."
       ],
       "alternatives": [
         "Use a many-to-one procedure when every treatment is compared only with a common control.",
@@ -989,7 +990,8 @@
       "assumptions": [
         "The control group must be identified explicitly; in some functions it is the first group level.",
         "The procedure's variance and distribution assumptions must match the data.",
-        "Blocked or repeated designs need a many-to-one method that preserves the block structure."
+        "Blocked or repeated designs need a many-to-one method that preserves the block structure.",
+        "Dunnett and Steel's manyOneU use the first distinct group in sorted label order as control; Dunnett uses pooled variance."
       ],
       "interpretation": [
         "Each contrast is treatment minus control or the corresponding ordered rank comparison.",
@@ -998,7 +1000,8 @@
       "cautions": [
         "Do not interpret a many-to-one procedure as an all-pairs comparison.",
         "Changing the control level changes the contrasts and their direction.",
-        "A shared control creates dependence among contrasts; ordinary unadjusted pairwise tests do not account for that family."
+        "A shared control creates dependence among contrasts; ordinary unadjusted pairwise tests do not account for that family.",
+        "The default single-step manyOneU adjustment requires at least three groups including the control; with only two groups choose another adjustment method."
       ],
       "alternatives": [
         "Use an all-pairs procedure when every pair of groups matters.",
@@ -1017,7 +1020,8 @@
       "assumptions": [
         "The p-values must be valid under their respective null hypotheses.",
         "The comparison family and its size must be specified correctly.",
-        "Dependence assumptions differ among adjustment procedures; Benjamini–Yekutieli is more conservative and accommodates broader dependence than Benjamini–Hochberg."
+        "Dependence assumptions differ among adjustment procedures; Benjamini–Yekutieli is more conservative and accommodates broader dependence than Benjamini–Hochberg.",
+        "The default pAdjust method is Holm; n defaults to the number of non-missing p-values and cannot be smaller than that count."
       ],
       "interpretation": [
         "Adjusted p-values can be compared with the chosen significance level while accounting for the family.",
@@ -1164,7 +1168,8 @@
       "assumptions": [
         "The same subjects are measured under each within-subject condition.",
         "The repeated-measures model and its covariance structure must be appropriate.",
-        "With only two levels, sphericity is automatically satisfied and the test is unnecessary."
+        "With only two levels, sphericity is automatically satisfied and the test is unnecessary.",
+        "The input matrix has one subject per row and one repeated measurement per column; M and X define the tested contrast and projected terms."
       ],
       "interpretation": [
         "A small p-value is evidence against sphericity.",
@@ -1174,7 +1179,8 @@
       "cautions": [
         "Do not confuse sphericity with normality or equality of marginal variances.",
         "A non-significant result does not prove sphericity, especially in small samples.",
-        "The correction is applied to the repeated-measures ANOVA inference, not to the observed means."
+        "The correction is applied to the repeated-measures ANOVA inference, not to the observed means.",
+        "Rows with missing measurements are dropped, while infinite values in retained rows are rejected; the matrix orientation must not be transposed."
       ],
       "alternatives": [
         "Use a mixed model that explicitly models within-subject covariance when its assumptions and structure are appropriate.",
