@@ -1201,7 +1201,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "control.shewhart"
+        "control.cusum-ewma"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -1269,7 +1269,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "control.shewhart"
+        "control.cusum-ewma"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -1403,7 +1403,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "control.shewhart"
+        "control.multivariate"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -1437,7 +1437,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "control.shewhart"
+        "quality.pareto"
       ],
       "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
@@ -1489,7 +1489,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "control.shewhart"
+        "quality.process-capability"
       ],
       "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
@@ -1510,8 +1510,10 @@
       "spec": "functions/descriptive/qcc-groups.json",
       "catalogStatus": "scaffold",
       "decision": "support",
-      "conceptIds": [],
-      "rationale": "Data manipulation, grouping, indexing or helper operation; not a standalone statistical procedure."
+      "conceptIds": [
+        "control.shewhart"
+      ],
+      "rationale": "Data grouping or plot-data helper for a parent quality-control chart."
     },
     {
       "id": "rstats.descriptive.qcc-overdispersion-test",
@@ -1521,7 +1523,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "control.shewhart"
+        "control.count-overdispersion"
       ],
       "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
@@ -8361,8 +8363,10 @@
       "spec": "functions/plot/cusum-plot-data.json",
       "catalogStatus": "scaffold",
       "decision": "support",
-      "conceptIds": [],
-      "rationale": "Import/formatting/plot-data/matrix/special-function infrastructure; not a standalone analysis method."
+      "conceptIds": [
+        "control.cusum-ewma"
+      ],
+      "rationale": "Data grouping or plot-data helper for a parent quality-control chart."
     },
     {
       "id": "rstats.plot.dendrogram-data",
@@ -8421,8 +8425,10 @@
       "spec": "functions/plot/ewma-plot-data.json",
       "catalogStatus": "scaffold",
       "decision": "support",
-      "conceptIds": [],
-      "rationale": "Import/formatting/plot-data/matrix/special-function infrastructure; not a standalone analysis method."
+      "conceptIds": [
+        "control.cusum-ewma"
+      ],
+      "rationale": "Data grouping or plot-data helper for a parent quality-control chart."
     },
     {
       "id": "rstats.plot.forecast-plot-data",
@@ -8521,8 +8527,10 @@
       "spec": "functions/plot/qcc-plot-data.json",
       "catalogStatus": "scaffold",
       "decision": "support",
-      "conceptIds": [],
-      "rationale": "Import/formatting/plot-data/matrix/special-function infrastructure; not a standalone analysis method."
+      "conceptIds": [
+        "control.shewhart"
+      ],
+      "rationale": "Data grouping or plot-data helper for a parent quality-control chart."
     },
     {
       "id": "rstats.plot.qq-plot-data",
@@ -10220,7 +10228,7 @@
     "method": 383,
     "context_only": 146,
     "support": 394,
-    "uniqueMethodConceptIds": 128,
+    "uniqueMethodConceptIds": 132,
     "methodWithoutConceptId": 0,
     "reviewedAt": "2026-12-20",
     "note": "All exports have preliminary dispositions; semantic groupings are refined against API contracts and guide evidence."
