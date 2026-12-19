@@ -1424,7 +1424,8 @@
       "lillieTest",
       "sfTest",
       "pearsonTest",
-      "ksTest"
+      "ksTest",
+      "jarqueBeraTest"
     ],
     "related": [
       "test.distribution-equality",
@@ -1487,11 +1488,16 @@
         "path": "spec/rstats-cs/functions/hypothesis-tests/ks-test.json",
         "section": "semantics",
         "purpose": "One-sample KS null CDF and exactness/tie behavior."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/jarque-bera-test.json",
+        "section": "semantics",
+        "purpose": "Jarque–Bera skewness/kurtosis statistic and chi-square reference."
       }
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify each test's null parameterization, sample-size limits and estimated-parameter correction against its own API contract.",
+      "statisticalReview": "Verify each test's null parameterization, sample-size limits and estimated-parameter correction against its own API contract. Also verify the Jarque–Bera asymptotic calibration and moment convention.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -7391,25 +7397,12 @@
   {
     "schemaVersion": "0.1.0",
     "id": "timeseries.autocorrelation",
-    "topic": "Time-series diagnostics and dependence",
+    "topic": "Time-series dependence",
     "exports": [
       "acf",
-      "adfTest",
-      "boxTest",
-      "ccf",
-      "cpgram",
-      "jarqueBeraTest",
-      "kpssTest",
-      "ocsbTest",
       "pacf",
-      "poTest",
-      "ppTest",
-      "runsTest",
-      "specAr",
-      "specPgram",
-      "spectrum",
-      "terasvirtaTest",
-      "whiteTest"
+      "ccf",
+      "boxTest"
     ],
     "related": [
       "timeseries.autoregressive",
@@ -7417,59 +7410,48 @@
       "timeseries.decomposition"
     ],
     "dataContract": {
-      "observationalUnit": "One observation at each ordered time point; cross-correlation and cointegration procedures use two or more aligned series.",
+      "observationalUnit": "One observation at each ordered time point; cross-correlation uses two aligned series.",
       "outcome": {
-        "role": "Quantitative time-series values or aligned multivariate series used to assess dependence, stationarity, spectral structure or residual properties",
+        "role": "Quantitative time-series values",
         "measurement": "quantitative_continuous"
       },
       "predictors": [
         {
-          "role": "A second aligned time series or lagged values of the same series, when required",
+          "role": "A second aligned series or lagged values of the same series, when required",
           "measurement": "quantitative_continuous",
           "optional": true
         }
       ],
       "dependence": "time_ordered",
-      "design": "A family of time-series diagnostics and tests: autocorrelation and partial/cross-correlation, white-noise checks, stationarity and unit-root tests, cointegration, spectral and cumulative-periodogram analysis, and selected distributional or nonlinearity diagnostics.",
+      "design": "Lag-domain description and testing of serial dependence in one series or cross-dependence between aligned series.",
       "requirements": [
-        "Retain the temporal order and verify that observations are equally spaced when the selected method requires a regular series.",
-        "Use ACF/PACF and Box-Pierce or Ljung-Box tests to examine serial dependence; use cross-correlation only with aligned series and interpret its lag convention.",
-        "Distinguish the null hypotheses: ADF and Phillips-Perron tests assess a unit-root null, KPSS tests a stationarity null, OCSB assesses a seasonal unit root, and Box tests assess white-noise autocorrelation.",
-        "Use spectral and cumulative-periodogram methods to examine frequency-domain structure; the frequency scale depends on the observation interval.",
-        "Cointegration tests require multiple related series and a meaningful long-run relationship; they are not ordinary correlation tests.",
-        "Check the assumptions and lag choices for each test, including deterministic terms, truncation lag, missing-value handling and sample-size limitations."
+        "Retain temporal order; verify equal spacing when the selected calculation requires a regular series.",
+        "ACF describes correlation at successive lags; PACF describes the additional association at a lag after accounting for shorter lags.",
+        "CCF requires two aligned series; report the lag convention and do not interpret association as causation.",
+        "Box-Pierce and Ljung-Box tests assess a joint white-noise null through the selected lag; for fitted-model residuals, choose fitdf to account for fitted parameters.",
+        "Inspect residual plots and the model context; a single test does not establish that a time-series model is adequate."
       ]
     },
     "sourceRefs": [
       {
-        "path": "docs/guide/10-spectra-state-space.md",
-        "section": "1–3. Spectra, cumulative periodogram and ARMA processes",
-        "purpose": "Frequency-domain and lag-domain interpretations, including the white-noise diagnostic."
-      },
-      {
         "path": "spec/rstats-cs/functions/timeseries/acf.json",
         "section": "semantics",
-        "purpose": "Autocorrelation, autocovariance, partial autocorrelation and lag behavior."
+        "purpose": "ACF/PACF calculation and lag behavior."
       },
       {
-        "path": "spec/rstats-cs/functions/timeseries/adf-test.json",
+        "path": "spec/rstats-cs/functions/timeseries/box-test.json",
         "section": "semantics",
-        "purpose": "Augmented Dickey-Fuller unit-root null and lag selection."
+        "purpose": "Box-Pierce/Ljung-Box white-noise null and degrees of freedom."
       },
       {
-        "path": "spec/rstats-cs/functions/timeseries/kpss-test.json",
-        "section": "semantics",
-        "purpose": "Level/trend stationarity null and truncation lag."
-      },
-      {
-        "path": "spec/rstats-cs/functions/timeseries/po-test.json",
-        "section": "semantics",
-        "purpose": "Phillips-Ouliaris cointegration test and multivariate input requirements."
+        "path": "docs/guide/10-spectra-state-space.md",
+        "section": "4. A local level model",
+        "purpose": "Ljung-Box test on fitted state-space residuals."
       }
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "The concept deliberately groups several diagnostic families; do not conflate their null hypotheses. Verify deterministic components, lag selection, p-value approximations and input alignment separately for each test before approval.",
+      "statisticalReview": "Restricted to lag-domain dependence summaries and Box-Pierce/Ljung-Box white-noise tests. Verify lag conventions and fitdf guidance before approval.",
       "languageReview": "English source draft; distinguish autocorrelation, stationarity, unit roots, cointegration and spectral density."
     }
   },
@@ -7750,5 +7732,252 @@
       "statisticalReview": "Confirm control ordering, supported alternatives and output differences for the two functions; they should not be described as interchangeable trend tests.",
       "languageReview": "English source draft; distinguish the parametric Williams test from the rank-based Shirley–Williams procedure."
     }
+  },
+  {
+    "id": "timeseries.stationarity",
+    "topic": "Time-series stationarity",
+    "exports": [
+      "adfTest",
+      "kpssTest",
+      "ppTest",
+      "ocsbTest"
+    ],
+    "related": [
+      "timeseries.autocorrelation",
+      "timeseries.autoregressive",
+      "timeseries.forecast"
+    ],
+    "dataContract": {
+      "observationalUnit": "One observation at each ordered time point in a univariate series.",
+      "outcome": {
+        "role": "Quantitative time-series values",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [],
+      "dependence": "time_ordered",
+      "design": "Tests for unit roots or stationarity in a time series; the null hypothesis differs across procedures.",
+      "requirements": [
+        "Retain the temporal order and use a regular series where required by the test.",
+        "ADF and Phillips–Perron tests have a unit-root null; KPSS has a level- or trend-stationarity null.",
+        "OCSB tests for a seasonal unit root and requires a meaningful seasonal period.",
+        "Choose deterministic components (intercept/trend), lag/truncation rules and seasonal settings to match the series and the specific test.",
+        "Failure to reject either null is not proof of stationarity or a unit root; compare tests with different nulls and inspect the series."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/timeseries/adf-test.json",
+        "section": "semantics",
+        "purpose": "ADF unit-root null, lag selection and p-value table."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/kpss-test.json",
+        "section": "semantics",
+        "purpose": "KPSS level/trend stationarity null and truncation lag."
+      },
+      {
+        "path": "docs/guide/10-spectra-state-space.md",
+        "section": "ARMA processes",
+        "purpose": "Time-series dependence and stationarity context."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify deterministic-term defaults, lag rules and p-value approximations for each unit-root/stationarity procedure; keep the null hypotheses distinct.",
+      "languageReview": "English source draft."
+    },
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "id": "timeseries.cointegration",
+    "topic": "Time-series relationships",
+    "exports": [
+      "poTest"
+    ],
+    "related": [
+      "timeseries.stationarity",
+      "timeseries.autocorrelation"
+    ],
+    "dataContract": {
+      "observationalUnit": "One time point with simultaneous observations on each of two to six related series.",
+      "outcome": {
+        "role": "Multivariate vector of aligned quantitative series",
+        "measurement": "multivariate"
+      },
+      "predictors": [],
+      "dependence": "time_ordered",
+      "design": "Phillips–Ouliaris residual-based test of a long-run cointegrating relationship among multiple time series.",
+      "requirements": [
+        "Supply 2 to 6 columns, with rows representing aligned observations in time.",
+        "The first column is regressed on the remaining columns; the intercept depends on the demean option.",
+        "The series must be meaningfully aligned and their integration properties considered before interpreting the test.",
+        "Cointegration is a long-run equilibrium relationship, not ordinary correlation or evidence of a causal relationship.",
+        "The test's deterministic specification, lag truncation and tabulated p-value range affect the result."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/timeseries/po-test.json",
+        "section": "semantics",
+        "purpose": "Input matrix dimensions, regression direction, demean and lag rules."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the Phillips–Ouliaris null, deterministic specification and lag/p-value table behavior; avoid implying that cointegration establishes causality.",
+      "languageReview": "English source draft."
+    },
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "id": "timeseries.spectral",
+    "topic": "Time-series frequency analysis",
+    "exports": [
+      "cpgram",
+      "specAr",
+      "specPgram",
+      "spectrum"
+    ],
+    "related": [
+      "timeseries.autocorrelation",
+      "timeseries.decomposition"
+    ],
+    "dataContract": {
+      "observationalUnit": "One observation at each equally spaced time point; spectral estimates may be computed for one or several aligned series.",
+      "outcome": {
+        "role": "Quantitative time-series values",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Optional second or additional aligned series for coherency and phase",
+          "measurement": "quantitative_continuous",
+          "optional": true
+        }
+      ],
+      "dependence": "time_ordered",
+      "design": "Frequency-domain analysis of periodic structure using a periodogram, smoothed spectral estimate, autoregressive spectrum or cumulative periodogram.",
+      "requirements": [
+        "The time interval and sampling frequency determine the frequency-axis units; report them with spectral peaks.",
+        "Detrending, demeaning, tapering, smoothing spans and bandwidth change the estimated spectrum and should be reported.",
+        "A cumulative periodogram compares the cumulative spectral distribution with a white-noise reference band.",
+        "Spectral peaks suggest periodic components but do not identify their cause; trends, seasonality and preprocessing can create or change peaks.",
+        "Multiple-series coherency and phase require aligned observations."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/10-spectra-state-space.md",
+        "section": "1. Which cycles: the periodogram and smoothed spectra",
+        "purpose": "Periodogram, smoothing, frequency scale and AR spectrum."
+      },
+      {
+        "path": "docs/guide/10-spectra-state-space.md",
+        "section": "2. Is it white noise: the cumulative periodogram",
+        "purpose": "Cumulative periodogram and white-noise reference band."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/spec-pgram.json",
+        "section": "semantics",
+        "purpose": "Periodogram, taper, detrending and smoothing options."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify frequency units, default taper/detrending and spectral smoothing options for each export; distinguish the cumulative-periodogram white-noise check from general spectral estimation.",
+      "languageReview": "English source draft."
+    },
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "id": "timeseries.nonlinearity",
+    "topic": "Time-series diagnostics",
+    "exports": [
+      "terasvirtaTest",
+      "whiteTest"
+    ],
+    "related": [
+      "timeseries.autocorrelation",
+      "timeseries.autoregressive"
+    ],
+    "dataContract": {
+      "observationalUnit": "One ordered quantitative observation in a univariate series.",
+      "outcome": {
+        "role": "Quantitative time-series values",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Lagged values used to build nonlinear terms",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "time_ordered",
+      "design": "Neural-network-based tests for neglected nonlinearity in a time-series dependence model.",
+      "requirements": [
+        "The test uses lagged values and nonlinear combinations of those lags; the selected lag must be appropriate for the series.",
+        "Teraesvirta's test compares linear lag terms with added second- and third-order products.",
+        "White's test generates hidden-unit weights using the random-number stream; specify a seed for reproducible results.",
+        "These tests target neglected nonlinear structure and are not generic tests of stationarity, white noise or normality.",
+        "A significant result indicates evidence against the tested linear specification, not proof of a particular nonlinear model."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/timeseries/terasvirta-test.json",
+        "section": "semantics",
+        "purpose": "Lagged linear and nonlinear regressors, statistic and scaling."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/white-test.json",
+        "section": "semantics",
+        "purpose": "Random hidden-unit construction and seed behavior."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify lag and degrees-of-freedom limits, and make White-test randomization/seed behavior explicit.",
+      "languageReview": "English source draft."
+    },
+    "schemaVersion": "0.1.0"
+  },
+  {
+    "id": "test.sequence-randomness",
+    "topic": "Sequence diagnostics",
+    "exports": [
+      "runsTest"
+    ],
+    "related": [
+      "timeseries.autocorrelation"
+    ],
+    "dataContract": {
+      "observationalUnit": "One position in an ordered sequence classified into one of exactly two categories.",
+      "outcome": {
+        "role": "Binary-valued sequence",
+        "measurement": "categorical_nominal"
+      },
+      "predictors": [],
+      "dependence": "time_ordered",
+      "design": "Wald–Wolfowitz runs test for whether the ordering of two-valued observations is compatible with the test's randomness null.",
+      "requirements": [
+        "The sequence must contain exactly two distinct non-missing values; labels identify the two categories but do not affect the calculation.",
+        "The order of observations must be retained; sorting the sequence invalidates the question.",
+        "The implementation rejects missing values.",
+        "The p-value uses a normal approximation; interpret it as a test of sequence ordering, not as a general test of independence for every data-generating process."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/timeseries/runs-test.json",
+        "section": "semantics",
+        "purpose": "Two-valued sequence requirement, missing-value behavior and normal approximation."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the two-category coding, continuity correction (if any) and alternative direction in the public contract.",
+      "languageReview": "English source draft."
+    },
+    "schemaVersion": "0.1.0"
   }
 ]
