@@ -221,18 +221,20 @@
         "Descriptive summaries do not require a probability model, but their interpretation depends on how the sample was collected.",
         "The mean and standard deviation can be strongly affected by extreme values.",
         "The median and interquartile range are less sensitive to extreme values but describe different features of the distribution.",
-        "A geometric mean is meaningful only for positive values and is naturally interpreted on a multiplicative scale."
+        "A geometric mean is meaningful for non-negative values; a zero makes the result zero, while any negative observation makes it undefined."
       ],
       "interpretation": [
         "The mean is the arithmetic average; the median is the middle value of the ordered sample.",
         "The standard deviation describes typical dispersion around the mean; the variance is its square.",
         "The interquartile range is the difference between the 75th and 25th percentiles.",
-        "A weighted mean gives observations different contributions according to their weights; explain what those weights represent."
+        "A weighted mean gives observations different contributions according to their weights; explain what those weights represent.",
+        "The sample variance uses denominator n − 1; the default quantile definition is Hyndman–Fan type 7, while fivenum reports Tukey's five-number hinges."
       ],
       "cautions": [
         "A single measure cannot describe skewness, multimodality or outliers by itself.",
         "Do not compare standard deviations across variables with very different units or scales without a suitable transformation or standardized measure.",
-        "The sample variance and standard deviation use a degrees-of-freedom correction; check conventions when comparing software."
+        "The sample variance and standard deviation use a degrees-of-freedom correction; check conventions when comparing software.",
+        "The default MAD is multiplied by 1.4826 to be consistent with the normal standard deviation; meanAD always omits missing values even when other summaries propagate them."
       ],
       "alternatives": [
         "For skewed data or strong outliers, consider the median, IQR or MAD alongside the mean.",
@@ -251,12 +253,14 @@
       "assumptions": [
         "The summaries describe the observed sample and do not establish that a particular theoretical distribution generated it.",
         "Skewness and kurtosis can be strongly influenced by extreme observations.",
-        "Different software conventions exist for sample corrections and for whether kurtosis is reported as excess kurtosis."
+        "Different software conventions exist for sample corrections and for whether kurtosis is reported as excess kurtosis.",
+        "The default skewness and kurtosis estimators are type 3; kurtosis is reported as excess kurtosis. Type 2 estimators have minimum complete-sample sizes."
       ],
       "interpretation": [
         "Positive skewness indicates a longer or heavier right tail; negative skewness indicates a longer or heavier left tail.",
         "Excess kurtosis compares tail weight with the normal distribution under the chosen convention; it is not simply a measure of peakedness.",
-        "A mode is a most frequent value, but a sample can have several modes and a continuous-data mode depends on how it is estimated."
+        "A mode is a most frequent value, but a sample can have several modes and a continuous-data mode depends on how it is estimated.",
+        "The modes function returns every tied most-frequent value in ascending order; if every value occurs once, it returns no defined mode."
       ],
       "cautions": [
         "Do not infer normality from skewness or kurtosis alone.",
@@ -281,7 +285,8 @@
       "assumptions": [
         "These are descriptive displays of the observed sample, not tests of a population model.",
         "Histogram bin width and starting point affect the visible pattern.",
-        "A kernel density estimate depends on the bandwidth and kernel; too much smoothing can hide structure and too little can create spurious peaks."
+        "A kernel density estimate depends on the bandwidth and kernel; too much smoothing can hide structure and too little can create spurious peaks.",
+        "The histogram defaults to Sturges-style pretty breaks and right-closed bins; density defaults to the nrd0 bandwidth rule and uses a binned FFT approximation."
       ],
       "interpretation": [
         "The histogram shows counts or frequencies in bins.",
@@ -291,7 +296,8 @@
       "cautions": [
         "Do not compare histograms with different bin widths as if their bar heights were directly comparable.",
         "A smoothed density curve is an estimate, not the exact empirical distribution.",
-        "The apparent shape can be affected by sample size, measurement resolution and rounding."
+        "The apparent shape can be affected by sample size, measurement resolution and rounding.",
+        "Automatic bandwidth selection in density ignores supplied weights; only the nrd0 and nrd bandwidth rules are supported."
       ],
       "alternatives": [
         "Use a boxplot for a compact summary of centre, spread and potential outliers.",
@@ -310,7 +316,8 @@
       "assumptions": [
         "The categories should be mutually exclusive for a one-way frequency table.",
         "A proportion is meaningful only with its denominator stated.",
-        "For multiway tables, the choice of row, column or overall denominator changes the interpretation."
+        "For multiway tables, the choice of row, column or overall denominator changes the interpretation.",
+        "table excludes missing values by default; xtabs drops rows missing any formula variable unless addNA is enabled. tabulate is for integer bins and truncates input values toward zero."
       ],
       "interpretation": [
         "A count is the number of observations in a category or cell.",
@@ -348,7 +355,8 @@
       "cautions": [
         "Skewed or heavy-tailed data can produce many flags even when there are no data errors.",
         "An unusual outcome value is not necessarily influential in a regression model; influence also depends on predictor values and model structure.",
-        "Do not remove flagged observations without a documented scientific or data-quality reason."
+        "Do not remove flagged observations without a documented scientific or data-quality reason.",
+        "boxplotStats drops NaN values but retains infinities, which can appear as outliers under its default 1.5-IQR whisker rule."
       ],
       "alternatives": [
         "Use a formal outlier test only when its distributional assumptions and testing context are appropriate.",
