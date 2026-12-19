@@ -7303,12 +7303,9 @@
     "id": "timeseries.forecast",
     "topic": "Time-series analysis",
     "exports": [
-      "accuracy",
       "arima",
       "arima0",
       "autoArima",
-      "croston",
-      "dmTest",
       "ets",
       "forecastArima",
       "forecastEts",
@@ -7327,13 +7324,14 @@
       "stlf",
       "stlm",
       "thetaf",
-      "tsCV",
       "tslm"
     ],
     "related": [
       "timeseries.autoregressive",
       "timeseries.decomposition",
-      "timeseries.autocorrelation"
+      "timeseries.autocorrelation",
+      "timeseries.forecast.intermittent",
+      "timeseries.forecast.evaluation"
     ],
     "dataContract": {
       "observationalUnit": "One observation at a time point in a regularly ordered series; multiple series may be modelled as separate columns or as response and predictors.",
@@ -7349,13 +7347,11 @@
         }
       ],
       "dependence": "time_ordered",
-      "design": "Time-series forecasting and forecast evaluation using baseline, exponential-smoothing, ARIMA, seasonal, regression-with-trend/seasonality, state-space and intermittent-demand methods.",
+      "design": "Time-series forecasting using baseline, exponential-smoothing, ARIMA, seasonal decomposition and regression-with-trend/seasonality methods.",
       "requirements": [
         "Preserve chronological order and identify the observation interval, time origin and seasonal frequency; most methods assume equally spaced observations.",
-        "Choose a forecasting method suited to the series: naive or seasonal-naive benchmarks, mean/trend methods, exponential smoothing, ARIMA, seasonal decomposition, regression with trend/season indicators, or Croston for intermittent demand.",
         "Fit and select models using training data only. Evaluate future performance with a genuinely later test period or rolling-origin time-series cross-validation.",
         "Specify the forecast horizon and prediction-interval levels; seasonal methods also require a meaningful period and enough observed cycles.",
-        "Compare forecasts with scale-appropriate error measures and use the Diebold-Mariano test only for comparable forecast errors with the same target observations and horizon.",
         "Inspect residuals and forecast errors for remaining autocorrelation, bias, changing variance and structural changes; a good in-sample fit alone does not establish forecast accuracy."
       ]
     },
@@ -7383,7 +7379,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "This is a broad forecasting concept spanning several model classes. Verify each method's regularity/seasonality requirements, forecast horizon, interval construction and output units; preserve the distinction between fitting, forecasting and out-of-sample evaluation.",
+      "statisticalReview": "Restricted to model fitting and forecasting methods. Intermittent-demand forecasting and forecast evaluation are separate concepts; verify regularity, seasonality, horizon and interval construction by method.",
       "languageReview": "English source draft; explain time ordering and rolling-origin validation without implying random cross-validation is appropriate."
     }
   },
@@ -8482,6 +8478,117 @@
     "review": {
       "status": "draft",
       "statisticalReview": "These are distinct design families: verify each function's outcome model, stopping rules, information fractions and output units before approval.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "timeseries.forecast.intermittent",
+    "topic": "Time-series forecasting",
+    "exports": [
+      "croston"
+    ],
+    "related": [
+      "timeseries.forecast"
+    ],
+    "dataContract": {
+      "observationalUnit": "One equally spaced time period with a non-negative demand quantity.",
+      "outcome": {
+        "role": "Intermittent demand amount per period",
+        "measurement": "count"
+      },
+      "predictors": [
+        {
+          "role": "Time index and interval between non-zero demands",
+          "measurement": "date_time"
+        }
+      ],
+      "dependence": "time_ordered",
+      "design": "Croston-type forecasting for intermittent demand with many zero periods and occasional positive demands.",
+      "requirements": [
+        "Preserve chronological order and evaluate forecasts on observations not used to fit or select the model.",
+        "The forecast horizon and output scale must match the intended use.",
+        "Structural breaks, unusual future shocks and model uncertainty can make prediction intervals too narrow.",
+        "The method separately smooths non-zero demand sizes and intervals between non-zero demands.",
+        "At least two non-zero observations are required by the implementation.",
+        "Choose the Croston, SBA or SBJ correction; the correction factor changes the forecast level.",
+        "This method is not a general count regression model and does not model explanatory covariates."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/timeseries/croston.json",
+        "section": "semantics",
+        "purpose": "Intermittent-demand assumptions, smoothing states and SBA/SBJ corrections."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the minimum non-zero count, state initialization, correction variant and implementation difference when the final observation is non-zero.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "timeseries.forecast.evaluation",
+    "topic": "Time-series forecasting",
+    "exports": [
+      "accuracy",
+      "dmTest",
+      "tsCV"
+    ],
+    "related": [
+      "timeseries.forecast"
+    ],
+    "dataContract": {
+      "observationalUnit": "One forecast origin and its corresponding future observed value(s) at a specified horizon.",
+      "outcome": {
+        "role": "Forecast error or loss differential",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Forecast model identifier or competing forecast error series",
+          "measurement": "categorical_nominal"
+        },
+        {
+          "role": "Forecast horizon and time origin",
+          "measurement": "date_time"
+        }
+      ],
+      "dependence": "time_ordered",
+      "design": "Out-of-sample forecast evaluation using accuracy measures, rolling-origin cross-validation and the Diebold–Mariano comparison of predictive accuracy.",
+      "requirements": [
+        "Preserve chronological order and evaluate forecasts on observations not used to fit or select the model.",
+        "The forecast horizon and output scale must match the intended use.",
+        "Structural breaks, unusual future shocks and model uncertainty can make prediction intervals too narrow.",
+        "Forecasts must be aligned with the observed values at the same target times and horizons.",
+        "Accuracy measures depend on the training/test split and seasonal scaling; MASE uses a training-series seasonal-naive scale and Theil's U requires a test set.",
+        "Time-series cross-validation fits each origin using only the prefix available at that time and evaluates future observations; do not shuffle time points.",
+        "The Diebold–Mariano test requires two comparable forecast-error sequences for the same target observations and horizon; its loss power and long-horizon variance estimator affect the result.",
+        "Forecast errors across origins are dependent; interpret test results with the horizon, overlap and sample size in mind."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/timeseries/accuracy.json",
+        "section": "semantics",
+        "purpose": "Accuracy measures, seasonal MASE scaling and test-set-only Theil's U."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/dm-test.json",
+        "section": "semantics",
+        "purpose": "Diebold–Mariano loss differential and horizon correction."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/ts-cv.json",
+        "section": "semantics",
+        "purpose": "Rolling-origin forecast errors."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the test/train conventions, seasonal MASE scaling, Diebold–Mariano horizon correction and rolling-origin indexing.",
       "languageReview": "English source draft."
     }
   }
