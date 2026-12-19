@@ -242,3 +242,16 @@ Tests must assert not only the recommended method but also:
 - API availability status.
 
 A scenario fixture must never be considered a statistical validation merely because the expected method ID matches. Statistical correctness requires separate reference calculations, simulation, or expert review.
+
+## 8. Implemented v0.1 engine behavior (2026-12-20)
+
+The first deterministic engine is implemented in navigator/decision-engine.js.
+
+- Questions are tagged intake or adaptive and may carry a when predicate. The engine evaluates intake questions against the current study context and profile, then evaluates ask rules. An answered question is not repeated, including when the answer is Not sure.
+- Dynamic option sources are resolved from the current profile and selected context: analysis-purpose candidates, outcome candidates, grouping candidates, unit-ID candidates, comparison structures, estimands, selected group levels, binary outcome levels, and outcome measurement-scale alternatives.
+- Selecting an outcome or grouping column updates the corresponding roleBindings; selecting a unit-ID column updates both the design and role bindings. Sample size is not copied from total rows when selected variables contain missingness; repeated-unit designs use unique units only when the relevant columns are complete.
+- A user-confirmed outcome measurement type is preserved. If the measurement type is not confirmed, a hard global abstention prevents method recommendations.
+- A hard global abstention with no methodIds suppresses all recommendations. Method-specific abstain rules suppress only their listed methods. warn, exclude, label-exploratory, and mark-not-runnable remain separate actions.
+- The UI renders recommendations and their rule reasons but does not execute a statistical method. Current method records are marked needs-integration; this status must not be interpreted as a statistical rejection.
+
+The decision-engine test module contains eight cases. Its test bodies and the eight dataset-profile test bodies have been executed in an isolated JavaScript runtime; a real Node test-runner execution and browser end-to-end validation remain pending.
