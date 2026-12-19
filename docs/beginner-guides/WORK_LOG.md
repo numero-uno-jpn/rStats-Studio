@@ -17,3 +17,12 @@
 - Kept advanced numerical optimization and formatting/data utilities outside the core beginner-method dataset unless a concrete statistical model justifies inclusion.
 - The inventory remains preliminary pending API-reference verification and a function-to-concept reconciliation. In particular, the guide is illustrative and does not cover every public export.
 - Next: design a versioned machine-readable schema with language-neutral method metadata separated from locale text; create representative pilot records before scaling the inventory into full explanations.
+
+## 2026-12-20 — Step 3: reconcile against the public function catalogue
+
+- Read `docs/r-functions.md`, `ROADMAP.md`, `docs/formulas.md`, and the rStats-CS documentation.
+- Parsed `spec/rstats-cs/catalog.json`: 923 public-function contract entries across 18 areas. This provides a more exhaustive checklist than the README's grouped function inventory or the Analysis guide examples.
+- Added `EXPORT_AUDIT.json`, preserving all 923 catalogue entries with their exact IDs, export names, areas, contract paths and source statuses. Each is explicitly marked `review_required`; no function is silently classified from its area alone.
+- Added `API_COVERAGE.md` with area-level triage and the four final dispositions (`method`, `support`, `context_only`, `excluded`). The 923 count is functions, not distinct statistical methods.
+- Key source limitation: rStats-CS documents that most catalogue contracts are scaffolded and their statistical semantics may still be pending. These contracts are useful for signatures and scope, but are not sufficient evidence for method explanations without API/TSDoc and statistical-source review.
+- Next: finish the function-level classification and map every in-scope export to stable concepts; then expand the schema pilot into a representative English content set and validate cross-references and locale parity.
