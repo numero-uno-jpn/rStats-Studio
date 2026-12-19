@@ -13,8 +13,8 @@
       ],
       "assumptions": [
         "Observations are independent within and between groups.",
-        "The outcome is quantitative; for small samples, the group distributions should not be severely incompatible with the t-based model.",
-        "Welch's test allows unequal variances. The pooled Student test assumes equal population variances."
+        "The outcome is quantitative; for small samples, the group distributions should be reasonably compatible with the t-based model.",
+        "rStats.js defaults to Welch's two-sample test, which does not assume equal population variances. Set varEqual=true to request the pooled-variance Student test, which does assume equal variances."
       ],
       "interpretation": [
         "The result reports the sample mean in each group; the test statistic and confidence interval concern mean(x) − mean(y), using the groups in the supplied order.",
@@ -24,7 +24,8 @@
       "cautions": [
         "Do not use the independent-groups test for before-and-after measurements or matched pairs.",
         "A non-significant result does not show that the means are equal.",
-        "Check the units and group order before interpreting the sign."
+        "Check the units and group order before interpreting the sign.",
+        "Do not select the pooled Student test merely because a preliminary variance test is non-significant; consider the design and robustness of Welch's method."
       ],
       "alternatives": [
         "For paired measurements, use a paired t-test on within-pair differences.",
@@ -2407,12 +2408,14 @@
         "A hazard ratio is not a direct difference in survival probability or median survival time.",
         "The robust variance option changes which standard errors are used for z, p, intervals and Wald tests; likelihood-ratio and score tests still ignore clustering.",
         "The implementation drops rows with missing time, status, covariates, weights, strata, cluster or ID.",
-        "When robust variance is used, the returned se field remains model-based; robustSe is used for z statistics, p-values, confidence intervals and Wald tests."
+        "When robust variance is used, the returned se field remains model-based; robustSe is used for z statistics, p-values, confidence intervals and Wald tests.",
+        "When competing events are censored, the Cox model estimates a cause-specific hazard; it does not directly estimate the absolute probability of the event in the presence of competing risks."
       ],
       "alternatives": [
         "Use a parametric AFT model when a parametric survival-time distribution is appropriate.",
         "Use Fine–Gray regression for a subdistribution-hazard question with competing risks.",
-        "Use a time-dependent Cox model when covariates or effects change over follow-up."
+        "Use a time-dependent Cox model when covariates or effects change over follow-up.",
+        "Use cumulative-incidence estimation or Fine–Gray regression when the target is absolute event probability or a subdistribution-hazard association in the presence of competing risks."
       ]
     },
     {
@@ -2502,7 +2505,8 @@
       ],
       "alternatives": [
         "Use cause-specific Cox regression when the cause-specific hazard is the scientific estimand.",
-        "Use Gray's test to compare cumulative-incidence curves across groups."
+        "Use Gray's test to compare cumulative-incidence curves across groups.",
+        "Use a cause-specific Cox model when the estimand is the instantaneous cause-specific hazard; treating other causes as censored does not estimate cumulative incidence."
       ]
     },
     {
