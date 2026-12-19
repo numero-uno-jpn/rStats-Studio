@@ -3847,6 +3847,1198 @@
         "confidence": "moderate",
         "notes": "Exact API and estimand definitions inspected. Advanced method; production recommendation requires a careful censoring/competing-risk interview and simulation checks."
       }
+    },
+    {
+      "id": "multiple-linear-regression",
+      "name": {
+        "en": "Multiple linear regression",
+        "ja": "重回帰分析（線形回帰）"
+      },
+      "family": "regression",
+      "intent": [
+        "estimate-adjusted-association",
+        "explain-continuous-outcome",
+        "predict-continuous-outcome"
+      ],
+      "estimand": {
+        "en": "Conditional mean of a quantitative outcome as a linear function of specified predictors; coefficients are adjusted associations conditional on the other model terms.",
+        "ja": "指定した説明変数の線形関数として表す量的アウトカムの条件付き平均。係数は他のモデル項を条件とした調整済み関連を表す。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "continuous",
+        "binary",
+        "nominal",
+        "ordinal-as-justified"
+      ],
+      "design": {
+        "compatible": [
+          "independent-observational-units",
+          "cross-sectional-or-cohort-data"
+        ],
+        "incompatible": [
+          "binary-outcome",
+          "count-outcome",
+          "ordinal-outcome",
+          "unmodeled-repeated-or-clustered-outcome"
+        ],
+        "dependence": [
+          "Residuals/observations must be independent unless robust cluster covariance or an appropriate repeated-data model is used."
+        ],
+        "unitOfAnalysis": "One independent unit per row."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The outcome is quantitative and a conditional mean model is the scientific target.",
+          "The relationship between the mean outcome and continuous predictors is adequately represented by the specified linear terms or prespecified transformations/splines.",
+          "Study design and dependence are represented correctly."
+        ],
+        "minimumData": [
+          "More complete observations than estimable model parameters; inspect residual degrees of freedom and rank/aliasing."
+        ],
+        "requiredContext": [
+          "Is the goal descriptive association, prediction, or causal effect?",
+          "Which predictors were prespecified from subject-matter knowledge?",
+          "Are there interactions, nonlinear terms, or clustering that the design requires?"
+        ],
+        "profileSignals": [
+          "Show outcome and predictor distributions, scatterplots, missingness, and candidate collinearity signals.",
+          "Do not automatically select covariates by p-value or stepwise significance."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "conditional-linearity",
+          "kind": "model",
+          "description": "The conditional mean is correctly represented by the linear predictor, including any required nonlinear terms and interactions.",
+          "checkLimit": "Inspect residual-versus-fitted and partial relationship plots; do not rely on a single linearity test."
+        },
+        {
+          "id": "independent-errors",
+          "kind": "design",
+          "description": "Errors are independent across units, or dependence is handled with cluster-robust covariance / a suitable model.",
+          "checkLimit": "Repeated rows per subject are not independent observations."
+        },
+        {
+          "id": "homoscedasticity",
+          "kind": "model",
+          "description": "Classical standard errors assume constant error variance; coefficient estimates remain OLS but standard errors may be wrong under heteroscedasticity.",
+          "checkLimit": "Use residual plots and consider HC/cluster-robust covariance when justified; do not choose model terms by a variance-test p-value."
+        },
+        {
+          "id": "residual-distribution",
+          "kind": "sampling",
+          "description": "Normal residuals are relevant to exact small-sample t/F inference and classical prediction intervals, not to normality of the raw outcome as a prerequisite for fitting OLS.",
+          "checkLimit": "Inspect residual Q-Q plots when inference depends on it; do not run Shapiro-Wilk on the outcome to decide whether linear regression is allowed."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Residual-versus-fitted, Q-Q, leverage/Cook's distance, partial residuals, and collinearity diagnostics.",
+          "use": "Assess functional form, variance, influential observations, and model stability.",
+          "notFor": "Do not automatically remove outliers, transform outcomes, or select terms to improve p-values."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Regression coefficients and their units; adjusted mean differences per unit change for continuous predictors.",
+          "R² and adjusted R² as descriptive fit summaries."
+        ],
+        "uncertainty": [
+          "Coefficient confidence intervals and t/F tests; HC/cluster-robust standard errors when specified."
+        ],
+        "meaning": "An adjusted association is not automatically causal; prediction claims require out-of-sample validation."
+      },
+      "alternatives": [
+        {
+          "methodId": "binary-logistic-regression",
+          "when": "The outcome is binary.",
+          "estimandDifference": "Logistic regression models event probability through log odds, not a continuous conditional mean."
+        },
+        {
+          "methodId": "poisson-count-regression",
+          "when": "The outcome is a count or rate.",
+          "estimandDifference": "Poisson regression models a count mean with a log link and optional exposure offset."
+        }
+      ],
+      "antiMisuse": [
+        "Do not require normality of the raw outcome.",
+        "Do not use Shapiro-Wilk to choose linear versus nonparametric regression.",
+        "Do not choose covariates, interactions, transformations, or subgroups by the smallest p-value.",
+        "Do not interpret adjusted coefficients causally without a defensible causal design and assumptions.",
+        "Do not report apparent prediction performance from the training data as validated performance."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "lm",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "lm(\"outcome ~ x1 + x2\", data); confint(fit) and predict(fit, options) provide intervals/predictions.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/lm.ts"
+      },
+      "evidence": [
+        {
+          "kind": "method-guide",
+          "citation": "rStats.js Analysis guide 2: Models and estimated marginal means.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/02-models-and-means.md",
+          "supports": "Model formula interpretation, adjusted means, contrasts, and model reporting."
+        },
+        {
+          "kind": "review",
+          "citation": "Harrell, F. E. (2015). Regression Modeling Strategies (2nd ed.). Springer.",
+          "url": "https://doi.org/10.1007/978-3-319-19425-7",
+          "supports": "Functional form, overfitting, predictor selection, validation, and regression modeling strategy."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 lm source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/lm.ts",
+          "supports": "Formula API, coefficients, residuals, fitted values, confidence intervals, and prediction."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Root export and formula API verified. The model requires a clearly stated purpose and design; causal and prediction claims need separate workflows."
+      }
+    },
+    {
+      "id": "binary-logistic-regression",
+      "name": {
+        "en": "Binary logistic regression",
+        "ja": "二項ロジスティック回帰"
+      },
+      "family": "generalized-linear-model",
+      "intent": [
+        "model-binary-outcome",
+        "estimate-adjusted-odds-ratio",
+        "predict-binary-outcome"
+      ],
+      "estimand": {
+        "en": "Conditional probability of a binary event modeled through the log odds as a function of predictors; exponentiated coefficients are conditional odds ratios.",
+        "ja": "説明変数の関数として対数オッズでモデル化した二値イベントの条件付き確率。係数の指数は条件付きオッズ比。"
+      },
+      "outcomes": [
+        "binary"
+      ],
+      "predictors": [
+        "continuous",
+        "binary",
+        "nominal",
+        "ordinal-as-justified"
+      ],
+      "design": {
+        "compatible": [
+          "independent-binary-outcomes",
+          "cross-sectional-or-cohort-data"
+        ],
+        "incompatible": [
+          "count-outcome",
+          "ordinal-outcome-with-more-than-two-levels",
+          "unmodeled-repeated-or-clustered-outcome"
+        ],
+        "dependence": [
+          "Independent units unless a cluster-aware model/variance is used."
+        ],
+        "unitOfAnalysis": "One independent unit with binary outcome."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The outcome has exactly two scientifically defined states.",
+          "The target is conditional event probability/odds or prediction of a binary event.",
+          "The sampling and dependence structure is correctly represented."
+        ],
+        "minimumData": [
+          "Both outcome levels are represented; sufficient events and non-events relative to model complexity for stable estimation.",
+          "Show complete-case n, event count, non-event count, and parameters."
+        ],
+        "requiredContext": [
+          "Which outcome level is the event?",
+          "Is the goal odds-ratio estimation, prediction, or causal effect?",
+          "Were predictors prespecified, and are any repeated/clustered?"
+        ],
+        "profileSignals": [
+          "Show event prevalence, predictor distributions, missingness, separation signals, and per-predictor overlap.",
+          "Do not select predictors by univariate p-values or maximize AUC on the same data."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "binary-outcome-coding",
+          "kind": "measurement",
+          "description": "Outcome coding correctly represents event versus non-event.",
+          "checkLimit": "The data profile cannot decide which category is the event."
+        },
+        {
+          "id": "logit-linearity",
+          "kind": "model",
+          "description": "Continuous predictors are linear on the logit scale unless modeled with nonlinear terms.",
+          "checkLimit": "Inspect functional form; raw predictor normality is not required."
+        },
+        {
+          "id": "independence",
+          "kind": "design",
+          "description": "Observations are independent or dependence is handled with a suitable model/robust covariance.",
+          "checkLimit": "Clustered and repeated binary outcomes need GEE or a mixed model."
+        },
+        {
+          "id": "separation",
+          "kind": "model",
+          "description": "Maximum-likelihood estimates require estimable coefficients; complete/quasi separation can produce infinite or unstable estimates.",
+          "checkLimit": "Check warnings, convergence, sparse cross-tabulations, and coefficient magnitude; do not interpret unstable estimates as strong effects."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Event/non-event counts, fitted probabilities, calibration summaries, residual/deviance diagnostics, leverage, and separation warnings.",
+          "use": "Assess model stability, fit, and probability calibration.",
+          "notFor": "Do not choose covariates or cutoffs based on p-values or apparent training AUC."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Adjusted odds ratios exp(beta), with confidence intervals.",
+          "Predicted probabilities at clearly specified covariate patterns."
+        ],
+        "uncertainty": [
+          "Wald or profile-likelihood confidence intervals; robust covariance where appropriate."
+        ],
+        "meaning": "Odds ratios are not risk ratios, especially when events are common; causal interpretation requires a causal design."
+      },
+      "alternatives": [
+        {
+          "methodId": "multiple-linear-regression",
+          "when": "The outcome is quantitative and the target is a conditional mean.",
+          "estimandDifference": "Linear regression targets mean differences; logistic regression targets odds/probability of a binary event."
+        },
+        {
+          "methodId": "ordinal-cumulative-link-regression",
+          "when": "The outcome has three or more ordered categories.",
+          "estimandDifference": "Ordinal regression uses category order and cumulative probabilities."
+        }
+      ],
+      "antiMisuse": [
+        "Do not treat odds ratios as risk ratios.",
+        "Do not fit a binary logistic model to an unordered multi-category or ordinal outcome without justification.",
+        "Do not use automatic stepwise p-value selection as the primary predictor-selection strategy.",
+        "Do not ignore separation or report unstable coefficients.",
+        "Do not claim causal effects without identifying assumptions."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "glm",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "glm(\"event ~ x1 + x2\", data, { family: \"binomial\" }); default binomial link is logit.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/glm.ts"
+      },
+      "evidence": [
+        {
+          "kind": "method-guide",
+          "citation": "rStats.js Analysis guide 2: Models and estimated marginal means.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/02-models-and-means.md",
+          "supports": "Regression model formulas and adjusted comparisons."
+        },
+        {
+          "kind": "review",
+          "citation": "Harrell, F. E. (2015). Regression Modeling Strategies (2nd ed.). Springer.",
+          "url": "https://doi.org/10.1007/978-3-319-19425-7",
+          "supports": "Model specification, predictor selection, overfitting, and validation."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 glm binomial source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/glm.ts",
+          "supports": "Binomial family, logit default, formula API, residuals, fitted probabilities, and summaries."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API and family/link behavior verified. Small-sample separation and validation need further scenario tests."
+      }
+    },
+    {
+      "id": "poisson-count-regression",
+      "name": {
+        "en": "Poisson regression for counts/rates",
+        "ja": "カウント・発生率のPoisson回帰"
+      },
+      "family": "count-regression",
+      "intent": [
+        "model-count-outcome",
+        "model-event-rate",
+        "adjust-for-exposure"
+      ],
+      "estimand": {
+        "en": "Conditional mean count or event rate modeled with a log link; coefficients are log rate ratios when an exposure offset is used.",
+        "ja": "対数リンクでモデル化した条件付き平均カウントまたは発生率。曝露量オフセットを用いる場合、係数の指数は発生率比。"
+      },
+      "outcomes": [
+        "count"
+      ],
+      "predictors": [
+        "continuous",
+        "binary",
+        "nominal"
+      ],
+      "design": {
+        "compatible": [
+          "independent-count-observations",
+          "count-rates-with-known-exposure"
+        ],
+        "incompatible": [
+          "binary-outcome",
+          "ordinal-outcome",
+          "unmodeled-repeated-counts"
+        ],
+        "dependence": [
+          "Independent units unless a GEE/mixed model handles clustering."
+        ],
+        "unitOfAnalysis": "One independent unit with count and optional exposure."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Outcome is a nonnegative integer count.",
+          "The mean count is modeled with a log link; include an exposure offset when observation time/person-time/opportunity differs.",
+          "The sampling structure supports a Poisson mean-variance model or a quasi-likelihood extension."
+        ],
+        "minimumData": [
+          "Nonnegative counts and positive exposure where offset is used; enough observations/events for model complexity."
+        ],
+        "requiredContext": [
+          "Is this a count or a rate? What is the exposure/opportunity denominator?",
+          "Are counts repeated within subject/site/time?",
+          "Is the target a rate ratio, predicted count, or causal rate effect?"
+        ],
+        "profileSignals": [
+          "Show zero frequency, mean/variance, distribution, exposure, and event counts.",
+          "Check whether overdispersion is plausible; do not choose a model by a single pretest p-value."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "count-process",
+          "kind": "measurement",
+          "description": "Outcome values are counts of events in defined exposure units.",
+          "checkLimit": "Integer-valued scale scores are not automatically counts."
+        },
+        {
+          "id": "poisson-mean-variance",
+          "kind": "model",
+          "description": "Conditional Poisson variance equals the conditional mean; excess heterogeneity can cause overdispersion.",
+          "checkLimit": "Use residual/deviance and dispersion diagnostics plus substantive context; overdispersion does not automatically imply a negative-binomial model."
+        },
+        {
+          "id": "log-link-and-offset",
+          "kind": "model",
+          "description": "Log link and exposure offset represent multiplicative rates.",
+          "checkLimit": "Incorrect exposure denominator changes the estimand."
+        },
+        {
+          "id": "independent-units",
+          "kind": "design",
+          "description": "Observations are independent unless dependence is explicitly modeled.",
+          "checkLimit": "Repeated or clustered counts require GEE or mixed models."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Observed counts, zeros, mean/variance, fitted-versus-observed counts, Pearson/deviance residuals, and dispersion.",
+          "use": "Assess model fit, overdispersion, and whether exposure is correctly represented.",
+          "notFor": "Do not mechanically switch based only on a dispersion-test p-value."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Exponentiated coefficients as rate ratios when offset is used.",
+          "Predicted mean count/rate at specified covariates."
+        ],
+        "uncertainty": [
+          "Wald/profile confidence intervals and model-based or robust covariance as appropriate."
+        ],
+        "meaning": "The rate ratio is conditional on model covariates; causality requires a suitable design."
+      },
+      "alternatives": [
+        {
+          "methodId": "negative-binomial-regression",
+          "when": "Count data exhibit substantively plausible extra-Poisson variation and the negative-binomial variance model is appropriate.",
+          "estimandDifference": "Negative binomial allows variance μ+μ²/θ rather than Poisson variance μ."
+        },
+        {
+          "methodId": "binary-logistic-regression",
+          "when": "The outcome records whether an event occurred rather than how many events occurred.",
+          "estimandDifference": "Logistic regression models event probability; Poisson models counts/rates."
+        }
+      ],
+      "antiMisuse": [
+        "Do not model counts without an offset when exposure differs and a rate is the target.",
+        "Do not treat integer rating scores as counts automatically.",
+        "Do not ignore repeated/clustered counts.",
+        "Do not select Poisson versus negative binomial by whichever yields a smaller p-value."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "glm",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "glm(\"count ~ x + offset(log(exposure))\", data, { family: \"poisson\" }); quasipoisson is also available.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/glm.ts"
+      },
+      "evidence": [
+        {
+          "kind": "method-guide",
+          "citation": "rStats.js Analysis guide 13: Counts and negative-binomial regression.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/13-counts-negative-binomial.md",
+          "supports": "Count/rate model choice, exposure offsets, overdispersion, and negative-binomial alternatives."
+        },
+        {
+          "kind": "review",
+          "citation": "Cameron, A. C., & Trivedi, P. K. (2013). Regression Analysis of Count Data (2nd ed.). Cambridge University Press.",
+          "url": "https://doi.org/10.1017/CBO9781139013567",
+          "supports": "Poisson and negative-binomial regression, offsets, and overdispersion."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 glm Poisson source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/glm.ts",
+          "supports": "Poisson family, offset, formula interface, and residual/dispersion diagnostics."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API and offset support verified. Need scenario tests with unequal exposure and repeated counts."
+      }
+    },
+    {
+      "id": "negative-binomial-regression",
+      "name": {
+        "en": "Negative-binomial regression",
+        "ja": "負の二項回帰"
+      },
+      "family": "count-regression",
+      "intent": [
+        "model-overdispersed-count-outcome",
+        "model-event-rate-with-extra-variation"
+      ],
+      "estimand": {
+        "en": "Conditional mean count/rate modeled with a log link and variance μ+μ²/θ, allowing extra-Poisson variation.",
+        "ja": "対数リンクで条件付き平均カウント・発生率をモデル化し、分散 μ+μ²/θ によりPoissonを超えるばらつきを許容する。"
+      },
+      "outcomes": [
+        "count"
+      ],
+      "predictors": [
+        "continuous",
+        "binary",
+        "nominal"
+      ],
+      "design": {
+        "compatible": [
+          "independent-count-observations",
+          "count-rates-with-exposure"
+        ],
+        "incompatible": [
+          "binary-outcome",
+          "ordinal-outcome",
+          "unmodeled-repeated-counts"
+        ],
+        "dependence": [
+          "Independent units unless a GEE/mixed model handles clustering."
+        ],
+        "unitOfAnalysis": "One independent unit with count and optional exposure."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Outcome is a nonnegative count.",
+          "Extra-Poisson heterogeneity is substantively plausible and the negative-binomial variance model is appropriate.",
+          "Exposure is represented by an offset when modeling rates."
+        ],
+        "minimumData": [
+          "Enough independent observations and events to estimate regression coefficients and dispersion parameter theta."
+        ],
+        "requiredContext": [
+          "Is the outcome a count or rate, and what is the exposure?",
+          "Are there repeated/clustered counts or excess zeros requiring a different model?"
+        ],
+        "profileSignals": [
+          "Show mean/variance, zeros, exposure, dispersion diagnostics, and fitted residual patterns."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "negative-binomial-variance",
+          "kind": "model",
+          "description": "Conditional variance follows μ+μ²/θ with θ estimated by maximum likelihood in glmNb.",
+          "checkLimit": "A negative-binomial model is not automatically a zero-inflated model and may not fit structural zeros."
+        },
+        {
+          "id": "independent-count-units",
+          "kind": "design",
+          "description": "Observations are independent unless dependence is modeled.",
+          "checkLimit": "Repeated/clustered counts require mixed/GEE extensions."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Estimated theta and its standard error, dispersion, residuals, and observed/predicted zero counts.",
+          "use": "Assess extra-Poisson variation and model fit.",
+          "notFor": "Do not choose this model solely because a Poisson dispersion test is significant."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Exponentiated coefficients as rate ratios when offset is used.",
+          "Estimated theta as the shape parameter governing extra variation."
+        ],
+        "uncertainty": [
+          "Coefficient confidence intervals and tests; uncertainty in theta should be considered."
+        ],
+        "meaning": "The model handles one form of overdispersion but does not solve dependence, zero inflation, or misspecified mean structure."
+      },
+      "alternatives": [
+        {
+          "methodId": "poisson-count-regression",
+          "when": "Conditional variance is compatible with the Poisson model and the simpler mean-variance structure is justified.",
+          "estimandDifference": "Poisson assumes variance equals mean; negative binomial allows additional variance."
+        }
+      ],
+      "antiMisuse": [
+        "Do not treat negative binomial as an automatic fix for zero inflation or clustering.",
+        "Do not omit exposure offsets for rate outcomes.",
+        "Do not use p-value-based model shopping between Poisson and negative binomial."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "@numero-uno-jpn/rstats/regression",
+        "export": "glmNb",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "glmNb(\"count ~ x + offset(log(exposure))\", data); estimates theta by maximum likelihood.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/glmNb.ts"
+      },
+      "evidence": [
+        {
+          "kind": "method-guide",
+          "citation": "rStats.js Analysis guide 13: Counts and negative-binomial regression.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/13-counts-negative-binomial.md",
+          "supports": "Negative-binomial variance structure, theta estimation, and comparison with Poisson."
+        },
+        {
+          "kind": "review",
+          "citation": "Cameron, A. C., & Trivedi, P. K. (2013). Regression Analysis of Count Data (2nd ed.). Cambridge University Press.",
+          "url": "https://doi.org/10.1017/CBO9781139013567",
+          "supports": "Count-data modeling and overdispersion."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 glmNb source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/glmNb.ts",
+          "supports": "Negative-binomial formula API, ML theta estimation, and offset support."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact API is in the regression subpath. Needs browser integration and tests for exposure offsets and theta edge cases."
+      }
+    },
+    {
+      "id": "ordinal-cumulative-link-regression",
+      "name": {
+        "en": "Ordinal cumulative-link regression (proportional odds)",
+        "ja": "順序ロジスティック回帰（累積リンク・比例オッズ）"
+      },
+      "family": "ordinal-regression",
+      "intent": [
+        "model-ordinal-outcome",
+        "adjusted-ordinal-association",
+        "ordinal-prediction"
+      ],
+      "estimand": {
+        "en": "Cumulative odds of being at or below/above ordered outcome categories as a function of predictors; proportional-odds form uses a common slope across thresholds.",
+        "ja": "順序カテゴリーの累積オッズを説明変数でモデル化する。比例オッズモデルでは各閾値に共通の傾きを仮定する。"
+      },
+      "outcomes": [
+        "ordinal"
+      ],
+      "predictors": [
+        "continuous",
+        "binary",
+        "nominal",
+        "ordinal-as-justified"
+      ],
+      "design": {
+        "compatible": [
+          "independent-ordinal-outcomes"
+        ],
+        "incompatible": [
+          "unordered-nominal-outcome",
+          "unmodeled-repeated-ordinal-outcomes"
+        ],
+        "dependence": [
+          "Independent units unless ordinal mixed models/GEE handle dependence."
+        ],
+        "unitOfAnalysis": "One independent unit with ordered categorical outcome."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Outcome has at least three ordered categories with a defensible order.",
+          "The target is an adjusted relationship with the ordinal outcome, not an arbitrary numeric mean of category codes.",
+          "The proportional-odds or chosen cumulative-link structure is scientifically plausible."
+        ],
+        "minimumData": [
+          "Adequate observations across outcome categories and predictor combinations; empty/sparse categories can destabilize thresholds."
+        ],
+        "requiredContext": [
+          "Confirm category order and whether higher means more/less of the construct.",
+          "Is proportional odds plausible, or do some predictors have category-specific effects?",
+          "Are observations repeated or clustered?"
+        ],
+        "profileSignals": [
+          "Show ordered category counts, sparse categories, missingness, and predictor distributions by category.",
+          "Do not infer category order from numeric codes alone."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "ordered-response",
+          "kind": "measurement",
+          "description": "Response categories have a meaningful order.",
+          "checkLimit": "Do not apply ordinal regression to unordered nominal outcomes."
+        },
+        {
+          "id": "proportional-odds",
+          "kind": "model",
+          "description": "The default logit cumulative-link model uses common slopes across thresholds (proportional odds).",
+          "checkLimit": "Use clmNominalTest/clmScaleTest and substantive diagnostics; do not automatically switch models by a single p-value."
+        },
+        {
+          "id": "independent-units",
+          "kind": "design",
+          "description": "Observations are independent unless clustering is modeled.",
+          "checkLimit": "Repeated ordinal outcomes require cumulative-link mixed models or another dependence-aware method."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Observed versus predicted category probabilities, threshold estimates, nominal-effect and scale tests.",
+          "use": "Assess fit and the proportional-odds/scale structure.",
+          "notFor": "Do not choose a non-proportional model because it produces more significant coefficients."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Common odds ratio exp(beta) under proportional odds, with direction determined by the cumulative probability convention.",
+          "Predicted probabilities for each category."
+        ],
+        "uncertainty": [
+          "Coefficient confidence intervals, likelihood-ratio tests, and predicted-probability uncertainty where available."
+        ],
+        "meaning": "Odds ratios describe cumulative odds across thresholds; they are not mean differences and should be reported with category order."
+      },
+      "alternatives": [
+        {
+          "methodId": "binary-logistic-regression",
+          "when": "The outcome has exactly two categories.",
+          "estimandDifference": "Binary logistic regression models one event probability; ordinal regression models cumulative probabilities over multiple ordered categories."
+        },
+        {
+          "methodId": "multinomial-logistic-regression",
+          "when": "The outcome has multiple categories with no defensible order.",
+          "estimandDifference": "Multinomial logistic regression does not impose an ordering."
+        }
+      ],
+      "antiMisuse": [
+        "Do not treat ordinal scores as continuous by default.",
+        "Do not impose category order based only on numeric storage.",
+        "Do not use a normality test to choose ordinal versus linear regression.",
+        "Do not ignore proportional-odds diagnostics or repeated-measures dependence."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "@numero-uno-jpn/rstats/regression",
+        "export": "clm",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "clm(\"ordinal_y ~ x1 + x2\", data); clmNominalTest(fit) and clmScaleTest(fit) assess nominal and scale effects.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/clm.ts"
+      },
+      "evidence": [
+        {
+          "kind": "method-guide",
+          "citation": "rStats.js Analysis guide 3: Ordinal responses.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/03-ordinal-responses.md",
+          "supports": "Proportional-odds model, diagnostics, category probabilities, and random effects."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "McCullagh, P. (1980). Regression Models for Ordinal Data. Journal of the Royal Statistical Society: Series B, 42(2), 109–142.",
+          "url": "https://doi.org/10.1111/j.2517-6161.1980.tb01109.x",
+          "supports": "Cumulative link models for ordinal response data."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 clm/clmNominalTest/clmScaleTest source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/clm.ts",
+          "supports": "Proportional odds default, nominal/scale formulas, diagnostics, and predicted category probabilities."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact API and diagnostics verified in the regression subpath. Needs test cases for sparse categories and non-proportional effects."
+      }
+    },
+    {
+      "id": "cox-proportional-hazards-regression",
+      "name": {
+        "en": "Cox proportional hazards regression",
+        "ja": "Cox比例ハザード回帰"
+      },
+      "family": "survival-regression",
+      "intent": [
+        "adjusted-time-to-event-association",
+        "hazard-ratio-estimation",
+        "survival-prediction"
+      ],
+      "estimand": {
+        "en": "Conditional hazard ratio for the event of interest over follow-up, under a proportional-hazards model.",
+        "ja": "比例ハザードモデルの下での、追跡期間中の対象イベントに関する条件付きハザード比。"
+      },
+      "outcomes": [
+        "time-to-event",
+        "event-indicator"
+      ],
+      "predictors": [
+        "continuous",
+        "binary",
+        "nominal",
+        "time-varying-as-supported"
+      ],
+      "design": {
+        "compatible": [
+          "right-censored-survival-data",
+          "counting-process-start-stop-data"
+        ],
+        "incompatible": [
+          "binary-outcome-without-time",
+          "competing-risks-without-explicit-cause-specific-or-subdistribution-target"
+        ],
+        "dependence": [
+          "Independent subjects unless robust cluster variance or frailty model is specified."
+        ],
+        "unitOfAnalysis": "One subject with follow-up time, event status, and covariates."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Follow-up time and event/censoring status are defined.",
+          "The event of interest and time origin are scientifically meaningful.",
+          "Right censoring is handled and competing events are explicitly addressed.",
+          "The target is a hazard ratio or Cox model association."
+        ],
+        "minimumData": [
+          "Sufficient events relative to model complexity; event count, censoring, and follow-up must be displayed."
+        ],
+        "requiredContext": [
+          "What is time zero, event of interest, and censoring code?",
+          "Are there competing risks?",
+          "Are covariates baseline or time-varying?",
+          "Is the goal causal effect, prognosis, or adjusted association?"
+        ],
+        "profileSignals": [
+          "Show event/censor counts, follow-up distribution, number at risk, and missingness.",
+          "Identify start-stop structure and clustering, but ask user to confirm."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "proportional-hazards",
+          "kind": "model",
+          "description": "Hazard ratios are constant over time for each modeled covariate unless time-varying effects are included.",
+          "checkLimit": "Use Schoenfeld residual-based coxZph and graphical checks; do not choose covariates or time transformations to obtain a favourable p-value."
+        },
+        {
+          "id": "independent-censoring",
+          "kind": "sampling",
+          "description": "Censoring is independent of the event process conditional on modeled variables.",
+          "checkLimit": "This assumption cannot be verified solely from observed data."
+        },
+        {
+          "id": "independent-subjects",
+          "kind": "design",
+          "description": "Subjects are independent or robust cluster variance/frailty is used.",
+          "checkLimit": "Repeated episodes or family/site clusters need explicit modeling."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Schoenfeld residual tests/plots via coxZph, martingale/deviance residuals, influence, and survival curves.",
+          "use": "Assess proportional hazards, functional form, influential subjects, and model fit.",
+          "notFor": "Do not automatically add/remove covariates or time interactions based only on diagnostic p-values."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Hazard ratios exp(beta) with confidence intervals.",
+          "Adjusted survival curves or predicted survival where supported."
+        ],
+        "uncertainty": [
+          "Wald, score, and likelihood-ratio tests; robust variance where specified."
+        ],
+        "meaning": "Hazard ratio is an instantaneous relative hazard, not a risk ratio or difference in survival probability; it is not a causal effect without design assumptions."
+      },
+      "alternatives": [
+        {
+          "methodId": "kaplan-meier-survival-estimation",
+          "when": "The goal is descriptive survival curves or unadjusted group comparison.",
+          "estimandDifference": "Kaplan–Meier estimates marginal survival; Cox estimates conditional hazard ratios."
+        },
+        {
+          "methodId": "restricted-mean-survival-time",
+          "when": "A hazard-ratio summary is undesirable or proportional hazards is implausible and a time horizon is clinically meaningful.",
+          "estimandDifference": "RMST compares expected event-free time up to a prespecified horizon rather than instantaneous hazards."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use ordinary linear regression on censored follow-up time.",
+        "Do not treat censored subjects as event-free controls.",
+        "Do not ignore competing risks.",
+        "Do not claim proportional hazards from a non-significant test alone.",
+        "Do not select time horizons or time-varying effects based on the most favourable p-value."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "coxph",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "coxph(\"Surv(time, status) ~ x1 + x2\", data); status uses 0/1, 1/2, or logical coding; coxZph(fit) checks proportional hazards.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/coxph.ts"
+      },
+      "evidence": [
+        {
+          "kind": "method-guide",
+          "citation": "rStats.js Analysis guide 4: Survival.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/04-survival.md",
+          "supports": "Kaplan-Meier, hazard ratios, time-varying effects, frailty, and time-dependent covariates."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Cox, D. R. (1972). Regression Models and Life-Tables. Journal of the Royal Statistical Society: Series B, 34(2), 187–220.",
+          "url": "https://doi.org/10.1111/j.2517-6161.1972.tb00899.x",
+          "supports": "Original proportional hazards regression model."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 coxph/coxZph source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/coxph.ts",
+          "supports": "Surv formula, right-censored and start-stop data, strata, cluster robust variance, and proportional hazards diagnostics."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API and PH diagnostics verified. Competing-risk and time-dependent covariate branches need their own entries."
+      }
+    },
+    {
+      "id": "kaplan-meier-survival-estimation",
+      "name": {
+        "en": "Kaplan–Meier survival estimation and log-rank comparison",
+        "ja": "Kaplan–Meier生存曲線とlog-rank検定"
+      },
+      "family": "survival-descriptive",
+      "intent": [
+        "describe-time-to-event",
+        "compare-unadjusted-survival-curves"
+      ],
+      "estimand": {
+        "en": "Marginal survival function S(t) under right censoring; log-rank compares group survival experience over follow-up.",
+        "ja": "右打ち切りを考慮した周辺生存関数S(t)。log-rank検定は追跡期間全体の群間生存経験を比較する。"
+      },
+      "outcomes": [
+        "time-to-event",
+        "event-indicator"
+      ],
+      "predictors": [
+        "nominal-group"
+      ],
+      "design": {
+        "compatible": [
+          "right-censored-survival-data",
+          "independent-groups"
+        ],
+        "incompatible": [
+          "competing-risks-without-explicit-estimand",
+          "unmodeled-repeated-events"
+        ],
+        "dependence": [
+          "Subjects are independent; censoring is non-informative under the analysis assumptions."
+        ],
+        "unitOfAnalysis": "One subject with follow-up time and event/censoring indicator."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Follow-up time, event indicator, and time origin are defined.",
+          "The target is a descriptive survival function or unadjusted comparison of groups.",
+          "Censoring is appropriately represented."
+        ],
+        "minimumData": [
+          "At least one event in the analysis; report number at risk and censored counts."
+        ],
+        "requiredContext": [
+          "What is the event and time origin?",
+          "Are there competing events?",
+          "Are groups prespecified?",
+          "Is covariate adjustment needed?"
+        ],
+        "profileSignals": [
+          "Show event and censoring counts, follow-up distribution, number at risk, and group sizes."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "noninformative-censoring",
+          "kind": "sampling",
+          "description": "Censoring is independent of event time within the analysis groups.",
+          "checkLimit": "Cannot be proven from the observed data alone."
+        },
+        {
+          "id": "independent-subjects",
+          "kind": "design",
+          "description": "Subjects are independent.",
+          "checkLimit": "Clustered or recurrent-event data require different methods."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Kaplan–Meier curves with confidence bands, median survival, and number-at-risk table.",
+          "use": "Describe survival experience and follow-up support.",
+          "notFor": "Do not compare curves only by visual inspection or report median survival when it is not reached."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Survival probability over time and median survival where estimable.",
+          "Log-rank chi-square statistic for unadjusted group comparison."
+        ],
+        "uncertainty": [
+          "Pointwise confidence intervals for S(t); log-rank p-value."
+        ],
+        "meaning": "Log-rank is an unadjusted whole-follow-up comparison; it does not estimate an adjusted hazard ratio or establish causality."
+      },
+      "alternatives": [
+        {
+          "methodId": "cox-proportional-hazards-regression",
+          "when": "Covariate adjustment or hazard-ratio estimation is required.",
+          "estimandDifference": "Cox estimates conditional hazard ratios; Kaplan–Meier is marginal and descriptive."
+        },
+        {
+          "methodId": "restricted-mean-survival-time",
+          "when": "A prespecified time horizon and difference in expected event-free time are more interpretable than a log-rank p-value.",
+          "estimandDifference": "RMST compares restricted mean time, not the entire survival curve."
+        }
+      ],
+      "antiMisuse": [
+        "Do not treat censored observations as events or as ordinary non-events.",
+        "Do not use log-rank for paired/clustered survival data without adjustment.",
+        "Do not use the log-rank p-value as an effect size.",
+        "Do not search many time horizons or subgroups for a significant curve difference."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "survfit + survdiff",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "survfit(\"Surv(time, status) ~ group\", data); survdiff(time, status, group, { rho: 0 }) is the log-rank test.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/survival.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Kaplan, E. L., & Meier, P. (1958). Nonparametric Estimation from Incomplete Observations. Journal of the American Statistical Association, 53(282), 457–481.",
+          "url": "https://doi.org/10.1080/01621459.1958.10501452",
+          "supports": "Kaplan–Meier estimator under right censoring."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "rStats.js Analysis guide 4: Survival.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/04-survival.md",
+          "supports": "Survival curves, log-rank comparisons, and censoring."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 survfit/survdiff source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/survival.ts",
+          "supports": "Kaplan-Meier formula, Greenwood standard errors, median survival, and G-rho/log-rank tests."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API verified. The method is descriptive/unadjusted and must be separated from Cox and RMST."
+      }
+    },
+    {
+      "id": "restricted-mean-survival-time",
+      "name": {
+        "en": "Restricted mean survival time (RMST) comparison",
+        "ja": "制限付き平均生存時間（RMST）の比較"
+      },
+      "family": "survival-estimation",
+      "intent": [
+        "compare-survival-time-without-proportional-hazards",
+        "estimate-restricted-event-free-time"
+      ],
+      "estimand": {
+        "en": "Difference or ratio in mean event-free time accumulated up to a prespecified restriction time τ.",
+        "ja": "事前指定した制限時点τまでに累積する平均イベント非発生時間の群間差または比。"
+      },
+      "outcomes": [
+        "time-to-event",
+        "event-indicator"
+      ],
+      "predictors": [
+        "binary-treatment-group"
+      ],
+      "design": {
+        "compatible": [
+          "two-independent-groups-with-right-censored-outcome"
+        ],
+        "incompatible": [
+          "more-than-two-arms-without-pairwise-extension",
+          "competing-risks-without-explicit-definition"
+        ],
+        "dependence": [
+          "Independent subjects; censoring assumptions apply."
+        ],
+        "unitOfAnalysis": "One subject with follow-up time, event status, and arm."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Time-to-event outcome with right censoring and a two-arm comparison.",
+          "A clinically meaningful restriction time τ is specified before examining results.",
+          "The target is mean event-free time up to τ rather than a hazard ratio."
+        ],
+        "minimumData": [
+          "Both arms have adequate follow-up support up to τ; τ cannot exceed supported follow-up."
+        ],
+        "requiredContext": [
+          "What is the clinically meaningful τ and why?",
+          "Is the event of interest clearly defined?",
+          "Are there competing risks?",
+          "Is covariate adjustment required?"
+        ],
+        "profileSignals": [
+          "Show follow-up support, censoring, events, and number at risk up to τ in each arm.",
+          "Warn if τ is beyond data support or if one arm has little follow-up near τ."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "restriction-time",
+          "kind": "analysis-plan",
+          "description": "Restriction time τ is prespecified and supported by observed follow-up.",
+          "checkLimit": "Do not choose τ by maximizing the p-value or observed difference."
+        },
+        {
+          "id": "censoring",
+          "kind": "sampling",
+          "description": "Censoring is independent under the estimator/model assumptions.",
+          "checkLimit": "Informative censoring can bias RMST."
+        },
+        {
+          "id": "two-arm-design",
+          "kind": "design",
+          "description": "The current rmst2 API compares two arms coded 0 and 1.",
+          "checkLimit": "More than two arms require separately specified contrasts and multiplicity handling."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Per-arm follow-up and censoring, RMST curves, restriction time, and confidence intervals.",
+          "use": "Assess whether the chosen horizon is supported and clinically meaningful.",
+          "notFor": "Do not search over τ values and report only the most favourable one."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Difference in RMST (arm 1 minus arm 0) in time units.",
+          "Ratio of RMSTs and restricted mean time lost (RMTL) contrasts."
+        ],
+        "uncertainty": [
+          "Confidence intervals and p-values for between-arm contrasts; adjusted estimates when covariates are supplied."
+        ],
+        "meaning": "RMST summarizes expected event-free time up to τ; it does not estimate an instantaneous hazard ratio."
+      },
+      "alternatives": [
+        {
+          "methodId": "cox-proportional-hazards-regression",
+          "when": "The proportional-hazards model is plausible and a hazard ratio is the intended summary.",
+          "estimandDifference": "Cox estimates a hazard ratio; RMST estimates a difference/ratio in accumulated event-free time up to τ."
+        },
+        {
+          "methodId": "kaplan-meier-survival-estimation",
+          "when": "The target is descriptive survival curves or an unadjusted whole-curve comparison.",
+          "estimandDifference": "Kaplan–Meier describes S(t); RMST integrates S(t) up to τ."
+        }
+      ],
+      "antiMisuse": [
+        "Do not choose τ based on the observed p-value or effect estimate.",
+        "Do not use beyond supported follow-up.",
+        "Do not interpret RMST difference as hazard ratio.",
+        "Do not ignore competing risks or censoring assumptions."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "rmst2",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "rmst2(time, status, arm, { tau, covariates }); arm is coded 0/1 and tau must be a positive prespecified horizon.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/rmst2.ts"
+      },
+      "evidence": [
+        {
+          "kind": "method-guide",
+          "citation": "rStats.js Analysis guide 4: Survival.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/04-survival.md",
+          "supports": "Survival estimands and alternatives to hazard ratios."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Tian, L., Zhao, L., & Wei, L. J. (2014). Predicting the restricted mean event time with the subject's baseline covariates in survival analysis. Biostatistics, 15(2), 222–233.",
+          "url": "https://doi.org/10.1093/biostatistics/kxt050",
+          "supports": "Adjusted RMST estimands and inference."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 rmst2 source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/rmst2.ts",
+          "supports": "Two-arm RMST/RMTL estimates, tau, confidence intervals, and covariate adjustment."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API and two-arm limitation verified. Requires horizon-support scenario tests."
+      }
     }
   ]
 }
