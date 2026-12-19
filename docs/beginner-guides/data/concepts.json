@@ -1643,5 +1643,475 @@
       "statisticalReview": "Verify whether the exact conditional test assumes independent Poisson counts and confirm confidence-interval direction.",
       "languageReview": "English draft."
     }
+  },
+  {
+    "id": "test.multiple-comparison",
+    "topic": "Multiple comparisons",
+    "exports": [
+      "pAdjust"
+    ],
+    "related": [
+      "test.posthoc.all-pairs",
+      "test.posthoc.many-to-one",
+      "test.multiple-comparison-adjustment",
+      "model.emmeans"
+    ],
+    "dataContract": {
+      "observationalUnit": "One prespecified contrast or hypothesis within a defined family of related comparisons.",
+      "outcome": {
+        "role": "Set of contrast estimates or p-values",
+        "measurement": "none"
+      },
+      "predictors": [],
+      "dependence": "design_dependent",
+      "design": "Defines and analyses a family of related comparisons while controlling a chosen error criterion.",
+      "requirements": [
+        "Define which comparisons belong to the family before examining the results.",
+        "Choose a family-wise error-rate or false-discovery-rate goal appropriate to the scientific context.",
+        "The dependence among test statistics and the selected adjustment method affect error control.",
+        "Post-hoc procedures differ in their estimands, variance assumptions and comparison targets; adjustment alone does not make them interchangeable."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/p-adjust.json",
+        "section": "semantics",
+        "purpose": "Available p-value adjustment methods and family-size behavior."
+      },
+      {
+        "path": "docs/guide/02-models-and-means.md",
+        "section": "Two factors with an interaction",
+        "purpose": "Contrast families and Tukey adjustment after estimated marginal means."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Ensure umbrella text distinguishes simultaneous procedures from standalone p-value adjustments.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.posthoc.all-pairs",
+    "topic": "Multiple comparisons",
+    "exports": [
+      "dscfAllPairsTest",
+      "dunnTest",
+      "gamesHowellTest",
+      "kwAllPairsConoverTest",
+      "kwAllPairsDunnTest",
+      "kwAllPairsNemenyiTest",
+      "frdAllPairsConoverTest",
+      "frdAllPairsNemenyiTest",
+      "scheffePostHoc",
+      "scheffeTest",
+      "pairwiseTTest",
+      "pairwiseWilcoxTest",
+      "tamhaneT2Test",
+      "TukeyHSD",
+      "tukeyTest"
+    ],
+    "related": [
+      "test.multiple-comparison",
+      "test.rank.k-sample",
+      "test.rank.blocked",
+      "model.anova"
+    ],
+    "dataContract": {
+      "observationalUnit": "One measured unit assigned to one of three or more groups, or one block-by-treatment observation for blocked variants.",
+      "outcome": {
+        "role": "Quantitative or ordinal response compared across all group pairs",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Group or treatment membership",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Post-hoc or planned all-pairs comparisons after a multi-group model or rank procedure.",
+      "requirements": [
+        "Specify whether groups are independent or blocked/repeated.",
+        "Choose a procedure matching the parent analysis: pooled-variance parametric, unequal-variance parametric or rank-based methods have different assumptions.",
+        "Define the family as all pairwise comparisons and use the procedure's stated multiplicity control.",
+        "The omnibus test and pairwise follow-up answer different questions; a significant omnibus result does not identify which pairs differ."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/tukey-test.json",
+        "section": "semantics",
+        "purpose": "Tukey-Kramer all-pairs mean comparisons."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/games-howell-test.json",
+        "section": "semantics",
+        "purpose": "Unequal-variance all-pairs comparisons."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/dunn-test.json",
+        "section": "semantics",
+        "purpose": "Rank-based pairwise comparisons and p-value adjustment."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Split the all-pairs family into specific named procedures where assumptions/estimands materially differ; verify each method's adjustment defaults.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.posthoc.many-to-one",
+    "topic": "Multiple comparisons",
+    "exports": [
+      "dunnettTest",
+      "glhtDunnett",
+      "manyOneUTest",
+      "kwManyOneConoverTest",
+      "kwManyOneDunnTest",
+      "frdManyOneNemenyiTest"
+    ],
+    "related": [
+      "test.multiple-comparison",
+      "test.posthoc.all-pairs",
+      "test.rank.k-sample",
+      "test.rank.blocked"
+    ],
+    "dataContract": {
+      "observationalUnit": "One measured unit assigned to a control or one of several treatment groups; blocked variants also require a block identifier.",
+      "outcome": {
+        "role": "Quantitative or ordinal response",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Treatment group with one designated control level",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Compares each treatment with a common control while controlling the family of treatment-versus-control comparisons.",
+      "requirements": [
+        "Identify the control group and its level order explicitly; in some functions the first level is the control.",
+        "Choose a parametric or rank-based procedure matching the outcome and design.",
+        "For blocked/repeated variants, preserve the block structure.",
+        "The family includes all treatment-versus-control contrasts, not all possible pairs."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/dunnett-test.json",
+        "section": "semantics",
+        "purpose": "Control-first many-to-one comparison and pooled variance."
+      },
+      {
+        "path": "docs/r-functions.md",
+        "section": "Hypothesis tests and models",
+        "purpose": "Many-to-one rank and parametric test descriptions."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the exact many-to-one methods' parent designs and adjustment defaults.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.multiple-comparison-adjustment",
+    "topic": "Multiple comparisons",
+    "exports": [
+      "pAdjust"
+    ],
+    "related": [
+      "test.multiple-comparison",
+      "test.posthoc.all-pairs",
+      "test.posthoc.many-to-one"
+    ],
+    "dataContract": {
+      "observationalUnit": "One hypothesis test or contrast contributing a p-value to a prespecified family.",
+      "outcome": {
+        "role": "Vector of p-values",
+        "measurement": "none"
+      },
+      "predictors": [],
+      "dependence": "not_applicable",
+      "design": "Adjusts a collection of p-values to control a family-wise error rate or false discovery rate under a selected procedure.",
+      "requirements": [
+        "Provide the p-values from a clearly defined family of comparisons.",
+        "Specify the number of comparisons if it differs from the number of non-missing p-values.",
+        "Bonferroni and Holm/Hochberg/Hommel target family-wise error; Benjamini–Hochberg and Benjamini–Yekutieli target false discovery rate under their respective dependence conditions.",
+        "The adjustment method does not correct a misspecified model, biased estimate or post-hoc selection of the comparison family."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/p-adjust.json",
+        "section": "semantics",
+        "purpose": "Exact available methods, defaults and family size."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify method-specific dependence conditions and pAdjust's n parameter behavior before final review.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.equivalence",
+    "topic": "Equivalence and non-inferiority",
+    "exports": [
+      "tost",
+      "tTOST",
+      "tsumTOST",
+      "logTOST",
+      "bootTTOST",
+      "wilcoxTOST",
+      "binomDiffEquivalenceTest"
+    ],
+    "related": [
+      "test.equivalence.mean",
+      "test.equivalence.rank",
+      "test.equivalence.proportion",
+      "power.trial"
+    ],
+    "dataContract": {
+      "observationalUnit": "The unit or matched pair contributing to the prespecified effect estimate.",
+      "outcome": {
+        "role": "Effect or contrast to be compared with equivalence bounds",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [],
+      "dependence": "design_dependent",
+      "design": "An umbrella framework for showing that an effect lies within prespecified bounds, or for testing a minimal effect outside those bounds.",
+      "requirements": [
+        "Specify the estimand and lower/upper equivalence bounds before analysing the data.",
+        "Equivalence is usually supported only when both one-sided tests reject their respective null hypotheses; a non-significant superiority test is not evidence of equivalence.",
+        "The bounds must be scientifically justified and expressed on the same scale as the estimand.",
+        "Different outcome types and tests use different effect definitions and assumptions; use the matching specialized procedure."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/tost.json",
+        "section": "semantics",
+        "purpose": "Two one-sided tests, margins and confidence-interval duality."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/t-tost.json",
+        "section": "semantics",
+        "purpose": "Equivalence vs minimal-effect hypotheses and standardized mean differences."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/binom-diff-equivalence-test.json",
+        "section": "semantics",
+        "purpose": "Equivalence of independent proportions."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Keep equivalence, non-inferiority and minimal-effect hypotheses distinct in final localized text.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.equivalence.mean",
+    "topic": "Equivalence and non-inferiority",
+    "exports": [
+      "tost",
+      "tTOST",
+      "tsumTOST",
+      "logTOST",
+      "bootTTOST"
+    ],
+    "related": [
+      "test.equivalence",
+      "test.equivalence.rank",
+      "test.equivalence.proportion"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent unit in a sample or group, or one matched pair for a paired design.",
+      "outcome": {
+        "role": "Quantitative response or its specified transformed scale",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Group or paired condition when comparing two samples",
+          "measurement": "categorical_nominal",
+          "optional": true
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Two one-sided tests assess whether a mean difference, paired mean difference or specified transformed mean effect lies within prespecified bounds.",
+      "requirements": [
+        "Specify both equivalence bounds or a symmetric margin in the outcome's units or on the stated transformed scale.",
+        "Choose one-sample, independent-sample or paired analysis to match the design.",
+        "For two independent means, the default Welch approach does not assume equal variances; pooled Student inference requires a common variance assumption.",
+        "At alpha = 0.05, the dual confidence interval is 90%, not 95%.",
+        "A minimal-effect test reverses the hypotheses and is not an equivalence test."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/t-tost.json",
+        "section": "semantics",
+        "purpose": "Mean estimand, bounds, standardization and alpha/interval relationship."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/tost.json",
+        "section": "semantics",
+        "purpose": "Two-sample TOST and confidence interval."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify all overloads, transformed log-scale interpretation and bootstrap assumptions; avoid overgeneralizing summary-statistics forms.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.equivalence.rank",
+    "topic": "Equivalence and non-inferiority",
+    "exports": [
+      "wilcoxTOST"
+    ],
+    "related": [
+      "test.equivalence",
+      "test.rank.independent",
+      "test.rank.paired"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent unit in one sample/group, or one matched pair for paired data.",
+      "outcome": {
+        "role": "Quantitative sample values or within-pair differences",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Optional second independent sample or paired measurement",
+          "measurement": "quantitative_continuous",
+          "optional": true
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Two one-sided Wilcoxon procedures assess whether a rank-based location shift or symmetry centre lies within prespecified bounds.",
+      "requirements": [
+        "Specify lower and upper bounds for the location shift or centre before analysis.",
+        "Choose independent, paired or one-sample form to match the design.",
+        "The procedure uses normal approximations with continuity correction and returns a Hodges–Lehmann estimate and interval.",
+        "The estimand is rank-based; it is not automatically a mean difference."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/wilcox-tost.json",
+        "section": "semantics",
+        "purpose": "Equivalence hypotheses, location estimate and rank-based effect size."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the effect-size option and exact interpretation of one-sample/paired bounds.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.equivalence.proportion",
+    "topic": "Equivalence and non-inferiority",
+    "exports": [
+      "binomDiffEquivalenceTest"
+    ],
+    "related": [
+      "test.equivalence",
+      "test.proportion.independent",
+      "effect.odds-risk-rate"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent Bernoulli trial in one of two groups.",
+      "outcome": {
+        "role": "Binary success/failure response",
+        "measurement": "binary",
+        "coding": "Use the same success definition in both groups."
+      },
+      "predictors": [
+        {
+          "role": "Two independent groups",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Tests whether the absolute difference between two independent population proportions lies within a prespecified equivalence margin.",
+      "requirements": [
+        "Provide successes and total trials in each group.",
+        "Specify a positive equivalence margin on the absolute proportion-difference scale before analysis.",
+        "The two one-sided tests use a score-based variance under each boundary null; the selected method affects the result.",
+        "Equivalence is supported only when both one-sided tests reject; a confidence interval at level 1 - 2 alpha should lie inside the margin."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/binom-diff-equivalence-test.json",
+        "section": "semantics",
+        "purpose": "Risk-difference margin, Miettinen-Nurminen/Farrington-Manning/Wald methods."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the exact alpha, CI level and zero-variance edge cases for each method.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.sphericity",
+    "topic": "Repeated-measures analysis",
+    "exports": [
+      "mauchlyTest"
+    ],
+    "related": [
+      "model.repeated-anova",
+      "test.variance"
+    ],
+    "dataContract": {
+      "observationalUnit": "One subject or experimental unit measured under each level of a within-subject factor.",
+      "outcome": {
+        "role": "Repeated quantitative response across within-subject conditions",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Within-subject factor with three or more levels",
+          "measurement": "categorical_nominal"
+        },
+        {
+          "role": "Subject identifier",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "repeated",
+      "design": "Tests the sphericity assumption for the covariance structure of repeated-measures ANOVA.",
+      "requirements": [
+        "Measurements from the same subject must be linked across all within-subject factor levels.",
+        "The standard sphericity question concerns equality of variances of pairwise differences among repeated conditions.",
+        "The test is relevant to within-subject factors with at least three levels; with two levels sphericity is automatic.",
+        "A rejection indicates that uncorrected univariate repeated-measures ANOVA may need a degrees-of-freedom correction such as Greenhouse–Geisser or Huynh–Feldt."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/r-functions.md",
+        "section": "Hypothesis tests and models",
+        "purpose": "Mauchly test description."
+      },
+      {
+        "path": "docs/guide/01-comparing-groups.md",
+        "section": "Analysis of variance",
+        "purpose": "Repeated-measures context and corrections."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify Mauchly test's accepted input shape and correction outputs against the API contract.",
+      "languageReview": "English draft."
+    }
   }
 ]
