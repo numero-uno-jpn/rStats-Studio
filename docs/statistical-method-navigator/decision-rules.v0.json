@@ -4341,8 +4341,7 @@
         "quade-complete-block-weighted-rank-omnibus"
       ],
       "testCaseIds": [
-        "quade-additive-complete-block-confirmed",
-        "quade-additivity-unknown-do-not-assume"
+        "quade-procedure-unspecified-ask"
       ],
       "status": "source-checked",
       "notes": "Ask only after complete-block design, paired unit, outcome/group roles, and omnibus rank estimand are confirmed. Do not infer a prespecified method from data."
