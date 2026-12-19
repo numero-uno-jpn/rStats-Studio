@@ -111,3 +111,6 @@ The English dataset now has 102 unique concepts. Agreement and diagnostic covera
 
 
 The English dataset now has 106 unique concepts. Causal coverage includes nearest-neighbour matching, balancing/propensity weights and mediation. Simple-slopes and Johnson–Neyman methods are classified separately as interaction-probing tools, not causal estimators.
+
+
+The English dataset now has 116 unique concepts. Multivariate coverage includes PCA, Mahalanobis distance, clustering, MDS, factor analysis, LDA, naive Bayes, canonical correlation, correspondence analysis and MANOVA.
