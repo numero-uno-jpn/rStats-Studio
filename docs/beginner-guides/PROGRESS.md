@@ -38,3 +38,5 @@
 - Narrowed `timeseries.autocorrelation` to ACF/PACF/CCF and Box-Pierce/Ljung–Box tests.
 - Added separate concepts for unit-root/stationarity tests, cointegration, spectral analysis, nonlinear-dependence tests and the two-valued runs test. Moved `jarqueBeraTest` into the general normality concept because it is a distributional test rather than an autocorrelation test.
 - Updated English explanations, data contracts, export mappings and the inventory. Distinct null hypotheses and data layouts are now explicit; all new records remain draft.
+
+- Post-change structural/cross-reference check: **141 concepts**, **141 English entries**, **923 export records**, **139 unique method concept IDs**; no duplicate IDs, missing translations, broken related references, unknown exports or unmapped method exports. All 141 records remain draft; this is not statistical approval.
