@@ -5,5 +5,5 @@ export default {
   category: 'time-series',
   title: { en: "Smoothed periodogram and spectral coherence", ja: "平滑化ピリオドグラムとスペクトル・コヒーレンス" },
   terms: { en: ["periodogram", "spectral density", "coherence", "phase", "Daniell smoother", "frequency domain"], ja: ["ピリオドグラム", "スペクトル密度", "コヒーレンス", "位相", "Daniell平滑", "周波数領域"] },
-  overloads: [{ id: 'sig-01', columns: { x: 'matrix' }, hidden: ['options.kernel'], example: { data: { builtin: 'arima-xreg' }, columns: { x: ['Value', 'Price'] }, values: { 'options.spans': [3, 5], 'options.frequency': 12, 'options.taper': 0.1, 'options.detrend': true } } }],
+  overloads: [{ id: 'sig-01', columns: { x: 'matrix' }, hidden: ['options.kernel'], example: { data: { dataset: 'numerical-stress' }, columns: { x: ['x', 'response_clean'] }, values: { 'options.spans': [3, 5], 'options.frequency': 12, 'options.taper': 0.1, 'options.detrend': true } } }],
 };
