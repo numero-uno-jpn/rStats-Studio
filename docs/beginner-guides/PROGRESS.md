@@ -56,3 +56,5 @@
 - Removed `multiclassRoc` from the binary case/control ROC concept and added `diagnostic.roc.multiclass` for the Hand–Till pairwise multiclass AUC.
 - Recorded the distinct response type, score-matrix form, class ordering and pairwise construction in the data contract and English explanation.
 - Updated the export mapping and inventory. Both concepts remain draft pending full review of direction and score-matrix edge cases.
+
+- Post-change structural/cross-reference check: **145 concepts**, **145 English entries**, **923 export records**, **143 unique method concept IDs**; no duplicate IDs, missing English entries, broken related references, unknown exports, missing inventory rows or unmapped method exports.
