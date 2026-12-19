@@ -627,7 +627,7 @@
 | `emmeans/contrast.js` | sig-01 | 済 |
 | `emmeans/emmConfint.js` | sig-01 | 済 |
 | `emmeans/emmeans.js` | sig-03 | 手本 |
-| `emmeans/emmprep.js` | sig-01 | 済 |
+| `emmeans/emmprep.js` | sig-01 | なし |
 | `emmeans/emmSummary.js` | sig-01 | 済 |
 | `emmeans/emmTest.js` | sig-01 | 済 |
 | `emmeans/emtrends.js` | sig-01, sig-02, sig-03 | 済 |

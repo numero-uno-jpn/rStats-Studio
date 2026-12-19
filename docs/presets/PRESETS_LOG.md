@@ -2041,10 +2041,10 @@
 ## 回 194 — emmeans (contrast..regrid)
 
 - コミット: feat: presets emmeans contrast..regrid
-- 済 (形 13): contrast sig-01、emmConfint sig-01、emmprep sig-01、emmSummary sig-01、emmTest sig-01、emtrends sig-01・sig-02・sig-03、jointTests sig-01、kenwardRoger sig-01、pairs sig-01、refGrid sig-01、regrid sig-01
-- なし (形 0): なし
+- 済 (形 12): contrast sig-01、emmConfint sig-01、emmSummary sig-01、emmTest sig-01、emtrends sig-01・sig-02・sig-03、jointTests sig-01、kenwardRoger sig-01、pairs sig-01、refGrid sig-01、regrid sig-01
+- なし (形 1): emmprep sig-01 — 必須の依存先 rma の現在のバインディングでは moderators 欄が matrix 入力に限定され、emmprep が要求する moderators の一側数式と data を持つ fit を、許可された example 形式で構成できない。
 - 新しいデータ: なし (palmer-penguins、longitudinal-mixed、meta-analysis-variance-data を再利用)
-- 依存例: emmeans 系は既存の lm・emmeans 例と palmer-penguins、emtrends と kenwardRoger は既存 lmer 例と longitudinal-mixed、emmprep は既存 rma 例と meta-analysis-variance-data を参照。
+- 依存例: emmeans 系は既存の aov・emmeans 例と palmer-penguins、emtrends と kenwardRoger は既存 lmer 例と longitudinal-mixed を参照。
 - 迷ったこと: emtrends は sig-01・sig-03 を treatment 別の単一グリッド、sig-02 を pairwise ~ treatment の一覧として区別し、trend variable は連続時点 time とした。モデルには treatment-by-time 交互作用がないため、群別傾向の推定は同じ傾きになるが、overload の入力形を実行可能な形で示す。
 - 次: distributions/darcsine
 
@@ -2054,3 +2054,10 @@
 - 回194の10ファイルで、example を overload 内ではなく export の直下に置いてしまった構文上の誤りを検出。元の回193時点の binding を基準に、各 example を対応する overload 内へ配置し直した。
 - 対象: contrast、emmConfint、emmprep、emmSummary、emmTest、jointTests、kenwardRoger、pairs、refGrid、regrid。emtrends は overload ごとに example を含む形で確認。
 - 回194の完了形数・対象状態に変更なし。
+
+
+## 監査補正 — emmeans のモデル参照と emmprep
+
+- 手本 `emmeans` の既存例は `species` を指定していたが、参照していた lm の例に species が含まれていなかった。既存の aov 例は同じ palmer-penguins で body_mass_g ~ species を当てはめるため、依存先を aov に変更。
+- emmprep は rma の moderators を一側数式 + data で必要とする。現在の rma バインディングの moderators 欄は matrix の列選択として定義され、例から必要な数式入力を構成できない。したがって emmprep sig-01 を「なし」に変更し、誤った例を削除した。
+- 回194の集計を修正: 済 606形、なし 25形、残り129形。
