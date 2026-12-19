@@ -879,6 +879,128 @@
         "fisher-independent-test"
       ],
       "rationale": "For few discordant pairs, condition on b+c and use the exact binomial test with p=0.5; report the conditional nature of the inference."
+    },
+    {
+      "id": "paired-three-category-marginal-change",
+      "purpose": "compare-paired-measurements",
+      "outcome": {
+        "columns": [
+          {
+            "id": "baseline",
+            "measurement": "nominal",
+            "levels": [
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          {
+            "id": "followup",
+            "measurement": "nominal",
+            "levels": [
+              "A",
+              "B",
+              "C"
+            ]
+          }
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "unitIdColumnIds": [
+          "subject_id"
+        ]
+      },
+      "estimand": {
+        "kind": "other",
+        "description": "Are the marginal category distributions the same at baseline and follow-up?"
+      },
+      "expectedIncluded": [
+        "stuart-maxwell-marginal-homogeneity"
+      ],
+      "forbidden": [
+        "independent-chi-square-test",
+        "bowker-if-only-marginal-homogeneity-is-target"
+      ],
+      "rationale": "The target is equality of marginal distributions in paired k-category classifications; Stuart-Maxwell is the appropriate null, not full symmetry."
+    },
+    {
+      "id": "paired-three-category-transition-symmetry",
+      "purpose": "compare-paired-measurements",
+      "outcome": {
+        "columns": [
+          {
+            "id": "rater_1",
+            "measurement": "nominal",
+            "levels": [
+              "A",
+              "B",
+              "C"
+            ]
+          },
+          {
+            "id": "rater_2",
+            "measurement": "nominal",
+            "levels": [
+              "A",
+              "B",
+              "C"
+            ]
+          }
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "unitIdColumnIds": [
+          "case_id"
+        ]
+      },
+      "estimand": {
+        "kind": "other",
+        "description": "Are all mirrored off-diagonal transition probabilities equal, p_ij=p_ji?"
+      },
+      "expectedIncluded": [
+        "bowker-symmetry-test"
+      ],
+      "forbidden": [
+        "stuart-maxwell-as-equivalent-to-full-symmetry",
+        "interpret-as-agreement-coefficient"
+      ],
+      "rationale": "Bowker tests full symmetry of the transition table; Stuart-Maxwell only tests marginal homogeneity."
+    },
+    {
+      "id": "paired-categories-agreement-question",
+      "purpose": "agreement",
+      "outcome": {
+        "columns": [
+          {
+            "id": "observer_a",
+            "measurement": "nominal"
+          },
+          {
+            "id": "observer_b",
+            "measurement": "nominal"
+          }
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true
+      },
+      "estimand": {
+        "kind": "agreement",
+        "description": "How much do two observers agree beyond chance?"
+      },
+      "expectedIncluded": [],
+      "expectedQuestion": "Is the target inter-rater agreement (for example, Cohen's kappa) rather than marginal homogeneity or transition symmetry?",
+      "forbidden": [
+        "mcnemar-as-agreement-test",
+        "stuart-maxwell-as-agreement-coefficient",
+        "bowker-as-agreement-coefficient"
+      ],
+      "rationale": "Tests of marginal homogeneity and symmetry are not agreement coefficients."
     }
   ]
 }
