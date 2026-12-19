@@ -519,7 +519,7 @@
 | `timeseries/dmTest.js` | sig-01 | 済 |
 | `timeseries/ets.js` | sig-01 | 済 |
 | `timeseries/fft.js` | sig-01 | 済 |
-| `timeseries/findfrequency.js` | sig-01 |  |
+| `timeseries/findfrequency.js` | sig-01 | 済 |
 | `timeseries/forecast.js` | sig-01 |  |
 | `timeseries/forecastArima.js` | sig-01 | 済 |
 | `timeseries/forecastEts.js` | sig-01 |  |

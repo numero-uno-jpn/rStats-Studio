@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 507 | 23 | 230 | fft | timeseries/findfrequency |
+| 508 | 23 | 229 | findfrequency | timeseries/forecast |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1578,3 +1578,13 @@
 - 迷ったこと: 組み込み arima の48か月系列を入力し、実数系列の離散 Fourier 変換を求める。長い素数因子を含む9358点系列ではなく、48点の扱いやすい系列を選んだ。
 - 再開位置の訂正: TARGETS の順で未着手の先頭は fft。forecastArima と forecastFromArima は完了済みで、forecastArima2 は対象一覧に存在しない。
 - 次: timeseries/findfrequency
+
+
+## 回 150 — timeseries (findfrequency..findfrequency)
+
+- コミット: feat: presets timeseries findfrequency
+- 済 (形 1): findfrequency sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 組み込み tslm の60か月月次系列は12か月周期の季節成分を持つため、スペクトルから卓越周期を探索する入力に適する。
+- 次: timeseries/forecast
