@@ -448,3 +448,18 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
   - rules: d2a706c9fa551486ea788201e10c3c6d156f7e2e
   - coverage register: b19fa7f5e1ca098f31dee4e27494df1789fd8a78
 - No statistical simulation/reference calculations or browser execution have been performed for the one-sample batch.
+
+
+### Step 32 — One-sample assumption and provenance gates (2026-12-20)
+- Audited the five one-sample method records already added to the branch against the exact rStats.js v1.43.0 root exports and implementations. Preserved the existing source-checked records and decision rules.
+- Added explicit study-context fields for signed-rank symmetry confirmation and external provenance of a known population SD; updated the corresponding scenarios.
+- Tightened the one-sample z rule to require the external SD source, the signed-rank rule to require confirmed symmetry, and the binomial/propTest rules to require a confirmed positive event level.
+- Added ask rules and scenarios for unknown symmetry, missing known-SD provenance, and unknown binary event level. Scoped all clarification rules to confirmed independent one-sample designs and outcome roles.
+- Current totals: 72 methods, 30 rules, and 107 scenarios.
+- Commits:
+  - context schema: `ddd1cb4fb4b5f95626def36f144c73b62631b398`
+  - scenarios: `af959d291a39674dd148e0aa2fa889dcc868748c`, `f45f27714bed6ae0c33d5629ca41da136e745ad7`
+  - rule gates: `7f703f61b370c166ee400caacdb866d45e3c1b01`, refinement: `b9f911a479f9bf97b48dbdc7cde4a0c6ad88cd1d`
+  - coverage register: `fc1b3bd60285a424c00368b099f46e04b1b4dd8a`
+- Focused validation: all 72 method records pass the method schema; all 30 rules pass the decision-rule schema; all nine one-sample study-context fixtures pass the study-context schema; all references resolve and IDs are unique. Rule predicates match the intended positive, negative, and clarification scenarios.
+- Numerical reference/simulation validation and browser integration remain outstanding.
