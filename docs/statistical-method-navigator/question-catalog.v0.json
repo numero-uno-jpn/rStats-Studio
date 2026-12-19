@@ -1159,6 +1159,39 @@
           }
         ]
       }
+    },
+    {
+      "id": "location-shift-model-confirmation",
+      "stage": "adaptive",
+      "priority": 142,
+      "prompt": {
+        "en": "Is a common location-shift interpretation scientifically appropriate for this comparison?",
+        "ja": "この比較を共通の位置シフトとして解釈することは、科学的に妥当ですか？"
+      },
+      "help": {
+        "en": "For independent groups, the distributions should have comparable shapes. For one-sample or paired data, symmetry of differences is also required and will be checked separately. Do not decide from a normality test alone.",
+        "ja": "独立群では分布形状が概ね比較可能である必要があります。1標本・対応データでは差の対称性も必要で、別途確認します。正規性検定だけで判断してはいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.estimand.locationShiftModelConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, the location-shift model is appropriate",
+            "ja": "はい、位置シフトモデルは妥当です"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No / cannot justify it",
+            "ja": "いいえ・妥当性を説明できません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset"
     }
   ]
 }
