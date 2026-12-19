@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 495 | 23 | 242 | boxTest | timeseries/checkresiduals |
+| 496 | 23 | 241 | checkresiduals | timeseries/convolve |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1467,3 +1467,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 両方とも正の組み込み arima 月次系列を再利用。boxCoxLambda は Guerrero 法・frequency=12 (4周期)、boxTest は Ljung–Box・lag=12・fitdf=0 とした。回137で ccf を先に完了していたため、TARGETS の未着手順に戻り boxCoxLambda と boxTest をここで処理した。
 - 次: timeseries/checkresiduals
+
+
+## 回 139 — timeseries (checkresiduals..checkresiduals)
+
+- コミット: feat: presets timeseries checkresiduals
+- 済 (形 1): checkresiduals sig-01
+- なし (形 0): なし
+- 新しいデータ: `monthly-white-noise-residuals` (48件の固定合成残差系列)
+- 迷ったこと: checkresiduals は残差列を直接受け、モデル結果を参照する欄がない。組み込み arima の観測値を残差と偽らず、seed=20261219 で一度だけ作成した白色雑音系列を固定データとして登録。mean=-0.0204、lag1–9 の標本自己相関は絶対値0.128以下。frequency=12、df=0 の残差診断例とした。
+- 次: timeseries/convolve

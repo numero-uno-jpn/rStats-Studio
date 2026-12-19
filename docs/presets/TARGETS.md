@@ -509,7 +509,7 @@
 | `timeseries/boxCoxLambda.js` | sig-01 | 済 |
 | `timeseries/boxTest.js` | sig-01 | 済 |
 | `timeseries/ccf.js` | sig-01 | 済 |
-| `timeseries/checkresiduals.js` | sig-01 |  |
+| `timeseries/checkresiduals.js` | sig-01 | 済 |
 | `timeseries/convolve.js` | sig-01 |  |
 | `timeseries/cpgram.js` | sig-01 |  |
 | `timeseries/croston.js` | sig-01 |  |
