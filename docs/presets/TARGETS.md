@@ -451,7 +451,7 @@
 | `mixed/clmmAnova.js` | sig-01 | 済 |
 | `mixed/clmmPredict.js` | sig-01 | 済 |
 | `mixed/clmmSummary.js` | sig-01 | 済 |
-| `mixed/clmmVcov.js` | sig-01 |  |
+| `mixed/clmmVcov.js` | sig-01 | 済 |
 | `mixed/confintGlmer.js` | sig-01 |  |
 | `mixed/confintLmer.js` | sig-01 |  |
 | `mixed/coxme.js` | sig-01 |  |

@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 444 | 21 | 295 | clmmSummary | mixed/clmmVcov |
+| 445 | 21 | 294 | clmmVcov | mixed/confintGlmer |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1083,3 +1083,13 @@
 - 新しいデータ: なし
 - 迷ったこと: clmmSummary は clmm の当てはめ結果だけを受ける。回98の ordinal-longitudinal 例をそのまま使い、閾値・固定効果係数・分散成分の要約を得る。
 - 次: mixed/clmmVcov
+
+
+## 回 102 — mixed (clmmVcov..clmmVcov)
+
+- コミット: feat: presets mixed clmmVcov
+- 済 (形 1): clmmVcov sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: clmmVcov は clmm の当てはめ結果だけを受ける。回98の ordinal-longitudinal 例を依存モデルとして再利用し、数値 Hessian の逆行列に基づく推定値の共分散行列を抽出する。
+- 次: mixed/confintGlmer
