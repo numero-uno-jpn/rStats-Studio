@@ -45,7 +45,11 @@
       "catalogStatus": "draft",
       "decision": "method",
       "conceptIds": [
-        "model.generalized-linear"
+        "model.generalized-linear",
+        "model.logistic",
+        "model.poisson",
+        "model.quasi-poisson",
+        "model.gamma"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5462,7 +5466,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "model.generalized-linear"
+        "model.survey-glm"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -10176,7 +10180,7 @@
     "method": 396,
     "context_only": 146,
     "support": 381,
-    "uniqueMethodConceptIds": 110,
+    "uniqueMethodConceptIds": 115,
     "methodWithoutConceptId": 0,
     "reviewedAt": "2026-12-20",
     "note": "All exports have preliminary dispositions; semantic groupings are refined against API contracts and guide evidence."
