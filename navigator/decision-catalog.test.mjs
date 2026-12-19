@@ -33,8 +33,7 @@ test("Quade is not recommended when additive block effects are explicitly unsupp
 });
 
 test("the navigator asks whether a blocked-rank procedure was prespecified when the design is otherwise eligible", () => {
-  const context = { ...byScenario("quade-additivity-unknown-do-not-assume").studyContext };
-  delete context.multiplicityContext.requestedRankOmnibusProcedure;
+  const context = byScenario("quade-procedure-unspecified-ask").studyContext;
   const question = questions.find(item => item.id === "rank-omnibus-procedure-preference");
   assert.equal(getNextQuestion([question], rules, { columns: [] }, context)?.id, question.id);
 });
