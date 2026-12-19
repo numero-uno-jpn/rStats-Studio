@@ -99,7 +99,31 @@ The following README areas are important to rStats.js but are not themselves use
 ## Known gaps requiring targeted source review
 
 - README and guide are not enough to verify each option, supported data layout, edge case, or the exact estimand. Use the API reference and topic-specific guide chapters before writing method claims.
-- Need review all 16 guide chapters, not just their index, including the detailed sections on competing risks, meta-analysis dependence, ROC direction, repeated measures, model formulas, time series, and sample-size design.
-- Need inspect API subpath docs for less common methods: beta/Tobit/quantile/penalized regression, GEE, causal inference, multivariate classification/ordination, control charts, network meta-analysis, group sequential designs, and trial design calculators.
+- The full text of all 16 guide chapters has now been reviewed. Chapters 12 (printing), 14 (missing-value mechanics), and 16 (level/event coding) are cross-cutting usage guidance, not standalone statistical methods; their concepts will be represented as reusable guidance fragments where relevant.
+- API subpath review remains necessary for less common methods: beta/Tobit/quantile/penalized regression, GEE, causal inference, multivariate classification/ordination, control charts, network meta-analysis, group sequential designs, and trial design calculators.
 - Need verify whether any public statistical procedure is missing from this concept map, especially descriptive and distributional tests, special designs, and methods exposed only in subpath bundles.
 - Need decide granularity for closely related variants only after checking whether their data requirements, null hypotheses, estimands, or interpretation differ.
+
+
+## Findings from the full 16-chapter guide review
+
+The detailed guide text was reviewed chapter by chapter. It confirms several distinctions that must not be flattened into generic labels:
+
+- **Model-based means and contrasts are inferential procedures after fitting a model**, not merely descriptive averages. Estimated marginal means depend on the reference grid, averaging weights, covariate settings, link/response scale, and interaction structure. Pairwise and interaction contrasts have their own multiplicity families.
+- **Ordinal outcomes are ordered categories, not equally spaced numeric scores.** Cumulative-link models estimate thresholds and effects on a latent scale; proportional odds is an assumption that requires assessment. Predicted category probabilities are a separate, user-facing interpretation.
+- **Survival analysis requires explicit event/censor coding and time structure.** Kaplan–Meier/Nelson–Aalen estimation, log-rank comparison, Cox regression, time-varying effects, counting-process data, frailty/mixed effects, parametric AFT models, competing risks (cumulative incidence/Gray/Fine–Gray), and RMST answer different questions.
+- **Meta-analysis requires study-level estimates and sampling variances/covariances.** Equal-effects, random-effects, binomial-normal, moderator, multilevel, multivariate, robust-variance, and network approaches must remain distinguishable. Heterogeneity is not just a p-value; prediction intervals answer a different question from a confidence interval for the mean effect.
+- **Rank post-hoc methods depend on the omnibus design and comparison target.** Independent-group all-pairs methods, many-to-one comparisons, blocked/repeated comparisons, ordered dose-response procedures, and arbitrary contrasts are not interchangeable.
+- **Agreement is not correlation.** Bland–Altman limits of agreement, rater concordance, kappa, ICC, and internal-consistency coefficients measure different properties and need separate concepts.
+- **ROC analysis requires direction and reference-standard coding.** AUC, partial AUC, paired/unpaired marker comparisons, fixed-specificity comparisons, diagnostic accuracy indices, and time-dependent ROC are distinct.
+- **Multivariate procedures need a matrix-level data contract.** PCA, MANOVA, discriminant analysis, canonical correlation, correspondence analysis, clustering, ordination and naive Bayes have different outcome/predictor roles and assumptions.
+- **Time-series methods require an ordered index and frequency/regularity metadata.** Decomposition, autocorrelation diagnostics, spectral analysis, ARMA/ARIMA, state-space/Kalman filtering, and forecasting should not be grouped as one generic time-series method.
+- **Smoothing methods are not interchangeable.** Local regression, smoothing splines, kernel regression, robust running smoothers and isotonic regression differ in objective, boundary behavior and shape constraints.
+- **Study planning is a family of design-specific calculations.** Means, independent/matched proportions, survival/Cox, correlation, repeated measures, equivalence/non-inferiority, group-sequential and phase-II designs need different inputs and hypotheses.
+- **Missingness, factor order and event coding are cross-cutting data rules.** They should be modeled as reusable data-contract and caution fragments rather than separate analysis-method entries.
+- Chapter 9's general optimizers and custom likelihood fitting are primarily advanced computational tools. They will remain outside the core beginner-method inventory unless a specific statistical model (for example nonlinear regression or likelihood-based estimation) warrants its own concept.
+- Chapter 12's formatting/printing APIs are presentation utilities and excluded.
+
+## Scope refinement
+
+The concept IDs above are semantic grouping keys, not promises that every row will remain a single final explanation. Split a row whenever the target estimand, null hypothesis, data layout, or interpretation changes materially. Conversely, keep implementation aliases and post-fit convenience functions attached to the method they support.
