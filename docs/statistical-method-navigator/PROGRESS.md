@@ -623,3 +623,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Implementation commit: `fb1a20c0fb3ce1e7b67a51e4948563bb203fff30`.
 - This is a source-level correction only. Network-failure recovery has not yet been exercised in a real browser; Node tests and browser QA remain pending.
 - Next: inspect whether the Navigator's current data-profile and question state remain coherent across dataset edits/imports, then add targeted regression coverage for any reproducible state defect.
+
+
+### Step 43 — Post-fix catalog integrity recheck (2026-12-20)
+- Re-fetched and parsed the six current catalog/schema JSON documents from `feature/statistical-method-navigator` after the branch-alignment and retry changes.
+- Confirmed current totals: **86 methods, 54 rules, 25 questions, 132 scenarios**; no duplicate IDs; no unresolved rule-to-method, ask-rule-to-question, or scenario-to-method references. All 86 method records still explicitly report `needs-integration` (zero executable integrations).
+- This check validates JSON parseability and cross-catalog references only. It does not replace full JSON Schema validation, Node test-runner execution, browser QA, or independent statistical reference testing.
+- No catalog data changed in this step; the audit result is recorded here.
