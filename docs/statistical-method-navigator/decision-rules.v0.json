@@ -664,7 +664,9 @@
       "evidenceRefs": [
         "welch-one-way-means"
       ],
-      "testCaseIds": [],
+      "testCaseIds": [
+        "three-independent-groups-mean-unequal-spread"
+      ],
       "status": "source-checked"
     }
   ],
