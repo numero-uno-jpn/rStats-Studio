@@ -3632,29 +3632,6 @@
             "value": "log-tost"
           },
           {
-            "any": [
-              {
-                "path": "studyContext.estimand.equivalenceBounds",
-                "op": "exists",
-                "value": true
-              },
-              {
-                "all": [
-                  {
-                    "path": "studyContext.estimand.equivalenceLowerBound",
-                    "op": "exists",
-                    "value": true
-                  },
-                  {
-                    "path": "studyContext.estimand.equivalenceUpperBound",
-                    "op": "exists",
-                    "value": true
-                  }
-                ]
-              }
-            ]
-          },
-          {
             "path": "studyContext.estimand.equivalenceMarginConfirmed",
             "op": "eq",
             "value": true
@@ -3663,6 +3640,16 @@
             "path": "studyContext.estimand.equivalenceMarginSource",
             "op": "exists",
             "value": true
+          },
+          {
+            "path": "studyContext.estimand.equivalenceLowerBound",
+            "op": "gt",
+            "value": 0
+          },
+          {
+            "path": "studyContext.estimand.equivalenceUpperBound",
+            "op": "gt",
+            "value": 0
           }
         ]
       },
@@ -3732,7 +3719,7 @@
             "value": true
           },
           {
-            "path": "studyContext.estimand.symmetryAssumptionConfirmed",
+            "path": "studyContext.estimand.locationShiftModelConfirmed",
             "op": "eq",
             "value": true
           },
@@ -3856,6 +3843,16 @@
             "path": "studyContext.estimand.equivalenceMarginSource",
             "op": "exists",
             "value": true
+          },
+          {
+            "path": "studyContext.estimand.equivalenceMargin",
+            "op": "gt",
+            "value": 0
+          },
+          {
+            "path": "studyContext.estimand.equivalenceMargin",
+            "op": "lt",
+            "value": 1
           }
         ]
       },
