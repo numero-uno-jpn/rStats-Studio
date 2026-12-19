@@ -3633,6 +3633,346 @@
         "infer-additivity-from-profile-alone",
         "choose-quade-by-smallest-p-value"
       ]
+    },
+    {
+      "id": "cochran-q-three-related-binary-conditions",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 90,
+        "successLevel": 1
+      },
+      "grouping": {
+        "measurement": "within-unit-condition",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "numberOfGroups": 3,
+        "numberOfBlocks": 30,
+        "completeBlocks": true,
+        "oneObservationPerBlockTreatment": true,
+        "missingBlockTreatmentCells": 0
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "proportion-difference",
+          "description": "Omnibus comparison of marginal success proportions across related conditions."
+        },
+        "primaryOutcome": {
+          "columnId": "response",
+          "roleConfirmed": true,
+          "measurementType": "binary"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "response"
+          ],
+          "groupColumnIds": [
+            "condition"
+          ],
+          "unitIdColumnIds": [
+            "participant_id"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-condition",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true,
+          "numberOfGroups": 3,
+          "unitIdColumnIds": [
+            "participant_id"
+          ],
+          "completeBlockConfirmed": true
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": 1,
+          "categoryOrderConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "expectedIncluded": [
+        "cochran-q-complete-block-binary-omnibus"
+      ],
+      "forbidden": [
+        "treat-related-conditions-as-independent",
+        "use-continuous-outcome-friedman-label",
+        "interpret-omnibus-as-pairwise-results",
+        "silently-drop-incomplete-blocks"
+      ],
+      "rationale": "Three or more related binary conditions are measured once per independent block, with consistent success coding and a prespecified omnibus marginal-proportion target."
+    },
+    {
+      "id": "cochran-q-complete-block-status-unknown",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 84,
+        "successLevel": 1
+      },
+      "grouping": {
+        "measurement": "within-unit-condition",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "numberOfGroups": 3,
+        "numberOfBlocks": 28,
+        "completeBlocks": "unknown"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "proportion-difference",
+          "description": "Omnibus comparison of marginal success proportions across related conditions."
+        },
+        "primaryOutcome": {
+          "columnId": "response",
+          "roleConfirmed": true,
+          "measurementType": "binary"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "response"
+          ],
+          "groupColumnIds": [
+            "condition"
+          ],
+          "unitIdColumnIds": [
+            "participant_id"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-condition",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true,
+          "numberOfGroups": 3,
+          "unitIdColumnIds": [
+            "participant_id"
+          ]
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": 1,
+          "categoryOrderConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedQuestion": "Does each independent participant/block have exactly one binary response under every condition, with no missing or duplicate block-condition cells?",
+      "forbidden": [
+        "recommend-cochran-q-before-complete-block-confirmed",
+        "infer-pairing-from-row-order",
+        "assume-equal-row-counts-prove-completeness"
+      ],
+      "rationale": "The data are paired but complete-block structure has not been confirmed. Ask before including Cochran's Q."
+    },
+    {
+      "id": "cochran-q-incomplete-blocks-not-eligible",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 82,
+        "successLevel": 1
+      },
+      "grouping": {
+        "measurement": "within-unit-condition",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "numberOfGroups": 3,
+        "numberOfBlocks": 28,
+        "completeBlocks": false,
+        "missingBlockTreatmentCells": 2
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "proportion-difference",
+          "description": "Omnibus comparison of marginal success proportions across related conditions."
+        },
+        "primaryOutcome": {
+          "columnId": "response",
+          "roleConfirmed": true,
+          "measurementType": "binary"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "response"
+          ],
+          "groupColumnIds": [
+            "condition"
+          ],
+          "unitIdColumnIds": [
+            "participant_id"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-condition",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true,
+          "numberOfGroups": 3,
+          "unitIdColumnIds": [
+            "participant_id"
+          ],
+          "completeBlockConfirmed": false
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": 1,
+          "categoryOrderConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "cochran-q-complete-block-binary-omnibus"
+      ],
+      "forbidden": [
+        "drop-incomplete-blocks-without-reporting",
+        "treat-incomplete-blocks-as-complete"
+      ],
+      "rationale": "The block-condition matrix is confirmed incomplete. The matrix-based Cochran Q API cannot model incomplete blocks; use a model that represents the observed repeated binary structure."
+    },
+    {
+      "id": "two-related-binary-conditions-mcnemar-not-cochran-q",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 60,
+        "successLevel": 1
+      },
+      "grouping": {
+        "measurement": "within-unit-condition",
+        "levels": [
+          "before",
+          "after"
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "numberOfGroups": 2,
+        "numberOfBlocks": 30,
+        "completeBlocks": true,
+        "oneObservationPerBlockTreatment": true
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "proportion-difference",
+          "description": "Omnibus comparison of marginal success proportions across related conditions."
+        },
+        "primaryOutcome": {
+          "columnId": "response",
+          "roleConfirmed": true,
+          "measurementType": "binary"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "response"
+          ],
+          "groupColumnIds": [
+            "condition"
+          ],
+          "unitIdColumnIds": [
+            "participant_id"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-condition",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true,
+          "numberOfGroups": 2,
+          "unitIdColumnIds": [
+            "participant_id"
+          ],
+          "completeBlockConfirmed": true
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": 1,
+          "categoryOrderConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "expectedIncluded": [
+        "mcnemar-paired-binary"
+      ],
+      "expectedNotIncluded": [
+        "cochran-q-complete-block-binary-omnibus"
+      ],
+      "forbidden": [
+        "use-independent-proportions-test",
+        "label-two-condition-comparison-as-cochran-q"
+      ],
+      "rationale": "For exactly two related binary conditions, the paired-binary McNemar family is the appropriate comparison family; the navigator's Cochran Q route is reserved for three or more conditions."
     }
   ]
 }
