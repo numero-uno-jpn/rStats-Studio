@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 423 | 18 | 319 | rqSummary | regression/seContrast |
+| 424 | 18 | 318 | seContrast | regression/SSasymp |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -893,3 +893,13 @@
 - 新しいデータ: なし
 - 迷ったこと: rq の multi-tau numerical-stress 例を依存モデルとして使用し、NID 標準誤差を明示。
 - 次: regression/seContrast
+
+
+## 回 83 — regression (seContrast..seContrast)
+
+- コミット: feat: preset regression seContrast
+- 済 (形 1): seContrast sig-01
+- なし (形 0): なし
+- 新しいデータ: se-contrast-demo (12観測、lm 例と同じ body_mass_g / flipper_length_mm / bill_length_mm 列に、合計0の対比重み列2本を追加)
+- 迷ったこと: 既存 tests/lm の式・列名をそのまま使い、同じ12行データ上で fit を作る。contrast_a は前半6行対後半6行、contrast_b は交互行の対比。重みは ±0.125 の正確な二進小数で合計0。
+- 次: regression/SSasymp
