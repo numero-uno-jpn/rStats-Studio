@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 586 | 24 | 150 | matchWeights | causal/mediate |
+| 589 | 24 | 147 | moderatedMediation | causal/simSlopes |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -2006,3 +2006,13 @@
 - 新しいデータ: なし (回188の causal-balance-study と palmer-penguins を再利用)
 - 迷ったこと: match は明示した logit PS と20組の近接ペアを用い、ATT・1対1・0.2 SD caliper。matchWeights はその fit を直接参照。Johnson–Neyman は interaction 項を持つ lm fit と同じデータを指定。
 - 次: causal/mediate
+
+
+## 回 191 — causal (mediate..moderatedMediation)
+
+- コミット: feat: presets causal mediation methods
+- 済 (形 3): mediate sig-01、mediationMonteCarlo sig-01、moderatedMediation sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (palmer-penguins を再利用)
+- 迷ったこと: lm を結果モデル、Gaussian glm を媒介モデルとして同じ penguins データで fit。連続処置 bill_length_mm の比較値を40対50、調整変数 bill_depth_mm の評価値を15対18に設定。結果モデルの交互作用項により条件付き間接効果と調整効果を扱う。
+- 次: causal/simSlopes

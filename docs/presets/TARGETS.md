@@ -610,9 +610,9 @@
 | `causal/johnsonNeyman.js` | sig-01 | 済 |
 | `causal/match.js` | sig-01 | 済 |
 | `causal/matchWeights.js` | sig-01 | 済 |
-| `causal/mediate.js` | sig-01 |  |
-| `causal/mediationMonteCarlo.js` | sig-01 |  |
-| `causal/moderatedMediation.js` | sig-01 |  |
+| `causal/mediate.js` | sig-01 | 済 |
+| `causal/mediationMonteCarlo.js` | sig-01 | 済 |
+| `causal/moderatedMediation.js` | sig-01 | 済 |
 | `causal/simSlopes.js` | sig-01 |  |
 | `causal/sobelTest.js` | sig-01 |  |
 | `causal/tableOneSmd.js` | sig-01 |  |
