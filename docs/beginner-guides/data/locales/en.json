@@ -3849,7 +3849,7 @@
       ]
     },
     {
-      "id": "timeseries.arima",
+      "id": "timeseries.autoregressive",
       "title": "Autoregressive (AR) models",
       "summary": "Fits a univariate autoregressive model in which the current value is represented using its own lagged values, with the order selected by AIC or specified by the analyst.",
       "question": "Can the current value of a stationary time series be described by a weighted combination of its previous values?",
