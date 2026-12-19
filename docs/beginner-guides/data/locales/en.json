@@ -1439,7 +1439,8 @@
         "Observations are independent under the ordinary between-subjects ANOVA.",
         "The model's residual variance is appropriately represented; conventional tests assume a common variance across groups.",
         "The conditional mean structure and interactions should match the design.",
-        "Type I, II and III sums of squares test different hypotheses in unbalanced designs."
+        "Type I, II and III sums of squares test different hypotheses in unbalanced designs.",
+        "The one-way helper defaults to Welch's unequal-variance test; the classical pooled-variance F test is selected explicitly. The formula-based aov form can also specify one Error() term for separate error strata."
       ],
       "interpretation": [
         "An F test for a term assesses whether that term explains variation beyond the specified error term and other terms in the model.",
@@ -1449,7 +1450,8 @@
       "cautions": [
         "Do not treat a significant omnibus F test as identifying the differing pairs.",
         "State the sums-of-squares type and contrast coding, especially in unbalanced designs.",
-        "Use a repeated-measures or mixed model when rows from the same subject are dependent."
+        "Use a repeated-measures or mixed model when rows from the same subject are dependent.",
+        "anova(fit) gives sequential Type I sums of squares; the Anova helper defaults to Type II and supports Type III. Type III tests depend on contrast coding, commonly contr.sum."
       ],
       "alternatives": [
         "Use Kruskal–Wallis for an independent-groups rank-based omnibus comparison when its estimand is appropriate.",
@@ -1501,7 +1503,8 @@
       "assumptions": [
         "The means and contrasts inherit the assumptions and covariance estimates of the fitted model.",
         "The reference grid determines the covariate settings and factor combinations being compared.",
-        "Equal, proportional, outer, cell and flat weights can produce different marginal averages."
+        "Equal, proportional, outer, cell and flat weights can produce different marginal averages.",
+        "Equal averaging weights are the default; proportional, outer, cell, flat or explicit weights define different estimands."
       ],
       "interpretation": [
         "An estimated marginal mean is a model prediction averaged over variables not specified in the requested means.",
@@ -1521,7 +1524,7 @@
     {
       "id": "model.generalized-linear",
       "title": "Generalized linear models",
-      "summary": "Extends linear regression by specifying a response distribution and a link function that relates its mean to predictors.",
+      "summary": "Models a response mean through a link function and a predictor-based linear component, using an exponential-family distribution or a quasi-likelihood mean-variance relationship.",
       "question": "How does the expected response depend on predictors when the outcome is not well represented by a normal-error linear model?",
       "whenToUse": [
         "Use a binomial family for binary outcomes or successes/failures, Poisson or negative-binomial models for counts, and Gamma models for positive continuous outcomes.",
@@ -1531,7 +1534,8 @@
         "The conditional response distribution and its variance function are appropriate for the data.",
         "The linear predictor adequately represents the relationship on the link scale.",
         "Observations are independent unless the model explicitly accounts for clustering or repeated measures.",
-        "The link and family must be a supported combination."
+        "The link and family must be a supported combination.",
+        "The default family is Gaussian; specify the response family explicitly for binary, count, positive continuous or quasi-likelihood outcomes."
       ],
       "interpretation": [
         "Coefficients describe changes on the link scale; inverse-link transformations give fitted means or probabilities on the response scale.",
@@ -1541,7 +1545,8 @@
       "cautions": [
         "A correct family does not guarantee a correct linear predictor or independence structure.",
         "Overdispersion can make standard errors too small under a Poisson or binomial variance assumption.",
-        "Quasi families do not have a full likelihood, so likelihood-based AIC and likelihood-ratio tests are unavailable."
+        "Quasi families do not have a full likelihood, so likelihood-based AIC and likelihood-ratio tests are unavailable.",
+        "Quasi families specify a mean-variance relationship rather than a full probability distribution and likelihood."
       ],
       "alternatives": [
         "Use a linear model for a quantitative response with an approximately normal conditional error structure.",
@@ -1645,7 +1650,8 @@
       "question": "How do predictors relate to the expected value of a positive, right-skewed continuous outcome?",
       "whenToUse": [
         "Use for positive continuous measurements such as costs, durations or concentrations when a Gamma mean-variance structure is plausible.",
-        "Choose a link, commonly log or inverse, that matches the scientific relationship."
+        "Choose a link, commonly log or inverse, that matches the scientific relationship.",
+        "The Gamma family defaults to the inverse link in this implementation; choose log explicitly when multiplicative mean effects are the target."
       ],
       "assumptions": [
         "The response is strictly positive and continuous.",
