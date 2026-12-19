@@ -99,8 +99,10 @@
       "spec": "functions/descriptive/mean.json",
       "catalogStatus": "draft",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.location-spread"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.variance",
@@ -109,8 +111,10 @@
       "spec": "functions/descriptive/variance.json",
       "catalogStatus": "draft",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.location-spread"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.sd",
@@ -119,8 +123,10 @@
       "spec": "functions/descriptive/sd.json",
       "catalogStatus": "draft",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.location-spread"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.median",
@@ -129,8 +135,10 @@
       "spec": "functions/descriptive/median.json",
       "catalogStatus": "draft",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.location-spread"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.range",
@@ -139,8 +147,10 @@
       "spec": "functions/descriptive/range.json",
       "catalogStatus": "draft",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.location-spread"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.prod",
@@ -179,8 +189,10 @@
       "spec": "functions/descriptive/quantile.json",
       "catalogStatus": "draft",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.location-spread"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.iqr",
@@ -189,8 +201,10 @@
       "spec": "functions/descriptive/iqr.json",
       "catalogStatus": "draft",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.location-spread"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.fivenum",
@@ -199,8 +213,10 @@
       "spec": "functions/descriptive/fivenum.json",
       "catalogStatus": "draft",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.location-spread"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.rank",
@@ -219,8 +235,10 @@
       "spec": "functions/descriptive/geometricMean.json",
       "catalogStatus": "draft",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.location-spread"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.modes",
@@ -229,8 +247,10 @@
       "spec": "functions/descriptive/modes.json",
       "catalogStatus": "draft",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.distribution-shape"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.mean-ad",
@@ -239,8 +259,10 @@
       "spec": "functions/descriptive/meanAD.json",
       "catalogStatus": "draft",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.location-spread"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.cov",
@@ -249,8 +271,10 @@
       "spec": "functions/descriptive/cov.json",
       "catalogStatus": "draft",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "association.correlation"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.cor",
@@ -259,8 +283,10 @@
       "spec": "functions/descriptive/cor.json",
       "catalogStatus": "draft",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "association.correlation"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.distribution.pnorm",
@@ -976,8 +1002,10 @@
       "spec": "functions/causal/mediation-monte-carlo.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "causal.mediation"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.causal.moderated-mediation",
@@ -986,8 +1014,10 @@
       "spec": "functions/causal/moderated-mediation.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "causal.mediation"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.causal.sim-slopes",
@@ -1008,8 +1038,10 @@
       "spec": "functions/causal/sobel-test.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "causal.mediation"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.causal.table-one-smd",
@@ -1059,9 +1091,9 @@
       "area": "descriptive",
       "spec": "functions/descriptive/addmargins.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "rationale": "Table-formatting or chart-rule helper attached to the corresponding descriptive/control-chart method."
     },
     {
       "id": "rstats.descriptive.aggregate",
@@ -1080,8 +1112,10 @@
       "spec": "functions/descriptive/boxplot-stats.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.outliers"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.bw-nrd",
@@ -1172,8 +1206,10 @@
       "spec": "functions/descriptive/cv.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.location-spread"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.density",
@@ -1182,8 +1218,10 @@
       "spec": "functions/descriptive/density.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.distribution-visual"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.ecdf",
@@ -1192,8 +1230,10 @@
       "spec": "functions/descriptive/ecdf.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.distribution-visual"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.ewma-smooth",
@@ -1243,9 +1283,9 @@
       "area": "descriptive",
       "spec": "functions/descriptive/ftable.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "rationale": "Table-formatting or chart-rule helper attached to the corresponding descriptive/control-chart method."
     },
     {
       "id": "rstats.descriptive.hist",
@@ -1254,8 +1294,10 @@
       "spec": "functions/descriptive/hist.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.distribution-visual"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.kurtosis",
@@ -1264,8 +1306,10 @@
       "spec": "functions/descriptive/kurtosis.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.distribution-shape"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.lowess",
@@ -1286,8 +1330,10 @@
       "spec": "functions/descriptive/mad.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.location-spread"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.margin-table",
@@ -1295,9 +1341,9 @@
       "area": "descriptive",
       "spec": "functions/descriptive/margin-table.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "rationale": "Table-formatting or chart-rule helper attached to the corresponding descriptive/control-chart method."
     },
     {
       "id": "rstats.descriptive.median-chart",
@@ -1318,8 +1364,10 @@
       "spec": "functions/descriptive/medpolish.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "smoothing.robust"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.merge",
@@ -1360,8 +1408,10 @@
       "spec": "functions/descriptive/oc-curves.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "control.cusum-ewma"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.pareto-chart",
@@ -1370,8 +1420,10 @@
       "spec": "functions/descriptive/pareto-chart.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "control.shewhart"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.pivot-longer",
@@ -1420,8 +1472,10 @@
       "spec": "functions/descriptive/process-capability.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "control.shewhart"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.prop-table",
@@ -1429,9 +1483,9 @@
       "area": "descriptive",
       "spec": "functions/descriptive/prop-table.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "rationale": "Table-formatting or chart-rule helper attached to the corresponding descriptive/control-chart method."
     },
     {
       "id": "rstats.descriptive.qcc-groups",
@@ -1450,8 +1504,10 @@
       "spec": "functions/descriptive/qcc-overdispersion-test.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "control.shewhart"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.qcc",
@@ -1501,9 +1557,9 @@
       "area": "descriptive",
       "spec": "functions/descriptive/shewhart-rules.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "rationale": "Table-formatting or chart-rule helper attached to the corresponding descriptive/control-chart method."
     },
     {
       "id": "rstats.descriptive.skewness",
@@ -1512,8 +1568,10 @@
       "spec": "functions/descriptive/skewness.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.distribution-shape"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.split",
@@ -1542,8 +1600,10 @@
       "spec": "functions/descriptive/table.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.frequency"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.tabulate",
@@ -1552,8 +1612,10 @@
       "spec": "functions/descriptive/tabulate.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.frequency"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.tapply",
@@ -1592,8 +1654,10 @@
       "spec": "functions/descriptive/weighted-mean.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.location-spread"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.descriptive.xtabs",
@@ -1602,8 +1666,10 @@
       "spec": "functions/descriptive/xtabs.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "describe.frequency"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.distribution.dgeom",
@@ -2282,8 +2348,10 @@
       "spec": "functions/emmeans/contrast.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "model.emmeans"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.emmeans.emm-confint",
@@ -2312,8 +2380,10 @@
       "spec": "functions/emmeans/emm-test.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "model.emmeans"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.emmeans.emmeans",
@@ -2322,8 +2392,10 @@
       "spec": "functions/emmeans/emmeans.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "model.emmeans"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.emmeans.emmprep",
@@ -2342,8 +2414,10 @@
       "spec": "functions/emmeans/emtrends.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "model.emmeans"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.emmeans.joint-tests",
@@ -2352,8 +2426,10 @@
       "spec": "functions/emmeans/joint-tests.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "model.emmeans"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.emmeans.kenward-roger",
@@ -2372,8 +2448,10 @@
       "spec": "functions/emmeans/pairs.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "model.emmeans"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.emmeans.ref-grid",
@@ -6416,8 +6494,10 @@
       "spec": "functions/mixed/clmm.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "model.mixed.ordinal"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.mixed.confint-glmer",
@@ -6466,8 +6546,10 @@
       "spec": "functions/mixed/coxme.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "model.survival.cox"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.mixed.glmer-anova",
@@ -6506,8 +6588,10 @@
       "spec": "functions/mixed/glmer.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "model.mixed.generalized"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.mixed.lmer-anova",
@@ -6558,8 +6642,10 @@
       "spec": "functions/mixed/lmer.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "model.mixed.linear"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.mixed.simulate-glmer",
@@ -6926,8 +7012,10 @@
       "spec": "functions/models/line.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "smoothing.robust"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.models.loglin",
@@ -7010,8 +7098,10 @@
       "spec": "functions/models/mle.json",
       "catalogStatus": "scaffold",
       "decision": "method",
-      "conceptIds": [],
-      "rationale": "Identified as a user-facing model/procedure candidate from the public function description; semantic concept mapping remains to be completed."
+      "conceptIds": [
+        "model.maximum-likelihood"
+      ],
+      "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
     {
       "id": "rstats.models.model-tables",
@@ -10032,10 +10122,11 @@
   ],
   "auditStatus": "partial",
   "summary": {
-    "method": 428,
+    "method": 423,
     "context_only": 146,
-    "support": 349,
+    "support": 354,
+    "methodWithoutConceptId": 0,
     "reviewedAt": "2026-12-20",
-    "note": "First-pass dispositions now cover all 923 entries; method concept IDs and classifications remain subject to final domain review."
+    "note": "Every method candidate has a concept ID; all IDs are checked against INVENTORY.md in the audit step. Dispositions remain preliminary pending final semantic review."
   }
 }
