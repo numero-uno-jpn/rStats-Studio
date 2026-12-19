@@ -86,7 +86,7 @@
 | `tests/free1waySummary.js` | sig-01 | 済 |
 | `tests/friedmanTest.js` | sig-01, sig-02 | 済 |
 | `tests/gamesHowellTest.js` | sig-01 | 済 |
-| `tests/genqInterval.js` | sig-01 | なし |
+| `tests/genqInterval.js` | sig-01 | 済 |
 | `tests/glhtDunnett.js` | sig-01 | 済 |
 | `tests/glm.js` | sig-01 | 済 |
 | `tests/glmAnova.js` | sig-01 | 済 |
