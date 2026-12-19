@@ -34,17 +34,11 @@ The proposed navigator should therefore not be another “choose your test” fl
 - **Privacy note:** the current public privacy policy says account-linked uploaded files and analyses are stored; guest processing and retention differ by tier. The product's public landing, docs, and policy describe different tiers/retention details, so do not assume a universal zero-retention model. This navigator should keep the existing browser-local data principle and not upload data for method selection.
 
 ### Stat4Med — concise question-led selector
-- Tool: https://stat4med.com/tools/test-selection-assistant
+- Tool: https://www.stat4med.com/en/statistics-tools/which-statistical-test/
 - The page describes a short (roughly 2–4 question) selection assistant, method explanations, effect-size information, R code, and a claim that data are not saved or transmitted.
 - **Useful ideas:** short adaptive questions; explain why the method fits; show effect sizes; provide executable code; make privacy visible.
 - **Limitations relative to this project:** it is a generic question selector, not a full dataset-profile-driven knowledge system; the question set still uses familiar outcome/normality/design branches. Its expected-count guidance includes fixed cutoffs, which should not become universal hard gates.
 - It does recommend Welch for the common independent two-group mean comparison, which is aligned with this project's default.
-
-### NABUO — interactive statistics wizard
-- Tool: https://nabuo.com/statistical-tests
-- Describes a guided sequence covering research goal, outcome type, number of groups, independence/pairing, and distribution/assumptions, then points to a test/calculator.
-- **Useful ideas:** explain the purpose of each question; show the reason for a recommendation; keep calculators close to the explanation.
-- **Limitations:** still resembles a decision tree; it asks users to self-classify distribution/normality rather than using a data profile as diagnostic context; it does not appear to maintain an analysis-plan/decision history.
 
 ### PublicHealthVoice — form-based test recommendation
 - Tool: https://publichealthvoice.com/statistical-test-recommendation-tool/
@@ -53,26 +47,28 @@ The proposed navigator should therefore not be another “choose your test” fl
 - **Limitations:** fixed questionnaire/flowchart; normality is a direct branch; no evidence of dataset-level variable profiling or a traceable knowledge graph.
 
 ### Perinatology — clinical test-selection wizard
-- Tool: https://www.perinatology.com/Reference/Reference%20Ranges/Statistics%20Test.htm
+- Tool: https://www.perinatology.com/calculators/mfm-biostatistics.htm
 - Uses a sequence of questions about outcome scale, independent/paired design, group count, normality/small expected counts, and adjustment for confounding.
 - **Useful ideas:** makes paired versus independent structure and confounding visible.
 - **Limitations:** a traditional decision tree; assumes the user already knows many design/statistical labels; uses simplified normality/expected-count rules.
 
 ### SOCR — choice-of-test educational table
-- Tool: https://socr.umich.edu/Applets.dir/ChoiceOfTest.html
+- Tool: https://socr.umich.edu/Applets/ChoiceOfTest.html
 - A structured educational reference for selecting among tests based on data/design.
 - **Useful ideas:** useful as a coverage checklist for classic test families.
 - **Limitations:** table/decision-tree style, not adaptive or data-profile aware; does not encode analysis-plan governance.
 
 ### INSPECT-LB — laboratory/biomedical statistical toolset
-- Tool: https://inspect-lb.org/
+- Tool: https://inspect-lb.org/statistical-tests/
 - Describes a broader collection of statistical test selection and analysis tools, including mean comparisons, proportions, correlations, multivariable analysis, scale validation, and test–retest reliability.
 - **Useful ideas:** breadth of method families and practical coverage of reliability/scale validation.
 - **Limitations:** method selection is largely task/category driven; not the same as a knowledge base that reasons over the imported dataset's actual column roles, distributions, sample structure, and prespecified estimand.
 
 ### GraphPad Prism — established statistical workbench and method guidance
-- Guide: https://www.graphpad.com/guides/prism/latest/statistics/stat_choosing_a_statistical_test.htm
-- GraphPad's current guidance explicitly warns against using a normality test as a mechanical gate to choose parametric versus nonparametric tests. Its current Welch guidance supports using Welch's t test for unequal-variance independent groups and emphasizes choosing the analysis based on design and scientific question.
+- Two-group test guide: https://www.graphpad.com/guides/prism/latest/statistics/stat_choosing_a_t_test.htm
+- Q&A on test selection: https://www.graphpad.com/guides/prism/latest/statistics/stat_qa_choosing_a_test_to_compare_.htm
+- P-hacking guidance: https://www.graphpad.com/guides/prism/latest/statistics/stat_multiple_comparisons_traps.htm
+- GraphPad's current guide explicitly warns that a normality-test result should not be the sole basis for choosing a nonparametric test. It recommends Welch's t test as a default for independent groups when equal variances are not assured, and emphasizes that pairing must be determined by study design.
 - **Useful ideas:** transparent test choice, explicit treatment of unequal variances, residual diagnostics, effect estimates, and the warning not to run many alternatives and report the smallest p-value.
 - **Limitations:** Prism is a general analysis workbench, not an adaptive dataset-first decision-support navigator. Its test-selection help is explanatory rather than a structured, traceable method knowledge base.
 
@@ -148,3 +144,11 @@ These works motivate a first-class analysis decision log:
 - Inspect the actual privacy/data-retention terms of each dataset-uploading tool before drawing privacy comparisons.
 - Search for additional expert systems or clinical decision-support papers for survival, meta-analysis, repeated measures, and diagnostic accuracy.
 - Continue building method records only from verified primary papers, authoritative guidance, and the exact rStats.js public API version.
+
+
+## 7. Source verification notes
+
+- The Stat4Med assistant page is the verified URL at `www.stat4med.com/en/statistics-tools/which-statistical-test/`; it documents the 2–4 question format, browser-only calculation claim, effect sizes, alternatives, and R code. Its quick reference still branches on approximate normality and uses a fixed expected-cell-frequency rule in its FAQ; those should not be copied as universal hard gates.
+- The GraphPad references above are current Prism 11 guide pages. They explicitly caution against choosing a nonparametric test solely from a normality test, recommend Welch for independent two-group means when equal variances are not assured, and discuss p-hacking/multiple-comparison traps.
+- INSPECT-LB's verified selection page is `https://inspect-lb.org/statistical-tests/`; it explicitly links its broader automated epidemiology analysis paper.
+- NABUO was not retained in this review because its previously assumed direct URL could not be verified in the current source check.
