@@ -166,3 +166,49 @@ Use a constraint-and-evidence model:
 - ChooseMyStat (2026). Web-based interactive tool for statistical test selection and analysis plan generation in clinical research (preprint). https://www.medrxiv.org/content/10.64898/2026.06.02.26354730v1.full
 - University of Maryland Libraries. Choosing the Right Statistical Test. https://lib.guides.umd.edu/c.php?g=1531555&p=11483219
 - University of Exeter. Statistical Software Support / Test Chooser. https://libguides.exeter.ac.uk/stats_software
+
+
+## 6. Direct source inspection: Statistical Decision Tree repository
+
+Repository inspected: https://github.com/FernUni-UniDistance/funid-fac-psy-decision-tree
+
+Files reviewed:
+- `README.md` (project purpose, feature list, limits, directory layout)
+- `app.js` (question graph, including `goal`, `researchGoal`, `comparisonOutcome`, `twoIndependentNormal`, and result wiring)
+- `assumptions-details.js` (method assumption descriptions)
+- `data/examples/README.md` (result-ID-to-example-CSV map)
+- `apa-reporting.js` (per-result reporting metrics)
+
+Findings:
+- The project is a real, maintainable static client-side app with a question graph stored in JavaScript objects, localized UI content, result IDs shared across scenarios/procedures/assumptions/reporting, and curated example CSV files.
+- The question graph starts by separating confirmatory/model testing from exploratory discovery, then asks about research aim, measurement scale, and design. This is a useful pattern to study.
+- The README and data guide describe prepared teaching datasets offered for download. In the inspected `app.js`, no file-upload / `FileReader` workflow was found. This supports (but does not prove for every branch or deployment) the distinction that our proposed automatic profiling of the user's own loaded dataset is a meaningful product requirement.
+- Important methodological issue found in the inspected current question graph: the two-independent-group route asks whether normality and variance homogeneity are plausible, then routes to an independent Student t-test or Mann–Whitney. The one-sample route similarly branches on normality. This is exactly the kind of mechanical assumption-pretest workflow that our project must not copy. We should not reproduce that branch structure.
+- The project also has valuable supporting features: method search reconstructs a path, expanded assumptions, example data, software instructions, effect-size/reporting metrics, and an explicit limitations statement.
+- Its example dataset guide documents 40+ method-specific CSVs. These are designed examples, not empirical benchmarks. This is useful for creating test scenarios, but not a substitute for independent validation.
+
+## 7. Direct literature inspection: Statsplorer / VisiStat
+
+- Project page: https://hci.rwth-aachen.de/statsplorer
+- Paper: Wacharamanotham, C., Subramanian, K., Völkel, S. T., & Borchers, J. (2015). *Statsplorer: Guiding Novices in Statistical Analysis*. https://hci.rwth-aachen.de/publications/wacharamanotham2015a.pdf
+- The paper describes a visualization-driven novice tool that starts from research questions, keeps plots in context, provides assumption explanations, generates reporting text, and tracks multiple comparisons to flag over-testing patterns (for example, repeated pairwise t-tests where a single multi-group model is more appropriate).
+- The paper's historical implementation automatically tested normality and variance homogeneity, selected tests based on those checks, and explored transformations. That historical choice should be treated as a caution, not copied as current best practice.
+- The paper's evaluation reports improved novice test scores after using Statsplorer before a lecture, specifically for understanding assumptions and selecting tests. This is useful HCI/education evidence, though it does not establish that all its statistical decision rules are methodologically current.
+- The paper cites VisTa as an earlier workflow-graph system; Statsplorer notes that VisTa's graph editing required expertise. We should inspect the VisTa source/paper separately if its workflow representation is relevant.
+- Design lessons for our project: persistent data visualization, decision transparency, explanation of the analysis process, and tracking multiplicity / over-testing are promising. The navigator should additionally preserve pre-analysis intent and distinguish exploratory from confirmatory decisions.
+
+## 8. Updated comparator assessment
+
+The project is not entering an empty field. There are at least three distinct design families:
+1. **Static/interactive test choosers** (university guides, stat4med): compact question-to-method guidance.
+2. **Data-visualization-driven novice assistants** (Statsplorer, Smart Data Analysis V2): inspect data and support analysis choices.
+3. **Comprehensive method decision-support trees** (Statistical Decision Tree, ChooseMyStat): broad method coverage with assumptions, examples, code and reporting.
+
+Our differentiating design hypothesis is a combination of:
+- profiling the user's already-loaded dataset and making the inferred column roles editable;
+- keeping scientific design, estimand and pre-analysis intent separate from observed distribution summaries;
+- a source-backed knowledge base with explicit eligibility/exclusion logic;
+- protection against post-hoc method shopping and over-testing;
+- a direct, honest handoff to the methods actually implemented in rStats Studio.
+
+This is a design hypothesis, not a novelty claim. It needs further comparison with tools and literature before being stated publicly.
