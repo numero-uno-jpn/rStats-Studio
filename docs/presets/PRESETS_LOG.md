@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 466 | 23 | 271 | classIntervals | multivariate/cmdscale |
+| 468 | 23 | 269 | cmdscale | multivariate/cutree |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1243,3 +1243,13 @@
 - 新しいデータ: なし
 - 迷ったこと: iris の Petal.Length は欠損のない連続値で、品種による分布差もある。4階級の quantile 分割を例にした。
 - 次: multivariate/cmdscale
+
+
+## 回 118 — multivariate (cmdscale..cmdscale)
+
+- コミット: feat: presets multivariate cmdscale
+- 済 (形 2): cmdscale sig-01、cmdscale sig-01/dist
+- なし (形 0): なし
+- 新しいデータ: なし (回113の four-object-distance-matrix を再利用)
+- 迷ったこと: 行列の形は回113の正方距離行列を直接入力し、2次元を保持。距離オブジェクトの形は同じ行列から作る asDist 結果を使い、別の dist 例やデータを重複して作らない。
+- 次: multivariate/cutree

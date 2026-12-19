@@ -478,7 +478,7 @@
 | `multivariate/caSummary.js` | sig-01 | 済 |
 | `multivariate/ckmeans.js` | sig-01 | 済 |
 | `multivariate/classIntervals.js` | sig-01 | 済 |
-| `multivariate/cmdscale.js` | sig-01, sig-01/dist |  |
+| `multivariate/cmdscale.js` | sig-01, sig-01/dist | 済 |
 | `multivariate/cutree.js` | sig-01 |  |
 | `multivariate/dist.js` | sig-01 |  |
 | `multivariate/hclust.js` | sig-01 |  |
