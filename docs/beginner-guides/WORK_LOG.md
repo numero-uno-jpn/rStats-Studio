@@ -232,3 +232,12 @@
 - The explanations distinguish time-ordered validation from random cross-validation; ADF/PP unit-root nulls from KPSS stationarity null; filtered from smoothed states; and interpolation/automatic outlier replacement from general missing-data or measurement-error correction.
 - Cross-file checks: 133 unique concept records and 133 English entries with full ID parity; all 923 API exports remain accounted for; all 132 method concept IDs in the audit now have records; all concept IDs and related IDs resolve in the inventory. One additional navigation concept (`meta.robust`) is not directly mapped to a method export.
 - Remaining mapped concept IDs without records: 0. Next: reconcile the coverage summary and perform a systematic statistical/content review of the full English dataset before any translation work.
+
+
+## 2026-12-20 — Step 26: full structural validation and schema repair
+
+- Reproduced the checks in `docs/beginner-guides/validate.mjs` against the current branch data. The first full pass found that 120 existing concept records lacked the required per-record `schemaVersion`, plus three schema-shape errors: an unsupported predictor `notes` property in `causal.mediation` and the unsupported predictor measurement `time_series` in `control.cusum-ewma` and `control.multivariate`.
+- Added `schemaVersion: "0.1.0"` to all 120 records and corrected the three schema-shape issues without changing their statistical meaning.
+- Repeated the full validator-equivalent pass: **0 errors** across 133 concept records, 133 English entries and 923 audit entries. Concept and English IDs are unique and in full parity; all related IDs, export names, method mappings, controlled measurement/dependence values and audit counts resolve.
+- The current audit totals remain 383 method, 394 support and 146 context-only exports; all 132 mapped method concept IDs have records. This is structural validation only, not a statistical/content approval, and the actual `node docs/beginner-guides/validate.mjs` command has not been executed in a repository runtime.
+- Next: systematic review of the English explanations and concept granularity, including the 132 mapped concepts and the separate `meta.robust` navigation entry; do not begin translations until this review is complete.
