@@ -60,3 +60,12 @@
 - Added the invocation to the data-format README.
 - Limitation: the repository is currently a static app repository without a package/test setup at its root, and this session cannot execute code in the user's GitHub checkout. The script has been authored but not run in that repository. The in-session structural/cross-file validation from Step 6 remains the executed validation evidence.
 - Next: inspect the 88 concept groupings and pilot records for statistical granularity, add missing one-sample/goodness-of-fit distinctions to the metadata, and then proceed to English authoring in coherent topic batches.
+
+## 2026-12-20 — Step 8: English descriptive-statistics and association batch
+
+- Reviewed the descriptive-function contracts for `mean` and `cor`, and the full first Analysis guide chapters on group comparisons and model means.
+- Authored structured metadata and original English explanations for seven additional concepts: location/spread, distribution shape, distribution displays, frequency tables, exploratory outlier flags, correlation, partial correlation and ordinal association (8 concepts; 17 total records including the pilot).
+- Refined concept boundaries before authoring: boxplot/IQR outlier flags are separate from Grubbs' inferential test; ordinary correlation is separate from partial correlation and latent/ordinal association. The export audit mappings were updated accordingly.
+- Added data-contract detail for weighted summaries, ratio-scale coefficient of variation, category denominators, histogram bins/density bandwidth, Pearson/Spearman/Kendall distinctions, partial adjustment, polychoric/polyserial latent assumptions and gamma's treatment of ties.
+- Ran the in-session cross-file check: 17 concept records matched 17 English entries; all exports and related IDs resolved; every method export still mapped to an inventory concept; no errors.
+- Next: author the remaining group-comparison and categorical-test concepts (rank procedures, variance tests, distributional tests, proportions/rates, equivalence, multiplicity, standardized effects), checking each function's public contract and design assumptions.
