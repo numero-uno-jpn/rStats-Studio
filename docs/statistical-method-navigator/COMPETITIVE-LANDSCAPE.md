@@ -31,14 +31,14 @@ The proposed navigator should therefore not be another “choose your test” fl
 - Its documentation advertises automatic Shapiro–Wilk normality and Levene equal-variance checks; its analysis guide describes switching to non-parametric tests when assumptions fail.
 - **Useful ideas:** profile columns immediately; show variable-type badges; make data-quality and missingness visible; support plain-language research questions; generate reproducible reports.
 - **Do not copy:** automatic normality/variance pretests as gates that choose a different test; a “run all tests” workflow that can invite unplanned exploration; an unqualified AI narrative over exploratory findings.
-- **Privacy note:** the current public privacy policy says account-linked uploaded files and analyses are stored; guest processing and retention differ by tier. The product's public landing, docs, and policy describe different tiers/retention details, so do not assume a universal zero-retention model. This navigator should keep the existing browser-local data principle and not upload data for method selection.
+- **Privacy note:** retention is tier-dependent: guest files are deleted after processing; Free keeps a small preview; Pro stores data for 7 days; Pro Plus for 15 days. The optional AI report sends summary statistics (not raw row-level data) to an AI provider. This is not a universal zero-retention/browser-only model. This navigator should keep the existing browser-local data principle and not upload data for method selection.
 
 ### Stat4Med — concise question-led selector
 - Tool: https://www.stat4med.com/en/statistics-tools/which-statistical-test/
 - The page describes a short (roughly 2–4 question) selection assistant, method explanations, effect-size information, R code, and a claim that data are not saved or transmitted.
-- **Useful ideas:** short adaptive questions; explain why the method fits; show effect sizes; provide executable code; make privacy visible.
-- **Limitations relative to this project:** it is a generic question selector, not a full dataset-profile-driven knowledge system; the question set still uses familiar outcome/normality/design branches. Its expected-count guidance includes fixed cutoffs, which should not become universal hard gates.
-- It does recommend Welch for the common independent two-group mean comparison, which is aligned with this project's default.
+- **Useful ideas:** short adaptive questions; explain why the method fits; show effect sizes; provide executable code; make privacy visible. The page says it runs entirely in the browser, does not save/transmit answers, and has 30 R examples executed plus automatically checked decision paths.
+- **Limitations relative to this project:** it is a generic question selector, not a dataset-profile-driven knowledge system; users still self-classify outcome type and design. Its overview uses a normal-distribution branch and its FAQ uses a fixed expected-frequency threshold; those should not become universal hard gates.
+- It recommends Welch for the common independent two-group mean comparison and cautions against relying solely on formal normality tests, which aligns with this project's default.
 
 ### PublicHealthVoice — form-based test recommendation
 - Tool: https://publichealthvoice.com/statistical-test-recommendation-tool/
@@ -55,8 +55,8 @@ The proposed navigator should therefore not be another “choose your test” fl
 ### SOCR — choice-of-test educational table
 - Tool: https://socr.umich.edu/Applets/ChoiceOfTest.html
 - A structured educational reference for selecting among tests based on data/design.
-- **Useful ideas:** useful as a coverage checklist for classic test families.
-- **Limitations:** table/decision-tree style, not adaptive or data-profile aware; does not encode analysis-plan governance.
+- **Useful ideas:** useful as a coverage checklist for classic test families. It explicitly says to define confirmatory versus exploratory hypotheses a priori, asks whether observations are independent, and warns that matched designs require matched analyses.
+- **Limitations:** a static educational reference, not adaptive or data-profile aware; its advice is not a substitute for a modern estimand-aware knowledge base.
 
 ### INSPECT-LB — laboratory/biomedical statistical toolset
 - Tool: https://inspect-lb.org/statistical-tests/
@@ -68,7 +68,7 @@ The proposed navigator should therefore not be another “choose your test” fl
 - Two-group test guide: https://www.graphpad.com/guides/prism/latest/statistics/stat_choosing_a_t_test.htm
 - Q&A on test selection: https://www.graphpad.com/guides/prism/latest/statistics/stat_qa_choosing_a_test_to_compare_.htm
 - P-hacking guidance: https://www.graphpad.com/guides/prism/latest/statistics/stat_multiple_comparisons_traps.htm
-- GraphPad's current guide explicitly warns that a normality-test result should not be the sole basis for choosing a nonparametric test. It recommends Welch's t test as a default for independent groups when equal variances are not assured, and emphasizes that pairing must be determined by study design.
+- GraphPad's current guide has a three-question test-selection workflow (paired/unpaired, distribution assumption, then test). Its Q&A explicitly says not to base a nonparametric choice solely on a normality test, says the equal-variance decision should be part of design rather than a pretest, and recommends Welch routinely for independent groups. It also warns not to run both tests and report the smaller p-value. This is a useful methodological reference, but its explicit distribution-assumption branch is not the desired navigator architecture.
 - **Useful ideas:** transparent test choice, explicit treatment of unequal variances, residual diagnostics, effect estimates, and the warning not to run many alternatives and report the smallest p-value.
 - **Limitations:** Prism is a general analysis workbench, not an adaptive dataset-first decision-support navigator. Its test-selection help is explanatory rather than a structured, traceable method knowledge base.
 
@@ -152,3 +152,13 @@ These works motivate a first-class analysis decision log:
 - The GraphPad references above are current Prism 11 guide pages. They explicitly caution against choosing a nonparametric test solely from a normality test, recommend Welch for independent two-group means when equal variances are not assured, and discuss p-hacking/multiple-comparison traps.
 - INSPECT-LB's verified selection page is `https://inspect-lb.org/statistical-tests/`; it explicitly links its broader automated epidemiology analysis paper.
 - NABUO was not retained in this review because its previously assumed direct URL could not be verified in the current source check.
+
+
+## 8. Verified detail from key comparators
+
+- Stat4Med's live page states that the assistant asks two to four questions, covers common tests plus regression/survival/agreement, explains assumptions/alternatives/effect sizes, supplies R code, and runs entirely in the browser without saving answers. Its guide recommends Welch for two independent groups, but its overview still uses a normality category and its FAQ uses an expected-cell count of five as a simplified rule. Source: https://www.stat4med.com/en/statistics-tools/which-statistical-test/
+- GraphPad Prism 11's t-test guide asks whether the data are paired, what distribution is assumed, and which test to use. Its Q&A says a normality test should not be the sole basis for choosing a nonparametric test, says equal-variance decisions should be part of design rather than a test on the observed data, recommends Welch routinely, and rejects running both methods and reporting the smaller p-value. Sources: https://www.graphpad.com/guides/prism/latest/statistics/stat_choosing_a_t_test.htm and https://www.graphpad.com/guides/prism/latest/statistics/stat_qa_choosing_a_test_to_compare_.htm
+- GraphPad's p-hacking page explicitly warns about unplanned preprocessing choices, sequential sample-size changes, and selecting whichever analysis gives the smallest p-value. Source: https://www.graphpad.com/guides/prism/latest/statistics/stat_multiple_comparisons_traps.htm
+- SOCR's guide emphasizes a priori confirmatory versus exploratory hypotheses and matching the analysis to the dependence structure. Source: https://socr.umich.edu/Applets/ChoiceOfTest.html
+- Perinatology's live wizard is a clear example of the conventional five-step decision tree: outcome type → paired/independent → group count → normality/small expected counts → confounder modeling. Source: https://www.perinatology.com/calculators/mfm-biostatistics.htm
+- DataTistics' documentation confirms automatic type detection and 67 analyses, but also automatic Shapiro–Wilk and Levene checks. Its current privacy policy specifies guest deletion, preview-only Free retention, 7-day Pro retention, 15-day Pro Plus retention, and optional AI reports that send summary statistics to an AI provider. Sources: https://datatistics.app/docs and https://datatistics.app/privacy
