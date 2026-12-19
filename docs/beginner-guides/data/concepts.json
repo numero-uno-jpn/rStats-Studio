@@ -2613,7 +2613,8 @@
         "Repeated observations within a subject are not independent.",
         "The standard univariate approach may require sphericity for within-subject factors with three or more levels; Greenhouse–Geisser or Huynh–Feldt corrections adjust degrees of freedom.",
         "The aovEz implementation averages duplicate subject-condition rows and removes subjects missing a required cell, with warnings; check the resulting design before interpreting the table.",
-        "For more flexible covariance structures or incomplete repeated data, consider a mixed model."
+        "For more flexible covariance structures or incomplete repeated data, consider a mixed model.",
+        "aovEz defaults to Type III sums of squares, Greenhouse–Geisser correction and generalized eta squared; options can change these choices."
       ]
     },
     "sourceRefs": [
@@ -3195,7 +3196,9 @@
         "For binomial data, define the event coding and provide trials/successes when grouped.",
         "Random effects induce dependence among observations in the same group; coefficients are conditional/subject-specific on the model scale.",
         "The fit uses a numerical approximation such as Laplace or adaptive quadrature; the approximation and supported random-effects structure matter.",
-        "Check convergence, singularity, overdispersion and the adequacy of the random-effects structure."
+        "Check convergence, singularity, overdispersion and the adequacy of the random-effects structure.",
+        "The default fit uses the Laplace approximation (nAGQ = 1); adaptive Gauss–Hermite quadrature is limited to a single scalar random-effects term and binomial/Poisson families.",
+        "Negative-binomial and quasi families are not supported by glmer; Gaussian identity-link fits belong to the linear mixed model."
       ]
     },
     "sourceRefs": [
@@ -3244,7 +3247,9 @@
         "Specify the ordinal response order and the subject/item grouping factors.",
         "Choose random intercepts and other supported random effects to represent repeated or clustered ratings.",
         "The proportional-odds assumption applies to the cumulative-link fixed effects unless an extension is specified.",
-        "Interpret fixed effects on the latent cumulative-link scale and use predicted category probabilities for communication."
+        "Interpret fixed effects on the latent cumulative-link scale and use predicted category probabilities for communication.",
+        "The default fit uses the Laplace approximation; adaptive quadrature with more than one point is available only for a single scalar random-effects term.",
+        "The response must be a factor with at least two categories carrying positive weight."
       ]
     },
     "sourceRefs": [
@@ -3252,6 +3257,11 @@
         "path": "docs/guide/03-ordinal-responses.md",
         "section": "Judges as random effects",
         "purpose": "Cumulative-link mixed model with random judge intercepts."
+      },
+      {
+        "path": "spec/rstats-cs/functions/mixed/clmm.json",
+        "section": "semantics",
+        "purpose": "Laplace/quadrature limits, factor response and level requirements."
       }
     ],
     "review": {
@@ -3298,7 +3308,8 @@
         "Choose a working correlation structure that reflects the repeated-data layout, such as independence, exchangeable or AR(1) where supported.",
         "The sandwich standard error is robust to working-correlation misspecification under suitable large-number-of-clusters conditions.",
         "GEE estimates population-average effects, unlike subject-specific conditional effects from a generalized linear mixed model.",
-        "The number of independent clusters, not only the total row count, determines the strength of large-sample inference."
+        "The number of independent clusters, not only the total row count, determines the strength of large-sample inference.",
+        "The current geeglm implementation provides sandwich standard errors only and does not support the negative-binomial family."
       ]
     },
     "sourceRefs": [
@@ -3361,6 +3372,11 @@
         "path": "docs/r-functions.md",
         "section": "Hypothesis tests and models",
         "purpose": "svyglm public function description."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/svyglm.json",
+        "section": "semantics",
+        "purpose": "Simple ids=~1 weighted design, HC0 sandwich variance and missing-row correction."
       }
     ],
     "review": {
