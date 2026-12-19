@@ -7123,6 +7123,460 @@
         "confidence": "moderate",
         "notes": "Exact API verified. The discordant-pair probabilities need a defensible external or pilot basis."
       }
+    },
+    {
+      "id": "linear-mixed-effects-model",
+      "name": {
+        "en": "Linear mixed-effects model",
+        "ja": "線形混合効果モデル"
+      },
+      "family": "mixed-models",
+      "intent": [
+        "model-continuous-outcome-with-repeated-or-clustered-data",
+        "estimate-subject-specific-effects"
+      ],
+      "estimand": {
+        "en": "Fixed-effect coefficients describe conditional mean relationships given the random effects; random-effect variances describe between-group heterogeneity under the specified model.",
+        "ja": "固定効果係数は指定したランダム効果を条件とする平均関係を表し、ランダム効果分散はモデルの仮定の下で群間異質性を表す。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "continuous",
+        "binary-nominal",
+        "ordinal",
+        "time"
+      ],
+      "design": {
+        "compatible": [
+          "repeated-measures-within-subject",
+          "clustered-or-nested-continuous-outcome",
+          "longitudinal-continuous-outcome"
+        ],
+        "incompatible": [
+          "independent-observations-with-no-grouping-structure",
+          "binary-or-count-outcome-without-appropriate-generalized-family"
+        ],
+        "dependence": [
+          "Observations may be correlated within a confirmed grouping unit; the random-effects structure must reflect the scientific sampling/design structure, not be inferred from repeated IDs alone."
+        ],
+        "unitOfAnalysis": "One observation nested within a confirmed subject, site, cluster, or other grouping unit."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The outcome is continuous and a Gaussian conditional mean model is scientifically reasonable.",
+          "A real grouping/dependence structure is confirmed (e.g. repeated observations within subject or patients within sites).",
+          "The fixed- and random-effects terms are specified from the study design and scientific question."
+        ],
+        "minimumData": [
+          "Outcome, fixed-effect predictors, and a confirmed grouping variable; enough independent groups and within-group information to estimate the proposed random-effects structure."
+        ],
+        "requiredContext": [
+          "Which units are repeatedly observed or clustered?",
+          "Is the target a subject-/cluster-conditional relationship or a population-average relationship?",
+          "Which effects vary across the grouping units, and is a random slope scientifically justified?",
+          "Are time points equally spaced, and is time treated as numeric or categorical?"
+        ],
+        "profileSignals": [
+          "Repeated IDs and long-format structure are candidate signals only; user must confirm their meaning.",
+          "Show observations and number of distinct groups per grouping variable, missingness, and group-size distribution."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "conditional-gaussian-model",
+          "kind": "model",
+          "description": "Conditional on the random effects and fixed effects, the response follows the specified Gaussian linear model with an appropriate residual structure.",
+          "checkLimit": "Residual plots and design knowledge inform adequacy; do not use a normality-test p-value as an automatic model-selection gate."
+        },
+        {
+          "id": "random-effects-structure",
+          "kind": "design",
+          "description": "Random effects represent genuine between-unit variation and the chosen grouping and covariance structure matches the design.",
+          "checkLimit": "A singular fit or variance component at a boundary may indicate an over-complex or weakly identified structure; it is not an automatic instruction to delete terms."
+        },
+        {
+          "id": "independent-groups",
+          "kind": "sampling",
+          "description": "Grouping units are independent of one another under the sampling/design model.",
+          "checkLimit": "Additional crossed, nested, spatial, or temporal dependence may require a different model."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Group counts and sizes, random-effect variance/correlation estimates, singular-fit flag, residuals, fitted values, and convergence warnings.",
+          "use": "Assess whether the proposed random structure is supported and whether residual patterns suggest misspecification.",
+          "notFor": "Do not choose random effects by searching for the most favourable p-value or deleting inconvenient groups."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Fixed-effect estimates and standard errors; random-effect standard deviations/correlations; residual standard deviation."
+        ],
+        "uncertainty": [
+          "Coefficient intervals/tests require an explicitly selected inferential procedure; `lmer` itself returns no coefficient p-values. `lmerSummary` provides Satterthwaite-based tests in the public mixed bundle."
+        ],
+        "meaning": "The fixed effects are conditional on the random-effects model; they are not automatically population-average effects."
+      },
+      "alternatives": [
+        {
+          "methodId": "multiple-linear-regression",
+          "when": "There is no meaningful within-group/repeated dependence and independent observations are defensible.",
+          "estimandDifference": "Ordinary linear regression has no group-specific random effects."
+        },
+        {
+          "methodId": "generalized-estimating-equations",
+          "when": "The outcome is continuous but the target is a population-average marginal relationship across independent clusters.",
+          "estimandDifference": "GEE targets marginal mean effects and uses a working correlation with robust sandwich covariance rather than subject-specific random effects."
+        }
+      ],
+      "antiMisuse": [
+        "Do not infer repeated measures or clustering solely from repeated identifiers; confirm the data-generating structure.",
+        "Do not treat random intercepts as a substitute for modelling time, treatment allocation, or other design features.",
+        "Do not compare REML likelihoods across models with different fixed-effect structures; use ML for such comparisons.",
+        "Do not interpret conditional fixed effects as population-average effects.",
+        "Do not remove random effects solely because a variance estimate is small or a p-value is inconvenient."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "mixed",
+        "export": "lmer, lmerSummary, lmerAnova",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "lmer(\"y ~ time + (time | subject)\", data); lmerSummary(fit) supplies Satterthwaite coefficient tests; lmerAnova(fit, { type: \"III\" }) supplies fixed-term F tests. The fit object itself must be passed to downstream methods.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/mixed.ts"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 `src/entries/mixed.ts` and `src/models/lmer.ts` TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/lmer.ts",
+          "supports": "Public mixed subpath export, formula syntax, REML default, random-effects terms, result fields, singular-fit flag, missing-row handling, and lack of coefficient p-values in the base fit."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "rStats.js Analysis guide 2: Models and estimated marginal means, section 4.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/02-models-and-means.md",
+          "supports": "Worked repeated-measures sleepstudy example with random intercept and slope, estimated marginal means, and degrees-of-freedom choices."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Bates D, Mächler M, Bolker B, Walker S (2015). Fitting Linear Mixed-Effects Models Using lme4. Journal of Statistical Software 67(1).",
+          "url": "https://doi.org/10.18637/jss.v067.i01",
+          "supports": "Linear mixed-effects model formulation and computational framework."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API and guide use checked against exact v1.43.0. Statistical suitability remains design-dependent; random-effects structure and small-group inference need separate validation."
+      }
+    },
+    {
+      "id": "generalized-linear-mixed-model",
+      "name": {
+        "en": "Generalized linear mixed model",
+        "ja": "一般化線形混合モデル"
+      },
+      "family": "mixed-models",
+      "intent": [
+        "model-binary-or-count-outcome-with-clustering",
+        "estimate-conditional-effects-with-random-effects"
+      ],
+      "estimand": {
+        "en": "Fixed-effect coefficients describe the conditional mean or odds/rate relationship given random effects; the random effects represent group-level heterogeneity under the specified distributional model.",
+        "ja": "固定効果係数はランダム効果を条件とする平均・オッズ・率の関係を表し、ランダム効果は指定した分布モデルの下で群レベルの異質性を表す。"
+      },
+      "outcomes": [
+        "binary",
+        "count",
+        "continuous-positive"
+      ],
+      "predictors": [
+        "continuous",
+        "binary-nominal",
+        "ordinal",
+        "time"
+      ],
+      "design": {
+        "compatible": [
+          "clustered-binary-outcome",
+          "repeated-binary-outcome",
+          "clustered-count-outcome",
+          "repeated-count-outcome"
+        ],
+        "incompatible": [
+          "independent-observations-with-no-grouping-structure",
+          "population-average-target-without-conditional-random-effects-interpretation"
+        ],
+        "dependence": [
+          "Observations may be dependent within confirmed groups; random effects model the cluster/subject heterogeneity."
+        ],
+        "unitOfAnalysis": "One observation nested within a confirmed subject, site, cluster, or other grouping unit."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The outcome distribution and link are compatible with a supported GLMM family (binomial, Poisson, Gamma, inverse Gaussian, or Gaussian with supported non-identity link).",
+          "A genuine grouping/dependence structure is confirmed.",
+          "The scientific target is a conditional, group-specific model rather than only a population-average marginal effect."
+        ],
+        "minimumData": [
+          "Outcome, predictors, confirmed grouping variable, and sufficient independent groups/within-group information for the chosen random-effects structure."
+        ],
+        "requiredContext": [
+          "Is the target subject-/cluster-specific or population-average?",
+          "Which observations belong to the same subject or cluster?",
+          "For binary data, what denotes event and non-event? For counts, is an exposure offset required?",
+          "What random intercepts/slopes are justified by the design?"
+        ],
+        "profileSignals": [
+          "Profile binary levels and count support but require user confirmation of event level, exposure denominator, and measurement meaning.",
+          "Show group counts, cluster-size distribution, zero counts, and missingness."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "conditional-family-link",
+          "kind": "model",
+          "description": "Conditional on random effects, the response follows the selected family and link.",
+          "checkLimit": "Assess overdispersion, zero patterns, residual structure, and link adequacy; do not switch models solely by searching for significance."
+        },
+        {
+          "id": "random-effects-distribution",
+          "kind": "model",
+          "description": "The random-effects distribution and covariance structure are an adequate representation of between-group heterogeneity.",
+          "checkLimit": "Sparse groups, few clusters, or weakly identified variance components can make estimates unstable."
+        },
+        {
+          "id": "independent-clusters",
+          "kind": "sampling",
+          "description": "Clusters are independent of one another under the sampling/design model.",
+          "checkLimit": "Spatial, temporal, crossed, or higher-level dependencies may need additional structure."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Group counts, random-effect variances/correlations, singular-fit flag, fitted values, residuals, convergence messages, and family-specific diagnostics.",
+          "use": "Identify weakly supported random effects, poor fit, and data limitations.",
+          "notFor": "Do not use a single dispersion statistic or p-value as an automatic family-selection gate."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Conditional odds ratios for a logit-binomial model; conditional rate ratios for a log-Poisson model; other coefficients on the selected link scale."
+        ],
+        "uncertainty": [
+          "Fixed-effect standard errors and intervals; random-effect variance estimates. The base `glmer` coefficient table does not supply p-values."
+        ],
+        "meaning": "Conditional effects generally differ from population-average effects, especially for nonlinear links; report the estimand explicitly."
+      },
+      "alternatives": [
+        {
+          "methodId": "binary-logistic-regression",
+          "when": "Binary observations are independent and no cluster random effect is required.",
+          "estimandDifference": "Ordinary logistic regression estimates effects without a cluster-specific random-effects distribution."
+        },
+        {
+          "methodId": "poisson-count-regression",
+          "when": "Counts are independent or an offset-adjusted ordinary GLM is scientifically adequate.",
+          "estimandDifference": "Ordinary Poisson regression has no cluster-specific random effects."
+        },
+        {
+          "methodId": "generalized-estimating-equations",
+          "when": "The target is a population-average effect for correlated observations across independent clusters.",
+          "estimandDifference": "GEE estimates marginal mean effects with a working correlation and robust covariance rather than conditional random effects."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use a GLMM as an automatic fix for any repeated ID; confirm the clustering mechanism.",
+        "Do not confuse conditional odds ratios with marginal odds ratios.",
+        "Do not use the default Laplace approximation as proof that all random-effects structures are adequately estimated.",
+        "For adaptive Gauss-Hermite quadrature with nAGQ > 1, this version requires a single scalar random-effects term and supports only binomial or Poisson families.",
+        "Do not omit exposure offsets from count/rate models when the scientific denominator requires them."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "mixed",
+        "export": "glmer",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "glmer(\"y ~ x + (1 | cluster)\", data, { family: \"binomial\" }) or { family: \"poisson\" }; default nAGQ = 1 uses the Laplace approximation. The public API documents supported families and quadrature limits.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/mixed.ts"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 `src/entries/mixed.ts` and `src/models/glmer.ts` TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/glmer.ts",
+          "supports": "Public glmer export, supported families/links, random-effects formula, Laplace default, quadrature restrictions, and result fields."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Breslow NE, Clayton DG (1993). Approximate Inference in Generalized Linear Mixed Models. Journal of the American Statistical Association 88(421):9–25.",
+          "url": "https://doi.org/10.1080/01621459.1993.10594284",
+          "supports": "Likelihood-based inference for generalized linear mixed models."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact API surface and limitations checked against v1.43.0. Family-specific reference fixtures and simulation validation remain required."
+      }
+    },
+    {
+      "id": "generalized-estimating-equations",
+      "name": {
+        "en": "Generalized estimating equations (GEE)",
+        "ja": "一般化推定方程式（GEE）"
+      },
+      "family": "marginal-models",
+      "intent": [
+        "estimate-population-average-effects-with-clustered-data",
+        "model-correlated-repeated-observations"
+      ],
+      "estimand": {
+        "en": "Regression parameters in a marginal mean model for the population-average association between predictors and the response, with within-cluster dependence handled through a working correlation and robust sandwich covariance.",
+        "ja": "母集団平均の応答と説明変数の関係を表す周辺平均モデルの回帰係数。クラスター内依存は作業相関構造とロバストなサンドイッチ共分散で扱う。"
+      },
+      "outcomes": [
+        "continuous",
+        "binary",
+        "count"
+      ],
+      "predictors": [
+        "continuous",
+        "binary-nominal",
+        "ordinal",
+        "time"
+      ],
+      "design": {
+        "compatible": [
+          "repeated-measures-within-independent-subjects",
+          "clustered-observations-with-independent-clusters"
+        ],
+        "incompatible": [
+          "independent-observations-with-no-cluster-structure",
+          "few-cluster-inference-without-specialist-review",
+          "subject-specific-conditional-effect-target"
+        ],
+        "dependence": [
+          "Observations may be correlated within clusters; clusters are assumed independent. Cluster identifiers are mandatory. The working correlation is a nuisance structure, not the target estimand."
+        ],
+        "unitOfAnalysis": "One observation within a confirmed independent cluster."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "A marginal population-average mean model is the scientific target.",
+          "The data contain repeated or clustered observations with a confirmed cluster ID.",
+          "The number and structure of independent clusters are adequate for robust sandwich inference; sparse-cluster settings require expert review."
+        ],
+        "minimumData": [
+          "Response, predictors, and a cluster ID; optionally within-cluster wave/order, weights, and offset."
+        ],
+        "requiredContext": [
+          "What defines an independent cluster (person, hospital, family, etc.)?",
+          "Is the desired effect population-average or subject-specific?",
+          "Are observations ordered in time within cluster?",
+          "Which response family/link and working correlation are scientifically defensible?"
+        ],
+        "profileSignals": [
+          "Show number of independent clusters, observations per cluster, cluster-size imbalance, and missingness.",
+          "Repeated IDs are not sufficient; user must confirm the unit and dependence structure."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-clusters",
+          "kind": "sampling",
+          "description": "Clusters are independent; dependence is allowed within each cluster.",
+          "checkLimit": "If clusters are themselves nested or dependent, a single-level GEE is insufficient."
+        },
+        {
+          "id": "marginal-mean-model",
+          "kind": "model",
+          "description": "The marginal mean and link are correctly specified for the target relationship.",
+          "checkLimit": "Robust covariance does not protect against a misspecified mean model or biased measurement."
+        },
+        {
+          "id": "working-correlation",
+          "kind": "model",
+          "description": "The chosen working correlation is a reasonable efficiency aid; the robust sandwich covariance is used for coefficient uncertainty.",
+          "checkLimit": "The working correlation does not redefine the marginal estimand; independence, exchangeable, AR(1), unstructured, user-defined, and fixed forms are exposed."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Convergence flag/iterations, number and sizes of clusters, working-correlation parameters, robust and model-based covariance, residuals, and QIC.",
+          "use": "Assess convergence, cluster adequacy, and sensitivity to plausible working-correlation choices.",
+          "notFor": "Do not select the correlation structure or model solely by the smallest p-value; QIC is not a substitute for scientific specification."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Population-average mean differences for identity link; population-average odds ratios for logit link; population-average rate ratios for log link."
+        ],
+        "uncertainty": [
+          "Robust sandwich standard errors and Wald tests; model-based covariance is also returned for comparison."
+        ],
+        "meaning": "GEE coefficients are marginal/population-average. They are not interchangeable with subject-specific GLMM coefficients."
+      },
+      "alternatives": [
+        {
+          "methodId": "generalized-linear-mixed-model",
+          "when": "The target is conditional/subject-specific and group-level heterogeneity is itself of interest.",
+          "estimandDifference": "GLMM coefficients condition on random effects; GEE coefficients describe marginal population-average relationships."
+        },
+        {
+          "methodId": "multiple-linear-regression",
+          "when": "The outcome is continuous and observations are independent.",
+          "estimandDifference": "Ordinary linear regression does not model within-cluster correlation."
+        }
+      ],
+      "antiMisuse": [
+        "Do not infer clusters from repeated IDs without confirming their meaning.",
+        "Do not use GEE when the target is a subject-specific conditional effect; consider a GLMM instead.",
+        "Do not assume robust sandwich inference is reliable with very few independent clusters; flag for expert review.",
+        "Do not treat working-correlation choice as a significance-selection opportunity.",
+        "Do not use the negative-binomial family: this v1.43.0 geeglm API explicitly rejects it."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "regression",
+        "export": "geeglm, geeSummary, geeVcov, geeQIC",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "geeglm(\"y ~ x\", data, { id: \"cluster\", family: \"binomial\", corstr: \"exchangeable\" }); `id` is required; default working correlation is independence; the exposed robust standard-error estimator is `san.se`.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/regression.ts"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 `src/entries/regression.ts` and `src/models/gee.ts` TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/models/gee.ts",
+          "supports": "Public regression-subpath exports, required cluster ID, working-correlation choices, marginal mean model, robust sandwich covariance, and family restrictions."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Liang KY, Zeger SL (1986). Longitudinal data analysis using generalized linear models. Biometrika 73(1):13–22.",
+          "url": "https://doi.org/10.1093/biomet/73.1.13",
+          "supports": "GEE for longitudinal correlated response data and population-average regression."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Zeger SL, Liang KY, Albert PS (1988). Models for longitudinal data: a generalized estimating equation approach. Biometrics 44(4):1049–1060.",
+          "url": "https://doi.org/10.2307/2531734",
+          "supports": "Marginal regression interpretation and longitudinal GEE framework."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Public API and implementation behavior checked against v1.43.0. Few-cluster inference, missingness, and family-specific finite-sample behavior require additional validation."
+      }
     }
   ]
 }
