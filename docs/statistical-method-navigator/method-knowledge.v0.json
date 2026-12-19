@@ -253,7 +253,13 @@
         ],
         "meaning": "The result estimates within-unit change/difference. In a single-group pre/post study it does not isolate an intervention effect from time trends, regression to the mean, or other alternative explanations."
       },
-      "alternatives": [],
+      "alternatives": [
+        {
+          "methodId": "paired-wilcoxon-signed-rank",
+          "when": "The intended target is a pseudomedian/location shift in paired differences under an appropriate symmetry model, rather than the mean paired difference.",
+          "estimandDifference": "The paired t-test targets the mean difference; the signed-rank procedure targets the pseudomedian of paired differences and requires a different interpretation."
+        }
+      ],
       "antiMisuse": [
         "Do not infer pairing from adjacent rows, equal column lengths, or similar distributions.",
         "Do not test normality of the two original measurement columns as the relevant assumption; inspect the within-pair differences.",
@@ -715,6 +721,147 @@
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
         "notes": "Target is explicitly relative effect, not median or mean difference. API checked against v1.43.0. Requires scenario tests for ties, unequal shapes, and complete separation."
+      }
+    },
+    {
+      "id": "paired-wilcoxon-signed-rank",
+      "name": {
+        "en": "Wilcoxon signed-rank test for paired data",
+        "ja": "対応のあるWilcoxon符号付順位検定"
+      },
+      "family": "rank-based-paired-comparison",
+      "intent": [
+        "compare-paired-measurements",
+        "ordinal-or-continuous-paired-outcome",
+        "location-shift"
+      ],
+      "estimand": {
+        "en": "Pseudomedian of the within-unit differences (first measurement minus second); under a symmetric difference distribution this equals the median difference.",
+        "ja": "同一単位内の差（第1測定−第2測定）の擬中央値。差の分布が対称なら中央値と一致する。"
+      },
+      "outcomes": [
+        "continuous-difference"
+      ],
+      "predictors": [
+        "paired-condition-or-time"
+      ],
+      "design": {
+        "compatible": [
+          "paired-measurements",
+          "two-occasion-within-unit"
+        ],
+        "incompatible": [
+          "two-independent-groups",
+          "unmatched-observations"
+        ],
+        "dependence": [
+          "Measurements are paired within units; different pairs must be independent unless additional clustering is modeled."
+        ],
+        "unitOfAnalysis": "One complete pair per independent unit."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The two measurements are genuinely paired within the same unit or a defensible matched pair.",
+          "The differences have a meaningful ordering and the target is a pseudomedian/location shift, not the mean difference.",
+          "The signed-rank null interpretation is justified by the symmetry/location-shift model or the pseudomedian estimand."
+        ],
+        "minimumData": [
+          "At least one complete non-missing pair is accepted by the implementation; meaningful inference and interval estimation require adequate information and must be assessed in context."
+        ],
+        "requiredContext": [
+          "User confirms the pairing key or that both columns measure the same units.",
+          "User confirms the target is a location/pseudomedian question rather than a mean difference."
+        ],
+        "profileSignals": [
+          "After pairing is confirmed, compute and show the within-pair difference distribution, complete-pair n, missing pairs, ties, and zero differences.",
+          "Do not inspect marginal distributions separately as the relevant distribution."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "valid-pairing",
+          "kind": "design",
+          "description": "Each first measurement is correctly paired with its second measurement.",
+          "checkLimit": "Matching cannot be inferred from row order or equal column lengths."
+        },
+        {
+          "id": "independent-pairs",
+          "kind": "design",
+          "description": "Different pairs are independent, or additional cluster dependence is modeled.",
+          "checkLimit": "Multiple pairs per patient/site/family may require a clustered or multilevel method."
+        },
+        {
+          "id": "difference-scale-and-symmetry",
+          "kind": "measurement",
+          "description": "The paired differences are meaningfully ordered; interpreting the test as a location-shift/median procedure requires a defensible symmetry assumption. The pseudomedian remains the formal target.",
+          "checkLimit": "A normality test does not assess symmetry and must not be used as a gate. Inspect the difference distribution and explain the model assumption."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Distribution plot, quantiles, ties, zeros, and outliers of paired differences.",
+          "use": "Understand the shape of the relevant differences and whether a symmetric location-shift interpretation is plausible.",
+          "notFor": "Do not test each original measurement column for normality or automatically switch from paired t-test based on a p-value."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Optional Hodges–Lehmann pseudomedian estimate of the paired differences when confInt is requested."
+        ],
+        "uncertainty": [
+          "Signed-rank statistic and p-value under the stated symmetry/pseudomedian perspective.",
+          "Optional confidence interval for the pseudomedian/location shift."
+        ],
+        "meaning": "This is not a generic test of the median difference under arbitrary asymmetric distributions and is not a test of the mean change."
+      },
+      "alternatives": [
+        {
+          "methodId": "paired-t-mean-difference",
+          "when": "The scientific target is the mean within-unit difference.",
+          "estimandDifference": "The paired t-test targets the mean paired difference; signed-rank targets the pseudomedian/location shift."
+        }
+      ],
+      "antiMisuse": [
+        "Do not infer pairing from row order or column lengths.",
+        "Do not call this a generic test of the median difference without discussing symmetry/pseudomedian.",
+        "Do not use for independent groups.",
+        "Do not use Shapiro-Wilk on the two marginal columns to choose between paired t and signed-rank.",
+        "Do not choose the method that gives the smaller p-value."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "wilcoxTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "wilcoxTest(\"Pair(before, after) ~ 1\", data, { confInt: true }); formula form computes paired differences as first column minus second and performs signed-rank test.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 wilcoxTest and testFormula source.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts",
+          "supports": "Paired formula Pair(a,b) ~ 1, complete-pair handling, first-minus-second difference, and Hodges–Lehmann estimate/interval."
+        },
+        {
+          "kind": "software-api",
+          "citation": "R stats wilcox.test documentation.",
+          "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/wilcox.test.html",
+          "supports": "Defines the one-sample distribution pseudomedian and notes that it equals the median only under symmetry."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Hodges, J. L., & Lehmann, E. L. (1963). Estimates of location based on rank tests. Annals of Mathematical Statistics, 34(2), 598–611.",
+          "url": "https://doi.org/10.1214/aoms/1177704172",
+          "supports": "Foundation for the Hodges–Lehmann location estimator associated with rank procedures."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact formula, pairing behavior, difference direction, and minimum non-missing pair count checked in v1.43.0. Symmetry/pseudomedian interpretation is explicitly separated from a median-difference claim."
       }
     }
   ]
