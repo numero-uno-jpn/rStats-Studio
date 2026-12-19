@@ -4785,9 +4785,9 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.classical"
       ],
-      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
+      "rationale": "Mapped to the classical power-planning concept; the function plans the free1way semiparametric shift test and is not a clinical-trial design calculator."
     },
     {
       "id": "rstats.hypothesis.power-paired2x2",
