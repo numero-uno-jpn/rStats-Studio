@@ -501,3 +501,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Commits: schema support `3a3e2a2db1540327329c989442118c46e5b2867a`; many-to-one question scenarios `c4f3dcd671aa0068811a84960681de293144d66c`; rule set `320101ac83f065590cae043da1a25bcc6caa01f3`; unsupported-boundary scenarios `3e1e38e23788ba3e52909213a62de0f5006aa089`; abstention rules `9f254b42bd7224829b2709b494ace614de09bb43`; duplicate-rule cleanup `6423c99a42ccd9e4191635069d252a626f94c20`; inventory reconciliation `e28c5abf2d44cebfe56e2faca2ad563416e549de`.
 - Validation: all 76 method entries pass method-knowledge.schema.json; all 39 rules pass decision-rules.schema.json; all 39 study-context objects pass study-context.schema.json. IDs are unique and all rule/method/scenario/alternative references resolve. The many-to-one positive, clarification, and abstention predicates match their intended fixtures.
 - Statistical simulation/reference validation and browser integration remain outstanding.
+
+
+### Step 34 — Bilingual adaptive question registry (2026-12-20)
+- Added question-catalog.schema.json and question-catalog.v0.json with 12 bilingual question definitions referenced by the current ask rules.
+- The catalog defines answer types, help text, explicit not-sure behavior, study-context write paths, and dataset-profile-backed option sources for event levels and control groups. The control and rank-procedure questions explain API-required control-first ordering and design-specific available choices.
+- Updated DECISION-ENGINE-SPEC.md to align its action vocabulary with decision-rules.schema.json (`prefer`, `include`, `exclude`, `ask`, `warn`, `label-exploratory`, `abstain`, `mark-not-runnable`) and require every ask-rule questionId to resolve to exactly one catalog entry.
+- Updated PLAN.md to record the question-catalog contract and prohibit silent scientific defaults.
+- Validation: all 12 catalog entries pass question-catalog.schema.json; all 12 rule question IDs resolve one-to-one; no orphan or duplicate questions; every catalog write path resolves in study-context.schema.json. The catalog remains a data contract; no question UI or runtime evaluator is implemented yet.
+- Commits: question schema `ba5bd4483b258cf2dc5246ba09c9993037f1fdb8`; question catalog `3676ac863a475f7d510095168d9363cff32880ea`; engine spec `ed46cf21e01ae620cebd69340e82a5d8a77787b1`; plan `6ebaf5fcb477c4b5af50fa002d9ac730efc4d984`.
+- Current inventory totals: 76 methods, 39 decision rules, 118 scenarios, and 12 adaptive questions. All methods remain separate from current Studio execution availability; statistical simulation and browser integration remain pending.
