@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 439 | 21 | 300 | tobitSummary | regression/worstErrors |
+| 440 | 21 | 299 | worstErrors | mixed/clmm |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1033,3 +1033,13 @@
 - 新しいデータ: なし
 - 迷ったこと: tobit の tobit-left-censored 例を依存モデルとして使用し、データと左打ち切り条件を一致させた。
 - 次: regression/worstErrors
+
+
+## 回 97 — regression (worstErrors..worstErrors)
+
+- コミット: feat: preset regression worstErrors
+- 済 (形 1): worstErrors sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: qvcalc の paired-comparisons 例を依存結果として使用し、同じ Bradley–Terry 準分散結果から最大相対誤差を計算。
+- 次: mixed/clmm
