@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 567 | 24 | 169 | periodicSpline | smoothing/polySpline |
+| 570 | 24 | 166 | pprPredict | smoothing/predictBasis |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1910,3 +1910,13 @@
 - 新しいデータ: `periodic-spline-cycle` (閉じた1周期の9点)
 - 迷ったこと: 周期補間には x の昇順と両端 y の一致が必要。cosine-like な1周期を9点で固定し、y(0)=y(8)=0 を確認してから fit。
 - 次: smoothing/polySpline
+
+
+## 回 183 — smoothing (polySpline..pprPredict)
+
+- コミット: feat: presets smoothing polySpline..pprPredict
+- 済 (形 3): polySpline sig-01、ppr sig-02、pprPredict sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (回182の periodic-spline-cycle、iris を再利用)
+- 迷ったこと: polySpline は周期補間 fit を区分多項式へ変換。ppr は iris の Sepal.Length を3測定値で説明する formula 例 (2 ridge terms)、pprPredict は同じ3列を新しい予測行列として渡す。
+- 次: smoothing/predictBasis
