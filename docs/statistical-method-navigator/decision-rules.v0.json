@@ -614,5 +614,34 @@
       "testCaseIds": [],
       "status": "source-checked"
     }
-  ]
+  ],
+  "selectionPolicy": {
+    "forbiddenRankingInputs": [
+      "observedPValue",
+      "pValue",
+      "observedEffectDirection",
+      "observedEffectMagnitude",
+      "confidenceIntervalExcludesNull",
+      "normalityTestPValue",
+      "equalVarianceTestPValue",
+      "bestObservedSubgroupPValue",
+      "bestObservedCutpoint",
+      "bestObservedModelFitAfterOutcomeSearch"
+    ],
+    "requiredSeparation": [
+      "statisticalSuitability-vs-runtimeAvailability",
+      "datasetProfile-vs-userConfirmedStudyContext",
+      "confirmatory-vs-exploratory",
+      "descriptiveDiagnostics-vs-inferentialMethodSelection",
+      "prospectivePower-vs-postHocObservedPower"
+    ],
+    "defaultMethodPolicies": [
+      "Welch t test is the default for independent two-group mean differences when design and estimand match.",
+      "Welch one-way is the default for independent k-group mean comparisons when design and estimand match.",
+      "Never use Shapiro-Wilk or Levene/Bartlett p-values as automatic Student/Welch or parametric/nonparametric gates.",
+      "Never calculate post-hoc observed power from a completed study's observed effect and p-value.",
+      "Never rank candidate methods by p-value or significance.",
+      "Data-derived cut-points, subgroups, transformations, exclusions, and feature sets must be labelled exploratory unless independently prespecified and validated."
+    ]
+  }
 }
