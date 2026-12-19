@@ -10,7 +10,8 @@ import {
   getOutcomeCandidates,
   getOutcomeMeasurementOptions,
   getEstimandCandidates,
-  resolveOptionsSource
+  resolveOptionsSource,
+  synchronizeContext
 } from "./decision-engine.js";
 
 const profile = {
@@ -129,6 +130,20 @@ test("offers measurement-scale alternatives and preserves a confirmed user inter
   const result = applyQuestionAnswer(context, scaleQuestion, { measurementType: "positive-continuous", measurementTypeConfirmed: true }, profile);
   assert.equal(result.studyContext.primaryOutcome.measurementType, "positive-continuous");
   assert.equal(result.studyContext.primaryOutcome.measurementTypeConfirmed, true);
+});
+
+
+test("does not use repeated rows as independent sample size without a verified unit ID", () => {
+  const noId = synchronizeContext({
+    primaryOutcome: { columnId: "column:score" },
+    design: { groupColumnId: "column:arm", dependence: "paired", dependenceConfirmed: true }
+  }, profile);
+  assert.equal(noId.design.sampleSize, undefined);
+  const withId = synchronizeContext({
+    primaryOutcome: { columnId: "column:score" },
+    design: { groupColumnId: "column:arm", unitIdColumnId: "column:subject_id", dependence: "paired", dependenceConfirmed: true }
+  }, profile);
+  assert.equal(withId.design.sampleSize, 4);
 });
 
 test("abstention rules suppress otherwise preferred methods and keep methods non-runnable until integrated", () => {
