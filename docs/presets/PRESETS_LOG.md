@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 422 | 18 | 320 | rqPredictInterval | regression/rqSummary |
+| 423 | 18 | 319 | rqSummary | regression/seContrast |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -883,3 +883,13 @@
 - 新しいデータ: なし
 - 迷ったこと: rq の依存例は rqAnova 用の multi-tau。実装上、confidence interval は single-tau に限られるため、この例では interval="none" として3分位点の予測値を返す有効な既定経路を使う。信頼区間を表示するには single-tau の rq 結果が必要。
 - 次: regression/rqSummary
+
+
+## 回 82 — regression (rqSummary..rqSummary)
+
+- コミット: feat: preset regression rqSummary
+- 済 (形 1): rqSummary sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: rq の multi-tau numerical-stress 例を依存モデルとして使用し、NID 標準誤差を明示。
+- 次: regression/seContrast
