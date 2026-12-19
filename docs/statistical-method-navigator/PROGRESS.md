@@ -363,3 +363,17 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - No duplicate method, rule, or scenario IDs; no missing required method fields; no method without at least one HTTPS evidence URL.
 - The six new methods' public exports are all listed in the exact v1.43.0 tests entry. Their runtime status remains needs-integration.
 - No statistical simulation/reference calculations or browser execution have been performed for this batch.
+
+
+### Step 28 — Require an explicit multi-group comparison family
+- Added the deterministic ask rule `multi-group-comparison-family-needs-specification` with question ID `posthoc-comparison-family`.
+- The rule activates for a confirmed primary outcome and at least three confirmed independent/paired groups when the primary comparison family is `no`, `partly`, or `unsure`. It asks whether the target is an omnibus comparison, all pairs, treatment-versus-control, or selected contrasts; it does not run post-hoc tests automatically.
+- Updated the `posthoc-comparison-family-not-prespecified` scenario with a study-context object matching the rule's actual paths and enum values.
+- Updated the coverage register to show the new question rule; the UI question renderer is still pending.
+- Revalidated the full current data set: 63 methods, 14 rules, 85 scenarios. All method entries pass the method schema; all rules pass the rule schema; all rule→method, rule→scenario, scenario→method, and method-alternative references resolve. No duplicate IDs, missing HTTPS evidence, or unexpected implementation statuses.
+- Confirmed that the new rule predicate evaluates true for its linked scenario.
+- Commits:
+  - rule: 728db0c4cc27a6c1f8c79e828d9c916284b5b0ae
+  - scenario context: 805af2953d06fc69a343743820fe4da169ae8b47
+  - coverage: cd8dc69c7f2f11ffee75054e6907c4f9ed4627a5
+- No statistical simulation or browser execution was performed.
