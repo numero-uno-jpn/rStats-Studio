@@ -673,7 +673,7 @@
       "id": "multi-group-comparison-family-needs-specification",
       "version": "0.1",
       "action": "ask",
-      "questionId": "posthoc-comparison-family",
+      "questionId": "multi-group-comparison-scope",
       "when": {
         "all": [
           {
@@ -701,19 +701,26 @@
             "value": true
           },
           {
-            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
-            "op": "in",
-            "value": [
-              "no",
-              "partly",
-              "unsure"
+            "any": [
+              {
+                "path": "studyContext.multiplicityContext.requestedComparisonScope",
+                "op": "eq",
+                "value": "unsure"
+              },
+              {
+                "not": {
+                  "path": "studyContext.multiplicityContext.requestedComparisonScope",
+                  "op": "exists",
+                  "value": true
+                }
+              }
             ]
           }
         ]
       },
       "reason": {
-        "en": "With three or more groups, the data profile does not determine whether the target is an omnibus comparison, all pairwise comparisons, treatment-versus-control comparisons, or selected contrasts. Clarify the comparison family before choosing a post-hoc procedure.",
-        "ja": "3群以上でも、データの特徴だけでは包括的な群間比較、全ペア比較、対照群との比較、事前に選んだ対比のどれが目的かは決まりません。事後比較の方法を選ぶ前に、比較ファミリーを確認します。"
+        "en": "With three or more groups, group count alone does not determine whether the scientific target is an omnibus comparison, all pairs, treatment-versus-control comparisons, or selected contrasts. Ask for the comparison scope only when it is unknown; do not interrupt a clearly specified omnibus analysis.",
+        "ja": "3群以上でも、群数だけでは包括的な群間比較、全ペア比較、対照群との比較、選択した対比のどれが目的かは決まりません。比較範囲が未確定の場合に確認し、包括的な比較が明確な場合は不要な質問をしません。"
       },
       "severity": "warning",
       "hardConstraint": false,
@@ -726,7 +733,7 @@
         "posthoc-comparison-family-not-prespecified"
       ],
       "status": "source-checked",
-      "notes": "This rule asks for the scientific comparison scope; it does not automatically run all pairwise tests or select a rank procedure. Confirmatory status still depends on when the family was specified."
+      "notes": "This asks only when requestedComparisonScope is absent or unsure. If the user has explicitly selected omnibus, all-pairs, many-to-one, or selected contrasts, do not ask this question again. It does not automatically run post-hoc tests."
     }
   ],
   "selectionPolicy": {
