@@ -23,7 +23,7 @@ export default {
       },
       columns: { 'options.weights': 'values' },
       hidden: ['options.contrasts'],
-      example: { data: { sample: 'palmer-penguins' }, slots: { response: 'body_mass_g', predictors: ['bill_length_mm', 'flipper_length_mm'] } },
+      example: { data: { sample: 'palmer-penguins' }, slots: { response: 'body_mass_g', predictors: ['bill_length_mm', 'flipper_length_mm', 'species'] } },
     },
   ],
 };
